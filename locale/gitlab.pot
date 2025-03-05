@@ -60566,6 +60566,12 @@ msgstr ""
 msgid "Todos|Hidden"
 msgstr ""
 
+msgid "Todos|Hide bulk actions"
+msgstr ""
+
+msgid "Todos|Hide filters"
+msgstr ""
+
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
@@ -60671,10 +60677,16 @@ msgstr ""
 msgid "Todos|SSH key expiring soon"
 msgstr ""
 
-msgid "Todos|Select all"
+msgid "Todos|Select all (%{count})"
 msgstr ""
 
 msgid "Todos|Select this item to sign in with SAML and view it."
+msgstr ""
+
+msgid "Todos|Show bulk actions"
+msgstr ""
+
+msgid "Todos|Show filters"
 msgstr ""
 
 msgid "Todos|Snooze"

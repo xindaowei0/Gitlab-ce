@@ -87,6 +87,8 @@ export default {
       currentTimeInterval: null,
       multiselectState: {},
       selectAllChecked: false,
+      isFilterBarVisible: localStorage.getItem('todos_filter_bar_visible') === 'true',
+      isBulkActionVisible: localStorage.getItem('todos_bulk_action_visible') === 'true',
     };
   },
   apollo: {
@@ -172,6 +174,23 @@ export default {
     },
     hasIndeterminateSelectAll() {
       return this.selectedIds.length > 0 && this.selectedIds.length < this.todos.length;
+    },
+    filterButtonLabel() {
+      return this.isFilterBarVisible ? s__('Todos|Hide filters') : s__('Todos|Show filters');
+    },
+    bulkActionButtonLabel() {
+      return this.isBulkActionVisible
+        ? s__('Todos|Hide bulk actions')
+        : s__('Todos|Show bulk actions');
+    },
+    selectAllLabel() {
+      if (this.selectAllChecked) {
+        return s__('Todos|Clear all');
+      }
+      return s__('Todos|Select all (%{count})').replace(
+        '%{count}',
+        this.todos.length - this.selectedIds.length,
+      );
     },
   },
   watch: {
@@ -321,6 +340,14 @@ export default {
       if (checked) this.selectAll();
       else this.unselectAll();
     },
+    toggleFilterBar() {
+      this.isFilterBarVisible = !this.isFilterBarVisible;
+      localStorage.setItem('todos_filter_bar_visible', this.isFilterBarVisible);
+    },
+    toggleBulkActionBar() {
+      this.isBulkActionVisible = !this.isBulkActionVisible;
+      localStorage.setItem('todos_bulk_action_visible', this.isBulkActionVisible);
+    },
   },
 };
 </script>
@@ -356,7 +383,7 @@ export default {
         </gl-tab>
       </gl-tabs>
 
-      <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
+      <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-2">
         <todos-mark-all-done-button
           v-show="showMarkAllAsDone"
           :filters="queryFilterValues"
@@ -364,9 +391,30 @@ export default {
         />
 
         <gl-button
+          v-gl-tooltip.hover
+          data-testid="bulk-action-bar-todos"
+          category="tertiary"
+          icon="list-task"
+          :aria-label="bulkActionButtonLabel"
+          :title="bulkActionButtonLabel"
+          @click="toggleBulkActionBar"
+        />
+
+        <gl-button
+          v-gl-tooltip.hover
+          data-testid="filter-bar-todos"
+          category="tertiary"
+          icon="filter"
+          :aria-label="filterButtonLabel"
+          :title="filterButtonLabel"
+          @click="toggleFilterBar"
+        />
+
+        <gl-button
           id="todo-refresh-btn"
           v-gl-tooltip.hover
           data-testid="refresh-todos"
+          category="tertiary"
           icon="retry"
           :aria-label="__('Refresh')"
           :title="__('Refresh')"
@@ -376,20 +424,25 @@ export default {
       </div>
     </div>
 
-    <todos-filter-bar :todos-status="statusByTab" @filters-changed="handleFiltersChanged" />
+    <todos-filter-bar
+      v-if="isFilterBarVisible"
+      :todos-status="statusByTab"
+      @filters-changed="handleFiltersChanged"
+    />
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <div v-show="showSelectAll" class="gl-flex gl-items-baseline gl-gap-2 gl-px-5 gl-py-3">
+        <div
+          v-show="isBulkActionVisible && showSelectAll"
+          class="sticky-bulk-bar gl-flex gl-items-baseline gl-gap-2 gl-bg-default gl-px-5 gl-py-3"
+        >
           <gl-form-checkbox
             v-model="selectAllChecked"
             data-testid="todos-select-all"
             class="gl-mb-2 gl-mt-3"
             :indeterminate="hasIndeterminateSelectAll"
             @change="handleSelectAllChange"
-            >{{
-              selectAllChecked ? s__('Todos|Clear all') : s__('Todos|Select all')
-            }}</gl-form-checkbox
+            >{{ selectAllLabel }}</gl-form-checkbox
           >
           <span v-show="selectedIds.length">|</span>
           <todos-bulk-bar
@@ -419,6 +472,7 @@ export default {
               :todo="todo"
               :current-user-id="currentUserId"
               :selected="selectedIds.includes(todo.id)"
+              :show-checkbox="isBulkActionVisible && glFeatures.todosBulkActions"
               @change="handleItemChanged"
               @select-change="handleSelectionChanged"
             />
@@ -450,5 +504,11 @@ export default {
 }
 .todos-move {
   transition: transform 0.15s ease-out;
+}
+.sticky-bulk-bar {
+  position: sticky;
+  top: 48px;
+  z-index: 200;
+  border-bottom: 1px solid var(--gray-100, #f0f0f0);
 }
 </style>

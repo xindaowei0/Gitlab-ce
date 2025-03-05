@@ -100,7 +100,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-grow gl-flex-row gl-items-baseline gl-justify-between gl-gap-1">
+  <div class="gl-flex gl-flex-grow gl-flex-row gl-items-baseline gl-gap-3">
     <span data-testid="selected-count">
       <gl-sprintf :message="n__('Todos|%{count} selected', 'Todos|%{count} selected', ids.length)">
         <template #count>
@@ -109,7 +109,11 @@ export default {
       </gl-sprintf>
     </span>
     <div class="gl-flex gl-gap-2">
-      <snooze-time-picker v-if="showSnooze" @snooze-until="(until) => bulkSnooze(ids, until)" />
+      <snooze-time-picker
+        v-if="showSnooze"
+        size="small"
+        @snooze-until="(until) => bulkSnooze(ids, until)"
+      />
       <gl-button
         v-if="showUnsnooze"
         v-gl-tooltip
@@ -117,6 +121,7 @@ export default {
         icon="time-out"
         :title="$options.i18n.unsnoozeTitle"
         :aria-label="$options.i18n.unsnoozeTitle"
+        size="small"
         @click="bulkUnsnooze(ids)"
       />
       <gl-button
@@ -126,6 +131,7 @@ export default {
         icon="check"
         :title="$options.i18n.resolveTitle"
         :aria-label="$options.i18n.resolveTitle"
+        size="small"
         @click="bulkResolve(ids)"
       />
       <gl-button
@@ -135,6 +141,7 @@ export default {
         icon="redo"
         :title="$options.i18n.restoreTitle"
         :aria-label="$options.i18n.restoreTitle"
+        size="small"
         @click="bulkRestore(ids)"
       />
     </div>

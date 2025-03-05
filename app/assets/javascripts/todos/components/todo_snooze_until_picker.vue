@@ -18,6 +18,13 @@ export default {
   },
   mixins: [Tracking.mixin()],
   inject: ['currentTime'],
+  props: {
+    size: {
+      type: String,
+      required: true,
+      default: 'medium',
+    },
+  },
   data() {
     return {
       toggleId: uniqueId('snooze-todo-dropdown-toggle-btn-'),
@@ -113,6 +120,7 @@ export default {
       placement="bottom-end"
       text-sr-only
       no-caret
+      :size="size"
       fluid-width
       @shown="isOpen = true"
       @hidden="isOpen = false"

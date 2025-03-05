@@ -45,6 +45,11 @@ export default {
       required: false,
       default: false,
     },
+    showCheckbox: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     isHiddenBySaml() {
@@ -113,13 +118,13 @@ export default {
 
 <template>
   <li
-    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-flex gl-gap-3 gl-px-5 gl-py-3 hover:gl-z-2 has-[>a:hover]:gl-border-blue-200 has-[>a:hover]:gl-bg-blue-50"
+    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-flex gl-gap-3 gl-px-5 gl-py-3 hover:gl-z-2 hover:gl-bg-subtle"
     :data-testid="`todo-item-${todo.id}`"
     :class="{ 'gl-bg-subtle': isDone }"
   >
     <gl-form-checkbox
-      v-if="glFeatures.todosBulkActions"
-      class="gl-inline-block gl-pt-2"
+      v-if="glFeatures.todosBulkActions && showCheckbox"
+      class="gl-inline-block gl-pt-6"
       :aria-label="__('Select')"
       :checked="selected"
       @change="(checked) => $emit('select-change', todo.id, checked)"
