@@ -123,11 +123,11 @@ To add artifacts to a model version:
 1. Select the **Versions** tab.
 1. Select the version name to view its details.
 1. Select the **Artifacts** tab.
-1. Optional. Specify a subfolder path for the files to be uploaded to. For example `config`.
+1. Optional. Specify a subfolder path per file to be uploaded to. For example `config`.
 1. Use **select** to choose the files to upload.
 1. Select **Upload**.
 
-Alternatively, you can drag and drop files in the drop area. The artifacts are automatically uploaded.
+Alternatively, you can drag and drop files in the drop area.
 
 Because each file has a size limit of 5 GB, you must partition larger models.
 

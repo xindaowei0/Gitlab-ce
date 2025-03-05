@@ -1,14 +1,5 @@
 <script>
-import {
-  GlAlert,
-  GlButton,
-  GlFormGroup,
-  GlFormInput,
-  GlFormInputGroup,
-  GlIcon,
-  GlProgressBar,
-  GlTooltip,
-} from '@gitlab/ui';
+import { GlAlert, GlButton, GlFormInput, GlIcon, GlProgressBar, GlTooltip } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
@@ -24,9 +15,7 @@ export default {
     GlButton,
     GlIcon,
     GlTooltip,
-    GlFormGroup,
     GlFormInput,
-    GlFormInputGroup,
     GlProgressBar,
     UploadDropzone,
   },
@@ -52,13 +41,10 @@ export default {
       states: [],
       loads: [],
       errors: [],
-      subfolder: '',
+      STATUS,
     };
   },
   computed: {
-    subfolderValid() {
-      return !(this.subfolder && !/^\S+$/.test(this.subfolder));
-    },
     allCompleted() {
       return this.states.every(
         (s) => s === STATUS.FAILED || s === STATUS.CANCELED || s === STATUS.SUCCEEDED,
@@ -121,7 +107,10 @@ export default {
           total: file.size,
           axiosSource: axios.CancelToken.source(),
           formattedFileSize: numberToHumanSize(file.size),
-          fullPath: joinPaths(encodeURIComponent(this.subfolder), encodeURIComponent(file.name)),
+          subfolder: '',
+          get fullPath() {
+            return joinPaths(encodeURIComponent(this.subfolder), encodeURIComponent(file.name));
+          },
         };
         upload.cancelUpload = () => {
           if (this.states[index] === STATUS.PROCESSING) {
@@ -150,6 +139,7 @@ export default {
         upload.succeeded = () => this.states[index] === STATUS.SUCCEEDED;
         upload.failed = () => this.states[index] === STATUS.FAILED;
         upload.canceled = () => this.states[index] === STATUS.CANCELED;
+        upload.subfolderValid = () => !(upload.subfolder && !/^\S+$/.test(upload.subfolder));
 
         return upload;
       });
@@ -174,7 +164,7 @@ export default {
       return uploadModel({
         importPath,
         file: upload.file,
-        subfolder: this.subfolder,
+        subfolder: upload.subfolder,
         maxAllowedFileSize: this.maxAllowedFileSize,
         onUploadProgress: upload.onUploadProgress,
         cancelToken: upload.axiosSource.token,
@@ -192,8 +182,9 @@ export default {
           }
         });
     },
-    changeSubfolder(subfolder) {
-      this.subfolder = subfolder;
+
+    changeFileSubfolder(index, subfolder) {
+      this.uploads[index].subfolder = subfolder;
     },
     changeFile(files) {
       this.buildUploads(files);
@@ -206,7 +197,6 @@ export default {
       this.states = [];
       this.loads = [];
       this.errors = [];
-      this.subfolder = '';
     },
   },
   i18n: {
@@ -216,6 +206,7 @@ export default {
     clearButtonText: __('Clear uploads'),
     uploadMessage: s__('MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach'),
     subfolderLabel: s__('MlModelRegistry|Subfolder'),
+
     allSucceeded: s__('MlModelRegistry|Artifacts uploaded successfully.'),
     allFailedOrCanceled: s__('MlModelRegistry|All artifact uploads failed or were canceled.'),
     someFailed: s__('MlModelRegistry|Artifact uploads completed with errors.'),
@@ -226,43 +217,20 @@ export default {
     subfolderInvalid: s__('MlModelRegistry|Subfolder cannot contain spaces'),
     subfolderDescription: s__('MlModelRegistry|Enter a subfolder name to organize your artifacts.'),
     optionalText: s__('MlModelRegistry|(Optional)'),
+    fileNameHeader: s__('MlModelRegistry|File Name'),
+    subfolderHeader: s__('MlModelRegistry|Subfolder'),
+    progressHeader: s__('MlModelRegistry|Progress'),
+    sizeHeader: s__('MlModelRegistry|Size'),
+    statusHeader: s__('MlModelRegistry|Status'),
+    sizeFormatTooltip: s__(
+      'MlModelRegistry|File sizes are displayed in binary format (KiB, MiB, GiB) rather than decimal format (KB, MB, GB).',
+    ),
   },
   validFileMimetypes: [],
 };
 </script>
 <template>
   <div class="gl-p-5">
-    <gl-form-group
-      label-for="subfolderId"
-      data-testid="subfolderGroup"
-      :state="subfolderValid"
-      :invalid-feedback="$options.i18n.subfolderInvalid"
-      :description="subfolderValid ? $options.i18n.subfolderDescription : ''"
-    >
-      <div>
-        <label for="subfolderId" class="gl-font-bold" data-testid="subfolderLabel">{{
-          $options.i18n.subfolderLabel
-        }}</label>
-        <label class="gl-font-normal" data-testid="subfolderLabelOptional">{{
-          $options.i18n.optionalText
-        }}</label>
-        <gl-icon id="toolTipSubfolderId" v-gl-tooltip name="information-o" tabindex="0" />
-        <gl-tooltip target="toolTipSubfolderId">
-          {{ $options.i18n.subfolderTooltip }}
-        </gl-tooltip>
-        <gl-form-input-group label-class="!gl-m-0 !gl-p-0">
-          <gl-form-input
-            id="subfolderId"
-            v-model="subfolder"
-            data-testid="subfolderId"
-            autocomplete="off"
-            class="gl-mb-5"
-            :placeholder="$options.i18n.subfolderPlaceholder"
-            @input="changeSubfolder"
-          />
-        </gl-form-input-group>
-      </div>
-    </gl-form-group>
     <upload-dropzone
       :valid-file-mimetypes="$options.validFileMimetypes"
       :upload-multiple-message="$options.i18n.uploadMessage"
@@ -271,37 +239,89 @@ export default {
       @change="changeFile"
     >
       <div v-if="uploads.length">
+        <div class="row py-2 gl-border-b gl-font-bold">
+          <div class="col-md-4">{{ $options.i18n.fileNameHeader }}</div>
+          <div class="col-md-3">
+            {{ $options.i18n.subfolderHeader
+            }}<span class="gl-font-normal"> {{ $options.i18n.optionalText }}</span>
+          </div>
+          <div class="col-md-5">
+            <div class="row">
+              <div class="col-md-6">{{ $options.i18n.progressHeader }}</div>
+              <div class="col-md-3 text-right">
+                {{ $options.i18n.sizeHeader }}
+                <gl-icon
+                  id="sizeFormatTooltip"
+                  v-gl-tooltip
+                  name="information-o"
+                  tabindex="0"
+                  class="gl-ml-2"
+                />
+                <gl-tooltip target="sizeFormatTooltip">
+                  {{ $options.i18n.sizeFormatTooltip }}
+                </gl-tooltip>
+              </div>
+              <div class="col-md-3 text-right">{{ $options.i18n.statusHeader }}</div>
+            </div>
+          </div>
+        </div>
         <div v-for="(upload, index) in uploads" :key="index" class="py-3 gl-border-b">
-          <div class="row">
-            <div :data-testid="`file-name-${index}`" class="col-md-4">{{ upload.fullPath }}</div>
-            <gl-progress-bar
-              :data-testid="`progress-${index}`"
-              :value="upload.progressPercentage()"
-              class="col-md-4 mt-3 px-0"
-            />
-            <div
-              v-if="upload.loading()"
-              :data-testid="`formatted-progress-${index}`"
-              class="col-md-2 text-right"
-            >
-              {{ upload.formattedProgressLoaded() }}
+          <div class="row align-items-center">
+            <div :data-testid="`file-name-${index}`" class="col-md-4 d-flex align-items-center">
+              {{ upload.file.name }}
             </div>
-            <div v-else :data-testid="`formatted-file-size-${index}`" class="col-md-2 text-right">
-              {{ upload.formattedFileSize }}
+            <div class="col-md-3 pl-0">
+              <gl-form-input
+                :id="`subfolder-${index}`"
+                v-model="upload.subfolder"
+                :data-testid="`subfolder-${index}`"
+                :state="upload.subfolderValid()"
+                :disabled="states[index] !== STATUS.CREATING"
+                autocomplete="off"
+                class="mb-0"
+                :placeholder="$options.i18n.subfolderPlaceholder"
+                @input="(val) => changeFileSubfolder(index, val)"
+              />
+              <div v-if="!upload.subfolderValid()" class="invalid-feedback d-block mt-1 mb-0">
+                {{ $options.i18n.subfolderInvalid }}
+              </div>
             </div>
-            <div class="col-md-2 text-right">
-              <gl-button
-                v-if="upload.isCancelable()"
-                :data-testid="`cancel-button-${index}`"
-                category="secondary"
-                variant="danger"
-                class="mb-2"
-                @click="upload.cancelUpload"
-                >{{ $options.i18n.cancelButtonText }}
-              </gl-button>
-              <gl-icon v-if="upload.succeeded()" name="status_success" variant="success" />
-              <gl-icon v-if="upload.failed()" name="status_failed" variant="danger" />
-              <gl-icon v-if="upload.canceled()" name="status_canceled" variant="warning" />
+            <div class="col-md-5">
+              <div class="row align-items-center">
+                <gl-progress-bar
+                  :data-testid="`progress-${index}`"
+                  :value="upload.progressPercentage()"
+                  class="col-md-6 px-0 mb-0"
+                />
+                <div
+                  v-if="upload.loading()"
+                  :data-testid="`formatted-progress-${index}`"
+                  class="col-md-3 text-right"
+                >
+                  {{ upload.formattedProgressLoaded() }}
+                </div>
+                <div
+                  v-else
+                  :data-testid="`formatted-file-size-${index}`"
+                  class="col-md-3 text-right"
+                >
+                  {{ upload.formattedFileSize }}
+                </div>
+                <div class="col-md-3 text-right">
+                  <gl-button
+                    v-if="upload.isCancelable()"
+                    :data-testid="`cancel-button-${index}`"
+                    category="secondary"
+                    variant="danger"
+                    class="m-0"
+                    @click="upload.cancelUpload"
+                    >{{ $options.i18n.cancelButtonText }}
+                  </gl-button>
+                  <gl-icon v-if="upload.succeeded()" name="status_success" variant="success" />
+                  <gl-icon v-if="upload.failed()" name="status_failed" variant="danger" />
+                  <gl-icon v-if="upload.canceled()" name="status_canceled" variant="warning" />
+                </div>
+              </div>
             </div>
           </div>
           <p v-if="errors[index]" :data-testid="`fb-${index}`" class="row m-0 p-0 gl-text-subtle">

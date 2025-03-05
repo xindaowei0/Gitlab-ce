@@ -29,10 +29,7 @@ describe('ImportArtifactZone', () => {
   const zone = () => wrapper.findComponent(UploadDropzone);
   const progressBar = (ix = 0) => wrapper.findByTestId(`progress-${ix}`);
   const uploadFeedback = (ix = 0) => wrapper.findByTestId(`fb-${ix}`);
-  const subfolderInput = () => wrapper.findByTestId('subfolderId');
-  const subfolderLabel = () => wrapper.findByTestId('subfolderLabel');
-  const subfolderLabelOptional = () => wrapper.findByTestId('subfolderLabelOptional');
-  const subfolderGroup = () => wrapper.findByTestId('subfolderGroup');
+  const subfolderInput = (ix = 0) => wrapper.findByTestId(`subfolder-${ix}`);
   const alert = () => wrapper.findComponent(GlAlert);
   const cancelButton = (ix = 0) => wrapper.findByTestId(`cancel-button-${ix}`);
   const clearButton = () => wrapper.findByTestId(`clear-button`);
@@ -144,11 +141,12 @@ describe('ImportArtifactZone', () => {
     });
   });
 
-  describe('Subfolder path', () => {
+  describe('Per-file subfolder inputs', () => {
     beforeEach(() => {
       wrapper = shallowMountExtended(ImportArtifactZone, {
         propsData: {
           ...initialProps,
+          submitOnSelect: false,
         },
         provide,
         stubs: {
@@ -157,84 +155,126 @@ describe('ImportArtifactZone', () => {
       });
     });
 
-    it('displays the subfolder input', () => {
-      expect(subfolderInput().exists()).toBe(true);
+    it('displays a subfolder input for each file', async () => {
+      await emulateFileDrop();
+
+      expect(subfolderInput(0).exists()).toBe(true);
+      expect(subfolderInput(1).exists()).toBe(true);
     });
 
-    it('displays the subfolder label', () => {
-      expect(subfolderLabel().text()).toBe('Subfolder');
+    it('displays the subfolder placeholder', async () => {
+      await emulateFileDrop();
+
+      expect(subfolderInput(0).attributes('placeholder')).toBe('folder name');
     });
 
-    it('displays the subfolder as optional', () => {
-      expect(subfolderLabelOptional().text()).toBe('(Optional)');
-    });
+    it('allows different subfolders for each file', async () => {
+      await emulateFileDrop();
 
-    it('displays the subfolder description initial state', async () => {
-      await subfolderInput().vm.$emit('input', 'subfolder');
+      await subfolderInput(0).vm.$emit('input', 'folder1');
+      await subfolderInput(1).vm.$emit('input', 'folder2');
       await nextTick();
 
-      expect(subfolderGroup().attributes('description')).toBe(
-        'Enter a subfolder name to organize your artifacts.',
-      );
-      expect(subfolderGroup().attributes('state')).toBe('true');
+      expect(wrapper.vm.uploads[0].subfolder).toBe('folder1');
+      expect(wrapper.vm.uploads[1].subfolder).toBe('folder2');
     });
 
     it.each(['sub folder', 'subfolder ', ' subfolder', ' sub folder', '   subfolder '])(
-      'displays the subfolder invalid instead of description',
+      'validates subfolder input correctly - rejects spaces',
       async (subfolder) => {
-        await subfolderInput().vm.$emit('input', subfolder);
+        await emulateFileDrop();
+        await subfolderInput(0).vm.$emit('input', subfolder);
         await nextTick();
 
-        expect(subfolderInput().attributes('value')).toBe(subfolder);
-        expect(subfolderGroup().attributes('description')).toBe('');
-        expect(subfolderGroup().attributes('invalid-feedback')).toBe(
-          'Subfolder cannot contain spaces',
-        );
-        expect(subfolderGroup().attributes('state')).toBe(undefined);
+        expect(wrapper.vm.uploads[0].subfolder).toBe(subfolder);
+        expect(wrapper.vm.uploads[0].subfolderValid()).toBe(false);
       },
     );
 
     it.each(['subfolder', 'subfolder/sub2', 'subfolder/', 'sub_folder'])(
-      'displays the subfolder in a valid state',
+      'validates subfolder input correctly - accepts valid values',
       async (subfolder) => {
-        await subfolderInput().vm.$emit('input', subfolder);
+        await emulateFileDrop();
+        await subfolderInput(0).vm.$emit('input', subfolder);
         await nextTick();
 
-        expect(subfolderInput().attributes('value')).toBe(subfolder);
-        expect(subfolderGroup().attributes('description')).toBe(
-          'Enter a subfolder name to organize your artifacts.',
-        );
-        expect(subfolderGroup().attributes('state')).toBe('true');
+        expect(wrapper.vm.uploads[0].subfolder).toBe(subfolder);
+        expect(wrapper.vm.uploads[0].subfolderValid()).toBe(true);
       },
     );
 
-    it('displays the placeholder in the subfolder input', () => {
-      expect(subfolderInput().attributes('placeholder')).toBe('folder name');
-    });
-
-    it('displays the formatted file name', async () => {
-      await subfolderInput().vm.$emit('input', 'action');
+    it('updates state when upload starts', async () => {
       await emulateFileDrop();
 
-      expect(fileNameDiv().text()).toBe('action/file.txt');
+      const { CREATING } = wrapper.vm.STATUS;
+      const { SUCCEEDED } = wrapper.vm.STATUS;
+
+      expect(wrapper.vm.states[0]).toBe(CREATING);
+
+      wrapper.vm.uploadArtifact(initialProps.path);
+      await nextTick();
+
+      expect(wrapper.vm.states[0]).toBe(SUCCEEDED);
     });
 
-    it('submits the request with a path', async () => {
-      await subfolderInput().vm.$emit('input', 'action');
+    it('submits the request with the correct subfolder', async () => {
       await emulateFileDrop();
+
+      wrapper.vm.uploads[0].subfolder = 'folder1';
+      await nextTick();
+
+      wrapper.vm.uploadArtifact(initialProps.path);
       await waitForPromises();
 
-      expect(uploadModel).toHaveBeenCalledWith({
-        file: {
-          name: 'file.txt',
-          size: 1024,
+      expect(uploadModel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          file,
+          subfolder: 'folder1',
+        }),
+      );
+    });
+
+    it('uses separate subfolders for different files', async () => {
+      await emulateFileDrop();
+
+      wrapper.vm.uploads[0].subfolder = 'folder1';
+      wrapper.vm.uploads[1].subfolder = 'folder2';
+      await nextTick();
+
+      wrapper.vm.uploadArtifact(initialProps.path);
+      await waitForPromises();
+
+      const { calls } = uploadModel.mock;
+      expect(calls[0][0].subfolder).toBe('folder1');
+      expect(calls[1][0].subfolder).toBe('folder2');
+    });
+  });
+
+  describe('Table Headers', () => {
+    beforeEach(() => {
+      wrapper = shallowMountExtended(ImportArtifactZone, {
+        propsData: {
+          ...initialProps,
         },
-        importPath: 'some/path',
-        subfolder: 'action',
-        maxAllowedFileSize: 99999,
-        onUploadProgress: expect.any(Function),
-        cancelToken: expect.any(Object),
+        provide,
       });
+    });
+
+    it('displays table headers when files are present', async () => {
+      await emulateFileDrop();
+
+      const headers = wrapper.findAll('.gl-font-bold.py-2');
+      expect(headers.exists()).toBe(true);
+
+      const headerText = headers.wrappers.map((w) => w.text());
+      expect(headerText.join(' ')).toContain('File Name');
+      expect(headerText.join(' ')).toContain('Subfolder');
+      expect(headerText.join(' ')).toContain('Progress');
+    });
+
+    it('does not display table headers when no files are present', () => {
+      const headers = wrapper.findAll('.gl-font-bold.py-2');
+      expect(headers.exists()).toBe(false);
     });
   });
 

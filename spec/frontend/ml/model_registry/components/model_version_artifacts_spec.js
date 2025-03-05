@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ModelVersionArtifacts from '~/ml/model_registry/components/model_version_artifacts.vue';
@@ -45,6 +45,8 @@ const createWrapper = (modelVersion = modelVersionWithCandidate, props = {}, pro
 const findPackageFiles = () => wrapper.findComponent(PackageFiles);
 const findImportArtifactZone = () => wrapper.findComponent(ImportArtifactZone);
 const artifactLabel = () => wrapper.findByTestId('uploadHeader');
+const findUploadButton = () => wrapper.findByTestId('upload-button');
+const findClearButton = () => wrapper.findByTestId('clear-button');
 
 describe('ml/model_registry/components/model_version_detail.vue', () => {
   describe('base behaviour', () => {
@@ -63,12 +65,41 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
     it('renders import artifact zone', () => {
       expect(findImportArtifactZone().props()).toEqual({
         path: 'path/to/import',
-        submitOnSelect: true,
+        submitOnSelect: false,
       });
     });
 
     it('renders artifact label', () => {
       expect(artifactLabel().text()).toContain('Upload artifacts');
+    });
+
+    it('renders upload and cancel buttons', () => {
+      expect(findUploadButton().text()).toBe('Upload');
+      expect(findClearButton().text()).toBe('Cancel');
+    });
+  });
+
+  describe('button actions', () => {
+    beforeEach(() => {
+      createWrapper();
+
+      // Mock the ImportArtifactZone methods
+      findImportArtifactZone().vm.uploadArtifact = jest.fn();
+      findImportArtifactZone().vm.reset = jest.fn();
+    });
+
+    it('triggers upload when upload button is clicked', async () => {
+      findUploadButton().vm.$emit('click');
+      await nextTick();
+
+      expect(findImportArtifactZone().vm.uploadArtifact).toHaveBeenCalledWith('path/to/import');
+    });
+
+    it('clears uploads when cancel button is clicked', async () => {
+      findClearButton().vm.$emit('click');
+      await nextTick();
+
+      expect(findImportArtifactZone().vm.reset).toHaveBeenCalled();
     });
   });
 
