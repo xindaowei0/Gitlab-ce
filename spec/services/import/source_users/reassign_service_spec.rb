@@ -3,13 +3,19 @@
 require 'spec_helper'
 
 RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importers do
-  let(:import_source_user) { create(:import_source_user) }
-  let(:user) { import_source_user.namespace.owner }
+  let(:user) { create(:user) }
+  let(:group) { create(:group) }
+  let(:import_source_user) { create(:import_source_user, namespace: group) }
+  let(:root_namespace) { group.root_ancestor }
   let(:current_user) { user }
   let(:assignee_user) { create(:user) }
   let(:service) { described_class.new(import_source_user, assignee_user, current_user: current_user) }
 
   describe '#execute' do
+    before do
+      group.add_owner(user)
+    end
+
     context 'when reassignment is successful' do
       it 'returns success' do
         expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
@@ -40,6 +46,52 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
 
       it_behaves_like 'an error response', 'no permissions',
         error: 'You have insufficient permissions to update the import source user'
+    end
+
+    context 'when top level group has SAML SSO configured' do
+      before do
+        allow(root_namespace).to receive_message_chain(:saml_provider, :enforced_sso?).and_return(true)
+      end
+
+      context 'when current user has linked saml and active scim identities' do
+        before do
+          allow(service).to receive(:linked_saml_identity?).and_return(true)
+          allow(service).to receive(:active_scim_identity?).and_return(true)
+        end
+
+        it 'returns success' do
+          expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
+
+          result = service.execute
+
+          expect(result).to be_success
+          expect(result.payload.reload).to eq(import_source_user)
+          expect(result.payload.reassign_to_user).to eq(assignee_user)
+          expect(result.payload.reassigned_by_user).to eq(current_user)
+          expect(result.payload.awaiting_approval?).to eq(true)
+        end
+      end
+
+      context 'when assignee user does not have linked saml identity' do
+        before do
+          allow(service).to receive(:linked_saml_identity?).and_return(false)
+        end
+
+        it_behaves_like 'an error response', 'invalid_assignee',
+          error: 'You can only assign users with a linked SAML identity. ' \
+            'Please ensure the user has signed into GitLab through your SAML SSO provider.'
+      end
+
+      context 'when current user does not have active scim identity' do
+        before do
+          allow(service).to receive(:linked_saml_identity?).and_return(true)
+          allow(service).to receive(:active_scim_identity?).and_return(false)
+        end
+
+        it_behaves_like 'an error response', 'invalid_assignee',
+          error: 'You can only assign users with an active SCIM identity. ' \
+            'Please ensure the user has an active SCIM identity for this group.'
+      end
     end
 
     context 'when import source user does not have an reassignable status' do

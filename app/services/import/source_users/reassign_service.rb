@@ -7,10 +7,17 @@ module Import
         @import_source_user = import_source_user
         @current_user = current_user
         @assignee_user = assignee_user
+        @root_namespace = import_source_user.namespace.root_ancestor
       end
 
       def execute
         return error_invalid_permissions unless current_user.can?(:admin_import_source_user, import_source_user)
+
+        if root_namespace.saml_provider&.enforced_sso?
+          return error_saml_not_linked unless linked_saml_identity?
+          return error_scim_identity_inactive unless active_scim_identity?
+        end
+
         return error_invalid_assignee unless valid_assignee?(assignee_user)
 
         invalid_status = false
@@ -37,12 +44,50 @@ module Import
 
       private
 
-      attr_reader :assignee_user
+      attr_reader :assignee_user, :root_namespace
 
       def reassign_user
         import_source_user.reassign_to_user = assignee_user
         import_source_user.reassigned_by_user = current_user
         import_source_user.reassign
+      end
+
+      def error_saml_not_linked
+        ServiceResponse.error(
+          message: saml_not_linked_message,
+          reason: :invalid_assignee,
+          payload: import_source_user
+        )
+      end
+
+      def saml_not_linked_message
+        s_('UserMapping|You can only assign users with a linked SAML identity. ' \
+          'Please ensure the user has signed into GitLab through your SAML SSO provider.')
+      end
+
+      def linked_saml_identity?
+        saml_provider = root_namespace.saml_provider
+        false unless assignee_user.identities.find_by( # rubocop:disable CodeReuse/ActiveRecord -- we need to find linked saml identites
+          provider: 'saml',
+          saml_provider_id: saml_provider.id
+        )
+      end
+
+      def error_scim_identity_inactive
+        ServiceResponse.error(
+          message: scim_identity_inactive_message,
+          reason: :invalid_assignee,
+          payload: import_source_user
+        )
+      end
+
+      def scim_identity_inactive_message
+        s_('UserMapping|You can only assign users with an active SCIM identity. ' \
+          'Please ensure the user has an active SCIM identity for this group.')
+      end
+
+      def active_scim_identity?
+        false unless ScimIdentity.find_by(user_id: assignee_user.id, group_id: root_namespace.id) # rubocop:disable CodeReuse/ActiveRecord -- we need to find an active scim identity
       end
 
       def error_invalid_assignee
