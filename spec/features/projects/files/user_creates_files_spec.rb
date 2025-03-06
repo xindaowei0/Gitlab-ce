@@ -33,7 +33,7 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         click_link('New file')
 
         expect(page).to have_content('New file')
-        expect(page).to have_button('Commit changes')
+        expect(page).to have_button('Commit changes…')
       end
     end
 
@@ -50,7 +50,7 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         expect(page).to have_selector('.file-editor')
         expect(page).to have_content(fork_message)
         expect(page).to have_content('New file')
-        expect(page).to have_button('Commit changes')
+        expect(page).to have_button('Commit changes…')
       end
     end
   end
@@ -82,9 +82,9 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
 
         find('.monaco-editor textarea').send_keys.native.send_keys options[:file_content] || 'Some content'
 
-        click_button 'Commit changes'
+        click_button 'Commit changes…'
         within_testid('commit-change-modal') do
-          click_button 'Commit changes'
+          click_button 'Commit changes…'
         end
       end
 
@@ -107,10 +107,10 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         editor_set_value(file_content)
         fill_in(:file_name, with: file_name)
 
-        click_button('Commit changes')
+        click_button('Commit changes…')
         fill_in(:commit_message, with: 'New commit message', visible: true)
         within_testid('commit-change-modal') do
-          click_button 'Commit changes'
+          click_button 'Commit changes…'
         end
 
         new_file_path = project_blob_path(project, "master/#{file_name}")
@@ -126,10 +126,10 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         editor_set_value('Sample\n\n\n')
         fill_in(:file_name, with: file_name)
 
-        click_button('Commit changes')
+        click_button('Commit changes…')
         fill_in(:commit_message, with: 'New commit message', visible: true)
         within_testid('commit-change-modal') do
-          click_button 'Commit changes'
+          click_button 'Commit changes…'
         end
 
         new_file_path = project_blob_path(project, "master/#{file_name}")
@@ -148,10 +148,10 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
 
         editor_set_value(file_content)
 
-        click_button('Commit changes')
+        click_button('Commit changes…')
         fill_in(:commit_message, with: 'New commit message', visible: true)
         within_testid('commit-change-modal') do
-          click_button 'Commit changes'
+          click_button 'Commit changes…'
         end
 
         expect(page).to have_current_path(project_blob_path(project, 'master/foo/bar/baz.txt'), ignore_query: true)
@@ -168,13 +168,13 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
           editor_set_value(file_content)
           fill_in(:file_name, with: file_name)
 
-          click_button('Commit changes')
+          click_button('Commit changes…')
           fill_in(:commit_message, with: 'New commit message', visible: true)
           choose(option: true)
           fill_in(:branch_name, with: branch_name, visible: true)
           find_field('Create a merge request for this change').uncheck
           within_testid('commit-change-modal') do
-            click_button 'Commit changes'
+            click_button 'Commit changes…'
           end
 
           new_file_path = project_blob_path(project, "#{branch_name}/#{file_name}")
@@ -194,12 +194,12 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
           editor_set_value(file_content)
           fill_in(:file_name, with: file_name)
 
-          click_button('Commit changes')
+          click_button('Commit changes…')
           fill_in(:commit_message, with: 'New commit message', visible: true)
           choose(option: true)
           fill_in(:branch_name, with: branch_name, visible: true)
           within_testid('commit-change-modal') do
-            click_button 'Commit changes'
+            click_button 'Commit changes…'
           end
 
           expect(page).to have_current_path(project_new_merge_request_path(project), ignore_query: true)
@@ -230,12 +230,12 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         editor_set_value(file_content)
         fill_in(:file_name, with: file_name)
 
-        click_button('Commit changes')
+        click_button('Commit changes…')
         expect(page).to have_content(message)
 
         fill_in(:commit_message, with: 'New commit message', visible: true)
         within_testid('commit-change-modal') do
-          click_button 'Commit changes'
+          click_button 'Commit changes…'
         end
 
         fork = user.fork_of(project2.reload)

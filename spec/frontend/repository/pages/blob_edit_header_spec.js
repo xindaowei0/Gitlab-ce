@@ -81,7 +81,7 @@ describe('BlobEditHeader', () => {
       const buttons = findButtons();
       expect(buttons).toHaveLength(2);
       expect(buttons.at(0).text()).toBe('Cancel');
-      expect(buttons.at(1).text()).toBe('Commit changes');
+      expect(buttons.at(1).text()).toBe('Commit changes…');
     });
 
     it('opens commit changes modal with correct props', async () => {
@@ -163,7 +163,7 @@ describe('BlobEditHeader', () => {
       const buttons = findButtons();
       expect(buttons).toHaveLength(2);
       expect(buttons.at(0).text()).toBe('Cancel');
-      expect(buttons.at(1).text()).toBe('Commit changes');
+      expect(buttons.at(1).text()).toBe('Commit changes…');
     });
 
     it('opens commit changes modal with correct props', async () => {

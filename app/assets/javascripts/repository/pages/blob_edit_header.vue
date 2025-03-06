@@ -119,7 +119,7 @@ export default {
   },
   i18n: {
     cancelButtonText: __('Cancel'),
-    commitButtonText: __('Commit changes'),
+    commitButtonText: __('Commit changes…'),
     confirmationMessage: __('Leave edit mode? All unsaved changes will be lost.'),
   },
 };

@@ -36,7 +36,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
 
       return unless commit_changes
 
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         click_button('Commit changes')
@@ -205,7 +205,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
         it 'shows blob editor with same branch' do
           expect(page).to have_current_path(project_edit_blob_path(project, tree_join(branch, file_path)))
 
-          click_button('Commit changes')
+          click_button('Commit changes…')
 
           expect(page).to have_selector('code', text: branch)
         end
@@ -216,7 +216,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
           freeze_time do
             visit project_edit_blob_path(project, tree_join(protected_branch, file_path))
 
-            click_button('Commit changes')
+            click_button('Commit changes…')
 
             epoch = Time.zone.now.strftime('%s%L').last(5)
             expect(page).to have_checked_field _('Create a merge request for this change')
@@ -238,7 +238,7 @@ RSpec.describe 'Editing file blob', :js, feature_category: :source_code_manageme
       it 'shows blob editor with same branch' do
         expect(page).to have_current_path(project_edit_blob_path(project, tree_join(branch, file_path)))
 
-        click_button('Commit changes')
+        click_button('Commit changes…')
 
         expect(page).to have_selector('code', text: branch)
       end

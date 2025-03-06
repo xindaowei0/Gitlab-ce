@@ -26,7 +26,7 @@ RSpec.describe 'Projects > Files > User wants to edit a file', :js, feature_cate
     it 'file has been updated since the user opened the edit page' do
       Files::UpdateService.new(project, user, commit_params).execute
 
-      click_button 'Commit changes'
+      click_button 'Commit changes…'
 
       within_testid('commit-change-modal') do
         click_button('Commit changes')
@@ -54,7 +54,7 @@ RSpec.describe 'Projects > Files > User wants to edit a file', :js, feature_cate
         end
 
         it 'renders an error message' do
-          click_button 'Commit changes'
+          click_button 'Commit changes…'
 
           within_testid('commit-change-modal') do
             click_button('Commit changes')

@@ -14491,6 +14491,9 @@ msgstr ""
 msgid "Commit changes"
 msgstr ""
 
+msgid "Commit changes…"
+msgstr ""
+
 msgid "Commit deleted"
 msgstr ""
 

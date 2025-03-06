@@ -86,7 +86,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         fill_in(:commit_message, with: 'New commit message', visible: true)
@@ -106,7 +106,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         fill_in(:commit_message, with: 'New commit message', visible: true)
@@ -130,7 +130,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         fill_in(:commit_message, with: 'New commit message', visible: true)
@@ -224,7 +224,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       find('.file-editor', match: :first)
 
       editor_set_value('*.rbca')
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         fill_in(:commit_message, with: 'New commit message', visible: true)
@@ -255,7 +255,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
         expect(page).not_to have_link('Fork')
 
         editor_set_value('*.rbca')
-        click_button('Commit changes')
+        click_button('Commit changes…')
 
         within_testid('commit-change-modal') do
           fill_in(:commit_message, with: 'Another commit', visible: true)
@@ -303,7 +303,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
 
       find('.file-editor', match: :first)
 
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         fill_in(:commit_message, with: 'New commit message', visible: true)
@@ -321,7 +321,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
 
       find('.file-editor', match: :first)
 
-      click_button('Commit changes')
+      click_button('Commit changes…')
 
       within_testid('commit-change-modal') do
         fill_in(:commit_message, with: 'New commit message', visible: true)
