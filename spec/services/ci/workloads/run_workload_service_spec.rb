@@ -19,9 +19,13 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
     }
   end
 
+  let(:create_branch) { false }
+
   describe '#execute' do
     subject(:execute) do
-      described_class.new(project: project, current_user: user, source: source, workload: workload).execute
+      described_class
+        .new(project: project, current_user: user, source: source, workload: workload, create_branch: create_branch)
+        .execute
     end
 
     context 'when pipeline creation is success' do
@@ -53,6 +57,17 @@ RSpec.describe Ci::Workloads::RunWorkloadService, feature_category: :continuous_
         expect(build.variables.map(&:key)).not_to include('A_PROJECT_VARIABLE')
         expect(build.variables.map(&:key)).not_to include('A_GROUP_VARIABLE')
         expect(build.variables.map(&:key)).not_to include('A_INSTANCE_VARIABLE')
+      end
+
+      context 'when create_branch: true' do
+        let(:create_branch) { true }
+
+        it 'creates a new branch and runs the pipeline for that branch' do
+          expect(execute).to be_success
+
+          pipeline = execute.payload
+          expect(pipeline.ref).to match(%r{workloads/\w+})
+        end
       end
     end
 
