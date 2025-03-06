@@ -559,7 +559,7 @@ function run_with_custom_exit_code() {
   echo "new_exit_code=$new_exit_code"
   set -e
 
-  exit "$new_exit_code"
+  return "$new_exit_code"
 }
 
 function find_custom_exit_code() {

@@ -30,7 +30,7 @@ setup-test-env:
         strip_executable_binaries "${TMP_TEST_FOLDER}"
       }
 
-      run_with_custom_exit_code setup_test_env
+      run_with_custom_exit_code setup_test_env || exit $?
   artifacts:
     expire_in: 7d
     paths:

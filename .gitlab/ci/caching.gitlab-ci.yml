@@ -19,7 +19,7 @@ cache-workhorse:
         run_timed_command "upload_gitlab_workhorse_package"
       }
 
-      run_with_custom_exit_code cache_workhorse
+      run_with_custom_exit_code cache_workhorse || exit $?
 
   artifacts:
     expire_in: 7d
@@ -50,7 +50,7 @@ cache-workhorse:
         run_timed_command "upload_gitlab_assets_package"
       }
 
-      run_with_custom_exit_code cache_assets
+      run_with_custom_exit_code cache_assets || exit $?
 
 cache-assets:test:
   extends: .cache-assets-base

@@ -44,7 +44,7 @@
         echo -n "${GITLAB_ASSETS_HASH}" > "cached-assets-hash.txt"
       }
 
-      run_with_custom_exit_code compile_assets
+      run_with_custom_exit_code compile_assets || exit $?
 
 .update-cache-base:
   after_script:
@@ -140,7 +140,7 @@ retrieve-frontend-fixtures:
         fi
       }
 
-      run_with_custom_exit_code retrieve_frontend_fixtures
+      run_with_custom_exit_code retrieve_frontend_fixtures || exit $?
 
   artifacts:
     expire_in: 30 days
@@ -223,7 +223,7 @@ upload-frontend-fixtures:
         run_timed_command "upload_fixtures_package"
       }
 
-      run_with_custom_exit_code upload_frontend_fixtures
+      run_with_custom_exit_code upload_frontend_fixtures || exit $?
 
 graphql-schema-dump:
   variables:

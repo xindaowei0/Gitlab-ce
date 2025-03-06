@@ -47,7 +47,7 @@ rails-production-server-boot-puma-example:
         kill $(jobs -p)
       }
 
-      run_with_custom_exit_code test_puma_config_example
+      run_with_custom_exit_code test_puma_config_example || exit $?
 
 # Test the puma configuration present in
 # https://gitlab.com/gitlab-org/build/CNG/-/raw/master/gitlab-webservice/configuration/puma.rb
@@ -67,7 +67,7 @@ rails-production-server-boot-puma-cng:
         kill $(jobs -p)
       }
 
-      run_with_custom_exit_code test_puma_config_cng
+      run_with_custom_exit_code test_puma_config_cng || exit $?
 
 ruby_syntax:
   extends:
