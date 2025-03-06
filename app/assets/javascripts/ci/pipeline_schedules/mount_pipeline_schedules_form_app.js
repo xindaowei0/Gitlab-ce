@@ -17,7 +17,7 @@ export default (selector, editing = false) => {
   }
 
   const {
-    fullPath,
+    projectPath,
     dailyLimit,
     timezoneData,
     projectId,
@@ -32,7 +32,7 @@ export default (selector, editing = false) => {
     name: 'PipelineSchedulesFormRoot',
     apolloProvider,
     provide: {
-      fullPath,
+      projectPath,
       projectId,
       defaultBranch,
       dailyLimit: dailyLimit ?? '',

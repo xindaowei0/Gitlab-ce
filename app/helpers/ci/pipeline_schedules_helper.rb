@@ -4,7 +4,7 @@ module Ci
   module PipelineSchedulesHelper
     def js_pipeline_schedules_form_data(project, schedule)
       {
-        full_path: project.full_path,
+        project_path: project.full_path,
         daily_limit: schedule.daily_limit,
         timezone_data: timezone_data.to_json,
         project_id: project.id,

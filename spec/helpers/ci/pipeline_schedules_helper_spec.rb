@@ -43,7 +43,7 @@ RSpec.describe Ci::PipelineSchedulesHelper, feature_category: :continuous_integr
 
     it 'returns pipeline schedule form data' do
       expect(helper.js_pipeline_schedules_form_data(project, pipeline_schedule)).to include({
-        full_path: project.full_path,
+        project_path: project.full_path,
         daily_limit: nil,
         project_id: project.id,
         schedules_path: pipeline_schedules_path(project),
