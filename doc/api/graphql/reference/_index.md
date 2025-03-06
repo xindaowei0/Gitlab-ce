@@ -23981,7 +23981,7 @@ Represents a custom field select option.
 
 ### `CustomizableDashboard`
 
-Represents a product analytics dashboard.
+Represents a customizable dashboard.
 
 #### Fields
 
@@ -24000,7 +24000,7 @@ Represents a product analytics dashboard.
 
 ### `CustomizableDashboardPanel`
 
-Represents a product analytics dashboard panel.
+Represents a customizable dashboard panel.
 
 #### Fields
 
@@ -24013,7 +24013,7 @@ Represents a product analytics dashboard panel.
 
 ### `CustomizableDashboardVisualization`
 
-Represents a product analytics dashboard visualization.
+Represents a customizable dashboard visualization.
 
 #### Fields
 
@@ -43451,6 +43451,8 @@ State of a Sentry error.
 | <a id="servicetypegithub_service"></a>`GITHUB_SERVICE` | GithubService type. |
 | <a id="servicetypegitlab_slack_application_service"></a>`GITLAB_SLACK_APPLICATION_SERVICE` | GitlabSlackApplicationService type. |
 | <a id="servicetypegit_guardian_service"></a>`GIT_GUARDIAN_SERVICE` | GitGuardianService type. |
+| <a id="servicetypegoogle_cloud_platform_artifact_registry_service"></a>`GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTRY_SERVICE` | GoogleCloudPlatformArtifactRegistryService type. |
+| <a id="servicetypegoogle_cloud_platform_workload_identity_federation_service"></a>`GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTITY_FEDERATION_SERVICE` | GoogleCloudPlatformWorkloadIdentityFederationService type. |
 | <a id="servicetypegoogle_play_service"></a>`GOOGLE_PLAY_SERVICE` | GooglePlayService type. |
 | <a id="servicetypehangouts_chat_service"></a>`HANGOUTS_CHAT_SERVICE` | HangoutsChatService type. |
 | <a id="servicetypeharbor_service"></a>`HARBOR_SERVICE` | HarborService type. |

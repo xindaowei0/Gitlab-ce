@@ -120,6 +120,11 @@ domains:
     feature_categories:
       - team_planning
 
+  CustomizableDashboards:
+    description: Dashboard framework for built-in and customer dashboards
+    feature_categories:
+      - custom_dashboards_foundation
+
   DependencyProxy:
     description: Dependency Proxy for container images.
     feature_categories:
