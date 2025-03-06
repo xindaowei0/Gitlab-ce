@@ -118,7 +118,7 @@
     @apply gl-heading-1-fixed gl-mt-7 gl-pb-2 gl-border-b;
   }
 
-  h2 {
+  h2:not(:where(.crud-header) h2) {
     @apply gl-heading-2-fixed gl-mt-6 gl-pb-2 gl-border-b;
   }
 
@@ -523,7 +523,7 @@
   h5,
   h6 {
     $anchor-offset: 20px;
-    
+
     a.anchor {
       float: left;
       margin-left: calc(-1 * $anchor-offset);

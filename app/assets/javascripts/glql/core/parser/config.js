@@ -11,6 +11,8 @@ export const parseYAMLConfig = (frontmatter, defaults = {}) => {
 
   config.fields = uniq(parsedFields);
   config.display = config.display || 'list';
+  config.heading = config.heading || undefined;
+  config.icon = config.icon || undefined;
 
   return config;
 };

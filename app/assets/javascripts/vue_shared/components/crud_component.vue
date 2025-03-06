@@ -283,7 +283,7 @@ export default {
     </div>
 
     <footer
-      v-if="$scopedSlots.footer"
+      v-if="isContentVisible && $scopedSlots.footer"
       class="gl-border-t gl-rounded-b-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
       data-testid="crud-footer"
     >
