@@ -101,12 +101,12 @@ module Gitlab
           @execution_message[:duplicate] = message
         end
 
-        desc { _('Clone this issue') }
+        desc { _('Clone this item') }
         explanation do |project = quick_action_target.project.full_path|
-          _("Clones this issue, without comments, to %{project}.") % { project: project }
+          _("Clones this item, without comments, to %{project}.") % { project: project }
         end
-        params 'path/to/project [--with_notes]'
-        types Issue
+        params 'path/to/namespace [--with_notes]'
+        types Issue, WorkItem
         condition do
           quick_action_target.persisted? &&
             current_user.can?(:"clone_#{quick_action_target.to_ability_name}", quick_action_target)
@@ -117,20 +117,24 @@ module Gitlab
 
           # If we have more than 1 param, then the user supplied too many spaces, or mistyped `--with_notes`
           if params.size > 1
-            @execution_message[:clone] = _('Failed to clone this issue: wrong parameters.')
+            @execution_message[:clone] = _('Failed to clone this item: wrong parameters.')
             next
           end
 
-          target_project_path = params[0]
-          target_project = target_project_path.present? ? Project.find_by_full_path(target_project_path) : quick_action_target.project
+          target_container_path = params[0]
+          target_container = if quick_action_target.is_a?(WorkItem) && quick_action_target.work_item_type.epic?
+                               target_container_path.present? ? Group.find_by_full_path(target_container_path) : quick_action_target.namespace
+                             else
+                               target_container_path.present? ? Project.find_by_full_path(target_container_path) : quick_action_target.project
+                             end
 
-          if target_project.present?
-            @updates[:target_clone_project] = target_project
+          if target_container.present?
+            @updates[:target_clone_container] = target_container
             @updates[:clone_with_notes] = with_notes
 
-            message = _("Cloned this issue to %{path_to_project}.") % { path_to_project: target_project_path || quick_action_target.project.full_path }
+            message = _("Cloned this item to %{path_to_container}.") % { path_to_container: target_container_path || quick_action_target.namespace.full_path }
           else
-            message = _("Failed to clone this issue because target project doesn't exist.")
+            message = _("Failed to clone this item because target project doesn't exist.")
           end
 
           @execution_message[:clone] = message
