@@ -1,7 +1,7 @@
 ---
 stage: Foundations
 group: Global Search
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Advanced search development guidelines
 ---
 
@@ -232,7 +232,7 @@ All new indexes must have:
 1. Add a new [advanced search migration](search/advanced_search_migration_styleguide.md) to create the index
    by executing `scripts/elastic-migration` and following the instructions.
    The migration name must be in the format `Create<Name>Index`.
-1. Use the [`Search::Elastic::MigrationCreateIndexHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationcreateindexhelper)
+1. Use the [`Elastic::MigrationCreateIndex`](search/advanced_search_migration_styleguide.md#elasticmigrationcreateindex)
    helper and the `'migration creates a new index'` shared example for the specification file created.
 1. Add the target class to `Gitlab::Elastic::Helper::ES_SEPARATE_CLASSES`.
 1. To test the index creation, run `Elastic::MigrationWorker.new.perform` in a console and check that the index
@@ -1308,14 +1308,6 @@ is forwarded by all requests from Rails to Elasticsearch as the
 header which allows us to track any
 [tasks](https://www.elastic.co/guide/en/elasticsearch/reference/current/tasks.html)
 in the cluster back the request in GitLab.
-
-## Development tips
-
-- [Kibana](advanced_search/tips.md#kibana)
-- [Viewing index status](advanced_search/tips.md#viewing-index-status)
-- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
-- [Testing migrations](advanced_search/tips.md#testing-migrations)
-- [Index data](advanced_search/tips.md#index-data)
 
 ## Troubleshooting
 

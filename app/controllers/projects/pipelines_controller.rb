@@ -15,10 +15,6 @@ class Projects::PipelinesController < Projects::ApplicationController
     push_frontend_feature_flag(:ci_improved_project_pipeline_analytics, project)
   end
 
-  before_action only: [:new, :create, :manual_variables] do
-    push_frontend_feature_flag(:ci_inputs_for_pipelines, project)
-  end
-
   before_action :disable_query_limiting, only: [:create, :retry]
   before_action :pipeline, except: [:index, :new, :create, :charts]
   before_action :set_pipeline_path, only: [:show]
@@ -95,7 +91,7 @@ class Projects::PipelinesController < Projects::ApplicationController
   def create
     service_response = Ci::CreatePipelineService
       .new(project, current_user, create_params)
-      .execute(:web, ignore_skip_ci: true, save_on_errors: false, **create_execute_params)
+      .execute(:web, ignore_skip_ci: true, save_on_errors: false)
 
     @pipeline = service_response.payload
 
@@ -260,10 +256,6 @@ class Projects::PipelinesController < Projects::ApplicationController
 
   def create_params
     params.require(:pipeline).permit(:ref, variables_attributes: %i[key variable_type secret_value])
-  end
-
-  def create_execute_params
-    params.require(:pipeline).permit(inputs: {}).to_h.symbolize_keys
   end
 
   def ensure_pipeline

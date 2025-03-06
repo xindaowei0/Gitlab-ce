@@ -13,15 +13,14 @@ title: REST API
 
 {{< /details >}}
 
-Automate your workflows and build integrations with the GitLab REST API:
+The GitLab REST API provides programmatic access to read and modify GitLab resources
+by using standard HTTP methods and JSON data formats.
+The REST API offers tools to:
 
-- Create custom tools to manage your GitLab resources at scale without manual intervention.
-- Improve collaboration by integrating GitLab data directly into your applications.
-- Manage CI/CD processes across multiple projects with precision.
-- Control user access programmatically to maintain consistent permissions across your organization.
-
-The REST API uses standard HTTP methods and JSON data formats
-for compatibility with your existing tools and systems.
+- Create, update, and retrieve projects, groups, repositories, and other GitLab resources.
+- Integrate GitLab data and functionality into external applications.
+- Automate GitLab tasks and workflows.
+- Control user access and permissions.
 
 ## Make a REST API request
 
@@ -455,7 +454,7 @@ options:
 | [Project jobs](../jobs.md#list-project-jobs)                                   | `order_by=id`, `sort=desc` only                     | Authenticated users only. |
 | [Project audit events](../audit_events.md#retrieve-all-project-audit-events)   | `order_by=id`, `sort=desc` only                     | Authenticated users only. |
 | [Projects](../projects.md)                                                     | `order_by=id` only                                  | Authenticated and unauthenticated users. |
-| [Users](../users.md)                                                           | `order_by=id`, `order_by=name`, `order_by=username`, `order_by=created_at`, or `order_by=updated_at`. | Authenticated and unauthenticated users.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5. |
+| [Users](../users.md)                                                           | `order_by=id`, `order_by=name`, `order_by=username` | Authenticated and unauthenticated users.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5. |
 | [Registry Repository Tags](../container_registry.md)                           | `order_by=name`, `sort=asc`, or `sort=desc` only.   | Authenticated users only. |
 | [List repository tree](../repositories.md#list-repository-tree)                | N/A                                                 | Authenticated and unauthenticated users. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154897) in GitLab 17.1. |
 

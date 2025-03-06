@@ -111,7 +111,7 @@ upload:
 
 {{< alert type="note" >}}
 
-When requesting a package, GitLab considers only the most recent packages up to the configured limit (default is 1000 packages, configurable by administrators).
+When requesting a package, GitLab considers only the 1000 most recent packages created.
 For each package, only the most recent package file is returned.
 
 {{< /alert >}}

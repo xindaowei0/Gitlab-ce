@@ -130,6 +130,7 @@ class Group < Namespace
   has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_one :dependency_proxy_setting, class_name: 'DependencyProxy::GroupSetting'
+  has_one :vulnerability_namespace_statistics, class_name: 'Vulnerabilities::NamespaceStatistic', foreign_key: :namespace_id, inverse_of: :group
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
@@ -409,7 +410,7 @@ class Group < Namespace
     # the group owner and is a placeholder value for inheriting the value from the ApplicationSetting.
     def project_creation_levels_for_user(user)
       project_creation_allowed_on_levels = [
-        ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS,
+        ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
@@ -961,6 +962,10 @@ class Group < Namespace
     Timelog.in_group(self)
   end
 
+  def vulnerability_namespace_statistics
+    super || build_vulnerability_namespace_statistics
+  end
+
   def dependency_proxy_image_ttl_policy
     super || build_dependency_proxy_image_ttl_policy
   end
@@ -1002,11 +1007,6 @@ class Group < Namespace
 
   def work_items_alpha_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
-  end
-
-  def work_item_status_feature_available?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status, type: :wip) &&
-      licensed_feature_available?(:work_item_custom_status)
   end
 
   def continue_indented_text_feature_flag_enabled?

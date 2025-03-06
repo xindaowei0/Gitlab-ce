@@ -8,7 +8,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
-import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -73,9 +72,7 @@ describeSkipVue3(skipReason, () => {
   Vue.use(VueRouter);
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
-  const defaultCountsQueryHandler = jest
-    .fn()
-    .mockResolvedValue(groupWorkItemStateCountsQueryResponse);
+  const countsQueryHandler = jest.fn().mockResolvedValue(groupWorkItemStateCountsQueryResponse);
   const mutationHandler = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
 
   const findIssuableList = () => wrapper.findComponent(IssuableList);
@@ -83,12 +80,10 @@ describeSkipVue3(skipReason, () => {
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
   const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
-  const findEmptyStateWithoutAnyIssues = () => wrapper.findComponent(EmptyStateWithoutAnyIssues);
 
   const mountComponent = ({
     provide = {},
     queryHandler = defaultQueryHandler,
-    countsQueryHandler = defaultCountsQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
     workItemsViewPreference = false,
     workItemsToggleEnabled = true,
@@ -98,7 +93,6 @@ describeSkipVue3(skipReason, () => {
       ...window.gon,
       features: {
         workItemsViewPreference,
-        workItemsClientSideBoards: false,
       },
       current_user_use_work_items_view: workItemsToggleEnabled,
     };
@@ -345,45 +339,6 @@ describeSkipVue3(skipReason, () => {
           { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
-    });
-  });
-
-  describe('custom field tokens', () => {
-    it('combines eeSearchTokens with default search tokens', async () => {
-      const customToken = {
-        type: `custom`,
-        title: 'Custom Field',
-        token: () => {},
-      };
-
-      mountComponent({
-        props: {
-          eeSearchTokens: [customToken],
-        },
-      });
-
-      await waitForPromises();
-
-      const searchTokens = findIssuableList().props('searchTokens');
-
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: customToken.type,
-          title: customToken.title,
-        }),
-      );
-
-      // Other tokens are still included
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: TOKEN_TYPE_ASSIGNEE,
-        }),
-      );
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: TOKEN_TYPE_LABEL,
-        }),
-      );
     });
   });
 
@@ -722,91 +677,6 @@ describeSkipVue3(skipReason, () => {
     });
     it('passes empty array in the tabs props', () => {
       expect(findIssuableList().props('tabs')).toEqual([]);
-    });
-  });
-
-  describe('empty states', () => {
-    const emptyWorkItemsResponse = cloneDeep(groupWorkItemsQueryResponse);
-    emptyWorkItemsResponse.data.group.workItems.nodes = [];
-
-    const emptyCountsResponse = cloneDeep(groupWorkItemStateCountsQueryResponse);
-    emptyCountsResponse.data.group.workItemStateCounts = {
-      all: 0,
-      closed: 0,
-      opened: 0,
-    };
-
-    describe('when filters are applied and no work items match', () => {
-      beforeEach(async () => {
-        setWindowLocation('?label_name=bug');
-        mountComponent({
-          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
-          countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
-        });
-        await waitForPromises();
-      });
-
-      it('renders IssuableList component with empty results', () => {
-        expect(findIssuableList().exists()).toBe(true);
-        expect(findIssuableList().props('issuables')).toEqual([]);
-      });
-    });
-
-    describe('when there are no work items', () => {
-      beforeEach(async () => {
-        mountComponent({
-          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
-          countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
-        });
-        await waitForPromises();
-      });
-
-      it('renders the list empty state', () => {
-        expect(findEmptyStateWithoutAnyIssues().exists()).toBe(true);
-      });
-    });
-  });
-
-  describe('group filter', () => {
-    describe('filtering by group', () => {
-      it('query excludes descendants and excludes projects', async () => {
-        mountComponent();
-        await waitForPromises();
-
-        findIssuableList().vm.$emit('filter', [
-          {
-            type: TOKEN_TYPE_GROUP,
-            value: { data: 'path/to/another/group', operator: OPERATOR_IS },
-          },
-        ]);
-        await nextTick();
-
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            excludeProjects: true,
-            includeDescendants: false,
-          }),
-        );
-      });
-    });
-
-    describe('not filtering by group', () => {
-      it('query includes descendants and includes projects', async () => {
-        mountComponent();
-        await waitForPromises();
-
-        findIssuableList().vm.$emit('filter', [
-          { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        ]);
-        await nextTick();
-
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            excludeProjects: false,
-            includeDescendants: true,
-          }),
-        );
-      });
     });
   });
 });

@@ -6,7 +6,6 @@ import {
   TYPENAME_DISCUSSION,
   TYPENAME_DISCUSSION_NOTE,
   TYPENAME_NOTE,
-  TYPENAME_GROUP,
 } from '~/graphql_shared/constants';
 import SystemNote from '~/work_items/components/notes/system_note.vue';
 import WorkItemNotesLoading from '~/work_items/components/notes/work_item_notes_loading.vue';
@@ -66,11 +65,6 @@ export default {
     workItemType: {
       type: String,
       required: true,
-    },
-    isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     isModal: {
       type: Boolean,
@@ -144,9 +138,6 @@ export default {
     };
   },
   computed: {
-    shouldLoadPreviewNote() {
-      return this.previewNoteId && !this.isDrawer && !this.isModal;
-    },
     initialLoading() {
       return this.$apollo.queries.workItemNotes.loading && !this.isLoadingMore;
     },
@@ -173,7 +164,7 @@ export default {
       return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
     },
     isGroupWorkItem() {
-      return this.workItemNamespace?.id?.includes?.(TYPENAME_GROUP);
+      return this.workItemNamespace?.id?.includes?.('Group');
     },
     autocompleteDataSources() {
       const { fullPath, workItemIid: iid } = this;
@@ -267,14 +258,14 @@ export default {
     },
   },
   mounted() {
-    if (this.shouldLoadPreviewNote) {
-      this.cleanupScrollListener = scrollToTargetOnResize();
+    if (this.targetNoteHash) {
+      this.cleanup = scrollToTargetOnResize();
     }
   },
   apollo: {
     previewNote: {
       skip() {
-        return !this.shouldLoadPreviewNote;
+        return !this.previewNoteId;
       },
       query: workItemNoteQuery,
       variables() {
@@ -293,6 +284,8 @@ export default {
         // make sure skeleton notes are placed below the preview note
         if (result?.data?.note && this.$apollo.queries.workItemNotes?.loading) {
           this.isLoadingMore = true;
+        } else {
+          this.cleanup?.();
         }
       },
       error(error) {
@@ -324,8 +317,6 @@ export default {
         this.isLoadingMore = false;
         if (this.hasNextPage) {
           this.fetchMoreNotes();
-        } else {
-          this.cleanupScrollListener?.();
         }
       },
       subscribeToMore: [
@@ -480,7 +471,6 @@ export default {
           <work-item-add-note
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroupWorkItem"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"
@@ -513,7 +503,6 @@ export default {
               :is-work-item-confidential="isWorkItemConfidential"
               :is-expanded-on-load="isDiscussionExpandedOnLoad(discussion)"
               :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-              :is-group-work-item="isGroupWorkItem"
               @deleteNote="showDeleteNoteModal($event, discussion)"
               @reportAbuse="reportAbuse(true, $event)"
               @error="$emit('error', $event)"
@@ -534,7 +523,6 @@ export default {
           <work-item-add-note
             v-bind="workItemCommentFormProps"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroupWorkItem"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"

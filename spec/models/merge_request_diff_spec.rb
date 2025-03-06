@@ -63,7 +63,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
     context 'when feature flag "optimized_commit_storage" is disabled' do
       before do
-        stub_feature_flags(disable_message_attribute_on_mr_diff_commits: false)
         stub_feature_flags(optimized_commit_storage: false)
       end
 
@@ -160,20 +159,6 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
 
       it 'returns empty result' do
         expect(by_commit_sha).to be_empty
-      end
-    end
-
-    context 'when commit_sha_scope_logger is disabled' do
-      let(:sha) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-
-      before do
-        stub_feature_flags(commit_sha_scope_logger: false)
-      end
-
-      it 'does not log' do
-        expect(Gitlab::AppLogger).not_to receive(:info)
-
-        by_commit_sha
       end
     end
   end

@@ -4075,30 +4075,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
     end
 
-    context 'when a Gitlab::Git::CommandTimedOut is raised' do
-      before do
-        expect(repository.raw_repository)
-          .to receive(:get_patch_id).and_raise(Gitlab::Git::CommandTimedOut)
-      end
-
-      it 'returns nil' do
-        expect(repository.get_patch_id('HEAD', 'f' * 40)).to be_nil
-      end
-
-      it 'reports the exception' do
-        expect(Gitlab::ErrorTracking)
-          .to receive(:track_exception)
-          .with(
-            instance_of(Gitlab::Git::CommandTimedOut),
-            project_id: repository.project.id,
-            old_revision: 'HEAD',
-            new_revision: 'HEAD'
-          )
-
-        repository.get_patch_id('HEAD', 'HEAD')
-      end
-    end
-
     context 'when a Gitlab::Git::Repository::NoRepository is raised' do
       before do
         expect(repository.raw_repository)
@@ -4397,38 +4373,14 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     context 'with an empty branch' do
       let_it_be(:project) { create(:project, :empty_repo) }
+      let(:target_sha) { nil }
 
-      context 'when feature flag is enabled' do
-        before do
-          stub_feature_flags(commit_files_target_sha: true)
+      it 'calls UserCommitFiles RPC' do
+        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+          expect(client).to receive(:user_commit_files).with(*expected_params)
         end
 
-        let(:target_sha) { repository.blank_ref }
-
-        it 'calls UserCommitFiles RPC' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          subject
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        let(:project) { create(:project, :empty_repo) }
-        let(:target_sha) { nil }
-
-        before do
-          stub_feature_flags(commit_files_target_sha: false)
-        end
-
-        it 'calls UserCommitFiles RPC with nil target_sha' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          subject
-        end
+        subject
       end
     end
   end

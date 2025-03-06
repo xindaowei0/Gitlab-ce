@@ -7,6 +7,10 @@ class ApplicationSetting < ApplicationRecord
   include ChronicDurationAttribute
   include Sanitizable
 
+  ignore_columns %i[
+    cloud_connector_keys
+  ], remove_with: '17.10', remove_after: '2025-02-15'
+
   ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
   ignore_columns %i[
@@ -345,14 +349,6 @@ class ApplicationSetting < ApplicationRecord
       with: %r{\A[a-zA-Z0-9_+=/@:.-]+\z},
       message: N_("can contain only letters of the Base64 alphabet (RFC4648) with the addition of '@', ':' and '.'")
     },
-    length: { maximum: 20, message: N_('is too long (maximum is %{count} characters)') },
-    allow_blank: true
-
-  jsonb_accessor :token_prefixes,
-    instance_token_prefix: [:string, { default: 'gl' }]
-
-  validates :instance_token_prefix,
-    format: { with: %r{\A[a-zA-Z0-9-]+\z} },
     length: { maximum: 20, message: N_('is too long (maximum is %{count} characters)') },
     allow_blank: true
 
@@ -706,8 +702,7 @@ class ApplicationSetting < ApplicationRecord
     users_api_limit_gpg_key: [:integer, { default: 120 }]
 
   jsonb_accessor :service_ping_settings,
-    gitlab_environment_toolkit_instance: [:boolean, { default: false }],
-    product_usage_data_enabled: [:boolean, { default: false }]
+    gitlab_environment_toolkit_instance: [:boolean, { default: false }]
 
   jsonb_accessor :rate_limits_unauthenticated_git_http,
     throttle_unauthenticated_git_http_enabled: [:boolean, { default: false }],
@@ -742,15 +737,7 @@ class ApplicationSetting < ApplicationRecord
 
   validates :importers, json_schema: { filename: "application_setting_importers" }
 
-  DEFAULT_HELM_MAX_PACKAGES_COUNT = 1000
-
-  jsonb_accessor :package_registry,
-    nuget_skip_metadata_url_validation: [:boolean, { default: false }],
-    helm_max_packages_count: [:integer, { default: DEFAULT_HELM_MAX_PACKAGES_COUNT }]
-
-  validates :helm_max_packages_count,
-    presence: true,
-    numericality: { only_integer: true, greater_than: 0 }
+  jsonb_accessor :package_registry, nuget_skip_metadata_url_validation: [:boolean, { default: false }]
 
   jsonb_accessor :oauth_provider, ropc_without_client_credentials: [:boolean, { default: true }]
 

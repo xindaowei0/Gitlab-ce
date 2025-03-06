@@ -714,14 +714,7 @@ module Ci
     end
 
     def retryable?
-      return false if archived?
-
       retryable_builds.any?
-    end
-
-    def archived?
-      archive_builds_older_than = Gitlab::CurrentSettings.current_application_settings.archive_builds_older_than
-      archive_builds_older_than.present? && created_at < archive_builds_older_than
     end
 
     def cancelable?
@@ -1365,7 +1358,7 @@ module Ci
       Enums::Ci::Pipeline.dangling_sources.key?(source.to_sym)
     end
 
-    def only_workload_variables?
+    def disable_all_except_yaml_variables?
       Enums::Ci::Pipeline.workload_sources.key?(source.to_sym)
     end
 
