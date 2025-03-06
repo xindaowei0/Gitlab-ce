@@ -3818,7 +3818,16 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration."
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Assists developers by providing real-time code completions and recommendations."
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Code Suggestions"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Compatible models"
@@ -3827,7 +3836,16 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Disabled"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|Feature"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Main feature"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
@@ -65052,6 +65070,12 @@ msgid "WebIDE|You can’t edit files directly in this project. Go to your fork a
 msgstr ""
 
 msgid "WebIDE|You need permission to edit files directly in this project."
+msgstr ""
+
+msgid "WebIdeOAuthCallback|Close tab"
+msgstr ""
+
+msgid "WebIdeOAuthCallback|Unable to authorize GitLab Web IDE access. For more information, see the developer console."
 msgstr ""
 
 msgid "WebexTeamsService|Send notifications about project events to Webex Teams."
