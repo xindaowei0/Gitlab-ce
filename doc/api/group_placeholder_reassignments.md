@@ -59,3 +59,32 @@ Source host,Import type,Source user identifier,Source user name,Source username,
 http://gitlab.example,gitlab_migration,11,Bob,bob,"",""
 http://gitlab.example,gitlab_migration,9,Alice,alice,"",""
 ```
+
+## Perform placeholder reassignments with a CSV
+
+After filling in the CSV obtained from the [CSV download endpoint](#download-the-csv-reassignment-spreadsheet),
+upload it to reassign placeholder users.
+
+```plaintext
+POST /groups/:id/placeholder_reassignments
+```
+
+Supported attributes:
+
+| Attribute | Type              | Required | Description |
+| --------- | ----------------- | -------- | ----------- |
+| `id`      | integer or string | yes      | ID of the group or [URL-encoded path of the group](rest/_index.md#namespaced-paths). |
+
+Example request:
+
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
+  --form "file=@placeholder_reassignments_for_group_2_1741253695.csv" \
+  "http://gdk.test:3000/api/v4/groups/2/placeholder_reassignments"
+```
+
+Example response:
+
+```json
+{"message":"The file is being processed and you will receive an email when completed."}
+```
