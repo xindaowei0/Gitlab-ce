@@ -21,7 +21,12 @@ import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '~/repository/utils/dom';
+import {
+  showSingleFileEditorForkSuggestion,
+  showWebIdeForkSuggestion,
+} from '~/repository/utils/fork_suggestion_utils';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
+import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
 import { TEXT_FILE_TYPE, DEFAULT_BLOB_INFO } from '../../constants';
 import OverflowMenu from './blob_overflow_menu.vue';
@@ -38,6 +43,7 @@ export default {
   components: {
     GlButton,
     OverflowMenu,
+    WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -61,8 +67,14 @@ export default {
         createAlert({ message: this.$options.i18n.errorMessage });
       },
     },
+    currentUser: {
+      query: userGitpodInfo,
+      error() {
+        createAlert({ message: this.$options.i18n.errorMessage });
+      },
+    },
   },
-  inject: ['currentRef'],
+  inject: ['currentRef', 'gitpodEnabled'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
@@ -72,6 +84,10 @@ export default {
   props: {
     projectPath: {
       type: String,
+      required: true,
+    },
+    projectIdAsNumber: {
+      type: Number,
       required: true,
     },
     refType: {
@@ -88,6 +104,7 @@ export default {
   data() {
     return {
       project: {},
+      currentUser: {},
     };
   },
   computed: {
@@ -102,6 +119,9 @@ export default {
     },
     blobInfo() {
       return this.project?.repository?.blobs?.nodes[0] || {};
+    },
+    userPermissions() {
+      return this.project?.userPermissions || DEFAULT_BLOB_INFO.userPermissions;
     },
     storageInfo() {
       const { storedExternally, externalStorage } = this.blobInfo;
@@ -150,6 +170,23 @@ export default {
 
       const description = this.$options.i18n.permalinkTooltip;
       return this.formatTooltipWithShortcut(description, this.shortcuts.permalink);
+    },
+    showWebIdeLink() {
+      return !this.blobInfo.archived && this.blobInfo.editBlobPath;
+    },
+    shouldShowSingleFileEditorForkSuggestion() {
+      return showSingleFileEditorForkSuggestion(
+        this.userPermissions,
+        this.isUsingLfs,
+        this.blobInfo.canModifyBlob,
+      );
+    },
+    shouldShowWebIdeForkSuggestion() {
+      return showWebIdeForkSuggestion(
+        this.userPermissions,
+        this.isUsingLfs,
+        this.blobInfo.canModifyBlobWithWebIde,
+      );
     },
   },
   watch: {
@@ -223,8 +260,31 @@ export default {
       {{ $options.i18n.permalink }}
     </gl-button>
 
+    <web-ide-link
+      v-if="showWebIdeLink"
+      :show-edit-button="!isBinaryFileType"
+      class="!gl-ml-auto gl-mr-0"
+      :edit-url="blobInfo.editBlobPath"
+      :web-ide-url="blobInfo.ideEditPath"
+      :needs-to-fork="shouldShowSingleFileEditorForkSuggestion"
+      :needs-to-fork-with-web-ide="shouldShowWebIdeForkSuggestion"
+      :show-pipeline-editor-button="Boolean(blobInfo.pipelineEditorPath)"
+      :pipeline-editor-url="blobInfo.pipelineEditorPath"
+      :gitpod-url="blobInfo.gitpodBlobUrl"
+      :show-gitpod-button="currentUser.gitpodEnabled"
+      :gitpod-enabled="currentUser.gitpodEnabled"
+      :project-path="projectPath"
+      :project-id="projectIdAsNumber"
+      :user-preferences-gitpod-path="currentUser && currentUser.preferencesGitpodPath"
+      :user-profile-enable-gitpod-path="currentUser && currentUser.profileEnableGitpodPath"
+      is-blob
+      disable-fork-modal
+      v-on="$listeners"
+    />
+
     <overflow-menu
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
+      :user-permissions="userPermissions"
       :project-path="projectPath"
       :is-binary="isBinaryFileType"
       :override-copy="true"

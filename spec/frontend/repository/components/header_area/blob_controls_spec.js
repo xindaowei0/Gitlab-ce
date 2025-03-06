@@ -4,6 +4,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import BlobControls from '~/repository/components/header_area/blob_controls.vue';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
+import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import createRouter from '~/repository/router';
@@ -14,67 +15,79 @@ import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import OverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { blobControlsDataMock, refMock } from '../../mock_data';
+import { blobControlsDataMock, refMock, currentUserDataMock } from '../../mock_data';
 
+Vue.use(VueApollo);
 jest.mock('~/repository/utils/dom');
 jest.mock('~/behaviors/shortcuts/shortcuts_blob');
 jest.mock('~/blob/blob_line_permalink_updater');
 
-let router;
-let wrapper;
-let mockResolver;
+describe('Blob controls component', () => {
+  let router;
+  let wrapper;
+  let fakeApollo;
+  let blobControlsMockResolver;
+  let currentUserMockResolver;
 
-const createComponent = async (
-  props = {},
-  blobInfoOverrides = {},
-  glFeatures = { blobOverflowMenu: false },
-) => {
-  Vue.use(VueApollo);
+  const createComponent = async (
+    props = {},
+    blobInfoOverrides = {},
+    glFeatures = { blobOverflowMenu: false },
+  ) => {
+    const projectPath = 'some/project';
+    router = createRouter(projectPath, refMock);
 
-  const projectPath = 'some/project';
-  router = createRouter(projectPath, refMock);
+    await router.push({ name: 'blobPathDecoded', params: { path: '/some/file.js' } });
 
-  await router.push({ name: 'blobPathDecoded', params: { path: '/some/file.js' } });
-
-  mockResolver = jest.fn().mockResolvedValue({
-    data: {
-      project: {
-        __typename: 'Project',
-        id: '1234',
-        repository: {
-          __typename: 'Repository',
-          empty: blobControlsDataMock.repository.empty,
-          blobs: {
-            __typename: 'RepositoryBlobConnection',
-            nodes: [{ ...blobControlsDataMock.repository.blobs.nodes[0], ...blobInfoOverrides }],
+    blobControlsMockResolver = jest.fn().mockResolvedValue({
+      data: {
+        project: {
+          __typename: 'Project',
+          id: '1234',
+          repository: {
+            __typename: 'Repository',
+            empty: blobControlsDataMock.repository.empty,
+            blobs: {
+              __typename: 'RepositoryBlobConnection',
+              nodes: [{ ...blobControlsDataMock.repository.blobs.nodes[0], ...blobInfoOverrides }],
+            },
           },
         },
       },
-    },
-  });
+    });
 
-  await resetShortcutsForTests();
+    currentUserMockResolver = jest
+      .fn()
+      .mockResolvedValue({ data: { currentUser: currentUserDataMock } });
 
-  wrapper = shallowMountExtended(BlobControls, {
-    router,
-    apolloProvider: createMockApollo([[blobControlsQuery, mockResolver]]),
-    provide: {
-      glFeatures,
-      currentRef: refMock,
-    },
-    propsData: {
-      projectPath,
-      isBinary: false,
-      refType: 'heads',
-      ...props,
-    },
-    mixins: [{ data: () => ({ ref: refMock }) }, glFeatureFlagMixin()],
-  });
+    await resetShortcutsForTests();
 
-  await waitForPromises();
-};
+    fakeApollo = createMockApollo([
+      [blobControlsQuery, blobControlsMockResolver],
+      [userGitpodInfo, currentUserMockResolver],
+    ]);
 
-describe('Blob controls component', () => {
+    wrapper = shallowMountExtended(BlobControls, {
+      router,
+      apolloProvider: fakeApollo,
+      provide: {
+        glFeatures,
+        currentRef: refMock,
+        gitpodEnabled: true,
+      },
+      propsData: {
+        projectPath,
+        projectIdAsNumber: 1,
+        isBinary: false,
+        refType: 'heads',
+        ...props,
+      },
+      mixins: [{ data: () => ({ ref: refMock }) }, glFeatureFlagMixin()],
+    });
+
+    await waitForPromises();
+  };
+
   const findFindButton = () => wrapper.findByTestId('find');
   const findBlameButton = () => wrapper.findByTestId('blame');
   const findPermalinkButton = () => wrapper.findByTestId('permalink');
@@ -83,6 +96,10 @@ describe('Blob controls component', () => {
 
   beforeEach(async () => {
     await createComponent();
+  });
+
+  afterEach(() => {
+    fakeApollo = null;
   });
 
   describe('FindFile button', () => {

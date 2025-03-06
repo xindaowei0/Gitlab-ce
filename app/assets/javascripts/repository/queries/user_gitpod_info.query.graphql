@@ -1,0 +1,9 @@
+query getUserGitpodInfo {
+  currentUser {
+    typename
+    id
+    gitpodEnabled
+    preferencesGitpodPath
+    profileEnableGitpodPath
+  }
+}
