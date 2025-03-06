@@ -15238,6 +15238,9 @@ msgstr ""
 msgid "ComplianceReport|and %{count} more"
 msgstr ""
 
+msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
+msgstr ""
+
 msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
