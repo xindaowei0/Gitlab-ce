@@ -53,6 +53,8 @@ To use Akismet:
 1. Fill in the API key from step 3.
 1. Save the configuration.
 
+![Screenshot of Akismet settings](img/akismet_settings_v8_5.png)
+
 ## Train the Akismet filter
 
 {{< details >}}
@@ -67,11 +69,15 @@ filter whenever there is a false positive or false negative.
 
 When an entry is recognized as spam, it is rejected and added to the spam logs.
 From here you can review if entries are really spam. If one of them is not really
-spam, select **Submit as ham** to tell Akismet that it falsely
+spam, you can use the **Submit as ham** button to tell Akismet that it falsely
 recognized an entry as spam.
 
-If an entry that is actually spam was not recognized as such, use **Submit as spam** to submit
+![Screenshot of spam logs](img/spam_log_v8_11.png)
+
+If an entry that is actually spam was not recognized as such, you can also submit
 this information to Akismet. The **Submit as spam** button is only displayed
 to administrator users.
+
+![Screenshot of Issue](img/submit_issue_v8_11.png)
 
 Training Akismet helps it to recognize spam more accurately in the future.

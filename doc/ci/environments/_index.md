@@ -44,11 +44,7 @@ There are a few ways to view a list of environments for a given project:
 
   ![Deployments list](img/deployments_list_v13_10.png)
 
-  Deployments show up in this list only after a deployment job has created them.
-
-- To view a list of all manual jobs in a deployment pipeline, select the **Run** ({{< icon name="play" >}}) dropdown list.
-
-  ![Viewing a manual job in a deployment pipeline](img/view_manual_jobs_v17_10.png)
+Deployments show up in this list only after a deployment job has created them.
 
 ### Environment URL
 
@@ -1021,7 +1017,7 @@ deploy:
   environment: production/$ENVIRONMENT
 ```
 
-Because the `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
+Since `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
 create an environment with a name `production/`, which is invalid in
 [the environment name constraint](../yaml/_index.md#environmentname).
 
@@ -1046,7 +1042,7 @@ review:
 When you create a new merge request with a branch name `bug-fix!`,
 the `review` job tries to create an environment with `review/bug-fix!`.
 However, the `!` is an invalid character for environments, so the
-deployment job fails because it was about to run without an environment.
+deployment job fails since it was about to run without an environment.
 
 To fix this, use one of the following solutions:
 

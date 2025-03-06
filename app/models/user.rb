@@ -322,6 +322,9 @@ class User < ApplicationRecord
   has_many :achievements, through: :user_achievements, class_name: 'Achievements::Achievement', inverse_of: :users
   has_many :vscode_settings, class_name: 'VsCode::Settings::VsCodeSetting', inverse_of: :user
 
+  has_many :requested_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'requested_by_id'
+  has_many :reviewed_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'reviewed_by_id'
+
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
   #
@@ -1592,7 +1595,7 @@ class User < ApplicationRecord
     union_sql = ::Gitlab::SQL::Union.new(
       [owned_groups,
         maintainers_groups,
-        groups_with_developer_project_access]).to_sql
+        groups_with_developer_maintainer_project_access]).to_sql
 
     ::Group.from("(#{union_sql}) #{::Group.table_name}").any?
   end
@@ -1997,13 +2000,13 @@ class User < ApplicationRecord
     end
   end
 
-  def manageable_groups(include_groups_with_developer_access: false)
+  def manageable_groups(include_groups_with_developer_maintainer_access: false)
     owned_and_maintainer_group_hierarchy = owned_or_maintainers_groups.self_and_descendants
 
-    if include_groups_with_developer_access
+    if include_groups_with_developer_maintainer_access
       union_sql = ::Gitlab::SQL::Union.new(
         [owned_and_maintainer_group_hierarchy,
-          groups_with_developer_project_access]).to_sql
+          groups_with_developer_maintainer_project_access]).to_sql
 
       ::Group.from("(#{union_sql}) #{::Group.table_name}")
     else
@@ -2821,10 +2824,10 @@ class User < ApplicationRecord
     end
   end
 
-  def groups_with_developer_project_access
-    project_creation_levels = [::Gitlab::Access::DEVELOPER_PROJECT_ACCESS]
+  def groups_with_developer_maintainer_project_access
+    project_creation_levels = [::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS]
 
-    if ::Gitlab::CurrentSettings.default_project_creation == ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS
+    if ::Gitlab::CurrentSettings.default_project_creation == ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS
       project_creation_levels << nil
     end
 
@@ -2907,15 +2910,7 @@ class User < ApplicationRecord
   end
 
   def prefix_for_feed_token
-    self.class.prefix_for_feed_token
-  end
-
-  def self.prefix_for_feed_token
-    return FEED_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
-
-    # Manually remove gl - we'll add this from the configuration.
-    # Once the feature flag has been removed, we can change FEED_TOKEN_PREFIX to `ft-`
-    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(FEED_TOKEN_PREFIX.delete_prefix('gl'))
+    FEED_TOKEN_PREFIX
   end
 
   # method overridden in EE

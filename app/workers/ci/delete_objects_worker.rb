@@ -41,9 +41,7 @@ module Ci
     def deletion_delay_metrics(latencies)
       return { min: nil, max: nil, sum: 0, average: nil, total_count: 0 } if latencies.blank?
 
-      latencies = latencies.map(&:to_f)
-
-      sum = latencies.sum
+      sum = latencies.sum.to_f
       size = latencies.size
 
       {

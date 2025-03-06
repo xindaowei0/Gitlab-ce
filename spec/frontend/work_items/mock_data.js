@@ -183,9 +183,6 @@ export const workItemQueryResponse = {
       iid: '1',
       archived: false,
       title: 'Test',
-      movedToWorkItemUrl: null,
-      duplicatedToWorkItemUrl: null,
-      promotedToEpicUrl: null,
       state: 'OPEN',
       description: 'description',
       confidential: false,
@@ -316,9 +313,6 @@ export const updateWorkItemMutationResponse = {
         iid: '1',
         archived: false,
         title: 'Updated title',
-        movedToWorkItemUrl: null,
-        duplicatedToWorkItemUrl: null,
-        promotedToEpicUrl: null,
         state: 'OPEN',
         description: 'description',
         confidential: false,
@@ -458,9 +452,6 @@ export const convertWorkItemMutationResponse = {
         iid: '1',
         archived: false,
         title: 'Updated title',
-        movedToWorkItemUrl: null,
-        duplicatedToWorkItemUrl: null,
-        promotedToEpicUrl: null,
         state: 'OPEN',
         description: 'description',
         webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
@@ -1257,7 +1248,7 @@ export const workItemDevelopmentFragmentResponse = ({
 export const workItemDevelopmentResponse = ({
   iid = '1',
   id = 'gid://gitlab/WorkItem/1',
-  widgets,
+  developmentItems,
 } = {}) => ({
   data: {
     workItem: {
@@ -1268,7 +1259,35 @@ export const workItemDevelopmentResponse = ({
         __typename: 'Project',
         id: '1',
       },
-      widgets,
+      widgets: [
+        {
+          __typename: 'WorkItemWidgetIteration',
+        },
+        {
+          __typename: 'WorkItemWidgetWeight',
+        },
+        {
+          __typename: 'WorkItemWidgetAssignees',
+        },
+        {
+          __typename: 'WorkItemWidgetLabels',
+        },
+        {
+          __typename: 'WorkItemWidgetDescription',
+        },
+        {
+          __typename: 'WorkItemWidgetHierarchy',
+        },
+        {
+          __typename: 'WorkItemWidgetStartAndDueDate',
+        },
+        {
+          __typename: 'WorkItemWidgetMilestone',
+        },
+        {
+          ...developmentItems,
+        },
+      ],
     },
   },
 });
@@ -1321,99 +1340,6 @@ export const mockRolledUpCountsByType = [
   },
 ];
 
-export const customFieldsWidgetResponseFactory = (customFieldValues = null) => {
-  return {
-    __typename: 'WorkItemWidgetCustomFields',
-    type: WIDGET_TYPE_CUSTOM_FIELDS,
-    customFieldValues: customFieldValues ?? [
-      {
-        id: 'gid://gitlab/CustomFieldValue/1',
-        customField: {
-          id: '1-number',
-          fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
-          name: 'Number custom field label',
-          selectOptions: null,
-        },
-        value: 5,
-        __typename: 'WorkItemNumberFieldValue',
-      },
-      {
-        id: 'gid://gitlab/CustomFieldValue/2',
-        customField: {
-          id: '1-text',
-          fieldType: CUSTOM_FIELDS_TYPE_TEXT,
-          name: 'Text custom field label',
-          selectOptions: null,
-        },
-        value: 'Sample text',
-        __typename: 'WorkItemTextFieldValue',
-      },
-      {
-        id: 'gid://gitlab/CustomFieldValue/3',
-        customField: {
-          id: '1-select',
-          fieldType: CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
-          name: 'Single select custom field label',
-          selectOptions: [
-            {
-              id: 'select-1',
-              value: 'Option 1',
-            },
-            {
-              id: 'select-2',
-              value: 'Option 2',
-            },
-            {
-              id: 'select-3',
-              value: 'Option 3',
-            },
-          ],
-        },
-        selectedOptions: [
-          {
-            id: 'select-1',
-            value: 'Option 1 ',
-          },
-        ],
-        __typename: 'WorkItemSelectFieldValue',
-      },
-      {
-        id: 'gid://gitlab/CustomFieldValue/4',
-        customField: {
-          id: '1-multi-select',
-          fieldType: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
-          name: 'Multi select custom field label',
-          selectOptions: [
-            {
-              id: 'select-1',
-              value: 'Option 1',
-            },
-            {
-              id: 'select-2',
-              value: 'Option 2',
-            },
-            {
-              id: 'select-3',
-              value: 'Option 3',
-            },
-          ],
-        },
-        selectedOptions: [
-          {
-            id: 'select-1',
-            value: 'Option 1',
-          },
-          {
-            id: 'select-2',
-            value: 'Option 2',
-          },
-        ],
-        __typename: 'WorkItemSelectFieldValue',
-      },
-    ],
-  };
-};
-
 export const workItemResponseFactory = ({
   iid = '1',
   id = 'gid://gitlab/WorkItem/1',
@@ -1447,7 +1373,6 @@ export const workItemResponseFactory = ({
   discussionLocked = false,
   canInviteMembers = false,
   labelsWidgetPresent = true,
-  errorTrackingWidgetPresent = true,
   hierarchyWidgetPresent = true,
   linkedItemsWidgetPresent = true,
   crmContactsWidgetPresent = true,
@@ -1481,9 +1406,6 @@ export const workItemResponseFactory = ({
   developmentWidgetPresent = false,
   customFieldsWidgetPresent = true,
   customFieldValues = null,
-  movedToWorkItemUrl = null,
-  duplicatedToWorkItemUrl = null,
-  promotedToEpicUrl = null,
 } = {}) => ({
   data: {
     workItem: {
@@ -1500,9 +1422,6 @@ export const workItemResponseFactory = ({
       updatedAt,
       closedAt: null,
       author,
-      movedToWorkItemUrl,
-      duplicatedToWorkItemUrl,
-      promotedToEpicUrl,
       project: {
         id: 'gid://gitlab/Project/7',
         __typename: 'Project',
@@ -1698,13 +1617,6 @@ export const workItemResponseFactory = ({
               },
             }
           : { type: 'MOCK TYPE' },
-        errorTrackingWidgetPresent
-          ? {
-              __typename: 'WorkItemWidgetErrorTracking',
-              type: 'ERROR_TRACKING',
-              identifier: '1',
-            }
-          : { type: 'MOCK TYPE' },
         hierarchyWidgetPresent
           ? {
               __typename: 'WorkItemWidgetHierarchy',
@@ -1823,7 +1735,96 @@ export const workItemResponseFactory = ({
             }
           : { type: 'MOCK TYPE' },
         customFieldsWidgetPresent
-          ? customFieldsWidgetResponseFactory(customFieldValues)
+          ? {
+              __typename: 'WorkItemWidgetCustomFields',
+              type: WIDGET_TYPE_CUSTOM_FIELDS,
+              customFieldValues: customFieldValues ?? [
+                {
+                  id: 'gid://gitlab/CustomFieldValue/1',
+                  customField: {
+                    id: '1-number',
+                    fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
+                    name: 'Number custom field label',
+                    selectOptions: null,
+                  },
+                  value: 5,
+                  __typename: 'WorkItemNumberFieldValue',
+                },
+                {
+                  id: 'gid://gitlab/CustomFieldValue/2',
+                  customField: {
+                    id: '1-text',
+                    fieldType: CUSTOM_FIELDS_TYPE_TEXT,
+                    name: 'Text custom field label',
+                    selectOptions: null,
+                  },
+                  value: 'Sample text',
+                  __typename: 'WorkItemTextFieldValue',
+                },
+                {
+                  id: 'gid://gitlab/CustomFieldValue/3',
+                  customField: {
+                    id: '1-select',
+                    fieldType: CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
+                    name: 'Single select custom field label',
+                    selectOptions: [
+                      {
+                        id: 'select-1',
+                        value: 'Option 1',
+                      },
+                      {
+                        id: 'select-2',
+                        value: 'Option 2',
+                      },
+                      {
+                        id: 'select-3',
+                        value: 'Option 3',
+                      },
+                    ],
+                  },
+                  selectedOptions: [
+                    {
+                      id: 'select-1',
+                      value: 'Option 1 ',
+                    },
+                  ],
+                  __typename: 'WorkItemSelectFieldValue',
+                },
+                {
+                  id: 'gid://gitlab/CustomFieldValue/4',
+                  customField: {
+                    id: '1-multi-select',
+                    fieldType: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
+                    name: 'Multi select custom field label',
+                    selectOptions: [
+                      {
+                        id: 'select-1',
+                        value: 'Option 1',
+                      },
+                      {
+                        id: 'select-2',
+                        value: 'Option 2',
+                      },
+                      {
+                        id: 'select-3',
+                        value: 'Option 3',
+                      },
+                    ],
+                  },
+                  selectedOptions: [
+                    {
+                      id: 'select-1',
+                      value: 'Option 1',
+                    },
+                    {
+                      id: 'select-2',
+                      value: 'Option 2',
+                    },
+                  ],
+                  __typename: 'WorkItemSelectFieldValue',
+                },
+              ],
+            }
           : { type: 'MOCK TYPE' },
       ],
     },
@@ -1873,9 +1874,6 @@ export const createWorkItemMutationResponse = {
         archived: false,
         title: 'Updated title',
         state: 'OPEN',
-        movedToWorkItemUrl: null,
-        duplicatedToWorkItemUrl: null,
-        promotedToEpicUrl: null,
         description: 'description',
         confidential: false,
         createdAt: '2022-08-03T12:41:54Z',
@@ -1965,9 +1963,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
       iid: '1',
       archived: false,
       state: 'OPEN',
-      movedToWorkItemUrl: null,
-      duplicatedToWorkItemUrl: null,
-      promotedToEpicUrl: null,
       workItemType: {
         id: 'gid://gitlab/WorkItems::Type/6',
         name: 'Issue',
@@ -3175,9 +3170,6 @@ export const changeWorkItemParentMutationResponse = {
         iid: '2',
         archived: false,
         state: 'OPEN',
-        movedToWorkItemUrl: null,
-        duplicatedToWorkItemUrl: null,
-        promotedToEpicUrl: null,
         title: 'Foo',
         confidential: false,
         createdAt: '2022-08-03T12:41:54Z',
@@ -5633,9 +5625,6 @@ export const createWorkItemQueryResponse = {
         iid: NEW_WORK_ITEM_IID,
         archived: false,
         title: '',
-        movedToWorkItemUrl: null,
-        duplicatedToWorkItemUrl: null,
-        promotedToEpicUrl: null,
         state: 'OPEN',
         description: '',
         confidential: false,
@@ -5751,8 +5740,8 @@ export const createWorkItemQueryResponse = {
             __typename: 'WorkItemWidgetHealthStatus',
           },
           {
-            type: 'STATUS',
-            __typename: 'WorkItemWidgetStatus',
+            type: 'VERIFICATION_STATUS',
+            __typename: 'WorkItemWidgetVerificationStatus',
           },
           {
             type: 'NOTIFICATIONS',

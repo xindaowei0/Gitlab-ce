@@ -31,7 +31,7 @@ RSpec.describe Ci::EnqueueJobService, '#execute', feature_category: :continuous_
     execute
   end
 
-  it 'returns a service response with a job payload' do
+  it 'returns the job' do
     expect(execute).to eq(build)
   end
 
@@ -105,6 +105,30 @@ RSpec.describe Ci::EnqueueJobService, '#execute', feature_category: :continuous_
       expect(called).to be true # ensure we actually entered the failure path
       expect(build.user).to eq(user)
       expect(build.job_variables.map(&:key)).to contain_exactly('third', 'fourth')
+    end
+  end
+
+  context 'when the pipeline is archived' do
+    before do
+      stub_application_setting(archive_builds_in_seconds: 3600)
+    end
+
+    it 'responds with forbidden' do
+      response = execute
+
+      expect(response).to be_error
+      expect(response.reason).to eq(:forbidden)
+    end
+  end
+
+  context 'when user is not authorized' do
+    let_it_be(:user) { create(:user, developer_of: project) }
+
+    it 'responds with forbidden' do
+      response = execute
+
+      expect(response).to be_error
+      expect(response.reason).to eq(:forbidden)
     end
   end
 end

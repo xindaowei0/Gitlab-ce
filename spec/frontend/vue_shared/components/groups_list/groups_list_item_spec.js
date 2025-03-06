@@ -33,8 +33,7 @@ describe('GroupsListItem', () => {
         GlTooltip: createMockDirective('gl-tooltip'),
       },
       scopedSlots: {
-        'children-toggle': '<div data-testid="children-toggle"></div>',
-        children: '<div data-testid="children"></div>',
+        'nested-items': '<div data-testid="nested-items"></div>',
       },
     });
   };
@@ -392,15 +391,9 @@ describe('GroupsListItem', () => {
     expect(wrapper.element.firstChild.classList).toContain('foo');
   });
 
-  it('renders children-toggle slot', () => {
+  it('renders nested-items slot', () => {
     createComponent();
 
-    expect(wrapper.findByTestId('children-toggle').exists()).toBe(true);
-  });
-
-  it('renders children slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children').exists()).toBe(true);
+    expect(wrapper.findByTestId('nested-items').exists()).toBe(true);
   });
 });
