@@ -54782,6 +54782,12 @@ msgstr ""
 msgid "Set size limits for displaying diffs in the browser."
 msgstr ""
 
+msgid "Set status"
+msgstr ""
+
+msgid "Set status to %{status_name}."
+msgstr ""
+
 msgid "Set target branch"
 msgstr ""
 
@@ -65892,6 +65898,15 @@ msgstr ""
 msgid "WorkItemCustomField|Use on"
 msgstr ""
 
+msgid "WorkItemStatus|%{base_type} does not have a lifecycle assigned."
+msgstr ""
+
+msgid "WorkItemStatus|%{status_name} is not a valid status."
+msgstr ""
+
+msgid "WorkItemStatus|Status set to %{status_name}."
+msgstr ""
+
 msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
@@ -66642,6 +66657,9 @@ msgid "WorkItem|Usage"
 msgstr ""
 
 msgid "WorkItem|Usage:"
+msgstr ""
+
+msgid "WorkItem|User cannot manage work item."
 msgstr ""
 
 msgid "WorkItem|View current version"

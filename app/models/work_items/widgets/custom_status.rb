@@ -7,6 +7,14 @@ module WorkItems
       # https://gitlab.com/gitlab-org/gitlab/-/issues/498393
       include GlobalID::Identification
 
+      def self.quick_action_commands
+        [:status]
+      end
+
+      def self.quick_action_params
+        [:status_name]
+      end
+
       # TODO - remove this once the widget table is implementeed
       # All the below fields gets delegated to the model https://gitlab.com/gitlab-org/gitlab/-/issues/498393
       def id
