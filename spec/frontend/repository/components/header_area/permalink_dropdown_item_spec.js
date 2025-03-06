@@ -3,7 +3,6 @@ import { GlDisclosureDropdownGroup } from '@gitlab/ui';
 import PermalinkDropdownItem from '~/repository/components/header_area/permalink_dropdown_item.vue';
 import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { Mousetrap } from '~/lib/mousetrap';
 import { lineState } from '~/blob/state';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
@@ -73,27 +72,11 @@ describe('PermalinkDropdownItem', () => {
     it('triggers copy permalink when shortcut is used', async () => {
       const clickSpy = jest.spyOn(findPermalinkLinkDropdown().element, 'click');
 
-      Mousetrap.trigger('y');
+      wrapper.vm.$options.mousetrap.trigger('y');
       await nextTick();
 
       expect(clickSpy).toHaveBeenCalled();
       expect($toast.show).toHaveBeenCalledWith('Permalink copied to clipboard.');
-    });
-  });
-
-  describe('lifecycle hooks', () => {
-    it('binds and unbinds Mousetrap shortcuts', () => {
-      const bindSpy = jest.spyOn(Mousetrap, 'bind');
-      const unbindSpy = jest.spyOn(Mousetrap, 'unbind');
-
-      createComponent();
-      expect(bindSpy).toHaveBeenCalledWith(
-        keysFor(PROJECT_FILES_GO_TO_PERMALINK),
-        expect.any(Function),
-      );
-
-      wrapper.destroy();
-      expect(unbindSpy).toHaveBeenCalledWith(keysFor(PROJECT_FILES_GO_TO_PERMALINK));
     });
   });
 
