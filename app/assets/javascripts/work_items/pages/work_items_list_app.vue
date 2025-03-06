@@ -1,12 +1,10 @@
 <script>
-import { GlFilteredSearchToken, GlLoadingIcon, GlButton } from '@gitlab/ui';
+import { GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
-import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -76,7 +74,6 @@ import {
   STATE_CLOSED,
   STATE_OPEN,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
   DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../constants';
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
@@ -92,7 +89,6 @@ const LabelToken = () =>
 const MilestoneToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/milestone_token.vue');
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
-const LocalBoard = () => import('./local_board.vue');
 
 const statusMap = {
   [STATUS_OPEN]: STATE_OPEN,
@@ -104,15 +100,11 @@ export default {
   sortOptions,
   components: {
     GlLoadingIcon,
-    GlButton,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
     WorkItemDrawer,
     WorkItemHealthStatus,
-    EmptyStateWithoutAnyIssues,
-    CreateWorkItemModal,
-    LocalBoard,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -170,7 +162,6 @@ export default {
       isRefetching: false,
       hasStateToken: false,
       initialLoadWasFiltered: false,
-      showLocalBoard: false,
     };
   },
   apollo: {
@@ -264,7 +255,6 @@ export default {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
     queryVariables() {
-      const hasGroupFilter = Boolean(this.urlFilterParams.group_path);
       return {
         fullPath: this.fullPath,
         sort: this.sortKey,
@@ -272,8 +262,8 @@ export default {
         search: this.searchQuery,
         ...this.apiFilterParams,
         ...this.pageParams,
-        excludeProjects: hasGroupFilter || this.isEpicsList,
-        includeDescendants: !hasGroupFilter,
+        excludeProjects: this.isEpicsList,
+        includeDescendants: !this.apiFilterParams.fullPath,
         types: this.apiFilterParams.types || this.workItemType || this.defaultWorkItemTypes,
         isGroup: this.isGroup,
       };
@@ -472,14 +462,6 @@ export default {
         return this.$options.issuableListTabs;
       }
       return [];
-    },
-    enableClientSideBoardsExperiment() {
-      return this.glFeatures.workItemClientSideBoards;
-    },
-    workItemTypeName() {
-      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC
-        ? WORK_ITEM_TYPE_ENUM_EPIC
-        : WORK_ITEM_TYPE_ENUM_ISSUE;
     },
   },
   watch: {
@@ -712,11 +694,6 @@ export default {
     checkIfStateTokenExists() {
       return this.filterTokens.some((filterToken) => filterToken.type === TOKEN_TYPE_STATE);
     },
-    handleWorkItemCreated() {
-      this.isInitialLoadComplete = false;
-      this.$apollo.queries.workItems.refetch();
-      this.$apollo.queries.workItemStateCounts.refetch();
-    },
   },
 };
 </script>
@@ -725,114 +702,97 @@ export default {
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
   <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
-    <div v-if="showLocalBoard">
-      <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
-    </div>
-    <template v-else>
-      <work-item-drawer
-        v-if="workItemDrawerEnabled"
-        :active-item="activeItem"
-        :open="isItemSelected"
-        :issuable-type="activeWorkItemType"
-        :new-comment-template-paths="newCommentTemplatePaths"
-        click-outside-exclude-selector=".issuable-list"
-        @close="activeItem = null"
-        @addChild="refetchItems"
-        @workItemDeleted="deleteItem"
-        @work-item-updated="handleStatusChange"
-      />
-      <issuable-list
-        :active-issuable="activeItem"
-        :add-padding="!withTabs"
-        :current-tab="state"
-        :default-page-size="pageSize"
-        :error="error"
-        :has-next-page="pageInfo.hasNextPage"
-        :has-previous-page="pageInfo.hasPreviousPage"
-        :initial-filter-value="filterTokens"
-        :initial-sort-by="sortKey"
-        :issuables="workItems"
-        :issuables-loading="isLoading"
-        :show-bulk-edit-sidebar="showBulkEditSidebar"
-        namespace="work-items"
-        :full-path="fullPath"
-        recent-searches-storage-key="issues"
-        :search-tokens="searchTokens"
-        show-filtered-search-friendly-text
-        :show-page-size-selector="showPageSizeSelector"
-        :show-pagination-controls="showPaginationControls"
-        show-work-item-type-icon
-        :sort-options="$options.sortOptions"
-        sync-filter-and-sort
-        :tab-counts="tabCounts"
-        :tabs="tabs"
-        use-keyset-pagination
-        :prevent-redirect="workItemDrawerEnabled"
-        @click-tab="handleClickTab"
-        @dismiss-alert="error = undefined"
-        @filter="handleFilter"
-        @next-page="handleNextPage"
-        @page-size-change="handlePageSizeChange"
-        @previous-page="handlePreviousPage"
-        @sort="handleSort"
-        @select-issuable="handleSelect"
-      >
-        <template #nav-actions>
-          <gl-button
-            v-if="enableClientSideBoardsExperiment"
-            data-testid="show-local-board-button"
-            @click="showLocalBoard = true"
-            >{{ __('Launch board') }}</gl-button
-          >
-          <slot name="nav-actions"> </slot>
-        </template>
+    <work-item-drawer
+      v-if="workItemDrawerEnabled"
+      :active-item="activeItem"
+      :open="isItemSelected"
+      :issuable-type="activeWorkItemType"
+      :new-comment-template-paths="newCommentTemplatePaths"
+      click-outside-exclude-selector=".issuable-list"
+      @close="activeItem = null"
+      @addChild="refetchItems"
+      @workItemDeleted="deleteItem"
+      @work-item-updated="handleStatusChange"
+    />
+    <issuable-list
+      :active-issuable="activeItem"
+      :add-padding="!withTabs"
+      :current-tab="state"
+      :default-page-size="pageSize"
+      :error="error"
+      :has-next-page="pageInfo.hasNextPage"
+      :has-previous-page="pageInfo.hasPreviousPage"
+      :initial-filter-value="filterTokens"
+      :initial-sort-by="sortKey"
+      :issuables="workItems"
+      :issuables-loading="isLoading"
+      :show-bulk-edit-sidebar="showBulkEditSidebar"
+      namespace="work-items"
+      :full-path="fullPath"
+      recent-searches-storage-key="issues"
+      :search-tokens="searchTokens"
+      show-filtered-search-friendly-text
+      :show-page-size-selector="showPageSizeSelector"
+      :show-pagination-controls="showPaginationControls"
+      show-work-item-type-icon
+      :sort-options="$options.sortOptions"
+      sync-filter-and-sort
+      :tab-counts="tabCounts"
+      :tabs="tabs"
+      use-keyset-pagination
+      :prevent-redirect="workItemDrawerEnabled"
+      @click-tab="handleClickTab"
+      @dismiss-alert="error = undefined"
+      @filter="handleFilter"
+      @next-page="handleNextPage"
+      @page-size-change="handlePageSizeChange"
+      @previous-page="handlePreviousPage"
+      @sort="handleSort"
+      @select-issuable="handleSelect"
+    >
+      <template #nav-actions>
+        <slot name="nav-actions"></slot>
+      </template>
 
-        <template #timeframe="{ issuable = {} }">
-          <issue-card-time-info :issue="issuable" :is-work-item-list="true" />
-        </template>
+      <template v-if="!withTabs" #title>
+        <h2>{{ s__('WorkItem|Work items') }}</h2>
+      </template>
 
-        <template #status="{ issuable }">
-          {{ getStatus(issuable) }}
-        </template>
+      <template #timeframe="{ issuable = {} }">
+        <issue-card-time-info :issue="issuable" :is-work-item-list="true" />
+      </template>
 
-        <template #statistics="{ issuable = {} }">
-          <issue-card-statistics :issue="issuable" />
-        </template>
+      <template #status="{ issuable }">
+        {{ getStatus(issuable) }}
+      </template>
 
-        <template #empty-state>
-          <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
-        </template>
+      <template #statistics="{ issuable = {} }">
+        <issue-card-statistics :issue="issuable" />
+      </template>
 
-        <template #list-body>
-          <slot name="list-body"></slot>
-        </template>
+      <template #empty-state>
+        <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
+      </template>
 
-        <template #bulk-edit-actions="{ checkedIssuables }">
-          <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
-        </template>
+      <template #list-body>
+        <slot name="list-body"></slot>
+      </template>
 
-        <template #sidebar-items="{ checkedIssuables }">
-          <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
-        </template>
+      <template #bulk-edit-actions="{ checkedIssuables }">
+        <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
+      </template>
 
-        <template #health-status="{ issuable = {} }">
-          <work-item-health-status :issue="issuable" />
-        </template>
-      </issuable-list>
-    </template>
+      <template #sidebar-items="{ checkedIssuables }">
+        <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
+      </template>
+
+      <template #health-status="{ issuable = {} }">
+        <work-item-health-status :issue="issuable" />
+      </template>
+    </issuable-list>
   </div>
 
   <div v-else>
-    <slot name="page-empty-state">
-      <empty-state-without-any-issues>
-        <template #new-issue-button>
-          <create-work-item-modal
-            :is-group="isGroup"
-            :work-item-type-name="workItemTypeName"
-            @workItemCreated="handleWorkItemCreated"
-          />
-        </template>
-      </empty-state-without-any-issues>
-    </slot>
+    <slot name="page-empty-state"></slot>
   </div>
 </template>

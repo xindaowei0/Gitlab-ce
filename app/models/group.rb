@@ -409,7 +409,7 @@ class Group < Namespace
     # the group owner and is a placeholder value for inheriting the value from the ApplicationSetting.
     def project_creation_levels_for_user(user)
       project_creation_allowed_on_levels = [
-        ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS,
+        ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
@@ -1002,11 +1002,6 @@ class Group < Namespace
 
   def work_items_alpha_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
-  end
-
-  def work_item_status_feature_available?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status, type: :wip) &&
-      licensed_feature_available?(:work_item_custom_status)
   end
 
   def continue_indented_text_feature_flag_enabled?

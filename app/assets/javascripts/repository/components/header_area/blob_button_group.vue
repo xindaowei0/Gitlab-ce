@@ -11,7 +11,7 @@ const REPLACE_BLOB_MODAL_ID = 'modal-replace-blob';
 
 export default {
   i18n: {
-    replace: __('Replace'),
+    replace: __('Replace file'),
   },
   replaceBlobModalId: REPLACE_BLOB_MODAL_ID,
   components: {
@@ -110,7 +110,7 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-group bordered>
+  <gl-disclosure-dropdown-group>
     <lock-file-dropdown-item
       v-if="glFeatures.fileLocks"
       :name="blobInfo.name"

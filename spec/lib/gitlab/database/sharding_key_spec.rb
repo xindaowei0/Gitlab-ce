@@ -59,8 +59,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'ci_pipeline_chat_data.project_id',
       'p_ci_pipeline_variables.project_id',
       'ci_pipeline_messages.project_id',
-      # LFK already present on ci_pipeline_schedules and cascade delete all ci resources.
-      'ci_pipeline_schedule_variables.project_id',
       'p_ci_job_annotations.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_pipelines_config.project_id', # LFK already present on p_ci_pipelines and cascade delete all ci resources
       'dast_profiles_pipelines.project_id', # LFK already present on dast_profiles and will cascade delete
@@ -206,8 +204,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "oauth_device_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
       "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517823",
-      "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
-      "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958"
+      "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140"
     }
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
