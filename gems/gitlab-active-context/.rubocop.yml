@@ -16,6 +16,12 @@ RSpec/MultipleMemoizedHelpers:
 RSpec/VerifiedDoubles:
   Enabled: false
 
+Cop/CustomErrorClass:
+  Enabled: false
+
+Style/TrivialAccessors:
+  Enabled: false
+
 Naming/ClassAndModuleCamelCase:
   AllowedNames:
     - V1_0
