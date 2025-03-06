@@ -55,22 +55,10 @@ class LintDocsRedirect
 
   def navigation_file
     @navigation_file ||= begin
-      # Temporary handling for multiple navigation locations.
-      # The navigation YAML file will move when this merges:
-      # https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/merge_requests/307.
-      #
-      # We are not able to control these changes merging at exactly the same time,
-      # so this temporarily supports both the new and old file location.
-      url = URI('https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/raw/main/data/en-us/navigation.yaml')
+      url = URI('https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/raw/main/data/navigation.yaml')
       response = Net::HTTP.get_response(url)
 
-      # If new URL fails, try the old URL
-      if response.code != '200'
-        url = URI('https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/raw/main/data/navigation.yaml')
-        response = Net::HTTP.get_response(url)
-
-        raise "Could not download navigation.yaml. Response code: #{response.code}" if response.code != '200'
-      end
+      raise "Could not download navigation.yaml. Response code: #{response.code}" if response.code != '200'
 
       # response.body should be memoized in a method, so that it doesn't
       # need to be downloaded multiple times in one CI job.
@@ -111,16 +99,6 @@ class LintDocsRedirect
       # Allow renames between index.md and _index.md
       return if %w[index.md _index.md].include?(old_basename) &&
         %w[index.md _index.md].include?(new_basename)
-
-      # Handle the case where page.md is moved to page/_index.md
-      if !old_basename.start_with?('_') &&
-          new_basename == '_index.md' &&
-          File.dirname(file['old_path']) == File.dirname(File.dirname(file['new_path']))
-        # The path structure looks like:
-        # old: doc/path/page.md
-        # new: doc/path/page/_index.md
-        return
-      end
     end
 
     warning(file)

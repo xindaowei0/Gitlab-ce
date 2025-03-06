@@ -482,18 +482,16 @@ export default {
       </gl-alert>
       <gl-form-group
         :label="$options.i18n.type"
-        label-class="!gl-pt-5 -gl-mb-5"
+        label-for="ci-variable-type"
         class="gl-border-none"
         :class="{
           '-gl-mb-5': !hideEnvironmentScope,
           '-gl-mb-1': hideEnvironmentScope,
         }"
       >
-        <span id="ci-variable-type" class="gl-sr-only">{{ $options.i18n.type }}</span>
         <gl-collapsible-listbox
           v-model="variable.variableType"
           :items="$options.variableOptions"
-          toggle-aria-labelled-by="ci-variable-type"
           block
           fluid-width
         />
@@ -501,12 +499,12 @@ export default {
       <gl-form-group
         v-if="!hideEnvironmentScope"
         class="-gl-mb-5 gl-border-none"
-        label-class="!gl-pt-5 -gl-mb-5"
+        label-for="ci-variable-env"
         data-testid="environment-scope"
       >
         <template #label>
           <div class="gl-flex gl-items-center">
-            <span id="ci-variable-environments" class="gl-mr-2">
+            <span class="gl-mr-2">
               {{ $options.i18n.environments }}
             </span>
             <span
@@ -535,7 +533,6 @@ export default {
         </template>
         <ci-environments-dropdown
           v-if="areScopedVariablesAvailable"
-          aria-labelled-by="ci-variable-environments"
           class="gl-mb-5"
           :are-environments-loading="areEnvironmentsLoading"
           :environments="environments"
@@ -639,8 +636,8 @@ export default {
         </gl-form-checkbox>
       </gl-form-group>
       <gl-form-group
-        :label="$options.i18n.description"
         label-for="ci-variable-description"
+        :label="$options.i18n.description"
         class="-gl-mb-5 gl-border-none"
         data-testid="ci-variable-description-label"
         :description="$options.i18n.descriptionHelpText"
@@ -662,7 +659,7 @@ export default {
       />
       <p
         v-if="variable.key.length > 0 && !isKeyValid"
-        class="gl-mb-0 gl-border-none !gl-pb-0 !gl-pt-3 gl-text-danger"
+        class="gl-mb-0 gl-border-none !gl-pb-0 !gl-pt-3 gl-text-red-500"
       >
         {{ $options.i18n.keyFeedback }}
       </p>

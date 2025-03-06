@@ -12,7 +12,7 @@ module Authn
         MAXIMUM_SIZE_OF_ROUTING_PAYLOAD = 159
         DEFAULT_ROUTING_PAYLOAD_HASH =
           {
-            c: ->(_) { Gitlab.config.cell.id }
+            c: ->(_) { Settings.cell[:id] }
           }.freeze
 
         PayloadTooLarge = Class.new(RuntimeError)

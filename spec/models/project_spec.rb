@@ -413,24 +413,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    context 'updating ci_cd_settings' do
+    context 'updating cd_cd_settings' do
       it 'does not raise an error' do
         project = create(:project)
 
         expect { project.update!(ci_cd_settings: nil) }.not_to raise_exception
-      end
-    end
-
-    describe '.project_namespace_for' do
-      it 'returns the project namespace for the given id' do
-        project = create(:project)
-        expect(described_class.project_namespace_for(id: project.id)).to eq(project.project_namespace)
-      end
-
-      context 'when project is not found' do
-        it 'returns nil' do
-          expect(described_class.project_namespace_for(id: non_existing_record_id)).to be_nil
-        end
       end
     end
 
@@ -5767,9 +5754,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#predefined_project_variables' do
-    let(:project_with_pre_defined_var) { create(:project, :repository) }
+    let_it_be(:project) { create(:project, :repository) }
 
-    subject { project_with_pre_defined_var.predefined_project_variables.to_runner_variables }
+    subject { project.predefined_project_variables.to_runner_variables }
 
     specify do
       expect(subject).to include(
@@ -5779,7 +5766,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when ci config path is overridden' do
       before do
-        project_with_pre_defined_var.update!(ci_config_path: 'random.yml')
+        project.update!(ci_config_path: 'random.yml')
       end
 
       it do
@@ -9161,14 +9148,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
       let(:feature_flag) { :work_items_alpha }
       let(:subject_project) { group_project }
-    end
-  end
-
-  describe '#work_item_status_feature_available?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it "return false" do
-      expect(group_project.work_item_status_feature_available?).to be false
     end
   end
 

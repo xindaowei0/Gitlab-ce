@@ -204,7 +204,6 @@ RSpec.describe 'Database schema',
       project_error_tracking_settings: %w[sentry_project_id],
       project_statistics: %w[namespace_id],
       projects: %w[ci_id mirror_user_id],
-      push_event_payloads: %w[project_id],
       redirect_routes: %w[source_id],
       repository_languages: %w[programming_language_id],
       routes: %w[source_id],
@@ -257,11 +256,7 @@ RSpec.describe 'Database schema',
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
-      virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
-      # system_defined_status_id reference to fixed items model which is stored in code
-      # custom_status_id to be implemented association, column exists for better column ordering
-      # TODO: Remove custom_status_id https://gitlab.com/gitlab-org/gitlab/-/work_items/520312
-      work_item_current_statuses: %w[system_defined_status_id custom_status_id]
+      virtual_registries_packages_maven_cache_entries: %w[group_id] # We can't use a foreign key due to object storage references
     }.with_indifferent_access.freeze
   end
 

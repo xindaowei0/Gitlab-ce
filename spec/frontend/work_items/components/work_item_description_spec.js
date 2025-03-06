@@ -60,8 +60,6 @@ describe('WorkItemDescription', () => {
     },
   });
 
-  const mockFullPath = 'test-project-path';
-
   const createComponent = async ({
     mutationHandler = mutationSuccessHandler,
     isCreateFlow = false,
@@ -79,7 +77,7 @@ describe('WorkItemDescription', () => {
     descriptionTemplateHandler = successfulTemplateHandler,
     routeName = '',
     routeQuery = {},
-    fullPath = mockFullPath,
+    fullPath = 'test-project-path',
     hideFullscreenMarkdownButton = false,
   } = {}) => {
     router = {
@@ -764,47 +762,4 @@ describe('WorkItemDescription', () => {
       expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
     });
   });
-
-  it.each`
-    namespaceId                | uploadsPath                            | namespaceType
-    ${'gid://gitlab/Group/24'} | ${`/groups/${mockFullPath}/-/uploads`} | ${'group'}
-    ${'123'}                   | ${`/${mockFullPath}/uploads`}          | ${'project'}
-  `(
-    'passes correct uploads path for markdown editor when namespace is $namespaceType',
-
-    async ({ namespaceId, uploadsPath }) => {
-      const workItemResponse = workItemByIidResponseFactory({
-        iid: NEW_WORK_ITEM_IID,
-        id: NEW_WORK_ITEM_GID,
-      });
-
-      const newGroupWorkItem = {
-        data: {
-          workspace: {
-            __typename: 'Group',
-            id: namespaceId,
-            workItem: {
-              ...workItemResponse.data.workspace.workItem,
-              namespace: {
-                id: namespaceId,
-                fullPath: 'gitlab-org',
-                name: 'Gitlab Org',
-                fullName: 'Gitlab Org',
-                __typename: 'Namespace',
-              },
-            },
-          },
-        },
-      };
-
-      createComponent({
-        isEditing: true,
-        isGroup: true,
-        workItemResponse: newGroupWorkItem,
-      });
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props('uploadsPath')).toBe(uploadsPath);
-    },
-  );
 });

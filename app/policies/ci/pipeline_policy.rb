@@ -41,13 +41,9 @@ module Ci
       prevent :read_pipeline
     end
 
-    rule { protected_ref }.policy do
+    rule { archived | protected_ref }.policy do
       prevent :update_pipeline
       prevent :cancel_pipeline
-    end
-
-    rule { archived }.policy do
-      prevent :update_pipeline
     end
 
     rule { can?(:public_access) & branch_allows_collaboration }.policy do

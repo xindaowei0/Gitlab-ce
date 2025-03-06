@@ -5,7 +5,10 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { mockTracking } from 'helpers/tracking_helper';
-import { TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
+import {
+  TRACKING_CATEGORY_SHOW,
+  I18N_WORK_ITEM_ERROR_FETCHING_LABELS,
+} from '~/work_items/constants';
 import DropdownContentsCreateView from '~/sidebar/components/labels/labels_select_widget/dropdown_contents_create_view.vue';
 import groupLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/group_labels.query.graphql';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
@@ -233,9 +236,7 @@ describe('WorkItemLabels component', () => {
     showDropdown();
     await waitForPromises();
 
-    expect(wrapper.emitted('error')).toEqual([
-      ['Something went wrong when fetching labels. Please try again.'],
-    ]);
+    expect(wrapper.emitted('error')).toEqual([[I18N_WORK_ITEM_ERROR_FETCHING_LABELS]]);
   });
 
   it('passes the correct props to clear search text on item select', () => {

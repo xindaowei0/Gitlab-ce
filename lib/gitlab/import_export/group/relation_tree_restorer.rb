@@ -5,9 +5,6 @@ module Gitlab
     module Group
       class RelationTreeRestorer
         include Gitlab::Utils::StrongMemoize
-        include ::Import::Framework::ProgressTracking
-
-        attr_reader :importable
 
         def initialize( # rubocop:disable Metrics/ParameterLists
           user:,
@@ -91,9 +88,7 @@ module Gitlab
 
         def process_relation!(relation_key, relation_definition)
           @relation_reader.consume_relation(@importable_path, relation_key).each do |data_hash, relation_index|
-            with_progress_tracking(**progress_tracking_options(relation_key, relation_index)) do
-              process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
-            end
+            process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
           end
         end
 
@@ -370,16 +365,6 @@ module Gitlab
 
         def persist_relation(attributes)
           @relation_factory.create(**attributes)
-        end
-
-        def progress_tracking_options(relation_key, relation_index)
-          {
-            scope: {
-              "#{importable_class_sym}_id" => @importable.id,
-              'relation_key' => relation_key
-            },
-            data: relation_index
-          }
         end
       end
     end

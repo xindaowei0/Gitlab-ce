@@ -21,10 +21,15 @@ title: Container Scanning
 
 {{< /history >}}
 
-Security vulnerabilities in container images create risk throughout your application lifecycle.
-Container Scanning detects these risks early, before they reach production environments. When
-vulnerabilities appear in your base images or operating system's packages, Container Scanning identifies them and
-provides a remediation path for those that it can.
+Container Scanning searches for known vulnerabilities in container images in your GitLab projects.
+
+Container Scanning:
+
+- Detects known vulnerabilities in container base images and operating system packages.
+- Generates a CycloneDX software bill of materials (SBOM) for scanned images.
+- Scans images in private registries and offline environments.
+- Reports vulnerability findings with clear fix status and resolution details.
+- Provides automated remediations to fix vulnerable dependencies (for some vulnerabilities).
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   For an overview, see [Container Scanning](https://www.youtube.com/watch?v=C0jn2eN5MAs).
@@ -752,7 +757,7 @@ When security findings are identified, GitLab populates the [Vulnerability Repor
 
 {{< alert type="note" >}}
 
-Container Scanning for Registry populates the Vulnerability Report only when a new advisory is published to the [GitLab Advisory Database](../gitlab_advisory_database/_index.md). Support for populating the Vulnerability Report with all present advisory data, instead of only newly-detected data, is proposed in [epic 11219](https://gitlab.com/groups/gitlab-org/-/epics/11219).
+Container Scanning for Registry populates the Vulnerability Report only when a new advisory is published to the [GitLab Advisory Database](../gitlab_advisory_database/_index.md). Support for populating the Vulnerability Report with all present advisory data, instead of only newly-detected data, is proposed in [epic 8026](https://gitlab.com/groups/gitlab-org/-/epics/8026).
 
 {{< /alert >}}
 

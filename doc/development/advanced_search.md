@@ -1,7 +1,7 @@
 ---
 stage: Foundations
 group: Global Search
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Advanced search development guidelines
 ---
 
@@ -743,10 +743,16 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 }
 ```
 
-##### `by_group_level_authorization`
+##### `by_search_level_and_group_membership`
 
 Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
-filter on `namespace_visibility_level` based on permissions user has for each group.
+filter on `namespace_visibility_level` based on permissions user has for each group. 
+
+{{< alert type="note" >}}
+
+This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field. 
+
+{{< /alert >}}
 
 {{< alert type="note" >}}
 
@@ -1308,14 +1314,6 @@ is forwarded by all requests from Rails to Elasticsearch as the
 header which allows us to track any
 [tasks](https://www.elastic.co/guide/en/elasticsearch/reference/current/tasks.html)
 in the cluster back the request in GitLab.
-
-## Development tips
-
-- [Kibana](advanced_search/tips.md#kibana)
-- [Viewing index status](advanced_search/tips.md#viewing-index-status)
-- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
-- [Testing migrations](advanced_search/tips.md#testing-migrations)
-- [Index data](advanced_search/tips.md#index-data)
 
 ## Troubleshooting
 
