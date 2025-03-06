@@ -11080,6 +11080,7 @@ CREATE TABLE ci_runner_machines (
     runner_type smallint,
     sharding_key_id bigint,
     runtime_features jsonb DEFAULT '{}'::jsonb NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_1537c1f66f CHECK ((char_length(platform) <= 255)),
     CONSTRAINT check_5253913ae9 CHECK ((char_length(system_xid) <= 64)),
     CONSTRAINT check_6f45a91da7 CHECK ((char_length(version) <= 2048)),
@@ -11107,6 +11108,7 @@ CREATE TABLE ci_runner_machines_687967fa8a (
     ip_address text,
     version text,
     runtime_features jsonb DEFAULT '{}'::jsonb NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_3d8736b3af CHECK ((char_length(system_xid) <= 64)),
     CONSTRAINT check_5bad2a6944 CHECK ((char_length(revision) <= 255)),
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
@@ -11164,7 +11166,8 @@ CREATE TABLE ci_runner_taggings (
     tag_id bigint NOT NULL,
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
-    runner_type smallint NOT NULL
+    runner_type smallint NOT NULL,
+    organization_id bigint
 )
 PARTITION BY LIST (runner_type);
 
@@ -11174,6 +11177,7 @@ CREATE TABLE ci_runner_taggings_group_type (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_sharding_key_id_nullness CHECK ((sharding_key_id IS NOT NULL))
 );
 
@@ -11192,6 +11196,7 @@ CREATE TABLE ci_runner_taggings_instance_type (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_sharding_key_id_nullness CHECK ((sharding_key_id IS NULL))
 );
 
@@ -11201,6 +11206,7 @@ CREATE TABLE ci_runner_taggings_project_type (
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     runner_type smallint NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_sharding_key_id_nullness CHECK ((sharding_key_id IS NOT NULL))
 );
 
@@ -11235,6 +11241,7 @@ CREATE TABLE ci_runners (
     creation_state smallint DEFAULT 0 NOT NULL,
     allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     sharding_key_id bigint,
+    organization_id bigint,
     CONSTRAINT check_46c685e76f CHECK ((char_length((description)::text) <= 1024)),
     CONSTRAINT check_91230910ec CHECK ((char_length((name)::text) <= 256)),
     CONSTRAINT check_ce275cee06 CHECK ((char_length(maintainer_note) <= 1024))
@@ -11265,6 +11272,7 @@ CREATE TABLE ci_runners_e59bb2812d (
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
     allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
@@ -14470,6 +14478,7 @@ CREATE TABLE group_type_ci_runner_machines_687967fa8a (
     ip_address text,
     version text,
     runtime_features jsonb DEFAULT '{}'::jsonb NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_3d8736b3af CHECK ((char_length(system_xid) <= 64)),
     CONSTRAINT check_5bad2a6944 CHECK ((char_length(revision) <= 255)),
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
@@ -14504,6 +14513,7 @@ CREATE TABLE group_type_ci_runners_e59bb2812d (
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
     allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
@@ -15067,6 +15077,7 @@ CREATE TABLE instance_type_ci_runner_machines_687967fa8a (
     ip_address text,
     version text,
     runtime_features jsonb DEFAULT '{}'::jsonb NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_3d8736b3af CHECK ((char_length(system_xid) <= 64)),
     CONSTRAINT check_5bad2a6944 CHECK ((char_length(revision) <= 255)),
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
@@ -15101,6 +15112,7 @@ CREATE TABLE instance_type_ci_runners_e59bb2812d (
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
     allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
@@ -20255,6 +20267,7 @@ CREATE TABLE project_type_ci_runner_machines_687967fa8a (
     ip_address text,
     version text,
     runtime_features jsonb DEFAULT '{}'::jsonb NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_3d8736b3af CHECK ((char_length(system_xid) <= 64)),
     CONSTRAINT check_5bad2a6944 CHECK ((char_length(revision) <= 255)),
     CONSTRAINT check_7dc4eee8a5 CHECK ((char_length(version) <= 2048)),
@@ -20289,6 +20302,7 @@ CREATE TABLE project_type_ci_runners_e59bb2812d (
     maintainer_note text,
     allowed_plans text[] DEFAULT '{}'::text[] NOT NULL,
     allowed_plan_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    organization_id bigint,
     CONSTRAINT check_030ad0773d CHECK ((char_length(token_encrypted) <= 512)),
     CONSTRAINT check_1f8618ab23 CHECK ((char_length(name) <= 256)),
     CONSTRAINT check_24b281f5bf CHECK ((char_length(maintainer_note) <= 1024)),
@@ -27483,6 +27497,33 @@ ALTER TABLE web_hook_logs
 ALTER TABLE projects
     ADD CONSTRAINT check_fa75869cb1 CHECK ((project_namespace_id IS NOT NULL)) NOT VALID;
 
+ALTER TABLE instance_type_ci_runners_e59bb2812d
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)) NOT VALID;
+
+ALTER TABLE group_type_ci_runners_e59bb2812d
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE project_type_ci_runners_e59bb2812d
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE instance_type_ci_runner_machines_687967fa8a
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)) NOT VALID;
+
+ALTER TABLE group_type_ci_runner_machines_687967fa8a
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE project_type_ci_runner_machines_687967fa8a
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE ci_runner_taggings_instance_type
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NULL)) NOT VALID;
+
+ALTER TABLE ci_runner_taggings_group_type
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE ci_runner_taggings_project_type
+    ADD CONSTRAINT check_organization_id_nullness CHECK ((organization_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE ONLY ci_build_needs
     ADD CONSTRAINT ci_build_needs_pkey PRIMARY KEY (id);
 
@@ -31171,6 +31212,8 @@ CREATE INDEX p_ci_pipelines_ci_ref_id_id_idx ON ONLY p_ci_pipelines USING btree 
 
 CREATE INDEX idx_ci_pipelines_artifacts_locked ON ci_pipelines USING btree (ci_ref_id, id) WHERE (locked = 1);
 
+CREATE INDEX idx_ci_runner_machines_687967fa8a_on_org_id_when_not_null ON ONLY ci_runner_machines_687967fa8a USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
 CREATE INDEX idx_ci_running_builds_on_runner_type_and_owner_xid_and_id ON ci_running_builds USING btree (runner_type, runner_owner_namespace_xid, runner_id);
 
 CREATE INDEX idx_compliance_requirements_controls_on_namespace_id ON compliance_requirements_controls USING btree (namespace_id);
@@ -31567,9 +31610,27 @@ CREATE INDEX index_p_ci_builds_on_execution_config_id ON ONLY p_ci_builds USING 
 
 CREATE INDEX index_0928d9f200 ON ci_builds USING btree (execution_config_id) WHERE (execution_config_id IS NOT NULL);
 
+CREATE INDEX index_ci_runner_taggings_on_organization_id_when_not_null ON ONLY ci_runner_taggings USING btree (organization_id);
+
+CREATE INDEX index_2890b5102d ON ci_runner_taggings_group_type USING btree (organization_id);
+
+CREATE INDEX index_ci_runners_e59bb2812d_on_organization_id_when_not_null ON ONLY ci_runners_e59bb2812d USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
+CREATE INDEX index_32cfd00dd6 ON instance_type_ci_runners_e59bb2812d USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
+CREATE INDEX index_35ae896361 ON project_type_ci_runners_e59bb2812d USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
 CREATE INDEX tmp_p_ci_builds_trigger_request_id_idx ON ONLY p_ci_builds USING btree (trigger_request_id) WHERE (trigger_request_id IS NOT NULL);
 
 CREATE INDEX index_437b1804fb ON ci_builds USING btree (trigger_request_id) WHERE (trigger_request_id IS NOT NULL);
+
+CREATE INDEX index_7e15fe6943 ON group_type_ci_runner_machines_687967fa8a USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
+CREATE INDEX index_7ebfcfd844 ON instance_type_ci_runner_machines_687967fa8a USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
+CREATE INDEX index_8fe3512641 ON group_type_ci_runners_e59bb2812d USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
+CREATE INDEX index_927e85bcd2 ON ci_runner_taggings_instance_type USING btree (organization_id);
 
 CREATE INDEX index_abuse_events_on_abuse_report_id ON abuse_events USING btree (abuse_report_id);
 
@@ -32481,6 +32542,8 @@ CREATE INDEX index_ci_runner_machines_on_major_version_trigram ON ci_runner_mach
 
 CREATE INDEX index_ci_runner_machines_on_minor_version_trigram ON ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.'::text), version, runner_id);
 
+CREATE INDEX index_ci_runner_machines_on_organization_id_when_not_null ON ci_runner_machines USING btree (organization_id);
+
 CREATE INDEX index_ci_runner_machines_on_patch_version_trigram ON ci_runner_machines USING btree ("substring"(version, '^\d+\.\d+\.\d+'::text), version, runner_id);
 
 CREATE UNIQUE INDEX index_ci_runner_machines_on_runner_id_and_system_xid ON ci_runner_machines USING btree (runner_id, system_xid);
@@ -32518,6 +32581,8 @@ CREATE INDEX index_ci_runners_on_creator_id_where_creator_id_not_null ON ci_runn
 CREATE INDEX index_ci_runners_on_description_trigram ON ci_runners USING gin (description gin_trgm_ops);
 
 CREATE INDEX index_ci_runners_on_locked ON ci_runners USING btree (locked);
+
+CREATE INDEX index_ci_runners_on_organization_id_when_not_null ON ci_runners USING btree (organization_id);
 
 CREATE INDEX index_ci_runners_on_runner_type_and_id ON ci_runners USING btree (runner_type, id);
 
@@ -33009,6 +33074,8 @@ CREATE INDEX index_duo_workflows_workflows_on_project_id ON duo_workflows_workfl
 
 CREATE INDEX index_duo_workflows_workflows_on_user_id ON duo_workflows_workflows USING btree (user_id);
 
+CREATE INDEX index_e6fed235f5 ON project_type_ci_runner_machines_687967fa8a USING btree (organization_id) WHERE (organization_id IS NOT NULL);
+
 CREATE INDEX index_early_access_program_tracking_events_on_category ON early_access_program_tracking_events USING btree (category);
 
 CREATE INDEX index_early_access_program_tracking_events_on_event_label ON early_access_program_tracking_events USING btree (event_label);
@@ -33176,6 +33243,8 @@ CREATE UNIQUE INDEX index_external_audit_event_destinations_on_namespace_id ON a
 CREATE UNIQUE INDEX index_external_pull_requests_on_project_and_branches ON external_pull_requests USING btree (project_id, source_branch, target_branch);
 
 CREATE INDEX index_external_status_checks_protected_branches_on_project_id ON external_status_checks_protected_branches USING btree (project_id);
+
+CREATE INDEX index_f557150578 ON ci_runner_taggings_project_type USING btree (organization_id);
 
 CREATE UNIQUE INDEX index_feature_flag_scopes_on_flag_id_and_environment_scope ON operations_feature_flag_scopes USING btree (feature_flag_id, environment_scope);
 
@@ -38181,7 +38250,21 @@ ALTER INDEX p_ci_pipelines_ci_ref_id_id_idx ATTACH PARTITION idx_ci_pipelines_ar
 
 ALTER INDEX index_p_ci_builds_on_execution_config_id ATTACH PARTITION index_0928d9f200;
 
+ALTER INDEX index_ci_runner_taggings_on_organization_id_when_not_null ATTACH PARTITION index_2890b5102d;
+
+ALTER INDEX index_ci_runners_e59bb2812d_on_organization_id_when_not_null ATTACH PARTITION index_32cfd00dd6;
+
+ALTER INDEX index_ci_runners_e59bb2812d_on_organization_id_when_not_null ATTACH PARTITION index_35ae896361;
+
 ALTER INDEX tmp_p_ci_builds_trigger_request_id_idx ATTACH PARTITION index_437b1804fb;
+
+ALTER INDEX idx_ci_runner_machines_687967fa8a_on_org_id_when_not_null ATTACH PARTITION index_7e15fe6943;
+
+ALTER INDEX idx_ci_runner_machines_687967fa8a_on_org_id_when_not_null ATTACH PARTITION index_7ebfcfd844;
+
+ALTER INDEX index_ci_runners_e59bb2812d_on_organization_id_when_not_null ATTACH PARTITION index_8fe3512641;
+
+ALTER INDEX index_ci_runner_taggings_on_organization_id_when_not_null ATTACH PARTITION index_927e85bcd2;
 
 ALTER INDEX p_ci_pipelines_trigger_id_idx ATTACH PARTITION index_ac3541b851;
 
@@ -38302,6 +38385,10 @@ ALTER INDEX p_ci_stages_pipeline_id_position_idx ATTACH PARTITION index_ci_stage
 ALTER INDEX p_ci_stages_pipeline_id_name_partition_id_idx ATTACH PARTITION index_ci_stages_on_pipeline_id_name_partition_id_unique;
 
 ALTER INDEX p_ci_stages_project_id_idx ATTACH PARTITION index_ci_stages_on_project_id;
+
+ALTER INDEX idx_ci_runner_machines_687967fa8a_on_org_id_when_not_null ATTACH PARTITION index_e6fed235f5;
+
+ALTER INDEX index_ci_runner_taggings_on_organization_id_when_not_null ATTACH PARTITION index_f557150578;
 
 ALTER INDEX p_ci_builds_user_id_name_idx ATTACH PARTITION index_partial_ci_builds_on_user_id_name_parser_features;
 
