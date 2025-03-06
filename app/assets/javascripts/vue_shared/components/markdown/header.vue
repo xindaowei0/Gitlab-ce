@@ -260,6 +260,74 @@ export default {
 
       this.insertIntoTextarea(table.join('\n'));
     },
+    async attachCloneDivIfNotExists(textArea) {
+      if (this.cloneDiv) {
+        return;
+      }
+
+      this.cloneDiv = document.createElement('div');
+      this.cloneDiv.textContent = textArea.value;
+
+      const computedStyle = window.getComputedStyle(textArea);
+      const propsToCopy = [
+        'width',
+        'height',
+        'padding',
+        'border',
+        'font-family',
+        'font-size',
+        'line-height',
+        'background-color',
+        'color',
+        'overflow',
+        'white-space',
+        'word-wrap',
+        'resize',
+      ];
+
+      propsToCopy.forEach((prop) => {
+        this.cloneDiv.style[prop] = computedStyle[prop];
+      });
+
+      // Additional required styles for div
+      this.cloneDiv.style.whiteSpace = 'pre-wrap';
+      this.cloneDiv.style.overflowY = 'auto';
+      this.cloneDiv.style.position = 'absolute';
+      this.cloneDiv.style.marginTop = '0px';
+      this.cloneDiv.style.marginBottom = '0px';
+      this.cloneDiv.style.marginLeft = '3px';
+      this.cloneDiv.style.marginRight = '3px';
+      this.cloneDiv.style.zIndex = 1;
+      this.cloneDiv.style.color = 'transparent';
+
+      textArea.addEventListener('scroll', () => {
+        this.cloneDiv.scrollTop = textArea.scrollTop;
+      });
+
+      textArea.parentElement.insertBefore(this.cloneDiv, textArea);
+
+      await this.$nextTick();
+      this.cloneDiv.scrollTop = textArea.scrollTop;
+    },
+    async highlightMatchingText(text) {
+      const textArea = this.$el.closest('.md-area')?.querySelector('textarea');
+
+      if (!textArea) {
+        return;
+      }
+
+      // Make sure we got the right zIndex
+      textArea.style.position = 'relative';
+      textArea.style.zIndex = 2;
+
+      await this.attachCloneDivIfNotExists(textArea);
+
+      // eslint-disable-next-line no-unsanitized/property
+      this.cloneDiv.innerHTML = textArea.value.replaceAll(
+        text,
+        `<div class="js-highlight" style="background-color: orange; display: inline-block">${text}</div>`,
+      );
+    },
     replaceTextarea(text) {
       const { description, descriptionForSha } = this.$options.i18n;
       const headSha = document.getElementById('merge_request_diff_head_sha').value;
@@ -297,12 +365,12 @@ export default {
     handleKeyDown(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        return;
-      }
-
-      if (e.key === 'Escape') {
+      } else if (e.key === 'Escape') {
         this.shouldShowFindAndReplaceBar = false;
       }
+    },
+    handleKeyUp(e) {
+      this.highlightMatchingText(e.target.value);
     },
   },
   shortcuts: {
@@ -351,7 +419,7 @@ export default {
             size="small"
             category="tertiary"
             @click="switchPreview"
-            >{{ previewMarkdown ? $options.i18n.hidePreview : $options.i18n.preview }}</gl-button
+          >{{ previewMarkdown ? $options.i18n.hidePreview : $options.i18n.preview }}</gl-button
           >
           <template v-if="!previewMarkdown && canSuggest">
             <div class="gl-flex gl-gap-y-2">
@@ -621,7 +689,7 @@ export default {
     </div>
     <div
       v-if="shouldShowFindAndReplaceBar"
-      class="gl-border gl-absolute gl-right-0 gl-z-1 gl-flex gl-w-34 gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
+      class="gl-border gl-absolute gl-right-0 gl-z-3 gl-flex gl-w-34 gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
       data-testid="find-and-replace"
     >
       <gl-form-input
@@ -630,6 +698,7 @@ export default {
         autofocus
         data-testid="find-btn"
         @keydown="handleKeyDown"
+        @keyup="handleKeyUp"
       />
     </div>
   </div>

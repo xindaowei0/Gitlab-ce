@@ -38,12 +38,31 @@ class SemgrepResultProcessor
     end
 
     puts "Found the following unique results: #{unique_results}"
-    create_inline_comments(unique_results)
+    #return unless unique_results.any?
+
+    #create_inline_comments(unique_results)
+    add_commented_label
 
   rescue StandardError => e
     puts "An error occurred: #{e.message}"
 
     exit 0
+  end
+
+  def add_commented_label
+    uri = URI.parse("#{ENV['CI_API_V4_URL']}/projects/#{ENV['CI_MERGE_REQUEST_PROJECT_ID']}/merge_requests/#{ENV['CI_MERGE_REQUEST_IID']}/labels")
+    puts uri
+    request = Net::HTTP::Post.new(uri)
+    request["PRIVATE-TOKEN"] = ENV['CUSTOM_SAST_RULES_BOT_PAT']
+    request.set_form_data("labels" => "appsec-sast::commented")
+
+    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https') do |http|
+      http.request(request)
+    end
+
+    return if response.instance_of?(Net::HTTPCreated)
+
+    puts "Failed to add label with status code #{response.code}: #{response.body}"
   end
 
   def perform_allowlist_check
