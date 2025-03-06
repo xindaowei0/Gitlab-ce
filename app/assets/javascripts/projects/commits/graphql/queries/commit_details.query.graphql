@@ -1,0 +1,9 @@
+query getCommitDetails($projectPath: ID!, $ref: String!) {
+  project(fullPath: $projectPath) {
+    repository {
+      commit(ref: $ref) {
+        descriptionHtml
+      }
+    }
+  }
+}
