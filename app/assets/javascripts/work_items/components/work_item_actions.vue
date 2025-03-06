@@ -103,8 +103,7 @@ export default {
     },
     projectId: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     canUpdate: {
       type: Boolean,
@@ -686,7 +685,6 @@ export default {
       @error="$emit('error', $event)"
     />
     <move-work-item-modal
-      v-if="projectId"
       :visible="isMoveWorkItemModalVisible"
       :work-item-id="workItemId"
       :work-item-iid="workItemIid"
