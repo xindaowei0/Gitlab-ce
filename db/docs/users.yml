@@ -22,3 +22,5 @@ schema_inconsistencies:
   object_name: index_users_on_email_trigram
   introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152249
 table_size: medium
+allow_cross_foreign_keys:
+  - gitlab_main_cell
