@@ -370,6 +370,7 @@ class Project < ApplicationRecord
     primary_key: :project_namespace_id, foreign_key: :member_namespace_id, inverse_of: :project, class_name: 'ProjectMember'
 
   has_many :members_and_requesters, as: :source, class_name: 'ProjectMember'
+  has_many :member_approvals, through: :members_and_requesters
 
   has_many :namespace_members_and_requesters, -> { unscope(where: %i[source_id source_type]) },
     primary_key: :project_namespace_id, foreign_key: :member_namespace_id, inverse_of: :project,
@@ -1177,10 +1178,6 @@ class Project < ApplicationRecord
           pages_unique_domain_enabled: true,
           pages_unique_domain: domain
         })
-    end
-
-    def project_namespace_for(id:)
-      find_by(id: id)&.project_namespace
     end
   end
 
@@ -2602,26 +2599,23 @@ class Project < ApplicationRecord
   end
 
   def predefined_project_variables
-    strong_memoize(:predefined_project_variables) do
-      Gitlab::Ci::Variables::Collection.new
-        .append(key: 'GITLAB_FEATURES', value: licensed_features.join(','))
-        .append(key: 'CI_PROJECT_ID', value: id.to_s)
-        .append(key: 'CI_PROJECT_NAME', value: path)
-        .append(key: 'CI_PROJECT_TITLE', value: title)
-        .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
-        .append(key: 'CI_PROJECT_PATH', value: full_path)
-        .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
-        .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
-        .append(key: 'CI_PROJECT_NAMESPACE_SLUG', value: Gitlab::Utils.slugify(namespace.full_path))
-        .append(key: 'CI_PROJECT_NAMESPACE_ID', value: namespace.id.to_s)
-        .append(key: 'CI_PROJECT_ROOT_NAMESPACE', value: namespace.root_ancestor.path)
-        .append(key: 'CI_PROJECT_URL', value: web_url)
-        .append(key: 'CI_PROJECT_VISIBILITY', value: Gitlab::VisibilityLevel.string_level(visibility_level))
-        .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
-        .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
-        .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
-        .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
-    end
+    Gitlab::Ci::Variables::Collection.new
+      .append(key: 'GITLAB_FEATURES', value: licensed_features.join(','))
+      .append(key: 'CI_PROJECT_ID', value: id.to_s)
+      .append(key: 'CI_PROJECT_NAME', value: path)
+      .append(key: 'CI_PROJECT_TITLE', value: title)
+      .append(key: 'CI_PROJECT_DESCRIPTION', value: description)
+      .append(key: 'CI_PROJECT_PATH', value: full_path)
+      .append(key: 'CI_PROJECT_PATH_SLUG', value: full_path_slug)
+      .append(key: 'CI_PROJECT_NAMESPACE', value: namespace.full_path)
+      .append(key: 'CI_PROJECT_NAMESPACE_ID', value: namespace.id.to_s)
+      .append(key: 'CI_PROJECT_ROOT_NAMESPACE', value: namespace.root_ancestor.path)
+      .append(key: 'CI_PROJECT_URL', value: web_url)
+      .append(key: 'CI_PROJECT_VISIBILITY', value: Gitlab::VisibilityLevel.string_level(visibility_level))
+      .append(key: 'CI_PROJECT_REPOSITORY_LANGUAGES', value: repository_languages.map(&:name).join(',').downcase)
+      .append(key: 'CI_PROJECT_CLASSIFICATION_LABEL', value: external_authorization_classification_label)
+      .append(key: 'CI_DEFAULT_BRANCH', value: default_branch)
+      .append(key: 'CI_CONFIG_PATH', value: ci_config_path_or_default)
   end
 
   def predefined_ci_server_variables
@@ -3466,13 +3460,13 @@ class Project < ApplicationRecord
     { namespace_id: namespace_id }
   end
 
+  private
+
   def pages_url_builder(options = nil)
     strong_memoize_with(:pages_url_builder, options) do
       Gitlab::Pages::UrlBuilder.new(self, options)
     end
   end
-
-  private
 
   def with_redis(&block)
     Gitlab::Redis::Cache.with(&block)

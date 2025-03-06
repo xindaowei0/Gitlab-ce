@@ -5,7 +5,9 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
-import component from '~/packages_and_registries/settings/group/components/dependency_proxy_settings.vue';
+import DependencyProxySettings from '~/packages_and_registries/settings/group/components/dependency_proxy_settings.vue';
+import DockerHubCredentialsSection from '~/packages_and_registries/settings/group/components/docker_hub_credentials_section.vue';
+
 import {
   DEPENDENCY_PROXY_HEADER,
   DEPENDENCY_PROXY_DESCRIPTION,
@@ -57,7 +59,7 @@ describe('DependencyProxySettings', () => {
 
     apolloProvider = createMockApollo(requestHandlers);
 
-    wrapper = shallowMountExtended(component, {
+    wrapper = shallowMountExtended(DependencyProxySettings, {
       apolloProvider,
       provide,
       propsData: {
@@ -82,6 +84,7 @@ describe('DependencyProxySettings', () => {
   });
 
   const findSettingsSection = () => wrapper.findComponent(SettingsSection);
+  const findDockerHubCredentialsSection = () => wrapper.findComponent(DockerHubCredentialsSection);
   const findEnableProxyToggle = () => wrapper.findByTestId('dependency-proxy-setting-toggle');
   const findEnableTtlPoliciesToggle = () =>
     wrapper.findByTestId('dependency-proxy-ttl-policies-toggle');
@@ -115,7 +118,7 @@ describe('DependencyProxySettings', () => {
       mountComponent();
 
       expect(findEnableProxyToggle().props()).toMatchObject({
-        label: component.i18n.enabledProxyLabel,
+        label: 'Enable Dependency Proxy',
       });
     });
 
@@ -147,14 +150,32 @@ describe('DependencyProxySettings', () => {
     });
   });
 
+  describe('docker hub credentials section', () => {
+    beforeEach(() => {
+      mountComponent();
+    });
+
+    it('exists', () => {
+      expect(findDockerHubCredentialsSection().props('formData')).toMatchObject(
+        dependencyProxySettingsMock(),
+      );
+    });
+
+    it('emits a success event', () => {
+      findDockerHubCredentialsSection().vm.$emit('success');
+
+      expect(wrapper.emitted('success')).toEqual([[]]);
+    });
+  });
+
   describe('storage settings', () => {
     describe('enable proxy ttl policies', () => {
       it('exists', () => {
         mountComponent();
 
         expect(findEnableTtlPoliciesToggle().props()).toMatchObject({
-          label: component.i18n.ttlPolicyEnabledLabel,
-          help: component.i18n.ttlPolicyEnabledHelpText,
+          label: 'Clear the Dependency Proxy cache automatically',
+          help: 'When enabled, images older than 90 days will be removed from the cache.',
         });
       });
     });
@@ -230,15 +251,19 @@ describe('DependencyProxySettings', () => {
   });
 
   describe('when isLoading is true', () => {
-    it('disables enable proxy toggle', () => {
+    beforeEach(() => {
       mountComponent({ isLoading: true });
+    });
 
+    it('disables enable proxy toggle', () => {
       expect(findEnableProxyToggle().props('disabled')).toBe(true);
     });
 
-    it('disables enable ttl policies toggle', () => {
-      mountComponent({ isLoading: true });
+    it('hides the Docker Hub credentials section', () => {
+      expect(findDockerHubCredentialsSection().exists()).toBe(false);
+    });
 
+    it('disables enable ttl policies toggle', () => {
       expect(findEnableTtlPoliciesToggle().props('disabled')).toBe(true);
     });
   });

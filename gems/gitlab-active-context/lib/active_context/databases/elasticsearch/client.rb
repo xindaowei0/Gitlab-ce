@@ -31,7 +31,7 @@ module ActiveContext
 
         def elasticsearch_config
           {
-            adapter: :typhoeus,
+            adapter: :net_http,
             urls: options[:url],
             transport_options: {
               request: {

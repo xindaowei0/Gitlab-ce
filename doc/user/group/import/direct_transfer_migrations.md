@@ -35,12 +35,10 @@ If there are any problems, you can:
 
 Before migrating by using direct transfer, see the following prerequisites.
 
-### Network and storage space
+### Network
 
 - The network connection between instances or GitLab.com must support HTTPS.
 - Firewalls must not block the connection between the source and destination GitLab instances.
-- The source and destination GitLab instances must have enough free space in the `/tmp` directory
-  to create and extract archives of transferred projects and groups.
 
 ### Versions
 
@@ -76,7 +74,7 @@ GitLab 16.8.
 - To import items stored in object storage, you must either:
   - [Configure `proxy_download`](../../../administration/object_storage.md#configure-the-common-parameters).
   - Ensure that the destination GitLab instance has access to the object storage of the source GitLab instance.
-- You cannot import groups with projects when the source instance or group has **Default minimum role required to create projects** set
+- You cannot import groups with projects when the source instance or group has **Default project creation protection** set
   to **No one**. If required, this setting can be changed:
   - For [a whole instance](../../../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects).
   - For [specific groups](../_index.md#specify-who-can-add-projects-to-a-group).
