@@ -152,7 +152,6 @@ module ApplicationSettingImplementation
         instance_token_prefix: 'gl',
         plantuml_enabled: false,
         plantuml_url: nil,
-        product_usage_data_enabled: true, # TODO : this setting should come from instance instalation, see https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8897
         diagramsnet_enabled: true,
         diagramsnet_url: 'https://embed.diagrams.net',
         polling_interval_multiplier: 1,
@@ -309,6 +308,7 @@ module ApplicationSettingImplementation
         users_api_limit_gpg_keys: 120,
         users_api_limit_gpg_key: 120,
         nuget_skip_metadata_url_validation: false,
+        helm_max_packages_count: 1000,
         ai_action_api_rate_limit: 160,
         code_suggestions_api_rate_limit: 60,
         require_personal_access_token_expiry: true,
