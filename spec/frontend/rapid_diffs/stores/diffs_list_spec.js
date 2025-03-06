@@ -49,6 +49,21 @@ describe('Diffs list store', () => {
       });
     });
 
+    it('uses preload request', async () => {
+      const body = {};
+      const signal = {};
+      const streamRequest = Promise.resolve({ body });
+      window.gl.rapidDiffsPreload = { controller: { signal }, streamRequest };
+      const url = '/stream';
+      store.streamRemainingDiffs(url);
+      await waitForPromises();
+      expect(global.fetch).not.toHaveBeenCalled();
+      expect(renderHtmlStreams).toHaveBeenCalledWith([body], findStreamContainer(), {
+        signal,
+      });
+      window.gl.rapidDiffsPreload = undefined;
+    });
+
     itCancelsRunningRequest(() => store.streamRemainingDiffs('/stream'));
   });
 

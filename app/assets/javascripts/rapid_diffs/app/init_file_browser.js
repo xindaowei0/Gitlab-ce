@@ -2,6 +2,7 @@ import Vue from 'vue';
 import store from '~/mr_notes/stores';
 import { pinia } from '~/pinia/instance';
 import { DiffFile } from '~/rapid_diffs/diff_file';
+import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import FileBrowser from './file_browser.vue';
 
 export async function initFileBrowser() {
@@ -9,6 +10,8 @@ export async function initFileBrowser() {
   const { metadataEndpoint } = el.dataset;
 
   store.state.diffs.endpointMetadata = metadataEndpoint;
+  store.state.diffs.showWhitespace = useDiffsView(pinia).showWhitespace;
+  store.state.diffs.diffViewType = useDiffsView(pinia).viewType;
   await store.dispatch('diffs/fetchDiffFilesMeta');
 
   const loadedFiles = Object.fromEntries(DiffFile.getAll().map((file) => [file.id, true]));
