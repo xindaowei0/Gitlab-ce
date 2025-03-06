@@ -27,11 +27,10 @@ describe('PipelineVariablesForm', () => {
 
   const defaultProps = {
     isMaintainer: true,
+    projectPath: 'group/project',
     refParam: 'refs/heads/feature',
     settingsLink: 'link/to/settings',
   };
-
-  const defaultProvide = { projectPath: 'group/project' };
 
   const configVariablesWithOptions = [
     {
@@ -63,7 +62,6 @@ describe('PipelineVariablesForm', () => {
     wrapper = shallowMountExtended(PipelineVariablesForm, {
       apolloProvider: mockApollo,
       propsData: { ...defaultProps, ...props },
-      provide: { ...defaultProvide },
     });
 
     await waitForPromises();
@@ -148,7 +146,7 @@ describe('PipelineVariablesForm', () => {
       await createComponent();
 
       expect(mockCiConfigVariables).toHaveBeenCalledWith({
-        fullPath: defaultProvide.projectPath,
+        fullPath: defaultProps.projectPath,
         ref: defaultProps.refParam,
       });
     });

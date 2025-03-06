@@ -36,8 +36,7 @@ describe('ListItem', () => {
         'avatar-meta': '<div data-testid="avatar-meta"></div>',
         stats: '<div data-testid="stats"></div>',
         footer: '<div data-testid="footer"></div>',
-        'children-toggle': '<div data-testid="children-toggle"></div>',
-        children: '<div data-testid="children"></div>',
+        'nested-items': '<div data-testid="nested-items"></div>',
         ...scopedSlots,
       },
       stubs,
@@ -85,16 +84,10 @@ describe('ListItem', () => {
     expect(wrapper.findByTestId('footer').exists()).toBe(true);
   });
 
-  it('renders children-toggle slot', () => {
+  it('renders nested-items slot', () => {
     createComponent();
 
-    expect(wrapper.findByTestId('children-toggle').exists()).toBe(true);
-  });
-
-  it('renders children slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children').exists()).toBe(true);
+    expect(wrapper.findByTestId('nested-items').exists()).toBe(true);
   });
 
   describe('when avatar-default slot is provided', () => {

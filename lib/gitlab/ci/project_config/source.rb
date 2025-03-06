@@ -61,9 +61,7 @@ module Gitlab
         end
 
         def include_inputs
-          { inputs: inputs }
-            .compact_blank
-            .deep_stringify_keys # to avoid symbols in the YAML
+          { 'inputs' => inputs }.compact_blank
         end
       end
     end
