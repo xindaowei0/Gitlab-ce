@@ -8,11 +8,16 @@
 %h1{ style: header_style }
   = @title
 
-%p{ style: text_style }
-  - if @has_errors
+- if @has_errors
+  %p{ style: text_style }
     = safe_format(s_('BulkImport|Items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file.'), strong_tag_pair, group: @group.name)
-  - else
-    = safe_format(s_('BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file.'), strong_tag_pair, group: @group.name)
+- else
+  %div
+    %p{ style: text_style }
+      = safe_format(s_('BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file.'), strong_tag_pair, group: @group.name)
+    - if @skipped_count > 0
+      %p{ style: "#{text_style} font-weight:bold;color:#e24329;font-size:18px;" }
+        = safe_format(s_('BulkImport|*{strong_open}%{count}%{strong_close} rows left blank.'), strong_tag_pair, count: @skipped_count)
 
 %ul
   %li

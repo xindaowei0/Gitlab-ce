@@ -56,7 +56,13 @@ RSpec.describe Emails::Imports, feature_category: :importers do
     let(:failed_count) { 0 }
 
     subject do
-      Notify.bulk_import_csv_user_mapping('user_id', 'group_id', success_count: 689, failed_count: failed_count)
+      Notify.bulk_import_csv_user_mapping(
+        'user_id',
+        'group_id',
+        success_count: 689,
+        failed_count: failed_count,
+        skipped_count: 25
+      )
     end
 
     before do
@@ -70,6 +76,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
         is_expected.to have_content('Placeholder reassignments completed successfully')
         is_expected.to have_content("All items assigned to placeholder users were reassigned to users in #{group.name}")
         is_expected.to have_content('689 placeholder users matched to users.')
+        is_expected.to have_content('25 rows left blank.')
         is_expected.not_to have_content('placeholder users not matched to users.')
         is_expected.to have_body_text(group_group_members_url(group, tab: 'placeholders'))
       end
@@ -84,6 +91,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
         is_expected.to have_content("Items assigned to placeholder users were reassigned to users in #{group.name}")
         is_expected.to have_content('689 placeholder users matched to users.')
         is_expected.to have_content('362 placeholder users not matched to users.')
+        is_expected.not_to have_content('25 rows left blank.')
         is_expected.to have_body_text(group_group_members_url(group, tab: 'placeholders', status: 'failed'))
       end
     end
