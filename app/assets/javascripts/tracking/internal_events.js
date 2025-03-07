@@ -7,6 +7,7 @@ import {
   InternalEventHandler,
   createInternalEventPayload,
   validateAdditionalProperties,
+  validateEvent,
   getBaseAdditionalProperties,
   getCustomAdditionalProperties,
 } from './utils';
@@ -25,6 +26,7 @@ const InternalEvents = {
    *
    */
   trackEvent(event, additionalProperties = {}, category = undefined) {
+    validateEvent(event);
     validateAdditionalProperties(additionalProperties);
 
     const baseProperties = getBaseAdditionalProperties(additionalProperties);
