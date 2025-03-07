@@ -184,7 +184,7 @@ module Gitlab
     private_class_method :channel_args
 
     def self.stub_creds(storage)
-      if URI(address(storage)).scheme == 'tls'
+      if %w[tls dns+tls].include?(URI(address(storage)).scheme)
         GRPC::Core::ChannelCredentials.new ::Gitlab::X509::Certificate.ca_certs_bundle
       else
         :this_channel_is_insecure
@@ -200,7 +200,7 @@ module Gitlab
     end
 
     def self.stub_address(storage)
-      address(storage).sub(%r{^tcp://|^tls://}, '')
+      address(storage).sub(%r{^tcp://|^tls://|^dns\+tls:///|^dns\+tls:}, '')
     end
 
     # Cache gRPC servers by storage. All the client stubs in the same process can share the underlying connection to the
@@ -234,8 +234,8 @@ module Gitlab
         raise "storage #{storage.inspect} is missing a gitaly_address"
       end
 
-      unless %w[tcp unix tls dns].include?(URI(address).scheme)
-        raise "Unsupported Gitaly address: #{address.inspect} does not use URL scheme 'tcp' or 'unix' or 'tls' or 'dns'"
+      unless %w[tcp unix tls dns dns+tls].include?(URI(address).scheme)
+        raise "Unsupported Gitaly address: #{address.inspect} does not use URL scheme 'tcp' or 'unix' or 'tls' or 'dns' or 'dns+tls'"
       end
 
       address

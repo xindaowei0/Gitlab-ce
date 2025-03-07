@@ -906,6 +906,7 @@ For self-compiled installations:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8971) in GitLab 15.10.
+- [Basic support for DNS with TLS](https://gitlab.com/gitlab-org/gitaly/-/issues/5153) added in GitLab 17.10.
 
 {{< /history >}}
 
@@ -965,14 +966,20 @@ praefect.service.consul.              0       IN      A       10.0.0.1
 ##### Configure service discovery
 
 By default, Praefect delegates DNS resolution to the operating system. In such
-cases, the Gitaly address can be set in either of these formats:
+cases, the Gitaly address can be set in the following formats:
 
 - `dns:[host]:[port]`
+- `dns+tls:[host]:[port]`
 - `dns:///[host]:[port]` (note the three slashes)
+- `dns+tls:///[host]:[port]` (note the three slashes)
 
-You can also appoint an authoritative name server by setting it in this format:
+You can also appoint an authoritative name server by setting it these format:
 
 - `dns://[authority_host]:[authority_port]/[host]:[port]`
+- `dns+tls://[authority_host]:[authority_port]/[host]:[port]`
+
+Note that the `dns` or `dns+tls` protocols can be used. The latter allows you to configure client-side
+service discovery where connections to the discovered nodes are made with TLS.
 
 {{< tabs >}}
 
