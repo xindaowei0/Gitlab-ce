@@ -19972,6 +19972,12 @@ msgstr ""
 msgid "Dependencies|This link will expire in %{number} days."
 msgstr ""
 
+msgid "Dependencies|To filter by version, filter by one component first"
+msgstr ""
+
+msgid "Dependencies|To filter by version, select exactly one component first"
+msgstr ""
+
 msgid "Dependencies|Toggle vulnerability list"
 msgstr ""
 
@@ -52895,6 +52901,9 @@ msgid "SecurityOrchestration|No exceptions"
 msgstr ""
 
 msgid "SecurityOrchestration|No linked groups"
+msgstr ""
+
+msgid "SecurityOrchestration|No policies found"
 msgstr ""
 
 msgid "SecurityOrchestration|No policies in the security policy project will be enforced until the invalid policies are fixed."
