@@ -112,4 +112,66 @@ RSpec.describe Gitlab::Orchestrator::Commands::Destroy do
       end
     end
   end
+
+  describe "instance command" do
+    let(:prompt) { instance_double(TTY::Prompt, yes?: prompt_response) }
+    let(:prompt_response) { true }
+    let(:command_name) { "instance" }
+    let(:instance_type) { "docker" }
+    let(:instance_name) { "gitlab" }
+
+    before do
+      allow(Gitlab::Orchestrator::Instance::Installation).to receive(:destroy_docker)
+      allow(TTY::Prompt).to receive(:new).and_return(prompt)
+    end
+
+    it "defines instance command" do
+      expect_command_to_include_attributes(command_name, {
+        description: "Destroy specific instance and all its resources, " \
+          "where TYPE is instance type (e.g. docker) and NAME is instance name. " \
+          "Default: #{Gitlab::Orchestrator::Commands::Subcommands::Instance::DEFAULT_CONTAINER_NAME}",
+        usage: "#{command_name} [TYPE] [NAME]"
+      })
+    end
+
+    context "with docker type" do
+      context "with accepted prompt" do
+        it "invokes docker instance deletion" do
+          invoke_command(command_name, [instance_type, instance_name])
+
+          expected_message = "Are you sure you want to delete #{instance_type} instance '#{instance_name}'?"
+          expect(prompt).to have_received(:yes?).with(expected_message)
+          expect(Gitlab::Orchestrator::Instance::Installation).to have_received(:destroy_docker).with(instance_name)
+        end
+
+        context "with force option" do
+          it "skips the prompt and invokes docker instance deletion" do
+            invoke_command(command_name, [instance_type, instance_name], { force: true })
+
+            expect(prompt).not_to have_received(:yes?)
+            expect(Gitlab::Orchestrator::Instance::Installation).to have_received(:destroy_docker).with(instance_name)
+          end
+        end
+      end
+
+      context "with rejected prompt" do
+        let(:prompt_response) { false }
+
+        it "skips instance deletion" do
+          invoke_command(command_name, [instance_type, instance_name])
+
+          expect(Gitlab::Orchestrator::Instance::Installation).not_to have_received(:destroy_docker)
+        end
+      end
+    end
+
+    context "with unsupported type" do
+      let(:instance_type) { "unsupported" }
+
+      it "raises an error" do
+        expect { invoke_command(command_name, [instance_type, instance_name]) }
+          .to raise_error(Thor::Error, "Unsupported instance type: #{instance_type}")
+      end
+    end
+  end
 end

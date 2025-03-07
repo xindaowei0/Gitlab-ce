@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "subcommands/deployment"
+require_relative "subcommands/instance"
 
 module Gitlab
   module Orchestrator
@@ -12,6 +13,9 @@ module Gitlab
         # consider removing
         desc "deployment [TYPE]", "Create specific type of deployment"
         subcommand "deployment", Subcommands::Deployment
+
+        desc "instance [TYPE]", "Create specific type of instance"
+        subcommand "instance", Subcommands::Instance
       end
     end
   end

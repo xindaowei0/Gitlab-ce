@@ -1,15 +1,17 @@
 # `orchestrator`
 
-`orchestrator` is a CLI tool that supports setting up and deploying [Cloud Native GitLab](https://gitlab.com/gitlab-org/build/CNG) builds
-using the official [GitLab Chart](https://gitlab.com/gitlab-org/charts/gitlab).
+`orchestrator` is a CLI tool that supports setting up and deploying:
+- [Cloud Native GitLab](https://gitlab.com/gitlab-org/build/CNG) using the official [GitLab Chart](https://gitlab.com/gitlab-org/charts/gitlab).
+- [Omnibus GitLab](https://docs.gitlab.com/install/docker/) instances using Docker.
 
 ## Usage
 
-`orchestrator` is internal gem so it is not published to [rubygems](https://rubygems.org/). Run `orchestrator` by prefixing commands with
-`bundle exec` within its directory.
+`orchestrator` is private to GitLab QA; it is not published on [rubygems](https://rubygems.org/). Run `orchestrator` by prefixing commands with
+`bundle exec` within its directory, for example:
 
 ```shell
-$ bundle exec orchestrator
+$ bundle exec orchestrator help
+
 Commands:
   orchestrator create [SUBCOMMAND]   # Manage deployment related object creation
   orchestrator destroy [SUBCOMMAND]  # Manage deployment related object cleanup
@@ -17,6 +19,36 @@ Commands:
   orchestrator help [COMMAND]        # Describe available commands or one specific command
   orchestrator log [SUBCOMMAND]      # Manage deployment related logs
   orchestrator version               # Print orchestrator version
+```
+
+### Example commands
+
+#### 1) Create a Cloud Native GitLab deployment (Helm-based)
+
+```shell
+$ bundle exec orchestrator create deployment kind
+```
+
+This command spins up a Kubernetes cluster using [kind](https://kind.sigs.k8s.io/) and deploys GitLab via the Helm chart.
+
+#### 2) Create a Docker-based GitLab Omnibus instance
+
+```shell
+$ bundle exec orchestrator create instance docker
+```
+
+This command launches a local container using the GitLab Docker image.
+
+#### 3) Destroy a Docker-based GitLab Omnibus instance
+
+```shell
+$ bundle exec orchestrator destroy instance docker
+```
+
+This command stops and removes a Docker container created with the create command. Assumes that the container has the default name `gitlab`. Otherwise, specify the container name as an argument like this:
+
+```shell
+$ bundle exec orchestrator destroy instance docker my-custom-name
 ```
 
 ### Environment variables

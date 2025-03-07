@@ -55,6 +55,27 @@ module Gitlab
 
           Kind::Cluster.destroy if options[:with_cluster]
         end
+
+        desc "instance [TYPE] [NAME]", "Destroy specific instance and all its resources, " \
+          "where TYPE is instance type (e.g. docker) and NAME is instance name. " \
+          "Default: #{Subcommands::Instance::DEFAULT_CONTAINER_NAME}"
+        option :force,
+          desc: "Force destroy without confirmation prompt",
+          default: false,
+          type: :boolean,
+          aliases: "-f"
+        def instance(type, name = Subcommands::Instance::DEFAULT_CONTAINER_NAME)
+          prompt = TTY::Prompt.new
+          delete = options[:force] || prompt.yes?("Are you sure you want to delete #{type} instance '#{name}'?")
+          return unless delete
+
+          case type
+          when "docker"
+            Orchestrator::Instance::Installation.destroy_docker(name)
+          else
+            raise Error, "Unsupported instance type: #{type}"
+          end
+        end
       end
     end
   end
