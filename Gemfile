@@ -431,7 +431,7 @@ gem 'cloud_profiler_agent', '~> 0.0.0', path: 'vendor/gems/cloud_profiler_agent'
 gem 'snowplow-tracker', '~> 0.8.0', feature_category: :product_analytics
 
 # Metrics
-gem 'webrick', '~> 1.8.1', require: false, feature_category: :shared
+gem 'webrick', '~> 1.8.2', require: false, feature_category: :shared
 gem 'prometheus-client-mmap', '~> 1.2.8', require: 'prometheus/client', feature_category: :shared
 
 # Event-driven reactor for Ruby
@@ -445,7 +445,7 @@ gem 'gitlab-security_report_schemas', '0.1.2.min15.0.0.max15.2.1', feature_categ
 group :opentelemetry do
   # Core OpenTelemetry gems
   gem 'opentelemetry-sdk', feature_category: :observability
-  gem 'opentelemetry-exporter-otlp', feature_category: :observability
+  gem 'opentelemetry-exporter-otlp', '0.29.0', feature_category: :observability
 
   # OpenTelemetry gems selected from full set in `opentelemetry-instrumentation-all` metagem
   gem 'opentelemetry-instrumentation-active_support', feature_category: :observability
