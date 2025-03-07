@@ -217,4 +217,19 @@ RSpec.describe GraphqlTriggers, feature_category: :shared do
       end
     end
   end
+
+  describe '.ci_pipeline_status_updated' do
+    let_it_be(:pipeline) { create(:ci_pipeline) }
+    let_it_be(:user) { pipeline.project.owners.first }
+
+    it 'triggers the ci_pipeline_status_updated subscription' do
+      expect(GitlabSchema.subscriptions).to receive(:trigger).with(
+        :ci_pipeline_status_updated,
+        { pipeline_id: pipeline.to_gid },
+        pipeline
+      ).and_call_original
+
+      described_class.ci_pipeline_status_updated(pipeline)
+    end
+  end
 end
