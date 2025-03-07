@@ -327,11 +327,6 @@ describe('Create work item component', () => {
 
   describe('Create work item', () => {
     it('emits workItemCreated on successful mutation', async () => {
-      const workItem = { ...createWorkItemMutationResponse.data.workItemCreate.workItem };
-      // there is a mismatch between the response and the expected workItem object between CE and EE fixture
-      // so we need to remove the `promotedToEpicUrl` property from the expected workItem object
-      delete workItem.promotedToEpicUrl;
-
       createComponent();
       await waitForPromises();
 
@@ -342,7 +337,7 @@ describe('Create work item component', () => {
       expect(wrapper.emitted('workItemCreated')).toEqual([
         [
           {
-            workItem: expect.objectContaining(workItem),
+            workItem: createWorkItemMutationResponse.data.workItemCreate.workItem,
             numberOfDiscussionsResolved: '1',
           },
         ],

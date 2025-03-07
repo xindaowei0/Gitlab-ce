@@ -70,7 +70,8 @@ export const mockVariables = [
 
 export const mockYamlVariables = [
   {
-    description: 'This is a variable with a value.',
+    description:
+      'This is a **variable** with a value and [Markdown](https://en.wikipedia.org/wiki/Markdown) _in the description_.',
     key: 'VAR_WITH_VALUE',
     value: 'test_value',
     valueOptions: null,

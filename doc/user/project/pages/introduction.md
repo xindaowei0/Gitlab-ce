@@ -124,7 +124,10 @@ deploy-pages:
     - mkdir .public
     - cp -r * .public
     - mv .public public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
@@ -165,7 +168,10 @@ deploy-pages:
   script:
     - gem install jekyll
     - jekyll build -d public/
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: '$CI_COMMIT_REF_NAME == "pages"'
 ```
@@ -374,7 +380,10 @@ deploy-pages:
     ARTIFACT_COMPRESSION_LEVEL: "fastest"
   script:
     - echo "Deploying pages"
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   environment: production
 ```
 

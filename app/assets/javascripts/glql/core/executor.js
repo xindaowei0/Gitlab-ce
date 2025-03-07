@@ -8,7 +8,7 @@ export default class Executor {
   #client;
   static taskQueue;
 
-  init(client = createDefaultClient({}, { path: '/api/glql' })) {
+  init(client = createDefaultClient()) {
     Executor.taskQueue = Executor.taskQueue || new TaskQueue(CONCURRENCY_LIMIT);
     this.#client = client;
     return this;

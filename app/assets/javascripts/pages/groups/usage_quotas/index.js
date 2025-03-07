@@ -1,3 +1,4 @@
-import initUsageQuotasGroupView from 'ee_else_ce/usage_quotas/group_view_metadata';
+import initUsageQuotas from '~/usage_quotas';
+import { GROUP_VIEW_TYPE } from '~/usage_quotas/constants';
 
-initUsageQuotasGroupView();
+initUsageQuotas(GROUP_VIEW_TYPE);
