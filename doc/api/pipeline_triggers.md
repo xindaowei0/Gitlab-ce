@@ -160,6 +160,7 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 - `inputs` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/519958) in GitLab 17.10
 [with a flag](../administration/feature_flags.md) named `ci_inputs_for_pipelines`. Disabled by default.
+- `strategy` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/31566) in GitLab 17.10
 
 {{< /history >}}
 
@@ -185,6 +186,8 @@ Supported attributes:
 | `token`     | string         | Yes      | The trigger token or CI/CD job token. |
 | `variables` | hash           | No       | A map of key-valued strings containing the pipeline variables. For example: `{ VAR1: "value1", VAR2: "value2" }`. |
 | `inputs`    | hash           | No       | A map of inputs, as key-value pairs, to use when creating the pipeline. Required feature flag: `ci_inputs_for_pipelines` |
+| `strategy`  | string         | No       | The [strategy](../ci/yaml/index.md#triggerstrategy) to use when triggering the pipeline. |
+
 
 Example request with [variables](../ci/variables/_index.md):
 
