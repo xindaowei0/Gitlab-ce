@@ -114,6 +114,9 @@ RSpec.describe Gitlab::ImportExport::Project::RelationTreeRestorer, feature_cate
       )
     end
 
+    let(:relation_key) { 'issues' }
+    let(:skip_on_duplicate_iid) { true }
+
     let(:relation_tree_restorer) do
       described_class.new(
         user: user,
@@ -152,6 +155,17 @@ RSpec.describe Gitlab::ImportExport::Project::RelationTreeRestorer, feature_cate
           restore_relations
         end
       end
+    end
+
+    it 'does not track progress' do
+      allow(relation_reader)
+          .to receive(:consume_relation)
+          .with(importable_name, 'issues')
+          .and_return([[build(:issue, iid: 123, title: 'Issue', author_id: user.id), 0]])
+
+      expect(relation_tree_restorer).not_to receive(:with_progress_tracking)
+
+      restore_relations
     end
 
     context 'when importing issues' do

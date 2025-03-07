@@ -9,7 +9,7 @@ module Gitlab
 
         def restore_single_relation(relation_key)
           bulk_insert_without_cache_or_touch do
-            process_relation!(relation_key, relations[relation_key])
+            process_relation!(relation_key, relations[relation_key], progress_track: false)
           end
         end
 

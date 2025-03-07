@@ -89,9 +89,13 @@ module Gitlab
           end
         end
 
-        def process_relation!(relation_key, relation_definition)
+        def process_relation!(relation_key, relation_definition, progress_track: true)
           @relation_reader.consume_relation(@importable_path, relation_key).each do |data_hash, relation_index|
-            with_progress_tracking(**progress_tracking_options(relation_key, relation_index)) do
+            if progress_track
+              with_progress_tracking(**progress_tracking_options(relation_key, relation_index)) do
+                process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
+              end
+            else
               process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
             end
           end
