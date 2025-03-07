@@ -1,7 +1,7 @@
 import { GlFormGroup, GlLoadingIcon } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import VueApollo from 'vue-apollo';
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -119,18 +119,35 @@ describe('PipelineVariablesForm', () => {
   });
 
   describe('loading states', () => {
-    it('is loading when query is in flight', () => {
+    it('shows loading when ciConfigVariables is null', () => {
       createComponent();
 
       expect(findLoadingIcon().exists()).toBe(true);
       expect(findForm().exists()).toBe(false);
     });
 
-    it('is not loading after query completes', async () => {
+    it('hides loading after data is received', async () => {
       await createComponent();
 
       expect(findLoadingIcon().exists()).toBe(false);
       expect(findForm().exists()).toBe(true);
+      expect(wrapper.vm.isFetchingCiConfigVariables).toBe(false);
+    });
+
+    it('hides loading when polling reaches max time', async () => {
+      mockCiConfigVariables = jest.fn().mockResolvedValue({
+        data: { project: { ciConfigVariables: null } },
+      });
+
+      await createComponent();
+
+      // Simulate max polling timeout
+      jest.advanceTimersByTime(15000);
+      await nextTick();
+
+      expect(findLoadingIcon().exists()).toBe(false);
+      expect(findForm().exists()).toBe(true);
+      expect(wrapper.vm.ciConfigVariables).toEqual([]);
     });
   });
 
@@ -191,6 +208,52 @@ describe('PipelineVariablesForm', () => {
       await createComponent();
       wrapper.vm.$options.apollo.ciConfigVariables.error.call(wrapper.vm, error);
 
+      expect(reportToSentry).toHaveBeenCalledWith('PipelineVariablesForm', error);
+    });
+  });
+
+  describe('polling behavior', () => {
+    it('configures Apollo with the correct polling interval', () => {
+      expect(PipelineVariablesForm.apollo.ciConfigVariables.pollInterval).toBe(2000);
+    });
+
+    it('sets up fallback timeout and proceeds after CI_VARIABLES_TIMEOUT', async () => {
+      mockCiConfigVariables = jest.fn().mockResolvedValue({
+        data: { project: { ciConfigVariables: null } },
+      });
+      await createComponent();
+
+      wrapper.vm.setupFallbackTimeout();
+      expect(wrapper.vm.pollTimeout).not.toBe(null);
+
+      const stopPollingAndPopulateFormSpy = jest.spyOn(wrapper.vm, 'stopPollingAndPopulateForm');
+      jest.advanceTimersByTime(5000);
+      await nextTick();
+
+      expect(wrapper.vm.ciConfigVariables).toEqual([]);
+      expect(stopPollingAndPopulateFormSpy).toHaveBeenCalled();
+    });
+
+    it('refetches and updates on ref change', async () => {
+      await createComponent();
+
+      const refetchSpy = jest.fn();
+      wrapper.vm.$apollo.queries.ciConfigVariables.refetch = refetchSpy;
+
+      wrapper.setProps({ refParam: 'new-ref-param' });
+      await nextTick();
+
+      expect(refetchSpy).toHaveBeenCalled();
+      expect(wrapper.vm.ciConfigVariables).toBe(null);
+    });
+
+    it('sets ciConfigVariables to empty array on query error', async () => {
+      await createComponent();
+
+      const error = new Error('GraphQL error');
+      wrapper.vm.$options.apollo.ciConfigVariables.error.call(wrapper.vm, error);
+
+      expect(wrapper.vm.ciConfigVariables).toEqual([]);
       expect(reportToSentry).toHaveBeenCalledWith('PipelineVariablesForm', error);
     });
   });

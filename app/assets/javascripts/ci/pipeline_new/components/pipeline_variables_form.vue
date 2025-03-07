@@ -20,15 +20,14 @@ import InputsAdoptionBanner from '~/ci/common/pipeline_inputs/inputs_adoption_ba
 import { fetchPolicies } from '~/lib/graphql';
 import filterVariables from '../utils/filter_variables';
 import {
-  CONFIG_VARIABLES_TIMEOUT,
+  CI_VARIABLES_TIMEOUT,
   CI_VARIABLE_TYPE_FILE,
   CI_VARIABLE_TYPE_ENV_VAR,
+  CI_VARIABLES_POLLING_INTERVAL,
+  CI_VARIABLES_MAX_POLLING_TIME,
 } from '../constants';
 import ciConfigVariablesQuery from '../graphql/queries/ci_config_variables.graphql';
 import VariableValuesListbox from './variable_values_listbox.vue';
-
-let pollTimeout;
-export const POLLING_INTERVAL = 2000;
 
 export default {
   name: 'PipelineVariablesForm',
@@ -36,8 +35,6 @@ export default {
   learnMorePath: helpPagePath('ci/variables/_index', {
     anchor: 'cicd-variable-precedence',
   }),
-  // this height value is used inline on the textarea to match the input field height
-  // it's used to prevent the overwrite if 'gl-h-7' or '!gl-h-7' were used
   textAreaStyle: { height: '32px' },
   components: {
     GlIcon,
@@ -83,15 +80,14 @@ export default {
       ciConfigVariables: null,
       configVariablesWithDescription: {},
       form: {},
+      pollTimeout: null,
+      maxPollTimeout: null,
     };
   },
   apollo: {
     ciConfigVariables: {
       fetchPolicy: fetchPolicies.NO_CACHE,
       query: ciConfigVariablesQuery,
-      skip() {
-        return Object.keys(this.form).includes(this.refParam);
-      },
       variables() {
         return {
           fullPath: this.projectPath,
@@ -99,30 +95,30 @@ export default {
         };
       },
       update({ project }) {
-        return project?.ciConfigVariables || [];
+        return project?.ciConfigVariables;
       },
-      result() {
-        // API cache is empty when ciConfigVariables === null, so we need to
-        // poll while cache values are being populated in the backend.
-        // After CONFIG_VARIABLES_TIMEOUT ms have passed, we stop polling
-        // and populate the form regardless.
-        if (this.isFetchingCiConfigVariables && !pollTimeout) {
-          pollTimeout = setTimeout(() => {
-            this.ciConfigVariables = [];
-            this.clearPolling();
-            this.populateForm();
-          }, CONFIG_VARIABLES_TIMEOUT);
+      result({ data }) {
+        if (data?.project?.ciConfigVariables?.length > 0) {
+          this.stopPollingAndPopulateForm();
+          return;
         }
 
-        if (!this.isFetchingCiConfigVariables) {
-          this.clearPolling();
+        if (this.pollTimeout) {
+          return;
+        }
+
+        if (this.isFetchingCiConfigVariables) {
+          this.setupFallbackTimeout();
+        } else if (this.ciConfigVariables?.length === 0) {
           this.populateForm();
         }
       },
       error(error) {
         reportToSentry(this.$options.name, error);
+        this.ciConfigVariables = [];
+        this.stopPollingAndPopulateForm();
       },
-      pollInterval: POLLING_INTERVAL,
+      pollInterval: CI_VARIABLES_POLLING_INTERVAL,
     },
   },
   computed: {
@@ -133,7 +129,7 @@ export default {
       return this.ciConfigVariables === null;
     },
     isLoading() {
-      return this.$apollo.queries.ciConfigVariables.loading || this.isFetchingCiConfigVariables;
+      return this.isFetchingCiConfigVariables;
     },
     isMobile() {
       return ['sm', 'xs'].includes(GlBreakpointInstance.getBreakpointSize());
@@ -167,6 +163,19 @@ export default {
       },
       deep: true,
     },
+    refParam() {
+      this.ciConfigVariables = null;
+      this.clearTimeouts();
+      this.$apollo.queries.ciConfigVariables.refetch();
+      this.$apollo.queries.ciConfigVariables.startPolling(CI_VARIABLES_POLLING_INTERVAL);
+      this.startMaxPollTimer();
+    },
+  },
+  mounted() {
+    this.startMaxPollTimer();
+  },
+  beforeDestroy() {
+    this.clearTimeouts();
   },
   methods: {
     addEmptyVariable(refValue) {
@@ -187,9 +196,15 @@ export default {
     canRemove(index) {
       return index < this.variables.length - 1;
     },
-    clearPolling() {
-      clearTimeout(pollTimeout);
-      this.$apollo.queries.ciConfigVariables.stopPolling();
+    clearTimeouts() {
+      if (this.maxPollTimeout) {
+        clearTimeout(this.maxPollTimeout);
+        this.maxPollTimeout = null;
+      }
+      if (this.pollTimeout) {
+        clearTimeout(this.pollTimeout);
+        this.pollTimeout = null;
+      }
     },
     createListItemsFromVariableOptions(key) {
       return this.configVariablesWithDescription.options[key].map((option) => ({
@@ -222,14 +237,12 @@ export default {
         },
       };
 
-      // Add default variables from yml
       this.setVariableParams(
         this.refParam,
         CI_VARIABLE_TYPE_ENV_VAR,
         this.configVariablesWithDescription.values,
       );
 
-      // Add/update variables, e.g. from query string
       if (this.variableParams) {
         this.setVariableParams(this.refParam, CI_VARIABLE_TYPE_ENV_VAR, this.variableParams);
       }
@@ -238,7 +251,6 @@ export default {
         this.setVariableParams(this.refParam, CI_VARIABLE_TYPE_FILE, this.fileParams);
       }
 
-      // Adds empty var at the end of the form
       this.addEmptyVariable(this.refParam);
     },
     removeVariable(index) {
@@ -270,8 +282,27 @@ export default {
         this.setVariable(refValue, { type, key, value });
       });
     },
+    setupFallbackTimeout() {
+      this.pollTimeout = setTimeout(() => {
+        this.ciConfigVariables = [];
+        this.stopPollingAndPopulateForm();
+      }, CI_VARIABLES_TIMEOUT);
+    },
     shouldShowValuesDropdown(key) {
       return this.configVariablesWithDescription.options[key]?.length > 1;
+    },
+    startMaxPollTimer() {
+      this.maxPollTimeout = setTimeout(() => {
+        if (this.ciConfigVariables === null) {
+          this.ciConfigVariables = [];
+        }
+        this.stopPollingAndPopulateForm();
+      }, CI_VARIABLES_MAX_POLLING_TIME);
+    },
+    stopPollingAndPopulateForm() {
+      this.clearTimeouts();
+      this.$apollo.queries.ciConfigVariables.stopPolling();
+      this.populateForm();
     },
   },
 };
