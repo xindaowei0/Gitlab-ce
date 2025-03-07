@@ -91,19 +91,19 @@ RSpec.describe 'ActionCable', feature_category: :redis do
       context 'when in test' do
         let(:rails_env) { 'test' }
 
-        it { is_expected.to eq(['example.com']) }
+        it { is_expected.to eq([%r{https://.*\.web-ide\.gitlab-static\.net}, 'example.com']) }
       end
 
       context 'when in development' do
         let(:rails_env) { 'development' }
 
-        it { is_expected.to eq(['example.com']) }
+        it { is_expected.to eq([%r{https://.*\.web-ide\.gitlab-static\.net}, 'example.com']) }
       end
 
       context 'when in production' do
         let(:rails_env) { 'production' }
 
-        it { is_expected.to eq(nil) }
+        it { is_expected.to eq([%r{https://.*\.web-ide\.gitlab-static\.net}]) }
       end
     end
 
