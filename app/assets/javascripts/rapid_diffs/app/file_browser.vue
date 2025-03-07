@@ -1,9 +1,8 @@
 <script>
-// eslint-disable-next-line no-restricted-imports
-import { mapMutations } from 'vuex';
+import { mapState } from 'pinia';
 import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
-import * as types from '~/diffs/store/mutation_types';
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
+import { useFileBrowser } from '~/diffs/stores/file_browser';
 
 export default {
   name: 'FileBrowser',
@@ -18,9 +17,11 @@ export default {
   },
   data() {
     return {
-      visible: true,
       currentLoadedFiles: { ...this.loadedFiles },
     };
+  },
+  computed: {
+    ...mapState(useFileBrowser, ['fileBrowserVisible']),
   },
   created() {
     document.addEventListener(DIFF_FILE_MOUNTED, this.addLoadedFile);
@@ -29,15 +30,11 @@ export default {
     document.removeEventListener(DIFF_FILE_MOUNTED, this.addLoadedFile);
   },
   methods: {
-    ...mapMutations('diffs', {
-      setCurrentDiffFile: types.SET_CURRENT_DIFF_FILE,
-    }),
     addLoadedFile({ target }) {
       this.currentLoadedFiles = { ...this.currentLoadedFiles, [target.id]: true };
     },
     clickFile(file) {
       this.$emit('clickFile', file);
-      this.setCurrentDiffFile(file.fileHash);
     },
   },
 };
@@ -45,9 +42,8 @@ export default {
 
 <template>
   <diffs-file-tree
-    :visible="visible"
+    v-if="fileBrowserVisible"
     :loaded-files="currentLoadedFiles"
-    @toggled="visible = !visible"
     @clickFile="clickFile"
   />
 </template>
