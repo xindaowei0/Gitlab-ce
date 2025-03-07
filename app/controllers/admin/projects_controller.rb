@@ -109,7 +109,8 @@ class Admin::ProjectsController < Admin::ApplicationController
     [
       :description,
       :name,
-      :runner_registration_enabled
+      :runner_registration_enabled,
+      :hidden
     ]
   end
 end
