@@ -335,7 +335,7 @@ export default {
               :show-web-ide-button="showWebIdeButton"
               :show-gitpod-button="showGitpodButton"
             />
-            <repository-overflow-menu v-if="comparePath" />
+            <repository-overflow-menu />
           </div>
           <template v-else>
             <code-dropdown

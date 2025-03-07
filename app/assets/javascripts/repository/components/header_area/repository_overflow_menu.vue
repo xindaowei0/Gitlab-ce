@@ -1,6 +1,7 @@
 <script>
 import { GlDisclosureDropdown, GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
+import PermalinkDropdownItem from './permalink_dropdown_item.vue';
 
 export const i18n = {
   dropdownLabel: __('Actions'),
@@ -12,6 +13,7 @@ export default {
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
+    PermalinkDropdownItem,
   },
   directives: {
     GlTooltipDirective,
@@ -28,6 +30,9 @@ export default {
         },
       };
     },
+    permalinkPath() {
+      return this.$route.fullPath !== '/' ? this.$route.fullPath : window.location.href;
+    },
   },
 };
 </script>
@@ -42,6 +47,7 @@ export default {
     :toggle-text="$options.i18n.dropdownLabel"
     text-sr-only
   >
+    <permalink-dropdown-item :permalink-path="permalinkPath" />
     <gl-disclosure-dropdown-item v-if="comparePath" :item="compareItem" class="shortcuts-compare" />
   </gl-disclosure-dropdown>
 </template>

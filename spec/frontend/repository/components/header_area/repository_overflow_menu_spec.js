@@ -1,7 +1,11 @@
 import { RouterLinkStub } from '@vue/test-utils';
 import { GlDisclosureDropdownItem } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import setWindowLocation from 'helpers/set_window_location_helper';
 import RepositoryOverflowMenu from '~/repository/components/header_area/repository_overflow_menu.vue';
+import PermalinkDropdownItem from '~/repository/components/header_area/permalink_dropdown_item.vue';
+
+const testPath = '/-/tree/ref_type=heads';
 
 const defaultMockRoute = {
   params: {
@@ -14,6 +18,7 @@ const defaultMockRoute = {
     ref_type: '',
   },
   name: 'treePathDecoded',
+  fullPath: testPath,
 };
 
 describe('RepositoryOverflowMenu', () => {
@@ -23,6 +28,7 @@ describe('RepositoryOverflowMenu', () => {
   const findDropdownItemWithText = (text) =>
     findDropdownItems().wrappers.find((x) => x.props('item').text === text);
   const findCompareItem = () => findDropdownItemWithText('Compare');
+  const findPermalinkItem = () => wrapper.findComponent(PermalinkDropdownItem);
 
   const createComponent = (route = {}, provide = {}) => {
     return shallowMountExtended(RepositoryOverflowMenu, {
@@ -43,6 +49,7 @@ describe('RepositoryOverflowMenu', () => {
   };
 
   beforeEach(() => {
+    setWindowLocation(testPath);
     wrapper = createComponent();
   });
 
@@ -70,6 +77,19 @@ describe('RepositoryOverflowMenu', () => {
     it('does not render compare button when comparePath is not provided', () => {
       wrapper = createComponent();
       expect(findCompareItem()).toBeUndefined();
+    });
+  });
+
+  describe('Permalink item', () => {
+    it('renders Permalink button for non-root route', () => {
+      expect(findPermalinkItem().props('permalinkPath')).toBe(testPath);
+    });
+
+    it('renders Permalink button with window href for root route', () => {
+      wrapper = createComponent({ fullPath: '/' });
+      expect(findPermalinkItem().props('permalinkPath')).toBe(
+        'http://test.host/-/tree/ref_type=heads',
+      );
     });
   });
 });
