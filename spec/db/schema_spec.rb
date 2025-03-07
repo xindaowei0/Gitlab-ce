@@ -63,7 +63,7 @@ RSpec.describe 'Database schema',
       abuse_reports: %w[reporter_id user_id],
       abuse_report_notes: %w[discussion_id],
       ai_code_suggestion_events: %w[user_id],
-      ai_duo_chat_events: %w[user_id organization_id],
+      ai_duo_chat_events: %w[user_id],
       application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
         eks_access_key_id],
       approvals: %w[user_id project_id],
@@ -151,6 +151,7 @@ RSpec.describe 'Database schema',
       epics: %w[updated_by_id last_edited_by_id state_id],
       events: %w[target_id],
       forked_project_links: %w[forked_from_project_id],
+      geo_event_log: %w[hashed_storage_attachments_event_id repositories_changed_event_id],
       geo_node_statuses: %w[last_event_id cursor_last_event_id],
       geo_nodes: %w[oauth_application_id],
       geo_repository_deleted_events: %w[project_id],
@@ -173,6 +174,9 @@ RSpec.describe 'Database schema',
       # merge_request_diff_commits_b5377a7a34 is the temporary table for the merge_request_diff_commits partitioning
       # backfill. It will get foreign keys after the partitioning is finished.
       merge_request_diff_commits_b5377a7a34: %w[merge_request_diff_id commit_author_id committer_id project_id],
+      # merge_request_diff_files_99208b8fac is the temporary table for the merge_request_diff_commits partitioning
+      # backfill. It will get foreign keys after the partitioning is finished.
+      merge_request_diff_files_99208b8fac: %w[merge_request_diff_id project_id],
       merge_request_user_mentions: %w[project_id],
       namespaces: %w[owner_id parent_id],
       namespace_descendants: %w[namespace_id],
@@ -204,7 +208,6 @@ RSpec.describe 'Database schema',
       project_error_tracking_settings: %w[sentry_project_id],
       project_statistics: %w[namespace_id],
       projects: %w[ci_id mirror_user_id],
-      push_event_payloads: %w[project_id],
       redirect_routes: %w[source_id],
       repository_languages: %w[programming_language_id],
       routes: %w[source_id],
@@ -257,11 +260,7 @@ RSpec.describe 'Database schema',
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
-      virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
-      # system_defined_status_id reference to fixed items model which is stored in code
-      # custom_status_id to be implemented association, column exists for better column ordering
-      # TODO: Remove custom_status_id https://gitlab.com/gitlab-org/gitlab/-/work_items/520312
-      work_item_current_statuses: %w[system_defined_status_id custom_status_id]
+      virtual_registries_packages_maven_cache_entries: %w[group_id] # We can't use a foreign key due to object storage references
     }.with_indifferent_access.freeze
   end
 

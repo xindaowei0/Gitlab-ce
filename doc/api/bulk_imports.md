@@ -5,28 +5,18 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group and project migration by direct transfer API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Project migration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
-
-{{< /history >}}
+> - Project migration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
 
 With the group migration by direct transfer API, you can start and view the progress of migrations initiated with
 [group migration by direct transfer](../user/group/import/_index.md).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Migrating projects with this API is in [beta](../policy/development_stages_support.md#beta). This feature is not
 ready for production use.
-
-{{< /alert >}}
 
 ## Prerequisites
 
@@ -35,11 +25,7 @@ prerequisites for [migrating groups by direct transfer](../user/group/import/dir
 
 ## Start a new group or project migration
 
-{{< history >}}
-
-- `project_entity` source type [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
-
-{{< /history >}}
+> - `project_entity` source type [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
 
 Use this endpoint to start a new group or project migration. Specify:
 
@@ -398,11 +384,7 @@ curl --request GET \
 
 ## Get list of failed import records for group or project migration entity
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428016) in GitLab 16.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428016) in GitLab 16.6.
 
 ```plaintext
 GET /bulk_imports/:id/entities/:entity_id/failures
@@ -427,11 +409,7 @@ curl --request GET \
 
 ## Cancel a migration
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438281) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438281) in GitLab 17.1.
 
 Cancel a direct transfer migration.
 

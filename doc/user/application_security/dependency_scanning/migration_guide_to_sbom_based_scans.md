@@ -2,14 +2,11 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrating to Dependency Scanning using SBOM
 ---
 
-{{< history >}}
+# Migrating to Dependency Scanning using SBOM
 
-- The legacy [Dependency Scanning feature based on the Gemnasium analyzer](_index.md) was [deprecated](../../../update/deprecations.md#dependency-scanning-upgrades-to-the-gitlab-sbom-vulnerability-scanner) in GitLab 17.9 and planned for removal in 18.0.
-
-{{< /history >}}
+> - The legacy [Dependency Scanning feature based on the Gemnasium analyzer](_index.md) was [deprecated](../../../update/deprecations.md#dependency-scanning-upgrades-to-the-gitlab-sbom-vulnerability-scanner) in GitLab 17.9 and planned for removal in 18.0.
 
 The Dependency Scanning feature is upgrading to the GitLab SBOM Vulnerability Scanner.
 As part of this change, the [Dependency Scanning using SBOM](dependency_scanning_sbom/_index.md) feature and the [new Dependency Scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning)
@@ -18,7 +15,7 @@ replace the legacy Dependency Scanning feature based on the Gemnasium analyzer. 
 Follow this migration guide if you use GitLab Dependency Scanning and any of the following conditions apply:
 
 - The Dependency Scanning CI/CD jobs are configured by including a Dependency Scanning CI/CD templates.
-
+ 
   ```yaml
     include:
       - template: Jobs/Dependency-Scanning.gitlab-ci.yml
@@ -46,10 +43,15 @@ This also impacts the availability of some functionalities that depend on the se
 
 ### CI/CD configuration
 
-To prevent disruption to your CI/CD pipelines, the new approach is not yet applied to the stable Dependency Scanning CI/CD template (`Dependency-Scanning.gitlab-ci.yml`) and you must use the `latest` template (`Dependency-Scanning.latest.gitlab-ci.yml`) to enable it.
-Other migration paths might be considered as the feature gains maturity.
+When you migrate, you'll find several provisions to help prevent disruption to your workflows:
 
-The latest Dependency Scanning CI/CD template (`Dependency-Scanning.latest.gitlab-ci.yml`) still maintains backward compatibility by default. It continues to run existing Gemnasium analyzer jobs, while the new Dependency Scanning analyzer only activates for newly supported languages and package managers. You can opt-in to use the new Dependency Scanning analyzer for all projects by configuring the `DS_ENFORCE_NEW_ANALYZER` CI/CD variable to `true`.
+The stable Dependency Scanning CI/CD template (`Dependency-Scanning.gitlab-ci.yml`) maintains backward compatibility by default. It continues to run existing Gemnasium analyzer jobs, while the new Dependency Scanning analyzer only activates for newly supported languages and package managers.
+You can opt-in to use the new Dependency Scanning analyzer for all projects by configuring the `DS_ENFORCE_NEW_ANALYZER` CI/CD variable to `true`.
+
+For the latest CI/CD template (`Dependency-Scanning.latest.gitlab-ci.yml`), the behavior depends on the version of GitLab you are using:
+
+- In GitLab 17.9, 17.10, and 17.11, it matches the stable template's behavior.
+- From GitLab 18.0 and later, it switches to use the new Dependency Scanning analyzer exclusively for all projects (`DS_ENFORCE_NEW_ANALYZER` is set to `true` by default).
 
 If you're using [Scan Execution Policies](../policies/scan_execution_policies.md), these changes apply in the same way because they build upon the CI/CD templates.
 
@@ -84,12 +86,12 @@ To migrate to the Dependency Scanning using SBOM method, perform the following s
    - If you have manually overridden the `gemnasium-dependency_scanning`, `gemnasium-maven-dependency_scanning`, or `gemnasium-python-dependency_scanning` CI/CD jobs to customize them in a project's `.gitlab-ci.yml` or in the CI/CD configuration for a Pipeline Execution Policy, remove them.
    - If you have configured any of [the impacted CI/CD variables](#changes-to-cicd-variables), adjust your configuration accordingly.
 1. Enable the Dependency Scanning using SBOM feature with one of the following options:
-   - Use the `latest` Dependency Scanning CI/CD template `Dependency-Scanning.latest.gitlab-ci.yml` to run the new Dependency Scanning analyzer:
-     1. Ensure your `.gitlab-ci.yml` CI/CD configuration includes the latest Dependency Scanning CI/CD template.
+   - Use either the Dependency Scanning CI/CD template `Dependency-Scanning.gitlab-ci.yml` or `Dependency-Scanning.latest.gitlab-ci.yml` to run the new Dependency Scanning analyzer:
+     1. Keep the Dependency Scanning CI/CD template `include` statement from your `.gitlab-ci.yml` CI/CD configuration.
      1. Add the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` and set it to `true`. This variable can be set in many different places, while observing the [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence).
      1. Adjust your project and your CI/CD configuration if needed by following the language-specific instructions below.
    - Use the [Scan Execution Policies](../policies/scan_execution_policies.md) to run the new Dependency Scanning analyzer:
-     1. Edit the configured scan execution policy for Dependency Scanning and ensure it uses the `latest` template.
+     1. Edit the configured scan execution policy for Dependency Scanning.
      1. Add the CI/CD variable `DS_ENFORCE_NEW_ANALYZER` and set it to `true`. This variable can be set in many different places, while observing the [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence).
      1. Adjust your project and your CI/CD configuration if needed by following the language-specific instructions below.
    - Use the [Dependency Scanning CI/CD component](https://gitlab.com/explore/catalog/components/dependency-scanning) to run the new Dependency Scanning analyzer:
@@ -102,11 +104,8 @@ To migrate to the Dependency Scanning using SBOM method, perform the following s
 
 For multi-language projects, complete all relevant language-specific migration steps.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you decide to migrate from the CI/CD template to the CI/CD component, please review the [current limitations](../../../ci/components/_index.md#use-a-gitlabcom-component-on-gitlab-self-managed) for GitLab Self-Managed.
-
-{{< /alert >}}
 
 ## Language-specific instructions
 
@@ -117,8 +116,6 @@ In the following sections, you'll find detailed instructions for each supported 
 - How dependency detection is changing
 - What specific files you need to provide
 - How to generate these files if they're not already part of your workflow
-
-Please share any feedback on the new Dependency Scanning analyzer in this [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/523458).
 
 ### Bundler
 
@@ -470,6 +467,7 @@ Unless these are also used to configure other security analyzers (for example, `
 Remove the following CI/CD variables from your CI/CD configuration:
 
 - `ADDITIONAL_CA_CERT_BUNDLE`
+- `DS_EXCLUDED_ANALYZERS`
 - `DS_GRADLE_RESOLUTION_POLICY`
 - `DS_IMAGE_SUFFIX`
 - `DS_JAVA_VERSION`
@@ -497,19 +495,13 @@ Remove the following CI/CD variables from your CI/CD configuration:
 
 Keep the following CI/CD variables as they are applicable to the new Dependency Scanning analyzer:
 
-- `DS_EXCLUDED_ANALYZERS`*
 - `DS_EXCLUDED_PATHS`
 - `DS_INCLUDE_DEV_DEPENDENCIES`
 - `DS_MAX_DEPTH`
 - `SECURE_ANALYZERS_PREFIX`
 
-{{< alert type="note" >}}
-
+NOTE:
 The `PIP_REQUIREMENTS_FILE` is replaced with `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN` in the new Dependency Scanning analyzer.
-
-The `DS_EXCLUDED_ANALYZERS` can now contain a new value `dependency-scanning` to prevent the new Dependency Scanning analyzer job from running.
-
-{{< /alert >}}
 
 ## Continue with the Gemnasium analyzer
 

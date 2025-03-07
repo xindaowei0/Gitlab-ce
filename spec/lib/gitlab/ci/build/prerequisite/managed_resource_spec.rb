@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_category: :continuous_delivery do
+RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_category: :continuous_integration do
   describe '#unmet?' do
     let_it_be(:organization) { create(:group) }
     let_it_be(:agent_management_project) { create(:project, :private, :repository, group: organization) }
@@ -177,21 +177,8 @@ RSpec.describe Gitlab::Ci::Build::Prerequisite::ManagedResource, feature_categor
               allow_next_instance_of(Gitlab::Kas::Client) do |kas_client|
                 allow(kas_client).to receive_messages(get_environment_template: double,
                   render_environment_template: double)
-
-                template = double
-                allow(kas_client).to receive(:get_environment_template)
-                  .with(agent: cluster_agent, template_name: 'default')
-                  .and_return(template)
-
-                rendered_template = double
-                allow(kas_client).to receive(:render_environment_template)
-                  .with(template: template, environment: environment, build: build)
-                  .and_return(rendered_template)
-
                 success_response = Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentResponse.new(errors: [])
-                allow(kas_client).to receive(:ensure_environment)
-                  .with(template: rendered_template, environment: environment, build: build)
-                  .and_return(success_response)
+                allow(kas_client).to receive(:ensure_environment).and_return(success_response)
               end
             end
 

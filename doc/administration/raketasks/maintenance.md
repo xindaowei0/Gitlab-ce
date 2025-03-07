@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Maintenance Rake tasks
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab provides Rake tasks for general maintenance.
 
@@ -81,12 +78,9 @@ Gitaly
 
 ## Show GitLab license information
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This command shows information about your [GitLab license](../license.md) and
 how many seats are used. It is only available on GitLab Enterprise
@@ -306,11 +300,8 @@ clear it.
 
 To clear all exclusive leases:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Don't run it while GitLab or Sidekiq is running
-
-{{< /alert >}}
 
 ```shell
 sudo gitlab-rake gitlab:exclusive_lease:clear
@@ -387,18 +378,12 @@ Starting with GitLab 17.1, migrations are executed in an
 
 ## Rebuild database indexes
 
-{{< details >}}
+DETAILS:
+**Status:** Experiment
 
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is experimental, and isn't enabled by default. Use caution when
 running in a production environment, and run during off-peak times.
-
-{{< /alert >}}
 
 Database indexes can be rebuilt regularly to reclaim space and maintain healthy
 levels of index bloat over time. Reindexing can also be run as a
@@ -463,11 +448,7 @@ To determine if there are any differences:
 
 ## Check the database for schema inconsistencies
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390719) in GitLab 15.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390719) in GitLab 15.11.
 
 This Rake task checks the database schema for any inconsistencies and prints them in the terminal.
 This task is a diagnostic tool to be used under the guidance of GitLab Support.
@@ -476,25 +457,6 @@ You should not use the task for routine checks as database inconsistencies might
 ```shell
 gitlab-rake gitlab:db:schema_checker:run
 ```
-
-## Check the database for deduplicate CI/CD tags
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/518698) in GitLab 17.10.
-
-{{< /history >}}
-
-This Rake task checks the `ci` database for duplicate tags in the `tags` table.
-This issue might affect instances that have undergone multiple major upgrades over an extended period.
-Run the following command to search duplicate tags, then rewrite any tag assignments that
-reference duplicate tags to use the original tag instead.
-
-```shell
-sudo gitlab-rake gitlab:db:deduplicate_tags
-```
-
-To run this command in dry-run mode, set the environment variable `DRY_RUN=true`.
 
 ## Troubleshooting
 

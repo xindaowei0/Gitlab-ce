@@ -25,8 +25,7 @@ A **Get started** page should point to tutorials, however, because tutorials are
 Get started pages should be in this format:
 
 ```markdown
-title: Get started with abc
----
+# Get started with abc
 
 These features work together in this way. You can use them to achieve these goals.
 Include a paragraph that ties together the features without describing what

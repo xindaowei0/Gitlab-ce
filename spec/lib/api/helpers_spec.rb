@@ -327,11 +327,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             it { is_expected.to eq project }
           end
 
-          context 'when the project feature is publicly accessible' do
-            let_it_be(:project) { create(:project, :public, :builds_enabled) }
-
+          context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
             before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(allow_public_access_for_enabled_project_features: :builds)
+              stub_feature_flags(add_policies_to_ci_job_token: false)
             end
 
             it { is_expected.to eq project }

@@ -5,12 +5,9 @@ info: For assistance with this tutorial, see https://handbook.gitlab.com/handboo
 title: 'Tutorial: Set up an analytics-powered website project'
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When you work on a complex project (for example, a website), you likely collaborate with other people to build and maintain it.
 The way you collaborate and communicate in your team can make or break the project, so you want processes in place that help team members follow and achieve the common goal.
@@ -44,7 +41,7 @@ Here, you'll create a project for a Hugo website.
 
 To create a project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create from template**.
 1. Select the **Pages/Hugo** template.
 1. In the **Project name** text box, enter a name (for example `My website`).
@@ -111,7 +108,7 @@ To get started, create a value stream in the `My website` project:
 1. Select **Create from default template**.
 1. To add a custom stage, select **Add a stage**.
    - Enter a name for the stage, for example `Labeled MRs merged`.
-   - From the **Start event** dropdown list, select **Merge request label added**, then the `feature request` label.
+   - From the **Start event** dropdown list, select **Merge request label was added**, then the `feature request` label.
    - From the **Stop event** dropdown list, select **Merge request merged**.
 1. Select **Create value stream**.
 

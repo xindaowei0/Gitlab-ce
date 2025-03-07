@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Free user limit
 ---
 
-{{< details >}}
-
-- Tier: Free
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free
+**Offering:** GitLab.com
 
 You can add up to five users to newly created top-level namespaces with
 private visibility on GitLab.com.

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group labels API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This API supports managing [group labels](../user/project/labels.md#types-of-labels).
 It allows users to list, create, update, and delete group labels. Furthermore, users can subscribe to and
@@ -181,11 +178,8 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 An older endpoint `PUT /groups/:id/labels` with `name` in the parameters is still available, but deprecated.
-
-{{< /alert >}}
 
 ## Delete a group label
 
@@ -204,11 +198,8 @@ DELETE /groups/:id/labels/:label_id
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/labels/bug"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 An older endpoint `DELETE /groups/:id/labels` with `name` in the parameters is still available, but deprecated.
-
-{{< /alert >}}
 
 ## Subscribe to a group label
 

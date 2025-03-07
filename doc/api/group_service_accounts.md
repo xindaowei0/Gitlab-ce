@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group service accounts API
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact with service accounts for your groups. For more information, see [Service accounts](../user/profile/service_accounts.md).
 
@@ -20,11 +17,7 @@ Prerequisites:
 
 ## List all service account users
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
 
 Lists all service account users in a specified top-level group.
 
@@ -56,35 +49,25 @@ Example response:
   {
     "id": 57,
     "username": "service_account_group_345_<random_hash>",
-    "name": "Service account user",
-    "email": "service_account_group_345_<random_hash>@noreply.gitlab.example.com"
+    "name": "Service account user"
   },
   {
     "id": 58,
     "username": "service_account_group_346_<random_hash>",
-    "name": "Service account user",
-    "email": "service_account_group_346_<random_hash>@noreply.gitlab.example.com"
+    "name": "Service account user"
   }
 ]
 ```
 
 ## Create a service account user
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407775) in GitLab 16.1.
-- Specify a service account user username or name was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
-- Specify a service account user email address was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181456) in GitLab 17.9 [with a flag](../administration/feature_flags.md) named `group_service_account_custom_email`.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407775) in GitLab 16.1.
+> - Specify a service account user username or name was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
 
 Creates a service account user in a given top-level group.
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint only works on top-level groups.
-
-{{< /alert >}}
 
 ```plaintext
 POST /groups/:id/service_accounts
@@ -92,17 +75,16 @@ POST /groups/:id/service_accounts
 
 Supported attributes:
 
-| Attribute  | Type           | Required | Description                                                                                                                                                                                                                                                                                   |
-|:-----------|:---------------|:---------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`       | integer/string | yes | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a top-level group.                                                                                                                                                                                                               |
-| `name`     | string         | no  | User account name. If not specified, uses `Service account user`.                                                                                                                                                                                                                             |
-| `username` | string         | no  | User account username. If not specified, generates a name prepended with `service_account_group_`.                                                                                                                                                                                            |
-| `email`    | string         | no  | User account email. If not specified, generates an email prepended with `service_account_group_`. Custom email addresses require confirmation before the account is active, unless the group has a matching [verified domain](../user/enterprise_user/_index.md#verified-domains-for-groups). |
+| Attribute  | Type           | Required | Description                                                                   |
+|:-----------|:---------------|:---------|:------------------------------------------------------------------------------|
+| `id`       | integer/string | yes | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a top-level group.     |
+| `name`     | string         | no  | User account name. If not specified, uses `Service account user`.                  |
+| `username` | string         | no  | User account username. If not specified, generates a name prepended with `service_account_`. |
 
 Example request:
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/345/service_accounts" --data "email=custom_email@example.com"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/345/service_accounts"
 ```
 
 Example response:
@@ -111,26 +93,18 @@ Example response:
 {
   "id": 57,
   "username": "service_account_group_345_6018816a18e515214e0c34c2b33523fc",
-  "name": "Service account user",
-  "email": "custom_email@example.com"
+  "name": "Service account user"
 }
 ```
 
 ## Delete a service account user
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
 
 Deletes a service account user from a given top-level group.
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint only works on top-level groups.
-
-{{< /alert >}}
 
 ```plaintext
 DELETE /groups/:id/service_accounts/:user_id
@@ -152,19 +126,12 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 ## Create a personal access token for a service account user
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
 
 Creates a personal access token for an existing service account user in a given top-level group.
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint only works on top-level groups.
-
-{{< /alert >}}
 
 ```plaintext
 POST /groups/:id/service_accounts/:user_id/personal_access_tokens
@@ -205,19 +172,12 @@ Example response:
 
 ## Rotate a personal access token for a service account user
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
 
 Rotates a personal access token for an existing service account user in a given top-level group. This creates a new token valid for one week and revokes any existing tokens.
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint only works on top-level groups.
-
-{{< /alert >}}
 
 ```plaintext
 POST /groups/:id/service_accounts/:user_id/personal_access_tokens/:token_id/rotate

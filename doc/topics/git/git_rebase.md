@@ -1,19 +1,17 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Introduction to Git rebase and force push, methods to resolve merge conflicts through the command line.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Introduction to Git rebase and force push, methods to resolve merge conflicts through the command line."
 title: Rebase and resolve merge conflicts
 ---
 
-Git rebase combines changes from one branch into another by moving your commits to the
-tip of the target branch. This action:
+In Git, a rebase updates your branch with the contents of another branch.
+A rebase confirms that changes in your branch don't conflict with
+changes in the target branch.
 
-- Updates branches with the latest code from the target branch.
-- Maintains a clean, linear commit history for easier debugging and code reviews.
-- Resolves [merge conflicts](../../user/project/merge_requests/conflicts.md) at the commit level
-  for conflict resolution.
-- Preserves the chronological order of code changes.
+If you have a [merge conflict](../../user/project/merge_requests/conflicts.md),
+you can rebase to fix it.
 
 When you rebase:
 
@@ -27,15 +25,12 @@ While most rebases are performed against `main`, you can rebase against any othe
 branch. You can also specify a different remote repository.
 For example, `upstream` instead of `origin`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 `git rebase` rewrites the commit history. It can cause conflicts in
 shared branches and complex merge conflicts.
 Instead of rebasing your branch against the default branch,
 consider using `git pull origin master`. Pulling has similar
 effects with less risk of compromising others' work.
-
-{{< /alert >}}
 
 ## Rebase
 
@@ -230,13 +225,10 @@ Prerequisites:
    git commit -m "Resolve merge conflicts"
    ```
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    You can run `git rebase --abort` to stop the process before this point.
    Git aborts the rebase and rolls back the branch to the state
    before running `git rebase`. After you run `git rebase --continue`, you cannot abort the rebase.
-
-   {{< /alert >}}
 
 1. Continue the rebase:
 

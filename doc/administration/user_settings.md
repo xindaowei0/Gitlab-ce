@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Modify global user settings
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 You can modify settings for every user in your GitLab instance.
 
@@ -31,9 +28,9 @@ To prevent new users from creating top-level groups:
   - The [Application settings API](../api/settings.md#update-application-settings).
 - In GitLab 15.4 and earlier, modify a configuration file:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -43,9 +40,7 @@ To prevent new users from creating top-level groups:
 
 1. [Reconfigure and restart GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `config/gitlab.yml` and uncomment the following line:
 
@@ -55,9 +50,7 @@ To prevent new users from creating top-level groups:
 
 1. [Restart GitLab](restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### For existing users
 
@@ -70,9 +63,9 @@ To prevent existing users from creating top-level groups, use either:
 
 By default, users can change their usernames. To prevent users from changing their usernames:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -82,9 +75,7 @@ By default, users can change their usernames. To prevent users from changing the
 
 1. [Reconfigure and restart GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `config/gitlab.yml` and uncomment the following line:
 
@@ -94,9 +85,7 @@ By default, users can change their usernames. To prevent users from changing the
 
 1. [Restart GitLab](restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Prevent Guest users from promoting to a higher role
 

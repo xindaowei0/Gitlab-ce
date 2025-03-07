@@ -124,7 +124,9 @@ export default {
       return {
         text: __('Delete'),
         action: () => this.showDeleteModal(),
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
       };
     },
     newSnippetItem() {

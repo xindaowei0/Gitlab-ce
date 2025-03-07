@@ -371,7 +371,6 @@ module ApplicationSettingsHelper
       :performance_bar_allowed_group_path,
       :performance_bar_enabled,
       :personal_access_token_prefix,
-      :instance_token_prefix,
       :kroki_enabled,
       :kroki_url,
       :kroki_formats,
@@ -399,7 +398,6 @@ module ApplicationSettingsHelper
       :session_expire_delay,
       :shared_runners_enabled,
       :shared_runners_text,
-      :sign_in_restrictions,
       :signup_enabled,
       :silent_mode_enabled,
       :slack_app_enabled,
@@ -481,7 +479,6 @@ module ApplicationSettingsHelper
       :snowplow_cookie_domain,
       :snowplow_database_collector_hostname,
       :snowplow_enabled,
-      :product_usage_data_enabled,
       :snowplow_app_id,
       :push_event_hooks_limit,
       :push_event_activities_limit,
@@ -557,13 +554,6 @@ module ApplicationSettingsHelper
       :user_contributed_projects_api_limit,
       :user_projects_api_limit,
       :user_starred_projects_api_limit,
-      :users_api_limit_followers,
-      :users_api_limit_following,
-      :users_api_limit_status,
-      :users_api_limit_ssh_keys,
-      :users_api_limit_ssh_key,
-      :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
       :gitlab_dedicated_instance,
       :gitlab_environment_toolkit_instance,
       :ci_max_includes,
@@ -585,15 +575,13 @@ module ApplicationSettingsHelper
       :global_search_snippet_titles_enabled,
       :global_search_users_enabled,
       :global_search_issues_enabled,
-      :global_search_merge_requests_enabled,
-      :vscode_extension_marketplace
+      :global_search_merge_requests_enabled
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
-        settings << :helm_max_packages_count
       end
     end
   end

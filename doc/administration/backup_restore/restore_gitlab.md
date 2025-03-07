@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Restore GitLab
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab provides a command-line interface to restore your entire installation,
 and is flexible enough to fit your needs.
@@ -109,11 +106,8 @@ after copying over the GitLab secrets file from the original installation.
 Next, restore the backup, specifying the ID of the backup you wish to
 restore:
 
-{{< alert type="warning" >}}
-
+WARNING:
 The following command overwrites the contents of your GitLab database!
-
-{{< /alert >}}
 
 ```shell
 # NOTE: "_gitlab_backup.tar" is omitted from the name
@@ -134,12 +128,9 @@ GitLab version mismatch:
 Install the [correct GitLab version](https://packages.gitlab.com/gitlab/),
 and then try again.
 
-{{< alert type="warning" >}}
-
+WARNING:
 The restore command requires [additional parameters](backup_gitlab.md#back-up-and-restore-for-installations-using-pgbouncer) when
 your installation is using PgBouncer, for either performance reasons or when using it with a Patroni cluster.
-
-{{< /alert >}}
 
 Next, restart and [check](../raketasks/maintenance.md#check-gitlab-configuration) GitLab:
 
@@ -182,7 +173,7 @@ Kubernetes cluster, the restore task expects the restore directories to be
 empty. However, with Docker and Kubernetes volume mounts, some system level
 directories may be created at the volume roots, such as the `lost+found`
 directory found in Linux operating systems. These directories are usually owned
-by `root`, which can cause access permission errors because the restore Rake task
+by `root`, which can cause access permission errors since the restore Rake task
 runs as the `git` user. To restore a GitLab installation, users have to confirm
 the restore target directories are empty.
 
@@ -385,19 +376,12 @@ To exclude specific tasks:
 
 ### Restore specific repository storages
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86896) in GitLab 15.0.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86896) in GitLab 15.0.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 GitLab 17.1 and earlier are [affected by a race condition](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158412) that can cause data loss. The problem affects
 repositories that have been forked and use GitLab [object pools](../repository_storage_paths.md#hashed-object-pools). To avoid data loss, **only restore backups by using GitLab
 17.2 or later**.
-
-{{< /alert >}}
 
 When using [multiple repository storages](../repository_storage_paths.md),
 repositories from specific repository storages can be restored separately
@@ -420,19 +404,12 @@ For example:
 
 ### Restore specific repositories
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88094) in GitLab 15.1.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88094) in GitLab 15.1.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 GitLab 17.1 and earlier are [affected by a race condition](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158412) that can cause data loss. The problem affects
 repositories that have been forked and use GitLab [object pools](../repository_storage_paths.md#hashed-object-pools). To avoid data loss, **only restore backups by using GitLab
 17.2 or later**.
-
-{{< /alert >}}
 
 You can restore specific repositories using the `REPOSITORIES_PATHS` and the `SKIP_REPOSITORIES_PATHS` options.
 Both options accept a comma-separated list of project and group paths. If you
@@ -440,13 +417,10 @@ specify a group path, all repositories in all projects in the group and
 descendent groups are included or skipped, depending on which option you used.
 Both the groups and projects must exist in the specified backup or on the target instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 The `REPOSITORIES_PATHS` and `SKIP_REPOSITORIES_PATHS` options apply only to Git repositories.
 They do not apply to project or group database entries. If you created a repositories backup
 with `SKIP=db`, by itself it cannot be used to restore specific repositories to a new instance.
-
-{{< /alert >}}
 
 For example, to restore all repositories for all projects in **Group A** (`group-a`), the repository for **Project C** in **Group B** (`group-b/project-c`),
 and skip the **Project D** in **Group A** (`group-a/project-d`):

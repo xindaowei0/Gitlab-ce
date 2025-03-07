@@ -10,7 +10,7 @@ If you encounter any issues with the GitLab Workflow extension for VS Code, or h
 1. Check the [extension documentation](_index.md)
    for known issues and solutions.
 1. Report bugs or request features in the
-   [`gitlab-vscode-extension` issue tracker](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues).
+   [`gitlab-vscode-extension` issue queue](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues).
 
 For troubleshooting VS Code for GitLab Duo Code Suggestions,
 see [Troubleshooting Code Suggestions for VS Code](../../user/project/repository/code_suggestions/troubleshooting.md#vs-code-troubleshooting).
@@ -83,7 +83,7 @@ Both have the `gitlab.com` and `gitlab-org/gitlab-vscode-extension` path.
 To fix this problem, check if your SSH URL is on a different host, or if it has extra segments in a path.
 If either is true, you can manually assign a Git repository to a GitLab project:
 
-1. In VS Code, on the left sidebar, select **GitLab Workflow** ({{< icon name="tanuki" >}}).
+1. In VS Code, on the left sidebar, select **GitLab Workflow** (**{tanuki}**).
 1. Select the project marked `(no GitLab project)`, then select **Manually assign GitLab project**:
    ![Assign GitLab project manually](img/manually_assign_v15_3.png)
 1. Select the correct project from the list.

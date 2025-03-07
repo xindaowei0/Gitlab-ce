@@ -5,27 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Debian project distributions API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Deployed behind a feature flag](../../user/feature_flags.md), disabled by default.
-
-{{< /history >}}
+> - [Deployed behind a feature flag](../../user/feature_flags.md), disabled by default.
 
 This is the reference documentation for the Debian project distributions API. This API is behind a
 feature flag that is disabled by default. To use this API, you must [enable the Debian API](#enable-the-debian-api).
 
-{{< alert type="warning" >}}
-
+WARNING:
 This API is under development and is not meant for production use.
-
-{{< /alert >}}
 
 For more information about working with Debian packages, see the
 [Debian package registry documentation](../../user/packages/debian_repository/_index.md).

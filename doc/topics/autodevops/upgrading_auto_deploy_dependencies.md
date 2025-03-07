@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Upgrading deployments for newer Auto Deploy dependencies
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 [Auto Deploy](stages.md#auto-deploy) is a feature that deploys your application to a Kubernetes cluster.
 It consists of several dependencies:
@@ -110,13 +107,10 @@ If your Auto DevOps project has an active environment that was deployed with the
      If you accidentally delete the Helm v2 releases before you are ready, you can restore
      this backup from a Kubernetes manifest file by using `kubectl apply -f $backup`.
 
-     {{< alert type="warning" >}}
-
+     **WARNING:**
      *Do not use this if you have public pipelines*.
      This artifact can contain secrets and is visible to any
      user who can see your job.
-
-     {{< /alert >}}
 
 1. Run a pipeline and trigger the `<environment-name>:helm-2to3:migrate` job.
 1. Deploy your environment as usual. This deployment uses Helm v3.
@@ -190,12 +184,9 @@ include:
   - template: Jobs/Deploy.latest.gitlab-ci.yml
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Using a [beta](../../policy/development_stages_support.md#beta) or unstable `auto-deploy-image` could cause unrecoverable damage to
 your environments. Do not test it with important projects or environments.
-
-{{< /alert >}}
 
 ## Resource Architectures of the `auto-deploy-app` chart
 

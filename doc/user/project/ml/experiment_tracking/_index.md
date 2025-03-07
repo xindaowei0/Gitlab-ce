@@ -5,24 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Machine learning model experiments
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 15.11.
+> - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 17.8.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 15.11.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 17.8.
-
-{{< /history >}}
-
-As you create machine learning models, you likely experiment with different parameters, configurations,
-and feature engineering to improve the model's performance. To replicate your experiments later, you need
-to effectively track the metadata and artifacts. Use GitLab model experiments to track and log parameters,
-metrics, and artifacts directly into GitLab.
+When creating machine learning models, data scientists often experiment with different parameters, configurations, and feature
+engineering to improve the performance of the model. Keeping track of all this metadata and the associated
+artifacts so that the data scientist can later replicate the experiment is not trivial. Machine learning experiment
+tracking enables them to log parameters, metrics, and artifacts directly into GitLab, giving easy access later on.
 
 ## What is an experiment?
 
@@ -32,19 +25,19 @@ short-lived (results from hyperparameter tuning triggered by a merge request),
 but usually hold model runs that have a similar set of parameters measured
 by the same metrics.
 
-![List of experiments](img/experiments_v17_9.png)
+![List of experiments](img/experiments.png)
 
 ## Model run
 
 A model run is a variation of the training of a machine learning model, that can be eventually promoted to a version
 of the model.
 
-![Experiment runs](img/runs_v17_9.png)
+![Experiment runs](img/runs.png)
 
 The goal of a data scientist is to find the model run whose parameter values lead to the best model
 performance, as indicated by the given metrics.
 
-![Run Detail](img/run_v17_9.png)
+![Run Detail](img/run.png)
 
 Some example parameters:
 
@@ -76,7 +69,7 @@ Trial artifacts are saved as packages. After an artifact is logged for a run, al
 
 You can associate runs to the CI job that created them, allowing quick links to the merge request, pipeline, and user that triggered the pipeline:
 
-![CI information in run detail](img/run_detail_ci_v17_9.png)
+![CI information in run detail](img/run_detail_ci.png)
 
 ## View logged metrics
 
@@ -89,4 +82,4 @@ To view logged metrics:
 1. Select the experiment you want to view.
 1. Select the **Performance** tab.
 
-![A graph of an experiment's performance](img/metrics_v17_10.png)
+![A graph of an experiment's performance](img/metrics.png)

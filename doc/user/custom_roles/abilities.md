@@ -2,7 +2,6 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Custom permissions
 ---
 
 <!--
@@ -15,15 +14,14 @@ title: Custom permissions
   edit `tooling/custom_roles/docs/templates/custom_abilities.md.erb`.
 -->
 
-You can create a [custom role](_index.md) by adding one or more custom permissions to a base role.
+# Custom permissions
 
-{{< alert type="note" >}}
+You can create a [custom role](../custom_roles.md) by adding one or more custom permissions to a base role.
 
+NOTE:
 Some permissions depend on other permissions.
 For example, the `admin_vulnerability` permission requires you to also include the `read_vulnerability` permission.
 Any dependencies are noted in the `Description` column for each permission.
-
-{{< /alert >}}
 
 ## Code review workflow
 

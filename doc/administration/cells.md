@@ -5,26 +5,22 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Cells
 ---
 
-{{< details >}}
+DETAILS:
+**Offering:** GitLab.com
+**Status:** Experiment
 
-- Offering: GitLab.com
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 This feature is available for administrators of GitLab.com only. This feature is not available for GitLab Self-Managed or GitLab Dedicated instances.
 
-{{< /alert >}}
+DISCLAIMER:
+This page contains information related to upcoming products, features, and functionality.
+It is important to note that the information presented is for informational purposes only.
+Please do not rely on this information for purchasing or planning purposes.
+The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
+sole discretion of GitLab Inc.
 
-{{< alert type="disclaimer" />}}
-
-{{< alert type="note" >}}
-
+NOTE:
 Cells 1.0 is in development. For more information about the state of cell development, see [epic 12383](https://gitlab.com/groups/gitlab-org/-/epics/12383).
-
-{{< /alert >}}
 
 This page explains how to configure the GitLab Rails console for cell functionality. For more information on the proposed design and terminology, see the design document for [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/).
 
@@ -34,26 +30,26 @@ The cells related configuration in `config/gitlab.yml` is in this format:
 
 ```yaml
   cell:
-    enabled: true
     id: 1
     database:
       skip_sequence_alteration: false
-    topology_service_client:
+    topology_service:
+      enabled: true
       address: topology-service.gitlab.example.com:443
       ca_file: /home/git/gitlab/config/topology-service-ca.pem
       certificate_file: /home/git/gitlab/config/topology-service-cert.pem
       private_key_file: /home/git/gitlab/config/topology-service-key.pem
 ```
 
-| Configuration                              | Default value                                         | Description                                                                                                                                                                                                                                                                                                                    |
-|--------------------------------------------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `cell.enabled`                             | `false`                                               | To configure whether the instance is a Cell or not. `false` means all Cell features are disabled. `session_cookie_prefix_token` is not affected, and can be set separately.                                                                                                                                                    |
-| `cell.id`                                  | `nil`                                                 | Required to be a positive integer when `cell.enabled` is `true`. Otherwise, it must be `nil`. This is the unique integer identifier for the cell in a cluster. This ID is used inside the routable tokens. When `cell.id` is `nil`, the other attributes inside the routable tokens, like `organization_id` will still be used |
-| `cell.database.skip_sequence_alteration`        | `false`                                               | When `true`, skips database sequence alteration for the cell. Enable for the legacy cell (`cell-1`) before the monolith cell is available for use, being tracked in this epic: [Phase 6: Monolith Cell](https://gitlab.com/groups/gitlab-org/-/epics/14513).                                                                   |
-| `cell.topology_service_client.address`          | `"topology-service.gitlab.example.com:443"`           | Required when `cell.enabled` is `true`. Address and port of the topology service server.                                                                                                                                                                                                                                       |
-| `cell.topology_service_client.ca_file`          | `"/home/git/gitlab/config/topology-service-ca.pem"`   | Required when `cell.enabled` is `true`. Path to the CA certificate file for secure communication.                                                                                                                                                                                                                              |
-| `cell.topology_service_client.certificate_file` | `"/home/git/gitlab/config/topology-service-cert.pem"` | Required when `cell.enabled` is `true`. Path to the client certificate file.                                                                                                                                                                                                                                                   |
-| `cell.topology_service_client.private_key_file` | `"/home/git/gitlab/config/topology-service-key.pem"`  | Required when `cell.enabled` is `true`. Path to the private key file.                                                                                                                                                                                                                                                          |
+| Configuration | Default value | Description                                                                                                                               |
+| ------ |---------------|-------------------------------------------------------------------------------------------------------------------------------------|
+| `cell.id` | `nil`         | Unique integer identifier for the cell in a cluster. For use when the instance is part of a cell cluster. |
+| `database.skip_sequence_alteration` | `false`       | When `true`, skips database sequence alteration for the cell. Enable for the legacy cell (`cell-1`) before the monolith cell is available for use, being tracked in this epic: [Phase 6: Monolith Cell](https://gitlab.com/groups/gitlab-org/-/epics/14513). |
+| `topology_service.enabled` | `false`       | When `true`, enables the topology service client to connect to the topology service, which is required to be considered a cell. |
+| `topology_service.address` | `nil`         | Address and port of the topology service.                                                                                                        |
+| `topology_service.ca_file` | `nil`         | Path to the CA certificate file for secure communication.                                                                                                        |
+| `topology_service.certificate_file` | `nil`         | Path to the client certificate file.                                                                                                        |
+| `topology_service.private_key_file` | `nil`         | Path to the private key file.                                                                                                        |
 
 ## Related configuration
 

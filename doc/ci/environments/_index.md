@@ -5,23 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Environments
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+Environments connect GitLab to your infrastructure. An environment:
 
-{{< /details >}}
+- Can monitor and deploy to its target infrastructure.
+- Has its own variables.
+- Can be long-lived or ephemeral, depending on its use case.
 
-A GitLab environment represents a specific deployment target for your application, like development, staging, or production. Use it to manage different configurations and deploy code during various stages of your software lifecycle.
-
-With environments, you:
-
-- Keep your deployment process consistent and repeatable
-- Track what code is deployed where
-- Roll back to previous versions when problems occur
-- Protect sensitive environments from unauthorized changes
-- Control deployment variables per environment to maintain security boundaries
-- Monitor environment health and get alerts if something goes wrong
+In addition, access to an environment can be controlled.
 
 ## View environments and deployments
 
@@ -44,20 +38,12 @@ There are a few ways to view a list of environments for a given project:
 
   ![Deployments list](img/deployments_list_v13_10.png)
 
-  Deployments show up in this list only after a deployment job has created them.
-
-- To view a list of all manual jobs in a deployment pipeline, select the **Run** ({{< icon name="play" >}}) dropdown list.
-
-  ![Viewing a manual job in a deployment pipeline](img/view_manual_jobs_v17_10.png)
+Deployments show up in this list only after a deployment job has created them.
 
 ### Environment URL
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) to persist arbitrary URLs in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `soft_validation_on_external_url`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) in GitLab 15.3. [Feature flag `soft_validation_on_external_url`](https://gitlab.com/gitlab-org/gitlab/-/issues/367206) removed.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) to persist arbitrary URLs in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `soft_validation_on_external_url`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/337417) in GitLab 15.3. [Feature flag `soft_validation_on_external_url`](https://gitlab.com/gitlab-org/gitlab/-/issues/367206) removed.
 
 The [environment URL](../yaml/_index.md#environmenturl) is displayed in a few
 places in GitLab:
@@ -135,12 +121,9 @@ To create a static environment, in your `.gitlab-ci.yml` file:
 1. In the job, define the environment `name` and `url`. If an
    environment of that name doesn't exist when the pipeline runs, it is created.
 
-{{< alert type="note" >}}
-
+NOTE:
 Some characters cannot be used in environment names. For more information about the
 `environment` keywords, see the [`.gitlab-ci.yml` keyword reference](../yaml/_index.md#environment).
-
-{{< /alert >}}
 
 For example, to create an environment named `staging`, with URL `https://staging.example.com`:
 
@@ -172,12 +155,9 @@ To create a dynamic environment, in your `.gitlab-ci.yml` file:
      environments with the same prefix.
    - `url`: Optional. Prefix the hostname with a related CI/CD variable like `$CI_ENVIRONMENT_SLUG`.
 
-{{< alert type="note" >}}
-
+NOTE:
 Some characters cannot be used in environment names. For more information about the
 `environment` keywords, see the [`.gitlab-ci.yml` keyword reference](../yaml/_index.md#environment).
-
-{{< /alert >}}
 
 In the following example, every time the `deploy_review_app` job runs the environment's name and
 URL are defined using unique values.
@@ -261,11 +241,8 @@ Note the following:
   for these jobs. This ensures that runners can fetch the repository even after a feature branch is
   deleted. For more information, see [Ref Specs for Runners](../pipelines/_index.md#ref-specs-for-runners).
 
-{{< alert type="note" >}}
-
+NOTE:
 For Windows runners, you should use the PowerShell `Add-Content` command to write to `.env` files.
-
-{{< /alert >}}
 
 ```powershell
 Add-Content -Path deploy.env -Value "DYNAMIC_ENVIRONMENT_URL=$DYNAMIC_ENVIRONMENT_URL"
@@ -297,12 +274,8 @@ Instead, you can use the [`deployment_tier` keyword](../yaml/_index.md#environme
 
 ### Rename an environment
 
-{{< history >}}
-
-- Renaming an environment by using the API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/338897) in GitLab 15.9.
-- Renaming an environment with the API [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/338897) in GitLab 16.0.
-
-{{< /history >}}
+> - Renaming an environment by using the API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/338897) in GitLab 15.9.
+> - Renaming an environment with the API [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/338897) in GitLab 16.0.
 
 You cannot rename an environment.
 
@@ -359,13 +332,9 @@ GitLab validates the pipeline configuration at pipeline creation.
 
 ## Search environments
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/10754) in GitLab 15.5.
-- [Searching environments within a folder](https://gitlab.com/gitlab-org/gitlab/-/issues/373850) was introduced in GitLab 15.7 with [Feature flag `enable_environments_search_within_folder`](https://gitlab.com/gitlab-org/gitlab/-/issues/382108). Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/382108) in GitLab 17.4. Feature flag `enable_environments_search_within_folder` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/10754) in GitLab 15.5.
+> - [Searching environments within a folder](https://gitlab.com/gitlab-org/gitlab/-/issues/373850) was introduced in GitLab 15.7 with [Feature flag `enable_environments_search_within_folder`](https://gitlab.com/gitlab-org/gitlab/-/issues/382108). Enabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/382108) in GitLab 17.4. Feature flag `enable_environments_search_within_folder` removed.
 
 To search environments by name:
 
@@ -407,13 +376,10 @@ an environment before it can be deleted.
 
 ### Stop an environment by using the UI
 
-{{< alert type="note" >}}
-
+NOTE:
 To trigger an `on_stop` action and manually stop an environment from the
 Environments view, the stop and deploy jobs must be in the same
 [`resource_group`](../yaml/_index.md#resource_group).
-
-{{< /alert >}}
 
 To stop an environment in the GitLab UI:
 
@@ -491,23 +457,14 @@ stop_review:
       when: manual
 ```
 
-{{< alert type="note" >}}
-
-When using this functionality together with merge trains, the `stop` job triggers only if [duplicate pipelines are avoided](../jobs/job_rules.md#avoid-duplicate-pipelines).
-
-{{< /alert >}}
-
 ### Stop an environment after a certain time period
 
 You can set an environment to stop automatically after a certain time period.
 
-{{< alert type="note" >}}
-
+NOTE:
 Due to resource limitations, a background worker for stopping environments runs only once every
 hour. This means that environments may not be stopped after the exact time period specified, but are
 instead stopped when the background worker detects expired environments.
-
-{{< /alert >}}
 
 In your `.gitlab-ci.yml` file, specify the [`environment:auto_stop_in`](../yaml/_index.md#environmentauto_stop_in)
 keyword. Specify the time period in natural language, such as `1 hour and 30 minutes` or `1 day`.
@@ -567,7 +524,7 @@ To override an environment's expiration in the UI:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Operate > Environments**.
 1. Select the environment name.
-1. in the upper-right corner, select the thumbtack ({{< icon name="thumbtack" >}}).
+1. in the upper-right corner, select the thumbtack (**{thumbtack}**).
 
 To override an environment's expiration in the `.gitlab-ci.yml`:
 
@@ -579,12 +536,8 @@ manually.
 
 ### Clean up stale environments
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108616) in GitLab 15.8 [with a flag](../../administration/feature_flags.md) named `stop_stale_environments`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112098) in GitLab 15.10. Feature flag `stop_stale_environments` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108616) in GitLab 15.8 [with a flag](../../administration/feature_flags.md) named `stop_stale_environments`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112098) in GitLab 15.10. Feature flag `stop_stale_environments` removed.
 
 Clean up stale environments when you want to stop old environments in a project.
 
@@ -605,12 +558,8 @@ Protected environments are ignored and not stopped.
 
 ### Run a pipeline job when environment is stopped
 
-{{< history >}}
-
-- Feature flag `environment_stop_actions_include_all_finished_deployments` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435128) in GitLab 16.9. Disabled by default.
-- Feature flag `environment_stop_actions_include_all_finished_deployments` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150932) in GitLab 17.0.
-
-{{< /history >}}
+> - Feature flag `environment_stop_actions_include_all_finished_deployments` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435128) in GitLab 16.9. Disabled by default.
+> - Feature flag `environment_stop_actions_include_all_finished_deployments` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150932) in GitLab 17.0.
 
 You can define a stop job for the environment with an [`on_stop` action](../yaml/_index.md#environmenton_stop) in the environment's deploy job.
 
@@ -661,11 +610,7 @@ stop_review_app:
 
 ### Multiple stop actions for an environment
 
-{{< history >}}
-
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/358911) in GitLab 15.0. [Feature flag `environment_multiple_stop_actions`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86685) removed.
-
-{{< /history >}}
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/358911) in GitLab 15.0. [Feature flag `environment_multiple_stop_actions`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86685) removed.
 
 To configure multiple **parallel** stop actions on an environment, specify the
 [`on_stop`](../yaml/_index.md#environmenton_stop) keyword across multiple
@@ -674,13 +619,10 @@ To configure multiple **parallel** stop actions on an environment, specify the
 
 When an environment is stopped, the matching `on_stop` actions from only successful deployment jobs are run in parallel, in no particular order.
 
-{{< alert type="note" >}}
-
+NOTE:
 All `on_stop` actions for an environment must belong to the same pipeline. To use multiple `on_stop` actions in
 [downstream pipelines](../pipelines/downstream_pipelines.md), you must configure the environment actions in
 the parent pipeline. For more information, see [downstream pipelines for deployments](../pipelines/downstream_pipelines.md#advanced-example).
-
-{{< /alert >}}
 
 In the following example, for the `test` environment there are two deployment jobs:
 
@@ -747,11 +689,7 @@ To delete an environment:
 
 ## Access an environment for preparation or verification purposes
 
-{{< history >}}
-
-- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
-
-{{< /history >}}
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
 
 You can define a job that accesses an environment for various purposes, such as verification or preparation. This
 effectively bypasses deployment creation, so that you can adjust your CD workflow more accurately.
@@ -797,12 +735,9 @@ to get alerts when there are critical issues that need immediate attention.
 
 ### View the latest alerts for environments
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If you [set up an alert integration](../../operations/incident_management/integrations.md#configuration),
 alerts for environments are shown on the environments page. The alert with the highest
@@ -818,12 +753,9 @@ deployment tab from the environment page and select which deployment to roll bac
 
 ### Auto Rollback
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 In a typical Continuous Deployment workflow, the CI pipeline tests every commit before deploying to
 production. However, problematic code can still make it to production. For example, inefficient code
@@ -885,11 +817,8 @@ See [Deployment-only access to protected environments](protected_environments.md
 
 ## Web terminals (deprecated)
 
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-
-{{< /alert >}}
 
 If you deploy to your environments with the help of a deployment service (for example,
 the [Kubernetes integration](../../user/infrastructure/clusters/_index.md)), GitLab can open
@@ -1021,7 +950,7 @@ deploy:
   environment: production/$ENVIRONMENT
 ```
 
-Because the `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
+Since `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
 create an environment with a name `production/`, which is invalid in
 [the environment name constraint](../yaml/_index.md#environmentname).
 
@@ -1046,7 +975,7 @@ review:
 When you create a new merge request with a branch name `bug-fix!`,
 the `review` job tries to create an environment with `review/bug-fix!`.
 However, the `!` is an invalid character for environments, so the
-deployment job fails because it was about to run without an environment.
+deployment job fails since it was about to run without an environment.
 
 To fix this, use one of the following solutions:
 

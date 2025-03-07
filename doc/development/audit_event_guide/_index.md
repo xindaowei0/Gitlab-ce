@@ -148,10 +148,10 @@ participant "Audit::EventQueue" as B #LightBlue
 participant "Interacted Class" as C
 participant "AuditEvent" as D
 
-A->A1: audit <b>{ block }</b>
+A->A1: audit <b>{ block }
 activate A1
 A1->B: begin!
-A1->C: <b>block.call</b>
+A1->C: <b>block.call
 activate A1 #FFBBBB
 activate C
 C-->B: push [ message ]
@@ -196,11 +196,7 @@ In addition to recording to the database, we also write these events to
 
 ## Event type definitions
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367847) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367847) in GitLab 15.4.
 
 All new audit events must have a type definition stored in `config/audit_events/types/` or `ee/config/audit_events/types/` that contains a single source of truth for every auditable event in GitLab.
 

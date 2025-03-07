@@ -1,8 +1,8 @@
 ---
-type: reference, howto
 stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+type: reference, howto
 title: Troubleshooting
 ---
 
@@ -90,7 +90,7 @@ Log messages have the format `[time] [log level] [log module] [message] [additio
 
 For example, the following log entry has level `INFO`, is part of the `CRAWL` log module, has the message `Crawled path` and the additional properties `nav_id` and `path`.
 
-```plaintext
+```txt
 2021-04-21T00:34:04.000 INF CRAWL Crawled path nav_id=0cc7fd path="LoadURL [https://my.site.com:8090]"
 ```
 
@@ -185,12 +185,9 @@ For example, the following output shows that four anchor links we discovered dur
 
 ## Chromium DevTools logging
 
-{{< alert type="warning" >}}
-
+WARNING:
 Logging DevTools messages is a security risk. The output contains secrets such as usernames, passwords and authentication tokens.
 The output is uploaded to the GitLab server and may be visible in job logs.
-
-{{< /alert >}}
 
 The DAST Browser-based scanner orchestrates a Chromium browser using the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/).
 Logging DevTools messages helps provide transparency into what the browser is doing. For example, if selecting a button does not work, a DevTools message might show that the cause is a CORS error in a browser console log.

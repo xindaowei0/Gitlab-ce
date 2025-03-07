@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 class JwksController < Doorkeeper::OpenidConnect::DiscoveryController
-  include ::Gitlab::EndpointAttributes
-
-  feature_category :system_access
-
   def keys
     expires_in 24.hours, public: true, must_revalidate: true, 'no-transform': true
 
@@ -14,15 +10,17 @@ class JwksController < Doorkeeper::OpenidConnect::DiscoveryController
   private
 
   def payload
-    load_keys.flatten.compact.uniq.map { |key_data| pem_to_jwk(key_data) }
+    [
+      Rails.application.credentials.openid_connect_signing_key,
+      Gitlab::CurrentSettings.ci_jwt_signing_key,
+      cloud_connector_keys
+    ].flatten.compact.map { |key_data| pem_to_jwk(key_data) }.uniq
   end
 
-  # overridden in EE
-  def load_keys
-    [
-      ::Rails.application.credentials.openid_connect_signing_key,
-      ::Gitlab::CurrentSettings.ci_jwt_signing_key
-    ]
+  def cloud_connector_keys
+    return unless Gitlab.ee?
+
+    CloudConnector::Keys.all_as_pem
   end
 
   def pem_to_jwk(key_data)
@@ -33,5 +31,3 @@ class JwksController < Doorkeeper::OpenidConnect::DiscoveryController
         .merge(use: 'sig', alg: 'RS256')
   end
 end
-
-JwksController.prepend_mod

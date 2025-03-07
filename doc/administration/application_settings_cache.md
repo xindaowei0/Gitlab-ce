@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Application cache interval
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 By default, GitLab caches application settings for 60 seconds. Occasionally,
 you may need to increase that interval to have more delay between application
@@ -24,9 +21,9 @@ extra load for Redis and PostgreSQL.
 
 To change the expiry value:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -42,9 +39,7 @@ To change the expiry value:
    gitlab-ctl restart
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (Source)" >}}
+:::TabTitle Self-compiled (Source)
 
 1. Edit `config/gitlab.yml`:
 
@@ -56,6 +51,4 @@ To change the expiry value:
 1. Save the file, and then [restart](restart_gitlab.md#self-compiled-installations)
    GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

@@ -1,17 +1,14 @@
 ---
 stage: CI
 group: Runner
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Runner Fleet.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Design and configure a GitLab Runner fleet on Google Kubernetes Engine
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
 
 This page describes how to analyze your CI/CD build requirements to design, configure,
 and validate a GitLab Runner fleet hosted on Google Kubernetes Engine (GKE).
@@ -116,11 +113,8 @@ Complete the following steps to identify the compute and RAM resources needed:
 
    This script runs a detached container with the image built. The container ID is then used to collect its `CPU` and `Memory` usage until the container exits upon successful completion. The metrics collected are saved in a file called `metrics.log`.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    In the example, the CI/CD job is short-lived, so the sleep between each container poll is set to one second. Adjust this value to better suit your needs.
-
-   {{< /alert >}}
 
 1. Analyze the `metrics.log` file to identify the peak usage of the test container.
 
@@ -511,11 +505,8 @@ tests:
     - my-custom-tag
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For an easier configuration, use one GitLab Runner per cluster for job profile. This approach is recommended until GitLab supports either multiple GitLab Runner installations on the same cluster or multiple `[[runners]]` section in the `config.toml` template.
-
-{{< /alert >}}
 
 ### Set up monitoring and observability
 

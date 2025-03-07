@@ -16,7 +16,7 @@ module Gitlab
           weight: 'Weight',
           health_status: 'Health status',
           progress: 'Progress',
-          verification_status: 'Verification status',
+          status: 'Status',
           requirement_legacy: 'Requirement legacy',
           test_reports: 'Test reports',
           notifications: 'Notifications',
@@ -31,8 +31,7 @@ module Gitlab
           crm_contacts: 'CRM contacts',
           email_participants: 'Email participants',
           custom_status: 'Custom status',
-          custom_fields: 'Custom fields',
-          error_tracking: 'Error tracking'
+          custom_fields: 'Custom fields'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -46,7 +45,6 @@ module Gitlab
             :designs,
             :development,
             :email_participants,
-            :error_tracking,
             :health_status,
             :hierarchy,
             :iteration,
@@ -100,7 +98,7 @@ module Gitlab
             :notifications,
             :participants,
             :requirement_legacy,
-            :verification_status,
+            :status,
             :test_reports,
             :time_tracking
           ],
@@ -169,12 +167,11 @@ module Gitlab
             :hierarchy,
             :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
             :start_and_due_date,
-            :verification_status,
+            :status,
             :time_tracking,
             [:weight, { editable: false, rollup: true }]
           ],

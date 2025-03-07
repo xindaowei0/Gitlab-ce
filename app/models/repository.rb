@@ -791,18 +791,6 @@ class Repository
     Commit.order_by(collection: commits, order_by: order_by, sort: sort)
   end
 
-  def health(generate)
-    cache.fetch(:health) do
-      if generate
-        info = raw_repository.repository_info
-
-        info_h = info.to_h
-        info_h[:updated_at] = Time.current
-        info_h
-      end
-    end
-  end
-
   def branch_names_contains(sha, limit: 0, exclude_refs: [])
     refs = raw_repository.branch_names_contains_sha(sha, limit: adjust_containing_limit(limit: limit, exclude_refs: exclude_refs))
 
@@ -901,13 +889,9 @@ class Repository
       options[:start_repository] = start_project.repository.raw_repository
     end
 
-    if Feature.enabled?(:commit_files_target_sha, project)
-      options[:target_sha] = self.commit(options[:branch_name])&.sha || blank_ref
-    else
-      skip_target_sha = options.delete(:skip_target_sha)
-      unless skip_target_sha
-        options[:target_sha] = self.commit(options[:branch_name])&.sha
-      end
+    skip_target_sha = options.delete(:skip_target_sha)
+    unless skip_target_sha
+      options[:target_sha] = self.commit(options[:branch_name])&.sha
     end
 
     with_cache_hooks { raw.commit_files(user, **options) }
@@ -1276,7 +1260,7 @@ class Repository
 
   def get_patch_id(old_revision, new_revision)
     raw_repository.get_patch_id(old_revision, new_revision)
-  rescue Gitlab::Git::CommandError, Gitlab::Git::Repository::NoRepository, Gitlab::Git::CommandTimedOut => e
+  rescue Gitlab::Git::CommandError, Gitlab::Git::Repository::NoRepository => e
     # This is expected when there are no differences between the old_revision and the new_revision.
     # It's not ideal, but is simpler to handle this here than making breaking changes to gitaly.
     return if e.message.match?(/no difference between old and new revision./)

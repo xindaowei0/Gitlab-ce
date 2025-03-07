@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Use Docker to build Docker images
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can use GitLab CI/CD with Docker to create Docker images.
 For example, you can create a Docker image of your application,
@@ -108,13 +105,10 @@ You can use the Docker executor to run jobs in a Docker container.
 
 The Docker daemon supports connections over TLS. TLS is the default in Docker 19.03.12 and later.
 
-{{< alert type="warning" >}}
-
+WARNING:
 This task enables `--docker-privileged`, which effectively disables the container's security mechanisms and exposes your host to privilege
 escalation. This action can cause container breakout. For more information, see
 [runtime privilege and Linux capabilities](https://docs.docker.com/engine/reference/run/#runtime-privilege-and-linux-capabilities).
-
-{{< /alert >}}
 
 To use Docker-in-Docker with TLS enabled:
 
@@ -499,23 +493,6 @@ sudo gitlab-runner register -n \
   --docker-volumes /var/run/docker.sock:/var/run/docker.sock
 ```
 
-For the `docker-windows` executor, use a configuration similar to this example:
-
-```toml
-[[runners]]
-  url = "https://gitlab.example.com/"
-  token = RUNNER_TOKEN
-  executor = "docker-windows"
-  [runners.docker]
-    tls_verify = false
-    image = "docker:windowsservercore-ltsc2022"
-    privileged = false
-    disable_cache = false
-    volumes = ["//./pipe/docker_engine://./pipe/docker_engine", "/cache"]
-  [runners.cache]
-    Insecure = false
-```
-
 For complex Docker-in-Docker setups like [Code Quality scanning using CodeClimate](../testing/code_quality_codeclimate_scanning.md), you must match host and container paths for proper execution. For more details, see
 [Use private runners for CodeClimate-based scanning](../testing/code_quality_codeclimate_scanning.md#use-private-runners).
 
@@ -630,11 +607,8 @@ of this file. You can do this with a command like:
 kubectl create configmap docker-daemon --namespace gitlab-runner --from-file /tmp/daemon.json
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You must use the namespace that the Kubernetes executor for GitLab Runner uses to create job pods.
-
-{{< /alert >}}
 
 After the ConfigMap is created, you can update the `config.toml`
 file to mount the file to `/etc/docker/daemon.json`. This update
@@ -702,11 +676,8 @@ When using Docker-in-Docker, Docker downloads all layers of your image every tim
 
 ## Use the OverlayFS driver
 
-{{< alert type="note" >}}
-
+NOTE:
 The instance runners on GitLab.com use the `overlay2` driver by default.
-
-{{< /alert >}}
 
 By default, when using `docker:dind`, Docker uses the `vfs` storage driver, which
 copies the file system on every run. You can avoid this disk-intensive operation by using a different driver, for example `overlay2`.
@@ -961,60 +932,3 @@ The opposite configuration (`docker:24.0.5-dind` service and Docker Engine on th
 19.06.x or older) works without problems. For the best strategy, you should to frequently test and update
 job environment versions to the newest. This brings new features, improved security and - for this specific
 case - makes the upgrade on the underlying Docker Engine on the runner's host transparent for the job.
-
-### Error: `failed to verify certificate: x509: certificate signed by unknown authority`
-
-This error can appear when Docker commands like `docker build` or `docker pull` are executed in a Docker-in-Docker
-environment where custom or private certificates are used (for example, Zscaler certificates):
-
-```plaintext
-error pulling image configuration: download failed after attempts=6: tls: failed to verify certificate: x509: certificate signed by unknown authority
-```
-
-This error occurs because Docker commands in a Docker-in-Docker environment 
-use two separate containers:
-
-- The **build container** runs the Docker client (`/usr/bin/docker`) and executes your job's script commands.
-- The **service container** (often named `svc`) runs the Docker daemon that processes most Docker commands.
-
-When your organization uses custom certificates, both containers need these certificates. 
-Without proper certificate configuration in both containers, Docker operations that connect to external 
-registries or services will fail with certificate errors.
-
-To resolve this issue:
-
-1. Store your root certificate as a [CI/CD variable](../variables/_index.md#define-a-cicd-variable-in-the-ui) named `CA_CERTIFICATE`.
-   The certificate should be in this format:
-
-   ```plaintext
-   -----BEGIN CERTIFICATE-----
-   (certificate content)
-   -----END CERTIFICATE-----
-   ```
-
-1. Configure your pipeline to install the certificate in the service container before starting the Docker daemon. For example:
-
-   ```yaml
-   image_build:
-     stage: build
-     image:
-       name: docker:19.03
-     variables:
-       DOCKER_HOST: tcp://localhost:2375  
-       DOCKER_TLS_CERTDIR: ""
-       CA_CERTIFICATE: "$CA_CERTIFICATE"
-     services:
-       - name: docker:19.03-dind
-         command:
-           - /bin/sh
-           - -c
-           - |
-             echo "$CA_CERTIFICATE" > /usr/local/share/ca-certificates/custom-ca.crt && \
-             update-ca-certificates && \
-             dockerd-entrypoint.sh || exit
-     script:  
-       - docker info
-       - docker login -u $DOCKER_USERNAME -p $DOCKER_PASSWORD $DOCKER_REGISTRY
-       - docker build -t "${DOCKER_REGISTRY}/my-app:${CI_COMMIT_REF_NAME}" .
-       - docker push "${DOCKER_REGISTRY}/my-app:${CI_COMMIT_REF_NAME}"
-   ```

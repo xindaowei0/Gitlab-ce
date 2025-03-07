@@ -1,17 +1,10 @@
 ---
 stage: GitLab Dedicated
 group: Switchboard
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Available features and benefits.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Dedicated
 ---
-
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-
-{{< /details >}}
 
 GitLab Dedicated is a single-tenant SaaS solution that is:
 
@@ -120,11 +113,8 @@ When you add a custom hostname:
 
 To add a custom hostname after your instance is created, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
 
-{{< alert type="note" >}}
-
+NOTE:
 Custom hostnames for GitLab Pages are not supported. If you use GitLab Pages, the URL to access the Pages site for your GitLab Dedicated instance would be `tenant_name.gitlab-dedicated.site`.
-
-{{< /alert >}}
 
 ### Application
 
@@ -138,11 +128,8 @@ GitLab Dedicated uses the [advanced search functionality](../../integration/adva
 
 You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicated to host your static website. The domain name is `tenant_name.gitlab-dedicated.site`, where `tenant_name` is the same as your instance URL.
 
-{{< alert type="note" >}}
-
+NOTE:
 Custom domains for GitLab Pages are not supported. For example, if you added a custom domain named `gitlab.my-company.com`, the URL to access the Pages site for your GitLab Dedicated instance would still be `tenant_name.gitlab-dedicated.site`.
-
-{{< /alert >}}
 
 You can control access to your Pages website with:
 
@@ -228,11 +215,8 @@ The following features are not supported:
 - [Mattermost](../../integration/mattermost/_index.md)
 - [Server-side Git hooks](../../administration/server_hooks.md)
 
-{{< alert type="note" >}}
-
+NOTE:
 Access to the underlying infrastructure is only available to GitLab team members. Due to the server-side configuration, there is a security concern with running arbitrary code on services, and the possible impact on the service SLA. As an alternative, use [push rules](../../user/project/repository/push_rules.md) or [webhooks](../../user/project/integrations/webhooks.md) instead.
-
-{{< /alert >}}
 
 ### Operational features
 
@@ -246,17 +230,9 @@ The following operational features are not available:
 
 ### Feature flags
 
-GitLab uses [feature flags](../../user/feature_flags.md) to support the development and rollout of new or experimental features.
-In GitLab Dedicated:
+[Feature flags](../../administration/feature_flags.md) are not available for GitLab Dedicated.
 
-- Features using feature flags that are **enabled by default** are available.
-- Features using feature flags that are **disabled by default** are not available and cannot be enabled by administrators.
-
-Features behind flags that are disabled by default are not ready for production use and therefore unsafe for GitLab Dedicated.
-
-When a feature becomes generally available and the flag is enabled or removed, the feature becomes available in
-GitLab Dedicated in the same GitLab version. GitLab Dedicated follows its own
-[release schedule](../gitlab_dedicated/maintenance.md) for version deployments.
+Feature flags support the development and rollout of new or experimental features on GitLab.com. Features behind feature flags are not considered ready for production use, are experimental and therefore unsafe for GitLab Dedicated. Stability and SLAs may be affected by changing default settings.
 
 ## Migrate to GitLab Dedicated
 

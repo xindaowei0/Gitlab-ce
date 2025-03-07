@@ -5,33 +5,24 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Create a GitLab Pages deployment for a static site
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+If you already have a GitLab project that contains your static site or framework,
+you can generate a GitLab Pages website from it.
 
-{{< /details >}}
-
-Create a GitLab Pages deployment to convert your static site or framework into a website hosted on GitLab.
-Through a step-by-step form, GitLab:
-
-- Generates a custom CI/CD configuration based on your project setup.
-- Creates a `.gitlab-ci.yml` file configured for GitLab Pages deployments.
-- Submits the changes through a merge request for your review.
-- Deploys your website automatically when the merge request is committed.
-
-This guide explains how to use the Pages UI to deploy a static site or framework-based application.
+When you provide basic information in the UI, a `.gitlab-ci.yml` file is created
+and a merge request opened. When you commit the merge request,
+a pipeline deploys your Pages website.
 
 ## Prerequisites
 
 - Your app must [output files to the `public` folder](../public_folder.md). If you create
   this folder during the build pipeline, you do not need to commit it to Git.
 
-  {{< alert type="warning" >}}
-
+  WARNING:
   This step is important. Ensure your files are in a root-level `public` folder.
-
-  {{< /alert >}}
 
 - You must have a project that either:
   - Generates static sites or a client-rendered single-page application (SPA),

@@ -10,6 +10,7 @@ issues:
 - milestone
 - iteration
 - work_item_type
+- correct_work_item_type
 - notes
 - resource_label_events
 - resource_weight_events
@@ -285,7 +286,6 @@ merge_requests:
 - scan_result_policy_reads_through_approval_rules
 - running_scan_result_policy_violations
 - failed_scan_result_policy_violations
-- approval_metrics
 external_pull_requests:
 - project
 merge_request_diff:
@@ -326,8 +326,8 @@ ci_pipelines: &pipeline_definition
 - bridges
 - processables
 - generic_commit_statuses
-- trigger
 - trigger_requests
+- trigger
 - variables
 - auto_canceled_by
 - auto_canceled_pipelines
@@ -419,7 +419,6 @@ builds:
 - resource_group
 - metadata
 - runner
-- trigger
 - trigger_request
 - erased_by
 - deployment
@@ -495,7 +494,6 @@ bridges:
 - deployment
 - resource_group
 - metadata
-- trigger
 - trigger_request
 - downstream_pipeline
 - upstream_pipeline
@@ -788,7 +786,6 @@ project:
 - source_pipelines
 - sourced_pipelines
 - vulnerabilities
-- vulnerability_archives
 - vulnerability_exports
 - vulnerability_findings
 - vulnerability_feedback
@@ -1129,7 +1126,6 @@ resource_milestone_events:
   - work_item
   - merge_request
   - milestone
-  - namespace
 resource_state_events:
   - user
   - issue
@@ -1205,7 +1201,6 @@ vulnerabilities:
   - external_issue_links
   - issue_links
   - related_issues
-  - latest_severity_override
   - severity_overrides
   - state_transitions
   - notes

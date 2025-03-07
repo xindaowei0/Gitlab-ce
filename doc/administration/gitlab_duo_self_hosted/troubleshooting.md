@@ -1,33 +1,26 @@
 ---
 stage: AI-Powered
 group: Custom Models
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Troubleshooting tips for deploying GitLab Duo Self-Hosted
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting GitLab Duo Self-Hosted
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Offering:** GitLab Self-Managed
 
-- Tier: Ultimate with GitLab Duo Enterprise - [Start a GitLab Duo Enterprise trial on a paid Ultimate subscription](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Feature flag `ai_custom_model` removed in GitLab 17.8
-- Generally available in GitLab 17.9
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
+> - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - Feature flag `ai_custom_model` removed in GitLab 17.8
+> - Generally available in GitLab 17.9
 
 When working with GitLab Duo Self-Hosted, you might encounter issues.
 
 Before you begin troubleshooting, you should:
 
-- Be able to access the [`gitlab-rails` console](../operations/rails_console.md).
+- Be able to access open the [`gitlab-rails` console](../operations/rails_console.md).
 - Open a shell in the AI gateway Docker image.
 - Know the endpoint where your:
   - AI gateway is hosted.
@@ -42,7 +35,8 @@ Before you begin troubleshooting, you should:
 
 ## Use debugging scripts
 
-We provide two debugging scripts to help administrators verify their self-hosted model configuration.
+We provide two debugging scripts to help administrators verify their self-hosted
+model configuration.
 
 1. Debug the GitLab to AI gateway connection. From your GitLab instance, run the
    [Rake task](../../raketasks/_index.md):
@@ -92,7 +86,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
      ```
 
      For a `mixtral` model running on vLLM:
-
+   
      ```shell
      poetry run troubleshoot \
        --model-family=mixtral \
@@ -103,24 +97,13 @@ We provide two debugging scripts to help administrators verify their self-hosted
 
 After troubleshooting is complete, stop and restart the AI gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 You must not bypass authentication in production.
-
-{{< /alert >}}
 
 Verify the output of the commands, and fix accordingly.
 
 If both commands are successful, but GitLab Duo Code Suggestions is still not working,
 raise an issue on the issue tracker.
-
-## GitLab Duo health check is not working
-
-When you [run a health check for GitLab Duo](../../user/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI gateway`.
-
-To resolve, first check if GitLab Duo features are functioning correctly. For example, send a message to Duo Chat.
-
-If this does not work, the error might be because of a known issue with GitLab Duo health check. For more information, see [issue 517097](https://gitlab.com/gitlab-org/gitlab/-/issues/517097).
 
 ## Check if GitLab can make a request to the model
 
@@ -132,7 +115,7 @@ model_name = "<your_model_name>"
 model_endpoint = "<your_model_endpoint>"
 model_api_key = "<your_model_api_key>"
 body = {:prompt_components=>[{:type=>"prompt", :metadata=>{:source=>"GitLab EE", :version=>"17.3.0"}, :payload=>{:content=>[{:role=>:user, :content=>"Hello"}], :provider=>:litellm, :model=>model_name, :model_endpoint=>model_endpoint, :model_api_key=>model_api_key}}]}
-ai_gateway_url = Ai::Setting.instance.ai_gateway_url # Verify that the AI gateway URL is set in the database
+ai_gateway_url = Gitlab::AiGateway.url # Verify that it's not nil
 client = Gitlab::Llm::AiGateway::Client.new(User.find_by_id(1), service_name: :self_hosted_models)
 client.complete(url: "#{ai_gateway_url}/v1/chat/agent", body: body)
 ```
@@ -151,7 +134,7 @@ If that is not the case, this might means one of the following:
 
 - The user might not have access to Code Suggestions. To resolve,
   [check if a user can request Code Suggestions](#check-if-a-user-can-request-code-suggestions).
-- The GitLab environment variables are not configured correctly. To resolve, [check that the GitLab environment variables are set up correctly](#check-that-the-ai-gateway-environment-variables-are-set-up-correctly).
+- The GitLab environment variables are not configured correctly. To resolve, [check that the GitLab environmental variables are set up correctly](#check-that-gitlab-environmental-variables-are-set-up-correctly).
 - The GitLab instance is not configured to use self-hosted models. To resolve, [check if the GitLab instance is configured to use self-hosted models](#check-if-gitlab-instance-is-configured-to-use-self-hosted-models).
 - The AI gateway is not reachable. To resolve, [check if GitLab can make an HTTP request to the AI gateway](#check-if-gitlab-can-make-an-http-request-to-the-ai-gateway).
 - When the LLM server is installed on the same instance as the AI gateway container, local requests may not work. To resolve, [allow local requests from the Docker container](#llm-server-is-not-available-inside-the-ai-gateway-container).
@@ -172,7 +155,7 @@ This missing configuration might be because of either of the following:
 - The license is not valid. To resolve, [check or update your license](../license_file.md#see-current-license-information).
 - GitLab Duo was not configured to use a self-hosted model. To resolve, [check if the GitLab instance is configured to use self-hosted models](#check-if-gitlab-instance-is-configured-to-use-self-hosted-models).
 
-## Check if GitLab instance is configured to use self-hosted models
+## Check if GitLab instance is configured to use self-hosted-models
 
 To check if GitLab Duo was configured correctly:
 
@@ -181,15 +164,17 @@ To check if GitLab Duo was configured correctly:
 1. Expand **AI-powered features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
 
-## Check that the AI gateway URL is set up correctly
+## Check that GitLab environmental variables are set up correctly
 
-To check that the AI gateway URL is correct, run the following on the GitLab Rails console:
+To check if the GitLab environmental variables are set up correctly, run the
+following on the GitLab Rails console:
 
 ```ruby
-Ai::Setting.instance.ai_gateway_url == "<your-ai-gateway-instance-url>"
+ENV["AI_GATEWAY_URL"] == "<your-ai-gateway-endpoint>"
 ```
 
-If the AI gateway is not set up, [configure your GitLab instance to access the AI gateway](configure_duo_features.md#configure-your-gitlab-instance-to-access-the-ai-gateway).
+If the environmental variables are not set up correctly, set them by following the
+[Linux package custom environment variables setting documentation](https://docs.gitlab.com/omnibus/settings/environment-variables.html).
 
 ## Check if GitLab can make an HTTP request to the AI gateway
 
@@ -223,8 +208,7 @@ curl --request POST "http://localhost:5052/v1/chat/agent" \
 
 If the request fails, the:
 
-- AI gateway might not be configured properly to use self-hosted models. To resolve this,
-  [check that the AI gateway URL is set up correctly](#check-that-the-ai-gateway-url-is-set-up-correctly).
+- AI gateway might not be configured properly to use self-hosted models. To resolve this, [check that the AI gateway environmental variables are set up correctly](#check-that-the-ai-gateway-environmental-variables-are-set-up-correctly).
 - AI gateway might not be able to access the model. To resolve,
   [check if the model is reachable from the AI gateway](#check-if-the-model-is-reachable-from-ai-gateway).
 - Model name or endpoint might be incorrect. Check the values, and correct them
@@ -239,9 +223,9 @@ curl '<your-aigateway-endpoint>/monitoring/healthz'
 
 If the response is not `200`, this means that AI gateway is not installed correctly. To resolve, follow the [documentation on how to install the AI gateway](../../install/install_ai_gateway.md).
 
-## Check that the AI gateway environment variables are set up correctly
+## Check that the AI gateway environmental variables are set up correctly
 
-To check that the AI gateway environment variables are set up correctly, run the
+To check that the AI gateway environmental variables are set up correctly, run the
 following in a console on the AI gateway container:
 
 ```shell
@@ -249,7 +233,7 @@ docker exec -it <ai-gateway-container> sh
 echo $AIGW_CUSTOM_MODELS__ENABLED # must be true
 ```
 
-If the environment variables are not set up correctly, set them by
+If the environmental variables are not set up correctly, set them by
 [creating a container](../../install/install_ai_gateway.md#find-the-ai-gateway-release).
 
 ## Check if the model is reachable from AI gateway
@@ -262,29 +246,6 @@ If you find that the AI gateway cannot make that request, this might be caused b
    requests to where the model is hosted.
 
 To resolve this, contact your network administrator.
-
-## Check if AI Gateway can make requests to your GitLab instance
-
-The GitLab instance defined in `AIGW_GITLAB_URL` must be accessible from the AI Gateway container for request authentication.
-If the instance is not reachable (for example, because of proxy configuration errors), requests can fail with errors, such as the following:
-
-- ```shell
-  jose.exceptions.JWTError: Signature verification failed
-  ```
-
-- ```shell
-  gitlab_cloud_connector.providers.CompositeProvider.CriticalAuthError: No keys founds in JWKS; are OIDC providers up?
-  ```
-
-In this scenario, verify if  `AIGW_GITLAB_URL` and `$AIGW_GITLAB_API_URL` are properly set to the container and accessible.
-The following commands should be successful when run from the container:
-
-```shell
-poetry run troubleshoot
-curl "$AIGW_GITLAB_API_URL/projects"
-```
-
-If not successful, verify your network configurations.
 
 ## The image's platform does not match the host
 

@@ -51,42 +51,181 @@ gitlab-advanced-sast:
       when: never
     - if: $SAST_EXCLUDED_ANALYZERS =~ /gitlab-advanced-sast/
       when: never
-    - if: $GITLAB_ADVANCED_SAST_ENABLED != 'true' && $GITLAB_ADVANCED_SAST_ENABLED != '1'
+      # allow disabling the gitlab-advanced-sast job
+    - if: $GITLAB_ADVANCED_SAST_ENABLED == 'false'
       when: never
       # Add the job to merge request pipelines if there's an open merge request.
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
           $GITLAB_FEATURES =~ /\bsast_advanced\b/
       exists:
-        - '**/*.py'
-        - '**/*.go'
-        - '**/*.java'
+        # extensions that are only supported by gitlab-advanced-sast
         - '**/*.jsp'
+        # extensions that are supported by both gitlab-advanced-sast and semgrep-sast
+        - '**/*.cjs'
+        - '**/*.cs'
+        - '**/*.go'
+        - '**/*.py'
+        - '**/*.java'
         - '**/*.js'
         - '**/*.jsx'
+        - '**/*.mjs'
+        - '**/*.rb'
         - '**/*.ts'
         - '**/*.tsx'
-        - '**/*.cjs'
-        - '**/*.mjs'
-        - '**/*.cs'
-        - '**/*.rb'
     - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
       when: never
     # If there's no open merge request, add it to a *branch* pipeline instead.
     - if: $CI_COMMIT_BRANCH &&
           $GITLAB_FEATURES =~ /\bsast_advanced\b/
       exists:
-        - '**/*.py'
-        - '**/*.go'
-        - '**/*.java'
+        # extensions that are only supported by gitlab-advanced-sast
         - '**/*.jsp'
+        # extensions that are supported by both gitlab-advanced-sast and semgrep-sast
+        - '**/*.cjs'
+        - '**/*.cs'
+        - '**/*.go'
+        - '**/*.py'
+        - '**/*.java'
         - '**/*.js'
         - '**/*.jsx'
+        - '**/*.mjs'
+        - '**/*.rb'
         - '**/*.ts'
         - '**/*.tsx'
+
+semgrep-sast:
+  extends: .sast-analyzer
+  image:
+    name: "$SAST_ANALYZER_IMAGE"
+  variables:
+    SEARCH_MAX_DEPTH: 20
+    SAST_ANALYZER_IMAGE_TAG: 5
+    SAST_ANALYZER_IMAGE: "$SECURE_ANALYZERS_PREFIX/semgrep:$SAST_ANALYZER_IMAGE_TAG$SAST_IMAGE_SUFFIX"
+  rules:
+    - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
+      when: never
+    - if: $SAST_EXCLUDED_ANALYZERS =~ /semgrep/
+      when: never
+    # Add the job to merge request pipelines if there's an open merge request.
+    ## In case gitlab-advanced-sast also runs, exclude files already scanned by gitlab-advanced-sast
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
+          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
+          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
+          $GITLAB_ADVANCED_SAST_ENABLED != 'false'
+      variables:
+        SAST_EXCLUDED_PATHS: "$DEFAULT_SAST_EXCLUDED_PATHS, **/*.cjs, **/*.cs, **/*.go, **/*.py, **/*.java, **/*.js, **/*.jsx, **/*.mjs, **/*.rb, **/*.ts, **/*.tsx"
+      exists:
+        # extensions that are only supported by semgrep-sast
+        - '**/*.c'
+        - '**/*.c++'
+        - '**/*.cc'
+        - '**/*.cp'
+        - '**/*.cpp'
+        - '**/*.cxx'
+        - '**/*.h'
+        - '**/*.hpp'
+        - '**/*.kt'
+        - '**/*.m'
+        - '**/*.php'
+        - '**/*.sc'
+        - '**/*.scala'
+        - '**/*.swift'
+    ## In case gitlab-advanced-sast already covers all the files that semgrep-sast would have scanned
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
+          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
+          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
+          $GITLAB_ADVANCED_SAST_ENABLED != 'false'
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      exists:
+        # extensions that are supported by both gitlab-advanced-sast and semgrep-sast
         - '**/*.cjs'
-        - '**/*.mjs'
         - '**/*.cs'
+        - '**/*.go'
+        - '**/*.py'
+        - '**/*.java'
+        - '**/*.js'
+        - '**/*.jsx'
+        - '**/*.mjs'
         - '**/*.rb'
+        - '**/*.ts'
+        - '**/*.tsx'
+        # extensions that are only supported by semgrep-sast
+        - '**/*.c'
+        - '**/*.c++'
+        - '**/*.cc'
+        - '**/*.cp'
+        - '**/*.cpp'
+        - '**/*.cxx'
+        - '**/*.h'
+        - '**/*.hpp'
+        - '**/*.kt'
+        - '**/*.m'
+        - '**/*.php'
+        - '**/*.sc'
+        - '**/*.scala'
+        - '**/*.swift'
+    - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
+      when: never
+    # If there's no open merge request, add it to a *branch* pipeline instead.
+    ## In case gitlab-advanced-sast also runs, exclude files already scanned by gitlab-advanced-sast
+    - if: $CI_COMMIT_BRANCH &&
+          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
+          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
+          $GITLAB_ADVANCED_SAST_ENABLED != 'false'
+      variables:
+        SAST_EXCLUDED_PATHS: "$DEFAULT_SAST_EXCLUDED_PATHS, **/*.cjs, **/*.cs, **/*.go, **/*.py, **/*.java, **/*.js, **/*.jsx, **/*.mjs, **/*.rb, **/*.ts, **/*.tsx"
+      exists:
+        # extensions that are only supported by semgrep-sast
+        - '**/*.c'
+        - '**/*.c++'
+        - '**/*.cc'
+        - '**/*.cp'
+        - '**/*.cpp'
+        - '**/*.cxx'
+        - '**/*.h'
+        - '**/*.hpp'
+        - '**/*.kt'
+        - '**/*.m'
+        - '**/*.php'
+        - '**/*.sc'
+        - '**/*.scala'
+        - '**/*.swift'
+    ## In case gitlab-advanced-sast already covers all the files that semgrep-sast would have scanned
+    - if: $CI_COMMIT_BRANCH &&
+          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
+          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
+          $GITLAB_ADVANCED_SAST_ENABLED != 'false'
+      when: never
+    - if: $CI_COMMIT_BRANCH
+      exists:
+        # extensions that are supported by both gitlab-advanced-sast and semgrep-sast
+        - '**/*.cjs'
+        - '**/*.cs'
+        - '**/*.go'
+        - '**/*.py'
+        - '**/*.java'
+        - '**/*.js'
+        - '**/*.jsx'
+        - '**/*.mjs'
+        - '**/*.rb'
+        - '**/*.ts'
+        - '**/*.tsx'
+        # extensions that are only supported by semgrep-sast
+        - '**/*.c'
+        - '**/*.c++'
+        - '**/*.cc'
+        - '**/*.cp'
+        - '**/*.cpp'
+        - '**/*.cxx'
+        - '**/*.h'
+        - '**/*.hpp'
+        - '**/*.kt'
+        - '**/*.m'
+        - '**/*.php'
+        - '**/*.sc'
+        - '**/*.scala'
+        - '**/*.swift'
 
 .static-reachability-rules:
   rules:
@@ -155,7 +294,7 @@ gitlab-enrich-cdx-results:
     GLAS_STATIC_REACHABILITY_MATCHER_VERSION: "v1.0.1"
     GLAS_REPORT: $GITLAB_ADVANCED_SAST_SCA_FILENAME
     SCA_TO_SARIF_PROJECT_ID: 60962090
-    DEPENDENCY_SCANNING_PATTERN: "**/gl-sbom-*-*.cdx.json"
+    DEPENDENCY_SCANNING_PATTERN: "**/gl-sbom-*.cdx.json"
   image:
     name: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
     entrypoint: [""]
@@ -213,134 +352,6 @@ pmd-apex-sast:
     - if: $CI_COMMIT_BRANCH        # If there's no open merge request, add it to a *branch* pipeline instead.
       exists:
         - '**/*.cls'
-
-semgrep-sast:
-  extends: .sast-analyzer
-  image:
-    name: "$SAST_ANALYZER_IMAGE"
-  variables:
-    SEARCH_MAX_DEPTH: 20
-    SAST_ANALYZER_IMAGE_TAG: 5
-    SAST_ANALYZER_IMAGE: "$SECURE_ANALYZERS_PREFIX/semgrep:$SAST_ANALYZER_IMAGE_TAG$SAST_IMAGE_SUFFIX"
-  rules:
-    - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
-      when: never
-    - if: $SAST_EXCLUDED_ANALYZERS =~ /semgrep/
-      when: never
-    # Add the job to merge request pipelines if there's an open merge request.
-    ## In case gitlab-advanced-sast also runs, exclude files already scanned by gitlab-advanced-sast
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
-          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
-          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
-          ($GITLAB_ADVANCED_SAST_ENABLED == 'true' || $GITLAB_ADVANCED_SAST_ENABLED == '1')
-      variables:
-        SAST_EXCLUDED_PATHS: "$DEFAULT_SAST_EXCLUDED_PATHS, **/*.py, **/*.go, **/*.java, **/*.js, **/*.jsx, **/*.ts, **/*.tsx, **/*.cjs, **/*.mjs, **/*.cs, **/*.rb"
-      exists:
-        - '**/*.c'
-        - '**/*.cc'
-        - '**/*.cpp'
-        - '**/*.c++'
-        - '**/*.cp'
-        - '**/*.cxx'
-        - '**/*.h'
-        - '**/*.hpp'
-        - '**/*.scala'
-        - '**/*.sc'
-        - '**/*.php'
-        - '**/*.swift'
-        - '**/*.m'
-        - '**/*.kt'
-    ## In case gitlab-advanced-sast already covers all the files that semgrep-sast would have scanned
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
-          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
-          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
-          ($GITLAB_ADVANCED_SAST_ENABLED == 'true' || $GITLAB_ADVANCED_SAST_ENABLED == '1')
-      when: never
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      exists:
-        - '**/*.py'
-        - '**/*.js'
-        - '**/*.jsx'
-        - '**/*.ts'
-        - '**/*.tsx'
-        - '**/*.cjs'
-        - '**/*.mjs'
-        - '**/*.c'
-        - '**/*.cc'
-        - '**/*.cpp'
-        - '**/*.c++'
-        - '**/*.cp'
-        - '**/*.cxx'
-        - '**/*.h'
-        - '**/*.hpp'
-        - '**/*.go'
-        - '**/*.java'
-        - '**/*.cs'
-        - '**/*.scala'
-        - '**/*.sc'
-        - '**/*.php'
-        - '**/*.swift'
-        - '**/*.m'
-        - '**/*.rb'
-        - '**/*.kt'
-    - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
-      when: never
-    # If there's no open merge request, add it to a *branch* pipeline instead.
-    ## In case gitlab-advanced-sast also runs, exclude files already scanned by gitlab-advanced-sast
-    - if: $CI_COMMIT_BRANCH &&
-          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
-          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
-          ($GITLAB_ADVANCED_SAST_ENABLED == 'true' || $GITLAB_ADVANCED_SAST_ENABLED == '1')
-      variables:
-        SAST_EXCLUDED_PATHS: "$DEFAULT_SAST_EXCLUDED_PATHS, **/*.py, **/*.go, **/*.java, **/*.js, **/*.jsx, **/*.ts, **/*.tsx, **/*.cjs, **/*.mjs, **/*.cs, **/*.rb"
-      exists:
-        - '**/*.c'
-        - '**/*.cc'
-        - '**/*.cpp'
-        - '**/*.c++'
-        - '**/*.cp'
-        - '**/*.cxx'
-        - '**/*.h'
-        - '**/*.hpp'
-        - '**/*.scala'
-        - '**/*.sc'
-        - '**/*.php'
-        - '**/*.swift'
-        - '**/*.m'
-        - '**/*.kt'
-    ## In case gitlab-advanced-sast already covers all the files that semgrep-sast would have scanned
-    - if: $CI_COMMIT_BRANCH &&
-          $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
-          $SAST_EXCLUDED_ANALYZERS !~ /gitlab-advanced-sast/ &&
-          ($GITLAB_ADVANCED_SAST_ENABLED == 'true' || $GITLAB_ADVANCED_SAST_ENABLED == '1')
-      when: never
-    - if: $CI_COMMIT_BRANCH
-      exists:
-        - '**/*.py'
-        - '**/*.js'
-        - '**/*.jsx'
-        - '**/*.ts'
-        - '**/*.tsx'
-        - '**/*.cjs'
-        - '**/*.mjs'
-        - '**/*.c'
-        - '**/*.cc'
-        - '**/*.cpp'
-        - '**/*.c++'
-        - '**/*.cp'
-        - '**/*.cxx'
-        - '**/*.h'
-        - '**/*.hpp'
-        - '**/*.go'
-        - '**/*.java'
-        - '**/*.cs'
-        - '**/*.scala'
-        - '**/*.sc'
-        - '**/*.php'
-        - '**/*.swift'
-        - '**/*.m'
-        - '**/*.rb'
-        - '**/*.kt'
 
 sobelow-sast:
   extends: .sast-analyzer

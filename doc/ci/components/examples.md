@@ -5,12 +5,9 @@ info: This page is maintained by Developer Relations, author @dnsmichi, see http
 title: CI/CD component examples
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ## Test a component
 
@@ -182,7 +179,7 @@ spec:
         - relaxed
 ---
 
-.my-component:cache_mode:default:
+.my-component:enable_special_caching:false:
   extends: null
 
 .my-component:cache_mode:aggressive:
@@ -244,12 +241,9 @@ compile:
       - mybinaries
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You can also start with migrating one job, instead of all jobs. Follow the instructions below,
 and only migrate the `build` CI/CD job in the first iteration.
-
-{{< /alert >}}
 
 The CI/CD template migration involves the following steps:
 
@@ -395,7 +389,7 @@ The CI/CD template migration involves the following steps:
      ```
 
    - Create a `main.go` file with a main function, printing `Hello, CI/CD component` for example.
-     You can use code comments to generate Go code using [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md).
+     Tip: Use code comments to generate Go code using [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md).
 
      ```go
      // Specify the package, import required packages

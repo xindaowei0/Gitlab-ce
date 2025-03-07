@@ -17,10 +17,10 @@ reasons are:
 - Job logs are larger than expected, and have accumulated over time.
 - The file system might run out of inodes because
   [empty directories are left behind by artifact housekeeping](https://gitlab.com/gitlab-org/gitlab/-/issues/17465).
-  [The Rake task for _orphaned_ artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
+  [The Rake task for _orphaned_ artifact files](../../raketasks/cleanup.md#remove-orphan-artifact-files)
   removes these.
 - Artifact files might be left on disk and not deleted by housekeeping. Run the
-  [Rake task for _orphaned_ artifact files](../raketasks/cleanup.md#remove-orphan-artifact-files)
+  [Rake task for _orphaned_ artifact files](../../raketasks/cleanup.md#remove-orphan-artifact-files)
   to remove these. This script should always find work to do, as it also removes empty directories (see above).
 - [Artifact housekeeping was changed significantly](#housekeeping-disabled-in-gitlab-150-to-152), and you might need to enable a feature flag to use the updated system.
 - The [keep latest artifacts from most recent success jobs](../../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs)
@@ -73,17 +73,15 @@ You can check the database to confirm if your instance has artifacts with the `u
 
 1. Start a database console:
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Linux package (Omnibus)" >}}
+   :::TabTitle Linux package (Omnibus)
 
    ```shell
    sudo gitlab-psql
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Helm chart (Kubernetes)" >}}
+   :::TabTitle Helm chart (Kubernetes)
 
    ```shell
    # Find the toolbox pod
@@ -92,26 +90,20 @@ You can check the database to confirm if your instance has artifacts with the `u
    kubectl exec -it <toolbox-pod-name> -- /srv/gitlab/bin/rails dbconsole --include-password --database main
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Docker" >}}
+   :::TabTitle Docker
 
    ```shell
    sudo docker exec -it <container_name> /bin/bash
    gitlab-psql
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
+   :::TabTitle Self-compiled (source)
 
    ```shell
    sudo -u git -H psql -d gitlabhq_production
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
 1. Run the following query:
 
@@ -254,13 +246,10 @@ To change the number of job artifacts listed, change the number in `limit(50)`.
 
 ### Delete old builds and artifacts
 
-{{< alert type="warning" >}}
-
+WARNING:
 These commands remove data permanently. Before running them in a production environment,
 you should try them in a test environment first and make a backup of the instance
 that can be restored if needed.
-
-{{< /alert >}}
 
 #### Delete old artifacts for a project
 
@@ -369,13 +358,10 @@ they are not scheduled by a background queue.
 
 ### Delete old pipelines
 
-{{< alert type="warning" >}}
-
+WARNING:
 These commands remove data permanently. Before running them in a production environment,
 consider seeking guidance from a Support Engineer. You should also try them in a test environment first
 and make a backup of the instance that can be restored if needed.
-
-{{< /alert >}}
 
 Deleting a pipeline also removes that pipeline's:
 
@@ -475,7 +461,7 @@ gitlab-rake gitlab:refresh_project_statistics_build_artifacts_size[https://examp
 The `https://example.com/path/file.csv` file must list the project IDs for
 all projects for which you want to recalculate artifact storage usage. Use this format for the file:
 
-```plaintext
+```csv
 PROJECT_ID
 1
 2

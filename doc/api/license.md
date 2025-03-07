@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: License
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 To interact with license endpoints, you need to authenticate yourself as an
 administrator.
@@ -272,7 +269,7 @@ curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
 
 Example response:
 
-```plaintext
+```csv
 License Key,"eyJkYXRhIjoib1EwRWZXU3RobDY2Yl=
 "
 Email,user@example.com

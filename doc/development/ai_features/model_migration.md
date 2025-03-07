@@ -48,11 +48,8 @@ Several factors can impact migration timelines:
 - Communicate conservative timelines externally while working to deliver faster
 - Prioritize system stability over speed of deployment
 
-{{< alert type="note" >}}
-
+NOTE:
 While some migrations can technically be completed quickly, we typically plan for longer timelines to ensure proper testing and staged rollouts. This approach helps maintain system stability and reliability.
-
-{{< /alert >}}
 
 ## Scope
 
@@ -92,11 +89,8 @@ Before starting a model migration:
 - Ensure you have access to testing environments and monitoring tools
 - Complete model evaluation using the [Prompt Library](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md)
 
-{{< alert type="note" >}}
-
+NOTE:
 Documentation of model changes is crucial for tracking the impact of migrations and helping with future troubleshooting. Always create an issue to track these changes before beginning the migration process.
-
-{{< /alert >}}
 
 ## Migration Tasks
 
@@ -106,8 +100,7 @@ Documentation of model changes is crucial for tracking the impact of migrations 
 - Add the new model to our [available models list](https://gitlab.com/gitlab-org/gitlab/-/blob/32fa9eaa3c8589ee7f448ae683710ec7bd82f36c/ee/lib/gitlab/llm/concerns/available_models.rb#L5-10).
 - Change the default model in our [AI-Gateway client](https://gitlab.com/gitlab-org/gitlab/-/blob/41361629b302f2c55e35701d2c0a73cff32f9013/ee/lib/gitlab/llm/chain/requests/ai_gateway.rb#L63-67). Please place the change around a feature flag. We may need to quickly rollback the change.
 - Update the model definitions in AI gateway following the [prompt definition guidelines](actions.md#2-create-a-prompt-definition-in-the-ai-gateway)
-
-While we're moving toward AI gateway holding the prompts, feature flag implementation still requires a GitLab release.
+Note: While we're moving toward AI gateway holding the prompts, feature flag implementation still requires a GitLab release.
 
 ### Migration Tasks for Vertex Models
 
@@ -119,11 +112,8 @@ While we're moving toward AI gateway holding the prompts, feature flag implement
 
 For implementing feature flags, refer to our [Feature Flags Development Guidelines](../feature_flags/_index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 Feature flag implementations will affect self-hosted cloud-connected customers. These customers won't receive the model upgrade until the feature flag is removed from the AI gateway codebase, as they won't have access to the new GitLab release.
-
-{{< /alert >}}
 
 ### Model Selection Implementation
 

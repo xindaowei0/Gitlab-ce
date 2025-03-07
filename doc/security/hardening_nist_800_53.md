@@ -5,12 +5,9 @@ info: All material changes to this page must be approved by the [FedRAMP Complia
 title: NIST 800-53 compliance
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 This page provides a reference for GitLab administrators
 who want to configure GitLab Self-Managed instances to meet applicable
@@ -35,7 +32,7 @@ Before you handle government data, you should:
 
 ## Compliance features
 
-GitLab offers several [compliance features](../administration/compliance/compliance_features.md) you can use to automate critical controls and workflows in GitLab. Before you make configurations aligned with NIST 800-53, you should enable these foundational features.
+GitLab offers several [compliance features](../administration/compliance.md) you can use to automate critical controls and workflows in GitLab. Before you make configurations aligned with NIST 800-53, you should enable these foundational features.
 
 ## Configuration by control family
 
@@ -121,7 +118,7 @@ access. At the project level, the following roles are supported
 - Owner
 
 Additional details on [project level permissions](../user/permissions.md#project-members-permissions)
-can be found in the documentation. GitLab also supports [custom roles](../user/custom_roles/_index.md)
+can be found in the documentation. GitLab also supports [custom roles](../user/custom_roles.md)
 for customers that have unique permission requirements.
 
 GitLab also supports the following user types for unique use cases:

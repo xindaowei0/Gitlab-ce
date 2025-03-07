@@ -53,11 +53,6 @@ export default {
       required: false,
       default: false,
     },
-    containerTag: {
-      type: String,
-      required: false,
-      default: 'section',
-    },
     isLoading: {
       type: Boolean,
       required: false,
@@ -169,8 +164,7 @@ export default {
 </script>
 
 <template>
-  <component
-    :is="containerTag"
+  <section
     :id="anchorId"
     ref="crudComponent"
     class="crud gl-border gl-rounded-base gl-border-section gl-bg-subtle"
@@ -289,5 +283,5 @@ export default {
     >
       <slot name="footer"></slot>
     </footer>
-  </component>
+  </section>
 </template>

@@ -1,17 +1,14 @@
 ---
 stage: Systems
 group: Distribution
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Recommended deployments at scale.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Reference architectures
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 The GitLab reference architectures provide recommended scalable and elastic environment sizes.
 
@@ -21,11 +18,8 @@ The following reference architectures are available as recommended starting poin
 
 The architectures are named in terms of peak load, based on user count or requests per second (RPS). RPS is calculated based on average real data.
 
-{{< alert type="note" >}}
-
+NOTE:
 Each architecture is designed to be [scalable and elastic](#scaling-an-environment). They can be adjusted accordingly based on your workload, upwards or downwards. For example, some known heavy scenarios such as using [large monorepos](#large-monorepos) or notable [additional workloads](#additional-workloads).
-
-{{< /alert >}}
 
 For details about what each reference architecture is tested against, see the **Testing Methodology** section of each page.
 
@@ -172,11 +166,8 @@ To determine which architecture to pick for the expected load, see the following
   </tr>
 </table>
 
-{{< alert type="note" >}}
-
+NOTE:
 Before you select an initial architecture, review this section thoroughly. Consider other factors such as High Availability (HA) or use of large monorepos, as they may impact the choice beyond just RPS or user count.
-
-{{< /alert >}}
 
 #### If in doubt, start large, monitor, and then scale down
 
@@ -308,29 +299,22 @@ linkStyle default fill:none,stroke:#7759C2
 
 Before implementing a reference architecture, see the following requirements and guidance.
 
-### Supported machine types
+### Supported CPUs
 
-The architectures are designed to be flexible in terms of machine type selection while ensuring consistent performance. While we provide specific machine type examples in each reference architecture, these are not intended to be prescriptive defaults.
+The architectures are built and tested across various cloud providers, primarily GCP and AWS.
+To ensure the widest range of compatibility, CPU targets are intentionally set to the lowest common denominator across these platforms:
 
-You can use any machine types that meet or exceed the specified requirements for each component, such as:
+- The [`n1` series](https://cloud.google.com/compute/docs/general-purpose-machines#n1_machines) for GCP.
+- The [`m5` series](https://aws.amazon.com/ec2/instance-types/) for AWS.
 
-- Newer generation machine types (like GCP `n2` series or AWS `m6` series)
-- Different architectures like ARM-based instances (such as AWS Graviton)
-- Alternative machine type families that better match your specific workload characteristics (such as higher network bandwidth)
+Depending on other requirements such as memory or network bandwidth and cloud provider availability, different machine types are used accordingly throughout the architectures. We expect that the target CPUs above perform well.
 
-This guidance is also applicable for any Cloud Provider services such as AWS RDS.
+If you want, you can select a newer machine type series and have improved performance as a result.
 
-{{< alert type="note" >}}
+Additionally, ARM CPUs are supported for Linux package environments and for any [cloud provider services](#cloud-provider-services).
 
+NOTE:
 Any "burstable" instance types are not recommended due to inconsistent performance.
-
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-For details about what machine types we test against and how, refer to [validation and test results](#validation-and-test-results).
-
-{{< /alert >}}
 
 ### Supported disk types
 
@@ -362,11 +346,8 @@ Their presence and how they are used can put a significant strain on the entire 
 
 The performance implications are largely software in nature. Additional hardware resources lead to diminishing returns.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If this applies to you, we strongly recommend you follow the linked documentation and reach out to your GitLab representative or our [Support team](https://about.gitlab.com/support/) for further guidance.
-
-{{< /alert >}}
 
 Large monorepos come with notable cost. If you have such a repository,
 follow these guidance to ensure good performance and to keep costs in check:
@@ -440,15 +421,12 @@ can be set up using the Linux package as the specifications reflect. For more de
 
 ## Recommended cloud providers and services
 
-{{< alert type="note" >}}
-
+NOTE:
 The following lists are non-exhaustive. Other cloud providers not listed
 here may work with the same specifications, but they have not been validated.
 For the cloud provider services not listed here,
 use caution, as each implementation can be notably different.
 Test thoroughly before using them in production.
-
-{{< /alert >}}
 
 The following architectures are recommended for the following cloud providers based on testing and real life usage:
 
@@ -525,7 +503,9 @@ Additionally, the following cloud provider services are recommended for use as p
 
 ### Best practices for the database services
 
-If you choose to use a third-party external service, use an [external database service](../postgresql/external.md) that runs a standard, performant, and [supported PostgreSQL version](../../install/requirements.md#postgresql) and take note of the following considerations:
+Use an [external database service](../postgresql/external.md) that runs a standard, performant, and [supported PostgreSQL version](../../install/requirements.md#postgresql).
+
+If you choose to use a third-party external service:
 
 1. The HA Linux package PostgreSQL setup encompasses PostgreSQL, PgBouncer, and Consul. All of these components are no longer required when using a third party external service.
 1. For optimal performance, enable [Database Load Balancing](../postgresql/database_load_balancing.md) with Read Replicas. Match the node counts to those used in standard
@@ -542,7 +522,7 @@ If you choose to use a third-party external service, use an [external database s
 
 The following database cloud provider services are not recommended due to lack of support or known issues:
 
-- [Amazon Aurora](https://aws.amazon.com/rds/aurora/) is incompatible and not supported. For more details, see [14.4.0](https://archives.docs.gitlab.com/17.3/ee/update/versions/gitlab_14_changes/#1440).
+- [Amazon Aurora](https://aws.amazon.com/rds/aurora/) is incompatible and not supported. For more details, see [14.4.0](https://docs.gitlab.com/17.3/ee/update/versions/gitlab_14_changes.html#1440).
 - [Azure Database for PostgreSQL Single Server](https://azure.microsoft.com/en-gb/products/postgresql/#overview) is not supported as the service is now deprecated and runs on an unsupported version of PostgreSQL. It also has notable performance and stability issues.
 - [Google AlloyDB](https://cloud.google.com/alloydb) and [Amazon RDS Multi-AZ DB cluster](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html) are not tested and are not recommended. Both solutions are not expected to work with GitLab Geo.
   - [Amazon RDS Multi-AZ DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html) is a separate product and is supported.
@@ -615,25 +595,39 @@ For deploying GitLab over multiple data centers or regions, we offer [GitLab Geo
 
 ## Validation and test results
 
-The [Framework team](https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/gitlab-delivery/framework/)
+The [Test Platform team](https://handbook.gitlab.com/handbook/engineering/quality/)
 does regular smoke and performance tests for these architectures to ensure they
 remain compliant.
 
+### Why we perform the tests
+
+The Quality Department measures and improves the performance of GitLab. They create and validate architectures
+to ensure reliable configurations for GitLab Self-Managed.
+
+For more information, see our [handbook page](https://handbook.gitlab.com/handbook/engineering/infrastructure/test-platform/performance-and-scalability/).
+
 ### How we perform the tests
 
-Testing is conducted using specific coded workloads derived from sample customer data with the following tools:
+Testing occurs against all architectures and cloud providers in an automated and ad-hoc fashion. Two tools are used for testing:
 
-- [GitLab Environment Toolkit (GET)](https://gitlab.com/gitlab-org/gitlab-environment-toolkit) - Terraform and Ansible scripts for building the environments.
-- [GitLab Performance Tool (GPT)](https://gitlab.com/gitlab-org/quality/performance) - Test wrapper tool based on k6.
+- The [GitLab Environment Toolkit](https://gitlab.com/gitlab-org/gitlab-environment-toolkit) Terraform and Ansible scripts for building the environments.
+- The [GitLab Performance Tool](https://gitlab.com/gitlab-org/quality/performance) for performance testing.
 
-We test architectures across cloud providers, primarily GCP and AWS, using the following as baseline machine types:
+Network latency on the test environments between components on all cloud providers were measured at <5 ms. This an observation, not a recommendation.
 
-- The [`n1` series](https://cloud.google.com/compute/docs/general-purpose-machines#n1_machines) for GCP
-- The [`m5` series](https://aws.amazon.com/ec2/instance-types/) for AWS
+We aim to have a _test smart_ approach where architectures tested have a good range and can also apply to others. Testing focuses on installing a 10k Linux package
+on GCP. This approach serves as a reliable indicator for other architectures, cloud providers, and Cloud Native Hybrids.
 
-These machine types were selected as a lowest common denominator target to ensure broad compatibility. Using different or newer machine types that meet the CPU and memory requirements is fully supported - see [Supported Machine Types](#supported-machine-types) for more information. The architectures are expected to perform similarly on any hardware meeting the specifications, whether on other cloud providers or on-premises.
+The architectures are cross-platform. Everything runs on VMs through [the Linux package](https://docs.gitlab.com/omnibus/). Testing occurs primarily on GCP.
+However, they perform similarly on hardware with equivalent specifications on other cloud providers or if run on-premises (bare-metal).
 
-Each reference architecture is tested against specific throughput targets based on real customer data. For every 1,000 users, we test:
+GitLab tests these architectures using the
+[GitLab Performance Tool](https://gitlab.com/gitlab-org/quality/performance).
+We use specific coded workloads based on sample customer data. Select the
+[architecture](#available-reference-architectures) that matches your scale.
+
+Each endpoint type is tested with the following number of RPS
+per 1,000 users:
 
 - API: 20 RPS
 - Web: 2 RPS
@@ -642,19 +636,10 @@ Each reference architecture is tested against specific throughput targets based 
 
 The above RPS targets were selected based on real customer data of total environmental loads corresponding to the user count, including CI and other workloads.
 
-{{< alert type="note" >}}
-
-Network latency between components in test environments was observed at <5 ms but note this is not intended as a hard requirement.
-
-{{< /alert >}}
-
 ### How to interpret the results
 
-{{< alert type="note" >}}
-
+NOTE:
 Read our blog post on [how our QA team leverages GitLab performance testing tool](https://about.gitlab.com/blog/2020/02/18/how-were-building-up-performance-testing-of-gitlab/).
-
-{{< /alert >}}
 
 Testing is done publicly, and all results are shared.
 
@@ -814,11 +799,8 @@ In this section you can find links to documentation for relevant areas and speci
 
 The reference architectures are designed as a starting point, and are elastic and scalable throughout. You might want to adjust the environment for your specific needs after deployment for reasons such as additional performance capacity or reduced costs. This behavior is expected. Scaling can be done iteratively or wholesale to the next architecture size, if metrics suggest that a component is exhausted.
 
-{{< alert type="note" >}}
-
+NOTE:
 If a component is continuously exhausting its given resources, reach out to our [Support team](https://about.gitlab.com/support/) before performing any significant scaling.
-
-{{< /alert >}}
 
 For most components, vertical and horizontal scaling can be applied as usual. However, before doing so, be aware of the following caveats:
 
@@ -834,11 +816,8 @@ You should take an iterative approach when scaling downwards, to ensure there ar
 
 In some cases, scaling a component significantly may result in knock on effects for downstream components, impacting performance. The architectures are designed with balance in mind to ensure components that depend on each other are congruent in terms of specifications. Notably scaling a component may result in additional throughput being passed to the other components it depends on. As a result, they may need to be scaled as well.
 
-{{< alert type="note" >}}
-
+NOTE:
 The architectures have been designed to have elasticity to accommodate an upstream component being scaled. However, reach out to our [Support team](https://about.gitlab.com/support/) before you make any significant changes to your environment to be safe.
-
-{{< /alert >}}
 
 The following components can impact others when they have been significantly scaled:
 
@@ -864,31 +843,21 @@ Upgrading a reference architecture environment is same as any other GitLab envir
 The main [Upgrade GitLab](../../update/_index.md) section has detailed steps on how to approach this.
 [Zero-downtime upgrades](#zero-downtime-upgrades) are also available.
 
-{{< alert type="note" >}}
-
+NOTE:
 You should upgrade a reference architecture in the same order as you created it.
-
-{{< /alert >}}
 
 ### Monitoring
 
 You can monitor your infrastructure and [GitLab](../monitoring/_index.md) using various options. See the selected monitoring solution's documentation for more information.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab application is bundled with [Prometheus and various Prometheus compatible exporters](../monitoring/prometheus/_index.md) that could be hooked into your solution.
-
-{{< /alert >}}
 
 ## Update history
 
 The following is a history of notable updates for reference architectures (2021-01-01 onward, ascending order). We aim to update it at least once per quarter.
 
 You can find a full history of changes [on the GitLab project](https://gitlab.com/gitlab-org/gitlab/-/merge_requests?scope=all&state=merged&label_name%5B%5D=Reference%20Architecture&label_name%5B%5D=documentation).
-
-**2025:**
-
-- [2025-02](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181145): Added further clarity around supported machine types and that the listed examples are not intended as prescriptive defaults.
 
 **2024:**
 

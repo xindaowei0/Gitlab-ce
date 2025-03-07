@@ -164,7 +164,7 @@ export const inboundJobTokenScopeDisabledResponse = {
   },
 };
 
-export const inboundGroupsAndProjectsWithScopeResponse = (hasAutopopulatedEntries = true) => ({
+export const inboundGroupsAndProjectsWithScopeResponse = {
   data: {
     project: {
       __typename: 'Project',
@@ -197,14 +197,12 @@ export const inboundGroupsAndProjectsWithScopeResponse = (hasAutopopulatedEntrie
             },
           ],
         },
-        groupAllowlistAutopopulatedIds: hasAutopopulatedEntries ? ['gid://gitlab/Group/45'] : [],
-        inboundAllowlistAutopopulatedIds: hasAutopopulatedEntries
-          ? ['gid://gitlab/Project/23']
-          : [],
+        groupAllowlistAutopopulatedIds: ['gid://gitlab/Group/45'],
+        inboundAllowlistAutopopulatedIds: ['gid://gitlab/Project/23'],
       },
     },
   },
-});
+};
 
 export const getSaveNamespaceHandler = (error) =>
   jest.fn().mockResolvedValue({
@@ -258,19 +256,6 @@ export const mockPermissionsMutationResponse = ({
   },
 });
 
-export const mockAuthLogsCountResponse = (count) => ({
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/26',
-      __typename: 'Project',
-      ciJobTokenAuthLogs: {
-        __typename: 'CiJobTokenAuthLogConnection',
-        count,
-      },
-    },
-  },
-});
-
 export const mockAuthLogsResponse = (hasNextPage = false) => ({
   data: {
     project: {
@@ -303,22 +288,25 @@ export const mockAuthLogsResponse = (hasNextPage = false) => ({
   },
 });
 
-export const mockAutopopulateAllowlistResponse = ({ errorMessage } = {}) => ({
+export const mockAutopopulateAllowlistResponse = {
   data: {
     ciJobTokenScopeAutopopulateAllowlist: {
       status: 'complete',
-      errors: errorMessage ? [{ message: errorMessage }] : [],
+      errors: [],
       __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
     },
   },
-});
+};
 
-export const mockRemoveAutopopulatedEntriesResponse = ({ errorMessage } = {}) => ({
+export const mockAutopopulateAllowlistError = {
   data: {
-    ciJobTokenScopeClearAllowlistAutopopulations: {
-      status: 'complete',
-      errors: errorMessage ? [{ message: errorMessage }] : [],
-      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
+    ciJobTokenScopeAutopopulateAllowlist: {
+      errors: [
+        {
+          message: 'An error occurred',
+        },
+      ],
+      __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
     },
   },
-});
+};

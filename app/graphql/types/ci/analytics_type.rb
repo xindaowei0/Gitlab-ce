@@ -19,27 +19,27 @@ module Types
           end
 
       field :month_pipelines_labels, [GraphQL::Types::String], null: true,
-        description: 'Labels for the monthly pipeline count. Only available for projects.'
+        description: 'Labels for the monthly pipeline count.'
       field :month_pipelines_successful, [GraphQL::Types::Int], null: true,
-        description: 'Total monthly successful pipeline count. Only available for projects.'
+        description: 'Total monthly successful pipeline count.'
       field :month_pipelines_totals, [GraphQL::Types::Int], null: true,
-        description: 'Total monthly pipeline count. Only available for projects.'
+        description: 'Total monthly pipeline count.'
       field :pipeline_times_labels, [GraphQL::Types::String], null: true,
-        description: 'Pipeline times labels. Only available for projects.'
+        description: 'Pipeline times labels.'
       field :pipeline_times_values, [GraphQL::Types::Int], null: true,
-        description: 'Pipeline times. Only available for projects.'
+        description: 'Pipeline times.'
       field :week_pipelines_labels, [GraphQL::Types::String], null: true,
-        description: 'Labels for the weekly pipeline count. Only available for projects.'
+        description: 'Labels for the weekly pipeline count.'
       field :week_pipelines_successful, [GraphQL::Types::Int], null: true,
-        description: 'Total weekly successful pipeline count. Only available for projects.'
+        description: 'Total weekly successful pipeline count.'
       field :week_pipelines_totals, [GraphQL::Types::Int], null: true,
-        description: 'Total weekly pipeline count. Only available for projects.'
+        description: 'Total weekly pipeline count.'
       field :year_pipelines_labels, [GraphQL::Types::String], null: true,
-        description: 'Labels for the yearly pipeline count. Only available for projects.'
+        description: 'Labels for the yearly pipeline count.'
       field :year_pipelines_successful, [GraphQL::Types::Int], null: true,
-        description: 'Total yearly successful pipeline count. Only available for projects.'
+        description: 'Total yearly successful pipeline count.'
       field :year_pipelines_totals, [GraphQL::Types::Int], null: true,
-        description: 'Total yearly pipeline count. Only available for projects.'
+        description: 'Total yearly pipeline count.'
     end
     # rubocop: enable Graphql/AuthorizeTypes
   end

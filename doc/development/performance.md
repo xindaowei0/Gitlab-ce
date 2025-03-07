@@ -190,7 +190,7 @@ exercises the troublesome code path, then run it using the `bin/rspec-stackprof`
 helper, for example:
 
 ```shell
-$ bin/rspec-stackprof --limit=10 spec/policies/project_policy_spec.rb
+$ LIMIT=10 bin/rspec-stackprof spec/policies/project_policy_spec.rb
 
 8/8 |====== 100 ======>| Time: 00:00:18
 
@@ -256,13 +256,10 @@ Currently supported profiling targets are:
 - Puma worker
 - Sidekiq
 
-{{< alert type="note" >}}
-
+NOTE:
 The Puma master process is not supported.
 Sending SIGUSR2 to it triggers restarts. In the case of Puma,
 take care to only send the signal to Puma workers.
-
-{{< /alert >}}
 
 This can be done via `pkill -USR2 puma:`. The `:` distinguishes between `puma
 4.3.3.gitlab.2 ...` (the master process) from `puma: cluster worker 0: ...` (the
@@ -294,7 +291,7 @@ qcachegrind project_policy_spec.callgrind # Mac
 ```
 
 You can also generate and view the resultant flame graph. To view a flame graph that
-`bin/rspec-stackprof` creates, you must add the `--raw=true` option when running
+`bin/rspec-stackprof` creates, you must set the `RAW` environment variable to `true` when running
 `bin/rspec-stackprof`.
 
 It might take a while to generate based on the output file size:
