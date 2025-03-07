@@ -298,6 +298,10 @@ class Projects::CommitController < Projects::ApplicationController
 
     check_rate_limit!(:expanded_diff_files, scope: current_user || request.ip)
   end
+
+  def diffs_resource
+    commit&.diffs(commit_diff_options)
+  end
 end
 
 Projects::CommitController.prepend_mod_with('Projects::CommitController')

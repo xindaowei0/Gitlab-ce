@@ -693,6 +693,10 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       _("This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. " \
         "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_VERSION_LIMIT)
   end
+
+  def diffs_resource
+    @merge_request.latest_diffs
+  end
 end
 
 Projects::MergeRequestsController.prepend_mod_with('Projects::MergeRequestsController')

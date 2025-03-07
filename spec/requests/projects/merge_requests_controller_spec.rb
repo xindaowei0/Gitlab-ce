@@ -274,6 +274,12 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
       end
     end
 
+    describe 'GET #diff_files_metadata' do
+      let(:send_request) { get diff_files_metadata_project_merge_request_path(project, merge_request) }
+
+      include_examples 'diff files metadata'
+    end
+
     private
 
     def create_pipeline
