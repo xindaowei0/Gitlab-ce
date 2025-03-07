@@ -16,6 +16,7 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__ } from '~/locale';
 import { reportToSentry } from '~/ci/utils';
 import { fetchPolicies } from '~/lib/graphql';
+import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import filterVariables from '../utils/filter_variables';
 import {
   CONFIG_VARIABLES_TIMEOUT,
@@ -47,6 +48,7 @@ export default {
     GlLink,
     GlLoadingIcon,
     GlSprintf,
+    Markdown,
     VariableValuesListbox,
   },
   inject: ['projectPath'],
@@ -336,9 +338,11 @@ export default {
             />
           </template>
         </div>
-        <div v-if="descriptions[variable.key]" class="gl-text-subtle">
-          {{ descriptions[variable.key] }}
-        </div>
+        <markdown
+          v-if="descriptions[variable.key]"
+          class="gl-text-subtle"
+          :markdown="descriptions[variable.key]"
+        />
       </div>
       <template #description>
         <gl-sprintf

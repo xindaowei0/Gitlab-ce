@@ -37,7 +37,7 @@ describe('PipelineVariablesForm', () => {
     {
       key: 'VAR_WITH_OPTIONS',
       value: 'option1',
-      description: 'Variable with options',
+      description: 'Variable with **options**',
       valueOptions: ['option1', 'option2', 'option3'],
     },
     {
