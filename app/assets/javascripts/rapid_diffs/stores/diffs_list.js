@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { debounce } from 'lodash';
 import { renderHtmlStreams } from '~/streaming/render_html_streams';
 import { toPolyfillReadable } from '~/streaming/polyfills';
+import { performanceMarkAndMeasure } from '~/performance/utils';
 
 export const useDiffsList = defineStore('diffsList', {
   state() {
@@ -31,6 +32,16 @@ export const useDiffsList = defineStore('diffsList', {
         const { body } = await fetch(url, { signal });
         if (previousController) previousController.abort();
         await renderHtmlStreams([toPolyfillReadable(body)], container, { signal });
+        performanceMarkAndMeasure({
+          mark: 'rapid-diffs-list-loaded',
+          measures: [
+            {
+              name: 'rapid-diffs-list-loading',
+              start: 'rapid-diffs-first-diff-file-shown',
+              end: 'rapid-diffs-list-loaded',
+            },
+          ],
+        });
       });
     },
     reloadDiffs(url) {
