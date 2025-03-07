@@ -32,8 +32,8 @@ class SemgrepResultProcessor
     perform_allowlist_check
     semgrep_results = get_sast_results
     unique_results = filter_duplicate_findings(semgrep_results)
-    if sast_stop_label_present?
-      puts "Not adding comments for this MR as it has the appsec-sast::stop label. Here are the new unique findings that would have otherwise been posted: #{unique_results}"
+    if sast_stop_label_present? || pipeline_tier_three?
+      puts "Not adding comments for this MR as it has the appsec-sast::stop / pipeline::tier-3 label. Here are the new unique findings that would have otherwise been posted: #{unique_results}"
       return
     end
 
@@ -156,12 +156,17 @@ class SemgrepResultProcessor
     end
   end
 
+  private
+
   def sast_stop_label_present?
     labels = ENV['CI_MERGE_REQUEST_LABELS'] || ""
     labels.split(',').map(&:strip).include?('appsec-sast::stop')
   end
 
-  private
+  def pipeline_tier_three?
+    labels = ENV['CI_MERGE_REQUEST_LABELS'] || ""
+    labels.split(',').map(&:strip).include?('pipeline::tier-3')
+  end
 
   def get_existing_comments
     # Retrieve existing comments on the merge request

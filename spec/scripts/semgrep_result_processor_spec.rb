@@ -65,7 +65,23 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
 
         expect do
           processor.execute
-        end.to output(/Not adding comments for this MR as it has the appsec-sast::stop label/).to_stdout
+        end.to output(%r{Not adding comments for this MR as it has the appsec-sast::stop / pipeline::tier-3 label})
+                 .to_stdout
+      end
+    end
+
+    context 'when CI_MERGE_REQUEST_LABELS includes pipeline::tier-3' do
+      it "prints the 'not adding comments' message" do
+        stub_env('CI_MERGE_REQUEST_LABELS', 'pipeline::tier-3')
+
+        expect(processor).to receive(:perform_allowlist_check)
+        expect(processor).to receive(:get_sast_results)
+        expect(processor).to receive(:filter_duplicate_findings).with(sample_results)
+
+        expect do
+          processor.execute
+        end.to output(%r{Not adding comments for this MR as it has the appsec-sast::stop / pipeline::tier-3 label})
+                 .to_stdout
       end
     end
   end
@@ -74,28 +90,58 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
     context 'when CI_MERGE_REQUEST_LABELS includes appsec-sast::stop' do
       it 'returns true' do
         stub_env('CI_MERGE_REQUEST_LABELS', 'appsec-sast::stop, other-label')
-        expect(processor.sast_stop_label_present?).to be true
+        expect(processor.send(:sast_stop_label_present?)).to be true
       end
     end
 
     context 'when CI_MERGE_REQUEST_LABELS does not include appsec-sast::stop' do
       it 'returns false' do
         stub_env('CI_MERGE_REQUEST_LABELS', 'another-label, different-label')
-        expect(processor.sast_stop_label_present?).to be false
+        expect(processor.send(:sast_stop_label_present?)).to be false
       end
     end
 
     context 'when CI_MERGE_REQUEST_LABELS is empty' do
       it 'returns false' do
         stub_env('CI_MERGE_REQUEST_LABELS', '')
-        expect(processor.sast_stop_label_present?).to be false
+        expect(processor.send(:sast_stop_label_present?)).to be false
       end
     end
 
     context 'when CI_MERGE_REQUEST_LABELS is nil' do
       it 'returns false' do
         stub_env('CI_MERGE_REQUEST_LABELS', nil)
-        expect(processor.sast_stop_label_present?).to be false
+        expect(processor.send(:sast_stop_label_present?)).to be false
+      end
+    end
+  end
+
+  describe '#pipeline_tier_three?' do
+    context 'when CI_MERGE_REQUEST_LABELS includes pipeline::tier-3' do
+      it 'returns true' do
+        stub_env('CI_MERGE_REQUEST_LABELS', 'pipeline::tier-3, other-label')
+        expect(processor.send(:pipeline_tier_three?)).to be true
+      end
+    end
+
+    context 'when CI_MERGE_REQUEST_LABELS does not include pipeline::tier-3' do
+      it 'returns false' do
+        stub_env('CI_MERGE_REQUEST_LABELS', 'another-label, different-label')
+        expect(processor.send(:pipeline_tier_three?)).to be false
+      end
+    end
+
+    context 'when CI_MERGE_REQUEST_LABELS is empty' do
+      it 'returns false' do
+        stub_env('CI_MERGE_REQUEST_LABELS', '')
+        expect(processor.send(:pipeline_tier_three?)).to be false
+      end
+    end
+
+    context 'when CI_MERGE_REQUEST_LABELS is nil' do
+      it 'returns false' do
+        stub_env('CI_MERGE_REQUEST_LABELS', nil)
+        expect(processor.send(:pipeline_tier_three?)).to be false
       end
     end
   end
