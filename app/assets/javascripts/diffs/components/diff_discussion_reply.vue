@@ -1,9 +1,9 @@
 <script>
-import { GlButton } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
-import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
+import { GlButton } from '@gitlab/ui';
 import DiscussionLockedWidget from '~/notes/components/discussion_locked_widget.vue';
+import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import { COMMENT_FORM } from '../../notes/i18n';
 
 import { START_THREAD } from '../i18n';
@@ -15,9 +15,9 @@ export default {
     COMMENT_FORM,
   },
   components: {
-    GlButton,
     DiscussionLockedWidget,
-    NoteSignedOutWidget,
+    DiscussionReplyPlaceholder,
+    GlButton,
   },
   props: {
     hasForm: {
@@ -43,6 +43,14 @@ export default {
       return this.userCanReply && this.getNoteableData.current_user.can_create_note;
     },
   },
+  methods: {
+    handleFocus() {
+      this.$emit('showSignInModal');
+    },
+    showNewDiscussionForm() {
+      this.$emit('showNewDiscussionForm');
+    },
+  },
 };
 </script>
 
@@ -56,11 +64,11 @@ export default {
     <template v-else-if="isLoggedIn">
       <slot v-if="hasForm" name="form"></slot>
       <template v-else-if="renderReplyPlaceholder">
-        <gl-button @click="$emit('showNewDiscussionForm')">
+        <gl-button @click="showNewDiscussionForm">
           {{ $options.i18n.START_THREAD }}
         </gl-button>
       </template>
     </template>
-    <note-signed-out-widget v-else />
+    <discussion-reply-placeholder v-else @focus="handleFocus" />
   </div>
 </template>

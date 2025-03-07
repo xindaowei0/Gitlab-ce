@@ -1,5 +1,5 @@
 <script>
-import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
+import { GlTooltipDirective, GlIcon, GlModal, GlButton } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters } from 'vuex';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
@@ -14,6 +14,7 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { FILE_DIFF_POSITION_TYPE, IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
+import { visitUrl } from '~/lib/utils/url_utility';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
@@ -23,20 +24,22 @@ import DiffWithNote from './diff_with_note.vue';
 import DiscussionActions from './discussion_actions.vue';
 import DiscussionNotes from './discussion_notes.vue';
 import NoteForm from './note_form.vue';
-import NoteSignedOutWidget from './note_signed_out_widget.vue';
+import DiscussionReplyPlaceholder from './discussion_reply_placeholder.vue';
 
 export default {
   name: 'NoteableDiscussion',
   components: {
     GlIcon,
+    GlModal,
+    GlButton,
     UserAvatarLink,
     DiffDiscussionHeader,
-    NoteSignedOutWidget,
     NoteForm,
     DraftNote,
     TimelineEntryItem,
     DiscussionNotes,
     DiscussionActions,
+    DiscussionReplyPlaceholder,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -83,6 +86,7 @@ export default {
       isReplying: false,
       isResolving: false,
       resolveAsThread: true,
+      showLoginModal: false,
     };
   },
   computed: {
@@ -197,6 +201,21 @@ export default {
     },
     hasDraft() {
       return Boolean(getDraft(this.autosaveKey));
+    },
+    signInPath() {
+      return window.gon?.signin_path || '/users/sign_in';
+    },
+    modalTitle() {
+      return __('Sign in required');
+    },
+    modalText() {
+      return __('You need to sign in to comment on this merge request.');
+    },
+    signInButtonText() {
+      return __('Sign in');
+    },
+    modalId() {
+      return `sign-in-modal-${this.discussion.id}`;
     },
   },
   created() {
@@ -314,6 +333,30 @@ export default {
         this.showReplyForm();
       }
     },
+    showSignInModal() {
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+
+      this.showLoginModal = true;
+    },
+    hideModal() {
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+
+      this.showLoginModal = false;
+    },
+    goToSignIn() {
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+
+      this.showLoginModal = false;
+      setTimeout(() => {
+        visitUrl(this.signInPath);
+      }, 1);
+    },
   },
 };
 </script>
@@ -363,13 +406,13 @@ export default {
                 >
                   <div class="flash-container !gl-mt-0 gl-mb-2"></div>
                   <discussion-actions
-                    v-if="!isReplying && userCanReply"
+                    v-if="!isReplying"
                     :discussion="discussion"
                     :is-resolving="isResolving"
                     :resolve-button-title="resolveButtonTitle"
                     :resolve-with-issue-path="resolveWithIssuePath"
                     :should-show-jump-to-next-discussion="shouldShowJumpToNextDiscussion"
-                    @showReplyForm="showReplyForm"
+                    @showReplyForm="isLoggedIn ? showReplyForm : showSignInModal"
                     @resolve="resolveHandler"
                   />
                   <note-form
@@ -385,7 +428,6 @@ export default {
                     @handleFormUpdate="saveReply"
                     @cancelForm="cancelReplyForm"
                   />
-                  <note-signed-out-widget v-if="!isLoggedIn" />
                 </li>
               </template>
             </discussion-notes>
@@ -393,5 +435,18 @@ export default {
         </div>
       </div>
     </div>
+    <gl-modal :modal-id="modalId" :visible="showLoginModal" :title="modalTitle" @hide="hideModal">
+      <p>{{ modalText }}</p>
+      <template #modal-footer>
+        <gl-button
+          variant="confirm"
+          category="primary"
+          data-testid="sign-in-button"
+          @click="goToSignIn"
+        >
+          {{ signInButtonText }}
+        </gl-button>
+      </template>
+    </gl-modal>
   </timeline-entry-item>
 </template>
