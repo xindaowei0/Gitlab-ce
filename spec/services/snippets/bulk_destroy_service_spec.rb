@@ -54,6 +54,7 @@ RSpec.describe Snippets::BulkDestroyService, feature_category: :source_code_mana
         aggregate_failures do
           expect(response).to be_error
           expect(response.message).to eq error_message
+          expect(response.reason).to eq error_reason
         end
       end
 
@@ -69,6 +70,7 @@ RSpec.describe Snippets::BulkDestroyService, feature_category: :source_code_mana
 
       it_behaves_like 'error is raised' do
         let(:error_message) { "You don't have access to delete these snippets." }
+        let(:error_reason) { 403 }
       end
 
       context 'when skip_authorization option is passed' do
@@ -93,6 +95,7 @@ RSpec.describe Snippets::BulkDestroyService, feature_category: :source_code_mana
 
       it_behaves_like 'error is raised' do
         let(:error_message) { 'Failed to delete snippet repositories.' }
+        let(:error_reason) { 400 }
       end
     end
 
@@ -103,6 +106,7 @@ RSpec.describe Snippets::BulkDestroyService, feature_category: :source_code_mana
 
       it_behaves_like 'error is raised' do
         let(:error_message) { 'Failed to remove snippets.' }
+        let(:error_reason) { 400 }
       end
     end
 
