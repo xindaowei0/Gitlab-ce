@@ -19,7 +19,8 @@ class WebHookLog < ApplicationRecord
 
   self.primary_key = :id
 
-  partitioned_by :created_at, strategy: :monthly, retain_for: 1.month
+  partitioned_by :created_at, strategy: :monthly, retain_for: 1.month,
+    should_sync: proc { Feature.disabled?(ROUTING_FEATURE_FLAG, :request, type: :gitlab_com_derisk) }
 
   belongs_to :web_hook
 

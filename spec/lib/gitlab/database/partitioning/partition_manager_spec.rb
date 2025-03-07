@@ -14,7 +14,7 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
   context 'creating partitions (mocked)' do
     subject(:sync_partitions) { described_class.new(model).sync_partitions }
 
-    let(:model) { double(partitioning_strategy: partitioning_strategy, table_name: table, connection: connection) }
+    let(:model) { double(partitioning_strategy: partitioning_strategy, table_name: table, connection: connection, should_sync_partitions: proc { true }) }
     let(:connection) { ActiveRecord::Base.connection }
     let(:table) { partitioned_table_name }
     let(:partitioning_strategy) do
@@ -219,7 +219,7 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
     subject(:sync_partitions) { manager.sync_partitions }
 
     let(:manager) { described_class.new(model) }
-    let(:model) { double(partitioning_strategy: partitioning_strategy, table_name: table, connection: connection) }
+    let(:model) { double(partitioning_strategy: partitioning_strategy, table_name: table, connection: connection, should_sync_partitions: proc { true }) }
     let(:connection) { ActiveRecord::Base.connection }
     let(:table) { :_test_foo }
     let(:partitioning_strategy) do

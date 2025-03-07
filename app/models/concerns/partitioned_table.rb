@@ -5,6 +5,7 @@ module PartitionedTable
 
   class_methods do
     attr_reader :partitioning_strategy
+    attr_reader :should_sync_partitions
 
     PARTITIONING_STRATEGIES = {
       daily: Gitlab::Database::Partitioning::Time::DailyStrategy,
@@ -14,10 +15,11 @@ module PartitionedTable
       int_range: Gitlab::Database::Partitioning::IntRangeStrategy
     }.freeze
 
-    def partitioned_by(partitioning_key, strategy:, **kwargs)
+    def partitioned_by(partitioning_key, strategy:, should_sync: proc { true }, **kwargs)
       strategy_class = PARTITIONING_STRATEGIES[strategy.to_sym] || raise(ArgumentError, "Unknown partitioning strategy: #{strategy}")
 
       @partitioning_strategy = strategy_class.new(self, partitioning_key, **kwargs)
+      @should_sync_partitions = should_sync
     end
 
     # This PR assigns auto populated columns: https://github.com/rails/rails/pull/48241

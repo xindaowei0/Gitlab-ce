@@ -25,7 +25,7 @@ module Gitlab
         end
 
         def sync_partitions(analyze: true)
-          return skip_syncing_partitions unless table_partitioned?
+          return skip_syncing_partitions unless table_partitioned? && should_sync_partitions?
 
           Gitlab::AppLogger.info(
             message: "Checking state of dynamic postgres partitions",
@@ -152,6 +152,10 @@ module Gitlab
           Gitlab::Database::SharedModel.using_connection(connection) do
             Gitlab::Database::PostgresPartitionedTable.find_by_name_in_current_schema(model.table_name).present?
           end
+        end
+
+        def should_sync_partitions?
+          @model.should_sync_partitions.call
         end
 
         def skip_syncing_partitions
