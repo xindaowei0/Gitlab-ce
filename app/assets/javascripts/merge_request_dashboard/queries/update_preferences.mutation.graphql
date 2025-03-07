@@ -1,0 +1,7 @@
+mutation updatePreferences($mergeRequestDashboardListType: MergeRequestDashboardListType) {
+  userPreferencesUpdate(input: { mergeRequestDashboardListType: $mergeRequestDashboardListType }) {
+    userPreferences {
+      mergeRequestDashboardListType: mergeRequestDashboardListType
+    }
+  }
+}

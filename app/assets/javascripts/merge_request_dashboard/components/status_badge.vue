@@ -29,7 +29,13 @@ export default {
       return this.mergeRequest.reviewers.nodes.find((r) => r.id === this.currentUserId);
     },
     badgeData() {
-      return BADGE_METHODS[this.listId]?.(this);
+      const badgeMethods = BADGE_METHODS[this.listId];
+
+      return badgeMethods.reduce((acc, method) => {
+        if (acc) return acc;
+
+        return method(this) || acc;
+      }, null);
     },
   },
 };

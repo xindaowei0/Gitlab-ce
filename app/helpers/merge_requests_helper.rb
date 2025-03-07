@@ -485,7 +485,72 @@ module MergeRequestsHelper
     { new_comment_template_paths: new_comment_template_paths(@project.group, @project).to_json }
   end
 
+  def merge_request_dashboard_role_based_data
+    {
+      tabs: [
+        {
+          title: s_('MergeRequestsTab|Active'),
+          key: '',
+          lists: [
+            [
+              {
+                id: 'reviews',
+                title: _('Reviews'),
+                helpContent: _(''),
+                query: 'reviewRequestedMergeRequests',
+                variables: {
+                  perPage: 10
+                }
+              },
+              {
+                id: 'assigned',
+                title: _('Assigned'),
+                helpContent: _(''),
+                query: 'assignedMergeRequests',
+                variables: {
+                  perPage: 10
+                }
+              }
+            ]
+          ]
+        },
+        {
+          title: s_('MergeRequestsTab|Merged'),
+          key: 'merged',
+          lists: [
+            [
+              {
+                id: 'merged_recently_reviews',
+                title: _('Reviews'),
+                helpContent: _(''),
+                query: 'reviewRequestedMergeRequests',
+                variables: {
+                  state: 'merged',
+                  mergedAfter: 2.weeks.ago.to_time.iso8601,
+                  sort: 'MERGED_AT_DESC'
+                }
+              },
+              {
+                id: 'merged_recently_assigned',
+                title: _('Assigned'),
+                helpContent: _(''),
+                query: 'assignedMergeRequests',
+                variables: {
+                  state: 'merged',
+                  mergedAfter: 2.weeks.ago.to_time.iso8601,
+                  sort: 'MERGED_AT_DESC'
+                }
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  end
+
   def merge_request_dashboard_data
+    return merge_request_dashboard_role_based_data if current_user.merge_request_dashboard_list_type == 'role_based'
+
     {
       tabs: [
         {
