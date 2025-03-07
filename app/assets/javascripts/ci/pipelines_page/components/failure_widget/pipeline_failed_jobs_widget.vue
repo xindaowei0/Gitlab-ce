@@ -140,6 +140,8 @@ export default {
         <span class="gl-font-bold gl-text-subtle">
           {{ __('Failed jobs') }}
         </span>
+        <!-- This span makes the entire CRUD header clickable for expand/collapse toggling -->
+        <span class="gl-absolute gl-inset-0"></span>
       </gl-button>
     </template>
     <template #count>
@@ -153,6 +155,7 @@ export default {
         href="https://gitlab.com/gitlab-org/gitlab/-/issues/502436"
         data-testid="feedback-button"
         size="small"
+        class="gl-z-1"
       >
         {{ __('Leave feedback') }}
       </gl-button>
