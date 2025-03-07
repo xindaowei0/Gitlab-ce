@@ -40,6 +40,10 @@ RSpec.describe Gitlab::Usage::Metric do
     it 'returns key_path metric with the corresponding generated query' do
       expect(described_class.new(issue_count_metric_definiton).with_instrumentation).to eq({ counts: { issues: "SELECT COUNT(\"issues\".\"id\") FROM \"issues\"" } })
     end
+
+    it 'records metadata' do
+      expect(described_class.new(issue_count_metric_definiton).with_instrumentation.duration).to be_present
+    end
   end
 
   context 'unavailable metric' do

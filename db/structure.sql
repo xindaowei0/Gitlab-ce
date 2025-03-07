@@ -4378,6 +4378,20 @@ CREATE TABLE loose_foreign_keys_deleted_records (
 )
 PARTITION BY LIST (partition);
 
+CREATE TABLE merge_request_diff_commits_b5377a7a34 (
+    authored_date timestamp without time zone,
+    committed_date timestamp without time zone,
+    sha bytea NOT NULL,
+    message text,
+    trailers jsonb DEFAULT '{}'::jsonb NOT NULL,
+    commit_author_id bigint,
+    committer_id bigint,
+    merge_request_diff_id bigint NOT NULL,
+    relative_order integer NOT NULL,
+    project_id bigint
+)
+PARTITION BY RANGE (merge_request_diff_id);
+
 CREATE TABLE p_batched_git_ref_updates_deletions (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
@@ -4413,7 +4427,7 @@ PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_finished_build_ch_sync_events (
     build_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 2 NOT NULL,
     build_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL,
     project_id bigint NOT NULL
@@ -8385,9 +8399,9 @@ CREATE TABLE application_settings (
     code_suggestions_api_rate_limit integer DEFAULT 60 NOT NULL,
     ai_action_api_rate_limit integer DEFAULT 160 NOT NULL,
     require_personal_access_token_expiry boolean DEFAULT true NOT NULL,
-    duo_workflow jsonb DEFAULT '{}'::jsonb,
     max_artifacts_content_include_size integer DEFAULT 5242880 NOT NULL,
     max_number_of_vulnerabilities_per_project integer,
+    duo_workflow jsonb DEFAULT '{}'::jsonb,
     cluster_agents jsonb DEFAULT '{}'::jsonb NOT NULL,
     observability_backend_ssl_verification_enabled boolean DEFAULT true NOT NULL,
     pages jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -8402,19 +8416,19 @@ CREATE TABLE application_settings (
     identity_verification_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     integrations jsonb DEFAULT '{}'::jsonb NOT NULL,
     user_seat_management jsonb DEFAULT '{}'::jsonb NOT NULL,
+    resource_usage_limits jsonb DEFAULT '{}'::jsonb NOT NULL,
+    show_migrate_from_jenkins_banner boolean DEFAULT true NOT NULL,
     secret_detection_service_url text DEFAULT ''::text NOT NULL,
     encrypted_secret_detection_service_auth_token bytea,
     encrypted_secret_detection_service_auth_token_iv bytea,
-    resource_usage_limits jsonb DEFAULT '{}'::jsonb NOT NULL,
-    show_migrate_from_jenkins_banner boolean DEFAULT true NOT NULL,
     encrypted_ci_job_token_signing_key bytea,
     encrypted_ci_job_token_signing_key_iv bytea,
     elasticsearch jsonb DEFAULT '{}'::jsonb NOT NULL,
     oauth_provider jsonb DEFAULT '{}'::jsonb NOT NULL,
     observability_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     search jsonb DEFAULT '{}'::jsonb NOT NULL,
-    anti_abuse_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     secret_push_protection_available boolean DEFAULT false,
+    anti_abuse_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     vscode_extension_marketplace jsonb DEFAULT '{}'::jsonb NOT NULL,
     token_prefixes jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
@@ -16141,20 +16155,6 @@ CREATE TABLE merge_request_diff_commits (
     committer_id bigint
 );
 
-CREATE TABLE merge_request_diff_commits_b5377a7a34 (
-    authored_date timestamp without time zone,
-    committed_date timestamp without time zone,
-    sha bytea NOT NULL,
-    message text,
-    trailers jsonb DEFAULT '{}'::jsonb NOT NULL,
-    commit_author_id bigint,
-    committer_id bigint,
-    merge_request_diff_id bigint NOT NULL,
-    relative_order integer NOT NULL,
-    project_id bigint
-)
-PARTITION BY RANGE (merge_request_diff_id);
-
 CREATE TABLE merge_request_diff_details (
     merge_request_diff_id bigint NOT NULL,
     verification_retry_at timestamp with time zone,
@@ -17067,17 +17067,17 @@ CREATE TABLE namespace_settings (
     lock_duo_features_enabled boolean DEFAULT false NOT NULL,
     disable_personal_access_tokens boolean DEFAULT false NOT NULL,
     enable_auto_assign_gitlab_duo_pro_seats boolean DEFAULT false NOT NULL,
-    early_access_program_participant boolean DEFAULT false NOT NULL,
     remove_dormant_members boolean DEFAULT false NOT NULL,
     remove_dormant_members_period integer DEFAULT 90 NOT NULL,
+    early_access_program_participant boolean DEFAULT false NOT NULL,
     early_access_program_joined_by_id bigint,
     seat_control smallint DEFAULT 0 NOT NULL,
     last_dormant_member_review_at timestamp with time zone,
     enterprise_users_extensions_marketplace_opt_in_status smallint DEFAULT 0 NOT NULL,
     spp_repository_pipeline_access boolean,
     lock_spp_repository_pipeline_access boolean DEFAULT false NOT NULL,
-    archived boolean DEFAULT false NOT NULL,
     token_expiry_notify_inherited boolean DEFAULT true NOT NULL,
+    archived boolean DEFAULT false NOT NULL,
     resource_access_token_notify_inherited boolean,
     lock_resource_access_token_notify_inherited boolean DEFAULT false NOT NULL,
     pipeline_variables_default_role smallint DEFAULT 2 NOT NULL,
@@ -17157,7 +17157,8 @@ CREATE TABLE non_sql_service_pings (
     updated_at timestamp with time zone NOT NULL,
     recorded_at timestamp with time zone NOT NULL,
     payload jsonb NOT NULL,
-    organization_id bigint NOT NULL
+    organization_id bigint NOT NULL,
+    metadata jsonb DEFAULT '{}'::jsonb
 );
 
 CREATE SEQUENCE non_sql_service_pings_id_seq

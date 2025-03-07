@@ -22,7 +22,9 @@ module Gitlab
       end
 
       def with_instrumentation
-        with_availability(proc { instrumentation_object.instrumentation })
+        Gitlab::UsageData.with_metadata do
+          with_availability(proc { instrumentation_object.instrumentation })
+        end
       end
 
       private
