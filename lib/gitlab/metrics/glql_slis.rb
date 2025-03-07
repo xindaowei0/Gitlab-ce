@@ -27,12 +27,14 @@ module Gitlab
         def possible_glql_labels
           return [] unless Gitlab::Metrics::Environment.api?
 
-          ::Gitlab::Graphql::KnownOperations.default.operations.map do |op|
+          low_urgency = Gitlab::EndpointAttributes::Config::REQUEST_URGENCIES.fetch(:low).name
+          possible_error_types = [:query_aborted, :other, nil]
+          possible_error_types.map do |error_type|
             {
-              endpoint_id: op.to_caller_id,
-              # We'll be able to correlate feature_category with https://gitlab.com/gitlab-org/gitlab/-/issues/328535
+              error_type: error_type,
+              query_urgency: low_urgency,
               feature_category: nil,
-              query_urgency: op.query_urgency.name
+              endpoint_id: nil
             }
           end
         end

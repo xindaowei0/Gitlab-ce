@@ -10,11 +10,12 @@ RSpec.describe Gitlab::Metrics::GlqlSlis, feature_category: :error_budgets do
 
   describe '.initialize_slis!' do
     let(:possible_glql_labels) do
-      ['graphql:foo', 'graphql:bar', 'graphql:unknown'].map do |endpoint_id|
+      [:query_aborted, :other, nil].map do |error_type|
         {
-          endpoint_id: endpoint_id,
+          endpoint_id: nil,
           feature_category: nil,
-          query_urgency: ::Gitlab::EndpointAttributes::DEFAULT_URGENCY.name
+          query_urgency: ::Gitlab::EndpointAttributes::Config::REQUEST_URGENCIES.fetch(:low).name,
+          error_type: error_type
         }
       end
     end
