@@ -8,7 +8,6 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
   describe '#search' do
     let(:opensearch_client) { instance_double(OpenSearch::Client) }
     let(:search_response) { { 'hits' => { 'total' => 5, 'hits' => [] } } }
-    let(:query) { ActiveContext::Query.filter(project_id: 1) }
 
     before do
       allow(client).to receive(:client).and_return(opensearch_client)
@@ -17,11 +16,11 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
 
     it 'calls search on the Opensearch client' do
       expect(opensearch_client).to receive(:search)
-      client.search(collection: 'test', query: query)
+      client.search('query')
     end
 
     it 'returns a QueryResult object' do
-      result = client.search(collection: 'test', query: query)
+      result = client.search('query')
       expect(result).to be_a(ActiveContext::Databases::Opensearch::QueryResult)
     end
   end

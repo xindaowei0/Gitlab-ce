@@ -26,7 +26,7 @@
   extends:
     - .qa-job-base
   variables:
-    WORKING_DIR: qa/gems/gitlab-orchestrator
+    WORKING_DIR: qa/gems/gitlab-cng
   cache: *qa-ruby-cng-gems-cache
 
 .e2e-trigger-base:

@@ -314,10 +314,7 @@ export default {
       result() {
         const isDirty = this.descriptionText !== this.workItemDescription?.description;
         const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
-        const hasContent = this.descriptionText.trim() !== '';
-        if (this.descriptionTemplate === this.descriptionText) {
-          return;
-        }
+        const hasContent = this.descriptionText !== '';
         if (!isUnchangedTemplate && (isDirty || hasContent)) {
           this.showTemplateApplyWarning = true;
         } else {

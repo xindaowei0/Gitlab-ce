@@ -133,7 +133,7 @@ describe('WorkItemActions component', () => {
     canCreateRelatedItem = true,
     workItemsBeta = true,
     parentId = null,
-    projectId = 'gid://gitlab/Project/1',
+    workItemsAlpha = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -169,7 +169,7 @@ describe('WorkItemActions component', () => {
         hasChildren,
         canCreateRelatedItem,
         parentId,
-        projectId,
+        projectId: 'gid://gitlab/Project/1',
       },
       mocks: {
         $toast,
@@ -178,6 +178,7 @@ describe('WorkItemActions component', () => {
         glFeatures: {
           okrsMvc,
           workItemsBeta,
+          workItemsAlpha,
         },
         hasOkrsFeature,
       },
@@ -715,7 +716,7 @@ describe('WorkItemActions component', () => {
   });
 
   describe('move issue button', () => {
-    it('shows move button when workItemType is issue and `canMove` is true', async () => {
+    it('shows move button when workItemType is issue and `moveWorkItem` is true', async () => {
       createComponent({
         workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
       });
@@ -744,6 +745,17 @@ describe('WorkItemActions component', () => {
       expect(findMoveButton().exists()).toBe(false);
     });
 
+    it('hides move button when `workItemsAlpha` is disabled', async () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        workItemsAlpha: false,
+      });
+
+      await waitForPromises();
+
+      expect(findMoveButton().exists()).toBe(false);
+    });
+
     it('hides move button when workItemType is not issue', async () => {
       createComponent({
         workItemType: WORK_ITEM_TYPE_VALUE_TASK,
@@ -756,17 +768,6 @@ describe('WorkItemActions component', () => {
   });
 
   describe('move modal', () => {
-    it('does not render move modal when there is no projectId', async () => {
-      createComponent({
-        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
-        projectId: null,
-      });
-
-      await waitForPromises();
-
-      expect(findMoveModal().exists()).toBe(false);
-    });
-
     it('renders move modal when move button is clicked', async () => {
       createComponent({
         workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,

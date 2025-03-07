@@ -10,6 +10,7 @@ issues:
 - milestone
 - iteration
 - work_item_type
+- correct_work_item_type
 - notes
 - resource_label_events
 - resource_weight_events
@@ -1129,7 +1130,6 @@ resource_milestone_events:
   - work_item
   - merge_request
   - milestone
-  - namespace
 resource_state_events:
   - user
   - issue
@@ -1205,7 +1205,6 @@ vulnerabilities:
   - external_issue_links
   - issue_links
   - related_issues
-  - latest_severity_override
   - severity_overrides
   - state_transitions
   - notes

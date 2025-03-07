@@ -1822,12 +1822,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
           it { is_expected.to be_cancelable }
         end
-
-        context 'when build is canceling' do
-          let(:build) { create(:ci_build, :canceling, pipeline: pipeline) }
-
-          it { is_expected.to be_force_cancelable }
-        end
       end
 
       context 'when build is not cancelable' do
@@ -5008,18 +5002,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#archived?' do
-    before do
-      pipeline.update!(created_at: 1.day.ago)
-    end
-
     context 'when build is degenerated' do
-      subject { build_stubbed(:ci_build, :degenerated, pipeline: pipeline) }
+      subject { create(:ci_build, :degenerated, pipeline: pipeline) }
 
       it { is_expected.to be_archived }
     end
 
-    context 'for old pipelines' do
-      subject { build_stubbed(:ci_build, pipeline: pipeline) }
+    context 'for old build' do
+      subject { create(:ci_build, created_at: 1.day.ago, pipeline: pipeline) }
 
       context 'when archive_builds_in is set' do
         before do
@@ -5798,17 +5788,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'returns true' do
         expect(job.supports_canceling?).to be true
-      end
-    end
-  end
-
-  describe '#supports_force_cancel?' do
-    let(:job) { create(:ci_build, :canceling, project: project) }
-
-    context 'when the builds runner supports canceling' do
-      include_context 'when canceling support'
-      it 'returns true' do
-        expect(job.supports_force_cancel?).to be true
       end
     end
   end

@@ -2,9 +2,6 @@
 #import "ee_else_ce/work_items/graphql/list/work_item_widgets.fragment.graphql"
 
 query getWorkItems(
-  $excludeProjects: Boolean = false
-  $includeDescendants: Boolean = true
-  $isGroup: Boolean = true
   $fullPath: ID!
   $search: String
   $sort: WorkItemSort
@@ -25,17 +22,15 @@ query getWorkItems(
   $beforeCursor: String
   $firstPageSize: Int
   $lastPageSize: Int
-  $createdAfter: Time
-  $createdBefore: Time
-  $closedAfter: Time
-  $closedBefore: Time
+  $isGroup: Boolean = true
+  $excludeProjects: Boolean
 ) {
   group(fullPath: $fullPath) @include(if: $isGroup) {
     id
     name
     workItems(
       excludeProjects: $excludeProjects
-      includeDescendants: $includeDescendants
+      includeDescendants: true
       search: $search
       sort: $sort
       state: $state
@@ -55,10 +50,6 @@ query getWorkItems(
       before: $beforeCursor
       first: $firstPageSize
       last: $lastPageSize
-      createdAfter: $createdAfter
-      createdBefore: $createdBefore
-      closedAfter: $closedAfter
-      closedBefore: $closedBefore
     ) {
       pageInfo {
         ...PageInfo
@@ -121,10 +112,6 @@ query getWorkItems(
       before: $beforeCursor
       first: $firstPageSize
       last: $lastPageSize
-      createdAfter: $createdAfter
-      createdBefore: $createdBefore
-      closedAfter: $closedAfter
-      closedBefore: $closedBefore
     ) {
       pageInfo {
         ...PageInfo

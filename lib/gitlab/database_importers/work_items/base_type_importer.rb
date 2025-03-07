@@ -16,7 +16,7 @@ module Gitlab
           weight: 'Weight',
           health_status: 'Health status',
           progress: 'Progress',
-          verification_status: 'Verification status',
+          status: 'Status',
           requirement_legacy: 'Requirement legacy',
           test_reports: 'Test reports',
           notifications: 'Notifications',
@@ -100,7 +100,7 @@ module Gitlab
             :notifications,
             :participants,
             :requirement_legacy,
-            :verification_status,
+            :status,
             :test_reports,
             :time_tracking
           ],
@@ -174,7 +174,7 @@ module Gitlab
             :notifications,
             :participants,
             :start_and_due_date,
-            :verification_status,
+            :status,
             :time_tracking,
             [:weight, { editable: false, rollup: true }]
           ],

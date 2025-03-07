@@ -101,7 +101,7 @@ To apply setting changes, for example adding an analyzer, either:
 To apply mapping changes, either:
 
 - Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration).
-- Use an [update mapping migration](#searchelasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#searchelasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
+- Use an [update mapping migration](#elasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#searchelasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
 
 #### Zero-downtime reindex migration
 
@@ -159,7 +159,7 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-#### `Search::Elastic::MigrationUpdateMappingsHelper`
+#### `Elastic::MigrationUpdateMappingsHelper`
 
 Updates a mapping in an index by calling `put_mapping` with the mapping specified.
 
@@ -167,7 +167,7 @@ Requires the `new_mappings` method and `DOCUMENT_TYPE` constant.
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationUpdateMappingsHelper
+  include Elastic::MigrationUpdateMappingsHelper
 
   DOCUMENT_TYPE = Issue
 
@@ -183,15 +183,7 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-You can test this migration with the `'migration adds mapping'` shared examples.
-
-```ruby
-describe 'migration', :elastic, :sidekiq_inline do
-  include_examples 'migration adds mapping'
-end
-```
-
-#### `Search::Elastic::MigrationRemoveFieldsHelper`
+#### `Elastic::MigrationRemoveFieldsHelper`
 
 Removes specified fields from an index.
 
@@ -201,7 +193,7 @@ Checks in batches if any documents that match `document_type` have the fields sp
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationRemoveFieldsHelper
+  include Elastic::MigrationRemoveFieldsHelper
 
   batched!
   throttle_delay 1.minute
@@ -226,7 +218,7 @@ The default batch size is `10_000`. You can override this value by specifying `B
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationRemoveFieldsHelper
+  include Elastic::MigrationRemoveFieldsHelper
 
   batched!
   BATCH_SIZE = 100
@@ -247,22 +239,19 @@ include_examples 'migration removes field' do
 end
 ```
 
-#### `Search::Elastic::MigrationObsolete`
+#### `Elastic::MigrationObsolete`
 
 Marks a migration as obsolete when it's no longer required.
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationObsolete
+  include Elastic::MigrationObsolete
 end
 ```
 
 When marking a skippable migration as obsolete, you must keep the `skip_if` condition.
 
-You can test this migration with the `'a deprecated Advanced Search migration'`
-shared examples. Follow the [process for marking migrations as obsolete](#process-for-marking-migrations-as-obsolete).
-
-#### `Search::Elastic::MigrationCreateIndexHelper`
+#### `Elastic::MigrationCreateIndex`
 
 Creates a new index.
 
@@ -279,7 +268,7 @@ You must perform a follow-up migration to populate the index in the same milesto
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationCreateIndexHelper
+  include Elastic::MigrationCreateIndex
 
   retry_on_failure
 
@@ -289,57 +278,6 @@ class MigrationName < Elastic::Migration
 
   def target_class
     Epic
-  end
-end
-```
-
-You can test this migration with the `'migration creates a new index'` shared examples.
-
-```ruby
-it_behaves_like 'migration creates a new index', 20240501134252, WorkItem
-```
-
-#### `Search::Elastic::MigrationReindexTaskHelper`
-
-Creates a reindex task which creates a new index and copies data over to the new index.
-
-Requires:
-
-- The `targets` method.
-
-```ruby
-class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationReindexTaskHelper
-
-  def targets
-    %w[MergeRequest]
-  end
-end
-```
-
-You can test this migration with the following specs.
-
-```ruby
-let(:migration) { described_class.new(version) }
-let(:task) { Search::Elastic::ReindexingTask.last }
-let(:targets) { %w[MergeRequest] }
-
-it 'does not have migration options set', :aggregate_failures do
-  expect(migration).not_to be_batched
-  expect(migration).not_to be_retry_on_failure
-end
-
-describe '#migrate', :aggregate_failures do
-  it 'creates reindexing task with correct target and options' do
-    expect { migration.migrate }.to change { Search::Elastic::ReindexingTask.count }.by(1)
-    expect(task.targets).to eq(targets)
-    expect(task.options).to eq('skip_pending_migrations_check' => true)
-  end
-end
-
-describe '#completed?' do
-  it 'always returns true' do
-    expect(migration.completed?).to be(true)
   end
 end
 ```
@@ -424,13 +362,13 @@ class MigrationName < Elastic::Migration
 end
 ```
 
-#### `Search::Elastic::MigrationHelper`
+#### `Elastic::MigrationHelper`
 
 Contains methods you can use when a migration doesn't fit the previous examples.
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationHelper
+  include Elastic::MigrationHelper
 
   def migrate
   ...
@@ -545,7 +483,7 @@ Use the following formula to calculate the runtime:
 Follow these best practices for best results:
 
 - Order all migrations for each document type so that any migrations that use
-  [`Search::Elastic::MigrationUpdateMappingsHelper`](#searchelasticmigrationupdatemappingshelper)
+  [`Elastic::MigrationUpdateMappingsHelper`](#elasticmigrationupdatemappingshelper)
   are executed before migrations that use the
   [`Search::Elastic::MigrationBackfillHelper`](#searchelasticmigrationbackfillhelper). This avoids
   reindexing the same documents multiple times if all of the migrations are unapplied
@@ -610,7 +548,7 @@ the Keep:
 1. Retains the content of the migration and adds a prepend to the bottom:
 
    ```ruby
-    ClassName.prepend ::Search::Elastic::MigrationObsolete
+    ClassName.prepend ::Elastic::MigrationObsolete
    ```
 
 1. Replaces the spec file content with the `'a deprecated Advanced Search migration'` shared example.
