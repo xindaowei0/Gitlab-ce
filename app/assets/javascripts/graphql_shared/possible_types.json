@@ -68,6 +68,18 @@
     "Submodule",
     "TreeEntry"
   ],
+  "EventTargetType": [
+    "Design",
+    "Issue",
+    "MergeRequest",
+    "Milestone",
+    "Note",
+    "Project",
+    "PushEventPayload",
+    "Snippet",
+    "UserCore",
+    "WikiPage"
+  ],
   "Eventable": [
     "BoardEpic",
     "Epic"
