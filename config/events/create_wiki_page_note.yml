@@ -1,0 +1,17 @@
+---
+description: Wiki notes created
+internal_events: true
+action: create_wiki_page_note
+identifiers:
+- project
+- namespace
+- user
+product_group: knowledge
+product_categories:
+- wiki
+milestone: '17.10'
+introduced_by_url: TODO
+tiers:
+- free
+- premium
+- ultimate

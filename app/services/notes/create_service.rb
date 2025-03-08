@@ -2,6 +2,7 @@
 
 module Notes
   class CreateService < ::Notes::BaseService
+    include Gitlab::InternalEventsTracking
     include IncidentManagement::UsageData
 
     def execute(
@@ -187,6 +188,7 @@ module Notes
       track_note_creation_usage_for_merge_requests(note) if note.for_merge_request?
       track_incident_action(user, note.noteable, 'incident_comment') if note.for_issue?
       track_note_creation_in_ipynb(note)
+      track_note_creation_for_wiki(note) if note.for_wiki_page?
     end
 
     def tracking_data_for(note)
@@ -217,6 +219,15 @@ module Notes
       return unless should_track_ipynb_notes?(note)
 
       Gitlab::UsageDataCounters::IpynbDiffActivityCounter.note_created(note)
+    end
+
+    def track_note_creation
+      track_internal_event(
+        'create_wiki_page_note',
+        project: project,
+        namespace: project.namespace,
+        user: user
+      )
     end
   end
 end
