@@ -1,17 +1,22 @@
 <script>
-import { GlBadge } from '@gitlab/ui';
+import { GlBadge, GlPopover, GlSkeletonLoader } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
-import getOpenMrCountsForBlobPath from '~/repository/queries/open_mr_counts.query.graphql';
+import getOpenMrCountForBlobPath from '~/repository/queries/open_mr_counts.query.graphql';
+import getOpenMrsForBlobPath from '~/repository/queries/open_mr.query.graphql';
 import { nDaysBefore } from '~/lib/utils/datetime/date_calculation_utility';
 import { toYmd } from '~/analytics/shared/utils';
 import { logError } from '~/lib/logger';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import MergeRequestListItem from './merge_request_list_item.vue';
 
 const OPEN_MR_AGE_LIMIT_DAYS = 30;
 
 export default {
   components: {
     GlBadge,
+    GlPopover,
+    GlSkeletonLoader,
+    MergeRequestListItem,
   },
   inject: ['currentRef'],
   props: {
@@ -27,6 +32,8 @@ export default {
   data() {
     return {
       openMrsCount: null,
+      openMrs: [],
+      isLoadingMrs: false,
     };
   },
   computed: {
@@ -54,7 +61,7 @@ export default {
   },
   apollo: {
     openMrsCount: {
-      query: getOpenMrCountsForBlobPath,
+      query: getOpenMrCountForBlobPath,
       variables() {
         return this.queryVariables;
       },
@@ -70,11 +77,53 @@ export default {
       },
     },
   },
+  methods: {
+    async fetchOpenMrs() {
+      this.isLoadingMrs = true;
+      try {
+        const { data } = await this.$apollo.query({
+          query: getOpenMrsForBlobPath,
+          variables: this.queryVariables,
+        });
+
+        this.openMrs = data?.project?.mergeRequests?.nodes || [];
+      } catch (error) {
+        logError(
+          `Failed to fetch merge requests. See exception details for more information.`,
+          error,
+        );
+        Sentry.captureException(error);
+      } finally {
+        this.isLoadingMrs = false;
+      }
+    },
+    onShowPopover() {
+      this.fetchOpenMrs();
+    },
+    isLastItem(index) {
+      return index === this.openMrs.length - 1;
+    },
+  },
 };
 </script>
 
 <template>
-  <gl-badge v-if="showBadge" variant="success" icon="merge-request">
-    {{ openMRsCountText }}
-  </gl-badge>
+  <div id="open-mr-badge">
+    <gl-badge v-if="showBadge" variant="success" icon="merge-request">
+      {{ openMRsCountText }}
+    </gl-badge>
+    <gl-popover
+      target="open-mr-badge"
+      boundary="viewport"
+      placement="bottomleft"
+      @show="onShowPopover"
+    >
+      <gl-skeleton-loader v-if="!openMrs.length || isLoadingMrs" :height="15">
+        <rect width="250" height="15" rx="4" />
+      </gl-skeleton-loader>
+      <div v-for="(mergeRequest, index) in openMrs" v-else :key="mergeRequest.iid">
+        <merge-request-list-item :merge-request="mergeRequest" :show-border="isLastItem(index)" />
+      </div>
+    </gl-popover>
+  </div>
 </template>
