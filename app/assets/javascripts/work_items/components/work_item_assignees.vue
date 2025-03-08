@@ -117,9 +117,7 @@ export default {
         if (!data) {
           return;
         }
-
-        const currentUsers = data.currentUser ? [data.currentUser] : [];
-        this.localUsers = unionBy(this.localUsers, currentUsers, 'id');
+        this.localUsers = unionBy(this.localUsers, [data.currentUser], 'id');
       },
     },
   },

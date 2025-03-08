@@ -35,6 +35,9 @@ jest.mock('~/lib/utils/url_utility', () => ({
 
 const defaultProps = {
   projectId: mockProjectId,
+  pipelinesPath: '/root/project/-/pipelines',
+  pipelinesEditorPath: '/root/project/-/ci/editor',
+  canViewPipelineEditor: true,
   defaultBranch: 'main',
   refParam: 'main',
   settingsLink: '',
@@ -43,13 +46,10 @@ const defaultProps = {
 };
 
 const defaultProvide = {
-  canViewPipelineEditor: true,
-  identityVerificationRequired: true,
-  identityVerificationPath: '/test',
-  pipelineEditorPath: '/root/project/-/ci/editor',
-  pipelinesPath: '/root/project/-/pipelines',
   projectPath: '/root/project/-/pipelines/config_variables',
   userRole: 'Maintainer',
+  identityVerificationRequired: true,
+  identityVerificationPath: '/test',
 };
 
 describe('Pipeline New Form', () => {
@@ -79,7 +79,6 @@ describe('Pipeline New Form', () => {
 
   const createComponentWithApollo = async ({
     props = {},
-    provide = {},
     mountFn = shallowMountExtended,
     stubs = {},
     ciInputsForPipelines = false,
@@ -91,7 +90,6 @@ describe('Pipeline New Form', () => {
       apolloProvider: mockApollo,
       provide: {
         ...defaultProvide,
-        ...provide,
         glFeatures: {
           ciInputsForPipelines,
         },
@@ -182,7 +180,7 @@ describe('Pipeline New Form', () => {
         expect(pipelineCreateMutationHandler).toHaveBeenCalledWith({
           input: {
             ref: 'main',
-            projectPath: defaultProvide.projectPath,
+            projectPath: '/root/project/-/pipelines/config_variables',
             variables,
           },
         });
@@ -239,7 +237,7 @@ describe('Pipeline New Form', () => {
       expect(pipelineCreateMutationHandler).toHaveBeenCalledWith({
         input: {
           ref: 'main',
-          projectPath: defaultProvide.projectPath,
+          projectPath: '/root/project/-/pipelines/config_variables',
           variables: [],
         },
       });
@@ -307,7 +305,7 @@ describe('Pipeline New Form', () => {
 
       it('does not show pipeline configuration button for user who cannot view', async () => {
         await createComponentWithApollo({
-          provide: { canViewPipelineEditor: false },
+          props: { canViewPipelineEditor: false },
         });
 
         expect(findPipelineConfigButton().exists()).toBe(false);

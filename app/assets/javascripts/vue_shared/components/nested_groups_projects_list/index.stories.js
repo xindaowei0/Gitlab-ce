@@ -1,7 +1,3 @@
-import {
-  TIMESTAMP_TYPE_UPDATED_AT,
-  TIMESTAMP_TYPES,
-} from '~/vue_shared/components/resource_lists/constants';
 import NestedGroupsProjectsList from './nested_groups_projects_list.vue';
 import { items as mockItems } from './mock_data';
 import { LIST_ITEM_TYPE_GROUP } from './constants';
@@ -9,25 +5,15 @@ import { LIST_ITEM_TYPE_GROUP } from './constants';
 export default {
   component: NestedGroupsProjectsList,
   title: 'vue_shared/nested_groups_projects_list',
-  argTypes: {
-    timestampType: {
-      control: {
-        type: 'select',
-        options: TIMESTAMP_TYPES,
-      },
-    },
-    items: {
-      control: false,
-    },
-    'load-children': {
-      control: false,
-    },
-  },
 };
 
-const Template = (args, { argTypes }) => ({
+const Template = () => ({
   components: { NestedGroupsProjectsList },
-  props: Object.keys(argTypes),
+  data() {
+    return {
+      items: mockItems,
+    };
+  },
   methods: {
     findItemById(items, id) {
       if (!items?.length) {
@@ -69,17 +55,8 @@ const Template = (args, { argTypes }) => ({
       item.children = item.childrenToLoad;
     },
   },
-  template: `
-    <nested-groups-projects-list
-      :items="items"
-      :timestamp-type="timestampType"
-      @load-children="onLoadChildren"
-    />
-  `,
+  template: `<nested-groups-projects-list :items="items" @load-children="onLoadChildren" />`,
 });
 
 export const Default = Template.bind({});
-Default.args = {
-  items: mockItems,
-  timestampType: TIMESTAMP_TYPE_UPDATED_AT,
-};
+Default.args = {};

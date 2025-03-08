@@ -1228,26 +1228,6 @@ msgstr ""
 msgid "%{project_path} is a project that you can use to add a README to your GitLab profile. Create a public project and initialize the repository with a README to get started. %{help_link_start}Learn more%{help_link_end}."
 msgstr ""
 
-msgid "%{project} has %{number} fork"
-msgid_plural "%{project} has %{number} forks"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{project} has %{number} merge request"
-msgid_plural "%{project} has %{number} merge requests"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{project} has %{number} open issues"
-msgid_plural "%{project} has %{number} open issues"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{project} has %{number} star"
-msgid_plural "%{project} has %{number} stars"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
 msgstr ""
 
@@ -14592,9 +14572,6 @@ msgstr ""
 msgid "Commits|No related merge requests found"
 msgstr ""
 
-msgid "Commits|Something went wrong while fetching commit details"
-msgstr ""
-
 msgid "Committed by"
 msgstr ""
 
@@ -18347,9 +18324,6 @@ msgstr ""
 msgid "DORA4Metrics|No data available for Group: %{fullPath}"
 msgstr ""
 
-msgid "DORA4Metrics|No deployments during this period"
-msgstr ""
-
 msgid "DORA4Metrics|No incidents during this period"
 msgstr ""
 
@@ -19993,12 +19967,6 @@ msgid "Dependencies|This group exceeds the maximum number of sub-groups of 600. 
 msgstr ""
 
 msgid "Dependencies|This link will expire in %{number} days."
-msgstr ""
-
-msgid "Dependencies|To filter by version, filter by one component first"
-msgstr ""
-
-msgid "Dependencies|To filter by version, select exactly one component first"
 msgstr ""
 
 msgid "Dependencies|Toggle vulnerability list"
@@ -25581,9 +25549,6 @@ msgid "Fork project"
 msgstr ""
 
 msgid "Fork project?"
-msgstr ""
-
-msgid "Fork to make changes"
 msgstr ""
 
 msgid "ForkProject|A fork is a copy of a project."
@@ -36917,6 +36882,9 @@ msgstr ""
 msgid "MlExperimentTracking|Create an experiment using MLflow"
 msgstr ""
 
+msgid "MlExperimentTracking|Created at"
+msgstr ""
+
 msgid "MlExperimentTracking|Creating an experiment"
 msgstr ""
 
@@ -36972,6 +36940,9 @@ msgid "MlExperimentTracking|Last activity"
 msgstr ""
 
 msgid "MlExperimentTracking|Model experiments"
+msgstr ""
+
+msgid "MlExperimentTracking|Model removed"
 msgstr ""
 
 msgid "MlExperimentTracking|Name"
@@ -37245,9 +37216,6 @@ msgid "MlModelRegistry|Model name"
 msgstr ""
 
 msgid "MlModelRegistry|Model registry"
-msgstr ""
-
-msgid "MlModelRegistry|Model removed"
 msgstr ""
 
 msgid "MlModelRegistry|Model version %{versionName} deleted successfully"
@@ -41122,6 +41090,15 @@ msgstr ""
 msgid "PQL|Thank you for reaching out! Our sales team will get back to you soon."
 msgstr ""
 
+msgid "Package Registry"
+msgstr ""
+
+msgid "Package Registry: authenticated API requests"
+msgstr ""
+
+msgid "Package Registry: unauthenticated API requests"
+msgstr ""
+
 msgid "Package already exists"
 msgstr ""
 
@@ -41143,19 +41120,10 @@ msgstr ""
 msgid "Package recipe already exists"
 msgstr ""
 
-msgid "Package registry"
-msgstr ""
-
 msgid "Package registry rate limits"
 msgstr ""
 
 msgid "Package registry types for which metadata is stored, required for License Compliance for CycloneDX files."
-msgstr ""
-
-msgid "Package registry: authenticated API requests"
-msgstr ""
-
-msgid "Package registry: unauthenticated API requests"
 msgstr ""
 
 msgid "Package type"
@@ -41592,10 +41560,10 @@ msgstr ""
 msgid "PackageRegistry|Published to %{projectName}, %{date}"
 msgstr ""
 
-msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
+msgid "PackageRegistry|Published to the %{project} Package Registry %{datetime}"
 msgstr ""
 
-msgid "PackageRegistry|Published to the %{project} package registry %{datetime}"
+msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
 msgstr ""
 
 msgid "PackageRegistry|PyPI"
@@ -43273,9 +43241,6 @@ msgid "Pipelines|Use a template based on your project's language or framework to
 msgstr ""
 
 msgid "Pipelines|Use template"
-msgstr ""
-
-msgid "Pipelines|Using %{codeStart}inputs%{codeEnd} to control pipeline behavior offers improved security and flexibility. Consider updating your pipelines to use %{codeStart}inputs%{codeEnd} instead."
 msgstr ""
 
 msgid "Pipelines|Validate"
@@ -45821,7 +45786,7 @@ msgstr ""
 msgid "ProjectSettings|Allow"
 msgstr ""
 
-msgid "ProjectSettings|Allow anyone to pull from package registry"
+msgid "ProjectSettings|Allow anyone to pull from Package Registry"
 msgstr ""
 
 msgid "ProjectSettings|Allow skipping the merge train"
@@ -54343,10 +54308,10 @@ msgstr ""
 msgid "Selecting a GitLab user will add a link to the GitLab user in the descriptions of issues and comments (e.g. \"By %{link_open}@johnsmith%{link_close}\"). It will also associate and/or assign these issues and comments with the selected user."
 msgstr ""
 
-msgid "Self hosted AI Gateway URL is not set. It can be changed in the Gitlab Duo configuration."
+msgid "Self hosted AI Gateway URL is not set.To set it, in a rails console run: `Ai::Setting.instance.update!(ai_gateway_url: URL)`"
 msgstr ""
 
-msgid "Self hosted AI Gateway URL is set to %{url}. It can be changed in the Gitlab Duo configuration."
+msgid "Self hosted AI Gateway URL is set to %{url}.To change it, in a rails console run: `Ai::Setting.instance.update!(ai_gateway_url: URL)`"
 msgstr ""
 
 msgid "Send"
@@ -59019,7 +58984,7 @@ msgstr ""
 msgid "There are running deployments on the environment. Please retry later."
 msgstr ""
 
-msgid "There are several file size limits in place for the package registry."
+msgid "There are several file size limits in place for the Package Registry."
 msgstr ""
 
 msgid "There are several rate limits in place to protect the system."
@@ -64155,16 +64120,10 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
-msgid "View all activity"
-msgstr ""
-
 msgid "View all environments."
 msgstr ""
 
 msgid "View all issues"
-msgstr ""
-
-msgid "View all personal projects"
 msgstr ""
 
 msgid "View blame"
@@ -67434,6 +67393,9 @@ msgstr ""
 msgid "You can't approve because you added one or more commits to this merge request."
 msgstr ""
 
+msgid "You can't edit files directly in this project. Fork this project and submit a merge request with your changes."
+msgstr ""
+
 msgid "You can't follow more than %{limit} users. To follow more users, unfollow some others."
 msgstr ""
 
@@ -67879,9 +67841,6 @@ msgid "You're not allowed to make changes to this project directly. A fork of th
 msgstr ""
 
 msgid "You're not allowed to make changes to this project directly. A fork of this project is being created that you can make changes in, so you can submit a merge request."
-msgstr ""
-
-msgid "You're not allowed to make changes to this project directly. Create a fork to make changes and submit a merge request."
 msgstr ""
 
 msgid "You're receiving this email because of your account on %{host}."

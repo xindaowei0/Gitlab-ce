@@ -202,11 +202,9 @@ describe('Blob controls component', () => {
   });
 
   describe('BlobOverflow dropdown', () => {
-    beforeEach(async () => {
+    it('renders BlobOverflow component with correct props', async () => {
       await createComponent({ glFeatures: { blobOverflowMenu: true } });
-    });
 
-    it('renders BlobOverflow component with correct props', () => {
       expect(findOverflowMenu().exists()).toBe(true);
       expect(findOverflowMenu().props()).toEqual({
         projectPath: 'some/project',
@@ -236,7 +234,9 @@ describe('Blob controls component', () => {
       expect(findOverflowMenu().props('isBinary')).toBe(true);
     });
 
-    it('copies to clipboard raw blob text, when receives copy event', () => {
+    it('copies to clipboard raw blob text, when receives copy event', async () => {
+      await createComponent({ glFeatures: { blobOverflowMenu: true } });
+
       jest.spyOn(navigator.clipboard, 'writeText');
       findOverflowMenu().vm.$emit('copy');
 
