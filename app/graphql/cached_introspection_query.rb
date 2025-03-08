@@ -21,7 +21,7 @@ module CachedIntrospectionQuery
             name
             description
             locations
-            args {
+            args(includeDeprecated: true) {
               ...InputValue
             }
           }
@@ -35,7 +35,7 @@ module CachedIntrospectionQuery
         fields(includeDeprecated: true) {
           name
           description
-          args {
+          args(includeDeprecated: true) {
             ...InputValue
           }
           type {
