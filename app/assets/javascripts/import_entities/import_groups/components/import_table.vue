@@ -650,7 +650,7 @@ export default {
   PAGE_SIZES,
   permissionsHelpPath: helpPagePath('user/permissions', { anchor: 'group-members-permissions' }),
   betaFeatureHelpPath: helpPagePath('policy/development_stages_support', {
-    anchor: 'beta-features',
+    anchor: 'beta',
   }),
   popoverOptions: { title: __('What is listed here?') },
   learnMoreOptions: { title: s__('BulkImport|Import user memberships') },
