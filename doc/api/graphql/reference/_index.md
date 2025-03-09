@@ -10083,6 +10083,48 @@ Input type: `ScanExecutionPolicyCommitInput`
 | <a id="mutationscanexecutionpolicycommiterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 | <a id="mutationscanexecutionpolicycommitvalidationerrors"></a>`validationErrors` | [`[SecurityPolicyValidationError!]`](#securitypolicyvalidationerror) | Validation errors encountered during execution of the mutation. |
 
+### `Mutation.secretPermissionCreate`
+
+Input type: `SecretPermissionCreateInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsecretpermissioncreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsecretpermissioncreateexpiredat"></a>`expiredAt` | [`String!`](#string) | Expiration date for Secret Permission (optional). |
+| <a id="mutationsecretpermissioncreatepermissions"></a>`permissions` | [`[String!]!`](#string) | Permissions to be provided. ['create', 'update', 'read', 'delete']. |
+| <a id="mutationsecretpermissioncreateprojectpath"></a>`projectPath` | [`ID!`](#id) | Project to which the permissions are added. |
+| <a id="mutationsecretpermissioncreatewhoentity"></a>`whoEntity` | [`WhoEntityInput!`](#whoentityinput) | Entity (User/MemberRole/Role/Group) that is provided access. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsecretpermissioncreateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsecretpermissioncreateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
+| <a id="mutationsecretpermissioncreatesecretpermission"></a>`secretPermission` | [`SecretPermission`](#secretpermission) | Secret Permission that was created. |
+
+### `Mutation.secretPermissionDelete`
+
+Input type: `SecretPermissionDeleteInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsecretpermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsecretpermissiondeleteprojectpath"></a>`projectPath` | [`ID!`](#id) | Project permissions for the secret. |
+| <a id="mutationsecretpermissiondeletewhoentity"></a>`whoEntity` | [`WhoEntityInput!`](#whoentityinput) | Whose permission to be deleted. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationsecretpermissiondeleteclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationsecretpermissiondeleteerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
+| <a id="mutationsecretpermissiondeletesecretpermission"></a>`secretPermission` | [`SecretPermission`](#secretpermission) | Deleted Secret Permission. |
+
 ### `Mutation.securityFindingCreateIssue`
 
 Input type: `SecurityFindingCreateIssueInput`
@@ -37075,6 +37117,19 @@ JSON structure of each line in a matched chunk.
 | <a id="searchbloblinelinenumber"></a>`lineNumber` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 17.2. **Status**: Experiment. Line number of the blob. |
 | <a id="searchbloblinetext"></a>`text` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 17.2. **Status**: Experiment. Text content of the blob. |
 
+### `SecretPermission`
+
+Representation of a secrets permission.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="secretpermissiongrantedby"></a>`grantedBy` | [`String!`](#string) | Expiration date for Secret Permission (optional). |
+| <a id="secretpermissionpermissions"></a>`permissions` | [`String!`](#string) | Permissions to be provided. ['create', 'update', 'read', 'delete']. |
+| <a id="secretpermissionproject"></a>`project` | [`Project!`](#project) | Project the secret permission belong to. |
+| <a id="secretpermissionwhoentity"></a>`whoEntity` | [`WhoEntity!`](#whoentity) | Who is provided access to. For eg: User/Role/MemberRole/Group. |
+
 ### `SecurityPolicyValidationError`
 
 Security policy validation error.
@@ -39602,6 +39657,17 @@ Represents vulnerability letter grades with associated projects.
 | <a id="vulnerableprojectsbygradecount"></a>`count` | [`Int!`](#int) | Number of projects within this grade. |
 | <a id="vulnerableprojectsbygradegrade"></a>`grade` | [`VulnerabilityGrade!`](#vulnerabilitygrade) | Grade based on the highest severity vulnerability present. |
 | <a id="vulnerableprojectsbygradeprojects"></a>`projects` | [`ProjectConnection!`](#projectconnection) | Projects within this grade. (see [Connections](#connections)) |
+
+### `WhoEntity`
+
+Representation of who is provided access to. For eg: User/Role/MemberRole/Group.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="whoentityid"></a>`id` | [`ObjectID!`](#objectid) | ID of the entity (User, MemberRole, Role, Group). |
+| <a id="whoentityname"></a>`name` | [`String!`](#string) | Name of the entity (User, MemberRole, Role, Group). |
 
 ### `WikiPage`
 
@@ -45135,6 +45201,12 @@ A `NoteableID` is a global ID. It is encoded as a string.
 
 An example `NoteableID` is: `"gid://gitlab/Noteable/1"`.
 
+### `ObjectID`
+
+A `ObjectID` is a global ID. It is encoded as a string.
+
+An example `ObjectID` is: `"gid://gitlab/Object/1"`.
+
 ### `OperationsFeatureFlagID`
 
 A `OperationsFeatureFlagID` is a global ID. It is encoded as a string.
@@ -45378,6 +45450,12 @@ An example `TodoID` is: `"gid://gitlab/Todo/1"`.
 A `TodoableID` is a global ID. It is encoded as a string.
 
 An example `TodoableID` is: `"gid://gitlab/Todoable/1"`.
+
+### `TypesSecretsManagementPermissionsWhoEntityTypeID`
+
+A `TypesSecretsManagementPermissionsWhoEntityTypeID` is a global ID. It is encoded as a string.
+
+An example `TypesSecretsManagementPermissionsWhoEntityTypeID` is: `"gid://gitlab/Types::SecretsManagement::Permissions::WhoEntityType/1"`.
 
 ### `UntrustedRegexp`
 
@@ -47643,6 +47721,17 @@ Attributes for value stream stage.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="vulnerabilityscannervendorinputname"></a>`name` | [`String!`](#string) | Name of the vendor/maintainer. |
+
+### `WhoEntityInput`
+
+Representation of who is provided access to. For eg: User/Role/MemberRole/Group.
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="whoentityinputid"></a>`id` | [`TypesSecretsManagementPermissionsWhoEntityTypeID!`](#typessecretsmanagementpermissionswhoentitytypeid) | ID of the entity. |
+| <a id="whoentityinputtype"></a>`type` | [`String!`](#string) | Type of the entity (User, MemberRole, Role, Group). |
 
 ### `WorkItemConvertTaskInput`
 
