@@ -12,30 +12,22 @@ module Types
 
         implements ::Types::WorkItems::WidgetInterface
 
-        field :id, Types::GlobalIDType,
-          null: true,
+        # TODO change the ID to CustomStatus model ID while implementing
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/498393
+        field :id, ::Types::GlobalIDType[::WorkItems::Widgets::CustomStatus],
+          null: false,
           experiment: { milestone: '17.8' },
-          description: 'ID of the custom status.'
+          description: 'ID of the Custom Status.'
 
         field :name, GraphQL::Types::String,
           null: true,
           experiment: { milestone: '17.8' },
-          description: 'Name of the custom status.'
+          description: 'Name of the Custom Status.'
 
         field :icon_name, GraphQL::Types::String,
           null: true,
           experiment: { milestone: '17.8' },
-          description: 'Icon name of the custom status.'
-
-        field :color, GraphQL::Types::String,
-          null: true,
-          experiment: { milestone: '17.10' },
-          description: 'Color of the custom status.'
-
-        field :position, GraphQL::Types::Int,
-          null: true,
-          experiment: { milestone: '17.10' },
-          description: 'Position of the custom status within its category.'
+          description: 'Icon name of the Custom Status.'
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

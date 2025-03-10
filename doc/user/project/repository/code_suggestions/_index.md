@@ -184,12 +184,6 @@ For more information, see the history.
 
 {{< /alert >}}
 
-{{< alert type="note" >}}
-
-GitLab recently refactored the Open Tabs internal logic for Duo Code Suggestions. Users who want to use Open Tabs must update their Editor Extensions version to 7.17.1 or later to restore functionality.
-
-{{< /alert >}}
-
 As well as using files from your repository, Code Suggestions can use the files
 open in tabs in your IDE as context.
 
@@ -310,9 +304,8 @@ This API connection securely transmits a context window from your IDE/editor to 
 
 ### Streaming
 
-Streaming of Code Generation responses is supported in JetBrains and Visual Studio, leading to
-perceived faster response times.
-Other supported IDEs will return the generated code in a single block.
+Streaming of Code Generation responses is supported in VS Code, leading to faster average response times.
+Other supported IDEs offer slower response times and will return the generated code in a single block.
 
 ### Direct and indirect connections
 

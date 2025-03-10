@@ -908,7 +908,7 @@ Prerequisites:
 
   The name of the attribute must contain the groups that a user belongs to.
   To tell GitLab where to find these groups, add a `groups_attribute:`
-  element to your SAML settings. This attribute is case-sensitive.
+  element to your SAML settings.
 
 ### Required groups
 
@@ -1087,12 +1087,9 @@ SAML can automatically identify a user as an
 [external user](../administration/external_users.md), based on the `external_groups`
 setting.
 
-{{< alert type="note" >}}
-
+**NOTE**:
 If the attribute specified in `groups_attribute` is incorrect or missing then the user will
 access as a standard user.
-
-{{< /alert >}}
 
 Example configuration:
 
@@ -1770,7 +1767,7 @@ list.
       sudo service gitlab restart
       ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -3406,7 +3403,7 @@ To implement signing:
       sudo service gitlab restart
       ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 

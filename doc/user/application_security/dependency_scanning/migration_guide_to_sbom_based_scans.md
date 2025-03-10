@@ -118,8 +118,6 @@ In the following sections, you'll find detailed instructions for each supported 
 - What specific files you need to provide
 - How to generate these files if they're not already part of your workflow
 
-Please share any feedback on the new Dependency Scanning analyzer in this [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/523458).
-
 ### Bundler
 
 **Previous behavior:** Dependency Scanning based on the Gemnasium analyzer supports Bundler projects using the `gemnasium-dependency_scanning` CI/CD job and its ability to extract the project dependencies by parsing the `Gemfile.lock` file (`gems.locked` alternate filename is also supported). The combination of supported versions of Bundler and the `Gemfile.lock` file are detailed in the [Dependency Scanning (Gemnasium-based) documentation](_index.md#obtaining-dependency-information-by-parsing-lockfiles).
@@ -470,6 +468,7 @@ Unless these are also used to configure other security analyzers (for example, `
 Remove the following CI/CD variables from your CI/CD configuration:
 
 - `ADDITIONAL_CA_CERT_BUNDLE`
+- `DS_EXCLUDED_ANALYZERS`
 - `DS_GRADLE_RESOLUTION_POLICY`
 - `DS_IMAGE_SUFFIX`
 - `DS_JAVA_VERSION`
@@ -497,7 +496,6 @@ Remove the following CI/CD variables from your CI/CD configuration:
 
 Keep the following CI/CD variables as they are applicable to the new Dependency Scanning analyzer:
 
-- `DS_EXCLUDED_ANALYZERS`*
 - `DS_EXCLUDED_PATHS`
 - `DS_INCLUDE_DEV_DEPENDENCIES`
 - `DS_MAX_DEPTH`
@@ -506,8 +504,6 @@ Keep the following CI/CD variables as they are applicable to the new Dependency 
 {{< alert type="note" >}}
 
 The `PIP_REQUIREMENTS_FILE` is replaced with `DS_PIPCOMPILE_REQUIREMENTS_FILE_NAME_PATTERN` in the new Dependency Scanning analyzer.
-
-The `DS_EXCLUDED_ANALYZERS` can now contain a new value `dependency-scanning` to prevent the new Dependency Scanning analyzer job from running.
 
 {{< /alert >}}
 

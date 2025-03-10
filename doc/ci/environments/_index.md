@@ -12,16 +12,13 @@ title: Environments
 
 {{< /details >}}
 
-A GitLab environment represents a specific deployment target for your application, like development, staging, or production. Use it to manage different configurations and deploy code during various stages of your software lifecycle.
+Environments connect GitLab to your infrastructure. An environment:
 
-With environments, you:
+- Can monitor and deploy to its target infrastructure.
+- Has its own variables.
+- Can be long-lived or ephemeral, depending on its use case.
 
-- Keep your deployment process consistent and repeatable
-- Track what code is deployed where
-- Roll back to previous versions when problems occur
-- Protect sensitive environments from unauthorized changes
-- Control deployment variables per environment to maintain security boundaries
-- Monitor environment health and get alerts if something goes wrong
+In addition, access to an environment can be controlled.
 
 ## View environments and deployments
 
@@ -44,11 +41,7 @@ There are a few ways to view a list of environments for a given project:
 
   ![Deployments list](img/deployments_list_v13_10.png)
 
-  Deployments show up in this list only after a deployment job has created them.
-
-- To view a list of all manual jobs in a deployment pipeline, select the **Run** ({{< icon name="play" >}}) dropdown list.
-
-  ![Viewing a manual job in a deployment pipeline](img/view_manual_jobs_v17_10.png)
+Deployments show up in this list only after a deployment job has created them.
 
 ### Environment URL
 
@@ -491,12 +484,6 @@ stop_review:
       when: manual
 ```
 
-{{< alert type="note" >}}
-
-When using this functionality together with merge trains, the `stop` job triggers only if [duplicate pipelines are avoided](../jobs/job_rules.md#avoid-duplicate-pipelines).
-
-{{< /alert >}}
-
 ### Stop an environment after a certain time period
 
 You can set an environment to stop automatically after a certain time period.
@@ -747,11 +734,7 @@ To delete an environment:
 
 ## Access an environment for preparation or verification purposes
 
-{{< history >}}
-
-- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
-
-{{< /history >}}
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
 
 You can define a job that accesses an environment for various purposes, such as verification or preparation. This
 effectively bypasses deployment creation, so that you can adjust your CD workflow more accurately.
@@ -1021,7 +1004,7 @@ deploy:
   environment: production/$ENVIRONMENT
 ```
 
-Because the `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
+Since `$ENVIRONMENT` variable does not exist in the pipeline, GitLab tries to
 create an environment with a name `production/`, which is invalid in
 [the environment name constraint](../yaml/_index.md#environmentname).
 
@@ -1046,7 +1029,7 @@ review:
 When you create a new merge request with a branch name `bug-fix!`,
 the `review` job tries to create an environment with `review/bug-fix!`.
 However, the `!` is an invalid character for environments, so the
-deployment job fails because it was about to run without an environment.
+deployment job fails since it was about to run without an environment.
 
 To fix this, use one of the following solutions:
 
