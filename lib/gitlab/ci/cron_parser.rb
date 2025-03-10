@@ -67,6 +67,12 @@ module Gitlab
         cron_line.match?(time)
       end
 
+      def frequency
+        return unless cron_line
+
+        cron_line.rough_frequency
+      end
+
       private
 
       def timezone_name(timezone)

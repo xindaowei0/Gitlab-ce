@@ -332,6 +332,36 @@ RSpec.describe Gitlab::Ci::CronParser, feature_category: :continuous_integration
     end
   end
 
+  describe '#frequency' do
+    it 'returns 60 seconds for every minute cron' do
+      parser = described_class.new('* * * * *')
+      expect(parser.frequency).to eq(60) # 1 minute = 60 seconds
+    end
+
+    it 'returns 3600 seconds for every hour cron' do
+      parser = described_class.new('0 * * * *')
+      expect(parser.frequency).to eq(3600) # 1 hour = 3600 seconds
+    end
+
+    it 'returns 86400 seconds for every day cron' do
+      parser = described_class.new('0 0 * * *')
+      expect(parser.frequency).to eq(86400) # 1 day = 86400 seconds
+    end
+
+    it 'returns 604800 seconds for every week cron' do
+      parser = described_class.new('0 0 * * 0')
+      expect(parser.frequency).to eq(604800) # 1 week = 604800 seconds
+    end
+
+    context 'with invalid cron' do
+      let(:parser) { described_class.new("a b c d e") }
+
+      it 'returns nil' do
+        expect(parser.frequency).to be_nil
+      end
+    end
+  end
+
   describe '.parse_natural', :aggregate_failures do
     let(:cron_line) { described_class.parse_natural_with_timestamp(time, { unit: 'day', duration: 1 }) }
     let(:time) { Time.parse('Mon, 30 Aug 2021 06:29:44.067132000 UTC +00:00') }

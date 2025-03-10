@@ -52959,6 +52959,9 @@ msgstr ""
 msgid "SecurityOrchestration|No linked groups"
 msgstr ""
 
+msgid "SecurityOrchestration|No policies found"
+msgstr ""
+
 msgid "SecurityOrchestration|No policies in the security policy project will be enforced until the invalid policies are fixed."
 msgstr ""
 
@@ -70159,6 +70162,12 @@ msgid "must be in same hierarchy as custom role's namespace"
 msgstr ""
 
 msgid "must be inside the fork network"
+msgstr ""
+
+msgid "must be less than one day for schedules that run daily"
+msgstr ""
+
+msgid "must be less than one week"
 msgstr ""
 
 msgid "must be less than the limit of %{tag_limit} tags"
