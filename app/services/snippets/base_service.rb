@@ -48,10 +48,10 @@ module Snippets
       snippet_error_response(snippet, 422)
     end
 
-    def snippet_error_response(snippet, http_status)
+    def snippet_error_response(snippet, reason)
       ServiceResponse.error(
         message: snippet.errors.full_messages.to_sentence,
-        http_status: http_status,
+        reason: reason,
         payload: { snippet: snippet }
       )
     end

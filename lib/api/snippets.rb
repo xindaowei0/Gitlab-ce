@@ -148,7 +148,7 @@ module API
           present snippet, with: Entities::PersonalSnippet, current_user: current_user
         else
           with_captcha_check_rest_api(spammable: snippet) do
-            render_api_error!({ error: service_response.message }, service_response.http_status)
+            render_api_error!({ error: service_response.message }, service_response.reason)
           end
         end
       end
@@ -195,7 +195,7 @@ module API
           present snippet, with: Entities::PersonalSnippet, current_user: current_user
         else
           with_captcha_check_rest_api(spammable: snippet) do
-            render_api_error!({ error: service_response.message }, service_response.http_status)
+            render_api_error!({ error: service_response.message }, service_response.reason)
           end
         end
       end
