@@ -25,6 +25,12 @@ RSpec.describe 'PipelineSchedulecreate', feature_category: :continuous_integrati
           refForDisplay
           active
           cronTimezone
+          inputs {
+            nodes {
+              name
+              value
+            }
+          }
           variables {
             nodes {
               key
@@ -49,7 +55,13 @@ RSpec.describe 'PipelineSchedulecreate', feature_category: :continuous_integrati
       active: true,
       variables: [
         { key: 'AAA', value: "AAA123", variableType: 'ENV_VAR' }
-      ]
+      ],
+      inputs: {
+        array_input: [1, 2],
+        boolean_input: true,
+        number_input: 666,
+        string_input: 'testing inputs'
+      }
     }
   end
 
@@ -66,7 +78,7 @@ RSpec.describe 'PipelineSchedulecreate', feature_category: :continuous_integrati
     end
 
     context 'when success' do
-      it do
+      it 'creates and returns a pipeline schedule' do
         post_graphql_mutation(mutation, current_user: current_user)
 
         expect(response).to have_gitlab_http_status(:success)
@@ -85,6 +97,13 @@ RSpec.describe 'PipelineSchedulecreate', feature_category: :continuous_integrati
         expect(mutation_response['pipelineSchedule']['owner']['id']).to eq(current_user.to_global_id.to_s)
 
         expect(mutation_response['errors']).to eq([])
+
+        inputs = mutation_response['pipelineSchedule']['inputs']['nodes']
+        inputs_names = inputs.pluck('name')
+        inputs_values = inputs.pluck('value')
+
+        expect(inputs_names).to contain_exactly('array_input', 'boolean_input', 'number_input', 'string_input')
+        expect(inputs_values).to contain_exactly([1, 2], true, 666, 'testing inputs')
       end
     end
 
