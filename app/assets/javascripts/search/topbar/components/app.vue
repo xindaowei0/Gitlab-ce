@@ -1,6 +1,5 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { InternalEvents } from '~/tracking';
@@ -44,7 +43,7 @@ export default {
     };
   },
   computed: {
-    ...mapState(['query', 'searchType', 'defaultBranchName', 'urlQuery', 'projectInitialJson']),
+    ...mapState(['query', 'searchType', 'defaultBranchName', 'urlQuery']),
     ...mapGetters(['currentScope']),
     search: {
       get() {
@@ -66,11 +65,7 @@ export default {
         : SYNTAX_OPTIONS_ADVANCED_DOCUMENT;
     },
     isDefaultBranch() {
-      return (
-        !this.query.repository_ref ||
-        this.query.repository_ref === this.defaultBranchName ||
-        isEmpty(this.projectInitialJson)
-      );
+      return !this.query.repository_ref || this.query.repository_ref === this.defaultBranchName;
     },
     isRegexButtonVisible() {
       return this.searchType === ZOEKT_SEARCH_TYPE && this.isDefaultBranch;

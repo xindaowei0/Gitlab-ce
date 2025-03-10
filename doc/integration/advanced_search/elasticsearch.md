@@ -271,8 +271,7 @@ use AWS OpenSearch Service with IAM credentials on your GitLab instance:
 
       {{< alert type="note" >}}
 
-      GitLab deployments that run directly on EC2 instances (not in containers)
-      don't have to enter access keys.
+      For GitLab deployments on EC2 instances, you do not have to enter access keys.
       Your GitLab instance obtains these keys automatically from the
       [AWS Instance Metadata Service (IMDS)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html).
 
@@ -1080,7 +1079,7 @@ due to large volumes of data being indexed:
 
    {{< alert type="note" >}}
 
-   This step is optional but may help significantly speed up large indexing operations.
+This step is optional but may help significantly speed up large indexing operations.
 
    {{< /alert >}}
 
@@ -1133,7 +1132,7 @@ due to large volumes of data being indexed:
 
    {{< alert type="note" >}}
 
-   Sometimes the project indexing jobs queued by `gitlab:elastic:index_projects`
+Sometimes the project indexing jobs queued by `gitlab:elastic:index_projects`
    can get interrupted. This may happen for many reasons, but it's always safe
    to run the indexing task again.
 

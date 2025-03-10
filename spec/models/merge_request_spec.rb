@@ -804,20 +804,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         expect(by_commit_sha).to be_empty
       end
     end
-
-    context 'when commit_sha_scope_logger is disabled' do
-      let(:sha) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-
-      before do
-        stub_feature_flags(commit_sha_scope_logger: false)
-      end
-
-      it 'does not log' do
-        expect(Gitlab::AppLogger).not_to receive(:info)
-
-        by_commit_sha
-      end
-    end
   end
 
   describe '.by_merged_commit_sha' do
@@ -951,20 +937,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
 
       it { is_expected.to eq([merge_request]) }
-    end
-
-    context 'when commit_sha_scope_logger is disabled' do
-      let(:sha) { 'b83d6e391c22777fca1ed3012fce84f633d7fed0' }
-
-      before do
-        stub_feature_flags(commit_sha_scope_logger: false)
-      end
-
-      it 'does not log' do
-        expect(Gitlab::AppLogger).not_to receive(:info)
-
-        subject
-      end
     end
   end
 
@@ -4259,6 +4231,17 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           expect(mr.has_ci_enabled?).to eq(true)
         end
       end
+
+      context 'when change_ci_enabled_hurestic is disabled and project does not have ci' do
+        before do
+          stub_feature_flags(change_ci_enabled_hurestic: false)
+          allow(mr.project).to receive(:has_ci?).and_return(false)
+        end
+
+        it 'returns true' do
+          expect(mr.has_ci_enabled?).to eq(true)
+        end
+      end
     end
 
     context 'when MR has_ci? is false' do
@@ -4277,6 +4260,32 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       context 'when pipeline has no creation request' do
         it 'returns false' do
           expect(mr.has_ci_enabled?).to eq(false)
+        end
+      end
+
+      context 'when change_ci_enabled_hurestic is disabled' do
+        before do
+          stub_feature_flags(change_ci_enabled_hurestic: false)
+        end
+
+        context 'when the project has ci enabled' do
+          before do
+            allow(mr.project).to receive(:has_ci?).and_return(true)
+          end
+
+          it 'returns true' do
+            expect(mr.has_ci_enabled?).to eq(true)
+          end
+        end
+
+        context 'when the project does not have ci enabled' do
+          before do
+            allow(mr.project).to receive(:has_ci?).and_return(false)
+          end
+
+          it 'returns false' do
+            expect(mr.has_ci_enabled?).to eq(false)
+          end
         end
       end
     end

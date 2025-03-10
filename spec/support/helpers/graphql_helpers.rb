@@ -893,7 +893,6 @@ module GraphqlHelpers
       allow(selection).to receive(:selection).and_return(selection)
       allow(selection).to receive(:selections).and_return(selection)
       allow(selection).to receive(:map).and_return(double(include?: true))
-      allow(selection).to receive_message_chain(:field, :type, :list?).and_return(false)
     end
   end
 

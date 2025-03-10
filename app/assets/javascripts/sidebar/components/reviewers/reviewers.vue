@@ -70,12 +70,13 @@ export default {
         <template v-if="editable">
           -
           <gl-button
-            class="gl-ml-2 !gl-text-inherit hover:!gl-text-link"
+            category="tertiary"
             variant="link"
+            class="gl-ml-2"
             data-testid="assign-yourself"
             @click="assignSelf"
           >
-            {{ __('assign yourself') }}
+            <span class="gl-text-subtle hover:gl-text-blue-800">{{ __('assign yourself') }}</span>
           </gl-button>
         </template>
       </span>
