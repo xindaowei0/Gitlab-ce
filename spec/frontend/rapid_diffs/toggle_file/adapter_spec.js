@@ -28,6 +28,7 @@ describe('Diff File Toggle Behavior', () => {
   function get(element) {
     const elements = {
       file: () => document.querySelector('diff-file'),
+      root: () => document.querySelector('diff-file >'),
       hide: () => get('file').querySelector('button[data-opened]'),
       show: () => get('file').querySelector('button[data-closed]'),
       body: () => get('file').querySelector('[data-file-body]'),
@@ -68,10 +69,12 @@ describe('Diff File Toggle Behavior', () => {
   it('collapses file', () => {
     get('file').trigger(COLLAPSE_FILE);
     expect(get('body').hidden).toEqual(true);
+    expect(get('file').diffElement.dataset.collapsed).toEqual('true');
   });
 
   it('expands file', () => {
     get('file').trigger(EXPAND_FILE);
     expect(get('body').hidden).toEqual(false);
+    expect(get('file').diffElement.dataset.collapsed).not.toEqual('true');
   });
 });
