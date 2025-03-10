@@ -11,7 +11,6 @@ import { OPTIONS } from '../constants';
 import NewProjectDestinationSelect from './project_destination_select.vue';
 import Breadcrumb from './form_breadcrumb.vue';
 import CommandLine from './command_line.vue';
-import ImportByUrlForm from './import_by_url_form.vue';
 
 export default {
   OPTIONS,
@@ -27,49 +26,79 @@ export default {
     NewProjectDestinationSelect,
     Breadcrumb,
     CommandLine,
-    ImportByUrlForm,
   },
   directives: {
     SafeHtml,
   },
-  inject: {
+  inject: ['userNamespaceId', 'canCreateProject'],
+  props: {
     rootPath: {
+      type: String,
+      required: false,
       default: '/',
     },
     projectsUrl: {
+      type: String,
+      required: false,
       default: null,
     },
-    userNamespaceId: {
+    parentGroupUrl: {
+      type: String,
+      required: false,
       default: null,
     },
-    isCiCdAvailable: {
+    parentGroupName: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    hasErrors: {
+      type: Boolean,
+      required: false,
       default: false,
     },
-    canCreateProject: {
+    isCiCdAvailable: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     canImportProjects: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     importSourcesEnabled: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     canSelectNamespace: {
+      type: Boolean,
+      required: false,
       default: false,
     },
     namespaceFullPath: {
+      type: String,
+      required: false,
       default: null,
     },
     namespaceId: {
+      type: String,
+      required: false,
       default: null,
     },
     trackLabel: {
+      type: String,
+      required: false,
       default: null,
     },
     userProjectLimit: {
-      default: 0,
+      type: Number,
+      required: true,
     },
     newProjectGuidelines: {
+      type: String,
+      required: false,
       default: null,
     },
   },
@@ -251,12 +280,8 @@ export default {
       v-if="currentStep === 2"
       :key="selectedProjectOption.key"
       :option="selectedProjectOption"
-      :namespace-id="selectedNamespace"
       data-testid="new-project-step2"
       @back="onBack"
-      @next="onNext"
     />
-
-    <import-by-url-form v-if="currentStep === 3" @back="onBack" />
   </div>
 </template>

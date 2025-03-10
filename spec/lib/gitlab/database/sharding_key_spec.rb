@@ -326,7 +326,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   end
 
   it 'does not allow invalid follow-up issue URLs', :aggregate_failures do
-    issue_url_regex = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/issues/\d+\z}
+    issue_url_regex = %r{\Ahttps://gitlab\.com/gitlab-org/gitlab/-/(?:issues|work_items)/\d+\z}
 
     entries_with_issue_link.each do |entry|
       if entry.sharding_key.present? || entry.desired_sharding_key.present?
@@ -335,8 +335,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
             "has a valid sharding key/desired sharding key."
       else
         expect(entry.sharding_key_issue_url).to match(issue_url_regex),
-          "Invalid `sharding_key_issue_url` url for #{entry.table_name}. Please use the following format: " \
-            "https://gitlab.com/gitlab-org/gitlab/-/issues/XXX"
+          "Invalid `sharding_key_issue_url` url for #{entry.table_name}. Please use the following formats: " \
+            "https://gitlab.com/gitlab-org/gitlab/-/issues/XXX or https://gitlab.com/gitlab-org/gitlab/-/work_items/XXX"
       end
     end
   end
