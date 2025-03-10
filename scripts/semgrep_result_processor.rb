@@ -3,6 +3,7 @@
 require 'json'
 require 'net/http'
 require 'uri'
+require 'digest'
 
 # rubocop:disable Layout/LineLength -- we need to construct the URLs
 
@@ -76,8 +77,13 @@ class SemgrepResultProcessor
     results = data["results"]
 
     results.each do |result|
-      # Remove version suffix from fingerprint
-      fingerprint = result["extra"]["fingerprint"].sub(/_\d+$/, '')
+      fingerprint = if result["extra"]["fingerprint"] == "requires login"
+                      generate_custom_fingerprint(result)
+                    else
+                      # Remove version suffix from fingerprint
+                      result["extra"]["fingerprint"].sub(/_\d+$/, '')
+                    end
+
       path = result["path"]
       check_id = result["check_id"]
       line = result["start"]["line"]
@@ -96,6 +102,17 @@ class SemgrepResultProcessor
     end
 
     fingerprint_message_dict
+  end
+
+  def generate_custom_fingerprint(result)
+    check_id = result["check_id"] || ""
+    path = result["path"] || ""
+    start_line = result["start"]["line"].to_s
+    start_col = result["start"]["col"].to_s
+
+    fingerprint_data = "#{check_id}:#{path}:#{start_line}:#{start_col}"
+
+    "custom-#{Digest::SHA256.hexdigest(fingerprint_data)[0..15]}"
   end
 
   def filter_duplicate_findings(fingerprint_messages)
