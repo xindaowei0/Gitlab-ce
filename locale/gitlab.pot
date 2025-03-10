@@ -17649,9 +17649,6 @@ msgstr ""
 msgid "Creating epic"
 msgstr ""
 
-msgid "Creation of member role is allowed only for root groups"
-msgstr ""
-
 msgid "Creator"
 msgstr ""
 
@@ -30014,6 +30011,12 @@ msgid "If this was a mistake you can %{leave_link_start}leave the %{source_type}
 msgstr ""
 
 msgid "If this was a mistake you can leave the %{source_type}."
+msgstr ""
+
+msgid "If this was a mistake, you can %{link_start}retain the project%{link_end} before this date."
+msgstr ""
+
+msgid "If this was a mistake, you can retain the project before this date: %{retention_url}"
 msgstr ""
 
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
@@ -64360,6 +64363,9 @@ msgstr ""
 msgid "View users statistics"
 msgstr ""
 
+msgid "View your project: %{project_url}"
+msgstr ""
+
 msgid "Viewed"
 msgstr ""
 
@@ -68299,6 +68305,9 @@ msgstr ""
 msgid "Your profile"
 msgstr ""
 
+msgid "Your project %{project_name} has been marked for deletion and will be removed in %{days_to_deletion}."
+msgstr ""
+
 msgid "Your projects"
 msgstr ""
 
@@ -68717,9 +68726,6 @@ msgstr ""
 msgid "cannot be changed to %{new_type} with these child item types."
 msgstr ""
 
-msgid "cannot be enabled"
-msgstr ""
-
 msgid "cannot be enabled because parent group does not allow it"
 msgstr ""
 
@@ -68733,6 +68739,9 @@ msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be linked to the epic. This epic already has maximum number of child issues & epics."
+msgstr ""
+
+msgid "cannot be set to user cap"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."
