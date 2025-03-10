@@ -1049,7 +1049,7 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
-msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
+msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -43752,6 +43752,9 @@ msgstr ""
 msgid "Please provide a name."
 msgstr ""
 
+msgid "Please provide a shared secret."
+msgstr ""
+
 msgid "Please provide a valid URL."
 msgstr ""
 
@@ -48861,7 +48864,7 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
-msgid "Reports|Report Type"
+msgid "Reports|Report type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
@@ -53921,10 +53924,10 @@ msgstr ""
 msgid "SecurityReports|Remove project from dashboard"
 msgstr ""
 
-msgid "SecurityReports|Report Type"
+msgid "SecurityReports|Report has expired"
 msgstr ""
 
-msgid "SecurityReports|Report has expired"
+msgid "SecurityReports|Report type"
 msgstr ""
 
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
@@ -56644,7 +56647,13 @@ msgstr ""
 msgid "StatusChecks|No changes were made to the status check."
 msgstr ""
 
+msgid "StatusChecks|Override HMAC Shared Secret"
+msgstr ""
+
 msgid "StatusChecks|Service name"
+msgstr ""
+
+msgid "StatusChecks|This would override currently saved HMAC Shared Secret"
 msgstr ""
 
 msgid "StatusChecks|Unable to create status check. Please try again."
