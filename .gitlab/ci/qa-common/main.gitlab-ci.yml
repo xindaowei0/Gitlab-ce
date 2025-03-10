@@ -6,7 +6,6 @@ workflow:
 
 include:
   - local: .gitlab/ci/version.yml
-  - local: .gitlab/ci/global.gitlab-ci.yml
   - component: "gitlab.com/gitlab-org/quality/pipeline-common/allure-report@9.11.1"
     inputs:
       job_name: "e2e-test-report"
@@ -48,12 +47,12 @@ stages:
 .qa-install:
   extends:
     - .ruby-image
-    - .qa-cache
   variables:
     BUNDLE_SUPPRESS_INSTALL_USING_MESSAGES: "true"
     BUNDLE_SILENCE_ROOT_WARNING: "true"
     BUNDLE_WITHOUT: development
   before_script:
+    - echo "SUITE_RAN=true" > $QA_SUITE_STATUS_ENV_FILE
     - cd qa && bundle install
 
 .docker-in-docker:
@@ -71,7 +70,7 @@ stages:
     QA_CAN_TEST_PRAEFECT: "false"
     QA_INTERCEPT_REQUESTS: "true"
     QA_ARTIFACTS_DIR: $CI_PROJECT_DIR
-    QA_SUITE_STATUS_ENV_FILE: "${CI_PROJECT_DIR}/suite_status.env"
+    QA_SUITE_STATUS_ENV_FILE: $CI_PROJECT_DIR/suite_status.env
     QA_ALLOW_LOCAL_REQUESTS: "true"
     GITLAB_LICENSE_MODE: test
     GITLAB_QA_ADMIN_ACCESS_TOKEN: $QA_ADMIN_ACCESS_TOKEN
@@ -92,7 +91,6 @@ stages:
   script:
     - source $CI_PROJECT_DIR/scripts/utils.sh
     - source $CI_PROJECT_DIR/scripts/rspec_helpers.sh
-    - echo "SUITE_RAN=true" > "${QA_SUITE_STATUS_ENV_FILE}"
     - run_e2e_specs "${QA_GITLAB_URL}" "${QA_TESTS}" "${QA_RSPEC_TAGS}"
 
 .upload-test-runtime-data:

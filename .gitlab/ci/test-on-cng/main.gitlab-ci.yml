@@ -1,6 +1,7 @@
 # This pipeline runs E2E tests against CNG build which is deployed via helm chart on a job local kind kubernetes cluster
 
 include:
+  - local: .gitlab/ci/global.gitlab-ci.yml
   - local: .gitlab/ci/cng/main.gitlab-ci.yml
   - local: .gitlab/ci/qa-common/main.gitlab-ci.yml
   - local: .gitlab/ci/qa-common/variables.gitlab-ci.yml
@@ -9,6 +10,9 @@ include:
 workflow:
   rules:
     - when: always
+
+.mr-code-patterns: &mr-code-patterns
+  if: $MR_CODE_PATTERNS == "true"
 
 .default-branch: &default-branch
   if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
@@ -43,7 +47,7 @@ workflow:
     KUBECONFIG: /root/.kube/config
     BUNDLE_WITHOUT: development
     RSPEC_LAST_RUN_RESULTS_FILE: "$CI_PROJECT_DIR/qa/tmp/examples.txt"
-    ORCHESTRATOR_FORCE_COLOR: "true"
+    CNG_FORCE_COLOR: "true"
     DEPLOYMENT_TYPE: kind
     QA_DOCKER_NETWORK: host
     QA_RUN_IN_PARALLEL: "true"
@@ -138,7 +142,7 @@ cng-qa-min-redis-version:
       export EXTRA_DEPLOY_VALUES="--set redis.image.tag=${redis_version%.*}"
     - !reference [.cng-test, before_script]
   rules:
-    - !reference [.rules:test:mr-code-patterns, rules]  # run validation for minimal supported redis version only on application code changes
+    - *mr-code-patterns  # run validation for minimal supported redis version only on application code changes
     - *default-branch
 
 # ==========================================

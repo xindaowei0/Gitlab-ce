@@ -17649,6 +17649,9 @@ msgstr ""
 msgid "Creating epic"
 msgstr ""
 
+msgid "Creation of member role is allowed only for root groups"
+msgstr ""
+
 msgid "Creator"
 msgstr ""
 
@@ -22650,6 +22653,12 @@ msgstr ""
 msgid "Enable Spam Check via external API endpoint"
 msgstr ""
 
+msgid "Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE and Workspaces."
+msgstr ""
+
+msgid "Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE."
+msgstr ""
+
 msgid "Enable What's new: All tiers"
 msgstr ""
 
@@ -24424,6 +24433,18 @@ msgid "Export this project with all its related data in order to move it to a ne
 msgstr ""
 
 msgid "Exported requirements"
+msgstr ""
+
+msgid "ExtensionMarketplace|An unknown error occurred. Please try again."
+msgstr ""
+
+msgid "ExtensionMarketplace|Extension marketplace settings updated."
+msgstr ""
+
+msgid "ExtensionMarketplace|Failed to update extension marketplace settings."
+msgstr ""
+
+msgid "ExtensionMarketplace|Failed to update extension marketplace settings. %{message}"
 msgstr ""
 
 msgid "External URL"
@@ -41119,6 +41140,15 @@ msgstr ""
 msgid "PQL|Thank you for reaching out! Our sales team will get back to you soon."
 msgstr ""
 
+msgid "Package Registry"
+msgstr ""
+
+msgid "Package Registry: authenticated API requests"
+msgstr ""
+
+msgid "Package Registry: unauthenticated API requests"
+msgstr ""
+
 msgid "Package already exists"
 msgstr ""
 
@@ -41140,19 +41170,10 @@ msgstr ""
 msgid "Package recipe already exists"
 msgstr ""
 
-msgid "Package registry"
-msgstr ""
-
 msgid "Package registry rate limits"
 msgstr ""
 
 msgid "Package registry types for which metadata is stored, required for License Compliance for CycloneDX files."
-msgstr ""
-
-msgid "Package registry: authenticated API requests"
-msgstr ""
-
-msgid "Package registry: unauthenticated API requests"
 msgstr ""
 
 msgid "Package type"
@@ -41589,10 +41610,10 @@ msgstr ""
 msgid "PackageRegistry|Published to %{projectName}, %{date}"
 msgstr ""
 
-msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
+msgid "PackageRegistry|Published to the %{project} Package Registry %{datetime}"
 msgstr ""
 
-msgid "PackageRegistry|Published to the %{project} package registry %{datetime}"
+msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
 msgstr ""
 
 msgid "PackageRegistry|PyPI"
@@ -43270,9 +43291,6 @@ msgid "Pipelines|Use a template based on your project's language or framework to
 msgstr ""
 
 msgid "Pipelines|Use template"
-msgstr ""
-
-msgid "Pipelines|Using %{codeStart}inputs%{codeEnd} to control pipeline behavior offers improved security and flexibility. Consider updating your pipelines to use %{codeStart}inputs%{codeEnd} instead."
 msgstr ""
 
 msgid "Pipelines|Validate"
@@ -45413,33 +45431,6 @@ msgstr ""
 msgid "ProjectFileTree|Show more"
 msgstr ""
 
-msgid "ProjectImport|Bitbucket Cloud"
-msgstr ""
-
-msgid "ProjectImport|Bitbucket Server"
-msgstr ""
-
-msgid "ProjectImport|FogBugz"
-msgstr ""
-
-msgid "ProjectImport|GitHub"
-msgstr ""
-
-msgid "ProjectImport|GitLab"
-msgstr ""
-
-msgid "ProjectImport|Gitea"
-msgstr ""
-
-msgid "ProjectImport|Import repository by URL"
-msgstr ""
-
-msgid "ProjectImport|Manifest file"
-msgstr ""
-
-msgid "ProjectImport|Project URL"
-msgstr ""
-
 msgid "ProjectList|Starred"
 msgstr ""
 
@@ -45845,7 +45836,7 @@ msgstr ""
 msgid "ProjectSettings|Allow"
 msgstr ""
 
-msgid "ProjectSettings|Allow anyone to pull from package registry"
+msgid "ProjectSettings|Allow anyone to pull from Package Registry"
 msgstr ""
 
 msgid "ProjectSettings|Allow skipping the merge train"
@@ -46664,9 +46655,6 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
-msgstr ""
-
-msgid "ProjectsNew|Import project from"
 msgstr ""
 
 msgid "ProjectsNew|Import projects from FogBugz"
@@ -52956,9 +52944,6 @@ msgstr ""
 msgid "SecurityOrchestration|No linked groups"
 msgstr ""
 
-msgid "SecurityOrchestration|No policies found"
-msgstr ""
-
 msgid "SecurityOrchestration|No policies in the security policy project will be enforced until the invalid policies are fixed."
 msgstr ""
 
@@ -59049,7 +59034,7 @@ msgstr ""
 msgid "There are running deployments on the environment. Please retry later."
 msgstr ""
 
-msgid "There are several file size limits in place for the package registry."
+msgid "There are several file size limits in place for the Package Registry."
 msgstr ""
 
 msgid "There are several rate limits in place to protect the system."
@@ -63864,6 +63849,9 @@ msgid "Using HTML script"
 msgstr ""
 
 msgid "Using required encryption strategy when encrypted field is missing!"
+msgstr ""
+
+msgid "VS Code Extension Marketplace"
 msgstr ""
 
 msgid "Validate"
@@ -68714,6 +68702,9 @@ msgstr ""
 msgid "cannot be changed to %{new_type} with these child item types."
 msgstr ""
 
+msgid "cannot be enabled"
+msgstr ""
+
 msgid "cannot be enabled because parent group does not allow it"
 msgstr ""
 
@@ -68727,9 +68718,6 @@ msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be linked to the epic. This epic already has maximum number of child issues & epics."
-msgstr ""
-
-msgid "cannot be set to user cap"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."

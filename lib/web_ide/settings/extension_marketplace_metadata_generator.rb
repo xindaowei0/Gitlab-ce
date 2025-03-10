@@ -48,6 +48,10 @@ module WebIde
         return metadata_disabled(:no_flag) if flag_enabled.nil?
         return metadata_disabled(:instance_disabled) unless flag_enabled
 
+        if Feature.enabled?(:vscode_extension_marketplace_settings) 
+          return metadata_disabled(:instance_disabled) unless Gitlab::CurrentSettings.vscode_extensions_marketplace&.fetch("enabled", false)
+        end
+
         build_metadata_for_user(user)
       end
 
