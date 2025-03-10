@@ -26054,6 +26054,9 @@ msgstr ""
 msgid "Geo|Errors:"
 msgstr ""
 
+msgid "Geo|Expand for available filters"
+msgstr ""
+
 msgid "Geo|External URL"
 msgstr ""
 
@@ -26067,6 +26070,9 @@ msgid "Geo|Filter Geo sites"
 msgstr ""
 
 msgid "Geo|Filter by name"
+msgstr ""
+
+msgid "Geo|Geo Replication - %{node_name}"
 msgstr ""
 
 msgid "Geo|Geo Settings"
@@ -26219,6 +26225,9 @@ msgstr ""
 msgid "Geo|Replication slots"
 msgstr ""
 
+msgid "Geo|Replication status"
+msgstr ""
+
 msgid "Geo|Replication summary"
 msgstr ""
 
@@ -26250,6 +26259,9 @@ msgid "Geo|Secondary site"
 msgstr ""
 
 msgid "Geo|Select groups to replicate"
+msgstr ""
+
+msgid "Geo|Select replicable type"
 msgstr ""
 
 msgid "Geo|Select shards to replicate"
