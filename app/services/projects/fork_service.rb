@@ -109,18 +109,26 @@ module Projects
     end
 
     def fork_network
-      @fork_network ||= @project.fork_network || @project.build_root_of_fork_network
+      @fork_network ||= @project.fork_network || build_fork_network
+    end
+
+    def build_fork_network
+      @project.build_root_of_fork_network.tap do |fork_network|
+        fork_network.organization = @project.organization
+      end
     end
 
     def build_fork_network_member(fork_to_project)
-      if allowed_fork?
-        fork_to_project.build_fork_network_member(
-          forked_from_project: @project,
-          fork_network: fork_network
-        )
-      else
-        fork_to_project.errors.add(:forked_from_project_id, 'is forbidden')
+      return fork_to_project.errors.add(:forked_from_project_id, 'is forbidden') unless allowed_fork?
+
+      if fork_network.organization_id != fork_to_project.organization_id
+        return ServiceResponse.error(message: _('Target project must belong to source project organization'), reason: :fork_organization_mismatch)
       end
+
+      fork_to_project.build_fork_network_member(
+        forked_from_project: @project,
+        fork_network: fork_network
+      )
     end
 
     def link_fork_network(fork_to_project)
