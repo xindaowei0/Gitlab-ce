@@ -7,11 +7,14 @@ RSpec.describe Gitlab::GitRefValidator do
 
   describe '.validate' do
     it { expect(described_class.validate('feature/new')).to be true }
-    it { expect(described_class.validate('implement_@all')).to be true }
+    it { expect(described_class.validate('implement_@all')).to be false }
     it { expect(described_class.validate('my_new_feature')).to be true }
     it { expect(described_class.validate('my-branch')).to be true }
     it { expect(described_class.validate('#1')).to be true }
     it { expect(described_class.validate('feature/refs/heads/foo')).to be true }
+    it { expect(described_class.validate('master{yesterday')).to be true }
+    it { expect(described_class.validate('master}yesterday')).to be true }
+    it { expect(described_class.validate('master{yesterday}')).to be true }
     it { expect(described_class.validate('feature/~new/')).to be false }
     it { expect(described_class.validate('feature/^new/')).to be false }
     it { expect(described_class.validate('feature/:new/')).to be false }
@@ -38,6 +41,10 @@ RSpec.describe Gitlab::GitRefValidator do
     it { expect(described_class.validate("")).to be false }
     it { expect(described_class.validate(nil)).to be false }
     it { expect(described_class.validate('HEAD')).to be false }
+    it { expect(described_class.validate('HEAD/')).to be false }
+    it { expect(described_class.validate('/')).to be false }
+    it { expect(described_class.validate('//')).to be false }
+    it { expect(described_class.validate('sub.lock/webmatrix')).to be false }
 
     context 'when skip_head_ref_check is true' do
       it { expect(described_class.validate('HEAD', skip_head_ref_check: true)).to be true }
@@ -47,7 +54,7 @@ RSpec.describe Gitlab::GitRefValidator do
   describe '.validate_merge_request_branch' do
     it { expect(described_class.validate_merge_request_branch('HEAD')).to be true }
     it { expect(described_class.validate_merge_request_branch('feature/new')).to be true }
-    it { expect(described_class.validate_merge_request_branch('implement_@all')).to be true }
+    it { expect(described_class.validate_merge_request_branch('implement_@all')).to be false }
     it { expect(described_class.validate_merge_request_branch('my_new_feature')).to be true }
     it { expect(described_class.validate_merge_request_branch('my-branch')).to be true }
     it { expect(described_class.validate_merge_request_branch('#1')).to be true }
