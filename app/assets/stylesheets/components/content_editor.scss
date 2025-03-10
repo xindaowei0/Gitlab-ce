@@ -342,8 +342,7 @@
   min-width: 1rem !important;
 
   &.active {
-    border-color: var(--gl-feedback-info-text-color) !important;
-    background-color: var(--gl-feedback-info-background-color) !important;
+    border-color: $blue-500 !important;
     border-width: 2px;
   }
 

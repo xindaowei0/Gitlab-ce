@@ -24,15 +24,13 @@ module Mutations
 
         argument :identity, GraphQL::Types::String, required: false,
           experiment: { milestone: '17.10' },
-          description: 'Identity credential used to authenticate with Docker Hub when pulling images. ' \
-            'Can be a username (for password or PAT) or organization name (for OAT). ' \
-            'Ignored if `dependency_proxy_containers_docker_hub_credentials` is disabled.'
+          description: 'Identity credential used to authenticate with Docker Hub when pulling images.' \
+            'Can be a username (for password or PAT) or organization name (for OAT).'
 
         argument :secret, GraphQL::Types::String, required: false,
           experiment: { milestone: '17.10' },
-          description: 'Secret credential used to authenticate with Docker Hub when pulling images. ' \
-            'Can be a password, Personal Access Token (PAT), or Organization Access Token (OAT). ' \
-            'Ignored if `dependency_proxy_containers_docker_hub_credentials` is disabled.'
+          description: 'Secret credential used to authenticate with Docker Hub when pulling images.' \
+            'Can be a password, Personal Access Token (PAT), or Organization Access Token (OAT).'
 
         field :dependency_proxy_setting,
           Types::DependencyProxy::GroupSettingType,
@@ -41,11 +39,6 @@ module Mutations
 
         def resolve(group_path:, **args)
           group = authorized_find!(group_path: group_path)
-
-          unless Feature.enabled?(:dependency_proxy_containers_docker_hub_credentials, group)
-            args.delete(:identity)
-            args.delete(:secret)
-          end
 
           result = ::DependencyProxy::GroupSettings::UpdateService
             .new(container: group, current_user: current_user, params: args)
