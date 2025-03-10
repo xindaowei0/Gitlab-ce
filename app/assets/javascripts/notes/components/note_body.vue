@@ -107,6 +107,22 @@ export default {
 
       return escape(suggestion);
     },
+    isDuoFirstReviewComment() {
+      // Must be a Duo bot comment of type DiffNote
+      if (this.note.author.user_type !== 'duo_code_review_bot' || this.note.type !== 'DiffNote') {
+        return false;
+      }
+      // Get the discussion
+      const discussion = this.getDiscussion(this.note.discussion_id);
+      // If can't get discussion or this is not the first note, don't show feedback
+      return discussion?.notes?.length > 0 && discussion.notes[0].id === this.note.id;
+    },
+    defaultAwardsList() {
+      return this.isDuoFirstReviewComment ? ['thumbsup', 'thumbsdown'] : [];
+    },
+    duoFeedbackText() {
+      return `${__('Rate this response')} • <code>@GitLabDuo</code> ${__('in reply for more questions')}`;
+    },
   },
   watch: {
     note: {
@@ -226,13 +242,19 @@ export default {
       :action-text="__('Edited')"
       class="note_edited_ago"
     />
+    <div
+      v-if="isDuoFirstReviewComment"
+      v-safe-html:[$options.safeHtmlConfig]="duoFeedbackText"
+      class="gl-text-md gl-mt-4 gl-text-gray-500"
+    ></div>
     <note-awards-list
-      v-if="note.award_emoji && note.award_emoji.length"
+      v-if="isDuoFirstReviewComment || (note.award_emoji && note.award_emoji.length)"
       :note-id="note.id"
       :note-author-id="note.author.id"
       :awards="note.award_emoji"
       :toggle-award-path="note.toggle_award_path"
       :can-award-emoji="note.current_user.can_award_emoji"
+      :default-awards="defaultAwardsList"
     />
     <note-attachment v-if="note.attachment" :attachment="note.attachment" />
   </div>
