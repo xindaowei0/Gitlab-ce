@@ -364,11 +364,11 @@
 }
 
 .diff-file-row.is-active {
-  @apply gl-bg-strong;
+  background-color: var(--gray-50, $gray-50);
 }
 
 .diff-file-row.is-loading {
-  @apply gl-text-disabled;
+  color: var(--gl-text-color-disabled);
 }
 
 .mr-info-list {

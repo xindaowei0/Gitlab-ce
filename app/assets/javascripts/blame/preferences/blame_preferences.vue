@@ -49,9 +49,7 @@ export default {
     class="gl-m-3"
   >
     <template v-if="!hasRevsFile">
-      <div class="gl-m-3">
-        <gl-disclosure-dropdown-item>{{ $options.i18n.learnToIgnore }}</gl-disclosure-dropdown-item>
-      </div>
+      <gl-disclosure-dropdown-item>{{ $options.i18n.learnToIgnore }}</gl-disclosure-dropdown-item>
     </template>
 
     <template v-else>

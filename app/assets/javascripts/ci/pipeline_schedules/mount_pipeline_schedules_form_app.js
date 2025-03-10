@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import PipelineSchedulesForm from './components/pipeline_schedules_form.vue';
 
 Vue.use(VueApollo);
@@ -18,16 +17,14 @@ export default (selector, editing = false) => {
   }
 
   const {
-    canViewPipelineEditor,
-    dailyLimit,
-    defaultBranch,
     fullPath,
-    pipelineEditorPath,
-    projectId,
-    schedulesPath,
-    settingsLink,
-    userRole,
+    dailyLimit,
     timezoneData,
+    projectId,
+    defaultBranch,
+    settingsLink,
+    schedulesPath,
+    userRole,
   } = containerEl.dataset;
 
   return new Vue({
@@ -35,14 +32,12 @@ export default (selector, editing = false) => {
     name: 'PipelineSchedulesFormRoot',
     apolloProvider,
     provide: {
-      canViewPipelineEditor: parseBoolean(canViewPipelineEditor),
-      dailyLimit: dailyLimit ?? '',
-      defaultBranch,
       fullPath,
-      pipelineEditorPath,
       projectId,
-      schedulesPath,
+      defaultBranch,
+      dailyLimit: dailyLimit ?? '',
       settingsLink,
+      schedulesPath,
       userRole,
     },
     render(createElement) {

@@ -40,14 +40,20 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin(), PipelineVariablesPermissionsMixin],
-  inject: [
-    'canViewPipelineEditor',
-    'pipelineEditorPath',
-    'pipelinesPath',
-    'projectPath',
-    'userRole',
-  ],
+  inject: ['projectPath', 'userRole'],
   props: {
+    pipelinesPath: {
+      type: String,
+      required: true,
+    },
+    pipelinesEditorPath: {
+      type: String,
+      required: true,
+    },
+    canViewPipelineEditor: {
+      type: Boolean,
+      required: true,
+    },
     defaultBranch: {
       type: String,
       required: true,
@@ -205,7 +211,7 @@ export default {
         data-testid="ci-cd-pipeline-configuration"
         variant="confirm"
         :aria-label="$options.i18n.configButtonTitle"
-        :href="pipelineEditorPath"
+        :href="pipelinesEditorPath"
       >
         {{ $options.i18n.configButtonTitle }}
       </gl-button>
@@ -239,15 +245,10 @@ export default {
       </details>
     </gl-alert>
     <div class="gl-flex gl-flex-col gl-gap-5">
-      <gl-form-group
-        id="pipeline-ref-label"
-        :label="s__('Pipeline|Run for branch name or tag')"
-        class="gl-mb-0"
-      >
+      <gl-form-group :label="s__('Pipeline|Run for branch name or tag')" class="gl-mb-0">
         <refs-dropdown
           v-model="refValue"
           :project-id="projectId"
-          toggle-aria-labelled-by="pipeline-ref-label"
           @loadingError="onRefsLoadingError"
         />
       </gl-form-group>
