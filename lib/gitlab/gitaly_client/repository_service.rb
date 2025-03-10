@@ -138,7 +138,7 @@ module Gitlab
         )
 
         gitaly_client_call(
-          @storage,
+          source_repository.storage, # fork must be created on the same storage as the source repository
           :repository_service,
           :create_fork,
           request,

@@ -36,7 +36,7 @@ type archive struct {
 type archiveParams struct {
 	ArchivePath       string
 	ArchivePrefix     string
-	CommitID          string
+	CommitId          string
 	GitalyServer      api.GitalyServer
 	GitalyRepository  gitalypb.Repository
 	DisableCache      bool
@@ -46,7 +46,6 @@ type archiveParams struct {
 }
 
 var (
-	// SendArchive sends a Git archive to the client, retrieving from the local disk cache if available.
 	SendArchive     = newArchive("git-archive:")
 	gitArchiveCache = promauto.NewCounterVec(
 		prometheus.CounterOpts{
@@ -88,12 +87,7 @@ func (a *archive) Inject(w http.ResponseWriter, r *http.Request, sendData string
 
 		cachedArchive, err := os.Open(params.ArchivePath)
 		if err == nil {
-			defer func() {
-				err = cachedArchive.Close()
-				if err != nil {
-					log.WithError(err).Error("SendArchive: failed to close cached archive")
-				}
-			}()
+			defer cachedArchive.Close()
 			gitArchiveCache.WithLabelValues("hit").Inc()
 			setArchiveHeaders(w, format, archiveFilename)
 			// Even if somebody deleted the cachedArchive from disk since we opened
@@ -119,15 +113,8 @@ func (a *archive) Inject(w http.ResponseWriter, r *http.Request, sendData string
 			fail.Request(w, r, fmt.Errorf("SendArchive: create tempfile: %v", err))
 			return
 		}
-		defer func() {
-			// Ignore error, this may have already been closed with finalizeCachedArchive
-			_ = tempFile.Close()
-
-			err = os.Remove(tempFile.Name())
-			if err != nil {
-				log.WithError(err).Error("SendArchive: failed to remove tempfile")
-			}
-		}()
+		defer tempFile.Close()
+		defer os.Remove(tempFile.Name())
 	}
 
 	var archiveReader io.Reader
@@ -188,7 +175,7 @@ func handleArchiveWithGitaly(r *http.Request, params *archiveParams, format gita
 	} else {
 		request = &gitalypb.GetArchiveRequest{
 			Repository: &params.GitalyRepository,
-			CommitId:   params.CommitID,
+			CommitId:   params.CommitId,
 			Prefix:     params.ArchivePrefix,
 			Format:     format,
 		}

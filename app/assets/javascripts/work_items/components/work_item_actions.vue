@@ -103,8 +103,7 @@ export default {
     },
     projectId: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     canUpdate: {
       type: Boolean,
@@ -358,7 +357,11 @@ export default {
       return WORK_ITEM_TYPE_VALUE_MAP[this.workItemType];
     },
     showMoveButton() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE && this.canMove;
+      return (
+        this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE &&
+        this.canMove &&
+        this.glFeatures.workItemsAlpha
+      );
     },
   },
   methods: {
@@ -686,7 +689,6 @@ export default {
       @error="$emit('error', $event)"
     />
     <move-work-item-modal
-      v-if="projectId"
       :visible="isMoveWorkItemModalVisible"
       :work-item-id="workItemId"
       :work-item-iid="workItemIid"

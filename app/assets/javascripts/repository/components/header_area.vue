@@ -1,5 +1,6 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { computed } from 'vue';
 import { __ } from '~/locale';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -90,7 +91,7 @@ export default {
   ],
   provide() {
     return {
-      currentRef: this.currentRef,
+      currentRef: computed(() => this.currentRef ?? this.blobInfo.ref),
     };
   },
   props: {

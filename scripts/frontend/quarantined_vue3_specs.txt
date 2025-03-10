@@ -7,6 +7,7 @@ ee/spec/frontend/ai/settings/components/duo_experiment_beta_features_form_spec.j
 ee/spec/frontend/analytics/analytics_dashboards/components/analytics_dashboards_breadcrumbs_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/analytics_data_explorer_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/list/feature_list_item_spec.js
+ee/spec/frontend/analytics/cycle_analytics/components/value_stream_aggregation_status_spec.js
 ee/spec/frontend/analytics/cycle_analytics/vsa_settings/components/value_stream_form_content_spec.js
 ee/spec/frontend/analytics/dashboards/ai_impact/components/metric_table_spec.js
 ee/spec/frontend/analytics/devops_reports/devops_adoption/components/devops_adoption_app_spec.js
@@ -124,8 +125,13 @@ spec/frontend/clusters/components/new_cluster_spec.js
 spec/frontend/clusters/components/remove_cluster_confirmation_spec.js
 spec/frontend/clusters_list/components/delete_agent_button_spec.js
 spec/frontend/content_editor/components/bubble_menus/media_bubble_menu_spec.js
+spec/frontend/content_editor/components/toolbar_button_spec.js
 spec/frontend/content_editor/components/wrappers/code_block_spec.js
+spec/frontend/content_editor/components/wrappers/html_comment_spec.js
+spec/frontend/content_editor/components/wrappers/image_spec.js
 spec/frontend/content_editor/components/wrappers/paragraph_spec.js
+spec/frontend/content_editor/components/wrappers/playable_spec.js
+spec/frontend/content_editor/components/wrappers/table_cell_base_spec.js
 spec/frontend/custom_emoji/components/list_spec.js
 spec/frontend/design_management/components/design_notes/design_reply_form_spec.js
 spec/frontend/design_management/components/design_overlay_spec.js
@@ -141,8 +147,10 @@ spec/frontend/feature_flags/components/strategies/percent_rollout_spec.js
 spec/frontend/feature_flags/components/strategy_spec.js
 spec/frontend/gitlab_version_check/index_spec.js
 spec/frontend/glql/components/common/facade_spec.js
+spec/frontend/glql/components/presenters/link_spec.js
 spec/frontend/glql/components/presenters/list_spec.js
 spec/frontend/glql/components/presenters/table_spec.js
+spec/frontend/glql/components/presenters/text_spec.js
 spec/frontend/glql/core/presenter_spec.js
 spec/frontend/groups/components/transfer_group_form_spec.js
 spec/frontend/helpers/init_simple_app_helper_spec.js
@@ -216,6 +224,7 @@ spec/frontend/sidebar/components/milestone/milestone_dropdown_spec.js
 spec/frontend/sidebar/components/subscriptions/subscriptions_dropdown_spec.js
 spec/frontend/sidebar/components/todo_toggle/sidebar_todo_widget_spec.js
 spec/frontend/snippets/components/snippet_description_edit_spec.js
+spec/frontend/super_sidebar/components/nav_item_router_link_spec.js
 spec/frontend/super_sidebar/components/organization_switcher_spec.js
 spec/frontend/super_sidebar/components/sidebar_portal_spec.js
 spec/frontend/super_sidebar/components/user_menu_spec.js
@@ -246,4 +255,5 @@ spec/frontend/vue_shared/directives/tooltip_on_truncate_spec.js
 spec/frontend/vue_shared/directives/track_event_spec.js
 spec/frontend/vue_shared/issuable/sidebar/components/issuable_sidebar_root_spec.js
 spec/frontend/webhooks/components/push_events_spec.js
+spec/frontend/work_items/components/work_item_assignees_spec.js
 spec/frontend/work_items/components/work_item_description_rendered_spec.js

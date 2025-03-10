@@ -322,6 +322,9 @@ class User < ApplicationRecord
   has_many :achievements, through: :user_achievements, class_name: 'Achievements::Achievement', inverse_of: :users
   has_many :vscode_settings, class_name: 'VsCode::Settings::VsCodeSetting', inverse_of: :user
 
+  has_many :requested_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'requested_by_id'
+  has_many :reviewed_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'reviewed_by_id'
+
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
   #
@@ -611,7 +614,7 @@ class User < ApplicationRecord
       user.class.temporary_ignore_cross_database_tables(
         %w[projects], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424278'
       ) do
-        user.starred_projects.where('star_count > 0').update_counters(star_count: -1)
+        user.starred_projects.update_counters(star_count: -1)
       end
     end
   end
@@ -2907,15 +2910,7 @@ class User < ApplicationRecord
   end
 
   def prefix_for_feed_token
-    self.class.prefix_for_feed_token
-  end
-
-  def self.prefix_for_feed_token
-    return FEED_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
-
-    # Manually remove gl - we'll add this from the configuration.
-    # Once the feature flag has been removed, we can change FEED_TOKEN_PREFIX to `ft-`
-    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(FEED_TOKEN_PREFIX.delete_prefix('gl'))
+    FEED_TOKEN_PREFIX
   end
 
   # method overridden in EE
