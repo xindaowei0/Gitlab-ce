@@ -1,21 +1,14 @@
-import {
-  GlAlert,
-  GlAvatar,
-  GlAvatarLink,
-  GlEmptyState,
-  GlKeysetPagination,
-  GlLink,
-  GlTableLite,
-} from '@gitlab/ui';
+import { GlAlert, GlEmptyState } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import MlExperimentsIndexApp from '~/ml/experiment_tracking/routes/experiments/index';
 import ModelExperimentsHeader from '~/ml/experiment_tracking/components/model_experiments_header.vue';
+import ExperimentsTable from '~/ml/experiment_tracking/components/experiments_table.vue';
+import SearchableTable from '~/ml/model_registry/components/searchable_table.vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { MLFLOW_USAGE_MODAL_ID } from '~/ml/experiment_tracking/routes/experiments/index/constants';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import getExperimentsQuery from '~/ml/experiment_tracking/graphql/queries/get_experiments.query.graphql';
@@ -55,16 +48,9 @@ describe('MlExperimentsIndex', () => {
     jest.spyOn(Sentry, 'captureException').mockImplementation();
   });
 
-  const findPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
-  const findTable = () => wrapper.findComponent(GlTableLite);
-  const findTableHeaders = () => findTable().findAll('th');
-  const findTableRows = () => findTable().findAll('tbody > tr');
-  const findNthTableRow = (idx) => findTableRows().at(idx);
-  const findColumnInRow = (row, col) => findNthTableRow(row).findAll('td').at(col);
-  const hrefInRowAndColumn = (row, col) =>
-    findColumnInRow(row, col).findComponent(GlLink).attributes().href;
+  const findSearchableTable = () => wrapper.findComponent(SearchableTable);
   const findTitleHeader = () => wrapper.findComponent(ModelExperimentsHeader);
   const findDocsButton = () => wrapper.findByTestId('empty-create-using-button');
 
@@ -74,14 +60,6 @@ describe('MlExperimentsIndex', () => {
 
     it('displays empty state when no experiment', () => {
       expect(findEmptyState().exists()).toBe(true);
-    });
-
-    it('does not show table', () => {
-      expect(findTable().exists()).toBe(false);
-    });
-
-    it('does not show pagination', () => {
-      expect(findPagination().exists()).toBe(false);
     });
 
     it('renders header', () => {
@@ -103,101 +81,69 @@ describe('MlExperimentsIndex', () => {
   });
 
   describe('experiments table', () => {
-    const firstRow = 0;
-    const secondRow = 1;
-    const nameColumn = 0;
-    const candidateCountColumn = 1;
-    const creatorColumn = 2;
-    const lastActivityColumn = 3;
-
-    beforeEach(() => createWrapper());
-
-    it('displays the table', () => {
-      expect(findTable().exists()).toBe(true);
+    beforeEach(async () => {
+      await createWrapper();
+      findSearchableTable().vm.$emit('fetch-page', {});
+      await waitForPromises();
     });
 
-    it('sets headers correctly', () => {
-      const expectedColumnNames = ['Name', 'Number of runs', 'Creator', 'Last activity'];
-
-      expect(findTableHeaders().wrappers.map((h) => h.text())).toEqual(expectedColumnNames);
+    it('displays the searchable table', () => {
+      expect(findSearchableTable().exists()).toBe(true);
     });
 
-    describe('experiment name column', () => {
-      it('displays the experiment name', () => {
-        expect(findColumnInRow(firstRow, nameColumn).text()).toBe(firstExperiment.name);
-        expect(findColumnInRow(secondRow, nameColumn).text()).toBe(secondExperiment.name);
-      });
+    it('passes the correct props to the SearchableTable', () => {
+      const tableProps = findSearchableTable().props();
+      expect(tableProps.table).toBe(ExperimentsTable);
+      expect(tableProps.showSearch).toBe(true);
+      expect(tableProps.isLoading).toBe(false);
+      expect(tableProps.items.length).toBe(2);
 
-      it('is a link to the experiment', () => {
-        expect(hrefInRowAndColumn(firstRow, nameColumn)).toBe(firstExperiment.path);
-        expect(hrefInRowAndColumn(secondRow, nameColumn)).toBe(secondExperiment.path);
-      });
-    });
+      // Check that the formatted items are passed correctly
+      const formattedItems = tableProps.items;
+      expect(formattedItems[0].nameColumn.name).toBe(firstExperiment.name);
+      expect(formattedItems[0].nameColumn.path).toBe(firstExperiment.path);
+      expect(formattedItems[0].candidateCountColumn).toBe(firstExperiment.candidateCount);
 
-    describe('experiment last activity column', () => {
-      it('displays the last activity column', () => {
-        expect(
-          findColumnInRow(firstRow, lastActivityColumn).findComponent(TimeAgoTooltip).props('time'),
-        ).toBe('2021-08-10T09:33:54Z');
-        expect(
-          findColumnInRow(secondRow, lastActivityColumn)
-            .findComponent(TimeAgoTooltip)
-            .props('time'),
-        ).toBe('2021-08-10T09:39:54Z');
-      });
-    });
-
-    describe('experiment creator column', () => {
-      it('displays creator avatars and links', () => {
-        expect(
-          findColumnInRow(firstRow, creatorColumn).findComponent(GlAvatarLink).attributes(),
-        ).toMatchObject({
-          href: firstExperiment.creator.webUrl,
-          title: firstExperiment.creator.name,
-        });
-        expect(
-          findColumnInRow(firstRow, creatorColumn).findComponent(GlAvatar).props(),
-        ).toMatchObject({ src: firstExperiment.creator.avatarUrl });
-
-        expect(
-          findColumnInRow(secondRow, creatorColumn).findComponent(GlAvatarLink).attributes(),
-        ).toMatchObject({
-          href: secondExperiment.creator.webUrl,
-          title: secondExperiment.creator.name,
-        });
-        expect(
-          findColumnInRow(secondRow, creatorColumn).findComponent(GlAvatar).props(),
-        ).toMatchObject({ src: secondExperiment.creator.avatarUrl });
-      });
-    });
-
-    describe('run count column', () => {
-      it('shows the run count', () => {
-        expect(findColumnInRow(firstRow, candidateCountColumn).text()).toBe(
-          `${firstExperiment.candidateCount}`,
-        );
-        expect(findColumnInRow(secondRow, candidateCountColumn).text()).toBe(
-          `${secondExperiment.candidateCount}`,
-        );
-      });
+      expect(formattedItems[1].nameColumn.name).toBe(secondExperiment.name);
+      expect(formattedItems[1].nameColumn.path).toBe(secondExperiment.path);
+      expect(formattedItems[1].candidateCountColumn).toBe(secondExperiment.candidateCount);
     });
   });
 
-  describe('pagination', () => {
-    describe('Pagination behaviour', () => {
-      beforeEach(() => createWrapper());
+  describe('data fetching', () => {
+    beforeEach(async () => {
+      await createWrapper();
+    });
 
-      it('should show', () => {
-        expect(findPagination().exists()).toBe(true);
+    it('passes the correct query variables when fetchPage is called', () => {
+      const fetchSpy = jest.spyOn(wrapper.vm.$apollo.queries.experiments, 'fetchMore');
+
+      findSearchableTable().vm.$emit('fetch-page', {
+        orderBy: 'created_at',
+        sort: 'desc',
       });
 
-      it('Passes pagination to pagination component', () => {
-        expect(findPagination().props()).toMatchObject({
-          endCursor: null,
-          hasNextPage: false,
-          hasPreviousPage: false,
-          startCursor: null,
-        });
+      expect(wrapper.vm.queryVariables).toEqual({
+        fullPath: 'group/project',
+        first: 20,
+        orderBy: 'CREATED_AT',
+        sort: 'DESC',
+      });
+
+      expect(fetchSpy).toHaveBeenCalled();
+    });
+
+    it('handles uppercase conversion for GraphQL enum values', () => {
+      findSearchableTable().vm.$emit('fetch-page', {
+        orderBy: 'updated_at',
+        sort: 'asc',
+      });
+
+      expect(wrapper.vm.queryVariables).toEqual({
+        fullPath: 'group/project',
+        first: 20,
+        orderBy: 'UPDATED_AT',
+        sort: 'ASC',
       });
     });
   });
@@ -205,7 +151,6 @@ describe('MlExperimentsIndex', () => {
   describe('when loading data fails', () => {
     beforeEach(async () => {
       const error = new Error('Failure!');
-
       await createWrapper({ resolver: jest.fn().mockRejectedValue(error) });
     });
 

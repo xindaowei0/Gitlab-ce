@@ -1,22 +1,13 @@
 <script>
-import {
-  GlAlert,
-  GlAvatar,
-  GlAvatarLink,
-  GlButton,
-  GlEmptyState,
-  GlKeysetPagination,
-  GlLink,
-  GlModalDirective,
-  GlTableLite,
-} from '@gitlab/ui';
+import { GlAlert, GlButton, GlEmptyState, GlModalDirective } from '@gitlab/ui';
 import { s__, sprintf } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import ModelExperimentsHeader from '~/ml/experiment_tracking/components/model_experiments_header.vue';
+import ExperimentsTable from '~/ml/experiment_tracking/components/experiments_table.vue';
+import SearchableTable from '~/ml/model_registry/components/searchable_table.vue';
 import getExperimentsQuery from '~/ml/experiment_tracking/graphql/queries/get_experiments.query.graphql';
-import { MLFLOW_USAGE_MODAL_ID } from '../constants';
+import { MLFLOW_USAGE_MODAL_ID, BASE_SORT_FIELDS } from '../constants';
 
 const GRAPHQL_PAGE_SIZE = 20;
 
@@ -24,15 +15,10 @@ export default {
   name: 'MlExperimentsIndexApp',
   components: {
     GlAlert,
-    GlAvatar,
-    GlAvatarLink,
     GlButton,
     GlEmptyState,
-    GlKeysetPagination,
-    GlLink,
-    GlTableLite,
     ModelExperimentsHeader,
-    TimeAgoTooltip,
+    SearchableTable,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -67,11 +53,7 @@ export default {
         return data?.project?.mlExperiments ?? [];
       },
       error(error) {
-        this.errorMessage = sprintf(
-          s__('MlModelRegistry|Failed to load experiments with error: %{error}'),
-          { error: error.message },
-        );
-        Sentry.captureException(error);
+        this.handleError(error);
       },
       skip() {
         return this.skipQueries;
@@ -80,21 +62,16 @@ export default {
   },
   data() {
     return {
+      ExperimentsTable,
       experiments: [],
       errorMessage: '',
-      skipQueries: false,
-      pageVariables: { first: GRAPHQL_PAGE_SIZE },
+      skipQueries: true,
+      queryVariables: undefined,
     };
   },
   computed: {
     pageInfo() {
       return this.experiments?.pageInfo ?? {};
-    },
-    showExperimentsTable() {
-      return this.count;
-    },
-    showEmptyState() {
-      return this.experiments?.count === 0 && !this.isLoading;
     },
     tableItems() {
       return this.items.map((exp) => ({
@@ -116,28 +93,30 @@ export default {
     isLoading() {
       return this.$apollo.queries.experiments.loading;
     },
-    queryVariables() {
-      return {
-        fullPath: this.projectPath,
-        first: GRAPHQL_PAGE_SIZE,
-        ...this.pageVariables,
-      };
-    },
   },
   methods: {
-    nextPage() {
-      this.pageVariables = {
+    fetchPage(variables) {
+      this.errorMessage = '';
+
+      // Handle GraphQL enum values - convert to uppercase
+      this.queryVariables = {
+        fullPath: this.projectPath,
         first: GRAPHQL_PAGE_SIZE,
-        last: null,
-        after: this.pageInfo.endCursor,
+        ...variables,
+        orderBy: variables.orderBy?.toUpperCase() || 'CREATED_AT',
+        sort: variables.sort?.toUpperCase() || 'DESC',
       };
+
+      this.skipQueries = false;
+
+      this.$apollo.queries.experiments.fetchMore({});
     },
-    prevPage() {
-      this.pageVariables = {
-        first: null,
-        last: GRAPHQL_PAGE_SIZE,
-        before: this.pageInfo.startCursor,
-      };
+    handleError(error) {
+      this.errorMessage = sprintf(
+        s__('MlExperimentTracking|Failed to load experiments with error: %{error}'),
+        { error: error.message },
+      );
+      Sentry.captureException(error);
     },
   },
   i18n: {
@@ -148,15 +127,7 @@ export default {
       'MlExperimentTracking|Experiments keep track of comparable model runs, and determine which parameters provides the best performance.',
     ),
   },
-  tableFields: [
-    { key: 'nameColumn', label: s__('MlExperimentTracking|Name') },
-    {
-      key: 'candidateCountColumn',
-      label: s__('MlExperimentTracking|Number of runs'),
-    },
-    { key: 'creatorColumn', label: s__('MlExperimentTracking|Creator') },
-    { key: 'lastActivityColumn', label: s__('MlExperimentTracking|Last activity') },
-  ],
+  sortableFields: BASE_SORT_FIELDS,
   mlflowModalId: MLFLOW_USAGE_MODAL_ID,
 };
 </script>
@@ -165,55 +136,37 @@ export default {
   <div>
     <model-experiments-header :page-title="$options.i18n.titleLabel" :count="count" />
 
-    <template v-if="showExperimentsTable">
-      <gl-table-lite :items="tableItems" :fields="$options.tableFields">
-        <template #cell(nameColumn)="{ value: experiment }">
-          <gl-link :href="experiment.path">
-            {{ experiment.name }}
-          </gl-link>
-        </template>
-        <template #cell(creatorColumn)="{ value: creator }">
-          <gl-avatar-link
-            v-if="creator"
-            :href="creator.webUrl"
-            :title="creator.name"
-            class="js-user-link gl-text-subtle"
-            :data-user-id="creator.iid"
-          >
-            <gl-avatar
-              :src="creator.avatarUrl"
-              :size="16"
-              :entity-name="creator.name"
-              class="mr-2"
-            />
-            {{ creator.name }}
-          </gl-avatar-link>
-        </template>
-        <template #cell(lastActivityColumn)="{ value: updatedAt }">
-          <time-ago-tooltip :time="updatedAt" />
-        </template>
-      </gl-table-lite>
-
-      <gl-keyset-pagination v-bind="pageInfo" @prev="prevPage" @next="nextPage" />
-    </template>
-    <gl-empty-state
-      v-if="showEmptyState"
-      :title="$options.i18n.emptyStateTitleLabel"
-      :svg-path="emptyStateSvgPath"
-      :svg-height="null"
-      :description="$options.i18n.emptyStateDescriptionLabel"
-      class="gl-py-8"
+    <searchable-table
+      show-search
+      :table="ExperimentsTable"
+      :items="tableItems"
+      :page-info="pageInfo"
+      :error-message="errorMessage"
+      :is-loading="isLoading"
+      :sortable-fields="$options.sortableFields"
+      @fetch-page="fetchPage"
     >
-      <template #actions>
-        <gl-button
-          v-gl-modal="$options.mlflowModalId"
-          data-testid="empty-create-using-button"
-          class="gl-mx-2 gl-mb-3 gl-mr-3"
+      <template #empty-state>
+        <gl-empty-state
+          :title="$options.i18n.emptyStateTitleLabel"
+          :svg-path="emptyStateSvgPath"
+          :svg-height="null"
+          :description="$options.i18n.emptyStateDescriptionLabel"
+          class="gl-py-8"
         >
-          {{ $options.i18n.createUsingMlflowLabel }}
-        </gl-button>
+          <template #actions>
+            <gl-button
+              v-gl-modal="$options.mlflowModalId"
+              data-testid="empty-create-using-button"
+              class="gl-mx-2 gl-mb-3 gl-mr-3"
+            >
+              {{ $options.i18n.createUsingMlflowLabel }}
+            </gl-button>
+          </template>
+        </gl-empty-state>
       </template>
-    </gl-empty-state>
+    </searchable-table>
+
     <gl-alert v-if="errorMessage" variant="warning" :dismissible="false">
       {{ errorMessage }}
     </gl-alert>
