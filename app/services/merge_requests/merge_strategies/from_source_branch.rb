@@ -32,30 +32,41 @@ module MergeRequests
       end
 
       def execute_git_merge!
-        result =
+        if Feature.enabled?(:rebase_on_merge_automatic, project)
+          create_ref_result = MergeRequests::CreateRefService.new(
+            current_user: current_user,
+            merge_request: merge_request,
+            source_sha: merge_request.diff_head_sha,
+            target_ref: merge_request.merge_ref_path,
+            first_parent_ref: merge_request.target_branch_ref
+          ).execute
+
+          @source_sha = create_ref_result.payload[:commit_sha]
+
+          fast_forward!
+        else
+          set_source_sha
+          result[:squash_commit_sha] = source_sha if merge_request.squash_on_merge?
+
           if project.merge_requests_ff_only_enabled
             fast_forward!
           else
             merge_commit!
           end
-
-        result[:squash_commit_sha] = source_sha if merge_request.squash_on_merge?
-
-        result
+        end
       end
 
       private
 
-      attr_reader :merge_request, :current_user, :merge_params, :options, :project
+      attr_reader :merge_request, :current_user, :merge_params, :options, :project, :source_sha
 
-      def source_sha
-        if merge_request.squash_on_merge?
-          squash_sha!
-        else
-          merge_request.diff_head_sha
-        end
+      def set_source_sha
+        @source_sha = if merge_request.squash_on_merge?
+                        squash_sha!
+                      else
+                        merge_request.diff_head_sha
+                      end
       end
-      strong_memoize_attr :source_sha
 
       def squash_sha!
         squash_result = ::MergeRequests::SquashService
