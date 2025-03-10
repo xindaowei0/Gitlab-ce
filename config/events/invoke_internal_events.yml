@@ -1,0 +1,13 @@
+---
+description: Internal events was invoked
+internal_events: true
+action: invoke_internal_events
+product_group: analytics_instrumentation
+product_categories:
+- application_instrumentation
+milestone: '17.10'
+introduced_by_url: TODO
+tiers:
+- free
+- premium
+- ultimate
