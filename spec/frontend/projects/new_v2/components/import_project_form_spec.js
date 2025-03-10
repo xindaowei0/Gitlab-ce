@@ -8,17 +8,14 @@ describe('Import Project Form', () => {
   const defaultProps = {
     option: {
       title: 'Import project',
-      namespaceId: '',
     },
   };
 
-  const createComponent = () => {
+  const createComponent = (props = {}) => {
     wrapper = shallowMountExtended(ImportProjectForm, {
       propsData: {
         ...defaultProps,
-      },
-      provide: {
-        importGitlabEnabled: true,
+        ...props,
       },
     });
   };
@@ -35,7 +32,7 @@ describe('Import Project Form', () => {
     expect(findMultiStepFormTemplate().props()).toMatchObject({
       title: defaultProps.option.title,
       currentStep: 2,
-      stepsTotal: 3,
+      stepsTotal: 2,
     });
   });
 

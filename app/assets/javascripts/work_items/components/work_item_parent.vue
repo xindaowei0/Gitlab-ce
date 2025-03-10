@@ -204,45 +204,41 @@ export default {
       this.searchStarted = true;
     },
     async updateParent() {
-      try {
-        if (this.parent?.id === this.localSelectedItem) return;
+      if (this.parent?.id === this.localSelectedItem) return;
 
-        this.updateInProgress = true;
+      this.updateInProgress = true;
 
-        if (this.workItemId === newWorkItemId(this.workItemType)) {
-          const visibleWorkItems = this.workItemsByReference.concat(this.workspaceWorkItems);
+      if (this.workItemId === newWorkItemId(this.workItemType)) {
+        const visibleWorkItems = this.workItemsByReference.concat(this.workspaceWorkItems);
 
-          this.$apollo
-            .mutate({
-              mutation: updateNewWorkItemMutation,
-              variables: {
-                input: {
-                  fullPath: this.fullPath,
-                  parent:
-                    this.localSelectedItem && visibleWorkItems.length
-                      ? {
-                          ...visibleWorkItems?.find(({ id }) => id === this.localSelectedItem),
-                          webUrl: this.parentWebUrl ?? null,
-                        }
-                      : null,
-                  workItemType: this.workItemType,
-                },
+        this.$apollo
+          .mutate({
+            mutation: updateNewWorkItemMutation,
+            variables: {
+              input: {
+                fullPath: this.fullPath,
+                parent:
+                  this.localSelectedItem && visibleWorkItems.length
+                    ? {
+                        ...visibleWorkItems?.find(({ id }) => id === this.localSelectedItem),
+                        webUrl: this.parentWebUrl ?? null,
+                      }
+                    : null,
+                workItemType: this.workItemType,
               },
-            })
-            .catch((error) => {
-              this.$emit(
-                'error',
-                sprintfWorkItem(I18N_WORK_ITEM_ERROR_UPDATING, this.workItemType),
-              );
-              Sentry.captureException(error);
-            })
-            .finally(() => {
-              this.searchStarted = false;
-              this.updateInProgress = false;
-            });
-          return;
-        }
+            },
+          })
+          .catch((error) => {
+            Sentry.captureException(error);
+          })
+          .finally(() => {
+            this.searchStarted = false;
+            this.updateInProgress = false;
+          });
+        return;
+      }
 
+      try {
         const {
           data: {
             workItemUpdate: { errors },

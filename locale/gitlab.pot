@@ -785,9 +785,6 @@ msgstr ""
 msgid "%{count} of %{total}"
 msgstr ""
 
-msgid "%{count} open"
-msgstr ""
-
 msgid "%{count} project"
 msgid_plural "%{count} projects"
 msgstr[0] ""
@@ -1049,7 +1046,7 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
-msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -1227,26 +1224,6 @@ msgstr ""
 
 msgid "%{project_path} is a project that you can use to add a README to your GitLab profile. Create a public project and initialize the repository with a README to get started. %{help_link_start}Learn more%{help_link_end}."
 msgstr ""
-
-msgid "%{project} has %{number} fork"
-msgid_plural "%{project} has %{number} forks"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{project} has %{number} merge request"
-msgid_plural "%{project} has %{number} merge requests"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{project} has %{number} open issues"
-msgid_plural "%{project} has %{number} open issues"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{project} has %{number} star"
-msgid_plural "%{project} has %{number} stars"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
 msgstr ""
@@ -14592,9 +14569,6 @@ msgstr ""
 msgid "Commits|No related merge requests found"
 msgstr ""
 
-msgid "Commits|Something went wrong while fetching commit details"
-msgstr ""
-
 msgid "Committed by"
 msgstr ""
 
@@ -15138,13 +15112,49 @@ msgstr ""
 msgid "ComplianceFramework|After a framework is added to %{linkStart}%{groupName}%{linkEnd}, it will appear here."
 msgstr ""
 
+msgid "ComplianceFramework|Compliance"
+msgstr ""
+
+msgid "ComplianceFramework|Create a new compliance framework from scratch to define your compliance requirements."
+msgstr ""
+
+msgid "ComplianceFramework|Create blank framework"
+msgstr ""
+
+msgid "ComplianceFramework|Create new framework"
+msgstr ""
+
 msgid "ComplianceFramework|Edit compliance framework"
+msgstr ""
+
+msgid "ComplianceFramework|Failed to import framework file."
+msgstr ""
+
+msgid "ComplianceFramework|Framework imported successfully."
+msgstr ""
+
+msgid "ComplianceFramework|Import an existing compliance framework from a JSON file."
+msgstr ""
+
+msgid "ComplianceFramework|Import framework"
+msgstr ""
+
+msgid "ComplianceFramework|Looking for a template? Need an example JSON schema? Look through our "
 msgstr ""
 
 msgid "ComplianceFramework|New compliance framework"
 msgstr ""
 
+msgid "ComplianceFramework|New framework"
+msgstr ""
+
 msgid "ComplianceFramework|No compliance frameworks are set up yet"
+msgstr ""
+
+msgid "ComplianceFramework|Unable to determine the correct upload URL. Please try again."
+msgstr ""
+
+msgid "ComplianceFramework|examples here."
 msgstr ""
 
 msgid "ComplianceReport|Apply frameworks to selected projects"
@@ -17031,9 +17041,6 @@ msgstr ""
 msgid "Could not draw the lines for job relationships"
 msgstr ""
 
-msgid "Could not fetch all changes. Try reloading the page."
-msgstr ""
-
 msgid "Could not fetch policy because existing policy YAML is invalid"
 msgstr ""
 
@@ -17647,6 +17654,9 @@ msgid "Creating"
 msgstr ""
 
 msgid "Creating epic"
+msgstr ""
+
+msgid "Creation of member role is allowed only for root groups"
 msgstr ""
 
 msgid "Creator"
@@ -18342,9 +18352,6 @@ msgid "DORA4Metrics|New issues"
 msgstr ""
 
 msgid "DORA4Metrics|No data available for Group: %{fullPath}"
-msgstr ""
-
-msgid "DORA4Metrics|No deployments during this period"
 msgstr ""
 
 msgid "DORA4Metrics|No incidents during this period"
@@ -19990,12 +19997,6 @@ msgid "Dependencies|This group exceeds the maximum number of sub-groups of 600. 
 msgstr ""
 
 msgid "Dependencies|This link will expire in %{number} days."
-msgstr ""
-
-msgid "Dependencies|To filter by version, filter by one component first"
-msgstr ""
-
-msgid "Dependencies|To filter by version, select exactly one component first"
 msgstr ""
 
 msgid "Dependencies|Toggle vulnerability list"
@@ -21868,9 +21869,6 @@ msgstr ""
 msgid "DuoChat|Included references"
 msgstr ""
 
-msgid "DuoChat|New chat conversation."
-msgstr ""
-
 msgid "DuoChat|No results found"
 msgstr ""
 
@@ -21970,10 +21968,10 @@ msgstr ""
 msgid "DuoEnterpriseTrial|Gain deeper insights into GitLab Duo usage patterns"
 msgstr ""
 
-msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is only available for purchase for Ultimate customers."
+msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is is your end-to-end AI partner for faster, more secure software development."
 msgstr ""
 
-msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is your end-to-end AI partner for faster, more secure software development."
+msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is only available for purchase for Ultimate customers."
 msgstr ""
 
 msgid "DuoEnterpriseTrial|Maintain control and keep your data safe"
@@ -22169,9 +22167,6 @@ msgid "DuoProTrial|You do not have access to trial GitLab Duo"
 msgstr ""
 
 msgid "DuoProTrial|You have successfully started a Duo Pro trial that will expire on %{exp_date}. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
-msgstr ""
-
-msgid "Duplicate entries found for compliance controls for the requirement."
 msgstr ""
 
 msgid "Duplicate packages"
@@ -24572,9 +24567,6 @@ msgstr ""
 msgid "Failed to add a resource link"
 msgstr ""
 
-msgid "Failed to add compliance requirement control %{control_name}: %{error_message}"
-msgstr ""
-
 msgid "Failed to add emoji. Please try again"
 msgstr ""
 
@@ -25581,9 +25573,6 @@ msgid "Fork project"
 msgstr ""
 
 msgid "Fork project?"
-msgstr ""
-
-msgid "Fork to make changes"
 msgstr ""
 
 msgid "ForkProject|A fork is a copy of a project."
@@ -36917,6 +36906,9 @@ msgstr ""
 msgid "MlExperimentTracking|Create an experiment using MLflow"
 msgstr ""
 
+msgid "MlExperimentTracking|Created at"
+msgstr ""
+
 msgid "MlExperimentTracking|Creating an experiment"
 msgstr ""
 
@@ -36972,6 +36964,9 @@ msgid "MlExperimentTracking|Last activity"
 msgstr ""
 
 msgid "MlExperimentTracking|Model experiments"
+msgstr ""
+
+msgid "MlExperimentTracking|Model removed"
 msgstr ""
 
 msgid "MlExperimentTracking|Name"
@@ -37247,9 +37242,6 @@ msgstr ""
 msgid "MlModelRegistry|Model registry"
 msgstr ""
 
-msgid "MlModelRegistry|Model removed"
-msgstr ""
-
 msgid "MlModelRegistry|Model version %{versionName} deleted successfully"
 msgstr ""
 
@@ -37515,9 +37507,6 @@ msgid "More information"
 msgstr ""
 
 msgid "More options"
-msgstr ""
-
-msgid "More than %{control_count} controls not allowed for a requirement."
 msgstr ""
 
 msgid "More than %{number_commits_distance} commits different with %{default_branch}"
@@ -38933,9 +38922,6 @@ msgid "Not in use"
 msgstr ""
 
 msgid "Not permitted to create compliance control"
-msgstr ""
-
-msgid "Not permitted to create requirement"
 msgstr ""
 
 msgid "Not permitted to destroy framework"
@@ -41122,6 +41108,15 @@ msgstr ""
 msgid "PQL|Thank you for reaching out! Our sales team will get back to you soon."
 msgstr ""
 
+msgid "Package Registry"
+msgstr ""
+
+msgid "Package Registry: authenticated API requests"
+msgstr ""
+
+msgid "Package Registry: unauthenticated API requests"
+msgstr ""
+
 msgid "Package already exists"
 msgstr ""
 
@@ -41143,19 +41138,10 @@ msgstr ""
 msgid "Package recipe already exists"
 msgstr ""
 
-msgid "Package registry"
-msgstr ""
-
 msgid "Package registry rate limits"
 msgstr ""
 
 msgid "Package registry types for which metadata is stored, required for License Compliance for CycloneDX files."
-msgstr ""
-
-msgid "Package registry: authenticated API requests"
-msgstr ""
-
-msgid "Package registry: unauthenticated API requests"
 msgstr ""
 
 msgid "Package type"
@@ -41592,10 +41578,10 @@ msgstr ""
 msgid "PackageRegistry|Published to %{projectName}, %{date}"
 msgstr ""
 
-msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
+msgid "PackageRegistry|Published to the %{project} Package Registry %{datetime}"
 msgstr ""
 
-msgid "PackageRegistry|Published to the %{project} package registry %{datetime}"
+msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
 msgstr ""
 
 msgid "PackageRegistry|PyPI"
@@ -43273,9 +43259,6 @@ msgid "Pipelines|Use a template based on your project's language or framework to
 msgstr ""
 
 msgid "Pipelines|Use template"
-msgstr ""
-
-msgid "Pipelines|Using %{codeStart}inputs%{codeEnd} to control pipeline behavior offers improved security and flexibility. Consider updating your pipelines to use %{codeStart}inputs%{codeEnd} instead."
 msgstr ""
 
 msgid "Pipelines|Validate"
@@ -45416,33 +45399,6 @@ msgstr ""
 msgid "ProjectFileTree|Show more"
 msgstr ""
 
-msgid "ProjectImport|Bitbucket Cloud"
-msgstr ""
-
-msgid "ProjectImport|Bitbucket Server"
-msgstr ""
-
-msgid "ProjectImport|FogBugz"
-msgstr ""
-
-msgid "ProjectImport|GitHub"
-msgstr ""
-
-msgid "ProjectImport|GitLab"
-msgstr ""
-
-msgid "ProjectImport|Gitea"
-msgstr ""
-
-msgid "ProjectImport|Import repository by URL"
-msgstr ""
-
-msgid "ProjectImport|Manifest file"
-msgstr ""
-
-msgid "ProjectImport|Project URL"
-msgstr ""
-
 msgid "ProjectList|Starred"
 msgstr ""
 
@@ -45848,7 +45804,7 @@ msgstr ""
 msgid "ProjectSettings|Allow"
 msgstr ""
 
-msgid "ProjectSettings|Allow anyone to pull from package registry"
+msgid "ProjectSettings|Allow anyone to pull from Package Registry"
 msgstr ""
 
 msgid "ProjectSettings|Allow skipping the merge train"
@@ -46667,9 +46623,6 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
-msgstr ""
-
-msgid "ProjectsNew|Import project from"
 msgstr ""
 
 msgid "ProjectsNew|Import projects from FogBugz"
@@ -48864,7 +48817,7 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
-msgid "Reports|Report type"
+msgid "Reports|Report Type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
@@ -52959,9 +52912,6 @@ msgstr ""
 msgid "SecurityOrchestration|No linked groups"
 msgstr ""
 
-msgid "SecurityOrchestration|No policies found"
-msgstr ""
-
 msgid "SecurityOrchestration|No policies in the security policy project will be enforced until the invalid policies are fixed."
 msgstr ""
 
@@ -53924,10 +53874,10 @@ msgstr ""
 msgid "SecurityReports|Remove project from dashboard"
 msgstr ""
 
-msgid "SecurityReports|Report has expired"
+msgid "SecurityReports|Report Type"
 msgstr ""
 
-msgid "SecurityReports|Report type"
+msgid "SecurityReports|Report has expired"
 msgstr ""
 
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
@@ -54376,10 +54326,10 @@ msgstr ""
 msgid "Selecting a GitLab user will add a link to the GitLab user in the descriptions of issues and comments (e.g. \"By %{link_open}@johnsmith%{link_close}\"). It will also associate and/or assign these issues and comments with the selected user."
 msgstr ""
 
-msgid "Self hosted AI Gateway URL is not set. It can be changed in the Gitlab Duo configuration."
+msgid "Self hosted AI Gateway URL is not set.To set it, in a rails console run: `Ai::Setting.instance.update!(ai_gateway_url: URL)`"
 msgstr ""
 
-msgid "Self hosted AI Gateway URL is set to %{url}. It can be changed in the Gitlab Duo configuration."
+msgid "Self hosted AI Gateway URL is set to %{url}.To change it, in a rails console run: `Ai::Setting.instance.update!(ai_gateway_url: URL)`"
 msgstr ""
 
 msgid "Send"
@@ -59052,7 +59002,7 @@ msgstr ""
 msgid "There are running deployments on the environment. Please retry later."
 msgstr ""
 
-msgid "There are several file size limits in place for the package registry."
+msgid "There are several file size limits in place for the Package Registry."
 msgstr ""
 
 msgid "There are several rate limits in place to protect the system."
@@ -64188,16 +64138,10 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
-msgid "View all activity"
-msgstr ""
-
 msgid "View all environments."
 msgstr ""
 
 msgid "View all issues"
-msgstr ""
-
-msgid "View all personal projects"
 msgstr ""
 
 msgid "View blame"
@@ -67467,6 +67411,9 @@ msgstr ""
 msgid "You can't approve because you added one or more commits to this merge request."
 msgstr ""
 
+msgid "You can't edit files directly in this project. Fork this project and submit a merge request with your changes."
+msgstr ""
+
 msgid "You can't follow more than %{limit} users. To follow more users, unfollow some others."
 msgstr ""
 
@@ -67912,9 +67859,6 @@ msgid "You're not allowed to make changes to this project directly. A fork of th
 msgstr ""
 
 msgid "You're not allowed to make changes to this project directly. A fork of this project is being created that you can make changes in, so you can submit a merge request."
-msgstr ""
-
-msgid "You're not allowed to make changes to this project directly. Create a fork to make changes and submit a merge request."
 msgstr ""
 
 msgid "You're receiving this email because of your account on %{host}."
@@ -68717,6 +68661,9 @@ msgstr ""
 msgid "cannot be changed to %{new_type} with these child item types."
 msgstr ""
 
+msgid "cannot be enabled"
+msgstr ""
+
 msgid "cannot be enabled because parent group does not allow it"
 msgstr ""
 
@@ -68730,9 +68677,6 @@ msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be linked to the epic. This epic already has maximum number of child issues & epics."
-msgstr ""
-
-msgid "cannot be set to user cap"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."

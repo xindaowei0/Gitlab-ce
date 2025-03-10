@@ -25,6 +25,7 @@ export default () => ({
   diffViewType: INLINE_DIFF_VIEW_TYPE,
   tree: [],
   treeEntries: {},
+  showTreeList: true,
   currentDiffFileId: '',
   projectPath: '',
   viewedDiffFileIds: {},
