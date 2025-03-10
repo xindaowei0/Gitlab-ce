@@ -70,6 +70,9 @@ export const findHierarchyWidgetAncestors = (workItem) =>
 export const findDesignWidget = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_DESIGNS);
 
+export const findMilestoneWidget = (widgets) =>
+  widgets?.find((widget) => widget.type === WIDGET_TYPE_MILESTONE);
+
 export const convertTypeEnumToName = (workItemTypeEnum) =>
   Object.keys(WORK_ITEM_TYPE_VALUE_MAP).find(
     (value) => WORK_ITEM_TYPE_VALUE_MAP[value] === workItemTypeEnum,

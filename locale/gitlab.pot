@@ -3071,6 +3071,9 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
+msgid "AccessTokens|Revoke %{name}"
+msgstr ""
+
 msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
 msgstr ""
 
@@ -17046,6 +17049,9 @@ msgstr ""
 msgid "Could not find iteration"
 msgstr ""
 
+msgid "Could not find parent group with path %{path}"
+msgstr ""
+
 msgid "Could not load the user chart. Please refresh the page to try again."
 msgstr ""
 
@@ -23694,13 +23700,13 @@ msgstr ""
 msgid "Error occurred while updating the issue status"
 msgstr ""
 
+msgid "Error occurred. %{message}"
+msgstr ""
+
 msgid "Error occurred. A blocked user cannot be deactivated"
 msgstr ""
 
 msgid "Error occurred. A blocked user must be unblocked to be activated"
-msgstr ""
-
-msgid "Error occurred. User was not banned"
 msgstr ""
 
 msgid "Error occurred. User was not blocked"
@@ -66577,6 +66583,9 @@ msgstr ""
 msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
 msgstr ""
 
+msgid "WorkItem|Some values are not present in %{groupName} and will be removed."
+msgstr ""
+
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."
 msgstr ""
 
@@ -67489,6 +67498,9 @@ msgid "You cannot approve your own deployment. This configuration can be adjuste
 msgstr ""
 
 msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
+msgstr ""
+
+msgid "You cannot ban paid users."
 msgstr ""
 
 msgid "You cannot change the access of the last owner from the organization"

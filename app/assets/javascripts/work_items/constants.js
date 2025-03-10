@@ -113,6 +113,10 @@ export const I18N_WORK_ITEM_CHANGE_TYPE_MISSING_FIELDS_ERROR = s__(
   'WorkItem|Some fields are not present in %{workItemType}. If you change type now, this information will be lost.',
 );
 
+export const I18N_WORK_ITEM_CHANGE_TYPE_NO_VALUE_PRESENT_ERROR = s__(
+  'WorkItem|Some values are not present in %{groupName} and will be removed.',
+);
+
 export const sprintfWorkItem = (msg, workItemTypeArg, parentWorkItemType = '') => {
   const workItemType = workItemTypeArg || s__('WorkItem|item');
   return capitalizeFirstCharacter(
