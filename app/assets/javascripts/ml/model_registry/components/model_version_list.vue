@@ -93,11 +93,11 @@ export default {
   sortableFields: [
     {
       orderBy: LIST_KEY_VERSION,
-      label: s__('MlModelRegistry|Version'),
+      label: s__('MlExperimentTracking|Version'),
     },
     {
       orderBy: LIST_KEY_CREATED_AT,
-      label: s__('MlModelRegistry|Created'),
+      label: s__('MlExperimentTracking|Created'),
     },
   ],
   emptyState: {

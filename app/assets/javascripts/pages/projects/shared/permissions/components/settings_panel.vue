@@ -73,7 +73,7 @@ export default {
     ),
     packageRegistryLabel: s__('ProjectSettings|Package registry'),
     packageRegistryForEveryoneLabel: s__(
-      'ProjectSettings|Allow anyone to pull from package registry',
+      'ProjectSettings|Allow anyone to pull from Package Registry',
     ),
     modelExperimentsLabel: s__('ProjectSettings|Model experiments'),
     modelExperimentsHelpText: s__(
