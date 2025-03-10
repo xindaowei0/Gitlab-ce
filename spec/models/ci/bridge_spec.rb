@@ -322,6 +322,25 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     end
   end
 
+  describe '#cached_downstream_status' do
+    let(:downstream_pipeline) { build(:ci_pipeline, status: :success) }
+
+    before do
+      create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
+    end
+
+    subject { bridge }
+
+    context 'when cached downstream status is loaded correctly from downstream pipeline' do
+      it 'reloads cached status from downstream' do
+        expect(subject.cached_downstream&.status).to eq('success')
+        bridge.downstream_pipeline.drop!
+        bridge.inherit_status_from_downstream!
+        expect(subject.cached_downstream&.status).to eq('failed')
+      end
+    end
+  end
+
   describe '#yaml_variables' do
     it 'returns YAML variables' do
       expect(bridge.yaml_variables)

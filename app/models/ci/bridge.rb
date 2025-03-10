@@ -36,6 +36,18 @@ module Ci
         end
       end
 
+      after_transition do |bridge|
+        # invalidate cached downstream status after transition
+        bridge.remove_instance_variable(:@cached_downstream)
+      end
+
+      event :inherit_status_from_downstream do
+        # unlike with other events transitions between 2 completed statuses are valid
+        transition all => :success, if: ->(bridge) { bridge.cached_downstream&.success? }
+        transition all => :canceled, if: ->(bridge) { bridge.cached_downstream&.canceled? }
+        transition all => :failed, if: ->(bridge) { bridge.cached_downstream&.failed? }
+      end
+
       event :pending do
         transition all => :pending
       end
@@ -93,19 +105,6 @@ module Ci
         allow_failure stage_idx
         yaml_variables when environment description needs_attributes
         scheduling_type ci_stage partition_id].freeze
-    end
-
-    def inherit_status_from_downstream!(pipeline)
-      case pipeline.status
-      when 'success'
-        inherit_success!
-      when 'canceled'
-        inherit_finish_cancel!
-      when 'failed', 'skipped'
-        inherit_failed!
-      else
-        false
-      end
     end
 
     def has_downstream_pipeline?
@@ -297,6 +296,10 @@ module Ci
 
         result.nil? ? FORWARD_DEFAULTS[:pipeline_variables] : result
       end
+    end
+
+    def cached_downstream
+      @cached_downstream ||= downstream_pipeline
     end
 
     private
