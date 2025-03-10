@@ -26,6 +26,7 @@ module Projects
             .including_user
 
         with_candidate_count
+        @experiments = by_name
         ordered
       end
 
@@ -46,6 +47,12 @@ module Projects
         return value if valid_values.include?(value)
 
         default
+      end
+
+      def by_name
+        return experiments unless params[:name].present?
+
+        experiments.by_name(params[:name])
       end
 
       attr_reader :params, :project, :experiments

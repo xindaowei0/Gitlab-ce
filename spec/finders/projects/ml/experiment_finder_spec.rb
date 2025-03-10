@@ -57,6 +57,14 @@ RSpec.describe Projects::Ml::ExperimentFinder, feature_category: :mlops do
     end
   end
 
+  describe 'when name is passed' do
+    let(:params) { { name: experiment1.name } }
+
+    it 'searches by name' do
+      is_expected.to match_array([experiment1, experiment3])
+    end
+  end
+
   describe 'sorting' do
     using RSpec::Parameterized::TableSyntax
 

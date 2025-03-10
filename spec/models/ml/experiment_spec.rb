@@ -60,6 +60,12 @@ RSpec.describe Ml::Experiment, feature_category: :mlops do
     it { is_expected.to match_array([exp, exp2, model_experiment]) }
   end
 
+  describe '.by_name' do
+    subject { described_class.by_name(exp.name) }
+
+    it { is_expected.to match_array([exp]) }
+  end
+
   describe '.including_project' do
     subject { described_class.including_project }
 

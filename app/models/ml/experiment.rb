@@ -20,6 +20,7 @@ module Ml
     scope :including_project, -> { includes(:project) }
     scope :including_user, -> { includes(:user) }
     scope :by_project, ->(project) { where(project: project) }
+    scope :by_name, ->(name) { where("ml_experiments.name LIKE ?", "%#{sanitize_sql_like(name)}%") } # rubocop:disable GitlabSecurity/SqlInjection
     scope :with_candidate_count, -> {
       left_outer_joins(:candidates)
         .select("ml_experiments.*, count(ml_candidates.id) as candidate_count")

@@ -172,43 +172,35 @@ you can allow runner registration tokens. This setting and support for runner re
 
 ### Maximum artifacts size
 
-You can set the maximum size of distinct [job artifacts](../cicd/job_artifacts.md) for:
+An administrator can set the maximum size of the
+[job artifacts](../cicd/job_artifacts.md) for:
 
-- An instance
-- Projects
-- Groups
+- The entire instance
+- Each project
+- Each group
 
-The default maximum size for each artifact file in a job is 100 MB.
-For GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/_index.md#gitlab-cicd).
+For the setting on GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/_index.md#gitlab-cicd).
 
-Job artifacts defined with `artifacts:reports` can have [different limits](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact).
-In this case, the smaller value is used.
+The value is in MB, and the default value is 100 MB per job. An administrator can change the default value for the:
 
-{{< alert type="note" >}}
-
-This setting applies to individual artifacts in a job, not the final archive file.
-
-{{< /alert >}}
-
-To modify the maximum artifacts size:
-
-- For an instance:
+- Instance:
 
   1. On the left sidebar, at the bottom, select **Admin**.
-  1. Select **Settings > CI/CD**.
-  1. Expand **Continuous Integration and Deployment**.
+  1. On the left sidebar, select **Settings > CI/CD > Continuous Integration and Deployment**.
   1. Change the value of **Maximum artifacts size (MB)**.
-  1. Select **Save changes**.
+  1. Select **Save changes** for the changes to take effect.
 
-- For a group or project:
+- Group (this overrides the instance setting):
 
-  Group settings override instance settings. Project settings override both instance and group settings.
-
-  1. On the left sidebar, select **Search or go to** and find your project or group.
-  1. Select **Settings > CI/CD**.
-  1. Expand **General pipelines**
+  1. Go to the group's **Settings > CI/CD > General Pipelines**.
   1. Change the value of **Maximum artifacts size** (in MB).
-  1. Select **Save changes**.
+  1. Select **Save changes** for the changes to take effect.
+
+- Project (this overrides the instance and group settings):
+
+  1. Go to the project's **Settings > CI/CD > General Pipelines**.
+  1. Change the value of **Maximum artifacts size** (in MB).
+  1. Select **Save changes** for the changes to take effect.
 
 ### Default artifacts expiration
 
@@ -452,8 +444,8 @@ To disable forwarding Maven requests:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand the **Package registry** section.
-1. Clear the checkbox **Forward Maven package requests to the Maven registry if the packages are not found in the GitLab Package registry**.
+1. Expand the **Package Registry** section.
+1. Clear the checkbox **Forward Maven package requests to the Maven Registry if the packages are not found in the GitLab Package Registry**.
 1. Select **Save changes**.
 
 ### npm Forwarding
@@ -471,8 +463,8 @@ To disable it:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand the **Package registry** section.
-1. Clear the checkbox **Forward npm package requests to the npm registry if the packages are not found in the GitLab package registry**.
+1. Expand the **Package Registry** section.
+1. Clear the checkbox **Forward npm package requests to the npm Registry if the packages are not found in the GitLab Package Registry**.
 1. Select **Save changes**.
 
 ### PyPI Forwarding
@@ -490,8 +482,8 @@ To disable it:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand the **Package registry** section.
-1. Clear the checkbox **Forward PyPI package requests to the PyPI registry if the packages are not found in the GitLab package registry**.
+1. Expand the **Package Registry** section.
+1. Clear the checkbox **Forward PyPI package requests to the PyPI Registry if the packages are not found in the GitLab Package Registry**.
 1. Select **Save changes**.
 
 ### Package file size limits
@@ -502,7 +494,7 @@ To set the maximum file size:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand the **Package registry** section.
+1. Expand the **Package Registry** section.
 1. Find the package type you would like to adjust.
 1. Enter the maximum file size, in bytes.
 1. Select **Save size limits**.

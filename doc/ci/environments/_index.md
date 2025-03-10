@@ -32,16 +32,17 @@ Prerequisites:
 There are a few ways to view a list of environments for a given project:
 
 - On the project's overview page, if at least one environment is available (that is, not stopped).
-   ![A project overview page displaying the number of available environments as an incremental counter.](img/environments_project_home_v15_9.png)
+  ![Number of Environments](img/environments_project_home_v15_9.png "Incremental counter of available Environments")
 
 - On the left sidebar, select **Operate > Environments**.
   The environments are displayed.
 
-  ![A list of available environments in a GitLab project, showing environment names, statuses, and other relevant details.](img/environments_list_v14_8.png)
+  ![Environments list](img/environments_list_v14_8.png)
 
 - To view a list of deployments for an environment, select the environment name,
   for example, `staging`.
-  ![A list of deployments for a selected environment, displaying deployment history and related details.](img/deployments_list_v13_10.png)
+
+  ![Deployments list](img/deployments_list_v13_10.png)
 
   Deployments show up in this list only after a deployment job has created them.
 
@@ -894,7 +895,7 @@ If you deploy to your environments with the help of a deployment service (for ex
 the [Kubernetes integration](../../user/infrastructure/clusters/_index.md)), GitLab can open
 a terminal session to your environment. You can then debug issues without leaving your web browser.
 
-The Web terminal is a container-based deployment, which often lacks basic tools (like an editor),
+The Web terminal is a container-based deployment, which often lack basic tools (like an editor),
 and can be stopped or restarted at any time. If this happens, you lose all your
 changes. Treat the Web terminal as a debugging tool, not a comprehensive online IDE.
 
@@ -903,16 +904,19 @@ Web terminals:
 - Are available to project Maintainers and Owners only.
 - Must [be enabled](../../administration/integration/terminal.md).
 
-In the UI, to view the Web terminal, either:
+In the UI, you can view the Web terminal by selecting **Terminal** from the actions menu:
 
-- From the **Actions** menu, select **Terminal**:
+![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
 
-  ![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
+You can also access the terminal button from the page for a specific environment:
 
-- On the page for a specific environment, on the right, select **Terminal** ({{< icon name="terminal">}}).
+![Terminal button for an environment](img/environments_terminal_button_on_show_v13_10.png)
 
-Select the button to establish the terminal session.
-It works like any other terminal. You're in the container created
+Select the button to establish the terminal session:
+
+![Terminal page](../img/environments_terminal_page_v8_15.png)
+
+This works like any other terminal. You're in the container created
 by your deployment so you can:
 
 - Run shell commands and get responses in real time.
