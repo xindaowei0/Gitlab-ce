@@ -1,6 +1,7 @@
 <script>
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, sprintf } from '~/locale';
+import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
 import getModelVersionsQuery from '../graphql/queries/get_model_versions.query.graphql';
 import {
   GRAPHQL_PAGE_SIZE,
@@ -26,6 +27,7 @@ export default {
   },
   data() {
     return {
+      ModelVersionsTable,
       modelVersions: {},
       errorMessage: '',
       skipQueries: true,
@@ -111,7 +113,8 @@ export default {
   <searchable-table
     :show-search="showSearch"
     :page-info="pageInfo"
-    :model-versions="versions"
+    :items="versions"
+    :table="ModelVersionsTable"
     :error-message="errorMessage"
     :is-loading="isLoading"
     :sortable-fields="$options.sortableFields"
