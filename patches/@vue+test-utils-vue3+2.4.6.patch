@@ -1,14 +1,85 @@
 diff --git a/node_modules/@vue/test-utils-vue3/dist/vue-test-utils.cjs.js b/node_modules/@vue/test-utils-vue3/dist/vue-test-utils.cjs.js
-index 118b9b3..5083f20 100644
+index 118b9b3..525ae9b 100644
 --- a/node_modules/@vue/test-utils-vue3/dist/vue-test-utils.cjs.js
 +++ b/node_modules/@vue/test-utils-vue3/dist/vue-test-utils.cjs.js
-@@ -8025,7 +8025,8 @@ function createStubComponentsTransformer(_a) {
-             return ((_c = (_b = (_a = config.plugins).createStubs) === null || _b === void 0 ? void 0 : _b.call(_a, {
-                 name: stubName,
-                 component: type,
--                registerStub: registerStub
-+                registerStub: registerStub,
-+								stubs: stubs
-             })) !== null && _c !== void 0 ? _c : createStub({
-                 name: stubName,
-                 type: type,
+@@ -1,7 +1,7 @@
+ 
+ /**
+  * @vue/test-utils v2.4.6
+- * (c) 2024 Lachlan Miller
++ * (c) 2025 Lachlan Miller
+  * Released under the MIT License
+  */
+ 
+@@ -1616,8 +1616,8 @@ var factories = {};
+ function registerFactory(type, fn) {
+     factories[type] = fn;
+ }
+-var createDOMWrapper = function (element) {
+-    return factories[WrapperType.DOMWrapper](element);
++var createDOMWrapper = function (element, subTree) {
++    return factories[WrapperType.DOMWrapper](element, subTree);
+ };
+ var createVueWrapper = function (app, vm, setProps) {
+     return factories[WrapperType.VueWrapper](app, vm, setProps);
+@@ -7227,7 +7227,7 @@ var BaseWrapper = /** @class */ (function () {
+         return results.map(function (c) {
+             return c.proxy
+                 ? createVueWrapper(null, c.proxy)
+-                : createDOMWrapper(c.vnode.el);
++                : createDOMWrapper(c.vnode.el, c.subTree);
+         });
+     };
+     BaseWrapper.prototype.html = function (options) {
+@@ -7331,17 +7331,23 @@ var BaseWrapper = /** @class */ (function () {
+ 
+ var DOMWrapper = /** @class */ (function (_super) {
+     __extends(DOMWrapper, _super);
+-    function DOMWrapper(element) {
++    function DOMWrapper(element, subTree) {
+         var _this = this;
+         if (!element) {
+             return createWrapperError('DOMWrapper');
+         }
+         _this = _super.call(this, element) || this;
++        _this.subTree = null;
++        _this.subTree = subTree;
+         // plugins hook
+         config.plugins.DOMWrapper.extend(_this);
+         return _this;
+     }
+     DOMWrapper.prototype.getRootNodes = function () {
++        var _a;
++        if (Array.isArray((_a = this.subTree) === null || _a === void 0 ? void 0 : _a.children)) {
++            return this.subTree.children.map(function (node) { return node === null || node === void 0 ? void 0 : node.el; });
++        }
+         return [this.wrapperElement];
+     };
+     DOMWrapper.prototype.getCurrentComponent = function () {
+@@ -7365,7 +7371,7 @@ var DOMWrapper = /** @class */ (function (_super) {
+         if (!(this.wrapperElement instanceof Element)) {
+             return [];
+         }
+-        return Array.from(this.wrapperElement.querySelectorAll(selector), createDOMWrapper);
++        return Array.from(this.wrapperElement.querySelectorAll(selector), function (element) { return createDOMWrapper(element); });
+     };
+     DOMWrapper.prototype.findAllComponents = function (selector) {
+         var _this = this;
+@@ -7451,7 +7457,7 @@ var DOMWrapper = /** @class */ (function (_super) {
+     };
+     return DOMWrapper;
+ }(BaseWrapper));
+-registerFactory(WrapperType.DOMWrapper, function (element) { return new DOMWrapper(element); });
++registerFactory(WrapperType.DOMWrapper, function (element, subTree) { return new DOMWrapper(element, subTree); });
+ 
+ function getRootNodes(vnode) {
+     if (vnode.shapeFlag & 1 /* ShapeFlags.ELEMENT */) {
+@@ -7692,7 +7698,7 @@ var VueWrapper = /** @class */ (function (_super) {
+         return !this.getCurrentComponent().isUnmounted;
+     };
+     VueWrapper.prototype.findAll = function (selector) {
+-        return this.findAllDOMElements(selector).map(createDOMWrapper);
++        return this.findAllDOMElements(selector).map(function (e) { return createDOMWrapper(e); });
+     };
+     VueWrapper.prototype.attachNativeEventListener = function () {
+         var vm = this.vm;
