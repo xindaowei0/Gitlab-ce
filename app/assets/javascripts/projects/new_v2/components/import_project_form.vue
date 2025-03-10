@@ -73,10 +73,10 @@ export default {
       required: false,
       default: () => ({}),
     },
-    namespaceId: {
-      type: String,
+    namespace: {
+      type: Object,
       required: false,
-      default: null,
+      default: () => ({}),
     },
   },
   data() {
@@ -89,8 +89,8 @@ export default {
       return [
         {
           isAvailable: this.importGitlabEnabled,
-          path: this.namespaceId
-            ? `${this.importGitlabImportPath}?namespace_id=${this.namespaceId}`
+          path: this.namespace.id
+            ? `${this.importGitlabImportPath}?namespace_id=${this.namespace.id}`
             : this.importGitlabImportPath,
           icon: 'tanuki',
           title: s__('ProjectImport|GitLab'),
