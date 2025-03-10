@@ -295,6 +295,12 @@ To uninstall an extension in the Web IDE:
 1. From the list of installed extensions, select the extension you want to uninstall.
 1. Select **Uninstall**.
 
+### Extension setup
+
+#### YAML extension
+
+To use RedHat's [YAML](https://open-vsx.org/extension/redhat/vscode-yaml) extension with a local schema, prefix the schema path with `gitlab-web-ide://~/` in your workspace or user settings.
+
 ## Related topics
 
 - [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-the-web-ide)
