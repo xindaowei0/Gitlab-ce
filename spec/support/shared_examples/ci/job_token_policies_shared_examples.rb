@@ -122,6 +122,18 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
         end
       end
     end
+
+    context 'when the token is missing from the request' do
+      before do
+        allow(target_job).to receive(:token).and_return(nil)
+      end
+
+      it 'denies access' do
+        expect(do_request).to have_gitlab_http_status(:forbidden)
+          .or have_gitlab_http_status(:unauthorized)
+          .or have_gitlab_http_status(:bad_request)
+      end
+    end
   end
 
   def enable_project_features(project, project_features)
