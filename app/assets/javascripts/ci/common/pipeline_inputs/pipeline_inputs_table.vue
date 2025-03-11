@@ -1,6 +1,7 @@
 <script>
 import { GlTableLite } from '@gitlab/ui';
 import { __ } from '~/locale';
+import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import DynamicValueRenderer from './dynamic_value_renderer.vue';
 
 export default {
@@ -8,6 +9,7 @@ export default {
   components: {
     DynamicValueRenderer,
     GlTableLite,
+    Markdown,
   },
   fields: [
     {
@@ -26,6 +28,7 @@ export default {
       key: 'default',
       label: __('Value'),
       thAttr: { 'data-testid': 'input-values-th' },
+      tdClass: 'md:gl-max-w-26',
     },
   ],
   props: {
@@ -37,8 +40,11 @@ export default {
   emits: ['update'],
   methods: {
     handleValueUpdated({ item, value }) {
-      const updatedInput = { ...item, value };
+      const updatedInput = { ...item, default: value };
       this.$emit('update', updatedInput);
+    },
+    hasDescription(description) {
+      return description.length;
     },
   },
 };
@@ -59,7 +65,8 @@ export default {
       </span>
     </template>
     <template #cell(description)="{ item }">
-      {{ item.description || '-' }}
+      <markdown v-if="hasDescription(item.description)" :markdown="item.description" />
+      <span v-else>-</span>
     </template>
     <template #cell(default)="{ item }">
       <dynamic-value-renderer :item="item" @update="handleValueUpdated" />

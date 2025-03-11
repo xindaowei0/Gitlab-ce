@@ -250,7 +250,11 @@ export default {
           @loadingError="onRefsLoadingError"
         />
       </gl-form-group>
-      <pipeline-inputs-form v-if="isPipelineInputsFeatureAvailable" />
+      <pipeline-inputs-form
+        v-if="isPipelineInputsFeatureAvailable"
+        :full-path="projectPath"
+        :query-ref="refFullName"
+      />
       <pipeline-variables-form
         v-if="canViewPipelineVariables"
         :file-params="fileParams"
