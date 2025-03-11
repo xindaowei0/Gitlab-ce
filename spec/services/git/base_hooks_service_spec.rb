@@ -152,22 +152,27 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
     end
   end
 
-  describe 'Generating CI variables from push options' do
-    let(:pipeline_params) do
-      {
-        after: newrev,
-        before: oldrev,
-        checkout_sha: checkout_sha,
-        push_options: push_options, # defined in each context
-        ref: ref,
-        variables_attributes: variables_attributes # defined in each context
-      }
-    end
-
-    shared_examples 'creates pipeline with params and expected variables' do
+  describe 'creating a pipeline with push options' do
+    shared_examples 'creates pipeline with params and expected CI push options' do
       let(:pipeline_service) { double(execute: service_response) }
       let(:service_response) { double(error?: false, payload: pipeline, message: "Error") }
       let(:pipeline) { double(persisted?: true) }
+
+      let(:pipeline_params) do
+        {
+          after: newrev,
+          before: oldrev,
+          checkout_sha: checkout_sha,
+          push_options: push_options,
+          ref: ref,
+          variables_attributes: variables_attributes,
+          inputs: inputs
+        }
+      end
+
+      before do
+        params[:push_options] = push_options
+      end
 
       it 'calls the create pipeline service' do
         expect(Ci::CreatePipelineService)
@@ -183,11 +188,12 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
     context 'with empty push options' do
       let(:push_options) { {} }
       let(:variables_attributes) { [] }
+      let(:inputs) { {} }
 
-      it_behaves_like 'creates pipeline with params and expected variables'
+      it_behaves_like 'creates pipeline with params and expected CI push options'
     end
 
-    context 'with push options not specifying variables' do
+    context 'with push options not specifying variables or inputs' do
       let(:push_options) do
         {
           mr: {
@@ -197,15 +203,36 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
       end
 
       let(:variables_attributes) { [] }
+      let(:inputs) { {} }
 
-      before do
-        params[:push_options] = push_options
-      end
-
-      it_behaves_like 'creates pipeline with params and expected variables'
+      it_behaves_like 'creates pipeline with params and expected CI push options'
     end
 
-    context 'with push options specifying variables' do
+    context 'when generating ci inputs from push options' do
+      let(:inputs) do
+        {
+          level: 1,
+          scan_security: false
+        }
+      end
+
+      let(:push_options) do
+        {
+          ci: {
+            input: {
+              "level=1": 1,
+              "scan_security=false": 1
+            }
+          }
+        }
+      end
+
+      let(:variables_attributes) { [] }
+
+      it_behaves_like 'creates pipeline with params and expected CI push options'
+    end
+
+    context 'when generating varialbes from push options' do
       let(:push_options) do
         {
           ci: {
@@ -226,11 +253,9 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
         ]
       end
 
-      before do
-        params[:push_options] = push_options
-      end
+      let(:inputs) { {} }
 
-      it_behaves_like 'creates pipeline with params and expected variables'
+      it_behaves_like 'creates pipeline with params and expected CI push options'
     end
 
     context 'with push options not specifying variables in correct format' do
@@ -252,11 +277,9 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
         ]
       end
 
-      before do
-        params[:push_options] = push_options
-      end
+      let(:inputs) { {} }
 
-      it_behaves_like 'creates pipeline with params and expected variables'
+      it_behaves_like 'creates pipeline with params and expected CI push options'
     end
   end
 
@@ -268,13 +291,15 @@ RSpec.describe Git::BaseHooksService, feature_category: :source_code_management 
         checkout_sha: checkout_sha,
         push_options: push_options,
         ref: ref,
-        variables_attributes: variables_attributes
+        variables_attributes: variables_attributes,
+        inputs: inputs
       }
     end
 
     let(:pipeline_service) { double(execute: service_response) }
     let(:push_options) { {} }
     let(:variables_attributes) { [] }
+    let(:inputs) { {} }
 
     context "when the pipeline is persisted" do
       let(:pipeline) { double(persisted?: true) }
