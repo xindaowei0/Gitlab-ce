@@ -23,7 +23,6 @@ import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
-import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
 import { TEXT_FILE_TYPE, DEFAULT_BLOB_INFO } from '../../constants';
 import OverflowMenu from './blob_overflow_menu.vue';
 
@@ -37,7 +36,6 @@ export default {
   },
   buttonClassList: 'sm:gl-w-auto gl-w-full sm:gl-mt-0 gl-mt-3',
   components: {
-    OpenMrBadge,
     GlButton,
     OverflowMenu,
   },
@@ -64,11 +62,9 @@ export default {
       },
     },
   },
-  inject: ['currentRef'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
-      currentRef: computed(() => this.currentRef ?? this.blobInfo.ref),
     };
   },
   props: {
@@ -90,6 +86,7 @@ export default {
   data() {
     return {
       project: {},
+      isEmptyRepository: false,
     };
   },
   computed: {
@@ -153,6 +150,9 @@ export default {
       const description = this.$options.i18n.permalinkTooltip;
       return this.formatTooltipWithShortcut(description, this.shortcuts.permalink);
     },
+    isEmpty() {
+      return this.blobInfo.rawSize === '0';
+    },
   },
   watch: {
     showBlobControls(shouldShow) {
@@ -194,11 +194,6 @@ export default {
 </script>
 <template>
   <div v-if="showBlobControls" class="gl-flex gl-flex-wrap gl-items-center gl-gap-3">
-    <open-mr-badge
-      v-if="glFeatures.filterBlobPath"
-      :project-path="projectPath"
-      :blob-path="filePath"
-    />
     <gl-button
       v-gl-tooltip.html="findFileTooltip"
       :aria-keyshortcuts="findFileShortcutKey"
@@ -219,7 +214,6 @@ export default {
     </gl-button>
 
     <gl-button
-      v-if="!glFeatures.blobOverflowMenu"
       v-gl-tooltip.html="permalinkTooltip"
       :aria-keyshortcuts="permalinkShortcutKey"
       data-testid="permalink"
@@ -234,6 +228,7 @@ export default {
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
       :project-path="projectPath"
       :is-binary="isBinaryFileType"
+      :is-empty="isEmpty"
       :override-copy="true"
       :is-empty-repository="project.repository.empty"
       :is-using-lfs="isUsingLfs"

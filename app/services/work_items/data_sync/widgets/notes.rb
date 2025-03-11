@@ -4,9 +4,7 @@ module WorkItems
   module DataSync
     module Widgets
       class Notes < Base
-        ALLOWED_PARAMS = %i[clone_with_notes].freeze
-
-        def after_create
+        def after_save_commit
           return if params[:operation] == :clone && !params[:clone_with_notes]
 
           # Copying resource events regardless of notes widget being enabled as besides generating system notes

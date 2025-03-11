@@ -210,8 +210,7 @@ Use **offline environment** to describe installations that have physical barrier
 
 ## allow, enable
 
-Try to avoid **allow** and **enable**, unless you are talking about security-related features or the
-state of a feature flag.
+Try to avoid **allow** and **enable**, unless you are talking about security-related features.
 
 Use:
 
@@ -868,7 +867,7 @@ For example:
 
 Do not use Latin abbreviations. Use **for example**, **such as**, **for instance**, or **like** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
 
-## ellipsis, ellipses
+## ellipsis
 
 When documenting UI text, if the UI includes an ellipsis, do not include the ellipsis in the documentation.
 For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/punctuation/ellipses).
