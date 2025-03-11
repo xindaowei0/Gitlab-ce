@@ -5,6 +5,7 @@ module Issues
     include ResolveDiscussions
     prepend RateLimitedService
     include ::Services::ReturnServiceResponses
+    include Gitlab::Utils::StrongMemoize
 
     rate_limit key: :issues_create,
       opts: { scope: [:project, :current_user, :external_author] }
@@ -138,8 +139,12 @@ module Issues
     end
 
     def assign_description_from_template
-      return if params[:description].present?
+      return unless params[:description].nil?
 
+      params[:description] = default_template.content if default_template.present?
+    end
+
+    def default_template
       # Find the exact name for the default template (if the project has one).
       # Since there are multiple possibilities regarding the capitalization(s) that the
       # default template file name can have, getting the exact template name here will
@@ -151,7 +156,7 @@ module Issues
       return unless template
 
       begin
-        default_template = TemplateFinder.build(
+        TemplateFinder.build(
           :issues,
           project,
           {
@@ -162,9 +167,8 @@ module Issues
       rescue ::Gitlab::Template::Finders::RepoTemplateFinder::FileNotFoundError
         nil
       end
-
-      params[:description] = default_template.content if default_template.present?
     end
+    strong_memoize_attr :default_template
 
     def after_commit_tasks(user, issue)
       issue.run_after_commit do

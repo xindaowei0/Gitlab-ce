@@ -2,6 +2,7 @@
 
 module WorkItems
   class CreateService < Issues::CreateService
+    extend ::Gitlab::Utils::Override
     include WidgetableService
 
     def initialize(container:, perform_spam_check: true, current_user: nil, params: {}, widget_params: {})
@@ -35,6 +36,15 @@ module WorkItems
     end
 
     private
+
+    override :assign_description_from_template
+    def assign_description_from_template
+      description_widget_params = widget_params[::WorkItems::Widgets::Description.api_symbol]
+
+      return unless description_widget_params[:description].nil?
+
+      description_widget_params[:description] = default_template.content if default_template.present?
+    end
 
     def authorization_action
       :create_work_item
