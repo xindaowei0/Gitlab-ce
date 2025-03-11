@@ -1049,7 +1049,7 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
-msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -3071,9 +3071,6 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
-msgid "AccessTokens|Revoke %{name}"
-msgstr ""
-
 msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
 msgstr ""
 
@@ -3847,7 +3844,16 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Assists developers by providing real-time code completions and recommendations. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Code Suggestions"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Compatible models"
@@ -3856,7 +3862,16 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Disabled"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|Feature"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Main feature"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
@@ -17049,9 +17064,6 @@ msgstr ""
 msgid "Could not find iteration"
 msgstr ""
 
-msgid "Could not find parent group with path %{path}"
-msgstr ""
-
 msgid "Could not load the user chart. Please refresh the page to try again."
 msgstr ""
 
@@ -17653,6 +17665,9 @@ msgid "Creating"
 msgstr ""
 
 msgid "Creating epic"
+msgstr ""
+
+msgid "Creation of member role is allowed only for root groups"
 msgstr ""
 
 msgid "Creator"
@@ -21874,9 +21889,6 @@ msgstr ""
 msgid "DuoChat|Included references"
 msgstr ""
 
-msgid "DuoChat|New chat conversation."
-msgstr ""
-
 msgid "DuoChat|No results found"
 msgstr ""
 
@@ -23700,13 +23712,13 @@ msgstr ""
 msgid "Error occurred while updating the issue status"
 msgstr ""
 
-msgid "Error occurred. %{message}"
-msgstr ""
-
 msgid "Error occurred. A blocked user cannot be deactivated"
 msgstr ""
 
 msgid "Error occurred. A blocked user must be unblocked to be activated"
+msgstr ""
+
+msgid "Error occurred. User was not banned"
 msgstr ""
 
 msgid "Error occurred. User was not blocked"
@@ -48870,7 +48882,7 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
-msgid "Reports|Report type"
+msgid "Reports|Report Type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
@@ -53930,10 +53942,10 @@ msgstr ""
 msgid "SecurityReports|Remove project from dashboard"
 msgstr ""
 
-msgid "SecurityReports|Report has expired"
+msgid "SecurityReports|Report Type"
 msgstr ""
 
-msgid "SecurityReports|Report type"
+msgid "SecurityReports|Report has expired"
 msgstr ""
 
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
@@ -67497,9 +67509,6 @@ msgstr ""
 msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
 msgstr ""
 
-msgid "You cannot ban paid users."
-msgstr ""
-
 msgid "You cannot change the access of the last owner from the organization"
 msgstr ""
 
@@ -68097,6 +68106,9 @@ msgid "Your Groups"
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"
+msgstr ""
+
+msgid "Your Projects (default)"
 msgstr ""
 
 msgid "Your Projects' Activity"
@@ -68723,6 +68735,9 @@ msgstr ""
 msgid "cannot be changed to %{new_type} with these child item types."
 msgstr ""
 
+msgid "cannot be enabled"
+msgstr ""
+
 msgid "cannot be enabled because parent group does not allow it"
 msgstr ""
 
@@ -68736,9 +68751,6 @@ msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be linked to the epic. This epic already has maximum number of child issues & epics."
-msgstr ""
-
-msgid "cannot be set to user cap"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."
