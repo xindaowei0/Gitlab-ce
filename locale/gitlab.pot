@@ -22368,6 +22368,9 @@ msgstr ""
 msgid "Edit release"
 msgstr ""
 
+msgid "Edit release (%{title})"
+msgstr ""
+
 msgid "Edit single file"
 msgstr ""
 
@@ -52762,6 +52765,9 @@ msgid "SecurityOrchestration|Edit policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|Edit scan execution policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Edit vulnerability management policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Empty policy name"
