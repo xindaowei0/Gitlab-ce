@@ -1,5 +1,6 @@
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
+import { isVue3 } from 'helpers/vue3_conditional';
 
 describe('Pagination links component', () => {
   const actionsTemplate = `
@@ -24,8 +25,10 @@ describe('Pagination links component', () => {
     let wrapper;
 
     const createWrapper = (scopedSlots = {}) => {
+      const slotKey = isVue3 ? 'slots' : 'scopedSlots';
+
       wrapper = shallowMountExtended(PageHeading, {
-        scopedSlots: {
+        [slotKey]: {
           actions: actionsTemplate,
           description: descriptionTemplate,
           ...scopedSlots,

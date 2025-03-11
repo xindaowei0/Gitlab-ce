@@ -1,7 +1,9 @@
 /* eslint-disable jest/valid-describe-callback, jest/no-disabled-tests, jest/no-export, jest/valid-title */
 import { env, argv } from 'node:process';
 
-const skipVue3 = env.VUE_VERSION === '3' && !argv.includes('--no-skip-vue3');
+export const isVue3 = env.VUE_VERSION === '3';
+
+const skipVue3 = isVue3 && !argv.includes('--no-skip-vue3');
 
 export class SkipReason {
   constructor({ name, reason, issue } = {}) {
