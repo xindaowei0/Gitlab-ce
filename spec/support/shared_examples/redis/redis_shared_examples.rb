@@ -102,12 +102,14 @@ RSpec.shared_examples "redis_shared_examples" do
       end
     end
 
-    it 'withstands mutation' do
+    it 'cannot be mutated' do
       params1 = described_class.params
       params2 = described_class.params
-      params1[:foo] = :bar
 
-      expect(params2).not_to have_key(:foo)
+      expect { params1[:foo] = :bar }.to raise_exception(FrozenError)
+
+      expect(params1).to eq(params2)
+      expect(params1.object_id).to eq(params2.object_id)
     end
 
     context 'with command to generate extra config specified' do
