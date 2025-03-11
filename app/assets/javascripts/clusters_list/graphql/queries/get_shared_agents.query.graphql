@@ -1,7 +1,7 @@
 #import "../fragments/cluster_agent.fragment.graphql"
 
-query getSharedAgents($fullPath: ID!) {
-  project(fullPath: $fullPath) {
+query getSharedAgents($projectPath: ID!) {
+  project(fullPath: $projectPath) {
     id
 
     ciAccessAuthorizedAgents {

@@ -106,8 +106,7 @@ Documentation of model changes is crucial for tracking the impact of migrations 
 - Add the new model to our [available models list](https://gitlab.com/gitlab-org/gitlab/-/blob/32fa9eaa3c8589ee7f448ae683710ec7bd82f36c/ee/lib/gitlab/llm/concerns/available_models.rb#L5-10).
 - Change the default model in our [AI-Gateway client](https://gitlab.com/gitlab-org/gitlab/-/blob/41361629b302f2c55e35701d2c0a73cff32f9013/ee/lib/gitlab/llm/chain/requests/ai_gateway.rb#L63-67). Please place the change around a feature flag. We may need to quickly rollback the change.
 - Update the model definitions in AI gateway following the [prompt definition guidelines](actions.md#2-create-a-prompt-definition-in-the-ai-gateway)
-
-While we're moving toward AI gateway holding the prompts, feature flag implementation still requires a GitLab release.
+Note: While we're moving toward AI gateway holding the prompts, feature flag implementation still requires a GitLab release.
 
 ### Migration Tasks for Vertex Models
 
@@ -153,6 +152,7 @@ For more details on monitoring during migrations, see the [Monitoring and Metric
 ### AI Features to Migrate
 
 - **Duo Chat Tools:**
+  - `ci_editor_assistant/prompts/anthropic.rb` - CI Editor
   - `gitlab_documentation/executor.rb` - GitLab Documentation
   - `epic_reader/prompts/anthropic.rb` - Epic Reader
   - `issue_reader/prompts/anthropic.rb` - Issue Reader

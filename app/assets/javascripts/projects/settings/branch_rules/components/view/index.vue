@@ -230,11 +230,8 @@ export default {
     isAllBranchesRule() {
       return this.branch === this.$options.i18n.allBranches;
     },
-    isAllProtectedBranchesRule() {
-      return this.branch === this.$options.i18n.allProtectedBranches;
-    },
     isPredefinedRule() {
-      return this.isAllBranchesRule || this.isAllProtectedBranchesRule;
+      return this.isAllBranchesRule || this.branch === this.$options.i18n.allProtectedBranches;
     },
     hasPushAccessLevelSet() {
       return this.pushAccessLevels?.total > 0;
@@ -254,11 +251,7 @@ export default {
       return this.showApprovers || this.showSquashSetting;
     },
     showSquashSetting() {
-      return (
-        this.glFeatures.branchRuleSquashSettings &&
-        !this.branch?.includes('*') &&
-        !this.isAllProtectedBranchesRule
-      ); // Squash settings are not available for wildcards or All protected branches
+      return this.glFeatures.branchRuleSquashSettings && !this.branch?.includes('*'); // Squash settings are not available for wildcards
     },
     showEditSquashSetting() {
       return (

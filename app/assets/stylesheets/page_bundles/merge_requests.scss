@@ -359,16 +359,8 @@
   }
 }
 
-.diff-file-row {
-  transition: color 0.2s ease-in-out;
-}
-
 .diff-file-row.is-active {
-  @apply gl-bg-strong;
-}
-
-.diff-file-row.is-loading {
-  @apply gl-text-disabled;
+  background-color: var(--gray-50, $gray-50);
 }
 
 .mr-info-list {

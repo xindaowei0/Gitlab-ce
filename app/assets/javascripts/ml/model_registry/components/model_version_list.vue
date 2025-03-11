@@ -1,6 +1,7 @@
 <script>
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__, sprintf } from '~/locale';
+import { makeLoadVersionsErrorMessage } from '~/ml/model_registry/translations';
+import { s__ } from '~/locale';
 import getModelVersionsQuery from '../graphql/queries/get_model_versions.query.graphql';
 import {
   GRAPHQL_PAGE_SIZE,
@@ -80,24 +81,18 @@ export default {
       this.$apollo.queries.modelVersions.fetchMore({});
     },
     handleError(error) {
-      this.errorMessage = sprintf(
-        s__('MlModelRegistry|Failed to load model versions with error: %{message}'),
-        {
-          message: error.message,
-        },
-      );
-
+      this.errorMessage = makeLoadVersionsErrorMessage(error.message);
       Sentry.captureException(error);
     },
   },
   sortableFields: [
     {
       orderBy: LIST_KEY_VERSION,
-      label: s__('MlModelRegistry|Version'),
+      label: s__('MlExperimentTracking|Version'),
     },
     {
       orderBy: LIST_KEY_CREATED_AT,
-      label: s__('MlModelRegistry|Created'),
+      label: s__('MlExperimentTracking|Created'),
     },
   ],
   emptyState: {
