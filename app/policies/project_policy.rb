@@ -367,6 +367,8 @@ class ProjectPolicy < BasePolicy
 
     enable :add_catalog_resource
 
+    enable :manage_secrets_manager
+
     enable :destroy_pipeline
   end
 

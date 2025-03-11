@@ -3575,6 +3575,27 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'manage_secrets_manager' do
+    using RSpec::Parameterized::TableSyntax
+
+    let(:current_user) { public_send(role) }
+
+    where(:role, :allowed) do
+      :owner      | true
+      :maintainer | false
+      :developer  | false
+      :reporter   | false
+      :planner    | false
+      :guest      | false
+    end
+
+    with_them do
+      it do
+        expect(subject.can?(:manage_secrets_manager)).to be(allowed)
+      end
+    end
+  end
+
   describe 'pages' do
     using RSpec::Parameterized::TableSyntax
 
