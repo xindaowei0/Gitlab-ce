@@ -201,7 +201,6 @@ RSpec.configure do |config|
   config.include IdempotentWorkerHelper, type: :worker
   config.include RailsHelpers
   config.include SidekiqMiddleware
-  config.include SidekiqJSONMatcher
   config.include StubActionCableConnection, type: :channel
   config.include StubMemberAccessLevel
   config.include SnowplowHelpers
@@ -224,7 +223,6 @@ RSpec.configure do |config|
   include StubFeatureFlags
   include StubSnowplow
   include StubMember
-  include VersionCheckHelpers
 
   if ENV['CI'] || ENV['RETRIES']
     # Gradually stop using rspec-retry
@@ -498,7 +496,7 @@ RSpec.configure do |config|
 
   # Ensures that any Javascript script that tries to make the external VersionCheck API call skips it and returns a response
   config.before(:each, :js) do
-    stub_version_check({ "severity" => "success" })
+    allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
   end
 
   [:migration, :delete].each do |spec_type|

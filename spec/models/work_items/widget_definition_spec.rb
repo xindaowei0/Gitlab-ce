@@ -22,7 +22,7 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
       ::WorkItems::Widgets::Development,
       ::WorkItems::Widgets::CrmContacts,
       ::WorkItems::Widgets::EmailParticipants,
-      ::WorkItems::Widgets::Status,
+      ::WorkItems::Widgets::CustomStatus,
       ::WorkItems::Widgets::ErrorTracking
     ]
 
@@ -30,14 +30,13 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
       list += [
         ::WorkItems::Widgets::Iteration,
         ::WorkItems::Widgets::Weight,
-        ::WorkItems::Widgets::VerificationStatus,
+        ::WorkItems::Widgets::Status,
         ::WorkItems::Widgets::HealthStatus,
         ::WorkItems::Widgets::Progress,
         ::WorkItems::Widgets::RequirementLegacy,
         ::WorkItems::Widgets::TestReports,
         ::WorkItems::Widgets::Color,
-        ::WorkItems::Widgets::CustomFields,
-        ::WorkItems::Widgets::Vulnerabilities
+        ::WorkItems::Widgets::CustomFields
       ]
     end
 

@@ -136,7 +136,7 @@ module ApplicationSettingImplementation
         max_import_remote_file_size: 10240,
         max_login_attempts: nil,
         max_terraform_state_size_bytes: 0,
-        max_yaml_size_bytes: 2.megabytes,
+        max_yaml_size_bytes: 2.megabyte,
         max_yaml_depth: 100,
         minimum_password_length: DEFAULT_MINIMUM_PASSWORD_LENGTH,
         mirror_available: true,
@@ -149,7 +149,6 @@ module ApplicationSettingImplementation
         password_authentication_enabled_for_web: Settings.gitlab['signin_enabled'],
         performance_bar_allowed_group_id: nil,
         personal_access_token_prefix: 'glpat-',
-        instance_token_prefix: 'gl',
         plantuml_enabled: false,
         plantuml_url: nil,
         diagramsnet_enabled: true,
@@ -300,15 +299,7 @@ module ApplicationSettingImplementation
         user_contributed_projects_api_limit: 100,
         user_projects_api_limit: 300,
         user_starred_projects_api_limit: 100,
-        users_api_limit_followers: 100,
-        users_api_limit_following: 100,
-        users_api_limit_status: 240,
-        users_api_limit_ssh_keys: 120,
-        users_api_limit_ssh_key: 120,
-        users_api_limit_gpg_keys: 120,
-        users_api_limit_gpg_key: 120,
         nuget_skip_metadata_url_validation: false,
-        helm_max_packages_count: 1000,
         ai_action_api_rate_limit: 160,
         code_suggestions_api_rate_limit: 60,
         require_personal_access_token_expiry: true,
@@ -583,10 +574,6 @@ module ApplicationSettingImplementation
 
   def allow_signup?
     signup_enabled? && password_authentication_enabled_for_web?
-  end
-
-  def product_usage_data_enabled?
-    true
   end
 
   def password_authentication_enabled?

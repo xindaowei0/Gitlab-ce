@@ -32,16 +32,14 @@ export default {
       query: getAgentsQuery,
       variables() {
         return {
-          fullPath: this.fullPath,
-          isGroup: this.isGroup,
+          projectPath: this.projectPath,
         };
       },
       update(data) {
         this.updateAgentsList(data);
       },
       result({ data }) {
-        const agentsData = data?.project?.clusterAgents || data?.group?.clusterAgents;
-        this.agentsCount = agentsData?.count;
+        this.agentsCount = data?.project?.clusterAgents?.count;
         this.$emit('onAgentsLoad', this.agentsCount);
       },
       error(error) {
@@ -56,14 +54,11 @@ export default {
       query: getSharedAgentsQuery,
       variables() {
         return {
-          fullPath: this.fullPath,
+          projectPath: this.projectPath,
         };
       },
       update(data) {
         return data;
-      },
-      skip() {
-        return this.isGroup;
       },
       error() {
         this.sharedAgentsQueryErrored = true;
@@ -75,15 +70,12 @@ export default {
       variables() {
         return {
           defaultBranchName: this.defaultBranchName,
-          projectPath: this.fullPath,
+          projectPath: this.projectPath,
         };
       },
       update(data) {
         this.updateTreeList(data);
         return data;
-      },
-      skip() {
-        return this.isGroup;
       },
     },
   },
@@ -99,7 +91,7 @@ export default {
     LocalStorageSync,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'isGroup'],
+  inject: ['projectPath'],
   props: {
     defaultBranchName: {
       default: '.noBranch',
@@ -141,7 +133,7 @@ export default {
       const filteredList = sharedAgents.filter((node, index, list) => {
         if (!node?.agent) return false;
         const isDuplicate = index !== list.findIndex((agent) => agent.agent.id === node.agent.id);
-        const isSameProject = node.agent.project?.fullPath === this.fullPath;
+        const isSameProject = node.agent.project.fullPath === this.projectPath;
         return !isDuplicate && !isSameProject;
       });
 
@@ -186,9 +178,7 @@ export default {
       const tabs = [];
 
       const projectAgents = {
-        name: this.isGroup
-          ? s__('ClusterAgents|Group agents')
-          : s__('ClusterAgents|Project agents'),
+        name: s__('ClusterAgents|Project agents'),
         count: this.agentsCount,
         agents: this.agentList,
         error: this.queryErrored,
@@ -230,9 +220,8 @@ export default {
         this.updateConfigFolders();
       }
     },
-    updateAgentsList({ project, group }) {
-      const agentsData = project?.clusterAgents || group?.clusterAgents;
-      const agents = agentsData?.nodes || [];
+    updateAgentsList(data) {
+      const agents = data?.project?.clusterAgents?.nodes || [];
       this.agentList = agents
         .map((agent) => {
           const lastContact = getAgentLastContact(agent?.tokens?.nodes);

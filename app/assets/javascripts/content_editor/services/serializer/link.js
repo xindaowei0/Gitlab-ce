@@ -25,9 +25,6 @@ const normalizeUrl = (url) => {
   }
 };
 
-export const escape = (link) => link.replace(/[()"]/g, '\\$&');
-export const quote = (title) => `"${title.replace(/"/g, '\\"')}"`;
-
 /**
  * This function detects whether a link should be serialized
  * as an autolink.
@@ -70,7 +67,6 @@ function getLinkHref(mark, useCanonicalSrc = true) {
 }
 
 const link = preserveUnchangedMark({
-  escape: false,
   open(state, mark, parent) {
     if (isAutoLink(mark, parent)) {
       return isBracketAutoLink(mark.attrs.sourceMarkdown) ? '<' : '';
@@ -82,11 +78,11 @@ const link = preserveUnchangedMark({
     if (href.startsWith('data:') || href.startsWith('blob:')) return '';
 
     const attrs = {
-      href: escape(getLinkHref(mark, state.options.useCanonicalSrc)),
+      href: state.esc(getLinkHref(mark, state.options.useCanonicalSrc)),
     };
 
     if (title) {
-      attrs.title = title;
+      attrs.title = state.esc(title);
     }
 
     if (sourceTagName && !sourceMarkdown) return openTag(sourceTagName, attrs);
@@ -116,12 +112,12 @@ const link = preserveUnchangedMark({
     }
 
     if (isReference) {
-      return `][${escape(getLinkHref(mark, state.options.useCanonicalSrc))}]`;
+      return `][${state.esc(getLinkHref(mark, state.options.useCanonicalSrc))}]`;
     }
 
     if (isGollumLink) {
       const text = getMarkText(mark, parent);
-      const escapedCanonicalSrc = escape(canonicalSrc);
+      const escapedCanonicalSrc = state.esc(canonicalSrc);
 
       if (text.toLowerCase() === escapedCanonicalSrc.toLowerCase()) {
         return ']]';
@@ -130,8 +126,8 @@ const link = preserveUnchangedMark({
       return `|${escapedCanonicalSrc}]]`;
     }
 
-    return `](${escape(getLinkHref(mark, state.options.useCanonicalSrc))}${
-      title ? ` ${quote(title)}` : ''
+    return `](${state.esc(getLinkHref(mark, state.options.useCanonicalSrc))}${
+      title ? ` ${state.quote(title)}` : ''
     })`;
   },
 });
