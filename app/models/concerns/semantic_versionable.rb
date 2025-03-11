@@ -6,6 +6,8 @@ module SemanticVersionable
   included do
     validates :semver,
       format: { with: ::Gitlab::Regex::SemVer.optional_prefixed, message: 'must follow semantic version' }
+    validates :semver_major, :semver_minor, :semver_patch, numericality: { only_integer: true, less_than: 2**31 },
+      allow_nil: true
 
     scope :order_by_semantic_version_desc, -> { order(semver_major: :desc, semver_minor: :desc, semver_patch: :desc) }
     scope :order_by_semantic_version_asc, -> { order(semver_major: :asc, semver_minor: :asc, semver_patch: :asc) }

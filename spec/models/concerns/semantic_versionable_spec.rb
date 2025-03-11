@@ -25,10 +25,24 @@ RSpec.describe SemanticVersionable, feature_category: :mlops do
       include SemanticVersionable
 
       self.table_name = '_test_semantic_versions'
+
+      def self.model_name
+        ActiveModel::Name.new(self, nil, 'temp')
+      end
     end
   end
 
   let(:model_instance) { model_class.new(semver: semver) }
+
+  describe 'validations' do
+    subject { model_instance }
+
+    let(:semver) { '1.2.3' }
+
+    it { is_expected.to validate_numericality_of(:semver_major).only_integer.is_less_than(2**31).allow_nil }
+    it { is_expected.to validate_numericality_of(:semver_minor).only_integer.is_less_than(2**31).allow_nil }
+    it { is_expected.to validate_numericality_of(:semver_patch).only_integer.is_less_than(2**31).allow_nil }
+  end
 
   describe '#semver=' do
     where(:semver, :major, :minor, :patch, :prerelease) do
