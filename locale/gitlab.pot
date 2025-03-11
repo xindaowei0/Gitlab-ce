@@ -3071,9 +3071,6 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
-msgid "AccessTokens|Revoke %{name}"
-msgstr ""
-
 msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
 msgstr ""
 
@@ -3847,16 +3844,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Assists developers by providing real-time code completions and recommendations. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Code Suggestions"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Compatible models"
@@ -3865,16 +3853,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Disabled"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Feature"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Main feature"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
@@ -17067,9 +17046,6 @@ msgstr ""
 msgid "Could not find iteration"
 msgstr ""
 
-msgid "Could not find parent group with path %{path}"
-msgstr ""
-
 msgid "Could not load the user chart. Please refresh the page to try again."
 msgstr ""
 
@@ -17434,9 +17410,6 @@ msgid "CreateTimelogForm|Summary"
 msgstr ""
 
 msgid "CreateTimelogForm|Time spent"
-msgstr ""
-
-msgid "CreateValueStreamForm|%{action} stage %{index}"
 msgstr ""
 
 msgid "CreateValueStreamForm|%{name} (default)"
@@ -21895,9 +21868,6 @@ msgstr ""
 msgid "DuoChat|Included references"
 msgstr ""
 
-msgid "DuoChat|New chat conversation."
-msgstr ""
-
 msgid "DuoChat|No results found"
 msgstr ""
 
@@ -22386,9 +22356,6 @@ msgstr ""
 msgid "Edit release"
 msgstr ""
 
-msgid "Edit release (%{title})"
-msgstr ""
-
 msgid "Edit single file"
 msgstr ""
 
@@ -22681,12 +22648,6 @@ msgid "Enable Snowplow tracking"
 msgstr ""
 
 msgid "Enable Spam Check via external API endpoint"
-msgstr ""
-
-msgid "Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE and Workspaces."
-msgstr ""
-
-msgid "Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE."
 msgstr ""
 
 msgid "Enable What's new: All tiers"
@@ -23730,13 +23691,13 @@ msgstr ""
 msgid "Error occurred while updating the issue status"
 msgstr ""
 
-msgid "Error occurred. %{message}"
-msgstr ""
-
 msgid "Error occurred. A blocked user cannot be deactivated"
 msgstr ""
 
 msgid "Error occurred. A blocked user must be unblocked to be activated"
+msgstr ""
+
+msgid "Error occurred. User was not banned"
 msgstr ""
 
 msgid "Error occurred. User was not blocked"
@@ -24463,18 +24424,6 @@ msgid "Export this project with all its related data in order to move it to a ne
 msgstr ""
 
 msgid "Exported requirements"
-msgstr ""
-
-msgid "ExtensionMarketplace|An unknown error occurred. Please try again."
-msgstr ""
-
-msgid "ExtensionMarketplace|Extension marketplace settings updated."
-msgstr ""
-
-msgid "ExtensionMarketplace|Failed to update extension marketplace settings."
-msgstr ""
-
-msgid "ExtensionMarketplace|Failed to update extension marketplace settings. %{message}"
 msgstr ""
 
 msgid "External URL"
@@ -42525,7 +42474,7 @@ msgstr ""
 msgid "PipelineCharts|Last week"
 msgstr ""
 
-msgid "PipelineCharts|Median duration"
+msgid "PipelineCharts|Mean duration"
 msgstr ""
 
 msgid "PipelineCharts|Pipelines"
@@ -43437,7 +43386,7 @@ msgstr ""
 msgid "Pipeline|Manual"
 msgstr ""
 
-msgid "Pipeline|Median (50th percentile)"
+msgid "Pipeline|Mean (50th percentile)"
 msgstr ""
 
 msgid "Pipeline|Merge request pipeline"
@@ -55787,13 +55736,13 @@ msgstr ""
 msgid "Snippets with non-text files can only be edited via Git."
 msgstr ""
 
-msgid "SnippetsEmptyState|Get started with snippets"
+msgid "SnippetsEmptyState|Code snippets"
 msgstr ""
 
 msgid "SnippetsEmptyState|New snippet"
 msgstr ""
 
-msgid "SnippetsEmptyState|Store, share, and embed bits of code and text."
+msgid "SnippetsEmptyState|Store, share, and embed small pieces of code and text."
 msgstr ""
 
 msgid "SnippetsEmptyState|There are no snippets found"
@@ -63917,9 +63866,6 @@ msgstr ""
 msgid "Using required encryption strategy when encrypted field is missing!"
 msgstr ""
 
-msgid "VS Code Extension Marketplace"
-msgstr ""
-
 msgid "Validate"
 msgstr ""
 
@@ -66130,7 +66076,7 @@ msgstr ""
 msgid "WorkItem|Add a to-do item"
 msgstr ""
 
-msgid "WorkItem|Add up to 10 items at a time."
+msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -66526,7 +66472,10 @@ msgstr ""
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
 msgstr ""
 
-msgid "WorkItem|Only 10 items can be added at a time."
+msgid "WorkItem|Only %{MAX_WORK_ITEMS} items can be added at a time."
+msgstr ""
+
+msgid "WorkItem|Open"
 msgstr ""
 
 msgid "WorkItem|Options:"
@@ -67539,9 +67488,6 @@ msgstr ""
 msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
 msgstr ""
 
-msgid "You cannot ban paid users."
-msgstr ""
-
 msgid "You cannot change the access of the last owner from the organization"
 msgstr ""
 
@@ -68139,6 +68085,9 @@ msgid "Your Groups"
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"
+msgstr ""
+
+msgid "Your Projects (default)"
 msgstr ""
 
 msgid "Your Projects' Activity"

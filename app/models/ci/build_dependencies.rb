@@ -96,7 +96,7 @@ module Ci
     end
 
     def expand_variables_and_validate(specifications)
-      specifications.filter_map do |spec|
+      specifications.map do |spec|
         pipeline = ExpandVariables.expand(spec[:pipeline].to_s, processable_variables).to_i
         # current pipeline is not allowed because local dependencies
         # should be used instead.
@@ -105,7 +105,7 @@ module Ci
         job = ExpandVariables.expand(spec[:job], processable_variables)
 
         { job: job, pipeline: pipeline }
-      end
+      end.compact
     end
 
     def valid_cross_pipeline?
