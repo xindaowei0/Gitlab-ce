@@ -151,14 +151,14 @@
       "isOsiApproved": true
     },
     {
-      "reference": "https://spdx.org/licenses/zlib-acknowledgement.html",
+      "reference": "https://spdx.org/licenses/zlib-acknowledgment.html",
       "isDeprecatedLicenseId": false,
-      "detailsUrl": "https://spdx.org/licenses/zlib-acknowledgement.json",
+      "detailsUrl": "https://spdx.org/licenses/zlib-acknowledgment.json",
       "referenceNumber": 12,
-      "name": "zlib/libpng License with Acknowledgement",
-      "licenseId": "zlib-acknowledgement",
+      "name": "zlib/libpng License with Acknowledgment",
+      "licenseId": "zlib-acknowledgment",
       "seeAlso": [
-        "https://fedoraproject.org/wiki/Licensing/ZlibWithAcknowledgement"
+        "https://fedoraproject.org/wiki/Licensing/ZlibWithAcknowledgment"
       ],
       "isOsiApproved": false
     },
@@ -698,12 +698,12 @@
       "isOsiApproved": false
     },
     {
-      "reference": "https://spdx.org/licenses/HPND-export-US-acknowledgement.html",
+      "reference": "https://spdx.org/licenses/HPND-export-US-acknowledgment.html",
       "isDeprecatedLicenseId": false,
-      "detailsUrl": "https://spdx.org/licenses/HPND-export-US-acknowledgement.json",
+      "detailsUrl": "https://spdx.org/licenses/HPND-export-US-acknowledgment.json",
       "referenceNumber": 56,
       "name": "HPND with US Government export control warning and acknowledgment",
-      "licenseId": "HPND-export-US-acknowledgement",
+      "licenseId": "HPND-export-US-acknowledgment",
       "seeAlso": [
         "https://github.com/krb5/krb5/blob/krb5-1.21.2-final/NOTICE#L831-L852",
         "https://web.mit.edu/kerberos/krb5-1.21/doc/mitK5license.html"
@@ -6130,12 +6130,12 @@
       "isFsfLibre": true
     },
     {
-      "reference": "https://spdx.org/licenses/BSD-Advertising-Acknowledgement.html",
+      "reference": "https://spdx.org/licenses/BSD-Advertising-Acknowledgment.html",
       "isDeprecatedLicenseId": false,
-      "detailsUrl": "https://spdx.org/licenses/BSD-Advertising-Acknowledgement.json",
+      "detailsUrl": "https://spdx.org/licenses/BSD-Advertising-Acknowledgment.json",
       "referenceNumber": 488,
-      "name": "BSD Advertising Acknowledgement License",
-      "licenseId": "BSD-Advertising-Acknowledgement",
+      "name": "BSD Advertising Acknowledgment License",
+      "licenseId": "BSD-Advertising-Acknowledgment",
       "seeAlso": [
         "https://github.com/python-excel/xlrd/blob/master/LICENSE#L33"
       ],

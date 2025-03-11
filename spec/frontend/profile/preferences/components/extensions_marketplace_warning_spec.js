@@ -61,7 +61,7 @@ describe('profile/preferences/components/extensions_marketplace_warning', () => 
         expect(findModal().props()).toMatchObject({
           visible: true,
           modalId: 'extensions-marketplace-warning-modal',
-          title: 'Third-Party Extensions Acknowledgement',
+          title: 'Third-Party Extensions Acknowledgment',
           actionPrimary: {
             text: 'I understand',
           },

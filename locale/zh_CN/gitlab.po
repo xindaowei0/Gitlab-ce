@@ -43054,7 +43054,7 @@ msgstr "我明白了"
 msgid "PreferencesIntegrations|Learn more"
 msgstr "了解更多"
 
-msgid "PreferencesIntegrations|Third-Party Extensions Acknowledgement"
+msgid "PreferencesIntegrations|Third-Party Extensions Acknowledgment"
 msgstr "第三方扩展确认"
 
 msgid "PreferencesIntegrations|Third-party extensions are now available in the Web IDE and Workspaces. While each extension runs in a secure browser sandbox, %{boldStart}third-party extensions%{boldEnd} may have access to the contents of the files opened in the Web IDE or Workspaces, %{boldStart}including any personal data in those files%{boldEnd}, and may communicate with external servers."
@@ -43492,7 +43492,7 @@ msgstr "编辑项目提供者设置"
 msgid "ProductAnalytics|Events"
 msgstr "事件"
 
-msgid "ProductAnalytics|Feedback acknowledgement"
+msgid "ProductAnalytics|Feedback acknowledgment"
 msgstr "反馈确认"
 
 msgid "ProductAnalytics|For more information, see the %{linkStart}docs%{linkEnd}."

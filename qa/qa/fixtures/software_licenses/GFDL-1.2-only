@@ -106,7 +106,7 @@ preceding the beginning of the body of the text.
 A section "Entitled XYZ" means a named subunit of the Document whose
 title either is precisely XYZ or contains XYZ in parentheses following
 text that translates XYZ in another language.  (Here XYZ stands for a
-specific section name mentioned below, such as "Acknowledgements",
+specific section name mentioned below, such as "Acknowledgments",
 "Dedications", "Endorsements", or "History".)  To "Preserve the Title"
 of such a section when you modify the Document means that it remains a
 section "Entitled XYZ" according to this definition.
@@ -217,9 +217,9 @@ it was based on.  These may be placed in the "History" section.
 You may omit a network location for a work that was published at
 least four years before the Document itself, or if the original
 publisher of the version it refers to gives permission.
-K. For any section Entitled "Acknowledgements" or "Dedications",
+K. For any section Entitled "Acknowledgments" or "Dedications",
 Preserve the Title of the section, and preserve in the section all
-the substance and tone of each of the contributor acknowledgements
+the substance and tone of each of the contributor acknowledgments
 and/or dedications given therein.
 L. Preserve all the Invariant Sections of the Document,
 unaltered in their text and in their titles.  Section numbers
@@ -278,7 +278,7 @@ Invariant Sections in the license notice of the combined work.
 
 In the combination, you must combine any sections Entitled "History"
 in the various original documents, forming one section Entitled
-"History"; likewise combine any sections Entitled "Acknowledgements",
+"History"; likewise combine any sections Entitled "Acknowledgments",
 and any sections Entitled "Dedications".  You must delete all sections
 Entitled "Endorsements".
 
@@ -332,7 +332,7 @@ of those notices and disclaimers.  In case of a disagreement between
 the translation and the original version of this License or a notice
 or disclaimer, the original version will prevail.
 
-If a section in the Document is Entitled "Acknowledgements",
+If a section in the Document is Entitled "Acknowledgments",
 "Dedications", or "History", the requirement (section 4) to Preserve
 its Title (section 1) will typically require changing the actual
 title.

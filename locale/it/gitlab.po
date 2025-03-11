@@ -43354,7 +43354,7 @@ msgstr "Comprendo"
 msgid "PreferencesIntegrations|Learn more"
 msgstr "Ulteriori informazioni"
 
-msgid "PreferencesIntegrations|Third-Party Extensions Acknowledgement"
+msgid "PreferencesIntegrations|Third-Party Extensions Acknowledgment"
 msgstr "Accettazione delle estensioni di terze parti"
 
 msgid "PreferencesIntegrations|Third-party extensions are now available in the Web IDE and Workspaces. While each extension runs in a secure browser sandbox, %{boldStart}third-party extensions%{boldEnd} may have access to the contents of the files opened in the Web IDE or Workspaces, %{boldStart}including any personal data in those files%{boldEnd}, and may communicate with external servers."
@@ -43792,7 +43792,7 @@ msgstr "Modifica le impostazioni del provider del progetto"
 msgid "ProductAnalytics|Events"
 msgstr "Eventi"
 
-msgid "ProductAnalytics|Feedback acknowledgement"
+msgid "ProductAnalytics|Feedback acknowledgment"
 msgstr "Accettazione del feedback"
 
 msgid "ProductAnalytics|For more information, see the %{linkStart}docs%{linkEnd}."

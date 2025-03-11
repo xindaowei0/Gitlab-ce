@@ -176,7 +176,7 @@ describe Sidekiq::Processor do
     end
   end
 
-  describe "acknowledgement" do
+  describe "acknowledgment" do
     let(:raise_before_yield) { false }
     let(:raise_after_yield) { false }
     let(:skip_job) { false }

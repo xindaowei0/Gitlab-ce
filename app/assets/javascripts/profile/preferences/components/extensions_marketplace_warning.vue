@@ -88,10 +88,10 @@ export default {
     attributes: {
       variant: 'confirm',
       category: 'primary',
-      'data-testid': 'confirm-marketplace-acknowledgement',
+      'data-testid': 'confirm-marketplace-acknowledgment',
     },
   },
-  TITLE: s__('PreferencesIntegrations|Third-Party Extensions Acknowledgement'),
+  TITLE: s__('PreferencesIntegrations|Third-Party Extensions Acknowledgment'),
   WARNING_PARAGRAPH_1,
   WARNING_PARAGRAPH_2,
   WARNING_PARAGRAPH_3,
