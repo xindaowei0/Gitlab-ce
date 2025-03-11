@@ -17418,9 +17418,6 @@ msgstr ""
 msgid "CreateTimelogForm|Time spent"
 msgstr ""
 
-msgid "CreateValueStreamForm|%{action} stage %{index}"
-msgstr ""
-
 msgid "CreateValueStreamForm|%{name} (default)"
 msgstr ""
 
@@ -22366,9 +22363,6 @@ msgid "Edit public deploy key"
 msgstr ""
 
 msgid "Edit release"
-msgstr ""
-
-msgid "Edit release (%{title})"
 msgstr ""
 
 msgid "Edit single file"
@@ -42489,7 +42483,7 @@ msgstr ""
 msgid "PipelineCharts|Last week"
 msgstr ""
 
-msgid "PipelineCharts|Median duration"
+msgid "PipelineCharts|Mean duration"
 msgstr ""
 
 msgid "PipelineCharts|Pipelines"
@@ -43401,7 +43395,7 @@ msgstr ""
 msgid "Pipeline|Manual"
 msgstr ""
 
-msgid "Pipeline|Median (50th percentile)"
+msgid "Pipeline|Mean (50th percentile)"
 msgstr ""
 
 msgid "Pipeline|Merge request pipeline"
@@ -55751,13 +55745,13 @@ msgstr ""
 msgid "Snippets with non-text files can only be edited via Git."
 msgstr ""
 
-msgid "SnippetsEmptyState|Get started with snippets"
+msgid "SnippetsEmptyState|Code snippets"
 msgstr ""
 
 msgid "SnippetsEmptyState|New snippet"
 msgstr ""
 
-msgid "SnippetsEmptyState|Store, share, and embed bits of code and text."
+msgid "SnippetsEmptyState|Store, share, and embed small pieces of code and text."
 msgstr ""
 
 msgid "SnippetsEmptyState|There are no snippets found"
@@ -66091,7 +66085,7 @@ msgstr ""
 msgid "WorkItem|Add a to-do item"
 msgstr ""
 
-msgid "WorkItem|Add up to 10 items at a time."
+msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -66487,7 +66481,10 @@ msgstr ""
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
 msgstr ""
 
-msgid "WorkItem|Only 10 items can be added at a time."
+msgid "WorkItem|Only %{MAX_WORK_ITEMS} items can be added at a time."
+msgstr ""
+
+msgid "WorkItem|Open"
 msgstr ""
 
 msgid "WorkItem|Options:"
@@ -68100,6 +68097,9 @@ msgid "Your Groups"
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"
+msgstr ""
+
+msgid "Your Projects (default)"
 msgstr ""
 
 msgid "Your Projects' Activity"
