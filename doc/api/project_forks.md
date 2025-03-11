@@ -16,6 +16,12 @@ You can manage [project forks](../user/project/repository/forking_workflow.md) b
 
 ## Fork a project
 
+{{< history >}}
+
+- Deprecated `branches` parameter in favor of `source_branch` in GitLab 17.10. It's a drop-in replacement.
+
+{{< /history >}}
+
 Fork a project into your personal namespace or the namespace provided.
 
 Prerequisites:
@@ -33,7 +39,8 @@ POST /projects/:id/fork
 | Attribute                | Type              | Required | Description |
 |:-------------------------|:------------------|:---------|:------------|
 | `id`                     | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `branches`               | string            | No       | Branches to fork (empty for all branches). |
+| `branches`               | string            | No       | _(Deprecated)_ Branches to fork (empty for all branches). |
+| `source_branch`          | string            | No       | The source branch to fork from. If left empty all branches are included in the fork. Use it in favor of `branches` and with the same values. |
 | `description`            | string            | No       | The description assigned to the resultant project after forking. |
 | `mr_default_target_self` | boolean           | No       | For forked projects, target merge requests to this project. If `false`, the target is the upstream project. |
 | `name`                   | string            | No       | The name assigned to the resultant project after forking. |

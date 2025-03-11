@@ -5591,6 +5591,44 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
       end
 
+      context 'when forking specific branch' do
+        let(:branch_to_fork) { 'any-branch-name' }
+        let(:project) do
+          create(:project, :repository, creator: user, namespace: user.namespace, create_branch: branch_to_fork)
+        end
+
+        it 'forks single branch via source_branch parameter' do
+          post api(path, user2), params: { source_branch: branch_to_fork }
+
+          expect(response).to have_gitlab_http_status(:created)
+
+          # FIXME: API returns the wrong default branch, see
+          # https://gitlab.com/gitlab-org/gitlab/-/issues/524293
+          # expect(json_response['default_branch']).to eq(branch_to_fork)
+        end
+
+        it 'forks single branch via deprecated branches parameter' do
+          post api(path, user2), params: { branches: branch_to_fork }
+
+          expect(response).to have_gitlab_http_status(:created)
+          # FIXME: API returns the wrong default branch, see
+          # https://gitlab.com/gitlab-org/gitlab/-/issues/524293
+          # expect(json_response['default_branch']).to eq(branch_to_fork)
+        end
+
+        it 'returns error when both the source_branch and the deprecated branches parameter are provided' do
+          post api(path, user2), params: { source_branch: branch_to_fork, branches: branch_to_fork }
+
+          expect(response).to have_gitlab_http_status(:bad_request)
+        end
+
+        it 'returns error when specifying non existing branch to fork' do
+          post api(path, user2), params: { source_branch: 'non-existing-branch' }
+
+          expect(response).to have_gitlab_http_status(:not_found)
+        end
+      end
+
       it 'forks to owned subgroup' do
         full_path = "#{group2.path}/#{group3.path}"
         post api(path, user2), params: { namespace: full_path }

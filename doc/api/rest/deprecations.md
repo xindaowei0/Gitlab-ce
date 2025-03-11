@@ -146,3 +146,12 @@ In GitLab 17.6, the [pull mirroring configuration with the Projects API](../proj
 It is replaced by a new configuration and endpoint, [`projects/:id/mirror/pull`](../project_pull_mirroring.md#configure-pull-mirroring-for-a-project).
 
 The previous configuration using the Projects API will be removed in v5 of the GitLab REST API.
+
+## `branches` field in Projects Fork API
+
+The `branches` field is deprecated in favor of `source_branch`.
+The name `source_branch` better reflects the underlying functionality.
+The supported values remain the same. To migrate, just replace the `branches`
+with the `source_branch` parameter.
+
+More information about the support values and behavior can be found in the [Projects Fork API docs](../project_forks.md#fork-a-project).

@@ -169,9 +169,7 @@ module Projects
     end
 
     def branch
-      # We extract branch name from @params[:branches] because the front end
-      # insists on sending it as 'branches'.
-      @params[:branches]
+      @params[:source_branch]
     end
   end
 end
