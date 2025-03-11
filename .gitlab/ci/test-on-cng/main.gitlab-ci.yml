@@ -87,6 +87,8 @@ workflow:
 build-cng-env:
   stage: .pre
   extends: .build-cng-env
+  variables:
+    CNG_BRANCH: andrey-selective-skip-jobs
 
 build-cng:
   stage: .pre
