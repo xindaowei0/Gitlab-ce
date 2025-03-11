@@ -946,6 +946,9 @@ class ApplicationSetting < ApplicationRecord
   validates :vscode_extension_marketplace,
     json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
+  jsonb_accessor :vscode_extension_marketplace,
+    vscode_extension_marketplace_enabled: [:boolean, { default: false, store_key: :enabled }]
+
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
   before_validation :normalize_default_branch_name
