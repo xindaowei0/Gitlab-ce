@@ -7,6 +7,7 @@
       .rd-app-sidebar-loading
         = helpers.gl_loading_icon(size: 'sm')
     .rd-app-content{ data: { sidebar_visible: true } }
+      .rd-app-content-header{ data: { hidden_files_warning: true, metadata_endpoint: @metadata_endpoint }}
       .code{ class: helpers.user_color_scheme }
         %div{ data: { diffs_list: true } }
           = render RapidDiffs::DiffFileComponent.with_collection(@diffs_slice, parallel_view: @diff_view == :parallel)

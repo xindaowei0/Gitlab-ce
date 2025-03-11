@@ -5,6 +5,7 @@ import { DiffFileMounted } from '~/rapid_diffs/diff_file_mounted';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { initFileBrowser } from '~/rapid_diffs/app/init_file_browser';
 import { StreamingError } from '~/rapid_diffs/streaming_error';
+import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warning';
 
 // This facade interface joins together all the bits and pieces of Rapid Diffs: DiffFile, Settings, File browser, etc.
 // It's a unified entrypoint for Rapid Diffs and all external communications should happen through this interface.
@@ -17,6 +18,7 @@ class RapidDiffsFacade {
     this.#registerCustomElements();
     const appElement = document.querySelector('[data-rapid-diffs]');
     initViewSettings({ pinia, streamUrl: appElement.dataset.reloadStreamUrl });
+    initHiddenFilesWarning();
     initFileBrowser();
   }
 
