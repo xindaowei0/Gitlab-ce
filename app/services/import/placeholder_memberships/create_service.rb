@@ -18,6 +18,7 @@ module Import
 
       def execute
         return success(reference: reference) if reference.save
+        return log_duplicate_membership if reference.errors.full_messages.first == 'Project has already been taken'
 
         error(reference.errors.full_messages, :bad_request)
       end
@@ -25,6 +26,17 @@ module Import
       private
 
       attr_reader :reference
+
+      def log_duplicate_membership
+        logger.info(
+          message: 'Project has already been taken. Skipping placeholder membership creation',
+          reference: reference
+        )
+      end
+
+      def logger
+        @logger ||= ::Import::Framework::Logger.build
+      end
     end
   end
 end

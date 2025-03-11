@@ -36,6 +36,23 @@ RSpec.describe Import::PlaceholderMemberships::CreateService, feature_category: 
           project: project
         )
       end
+
+      context 'when project has already been taken' do
+        let_it_be(:existing_membership) do
+          create(:import_placeholder_membership, source_user: source_user, project: project)
+        end
+
+        it 'does not create a member and logs information' do
+          expect_next_instance_of(::Import::Framework::Logger) do |logger|
+            expect(logger).to receive(:info).with(
+              message: 'Project has already been taken. Skipping placeholder membership creation',
+              reference: be_a(Import::Placeholders::Membership)
+            )
+          end
+
+          expect { result }.not_to change { Import::Placeholders::Membership.count }
+        end
+      end
     end
 
     context 'when group is provided' do
