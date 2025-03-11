@@ -807,3 +807,10 @@ vulnerability_user_mentions:
   - table: notes
     column: note_id
     on_delete: async_delete
+sbom_dependency_graph_nodes:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
+  - table: organizations
+    column: organization_id
+    on_delete: async_delete
