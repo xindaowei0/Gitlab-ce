@@ -2,7 +2,7 @@
 stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Vulnerability details
+title: Vulnerability Page
 ---
 
 {{< details >}}
@@ -442,7 +442,7 @@ To link a vulnerability to existing GitLab issues:
 The selected GitLab issues are added to the **Linked items** section, and the linked issues counter is
 updated.
 
-GitLab issues linked to a vulnerability are shown in the vulnerability report and the vulnerability's page.
+GitLab issues linked to a vulnerability are shown in the Vulnerability Report and the vulnerability's page.
 
 Be aware of the following conditions between a vulnerability and a linked GitLab issue:
 
@@ -499,7 +499,7 @@ To resolve a vulnerability, you can either:
 - [Resolve a vulnerability with a merge request](#resolve-a-vulnerability-with-a-merge-request).
 - [Resolve a vulnerability manually](#resolve-a-vulnerability-manually).
 
-![Create merge request from vulnerability](img/create_mr_from_vulnerability_v13_4.png)
+![Create merge request from vulnerability](img/create_mr_from_vulnerability_v13_4_updated.png)
 
 ### Resolve a vulnerability with a merge request
 
