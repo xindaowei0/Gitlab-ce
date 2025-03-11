@@ -1,12 +1,21 @@
 <script>
 import { GlButton, GlFormSelect } from '@gitlab/ui';
-import { __ } from '~/locale';
+import { s__ } from '~/locale';
 import { buildPools } from './object_pools';
 
 function subtractArrays(arr1, arr2) {
   const setB = new Set(arr2);
   return arr1.filter((item) => !setB.has(item));
 }
+
+const healthStatusTitle = (status) => {
+  const map = {
+    onTrack: s__('WorkItem|On track'),
+    needsAttention: s__('WorkItem|Needs attention'),
+    atRisk: s__('WorkItem|At risk'),
+  };
+  return map[status];
+};
 
 export default {
   name: 'LocalBoard',
@@ -40,6 +49,14 @@ export default {
           return this.authorGroups().filter((g) => (this.hideEmpty ? g.items.length > 0 : true));
         case 'milestone':
           return this.milestoneGroups().filter((g) => (this.hideEmpty ? g.items.length > 0 : true));
+        case 'healthStatus':
+          return this.healthStatusGroups().filter((g) =>
+            this.hideEmpty ? g.items.length > 0 : true,
+          );
+        case 'iteration':
+          return this.iterationGroups().filter((g) => (this.hideEmpty ? g.items.length > 0 : true));
+        case 'weight':
+          return this.weightGroups().filter((g) => (this.hideEmpty ? g.items.length > 0 : true));
         default:
           return [];
       }
@@ -63,7 +80,7 @@ export default {
         includedItemIds.push(...i.workItems);
       }
       const noLabel = subtractArrays(this.itemIds, includedItemIds);
-      return [{ title: __('No label'), items: noLabel }, ...groups];
+      return [{ title: s__('WorkItem|No label'), items: noLabel }, ...groups];
     },
     assigneeGroups() {
       const groups = [];
@@ -76,7 +93,7 @@ export default {
         includedItemIds.push(...i.assigned);
       }
       const noAssignee = subtractArrays(this.itemIds, includedItemIds);
-      return [{ title: __('Unassigned'), items: noAssignee }, ...groups];
+      return [{ title: s__('WorkItem|Unassigned'), items: noAssignee }, ...groups];
     },
     authorGroups() {
       const groups = [];
@@ -89,7 +106,7 @@ export default {
         includedItemIds.push(...i.authored);
       }
       const noAssignee = subtractArrays(this.itemIds, includedItemIds);
-      return [{ title: __('No Author'), items: noAssignee }, ...groups];
+      return [{ title: s__('WorkItem|No Author'), items: noAssignee }, ...groups];
     },
     milestoneGroups() {
       const groups = [];
@@ -102,7 +119,46 @@ export default {
         includedItemIds.push(...i.workItems);
       }
       const noMilestone = subtractArrays(this.itemIds, includedItemIds);
-      return [{ title: __('No Milestone'), items: noMilestone }, ...groups];
+      return [{ title: s__('WorkItem|No Milestone'), items: noMilestone }, ...groups];
+    },
+    healthStatusGroups() {
+      const groups = [];
+      const includedItemIds = [];
+      for (const i of Object.values(this.pools.healthStatus)) {
+        groups.push({
+          title: healthStatusTitle(i.title),
+          items: i.workItems,
+        });
+        includedItemIds.push(...i.workItems);
+      }
+      const noHealthStatus = subtractArrays(this.itemIds, includedItemIds);
+      return [{ title: s__('WorkItem|None set'), items: noHealthStatus }, ...groups];
+    },
+    iterationGroups() {
+      const groups = [];
+      const includedItemIds = [];
+      for (const i of Object.values(this.pools.iterations)) {
+        groups.push({
+          title: i.title,
+          items: i.workItems,
+        });
+        includedItemIds.push(...i.workItems);
+      }
+      const noIteration = subtractArrays(this.itemIds, includedItemIds);
+      return [{ title: s__('WorkItem|No iteration'), items: noIteration }, ...groups];
+    },
+    weightGroups() {
+      const groups = [];
+      const includedItemIds = [];
+      for (const i of Object.values(this.pools.weights)) {
+        groups.push({
+          title: i.title,
+          items: i.workItems,
+        });
+        includedItemIds.push(...i.workItems);
+      }
+      const noWeight = subtractArrays(this.itemIds, includedItemIds);
+      return [{ title: s__('WorkItem|None'), items: noWeight }, ...groups];
     },
   },
 };
@@ -112,19 +168,22 @@ export default {
   <div class="gl-mt-4">
     <div class="gl-ml-4 gl-flex gl-gap-x-4">
       <div>
-        <label for="group-by">{{ __('Group by') }} </label>
+        <label for="group-by">{{ s__('WorkItem|Group by') }} </label>
         <gl-form-select id="group-by" v-model="groupBy" name="group-by">
-          <option value="label">{{ __('Label') }}</option>
-          <option value="assignee">{{ __('Assignee') }}</option>
-          <option value="author">{{ __('Author') }}</option>
-          <option value="milestone">{{ __('Milestone') }}</option>
+          <option value="label">{{ s__('WorkItem|Label') }}</option>
+          <option value="assignee">{{ s__('WorkItem|Assignee') }}</option>
+          <option value="author">{{ s__('WorkItem|Author') }}</option>
+          <option value="milestone">{{ s__('WorkItem|Milestone') }}</option>
+          <option value="healthStatus">{{ s__('WorkItem|Health Status') }}</option>
+          <option value="iteration">{{ s__('WorkItem|Iteration') }}</option>
+          <option value="weight">{{ s__('WorkItem|Weight') }}</option>
         </gl-form-select>
       </div>
       <gl-button @click="hideEmpty = !hideEmpty">
-        {{ hideEmpty ? __('Show empty') : __('Hide empty') }}
+        {{ hideEmpty ? s__('WorkItem|Show empty') : s__('WorkItem|Hide empty') }}
       </gl-button>
       <gl-button class="gl-ml-auto" @click="$emit('back')">
-        {{ __('Back') }}
+        {{ s__('WorkItem|Back') }}
       </gl-button>
     </div>
     <div class="gl-mt-6 gl-flex gl-w-full gl-flex-nowrap gl-overflow-x-scroll">
@@ -133,7 +192,7 @@ export default {
         <ul class="gl-list-none gl-p-0">
           <li v-if="group.items.length === 0" class="p-2 gl-rounded gl-bg-strong gl-p-0">
             <p>
-              {{ __('No items') }}
+              {{ s__('WorkItem|No items') }}
             </p>
           </li>
           <li v-for="id in group.items" :key="id" class="p-2 gl-rounded my-2 gl-bg-strong gl-p-0">

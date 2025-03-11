@@ -76,60 +76,117 @@ const transformItem = (input) => {
 
 export const buildPools = (rawList) => {
   const pools = {
-    workItems: {},
-    labels: {},
-    users: {},
-    milestones: {},
+    workItems: new Map(),
+    labels: new Map(),
+    users: new Map(),
+    milestones: new Map(),
+    healthStatus: new Map(),
+    iterations: new Map(),
+    weights: new Map(),
   };
-  const flattened = rawList.map((raw) => transformItem(raw));
-  for (const i of flattened) {
-    const { labels, assignees, author, milestone } = i;
-    if (pools.workItems[i.id] === undefined) {
-      pools.workItems[i.id] = {
-        id: i.id,
+  for (const raw of rawList) {
+    const i = transformItem(raw);
+
+    const { labels, assignees, author, milestone, healthStatus, iteration, weight } = i;
+    const workItemId = i.id;
+
+    // populate work item pool
+    if (!pools.workItems.has(workItemId)) {
+      pools.workItems.set(workItemId, {
+        id: workItemId,
         labels: labels.map((l) => l.id),
         author: author.id,
         assignees: assignees?.map((a) => a.id) || [],
         ...i,
-      };
+      });
     }
+
+    // populate labels pool
     for (const label of labels) {
-      if (pools.labels[label.id]) {
-        pools.labels[label.id].workItems.push(i.id);
-      } else {
-        pools.labels[label.id] = { id: label.id, workItems: [i.id], ...label };
-      }
+      const labelEntry = pools.labels.get(label.id) || { id: label.id, workItems: [], ...label };
+      labelEntry.workItems.push(workItemId);
+      pools.labels.set(label.id, labelEntry);
     }
-    if (pools.users[author.id]) {
-      pools.users[author.id].authored.push(i.id);
-    } else {
-      pools.users[author.id] = { id: author.id, authored: [i.id], assigned: [], ...author };
-    }
+
+    // populate users pool with authors
+    const authorEntry = pools.users.get(author.id) || {
+      id: author.id,
+      authored: [],
+      assigned: [],
+      ...author,
+    };
+    authorEntry.authored.push(workItemId);
+    pools.users.set(author.id, authorEntry);
+
+    // add assignees to users pool
     if (assignees) {
       for (const assignee of assignees) {
-        if (pools.users[assignee.id]) {
-          pools.users[assignee.id].assigned.push(i.id);
-        } else {
-          pools.users[assignee.id] = {
-            id: assignee.id,
-            authored: [],
-            assigned: [i.id],
-            ...assignee,
-          };
-        }
+        const assigneeEntry = pools.users.get(assignee.id) || {
+          id: assignee.id,
+          authored: [],
+          assigned: [],
+          ...assignee,
+        };
+        assigneeEntry.assigned.push(workItemId);
+        pools.users.set(assignee.id, assigneeEntry);
       }
     }
+
+    // populate milestones pool
     if (milestone) {
-      if (pools.milestones[milestone.id]) {
-        pools.milestones[milestone.id].workItems.push(i.id);
-      } else {
-        pools.milestones[milestone.id] = {
-          id: milestone.id,
-          workItems: [i.id],
-          ...milestone,
-        };
-      }
+      const milestoneEntry = pools.milestones.get(milestone.id) || {
+        id: milestone.id,
+        workItems: [],
+        ...milestone,
+      };
+      milestoneEntry.workItems.push(workItemId);
+      pools.milestones.set(milestone.id, milestoneEntry);
+    }
+
+    // populate health status pool
+    if (healthStatus) {
+      const healthStatusEntry = pools.healthStatus.get(healthStatus) || {
+        id: healthStatus,
+        title: healthStatus,
+        workItems: [],
+      };
+      healthStatusEntry.workItems.push(workItemId);
+      pools.healthStatus.set(healthStatus, healthStatusEntry);
+    }
+
+    // populate iteration pool
+    if (iteration) {
+      const cadence = iteration.iterationCadence;
+      const iterationEntry = pools.iterations.get(cadence.id) || {
+        id: cadence.id,
+        title: cadence.title,
+        workItems: [],
+        ...cadence,
+      };
+      iterationEntry.workItems.push(workItemId);
+      pools.iterations.set(cadence.id, iterationEntry);
+    }
+
+    // populate weight pool
+    if (weight) {
+      const weightStr = weight.value.toString();
+      const weightEntry = pools.weights.get(weightStr) || {
+        id: weightStr,
+        title: weightStr,
+        workItems: [],
+      };
+      weightEntry.workItems.push(workItemId);
+      pools.weights.set(weightStr, weightEntry);
     }
   }
-  return pools;
+
+  return {
+    workItems: Object.fromEntries(pools.workItems),
+    labels: Object.fromEntries(pools.labels),
+    users: Object.fromEntries(pools.users),
+    milestones: Object.fromEntries(pools.milestones),
+    healthStatus: Object.fromEntries(pools.healthStatus),
+    iterations: Object.fromEntries(pools.iterations),
+    weights: Object.fromEntries(pools.weights),
+  };
 };
