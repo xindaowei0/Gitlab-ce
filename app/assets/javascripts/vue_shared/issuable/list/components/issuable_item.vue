@@ -269,8 +269,8 @@ export default {
         // incidents and Service Desk issues
         !this.isIncident &&
         !this.isServiceDeskIssue &&
-        this.glFeatures.workItemsViewPreference &&
-        gon.current_user_use_work_items_view
+        (this.glFeatures.useWiViewForIssues ||
+          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
       );
     },
     hiddenIssuableTitle() {

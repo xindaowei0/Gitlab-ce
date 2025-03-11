@@ -52,25 +52,17 @@ RSpec.describe Authn::TokenField::Base, feature_category: :system_access do
       end
     end
 
-    context 'when insecure strategy is specified' do
+    context 'when no strategy is specified' do
       it 'fabricates insecure strategy object' do
-        strategy = described_class.fabricate(test_class, field, insecure: true)
+        strategy = described_class.fabricate(test_class, field, something: :required)
 
         expect(strategy).to be_a Authn::TokenField::Insecure
       end
     end
 
-    context 'when no strategy is specified' do
-      it 'fabricates digest strategy object' do
-        strategy = described_class.fabricate(test_class, field, something: :required)
-
-        expect(strategy).to be_a Authn::TokenField::Digest
-      end
-    end
-
     context 'when incompatible options are provided' do
       it 'raises an error' do
-        expect { described_class.fabricate(test_class, field, digest: true, encrypted: :required, insecure: true) }
+        expect { described_class.fabricate(test_class, field, digest: true, encrypted: :required) }
           .to raise_error ArgumentError
       end
     end

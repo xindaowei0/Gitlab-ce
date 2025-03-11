@@ -10,6 +10,8 @@ RSpec.describe 'User uploads new design', :js, feature_category: :design_managem
   let(:issue) { create(:issue, project: project) }
 
   before do
+    stub_feature_flags(use_wi_view_for_issues: false)
+
     sign_in(user)
     enable_design_management(feature_enabled)
     visit project_issue_path(project, issue)

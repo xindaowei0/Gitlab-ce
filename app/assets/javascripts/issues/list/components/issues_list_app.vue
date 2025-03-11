@@ -620,7 +620,11 @@ export default {
       return !isEmpty(this.activeIssuable);
     },
     issuesDrawerEnabled() {
-      return this.glFeatures?.issuesListDrawer || gon.current_user_use_work_items_view;
+      return (
+        this.glFeatures?.issuesListDrawer ||
+        this.glFeatures?.useWiViewForIssues ||
+        gon.current_user_use_work_items_view
+      );
     },
   },
   watch: {
@@ -881,24 +885,9 @@ export default {
       this.viewType = ISSUES_LIST_VIEW_KEY;
     },
     handleSelectIssuable(issuable) {
-      if (
-        this.issuesDrawerEnabled &&
-        this.activeIssuable &&
-        this.activeIssuable.iid === issuable.iid
-      ) {
-        this.activeIssuable = null;
-
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        if (queryParam) {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      } else {
-        this.activeIssuable = {
-          ...issuable,
-        };
-      }
+      this.activeIssuable = {
+        ...issuable,
+      };
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;

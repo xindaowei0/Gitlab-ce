@@ -21,6 +21,7 @@ RSpec.describe Projects::IssuesController, '(JavaScript fixtures)', :with_licens
   end
 
   it 'issues/open-issue.html' do
+    stub_feature_flags(use_wi_view_for_issues: false)
     render_issue(create(:issue, project: project))
   end
 

@@ -12,6 +12,8 @@ RSpec.describe 'Discussion Lock', :js, feature_category: :team_planning do
   let(:issuable_note_warning) { '[data-testid="issuable-note-warning"]' }
 
   before do
+    stub_feature_flags(use_wi_view_for_issues: false)
+
     sign_in(user)
   end
 

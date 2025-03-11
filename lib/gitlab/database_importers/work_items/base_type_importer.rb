@@ -16,7 +16,7 @@ module Gitlab
           weight: 'Weight',
           health_status: 'Health status',
           progress: 'Progress',
-          verification_status: 'Verification status',
+          status: 'Status',
           requirement_legacy: 'Requirement legacy',
           test_reports: 'Test reports',
           notifications: 'Notifications',
@@ -30,10 +30,9 @@ module Gitlab
           development: 'Development',
           crm_contacts: 'CRM contacts',
           email_participants: 'Email participants',
-          status: 'Status',
+          custom_status: 'Custom status',
           custom_fields: 'Custom fields',
-          error_tracking: 'Error tracking',
-          vulnerabilities: 'Vulnerabilities'
+          error_tracking: 'Error tracking'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -59,7 +58,6 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            :vulnerabilities,
             [:weight, { editable: true, rollup: false }]
           ],
           incident: [
@@ -102,7 +100,7 @@ module Gitlab
             :notifications,
             :participants,
             :requirement_legacy,
-            :verification_status,
+            :status,
             :test_reports,
             :time_tracking
           ],
@@ -125,7 +123,7 @@ module Gitlab
             :start_and_due_date,
             :time_tracking,
             [:weight, { editable: true, rollup: false }],
-            :status
+            :custom_status
           ],
           objective: [
             :assignees,
@@ -176,7 +174,7 @@ module Gitlab
             :notifications,
             :participants,
             :start_and_due_date,
-            :verification_status,
+            :status,
             :time_tracking,
             [:weight, { editable: false, rollup: true }]
           ],
