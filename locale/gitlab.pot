@@ -1049,7 +1049,7 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
-msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -3069,9 +3069,6 @@ msgid "AccessTokens|Require Demonstrating Proof of Possession (DPoP) headers"
 msgstr ""
 
 msgid "AccessTokens|Revoke"
-msgstr ""
-
-msgid "AccessTokens|Revoke %{name}"
 msgstr ""
 
 msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
@@ -17049,9 +17046,6 @@ msgstr ""
 msgid "Could not find iteration"
 msgstr ""
 
-msgid "Could not find parent group with path %{path}"
-msgstr ""
-
 msgid "Could not load the user chart. Please refresh the page to try again."
 msgstr ""
 
@@ -17416,9 +17410,6 @@ msgid "CreateTimelogForm|Summary"
 msgstr ""
 
 msgid "CreateTimelogForm|Time spent"
-msgstr ""
-
-msgid "CreateValueStreamForm|%{action} stage %{index}"
 msgstr ""
 
 msgid "CreateValueStreamForm|%{name} (default)"
@@ -21877,9 +21868,6 @@ msgstr ""
 msgid "DuoChat|Included references"
 msgstr ""
 
-msgid "DuoChat|New chat conversation."
-msgstr ""
-
 msgid "DuoChat|No results found"
 msgstr ""
 
@@ -22366,9 +22354,6 @@ msgid "Edit public deploy key"
 msgstr ""
 
 msgid "Edit release"
-msgstr ""
-
-msgid "Edit release (%{title})"
 msgstr ""
 
 msgid "Edit single file"
@@ -23706,13 +23691,13 @@ msgstr ""
 msgid "Error occurred while updating the issue status"
 msgstr ""
 
-msgid "Error occurred. %{message}"
-msgstr ""
-
 msgid "Error occurred. A blocked user cannot be deactivated"
 msgstr ""
 
 msgid "Error occurred. A blocked user must be unblocked to be activated"
+msgstr ""
+
+msgid "Error occurred. User was not banned"
 msgstr ""
 
 msgid "Error occurred. User was not blocked"
@@ -42489,7 +42474,7 @@ msgstr ""
 msgid "PipelineCharts|Last week"
 msgstr ""
 
-msgid "PipelineCharts|Median duration"
+msgid "PipelineCharts|Mean duration"
 msgstr ""
 
 msgid "PipelineCharts|Pipelines"
@@ -43401,7 +43386,7 @@ msgstr ""
 msgid "Pipeline|Manual"
 msgstr ""
 
-msgid "Pipeline|Median (50th percentile)"
+msgid "Pipeline|Mean (50th percentile)"
 msgstr ""
 
 msgid "Pipeline|Merge request pipeline"
@@ -48876,7 +48861,7 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
-msgid "Reports|Report type"
+msgid "Reports|Report Type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
@@ -53936,10 +53921,10 @@ msgstr ""
 msgid "SecurityReports|Remove project from dashboard"
 msgstr ""
 
-msgid "SecurityReports|Report has expired"
+msgid "SecurityReports|Report Type"
 msgstr ""
 
-msgid "SecurityReports|Report type"
+msgid "SecurityReports|Report has expired"
 msgstr ""
 
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
@@ -55751,13 +55736,13 @@ msgstr ""
 msgid "Snippets with non-text files can only be edited via Git."
 msgstr ""
 
-msgid "SnippetsEmptyState|Get started with snippets"
+msgid "SnippetsEmptyState|Code snippets"
 msgstr ""
 
 msgid "SnippetsEmptyState|New snippet"
 msgstr ""
 
-msgid "SnippetsEmptyState|Store, share, and embed bits of code and text."
+msgid "SnippetsEmptyState|Store, share, and embed small pieces of code and text."
 msgstr ""
 
 msgid "SnippetsEmptyState|There are no snippets found"
@@ -66091,7 +66076,7 @@ msgstr ""
 msgid "WorkItem|Add a to-do item"
 msgstr ""
 
-msgid "WorkItem|Add up to 10 items at a time."
+msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -66487,7 +66472,10 @@ msgstr ""
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
 msgstr ""
 
-msgid "WorkItem|Only 10 items can be added at a time."
+msgid "WorkItem|Only %{MAX_WORK_ITEMS} items can be added at a time."
+msgstr ""
+
+msgid "WorkItem|Open"
 msgstr ""
 
 msgid "WorkItem|Options:"
@@ -67500,9 +67488,6 @@ msgstr ""
 msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
 msgstr ""
 
-msgid "You cannot ban paid users."
-msgstr ""
-
 msgid "You cannot change the access of the last owner from the organization"
 msgstr ""
 
@@ -68100,6 +68085,9 @@ msgid "Your Groups"
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"
+msgstr ""
+
+msgid "Your Projects (default)"
 msgstr ""
 
 msgid "Your Projects' Activity"
