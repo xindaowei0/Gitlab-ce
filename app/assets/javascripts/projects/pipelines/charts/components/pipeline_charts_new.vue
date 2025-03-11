@@ -48,10 +48,14 @@ export default {
     pipelineAnalytics: {
       query: getPipelineAnalytics,
       variables() {
+        const now = new Date();
+        // Use UTC time and take beginning of day
+        const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+
         return {
           fullPath: this.projectPath,
-          fromTime: getDateInPast(new Date(), this.dateRange),
-          toTime: new Date(),
+          fromTime: getDateInPast(today, this.dateRange),
+          toTime: today,
         };
       },
       update(data) {
