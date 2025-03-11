@@ -11667,6 +11667,9 @@ msgstr ""
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr ""
 
+msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
+msgstr ""
+
 msgid "Cannot be merged automatically"
 msgstr ""
 
@@ -42486,7 +42489,7 @@ msgstr ""
 msgid "PipelineCharts|Last week"
 msgstr ""
 
-msgid "PipelineCharts|Mean duration"
+msgid "PipelineCharts|Median duration"
 msgstr ""
 
 msgid "PipelineCharts|Pipelines"
@@ -43398,7 +43401,7 @@ msgstr ""
 msgid "Pipeline|Manual"
 msgstr ""
 
-msgid "Pipeline|Mean (50th percentile)"
+msgid "Pipeline|Median (50th percentile)"
 msgstr ""
 
 msgid "Pipeline|Merge request pipeline"
@@ -59904,6 +59907,9 @@ msgstr ""
 msgid "This page is unavailable because you are not allowed to read information across multiple projects."
 msgstr ""
 
+msgid "This parent does not exist or you don't have sufficient permission."
+msgstr ""
+
 msgid "This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}"
 msgstr ""
 
@@ -65973,6 +65979,9 @@ msgid "Work in progress limit"
 msgstr ""
 
 msgid "Work in progress limit: %{wipLimit}"
+msgstr ""
+
+msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
 msgstr ""
 
 msgid "Work item not supported"

@@ -50,10 +50,7 @@ module Gitlab
         end
         command :set_parent, :epic do |parent_param|
           if quick_action_target.instance_of?(WorkItem)
-            first = extract_work_items(parent_param).first
-
-            @updates[:set_parent] = first
-            @execution_message[:set_parent] = success_msg[:set_parent]
+            handle_set_parent(parent_param)
           elsif quick_action_target.instance_of?(Issue)
             handle_set_epic(parent_param)
           end
@@ -215,6 +212,31 @@ module Gitlab
 
       # overridden in EE
       def handle_set_epic(parent_param); end
+
+      # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
+      # Gitlab::QuickActions::Dsl implementation
+      def handle_set_parent(parent_param)
+        parent = extract_work_items(parent_param).first
+
+        message =
+          if parent && current_user.can?(:read_work_item, parent)
+            if quick_action_target&.work_item_parent == parent
+              format(_('Work item %{work_item_reference} has already been added to parent %{parent_reference}.'),
+                work_item_reference: quick_action_target.to_reference, parent_reference: parent.to_reference)
+            elsif parent.confidential? && !quick_action_target.confidential?
+              _("Cannot assign a confidential parent to a non-confidential work item. Make the work item " \
+                "confidential and try again")
+            else
+              @updates[:set_parent] = parent
+              success_msg[:set_parent]
+            end
+          else
+            _("This parent does not exist or you don't have sufficient permission.")
+          end
+
+        @execution_message[:set_parent] = message
+      end
+      # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
       # overridden in EE
       def show_epic_alias?; end
