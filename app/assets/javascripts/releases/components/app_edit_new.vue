@@ -233,7 +233,9 @@ export default {
             "
           >
             <template #link="{ content }">
-              <gl-link :href="upcomingReleaseDocsPath">{{ content }}</gl-link>
+              <gl-link data-testid="upcoming-release-docs" :href="upcomingReleaseDocsPath">{{
+                content
+              }}</gl-link>
             </template>
           </gl-sprintf>
         </template>
@@ -263,7 +265,9 @@ export default {
               "
             >
               <template #link="{ content }">
-                <gl-link :href="editReleaseDocsPath">{{ content }}</gl-link>
+                <gl-link data-testid="edit-release-docs" :href="editReleaseDocsPath">{{
+                  content
+                }}</gl-link>
               </template>
             </gl-sprintf>
           </template>

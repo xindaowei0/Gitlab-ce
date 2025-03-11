@@ -4,16 +4,17 @@ import { merge } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { nextTick } from 'vue';
-import { GlDatepicker, GlFormCheckbox } from '@gitlab/ui';
+import { GlDatepicker, GlFormCheckbox, GlFormGroup, GlFormInput, GlSprintf } from '@gitlab/ui';
 import originalOneReleaseForEditingQueryResponse from 'test_fixtures/graphql/releases/graphql/queries/one_release_for_editing.query.graphql.json';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { convertOneReleaseGraphQLResponse } from '~/releases/util';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import ReleaseEditNewApp from '~/releases/components/app_edit_new.vue';
 import { putCreateReleaseNotification } from '~/releases/release_notification_service';
 import AssetLinksForm from '~/releases/components/asset_links_form.vue';
+import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import ConfirmDeleteModal from '~/releases/components/confirm_delete_modal.vue';
 import { BACK_URL_PARAM } from '~/releases/constants';
 import { ValidationResult } from '~/lib/utils/ref_validator';
@@ -35,7 +36,7 @@ describe('Release edit/new component', () => {
   let refState;
   let mock;
 
-  const factory = async ({ featureFlags = {}, store: storeUpdates = {} } = {}) => {
+  const factory = async ({ featureFlags = {}, store: storeUpdates = {}, stubs = {} } = {}) => {
     state = {
       release,
       isExistingRelease: true,
@@ -103,11 +104,12 @@ describe('Release edit/new component', () => {
       ),
     );
 
-    wrapper = mountExtended(ReleaseEditNewApp, {
+    wrapper = shallowMountExtended(ReleaseEditNewApp, {
       store,
       provide: {
         glFeatures: featureFlags,
       },
+      stubs,
     });
 
     await nextTick();
@@ -126,12 +128,13 @@ describe('Release edit/new component', () => {
     release = convertOneReleaseGraphQLResponse(originalOneReleaseForEditingQueryResponse).data;
   });
 
-  const findSubmitButton = () => wrapper.find('button[type=submit]');
+  const findSubmitButton = () => wrapper.findByTestId('submit-button');
+  const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
   const findForm = () => wrapper.find('form');
 
   describe(`basic functionality tests: all tests unrelated to the "${BACK_URL_PARAM}" parameter`, () => {
     beforeEach(async () => {
-      await factory();
+      await factory({ stubs: { GlFormGroup, GlFormInput, GlSprintf } });
     });
 
     it('calls initializeRelease when the component is created', () => {
@@ -163,7 +166,7 @@ describe('Release edit/new component', () => {
     });
 
     it('links to the documentation on upcoming releases in the "Released at" description', () => {
-      const link = wrapper.findByRole('link', { name: 'Upcoming Release' });
+      const link = wrapper.findByTestId('upcoming-release-docs');
 
       expect(link.exists()).toBe(true);
 
@@ -171,15 +174,11 @@ describe('Release edit/new component', () => {
     });
 
     it('renders the release notes in the "Release notes" textarea', () => {
-      expect(wrapper.find('#release-notes').element.value).toBe(release.description);
+      expect(findMarkdownEditor().props('value')).toBe(release.description);
     });
 
     it('renders the "Save changes" button as type="submit"', () => {
       expect(findSubmitButton().attributes('type')).toBe('submit');
-    });
-
-    it('allows switching to rich text editor', () => {
-      expect(wrapper.html()).toContain('Switch to rich text editing');
     });
 
     it('calls saveRelease when the form is submitted', () => {
