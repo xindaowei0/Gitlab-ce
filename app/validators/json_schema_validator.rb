@@ -28,13 +28,13 @@ class JsonSchemaValidator < ActiveModel::EachValidator
     value = Gitlab::Json.parse(Gitlab::Json.dump(value)) if options[:hash_conversion] == true
     value = Gitlab::Json.parse(value.to_s) if options[:parse_json] == true && !value.nil?
 
-    if options[:detail_errors]
+    if options[:detail_errors] == false
+      record.errors.add(attribute, error_message) unless valid_schema?(value)
+    else
       schema.validate(value).each do |error|
         message = format_error_message(error)
         record.errors.add(attribute, message)
       end
-    else
-      record.errors.add(attribute, error_message) unless valid_schema?(value)
     end
   end
 
