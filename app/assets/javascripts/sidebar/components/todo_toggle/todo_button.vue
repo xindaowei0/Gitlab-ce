@@ -47,7 +47,8 @@ export default {
     v-bind="$attrs"
     :aria-label="buttonLabel"
     :class="{ 'btn-icon': isIconButton }"
-    :selected="isTodo"
+    :variant="isTodo ? 'confirm' : 'default'"
+    :category="isTodo ? 'secondary' : 'primary'"
     @click="onToggle($event)"
   >
     <slot>{{ buttonLabel }}</slot>

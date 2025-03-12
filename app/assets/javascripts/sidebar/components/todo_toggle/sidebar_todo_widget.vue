@@ -229,13 +229,12 @@ export default {
       v-if="isClassicSidebar && !isMergeRequest"
       v-gl-tooltip.left.viewport
       :title="tootltipTitle"
-      :selected="hasTodo"
       category="tertiary"
       type="reset"
       class="sidebar-collapsed-icon sidebar-collapsed-container !gl-rounded-none !gl-shadow-none"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-animated-todo-icon :is-on="hasTodo" />
+      <gl-animated-todo-icon :class="{ '!gl-text-status-info': hasTodo }" :is-on="hasTodo" />
     </gl-button>
   </div>
 </template>
