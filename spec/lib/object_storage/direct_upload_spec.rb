@@ -137,6 +137,16 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
         end
       end
 
+      context 'when workhorse_use_aws_sdk_v2 is set to false' do
+        before do
+          stub_feature_flags(workhorse_use_aws_sdk_v2: false)
+        end
+
+        it 'sets AwsSDK to v1' do
+          expect(subject[:ObjectStorage][:S3Config][:AwsSDK]).to eq("v1")
+        end
+      end
+
       context 'when V2 signatures are used' do
         before do
           credentials[:aws_signature_version] = 2
@@ -364,7 +374,7 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
             end
 
             it 'part size is minimum, 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
@@ -376,43 +386,43 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
             end
 
             it 'part size is minimum, 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
           context 'when maximum upload size is 10MB' do
-            let(:maximum_size) { 10.megabytes }
+            let(:maximum_size) { 10.megabyte }
 
             it 'returns only 2 parts' do
               expect(subject[:MultipartUpload][:PartURLs].length).to eq(2)
             end
 
             it 'part size is minimum, 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
           context 'when maximum upload size is 12MB' do
-            let(:maximum_size) { 12.megabytes }
+            let(:maximum_size) { 12.megabyte }
 
             it 'returns only 3 parts' do
               expect(subject[:MultipartUpload][:PartURLs].length).to eq(3)
             end
 
             it 'part size is rounded-up to 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
           context 'when maximum upload size is 49GB' do
-            let(:maximum_size) { 49.gigabytes }
+            let(:maximum_size) { 49.gigabyte }
 
             it 'returns maximum, 100 parts' do
               expect(subject[:MultipartUpload][:PartURLs].length).to eq(100)
             end
 
             it 'part size is rounded-up to 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(505.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(505.megabyte)
             end
           end
         end

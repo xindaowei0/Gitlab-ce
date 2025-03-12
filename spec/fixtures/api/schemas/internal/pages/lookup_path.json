@@ -64,7 +64,7 @@
     "root_directory": {
       "type": "string"
     },
-    "primary_domain": {
+    "default_domain_redirect": {
       "type": [
         "string",
         "null"

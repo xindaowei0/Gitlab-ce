@@ -103,11 +103,6 @@ export default {
       required: false,
       default: undefined,
     },
-    searchPlaceholder: {
-      type: String,
-      required: false,
-      default: __('Search'),
-    },
   },
   data() {
     return {
@@ -201,7 +196,7 @@ export default {
         data-testid="edit-button"
         category="tertiary"
         size="small"
-        class="shortcut-sidebar-dropdown-toggle gl-ml-auto gl-flex-shrink-0"
+        class="shortcut-sidebar-dropdown-toggle gl-ml-auto"
         :disabled="updateInProgress"
         @click="isEditing = true"
         >{{ $options.i18n.editButtonLabel }}</gl-button
@@ -214,7 +209,6 @@ export default {
           data-testid="apply-button"
           category="tertiary"
           size="small"
-          class="gl-flex-shrink-0"
           :disabled="updateInProgress"
           @click="isEditing = false"
           >{{ $options.i18n.applyButtonLabel }}</gl-button
@@ -234,7 +228,6 @@ export default {
           :searching="loading"
           :header-text="headerText"
           :toggle-text="toggleText"
-          :search-placeholder="searchPlaceholder"
           :no-results-text="$options.i18n.noMatchingResults"
           :items="listItems"
           :selected="localSelectedItem"

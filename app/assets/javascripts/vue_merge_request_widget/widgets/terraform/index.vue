@@ -24,7 +24,7 @@ export default {
     };
   },
   i18n: {
-    loading: s__('Terraform|Loading Terraform reports…'),
+    loading: s__('Terraform|Loading Terraform reports...'),
     error: s__('Terraform|Failed to load Terraform reports'),
     reportGenerated: s__('Terraform|A Terraform report was generated in your pipelines.'),
     namedReportGenerated: s__(
@@ -92,8 +92,6 @@ export default {
           const { valid, invalid } = formattedData;
           this.terraformData.collapsed = formattedData;
           this.terraformData.expanded = [...valid, ...invalid];
-
-          this.$emit('loaded', this.terraformData.collapsed.invalid.length);
 
           return {
             ...res,
@@ -198,7 +196,5 @@ export default {
     :summary="summary"
     :content="terraformData.expanded"
     :fetch-collapsed-data="fetchCollapsedData"
-    :label="__('Terraform')"
-    path="terraform"
   />
 </template>

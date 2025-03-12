@@ -10,14 +10,12 @@ RSpec.describe Namespaces::UserNamespace, type: :model do
     it { is_expected.to validate_presence_of(:owner) }
   end
 
-  describe 'owner methods' do
+  describe '#owners' do
     let(:owner) { build(:user) }
     let(:namespace) { build(:namespace, owner: owner) }
 
-    describe '#owners' do
-      specify do
-        expect(namespace.owners).to match_array([owner])
-      end
+    specify do
+      expect(namespace.owners).to match_array([owner])
     end
   end
 

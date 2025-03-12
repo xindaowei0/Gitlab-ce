@@ -57,7 +57,7 @@ module Pages
       # https://gitlab.com/gitlab-org/gitlab/-/issues/426435
       return if domain.present?
 
-      project.pages_url_builder.unique_host
+      url_builder.unique_host
     end
     strong_memoize_attr :unique_host
 
@@ -68,17 +68,22 @@ module Pages
     end
     strong_memoize_attr :root_directory
 
-    def primary_domain
-      project&.project_setting&.pages_primary_domain
+    def default_domain_redirect
+      project&.project_setting&.pages_default_domain_redirect
     end
-    strong_memoize_attr :primary_domain
+    strong_memoize_attr :default_domain_redirect
 
     private
 
     attr_reader :project, :deployment, :trim_prefix, :domain
 
+    def url_builder
+      Gitlab::Pages::UrlBuilder.new(project)
+    end
+    strong_memoize_attr :url_builder
+
     def prefix_value
-      return deployment.path_prefix if project.pages_url_builder.is_namespace_homepage?
+      return deployment.path_prefix if url_builder.is_namespace_homepage?
 
       [project.full_path.delete_prefix(trim_prefix), deployment.path_prefix].compact.join('/')
     end

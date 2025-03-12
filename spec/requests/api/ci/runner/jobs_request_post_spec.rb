@@ -7,9 +7,12 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include RedisHelpers
   include WorkhorseHelpers
 
+  let(:registration_token) { 'abcdefg123456' }
+
   before do
     stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
+    stub_application_setting(runners_registration_token: registration_token)
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
     allow(Ci::Build).to receive(:find_by!).and_call_original
     allow(Ci::Build).to receive(:find_by!).with(partition_id: instance_of(Integer), id: job.id).and_return(job)
@@ -147,6 +150,47 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               expect(runner_manager.system_xid).to eq args[:system_id]
               expect(runner_manager.runner).to eq runner
               expect(runner_manager.contacted_at).to eq Time.current
+            end
+
+            # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
+            context 'when runner is not yet synced to partitioned table', :aggregate_failures do
+              let(:connection) { Ci::ApplicationRecord.connection }
+              let(:non_partitioned_runner) { runner }
+
+              before do
+                # Allow creating legacy runners that are not present in the partitioned table (created when FK was not
+                # present)
+                connection.transaction do
+                  connection.execute(<<~SQL)
+                    ALTER TABLE ci_runners DISABLE TRIGGER ALL;
+                  SQL
+
+                  non_partitioned_runner
+
+                  connection.execute(<<~SQL)
+                    ALTER TABLE ci_runners ENABLE TRIGGER ALL;
+                  SQL
+                end
+              end
+
+              it 'creates respective ci_runner_machines record and syncs runner to partitioned table' do
+                expect { request }
+                  .to change { runner.runner_managers.reload.count }.from(0).to(1)
+                  .and change { partitioned_runner_exists?(non_partitioned_runner) }.from(false).to(true)
+
+                expect(response).to have_gitlab_http_status(:created)
+                expect(non_partitioned_runner.contacted_at).to be_nil
+              end
+
+              private
+
+              def partitioned_runner_exists?(runner)
+                result = connection.execute(<<~SQL)
+                  SELECT COUNT(*) FROM ci_runners_e59bb2812d WHERE id = #{runner.id};
+                SQL
+
+                result.first['count'].positive?
+              end
             end
           end
 
@@ -792,7 +836,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             end
 
             let(:trigger) { create(:ci_trigger, project: project) }
-            let(:pipeline) { create(:ci_pipeline, trigger: trigger, project: project, ref: 'master') }
             let!(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, builds: [job], trigger: trigger) }
 
             before do

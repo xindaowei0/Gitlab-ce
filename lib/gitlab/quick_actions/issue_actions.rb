@@ -79,25 +79,26 @@ module Gitlab
         end
 
         desc { _('Mark this issue as a duplicate of another issue') }
-        explanation do |canonical_item|
-          _, message = mark_as_duplicate(canonical_item, for_explain: true)
-
-          message
+        explanation do |duplicate_reference|
+          _("Closes this issue. Marks as related to, and a duplicate of, %{duplicate_reference}.") % { duplicate_reference: duplicate_reference }
         end
-        params '<#item | group/project#item | item URL>'
+        params '#issue'
         types Issue
         condition do
           quick_action_target.persisted? &&
             current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target)
         end
-        parse_params do |duplicate_param|
-          extract_references(duplicate_param, :issue).first ||
-            extract_references(duplicate_param, :work_item).first ||
-            extract_references(duplicate_param, :epic).first&.sync_object
-        end
-        command :duplicate do |canonical_item|
-          can_duplicate_flag, message = mark_as_duplicate(canonical_item)
-          @updates[:canonical_issue_id] = canonical_item.id if can_duplicate_flag
+        command :duplicate do |duplicate_param|
+          canonical_issue = extract_references(duplicate_param, :issue).first
+
+          if canonical_issue.present?
+            @updates[:canonical_issue_id] = canonical_issue.id
+
+            message = _("Closed this issue. Marked as related to, and a duplicate of, %{duplicate_param}.") % { duplicate_param: duplicate_param }
+          else
+            message = _('Failed to mark this issue as a duplicate because referenced issue was not found.')
+          end
+
           @execution_message[:duplicate] = message
         end
 
@@ -109,7 +110,7 @@ module Gitlab
         types Issue
         condition do
           quick_action_target.persisted? &&
-            current_user.can?(:"clone_#{quick_action_target.to_ability_name}", quick_action_target)
+            current_user.can?(:"admin_#{quick_action_target.to_ability_name}", project)
         end
         command :clone do |params = ''|
           params = params.split(' ')
@@ -144,7 +145,7 @@ module Gitlab
         types Issue
         condition do
           quick_action_target.persisted? &&
-            current_user.can?(:"move_#{quick_action_target.to_ability_name}", quick_action_target)
+            current_user.can?(:"admin_#{quick_action_target.to_ability_name}", project)
         end
         command :move do |target_project_path|
           target_project = Project.find_by_full_path(target_project_path)
@@ -228,7 +229,7 @@ module Gitlab
           quick_action_target.persisted? &&
             Feature.enabled?(:issue_email_participants, parent) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", quick_action_target) &&
-            quick_action_target.resource_parent.is_a?(Project)
+            issue_or_work_item_feature_flag_enabled?
         end
         command :add_email do |emails = ""|
           response = ::IssueEmailParticipants::CreateService.new(
@@ -351,68 +352,6 @@ module Gitlab
 
       private
 
-      def mark_as_duplicate(canonical_item, for_explain: false)
-        return [false, item_not_found_message(for_explain)] if canonical_item.blank?
-        return [false, same_item_message(for_explain)] if canonical_item.id == quick_action_target.id
-        return [false, insufficient_permission_message(for_explain)] unless can_mark_as_duplicate?(canonical_item)
-
-        [true, mark_as_duplicate_message(canonical_item, for_explain)]
-      end
-
-      def mark_as_duplicate_message(canonical_item, for_explain)
-        canonical_item_url = Gitlab::UrlBuilder.build(canonical_item)
-        if for_explain
-          _("Closes this %{work_item_type}. Marks as related to, and a duplicate of, %{duplicate_param}.") % {
-            work_item_type: quick_action_target.work_item_type.name, duplicate_param: canonical_item_url
-          }
-        else
-          _("Closed this %{work_item_type}. Marked as related to, and a duplicate of, %{duplicate_param}.") % {
-            work_item_type: quick_action_target.work_item_type.name, duplicate_param: canonical_item_url
-          }
-        end
-      end
-
-      def can_mark_as_duplicate?(canonical_item)
-        current_user.can?("update_#{quick_action_target.to_ability_name}", quick_action_target) &&
-          current_user.can?(:create_note, canonical_item)
-      end
-
-      def insufficient_permission_message(for_explain)
-        if for_explain
-          _('Cannot mark this %{work_item_type} as duplicate due to insufficient permissions.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        else
-          _('Failed to mark this %{work_item_type} as duplicate due to insufficient permissions.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        end
-      end
-
-      def same_item_message(for_explain)
-        if for_explain
-          _('Cannot mark the %{work_item_type} as duplicate of itself.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        else
-          _('Failed to mark the %{work_item_type} as duplicate of itself.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        end
-      end
-
-      def item_not_found_message(for_explain)
-        if for_explain
-          _('Cannot mark this %{work_item_type} as a duplicate because referenced item was not found.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        else
-          _('Failed to mark this %{work_item_type} as a duplicate because referenced item was not found.') % {
-            work_item_type: quick_action_target.work_item_type.name
-          }
-        end
-      end
-
       def zoom_link_service
         ::Issues::ZoomLinkService.new(container: quick_action_target.project, current_user: current_user, params: { issue: quick_action_target })
       end
@@ -431,6 +370,14 @@ module Gitlab
 
       def timeline_event_create_service(event_text, event_date_time)
         ::IncidentManagement::TimelineEvents::CreateService.new(quick_action_target, current_user, { note: event_text, occurred_at: event_date_time, editable: true })
+      end
+
+      def issue_or_work_item_feature_flag_enabled?
+        !quick_action_target.is_a?(WorkItem) ||
+          (
+            quick_action_target.resource_parent.is_a?(Project) &&
+            quick_action_target.resource_parent.work_items_alpha_feature_flag_enabled?
+          )
       end
     end
   end

@@ -10,7 +10,7 @@ module RapidDiffs
     end
 
     def id
-      @diff_file.file_hash
+      @diff_file.file_identifier_hash
     end
 
     def server_data
@@ -18,18 +18,23 @@ module RapidDiffs
       params = tree_join(@diff_file.content_sha, @diff_file.file_path)
       {
         viewer: viewer_component.viewer_name,
-        diff_lines_path: project_blob_diff_lines_path(project, params)
+        blob_diff_path: project_blob_diff_path(project, params)
       }
     end
 
     def viewer_component
-      return Viewers::NoPreviewComponent if @diff_file.collapsed? || !@diff_file.modified_file?
+      # return Viewers::CollapsedComponent if collapsed?
+      # return Viewers::NotDiffableComponent unless diffable?
 
-      if @diff_file.diffable_text?
-        return Viewers::Text::ParallelViewComponent if @parallel_view
+      is_text = @diff_file.text_diff?
+      return Viewers::Text::ParallelViewComponent if is_text && @parallel_view
+      return Viewers::Text::InlineViewComponent if is_text
+      return Viewers::NoPreviewComponent if @diff_file.content_changed?
 
-        return Viewers::Text::InlineViewComponent
-      end
+      # return Viewers::AddedComponent if new_file?
+      # return Viewers::DeletedComponent if deleted_file?
+      # return Viewers::RenamedComponent if renamed_file?
+      # return Viewers::ModeChangedComponent if mode_changed?
 
       Viewers::NoPreviewComponent
     end

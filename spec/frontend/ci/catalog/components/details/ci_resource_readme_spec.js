@@ -95,11 +95,7 @@ describe('CiResourceReadme', () => {
     it('calls `renderGFM` to ensure that all gitlab-flavoured markdown is rendered on the README', async () => {
       await nextTick();
 
-      expect(renderGFM).toHaveBeenCalledWith(
-        expect.objectContaining({
-          innerHTML: expect.stringContaining(versionedReadmeHtml),
-        }),
-      );
+      expect(renderGFM).toHaveBeenCalledWith(expect.anything());
     });
 
     it('does not render an error', () => {

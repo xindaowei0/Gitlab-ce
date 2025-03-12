@@ -20,16 +20,12 @@ const {
 describe('formatGraphQLProjects', () => {
   it('correctly formats the projects', () => {
     const [firstMockProject] = projects;
-    const formattedProjects = formatGraphQLProjects(projects, (project) => ({
-      customProperty: project.nameWithNamespace,
-    }));
+    const formattedProjects = formatGraphQLProjects(projects);
     const [firstFormattedProject] = formattedProjects;
 
     expect(firstFormattedProject).toMatchObject({
       id: getIdFromGraphQLId(firstMockProject.id),
       name: firstMockProject.nameWithNamespace,
-      nameWithNamespace: firstMockProject.nameWithNamespace,
-      avatarLabel: firstMockProject.nameWithNamespace,
       mergeRequestsAccessLevel: firstMockProject.mergeRequestsAccessLevel.stringValue,
       issuesAccessLevel: firstMockProject.issuesAccessLevel.stringValue,
       forkingAccessLevel: firstMockProject.forkingAccessLevel.stringValue,
@@ -37,8 +33,6 @@ describe('formatGraphQLProjects', () => {
         integerValue: 50,
       },
       availableActions: ['edit', 'delete'],
-      customProperty: firstMockProject.nameWithNamespace,
-      isPersonal: false,
     });
 
     expect(formattedProjects.length).toBe(projects.length);

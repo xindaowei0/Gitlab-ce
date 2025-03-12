@@ -201,7 +201,6 @@ RSpec.configure do |config|
   config.include IdempotentWorkerHelper, type: :worker
   config.include RailsHelpers
   config.include SidekiqMiddleware
-  config.include SidekiqJSONMatcher
   config.include StubActionCableConnection, type: :channel
   config.include StubMemberAccessLevel
   config.include SnowplowHelpers
@@ -217,14 +216,12 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
-  config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
   include StubFeatureFlags
   include StubSnowplow
   include StubMember
-  include VersionCheckHelpers
 
   if ENV['CI'] || ENV['RETRIES']
     # Gradually stop using rspec-retry
@@ -280,6 +277,8 @@ RSpec.configure do |config|
   end
 
   config.before do |example|
+    stub_feature_flags(log_sql_function_namespace_lookups: false)
+
     if example.metadata.fetch(:stub_feature_flags, true)
       # The following can be removed when we remove the staged rollout strategy
       # and we can just enable it using instance wide settings
@@ -338,6 +337,10 @@ RSpec.configure do |config|
 
       # Experimental merge request dashboard
       stub_feature_flags(merge_request_dashboard: false)
+
+      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this.
+      stub_feature_flags(your_work_projects_vue: false)
 
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
@@ -498,7 +501,7 @@ RSpec.configure do |config|
 
   # Ensures that any Javascript script that tries to make the external VersionCheck API call skips it and returns a response
   config.before(:each, :js) do
-    stub_version_check({ "severity" => "success" })
+    allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
   end
 
   [:migration, :delete].each do |spec_type|
@@ -529,13 +532,6 @@ RSpec.configure do |config|
 
       self.class.use_transactional_tests = true
     end
-  end
-
-  config.before(:context) do
-    # Clear support bot user memoization because it's created
-    # a lot of times in our test suite and ids mighht not match any more.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.clear_memoization(:support_bot_id)
   end
 end
 

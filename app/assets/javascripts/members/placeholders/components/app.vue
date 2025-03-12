@@ -32,7 +32,6 @@ import {
   PLACEHOLDER_SORT_STATUS_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_DESC,
-  PLACEHOLDER_SORT_VALUES,
   PLACEHOLDER_TAB_AWAITING,
   PLACEHOLDER_TAB_REASSIGNED,
 } from '~/import_entities/import_groups/constants';
@@ -199,7 +198,7 @@ export default {
 
       this.filterParams = { ...queryParams };
 
-      if (sort && PLACEHOLDER_SORT_VALUES.includes(sort)) {
+      if (sort) {
         this.sort = sort || PLACEHOLDER_SORT_SOURCE_NAME_ASC;
       }
 
@@ -281,7 +280,7 @@ export default {
       this.sort = sort;
     },
   },
-  helpUrl: helpPagePath('user/project/import/_index', {
+  helpUrl: helpPagePath('user/project/import/index', {
     anchor: 'security-considerations',
   }),
   uploadCsvModalId: UPLOAD_CSV_PLACEHOLDERS_MODAL_ID,

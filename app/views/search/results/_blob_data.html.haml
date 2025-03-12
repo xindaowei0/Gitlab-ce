@@ -3,7 +3,7 @@
     .js-file-title.file-title{ data: { testid: 'file-title-content' } }
       = link_to blob_link, data: { event_tracking: 'click_search_result', event_label: @scope, event_value: position } do
         = sprite_icon('document')
-        %strong.gl-text-strong
+        %strong
           = search_blob_title(project, path)
       = copy_file_path_button(path)
     - if blob.data
@@ -14,4 +14,5 @@
         .file-content.code
           .nothing-here-block
             .gl-text-subtle.gl-text-sm
-              = blob_data_oversize_message
+              - max_file_size_indexed = Gitlab::CurrentSettings.elasticsearch_indexed_file_size_limit_kb.kilobytes
+              = _('The file could not be displayed because it is empty or larger than the maximum file size indexed (%{size}).') % { size: number_to_human_size(max_file_size_indexed) }

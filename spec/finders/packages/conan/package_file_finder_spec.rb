@@ -20,10 +20,12 @@ RSpec.describe ::Packages::Conan::PackageFileFinder do
     end
 
     context 'with conan_package_reference' do
-      let_it_be(:package_file) { package.package_files.find_by(file_name: 'conaninfo.txt') }
+      let_it_be(:other_package) { create(:conan_package) }
+      let_it_be(:package_file_name) { 'conan_package.tgz' }
+      let_it_be(:package_file) { package.package_files.find_by(file_name: package_file_name) }
 
       let(:params) do
-        { conan_package_reference: package_file.conan_file_metadatum.package_reference_value }
+        { conan_package_reference: package_file.conan_file_metadatum.conan_package_reference }
       end
 
       it { expect(subject).to eq(package_file) }
@@ -35,30 +37,6 @@ RSpec.describe ::Packages::Conan::PackageFileFinder do
 
       it { is_expected.to eq(package_file) }
     end
-
-    context 'with recipe_revision' do
-      let(:params) { { recipe_revision: recipe_revision_value } }
-
-      context 'with default revision' do
-        let(:recipe_revision_value) { Packages::Conan::FileMetadatum::DEFAULT_REVISION }
-        let_it_be(:package_file_without_revision) do
-          create(:conan_package_file, :conan_recipe_file,
-            package: package, conan_recipe_revision: nil)
-        end
-
-        it 'returns package files without recipe revision' do
-          expect(subject).to eq(package_file_without_revision)
-        end
-      end
-
-      context 'with specific revision' do
-        let(:recipe_revision_value) { package_file.conan_file_metadatum.recipe_revision_value }
-
-        it 'returns package files with matching recipe revision' do
-          expect(subject).to eq(package_file)
-        end
-      end
-    end
   end
 
   shared_examples 'not returning pending_destruction package files' do
@@ -67,8 +45,7 @@ RSpec.describe ::Packages::Conan::PackageFileFinder do
     end
 
     it 'returns the correct package file' do
-      # Verify the pending_destruction file is indeed the last one, as only the last file is returned
-      expect(package.reload.package_files.last).to eq(recent_package_file_pending_destruction)
+      expect(package.package_files.last).to eq(recent_package_file_pending_destruction)
 
       expect(subject).to eq(package_file)
     end

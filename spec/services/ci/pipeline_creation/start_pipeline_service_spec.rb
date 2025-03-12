@@ -14,6 +14,18 @@ RSpec.describe Ci::PipelineCreation::StartPipelineService, feature_category: :co
       service.execute
     end
 
+    context 'when FF populate_and_use_build_names_table is disabled' do
+      before do
+        stub_feature_flags(populate_and_use_build_names_table: false)
+      end
+
+      it 'does not enqueue UpdateBuildNamesWorker' do
+        expect(Ci::UpdateBuildNamesWorker).not_to receive(:perform_async)
+
+        service.execute
+      end
+    end
+
     it 'calls the pipeline process service' do
       expect(Ci::ProcessPipelineService)
         .to receive(:new)
@@ -25,14 +37,6 @@ RSpec.describe Ci::PipelineCreation::StartPipelineService, feature_category: :co
 
     it 'creates pipeline ref' do
       expect(pipeline.persistent_ref).to receive(:create).once
-
-      service.execute
-    end
-
-    it 'calls ProjectWithPipelineVariablei.upsert_for_pipeline' do
-      expect(Ci::ProjectWithPipelineVariable)
-        .to receive(:upsert_for_pipeline)
-        .with(pipeline).and_call_original
 
       service.execute
     end
