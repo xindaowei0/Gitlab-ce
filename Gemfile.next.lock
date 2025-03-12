@@ -1951,7 +1951,7 @@ GEM
     unicode-emoji (4.0.4)
     unicode_utils (1.4.0)
     uniform_notifier (1.16.0)
-    unleash (3.2.2)
+    unleash (3.2.5)
       murmurhash3 (~> 0.1.6)
     unparser (0.6.7)
       diff-lcs (~> 1.3)
