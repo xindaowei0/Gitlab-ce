@@ -114,37 +114,6 @@ export const DORA_METRICS = {
   CHANGE_FAILURE_RATE: 'change_failure_rate',
 };
 
-export const LEAD_TIME_NO_DATA_MESSAGE = s__(
-  'DORA4Metrics|No merge requests were deployed during this period',
-);
-
-export const DORA_METRICS_NULL_SERIES_TITLE = {
-  [DORA_METRICS.CHANGE_FAILURE_RATE]: s__('DORA4Metrics|No incidents during this period'),
-  [DORA_METRICS.TIME_TO_RESTORE_SERVICE]: s__('DORA4Metrics|No incidents during this period'),
-  [DORA_METRICS.LEAD_TIME_FOR_CHANGES]: LEAD_TIME_NO_DATA_MESSAGE,
-  [DORA_METRICS.DEPLOYMENT_FREQUENCY]: s__('DORA4Metrics|No deployments during this period'),
-};
-
-export const LEAD_TIME_FOR_CHANGES_SECONDARY_SERIES_NAME = s__(
-  'DORA4Metrics|Median (last %{days}d)',
-);
-export const DEPLOYMENT_FREQUENCY_SECONDARY_SERIES_NAME = s__(
-  'DORA4Metrics|Average (last %{days}d)',
-);
-export const CHANGE_FAILURE_RATE_SECONDARY_SERIES_NAME = s__(
-  'DORA4Metrics|Median time (last %{days}d)',
-);
-export const TIME_TO_RESTORE_SERVICE_SECONDARY_SERIES_NAME = s__(
-  'DORA4Metrics|Median time (last %{days}d)',
-);
-
-export const DORA_METRICS_SECONDARY_SERIES_NAME = {
-  [DORA_METRICS.CHANGE_FAILURE_RATE]: CHANGE_FAILURE_RATE_SECONDARY_SERIES_NAME,
-  [DORA_METRICS.DEPLOYMENT_FREQUENCY]: DEPLOYMENT_FREQUENCY_SECONDARY_SERIES_NAME,
-  [DORA_METRICS.TIME_TO_RESTORE_SERVICE]: TIME_TO_RESTORE_SERVICE_SECONDARY_SERIES_NAME,
-  [DORA_METRICS.LEAD_TIME_FOR_CHANGES]: LEAD_TIME_FOR_CHANGES_SECONDARY_SERIES_NAME,
-};
-
 export const VSA_METRICS_GROUPS = [
   {
     key: 'lifecycle_metrics',
@@ -242,7 +211,7 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     description: s__('ValueStreamAnalytics|Median time from issue created to issue closed.'),
     groupLink: '-/analytics/value_stream_analytics',
     projectLink: '-/value_stream_analytics',
-    docsLink: helpPagePath('user/group/value_stream_analytics/_index', {
+    docsLink: helpPagePath('user/group/value_stream_analytics/index', {
       anchor: 'lifecycle-metrics',
     }),
     unit: UNITS.DAYS,
@@ -254,7 +223,7 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     ),
     groupLink: '-/analytics/value_stream_analytics',
     projectLink: '-/value_stream_analytics',
-    docsLink: helpPagePath('user/group/value_stream_analytics/_index', {
+    docsLink: helpPagePath('user/group/value_stream_analytics/index', {
       anchor: 'lifecycle-metrics',
     }),
     unit: UNITS.DAYS,
@@ -265,7 +234,7 @@ export const VALUE_STREAM_METRIC_TILE_METADATA = {
     description: s__('ValueStreamAnalytics|Number of new issues created.'),
     groupLink: '-/issues_analytics',
     projectLink: '-/analytics/issues_analytics',
-    docsLink: helpPagePath('user/group/issues_analytics/_index'),
+    docsLink: helpPagePath('user/group/issues_analytics/index'),
   },
   [FLOW_METRICS.COMMITS]: {
     label: s__('DORA4Metrics|Commits'),
@@ -288,7 +257,7 @@ export const VALUE_STREAM_METRIC_METADATA = {
     description: s__('ValueStreamAnalytics|Number of issues closed by month.'),
     groupLink: '-/issues_analytics',
     projectLink: '-/analytics/issues_analytics',
-    docsLink: helpPagePath('user/group/issues_analytics/_index'),
+    docsLink: helpPagePath('user/group/issues_analytics/index'),
   },
   [CONTRIBUTOR_METRICS.COUNT]: {
     description: s__(
@@ -333,29 +302,11 @@ export const VALUE_STREAM_METRIC_METADATA = {
   },
   [AI_METRICS.CODE_SUGGESTIONS_USAGE_RATE]: {
     description: s__(
-      'AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
-    ),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/project/repository/code_suggestions/_index'),
-  },
-  [AI_METRICS.CODE_SUGGESTIONS_ACCEPTANCE_RATE]: {
-    description: s__(
-      'AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated.',
-    ),
-    groupLink: '',
-    projectLink: '',
-    docsLink: helpPagePath('user/project/repository/code_suggestions/_index', {
-      anchor: 'use-code-suggestions',
-    }),
-  },
-  [AI_METRICS.DUO_CHAT_USAGE_RATE]: {
-    description: s__(
       'AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors.',
     ),
     groupLink: '',
     projectLink: '',
-    docsLink: helpPagePath('user/gitlab_duo_chat/_index'),
+    docsLink: helpPagePath('user/project/repository/code_suggestions/index'),
   },
 };
 

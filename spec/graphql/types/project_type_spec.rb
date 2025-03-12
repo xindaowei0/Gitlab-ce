@@ -41,13 +41,13 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       cluster_agent cluster_agents agent_configurations ci_access_authorized_agents user_access_authorized_agents
       ci_template timelogs merge_commit_template squash_commit_template work_item_types
       recent_issue_boards ci_config_path_or_default packages_cleanup_policy ci_variables
-      timelog_categories fork_targets forked_from branch_rules ci_config_variables pipeline_schedules languages
+      timelog_categories fork_targets branch_rules ci_config_variables pipeline_schedules languages
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
       protectable_branches available_deploy_keys explore_catalog_path
-      container_protection_tag_rules pages_force_https pages_use_unique_domain ci_pipeline_creation_request
-      ci_pipeline_creation_inputs
+      container_protection_tag_rules allowed_custom_statuses
+      pages_force_https pages_use_unique_domain
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -302,7 +302,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       it 'raises an error' do
         expect(subject['errors'][0]['message']).to eq(
           'You must <a target="_blank" rel="noopener noreferrer" ' \
-            'href="http://localhost/help/user/project/repository/_index.md#' \
+            'href="http://localhost/help/user/project/repository/index.md#' \
             'add-files-to-a-repository">add at least one file to the ' \
             'repository</a> before using Security features.'
         )
@@ -538,7 +538,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['pipelineAnalytics'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::PipelineAnalyticsResolver) }
+    it { is_expected.to have_graphql_resolver(Resolvers::Ci::ProjectPipelineAnalyticsResolver) }
   end
 
   describe 'jobs field' do
@@ -895,9 +895,8 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       end
 
       it 'is present and correct' do
-        expect(branch_rules_data.count).to eq(2)
-        expect(branch_rules_data.first['name']).to eq('All branches')
-        expect(branch_rules_data.last['name']).to eq(name)
+        expect(branch_rules_data.count).to eq(1)
+        expect(branch_rules_data.first['name']).to eq(name)
       end
     end
 

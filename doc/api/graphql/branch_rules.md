@@ -2,21 +2,15 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: List branch rules for a project by using GraphQL
 ---
 
-{{< details >}}
+# List branch rules for a project by using GraphQL
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106954) in GitLab 15.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106954) in GitLab 15.8.
 
 You can query for branch rules in a given project by using:
 
@@ -140,4 +134,4 @@ Instead of requesting access, it may be easier for you to run the query in the
 
 ## Related topics
 
-- [GraphQL API reference](reference/_index.md)
+- [GraphQL API reference](reference/index.md)

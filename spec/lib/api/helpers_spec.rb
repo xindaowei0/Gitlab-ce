@@ -319,19 +319,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             end
           end
 
-          context 'when job token policies are skipped' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(skip_job_token_policies: true)
-            end
-
-            it { is_expected.to eq project }
-          end
-
-          context 'when the project feature is publicly accessible' do
-            let_it_be(:project) { create(:project, :public, :builds_enabled) }
-
-            before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(allow_public_access_for_enabled_project_features: :builds)
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
@@ -347,9 +337,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             find_project!
           end
 
-          context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              stub_feature_flags(add_policies_to_ci_job_token: false)
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
@@ -627,7 +617,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
     end
 
     context 'when organization is private' do
-      let_it_be(:private_organization) { create(:organization, :private) }
+      let_it_be(:private_organization) { create(:organization) }
 
       context 'when user is authenticated' do
         context 'when user is part of the organization' do

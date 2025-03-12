@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Modules with instance variables could be considered harmful
 ---
+
+# Modules with instance variables could be considered harmful
 
 ## Background
 
@@ -164,13 +165,13 @@ point of view), making it extremely hard to track data dependency.
 
 We're trying to use something like this instead:
 
-```ruby
+```haml
 = render 'projects/commits/commit', commit: commit, ref: ref, project: project
 ```
 
 And in the partial:
 
-```ruby
+```haml
 - ref = local_assigns.fetch(:ref)
 - commit = local_assigns.fetch(:commit)
 - project = local_assigns.fetch(:project)

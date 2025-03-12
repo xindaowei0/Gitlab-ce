@@ -269,7 +269,7 @@
 
 .redis-services:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-${REDIS_CLUSTER_VERSION}
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-6.2.12
       alias: rediscluster  # configure connections in config/redis.yml
     - name: redis:${REDIS_VERSION}-alpine
 
@@ -360,6 +360,15 @@
         - |
           mkdir -p /tmp && echo "${LITELLM_CONFIG_CONTENT}" > /tmp/config.yaml && litellm --config /tmp/config.yaml
 
+.use-pg13:
+  extends:
+    - .pg-base-variables
+  services:
+    - !reference [.db-services, services]
+  variables:
+    PG_VERSION: "13"
+    REDIS_VERSION: "6.2"
+
 .use-pg14:
   extends:
     - .pg-base-variables
@@ -367,8 +376,7 @@
     - !reference [.db-services-with-auto-explain, services]
   variables:
     PG_VERSION: "14"
-    REDIS_VERSION: "6.0"
-    REDIS_CLUSTER_VERSION: "6.0"
+    REDIS_VERSION: "6.2"
 
 .use-pg15:
   extends:
@@ -378,7 +386,6 @@
   variables:
     PG_VERSION: "15"
     REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
 
 .use-pg16:
   extends:
@@ -388,17 +395,6 @@
   variables:
     PG_VERSION: "16"
     REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
-
-.use-pg17:
-  extends:
-    - .pg-base-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-  variables:
-    PG_VERSION: "17"
-    REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
 
 .es7-services:
   services:
@@ -434,14 +430,6 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es7-services, services]
 
-.use-pg17-es7-ee:
-  extends:
-    - .use-pg17
-    - .zoekt-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es7-services, services]
-
 .es8-services:
   services:
     - !reference [.zoekt-services, services]
@@ -452,6 +440,7 @@
     ES_SETTING_DISCOVERY_TYPE: "single-node"
     ES_SETTING_XPACK_SECURITY_ENABLED: "false"
     ES_SETTING_CLUSTER_ROUTING_ALLOCATION_DISK_THRESHOLD__ENABLED: "false"
+
 
 .use-pg14-es8-ee:
   extends:
@@ -474,15 +463,6 @@
 .use-pg16-es8-ee:
   extends:
     - .use-pg16
-    - .zoekt-variables
-    - .es8-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.es8-services, services]
-
-.use-pg17-es8-ee:
-  extends:
-    - .use-pg17
     - .zoekt-variables
     - .es8-variables
   services:
@@ -520,14 +500,6 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os1-services, services]
 
-.use-pg17-opensearch1-ee:
-  extends:
-    - .use-pg17
-    - .zoekt-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.os1-services, services]
-
 .os2-services:
   services:
     - !reference [.zoekt-services, services]
@@ -559,16 +531,8 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os2-services, services]
 
-.use-pg17-opensearch2-ee:
-  extends:
-    - .use-pg17
-    - .zoekt-variables
-  services:
-    - !reference [.db-services-with-auto-explain, services]
-    - !reference [.os2-services, services]
-
-.use-pg16-clickhouse23:
-  extends: .use-pg16
+.use-pg14-clickhouse23:
+  extends: .use-pg14
   services:
     - !reference [.db-services-with-auto-explain, services]
     - name: clickhouse/clickhouse-server:23.11.3.23-alpine

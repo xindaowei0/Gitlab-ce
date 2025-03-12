@@ -2,16 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Manage Git access to projects by adding CA certificates to your top-level group, instead of individual groups.
-title: Manage group SSH certificates
+description: "Manage Git access to projects by adding CA certificates to your top-level group, instead of individual groups."
 ---
 
-{{< details >}}
+# Manage group SSH certificates
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 You can control and manage Git access to your projects and groups with SSH certificates.
 
@@ -71,13 +69,9 @@ allowing repository access.
 
 ## Add a CA certificate to a top-level group
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../feature_flags.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 17.7. Feature flag `ssh_certificates_rest_endpoints` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../feature_flags.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 17.7. Feature flag `ssh_certificates_rest_endpoints` removed.
 
 Prerequisites:
 
@@ -103,7 +97,7 @@ Prerequisites:
 - The user certificates can only be used to access the projects in the top-level group and its subgroups.
 - A user's username or primary email (`user` or `user@example.com`) must be specified to associate a
   GitLab user with the user certificate.
-- The user must be an [Enterprise User](../enterprise_user/_index.md).
+- The user must be an [Enterprise User](../enterprise_user/index.md).
 
 To issue user certificates, use the private key from the pair you [created earlier](#add-a-ca-certificate-to-a-top-level-group):
 
@@ -120,13 +114,9 @@ The user certificates can only be used to access the projects in the top-level g
 
 ## Enforce SSH certificates
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.7 [with a flag](../feature_flags.md) named `enforce_ssh_certificates_via_settings`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/426235) in GitLab 16.9.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/488635) in GitLab 17.7. Feature flag `enforce_ssh_certificates_via_settings` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.7 [with a flag](../feature_flags.md) named `enforce_ssh_certificates_via_settings`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/426235) in GitLab 16.9.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/488635) in GitLab 17.7. Feature flag `enforce_ssh_certificates_via_settings` removed.
 
 You can enforce the usage of SSH certificates and restrict users from authenticating using SSH
 keys and access tokens.
@@ -137,11 +127,8 @@ When SSH certificates are enforced:
 - It does not apply to service accounts, deploy keys, and other types of internal accounts.
 - Only SSH certificates added to the group by Owners are used to authenticate repository access.
 
-{{< alert type="note" >}}
-
+NOTE:
 Enforcing SSH certificates disables HTTPS access for regular users.
-
-{{< /alert >}}
 
 Prerequisites:
 

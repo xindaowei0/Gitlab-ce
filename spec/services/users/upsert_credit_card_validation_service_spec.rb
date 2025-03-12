@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Users::UpsertCreditCardValidationService, feature_category: :user_profile do
   include CryptoHelpers
 
-  let_it_be_with_reload(:user) { create(:user) }
+  let_it_be(:user) { create(:user) }
 
   let(:user_id) { user.id }
 
@@ -43,7 +43,7 @@ RSpec.describe Users::UpsertCreditCardValidationService, feature_category: :user
     context 'successfully set credit card validation record for the user' do
       context 'when user does not have credit card validation record' do
         it 'creates the credit card validation and returns a success', :aggregate_failures do
-          expect(user.credit_card_validated_at).to be_nil
+          expect(user.credit_card_validated_at).to be nil
 
           service_result = service.execute
 
