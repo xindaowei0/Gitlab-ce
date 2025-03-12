@@ -11,6 +11,7 @@ module Ci
     include BatchNullifyDependentAssociations
     include Gitlab::Utils::StrongMemoize
 
+    MAX_INPUTS = 20
     VALID_REF_FORMAT_REGEX = %r{\A(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX})[\S]+}
 
     SORT_ORDERS = {
@@ -43,6 +44,11 @@ module Ci
     validates :ref, presence: { unless: :importing? }
     validates :description, presence: true
     validates :variables, nested_attributes_duplicates: true
+
+    validates :inputs, length: {
+      maximum: MAX_INPUTS,
+      message: "error. Maximum number of inputs per pipeline schedule is #{MAX_INPUTS}."
+    }
 
     strip_attributes! :cron
 
