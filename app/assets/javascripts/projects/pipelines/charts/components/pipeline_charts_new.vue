@@ -1,5 +1,5 @@
 <script>
-import { GlCollapsibleListbox, GlFormGroup } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlFormGroup, GlSkeletonLoader } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
@@ -11,16 +11,13 @@ import {
 } from '../constants';
 import getPipelineAnalytics from '../graphql/queries/get_pipeline_analytics.query.graphql';
 import StatisticsList from './statistics_list.vue';
-import PipelineDurationChart from './pipeline_duration_chart.vue';
-import PipelineStatusChart from './pipeline_status_chart.vue';
 
 export default {
   components: {
     GlCollapsibleListbox,
     GlFormGroup,
+    GlSkeletonLoader,
     StatisticsList,
-    PipelineDurationChart,
-    PipelineStatusChart,
   },
   inject: {
     projectPath: {
@@ -32,15 +29,12 @@ export default {
     return {
       dateRange: DATE_RANGE_LAST_WEEK,
       pipelineAnalytics: {
-        aggregate: {
-          count: null,
-          successCount: null,
-          failedCount: null,
-          durationStatistics: {
-            p50: null,
-          },
+        count: null,
+        successCount: null,
+        failedCount: null,
+        durationStatistics: {
+          p50: null,
         },
-        timeSeries: [],
       },
     };
   },
@@ -48,23 +42,18 @@ export default {
     pipelineAnalytics: {
       query: getPipelineAnalytics,
       variables() {
-        // Use UTC time and take beginning of day
-        const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
-
         return {
           fullPath: this.projectPath,
-          fromTime: getDateInPast(today, this.dateRange),
-          toTime: today,
+          fromTime: getDateInPast(new Date(), this.dateRange),
+          toTime: new Date(),
         };
       },
       update(data) {
-        return data?.project?.pipelineAnalytics;
+        return data?.project?.pipelineAnalytics?.aggregate;
       },
       error() {
         createAlert({
-          message: s__(
-            'PipelineCharts|An error occurred while loading pipeline analytics. Please try refreshing the page.',
-          ),
+          message: s__('PipelineCharts|An error occurred while loading pipeline analytics.'),
         });
       },
     },
@@ -74,11 +63,10 @@ export default {
       return this.$apollo.queries.pipelineAnalytics.loading;
     },
     formattedCounts() {
-      const { count, successCount, failedCount, durationStatistics } =
-        this.pipelineAnalytics.aggregate;
+      const { count, successCount, failedCount, durationStatistics } = this.pipelineAnalytics;
       return {
         total: count === null ? '-' : count,
-        medianDuration: durationStatistics.p50,
+        meanDuration: durationStatistics.p50,
         successRatio: Number(count) ? (successCount / count) * 100 : 0,
         failureRatio: Number(count) ? (failedCount / count) * 100 : 0,
       };
@@ -116,10 +104,12 @@ export default {
         />
       </gl-form-group>
     </div>
-    <div>
-      <statistics-list :loading="loading" :counts="formattedCounts" />
-      <pipeline-duration-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
-      <pipeline-status-chart :loading="loading" :time-series="pipelineAnalytics.timeSeries" />
-    </div>
+    <gl-skeleton-loader v-if="loading">
+      <rect width="45" height="18" rx="4" />
+      <rect x="50" width="45" height="18" rx="4" />
+      <rect x="100" width="45" height="18" rx="4" />
+      <rect x="150" width="45" height="18" rx="4" />
+    </gl-skeleton-loader>
+    <statistics-list v-else :counts="formattedCounts" />
   </div>
 </template>
