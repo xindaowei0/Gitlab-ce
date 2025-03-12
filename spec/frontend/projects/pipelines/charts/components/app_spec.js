@@ -6,8 +6,8 @@ import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import { mergeUrlParams, updateHistory, getParameterValues } from '~/lib/utils/url_utility';
 import Component from '~/projects/pipelines/charts/components/app.vue';
-import PipelineCharts from '~/projects/pipelines/charts/components/pipeline_charts.vue';
-import PipelineChartsNew from '~/projects/pipelines/charts/components/pipeline_charts_new.vue';
+import PipelinesDashboard from '~/projects/pipelines/charts/components/pipelines_dashboard.vue';
+import PipelinesLegacyDashboard from '~/projects/pipelines/charts/components/pipelines_legacy_dashboard.vue';
 import API from '~/api';
 import { mockTracking } from 'helpers/tracking_helper';
 import { SNOWPLOW_DATA_SOURCE, SNOWPLOW_SCHEMA } from '~/projects/pipelines/charts/constants';
@@ -54,8 +54,8 @@ describe('ProjectsPipelinesChartsApp', () => {
     wrapper.findComponent(TimeToRestoreServiceChartsStub);
   const findChangeFailureRateCharts = () => wrapper.findComponent(ChangeFailureRateChartsStub);
   const findDeploymentFrequencyCharts = () => wrapper.findComponent(DeploymentFrequencyChartsStub);
-  const findPipelineCharts = () => wrapper.findComponent(PipelineCharts);
-  const findPipelineChartsNew = () => wrapper.findComponent(PipelineChartsNew);
+  const findPipelinesLegacyDashboard = () => wrapper.findComponent(PipelinesLegacyDashboard);
+  const findPipelinesDashboard = () => wrapper.findComponent(PipelinesDashboard);
   const findProjectQualitySummary = () => wrapper.findComponent(ProjectQualitySummaryStub);
 
   describe('when all charts are available', () => {
@@ -65,7 +65,7 @@ describe('ProjectsPipelinesChartsApp', () => {
 
     describe.each`
       title                        | finderFn                          | index
-      ${'Pipelines'}               | ${findPipelineCharts}             | ${0}
+      ${'Pipelines'}               | ${findPipelinesLegacyDashboard}   | ${0}
       ${'Deployment frequency'}    | ${findDeploymentFrequencyCharts}  | ${1}
       ${'Lead time'}               | ${findLeadTimeCharts}             | ${2}
       ${'Time to restore service'} | ${findTimeToRestoreServiceCharts} | ${3}
@@ -234,7 +234,7 @@ describe('ProjectsPipelinesChartsApp', () => {
     });
 
     it('renders the pipeline charts', () => {
-      expect(findPipelineCharts().exists()).toBe(true);
+      expect(findPipelinesLegacyDashboard().exists()).toBe(true);
     });
   });
 
@@ -251,8 +251,8 @@ describe('ProjectsPipelinesChartsApp', () => {
   describe('ci_improved_project_pipeline_analytics feature flag', () => {
     describe.each`
       status   | finderFn
-      ${false} | ${findPipelineCharts}
-      ${true}  | ${findPipelineChartsNew}
+      ${false} | ${findPipelinesLegacyDashboard}
+      ${true}  | ${findPipelinesDashboard}
     `('when flag is $status', ({ status, finderFn }) => {
       it('renders component', () => {
         createComponent({

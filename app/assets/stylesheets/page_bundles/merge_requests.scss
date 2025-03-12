@@ -355,7 +355,7 @@
   }
 
   &:not(:last-child) {
-    @apply gl-border-b gl-border-b-section;
+    border-bottom: 1px solid var(--gl-border-color-default);
   }
 }
 
@@ -970,7 +970,7 @@
   }
 
   .note-discussion {
-    @apply gl-border-b #{!important};
+    border-bottom: 1px solid var(--gray-100, $gray-100) !important;
   }
 
   .discussion-collapsible {

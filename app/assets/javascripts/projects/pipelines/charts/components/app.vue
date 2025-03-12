@@ -3,15 +3,15 @@ import { GlTabs, GlTab } from '@gitlab/ui';
 import { mergeUrlParams, updateHistory, getParameterValues } from '~/lib/utils/url_utility';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import PipelineCharts from './pipeline_charts.vue';
-import PipelineChartsNew from './pipeline_charts_new.vue';
+import PipelinesLegacyDashboard from './pipelines_legacy_dashboard.vue';
+import PipelinesDashboard from './pipelines_dashboard.vue';
 
 export default {
   components: {
     GlTabs,
     GlTab,
-    PipelineCharts,
-    PipelineChartsNew,
+    PipelinesLegacyDashboard,
+    PipelinesDashboard,
     DeploymentFrequencyCharts: () =>
       import('ee_component/dora/components/deployment_frequency_charts.vue'),
     LeadTimeCharts: () => import('ee_component/dora/components/lead_time_charts.vue'),
@@ -21,7 +21,7 @@ export default {
       import('ee_component/dora/components/change_failure_rate_charts.vue'),
     ProjectQualitySummary: () => import('ee_component/project_quality_summary/app.vue'),
   },
-  piplelinesTabEvent: 'p_analytics_ci_cd_pipelines',
+  pipelinesTabEvent: 'p_analytics_ci_cd_pipelines',
   deploymentFrequencyTabEvent: 'p_analytics_ci_cd_deployment_frequency',
   leadTimeTabEvent: 'p_analytics_ci_cd_lead_time',
   timeToRestoreServiceTabEvent: 'visit_ci_cd_time_to_restore_service_tab',
@@ -63,9 +63,9 @@ export default {
     },
     pipelineChartsComponent() {
       if (this.glFeatures?.ciImprovedProjectPipelineAnalytics) {
-        return PipelineChartsNew;
+        return PipelinesDashboard;
       }
-      return PipelineCharts;
+      return PipelinesLegacyDashboard;
     },
   },
   created() {
@@ -94,7 +94,7 @@ export default {
       <gl-tab
         :title="__('Pipelines')"
         data-testid="pipelines-tab"
-        @click="trackEvent($options.piplelinesTabEvent)"
+        @click="trackEvent($options.pipelinesTabEvent)"
       >
         <component :is="pipelineChartsComponent" />
       </gl-tab>

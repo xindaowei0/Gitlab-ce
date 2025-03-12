@@ -517,7 +517,6 @@ pipeline_schedules:
 - pipelines
 - last_pipeline
 - variables
-- inputs
 pipeline_schedule:
 - pipelines
 pipeline_schedule_variables:
@@ -1212,8 +1211,6 @@ vulnerabilities:
   - state_transitions
   - notes
   - user_mentions
-  - sbom_occurrences_vulnerabilities
-  - sbom_occurrences
 vulnerability_finding:
   - scanner
   - primary_identifier

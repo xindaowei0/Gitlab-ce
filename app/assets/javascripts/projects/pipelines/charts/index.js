@@ -23,6 +23,7 @@ const mountPipelineChartsApp = (el) => {
     projectQualitySummaryFeedbackImagePath,
   } = el.dataset;
 
+  const clickhouseCiAnalyticsAvailable = parseBoolean(el.dataset.clickhouseCiAnalyticsAvailable);
   const shouldRenderDoraCharts = parseBoolean(el.dataset.shouldRenderDoraCharts);
   const shouldRenderQualitySummary = parseBoolean(el.dataset.shouldRenderQualitySummary);
   const contextId = convertToGraphQLId(TYPENAME_PROJECT, projectId);
@@ -37,6 +38,7 @@ const mountPipelineChartsApp = (el) => {
     provide: {
       projectPath,
       failedPipelinesLink,
+      clickhouseCiAnalyticsAvailable,
       shouldRenderDoraCharts,
       shouldRenderQualitySummary,
       coverageChartPath,
