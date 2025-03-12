@@ -7209,6 +7209,22 @@ CREATE SEQUENCE agent_group_authorizations_id_seq
 
 ALTER SEQUENCE agent_group_authorizations_id_seq OWNED BY agent_group_authorizations.id;
 
+CREATE TABLE agent_instance_authorizations (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    agent_id bigint NOT NULL,
+    config jsonb NOT NULL
+);
+
+CREATE SEQUENCE agent_instance_authorizations_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE agent_instance_authorizations_id_seq OWNED BY agent_instance_authorizations.id;
+
 CREATE TABLE agent_project_authorizations (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
@@ -25388,6 +25404,8 @@ ALTER TABLE ONLY agent_activity_events ALTER COLUMN id SET DEFAULT nextval('agen
 
 ALTER TABLE ONLY agent_group_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_group_authorizations_id_seq'::regclass);
 
+ALTER TABLE ONLY agent_instance_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_instance_authorizations_id_seq'::regclass);
+
 ALTER TABLE ONLY agent_project_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_project_authorizations_id_seq'::regclass);
 
 ALTER TABLE ONLY agent_user_access_group_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_user_access_group_authorizations_id_seq'::regclass);
@@ -27345,6 +27363,9 @@ ALTER TABLE ONLY agent_activity_events
 
 ALTER TABLE ONLY agent_group_authorizations
     ADD CONSTRAINT agent_group_authorizations_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY agent_instance_authorizations
+    ADD CONSTRAINT agent_instance_authorizations_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY agent_project_authorizations
     ADD CONSTRAINT agent_project_authorizations_pkey PRIMARY KEY (id);
@@ -31936,6 +31957,10 @@ CREATE INDEX index_agent_activity_events_on_user_id ON agent_activity_events USI
 CREATE UNIQUE INDEX index_agent_group_authorizations_on_agent_id_and_group_id ON agent_group_authorizations USING btree (agent_id, group_id);
 
 CREATE INDEX index_agent_group_authorizations_on_group_id ON agent_group_authorizations USING btree (group_id);
+
+CREATE UNIQUE INDEX index_agent_instance_authorizations_on_agent_id ON agent_instance_authorizations USING btree (agent_id);
+
+CREATE INDEX index_agent_instance_authorizations_on_project_id ON agent_instance_authorizations USING btree (project_id);
 
 CREATE UNIQUE INDEX index_agent_project_authorizations_on_agent_id_and_project_id ON agent_project_authorizations USING btree (agent_id, project_id);
 
@@ -40265,6 +40290,9 @@ ALTER TABLE ONLY organization_cluster_agent_mappings
 
 ALTER TABLE ONLY issue_customer_relations_contacts
     ADD CONSTRAINT fk_7b92f835bb FOREIGN KEY (contact_id) REFERENCES customer_relations_contacts(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY agent_instance_authorizations
+    ADD CONSTRAINT fk_7bb14ca8d0 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ssh_signatures
     ADD CONSTRAINT fk_7d2f93996c FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

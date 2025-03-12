@@ -1,0 +1,13 @@
+---
+table_name: agent_instance_authorizations
+classes:
+- Clusters::Agents::Authorizations::CiAccess::InstanceAuthorization
+feature_categories:
+- deployment_management
+description: Configuration for an entire instance that is authorized to use a particular cluster agent
+introduced_by_url: 
+milestone: '17.11'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  project_id: projects
+table_size: small

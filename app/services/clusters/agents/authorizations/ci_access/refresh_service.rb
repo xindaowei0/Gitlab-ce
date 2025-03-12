@@ -20,6 +20,7 @@ module Clusters
           def execute
             refresh_projects!
             refresh_groups!
+            refresh_instance!
 
             true
           end
@@ -54,6 +55,16 @@ module Clusters
             end
           end
 
+          def refresh_instance!
+            return unless instance_agents_enabled?
+
+            if instance_configuration
+              agent.ci_access_instance_authorizations.upsert_all([{agent_id: agent.id, project_id: agent.project_id, config: instance_configuration }], unique_by: [:agent_id])
+            else
+              agent.ci_access_instance_authorizations.delete_all(:delete_all)
+            end
+          end
+
           def allowed_project_configurations
             strong_memoize(:allowed_project_configurations) do
               project_entries = extract_config_entries(entity: 'projects')
@@ -78,6 +89,12 @@ module Clusters
             end
           end
 
+          def instance_configuration
+            strong_memoize(:instance_configuration) do
+              config.dig('ci_access', 'instance')
+            end
+          end
+
           def extract_config_entries(entity:)
             config.dig('ci_access', entity)
               &.first(AUTHORIZED_ENTITY_LIMIT)
@@ -98,6 +115,10 @@ module Clusters
 
           def group_root_ancestor?
             root_ancestor.group_namespace?
+          end
+
+          def instance_agents_enabled?
+            ::Gitlab::CurrentSettings.instance_cluster_agents_enabled
           end
         end
       end

@@ -122,6 +122,29 @@ All CI/CD jobs now include a `kubeconfig` file with contexts for every shared ag
 The `kubeconfig` path is available in an environment variable `$KUBECONFIG`.
 Choose the context to run `kubectl` commands from your CI/CD scripts.
 
+### Authorize the agent to access all projects in your GitLab instance
+
+{{< history >}}
+
+- [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/) in GitLab 17.11.
+
+{{< /history >}}
+
+To authorize the agent to access all of the GitLab projects:
+
+1. On the left sidebar, select **Search or go to** and find the project that contains the [agent configuration file](install/_index.md#create-an-agent-configuration-file) (`config.yaml`).
+1. Edit the `config.yaml` file. Under the `ci_access` keyword, add the `instance` attribute.
+
+   ```yaml
+   ci_access:
+     instance: {}
+   ```
+
+All projects are now authorized to access the agent.
+All CI/CD jobs now include a `kubeconfig` file with contexts for every shared agent connection.
+The `kubeconfig` path is available in an environment variable `$KUBECONFIG`.
+Choose the context to run `kubectl` commands from your CI/CD scripts.
+
 ## Update your `.gitlab-ci.yml` file to run `kubectl` commands
 
 In the project where you want to run Kubernetes commands, edit your project's `.gitlab-ci.yml` file.
