@@ -689,4 +689,16 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       it { is_expected.to contain_exactly existing_build }
     end
   end
+
+  describe '#cancelable_feature_available?' do
+    let(:runner_manager) { build(:ci_runner_machine) }
+
+    it { expect(runner_manager.cancelable_feature_available?).to be false }
+
+    context 'when the feature is available' do
+      let(:runner_manager) { build(:ci_runner_machine, :with_canceling_support) }
+
+      it { expect(runner_manager.cancelable_feature_available?).to be true }
+    end
+  end
 end

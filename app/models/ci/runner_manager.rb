@@ -165,6 +165,10 @@ module Ci
       end
     end
 
+    def cancelable_feature_available?
+      !!runtime_features['cancelable']
+    end
+
     private
 
     def persist_cached_data?
