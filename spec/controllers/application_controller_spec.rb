@@ -562,26 +562,12 @@ RSpec.describe ApplicationController, feature_category: :shared do
       end
     end
 
-    it 'logs response length' do
+    it 'does not log response length' do
       sign_in user
 
       get :index
 
-      expect(controller.last_payload[:response_bytes]).to eq('authenticated'.bytesize)
-    end
-
-    context 'with log_response_length disabled' do
-      before do
-        stub_feature_flags(log_response_length: false)
-      end
-
-      it 'logs response length' do
-        sign_in user
-
-        get :index
-
-        expect(controller.last_payload).not_to include(:response_bytes)
-      end
+      expect(controller.last_payload).not_to include(:response_bytes)
     end
   end
 
