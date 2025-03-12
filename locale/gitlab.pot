@@ -34106,6 +34106,9 @@ msgstr ""
 msgid "Last used %{last_used_at} ago"
 msgstr ""
 
+msgid "Last used date"
+msgstr ""
+
 msgid "Last week"
 msgstr ""
 
@@ -60019,6 +60022,9 @@ msgid "This page is hosted on GitLab pages but contains user-generated content a
 msgstr ""
 
 msgid "This page is unavailable because you are not allowed to read information across multiple projects."
+msgstr ""
+
+msgid "This parent does not exist or you don't have sufficient permission."
 msgstr ""
 
 msgid "This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}"
