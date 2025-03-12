@@ -27170,10 +27170,16 @@ msgstr ""
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled."
 msgstr ""
 
+msgid "GlobalSearch|Active Filters to Remove (Pending)"
+msgstr ""
+
 msgid "GlobalSearch|Aggregations load error."
 msgstr ""
 
 msgid "GlobalSearch|All available groups"
+msgstr ""
+
+msgid "GlobalSearch|Applied Filters"
 msgstr ""
 
 msgid "GlobalSearch|Archived"
@@ -27315,6 +27321,9 @@ msgid "GlobalSearch|Merge requests that I'm a reviewer"
 msgstr ""
 
 msgid "GlobalSearch|Milestones"
+msgstr ""
+
+msgid "GlobalSearch|New Selections (Pending)"
 msgstr ""
 
 msgid "GlobalSearch|No labels found"
