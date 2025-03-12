@@ -1,12 +1,15 @@
 <script>
 import { GlFormGroup, GlFormInput } from '@gitlab/ui';
+import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
+import { logError } from '~/lib/logger';
 import { __ } from '~/locale';
 import CommitChangesModal from './commit_changes_modal.vue';
 
 const DIR_LABEL = __('Directory name');
-const COMMIT_MESSAGE = __('Add new directory');
+const ERROR_MESSAGE = __('Error creating new directory. Please try again.');
+const COMMIT_MESSSAGE = __('Add new directory');
 
 export default {
   components: {
@@ -16,7 +19,8 @@ export default {
   },
   i18n: {
     DIR_LABEL,
-    COMMIT_MESSAGE,
+    ERROR_MESSAGE,
+    COMMIT_MESSSAGE,
   },
   props: {
     modalId: {
@@ -48,7 +52,6 @@ export default {
     return {
       dir: null,
       loading: false,
-      error: null,
     };
   },
   computed: {
@@ -59,11 +62,10 @@ export default {
   methods: {
     submitForm(formData) {
       this.loading = true;
-      this.error = null;
 
       formData.append('dir_name', this.dir);
       if (!formData.has('branch_name')) {
-        formData.append('branch_name', this.originalBranch);
+        formData.append('branch_name', this.targetBranch);
       }
 
       return axios
@@ -71,11 +73,13 @@ export default {
         .then((response) => {
           visitUrl(response.data.filePath);
         })
-        .catch(({ response }) => {
-          this.error = response?.data?.error;
-        })
-        .finally(() => {
+        .catch((e) => {
           this.loading = false;
+          logError(
+            __('Failed to create a new directory. See exception details for more information.'),
+            e,
+          );
+          createAlert({ message: ERROR_MESSAGE });
         });
     },
   },
@@ -87,12 +91,11 @@ export default {
     v-bind="$attrs"
     :ref="modalId"
     :loading="loading"
-    :error="error"
     :valid="isValid"
     :modal-id="modalId"
     :can-push-code="canPushCode"
     :can-push-to-branch="canPushToBranch"
-    :commit-message="$options.i18n.COMMIT_MESSAGE"
+    :commit-message="$options.i18n.COMMIT_MESSSAGE"
     :target-branch="targetBranch"
     :original-branch="originalBranch"
     v-on="$listeners"

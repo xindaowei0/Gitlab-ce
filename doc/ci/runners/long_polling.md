@@ -2,20 +2,18 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Long polling
 ---
 
-{{< details >}}
+# Long polling
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 By default, a GitLab Runner polls a GitLab instance for new CI/CD
 jobs periodically. The actual polling interval [depends on the `check_interval` and number of runners configured in the runner configuration file](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#how-check_interval-works).
 
-On a server that handles many runners, this polling can lead to these performance issues:
+On a server that handles many runners, this polling can lead to a number of performance issues:
 
 - Longer queuing times.
 - Higher CPU usage on the GitLab instance.
@@ -34,9 +32,9 @@ poll until a new job is ready.
 To do this, enable long polling by configuring the GitLab Workhorse long
 polling duration (`apiCiLongPollingDuration`):
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -50,9 +48,7 @@ polling duration (`apiCiLongPollingDuration`):
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 Enable long polling with the `gitlab.webservice.workhorse.extraArgs` setting.
 
@@ -77,9 +73,7 @@ Enable long polling with the `gitlab.webservice.workhorse.extraArgs` setting.
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -101,9 +95,7 @@ Enable long polling with the `gitlab.webservice.workhorse.extraArgs` setting.
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Metrics
 

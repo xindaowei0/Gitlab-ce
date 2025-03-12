@@ -2,7 +2,7 @@
 
 module QA
   RSpec.describe 'Data Stores' do
-    describe 'Project owner permissions', :smoke, :requires_admin, product_group: :organizations do
+    describe 'Project owner permissions', :smoke, :requires_admin, product_group: :tenant_scale do
       let!(:owner) { Runtime::User::Store.test_user }
       let!(:owner_api_client) { owner.api_client }
       let!(:maintainer) { create(:user) }
@@ -19,7 +19,6 @@ module QA
 
         it "has owner role and permissions", testcase: testcase do
           Page::Dashboard::Projects.perform do |projects|
-            projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Owner')
           end
 
@@ -45,7 +44,6 @@ module QA
 
         it "has maintainer role without owner permissions", testcase: testcase do
           Page::Dashboard::Projects.perform do |projects|
-            projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Maintainer')
           end
 

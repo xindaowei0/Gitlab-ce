@@ -65,8 +65,8 @@ export default {
       return {
         text: this.$options.i18n.removeBtnTitle,
         href: this.removeButtonHref,
-        variant: 'danger',
         extraAttrs: {
+          class: '!gl-text-danger',
           'data-testid': `remove-group-${this.group.id}-btn`,
         },
       };
@@ -93,8 +93,6 @@ export default {
       icon="ellipsis_v"
       category="tertiary"
       no-caret
-      text-sr-only
-      :toggle-text="__('More actions')"
       :data-testid="`group-${group.id}-dropdown-button`"
       :data-qa-group-id="group.id"
     >

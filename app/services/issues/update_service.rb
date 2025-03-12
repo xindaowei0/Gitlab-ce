@@ -83,16 +83,18 @@ module Issues
       todo_service.update_issue(issuable, current_user)
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def change_issue_duplicate(issue)
       canonical_issue_id = params.delete(:canonical_issue_id)
       return unless canonical_issue_id
 
-      canonical_issue = Issue.find_by_id(canonical_issue_id)
+      canonical_issue = IssuesFinder.new(current_user).find_by(id: canonical_issue_id)
 
       if canonical_issue
         Issues::DuplicateService.new(container: project, current_user: current_user).execute(issue, canonical_issue)
       end
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def move_issue_to_new_project(issue)
       target_project = params.delete(:target_project)
@@ -102,16 +104,7 @@ module Issues
         target_project != issue.project
 
       update(issue)
-
-      if Feature.enabled?(:work_item_move_and_clone, project)
-        ::WorkItems::DataSync::MoveService.new(
-          work_item: issue, current_user: current_user, target_namespace: target_project.project_namespace
-        ).execute[:work_item]
-      else
-        ::Issues::MoveService.new(
-          container: project, current_user: current_user
-        ).execute(issue, target_project)
-      end
+      Issues::MoveService.new(container: project, current_user: current_user).execute(issue, target_project)
     end
 
     private
@@ -119,25 +112,10 @@ module Issues
     attr_reader :perform_spam_check
 
     override :after_update
-    def after_update(issue, old_associations)
+    def after_update(issue, _old_associations)
       super
 
       GraphqlTriggers.work_item_updated(issue)
-      publish_event(issue, old_associations)
-    end
-
-    def publish_event(work_item, old_associations)
-      event = WorkItems::WorkItemUpdatedEvent.new(data: {
-        id: work_item.id,
-        namespace_id: work_item.namespace_id,
-        previous_work_item_parent_id: old_associations[:work_item_parent_id],
-        updated_attributes: work_item.previous_changes&.keys&.map(&:to_s),
-        updated_widgets: @widget_params&.keys&.map(&:to_s)
-      }.tap(&:compact_blank!))
-
-      work_item.run_after_commit_or_now do
-        Gitlab::EventStore.publish(event)
-      end
     end
 
     def handle_date_changes(issue)
@@ -155,17 +133,7 @@ module Issues
 
       # we've pre-empted this from running in #execute, so let's go ahead and update the Issue now.
       update(issue)
-
-      if Feature.enabled?(:work_item_move_and_clone, project)
-        ::WorkItems::DataSync::CloneService.new(
-          work_item: issue, current_user: current_user, target_namespace: target_project.project_namespace,
-          params: { clone_with_notes: with_notes }
-        ).execute[:work_item]
-      else
-        Issues::CloneService.new(container: project, current_user: current_user).execute(
-          issue, target_project, with_notes: with_notes
-        )
-      end
+      Issues::CloneService.new(container: project, current_user: current_user).execute(issue, target_project, with_notes: with_notes)
     end
 
     def create_merge_request_from_quick_action
@@ -211,13 +179,15 @@ module Issues
     end
 
     def handle_issue_type_change(issue)
-      return unless issue.previous_changes.include?('work_item_type_id')
+      return unless issue.previous_changes.include?('correct_work_item_type_id')
 
       do_handle_issue_type_change(issue)
     end
 
     def do_handle_issue_type_change(issue)
-      old_work_item_type = ::WorkItems::Type.find_by_id(issue.work_item_type_id_before_last_save).base_type
+      old_work_item_type = ::WorkItems::Type.find_by_correct_id(
+        issue.correct_work_item_type_id_before_last_save
+      ).base_type
       SystemNoteService.change_issue_type(issue, current_user, old_work_item_type)
 
       ::IncidentManagement::IssuableEscalationStatuses::CreateService.new(issue).execute if issue.supports_escalation?

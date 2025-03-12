@@ -7,7 +7,7 @@ module QA
         extend QA::Page::PageConcern
 
         def go_to_package_registry
-          open_deploy_submenu("Package registry")
+          open_deploy_submenu("Package Registry")
         end
 
         def go_to_container_registry

@@ -2,18 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Revert and undo changes
 ---
 
-Working with Git involves experimentation and iteration. Mistakes happen during development,
-and sometimes you need to reverse changes. Git gives you control over your code history
-with features to undo changes at any point in your
+# Revert and undo changes
+
+Git provides options for undoing changes at any point in the
 [Git workflow](get_started.md#understand-the-git-workflow).
 
-Recover from accidental commits, remove sensitive data, fix incorrect merges, and maintain a clean
-repository history. When collaborating with others, preserve transparency with new revert
-commits, or reset your work locally before sharing. The method to use depends on whether the
-changes are:
+The method to use depends on whether the changes are:
 
 - Only on your local computer.
 - Stored remotely on a Git server such as GitLab.com.
@@ -221,12 +217,9 @@ The commits are now `A-B-C-D-E`.
 Alternatively, [cherry-pick](../../user/project/merge_requests/cherry_pick_changes.md#cherry-pick-a-single-commit)
 that commit into a new merge request.
 
-{{< alert type="note" >}}
-
+NOTE:
 Another solution is to reset to `B` and commit `E`. However, this solution results in `A-B-E`,
 which clashes with what others have locally. Don't use this solution if your branch is shared.
-
-{{< /alert >}}
 
 ### Recover undone commits
 
@@ -266,22 +259,9 @@ was merged into your branch. In that case, you must revert the changes on the re
 ### Revert remote changes without altering history
 
 To undo changes in the remote repository, you can create a new commit with the changes you
-want to undo. This process preserves the history and provides a clear timeline and development structure:
+want to undo. This process preserves the history and provides a clear timeline and development structure.
 
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-flowchart LR
-   REMOTE["REMOTE"] --> A(A)
-   A --> B(B)
-   B --> C(C)
-   C --> negB("-B")
-   negB --> D(D)
-
-   B:::crossed
-   classDef crossed stroke:#000,stroke-width:3px,color:#000,stroke-dasharray: 5 5
-
-   negB -.->|reverts| B
-```
+![Use revert to keep branch flowing](img/revert_v14_0.png)
 
 To revert changes introduced in a specific commit `B`:
 
@@ -294,19 +274,16 @@ git revert B
 You can undo remote changes and change history.
 
 Even with an updated history, old commits can still be
-accessed by commit SHA, at least until all the automated cleanup
+accessed by commit SHA. This is the case at least until all the automated cleanup
 of detached commits is performed, or a cleanup is run manually. Even the cleanup might not remove old commits if there are still refs pointing to them.
 
-![Modifying history causes problems on remote branch](img/rebase_reset_v17_10.drawio.svg)
+![Modifying history causes problems on remote branch](img/rebase_reset_v10_0.png)
 
 You should not change the history when you're working in a public branch
 or a branch that might be used by others.
 
-{{< alert type="note" >}}
-
+NOTE:
 Never modify the commit history of your [default branch](../../user/project/repository/branches/default.md) or shared branch.
-
-{{< /alert >}}
 
 ### Modify history with `git rebase`
 
@@ -338,12 +315,9 @@ and delete commits.
 # Empty commits are commented out
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If you decide to stop a rebase, do not close your editor.
 Instead, remove all uncommented lines and save.
-
-{{< /alert >}}
 
 Use `git rebase` carefully on shared and remote branches.
 Experiment locally before you push to the remote repository.
@@ -412,7 +386,7 @@ Permanently delete sensitive or confidential information that was accidentally c
 it's no longer accessible in your repository's history. This process replaces a list of strings with `***REMOVED***`.
 
 Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
+[Remove files](../../user/project/repository/repository_size.md#remove-files).
 
 To redact text from your repository, see [Redact text from repository](../../user/project/merge_requests/revert_changes.md#redact-text-from-repository).
 
@@ -556,7 +530,7 @@ git revert <commit-sha>
 
 These commands remove the file from current branches, but do not expunge it from your repository's history.
 To completely remove all traces of the file, past and present, from your repository, see
-[Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
+[Remove blobs](../../user/project/repository/repository_size.md#remove-files).
 
 ## Compare `git revert` and `git reset`
 

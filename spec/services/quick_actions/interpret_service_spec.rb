@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe QuickActions::InterpretService, feature_category: :text_editors do
   include AfterNextHelpers
 
-  let_it_be(:support_bot) { Users::Internal.support_bot }
   let_it_be(:group) { create(:group) }
   let_it_be(:public_project) { create(:project, :public, group: group) }
   let_it_be(:repository_project) { create(:project, :repository) }
@@ -33,8 +32,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     )
     project.add_developer(current_user)
   end
-
-  before_all { Users::Internal.support_bot_id }
 
   describe '#execute' do
     let_it_be(:work_item) { create(:work_item, :task, project: project) }
@@ -532,8 +529,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     end
 
     shared_examples 'failed command' do |error_msg|
-      let(:msg) { error_msg || try(:output_msg) }
-      let(:match_msg) { msg ? eq(msg) : be_empty }
+      let(:match_msg) { error_msg ? eq(error_msg) : be_empty }
 
       it 'populates {} if content contains an unsupported command' do
         _, updates, _ = service.execute(content, issuable)
@@ -543,17 +539,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
       it "returns #{error_msg || 'an empty'} message" do
         _, _, message = service.execute(content, issuable)
-
-        expect(message).to match_msg
-      end
-    end
-
-    shared_examples 'explain message' do |error_msg|
-      let(:msg) { error_msg || try(:output_msg) }
-      let(:match_msg) { msg ? include(msg) : be_empty }
-
-      it "returns #{error_msg || 'an empty'} message" do
-        _, message = service.explain(content, issuable)
 
         expect(message).to match_msg
       end
@@ -605,6 +590,31 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
     end
 
+    shared_examples 'duplicate command' do
+      it 'fetches issue and populates canonical_issue_id if content contains /duplicate issue_reference' do
+        issue_duplicate # populate the issue
+        _, updates, _ = service.execute(content, issuable)
+
+        expect(updates).to eq(canonical_issue_id: issue_duplicate.id)
+      end
+
+      it 'returns the duplicate message' do
+        _, _, message = service.execute(content, issuable)
+        translated_string = _("Closed this issue. Marked as related to, and a duplicate of, %{issue_duplicate_to_reference}.")
+        formatted_message = format(translated_string, issue_duplicate_to_reference: issue_duplicate.to_reference(project).to_s)
+
+        expect(message).to eq(formatted_message)
+      end
+
+      it 'includes duplicate reference' do
+        _, explanations = service.explain(content, issuable)
+        translated_string = _("Closes this issue. Marks as related to, and a duplicate of, %{issue_duplicate_to_reference}.")
+        formatted_message = format(translated_string, issue_duplicate_to_reference: issue_duplicate.to_reference(project).to_s)
+
+        expect(explanations).to eq([formatted_message])
+      end
+    end
+
     shared_examples 'copy_metadata command' do
       it 'fetches issue or merge request and copies labels and milestone if content contains /copy_metadata reference' do
         source_issuable # populate the issue
@@ -646,7 +656,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
 
       context "when we pass a work_item" do
-        let(:work_item) { create(:work_item, :issue, project: project) }
+        let(:work_item) { create(:work_item, :issue) }
         let(:move_command) { "/move #{project.full_path}" }
 
         it '/move execution method message' do
@@ -1266,16 +1276,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
             expect(message).to match("Requested a review from #{user.to_reference}.")
           end
-        end
-      end
-
-      context 'when users are not set' do
-        let(:content) { "/request_review , " }
-
-        it 'returns an error message' do
-          _, explanations = service.explain(content, issuable)
-
-          expect(explanations).to eq(['Failed to request a review because no user was specified.'])
         end
       end
 
@@ -1932,28 +1932,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         let(:issuable) { issue }
       end
 
-      context "when a work item type issue is passed" do
-        let(:content) { "/copy_metadata #{source_issuable.to_reference(project)}" }
-        let(:issuable) { create(:work_item, project: project) }
-
-        it_behaves_like 'copy_metadata command' do
-          let(:source_issuable) do
-            create(:work_item, project: project, milestone: milestone).tap do |wi|
-              wi.labels << [todo_label, inreview_label]
-            end
-          end
-        end
-
-        it_behaves_like 'failed command' do
-          let(:other_project) { build(:project, :public) }
-          let(:source_issuable) do
-            create(:work_item, project: other_project).tap do |wi|
-              wi.labels << [todo_label, inreview_label]
-            end
-          end
-        end
-      end
-
       context 'when the parent issuable has a milestone' do
         it_behaves_like 'copy_metadata command' do
           let(:source_issuable) { create(:labeled_issue, project: project, labels: [todo_label, inreview_label], milestone: milestone) }
@@ -1998,43 +1976,10 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     end
 
     context '/duplicate command' do
-      let_it_be(:other_public_project) { create(:project, :public) }
-      let_it_be(:other_private_project) { create(:project, :private) }
-
-      context 'when duplicating an issue' do
-        let(:duplicate_item) { create(:issue, project: project) }
-
-        context 'with reference' do
-          it_behaves_like 'duplicate command' do
-            let(:content) { "/duplicate #{duplicate_item.to_reference}" }
-            let(:issuable) { issue }
-          end
-        end
-
-        context 'with url' do
-          it_behaves_like 'duplicate command' do
-            let(:content) { "/duplicate #{Gitlab::UrlBuilder.build(duplicate_item)}" }
-            let(:issuable) { issue }
-          end
-        end
-      end
-
-      context 'when duplicating a work item' do
-        let(:duplicate_item) { create(:work_item, project: project) }
-
-        context 'with reference' do
-          it_behaves_like 'duplicate command' do
-            let(:content) { "/duplicate #{duplicate_item.to_reference}" }
-            let(:issuable) { issue }
-          end
-        end
-
-        context 'with url' do
-          it_behaves_like 'duplicate command' do
-            let(:content) { "/duplicate #{Gitlab::UrlBuilder.build(duplicate_item)}" }
-            let(:issuable) { issue }
-          end
-        end
+      it_behaves_like 'duplicate command' do
+        let(:issue_duplicate) { create(:issue, project: project) }
+        let(:content) { "/duplicate #{issue_duplicate.to_reference}" }
+        let(:issuable) { issue }
       end
 
       it_behaves_like 'failed command' do
@@ -2044,93 +1989,23 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
       context 'cross project references' do
         it_behaves_like 'duplicate command' do
-          let(:duplicate_item) { create(:issue, project: other_public_project) }
-          let(:content) { "/duplicate #{duplicate_item.to_reference(project)}" }
+          let(:other_project) { create(:project, :public) }
+          let(:issue_duplicate) { create(:issue, project: other_project) }
+          let(:content) { "/duplicate #{issue_duplicate.to_reference(project)}" }
           let(:issuable) { issue }
         end
 
-        context 'when executing command' do
-          context 'when item not found' do
-            let(:output_msg) do
-              _('Failed to mark this Issue as a duplicate because referenced item was not found.')
-            end
-
-            context 'when referencing an non-existent item' do
-              let(:content) { "/duplicate imaginary##{non_existing_record_iid}" }
-              let(:issuable) { issue }
-
-              it_behaves_like 'failed command'
-            end
-
-            context 'when referencing an inaccessible item' do
-              let(:duplicate_item) { create(:issue, project: other_private_project) }
-              let(:content) { "/duplicate #{duplicate_item.to_reference(project)}" }
-              let(:issuable) { issue }
-
-              it_behaves_like 'failed command'
-            end
-          end
-
-          context 'when trying to mark item duplicate of itself' do
-            let(:output_msg) { _('Failed to mark the Issue as duplicate of itself.') }
-            let(:issuable) { issue }
-            let(:content) { "/duplicate #{issuable.to_reference(project)}" }
-
-            it_behaves_like 'failed command'
-          end
-
-          context 'with insufficient permissions' do
-            let(:output_msg) { _('Failed to mark this Issue as duplicate due to insufficient permissions.') }
-            let(:duplicate_item) { create(:issue, project: project) }
-            let(:issuable) { issue }
-            let(:content) { "/duplicate #{duplicate_item.to_reference(project)}" }
-
-            before do
-              allow(service).to receive(:can_mark_as_duplicate?).and_return(false)
-            end
-
-            it_behaves_like 'failed command'
-          end
+        it_behaves_like 'failed command', _('Failed to mark this issue as a duplicate because referenced issue was not found.') do
+          let(:content) { "/duplicate imaginary##{non_existing_record_iid}" }
+          let(:issuable) { issue }
         end
 
-        context 'when explaining the command' do
-          let(:output_msg) { _('Cannot mark this Issue as a duplicate because referenced item was not found.') }
+        it_behaves_like 'failed command', _('Failed to mark this issue as a duplicate because referenced issue was not found.') do
+          let(:other_project) { create(:project, :private) }
+          let(:issue_duplicate) { create(:issue, project: other_project) }
 
-          context 'when referencing an non-existent item' do
-            let(:content) { "/duplicate imaginary##{non_existing_record_iid}" }
-            let(:issuable) { issue }
-
-            it_behaves_like 'explain message'
-          end
-
-          context 'when referencing an inaccessible item' do
-            let(:duplicate_item) { create(:issue, project: other_private_project) }
-            let(:content) { "/duplicate #{duplicate_item.to_reference(project)}" }
-            let(:issuable) { issue }
-
-            it_behaves_like 'explain message'
-          end
-
-          context 'when trying to mark item duplicate of itself' do
-            let(:output_msg) { _('Cannot mark the Issue as duplicate of itself.') }
-            let(:issuable) { issue }
-            let(:content) { "/duplicate #{issuable.to_reference(project)}" }
-
-            it_behaves_like 'explain message'
-          end
-
-          context 'with insufficient permissions' do
-            let(:output_msg) { _('Cannot mark this Issue as duplicate due to insufficient permissions.') }
-            let(:duplicate_item) { create(:issue, project: project) }
-            let(:issuable) { issue }
-            let(:content) { "/duplicate #{duplicate_item.to_reference(project)}" }
-
-            before do
-              allow(service).to receive(:can_mark_as_duplicate?).and_return(false)
-            end
-
-            it_behaves_like 'explain message'
-          end
+          let(:content) { "/duplicate #{issue_duplicate.to_reference(project)}" }
+          let(:issuable) { issue }
         end
       end
     end
@@ -2318,7 +2193,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
     end
 
-    # rubocop:disable RSpec/MultipleMemoizedHelpers -- we need a few extra helpers for these examples
     context '/board_move command' do
       let_it_be(:todo) { create(:label, project: project, title: 'To Do') }
       let_it_be(:inreview) { create(:label, project: project, title: 'In Review') }
@@ -2406,7 +2280,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         it_behaves_like 'failed command', 'Could not apply board_move command.'
       end
     end
-    # rubocop:enable RSpec/MultipleMemoizedHelpers
 
     context '/tag command' do
       let(:issuable) { commit }
@@ -2715,18 +2588,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     describe 'add_email command' do
       let_it_be(:issuable) { issue }
 
-      shared_examples 'command available' do
-        it 'is not part of the available commands' do
-          expect(service.available_commands(issuable)).to include(a_hash_including(name: :add_email))
-        end
-      end
-
-      shared_examples 'command not available' do
-        it 'is not part of the available commands' do
-          expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :add_email))
-        end
-      end
-
       it_behaves_like 'failed command', "No email participants were added. Either none were provided, or they already exist." do
         let(:content) { '/add_email' }
       end
@@ -2841,31 +2702,19 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         end
       end
 
-      it_behaves_like 'command available'
-
-      context 'when issuable is work item of type issue' do
-        let(:issuable) { create(:work_item, :issue, project: project) }
-
-        it_behaves_like 'command available'
-      end
-
-      context 'when the issuable is a work item of type incident' do
-        let(:issuable) { create(:work_item, :incident, project: project) }
-
-        it_behaves_like 'command available'
-      end
-
-      context 'when issuable is a work item of type task' do
-        let(:issuable) { create(:work_item, :task, project: project) }
-
-        it_behaves_like 'command not available'
+      it 'is part of the available commands' do
+        expect(service.available_commands(issuable)).to include(a_hash_including(name: :add_email))
       end
 
       context 'with non-persisted issue' do
         let(:issuable) { build(:issue) }
 
-        it_behaves_like 'command not available'
+        it 'is not part of the available commands' do
+          expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :add_email))
+        end
       end
+
+      it_behaves_like 'only available when issue_or_work_item_feature_flag_enabled', '/add_email'
     end
 
     describe 'remove_email command' do
@@ -2985,7 +2834,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(message).to eq(s_('ServiceDesk|Converted issue to Service Desk ticket.'))
           expect(issuable).to have_attributes(
             confidential: expected_confidentiality,
-            author_id: Users::Internal.support_bot_id,
+            author_id: Users::Internal.support_bot.id,
             service_desk_reply_to: 'user@example.com'
           )
         end
@@ -3061,12 +2910,12 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       context 'when issue is Service Desk issue' do
         before do
           issue.update!(
-            author: support_bot,
+            author: Users::Internal.support_bot,
             service_desk_reply_to: 'user@example.com'
           )
         end
 
-        it 'is not part of the available commands', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/512578' do
+        it 'is not part of the available commands' do
           expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))
         end
       end
@@ -3312,80 +3161,21 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
     context '/set_parent command' do
       let_it_be(:parent) { create(:work_item, :issue, project: project) }
-      let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
+      let_it_be(:work_item) { create(:work_item, :task, project: project) }
       let_it_be(:parent_ref) { parent.to_reference(project) }
 
-      context 'on a work item' do
-        context 'when the parent reference is valid' do
-          let(:content) { "/set_parent #{parent_ref}" }
+      let(:content) { "/set_parent #{parent_ref}" }
 
-          it 'returns success message' do
-            _, _, message = service.execute(content, task_work_item)
+      it 'returns success message' do
+        _, _, message = service.execute(content, work_item)
 
-            expect(message).to eq(_('Parent set successfully'))
-          end
-
-          it 'sets correct update params' do
-            _, updates, _ = service.execute(content, task_work_item)
-
-            expect(updates).to eq(set_parent: parent)
-          end
-
-          context 'when the user does not have permission to read the work item' do
-            before do
-              allow(Ability).to receive(:allowed?).and_call_original
-              allow(Ability).to receive(:allowed?).with(current_user, :read_work_item, parent).and_return(false)
-            end
-
-            it 'does not assign the parent and returns an appropriate error' do
-              _, updates, message = service.execute(content, task_work_item)
-
-              expect(updates).to be_empty
-              expect(message).to eq("This parent does not exist or you don't have sufficient permission.")
-            end
-          end
-        end
-
-        context 'when the parent reference is invalid' do
-          let(:content) { "/set_parent not_a_valid_parent" }
-
-          it 'does not assign the parent and returns an appropriate error' do
-            _, updates, message = service.execute(content, task_work_item)
-
-            expect(updates).to be_empty
-            expect(message).to eq("This parent does not exist or you don't have sufficient permission.")
-          end
-        end
-
-        context 'when epics are disabled' do
-          before do
-            stub_licensed_features(epics: false)
-          end
-
-          let_it_be(:issue_work_item) { create(:work_item, :issue, project: project) }
-
-          it 'does not contain command for issue work item types' do
-            expect(service.available_commands(issue_work_item)).not_to include(a_hash_including(name: :set_parent))
-          end
-
-          it 'contains command for task work item types' do
-            expect(service.available_commands(task_work_item)).to include(a_hash_including(name: :set_parent))
-          end
-        end
+        expect(message).to eq(_('Parent set successfully'))
       end
 
-      context 'on an issue' do
-        context 'when epics are disabled' do
-          before do
-            stub_licensed_features(epics: false)
-          end
+      it 'sets correct update params' do
+        _, updates, _ = service.execute(content, work_item)
 
-          let_it_be(:issue) { create(:issue, project: project) }
-
-          it 'does not contain command' do
-            expect(service.available_commands(issue)).not_to include(a_hash_including(name: :set_parent))
-          end
-        end
+        expect(updates).to eq(set_parent: parent)
       end
     end
 
@@ -3543,16 +3333,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         expect(explanations).to eq([formatted_message])
       end
-
-      context 'when users are not set' do
-        let(:content) { "/assign_reviewer , " }
-
-        it 'returns an error message' do
-          _, explanations = service.explain(content, merge_request)
-
-          expect(explanations).to eq(['Failed to assign a reviewer because no user was specified.'])
-        end
-      end
     end
 
     describe 'milestone command' do
@@ -3623,7 +3403,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           _, explanations = service.explain(content, merge_request)
 
           expect(explanations)
-            .to contain_exactly _("Problem with copy_metadata command: Failed to find work item or merge request.")
+            .to contain_exactly _("Problem with copy_metadata command: Failed to find issue or merge request.")
         end
       end
     end
@@ -4217,9 +3997,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
   describe '#available_commands' do
     context 'when Guest is creating a new issue' do
       let_it_be(:guest) { create(:user) }
-      let_it_be(:developer) { create(:user) }
-
-      let(:current_user) { guest }
 
       let(:issue) { build(:issue, project: public_project) }
       let(:service) { described_class.new(container: project, current_user: guest) }
@@ -4245,7 +4022,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     end
 
     context 'when target is a work item type of issue' do
-      let(:target) { create(:work_item, :issue, project: project) }
+      let(:target) { create(:work_item, :issue) }
 
       context "when work_item supports move and clone commands" do
         it 'does recognize the actions' do

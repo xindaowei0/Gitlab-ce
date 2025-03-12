@@ -86,7 +86,7 @@
     }
 
     .reference {
-      @apply gl-border-t;
+      border-top: 1px solid $border-color;
     }
   }
 }

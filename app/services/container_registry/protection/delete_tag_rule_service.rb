@@ -17,11 +17,8 @@ module ContainerRegistry
 
       def execute
         unless can?(current_user, :admin_container_image, container_protection_tag_rule.project)
-          return service_response_error(message: _('Unauthorized to delete a protection rule for container image tags'))
-        end
-
-        unless ::ContainerRegistry::GitlabApiClient.supports_gitlab_api?
-          return service_response_error(message: _('GitLab container registry API not supported'))
+          error_message = _('Unauthorized to delete a protection rule for container image tags')
+          return service_response_error(message: error_message)
         end
 
         deleted_container_protection_tag_rule = container_protection_tag_rule.destroy!

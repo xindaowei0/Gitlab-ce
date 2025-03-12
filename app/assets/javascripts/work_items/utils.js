@@ -1,6 +1,6 @@
 import { escapeRegExp } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { queryToObject, joinPaths } from '~/lib/utils/url_utility';
+import { queryToObject } from '~/lib/utils/url_utility';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
@@ -8,7 +8,6 @@ import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import {
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_DESIGNS,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_HIERARCHY,
@@ -22,11 +21,17 @@ import {
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
+  WORK_ITEM_TYPE_ENUM_INCIDENT,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_TASK,
+  WORK_ITEM_TYPE_ENUM_TEST_CASE,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
   WORK_ITEM_TYPE_ROUTE_WORK_ITEM,
   NEW_WORK_ITEM_GID,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
   STATE_CLOSED,
-  WORK_ITEM_TYPE_VALUE_MAP,
 } from './constants';
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
@@ -46,14 +51,8 @@ export const isWeightWidget = (widget) => widget.type === WIDGET_TYPE_WEIGHT;
 export const findHierarchyWidgets = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
 
-export const findDescriptionWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DESCRIPTION);
-
 export const findLinkedItemsWidget = (workItem) =>
   workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
-
-export const findNotesWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_NOTES);
 
 export const findStartAndDueDateWidget = (workItem) =>
   workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE);
@@ -69,11 +68,6 @@ export const findHierarchyWidgetAncestors = (workItem) =>
 
 export const findDesignWidget = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_DESIGNS);
-
-export const convertTypeEnumToName = (workItemTypeEnum) =>
-  Object.keys(WORK_ITEM_TYPE_VALUE_MAP).find(
-    (value) => WORK_ITEM_TYPE_VALUE_MAP[value] === workItemTypeEnum,
-  );
 
 export const getWorkItemIcon = (icon) => {
   if (icon === ISSUABLE_EPIC) return WORK_ITEMS_TYPE_MAP[WORK_ITEM_TYPE_ENUM_EPIC].icon;
@@ -243,6 +237,27 @@ export const newWorkItemFullPath = (fullPath, workItemType) => {
   return `${fullPath}-${workItemTypeLowercase}-id`;
 };
 
+/**
+ * Checks whether the work item type is a valid enum
+ *
+ * @param {string} workItemType
+ */
+
+export const isWorkItemItemValidEnum = (workItemType) => {
+  return (
+    [
+      WORK_ITEM_TYPE_ENUM_EPIC,
+      WORK_ITEM_TYPE_ENUM_INCIDENT,
+      WORK_ITEM_TYPE_ENUM_ISSUE,
+      WORK_ITEM_TYPE_ENUM_TASK,
+      WORK_ITEM_TYPE_ENUM_TEST_CASE,
+      WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+      WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+      WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
+    ].indexOf(workItemType) >= 0
+  );
+};
+
 export const newWorkItemId = (workItemType) => {
   if (!workItemType) return undefined;
 
@@ -329,61 +344,15 @@ export const canRouterNav = ({ fullPath, webUrl, isGroup, issueAsWorkItem }) => 
 
 export const createBranchMRApiPathHelper = {
   canCreateBranch({ fullPath, workItemIid }) {
-    return joinPaths(
-      gon.relative_url_root || '',
-      `/${fullPath}/-/issues/${workItemIid}/can_create_branch`,
-    );
+    return `/${fullPath}/-/issues/${workItemIid}/can_create_branch`;
   },
   createBranch({ fullPath, workItemIid, sourceBranch, targetBranch }) {
-    return joinPaths(
-      gon.relative_url_root || '',
-      `/${fullPath}/-/branches?branch_name=${targetBranch}&format=json&issue_iid=${workItemIid}&ref=${sourceBranch}`,
-    );
+    return `/${fullPath}/-/branches?branch_name=${targetBranch}&format=json&issue_iid=${workItemIid}&ref=${sourceBranch}`;
   },
   createMR({ fullPath, workItemIid, sourceBranch, targetBranch }) {
-    return joinPaths(
-      gon.relative_url_root || '',
-      `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${sourceBranch}&merge_request%5Btarget_branch%5D=${targetBranch}`,
-    );
+    return `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${sourceBranch}&merge_request%5Btarget_branch%5D=${targetBranch}`;
   },
   getRefs({ fullPath }) {
-    return joinPaths(gon.relative_url_root || '', `/${fullPath}/refs?search=`);
+    return `/${fullPath}/refs?search=`;
   },
-};
-
-export const formatSelectOptionForCustomField = ({ id, value }) => ({
-  text: value,
-  value: id,
-});
-
-/**
- * This function takes the `descriptionHtml` property of a work item and updates any `<details>`
- * elements within it with an `open=true` attribute to match the current state in the DOM.
- *
- * This is necessary for scenarios such as toggling a checkbox with an opened `<details>` element,
- * which causes the `<details>` element to close when the frontend receives the backend response.
- *
- * @param {HTMLElement} element DOM element containing <details> elements
- * @param {string} descriptionHtml The incoming HTML description
- * @returns {string|null} The updated HTML for the incoming description that preserves the state of the <details> elements
- */
-export const preserveDetailsState = (element, descriptionHtml) => {
-  const previousDetails = Array.from(element.getElementsByTagName('details'));
-  if (!previousDetails.some((details) => details.open)) {
-    return null;
-  }
-
-  const nextTemplate = document.createElement('div');
-  nextTemplate.innerHTML = descriptionHtml; // eslint-disable-line no-unsanitized/property
-  const nextDetails = nextTemplate.getElementsByTagName('details');
-  if (previousDetails.length !== nextDetails.length) {
-    return null;
-  }
-
-  Array.from(nextDetails).forEach((details, i) => {
-    if (previousDetails[i].open) {
-      details.setAttribute('open', 'true');
-    }
-  });
-  return nextTemplate.innerHTML;
 };
