@@ -1,4 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
+import { nextTick } from 'vue';
 import mockPipelineResponse from 'test_fixtures/pipelines/pipeline_details.json';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { LAYER_VIEW, STAGE_VIEW } from '~/ci/pipeline_details/graph/constants';
@@ -123,8 +124,10 @@ describe('graph component', () => {
   });
 
   describe('when linked pipelines are not present', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       createComponent({ mountFn: mountExtended });
+
+      await nextTick();
     });
 
     it('should not render a linked pipelines column', () => {
@@ -133,11 +136,13 @@ describe('graph component', () => {
   });
 
   describe('when linked pipelines are present', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       createComponent({
         mountFn: mountExtended,
         props: { pipeline: pipelineWithUpstreamDownstream(mockPipelineResponse) },
       });
+
+      await nextTick();
     });
 
     it('should render linked pipelines columns', () => {
