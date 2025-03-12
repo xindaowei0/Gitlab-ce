@@ -619,11 +619,7 @@ export default {
         return;
       }
 
-      if (this.activeChildItem && this.activeChildItem.iid === modalWorkItem.iid) {
-        this.activeChildItem = null;
-      } else {
-        this.activeChildItem = modalWorkItem;
-      }
+      this.activeChildItem = modalWorkItem;
     },
     openReportAbuseModal(reply) {
       if (this.isModal) {

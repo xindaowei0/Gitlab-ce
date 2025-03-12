@@ -55,7 +55,7 @@ describe('Pipeline schedules form', () => {
   const dailyLimit = '';
 
   const defaultProvide = {
-    projectPath: 'gitlab-org/gitlab',
+    fullPath: 'gitlab-org/gitlab',
     projectId,
     defaultBranch,
     dailyLimit,

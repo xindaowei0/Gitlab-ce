@@ -1049,7 +1049,7 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
-msgid "%{labelStart}Report type:%{labelEnd} %{reportType}"
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -3071,9 +3071,6 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
-msgid "AccessTokens|Revoke %{name}"
-msgstr ""
-
 msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
 msgstr ""
 
@@ -3847,16 +3844,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Assists developers by providing real-time code completions and recommendations. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Code Suggestions"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Compatible models"
@@ -3865,16 +3853,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Disabled"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|Feature"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|GitLab Duo Chat"
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Main feature"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
@@ -14159,9 +14138,6 @@ msgstr ""
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
-msgid "CodeSuggestions|Enterprise"
-msgstr ""
-
 msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
 msgstr ""
 
@@ -14196,9 +14172,6 @@ msgid "CodeSuggestions|Not operational. Resolve issues to use GitLab Duo."
 msgstr ""
 
 msgid "CodeSuggestions|Outbound and inbound connections from clients to the GitLab instance must be allowed."
-msgstr ""
-
-msgid "CodeSuggestions|Pro"
 msgstr ""
 
 msgid "CodeSuggestions|Problems detected with setup"
@@ -14922,7 +14895,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Action"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add a GitLab Control"
+msgid "ComplianceFrameworks|Add another control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Add framework"
@@ -15018,9 +14991,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Error fetching compliance requirements controls data. Please refresh the page."
 msgstr ""
 
-msgid "ComplianceFrameworks|External"
-msgstr ""
-
 msgid "ComplianceFrameworks|Go to the %{linkStart}compliance center / project page%{linkEnd} to apply projects for this framework."
 msgstr ""
 
@@ -15103,9 +15073,6 @@ msgid "ComplianceFrameworks|Saved changes to compliance framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Select policies to enforce on all projects scoped to this framework."
-msgstr ""
-
-msgid "ComplianceFrameworks|Send via:"
 msgstr ""
 
 msgid "ComplianceFrameworks|Set as default"
@@ -17079,9 +17046,6 @@ msgstr ""
 msgid "Could not find iteration"
 msgstr ""
 
-msgid "Could not find parent group with path %{path}"
-msgstr ""
-
 msgid "Could not load the user chart. Please refresh the page to try again."
 msgstr ""
 
@@ -17446,9 +17410,6 @@ msgid "CreateTimelogForm|Summary"
 msgstr ""
 
 msgid "CreateTimelogForm|Time spent"
-msgstr ""
-
-msgid "CreateValueStreamForm|%{action} stage %{index}"
 msgstr ""
 
 msgid "CreateValueStreamForm|%{name} (default)"
@@ -21907,9 +21868,6 @@ msgstr ""
 msgid "DuoChat|Included references"
 msgstr ""
 
-msgid "DuoChat|New chat conversation."
-msgstr ""
-
 msgid "DuoChat|No results found"
 msgstr ""
 
@@ -22398,9 +22356,6 @@ msgstr ""
 msgid "Edit release"
 msgstr ""
 
-msgid "Edit release (%{title})"
-msgstr ""
-
 msgid "Edit single file"
 msgstr ""
 
@@ -22693,12 +22648,6 @@ msgid "Enable Snowplow tracking"
 msgstr ""
 
 msgid "Enable Spam Check via external API endpoint"
-msgstr ""
-
-msgid "Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE and Workspaces."
-msgstr ""
-
-msgid "Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE."
 msgstr ""
 
 msgid "Enable What's new: All tiers"
@@ -23742,13 +23691,13 @@ msgstr ""
 msgid "Error occurred while updating the issue status"
 msgstr ""
 
-msgid "Error occurred. %{message}"
-msgstr ""
-
 msgid "Error occurred. A blocked user cannot be deactivated"
 msgstr ""
 
 msgid "Error occurred. A blocked user must be unblocked to be activated"
+msgstr ""
+
+msgid "Error occurred. User was not banned"
 msgstr ""
 
 msgid "Error occurred. User was not blocked"
@@ -24475,18 +24424,6 @@ msgid "Export this project with all its related data in order to move it to a ne
 msgstr ""
 
 msgid "Exported requirements"
-msgstr ""
-
-msgid "ExtensionMarketplace|An unknown error occurred. Please try again."
-msgstr ""
-
-msgid "ExtensionMarketplace|Extension marketplace settings updated."
-msgstr ""
-
-msgid "ExtensionMarketplace|Failed to update extension marketplace settings."
-msgstr ""
-
-msgid "ExtensionMarketplace|Failed to update extension marketplace settings. %{message}"
 msgstr ""
 
 msgid "External URL"
@@ -31255,9 +31192,6 @@ msgstr ""
 msgid "Integrations|Add integration"
 msgstr ""
 
-msgid "Integrations|Add new %{title} integration"
-msgstr ""
-
 msgid "Integrations|All details"
 msgstr ""
 
@@ -31292,9 +31226,6 @@ msgid "Integrations|Comment detail:"
 msgstr ""
 
 msgid "Integrations|Comment settings:"
-msgstr ""
-
-msgid "Integrations|Configure %{title}"
 msgstr ""
 
 msgid "Integrations|Configure the scope of notifications."
@@ -36980,30 +36911,7 @@ msgstr ""
 msgid "MissingSSHKeyWarningLink|You won't be able to pull or push repositories via SSH until you add an SSH key to your profile"
 msgstr ""
 
-msgid "MlExperimentTracking|%d experiment"
-msgid_plural "MlExperimentTracking|%d experiments"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "MlExperimentTracking|(Optional)"
-msgstr ""
-
-msgid "MlExperimentTracking|Artifacts"
-msgstr ""
-
-msgid "MlExperimentTracking|CI Info"
-msgstr ""
-
-msgid "MlExperimentTracking|Complete the form below to promote run to a model version."
-msgstr ""
-
-msgid "MlExperimentTracking|Create"
-msgstr ""
-
 msgid "MlExperimentTracking|Create an experiment using MLflow"
-msgstr ""
-
-msgid "MlExperimentTracking|Create experiments using MLflow"
 msgstr ""
 
 msgid "MlExperimentTracking|Creating an experiment"
@@ -37030,22 +36938,7 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this run will delete the associated parameters, metrics, and metadata."
 msgstr ""
 
-msgid "MlExperimentTracking|Description"
-msgstr ""
-
-msgid "MlExperimentTracking|Details & Metadata"
-msgstr ""
-
 msgid "MlExperimentTracking|Download as CSV"
-msgstr ""
-
-msgid "MlExperimentTracking|Enter a model version description"
-msgstr ""
-
-msgid "MlExperimentTracking|Enter a semantic version."
-msgstr ""
-
-msgid "MlExperimentTracking|Enter some description"
 msgstr ""
 
 msgid "MlExperimentTracking|Experiment created %{timeAgo} by %{author}"
@@ -37063,13 +36956,7 @@ msgstr ""
 msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
 msgstr ""
 
-msgid "MlExperimentTracking|Failed to load experiments with error: %{error}"
-msgstr ""
-
 msgid "MlExperimentTracking|Failed to remove run"
-msgstr ""
-
-msgid "MlExperimentTracking|For example 1.0.0"
 msgstr ""
 
 msgid "MlExperimentTracking|Get started with model experiments!"
@@ -37081,22 +36968,7 @@ msgstr ""
 msgid "MlExperimentTracking|Last activity"
 msgstr ""
 
-msgid "MlExperimentTracking|MLflow run ID"
-msgstr ""
-
-msgid "MlExperimentTracking|Metric"
-msgstr ""
-
-msgid "MlExperimentTracking|Model"
-msgstr ""
-
 msgid "MlExperimentTracking|Model experiments"
-msgstr ""
-
-msgid "MlExperimentTracking|Must be a semantic version."
-msgstr ""
-
-msgid "MlExperimentTracking|Must be a semantic version. Latest version is %{latestVersion}"
 msgstr ""
 
 msgid "MlExperimentTracking|Name"
@@ -37105,22 +36977,7 @@ msgstr ""
 msgid "MlExperimentTracking|No candidates associated with this experiment"
 msgstr ""
 
-msgid "MlExperimentTracking|No logged artifacts."
-msgstr ""
-
 msgid "MlExperimentTracking|No logged experiment metadata"
-msgstr ""
-
-msgid "MlExperimentTracking|No logged metadata"
-msgstr ""
-
-msgid "MlExperimentTracking|No logged metrics"
-msgstr ""
-
-msgid "MlExperimentTracking|No logged parameters"
-msgstr ""
-
-msgid "MlExperimentTracking|No results"
 msgstr ""
 
 msgid "MlExperimentTracking|Number of runs"
@@ -37129,22 +36986,10 @@ msgstr ""
 msgid "MlExperimentTracking|Overview"
 msgstr ""
 
-msgid "MlExperimentTracking|Parameters"
-msgstr ""
-
 msgid "MlExperimentTracking|Performance"
 msgstr ""
 
-msgid "MlExperimentTracking|Promote"
-msgstr ""
-
-msgid "MlExperimentTracking|Promote run"
-msgstr ""
-
 msgid "MlExperimentTracking|Run %{id}"
-msgstr ""
-
-msgid "MlExperimentTracking|Run not linked to a CI build"
 msgstr ""
 
 msgid "MlExperimentTracking|Run removed"
@@ -37153,19 +36998,7 @@ msgstr ""
 msgid "MlExperimentTracking|Runs"
 msgstr ""
 
-msgid "MlExperimentTracking|Select a model"
-msgstr ""
-
-msgid "MlExperimentTracking|Select the model that will contain the new version. The run will move to the default experiment of that model."
-msgstr ""
-
-msgid "MlExperimentTracking|Step %{step}"
-msgstr ""
-
 msgid "MlExperimentTracking|To learn more about MLflow client compatibility, see %{linkStart}the documentation%{linkEnd}."
-msgstr ""
-
-msgid "MlExperimentTracking|Triggered by"
 msgstr ""
 
 msgid "MlExperimentTracking|Use candidates to track performance, parameters, and metadata"
@@ -37177,17 +37010,13 @@ msgstr ""
 msgid "MlExperimentTracking|Value"
 msgstr ""
 
-msgid "MlExperimentTracking|Version"
-msgstr ""
-
-msgid "MlExperimentTracking|Version is not a valid semantic version."
-msgstr ""
-
-msgid "MlExperimentTracking|Version is valid semantic version."
-msgstr ""
-
 msgid "MlExperimentTracking|by %{author}"
 msgstr ""
+
+msgid "MlModelRegistry|%d experiment"
+msgid_plural "MlModelRegistry|%d experiments"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "MlModelRegistry|%d model"
 msgid_plural "MlModelRegistry|%d models"
@@ -37229,10 +37058,16 @@ msgstr ""
 msgid "MlModelRegistry|CI Info"
 msgstr ""
 
+msgid "MlModelRegistry|Complete the form below to promote run to a model version."
+msgstr ""
+
 msgid "MlModelRegistry|Create"
 msgstr ""
 
 msgid "MlModelRegistry|Create & import"
+msgstr ""
+
+msgid "MlModelRegistry|Create experiments using MLflow"
 msgstr ""
 
 msgid "MlModelRegistry|Create model"
@@ -37292,6 +37127,9 @@ msgstr ""
 msgid "MlModelRegistry|Description"
 msgstr ""
 
+msgid "MlModelRegistry|Details & Metadata"
+msgstr ""
+
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifacts to attach"
 msgstr ""
 
@@ -37332,6 +37170,9 @@ msgid "MlModelRegistry|Experiment"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to delete model with error: %{message}"
+msgstr ""
+
+msgid "MlModelRegistry|Failed to load experiments with error: %{error}"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to load model runs with error: %{message}"
@@ -37382,6 +37223,12 @@ msgstr ""
 msgid "MlModelRegistry|Metadata"
 msgstr ""
 
+msgid "MlModelRegistry|Metric"
+msgstr ""
+
+msgid "MlModelRegistry|Model"
+msgstr ""
+
 msgid "MlModelRegistry|Model card"
 msgstr ""
 
@@ -37427,6 +37274,9 @@ msgstr ""
 msgid "MlModelRegistry|No description available. To add a description, click \"Edit model\" above."
 msgstr ""
 
+msgid "MlModelRegistry|No logged artifacts."
+msgstr ""
+
 msgid "MlModelRegistry|No logged metadata"
 msgstr ""
 
@@ -37434,6 +37284,9 @@ msgid "MlModelRegistry|No logged metrics"
 msgstr ""
 
 msgid "MlModelRegistry|No logged parameters"
+msgstr ""
+
+msgid "MlModelRegistry|No results"
 msgstr ""
 
 msgid "MlModelRegistry|No runs associated with this model"
@@ -37446,6 +37299,12 @@ msgid "MlModelRegistry|Parameters"
 msgstr ""
 
 msgid "MlModelRegistry|Performance"
+msgstr ""
+
+msgid "MlModelRegistry|Promote"
+msgstr ""
+
+msgid "MlModelRegistry|Promote run"
 msgstr ""
 
 msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Entering an existing subfolder's name will place artifacts in the existing folder"
@@ -37466,10 +37325,19 @@ msgstr ""
 msgid "MlModelRegistry|Save changes"
 msgstr ""
 
+msgid "MlModelRegistry|Select a model"
+msgstr ""
+
+msgid "MlModelRegistry|Select the model that will contain the new version. The run will move to the default experiment of that model."
+msgstr ""
+
 msgid "MlModelRegistry|Setting up the client"
 msgstr ""
 
 msgid "MlModelRegistry|Something went wrong while trying to delete the model version. Please try again later."
+msgstr ""
+
+msgid "MlModelRegistry|Step %{step}"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder"
@@ -42606,7 +42474,7 @@ msgstr ""
 msgid "PipelineCharts|Last week"
 msgstr ""
 
-msgid "PipelineCharts|Median duration"
+msgid "PipelineCharts|Mean duration"
 msgstr ""
 
 msgid "PipelineCharts|Pipelines"
@@ -43518,7 +43386,7 @@ msgstr ""
 msgid "Pipeline|Manual"
 msgstr ""
 
-msgid "Pipeline|Median (50th percentile)"
+msgid "Pipeline|Mean (50th percentile)"
 msgstr ""
 
 msgid "Pipeline|Merge request pipeline"
@@ -43548,7 +43416,7 @@ msgstr ""
 msgid "Pipeline|Only the first 100 jobs per stage are displayed"
 msgstr ""
 
-msgid "Pipeline|Other (Cancelled, Skipped)"
+msgid "Pipeline|Other"
 msgstr ""
 
 msgid "Pipeline|Passed"
@@ -48993,7 +48861,7 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
-msgid "Reports|Report type"
+msgid "Reports|Report Type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
@@ -51368,6 +51236,9 @@ msgstr ""
 msgid "ScanResultPolicy|Attributes are automatically applied by the scanners"
 msgstr ""
 
+msgid "ScanResultPolicy|Automatically make approval rules optional when scan artifacts are missing from the target branch and a scan is required by a scan execution policy. This option only works with an existing scan execution policy that has matching scanners."
+msgstr ""
+
 msgid "ScanResultPolicy|Block the merge request until all criteria are met"
 msgstr ""
 
@@ -51470,7 +51341,7 @@ msgstr ""
 msgid "ScanResultPolicy|License type"
 msgstr ""
 
-msgid "ScanResultPolicy|Make approval rules optional using execution policies"
+msgid "ScanResultPolicy|Make approval rules optional using scan execution policies"
 msgstr ""
 
 msgid "ScanResultPolicy|Matching"
@@ -51600,9 +51471,6 @@ msgid "ScanResultPolicy|When %{scanners} find scanner specified conditions in an
 msgstr ""
 
 msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
-msgstr ""
-
-msgid "ScanResultPolicy|When enabled, approval rules do not block merge requests when a scan is required by a scan execution policy or a pipeline execution policy but a required scan artifact is missing from the target branch. This option only works when the project or group has an existing scan execution policy or pipeline execution policy with matching scanners."
 msgstr ""
 
 msgid "ScanResultPolicy|When enabled, if an MR receives all necessary approvals to merge, but then a new commit is added, new approvals are required."
@@ -54053,10 +53921,10 @@ msgstr ""
 msgid "SecurityReports|Remove project from dashboard"
 msgstr ""
 
-msgid "SecurityReports|Report has expired"
+msgid "SecurityReports|Report Type"
 msgstr ""
 
-msgid "SecurityReports|Report type"
+msgid "SecurityReports|Report has expired"
 msgstr ""
 
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
@@ -54257,6 +54125,9 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
+msgstr ""
+
+msgid "Select %{name}"
 msgstr ""
 
 msgid "Select Git revision"
@@ -55865,13 +55736,13 @@ msgstr ""
 msgid "Snippets with non-text files can only be edited via Git."
 msgstr ""
 
-msgid "SnippetsEmptyState|Get started with snippets"
+msgid "SnippetsEmptyState|Code snippets"
 msgstr ""
 
 msgid "SnippetsEmptyState|New snippet"
 msgstr ""
 
-msgid "SnippetsEmptyState|Store, share, and embed bits of code and text."
+msgid "SnippetsEmptyState|Store, share, and embed small pieces of code and text."
 msgstr ""
 
 msgid "SnippetsEmptyState|There are no snippets found"
@@ -63995,9 +63866,6 @@ msgstr ""
 msgid "Using required encryption strategy when encrypted field is missing!"
 msgstr ""
 
-msgid "VS Code Extension Marketplace"
-msgstr ""
-
 msgid "Validate"
 msgstr ""
 
@@ -66104,15 +65972,6 @@ msgstr ""
 msgid "Work items"
 msgstr ""
 
-msgid "WorkItemCustomFields|Options could not be loaded for field: %{dropdownLabel}. Please try again."
-msgstr ""
-
-msgid "WorkItemCustomFields|Select one"
-msgstr ""
-
-msgid "WorkItemCustomFields|Select one or more"
-msgstr ""
-
 msgid "WorkItemCustomField|Add option"
 msgstr ""
 
@@ -66217,7 +66076,7 @@ msgstr ""
 msgid "WorkItem|Add a to-do item"
 msgstr ""
 
-msgid "WorkItem|Add up to 10 items at a time."
+msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
 msgid "WorkItem|All activity"
@@ -66613,7 +66472,10 @@ msgstr ""
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
 msgstr ""
 
-msgid "WorkItem|Only 10 items can be added at a time."
+msgid "WorkItem|Only %{MAX_WORK_ITEMS} items can be added at a time."
+msgstr ""
+
+msgid "WorkItem|Open"
 msgstr ""
 
 msgid "WorkItem|Options:"
@@ -66668,9 +66530,6 @@ msgid "WorkItem|Save and overwrite"
 msgstr ""
 
 msgid "WorkItem|Search existing items, paste URL, or enter reference ID"
-msgstr ""
-
-msgid "WorkItem|Search or paste URL"
 msgstr ""
 
 msgid "WorkItem|Select a group"
@@ -67629,9 +67488,6 @@ msgstr ""
 msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
 msgstr ""
 
-msgid "You cannot ban paid users."
-msgstr ""
-
 msgid "You cannot change the access of the last owner from the organization"
 msgstr ""
 
@@ -68229,6 +68085,9 @@ msgid "Your Groups"
 msgstr ""
 
 msgid "Your Personal Access Token was revoked"
+msgstr ""
+
+msgid "Your Projects (default)"
 msgstr ""
 
 msgid "Your Projects' Activity"
