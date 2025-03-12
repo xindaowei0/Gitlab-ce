@@ -65,6 +65,7 @@ To see earlier revisions of a specific line:
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/514684) in GitLab 17.10 [with a flag](../../../../administration/feature_flags.md) named `blame_ignore_revs`. Disabled by default.
+- Feature flag `blame_ignore_revs` [enabled by default in GitLab 17.10](https://gitlab.com/gitlab-org/gitlab/-/issues/514325).
 
 {{< /history >}}
 
