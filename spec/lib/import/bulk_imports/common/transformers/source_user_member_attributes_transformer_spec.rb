@@ -137,6 +137,14 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
       end
     end
 
+    context 'when user is nil' do
+      let(:data) { member_data(source_user_id: nil) }
+
+      it 'returns nil' do
+        expect(subject.transform(context, data)).to eq(nil)
+      end
+    end
+
     context 'when ActiveRecord::RecordNotUnique is raised when creating the source user' do
       before do
         allow_next_instance_of(Gitlab::Import::SourceUserMapper) do |mapper|
@@ -165,6 +173,14 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
   end
 
   def member_data(source_user_id:, access_level: 30)
+    user = if source_user_id
+             {
+               'user_gid' => "gid://gitlab/User/#{source_user_id}",
+               'username' => 'source_username',
+               'name' => 'source_name'
+             }
+           end
+
     {
       'created_at' => '2020-01-01T00:00:00Z',
       'updated_at' => '2020-01-01T00:00:00Z',
@@ -172,11 +188,7 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
       'access_level' => {
         'integer_value' => access_level
       },
-      'user' => {
-        'user_gid' => "gid://gitlab/User/#{source_user_id}",
-        'username' => 'source_username',
-        'name' => 'source_name'
-      }
+      'user' => user
     }
   end
 end
