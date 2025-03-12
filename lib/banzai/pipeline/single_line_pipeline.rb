@@ -17,9 +17,12 @@ module Banzai
         ]
       end
 
+      # Removed UserReferenceFilter as it doesn't make sense for user mentions
+      # to be recognized - they generate a notification. Single line processing
+      # is mostly for titles.
+      # https://gitlab.com/gitlab-org/gitlab/-/issues/255108
       def self.reference_filters
         [
-          Filter::References::UserReferenceFilter,
           Filter::References::IssueReferenceFilter,
           Filter::References::WorkItemReferenceFilter,
           Filter::References::ExternalIssueReferenceFilter,
