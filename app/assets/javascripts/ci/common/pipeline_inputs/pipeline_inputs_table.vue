@@ -1,6 +1,7 @@
 <script>
 import { GlTableLite } from '@gitlab/ui';
 import { __ } from '~/locale';
+import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import DynamicValueRenderer from './dynamic_value_renderer.vue';
 
 export default {
@@ -8,6 +9,7 @@ export default {
   components: {
     DynamicValueRenderer,
     GlTableLite,
+    Markdown,
   },
   fields: [
     {
@@ -17,6 +19,7 @@ export default {
     {
       key: 'description',
       label: __('Description'),
+      tdAttr: { 'data-testid': 'input-description-cell' },
     },
     {
       key: 'type',
@@ -25,7 +28,7 @@ export default {
     {
       key: 'default',
       label: __('Value'),
-      thAttr: { 'data-testid': 'input-values-th' },
+      tdClass: 'gl-max-w-26',
     },
   ],
   props: {
@@ -34,11 +37,27 @@ export default {
       required: true,
     },
   },
-  emits: ['update'],
+  emits: ['update-value', 'update-validation'],
+  data() {
+    return {
+      validationStates: new Map(),
+    };
+  },
   methods: {
+    handleValidationUpdated({ name, isValid }) {
+      this.validationStates.set(name, isValid);
+      const areInputsValid = !Array.from(this.validationStates.values()).some(
+        (valid) => valid === false,
+      );
+
+      this.$emit('update-validation', areInputsValid);
+    },
     handleValueUpdated({ item, value }) {
-      const updatedInput = { ...item, value };
-      this.$emit('update', updatedInput);
+      const updatedInput = { ...item, default: value };
+      this.$emit('update-value', updatedInput);
+    },
+    hasDescription(description) {
+      return description.length;
     },
   },
 };
@@ -59,10 +78,15 @@ export default {
       </span>
     </template>
     <template #cell(description)="{ item }">
-      {{ item.description || '-' }}
+      <markdown v-if="hasDescription(item.description)" :markdown="item.description" />
+      <span v-else>-</span>
     </template>
     <template #cell(default)="{ item }">
-      <dynamic-value-renderer :item="item" @update="handleValueUpdated" />
+      <dynamic-value-renderer
+        :item="item"
+        @update-value="handleValueUpdated"
+        @update-validation="handleValidationUpdated"
+      />
     </template>
   </gl-table-lite>
 </template>

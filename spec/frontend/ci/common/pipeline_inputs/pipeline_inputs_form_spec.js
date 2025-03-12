@@ -65,12 +65,22 @@ describe('PipelineInputsForm', () => {
 
       it('processes update events from the table component', async () => {
         const updatedInput = { ...wrapper.vm.inputs[0], value: 'updated-value' };
-        findInputsTable().vm.$emit('update', updatedInput);
+        findInputsTable().vm.$emit('update-value', updatedInput);
         await nextTick();
 
         expect(wrapper.vm.inputs.find((input) => input.name === updatedInput.name).value).toBe(
           'updated-value',
         );
+        expect(wrapper.emitted()['update-inputs']).toHaveLength(1);
+        expect(wrapper.emitted()['update-inputs'][0][0]).toEqual(wrapper.vm.inputs);
+      });
+
+      it('emits update-input-validation when validation state changes', async () => {
+        findInputsTable().vm.$emit('update-validation', false);
+        await nextTick();
+
+        expect(wrapper.emitted()['update-input-validation']).toHaveLength(1);
+        expect(wrapper.emitted()['update-input-validation'][0][0]).toBe(false);
       });
     });
   });

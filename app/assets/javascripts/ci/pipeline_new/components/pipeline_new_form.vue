@@ -88,8 +88,10 @@ export default {
         // https://gitlab.com/gitlab-org/gitlab/-/issues/287815
         fullName: this.refParam === this.defaultBranch ? `refs/heads/${this.refParam}` : undefined,
       },
+      arePipelineInputsValid: true,
       errorTitle: null,
       error: null,
+      pipelineInputs: [],
       pipelineVariables: [],
       warnings: [],
       totalWarnings: 0,
@@ -173,6 +175,12 @@ export default {
       // always re-enable submit button
       this.submitted = false;
     },
+    handleInputsUpdated(updatedInputs) {
+      this.pipelineInputs = updatedInputs;
+    },
+    handleInputValidationUpdated(isValid) {
+      this.arePipelineInputsValid = isValid;
+    },
     handleVariablesUpdated(updatedVariables) {
       this.pipelineVariables = updatedVariables;
     },
@@ -254,7 +262,11 @@ export default {
           @loadingError="onRefsLoadingError"
         />
       </gl-form-group>
-      <pipeline-inputs-form v-if="isPipelineInputsFeatureAvailable" />
+      <pipeline-inputs-form
+        v-if="isPipelineInputsFeatureAvailable"
+        @update-inputs="handleInputsUpdated"
+        @update-input-validation="handleInputValidationUpdated"
+      />
       <pipeline-variables-form
         v-if="canViewPipelineVariables"
         :file-params="fileParams"

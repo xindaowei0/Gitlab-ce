@@ -157,6 +157,29 @@ describe('Pipeline New Form', () => {
     });
   });
 
+  describe('Pipeline inputs form', () => {
+    beforeEach(async () => {
+      await createComponentWithApollo({ ciInputsForPipelines: true });
+    });
+
+    it('updates inputs when inputs-updated event is emitted', async () => {
+      const updatedInputs = [{ name: 'TEST_INPUT', value: 'test_value' }];
+      findPipelineInputsForm().vm.$emit('update-inputs', updatedInputs);
+      await waitForPromises();
+
+      expect(wrapper.vm.pipelineInputs).toEqual(updatedInputs);
+    });
+
+    it('updates input validation state when update-input-validation event is emitted', async () => {
+      expect(wrapper.vm.arePipelineInputsValid).toBe(true);
+
+      findPipelineInputsForm().vm.$emit('update-input-validation', false);
+      await waitForPromises();
+
+      expect(wrapper.vm.arePipelineInputsValid).toBe(false);
+    });
+  });
+
   describe('Pipeline variables form', () => {
     describe('when user has permission to view variables', () => {
       it('renders the pipeline variables form component', async () => {
