@@ -133,9 +133,6 @@ export default {
 
       return PLACEHOLDER_USER_STATUS.REASSIGNED;
     },
-    isCsvReassignmentEnabled() {
-      return this.glFeatures.importerUserMappingReassignmentCsv;
-    },
     sortOptions() {
       return [
         {
@@ -372,17 +369,15 @@ export default {
 
       <template #tabs-end>
         <div class="gl-ml-auto gl-flex gl-gap-2">
-          <template v-if="isCsvReassignmentEnabled">
-            <gl-button
-              v-gl-modal="$options.uploadCsvModalId"
-              variant="link"
-              icon="media"
-              data-testid="reassign-csv-button"
-            >
-              {{ s__('UserMapping|Reassign with CSV file') }}
-            </gl-button>
-            <csv-upload-modal :modal-id="$options.uploadCsvModalId" />
-          </template>
+          <gl-button
+            v-gl-modal="$options.uploadCsvModalId"
+            variant="link"
+            icon="media"
+            data-testid="reassign-csv-button"
+          >
+            {{ s__('UserMapping|Reassign with CSV file') }}
+          </gl-button>
+          <csv-upload-modal :modal-id="$options.uploadCsvModalId" />
           <gl-disclosure-dropdown
             icon="ellipsis_v"
             placement="bottom-end"
