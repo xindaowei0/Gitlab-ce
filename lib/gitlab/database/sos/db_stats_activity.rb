@@ -6,6 +6,7 @@ module Gitlab
       class DbStatsActivity < BaseDbStatsHandler
         FINISHED = 3
         FINALIZED = 6
+        LIMIT = 30
 
         QUERIES = {
           pg_show_all_settings: <<~SQL,
@@ -67,8 +68,13 @@ module Gitlab
             WHERE collprovider = 'c';
           SQL
 
-          pg_class_settings: <<~SQL
+          pg_class_settings: <<~SQL,
             SELECT * FROM pg_class;
+          SQL
+
+          pg_index_bloat_estimates: <<~SQL
+            SELECT * FROM postgres_index_bloat_estimates
+            ORDER BY bloat_size_bytes DESC LIMIT #{LIMIT}
           SQL
         }.freeze
 

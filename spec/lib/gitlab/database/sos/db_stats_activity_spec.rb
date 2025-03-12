@@ -54,6 +54,8 @@ RSpec.describe Gitlab::Database::Sos::DbStatsActivity, feature_category: :databa
           expect(result.fields).to eq %w[collation_name version actual_version]
         when :pg_class_settings
           expect(result.fields).to include("oid", "relname", "relnamespace", "reltype")
+        when :pg_index_bloat_estimates
+          expect(result.fields).to eq %w[identifier bloat_size_bytes]
         end
       end
     end
