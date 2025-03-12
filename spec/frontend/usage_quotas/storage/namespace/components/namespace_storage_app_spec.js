@@ -187,6 +187,33 @@ describe('NamespaceStorageApp', () => {
       });
     });
 
+    describe('sorting projects', () => {
+      beforeEach(() => {
+        createComponent();
+      });
+
+      it.each`
+        sortBy                 | sortKey
+        ${'storage'}           | ${'STORAGE_SIZE_ASC'}
+        ${'repository'}        | ${'REPOSITORY_SIZE_ASC'}
+        ${'snippets'}          | ${'SNIPPETS_SIZE_ASC'}
+        ${'buildArtifacts'}    | ${'BUILD_ARTIFACTS_SIZE_ASC'}
+        ${'lfsObjects'}        | ${'LFS_OBJECTS_SIZE_ASC'}
+        ${'packages'}          | ${'PACKAGES_SIZE_ASC'}
+        ${'wiki'}              | ${'WIKI_SIZE_ASC'}
+        ${'snippets'}          | ${'SNIPPETS_SIZE_ASC'}
+        ${'containerRegistry'} | ${'CONTAINER_REGISTRY_SIZE_ASC'}
+      `('forms a sorting order string', async ({ sortBy, sortKey }) => {
+        findProjectList().vm.$emit('sortChanged', { sortBy, sortDesc: false });
+        await waitForPromises();
+        expect(getProjectListStorageHandler).toHaveBeenCalledWith(
+          expect.objectContaining({
+            sortKey,
+          }),
+        );
+      });
+    });
+
     describe('projects table pagination component', () => {
       const projectsStorageWithPageInfo = cloneDeep(mockGetProjectListStorageGraphQLResponse);
       projectsStorageWithPageInfo.data.namespace.projects.pageInfo.hasNextPage = true;

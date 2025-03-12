@@ -72,7 +72,16 @@ export default {
       projectsLoadingError: false,
       sortKey: this.customSortKey ?? 'STORAGE_SIZE_DESC',
       initialSortBy: this.customSortKey ? null : 'storage',
-      sortableFields: { storage: !this.customSortKey },
+      sortableFields: {
+        storage: !this.customSortKey,
+        repository: !this.customSortKey,
+        snippets: !this.customSortKey,
+        buildArtifacts: !this.customSortKey,
+        lfsObjects: !this.customSortKey,
+        packages: !this.customSortKey,
+        wiki: !this.customSortKey,
+        containerRegistry: !this.customSortKey,
+      },
     };
   },
   computed: {
