@@ -33,6 +33,7 @@ RSpec.describe Gitlab::UsageDataMetrics, :with_license, feature_category: :servi
         expect(subject[:counts]).to include(:issues)
         expect(subject[:counts]).to include(:gitlab_for_jira_app_direct_installations)
         expect(subject[:counts]).to include(:gitlab_for_jira_app_proxy_installations)
+        expect(subject[:counts]).to include(:ci_runner_manager_executor_types)
       end
 
       it 'includes usage_activity_by_stage keys' do

@@ -1,0 +1,16 @@
+---
+key_path: counts.ci_runner_manager_executor_types
+description: Counts the number of each CI runner manager executor type
+product_group: runner
+value_type: object
+status: active
+milestone: "17.10"
+instrumentation_class: CountCiRunnerManagerExecutorTypesMetric
+introduced_by_url:
+time_frame: all
+data_source: database
+data_category: operational
+tiers:
+  - free
+  - premium
+  - ultimate
