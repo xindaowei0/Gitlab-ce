@@ -7,11 +7,12 @@ module Gitlab
       # such as Project, Group, Namespace
       # full path is always converted to lowercase for case-insensitive results
       class FullPathModelLoader
-        attr_reader :model_class, :full_path
+        attr_reader :model_class, :full_path, :scope_limiter
 
-        def initialize(model_class, full_path)
+        def initialize(model_class, full_path, scope_limiter = nil)
           @model_class = model_class
           @full_path = full_path.downcase
+          @scope_limiter = scope_limiter
         end
 
         def find
@@ -22,6 +23,10 @@ module Gitlab
                     else
                       scope.where_full_path_in(full_paths)
                     end
+
+            if scope_limiter
+              scope = scope.merge(scope_limiter)
+            end
 
             scope.each do |model_instance|
               loader.call(model_instance.full_path.downcase, model_instance)

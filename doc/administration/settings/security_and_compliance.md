@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Security and compliance Admin area settings
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
 The settings for package metadata synchronization are located in the [**Admin** area](_index.md).
 
@@ -20,7 +17,6 @@ To choose the packages you want to synchronize with the GitLab Package Metadata 
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Security and compliance**.
-1. Expand **License Compliance**.
 1. In **Package registry metadata to sync**, select or clear checkboxes for the
    package registries that you want to sync.
 1. Select **Save changes**.

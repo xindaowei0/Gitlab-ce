@@ -3,6 +3,7 @@ import { GlDisclosureDropdown, GlAvatar, GlIcon, GlLoadingIcon, GlLink } from '@
 import getCurrentUserOrganizations from '~/organizations/shared/graphql/queries/current_user_organizations.query.graphql';
 import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { setUrlParams } from '~/lib/utils/url_utility';
 import { s__, __ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
@@ -78,7 +79,7 @@ export default {
           {
             id: this.currentOrganization.id,
             text: this.currentOrganization.name,
-            href: this.currentOrganization.web_url,
+            href: this.currentOrganization.web_url ?? setUrlParams({ organization_id: this.currentOrganization.id }),
             avatarUrl: this.currentOrganization.avatar_url,
           },
         ],
@@ -103,7 +104,7 @@ export default {
           .map((node) => ({
             id: getIdFromGraphQLId(node.id),
             text: node.name,
-            href: node.webUrl,
+            href: node.web_url ?? setUrlParams({ organization_id: getIdFromGraphQLId(node.id) }),
             avatarUrl: node.avatarUrl,
           }))
           .filter((item) => item.id !== this.currentOrganization.id);

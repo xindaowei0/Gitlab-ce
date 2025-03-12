@@ -2,7 +2,7 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-description: Writing styles, markup, formatting, and other standards for GitLab Documentation.
+description: 'Writing styles, markup, formatting, and other standards for GitLab Documentation.'
 title: Recommended word list
 ---
 
@@ -210,8 +210,7 @@ Use **offline environment** to describe installations that have physical barrier
 
 ## allow, enable
 
-Try to avoid **allow** and **enable**, unless you are talking about security-related features or the
-state of a feature flag.
+Try to avoid **allow** and **enable**, unless you are talking about security-related features.
 
 Use:
 
@@ -821,7 +820,7 @@ Use **drawer** to describe a [drawer UI component](../drawers.md) that:
 
 To see examples of drawers:
 
-- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/ci/editor?branch_name=main) and select **Help** ({{< icon name="information-o" >}}).
+- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/ci/editor?branch_name=main) and select **Help** (**{information-o}**).
 - Open GitLab Duo Chat.
 
 Before using this term, confirm whether **drawer** or [**dialog**](#dialog) is
@@ -868,7 +867,7 @@ For example:
 
 Do not use Latin abbreviations. Use **for example**, **such as**, **for instance**, or **like** instead. ([Vale](../testing/vale.md) rule: [`LatinTerms.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/LatinTerms.yml))
 
-## ellipsis, ellipses
+## ellipsis
 
 When documenting UI text, if the UI includes an ellipsis, do not include the ellipsis in the documentation.
 For more information, see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/punctuation/ellipses).

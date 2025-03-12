@@ -1,7 +1,7 @@
 ---
 stage: Data Access
 group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Adding Database Indexes
 ---
 
@@ -103,11 +103,8 @@ GitLab enforces a limit of **15 indexes** per table. This limitation:
 - Reduces maintenance overhead
 - Prevents excessive disk space usage
 
-{{< alert type="note" >}}
-
+NOTE:
 If you need to add an index to a table that already has 15 indexes, consider:
-
-{{< /alert >}}
 
 - Removing unused indexes
 - Combining existing indexes
@@ -175,13 +172,10 @@ Use two MRs to create the index in a post-deployment migration and make the appl
 - The second MR makes application code changes. It should merge only after the first MR's
   post-deployment migrations are executed on GitLab.com.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you can use a feature flag, you might be able to use a single MR
 to make the code changes behind the feature flag. Include the post-deployment migration at the same time.
 After the post-deployment migration executes, you can enable the feature flag.
-
-{{< /alert >}}
 
 For GitLab.com, we execute post-deployment migrations throughout a single release through continuous integration:
 
@@ -540,12 +534,9 @@ def down
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `prepare_partitioned_async_index` only creates the indexes for partitions asynchronously. It doesn't attach the partition indexes to the partitioned table.
 In the [next step for the partitioned table](#create-the-index-synchronously-for-partitioned-table), `add_concurrent_partitioned_index` will not only add the index synchronously but also attach the partition indexes to the partitioned table.
-
-{{< /alert >}}
 
 ### Verify the MR was deployed and the index exists in production
 
@@ -568,13 +559,10 @@ migration as expected for other installations. The below block
 demonstrates how to create the second migration for the previous
 asynchronous example.
 
-{{< alert type="warning" >}}
-
+**WARNING:**
 Verify that the index exists in production before merging a second migration with `add_concurrent_index`.
 If the second migration is deployed before the index has been created,
 the index is created synchronously when the second migration executes.
-
-{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/
@@ -699,13 +687,10 @@ The synchronous migration results in a no-op on GitLab.com, but you should still
 migration as expected for other installations. For example, to
 create the second migration for the previous asynchronous example:
 
-{{< alert type="warning" >}}
-
+**WARNING:**
 Verify that the index no longer exists in production before merging a second migration with `remove_concurrent_index_by_name`.
 If the second migration is deployed before the index has been destroyed,
 the index is destroyed synchronously when the second migration executes.
-
-{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/

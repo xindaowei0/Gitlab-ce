@@ -29,7 +29,11 @@ module Packages
 
       override :packages_class
       def packages_class
-        ::Packages::Maven::Package
+        if Feature.enabled?(:maven_extract_package_model, Feature.current_request)
+          ::Packages::Maven::Package
+        else
+          super
+        end
       end
     end
   end

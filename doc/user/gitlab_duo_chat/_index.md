@@ -5,33 +5,20 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Duo Chat
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**LLMs:** Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet), Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
 
-- Tier: Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- LLMs: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet), Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/development_stages_support.md#experiment) for SaaS in GitLab 16.0.
+> - Changed to [beta](../../policy/development_stages_support.md#beta) for SaaS in GitLab 16.6.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11251) as a [beta](../../policy/development_stages_support.md#beta) for GitLab Self-Managed in GitLab 16.8.
+> - Changed from Ultimate to [Premium](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142808) tier in GitLab 16.9 while in [beta](../../policy/development_stages_support.md#beta).
+> - [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.11.
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/development_stages_support.md#experiment) for SaaS in GitLab 16.0.
-- Changed to [beta](../../policy/development_stages_support.md#beta) for SaaS in GitLab 16.6.
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11251) as a [beta](../../policy/development_stages_support.md#beta) for GitLab Self-Managed in GitLab 16.8.
-- Changed from Ultimate to [Premium](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142808) tier in GitLab 16.9 while in [beta](../../policy/development_stages_support.md#beta).
-- [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.11.
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-
-{{< /history >}}
-
-GitLab Duo Chat is an AI-powered assistant that accelerates development with
-contextual, conversational AI. Duo Chat:
-
-- Explains code and suggests improvements directly in your development environment.
-- Analyzes code, merge requests, issues, and other GitLab artifacts.
-- Generates code, tests, and documentation based on your requirements and codebase.
-- Integrates directly in the GitLab UI, Web IDE, VS Code, JetBrains IDEs, and Visual Studio.
-- Can include information from your repositories and projects to deliver targeted improvements.
+GitLab Duo Chat is your personal AI-powered assistant for boosting productivity.
+It can assist various tasks of your daily work with the AI-generated content.
 
 ## Supported editor extensions
 
@@ -43,11 +30,8 @@ You can use GitLab Duo Chat in:
 - JetBrains IDEs, with the [GitLab Duo Plugin for JetBrains](https://plugins.jetbrains.com/plugin/22325-gitlab-duo)
 - Visual Studio for Windows, with the [GitLab Extension for Visual Studio](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio)
 
-{{< alert type="note" >}}
-
+NOTE:
 If you have GitLab Self-Managed: GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
-
-{{< /alert >}}
 
 ## The context Chat is aware of
 
@@ -110,33 +94,19 @@ This applies to files added via `/include`, and all generation commands.
 ## Use GitLab Duo Chat in the GitLab UI
 
 1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
-
-   > The **GitLab Duo Chat** button is **not visible** in the following sections:
-   >
-   > - Any of the **Your work** pages such as your [To-Do List](../todos.md).
-   > - Your [**user profile**](../profile/_index.md).
-   > - **Help**.
-
 1. Enter your question in the chat input box and press **Enter** or select **Send**. It may take a few seconds for the interactive AI chat to produce an answer.
 1. Optional. Ask a follow-up question.
 
 To ask a new question unrelated to the previous conversation, you might receive better answers
 if you clear the context by typing `/reset` or `/clear` and selecting **Send**.
 
-{{< alert type="note" >}}
-
+NOTE:
 Only the last 50 messages are retained in the chat history. The chat history expires 3 days after last use.
-
-{{< /alert >}}
 
 ## Use GitLab Duo Chat in the Web IDE
 
-{{< history >}}
-
-- Introduced in GitLab 16.6 as an [experiment](../../policy/development_stages_support.md#experiment).
-- Changed to generally available in GitLab 16.11.
-
-{{< /history >}}
+> - Introduced in GitLab 16.6 as an [experiment](../../policy/development_stages_support.md#experiment).
+> - Changed to generally available in GitLab 16.11.
 
 To use GitLab Duo Chat in the Web IDE on GitLab:
 
@@ -155,13 +125,9 @@ If you have selected code in the editor, this selection is sent along with your 
 
 ## Use GitLab Duo Chat in VS Code
 
-{{< history >}}
-
-- Introduced in GitLab 16.6 as an [experiment](../../policy/development_stages_support.md#experiment).
-- Changed to generally available in GitLab 16.11.
-- Status [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1712) in the GitLab Workflow extension for VS Code 5.29.0.
-
-{{< /history >}}
+> - Introduced in GitLab 16.6 as an [experiment](../../policy/development_stages_support.md#experiment).
+> - Changed to generally available in GitLab 16.11.
+> - Status [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1712) in the GitLab Workflow extension for VS Code 5.29.0.
 
 Prerequisites:
 
@@ -170,36 +136,22 @@ Prerequisites:
 To use GitLab Duo Chat in GitLab Workflow extension for VS Code:
 
 1. In VS Code, open a file. The file does not need to be a file in a Git repository.
-1. On the left sidebar, select **GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
+1. Open Chat by using one of the following methods:
+   - On the left sidebar, select **GitLab Duo Chat**.
+   - In the file that you have open in the editor, select some code.
+     1. Right-click and select **GitLab Duo Chat**.
+     1. Select **Explain selected code** or **Generate Tests**.
+   - Use the keyboard shortcut: <kbd>ALT</kbd>+<kbd>d</kbd> (on Windows and Linux) or <kbd>Option</kbd>+<kbd>d</kbd> (on Mac).
 1. In the message box, enter your question and press **Enter** or select **Send**.
 1. In the chat pane, on the top right corner, select **Show Status** to show information
    in the Command Palette.
 
-### Select code and use Duo Chat
-
-You can interact with Duo Chat while you're working with a subset of code.
-
-1. In VS Code, open a file. The file does not need to be a file in a Git repository.
-1. In the file, select some code.
-1. Right-click and select **GitLab Duo Chat**.
-1. Select an option, or **Open Quick Chat** and ask a question, like `Can you simplify this code?` and press <kbd>Enter</kbd>.
-
-### Close Duo Chat
-
-To close Duo Chat:
-
-- For Duo Chat on the left sidebar, select **GitLab Duo Chat** ({{< icon name="duo-chat" >}}).
-- For the quick chat window that's embedded in your file, in the upper-right corner,
-  select **Collapse** ({{< icon name="chevron-lg-up" >}}).
+If you have selected code in the editor, this selection is sent along with your question to the AI. This way you can ask questions about this code selection. For instance, `Could you simplify this?`.
 
 ### In the editor window
 
-{{< history >}}
-
-- Introduced as [generally available](https://gitlab.com/groups/gitlab-org/-/epics/15218) in the GitLab Workflow extension for VS Code 5.15.0.
-- Insert Snippet [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2150) in the GitLab Workflow extension for VS Code 5.25.0.
-
-{{< /history >}}
+> - Introduced as [generally available](https://gitlab.com/groups/gitlab-org/-/epics/15218) in the GitLab Workflow extension for VS Code 5.15.0.
+> - Insert Snippet [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2150) in the GitLab Workflow extension for VS Code 5.25.0.
 
 To open GitLab Duo Chat in the editor window, use any of these methods:
 
@@ -240,11 +192,7 @@ If you have selected code in the editor, this selection is sent along with your 
 
 ## Use GitLab Duo Chat in JetBrains IDEs
 
-{{< history >}}
-
-- Introduced as generally available in GitLab 16.11.
-
-{{< /history >}}
+> - Introduced as generally available in GitLab 16.11.
 
 Prerequisites:
 
@@ -280,11 +228,7 @@ After GitLab Duo Chat opens:
 
 ### In GitLab Duo Quick Chat in the editor view
 
-{{< history >}}
-
-- Introduced as generally available in the [GitLab Duo plugin for JetBrains 3.0.0](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/80) and [GitLab Workflow extension for VS Code 5.14.0](https://gitlab.com/groups/gitlab-org/-/epics/15218).
-
-{{< /history >}}
+> - Introduced as generally available in the [GitLab Duo plugin for JetBrains 3.0.0](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/80) and [GitLab Workflow extension for VS Code 5.14.0](https://gitlab.com/groups/gitlab-org/-/epics/15218).
 
 To open GitLab Duo Chat Quick Chat in the editor window, use any of these methods:
 
@@ -292,7 +236,7 @@ To open GitLab Duo Chat Quick Chat in the editor window, use any of these method
   - MacOS: <kbd>Option</kbd> + <kbd>c</kbd>
   - Windows and Linux: <kbd>ALT</kbd> + <kbd>c</kbd>
 - In the currently open file in your IDE, by selecting some code,
-  then, in the floating toolbar, selecting **GitLab Duo Quick Chat** ({{< icon name="tanuki-ai" >}}).
+  then, in the floating toolbar, selecting **GitLab Duo Quick Chat** (**{tanuki-ai}**).
 - Right-clicking, then selecting **GitLab Duo Chat > Open Quick Chat**.
 
 After Quick Chat opens:

@@ -240,7 +240,11 @@ module Trigger
     end
   end
 
-  # For GitLab documentation review apps
+  # This is used in:
+  # - https://gitlab.com/gitlab-org/gitlab-runner/-/blob/ddaf90761c917a42ed4aab60541b6bc33871fe68/.gitlab/ci/docs.gitlab-ci.yml#L1-47
+  # - https://gitlab.com/gitlab-org/charts/gitlab/-/blob/fa348e709e901196803051669b4874b657b4ea91/.gitlab-ci.yml#L497-543
+  # - https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/b44483f05c5e22628ba3b49ec4c7f8761c688af0/gitlab-ci-config/gitlab-com.yml#L199-224
+  # - https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/b44483f05c5e22628ba3b49ec4c7f8761c688af0/gitlab-ci-config/gitlab-com.yml#L356-380
   class Docs < Base
     def access_token
       ENV['DOCS_PROJECT_API_TOKEN'] || super
@@ -263,7 +267,7 @@ module Trigger
     end
 
     #
-    # Remove a remote environment in the docs-gitlab-com project.
+    # Remove a remote branch in gitlab-docs.
     #
     def cleanup!
       environment = com_gitlab_client.environments(downstream_project_path, name: downstream_environment).first
@@ -280,23 +284,26 @@ module Trigger
     private
 
     def downstream_environment
-      "upstream-review/mr-${CI_MERGE_REQUEST_IID}"
+      "review/#{ref}#{review_slug}"
     end
 
+    # We prepend the `-` here because we cannot use variable substitution in `environment.name`/`environment.url`
+    # Some projects (e.g. `omnibus-gitlab`) use this script for branch pipelines, so we fallback to using `CI_COMMIT_REF_SLUG` for those cases.
     def review_slug
       identifier = ENV['CI_MERGE_REQUEST_IID'] || ENV['CI_COMMIT_REF_SLUG']
 
-      "#{project_slug}-#{identifier}"
+      "-#{project_slug}-#{identifier}"
     end
 
     def downstream_project_path
-      ENV.fetch('DOCS_PROJECT_PATH', 'gitlab-org/technical-writing/docs-gitlab-com')
+      ENV.fetch('DOCS_PROJECT_PATH', 'gitlab-org/gitlab-docs')
     end
 
     def ref_param_name
       'DOCS_BRANCH'
     end
 
+    # `gitlab-org/gitlab-docs` pipeline trigger "Triggered from gitlab-org/gitlab 'review-docs-deploy' job"
     def trigger_token
       ENV['DOCS_TRIGGER_TOKEN']
     end
@@ -326,12 +333,44 @@ module Trigger
       end
     end
 
+    # app_url is the URL of the `gitlab-docs` Review App URL defined in
+    # https://gitlab.com/gitlab-org/gitlab-docs/-/blob/b38038132cf82a24271bbb294dead7c2f529e275/.gitlab-ci.yml#L383
     def app_url
-      "https://docs.gitlab.com/upstream-review-mr-#{review_slug}/"
+      "http://#{ref}#{review_slug}.#{ENV['DOCS_REVIEW_APPS_DOMAIN']}/#{project_slug}"
     end
 
     def display_success_message
       puts format(SUCCESS_MESSAGE, app_url: app_url)
+    end
+  end
+
+  class DocsHugo < Docs
+    def access_token
+      ENV['DOCS_HUGO_PROJECT_API_TOKEN'] || super
+    end
+
+    private
+
+    def downstream_environment
+      "upstream-review/mr-${CI_MERGE_REQUEST_IID}"
+    end
+
+    def review_slug
+      identifier = ENV['CI_MERGE_REQUEST_IID'] || ENV['CI_COMMIT_REF_SLUG']
+
+      "#{project_slug}-#{identifier}"
+    end
+
+    def downstream_project_path
+      ENV.fetch('DOCS_PROJECT_PATH', 'gitlab-org/technical-writing/docs-gitlab-com')
+    end
+
+    def trigger_token
+      ENV['DOCS_HUGO_TRIGGER_TOKEN']
+    end
+
+    def app_url
+      "https://new.docs.gitlab.com/upstream-review-mr-#{review_slug}/"
     end
   end
 
@@ -461,8 +500,8 @@ if $PROGRAM_NAME == __FILE__
   case ARGV[0]
   when 'gitlab-com-database-testing'
     Trigger::DatabaseTesting.new.invoke!
-  when 'docs'
-    docs_trigger = Trigger::Docs.new
+  when 'docs-hugo', 'docs'
+    docs_trigger = (ARGV[0] == 'docs-hugo' ? Trigger::DocsHugo : Trigger::Docs).new
 
     case ARGV[1]
     when 'deploy'
@@ -475,8 +514,9 @@ if $PROGRAM_NAME == __FILE__
     end
   else
     puts "Please provide a valid option:
-    docs - Triggers a pipeline that builds a documentation review app by using the docs-gitlab-com project
-    omnibus - Triggers a pipeline that builds the omnibus-gitlab package
+    docs - Triggers a pipline that builds a documentation review app by using the gitlab-docs project
+    docs-hugo - Triggers a pipline that builds a documentation review app by using the gitlab-docs-hugo project
+    omnibus - Triggers a pipelines that builds the omnibus-gitlab package
     gitlab-com-database-testing - Triggers a pipeline that tests database changes on GitLab.com data"
   end
 end

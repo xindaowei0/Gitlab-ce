@@ -410,14 +410,10 @@ class Commit
   end
 
   def cherry_pick_description(user)
-    message_body = ["(cherry picked from commit #{sha})"]
+    message_body = ["(cherry-picked from commit #{sha})"]
 
     if merged_merge_request?(user)
-      commits_in_merge_request = if Feature.enabled?(:optimized_commit_storage, project)
-                                   merged_merge_request(user).commits(load_from_gitaly: true)
-                                 else
-                                   merged_merge_request(user).commits
-                                 end
+      commits_in_merge_request = merged_merge_request(user).commits
 
       if commits_in_merge_request.present?
         message_body << ""
@@ -608,7 +604,7 @@ class Commit
   def first_diffs_slice(limit, diff_options = {})
     diff_options[:max_files] = limit
 
-    diffs(diff_options).diff_files
+    diffs(diff_options)
   end
 
   private

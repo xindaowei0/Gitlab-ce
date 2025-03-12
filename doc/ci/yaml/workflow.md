@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab CI/CD `workflow` keyword
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use the [`workflow`](_index.md#workflow) keyword to control when pipelines are created.
 
@@ -111,7 +108,7 @@ workflow:
   rules:
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS && $CI_PIPELINE_SOURCE == "push"
       when: never
-    - # Previously defined workflow rules here
+    - ...                # Previously defined workflow rules here
 ```
 
 [Triggered pipelines](../triggers/_index.md) that run on a branch have a `$CI_COMMIT_BRANCH`
@@ -163,13 +160,10 @@ build-job:
 
 ## `workflow:rules` templates (Deprecated)
 
-{{< alert type="warning" >}}
-
+WARNING:
 The `workflow:rules` templates were [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/456394)
 in GitLab 17.0 and are planned for removal in 18.0. This change is a breaking change.
 To configure `workflow:rules` in your pipeline, add the keyword explicitly. See the examples above for options.
-
-{{< /alert >}}
 
 GitLab provides templates that set up `workflow: rules`
 for common scenarios. These templates help prevent duplicate pipelines.

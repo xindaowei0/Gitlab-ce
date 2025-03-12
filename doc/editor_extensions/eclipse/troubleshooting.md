@@ -2,19 +2,21 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Connect and use GitLab Duo in Eclipse.
+description: "Connect and use GitLab Duo in Eclipse."
 title: Eclipse troubleshooting
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Experiment
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="disclaimer" />}}
+DISCLAIMER:
+This page contains information related to upcoming products, features, and functionality.
+It is important to note that the information presented is for informational purposes only.
+Please do not rely on this information for purchasing or planning purposes.
+The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
+sole discretion of GitLab Inc.
 
 If the steps on this page don't solve your problem, check the
 [list of open issues](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues/?sort=created_date&state=opened&first_page_size=100)
@@ -25,33 +27,21 @@ If no issues match your problem, [create a new issue](https://gitlab.com/gitlab-
 
 1. In the menu bar of your IDE, select **Window**.
 1. Expand **Show View**, then select **Error Log**.
-1. Search for errors referencing the `gitlab-eclipse-plugin` plugins.
-
-## Locate the Workspace Log file
-
-The Workspace log file, named `.log` is located in the directory `<your-eclipse-workspace>/.metadata`.
+1. Search for errors referencing the `gitlab-eclipse-plugin` or `gitlab-language-server` plugins.
 
 ## Enable GitLab Language Server debug logs
 
 To enable GitLab Language Server debug logs:
 
-1. In your IDE, select **Eclipse > Settings**.
+1. In your IDE, select **Eclipse > Settings...**.
 1. On the left sidebar, select **GitLab**.
 1. In **Language Server Log Level**, enter `debug`.
 1. Select **Apply and Close**.
 
-The debug logs are available in the `language_server.log` file. To view this file, either:
-
-- Go to the directory `/Users/<user>/eclipse/<eclipse-version>/Eclipse.app/Contents/MacOS/.gitlab_plugin`, replacing `<user>` and `<eclipse-version>` with the appropriate values.
-- Open the [Error logs](#review-the-error-log). Search for the log `Language server logs saved to: <file>.` where `<file>` is the absolute path to the `language_server.log` file.
-
 ## Certificate errors
 
-{{< alert type="warning" >}}
-
+WARNING:
 You may experience errors connecting to GitLab if you connect to GitLab through a proxy or using custom certificates.
 [Support for HTTP proxies](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues/35)
 and [support for custom certificates](https://gitlab.com/gitlab-org/editor-extensions/gitlab-eclipse-plugin/-/issues/36)
 are proposed for a future release.
-
-{{< /alert >}}

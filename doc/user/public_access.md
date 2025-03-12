@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Project and group visibility
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Projects and groups in GitLab can be private, internal, or public.
 
@@ -31,23 +28,17 @@ Users with the Guest role cannot clone the project.
 
 Private groups can have only private subgroups and projects.
 
-{{< alert type="note" >}}
-
+NOTE:
 When you [share a private group with another group](project/members/sharing_projects_groups.md#invite-a-group-to-a-group),
 users who don't have access to the private group can view a list of users who have access to the inviting group
 through the endpoint `https://gitlab.com/groups/<inviting-group-name>/-/autocomplete_sources/members`.
 However, the name and path of the private group are masked, and the users' membership source is not displayed.
 
-{{< /alert >}}
-
 ## Internal projects and groups
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 For internal projects, any authenticated user, including users with the Guest role, can:
 
@@ -69,13 +60,10 @@ For public projects, any user, including unauthenticated users, can:
 
 Public groups can have public, internal, or private subgroups and projects.
 
-{{< alert type="note" >}}
-
+NOTE:
 If an administrator restricts the
 [**Public** visibility level](../administration/settings/visibility_and_access_controls.md#restrict-visibility-levels),
 then the public access directory (`/public`) is visible only to authenticated users.
-
-{{< /alert >}}
 
 ## Change project visibility
 
@@ -99,7 +87,7 @@ You can change the visibility of individual features in a project.
 
 Prerequisites:
 
-- You must have at least the Maintainer role for the project.
+- You must have the Owner role for the project.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > General**.
@@ -128,12 +116,9 @@ Prerequisites:
 
 ## Restrict use of public or internal projects
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Administrators can restrict which visibility levels users can choose when they create a project or a snippet.
 This setting can help prevent users from publicly exposing their repositories by accident.

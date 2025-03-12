@@ -3,16 +3,35 @@
 module Gitlab
   module Current
     class Organization
-      attr_reader :params, :user
+      attr_reader :params, :organization_id, :user
 
-      def initialize(params: {}, user: nil)
+      def initialize(params: {}, organization_id: nil, user: nil)
         @params = params
+        @organization_id = organization_id
         @user = user
       end
 
       def organization
-        from_params || from_user || fallback_organization
+        # TODO: Fail hard when no organization found
+        from_organization_id || raise_error
       end
+
+      def self.from_request(request, fallback_default: false)
+        self.from_id(
+          request.params[:organization_id] ||
+          request.headers[:HTTP_X_GITLAB_ORGANIZATION_ID] ||
+          request.session[:organization_id] ||
+          (fallback_default ? ::Organizations::Organization::DEFAULT_ORGANIZATION_ID : nil)
+        )
+      end
+
+      def self.from_id(id)
+        self.new(
+          organization_id: id
+        )
+      end
+
+      private
 
       def from_params
         from_group_params || from_organization_params
@@ -24,7 +43,9 @@ module Gitlab
         ::Organizations::Organization.with_user(user).first
       end
 
-      private
+      def raise_error
+        raise ActiveRecord::RecordNotFound, "Cannot figure out organization: #{organization_id}"
+      end
 
       def from_group_params
         path = params[:namespace_id] || params[:group_id]
@@ -33,6 +54,12 @@ module Gitlab
         return if path.blank?
 
         ::Organizations::Organization.with_namespace_path(path).first
+      end
+
+      def from_organization_id
+        return if organization_id.blank?
+
+        ::Organizations::Organization.find_by_id(organization_id)
       end
 
       def from_organization_params

@@ -40,7 +40,6 @@ import {
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TYPE_STATE,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 
 export const ISSUE_REFERENCE = /^#\d+$/;
@@ -73,8 +72,6 @@ export const POPULARITY_DESC = 'POPULARITY_DESC';
 export const PRIORITY_ASC = 'PRIORITY_ASC';
 export const PRIORITY_DESC = 'PRIORITY_DESC';
 export const RELATIVE_POSITION_ASC = 'RELATIVE_POSITION_ASC';
-export const START_DATE_ASC = 'START_DATE_ASC';
-export const START_DATE_DESC = 'START_DATE_DESC';
 export const TITLE_ASC = 'TITLE_ASC';
 export const TITLE_DESC = 'TITLE_DESC';
 export const UPDATED_ASC = 'UPDATED_ASC';
@@ -112,8 +109,6 @@ export const i18n = {
   upvotes: __('Upvotes'),
   titles: __('Titles'),
   descriptions: __('Descriptions'),
-  subscribedExplicitly: __('Explicitly subscribed'),
-  unsubscribedExplicitly: __('Explicitly unsubscribed'),
 };
 
 export const urlSortParams = {
@@ -555,16 +550,6 @@ export const filtersMap = {
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'state',
-      },
-    },
-  },
-  [TOKEN_TYPE_SUBSCRIBED]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'subscribed',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'subscribed',
       },
     },
   },

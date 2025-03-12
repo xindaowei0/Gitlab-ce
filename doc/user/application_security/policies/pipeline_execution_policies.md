@@ -5,19 +5,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Pipeline execution policies
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454278) in GitLab 17.3. Feature flag `pipeline_execution_policy_type` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454278) in GitLab 17.3. Feature flag `pipeline_execution_policy_type` removed.
 
 Use Pipeline execution policies to enforce CI/CD jobs for all applicable projects.
 
@@ -25,12 +18,8 @@ Use Pipeline execution policies to enforce CI/CD jobs for all applicable project
 
 ## Pipeline execution policies schema
 
-{{< history >}}
-
-- [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) the `suffix` field in GitLab 17.4.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165096) pipeline execution so later stages wait for the `.pipeline-policy-pre` stage to complete in GitLab 17.7. [with a flag](../../../administration/feature_flags.md) named `ensure_pipeline_policy_pre_stage_complete`. Enabled by default.
-
-{{< /history >}}
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) the `suffix` field in GitLab 17.4.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165096) pipeline execution so later stages wait for the `.pipeline-policy-pre` stage to complete in GitLab 17.7. [with a flag](../../../administration/feature_flags.md) named `ensure_pipeline_policy_pre_stage_complete`. Disabled by default.
 
 The YAML file with pipeline execution policies consists of an array of objects matching pipeline execution
 policy schema nested under the `pipeline_execution_policy` key. You can configure a maximum of five
@@ -76,11 +65,7 @@ Note the following:
 
 ### Job naming best practice
 
-{{< history >}}
-
-- Naming conflict handling [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/473189) in GitLab 17.4.
-
-{{< /history >}}
+> - Naming conflict handling [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/473189) in GitLab 17.4.
 
 There is no visible indicator for jobs coming from a security policy. Adding a unique prefix or suffix to job names makes it easier to identify them and avoid job name collisions.
 
@@ -121,14 +106,11 @@ Jobs defined in a pipeline execution policy can use any [stage](../../../ci/yaml
 defined in the project's CI/CD configuration, also the reserved stages `.pipeline-policy-pre` and
 `.pipeline-policy-post`.
 
-{{< alert type="note" >}}
-
+NOTE:
 If your policy contains jobs only in the `.pre` and `.post` stages, the policy's pipeline is
 evaluated as "empty" and so is not merged with the project's pipeline. To use `.pre` and `.post`
 stages in a pipeline execution policy, you **must** include another job running in another stage
 which is available on the project, for example `.pipeline-policy-pre`.
-
-{{< /alert >}}
 
 When using the `inject_ci` [pipeline strategy](#pipeline-configuration-strategies), if a target project does not
 contain its own `.gitlab-ci.yml` file, then the only stages available are the default pipeline
@@ -148,15 +130,15 @@ to be compatible with each other:
 Valid configuration example:
 
 ```yaml
-  - override-policy-1 stages: [build, test, policy-test, deploy]
-  - override-policy-2 stages: [test, deploy]
+  - `override-policy-1` stages: `[build, test, policy-test, deploy]`
+  - `override-policy-2` stages: `[test, deploy]`
 ```
 
 Invalid configuration example:
 
 ```yaml
-  - override-policy-1 stages: [build, test, policy-test, deploy]
-  - override-policy-2 stages: [deploy, test]
+  - `override-policy-1` stages: `[build, test, policy-test, deploy]`
+  - `override-policy-2` stages: `[deploy, test]`
 ```
 
 The pipeline fails if one or more `override_project_ci` policies has an invalid `stages` configuration.
@@ -184,15 +166,10 @@ Prerequisites:
   specified in a security policy project using the `content` type. To do so, enable the setting **Pipeline execution policies** in the general settings of the security policy project.
   Enabling this setting grants the user who triggered the pipeline access to
   read the CI/CD configuration file enforced by the pipeline execution policy. This setting does not grant the user access to any other parts of the project where the configuration file is stored.
-  For more details, see [Grant access automatically](#grant-access-automatically).
 
 ### `skip_ci` type
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173480) in GitLab 17.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173480) in GitLab 17.7.
 
 Pipeline execution policies offer control over who can use the `[skip ci]` directive. You can specify certain users or service accounts that are allowed to use `[skip ci]` while still ensuring critical security and compliance checks are performed.
 
@@ -211,67 +188,13 @@ To customize policy enforcement, you can define a policy's scope to either inclu
 specified projects, groups, or compliance framework labels. For more details, see
 [Scope](_index.md#scope).
 
-## Manage access to the CI/CD configuration
-
-When you enforce pipeline execution policies on a project, users that trigger pipelines must have at least read-only access to the project that contains the policy CI/CD configuration. You can grant access to the project manually or automatically.
-
-### Grant access manually
-
-To allow users or groups to run pipelines with enforced pipeline execution policies, you can invite them to the project that contains the policy CI/CD configuration.
-
-### Grant access automatically
-
-You can automatically grant access to the policy CI/CD configuration for all users who run pipelines in projects with enforced pipeline execution policies.
-
-Prerequisites:
-
-- Make sure the pipeline execution policy CI/CD configuration is stored in a security policy project.
-- In the general settings of the security policy project, enable the **Pipeline execution policies** setting.
-
-If you don't yet have a security policy project and you are creating the first pipeline execution policy, create an empty project and link it as a security policy project. To link the project:
-
-- In the group or project where you want to enforce the policy, select **Secure** > **Policies** > **Edit policy project**, and select the security policy project.
-
-The project becomes a security policy project, and the setting becomes available.
-
-#### Configuration
-
-1. In the policy project, select **Settings** > **General** > **Visibility, project features, permissions**.
-1. Enable the setting **Pipeline execution policies: Grant access to the CI/CD configurations for projects linked to this security policy project as the source for security policies.**
-1. In the policy project, create a file for the policy CI/CD configuration.
-
-   ```yaml
-   # policy-ci.yml
-
-   policy-job:
-     script: ...
-   ```
-
-1. In the group or project where you want to enforce the policy, create a pipeline execution policy and specify the CI/CD configuration file for the security policy project.
-
-   ```yaml
-   pipeline_execution_policy:
-   - name: My pipeline execution policy
-     description: Enforces CI/CD jobs
-     enabled: true
-     pipeline_config_strategy: inject_policy
-     content:
-       include:
-       - project: my-group/my-security-policy-project
-         file: policy-ci.yml
-   ```
-
 ## Pipeline configuration strategies
 
 Pipeline configuration strategy defines the method for merging the policy configuration with the project pipeline. Pipeline execution policies execute the jobs defined in the `.gitlab-ci.yml` file in isolated pipelines, which are merged into the pipelines of the target projects.
 
 ### `inject_policy`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in GitLab 17.9.
 
 This strategy adds custom CI/CD configurations into the existing project pipeline without completely replacing the project's original CI/CD configuration. It is suitable when you want to enhance or extend the current pipeline with additional steps, such as adding new security scans, compliance checks, or custom scripts.
 
@@ -284,13 +207,10 @@ When using this strategy, a project CI/CD configuration cannot override any beha
 For projects without a `.gitlab-ci.yml` file, this strategy creates `.gitlab-ci.yml` file
 implicitly. The executed pipeline contains only the jobs defined in the pipeline execution policy.
 
-{{< alert type="note" >}}
-
+NOTE:
 When a pipeline execution policy uses workflow rules that prevent policy jobs from running, the only jobs that
 run are the project's CI/CD jobs. If the project uses workflow rules that prevent project CI/CD jobs from running,
 the only jobs that run are the pipeline execution policy jobs.
-
-{{< /alert >}}
 
 #### Stages injection
 
@@ -339,7 +259,7 @@ Result: The pipeline contains the following stages: `[build, test, policy-stage,
 
 Special cases:
 
-- If the `.gitlab-ci.yml` specified the stages as `[build, deploy, test]`, the pipeline would fail with the error `Cyclic dependencies detected when enforcing policies` because the constraints cannot be satisfied. In order to fix the failure, the project configuration must be adjusted to align the stages with the policies.
+- If the `.gitlab-ci.yml` specified the stages as `[build, deploy, test]`, the pipeline would fail because the constraints cannot be satisfied. In order to fix the failure, the project configuration must be adjusted to align the stages with the policies.
 - If the `.gitlab-ci.yml` specified stages as `[build]`, the resulting pipeline has the following stages: `[build, policy-stage]`.
 
 ##### Example 2
@@ -424,11 +344,8 @@ Special cases:
 
 ### `inject_ci` (deprecated)
 
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in GitLab 17.9. Use [`inject_policy`](#inject_policy) instead as it supports the enforcement of custom policy stages.
-
-{{< /alert >}}
 
 This strategy adds custom CI/CD configurations into the existing project pipeline without completely replacing the project's original CI/CD configuration. It is suitable when you want to enhance or extend the current pipeline with additional steps, such as adding new security scans, compliance checks, or custom scripts.
 
@@ -440,22 +357,14 @@ For projects without a `.gitlab-ci.yml` file, this strategy will create the `.gi
 implicitly. That is, a pipeline containing only the jobs defined in the pipeline execution policy is
 executed.
 
-{{< alert type="note" >}}
-
+NOTE:
 When a pipeline execution policy uses workflow rules that prevent policy jobs from running, the only jobs that
 run are the project's CI/CD jobs. If the project uses workflow rules that prevent project CI/CD jobs from running,
 the only jobs that run are the pipeline execution policy jobs.
 
-{{< /alert >}}
-
 ### `override_project_ci`
 
-{{< history >}}
-
-- Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `policies_always_override_project_ci`. Enabled by default.
-- Updated handling of workflow rules [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512877) in GitLab 17.10. Feature flag `policies_always_override_project_ci` removed.
-
-{{< /history >}}
+> - Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `policies_always_override_project_ci`. Enabled by default.
 
 This strategy replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, like when you want to enforce organization-wide CI/CD standards or compliance requirements in a highly regulated industry. To override the pipeline configuration, define the CI/CD jobs and do not use `include:project`.
 
@@ -554,13 +463,15 @@ PolicyVariablesYAML -- "Inject <code>policy-job</code> if Test Stage exists" -->
 ProjectVariablesYAML -- "Basis of the resulting pipeline" --> ResultingProjectVariablesYAML
 ```
 
-{{< alert type="note" >}}
-
-The workflow rules in the pipeline execution policy override the project's original CI/CD configuration.
-By defining workflow rules in the policy, you can set rules that are enforced across all linked projects,
-like preventing the use of branch pipelines.
-
-{{< /alert >}}
+NOTE:
+When a pipeline execution policy uses workflow rules that prevent policy jobs from running, the
+project's original CI/CD configuration remains in effect instead of being overridden. You can
+conditionally apply pipeline execution policies to control when the policy impacts the project's
+CI/CD configuration. For example, if you set a workflow rule `if: $CI_PIPELINE_SOURCE ==
+"merge_request_event"`, the project's CI/CD configuration is only overridden when the pipeline source
+is a merge request event. However, if the feature flag `policies_always_override_project_ci` is enabled,
+the workflow rules in the pipeline execution policy also override the project's original CI/CD configuration.
+As a result, if workflow rules cause the pipeline execution policy to be filtered out, no pipeline is created.
 
 ### Include a project's CI/CD configuration in the pipeline execution policy configuration
 
@@ -577,13 +488,6 @@ compliance_job:
 ```
 
 ## CI/CD variables
-
-{{< alert type="warning" >}}
-
-Don't store sensitive information or credentials in variables because they are stored as part of the plaintext policy configuration
-in a Git repository.
-
-{{< /alert >}}
 
 Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
 and cannot be overwritten from the outside.
@@ -670,7 +574,7 @@ pipeline_execution_policy:
   pipeline_config_strategy: override_project_ci
   content:
     include:
-    - project: my-group/pipeline-execution-ci-project
+    - project: verify-issue-469027/policy-ci
       file: policy-ci.yml
       ref: main # optional
   policy_scope:
@@ -785,7 +689,7 @@ pipeline_execution_policy:
 - name: Pipeline execution policy
   description: ''
   enabled: true
-  pipeline_config_strategy: inject_policy
+  pipeline_config_strategy: inject_ci
   content:
     include:
     - project: my-group/pipeline-execution-ci-project

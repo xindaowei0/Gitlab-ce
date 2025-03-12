@@ -1,7 +1,7 @@
 ---
 stage: Foundations
 group: Global Search
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Advanced search development guidelines
 ---
 
@@ -75,12 +75,9 @@ source of security bugs so pay close attention to them!
 
 ### Architecture
 
-{{< alert type="note" >}}
-
+NOTE:
 We are migrating away from this architecture pattern in
 [this epic](https://gitlab.com/groups/gitlab-org/-/epics/13873).
-
-{{< /alert >}}
 
 The traditional setup, provided by `elasticsearch-rails`, is to communicate through its internal proxy classes.
 Developers would write model-specific logic in a module for the model to include in (for example, `SnippetsSearch`).
@@ -213,6 +210,7 @@ See [Recommended process for adding a new document type](#recommended-process-fo
 
 ### Create the index
 
+NOTE
 All new indexes must have:
 
 - `project_id` and `namespace_id` fields (if available). One of the fields must be used for routing.
@@ -232,7 +230,7 @@ All new indexes must have:
 1. Add a new [advanced search migration](search/advanced_search_migration_styleguide.md) to create the index
    by executing `scripts/elastic-migration` and following the instructions.
    The migration name must be in the format `Create<Name>Index`.
-1. Use the [`Search::Elastic::MigrationCreateIndexHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationcreateindexhelper)
+1. Use the [`Elastic::MigrationCreateIndex`](search/advanced_search_migration_styleguide.md#elasticmigrationcreateindex)
    helper and the `'migration creates a new index'` shared example for the specification file created.
 1. Add the target class to `Gitlab::Elastic::Helper::ES_SEPARATE_CLASSES`.
 1. To test the index creation, run `Elastic::MigrationWorker.new.perform` in a console and check that the index
@@ -393,11 +391,8 @@ New scopes must be added to the following constants:
 - `ALLOWED_SCOPES` in `Gitlab::Search::AbuseDetection`
 - `search_tab_ability_map` method in `Search::Navigation`. Override in the EE version if needed
 
-{{< alert type="note" >}}
-
+NOTE:
 Global search can be disabled for a scope. You can do the following changes for disabling global search:
-
-{{< /alert >}}
 
 1. Add an application setting named `global_search_SCOPE_enabled` that defaults to `true` under the `search` jsonb accessor in [`app/models/application_setting.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/application_setting.rb).
 1. Add an entry in JSON schema validator file [`app/validators/json_schemas/application_setting_search.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schemas/application_setting_search.json)
@@ -748,11 +743,8 @@ Requires `source_branch` field. Query with `source_branch` or `not_source_branch
 Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
 filter on `namespace_visibility_level` based on permissions user has for each group.
 
-{{< alert type="note" >}}
-
+NOTE:
 Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-{{< /alert >}}
 
 ###### global
 
@@ -922,11 +914,8 @@ Filtering is applied for:
 - membership for direct membership to groups and projects or shared membership through direct access to a group
 - any feature access levels passed through `features`
 
-{{< alert type="note" >}}
-
+NOTE:
 Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-{{< /alert >}}
 
 ###### global
 
@@ -1235,11 +1224,8 @@ Create the following MRs and have them reviewed by a member of the Global Search
 
 ## Zero-downtime reindexing with multiple indices
 
-{{< alert type="note" >}}
-
+NOTE:
 This is not applicable yet as multiple indices functionality is not fully implemented.
-
-{{< /alert >}}
 
 Currently GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
 
@@ -1308,14 +1294,6 @@ is forwarded by all requests from Rails to Elasticsearch as the
 header which allows us to track any
 [tasks](https://www.elastic.co/guide/en/elasticsearch/reference/current/tasks.html)
 in the cluster back the request in GitLab.
-
-## Development tips
-
-- [Kibana](advanced_search/tips.md#kibana)
-- [Viewing index status](advanced_search/tips.md#viewing-index-status)
-- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
-- [Testing migrations](advanced_search/tips.md#testing-migrations)
-- [Index data](advanced_search/tips.md#index-data)
 
 ## Troubleshooting
 

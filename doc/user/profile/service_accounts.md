@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Service accounts
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A service account is a type of machine user that is not tied to an individual human
 user.
@@ -56,13 +53,9 @@ How you create an account differs depending on whether you are a:
 
 ### Top-level group Owners
 
-{{< history >}}
-
-- Introduced for GitLab.com in GitLab 16.3
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
-
-{{< /history >}}
+> - Introduced for GitLab.com in GitLab 16.3
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
 
 Prerequisites:
 
@@ -71,8 +64,7 @@ Prerequisites:
 
 1. [Create a service account](../../api/group_service_accounts.md#create-a-service-account-user).
 
-   This service account is associated only with your top-level group, but is not a member of any
-   specific groups or projects.
+   This service account is associated only with your top-level group.
 
 1. [List all service account users](../../api/group_service_accounts.md#list-all-service-account-users).
 
@@ -90,11 +82,8 @@ Prerequisites:
 
 ### Administrators in GitLab Self-Managed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
@@ -102,8 +91,8 @@ Prerequisites:
 
 1. [Create a service account](../../api/user_service_accounts.md#create-a-service-account-user).
 
-   This service account is associated with the entire instance, but is not a member of any
-   specific groups or projects.
+   This service account is associated with the entire instance, not a specific group
+   or project in the instance.
 
 1. [List all service account users](../../api/user_service_accounts.md#list-all-service-account-users).
 
@@ -191,11 +180,8 @@ To delete a service account, [use the service accounts API to delete the service
 
 #### Administrators in GitLab Self-Managed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 

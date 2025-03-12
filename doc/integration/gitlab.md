@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Integrate your server with GitLab.com
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Import projects from GitLab.com and login to your GitLab instance with your GitLab.com account.
 
@@ -110,12 +107,9 @@ GitLab.com generates an application ID and secret key for you to use.
        args: { "client_options": { "site": 'https://gitlab.example.com' } }
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    In GitLab 15.1 and earlier, the `site` parameter requires an `/api/v4` suffix.
    We recommend you drop this suffix after you upgrade to GitLab 15.2 or later.
-
-   {{< /alert >}}
 
 1. Change `'YOUR_APP_ID'` to the Application ID from the GitLab.com application page.
 1. Change `'YOUR_APP_SECRET'` to the secret from the GitLab.com application page.
@@ -132,13 +126,9 @@ signed in.
 
 ## Reduce access privileges on sign in
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337663) in GitLab 14.8 [with a flag](../administration/feature_flags.md) named `omniauth_login_minimal_scopes`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/351331) in GitLab 14.9.
-- [Feature flag `omniauth_login_minimal_scopes`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/83453) removed in GitLab 15.2
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337663) in GitLab 14.8 [with a flag](../administration/feature_flags.md) named `omniauth_login_minimal_scopes`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/351331) in GitLab 14.9.
+> - [Feature flag `omniauth_login_minimal_scopes`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/83453) removed in GitLab 15.2
 
 If you use a GitLab instance for authentication, you can reduce access rights when an OAuth application is used for sign in.
 

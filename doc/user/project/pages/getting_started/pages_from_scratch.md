@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Create a GitLab Pages website from scratch'
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This tutorial shows you how to create a Pages site from scratch using
 the [Jekyll](https://jekyllrb.com/) Static Site Generator (SSG). You start with
@@ -149,17 +146,9 @@ deploy-pages:
 
 ## Specify the `public` directory for artifacts
 
-{{< history >}}
-
-- Automatically appending `pages:pages.publish` path to `artifacts:paths` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) in GitLab 17.10 for Pages jobs only.
-
-{{< /history >}}
-
-Now that Jekyll has output the files to the `public` directory, the runner needs to know where
-to get them. In GitLab 17.10 and later, for Pages jobs only, the `public` directory is
-appended automatically to [`artifacts:paths`](../../../../ci/yaml/_index.md#artifactspaths)
-when the [`pages:pages.publish`](../../../../ci/yaml/_index.md#pagespagespublish) path
-is not explicitly specified:
+Now that Jekyll has output the files to the `public` directory,
+the runner needs to know where to get them. The artifacts are stored
+in the `public` directory:
 
 ```yaml
 deploy-pages:
@@ -167,7 +156,10 @@ deploy-pages:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
 ```
 
 Your `.gitlab-ci.yml` file should now look like this:
@@ -181,7 +173,10 @@ deploy-pages:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
 ```
 
 ## Deploy and view your website
@@ -226,7 +221,10 @@ deploy-pages:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
 ```
 
 Then configure the pipeline to run the job for the
@@ -245,7 +243,10 @@ deploy-pages:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
@@ -276,7 +277,10 @@ deploy-pages:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   environment: production
@@ -299,7 +303,10 @@ deploy-pages:
     - gem install bundler
     - bundle install
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   environment: production
@@ -351,7 +358,10 @@ deploy-pages:
   stage: deploy
   script:
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   environment: production
@@ -394,7 +404,10 @@ deploy-pages:
   stage: deploy
   script:
     - bundle exec jekyll build -d public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   environment: production

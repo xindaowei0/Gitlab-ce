@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Reduce package registry storage
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Without cleanup, package registries become large over time. When a large number of packages and
 their assets are added:
@@ -35,7 +32,7 @@ You can delete packages by using [the API](../../../api/packages.md#delete-a-pro
 
 To delete a package in the UI, from your group or project:
 
-1. Go to **Deploy > Package registry**.
+1. Go to **Deploy > Package Registry**.
 1. Find the name of the package you want to delete.
 1. Select **Delete**.
 
@@ -52,7 +49,7 @@ You can delete packages by using [the API](../../../api/packages.md#delete-a-pac
 
 To delete package assets in the UI, from your group or project:
 
-1. Go to **Deploy > Package registry**.
+1. Go to **Deploy > Package Registry**.
 1. Find the name of the package you want to delete.
 1. Select the package to view additional details.
 1. Find the name of the assets you would like to delete.
@@ -62,11 +59,7 @@ The package assets are permanently deleted.
 
 ## Cleanup policy
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346153) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346153) in GitLab 15.2.
 
 Depending on the number of packages to remove, the process of manually deleting the packages can take a long time to finish.
 A cleanup policy defines a set of rules that, applied to a project, defines which package assets you can automatically delete.
@@ -79,11 +72,8 @@ By default, the packages cleanup policy is disabled. To enable it:
 1. Expand **Package registry**.
 1. Under **Manage storage used by package assets**, set the rules appropriately.
 
-{{< alert type="note" >}}
-
+NOTE:
 To access these project settings, you must be at least a maintainer on the related project.
-
-{{< /alert >}}
 
 ### Available rules
 

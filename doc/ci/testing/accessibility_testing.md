@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Accessibility testing
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If your application offers a web interface, you can use
 [GitLab CI/CD](../_index.md) to determine the accessibility
@@ -64,11 +61,8 @@ The `a11y` job in your CI/CD pipeline generates these files:
 
 You can [view job artifacts in your browser](../jobs/job_artifacts.md#download-job-artifacts).
 
-{{< alert type="note" >}}
-
+NOTE:
 The job definition provided by the template does not support Kubernetes.
-
-{{< /alert >}}
 
 You cannot pass configurations into Pa11y via CI configuration.
 To change the configuration, edit a copy of the template in your CI file.

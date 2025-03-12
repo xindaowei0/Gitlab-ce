@@ -355,20 +355,12 @@
   }
 
   &:not(:last-child) {
-    @apply gl-border-b gl-border-b-section;
+    border-bottom: 1px solid var(--gl-border-color-default);
   }
 }
 
-.diff-file-row {
-  transition: color 0.2s ease-in-out;
-}
-
 .diff-file-row.is-active {
-  @apply gl-bg-strong;
-}
-
-.diff-file-row.is-loading {
-  @apply gl-text-disabled;
+  background-color: var(--gray-50, $gray-50);
 }
 
 .mr-info-list {
@@ -970,7 +962,7 @@
   }
 
   .note-discussion {
-    @apply gl-border-b #{!important};
+    border-bottom: 1px solid var(--gray-100, $gray-100) !important;
   }
 
   .discussion-collapsible {

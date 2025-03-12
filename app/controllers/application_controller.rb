@@ -68,6 +68,10 @@ class ApplicationController < BaseActionController
     :git_import_enabled?, :gitlab_project_import_enabled?,
     :manifest_import_enabled?, :masked_page_url
 
+  def self.endpoint_id_for_action(action_name)
+    "#{name}##{action_name}"
+  end
+
   rescue_from Encoding::CompatibilityError do |exception|
     log_exception(exception)
     render "errors/encoding", layout: "errors", status: :internal_server_error
@@ -546,12 +550,12 @@ class ApplicationController < BaseActionController
   def set_current_organization
     return if ::Current.organization_assigned
 
-    ::Current.organization = Gitlab::Current::Organization.new(
-      params: params.permit(
-        :controller, :namespace_id, :group_id, :id, :organization_path
-      ),
-      user: current_user
+    ::Current.organization = Gitlab::Current::Organization.from_request(
+      request, fallback_default: true
     ).organization
+
+    # preserve organization in session
+    session[:organization_id] = ::Current.organization.id
   end
 end
 

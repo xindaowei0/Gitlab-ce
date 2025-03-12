@@ -2,24 +2,17 @@
 stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure your GitLab workspaces to manage your GitLab development environments.
+description: "Configure your GitLab workspaces to manage your GitLab development environments."
 title: Configure workspaces
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
 
 You can use [workspaces](_index.md) to create and manage isolated development environments for your GitLab projects.
 Each workspace includes its own set of dependencies, libraries, and tools,
@@ -48,21 +41,11 @@ To set up infrastructure for workspaces:
 
 ## Create a workspace
 
-{{< history >}}
-
-- Support for private projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124273) in GitLab 16.4.
-- **Git reference** and **Devfile location** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) in GitLab 16.10.
-- **Time before automatic termination** [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) to **Workspace automatically terminates after** in GitLab 16.10.
-- **Variables** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463514) in GitLab 17.1.
-- **Workspace automatically terminates after** [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166065) in GitLab 17.6.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
-Create a workspace only from trusted projects.
-
-{{< /alert >}}
+> - Support for private projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124273) in GitLab 16.4.
+> - **Git reference** and **Devfile location** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) in GitLab 16.10.
+> - **Time before automatic termination** [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) to **Workspace automatically terminates after** in GitLab 16.10.
+> - **Variables** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463514) in GitLab 17.1.
+> - **Workspace automatically terminates after** [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166065) in GitLab 17.6.
 
 Prerequisites:
 
@@ -91,11 +74,7 @@ You also have access to the terminal and can install any necessary dependencies.
 
 ## Configure support for private container registries
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14664) in GitLab 17.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14664) in GitLab 17.6.
 
 To use images from private container registries:
 
@@ -106,78 +85,62 @@ For more information, see [`image_pull_secrets`](settings.md#image_pull_secrets)
 
 ## Configure sudo access for a workspace
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
+Prerequisites:
 
-{{< /history >}}
+- Ensure the container images used in the devfile support [arbitrary user IDs](_index.md#arbitrary-user-ids).
+  Sudo access for a workspace does not mean that the container image used
+  in a [devfile](_index.md#devfile) can run with a user ID of `0`.
 
-Development environments often require sudo permissions to install, configure, and use dependencies
-during runtime. You can configure sudo access for a workspace with:
+A development environment often requires sudo permissions to
+install, configure, and use dependencies during runtime.
+You can configure secure sudo access for a workspace with:
 
 - [Sysbox](#with-sysbox)
 - [Kata Containers](#with-kata-containers)
 - [User namespaces](#with-user-namespaces)
-
-Prerequisites:
-
-- Your container images must support [arbitrary user IDs](_index.md#arbitrary-user-ids).
-  Even with sudo access configured, container images used in a [devfile](_index.md#devfile)
-  cannot run with a user ID of `0`.
 
 ### With Sysbox
 
 [Sysbox](https://github.com/nestybox/sysbox) is a container runtime that improves container isolation
 and enables containers to run the same workloads as virtual machines.
 
-To configure sudo access with Sysbox:
+To configure sudo access for a workspace with Sysbox:
 
-1. In your Kubernetes cluster, [install Sysbox](https://github.com/nestybox/sysbox#installation).
-1. Configure the GitLab agent for workspaces:
-
-   - Set the default runtime class. In [`default_runtime_class`](settings.md#default_runtime_class),
-     enter the runtime class for Sysbox. For example, `sysbox-runc`.
-   - Enable privilege escalation.
-     Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
-   - Configure the annotations required by Sysbox. Set [`annotations`](settings.md#annotations) to
-     `{"io.kubernetes.cri-o.userns-mode": "auto:size=65536"}`.
+1. In the Kubernetes cluster, [install Sysbox](https://github.com/nestybox/sysbox#installation).
+1. In the GitLab agent for workspaces:
+   - Set [`default_runtime_class`](settings.md#default_runtime_class) to the runtime class
+     of Sysbox (for example, `sysbox-runc`).
+   - Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
 
 ### With Kata Containers
 
-[Kata Containers](https://github.com/kata-containers/kata-containers) is a standard implementation
-of lightweight virtual machines that perform like containers but provide the workload isolation and
-security of virtual machines.
+[Kata Containers](https://github.com/kata-containers/kata-containers) is a standard implementation of lightweight
+virtual machines that perform like containers but provide the workload isolation and security of virtual machines.
 
-To configure sudo access with Kata Containers:
+To configure sudo access for a workspace with Kata Containers:
 
-1. In your Kubernetes cluster, [install Kata Containers](https://github.com/kata-containers/kata-containers/tree/main/docs/install).
-1. Configure the GitLab agent for workspaces:
-
-   - Set the default runtime class. In [`default_runtime_class`](settings.md#default_runtime_class),
-     enter the runtime class for Kata Containers. For example, `kata-qemu`.
-   - Enable privilege escalation.
-     Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
+1. In the Kubernetes cluster, [install Kata Containers](https://github.com/kata-containers/kata-containers/tree/main/docs/install).
+1. In the GitLab agent for workspaces:
+   - Set [`default_runtime_class`](settings.md#default_runtime_class) to one of the runtime classes
+     of Kata Containers (for example, `kata-qemu`).
+   - Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
 
 ### With user namespaces
 
-[User namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/) isolate
-container users from host users.
+[User namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/) isolate the user
+running inside the container from the user on the host.
 
-To configure sudo access with user namespaces:
+To configure sudo access for a workspace with user namespaces:
 
-1. In your Kubernetes cluster, [configure user namespaces](https://kubernetes.io/blog/2024/04/22/userns-beta/).
-1. Configure the GitLab agent for workspaces:
-
-   - Set [`use_kubernetes_user_namespaces`](settings.md#use_kubernetes_user_namespaces) to `true`.
-   - Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
+1. In the Kubernetes cluster, [configure user namespaces](https://kubernetes.io/blog/2024/04/22/userns-beta/).
+1. In the GitLab agent for workspaces, set [`use_kubernetes_user_namespaces`](settings.md#use_kubernetes_user_namespaces)
+   and [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
 
 ## Build and run containers in a workspace
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
 
 Development environments often require building and running containers to manage and use dependencies
 during runtime.
@@ -185,11 +148,7 @@ To build and run containers in a workspace, see [configure sudo access for a wor
 
 ## Connect to a workspace with SSH
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10478) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10478) in GitLab 16.3.
 
 Prerequisites:
 

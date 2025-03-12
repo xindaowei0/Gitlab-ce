@@ -40,17 +40,6 @@ module Types
         description: 'ID of the pipeline creation request.'
     end
 
-    field :ci_pipeline_creation_inputs, [Types::Ci::Inputs::InputSpecType],
-      authorize: :create_pipeline,
-      null: true,
-      calls_gitaly: true,
-      experiment: { milestone: '17.10' },
-      description: 'Inputs to create a pipeline.' do
-      argument :ref, GraphQL::Types::String,
-        required: true,
-        description: 'Ref where to create the pipeline.'
-    end
-
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -587,7 +576,7 @@ module Types
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
       description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
+      resolver: Resolvers::Ci::ProjectPipelineAnalyticsResolver
 
     field :ci_template, Types::Ci::TemplateType,
       null: true,
@@ -679,11 +668,6 @@ module Types
       authorize: :read_code,
       resolver: Resolvers::Projects::ForkDetailsResolver,
       description: 'Details of the fork project compared to its upstream project.'
-
-    field :forked_from, Types::ProjectType,
-      null: true,
-      description: 'Project this project was forked from.',
-      method: :forked_from_project
 
     field :branch_rules, Types::Projects::BranchRuleType.connection_type,
       null: true,
@@ -805,6 +789,10 @@ module Types
       connection: true,
       description: "List of the project's Pages Deployments."
 
+    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
+      null: true, description: 'Allowed custom statuses for the project.',
+      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
+
     field :pages_force_https, GraphQL::Types::Boolean,
       null: false,
       description: "Project's Pages site redirects unsecured connections to HTTPS."
@@ -924,17 +912,6 @@ module Types
 
     def container_repositories_count
       project.container_repositories.size
-    end
-
-    def ci_pipeline_creation_inputs(ref:)
-      response = ::Ci::PipelineCreation::FindPipelineInputsService.new(
-        current_user: context[:current_user],
-        project: object,
-        ref: ref).execute
-
-      raise Gitlab::Graphql::Errors::ArgumentError, response.message if response.error?
-
-      response.payload[:inputs].all_inputs
     end
 
     def ci_config_variables(ref:)

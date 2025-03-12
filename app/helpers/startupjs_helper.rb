@@ -10,7 +10,8 @@ module StartupjsHelper
       'X-CSRF-Token' => form_authenticity_token,
       'x-gitlab-feature-category' => ::Gitlab::ApplicationContext.current_context_attribute(
         :feature_category
-      ).presence || ''
+      ).presence || '',
+      'X-GitLab-Organization-ID' => ::Current.organization.id
     }
   end
 

@@ -5,24 +5,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Deploy tokens
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+You can use a deploy token to enable authentication of deployment tasks, independent of a user
+account. In most cases you use a deploy token from an external host, like a build server or CI/CD
+server.
 
-{{< /details >}}
+With a deploy token, automated tasks can:
 
-Deploy tokens provide secure access to GitLab resources without tying permissions to individual user accounts. Use them with Git operations, container registries, and package registries, giving your deployment 
-automation access to exactly what it needs.
-
-With deploy tokens, you have:
-
-- More secure deployments by removing personal credentials from automation systems
-- Fine-grained access control with specific permissions for each token
-- Simplified CI/CD pipelines with built-in authentication variables
-- Reliable deployment processes that won't break when team members change
-- Better audit trails by tracking deployments through dedicated token identities
-- Seamless integration with external build systems and deployment tools
+- Clone Git repositories.
+- Pull from and push to a GitLab container registry.
+- Pull from and push to a GitLab package registry.
 
 A deploy token is a pair of values:
 
@@ -46,12 +41,9 @@ You can create deploy tokens at either the project or group level:
 By default, a deploy token does not expire. You can optionally set an expiry date when you create
 it. Expiry occurs at midnight UTC on that date.
 
-{{< alert type="warning" >}}
-
+WARNING:
 You cannot use new or existing deploy tokens for Git operations and package registry operations if
 [external authorization](../../../administration/settings/external_authorization.md) is enabled.
-
-{{< /alert >}}
 
 ## Scope
 
@@ -67,12 +59,8 @@ A deploy token's scope determines the actions it can perform.
 
 ## GitLab deploy token
 
-{{< history >}}
-
-- Support for `gitlab-deploy-token` at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214014) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_variable_for_group_gitlab_deploy_token`. Enabled by default.
-- [Feature flag `ci_variable_for_group_gitlab_deploy_token`](https://gitlab.com/gitlab-org/gitlab/-/issues/363621) removed in GitLab 15.4.
-
-{{< /history >}}
+> - Support for `gitlab-deploy-token` at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214014) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_variable_for_group_gitlab_deploy_token`. Enabled by default.
+> - [Feature flag `ci_variable_for_group_gitlab_deploy_token`](https://gitlab.com/gitlab-org/gitlab/-/issues/363621) removed in GitLab 15.4.
 
 A GitLab deploy token is a special type of deploy token. If you create a deploy token named
 `gitlab-deploy-token`, the deploy token is automatically exposed to project CI/CD jobs as variables:
@@ -86,14 +74,11 @@ For example, to use a GitLab token to sign in to your GitLab container registry:
 echo "$CI_DEPLOY_PASSWORD" | docker login $CI_REGISTRY -u $CI_DEPLOY_USER --password-stdin
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 In GitLab 15.0 and earlier, the special handling for the `gitlab-deploy-token` deploy token does not
 work for group deploy tokens. To make a group deploy token available for CI/CD jobs, set the
 `CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD` CI/CD variables in **Settings > CI/CD > Variables** to the
 name and token of the group deploy token.
-
-{{< /alert >}}
 
 When `gitlab-deploy-token` is defined in a group, the `CI_DEPLOY_USER` and `CI_DEPLOY_PASSWORD`
 CI/CD variables are available only to immediate child projects of the group.

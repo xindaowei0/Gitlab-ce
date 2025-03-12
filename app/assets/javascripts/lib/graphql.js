@@ -157,6 +157,9 @@ function createApolloClient(resolvers = {}, config = {}) {
   if (gon.version) {
     httpHeaders['x-gitlab-version'] = gon.version;
   }
+  if (gon.current_organization) {
+    httpHeaders['x-gitlab-organization_id'] = gon.current_organization.id;
+  }
 
   const httpOptions = {
     uri,

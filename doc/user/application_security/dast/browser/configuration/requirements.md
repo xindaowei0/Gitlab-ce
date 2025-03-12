@@ -1,8 +1,8 @@
 ---
-type: reference, howto
 stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+type: reference, howto
 title: Requirements
 ---
 
@@ -18,14 +18,6 @@ title: Requirements
     - deploy
     - dast
   ```
-
-- A network connection between the runner and your target application.
-
-  How you connect depends on your DAST configuration:
-  - If `DAST_TARGET_URL` and `DAST_AUTH_URL` specify port numbers, use those ports.
-  - If ports are not specified, use the standard port numbers for HTTP and HTTPS.
-
-  You might need to open both an HTTP and HTTPS port. For example, if the target URL uses HTTP, but the application links to resources using HTTPS. Always test your connection when you configure a scan.
 
 ## Recommendations
 

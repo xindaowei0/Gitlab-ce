@@ -5,17 +5,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Searching in GitLab
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Find what you need in a growing codebase or expanding organization.
-Save time by looking up specific code, issues, merge requests, and other content across your projects.
-Choose from three types of search to match your needs: **basic search**,
-[**advanced search**](advanced_search.md), and [**exact code search**](exact_code_search.md).
+GitLab has three types of search: **basic search**, [**advanced search**](advanced_search.md),
+and [**exact code search**](exact_code_search.md).
 
 For code search, GitLab uses these types in this order:
 
@@ -27,11 +22,7 @@ For code search, GitLab uses these types in this order:
 
 ## Specify a search type
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161999) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161999) in GitLab 17.4.
 
 To specify a search type, set the `search_type` URL parameter as follows:
 
@@ -44,11 +35,8 @@ For more information, see [issue 477333](https://gitlab.com/gitlab-org/gitlab/-/
 
 ## Restrict search access
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
@@ -68,18 +56,11 @@ enable the `ops` feature flag `block_anonymous_global_searches`.
 
 ## Disable global search scopes
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179688) in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179688) in GitLab 17.9.
 
 Prerequisites:
 
@@ -99,12 +80,8 @@ To disable one or more global search scopes:
 
 ## Global search validation
 
-{{< history >}}
-
-- Support for partial matches in issue search [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/71913) in GitLab 14.9 [with a flag](../../administration/feature_flags.md) named `issues_full_text_search`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124703) in GitLab 16.2. Feature flag `issues_full_text_search` removed.
-
-{{< /history >}}
+> - Support for partial matches in issue search [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/71913) in GitLab 14.9 [with a flag](../../administration/feature_flags.md) named `issues_full_text_search`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124703) in GitLab 16.2. Feature flag `issues_full_text_search` removed.
 
 Global search ignores and logs as abusive any search that includes:
 
@@ -126,23 +103,10 @@ However, the query matches all possible variations of the string (for example, `
 
 ## Autocomplete suggestions
 
-{{< history >}}
-
-- Showing only users from authorized projects and groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442091) in GitLab 17.10 [with flags](../../administration/feature_flags.md) named `users_search_scoped_to_authorized_namespaces_advanced_search` and `users_search_scoped_to_authorized_namespaces_basic_search`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by feature flags.
-For more information, see the history.
-
-{{< /alert >}}
-
 As you type in the search box, autocomplete suggestions are displayed for:
 
 - [Projects](#search-for-a-project-by-full-path) and groups
-- Users from authorized projects and groups
+- Users
 - Help pages
 - Project features (for example, milestones)
 - Settings (for example, user settings)
@@ -172,12 +136,8 @@ The results are displayed. To filter the results, on the left sidebar, select a 
 
 ## Search for a project by full path
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108906) in GitLab 15.9 [with a flag](../../administration/feature_flags.md) named `full_path_project_search`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114932) in GitLab 15.11. Feature flag `full_path_project_search` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108906) in GitLab 15.9 [with a flag](../../administration/feature_flags.md) named `full_path_project_search`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114932) in GitLab 15.11. Feature flag `full_path_project_search` removed.
 
 You can search for a project by entering its full path (including the namespace it belongs to) in the search box.
 As you type the project path, [autocomplete suggestions](#autocomplete-suggestions) are displayed.
@@ -189,12 +149,8 @@ For example:
 
 ## Include archived projects in search results
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121981) in GitLab 16.1 [with a flag](../../administration/feature_flags.md) named `search_projects_hide_archived` for project search. Disabled by default.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/10957) in GitLab 16.6 for all search scopes.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121981) in GitLab 16.1 [with a flag](../../administration/feature_flags.md) named `search_projects_hide_archived` for project search. Disabled by default.
+> - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/10957) in GitLab 16.6 for all search scopes.
 
 By default, archived projects are excluded from search results.
 To include archived projects in search results:
@@ -215,11 +171,7 @@ To search for code in all GitLab, ask your administrator to enable [advanced sea
 
 ### View Git blame from code search
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327052) in GitLab 14.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327052) in GitLab 14.7.
 
 After you find search results, you can view who made the last change to the line
 where the results were found.
@@ -229,11 +181,7 @@ where the results were found.
 
 ### Filter code search results by language
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/342651) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/342651) in GitLab 15.10.
 
 To filter code search results by one or more languages:
 

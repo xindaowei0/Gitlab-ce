@@ -2,31 +2,21 @@
 stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use the Web IDE to edit multiple files in the GitLab UI, stage commits, and create merge requests.
+description: "Use the Web IDE to edit multiple files in the GitLab UI, stage commits, and create merge requests."
 title: Web IDE
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95169) in GitLab 15.7 [with a flag](../../../administration/feature_flags.md) named `vscode_web_ide`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/371084) in GitLab 15.7.
+> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115741) in GitLab 15.11.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95169) in GitLab 15.7 [with a flag](../../../administration/feature_flags.md) named `vscode_web_ide`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/371084) in GitLab 15.7.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115741) in GitLab 15.11.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
-
-{{< /alert >}}
 
 The Web IDE is an advanced editor with commit staging.
 You can use the Web IDE to make changes to multiple files directly from the GitLab UI.
@@ -61,7 +51,7 @@ To open the Web IDE from a merge request:
 The Web IDE opens new and modified files in separate tabs and displays changes side by side.
 To reduce load time, only 10 files with the most lines changed open automatically.
 
-The left **Explorer** sidebar adds a merge request icon ({{< icon name="merge-request" >}}) next to new or modified files.
+The left **Explorer** sidebar adds a merge request icon (**{merge-request}**) next to new or modified files.
 To view changes to a file, right-click the file and select **Compare with merge request base**.
 
 ## Open a file
@@ -112,7 +102,7 @@ To upload a file in the Web IDE:
    To create a new directory:
 
    - On the left **Explorer** sidebar, in the upper right,
-     select **New Folder** ({{< icon name="folder-new" >}}).
+     select **New Folder** (**{folder-new}**).
 
 1. Right-click the directory and select **Upload**.
 1. Select the file you want to upload.
@@ -191,15 +181,6 @@ In the keyboard shortcuts editor, you can search for:
 Keybindings are based on your keyboard layout.
 If you change your keyboard layout, existing keybindings are updated automatically.
 
-### Use Vim keybindings
-
-Use Vim keybindings to navigate and edit text using keyboard shortcuts from the Vim text editor.
-With the [Extensions Marketplace](#extension-marketplace), you can add Vim keybindings to
-the Web IDE.
-
-To enable Vim keybindings, install the [Vim](https://open-vsx.org/extension/vscodevim/vim)
-extension. For more information, see [install an extension](#install-an-extension).
-
 ## Change the color theme
 
 You can choose between different color themes for the Web IDE.
@@ -237,31 +218,22 @@ You cannot sync user profiles or go back to an earlier version of synced setting
 When you perform actions in the Web IDE, notifications appear in the lower right.
 To view any notification you might have missed:
 
-1. On the bottom status bar, on the right, select the bell icon ({{< icon name="notifications" >}}) for a list of notifications.
+1. On the bottom status bar, on the right, select the bell icon (**{notifications}**) for a list of notifications.
 1. Select the notification you want to view.
 
 ## Extension marketplace
 
-{{< details >}}
+DETAILS:
+**Offering:** GitLab.com
 
-- Offering: GitLab.com
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../../policy/development_stages_support.md#beta) in GitLab 17.0 [with flags](../../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
+> - Feature flag `web_ide_oauth` [enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163181) in GitLab 17.4.
+> - Feature flag `web_ide_extensions_marketplace` [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.4.
+> - Feature flag `web_ide_oauth` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167464) in GitLab 17.5.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../../policy/development_stages_support.md#beta) in GitLab 17.0 [with flags](../../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
-- Feature flags `web_ide_oauth` [enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163181) on GitLab.com, GitLab Self-Managed, and GitLab Dedicated, and `web_ide_extensions_marketplace` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) on GitLab.com in GitLab 17.4.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167464) in GitLab 17.5. Feature flag `web_ide_oauth` removed.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -295,28 +267,6 @@ To uninstall an extension in the Web IDE:
 1. From the list of installed extensions, select the extension you want to uninstall.
 1. Select **Uninstall**.
 
-### Extension setup
-
-Web IDE extensions may require additional configuration to work with your projects.
-
-#### YAML language support extension
-
-To validate YAML files that match specified patterns, use
-the Red Hat [YAML](https://open-vsx.org/extension/redhat/vscode-yaml) extension.
-
-1. [Install the YAML extension](#install-an-extension).
-1. Configure your schema:
-
-   1. On the top menu bar, select **File > Preferences > Settings**, or press
-   <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> and enter `Preferences: Open Settings (JSON)`.
-   1. In the `settings.json` file, add your schema configuration. For local schema paths, add the following prefix: `gitlab-web-ide://~/`. For example:
-
-      ```json
-      "yaml.schemas": {
-         "gitlab-web-ide://~/<path-to-local-schema>.json": ["*.yaml", "*.yml"]
-      }
-      ```
-
 ## Related topics
 
 - [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-the-web-ide)
@@ -340,11 +290,8 @@ For more information, see [VS Code issue 80170](https://github.com/microsoft/vsc
 
 ### Update the OAuth callback URL
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
@@ -367,32 +314,10 @@ To update the OAuth callback URL:
 1. Enter the OAuth callback URL.
    You can enter multiple URLs separated by newlines.
 
-### Access token lifetime cannot be less than 5 minutes
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-You might encounter an error message stating that the access token lifetime cannot be less
-than 5 minutes.
-
-This error occurs when your GitLab instance is configured with an access token expiry time of
-less than 5 minutes. The Web IDE requires access tokens with a minimum lifetime of
-5 minutes to function properly.
-
-To resolve this issue, increase the access token lifetime to at least 5 minutes in your
-instance configuration. For more information about configuring access token expiration,
-see [access token expiration](../../../integration/oauth_provider.md#access-token-expiration).
-
 ### Workhorse dependency
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 On GitLab Self-Managed, [Workhorse](../../../development/workhorse/_index.md) must be installed
 and running in front of the GitLab Rails server.

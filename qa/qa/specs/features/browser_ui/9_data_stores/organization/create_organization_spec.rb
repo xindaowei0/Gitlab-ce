@@ -4,7 +4,7 @@ module QA
   RSpec.describe 'Data Stores',
     :skip_live_env,
     :requires_admin,
-    product_group: :organizations,
+    product_group: :tenant_scale,
     feature_flag: {
       name: 'ui_for_organizations',
       scope: :global

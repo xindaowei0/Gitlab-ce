@@ -35,6 +35,12 @@ module RoutableActions
     action = :"read_#{routable.class.to_s.underscore}"
     return false unless can?(current_user, action, routable)
 
+    # TODO: validate the organization of the object
+    case routable
+    when Group, Namespace, Project
+      return false unless routable.organization_id == ::Current.organization&.id
+    end
+
     if extra_authorization_proc
       extra_authorization_proc.call(routable)
     else

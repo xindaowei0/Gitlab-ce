@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Migrating from Bamboo
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This migration guide looks at how you can migrate from Atlassian Bamboo to GitLab CI/CD.
 The focus is on [Bamboo Specs YAML](https://docs.atlassian.com/bamboo-specs-docs/8.1.12/specs.html?yaml)
@@ -521,15 +518,15 @@ For example, in a Bamboo build plan:
 ```yaml
 version: 2
 # ...
-Build:
-  # ...
   artifacts:
-    - name: Test Reports
+    -
+      name: Test Reports
       location: target/reports
       pattern: '*.xml'
       required: false
       shared: false
-    - name: Special Reports
+    -
+      name: Special Reports
       location: target/reports
       pattern: 'special/*.xml'
       shared: true
@@ -543,7 +540,8 @@ for example:
 ```yaml
 Test app:
   artifact-subscriptions:
-    - artifact: Test Reports
+    -
+      artifact: Test Reports
       destination: deploy
 ```
 
@@ -552,8 +550,6 @@ Test app:
 ```yaml
 version: 2
 # ...
-Build:
-  # ...
   tasks:
     - artifact-download:
         source-plan: PROJECTKEY-PLANKEY

@@ -10,12 +10,9 @@ and pulling packages, request forwarding, managing duplicates, and authenticatio
 
 ## Publishing packages
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Packages can be published to your project, group, or instance.
 
@@ -38,12 +35,9 @@ Packages can be published to your project, group, or instance.
 
 ## Pulling packages
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Packages can be pulled from your project, group, or instance.
 
@@ -66,41 +60,28 @@ Packages can be pulled from your project, group, or instance.
 
 ## Forwarding requests
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+Requests for packages not found in your GitLab project are forwarded to the public registry. For example, Maven Central, npmjs, or PyPI.
 
-{{< /details >}}
-
-When a package is not found in your project's package registry, GitLab can forward the request to the corresponding public registry. For example, Maven Central, npmjs, or PyPI.
-
-The default forwarding behavior varies by package type and can introduce a [dependency confusion vulnerability](https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610).
-
-To reduce the associated security risks:
-
-- Verify the package is not being actively used.
-- Disable request forwarding:
-  - Instance administrators can disable forwarding in the [**Continuous Integration** section](../../../administration/settings/continuous_integration.md#package-registry-configuration) of the **Admin** area.
-  - Group owners can disable forwarding in the **Packages and Registries** section of the group settings.
-- Implement a version control tool, like Git, to track changes to packages.
-
-| Package type                                           | Supports request forwarding | Security considerations |
-|--------------------------------------------------------|-----------------------------|------------------------|
-| [Maven (with `mvn`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) | Requires explicit opt-in for security. |
-| [Maven (with `gradle`)](../maven_repository/_index.md) | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) | Requires explicit opt-in for security. |
-| [Maven (with `sbt`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) | Requires explicit opt-in for security. |
-| [npm](../npm_registry/_index.md)                       | [Yes](../../../administration/settings/continuous_integration.md#npm-forwarding) | Consider disabling for private packages. |
-| [NuGet](../nuget_repository/_index.md)                 | N                           | N |
-| [PyPI](../pypi_repository/_index.md)                   | [Yes](../../../administration/settings/continuous_integration.md#pypi-forwarding) | Consider disabling for private packages. |
-| [Generic packages](../generic_packages/_index.md)      | N                           | N |
-| [Terraform](../terraform_module_registry/_index.md)    | N                           | N |
-| [Composer](../composer_repository/_index.md)           | N                           | N |
-| [Conan](../conan_repository/_index.md)                 | N                           | N |
-| [Helm](../helm_repository/_index.md)                   | N                           | N |
-| [Debian](../debian_repository/_index.md)               | N                           | N |
-| [Go](../go_proxy/_index.md)                            | N                           | N |
-| [Ruby gems](../rubygems_registry/_index.md)            | N                           | N |
+| Package type                                           | Supports request forwarding |
+|--------------------------------------------------------|-----------------------------|
+| [Maven (with `mvn`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) |
+| [Maven (with `gradle`)](../maven_repository/_index.md) | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) |
+| [Maven (with `sbt`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) |
+| [npm](../npm_registry/_index.md)                       | [Yes](../../../administration/settings/continuous_integration.md#npm-forwarding) |
+| [NuGet](../nuget_repository/_index.md)                 | N                           |
+| [PyPI](../pypi_repository/_index.md)                   | [Yes](../../../administration/settings/continuous_integration.md#pypi-forwarding) |
+| [Generic packages](../generic_packages/_index.md)      | N                           |
+| [Terraform](../terraform_module_registry/_index.md)    | N                           |
+| [Composer](../composer_repository/_index.md)           | N                           |
+| [Conan](../conan_repository/_index.md)                 | N                           |
+| [Helm](../helm_repository/_index.md)                   | N                           |
+| [Debian](../debian_repository/_index.md)               | N                           |
+| [Go](../go_proxy/_index.md)                            | N                           |
+| [Ruby gems](../rubygems_registry/_index.md)            | N                           |
 
 ## Deleting packages
 
@@ -142,12 +123,9 @@ You can use GitLab pipelines to import packages from other repositories, such as
 
 ## Allow or prevent duplicates
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 By default, the GitLab package registry either allows or prevents duplicates based on the default of that specific package manager format.
 
@@ -170,12 +148,9 @@ By default, the GitLab package registry either allows or prevents duplicates bas
 
 ## Authentication tokens
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 GitLab tokens are used to authenticate with the GitLab package registry.
 
@@ -200,12 +175,9 @@ The following tokens are supported:
 
 ## Authentication protocols
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The following authentication protocols are supported:
 
@@ -230,12 +202,9 @@ The following authentication protocols are supported:
 
 ## Supported hash types
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Hash values are used to ensure you are using the correct package. You can view these values in the user interface or with the [API](../../../api/packages.md).
 

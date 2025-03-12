@@ -5,21 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Transfer projects
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ## Transfer a project to another namespace
 
-{{< history >}}
-
-- Support for transferring projects with container images within the same top-level namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) on GitLab.com in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `transfer_project_with_tags`. Disabled by default.
-- Support for transferring projects with container images within the same top-level namespace [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) in GitLab 17.7. Feature flag removed.
-
-{{< /history >}}
+> - Support for transferring projects with container images within the same top-level namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) on GitLab.com in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `transfer_project_with_tags`. Disabled by default.
+> - Support for transferring projects with container images within the same top-level namespace [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) in GitLab 17.7. Feature flag removed.
 
 Transfer a project to move it to a different group.
 A project transfer includes:
@@ -33,23 +26,17 @@ A project transfer includes:
   - Direct members
   - Membership invitations
 
-   {{< alert type="note" >}}
-   
-   Members with [inherited membership](../members/_index.md#membership-types) 
-   in the project lose access unless they are also members of the target group.
-   The project inherits new member permissions from the group you transfer it to.
-
-   {{< /alert >}}
+   NOTE:
+   Members who inherited their access from the original group lose access
+   unless they are also members of the target group. The project inherits
+   new member permissions from the group you transfer it to.
 
 The project's [path also changes](../repository/_index.md#repository-path-changes), so make sure to update the URLs to the project components where necessary.
 
 New project-level labels are created for issues and merge requests if matching group labels don't already exist in the target namespace.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Errors during the transfer process may lead to data loss of the project's components or dependencies of end users.
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -79,12 +66,9 @@ To transfer a project:
 
 You are redirected to the project's new page and GitLab applies a redirect. For more information about repository redirects, see [What happens when a repository path changes](../repository/_index.md#repository-path-changes).
 
-{{< alert type="note" >}}
-
+NOTE:
 If you are an administrator, you can also use the [administration interface](../../../administration/admin_area.md#administering-projects)
 to move any project to any namespace.
-
-{{< /alert >}}
 
 ## Transferring a GitLab.com project to a different subscription tier
 
