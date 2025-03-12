@@ -8,7 +8,8 @@ RSpec.describe Ci::PipelineCreation::Inputs, feature_category: :pipeline_composi
   describe '.parse_params' do
     let(:params) do
       {
-        'string_param' => 'regular-string',
+        'malicious_string_param' => '<div>regular-string</div>',
+        'regular_string_param' => 'regular-string',
         json_array: '[1, 2, 3]',
         'json_object' => '{"key": "value"}',
         'json_boolean' => 'true',
@@ -21,7 +22,8 @@ RSpec.describe Ci::PipelineCreation::Inputs, feature_category: :pipeline_composi
 
     it 'transforms values' do
       expect(parse_params).to include(
-        string_param: 'regular-string',
+        malicious_string_param: 'regular-string',
+        regular_string_param: 'regular-string',
         json_array: [1, 2, 3],
         json_object: { key: 'value' },
         json_boolean: true,

@@ -3,19 +3,28 @@
 module Ci
   module PipelineCreation
     module Inputs
+      extend ActionView::Helpers::SanitizeHelper
+
       def self.parse_params(params)
         return params unless params.is_a?(Hash)
 
-        params.to_hash.transform_values do |value| # `to_hash` to avoid `ActiveSupport::HashWithIndifferentAccess`
+        params.transform_values do |value|
           next value unless value.is_a?(String)
+
+          value = sanitize_value(value)
 
           begin
             Gitlab::Json.parse(value) # convert to number, boolean, array
           rescue JSON::ParserError
-            value # we treat the value as-is as it's likely a string like 'blue-green'.
+            value # we treat the value as-is as it's likely a string
           end
-        end.deep_symbolize_keys # `deep_symbolize_keys` because Interpolator requires
+        end.deep_symbolize_keys # interpolator requires keys to be symbols
       end
+
+      def self.sanitize_value(value)
+        ActionView::Base.full_sanitizer.sanitize(value)
+      end
+      private_class_method :sanitize_value
     end
   end
 end
