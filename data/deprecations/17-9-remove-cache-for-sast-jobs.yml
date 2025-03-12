@@ -13,7 +13,7 @@
   body: |  # (required) Don't change this line.
     In GitLab 18.0, we will update SAST and IaC Scanning to explicitly [disable the use of the CI/CD job cache](https://docs.gitlab.com/ci/caching/#disable-cache-for-specific-jobs) by default.
 
-    This change affects the CI/CD templates for:
+    This test change affects the CI/CD templates for:
 
     - SAST: `SAST.gitlab-ci.yml`.
     - IaC Scanning: `SAST-IaC.gitlab-ci.yml`.
