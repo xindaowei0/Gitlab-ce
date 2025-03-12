@@ -10,6 +10,8 @@ class UserPreference < ApplicationRecord
   belongs_to :user
   belongs_to :home_organization, class_name: "Organizations::Organization", optional: true
 
+  ignore_column :setup_for_company, remove_after: '2025-03-16', remove_with: '17.11'
+
   scope :with_user, -> { joins(:user) }
   scope :gitpod_enabled, -> { where(gitpod_enabled: true) }
 
