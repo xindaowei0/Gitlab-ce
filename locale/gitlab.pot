@@ -16881,6 +16881,9 @@ msgstr ""
 msgid "Copy file path"
 msgstr ""
 
+msgid "Copy file permalink"
+msgstr ""
+
 msgid "Copy image URL"
 msgstr ""
 
@@ -59100,6 +59103,9 @@ msgstr ""
 msgid "There are currently no mirrored repositories."
 msgstr ""
 
+msgid "There are currently no subgroups or projects."
+msgstr ""
+
 msgid "There are no GPG keys associated with this account."
 msgstr ""
 
@@ -61351,6 +61357,9 @@ msgid "Too many users found. Quick actions are limited to at most %{max_count} u
 msgstr ""
 
 msgid "Tool"
+msgstr ""
+
+msgid "Tool Coverage"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
