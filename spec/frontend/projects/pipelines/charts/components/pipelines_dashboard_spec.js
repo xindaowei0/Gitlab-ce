@@ -6,7 +6,7 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
-import PipelineChartsNew from '~/projects/pipelines/charts/components/pipeline_charts_new.vue';
+import PipelinesDashboard from '~/projects/pipelines/charts/components/pipelines_dashboard.vue';
 import StatisticsList from '~/projects/pipelines/charts/components/statistics_list.vue';
 import PipelineDurationChart from '~/projects/pipelines/charts/components/pipeline_duration_chart.vue';
 import PipelineStatusChart from '~/projects/pipelines/charts/components/pipeline_status_chart.vue';
@@ -20,7 +20,7 @@ jest.mock('~/alert');
 
 const projectPath = 'gitlab-org/gitlab';
 
-describe('~/projects/pipelines/charts/components/pipeline_charts_new.vue', () => {
+describe('~/projects/pipelines/charts/components/pipelines_dashboard.vue', () => {
   useFakeDate();
 
   let wrapper;
@@ -33,7 +33,7 @@ describe('~/projects/pipelines/charts/components/pipeline_charts_new.vue', () =>
   const findAllSingleStats = () => wrapper.findAllComponents(GlSingleStat);
 
   const createComponent = ({ mountFn = shallowMount } = {}) => {
-    wrapper = mountFn(PipelineChartsNew, {
+    wrapper = mountFn(PipelinesDashboard, {
       provide: {
         projectPath,
       },
