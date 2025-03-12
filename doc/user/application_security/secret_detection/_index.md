@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Secret detection
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Your application might use external resources, including a CI/CD
 service, a database, or external storage. Access to these resources
@@ -43,13 +40,13 @@ You should take a multi-layered security approach and enable all available secre
   or comment.
 
 If a secret is committed to a repository, GitLab records the exposure
-in the vulnerability report. For some secret types, GitLab can even
+in the Vulnerability Report. For some secret types, GitLab can even
 automatically revoke the exposed secret. You should always revoke and
 replace exposed secrets as soon as possible.
 
 ## Related topics
 
 - [Secret detection exclusions](exclusions.md)
-- [Vulnerability report](../vulnerability_report/_index.md)
+- [Vulnerability Report](../vulnerability_report/_index.md)
 - [Automatic response to leaked secrets](automatic_response.md)
 - [Push rules](../../project/repository/push_rules.md)

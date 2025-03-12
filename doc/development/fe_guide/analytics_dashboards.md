@@ -5,21 +5,14 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Analytics dashboards
 ---
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98610) in GitLab 15.5 as an [experiment](../../policy/development_stages_support.md#experiment).
-- Inline visualizations configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/509111) in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98610) in GitLab 15.5 as an [experiment](../../policy/development_stages_support.md#experiment).
+> - Inline visualizations configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/509111) in GitLab 17.9.
 
 Analytics dashboards provide a configuration-based [dashboard](https://design.gitlab.com/patterns/dashboards)
 structure, which is used to render and modify dashboard configurations created by GitLab or users.
 
-{{< alert type="note" >}}
-
+NOTE:
 Analytics dashboards is intended for Premium and Ultimate subscriptions.
-
-{{< /alert >}}
 
 ## Customizable dashboard framework
 
@@ -66,17 +59,6 @@ Dashboards support the following filters:
 
 - **Date range**: Date selector to filter data by date.
 - **Anonymous users**: Toggle to include or exclude anonymous users from the dataset.
-- **Project**: Dropdown list to filter data by project.
-- **Filtered search**: Filter bar to filter data by selected attributes.
-
-#### Dashboard status
-
-Dashboards with a `status` badge indicate their [development stage](../../policy/development_stages_support.md) and functionality. Dashboards without a `status` badge are fully developed and production-ready.
-
-The supported options are:
-
-- `experiment`
-- `beta`
 
 ### Panel
 
@@ -98,8 +80,6 @@ You're not limited to these options though - you can create new visualization ty
 
 A data source is a connection to a database, an endpoint or a collection of data which can be used by your dashboard to query, retrieve, filter, and visualize results.
 While there's a core set of supported data sources (see `Data.type` enum in [`analytics_visualizations`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/analytics_visualization.json)), you can add new ones to meet your needs.
-
-To support all visualization types, ensure your data source returns data as a single aggregated value and a time series with a value for each point in time.
 
 Note that each panel fetches data from the data source separately and independently from other panels.
 
@@ -136,28 +116,9 @@ To create a built-in analytics dashboard:
        enabled: true
      dateRange:
        enabled: true
-     projects:
-       enabled: true
-     filteredSearch:
-       enabled: true
-       # Use `options` to define an array of tokens to override the default ones
-       options:
-         - token: assignee
-           unique: false
-         - token: label
-           maxSuggestions: 10
    ```
 
    Refer to the `DashboardFilters` type in the [`ee/app/validators/json_schemas/analytics_dashboard.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/analytics_dashboard.json) for a list of supported filters.
-
-1. Optional. Set the appropriate status of the dashboard if it is not production ready:
-
-   ```yaml
-   # cool_dashboard/dashboard.yaml
-   ---
-   title: My dashboard
-   status: experiment
-   ```
 
 1. Optional. Create visualization templates by creating a folder for your templates (for example `visualizations/`) in your dashboard directory and
    add configuration files for each template.
@@ -250,11 +211,8 @@ To add a new data source:
 1. Add your module to the list exports in [`data_sources/index.js`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/assets/javascripts/analytics/analytics_dashboards/data_sources/index.js).
 1. Add your data source to the schema's list of `Data` types in [`analytics_visualizations.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/analytics_visualization.json).
 
-{{< alert type="note" >}}
-
+NOTE:
 Your data source must respect the filters so that all panels shows the same filtered data.
-
-{{< /alert >}}
 
 ### Adding a new visualization render type
 

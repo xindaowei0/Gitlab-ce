@@ -1,6 +1,6 @@
 import { escapeRegExp } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { queryToObject, joinPaths } from '~/lib/utils/url_utility';
+import { queryToObject } from '~/lib/utils/url_utility';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
@@ -8,7 +8,6 @@ import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import {
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_DESIGNS,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_HIERARCHY,
@@ -45,9 +44,6 @@ export const isWeightWidget = (widget) => widget.type === WIDGET_TYPE_WEIGHT;
 
 export const findHierarchyWidgets = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
-
-export const findDescriptionWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DESCRIPTION);
 
 export const findLinkedItemsWidget = (workItem) =>
   workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
@@ -329,25 +325,16 @@ export const canRouterNav = ({ fullPath, webUrl, isGroup, issueAsWorkItem }) => 
 
 export const createBranchMRApiPathHelper = {
   canCreateBranch({ fullPath, workItemIid }) {
-    return joinPaths(
-      gon.relative_url_root || '',
-      `/${fullPath}/-/issues/${workItemIid}/can_create_branch`,
-    );
+    return `/${fullPath}/-/issues/${workItemIid}/can_create_branch`;
   },
   createBranch({ fullPath, workItemIid, sourceBranch, targetBranch }) {
-    return joinPaths(
-      gon.relative_url_root || '',
-      `/${fullPath}/-/branches?branch_name=${targetBranch}&format=json&issue_iid=${workItemIid}&ref=${sourceBranch}`,
-    );
+    return `/${fullPath}/-/branches?branch_name=${targetBranch}&format=json&issue_iid=${workItemIid}&ref=${sourceBranch}`;
   },
   createMR({ fullPath, workItemIid, sourceBranch, targetBranch }) {
-    return joinPaths(
-      gon.relative_url_root || '',
-      `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${sourceBranch}&merge_request%5Btarget_branch%5D=${targetBranch}`,
-    );
+    return `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${sourceBranch}&merge_request%5Btarget_branch%5D=${targetBranch}`;
   },
   getRefs({ fullPath }) {
-    return joinPaths(gon.relative_url_root || '', `/${fullPath}/refs?search=`);
+    return `/${fullPath}/refs?search=`;
   },
 };
 
@@ -355,35 +342,3 @@ export const formatSelectOptionForCustomField = ({ id, value }) => ({
   text: value,
   value: id,
 });
-
-/**
- * This function takes the `descriptionHtml` property of a work item and updates any `<details>`
- * elements within it with an `open=true` attribute to match the current state in the DOM.
- *
- * This is necessary for scenarios such as toggling a checkbox with an opened `<details>` element,
- * which causes the `<details>` element to close when the frontend receives the backend response.
- *
- * @param {HTMLElement} element DOM element containing <details> elements
- * @param {string} descriptionHtml The incoming HTML description
- * @returns {string|null} The updated HTML for the incoming description that preserves the state of the <details> elements
- */
-export const preserveDetailsState = (element, descriptionHtml) => {
-  const previousDetails = Array.from(element.getElementsByTagName('details'));
-  if (!previousDetails.some((details) => details.open)) {
-    return null;
-  }
-
-  const nextTemplate = document.createElement('div');
-  nextTemplate.innerHTML = descriptionHtml; // eslint-disable-line no-unsanitized/property
-  const nextDetails = nextTemplate.getElementsByTagName('details');
-  if (previousDetails.length !== nextDetails.length) {
-    return null;
-  }
-
-  Array.from(nextDetails).forEach((details, i) => {
-    if (previousDetails[i].open) {
-      details.setAttribute('open', 'true');
-    }
-  });
-  return nextTemplate.innerHTML;
-};

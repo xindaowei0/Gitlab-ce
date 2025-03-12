@@ -11,7 +11,8 @@ module Resolvers
     type Types::ProjectType, null: true
 
     def resolve(full_path:)
-      model_by_full_path(Project, full_path)
+      # TODO: limit project search
+      model_by_full_path(Project, full_path, Project.where(organization: ::Current.organization))
     end
 
     def self.complexity_multiplier(args)

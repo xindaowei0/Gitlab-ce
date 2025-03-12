@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Maintenance Mode
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Maintenance Mode allows administrators to reduce write operations to a minimum while maintenance tasks are performed. The main goal is to block all external actions that change the internal state. The internal state includes the PostgreSQL database, but especially files, Git repositories, and Container repositories.
 
@@ -61,13 +58,10 @@ The banner can be customized with a specific message.
 
 An error is displayed when a user tries to perform a write operation that isn't allowed.
 
-![Maintenance Mode banner and error message](img/maintenance_mode_error_message_v17_6.png)
+![Maintenance Mode banner and error message](img/maintenance_mode_error_message_v17.6.png)
 
-{{< alert type="note" >}}
-
+NOTE:
 In some cases, the visual feedback from an action could be misleading. For example, when starring a project, the **Star** button changes to show the **Unstar** action. However, this is only the frontend update, and it doesn't take into account the failed status of the POST request. These visual bugs are to be fixed [in follow-up iterations](https://gitlab.com/gitlab-org/gitlab/-/issues/295197).
-
-{{< /alert >}}
 
 ### Administrator functions
 
@@ -120,11 +114,7 @@ For most JSON requests, `POST`, `PUT`, `PATCH`, and `DELETE` are blocked, and th
 
 ### GraphQL API
 
-{{< history >}}
-
-- The `GeoRegistriesUpdate` mutation addition in the allowlist was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124259) in GitLab 16.2.
-
-{{< /history >}}
+> - The `GeoRegistriesUpdate` mutation addition in the allowlist was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124259) in GitLab 16.2.
 
 `POST /api/graphql` requests are allowed but mutations are blocked with the error message `You cannot perform write operations on a read-only instance`.
 
@@ -144,12 +134,9 @@ After Maintenance Mode is disabled, new jobs are picked up again. Jobs that were
 in the `running` state before enabling Maintenance Mode resume and their logs start
 updating again.
 
-{{< alert type="note" >}}
-
+NOTE:
 You should restart previously `running` pipelines after Maintenance Mode
 is turned off.
-
-{{< /alert >}}
 
 ### Deployments
 
@@ -207,7 +194,7 @@ continue to work, but proxied Git pushes to primary don't.
 Features that depend on creating issues or creating or approving merge requests,
 do not work.
 
-Exporting a vulnerability list from a vulnerability report page does not work.
+Exporting a vulnerability list from a Vulnerability Report page does not work.
 
 Changing the status on a finding or vulnerability object does not work, even though no error is shown in the UI.
 

@@ -150,6 +150,7 @@ class IssuableFinder
     items = by_my_reaction_emoji(items)
     items = by_crm_contact(items)
     items = by_subscribed(items)
+    items = by_organizations(items)
     by_crm_organization(items)
   end
 
@@ -520,6 +521,18 @@ class IssuableFinder
       items.explicitly_unsubscribed(current_user)
     else
       items
+    end
+  end
+
+  def by_organizations(items)
+    # TODO: limit returned issues and merge requests
+    case klass.to_s
+    when 'Issue'
+      items.joins(:project).merge(Project.where(organization: ::Current.organization))
+    when 'MergeRequest'
+      items.joins(:target_project).merge(Project.where(organization: ::Current.organization))
+    else
+      raise "Unexpected klass: #{klass}"
     end
   end
 

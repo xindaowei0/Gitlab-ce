@@ -4,7 +4,6 @@ module Ci
   module JobToken
     class AllowlistMigrationTask
       include Gitlab::Utils::StrongMemoize
-      include Gitlab::InternalEventsTracking
 
       attr_reader :only_ids, :exclude_ids
 
@@ -15,8 +14,6 @@ module Ci
         @exclude_ids = parse_project_ids(exclude_ids)
         @preview = !preview.blank?
         @user = user
-        @success_count = 0
-        @failed_projects = []
         @output_stream = output_stream
       end
 
@@ -28,7 +25,6 @@ module Ci
           migrate!
 
           @output_stream.puts finish_message
-          @output_stream.puts summary_report
         else
           @output_stream.puts configuration_error_banner
         end
@@ -59,36 +55,16 @@ module Ci
         if preview_mode?
           "Would have migrated project id: #{project.id}."
         else
-          result = perform_migration!(project)
-
-          if result.success?
-            @success_count += 1
-            "Migrated project id: #{project.id}."
-          else
-            log_error(project, result.message)
-          end
+          perform_migration!(project)
+          "Migrated project id: #{project.id}."
         end
       rescue StandardError => error
-        log_error(project, error.message)
-      end
-
-      def log_error(project, message)
-        @failed_projects << project
-        "Error migrating project id: #{project.id}, error: #{message}"
+        "Error migrating project id: #{project.id}, error: #{error.message}"
       end
 
       def perform_migration!(project)
-        track_internal_event(
-          'ci_job_token_autopopulate_allowlist',
-          user: @user,
-          project: project,
-          additional_properties: {
-            label: 'rake'
-          }
-        )
-        ::Ci::JobToken::AutopopulateAllowlistService # rubocop:disable CodeReuse/ServiceClass -- This class is not an ActiveRecord model
-          .new(project, @user)
-          .unsafe_execute!
+        service = ::Ci::JobToken::AutopopulateAllowlistService.new(project, @user) # rubocop:disable CodeReuse/ServiceClass -- This class is not an ActiveRecord model
+        service.unsafe_execute!
       end
 
       def valid_configuration?
@@ -115,22 +91,6 @@ module Ci
         else
           "\nMigration complete.\n\n"
         end
-      end
-
-      def summary_report
-        return if preview_mode?
-
-        failure_count = @failed_projects.length
-        report_lines = []
-        report_lines << "Summary: \n"
-        report_lines << "  #{@success_count} project(s) successfully migrated, #{failure_count} error(s) reported.\n"
-
-        if failure_count > 0
-          report_lines << "  The following #{failure_count} project id(s) failed to migrate:\n"
-          report_lines << "    #{@failed_projects.pluck(:id).join(', ')}" # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- pluck limited by array size
-        end
-
-        report_lines.join
       end
 
       def preview_banner

@@ -300,7 +300,7 @@ export default {
       return this.$route.name === 'blobPath' || this.$route.name === 'blobPathDecoded';
     },
     renderAddToTreeDropdown() {
-      return this.dropdownItems.length && !this.glFeatures.directoryCodeDropdownUpdates;
+      return this.dropdownItems.length;
     },
     newDirectoryPath() {
       return joinPaths(this.newDirPath, this.currentPath);
@@ -312,7 +312,7 @@ export default {
       return this.currentPath?.trim().length;
     },
     crumbs() {
-      return this.pathLinks.map(({ name, url, ...rest }) => ({ text: name, href: url, ...rest }));
+      return this.pathLinks.map(({ name, url, ...rest }) => ({ text: name, to: url, ...rest }));
     },
   },
   methods: {
@@ -325,7 +325,7 @@ export default {
 
 <template>
   <nav
-    v-if="!glFeatures.directoryCodeDropdownUpdates"
+    v-if="!glFeatures.blobOverflowMenu"
     :aria-label="__('Files breadcrumb')"
     :data-current-path="currentDirectoryPath"
     class="js-repo-breadcrumbs gl-flex"
@@ -368,7 +368,7 @@ export default {
       :path="newDirectoryPath"
     />
   </nav>
-  <div v-else class="repo-breadcrumb gl-flex gl-w-full gl-justify-between sm:gl-w-auto">
+  <div v-else class="gl-flex gl-w-full gl-justify-between sm:gl-w-auto">
     <gl-breadcrumb
       :items="crumbs"
       :data-current-path="currentDirectoryPath"

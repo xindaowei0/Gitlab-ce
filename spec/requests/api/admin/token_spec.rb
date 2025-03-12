@@ -32,7 +32,7 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
   end
 
   let_it_be(:admin) { create(:admin) }
-  let_it_be(:project) { create(:project, maintainers: [admin]) }
+  let_it_be(:project) { create(:project) }
   let_it_be(:group) { create(:group) }
   let_it_be(:url) { '/admin/token' }
   let(:api_user) { admin }
@@ -52,7 +52,7 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
   let(:cluster_agent_token) { create(:cluster_agent_token, token_encrypted: nil) }
   let(:runner_authentication_token) { create(:ci_runner, registration_type: :authenticated_user) }
   let(:impersonation_token) { create(:personal_access_token, :impersonation, user: user) }
-  let_it_be(:ci_trigger) { create(:ci_trigger, project: project) }
+  let(:ci_trigger) { create(:ci_trigger) }
   let(:ci_build) { create(:ci_build, status: :running) }
   let(:feature_flags_client) { create(:operations_feature_flags_client) }
 
@@ -146,47 +146,55 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
 
     context 'when the user is an admin' do
       context 'when the token is valid' do
-        context 'when the token can be revoked' do
-          where(:token, :plaintext) do
-            [
-              [ref(:personal_access_token), lazy { personal_access_token.token }],
-              [ref(:project_access_token), lazy { project_access_token.token }],
-              [ref(:impersonation_token), lazy { impersonation_token.token }],
-              [ref(:group_access_token), lazy { group_access_token.token }],
-              [ref(:group_deploy_token), lazy { group_deploy_token.token }],
-              [ref(:project_deploy_token), lazy { project_deploy_token.token }],
-              [ref(:cluster_agent_token), lazy { cluster_agent_token.token }]
-            ]
-          end
-
-          with_them do
-            it 'revokes the token' do
-              delete_token
-
-              expect(response).to have_gitlab_http_status(:no_content)
-              expect(token.reload.revoked?).to be_truthy
-            end
-          end
+        where(:token, :plaintext) do
+          [
+            [ref(:personal_access_token), lazy { personal_access_token.token }],
+            [ref(:project_access_token), lazy { project_access_token.token }],
+            [ref(:impersonation_token), lazy { impersonation_token.token }],
+            [ref(:group_access_token), lazy { group_access_token.token }],
+            [ref(:group_deploy_token), lazy { group_deploy_token.token }],
+            [ref(:project_deploy_token), lazy { project_deploy_token.token }],
+            [ref(:cluster_agent_token), lazy { cluster_agent_token.token }]
+          ]
         end
 
-        context 'when the token can be reset' do
-          where(:token, :plaintext_attribute, :changed_attribute) do
-            [
-              [ref(:user), :feed_token, :feed_token],
-              [ref(:runner_authentication_token), :token, :token],
-              [ref(:feature_flags_client), :token, :token],
-              [ref(:oauth_application), :plaintext_secret, :secret]
-            ]
-          end
+        with_them do
+          it 'revokes the token' do
+            delete_token
 
-          with_them do
-            let(:plaintext) { token.send(plaintext_attribute) }
-            it 'resets the token' do
-              expect { delete_token }.to change { token.reload.send(changed_attribute) }
-
-              expect(response).to have_gitlab_http_status(:no_content)
-            end
+            expect(response).to have_gitlab_http_status(:no_content)
+            expect(token.reload.revoked?).to be_truthy
           end
+        end
+      end
+
+      context 'when the token is a feed token' do
+        let(:plaintext) { user.feed_token }
+
+        it 'resets the token' do
+          delete_token
+
+          expect(response).to have_gitlab_http_status(:no_content)
+          expect(user.reload.feed_token).not_to eq(plaintext)
+        end
+      end
+
+      context 'when the token is a runner authentication token' do
+        let(:plaintext) { runner_authentication_token.token }
+
+        it 'resets the runner token' do
+          expect { delete_token }.to change { runner_authentication_token.reload.token }
+          expect(response).to have_gitlab_http_status(:no_content)
+        end
+      end
+
+      context 'when the token is an oauth application token' do
+        let(:plaintext) { oauth_application.plaintext_secret }
+
+        it 'resets the token' do
+          expect { delete_token }.to change { oauth_application.reload.secret }
+
+          expect(response).to have_gitlab_http_status(:no_content)
         end
       end
 
@@ -197,30 +205,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
           expect { delete_token }.to change { user.reload.incoming_email_token }
 
           expect(response).to have_gitlab_http_status(:no_content)
-        end
-      end
-
-      context 'when the token is a ci pipeline trigger token' do
-        let(:plaintext) { ci_trigger.token }
-
-        it 'expires the trigger token' do
-          expect { delete_token }.to change { ci_trigger.reload.expired? }
-          expect(response).to have_gitlab_http_status(:no_content)
-        end
-
-        context 'when expiring the token fails' do
-          before do
-            errors = ActiveModel::Errors.new(ci_trigger).tap { |e| e.add(:base, 'Some error') }
-            allow(ci_trigger).to receive_messages(update: false, errors: errors)
-            allow(::Ci::Trigger).to receive(:find_by_token).with(plaintext).and_return(ci_trigger)
-          end
-
-          it_behaves_like 'returning response status', :bad_request
-
-          it 'returns the error message' do
-            delete_token
-            expect(response.body).to include('Some error')
-          end
         end
       end
 

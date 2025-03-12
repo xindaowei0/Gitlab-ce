@@ -114,7 +114,8 @@ class GroupsFinder < UnionFinder
   end
 
   def by_organization(groups)
-    organization = params[:organization]
+    # TODO: limit returned groups
+    organization = params[:organization] || ::Current.organization
     return groups unless organization
 
     groups.in_organization(organization)

@@ -5,31 +5,30 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Releases
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+In GitLab, a release enables you to create a snapshot of your project for your users, including
+installation packages and release notes. You can create a GitLab release on any branch. Creating a
+release also creates a [Git tag](https://git-scm.com/book/en/v2/Git-Basics-Tagging) to mark the
+release point in the source code.
 
-{{< /details >}}
-
-Create a release to package your project at critical milestones. Releases combine code, binaries, documentation, 
-and release notes into a complete snapshot of your project.
-When a release is created, GitLab automatically tags your code, archives a snapshot, and generates
-audit-ready evidence. This creates a permanent record that's perfect for compliance requirements and
-can give your users confidence in your development process.
-
-Your users benefit from:
-
-- Easy access to the latest stable version and installation packages
-- Clear documentation about new features and fixes
-- Ability to download specific versions with their corresponding assets
-- Simple way to track your project's evolution over time
-
-{{< alert type="warning" >}}
-
+WARNING:
 Deleting a Git tag associated with a release also deletes the release.
 
-{{< /alert >}}
+A release can include:
+
+- A snapshot of the source code of your repository.
+- [Generic packages](../../packages/generic_packages/_index.md) created from job artifacts.
+- Other metadata associated with a released version of your code.
+- Release notes.
+
+When you [create a release](#create-a-release):
+
+- GitLab automatically archives source code and associates it with the release.
+- GitLab automatically creates a JSON file that lists everything in the release,
+  so you can compare and audit releases. This file is called [release evidence](release_evidence.md).
 
 When you create a release, or after, you can:
 
@@ -97,8 +96,8 @@ GitLab provides an RSS feed of a project's releases, in Atom format. To view the
    1. Select **Deploy > Releases**.
 1. For all projects:
    1. Go to the **Project overview** page.
-   1. On the right sidebar, select **Releases** ({{< icon name="rocket-launch" >}}).
-1. In the upper-right corner, select the feed symbol ({{< icon name="rss" >}}).
+   1. On the right sidebar, select **Releases** (**{rocket-launch}**).
+1. In the upper-right corner, select the feed symbol (**{rss}**).
 
 ## Create a release
 
@@ -207,40 +206,6 @@ You can use [Generic packages](../../packages/generic_packages/_index.md) to hos
 For a complete example, see the [Release assets as Generic packages](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs/examples/release-assets-as-generic-package/)
 project.
 
-To create a release with packaged assets:
-
-1. From a CI/CD pipeline, build your package files.
-1. Upload the package files to the [generic package repository](../../packages/generic_packages/_index.md):
-
-   ```yaml
-   Upload Package:
-     stage: deploy
-   script:
-     - |
-       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-        --upload-file path/to/your/file \
-        ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${VERSION}/filename
-   ```
-
-1. Create a release with the `release-cli` job:
-
-   ```yaml
-   Create Release:
-     stage: release
-     image: registry.gitlab.com/gitlab-org/release-cli:latest
-     rules:
-       - if: $CI_COMMIT_TAG
-     script:
-       - |
-         release-cli create \
-         --name "Release ${VERSION}" \
-         --tag-name $CI_COMMIT_TAG \
-         --description "Your release notes here" \
-         --assets-link "{\"name\":\"Asset Name\",\"url\":\"${PACKAGE_REGISTRY_URL}/filename\"}"
-   ```
-
-   For every asset you want to include, add an additional `--assets-link` link.
-
 ## Upcoming releases
 
 You can create a release ahead of time by using the [Releases API](../../../api/releases/_index.md#upcoming-releases).
@@ -251,11 +216,7 @@ release tag. When the `released_at` date and time has passed, the badge is autom
 
 ## Historical releases
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/199429) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/199429) in GitLab 15.2.
 
 You can create a release in the past using either the
 [Releases API](../../../api/releases/_index.md#historical-releases) or the UI. When you set
@@ -281,11 +242,7 @@ In the UI:
 
 ## Delete a release
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/213862) in GitLab 15.2
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/213862) in GitLab 15.2
 
 When you delete a release, its assets are also deleted. However, the associated
 Git tag is not deleted.
@@ -303,7 +260,7 @@ In the UI:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Deploy > Releases**.
 1. In the upper-right corner of the release you want to delete, select **Edit this release**
-   ({{< icon name="pencil" >}}).
+   (**{pencil}**).
 1. On the **Edit Release** page, select **Delete**.
 1. Select **Delete release**.
 
@@ -335,13 +292,10 @@ Here is an example of milestones with no releases, one release, and two releases
 
 ![Milestones with and without Release associations](img/milestone_list_with_releases_v12_5.png)
 
-{{< alert type="note" >}}
-
+NOTE:
 A subgroup's project releases cannot be associated with a parent group's milestone. To learn
 more, read issue #328054,
 [Releases cannot be associated with a supergroup milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/328054).
-
-{{< /alert >}}
 
 ## Get notified when a release is created
 
@@ -407,7 +361,7 @@ To set a deploy freeze window in the UI, complete these steps:
 1. Select **Add deploy freeze** to open the deploy freeze modal.
 1. Enter the start time, end time, and time zone of the desired deploy freeze period.
 1. Select **Add deploy freeze** in the modal.
-1. After the deploy freeze is saved, you can edit it by selecting the edit button ({{< icon name="pencil" >}}) and remove it by selecting the delete button ({{< icon name="remove" >}}).
+1. After the deploy freeze is saved, you can edit it by selecting the edit button (**{pencil}**) and remove it by selecting the delete button (**{remove}**).
    ![Deploy freeze modal for setting a deploy freeze period](img/deploy_freeze_v14_3.png)
 
 If a project contains multiple freeze periods, all periods apply. If they overlap, the freeze covers the
@@ -429,11 +383,7 @@ For more information, see [Deployment safety](../../../ci/environments/deploymen
 
 ### Publish releases without giving access to source code
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/216485) in GitLab 15.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/216485) in GitLab 15.6.
 
 You can make releases accessible to non-project members while keeping repository-related information, such as [source code](release_fields.md#source-code) and [release evidence](release_evidence.md), available only to project members. These settings are ideal for
 projects that use releases to give access to new versions of software, but do not want the source code to be publicly available.
@@ -458,18 +408,11 @@ and set **Maintainer** in the **Allowed to create** column.
 
 ## Release Metrics
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/259703) in GitLab Premium 13.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/259703) in GitLab Premium 13.9.
 
 Group-level release metrics are available by navigating to **Group > Analytics > CI/CD**.
 These metrics include:
@@ -513,15 +456,15 @@ This feature is built on top of Git tags, so virtually no extra data is needed b
 The way of using the [`release` keyword](../../../ci/yaml/_index.md#release) is planned to change.
 The `release-cli` tool is [being replaced](https://gitlab.com/groups/gitlab-org/-/epics/15437) by the [GitLab CLI tool](https://gitlab.com/gitlab-org/cli/).
 
-You must use GitLab CLI tool `v1.53.0` or higher, or you could receive one of these error messages:
+You must use GitLab CLI tool `v1.52.0` or higher, or you could receive one of these error messages:
 
-- `Error: glab command not found. Please install glab v1.53.0 or higher.`
-- `Error: Please use glab v1.53.0 or higher.`
+- `Error: glab command not found. Please install glab v1.52.0 or higher.`
+- `Error: Please use glab v1.52.0 or higher.`
 
 There are two ways to have the GitLab CLI tool:
 
 - If you use the `registry.gitlab.com/gitlab-org/release-cli:<version>` container image,
-  you can start using either `registry.gitlab.com/gitlab-org/cli:v1.53.0` or
-  `registry.gitlab.com/gitlab-org/release-cli:v0.22.0`, which contains `glab` `v1.53.0`.
+  you can start using either `registry.gitlab.com/gitlab-org/cli:v1.52.0` or
+  `registry.gitlab.com/gitlab-org/release-cli:v0.21.0`, which contains `glab` `v1.52.0`.
 - If you manually installed the release-cli or GitLab CLI tool on your runners,
-  make sure the GitLab CLI version is at least `v1.53.0`.
+  make sure the GitLab CLI version is at least `v1.52.0`.

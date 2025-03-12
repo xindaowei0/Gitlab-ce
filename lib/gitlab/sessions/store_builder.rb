@@ -28,6 +28,7 @@ module Gitlab
               key: cookie_key,
               secure: Gitlab.config.gitlab.https,
               httponly: true,
+              domain: organizations_domain_suffix,
               path: Rails.application.config.relative_url_root.presence || '/',
               session_cookie_token_prefix: session_cookie_token_prefix
             }
@@ -43,12 +44,17 @@ module Gitlab
               key: cookie_key,
               secure: Gitlab.config.gitlab.https,
               httponly: true,
+              domain: organizations_domain_suffix,
               expires_in: Settings.gitlab['session_expire_delay'] * 60,
               path: Rails.application.config.relative_url_root.presence || '/',
               session_cookie_token_prefix: session_cookie_token_prefix
             }
           ]
         end
+      end
+
+      def organizations_domain_suffix
+        Gitlab.config.gitlab.organizations_domain_suffix
       end
     end
   end

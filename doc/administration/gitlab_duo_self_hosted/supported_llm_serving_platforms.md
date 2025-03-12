@@ -1,27 +1,20 @@
 ---
 stage: AI-Powered
 group: Custom Models
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Supported LLM Serving Platforms.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Duo Self-Hosted supported platforms
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Offering:** GitLab Self-Managed
 
-- Tier: Ultimate with GitLab Duo Enterprise - [Start a GitLab Duo Enterprise trial on a paid Ultimate subscription](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Feature flag `ai_custom_model` removed in GitLab 17.8
-- Generally available in GitLab 17.9
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
+> - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - Feature flag `ai_custom_model` removed in GitLab 17.8
+> - Generally available in GitLab 17.9
 
 There are multiple platforms available to host your self-hosted Large Language Models (LLMs). Each platform has unique features and benefits that can cater to different needs. The following documentation summarises the currently supported options:
 
@@ -32,47 +25,6 @@ There are multiple platforms available to host your self-hosted Large Language M
 [vLLM](https://docs.vllm.ai/en/latest/index.html) is a high-performance inference server optimized for serving LLMs with memory efficiency. It supports model parallelism and integrates easily with existing workflows.
 
 To install vLLM, see the [vLLM Installation Guide](https://docs.vllm.ai/en/latest/getting_started/installation.html). You should install [version v0.6.4.post1](https://github.com/vllm-project/vllm/releases/tag/v0.6.4.post1) or later.
-
-#### Endpoint Configuration
-
-When configuring the endpoint URL for any OpenAI API compatible platforms (such as vLLM) in GitLab:
-
-- The URL must be suffixed with `/v1`
-- If using the default vLLM configuration, the endpoint URL would be `https://<hostname>:8000/v1`
-- If your server is configured behind a proxy or load balancer, you might not need to specify the port, in which case the URL would be `https://<hostname>/v1`
-
-#### Finding the model name
-
-After the model has been deployed, you can obtain the model name for the model identifier field in GitLab by querying the vLLM server's `/v1/models` endpoint:
-
-```shell
-curl \
-  --header "Authorization: Bearer API_KEY" \
-  --header "Content-Type: application/json" \
-  http://your-vllm-server:8000/v1/models
-```
-
-The model name is the value of the `data.id` field in the response.
-
-Example response:
-
-```json
-{
-  "object": "list",
-  "data": [
-    {
-      "id": "Mixtral-8x22B-Instruct-v0.1",
-      "object": "model",
-      "created": 1739421415,
-      "owned_by": "vllm",
-      "root": "mistralai/Mixtral-8x22B-Instruct-v0.1",
-      // Additional fields
-    }
-  ]
-}
-```
-
-In this example, if the model's `id` is `Mixtral-8x22B-Instruct-v0.1`, you would set the model identifier in GitLab as `custom_openai/Mixtral-8x22B-Instruct-v0.1`.
 
 For more information on:
 
@@ -125,7 +77,7 @@ Examples:
      --served_model_name <choose-a-name-for-the-model> \
      --tokenizer_mode mistral \
      --load_format safetensors \
-     --tokenizer <path-to-model>/Mixtral-8x7B-Instruct-v0.1
+     --tokenizer <path-to-model>/Mixtral-8x7B-Instruct-v0.1/
    ```
 
 ## For cloud-hosted model deployments

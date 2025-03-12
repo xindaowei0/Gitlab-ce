@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Monorepo package management workflows
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use a monorepo project as a package registry to publish packages to multiple projects.
 
@@ -54,12 +51,9 @@ To publish a package for `MyProject`:
    NPM_TOKEN=<token> npm publish
    ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Never hardcode GitLab tokens (or any tokens) directly in `.npmrc` files or any other files that can
 be committed to a repository.
-
-{{< /alert >}}
 
 You should see the package for `MyProject` published in your project's package registry.
 
@@ -72,12 +66,15 @@ After you publish the package for `ChildProject`, you should see the package in 
 A package is associated with a project on GitLab. But, a package is not associated
 with the code in that project.
 
-For example, when configuring a package for npm or Maven, the `project_id` sets the registry URL that the package publishes to.
+For example, when configuring a package for npm or Maven, the `project_id` sets the registry URL that the package publishes to:
 
-For example:
+```yaml
+# npm
+https://gitlab.example.com/api/v4/projects/<project_id>/packages/npm/
 
-- npm: `https://gitlab.example.com/api/v4/projects/<project_id>/packages/npm/`
-- maven: `https://gitlab.example.com/api/v4/projects/<project_id>/packages/maven/`
+# maven
+https://gitlab.example.com/api/v4/projects/<project_id>/packages/maven/
+```
 
 If you change the `project_id` in the registry URL to another project, your package publishes to that project.
 

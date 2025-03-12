@@ -11,7 +11,8 @@ module Resolvers
     type Types::GroupType, null: true
 
     def resolve(full_path:)
-      model_by_full_path(Group, full_path)
+      # TODO: limit namespace search
+      model_by_full_path(Group, full_path, Namespace.where(organization: ::Current.organization))
     end
   end
 end

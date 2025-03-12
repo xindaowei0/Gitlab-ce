@@ -14,6 +14,12 @@ module CookiesHelper
                    cookies
                  end
 
-    cookie_jar[key] = { value: value, secure: Gitlab.config.gitlab.https, httponly: httponly, expires: expires }
+    cookie_jar[key] = {
+      value: value,
+      secure: Gitlab.config.gitlab.https,
+      httponly: httponly,
+      expires: expires,
+      domain: Gitlab.config.gitlab.organizations_domain_suffix
+    }
   end
 end

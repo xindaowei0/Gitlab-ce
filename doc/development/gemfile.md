@@ -49,35 +49,12 @@ This needs to be done for any new, or updated gems.
 
 1. Check and commit the changes for `Gemfile.checksum`.
 
-### Updating the `Gemfile.next.lock` File
-
-Whenever gems are updated, ensure that the `Gemfile.next.lock` file remains consistent.
-
-1. Sync the gem files
-   If you update `Gemfile.checksum`, you must sync the gem files by running:
-
-   ```shell
-   bundle exec rake bundler:gemfile:sync
-   ```
-
-1. Review and commit changes
-   After syncing, verify the updates and commit any changes to `Gemfile.next.checksum` and `Gemfile.next.lock`.
-
 ## No gems fetched from Git repositories
 
 We do not allow gems that are fetched from Git repositories. All gems have
 to be available in the RubyGems index. We want to minimize external build
 dependencies and build times. It's enforced by the RuboCop rule
 [`Cop/GemFetcher`](https://gitlab.com/gitlab-org/ruby/gems/gitlab-styles/-/blob/master/lib/rubocop/cop/gem_fetcher.rb).
-
-## No gems that make HTTP calls for importers or integrations
-
-Do not add gems that make HTTP calls in importers or integrations.
-In general, other gems are also strongly discouraged from these domains.
-For more information, see:
-
-- [Integration development guidelines](integrations/_index.md#no-ruby-gems-that-make-http-calls)
-- [Principles of importer design](import/principles_of_importer_design.md#security)
 
 ## Review the new dependency for quality
 

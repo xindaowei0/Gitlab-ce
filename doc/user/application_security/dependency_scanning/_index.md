@@ -42,33 +42,28 @@ table.no-vertical-table-lines tr {
 }
 </style>
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The Dependency Scanning feature based on the Gemnasium analyzer is deprecated in GitLab 17.9 and reaches
 end of support in GitLab 18.0. It is replaced with [Dependency Scanning using SBOM](dependency_scanning_sbom/_index.md)
 and the [new Dependency Scanning analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning).
 For more information, see [issue 501038](https://gitlab.com/gitlab-org/gitlab/-/issues/501308).
 
-{{< /alert >}}
+Dependency Scanning analyzes your application's dependencies for known vulnerabilities. All
+dependencies are scanned, including transitive dependencies, also known as nested dependencies.
 
-Dependency Scanning identifies security vulnerabilities in your application's dependencies before
-they reach production. This identification protects your application from potential exploits and data breaches that
-could damage user trust and your business reputation. When vulnerabilities are found during pipeline
-runs, they appear directly in your merge request, giving you immediate visibility of security issues
-before code is committed.
+Dependency Scanning is often considered part of Software Composition Analysis (SCA). SCA can contain
+aspects of inspecting the items your code uses. These items typically include application and system
+dependencies that are almost always imported from external sources, rather than sourced from items
+you wrote yourself.
 
-All dependencies in your code, including transitive (nested) dependencies, are automatically
-analyzed during pipelines. This analysis catches security issues that manual review processes might miss.
-Dependency Scanning integrates into your existing CI/CD workflow with minimal configuration changes,
-making it straightforward to implement secure development practices from day one.
-
+Dependency Scanning can run in the development phase of your application's lifecycle. Every time a
+pipeline runs, vulnerabilities are identified and compared between the source and target branches.
+Vulnerabilities and their severity are listed in the merge request, enabling you to proactively
+address the risk to your application, before the code change is committed.
 Vulnerabilities can also be identified outside a pipeline by
 [Continuous Vulnerability Scanning](../continuous_vulnerability_scanning/_index.md).
 
@@ -79,11 +74,8 @@ we encourage you to use all of our security scanners. For a comparison of these 
 
 ![Dependency scanning Widget](img/dependency_scanning_v13_2.png)
 
-{{< alert type="warning" >}}
-
+WARNING:
 Dependency Scanning does not support runtime installation of compilers and interpreters.
-
-{{< /alert >}}
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   For an overview, see [Dependency Scanning](https://www.youtube.com/watch?v=TBnfbGk4c4o)
@@ -651,12 +643,9 @@ A maximum of two directory levels from the repository's root is searched. For ex
 
 ### How multiple files are processed
 
-{{< alert type="note" >}}
-
+NOTE:
 If you've run into problems while scanning multiple files, contribute a comment to
 [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/337056).
-
-{{< /alert >}}
 
 #### Python
 
@@ -746,13 +735,10 @@ To enable the analyzer, either:
 This method automatically prepares a merge request that includes the Dependency Scanning template
 in the `.gitlab-ci.yml` file. You then merge the merge request to enable Dependency Scanning.
 
-{{< alert type="note" >}}
-
+NOTE:
 This method works best with no existing `.gitlab-ci.yml` file, or with a minimal configuration file.
 If you have a complex GitLab configuration file it might not be parsed successfully, and an error
 might occur. In that case, use the [manual](#edit-the-gitlab-ciyml-file-manually) method instead.
-
-{{< /alert >}}
 
 To enable Dependency Scanning:
 
@@ -798,12 +784,8 @@ Pipelines now include a Dependency Scanning job.
 
 #### Use CI/CD components
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/development_stages_support.md).
-- The dependency scanning CI/CD component only supports Android projects.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/development_stages_support.md).
+> - The dependency scanning CI/CD component only supports Android projects.
 
 Use [CI/CD components](../../../ci/components/_index.md) to perform Dependency Scanning of your
 application. For instructions, see the respective component's README file.
@@ -820,13 +802,10 @@ See [Use security scanning tools with merge request pipelines](../detect/roll_ou
 
 To customize Dependency Scanning, use [CI/CD variables](#available-cicd-variables).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Test all customization of GitLab analyzers in a merge request before merging these changes to the
 default branch. Failure to do so can give unexpected results, including a large number of false
 positives.
-
-{{< /alert >}}
 
 ### Overriding dependency scanning jobs
 
@@ -915,11 +894,8 @@ variables:
   HTTPS_PROXY: "https://squid-proxy:3128"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Gradle projects require [an additional variable](#using-a-proxy-with-gradle-projects) setup to use a proxy.
-
-{{< /alert >}}
 
 Alternatively we may use it in specific jobs, like Dependency Scanning:
 
@@ -1004,11 +980,7 @@ To authenticate with a private Maven repository:
 
 ### FIPS-enabled images
 
-{{< history >}}
-
-- Introduced in GitLab 15.0 - Gemnasium uses FIPS-enabled images when FIPS mode is enabled.
-
-{{< /history >}}
+> - Introduced in GitLab 15.0 - Gemnasium uses FIPS-enabled images when FIPS mode is enabled.
 
 GitLab also offers [FIPS-enabled Red Hat UBI](https://www.redhat.com/en/blog/introducing-red-hat-universal-base-image)
 versions of the Gemnasium images. When FIPS mode is enabled in the GitLab instance, Gemnasium
@@ -1042,11 +1014,7 @@ For more details of the dependency scanning report, see:
 
 ### CycloneDX Software Bill of Materials
 
-{{< history >}}
-
-- Generally available in GitLab 15.7.
-
-{{< /history >}}
+> - Generally available in GitLab 15.7.
 
 Dependency Scanning outputs a [CycloneDX](https://cyclonedx.org/) Software Bill of Materials (SBOM)
 for each supported lock or build file it detects.
@@ -1129,12 +1097,9 @@ You can also [submit new vulnerabilities](https://gitlab.com/gitlab-org/security
 
 ## Offline environment
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
 For instances in an environment with limited, restricted, or intermittent access
 to external resources through the internet, some adjustments are required for dependency scanning

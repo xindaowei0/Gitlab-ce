@@ -5,20 +5,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Silent Mode
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9826) in GitLab 15.11. This feature was an [experiment](../../policy/development_stages_support.md#experiment).
-- Enabling and disabling Silent Mode through the web UI was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131090) in GitLab 16.4.
-- [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9826) in GitLab 15.11. This feature was an [experiment](../../policy/development_stages_support.md#experiment).
+> - Enabling and disabling Silent Mode through the web UI was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131090) in GitLab 16.4.
+> - [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.6.
 
 Silent Mode allows you to silence outbound communication, such as emails, from GitLab. Silent Mode is not intended to be used on environments which are in-use. Two use-cases are:
 
@@ -26,7 +19,7 @@ Silent Mode allows you to silence outbound communication, such as emails, from G
   [disaster recovery](../geo/disaster_recovery/_index.md) solution. You want to
   regularly test promoting it to become a primary Geo site, as a best practice
   to ensure your disaster recovery plan actually works. But you don't want to
-  actually perform an entire failover because the primary site lives in a region
+  actually perform an entire failover, since the primary site lives in a region
   which provides the lowest latency to your users. And you don't want to take
   downtime during every regular test. So, you let the primary site remain up,
   while you promote the secondary site. You start smoke testing the promoted

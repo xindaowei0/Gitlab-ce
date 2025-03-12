@@ -18,26 +18,10 @@ module Ci
 
     extend ::Gitlab::Utils::Override
 
-    self.primary_key = :id
-
     add_authentication_token_field :token,
       encrypted: :optional,
       expires_at: :compute_token_expiration,
-      format_with_prefix: :prefix_for_new_and_legacy_runner,
-      routable_token: {
-        if: ->(token_owner_record) {
-          (token_owner_record.group_type? || token_owner_record.project_type?) &&
-            token_owner_record.owner &&
-            Feature.enabled?(:routable_runner_token, token_owner_record.owner)
-        },
-        payload: {
-          # Will only be set when `runner_type == :group_type` or `runner_type == :project_type`
-          o: ->(token_owner_record) { token_owner_record.owner.organization_id },
-          g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.sharding_key_id : nil },
-          p: ->(token_owner_record) { token_owner_record.project_type? ? token_owner_record.sharding_key_id : nil },
-          u: ->(token_owner_record) { token_owner_record.creator_id }
-        }
-      }
+      format_with_prefix: :prefix_for_new_and_legacy_runner
 
     enum access_level: {
       not_protected: 0,
@@ -372,16 +356,11 @@ module Ci
         raise ArgumentError, 'Transitioning a group runner to a project runner is not supported'
       end
 
-      if self.runner_projects.empty?
-        self.errors.add(:assign_to, 'Taking over an orphaned project runner is not allowed')
-        return false
-      end
-
       begin
         transaction do
-          if projects.id_in(sharding_key_id).empty? && !update_project_id
-            self.errors.add(:assign_to, 'Runner is orphaned and no fallback owner exists')
-            next false
+          if ::Project.id_in(sharding_key_id).empty?
+            self.clear_memoization(:owner)
+            self.sharding_key_id = fallback_owner_project&.id || project.id
           end
 
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
@@ -553,19 +532,11 @@ module Ci
     def registration_available?
       authenticated_user_registration_type? &&
         created_at > REGISTRATION_AVAILABILITY_TIME.ago &&
-        started_creation_state?
+        !runner_managers.any?
     end
 
-    # CI_JOB_JWT_V2 that uses this method is deprecated
-    #
-    # On .com all instance runners are hosted so instance_type is used to distingish hosted from non-hosted
-    def dot_com_gitlab_hosted?
+    def gitlab_hosted?
       Gitlab.com? && instance_type?
-    end
-
-    # false in FOSS
-    def dedicated_gitlab_hosted?
-      false
     end
 
     private
@@ -582,20 +553,6 @@ module Ci
       Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
     end
 
-    # Ensure we have a valid sharding_key_id. Logic is similar to the one used in
-    # Ci::Runners::UpdateProjectRunnersOwnerService when a project is deleted
-    def update_project_id
-      project_id = fallback_owner_project&.id
-
-      return if project_id.nil?
-
-      self.clear_memoization(:owner)
-      self.sharding_key_id = project_id
-
-      runner_managers.where(runner_type: :project_type).each_batch { |batch| batch.update_all(sharding_key_id: project_id) }
-      taggings.where(runner_type: :project_type).update_all(sharding_key_id: project_id)
-    end
-
     def compute_token_expiration_instance
       return unless expiration_interval = Gitlab::CurrentSettings.runner_token_expiration_interval
 
@@ -604,14 +561,14 @@ module Ci
 
     def compute_token_expiration_group
       ::Group.id_in(runner_namespaces.map(&:namespace_id))
-        .filter_map(&:effective_runner_token_expiration_interval)
-        .min&.from_now
+        .map(&:effective_runner_token_expiration_interval)
+        .compact.min&.from_now
     end
 
     def compute_token_expiration_project
       Project.id_in(runner_projects.map(&:project_id))
-        .filter_map(&:effective_runner_token_expiration_interval)
-        .min&.from_now
+        .map(&:effective_runner_token_expiration_interval)
+        .compact.min&.from_now
     end
 
     def cleanup_runner_queue
@@ -670,7 +627,7 @@ module Ci
     def partition_id_prefix_in_16_bit_encode
       # Prefix with t1 / t2 / t3 (`t` as in runner type, to allow us to easily detect how a token got prefixed).
       # This is needed in order to ensure that tokens have unique values across partitions
-      # in the new ci_runners partitioned table.
+      # in the new ci_runners_e59bb2812d partitioned table.
       "t#{self.class.runner_types[runner_type].to_s(16)}_"
     end
 

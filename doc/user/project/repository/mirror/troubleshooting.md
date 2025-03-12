@@ -2,18 +2,15 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Troubleshooting problems with repository mirroring for GitLab projects.
+description: "Troubleshooting problems with repository mirroring for GitLab projects."
 title: Troubleshooting repository mirroring
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-When mirroring fails, project maintainers can see a link similar to {{< icon name="warning-solid" >}} **Pull mirroring failed 1 hour ago.**
+When mirroring fails, project maintainers can see a link similar to **{warning-solid}** **Pull mirroring failed 1 hour ago.**
 on the project details page. Select this link to go directly to the mirroring settings,
 where GitLab displays an **Error** badge for the mirrored repository. You can hover your mouse cursor
 over the badge to display the text of the error:
@@ -175,11 +172,8 @@ Use case: If you have multiple users using their own GitHub credentials to set u
 repository mirroring, mirroring breaks when people leave the company. Use this
 script to migrate disparate mirroring users and tokens into a single service account:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 svc_user = User.find_by(username: 'ourServiceUser')
@@ -297,39 +291,3 @@ To resolve this, you can do either of the following:
 
 - Migrate the source repository to a "smart" server.
 - Mirror the repository using the [SSH protocol](_index.md#ssh-authentication) (requires authentication).
-
-## Error: `File directory conflict`
-
-You might get an error that states something similar to the following:
-
-```plaintext
-13:preparing reference update: file directory conflict
-```
-
-This error occurs when a tag or branch name conflict exists between the source and
-mirror repositories. For example:
-
-- A tag or branch named `x/y` exists in the mirror repository.
-- A tag or branch named `x` exists in the source repository.
-
-To resolve this issue, delete the conflicting tag or branch.
-If you cannot identify the conflicting tag or branch, delete all tags from your mirror repository.
-An alternative option is to [overwrite diverged branches](pull.md#overwrite-diverged-branches).
-
-{{< alert type="note" >}}
-
-Deleting tags could be destructive for any work done in the mirror repository.
-
-{{< /alert >}}
-
-To delete and remove all tags from the mirror repository:
-
-1. On a local copy of your mirrored repository, run:
-
-   ```shell
-   git tag -l | xargs -n 1 git push --delete origin
-   ```
-
-1. On the left sidebar, select **Settings > Repository**.
-1. Expand **Mirroring repositories**.
-1. Select **Update now** ({{< icon name="retry" >}}).

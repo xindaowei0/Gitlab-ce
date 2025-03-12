@@ -33,6 +33,8 @@ class Member < ApplicationRecord
 
   delegate :name, :username, :email, :last_activity_on, to: :user, prefix: true
 
+  has_many :member_approvals, inverse_of: :member, class_name: 'Members::MemberApproval'
+
   validates :expires_at, allow_blank: true, future_date: true
   validates :user, presence: true, unless: :invite?
   validates :source, presence: true
@@ -712,7 +714,9 @@ class Member < ApplicationRecord
   # rubocop: enable CodeReuse/ServiceClass
 
   def after_accept_invite
-    run_after_commit_or_now { Members::InviteAcceptedMailer.with(member: self).email.deliver_later }
+    run_after_commit_or_now do
+      notification_service.accept_invite(self)
+    end
 
     update_two_factor_requirement
 

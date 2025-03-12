@@ -1,7 +1,5 @@
 <script>
 import { GlButton } from '@gitlab/ui';
-import { v4 as uuidv4 } from 'uuid';
-import { BASE_IMPORT_TABLE_ROW_GRID_CLASSES } from './constants';
 
 /**
  * Basic formatting component for import history table rows.
@@ -37,15 +35,11 @@ export default {
   data() {
     return {
       expanded: false,
-      uid: uuidv4(),
     };
   },
   computed: {
     appliedGridClasses() {
-      return this.gridClasses || BASE_IMPORT_TABLE_ROW_GRID_CLASSES;
-    },
-    uniqueExpandedId() {
-      return `expanded-section-${this.uid}`;
+      return this.gridClasses || 'md:gl-grid-cols-[repeat(2,1fr),200px,200px]';
     },
   },
   methods: {
@@ -65,17 +59,14 @@ export default {
       :class="appliedGridClasses"
     >
       <div
-        class="gl-flex gl-min-w-0 gl-items-start gl-gap-3"
+        class="gl-flex gl-items-start gl-gap-3"
         :class="[$options.defaultClasses, isNested && 'gl-pl-7']"
       >
         <gl-button
           v-if="showToggle"
           size="small"
-          category="tertiary"
           :aria-label="expanded ? __('Collapse') : __('Expand')"
           :icon="expanded ? 'chevron-down' : 'chevron-right'"
-          :aria-expanded="expanded"
-          :aria-controls="uniqueExpandedId"
           @click="toggleExpand"
         />
         <div
@@ -85,12 +76,12 @@ export default {
           <!-- @slot Optionally use to provide a checkbox to show when `showToggle` is false for selecting the row -->
           <slot name="checkbox"></slot>
         </div>
-        <div class="gl-min-w-0 gl-flex-grow">
+        <div class="gl-flex-grow">
           <!-- @slot The content of the 1st column -->
           <slot name="column-1"></slot>
         </div>
       </div>
-      <div :class="$options.defaultClasses" class="gl-min-w-0">
+      <div :class="$options.defaultClasses">
         <div>
           <!-- @slot The content of the 2nd column -->
           <slot name="column-2"></slot>
@@ -109,7 +100,7 @@ export default {
         </div>
       </div>
     </div>
-    <div :id="uniqueExpandedId" class="gl-pt-5">
+    <div class="gl-pt-5">
       <div v-if="expanded" data-testid="import-history-table-row-expanded">
         <!-- @slot Optionally provide a nested row -->
         <slot name="nested-row"></slot>

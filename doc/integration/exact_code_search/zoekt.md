@@ -5,28 +5,18 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Zoekt
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
+**Status:** Beta
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-- Status: Beta
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/388519) in GitLab 16.6.
+> - Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/388519) in GitLab 16.6.
-- Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is in [beta](../../policy/development_stages_support.md#beta) and subject to change without notice.
 For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
-
-{{< /alert >}}
 
 Zoekt is an open-source search engine designed specifically to search for code.
 
@@ -62,23 +52,8 @@ To enable [exact code search](../../user/search/exact_code_search.md) in GitLab:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
-1. Select the **Enable indexing** and **Enable searching** checkboxes.
+1. Select the **Enable indexing for exact code search** and **Enable exact code search** checkboxes.
 1. Select **Save changes**.
-
-## Check indexing status
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-Indexing performance depends on the CPU and memory limits on the Zoekt indexer nodes.
-To check indexing status, in the Rails console, run the following command:
-
-```ruby
-Search::Zoekt::Index.group(:state).count
-Search::Zoekt::Repository.group(:state).count
-Search::Zoekt::Task.group(:state).count
-```
 
 ## Delete offline nodes automatically
 
@@ -94,7 +69,7 @@ To delete offline nodes automatically:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
-1. Select the **Delete offline nodes after 12 hours** checkbox.
+1. Select the **Delete offline nodes automatically after 12 hours** checkbox.
 1. Select **Save changes**.
 
 ## Index root namespaces automatically
@@ -112,13 +87,6 @@ To index all root namespaces automatically:
 1. Select the **Index root namespaces automatically** checkbox.
 1. Select **Save changes**.
 
-When you enable this setting, GitLab creates indexing tasks for all projects in:
-
-- All groups and subgroups
-- Any new root namespace
-
-After a project is indexed, GitLab creates only incremental indexing when a repository change is detected.
-
 When you disable this setting:
 
 - Existing root namespaces remain indexed.
@@ -135,7 +103,7 @@ To pause indexing for [exact code search](../../user/search/exact_code_search.md
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
-1. Select the **Pause indexing** checkbox.
+1. Select the **Pause indexing for exact code search** checkbox.
 1. Select **Save changes**.
 
 When you pause indexing for exact code search, all changes in your repository are queued.

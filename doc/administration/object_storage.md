@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Object storage
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab supports using an object storage service for holding numerous types of data.
 It's recommended over NFS and
@@ -55,15 +52,12 @@ Most types of objects, such as CI artifacts, LFS files, and upload attachments
 can be saved in object storage by specifying a single credential for object
 storage with multiple buckets.
 
-{{< alert type="note" >}}
-
+NOTE:
 For GitLab Helm Charts, see how to [configure the consolidated form](https://docs.gitlab.com/charts/charts/globals.html#consolidated-object-storage).
-
-{{< /alert >}}
 
 Configuring the object storage using the consolidated form has a number of advantages:
 
-- It can simplify your GitLab configuration because the connection details are shared
+- It can simplify your GitLab configuration since the connection details are shared
   across object types.
 - It enables the use of [encrypted S3 buckets](#encrypted-s3-buckets).
 - It [uploads files to S3 with proper `Content-MD5` headers](https://gitlab.com/gitlab-org/gitlab-workhorse/-/issues/222).
@@ -130,9 +124,9 @@ Within each object type, three parameters can be defined:
 
 | Setting          | Required?              | Description                         |
 |------------------|------------------------|-------------------------------------|
-| `bucket`         | {{< icon name="check-circle" >}} Yes\* | Bucket name for the object type. Not required if `enabled` is set to `false`. |
-| `enabled`        | {{< icon name="dotted-circle" >}} No | Overrides the [common parameter](#configure-the-common-parameters).     |
-| `proxy_download` | {{< icon name="dotted-circle" >}} No | Overrides the [common parameter](#configure-the-common-parameters).     |
+| `bucket`         | **{check-circle}** Yes\* | Bucket name for the object type. Not required if `enabled` is set to `false`. |
+| `enabled`        | **{dotted-circle}** No | Overrides the [common parameter](#configure-the-common-parameters).     |
+| `proxy_download` | **{dotted-circle}** No | Overrides the [common parameter](#configure-the-common-parameters).     |
 
 For an example, see how to [use the consolidated form and Amazon S3](#full-example-using-the-consolidated-form-and-amazon-s3).
 
@@ -162,32 +156,29 @@ except for the storage types not supported by the consolidated form. When workin
 The use of [encrypted S3 buckets](#encrypted-s3-buckets) with non-consolidated form is not supported.
 You may get [ETag mismatch errors](#etag-mismatch) if you use it.
 
-{{< alert type="note" >}}
-
+NOTE:
 For the storage-specific form,
 [direct upload may become the default](https://gitlab.com/gitlab-org/gitlab/-/issues/27331)
 because it does not require a shared folder.
-
-{{< /alert >}}
 
 For storage types not
 supported by the consolidated form, refer to the following guides:
 
 | Object storage type | Supported by consolidated form? |
 |---------------------|------------------------------------------|
-| [Backups](backup_restore/backup_gitlab.md#upload-backups-to-a-remote-cloud-storage) | {{< icon name="dotted-circle" >}} No |
-| [Container registry](packages/container_registry.md#use-object-storage) (optional feature) | {{< icon name="dotted-circle" >}} No |
-| [Mattermost](https://docs.mattermost.com/configure/file-storage-configuration-settings.html)| {{< icon name="dotted-circle" >}} No |
-| [Autoscale runner caching](https://docs.gitlab.com/runner/configuration/autoscale.html#distributed-runners-caching) (optional for improved performance) | {{< icon name="dotted-circle" >}} No |
-| [Secure Files](cicd/secure_files.md#using-object-storage) | {{< icon name="check-circle" >}} Yes |
-| [Job artifacts](cicd/job_artifacts.md#using-object-storage) including archived job logs | {{< icon name="check-circle" >}} Yes |
-| [LFS objects](lfs/_index.md#storing-lfs-objects-in-remote-object-storage) | {{< icon name="check-circle" >}} Yes |
-| [Uploads](uploads.md#using-object-storage) | {{< icon name="check-circle" >}} Yes |
-| [Merge request diffs](merge_request_diffs.md#using-object-storage) | {{< icon name="check-circle" >}} Yes |
-| [Packages](packages/_index.md#use-object-storage) (optional feature) | {{< icon name="check-circle" >}} Yes |
-| [Dependency Proxy](packages/dependency_proxy.md#using-object-storage) (optional feature) | {{< icon name="check-circle" >}} Yes |
-| [Terraform state files](terraform_state.md#using-object-storage) | {{< icon name="check-circle" >}} Yes |
-| [Pages content](pages/_index.md#object-storage-settings) | {{< icon name="check-circle" >}} Yes |
+| [Backups](backup_restore/backup_gitlab.md#upload-backups-to-a-remote-cloud-storage) | **{dotted-circle}** No |
+| [Container registry](packages/container_registry.md#use-object-storage) (optional feature) | **{dotted-circle}** No |
+| [Mattermost](https://docs.mattermost.com/configure/file-storage-configuration-settings.html)| **{dotted-circle}** No |
+| [Autoscale runner caching](https://docs.gitlab.com/runner/configuration/autoscale.html#distributed-runners-caching) (optional for improved performance) | **{dotted-circle}** No |
+| [Secure Files](cicd/secure_files.md#using-object-storage) | **{check-circle}** Yes |
+| [Job artifacts](cicd/job_artifacts.md#using-object-storage) including archived job logs | **{check-circle}** Yes |
+| [LFS objects](lfs/_index.md#storing-lfs-objects-in-remote-object-storage) | **{check-circle}** Yes |
+| [Uploads](uploads.md#using-object-storage) | **{check-circle}** Yes |
+| [Merge request diffs](merge_request_diffs.md#using-object-storage) | **{check-circle}** Yes |
+| [Packages](packages/_index.md#use-object-storage) (optional feature) | **{check-circle}** Yes |
+| [Dependency Proxy](packages/dependency_proxy.md#using-object-storage) (optional feature) | **{check-circle}** Yes |
+| [Terraform state files](terraform_state.md#using-object-storage) | **{check-circle}** Yes |
+| [Pages content](pages/_index.md#object-storage-settings) | **{check-circle}** Yes |
 
 ## Configure the connection settings
 
@@ -267,7 +258,7 @@ When configured either with an instance profile or with the consolidated
 form, GitLab Workhorse properly uploads files to S3
 buckets that have [SSE-S3 or SSE-KMS encryption enabled by default](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html).
 AWS KMS keys and SSE-C encryption are
-[not supported because this requires sending the encryption keys in every request](https://gitlab.com/gitlab-org/gitlab/-/issues/226006).
+[not supported since this requires sending the encryption keys in every request](https://gitlab.com/gitlab-org/gitlab/-/issues/226006).
 
 #### Server-side encryption headers
 
@@ -326,181 +317,45 @@ It uses the first of these settings that has a value.
 The service account must have permission to access the bucket. For more information,
 see the [Cloud Storage authentication documentation](https://cloud.google.com/storage/docs/authentication).
 
-#### Google Cloud Application Default Credentials
+NOTE:
+To use bucket encryption with [customer-managed encryption keys](https://cloud.google.com/storage/docs/encryption/using-customer-managed-keys), use the [consolidated form](#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
 
-[Google Cloud Application Default Credentials (ADC)](https://cloud.google.com/docs/authentication/application-default-credentials) are typically
-used with GitLab to use the default service account or [Workload Identity Federation](https://cloud.google.com/iam/docs/workload-identity-federation).
-Set `google_application_default` to `true` and omit `google_json_key_location` and `google_json_key_string`.
+#### GCS example
+
+For Linux Package installations, this is an example of the `connection` setting in the consolidated form:
+
+```ruby
+gitlab_rails['object_store']['connection'] = {
+  'provider' => 'Google',
+  'google_project' => '<GOOGLE PROJECT>',
+  'google_json_key_location' => '<FILENAME>'
+}
+```
+
+#### GCS example with ADC
+
+Google Cloud Application Default Credentials (ADC) are typically
+used with GitLab to use the default service account. This eliminates the
+need to supply credentials for the instance. For example, in the consolidated form:
+
+```ruby
+gitlab_rails['object_store']['connection'] = {
+  'provider' => 'Google',
+  'google_project' => '<GOOGLE PROJECT>',
+  'google_application_default' => true
+}
+```
 
 If you use ADC, be sure that:
 
 - The service account that you use has the
   [`iam.serviceAccounts.signBlob` permission](https://cloud.google.com/iam/docs/reference/credentials/rest/v1/projects.serviceAccounts/signBlob).
   Typically this is done by granting the `Service Account Token Creator` role to the service account.
-- If you are using Google Compute virtual machines, ensure they have the [correct access scopes to access Google Cloud APIs](https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#changeserviceaccountandscopes). If the machines do not have the right scope, the error logs may show:
+- Your virtual machines have the [correct access scopes to access Google Cloud APIs](https://cloud.google.com/compute/docs/access/create-enable-service-accounts-for-instances#changeserviceaccountandscopes). If the machines do not have the right scope, the error logs may show:
 
   ```markdown
   Google::Apis::ClientError (insufficientPermissions: Request had insufficient authentication scopes.)
   ```
-
-{{< alert type="note" >}}
-
-To use bucket encryption with [customer-managed encryption keys](https://cloud.google.com/storage/docs/encryption/using-customer-managed-keys), use the [consolidated form](#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
-
-{{< /alert >}}
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-1. Edit `/etc/gitlab/gitlab.rb` and add the following lines, substituting
-   the values you want:
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-    'provider' => 'Google',
-    'google_project' => '<GOOGLE PROJECT>',
-    'google_json_key_location' => '<FILENAME>'
-   }
-   ```
-
-   To use ADC, use `google_application_default` instead:
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-    'provider' => 'Google',
-    'google_project' => '<GOOGLE PROJECT>',
-    'google_application_default' => true
-   }
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-1. Put the following content in a file named `object_storage.yaml` to be used as a
-   [Kubernetes Secret](https://docs.gitlab.com/charts/charts/globals.html#connection):
-
-   ```yaml
-   provider: Google
-   google_project: <GOOGLE PROJECT>
-   google_json_key_location: '<FILENAME>'
-   ```
-
-   To use ADC, use `google_application_default` instead:
-
-   ```yaml
-   provider: Google
-   google_project: <GOOGLE PROJECT>
-   google_application_default: true
-   ```
-
-1. Create the Kubernetes Secret:
-
-   ```shell
-   kubectl create secret generic -n <namespace> gitlab-object-storage --from-file=connection=object_storage.yaml
-   ```
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
-
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-        artifacts:
-          bucket: gitlab-artifacts
-        ciSecureFiles:
-          bucket: gitlab-ci-secure-files
-          enabled: true
-        dependencyProxy:
-          bucket: gitlab-dependency-proxy
-          enabled: true
-        externalDiffs:
-          bucket: gitlab-mr-diffs
-          enabled: true
-        lfs:
-          bucket: gitlab-lfs
-        object_store:
-          connection:
-            secret: gitlab-object-storage
-          enabled: true
-          proxy_download: false
-        packages:
-          bucket: gitlab-packages
-        terraformState:
-          bucket: gitlab-terraform-state
-          enabled: true
-        uploads:
-          bucket: gitlab-uploads
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           # Consolidated object storage configuration
-           gitlab_rails['object_store']['enabled'] = true
-           gitlab_rails['object_store']['proxy_download'] = false
-           gitlab_rails['object_store']['connection'] = {
-             'provider' => 'Google',
-             'google_project' => '<GOOGLE PROJECT>',
-             'google_json_key_location' => '<FILENAME>'
-           }
-           gitlab_rails['object_store']['objects']['artifacts']['bucket'] = 'gitlab-artifacts'
-           gitlab_rails['object_store']['objects']['external_diffs']['bucket'] = 'gitlab-mr-diffs'
-           gitlab_rails['object_store']['objects']['lfs']['bucket'] = 'gitlab-lfs'
-           gitlab_rails['object_store']['objects']['uploads']['bucket'] = 'gitlab-uploads'
-           gitlab_rails['object_store']['objects']['packages']['bucket'] = 'gitlab-packages'
-           gitlab_rails['object_store']['objects']['dependency_proxy']['bucket'] = 'gitlab-dependency-proxy'
-           gitlab_rails['object_store']['objects']['terraform_state']['bucket'] = 'gitlab-terraform-state'
-           gitlab_rails['object_store']['objects']['ci_secure_files']['bucket'] = 'gitlab-ci-secure-files'
-           gitlab_rails['object_store']['objects']['pages']['bucket'] = 'gitlab-pages'
-   ```
-
-   To use ADC, use `google_application_default` instead:
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-     'provider' => 'Google',
-     'google_project' => '<GOOGLE PROJECT>',
-     'google_application_default' => true
-   }
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ### Azure Blob storage
 
@@ -523,9 +378,9 @@ The following are the valid connection parameters for Azure. For more informatio
 | `azure_storage_access_key`   | Storage account access key used to access the container. This is typically a secret, 512-bit encryption key encoded in base64. This is optional for [Azure workload and managed identities](#azure-workload-and-managed-identities). | `czV2OHkvQj9FKEgrTWJRZVRoV21ZcTN0Nnc5eiRDJkYpSkBOY1JmVWpYbjJy\nNHU3eCFBJUQqRy1LYVBkU2dWaw==\n` |
 | `azure_storage_domain`       | Domain name used to contact the Azure Blob Storage API (optional). Defaults to `blob.core.windows.net`. Set this if you are using Azure China, Azure Germany, Azure US Government, or some other custom Azure domain. | `blob.core.windows.net` |
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following lines, substituting
    the values you want:
@@ -564,9 +419,7 @@ The following are the valid connection parameters for Azure. For more informatio
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Put the following content in a file named `object_storage.yaml` to be used as a
    [Kubernetes Secret](https://docs.gitlab.com/charts/charts/globals.html#connection):
@@ -636,9 +489,7 @@ The following are the valid connection parameters for Azure. For more informatio
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -684,9 +535,7 @@ The following are the valid connection parameters for Azure. For more informatio
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 For self-compiled installations, Workhorse also needs to be configured with Azure
 credentials. This isn't needed in Linux package installations because the Workhorse
@@ -750,17 +599,11 @@ settings are populated from the previous settings.
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Azure workload and managed identities
 
-{{< history >}}
-
-- [Introduced in GitLab 17.9](https://gitlab.com/gitlab-org/gitlab/-/issues/242245)
-
-{{< /history >}}
+> - [Introduced in GitLab 17.9](https://gitlab.com/gitlab-org/gitlab/-/issues/242245)
 
 To use [Azure workload identities](https://azure.github.io/azure-workload-identity/docs/) or [managed identities](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/), omit
 `azure_storage_access_key` from the configuration. When
@@ -776,12 +619,9 @@ assigned to it.
 
 ### Storj Gateway (SJ)
 
-{{< alert type="note" >}}
-
+NOTE:
 The Storj Gateway [does not support](https://github.com/storj/gateway-st/blob/4b74c3b92c63b5de7409378b0d1ebd029db9337d/docs/s3-compatibility.md) multi-threaded copying (see `UploadPartCopy` in the table).
 While an implementation [is planned](https://github.com/storj/roadmap/issues/40), you must [disable multi-threaded copying](#multi-threaded-copying) until completion.
-
-{{< /alert >}}
 
 The [Storj Network](https://www.storj.io/) provides an S3-compatible API gateway. Use the following configuration example:
 
@@ -803,11 +643,8 @@ For more information, see [issue #4419](https://gitlab.com/gitlab-org/gitlab/-/i
 
 ### Hitachi Vantara HCP
 
-{{< alert type="note" >}}
-
+NOTE:
 Connections to HCP may return an error stating `SignatureDoesNotMatch - The request signature we calculated does not match the signature you provided. Check your HCP Secret Access key and signing method.` In these cases, set the `endpoint` to the URL of the tenant instead of the namespace, and ensure bucket paths are configured as `<namespace_name>/<bucket_name>`.
-
-{{< /alert >}}
 
 [HCP](https://docs.hitachivantara.com/r/en-us/content-platform-for-cloud-scale/2.6.x/mk-hcpcs008/getting-started/introducing-hcp-for-cloud-scale/support-for-the-amazon-s3-api) provides an S3-compatible API. Use the following configuration example:
 
@@ -831,9 +668,9 @@ gitlab_rails['object_store']['objects']['artifacts']['bucket'] = '<namespace_nam
 
 The following example uses AWS S3 to enable object storage for all supported services:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following lines, substituting
    the values you want:
@@ -881,9 +718,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Put the following content in a file named `object_storage.yaml` to be used as a
    [Kubernetes Secret](https://docs.gitlab.com/charts/charts/globals.html#connection):
@@ -954,9 +789,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -1008,9 +841,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml` and add or amend the following lines:
 
@@ -1087,9 +918,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Migrate to object storage
 
@@ -1131,7 +960,7 @@ gitlab_rails['uploads_object_store_connection'] = { 'provider' => 'AWS', 'aws_ac
 
 Although this provides flexibility in that it makes it possible for GitLab
 to store objects across different cloud providers, it also creates
-additional complexity and unnecessary redundancy. Because both GitLab
+additional complexity and unnecessary redundancy. Since both GitLab
 Rails and Workhorse components need access to object storage, the
 consolidated form avoids excessive duplication of credentials.
 
@@ -1334,11 +1163,7 @@ When the consolidated form is:
 
 #### Google Cloud Storage encryption
 
-{{< history >}}
-
-- [Introduced in GitLab 16.11](https://gitlab.com/gitlab-org/gitlab/-/issues/441782).
-
-{{< /history >}}
+> - [Introduced in GitLab 16.11](https://gitlab.com/gitlab-org/gitlab/-/issues/441782).
 
 ETag mismatch errors occur also in Google Cloud Storage (GCS) when enabling [data encryption with customer-managed encryption keys (CMEK)](https://cloud.google.com/storage/docs/encryption/using-customer-managed-keys).
 

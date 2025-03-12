@@ -17,6 +17,7 @@ module Organizations
                                 .order(:id)
     }
 
+    before_save :ensure_host, if: :path_changed?
     before_destroy :check_if_default_organization
 
     has_many :namespaces
@@ -100,10 +101,16 @@ module Organizations
     end
 
     def web_url(only_path: nil)
-      Gitlab::UrlBuilder.build(self, only_path: only_path)
+      Gitlab.config.url_with_port(host) || Gitlab::UrlBuilder.build(self, only_path: only_path)
     end
 
     private
+
+    def ensure_host
+      return if self.host
+
+      self.host = Gitlab.config.build_organization_host(self.path)
+    end
 
     # The visibility must be broader than the visibility of any contained root groups.
     def check_visibility_level

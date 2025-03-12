@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Store GitLab activity data in ClickHouse
 ---
 
@@ -104,11 +104,8 @@ Most of the data is written once however, we cannot say that the table is append
 
 ### Example queries
 
-{{< alert type="note" >}}
-
+NOTE:
 These queries have been significantly simplified from the actual queries from production.
-
-{{< /alert >}}
 
 Database query for the user's contribution graph:
 

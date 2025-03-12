@@ -2,16 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required.
+description: "Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required."
 title: Merge request approval rules
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Approval rules define how many [approvals](_index.md) a merge request must receive before it can
 be merged, and which users should do the approving. They can be used in conjunction
@@ -39,11 +36,7 @@ Merge request approvals can be configured globally to apply across all (or a sub
 
 ## Add an approval rule
 
-{{< history >}}
-
-- Approval rules for all protected branches introduced in GitLab 15.3.
-
-{{< /history >}}
+> - Approval rules for all protected branches introduced in GitLab 15.3.
 
 Prerequisites:
 
@@ -97,7 +90,7 @@ To edit a merge request approval rule:
      creates a required rule.
      Maximum number of required approvals is `100`.
    - To remove users or groups, identify the group or user to remove, and select **Remove**
-     ({{< icon name="remove" >}}).
+     (**{remove}**).
 1. Select **Save changes**.
 
 ## Delete an approval rule
@@ -110,7 +103,7 @@ To delete a merge request approval rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Merge requests**.
-1. In the **Merge request approvals** section, next to the rule you want to delete, select the trash can ({{< icon name="remove" >}}).
+1. In the **Merge request approvals** section, next to the rule you want to delete, select the trash can (**{remove}**).
 1. Select **Remove approvers**.
 
 ## Multiple approval rules
@@ -261,7 +254,7 @@ To create an approval rule which requires more than one approval:
 
 - When you [create](#add-an-approval-rule) or [edit](#edit-an-approval-rule) a rule, set **Approvals required** to `2` or more.
 
-To require multiple approvals for a rule, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-rule) to set the `approvals_required` attribute to `2` or more.
+To require multiple approvals for a rule, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-level-rule) to set the `approvals_required` attribute to `2` or more.
 
 ## Configure optional approval rules
 
@@ -270,15 +263,11 @@ appreciated, but not required. To make an approval rule optional:
 
 - When you [create or edit a rule](#edit-an-approval-rule), set **Approvals required** to `0`.
 
-To make an approval rule optional, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-rule) to set the `approvals_required` attribute to `0`.
+To make an approval rule optional, you can also [use the API](../../../../api/merge_request_approvals.md#update-merge-request-level-rule) to set the `approvals_required` attribute to `0`.
 
 ## Approvals for protected branches
 
-{{< history >}}
-
-- **All protected branches** target branch option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/360930) in GitLab 15.3.
-
-{{< /history >}}
+> - **All protected branches** target branch option [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/360930) in GitLab 15.3.
 
 Approval rules are often relevant only to specific branches, like your
 [default branch](../../repository/branches/default.md). To configure an
@@ -295,20 +284,13 @@ approval rule for certain branches:
 
 ## Security Approvals
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Security approvals moved to merge request approvals settings [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/357021) in GitLab 15.0.
-- Bot comment for approvals [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/411656) in GitLab 16.2 [with a flag](../../../../administration/feature_flags.md) named `security_policy_approval_notification`. Enabled by default.
-- Bot comment for approvals [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130827) in GitLab 16.3. Feature flag `security_policy_approval_notification` removed.
-
-{{< /history >}}
+> - Security approvals moved to merge request approvals settings [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/357021) in GitLab 15.0.
+> - Bot comment for approvals [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/411656) in GitLab 16.2 [with a flag](../../../../administration/feature_flags.md) named `security_policy_approval_notification`. Enabled by default.
+> - Bot comment for approvals [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130827) in GitLab 16.3. Feature flag `security_policy_approval_notification` removed.
 
 You can use [merge request approval policies](../../../application_security/policies/merge_request_approval_policies.md#merge-request-approval-policy-editor) to define security approvals based on the status of vulnerabilities in the merge request and the default branch.
 Details for each security policy is shown in the Security Approvals section of your Merge Request configuration.
@@ -330,8 +312,8 @@ These policies are both created and edited in the [security policy editor](../..
 As a workaround for this validation error, you can delete the approval rule through
 the API.
 
-1. [GET a rule set for a project](../../../../api/merge_request_approvals.md#get-all-approval-rules-for-project).
-1. [DELETE the rule](../../../../api/merge_request_approvals.md#delete-project-approval-rule).
+1. [GET a rule set for a project](../../../../api/merge_request_approvals.md#get-a-single-project-level-rule).
+1. [DELETE the rule](../../../../api/merge_request_approvals.md#delete-project-level-rule).
 
 For more information about this validation error, read
 [issue 285129](https://gitlab.com/gitlab-org/gitlab/-/issues/285129).

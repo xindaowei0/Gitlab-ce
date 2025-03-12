@@ -12,7 +12,8 @@
           fetchCall: fetch(apiCall, {
             // Emulate XHR for Rails AJAX request checks
             headers: {
-              'X-Requested-With': 'XMLHttpRequest'
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-GitLab-Organization-ID': gon.current_organization.id
             },
             // fetch won’t send cookies in older browsers, unless you set the credentials init option.
             // We set to `same-origin` which is default value in modern browsers.

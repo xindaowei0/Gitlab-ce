@@ -11,11 +11,20 @@ module ApplicationCable
 
     def connect
       self.current_user = find_user_from_bearer_token || find_user_from_session_store
+      set_current_organization
     rescue Gitlab::Auth::AuthenticationError
       reject_unauthorized_connection
     end
 
     private
+
+    def set_current_organization
+      return if ::Current.organization_assigned
+  
+      ::Current.organization = Gitlab::Current::Organization.from_request(
+        request
+      ).organization
+    end
 
     def find_user_from_session_store
       session = ActiveSession.sessions_from_ids(Array.wrap(session_id)).first

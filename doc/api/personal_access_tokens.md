@@ -5,22 +5,15 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Personal access tokens API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact with personal access tokens. For more information, see [Personal access tokens](../user/profile/personal_access_tokens.md).
 
 ## List all personal access tokens
 
-{{< history >}}
-
-- `created_after`, `created_before`, `last_used_after`, `last_used_before`, `revoked`, `search` and `state` filters were [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362248) in GitLab 15.5.
-
-{{< /history >}}
+> - `created_after`, `created_before`, `last_used_after`, `last_used_before`, `revoked`, `search` and `state` filters were [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362248) in GitLab 15.5.
 
 Lists all personal access tokens accessible by the authenticating user. For administrators, returns
 a list of all personal access tokens in the instance. For non-administrators, returns a list of the
@@ -40,19 +33,16 @@ GET /personal_access_tokens?user_id=1
 
 Supported attributes:
 
-| Attribute          | Type                | Required | Description |
-| ------------------ | ------------------- | -------- | ----------- |
-| `created_after`    | datetime (ISO 8601) | No       | If defined, returns tokens created after the specified time. |
-| `created_before`   | datetime (ISO 8601) | No       | If defined, returns tokens created before the specified time. |
-| `expires_after`    | date (ISO 8601)     | No       | If defined, returns tokens that expire after the specified time. |
-| `expires_before`   | date (ISO 8601)     | No       | If defined, returns tokens that expire before the specified time. |
-| `last_used_after`  | datetime (ISO 8601) | No       | If defined, returns tokens last used after the specified time. |
-| `last_used_before` | datetime (ISO 8601) | No       | If defined, returns tokens last used before the specified time. |
-| `revoked`          | boolean             | No       | If `true`, only returns revoked tokens. |
-| `search`           | string              | No       | If defined, returns tokens that include the specified value in the name. |
-| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `name_asc`, `name_desc`. |
-| `state`            | string              | No       | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
-| `user_id`          | integer or string   | No       | If defined, returns tokens owned by the specified user. Non-administrators can only filter their own tokens. |
+| Attribute           | Type           | Required | Description         |
+|---------------------|----------------|----------|---------------------|
+| `created_after`     | datetime (ISO 8601) | No | If defined, returns tokens created after the specified time. |
+| `created_before`    | datetime (ISO 8601) | No | If defined, returns tokens created before the specified time. |
+| `last_used_after`   | datetime (ISO 8601) | No | If defined, returns tokens last used after the specified time. |
+| `last_used_before`  | datetime (ISO 8601) | No | If defined, returns tokens last used before the specified time. |
+| `revoked`           | boolean             | No | If `true`, only returns revoked tokens. |
+| `search`            | string              | No | If defined, returns tokens that include the specified value in the name. |
+| `state`             | string              | No | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
+| `user_id`           | integer or string   | No | If defined, returns tokens owned by the specified user. Non-administrators can only filter their own tokens. |
 
 Example request:
 
@@ -91,12 +81,8 @@ Other possible response:
 
 ## Get details on a personal access token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362239) in GitLab 15.1.
-- `404` HTTP status code [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93650) in GitLab 15.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362239) in GitLab 15.1.
+> - `404` HTTP status code [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93650) in GitLab 15.3.
 
 Gets details on a specified personal access token. Administrators can get details on any token.
 Non-administrators can only get details on own tokens.
@@ -126,11 +112,7 @@ Other possible responses:
 
 ### Self-inform
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373999) in GitLab 15.5
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373999) in GitLab 15.5
 
 Instead of getting details on a specific personal access token, you can also return details on
 the personal access token you used to authenticate the request. To return these details, you must
@@ -144,11 +126,8 @@ curl --request GET \
 
 ## Create a personal access token
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 You can create personal access tokens with the user tokens API. For more information, see the following endpoints:
 
@@ -157,12 +136,8 @@ You can create personal access tokens with the user tokens API. For more informa
 
 ## Rotate a personal access token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
-- `expires_at` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
+> - `expires_at` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6.
 
 Rotates a specified personal access token. This revokes the previous token and creates a new token
 that expires after one week. Administrators can revoke tokens for any user. Non-administrators can
@@ -217,11 +192,7 @@ Other possible responses:
 
 ### Self-rotate
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426779) in GitLab 16.10
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426779) in GitLab 16.10
 
 Instead of rotating a specific personal access token, you can also rotate the same personal access
 token you used to authenticate the request. To self-rotate a personal access token, you must:
@@ -237,18 +208,14 @@ curl --request POST \
 
 ### Automatic reuse detection
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395352) in GitLab 16.3
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395352) in GitLab 16.3
 
 When you rotate or revoke a token, GitLab automatically tracks the relationship between the old and
 new tokens. Each time a new token is generated, a connection is made to the previous token. These
-connected tokens form a token family.
+connected tokens form a token family. Only the newest token can authenticate requests.
 
-If you attempt to use the API to rotate an access token that was already revoked, any active tokens from the same
-token family are revoked.
+If an old token is ever used to authenticate a request, the request fails and GitLab immediately
+revokes the newest token in the family.
 
 This feature helps secure GitLab if an old token is ever leaked or stolen. By tracking token
 relationships and automatically revoking access when old tokens are used, attackers cannot exploit
@@ -283,12 +250,8 @@ Other possible responses:
 
 ### Self-revoke
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350240) in GitLab 15.0. Limited to tokens with `api` scope.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369103) in GitLab 15.4, any token can use this endpoint.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350240) in GitLab 15.0. Limited to tokens with `api` scope.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369103) in GitLab 15.4, any token can use this endpoint.
 
 Instead of revoking a specific personal access token, you can also revoke the same personal access
 token you used to authenticate the request. To self-revoke a personal access token, you must use
@@ -302,11 +265,7 @@ curl --request DELETE \
 
 ## List all token associations
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466046) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466046) in GitLab 17.4.
 
 Lists all groups, subgroups, and projects associated with the personal access token used to authenticate the request.
 

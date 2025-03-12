@@ -2,11 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe Authn::Tokens::FeatureFlagsClientToken, :aggregate_failures, feature_category: :feature_flags do
+RSpec.describe Authn::Tokens::FeatureFlagsClientToken, feature_category: :system_access do
   let_it_be(:user) { create(:user) }
-  let_it_be(:project) { create(:project, maintainers: [user]) }
 
-  let(:feature_flags_client) { create(:operations_feature_flags_client, project: project) }
+  let(:feature_flags_client) { create(:operations_feature_flags_client) }
 
   subject(:token) { described_class.new(plaintext, :api_admin_token) }
 
@@ -17,11 +16,10 @@ RSpec.describe Authn::Tokens::FeatureFlagsClientToken, :aggregate_failures, feat
     it_behaves_like 'finding the valid revocable'
 
     describe '#revoke!' do
-      subject(:revoke) { token.revoke!(user) }
-
-      it 'successfully resets the client token' do
-        expect { revoke }.to change { feature_flags_client.reload.token }
-        expect(revoke.success?).to be_truthy
+      it 'does not support revocation yet' do
+        expect do
+          token.revoke!(user)
+        end.to raise_error(::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Unsupported token type')
       end
     end
   end

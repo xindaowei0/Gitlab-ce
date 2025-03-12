@@ -2,16 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: To speed up project creation in your group, build custom project templates and share them with your group.
+description: "To speed up project creation in your group, build custom project templates and share them with your group."
 title: Custom group-level project templates
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When you create a project, you can [choose from a list of templates](../project/_index.md).
 These templates, for things like GitLab Pages or Ruby, populate the new project with a copy of the files contained in the
@@ -49,7 +46,7 @@ Projects in nested subgroups are not included in the template list.
   except for **GitLab Pages** and **Security and compliance** are set to **Everyone With Access**.
 - Private projects can be selected only by users who are members of the projects.
 
-A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/480779) exists:
+There is a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/295646):
 [Inherited members](../project/members/_index.md#membership-types) can't select project templates,
 unless the `project_templates_without_min_access` feature flag is enabled.
 This feature flag [is disabled](https://gitlab.com/gitlab-org/gitlab/-/issues/425452)

@@ -25,6 +25,30 @@ Settings = GitlabSettings.load(file, Rails.env) do
     host(url).sub('www.', '')
   end
 
+  def host_with_port(host)
+    return unless host
+
+    host += ":#{gitlab.port}" unless on_standard_port?(gitlab)
+    host
+  end
+
+  def url_with_port(host)
+    return unless host
+
+    [
+      gitlab.protocol,
+      "://",
+      host_with_port(host),
+      gitlab.relative_url_root
+    ].join('')
+  end
+
+  def build_organization_host(path)
+    return unless gitlab.organizations_domain_suffix
+
+    "#{path}.#{gitlab.organizations_domain_suffix}"
+  end
+
   def build_gitlab_ci_url
     custom_port =
       if on_standard_port?(gitlab)
@@ -179,8 +203,13 @@ Settings = GitlabSettings.load(file, Rails.env) do
     [[Gitlab::SidekiqConfig::WorkerMatcher::WILDCARD_MATCH, 'default']]
   end
 
-  def topology_service_settings
-    %w[address ca_file certificate_file private_key_file]
+  # This method dictates whether the GitLab instance is part of a cells cluster
+  def topology_service_enabled?
+    cell.topology_service.enabled
+  end
+
+  def skip_sequence_alteration?
+    cell.database.respond_to?(:skip_sequence_alteration) && cell.database.skip_sequence_alteration
   end
 
   private

@@ -5,25 +5,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Pages settings
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+This document is a user guide to explore the options and settings
+GitLab Pages offers.
 
-{{< /details >}}
+To familiarize yourself with GitLab Pages first:
 
-GitLab Pages offers configuration options to customize your static site's deployment and presentation.
-With Pages settings, you can:
-
-- Serve custom error pages for 403 and 404 responses.
-- Configure URL redirects through `_redirects` files.
-- Deploy pages from any branch using CI/CD rules.
-- Serve pre-compressed assets for faster page loads.
-- Customize the folder from which your site is published.
-- Generate and manage unique domains for your sites.
-
-This guide explains the settings and configuration options available for your GitLab Pages sites.
-For an introduction to Pages, see [GitLab Pages](_index.md).
+- Read an [introduction to GitLab Pages](_index.md).
+- Learn [how to get started with Pages](_index.md#getting-started).
+- Learn how to enable GitLab Pages
+  across your GitLab instance on the [administrator documentation](../../../administration/pages/_index.md).
 
 ## GitLab Pages requirements
 
@@ -104,7 +98,7 @@ Learn how to set up GitLab CI/CD for specific use cases.
 
 ### `.gitlab-ci.yml` for plain HTML websites
 
-Suppose your repository contained the following files:
+Supposed your repository contained the following files:
 
 ```plaintext
 ├── index.html
@@ -124,7 +118,10 @@ deploy-pages:
     - mkdir .public
     - cp -r * .public
     - mv .public public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
@@ -165,7 +162,10 @@ deploy-pages:
   script:
     - gem install jekyll
     - jekyll build -d public/
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: '$CI_COMMIT_REF_NAME == "pages"'
 ```
@@ -267,15 +267,11 @@ for both the `/data` and `/data/` URL paths.
 
 ## Customize the default folder
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
+> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
 
 By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
 that contains the static files of your site needs to have the name `public`.
@@ -308,11 +304,7 @@ To use variables in the `pages.publish` field, see [`pages:pages.publish`](../..
 
 ## Regenerate unique domain for GitLab Pages
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481746) in GitLab 17.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481746) in GitLab 17.7.
 
 You can regenerate the unique domain for your GitLab Pages site.
 
@@ -374,7 +366,10 @@ deploy-pages:
     ARTIFACT_COMPRESSION_LEVEL: "fastest"
   script:
     - echo "Deploying pages"
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   environment: production
 ```
 

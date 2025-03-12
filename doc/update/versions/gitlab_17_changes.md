@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab 17 changes
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This page contains upgrade information for minor and patch versions of GitLab 17.
 Ensure you review these instructions for:
@@ -21,8 +18,6 @@ Ensure you review these instructions for:
 For more information about upgrading GitLab Helm Chart, see [the release notes for 8.0](https://docs.gitlab.com/charts/releases/8_0.html).
 
 ## Issues to be aware of when upgrading from 16.11
-
-- Background migration `AlterWebhookDeletedAuditEvent: audit_events` can take several hours to finish. You can read more in [merge request 161320](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161320).
 
 - You must remove references to the [now deprecated bundled Grafana](../deprecations.md#bundled-grafana-deprecated-and-disabled) key from `gitlab.rb` before upgrading to GitLab 17.0 or later. After upgrading, any references to the key in `gitlab.rb` will cause `gitlab-ctl reconfigure` to fail.
 
@@ -218,33 +213,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
    gitlab-rake db:migrate:up:ci VERSION=20241028085044
    ```
 
-## Issues to be aware of when upgrading to 17.8
-
-- Migration failures when upgrading to GitLab 17.8.
-
-  When upgrading to 17.8, there is a slight chance of encountering an error. During the migration process, you might see an error message like the one below:
-
-  ```shell
-  ERROR:  duplicate key value violates unique constraint "work_item_types_pkey"
-  DETAIL:  Key (id)=(1) already exists.
-  ```
-
-  The migration producing the error would be `db/post_migrate/20241218223002_fix_work_item_types_id_column_values.rb`.
-
-  This error occurs because in some cases, records in the `work_item_types` table were not created in the database
-  in the same order as they were added to the application.
-
-  To safely resolve this issue, follow these steps:
-
-  1. **Only do this if you got this error when trying to upgrade to 17.8.**
-     Run the following SQL query in your `gitlab_main` database:
-
-      ```sql
-      UPDATE work_item_types set id = (id * 10);
-      ```
-
-  1. Retry running the failed migration. It should now succeed.
-
 ## 17.8.0
 
 - In GitLab 17.8.0, GitLab agent server for Kubernetes (KAS) does not start with the default settings on the GitLab Linux package (Omnibus) and Docker installations.
@@ -274,12 +242,9 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 
 ### OpenSSL 3 upgrade
 
-{{< alert type="note" >}}
-
+NOTE:
 Before upgrading to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
 to identify and assess the compatibility of your external integrations.
-
-{{< /alert >}}
 
 - The Linux package upgrades OpenSSL from v1.1.1w to v3.0.0.
 - Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
@@ -320,11 +285,8 @@ for more details.
 
 ## 17.5.0
 
-{{< alert type="note" >}}
-
+NOTE:
 The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
-
-{{< /alert >}}
 
 - S3 object storage access for the GitLab Runner distributed cache is now handled by the
   [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4987) instead of the MinIO client.

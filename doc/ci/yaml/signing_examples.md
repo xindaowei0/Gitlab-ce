@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Use Sigstore for keyless signing and verification
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 The [Sigstore](https://www.sigstore.dev/) project provides a CLI called
 [Cosign](https://docs.sigstore.dev/quickstart/quickstart-cosign/) which can be used for keyless signing of container images built
@@ -271,7 +268,6 @@ predicate:
       CI_PROJECT_ID: '45821955'
       CI_PROJECT_NAME: npm-provenance-example
       CI_PROJECT_NAMESPACE: strongjz
-      CI_PROJECT_NAMESPACE_SLUG: strongjz
       CI_PROJECT_NAMESPACE_ID: '36018'
       CI_PROJECT_PATH: strongjz/npm-provenance-example
       CI_PROJECT_PATH_SLUG: strongjz-npm-provenance-example

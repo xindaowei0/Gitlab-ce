@@ -137,6 +137,9 @@ module Gitlab
 
         ::PersonalAccessTokens::LastUsedService.new(access_token).execute
 
+        # TODO: Set organization from PAT
+        ::Current.organization = access_token.organization
+
         access_token.user || raise(UnauthorizedError)
       end
 
@@ -263,6 +266,9 @@ module Gitlab
 
         @current_authenticated_job = job # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
+        # TODO: Set organization from job
+        ::Current.organization = job.project.organization
+
         job.user
       end
 
@@ -298,11 +304,6 @@ module Gitlab
       def find_personal_access_token
         token = extract_personal_access_token
         return unless token
-
-        # The runner sends the job token for PUT /api/jobs/:id in the PRIVATE-TOKEN header
-        # and the token JSON parameter. Ignore this personal access token so
-        # that the job token can be authenticated.
-        return if api_request? && token.start_with?(::Ci::Build::TOKEN_PREFIX)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         PersonalAccessToken.find_by_token(token.to_s) || raise(UnauthorizedError)

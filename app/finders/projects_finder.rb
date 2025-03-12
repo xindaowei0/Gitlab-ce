@@ -287,7 +287,8 @@ class ProjectsFinder < UnionFinder
   end
 
   def by_organization(items)
-    organization = params[:organization]
+    # TODO: limit returned projects
+    organization = params[:organization] || ::Current.organization
     return items unless organization
 
     items.in_organization(organization)

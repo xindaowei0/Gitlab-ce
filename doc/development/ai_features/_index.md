@@ -48,7 +48,7 @@ and check the subscription plan.
 Run the Rake task to set up Duo features for a group:
 
 ```shell
-GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup'
+GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[test-group-name]'
 ```
 
 ```shell
@@ -71,7 +71,7 @@ This Rake task creates Duo Enterprise add-on attached to that group.
 In case you need Duo Pro add-on attached, please use:
 
 ```shell
-GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[duo_pro]'
+GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[test-group-name,duo_pro]'
 ```
 
 Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
@@ -88,7 +88,7 @@ also works for our self-managed customers.
 Run the Rake task to set up Duo features for the instance:
 
 ```shell
-GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup'
+GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance'
 ```
 
 ```shell
@@ -100,7 +100,7 @@ This Rake task creates Duo Enterprise add-on attached to your instance.
 In case you need Duo Pro add-on attached, please use:
 
 ```shell
-GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup[duo_pro]'
+GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance[duo_pro]'
 ```
 
 Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
@@ -157,6 +157,7 @@ apply the following configuration to GDK:
 export GITLAB_SIMULATE_SAAS=1
 export CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
 export AIGW_AUTH__BYPASS_EXTERNAL=false
+export AIGW_GITLAB_URL=<your-gdk-url>
 ```
 
 and `gdk restart`.
@@ -168,13 +169,10 @@ related to [cloud licensing](https://about.gitlab.com/pricing/licensing-faq/clou
 This is the configuration that all self-managed customers use who do not self-host the AI gateway
 but rely on our cloud-hosted AI gateway instances instead.
 
-{{< alert type="note" >}}
-
+NOTE:
 This setup is challenging. There is [an issue](https://gitlab.com/gitlab-org/gitlab/-/issues/463341)
 for discussing how to make it easier to test the customersDot integration locally.
 Until that is addressed, this setup process is time-consuming.
-
-{{< /alert >}}
 
 If you need to get customersDot working for your local GitLab Rails instance for
 any reason, reach out to `#s_fulfillment_engineering` in Slack. For questions around the integration of CDot with other systems to deliver AI use cases, reach out to `#g_cloud_connector`.
@@ -288,11 +286,8 @@ to send the response.
 
 The API requests to AI providers are handled in a background job. We therefore do not keep the request alive and the Frontend needs to match the request to the response from the subscription.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Determining the right response to a request can cause problems when only `userId` and `resourceId` are used. For example, when two AI features use the same `userId` and `resourceId` both subscriptions will receive the response from each other. To prevent this interference, we introduced the `clientSubscriptionId`.
-
-{{< /alert >}}
 
 To match a response on the `aiCompletionResponse` subscription, you can provide a `clientSubscriptionId` to the `aiAction` mutation.
 
