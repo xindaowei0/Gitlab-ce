@@ -548,6 +548,7 @@ class Project < ApplicationRecord
   end
 
   with_options to: :ci_cd_settings, allow_nil: true do
+    delegate :job_live_trace_enabled, :job_live_trace_enabled=
     delegate :group_runners_enabled, :group_runners_enabled=
     delegate :keep_latest_artifact, :keep_latest_artifact=
     delegate :restrict_user_defined_variables, :restrict_user_defined_variables=
@@ -3231,6 +3232,13 @@ class Project < ApplicationRecord
     return false unless ci_cd_settings
 
     ci_cd_settings.group_runners_enabled?
+  end
+
+  # TODO update and remove ref to Feature Flag once it is removed
+  def job_live_trace_enabled?
+    return Feature.enabled?(:ci_enable_live_trace, self) unless ci_cd_settings
+
+    ci_cd_settings.job_live_trace_enabled?
   end
 
   def topic_list

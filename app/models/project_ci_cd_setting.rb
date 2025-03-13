@@ -93,6 +93,16 @@ class ProjectCiCdSetting < ApplicationRecord
     self[:pipeline_variables_minimum_override_role]
   end
 
+  # TODO remove once feature flag settings backfilled and feature
+  def job_live_trace_enabled
+    super || Feature.enabled?(:ci_enable_live_trace, project)
+  end
+
+  # TODO remove once feature flag settings backfilled and feature
+  def job_live_trace_enabled?
+    job_live_trace_enabled
+  end
+
   private
 
   def set_pipeline_variables_secure_defaults
