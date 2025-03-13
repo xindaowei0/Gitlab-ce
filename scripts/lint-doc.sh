@@ -143,6 +143,18 @@ for directory in $FIND_ALL_DOCS_DIRECTORIES; do
   fi
 done
 
+ARCHITECTURE_DIAGRAMS_MERMAID_COUNT=4
+FIND_MERMAID_DIAGRAMS=$(grep -c "\`\`\`mermaid" doc/development/architecture.md)
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: Checking for mermaid architecture diagrams...${COLOR_RESET}\n"
+if [ "${ARCHITECTURE_DIAGRAMS_MERMAID_COUNT}" -ne $FIND_MERMAID_DIAGRAMS ]
+then
+  # shellcheck disable=2059
+  printf "${COLOR_RED}ERROR: The number of mermaid diagrams in 'doc/development/architecture.md' changed!${COLOR_RESET}\n" >&2
+  printf "If adding or removing a mermaid diagram update the number ARCHITECTURE_DIAGRAMS_MERMAID_COUNT in lint-doc.sh.\n" >&2
+   ((ERRORCODE++))
+fi
+
 # Run Vale and Markdownlint only on changed files. Only works on merged results
 # pipelines, so first checks if a merged results CI variable is present. If not present,
 # runs test on all files.

@@ -99,8 +99,17 @@ Refer to the [process for adding new service components](adding_service_componen
 This is a simplified architecture diagram that can be used to
 understand the GitLab architecture.
 
-A complete architecture diagram is available in our
-[component diagram](#component-diagram) below.
+{{< alert type="note" >}}
+
+[Download the simplified component diagram as PNG.](img/architecture_diagram-1.png)
+
+{{< /alert >}}
+
+<!--
+If you make changes to the diagram, make sure to also update the PNG image:
+
+scripts/create-architecture-diagrams-png.sh
+-->
 
 ```mermaid
 %%{init: {"flowchart": { "useMaxWidth": false } }}%%
@@ -143,6 +152,21 @@ graph TB
 All connections use Unix sockets unless noted otherwise.
 
 ### Component diagram
+
+A complete architecture diagram is available below. Some names are clickable,
+and they take you to the respective component details on this page.
+
+{{< alert type="note" >}}
+
+[Download the complete component diagram as PNG.](img/architecture_diagram-2.png)
+
+{{< /alert >}}
+
+<!--
+If you make changes to the diagram, make sure to also update the PNG image:
+
+scripts/create-architecture-diagrams-png.sh
+-->
 
 ```mermaid
 %%{init: {"flowchart": { "useMaxWidth": false } }}%%
@@ -919,6 +943,18 @@ Here is a sequence diagram for `git fetch`. All requests pass through
 NGINX and any other HTTP load balancers, but are not transformed in any
 way by them. All paths are presented relative to a `/namespace/project.git` URL.
 
+{{< alert type="note" >}}
+
+[Download the sequence diagram for git fetch as PNG.](img/architecture_diagram-3.png)
+
+{{< /alert >}}
+
+<!--
+If you make changes to the diagram, make sure to also update the PNG image:
+
+scripts/create-architecture-diagrams-png.sh
+-->
+
 ```mermaid
 sequenceDiagram
     participant Git on client
@@ -967,7 +1003,19 @@ users are differentiated by the SSH key presented by the client.
 
 Here is a sequence diagram for `git fetch`, assuming [Fast SSH key lookup](../administration/operations/fast_ssh_key_lookup.md)
 is enabled. `AuthorizedKeysCommand` is an executable provided by
-[GitLab Shell](#gitlab-shell):
+[GitLab Shell](#gitlab-shell).
+
+{{< alert type="note" >}}
+
+[Download the sequence diagram for git fetch, assuming fast SSH key lookup is enabled as PNG.](img/architecture_diagram-4.png)
+
+{{< /alert >}}
+
+<!--
+If you make changes to the diagram, make sure to also update the PNG image:
+
+scripts/create-architecture-diagrams-png.sh
+-->
 
 ```mermaid
 sequenceDiagram
