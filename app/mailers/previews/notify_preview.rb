@@ -400,8 +400,7 @@ class NotifyPreview < ActionMailer::Preview
       user.id,
       group.id,
       success_count: 94125,
-      failed_count: 0,
-      skipped_count: 50
+      failed_count: 0
     )
   end
 
@@ -410,8 +409,7 @@ class NotifyPreview < ActionMailer::Preview
       user.id,
       group.id,
       success_count: 71249,
-      failed_count: 824,
-      skipped_count: 152
+      failed_count: 824
     )
   end
 

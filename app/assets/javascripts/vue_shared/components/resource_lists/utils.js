@@ -1,10 +1,11 @@
 import toast from '~/vue_shared/plugins/global_toast';
 import { sprintf, __ } from '~/locale';
 
-export const renderDeleteSuccessToast = (group) => {
+export const renderDeleteSuccessToast = (item, type) => {
   toast(
-    sprintf(__("Group '%{group_name}' is being deleted."), {
-      group_name: group.fullName,
+    sprintf(__("%{type} '%{name}' is being deleted."), {
+      type,
+      name: item.name,
     }),
   );
 };
