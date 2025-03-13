@@ -20,6 +20,7 @@ module Projects
         .group(:date, :namespace_id)
         .order(date: :desc)
     }
+    scope :gt_or_eq, ->(date) { where(date: date..) }
 
     counter_attribute :repository_egress, returns_current: true
     counter_attribute :artifacts_egress, returns_current: true
