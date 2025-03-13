@@ -5,7 +5,7 @@ module ParameterFilters
     def self.log(value)
       return value unless value.presence
 
-      response = OneLogin::RubySaml::Response.new(value)
+      response = RubySaml::Response.new(value)
 
       saml_response_details = {
         issuer: response.issuers,
@@ -27,7 +27,7 @@ module ParameterFilters
         assertion_id: response.assertion_id
       }
       Gitlab::AuthLogger.info(payload_type: 'saml_response', saml_response: saml_response_details)
-    rescue OneLogin::RubySaml::ValidationError, REXML::ParseException => e
+    rescue RubySaml::ValidationError, REXML::ParseException => e
       Gitlab::AuthLogger.error(payload_type: 'saml_response', error: e.message)
     end
   end

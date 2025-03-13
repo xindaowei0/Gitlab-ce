@@ -15,8 +15,8 @@ RSpec.describe 'safe_session_store_patch', feature_category: :shared do
         .to raise_error(/Serializing novel Ruby objects can cause uninitialized constants in mixed deployments/)
     end
 
-    it 'allows instance double of OneLogin::RubySaml::Response' do
-      response_double = instance_double(OneLogin::RubySaml::Response)
+    it 'allows instance double of RubySaml::Response' do
+      response_double = instance_double(RubySaml::Response)
 
       session[:response_double] = response_double
 

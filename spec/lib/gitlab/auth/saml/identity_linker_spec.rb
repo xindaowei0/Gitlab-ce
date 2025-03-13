@@ -7,7 +7,7 @@ RSpec.describe Gitlab::Auth::Saml::IdentityLinker do
   let(:provider) { 'saml' }
   let(:uid) { user.email }
   let(:in_response_to) { '12345' }
-  let(:saml_response) { instance_double(OneLogin::RubySaml::Response, in_response_to: in_response_to) }
+  let(:saml_response) { instance_double(RubySaml::Response, in_response_to: in_response_to) }
   let(:session) { { 'last_authn_request_id' => in_response_to } }
 
   let(:oauth) do

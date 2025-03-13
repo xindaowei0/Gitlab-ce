@@ -25,7 +25,7 @@ RSpec.describe 'OmniAuth::Strategies::SAML', type: :strategy do
 
     it 'stores request ID during request phase' do
       request_id = double
-      allow_next_instance_of(OneLogin::RubySaml::Authrequest) do |instance|
+      allow_next_instance_of(RubySaml::Authrequest) do |instance|
         allow(instance).to receive(:uuid).and_return(request_id)
       end
 

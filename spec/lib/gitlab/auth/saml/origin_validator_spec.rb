@@ -10,7 +10,7 @@ RSpec.describe Gitlab::Auth::Saml::OriginValidator do
   describe '#store_origin' do
     it 'stores the SAML request ID' do
       request_id = double
-      authn_request = instance_double(OneLogin::RubySaml::Authrequest, uuid: request_id)
+      authn_request = instance_double(RubySaml::Authrequest, uuid: request_id)
 
       expect(session).to receive(:[]=).with('last_authn_request_id', request_id)
 
@@ -20,20 +20,20 @@ RSpec.describe Gitlab::Auth::Saml::OriginValidator do
 
   describe '#gitlab_initiated?' do
     it 'returns false if InResponseTo is not present' do
-      saml_response = instance_double(OneLogin::RubySaml::Response, in_response_to: nil)
+      saml_response = instance_double(RubySaml::Response, in_response_to: nil)
 
       expect(subject.gitlab_initiated?(saml_response)).to eq(false)
     end
 
     it 'returns false if InResponseTo does not match stored value' do
-      saml_response = instance_double(OneLogin::RubySaml::Response, in_response_to: "abc")
+      saml_response = instance_double(RubySaml::Response, in_response_to: "abc")
       allow(session).to receive(:[]).with('last_authn_request_id').and_return('123')
 
       expect(subject.gitlab_initiated?(saml_response)).to eq(false)
     end
 
     it 'returns true if InResponseTo matches stored value' do
-      saml_response = instance_double(OneLogin::RubySaml::Response, in_response_to: "123")
+      saml_response = instance_double(RubySaml::Response, in_response_to: "123")
       allow(session).to receive(:[]).with('last_authn_request_id').and_return('123')
 
       expect(subject.gitlab_initiated?(saml_response)).to eq(true)

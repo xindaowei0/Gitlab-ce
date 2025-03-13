@@ -13,7 +13,7 @@ RSpec.describe Gitlab::Auth::Saml::User, feature_category: :system_access do
   let(:dn) { 'uid=user1,ou=people,dc=example' }
   let(:provider) { 'saml' }
   let(:raw_info_attr) { { 'groups' => %w[Developers Freelancers Designers] } }
-  let(:auth_hash) { OmniAuth::AuthHash.new(uid: uid, provider: provider, info: info_hash, extra: { raw_info: OneLogin::RubySaml::Attributes.new(raw_info_attr) }) }
+  let(:auth_hash) { OmniAuth::AuthHash.new(uid: uid, provider: provider, info: info_hash, extra: { raw_info: RubySaml::Attributes.new(raw_info_attr) }) }
   let(:info_hash) do
     {
       name: 'John',
@@ -217,7 +217,7 @@ RSpec.describe Gitlab::Auth::Saml::User, feature_category: :system_access do
                   provider: provider,
                   info: info_hash,
                   extra: {
-                    raw_info: OneLogin::RubySaml::Attributes.new(
+                    raw_info: RubySaml::Attributes.new(
                       { 'groups' => %w[Developers Freelancers Designers] }
                     )
                   }

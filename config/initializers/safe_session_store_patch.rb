@@ -24,8 +24,8 @@ module Rack
             # Used in app/controllers/import/bitbucket_controller.rb
             ActiveSupport::Duration, ActiveSupport::TimeWithZone,
             # Used in ee/app/controllers/groups/omniauth_callbacks_controller.rb
-            OmniAuth::AuthHash, OmniAuth::AuthHash::InfoHash, OneLogin::RubySaml::Attributes,
-            OneLogin::RubySaml::Response
+            OmniAuth::AuthHash, OmniAuth::AuthHash::InfoHash, RubySaml::Attributes,
+            RubySaml::Response
           ].freeze
 
           def []=(key, value)

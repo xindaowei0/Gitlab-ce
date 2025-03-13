@@ -169,7 +169,7 @@ module LoginHelpers
         secret: 'mock_secret'
       },
       extra: {
-        raw_info: OneLogin::RubySaml::Attributes.new(
+        raw_info: RubySaml::Attributes.new(
           {
             info: {
               name: 'mockuser',

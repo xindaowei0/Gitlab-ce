@@ -20,7 +20,7 @@ RSpec.describe Gitlab::Auth::Saml::AuthHash, feature_category: :system_access do
       uid: 'my-uid',
       provider: 'saml',
       info: info_hash,
-      extra: { raw_info: OneLogin::RubySaml::Attributes.new(raw_info_attr) }
+      extra: { raw_info: RubySaml::Attributes.new(raw_info_attr) }
     )
   end
 

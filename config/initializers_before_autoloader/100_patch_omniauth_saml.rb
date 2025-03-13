@@ -9,7 +9,7 @@ module OmniAuth
       #       so that we can access authn_request to store it
       #       See: https://github.com/omniauth/omniauth-saml/issues/172
       def request_phase
-        authn_request = OneLogin::RubySaml::Authrequest.new
+        authn_request = RubySaml::Authrequest.new
 
         store_authn_request_id(authn_request)
 

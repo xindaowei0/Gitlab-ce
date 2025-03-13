@@ -236,7 +236,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
       let(:provider) { :saml }
 
       before do
-        request.env['omniauth.error'] = OneLogin::RubySaml::ValidationError.new("Fingerprint mismatch")
+        request.env['omniauth.error'] = RubySaml::ValidationError.new("Fingerprint mismatch")
         request.env['omniauth.error.strategy'] = OmniAuth::Strategies::SAML.new(nil)
         allow(@routes).to receive(:generate_extras).and_return(['/users/auth/saml/callback', []])
       end
