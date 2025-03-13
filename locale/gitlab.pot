@@ -63593,6 +63593,9 @@ msgstr ""
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
+msgid "UserMapping|Limit shared with all groups in a group hierarchy."
+msgstr ""
+
 msgid "UserMapping|No matching user for provided information."
 msgstr ""
 
@@ -63621,6 +63624,9 @@ msgid "UserMapping|Placeholder user"
 msgstr ""
 
 msgid "UserMapping|Placeholder user could not be reassigned."
+msgstr ""
+
+msgid "UserMapping|Placeholder user limit"
 msgstr ""
 
 msgid "UserMapping|Placeholder user made permanent."
