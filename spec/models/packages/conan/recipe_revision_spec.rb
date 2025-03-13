@@ -59,4 +59,15 @@ RSpec.describe Packages::Conan::RecipeRevision, type: :model, feature_category: 
       end
     end
   end
+
+  describe 'scopes' do
+    describe '.latest' do
+      let_it_be(:newer_revision) { create(:conan_recipe_revision, created_at: 1.day.ago) }
+      let_it_be(:older_revision) { create(:conan_recipe_revision, created_at: 2.days.ago) }
+
+      subject { described_class.latest }
+
+      it { is_expected.to eq(newer_revision) }
+    end
+  end
 end
