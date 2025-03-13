@@ -53,6 +53,13 @@ module Gitlab
           statements << alter_column_default(replacement_table, primary_key_column,
             expression: "nextval('#{quote_table_name(sequence)}'::regclass)")
 
+          # If a different user owns the old table, the conversion process will fail to reassign the sequence
+          # ownership to the new parent table (as it will be owned by the current user).
+          # Force the old table to be owned by the current user in that case.
+          unless current_user_owns_table?(original_table)
+            statements << set_current_user_owns_table_statement(original_table)
+          end
+
           statements << alter_sequence_owned_by(sequence, replacement_table, primary_key_column)
 
           rename_table_objects(statements, original_table, replaced_table, original_primary_key, replaced_primary_key)
@@ -108,6 +115,19 @@ module Gitlab
             RENAME CONSTRAINT #{quote_column_name(old_name)} TO #{quote_column_name(new_name)}
           SQL
         end
+      end
+
+      private
+
+      def current_user_owns_table?(table_name)
+        current_user = connection.select_value('select current_user')
+        table_owner(table_name) == current_user
+      end
+
+      def set_current_user_owns_table_statement(table_name)
+        <<~SQL.chomp
+          ALTER TABLE #{connection.quote_table_name(table_name)} OWNER TO CURRENT_USER
+        SQL
       end
     end
   end
