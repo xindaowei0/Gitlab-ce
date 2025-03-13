@@ -109,7 +109,7 @@ module API
         if result.success?
           present result.payload[:remote_mirror], with: Entities::RemoteMirror
         else
-          render_api_error!(result.message, 400)
+          render_api_error!(result.message.to_hash, 400)
         end
       end
 
@@ -141,7 +141,7 @@ module API
 
         result = service.execute(mirror)
 
-        render_api_error!(result.message, 400) if result.error?
+        render_api_error!(result.message.to_hash, 400) if result.error?
 
         present result.payload[:remote_mirror], with: Entities::RemoteMirror
       end
