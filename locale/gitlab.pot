@@ -40737,9 +40737,6 @@ msgid_plural "Open issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Open new window"
-msgstr ""
-
 msgid "Open raw"
 msgstr ""
 
