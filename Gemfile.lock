@@ -2002,6 +2002,7 @@ GEM
     yajl-ruby (1.4.3)
     yard (0.9.37)
     zeitwerk (2.6.7)
+    airborne (0.3.5)
 
 PLATFORMS
   ruby
@@ -2237,7 +2238,7 @@ DEPENDENCIES
   omniauth_openid_connect (~> 0.8.0)
   openid_connect (~> 2.3.0)
   openssl (~> 3.0)
-  opentelemetry-exporter-otlp
+  opentelemetry-exporter-otlp (= 0.29.0)
   opentelemetry-instrumentation-action_pack
   opentelemetry-instrumentation-action_view
   opentelemetry-instrumentation-active_job
@@ -2369,7 +2370,7 @@ DEPENDENCIES
   warning (~> 1.5.0)
   webauthn (~> 3.0)
   webmock (~> 3.25.0)
-  webrick (~> 1.8.1)
+  webrick (~> 1.8.2)
   wikicloth (= 0.8.1)
   yajl-ruby (~> 1.4.3)
 
