@@ -1531,7 +1531,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it "returns the number of commits in the whole repository" do
           options = { all: true }
 
-          expect(repository.count_commits(options)).to eq(330)
+          expect(repository.count_commits(options)).to eq(328)
         end
       end
 
@@ -2151,24 +2151,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         expect(repository.fetch_source_branch!(source_repository, source_branch, local_ref)).to eq(false)
         expect(repository.commit(local_ref)).to be_nil
       end
-    end
-  end
-
-  describe '#add_branch' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository.raw }
-    let(:branch_name) { "branch-to-create" }
-
-    before do
-      project.add_developer(user)
-    end
-
-    it "adds the branch and passes skip_ci to gitaly_operation_client" do
-      expect(repository.gitaly_operation_client).to receive(:user_create_branch)
-        .with(branch_name, user, 'HEAD', skip_ci: true)
-        .and_call_original
-
-      repository.add_branch(branch_name, user: user, target: 'HEAD', skip_ci: true)
     end
   end
 

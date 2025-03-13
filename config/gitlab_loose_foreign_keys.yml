@@ -535,10 +535,6 @@ projects_visits:
   - table: users
     column: user_id
     on_delete: async_delete
-projects_with_pipeline_variables:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 push_rules:
   - table: organizations
     column: organization_id
@@ -806,4 +802,11 @@ vulnerability_user_mentions:
     on_delete: async_delete
   - table: notes
     column: note_id
+    on_delete: async_delete
+sbom_dependency_graph_nodes:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
+  - table: organizations
+    column: organization_id
     on_delete: async_delete

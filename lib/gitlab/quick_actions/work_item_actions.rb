@@ -38,21 +38,22 @@ module Gitlab
         types WorkItem, Issue
         params 'Parent #iid, reference or URL'
         condition do
-          quick_action_target.supports_parent? && can_admin_set_relation?
+          case quick_action_target
+          when ::WorkItem
+            supports_parent? && can_admin_link?
+          when ::Issue
+            can_user_link_issue_to_epic?
+          end
         end
         conditional_aliases_autocompletion :epic do
           show_epic_alias?
         end
         command :set_parent, :epic do |parent_param|
           if quick_action_target.instance_of?(WorkItem)
-            parent = extract_work_items(parent_param).first
+            first = extract_work_items(parent_param).first
 
-            if parent && current_user.can?(:read_work_item, parent)
-              @updates[:set_parent] = parent
-              @execution_message[:set_parent] = success_msg[:set_parent]
-            else
-              @execution_message[:set_parent] = _("This parent does not exist or you don't have sufficient permission.")
-            end
+            @updates[:set_parent] = first
+            @execution_message[:set_parent] = success_msg[:set_parent]
           elsif quick_action_target.instance_of?(Issue)
             handle_set_epic(parent_param)
           end
@@ -66,7 +67,7 @@ module Gitlab
           )
         end
         types WorkItem
-        condition { work_item_parent.present? && can_admin_set_relation? }
+        condition { work_item_parent.present? && can_admin_link? }
         command :remove_parent do
           @updates[:remove_parent] = true
           @execution_message[:remove_parent] = success_msg[:remove_parent]
@@ -181,6 +182,15 @@ module Gitlab
         quick_action_target.work_item_parent
       end
 
+      def supports_parent?
+        target_item = quick_action_target
+
+        return false if target_item.work_item_type&.issue? &&
+          !(target_item.project || target_item.namespace)&.licensed_feature_available?(:epics)
+
+        ::WorkItems::HierarchyRestriction.find_by_child_type_id(target_item.work_item_type_id).present?
+      end
+
       def supports_children?
         ::WorkItems::HierarchyRestriction.find_by_parent_type_id(quick_action_target.work_item_type_id).present?
       end
@@ -191,10 +201,6 @@ module Gitlab
 
       def can_admin_link?
         current_user.can?(:admin_issue_link, quick_action_target)
-      end
-
-      def can_admin_set_relation?
-        current_user.can?(:admin_issue_relation, quick_action_target)
       end
 
       # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
@@ -212,6 +218,9 @@ module Gitlab
 
       # overridden in EE
       def show_epic_alias?; end
+
+      # overridden in EE
+      def can_user_link_issue_to_epic?; end
     end
   end
 end

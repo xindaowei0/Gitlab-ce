@@ -1,0 +1,13 @@
+---
+table_name: sbom_dependency_graph_nodes
+classes:
+- Sbom::DependencyGraphNode
+feature_categories:
+- dependency_management
+description: Stores dependency graph nodes
+introduced_by_url:
+milestone: '17.10'
+gitlab_schema: gitlab_sec
+sharding_key:
+  organization_id: organizations
+table_size: small

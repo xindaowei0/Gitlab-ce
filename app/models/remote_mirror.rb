@@ -160,7 +160,7 @@ class RemoteMirror < ApplicationRecord
   end
 
   def update_error_message(error_message)
-    self.last_error = Gitlab::UrlSanitizer.sanitize(error_message, user: user, password: password)
+    self.last_error = Gitlab::UrlSanitizer.sanitize(error_message)
   end
 
   def mark_for_retry!(error_message)
