@@ -27,8 +27,16 @@ module Types
         description: 'Supported conversion types for the work item type.',
         experiment: { milestone: '17.8' }
 
+      field :roll_up, ::GraphQL::Types::Boolean,
+        null: false,
+        description: 'Inform if the work item type permits roll up features.'
+
       def widget_definitions
         object.widgets(context[:resource_parent])
+      end
+
+      def roll_up
+        object.allowed_child_types.present?
       end
 
       def supported_conversion_types
