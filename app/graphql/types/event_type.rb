@@ -14,7 +14,7 @@ module Types
       null: false
 
     field :author, Types::UserType,
-      description: 'Author of the event.',
+      description: 'Author of this event.',
       null: false
 
     field :action, Types::EventActionEnum,
@@ -22,19 +22,19 @@ module Types
       null: false
 
     field :created_at, Types::TimeType,
-      description: 'When the event was created.',
+      description: 'When this event was created.',
       null: false
 
     field :updated_at, Types::TimeType,
-      description: 'When the event was updated.',
+      description: 'When this event was updated.',
       null: false
 
     field :project, Types::ProjectType,
-      description: 'Project of the event.',
+      description: 'Project of this event.',
       null: true
 
     field :target, Types::Users::EventTargetType,
-      description: 'Target of the event.',
+      description: 'The target of the event',
       calls_gitaly: true
 
     def author
