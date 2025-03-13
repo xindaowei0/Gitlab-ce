@@ -1,0 +1,12 @@
+---
+table_name: analyzer_project_statuses
+classes:
+- AnalyzerProjectStatus
+feature_categories:
+- security_asset_inventories
+description: Stores analyzer status per project
+introduced_by_url: TODO
+milestone: '17.10'
+gitlab_schema: gitlab_sec
+sharding_key:
+  project_id: projects
