@@ -2647,9 +2647,7 @@ class Project < ApplicationRecord
     Gitlab::Ci::Variables::Collection.new.tap do |variables|
       break unless pages_enabled?
 
-      variables
-        .append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
-        .append(key: 'CI_PAGES_HOSTNAME', value: pages_hostname)
+      variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
     end
   end
 
@@ -3316,8 +3314,8 @@ class Project < ApplicationRecord
   end
 
   def work_item_status_feature_available?
-    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
-      licensed_feature_available?(:work_item_status)
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status, type: :wip)) &&
+      licensed_feature_available?(:work_item_custom_status)
   end
 
   def glql_integration_feature_flag_enabled?

@@ -1799,7 +1799,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     it "calls Gitaly's OperationService" do
       expect_any_instance_of(Gitlab::GitalyClient::OperationService)
-        .to receive(:user_create_branch).with(branch_name, user, target, skip_ci: false)
+        .to receive(:user_create_branch).with(branch_name, user, target)
         .and_return(nil)
 
       subject
@@ -1830,41 +1830,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         expect(repository).not_to receive(:expire_branches_cache)
 
         repository.add_branch(user, branch_name, target, expire_cache: false)
-      end
-    end
-
-    context 'skip_ci' do
-      context 'when skip_ci: true' do
-        it 'passes skip-ci: true gitaly context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target, skip_ci: true)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, gitaly_context: { 'skip-ci' => true }, timeout: anything)
-        end
-      end
-
-      context 'when skip_ci: false' do
-        it 'does not pass gitaly_context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target, skip_ci: false)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, timeout: anything)
-        end
-      end
-
-      context 'when skip_ci not provided' do
-        it 'does not pass gitaly_context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, timeout: anything)
-        end
       end
     end
   end
@@ -3904,37 +3869,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       settings = ApplicationSetting.last
       settings.repository_storages_weighted = storage_hash
       settings.save!
-    end
-  end
-
-  describe '#diffs_by_changed_paths' do
-    let(:diff_refs) do
-      Gitlab::Diff::DiffRefs.new(
-        base_sha: "913c66a37b4a45b9769037c55c2d238bd0942d2e",
-        head_sha: "874797c3a73b60d2187ed6e2fcabd289ff75171e"
-      )
-    end
-
-    it 'delegates diffs retrieval to BlobPairsService and verifies the returned diff files' do
-      expected_diff_files = [
-        instance_double(Gitlab::Diff::File, new_path: 'a.md'),
-        instance_double(Gitlab::Diff::File, new_path: 'b.md')
-      ]
-
-      allow_next_instance_of(Gitlab::Git::BlobPairsDiffs) do |svc|
-        allow(svc)
-          .to receive(:diffs_by_changed_paths)
-          .with(diff_refs, 0, 10)
-          .and_yield(expected_diff_files)
-      end
-
-      retrieved_diff_files = []
-
-      repository.diffs_by_changed_paths(diff_refs, 0, 10) do |diff_files|
-        retrieved_diff_files.concat(diff_files)
-      end
-
-      expect(retrieved_diff_files).to eq(expected_diff_files)
     end
   end
 

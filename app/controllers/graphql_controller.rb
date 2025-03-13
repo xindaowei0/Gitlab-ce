@@ -330,7 +330,13 @@ class GraphqlController < ApplicationController
   end
 
   def logs
-    RequestStore.store[:graphql_logs].to_a
+    graphql_logs = RequestStore.store[:graphql_logs]
+
+    Array(graphql_logs).map do |log|
+      next log unless log[:operation_name] == 'GLQL'
+
+      log.merge(glql_referer: request.headers["Referer"])
+    end
   end
 
   def execute_introspection_query

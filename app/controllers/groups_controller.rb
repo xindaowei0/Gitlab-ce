@@ -149,7 +149,11 @@ class GroupsController < Groups::ApplicationController
     @badge_api_endpoint = expose_path(api_v4_groups_badges_path(id: @group.id))
   end
 
-  def merge_requests; end
+  def merge_requests
+    return if ::Feature.enabled?(:vue_merge_request_list, current_user)
+
+    render_merge_requests
+  end
 
   def projects
     @projects = @group.projects.with_statistics.page(params[:page])
@@ -181,18 +185,10 @@ class GroupsController < Groups::ApplicationController
 
   def destroy
     Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
-    respond_to do |format|
-      format.html do
-        flash[:toast] = message
-        redirect_to root_path, status: :found
-      end
+    flash[:toast] = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
-      format.json do
-        render json: { message: message }
-      end
-    end
+    redirect_to root_path, status: :found
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

@@ -52,11 +52,11 @@ export default {
         },
       ];
 
-      if (this.counts.medianDuration) {
+      if (this.counts.meanDuration) {
         statistics.splice(1, 0, {
-          label: s__('PipelineCharts|Median duration'),
-          identifier: 'median-duration',
-          value: formatTimeSpent(this.counts.medianDuration),
+          label: s__('PipelineCharts|Mean duration'),
+          identifier: 'mean-duration',
+          value: formatTimeSpent(this.counts.meanDuration),
         });
       }
 

@@ -155,14 +155,7 @@ export const updateNewWorkItemCache = (input, cache) => {
       'merge_request_to_resolve_discussions_of',
     );
 
-    const isNewIssueForVulnerability = getParameterByName('vulnerability_id');
-
-    if (
-      isQueryDataValid &&
-      autosaveKey &&
-      !isWorkItemToResolveDiscussion &&
-      !isNewIssueForVulnerability
-    ) {
+    if (isQueryDataValid && autosaveKey && !isWorkItemToResolveDiscussion) {
       updateDraft(autosaveKey, JSON.stringify(newData));
     }
   } catch (e) {

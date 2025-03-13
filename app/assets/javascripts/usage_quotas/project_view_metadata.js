@@ -1,6 +1,9 @@
-import { getProjectStorageTabMetadata } from './storage/project/tab_metadata';
+import { PROJECT_VIEW_TYPE } from './constants';
+import { getStorageTabMetadata } from './storage/tab_metadata';
 import { mountUsageQuotasApp } from './utils';
 
-const usageQuotasTabsMetadata = [getProjectStorageTabMetadata()].filter(Boolean);
+const usageQuotasTabsMetadata = [getStorageTabMetadata({ viewType: PROJECT_VIEW_TYPE })].filter(
+  Boolean,
+);
 
 export default () => mountUsageQuotasApp(usageQuotasTabsMetadata);

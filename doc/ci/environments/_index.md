@@ -32,16 +32,17 @@ Prerequisites:
 There are a few ways to view a list of environments for a given project:
 
 - On the project's overview page, if at least one environment is available (that is, not stopped).
-   ![A project overview page displaying the number of available environments as an incremental counter.](img/environments_project_home_v15_9.png)
+  ![Number of Environments](img/environments_project_home_v15_9.png "Incremental counter of available Environments")
 
 - On the left sidebar, select **Operate > Environments**.
   The environments are displayed.
 
-  ![A list of available environments in a GitLab project, showing environment names, statuses, and other relevant details.](img/environments_list_v14_8.png)
+  ![Environments list](img/environments_list_v14_8.png)
 
 - To view a list of deployments for an environment, select the environment name,
   for example, `staging`.
-  ![A list of deployments for a selected environment, displaying deployment history and related details.](img/deployments_list_v13_10.png)
+
+  ![Deployments list](img/deployments_list_v13_10.png)
 
   Deployments show up in this list only after a deployment job has created them.
 
@@ -421,18 +422,6 @@ To stop an environment in the GitLab UI:
 1. Next to the environment you want to stop, select **Stop**.
 1. On the confirmation dialog, select **Stop environment**.
 
-### Default stopping behavior
-
-GitLab automatically stops environments when the associated branch is deleted or merged.
-This behavior persists even if no explicit `on_stop` CI/CD job is defined.
-
-However, [issue 428625](https://gitlab.com/gitlab-org/gitlab/-/issues/428625) proposes to change this behavior
-so that production and staging environments stop only if an explicit `on_stop` CI/CD job is defined.
-
-You can configure an environment's stopping behavior with the
-[`auto_stop_setting`](../../api/environments.md#update-an-existing-environment)
-parameter in the Environments API.
-
 ### Stop an environment when a branch is deleted
 
 You can configure environments to stop when a branch is deleted.
@@ -478,11 +467,6 @@ the `stop` trigger is automatically enabled.
 
 In the following example, the `deploy_review` job calls a `stop_review` job to clean up and stop
 the environment.
-
-- When the [**Pipelines must succeed**](../../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge) setting is turned on, 
-  you can configure the [`allow_failure: true`](../yaml/_index.md#allow_failure) 
-keyword on the `stop_review` job to prevent it from 
-  blocking your pipelines and merge requests.
 
 ```yaml
 deploy_review:
@@ -911,7 +895,7 @@ If you deploy to your environments with the help of a deployment service (for ex
 the [Kubernetes integration](../../user/infrastructure/clusters/_index.md)), GitLab can open
 a terminal session to your environment. You can then debug issues without leaving your web browser.
 
-The Web terminal is a container-based deployment, which often lacks basic tools (like an editor),
+The Web terminal is a container-based deployment, which often lack basic tools (like an editor),
 and can be stopped or restarted at any time. If this happens, you lose all your
 changes. Treat the Web terminal as a debugging tool, not a comprehensive online IDE.
 
@@ -920,16 +904,19 @@ Web terminals:
 - Are available to project Maintainers and Owners only.
 - Must [be enabled](../../administration/integration/terminal.md).
 
-In the UI, to view the Web terminal, either:
+In the UI, you can view the Web terminal by selecting **Terminal** from the actions menu:
 
-- From the **Actions** menu, select **Terminal**:
+![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
 
-  ![Terminal button on environment index](img/environments_terminal_button_on_index_v14_3.png)
+You can also access the terminal button from the page for a specific environment:
 
-- On the page for a specific environment, on the right, select **Terminal** ({{< icon name="terminal">}}).
+![Terminal button for an environment](img/environments_terminal_button_on_show_v13_10.png)
 
-Select the button to establish the terminal session.
-It works like any other terminal. You're in the container created
+Select the button to establish the terminal session:
+
+![Terminal page](../img/environments_terminal_page_v8_15.png)
+
+This works like any other terminal. You're in the container created
 by your deployment so you can:
 
 - Run shell commands and get responses in real time.
