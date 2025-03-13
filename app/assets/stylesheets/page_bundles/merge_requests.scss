@@ -627,6 +627,17 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .mr-widget-collapse-toggle svg {
+    @apply gl-transition;
+  }
+}
+
+.mr-widget-collapse-toggle[aria-expanded=false] svg {
+  transform: rotate(-180deg);
+}
+
+
 .mr-widget-body,
 .mr-widget-content {
   padding: $gl-padding-12 $gl-padding;

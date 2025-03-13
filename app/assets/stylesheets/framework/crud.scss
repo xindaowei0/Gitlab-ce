@@ -117,3 +117,13 @@ $crud-header-min-height: px-to-rem(49px);
 .crud-body .gl-alert {
   @apply dark:gl-bg-strong;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .crud-toggle svg {
+    @apply gl-transition;
+  }
+}
+
+.crud-toggle[aria-expanded=false] svg {
+  transform: rotate(-180deg);
+}

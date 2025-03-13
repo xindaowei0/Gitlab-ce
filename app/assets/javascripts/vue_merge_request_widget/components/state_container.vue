@@ -124,10 +124,11 @@ export default {
             v-gl-tooltip
             :title="collapsed ? expandDetailsTooltip : collapseDetailsTooltip"
             :aria-label="collapsed ? expandDetailsTooltip : collapseDetailsTooltip"
-            :icon="collapsed ? 'chevron-lg-down' : 'chevron-lg-up'"
+            :aria-expanded="collapsed ? 'false' : 'true'"
+            icon="chevron-lg-down"
             category="tertiary"
             size="small"
-            class="gl-align-top"
+            class="mr-widget-collapse-toggle gl-align-top"
             data-testid="widget-toggle"
             @click="() => $emit('toggle')"
           />

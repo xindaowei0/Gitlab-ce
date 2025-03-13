@@ -43,8 +43,10 @@
     overflow: hidden;
   }
 
-  .settings-toggle svg {
-    @apply gl-transition;
+  @media (prefers-reduced-motion: no-preference) {
+    .settings-toggle svg {
+      @apply gl-transition;
+    }
   }
 
   &.expanded .settings-toggle svg {
