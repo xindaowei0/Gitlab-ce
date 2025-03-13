@@ -655,6 +655,50 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         end
       end
     end
+
+    describe 'container_registry_protection_tag_rules association' do
+      let_it_be_with_refind(:project) { create(:project) }
+      let(:access_level) { :owner }
+
+      describe '#exists_for_delete_and_access?' do
+        subject { project.container_registry_protection_tag_rules.exists_for_delete_and_access?(access_level) }
+
+        context 'when no tag rules exist' do
+          it { is_expected.to be_falsey }
+        end
+
+        context 'when tag rules exist but none match the criteria' do
+          before do
+            create(
+              :container_registry_protection_tag_rule,
+              project: project,
+              minimum_access_level_for_delete: :maintainer
+            )
+          end
+
+          it { is_expected.to be_falsey }
+        end
+
+        context 'when matching tag rules exist' do
+          before do
+            create(
+              :container_registry_protection_tag_rule,
+              project: project,
+              minimum_access_level_for_delete: :admin
+            )
+          end
+
+          it { is_expected.to be_truthy }
+        end
+
+        it 'memoizes the result' do
+          expect(project.container_registry_protection_tag_rules)
+            .to receive(:for_delete_and_access).with(access_level).once.and_call_original
+
+          2.times { project.container_registry_protection_tag_rules.exists_for_delete_and_access?(access_level) }
+        end
+      end
+    end
   end
 
   describe 'modules' do

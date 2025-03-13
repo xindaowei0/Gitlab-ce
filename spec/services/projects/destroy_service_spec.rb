@@ -513,6 +513,63 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         destroy_project(project, user)
       end
     end
+
+    describe 'protected_by_tag_protection_rules?' do
+      context 'when there are tag protection rules' do
+        let_it_be(:user) { create(:user) }
+        let_it_be_with_refind(:project) { create(:project, :repository) }
+
+        before do
+          stub_container_registry_tags(repository: project.full_path, tags: ['tag'])
+          allow_any_instance_of(described_class)
+            .to receive(:remove_legacy_registry_tags).and_return(true)
+        end
+
+        before_all do
+          create(:container_registry_protection_tag_rule,
+            project: project,
+            tag_name_pattern: 'xyz',
+            minimum_access_level_for_delete: :admin,
+            minimum_access_level_for_push: :admin
+          )
+
+          project.add_owner(user)
+          project.container_repositories << create(:container_repository)
+        end
+
+        context 'when the feature container_registry_protected_tags is disabled' do
+          before do
+            stub_feature_flags(container_registry_protected_tags: false)
+          end
+
+          it 'allows to destroy the project' do
+            expect(destroy_project(project, user)).to be true
+          end
+        end
+
+        context 'when the current user is an admin', :enable_admin_mode do
+          let(:user) { build_stubbed(:admin) }
+
+          it 'allows to destroy the project' do
+            expect(destroy_project(project, user)).to be true
+          end
+        end
+
+        context 'when the current user role is lower than the protection rule' do
+          it 'allows to destroy the project' do
+            expect(destroy_project(project, user)).to be false
+          end
+        end
+      end
+
+      context 'when there are no tag protection rules' do
+        let_it_be(:project) { create(:project, :repository, namespace: user.namespace) }
+
+        it 'allows to destroy the project' do
+          expect(destroy_project(project, user)).to be true
+        end
+      end
+    end
   end
 
   context 'for a forked project with LFS objects' do
