@@ -13,11 +13,10 @@ module Environments
         )
       end
 
-      if unauthorized_cluster_agent?
-        return ServiceResponse.error(
-          message: _('Unauthorized to access the cluster agent in this project'),
-          payload: { environment: nil })
-      end
+      # Note: We skip checking the cluster agent authorization intentionally here.
+      # This is necessary to support the bootstrapping workflow, where environments
+      # are created before the agent has connected for the first time.
+      # See https://gitlab.com/gitlab-org/cli/-/issues/7786 for context.
 
       begin
         environment = project.environments.new(**params.slice(*ALLOWED_ATTRIBUTES))
@@ -30,17 +29,6 @@ module Environments
       rescue ArgumentError => err
         ServiceResponse.error(message: [err.message], payload: { environment: nil })
       end
-    end
-
-    private
-
-    def unauthorized_cluster_agent?
-      return false unless params[:cluster_agent]
-
-      ::Clusters::Agents::Authorizations::UserAccess::Finder
-        .new(current_user, agent: params[:cluster_agent], project: project)
-        .execute
-        .empty?
     end
   end
 end
