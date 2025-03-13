@@ -216,10 +216,16 @@ export default {
             <strong>{{ s__('ContainerRegistry|This tag is protected') }}</strong>
             <br />
             <br />
-            <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
-            {{ accessLevelForPush }}
-            <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
-            {{ accessLevelForDelete }}
+            <ul class="gl-m-0 gl-list-none gl-p-0">
+              <li>
+                <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
+                {{ accessLevelForPush }}
+              </li>
+              <li>
+                <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
+                {{ accessLevelForDelete }}
+              </li>
+            </ul>
           </gl-popover>
         </template>
 
