@@ -136,6 +136,7 @@ module API
           project.auto_devops.nil? ? 'continuous' : project.auto_devops.deploy_strategy
         end
         expose :ci_push_repository_for_job_token_allowed, documentation: { type: 'boolean' }
+        expose :ci_job_live_trace_enabled, documentation: { type: 'boolean' }
       end
 
       expose :ci_config_path, documentation: { type: 'string', example: '' }, if: ->(project, options) { Ability.allowed?(options[:current_user], :read_code, project) }

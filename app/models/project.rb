@@ -555,6 +555,7 @@ class Project < ApplicationRecord
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
 
     with_options prefix: :ci do
+      delegate :job_live_trace_enabled, :job_live_trace_enabled=
       delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
       delegate :push_repository_for_job_token_allowed, :push_repository_for_job_token_allowed=
       delegate :default_git_depth, :default_git_depth=
@@ -3231,6 +3232,13 @@ class Project < ApplicationRecord
     return false unless ci_cd_settings
 
     ci_cd_settings.group_runners_enabled?
+  end
+
+  # TODO update and remove ref to Feature Flag once it is removed
+  def ci_job_live_trace_enabled?
+    return Feature.enabled?(:ci_enable_live_trace, self) unless ci_cd_settings
+
+    ci_cd_settings.job_live_trace_enabled?
   end
 
   def topic_list

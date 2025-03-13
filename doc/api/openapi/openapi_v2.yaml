@@ -46319,6 +46319,8 @@ definitions:
         example: continuous
       ci_push_repository_for_job_token_allowed:
         type: boolean
+      ci_job_live_trace_enabled:
+        type: boolean
       ci_config_path:
         type: string
         example: ''
@@ -61841,6 +61843,8 @@ definitions:
         example: continuous
       ci_push_repository_for_job_token_allowed:
         type: boolean
+      ci_job_live_trace_enabled:
+        type: boolean
       ci_config_path:
         type: string
         example: ''
@@ -62411,6 +62415,9 @@ definitions:
         type: boolean
         description: Allow pushing to this project's repository by authenticating
           with a CI/CD job token generated in this project.
+      ci_job_live_trace_enabled:
+        type: boolean
+        description: Enable or disable incremental logging.
       ci_id_token_sub_claim_components:
         type: array
         description: Claims that will be used to build the sub claim in id tokens

@@ -242,4 +242,32 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
       expect(described_class.configured_to_delete_old_pipelines).to contain_exactly(project.ci_cd_settings)
     end
   end
+
+  describe '#job_live_trace_enabled' do
+    context 'when feature flag `ci_enable_live_trace` is enabled' do
+      before do
+        stub_feature_flags(ci_enable_live_trace: true)
+      end
+
+      it 'is true' do
+        expect(described_class.new.job_live_trace_enabled).to be_truthy
+      end
+
+      context 'when job_live_trace is false' do
+        it 'is true' do
+          expect(described_class.new(job_live_trace_enabled: false).job_live_trace_enabled).to be_truthy
+        end
+      end
+    end
+
+    context 'when feature flag `ci_enable_live_trace` is disabled' do
+      before do
+        stub_feature_flags(ci_enable_live_trace: false)
+      end
+
+      it 'is false' do
+        expect(described_class.new.job_live_trace_enabled).to be_falsey
+      end
+    end
+  end
 end

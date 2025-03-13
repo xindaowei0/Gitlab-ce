@@ -121,6 +121,7 @@ module API
         optional :ci_id_token_sub_claim_components, type: Array[String], desc: 'Claims that will be used to build the sub claim in id tokens'
         optional :ci_delete_pipelines_in_seconds, type: Integer, desc: 'Pipelines older than the configured time are deleted'
         optional :max_artifacts_size, type: Integer, desc: "Set the maximum file size for each job's artifacts"
+        optional :ci_job_live_trace_enabled, type: Boolean, desc: 'Enable or disable incremental logging'
       end
 
       params :optional_update_params_ee do
