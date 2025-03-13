@@ -863,8 +863,6 @@
   - 1
 - - security_create_security_policy_project
   - 1
-- - security_delete_approval_policy_rules
-  - 1
 - - security_delete_orchestration_configuration
   - 1
 - - security_delete_security_policy
@@ -978,10 +976,6 @@
 - - users_track_namespace_visits
   - 1
 - - vulnerabilities_archival_archive
-  - 1
-- - vulnerabilities_archival_export_export
-  - 1
-- - vulnerabilities_archival_export_purge
   - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1

@@ -9,30 +9,33 @@ function getOppositeToggleButton(clicked) {
     : parent.querySelector('button[data-opened]');
 }
 
-function collapse(root = this.diffElement) {
-  // eslint-disable-next-line no-param-reassign
-  root.dataset.collapsed = true;
-  // eslint-disable-next-line no-param-reassign
-  root.querySelector('[data-file-body]').hidden = true;
+function getElements(diffElement) {
+  const fileBody = diffElement.querySelector('[data-file-body]');
+  const button = diffElement.querySelector('[data-click="toggleFile"]');
+  const oppositeToggleButton = getOppositeToggleButton(button);
+  return { fileBody, oppositeToggleButton };
 }
 
-function expand(root = this.diffElement) {
+function collapse(fileBody = this.diffElement.querySelector('[data-file-body]')) {
   // eslint-disable-next-line no-param-reassign
-  delete root.dataset.collapsed;
+  fileBody.hidden = true;
+}
+
+function expand(fileBody = this.diffElement.querySelector('[data-file-body]')) {
   // eslint-disable-next-line no-param-reassign
-  root.querySelector('[data-file-body]').hidden = false;
+  fileBody.hidden = false;
 }
 
 export const ToggleFileAdapter = {
   clicks: {
-    toggleFile(event, button) {
-      const collapsed = this.diffElement.dataset.collapsed === 'true';
-      if (collapsed) {
-        expand.call(this);
+    toggleFile() {
+      const { fileBody, oppositeToggleButton } = getElements(this.diffElement);
+      if (fileBody.hidden) {
+        expand.call(this, fileBody);
       } else {
-        collapse.call(this);
+        collapse.call(this, fileBody);
       }
-      getOppositeToggleButton(button).focus();
+      oppositeToggleButton.focus();
     },
   },
   [EXPAND_FILE]() {

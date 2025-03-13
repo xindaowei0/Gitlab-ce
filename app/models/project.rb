@@ -2012,6 +2012,7 @@ class Project < ApplicationRecord
     # seven_days interval but we have a setting to allow webhook execution
     # for thirty_days and sixty_days interval too.
     if hooks_scope == :resource_access_token_hooks &&
+        ::Feature.enabled?(:extended_expiry_webhook_execution_setting, self.namespace) &&
         data[:interval] != :seven_days &&
         !self.extended_prat_expiry_webhooks_execute?
 
@@ -2646,9 +2647,7 @@ class Project < ApplicationRecord
     Gitlab::Ci::Variables::Collection.new.tap do |variables|
       break unless pages_enabled?
 
-      variables
-        .append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
-        .append(key: 'CI_PAGES_HOSTNAME', value: pages_hostname)
+      variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
     end
   end
 
@@ -3315,8 +3314,8 @@ class Project < ApplicationRecord
   end
 
   def work_item_status_feature_available?
-    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
-      licensed_feature_available?(:work_item_status)
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status, type: :wip)) &&
+      licensed_feature_available?(:work_item_custom_status)
   end
 
   def glql_integration_feature_flag_enabled?

@@ -259,8 +259,8 @@ class Repository
     end
   end
 
-  def add_branch(user, branch_name, ref, expire_cache: true, skip_ci: false)
-    branch = raw_repository.add_branch(branch_name, user: user, target: ref, skip_ci: skip_ci)
+  def add_branch(user, branch_name, ref, expire_cache: true)
+    branch = raw_repository.add_branch(branch_name, user: user, target: ref)
 
     after_create_branch(expire_cache: expire_cache)
 
@@ -1349,14 +1349,6 @@ class Repository
     return unless project&.default_branch
 
     blob_at(project.default_branch, Gitlab::Blame::IGNORE_REVS_FILE_NAME, limit: 0)
-  end
-
-  def diffs_by_changed_paths(diff_refs, offset = 0, batch_size = 30)
-    Gitlab::Git::BlobPairsDiffs
-      .new(self)
-      .diffs_by_changed_paths(diff_refs, offset, batch_size) do |diff_files|
-        yield diff_files
-      end
   end
 
   private

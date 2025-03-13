@@ -578,7 +578,7 @@ export default {
       } catch (error) {
         createAlert({
           message: error.response?.data?.message || __('Failed to rebase. Please try again.'),
-          variant: 'danger',
+          variant: 'error',
         });
       } finally {
         this.isRebaseInProgress = false;

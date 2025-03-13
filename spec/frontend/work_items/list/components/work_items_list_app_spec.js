@@ -169,6 +169,7 @@ describeSkipVue3(skipReason, () => {
 
     it('renders IssueCardTimeInfo component', () => {
       expect(findIssueCardTimeInfo().exists()).toBe(true);
+      expect(findIssueCardTimeInfo().props('isWorkItemList')).toBe(true);
     });
 
     it('renders IssueHealthStatus component', () => {
@@ -577,14 +578,6 @@ describeSkipVue3(skipReason, () => {
           it('opens drawer when work item is selected', () => {
             expect(findDrawer().props('open')).toBe(true);
             expect(findDrawer().props('activeItem')).toEqual(payload);
-          });
-
-          it('closes drawer when work item is clicked again', async () => {
-            findIssuableList().vm.$emit('select-issuable', payload);
-            await nextTick();
-
-            expect(findDrawer().props('open')).toBe(false);
-            expect(findDrawer().props('activeItem')).toBeNull();
           });
 
           const checkThatDrawerPropsAreEmpty = () => {
