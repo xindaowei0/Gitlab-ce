@@ -26,6 +26,25 @@ RSpec.describe Ci::PipelineArtifact, type: :model, feature_category: :job_artifa
     it { is_expected.to validate_presence_of(:size) }
     it { is_expected.to validate_presence_of(:file) }
 
+    context 'when the file on disk or object storage went missing' do
+      it 'returns a Rails validation error' do
+        file_path = coverage_report.file.file.path
+        FileUtils.rm_f(file_path)
+
+        expect(coverage_report).to be_invalid
+        expect(coverage_report.errors.full_messages).to eq(['File can\'t be blank'])
+      end
+    end
+
+    context 'when the file field is nil' do
+      it 'returns a Rails validation error' do
+        coverage_report.file = nil
+
+        expect(coverage_report).to be_invalid
+        expect(coverage_report.errors.full_messages).to eq(['File can\'t be blank'])
+      end
+    end
+
     context 'when attributes are valid' do
       it 'returns no errors' do
         expect(coverage_report).to be_valid

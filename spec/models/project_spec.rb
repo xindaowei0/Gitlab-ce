@@ -6453,6 +6453,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         it_behaves_like 'webhook is added to execution list'
       end
 
+      context 'when feature flag is disabled' do
+        let(:data) { { interval: :thirty_days } }
+
+        before do
+          stub_feature_flags(extended_expiry_webhook_execution_setting: false)
+        end
+
+        it_behaves_like 'webhook is added to execution list'
+      end
+
       context 'when setting extended_prat_expiry_webhooks_execute is disabled' do
         before do
           project.update!(extended_prat_expiry_webhooks_execute: false)
@@ -8194,7 +8204,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:import_export_upload) { create(:import_export_upload, project: project) }
 
       it 'returns nil' do
-        expect(project.import_export_upload_by_user(user)).to be_nil
+        expect(project.import_export_upload_by_user(user)).to be nil
       end
     end
   end
@@ -8228,7 +8238,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'when no jira imports' do
       it 'returns nil' do
-        expect(project.latest_jira_import).to be_nil
+        expect(project.latest_jira_import).to be nil
       end
     end
 
