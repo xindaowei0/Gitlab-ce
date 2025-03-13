@@ -310,6 +310,13 @@ module.exports = {
     strictExportPresence: true,
     rules: [
       {
+        include: path.resolve("node_modules", "lodash"),
+        sideEffects: false
+      },
+      {
+        test: [],
+      },
+      {
         type: 'javascript/auto',
         exclude: /pdfjs-dist-v[34]/,
         test: /\.mjs$/,
@@ -454,14 +461,17 @@ module.exports = {
         test: /\.vue$/,
         loader: VUE_LOADER_MODULE,
         options: vueLoaderOptions,
+        sideEffects: false,
       },
       {
         test: /\.(graphql|gql)$/,
         exclude: /node_modules/,
         loader: 'graphql-tag/loader',
+        sideEffects: false,
       },
       {
         test: /\.svg$/,
+        sideEffects: false,
         oneOf: [
           {
             resourceQuery: /raw/,
@@ -489,6 +499,7 @@ module.exports = {
         test: /\.(gif|png|mp4)$/,
         loader: 'url-loader',
         options: { limit: 2048 },
+        sideEffects: false,
       },
       {
         test: /\.(worker(\.min)?\.js|pdf)$/,
@@ -527,11 +538,13 @@ module.exports = {
         options: {
           name: '[name].[contenthash:8].[ext]',
         },
+        sideEffects: false,
       },
       {
         exclude: /\.svg$/,
         resourceQuery: /raw/,
         loader: 'raw-loader',
+        sideEffects: false,
       },
     ].filter(Boolean),
   },
