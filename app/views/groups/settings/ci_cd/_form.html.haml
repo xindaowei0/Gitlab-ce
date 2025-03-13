@@ -17,5 +17,5 @@
         = render Pajamas::ToggleComponent.new(classes: 'js-jwt-ci-cd-job-token-enabled-toggle',
           label: s_('GroupSettings|Enable JWT format for CI/CD job tokens'),
           is_checked: group.jwt_ci_cd_job_token_enabled?) do
-          = s_('GroupSettings|Enable JWT format for the CI_JOB_TOKEN variable. When disabled, it uses the legacy database format.')
-          = link_to _('Learn more.'), help_page_path('ci/jobs/ci_job_token.md'), target: '_blank', rel: 'noopener noreferrer'
+          = s_('GroupSettings|Enable JWT format for the CI_JOB_TOKEN variable. When disabled, it uses the legacy database format. Unless manually disabled, this setting will be automatically enabled in 18.0. In 18.3 this setting will be removed and the JWT format will be enabled for everyone.')
+          = link_to _('Learn more.'), help_page_path('ci/jobs/ci_job_token.md', anchor: 'use-legacy-format-for-cicd-tokens'), target: '_blank', rel: 'noopener noreferrer'
