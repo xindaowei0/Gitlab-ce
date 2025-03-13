@@ -110,6 +110,7 @@ RUN set -eux; \
     && cp .ruby-version ./gitlab/ \
     && cp .tool-versions ./gitlab/ \
     && make redis/redis.conf all \
+    && git -C gitlab-http-router checkout 8b8c429b2a9d64de1ffb4bd301863ec0a7cebea6
     && gdk kill \
     && rm -rf ./gitlab/.git
 
