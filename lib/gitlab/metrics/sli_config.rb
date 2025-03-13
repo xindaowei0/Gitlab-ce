@@ -8,16 +8,29 @@ module Gitlab
       end
 
       def self.enabled_slis
-        SliConfig.registered_classes.filter_map { |_, fn| fn.call }
+        slis = SliConfig.registered_classes.filter_map { |_, fn| fn.call }
+        sli_names = slis.map(&:to_s).join(', ')
+
+        Gitlab::AppLogger.info "#{self} enabled SLIs: #{sli_names}, runtime=#{runtime}"
+        slis
       end
 
       def self.register(klass, is_runtime_enabled_block)
+        Gitlab::AppLogger.info "#{self} registering #{klass}, runtime=#{runtime}"
+
         SliConfig.registered_classes[klass.to_s] = -> do
           return unless is_runtime_enabled_block.call
 
-          Gitlab::AppLogger.info "Gitlab::Metrics::SliConfig: enabling #{self}"
+          Gitlab::AppLogger.info "#{self}: enabling #{klass}, runtime=#{runtime}"
           klass
         end
+      end
+
+      def self.runtime
+        return 'puma' if Gitlab::Runtime.puma?
+        return 'sidekiq' if Gitlab::Runtime.sidekiq?
+
+        'unknown'
       end
 
       module ConfigMethods
