@@ -452,6 +452,7 @@ module.exports = {
       },
       {
         test: /\.vue$/,
+        sideEffects: false,
         loader: VUE_LOADER_MODULE,
         options: vueLoaderOptions,
       },
