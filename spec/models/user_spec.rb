@@ -8737,6 +8737,30 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
+  describe '.by_ids_service_account_ids' do
+    let(:user_name) { 'user_name' }
+    let!(:user) { create(:user, username: user_name) }
+    let!(:service_account) { create(:service_account) }
+    let(:user_id) { user.id }
+    let(:service_account_id) { service_account.id }
+
+    it 'returns ids of matching service account records' do
+      expect(described_class.by_ids_service_account_ids([user_id, service_account_id])).to contain_exactly(service_account_id)
+    end
+  end
+
+  describe '.by_any_email_service_account_emails' do
+    let(:user_name) { 'user_name' }
+    let!(:user) { create(:user, username: user_name) }
+    let!(:service_account) { create(:service_account) }
+    let(:user_email) { user.email }
+    let(:service_account_email) { service_account.email }
+
+    it 'returns emails of matching service account records' do
+      expect(described_class.by_any_email_service_account_emails([user_email, service_account_email])).to contain_exactly(service_account_email)
+    end
+  end
+
   describe '.without_forbidden_states' do
     let_it_be(:normal_user) { create(:user, username: 'johndoe') }
     let_it_be(:admin_user) { create(:user, :admin, username: 'iamadmin') }
