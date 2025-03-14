@@ -2,7 +2,6 @@
 # Cop supports --autocorrect.
 Layout/LineLength:
   Exclude:
-    - 'app/controllers/application_controller.rb'
     - 'app/controllers/groups/milestones_controller.rb'
     - 'app/controllers/projects/issues_controller.rb'
     - 'app/controllers/projects/jobs_controller.rb'
