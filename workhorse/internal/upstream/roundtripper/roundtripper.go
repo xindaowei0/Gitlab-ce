@@ -19,6 +19,7 @@ import (
 	"gitlab.com/gitlab-org/labkit/tracing"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/badgateway"
+	"gitlab.com/gitlab-org/gitlab/workhorse/internal/circuitbreaker"
 )
 
 func mustParseAddress(address, scheme string) string {
@@ -71,9 +72,11 @@ func newBackendRoundTripper(backend *url.URL, socket string, proxyHeadersTimeout
 		panic("backend is nil and socket is empty")
 	}
 
-	return tracing.NewRoundTripper(
-		correlation.NewInstrumentedRoundTripper(
-			badgateway.NewRoundTripper(developmentMode, transport),
+	return circuitbreaker.NewRoundTripper(
+		tracing.NewRoundTripper(
+			correlation.NewInstrumentedRoundTripper(
+				badgateway.NewRoundTripper(developmentMode, transport),
+			),
 		),
 	)
 }

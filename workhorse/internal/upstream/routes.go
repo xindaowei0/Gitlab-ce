@@ -1,6 +1,7 @@
 package upstream
 
 import (
+	"bytes"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -224,6 +225,32 @@ func buildProxy(backend *url.URL, version string, rt http.RoundTripper, cfg conf
 	)
 }
 
+func loggingMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Create a custom ResponseWriter
+		lrw := &loggingResponseWriter{
+			ResponseWriter: w,
+			body:           &bytes.Buffer{},
+		}
+
+		// Call the next handler
+		next.ServeHTTP(lrw, r)
+
+		// Log the response headers
+		log.WithFields(log.Fields{"Body": lrw.body.String()}).Info("loggingMiddleWare: Response body")
+	})
+}
+
+type loggingResponseWriter struct {
+	http.ResponseWriter
+	body *bytes.Buffer
+}
+
+func (lrw *loggingResponseWriter) Write(b []byte) (int, error) {
+	lrw.body.Write(b)
+	return lrw.ResponseWriter.Write(b)
+}
+
 // Routing table
 // We match against URI not containing the relativeUrlRoot:
 // see upstream.ServeHTTP
@@ -268,6 +295,8 @@ func configureRoutes(u *upstream) {
 	healthUpstream := static.ErrorPagesUnless(u.DevelopmentMode, staticpages.ErrorFormatText, proxy)
 
 	gob := gobpkg.NewProxy(api, u.Version, u.ProxyHeadersTimeout, u.Config)
+
+	// dcb := initCircuitBreaker(u)
 
 	u.Routes = []routeEntry{
 		// Git Clone
@@ -462,7 +491,7 @@ func configureRoutes(u *upstream) {
 
 		// Explicitly proxy API requests
 		u.route("",
-			newRoute(apiPattern, "api", railsBackend), proxy),
+			newRoute(apiPattern, "api", railsBackend), loggingMiddleware(proxy)),
 
 		// Serve assets
 		u.route(
