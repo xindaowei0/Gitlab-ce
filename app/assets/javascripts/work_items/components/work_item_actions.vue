@@ -639,7 +639,9 @@ export default {
           variant="danger"
           @action="handleDelete"
         >
-          <template #list-item>{{ i18n.deleteWorkItem }}</template>
+          <template #list-item>
+            <span class="gl-text-danger">{{ i18n.deleteWorkItem }}</span>
+          </template>
         </gl-disclosure-dropdown-item>
       </template>
     </gl-disclosure-dropdown>
