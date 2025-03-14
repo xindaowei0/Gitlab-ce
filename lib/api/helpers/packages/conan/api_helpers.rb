@@ -266,15 +266,6 @@ module API
             password
           end
 
-          def find_user_from_job_token
-            return unless route_authentication_setting[:job_token_allowed]
-
-            job = find_job_from_token || return
-            @current_authenticated_job = job # rubocop:disable Gitlab/ModuleWithInstanceVariables
-
-            job.user
-          end
-
           def deploy_token_from_request
             find_deploy_token_from_conan_jwt || find_deploy_token_from_http_basic_auth
           end
