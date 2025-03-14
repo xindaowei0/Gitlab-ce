@@ -731,7 +731,8 @@ class ApplicationSetting < ApplicationRecord
     global_search_issues_enabled: [:boolean, { default: true }],
     global_search_merge_requests_enabled: [:boolean, { default: true }],
     global_search_snippet_titles_enabled: [:boolean, { default: true }],
-    global_search_users_enabled: [:boolean, { default: true }]
+    global_search_users_enabled: [:boolean, { default: true }],
+    global_search_todos_enabled: [:boolean, { default: true }]
 
   validates :search, json_schema: { filename: 'application_setting_search' }
 

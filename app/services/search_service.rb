@@ -111,6 +111,8 @@ class SearchService
       ::Gitlab::CurrentSettings.global_search_snippet_titles_enabled?
     when 'users'
       ::Gitlab::CurrentSettings.global_search_users_enabled?
+    when 'todos'
+      ::Gitlab::CurrentSettings.global_search_todos_enabled?
     else
       true
     end

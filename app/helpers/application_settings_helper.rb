@@ -93,6 +93,11 @@ module ApplicationSettingsHelper
         :global_search_users_enabled,
         _("Enable users tab in global search results"),
         checkbox_options: { checked: @application_setting.global_search_users_enabled, multiple: false }
+      ),
+      form.gitlab_ui_checkbox_component(
+        :global_search_todos_enabled,
+        _("Enable todos tab in global search results"),
+        checkbox_options: { checked: @application_setting.global_search_todos_enabled, multiple: false }
       )
     ]
   end

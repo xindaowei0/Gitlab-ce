@@ -63,6 +63,8 @@ module Gitlab
         formatted_limited_count(limited_milestones_count)
       when 'users'
         formatted_limited_count(limited_users_count)
+      when 'todos'
+        formatted_limited_count(limited_todos_count)
       end
     end
 
@@ -100,6 +102,10 @@ module Gitlab
 
     def limited_users_count
       @limited_users_count ||= limited_count(users)
+    end
+
+    def limited_todos_count
+      @limited_todos_count ||= limited_count(todos)
     end
 
     def count_limit
@@ -155,6 +161,8 @@ module Gitlab
         milestones
       when 'users'
         users
+      when 'todos'
+        todos
       end
     end
 
@@ -232,6 +240,12 @@ module Gitlab
       end
 
       apply_sort(merge_requests, scope: 'merge_requests')
+    end
+
+    def todos
+      todos = TodosFinder.new(current_user).execute
+
+      apply_sort(todos, scope: 'todos')
     end
 
     def default_scope

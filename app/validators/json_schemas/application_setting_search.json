@@ -19,6 +19,10 @@
     "global_search_users_enabled": {
       "type": "boolean",
       "description": "Enable global search for users"
+    },
+    "global_search_todos_enabled": {
+      "type": "boolean",
+      "description": "Enable global search for todos"
     }
   }
 }
