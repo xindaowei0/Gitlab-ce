@@ -3292,9 +3292,23 @@ class Project < ApplicationRecord
       end
   end
 
+  # TODO: START Move the following methods to a dedicated class for composition
+  #
+  # Returns true if the project is being deleted.
+  def deletion_in_progress?
+    pending_delete?
+  end
+
+  # Returns true if the project is being deleted or scheduled to be deleted.
+  # This method is overriden in EE::Project.
+  def deletion_scheduled_or_in_progress?
+    deletion_in_progress?
+  end
+
   def pending_delete_or_hidden?
     pending_delete? || hidden?
   end
+  # TODO: END Move the following methods to a dedicated class for composition
 
   def created_and_owned_by_banned_user?
     return false unless creator

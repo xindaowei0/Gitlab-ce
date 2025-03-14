@@ -2623,4 +2623,26 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       expect(namespace.uploads_sharding_key).to eq(organization_id: organization.id)
     end
   end
+
+  describe '#deletion_in_progress? and #deletion_scheduled_or_in_progress?' do
+    let(:group) { create(:group) }
+
+    context 'when deleted_at is nil' do
+      it 'returns false' do
+        expect(group).not_to be_deletion_in_progress
+        expect(group).not_to be_deletion_scheduled_or_in_progress
+      end
+    end
+
+    context 'when deleted_at is set' do
+      before do
+        group.namespace_details.update!(deleted_at: Time.current)
+      end
+
+      it 'returns true' do
+        expect(group).to be_deletion_in_progress
+        expect(group).to be_deletion_scheduled_or_in_progress
+      end
+    end
+  end
 end

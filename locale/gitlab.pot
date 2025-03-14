@@ -45509,6 +45509,9 @@ msgstr ""
 msgid "Project groups"
 msgstr ""
 
+msgid "Project has been already marked for deletion"
+msgstr ""
+
 msgid "Project has too many %{label_for_message} to search"
 msgstr ""
 
@@ -59025,7 +59028,7 @@ msgstr ""
 msgid "The parent epic is confidential and can only contain confidential epics and issues"
 msgstr ""
 
-msgid "The parent group of this %{context} is pending deletion, so this %{context} will also be deleted on %{date}."
+msgid "The parent group of this %{container} is pending deletion, so this %{container} will also be deleted on %{date}."
 msgstr ""
 
 msgid "The password for your GitLab account on %{gitlab_url} has successfully been changed."
@@ -59868,6 +59871,9 @@ msgstr ""
 msgid "This group and its subgroups and projects are pending deletion, and will be deleted on %{date}."
 msgstr ""
 
+msgid "This group and its subgroups are currently being deleted."
+msgstr ""
+
 msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -60219,6 +60225,9 @@ msgid "This project is archived and cannot be commented on."
 msgstr ""
 
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
+msgstr ""
+
+msgid "This project is currently being deleted. Repository and other project resources are read-only."
 msgstr ""
 
 msgid "This project is hidden because its creator has been banned"
