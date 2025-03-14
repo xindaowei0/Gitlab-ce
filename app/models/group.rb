@@ -130,6 +130,7 @@ class Group < Namespace
   has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
 
   has_one :dependency_proxy_setting, class_name: 'DependencyProxy::GroupSetting'
+  has_one :vulnerability_namespace_statistics, class_name: 'Vulnerabilities::NamespaceStatistic', foreign_key: :namespace_id, inverse_of: :group
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
@@ -962,6 +963,10 @@ class Group < Namespace
 
   def timelogs
     Timelog.in_group(self)
+  end
+
+  def vulnerability_namespace_statistics
+    super || build_vulnerability_namespace_statistics
   end
 
   def dependency_proxy_image_ttl_policy

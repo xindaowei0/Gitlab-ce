@@ -26789,6 +26789,7 @@ GPG signature for a signed commit.
 | <a id="groupuserpermissions"></a>`userPermissions` | [`GroupPermissions!`](#grouppermissions) | Permissions for the current user on the resource. |
 | <a id="groupvaluestreamanalytics"></a>`valueStreamAnalytics` | [`ValueStreamAnalytics`](#valuestreamanalytics) | Information about Value Stream Analytics within the group. |
 | <a id="groupvisibility"></a>`visibility` | [`String`](#string) | Visibility of the namespace. |
+| <a id="groupvulnerabilitynamespacestatistics"></a>`vulnerabilityNamespaceStatistics` {{< icon name="warning-solid" >}} | [`VulnerabilityNamespaceStatistics`](#vulnerabilitynamespacestatistics) | **Introduced** in GitLab 17.11. **Status**: Experiment. Counts for each vulnerability severity in the group and its subgroups. |
 | <a id="groupvulnerabilityscanners"></a>`vulnerabilityScanners` | [`VulnerabilityScannerConnection`](#vulnerabilityscannerconnection) | Vulnerability scanners reported on the project vulnerabilities of the group and its subgroups. (see [Connections](#connections)) |
 | <a id="groupweburl"></a>`webUrl` | [`String!`](#string) | Web URL of the group. |
 
@@ -34044,6 +34045,7 @@ Project-level settings for product analytics provider.
 | <a id="projectvulnerabilityarchives"></a>`vulnerabilityArchives` {{< icon name="warning-solid" >}} | [`[VulnerabilityArchive!]`](#vulnerabilityarchive) | **Introduced** in GitLab 17.9. **Status**: Experiment. All vulnerability archives of the project. |
 | <a id="projectvulnerabilityimages"></a>`vulnerabilityImages` | [`VulnerabilityContainerImageConnection`](#vulnerabilitycontainerimageconnection) | Container images reported on the project vulnerabilities. (see [Connections](#connections)) |
 | <a id="projectvulnerabilityscanners"></a>`vulnerabilityScanners` | [`VulnerabilityScannerConnection`](#vulnerabilityscannerconnection) | Vulnerability scanners reported on the project vulnerabilities. (see [Connections](#connections)) |
+| <a id="projectvulnerabilitystatistic"></a>`vulnerabilityStatistic` {{< icon name="warning-solid" >}} | [`VulnerabilityStatistic`](#vulnerabilitystatistic) | **Introduced** in GitLab 17.11. **Status**: Experiment. Counts for each vulnerability severity in the project. |
 | <a id="projectweburl"></a>`webUrl` | [`String`](#string) | Web URL of the project. |
 | <a id="projectwikienabled"></a>`wikiEnabled` | [`Boolean`](#boolean) | Indicates if Wikis are enabled for the current user. |
 
@@ -39782,6 +39784,24 @@ Represents the vulnerability management policy.
 | <a id="vulnerabilitymanagementpolicyupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the policy YAML was last updated. |
 | <a id="vulnerabilitymanagementpolicyyaml"></a>`yaml` | [`String!`](#string) | YAML definition of the policy. |
 
+### `VulnerabilityNamespaceStatistics`
+
+Counts for each vulnerability severity in the group and its subgroups.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="vulnerabilitynamespacestatisticscritical"></a>`critical` | [`Int!`](#int) | Number of vulnerabilities of CRITICAL severity of the namespace. |
+| <a id="vulnerabilitynamespacestatisticshigh"></a>`high` | [`Int!`](#int) | Number of vulnerabilities of HIGH severity of the namespace. |
+| <a id="vulnerabilitynamespacestatisticsinfo"></a>`info` | [`Int!`](#int) | Number of vulnerabilities of INFO severity of the namespace. |
+| <a id="vulnerabilitynamespacestatisticslow"></a>`low` | [`Int!`](#int) | Number of vulnerabilities of LOW severity of the namespace. |
+| <a id="vulnerabilitynamespacestatisticsmedium"></a>`medium` | [`Int!`](#int) | Number of vulnerabilities of MEDIUM severity of the namespace. |
+| <a id="vulnerabilitynamespacestatisticsnamespaceid"></a>`namespaceId` | [`Int!`](#int) | Namespace ID. |
+| <a id="vulnerabilitynamespacestatisticstotal"></a>`total` | [`Int!`](#int) | Total of all vulnerabilities. |
+| <a id="vulnerabilitynamespacestatisticsunknown"></a>`unknown` | [`Int!`](#int) | Number of vulnerabilities of UNKNOWN severity of the namespace. |
+| <a id="vulnerabilitynamespacestatisticsupdatedat"></a>`updatedAt` | [`Time`](#time) | Date that data was last updated. |
+
 ### `VulnerabilityPermissions`
 
 Check permissions for the current user on a vulnerability.
@@ -39903,6 +39923,24 @@ Represents a state transition of a vulnerability.
 | <a id="vulnerabilitystatetransitiontypefromstate"></a>`fromState` | [`VulnerabilityState!`](#vulnerabilitystate) | State of the vulnerability before transition. |
 | <a id="vulnerabilitystatetransitiontypeid"></a>`id` | [`VulnerabilitiesStateTransitionID!`](#vulnerabilitiesstatetransitionid) | ID of the state transition. |
 | <a id="vulnerabilitystatetransitiontypetostate"></a>`toState` | [`VulnerabilityState!`](#vulnerabilitystate) | State of the vulnerability after transition. |
+
+### `VulnerabilityStatistic`
+
+Counts for each vulnerability severity in the project.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="vulnerabilitystatisticcritical"></a>`critical` | [`Int!`](#int) | Number of vulnerabilities of CRITICAL severity of the project. |
+| <a id="vulnerabilitystatistichigh"></a>`high` | [`Int!`](#int) | Number of vulnerabilities of HIGH severity of the project. |
+| <a id="vulnerabilitystatisticinfo"></a>`info` | [`Int!`](#int) | Number of vulnerabilities of INFO severity of the project. |
+| <a id="vulnerabilitystatisticlow"></a>`low` | [`Int!`](#int) | Number of vulnerabilities of LOW severity of the project. |
+| <a id="vulnerabilitystatisticmedium"></a>`medium` | [`Int!`](#int) | Number of vulnerabilities of MEDIUM severity of the project. |
+| <a id="vulnerabilitystatisticprojectid"></a>`projectId` | [`Int!`](#int) | Project ID. |
+| <a id="vulnerabilitystatistictotal"></a>`total` | [`Int!`](#int) | Total of all vulnerabilities. |
+| <a id="vulnerabilitystatisticunknown"></a>`unknown` | [`Int!`](#int) | Number of vulnerabilities of UNKNOWN severity of the project. |
+| <a id="vulnerabilitystatisticupdatedat"></a>`updatedAt` | [`Time`](#time) | Date that data was last updated. |
 
 ### `VulnerableDependency`
 
@@ -40321,7 +40359,7 @@ Represents a custom fields widget definition.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="workitemwidgetdefinitioncustomfieldscustomfields"></a>`customFields` {{< icon name="warning-solid" >}} | [`[CustomField!]`](#customfield) | **Introduced** in GitLab 17.10. **Status**: Experiment. Custom fields available for the work item type. Available only when feature flag `custom_fields_feature` is enabled. |
+| <a id="workitemwidgetdefinitioncustomfieldscustomfieldvalues"></a>`customFieldValues` {{< icon name="warning-solid" >}} | [`[WorkItemCustomFieldValue!]`](#workitemcustomfieldvalue) | **Introduced** in GitLab 17.10. **Status**: Experiment. Custom field values associated to the work item. |
 | <a id="workitemwidgetdefinitioncustomfieldstype"></a>`type` | [`WorkItemWidgetType!`](#workitemwidgettype) | Widget type. |
 
 ### `WorkItemWidgetDefinitionGeneric`

@@ -7,6 +7,7 @@ module ResolvesGroups
 
   PRELOADS = {
     container_repositories_count: [:container_repositories],
+    vulnerability_namespace_statistics: [:vulnerability_namespace_statistics],
     custom_emoji: [:custom_emoji],
     full_path: [:route],
     path: [:route],
