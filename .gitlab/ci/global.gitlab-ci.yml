@@ -314,13 +314,15 @@
 
 .zoekt-variables:
   variables:
-    ZOEKT_INDEX_BASE_URL: http://zoekt-ci-image:6060
-    ZOEKT_SEARCH_BASE_URL: http://zoekt-ci-image:6070
+    ZOEKT_INDEX_BASE_URL: http://zoekt-ci-indexer:6065
+    ZOEKT_SEARCH_BASE_URL: http://zoekt-ci-webserver:6070
 
 .zoekt-services:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:zoekt-ci-image-1.9
-      alias: zoekt-ci-image
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/build/cng:gitlab-zoekt-indexer:v0.10.3-cb239
+      alias: zoekt-ci-indexer
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/build/cng:gitlab-zoekt-webserver:v0.10.3-cb239
+      alias: zoekt-ci-webserver
 
 .ai-gateway-variables:
   variables:
