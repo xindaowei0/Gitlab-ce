@@ -918,7 +918,7 @@ module Ci
     # rubocop: enable Metrics/CyclomaticComplexity
 
     def protected_ref?
-      strong_memoize(:protected_ref) { project.protected_for?(git_ref) }
+      strong_memoize(:protected_ref) { project.protected_for?(source_ref_path) }
     end
 
     def legacy_trigger
