@@ -32,7 +32,7 @@ class CustomEnvironment extends TestEnvironment {
       ],
       // TODO: Remove this and replace with localized calls to `useConsoleWatcherThrowsImmediately`
       // https://gitlab.com/gitlab-org/gitlab/-/issues/396779#note_1788506238
-      shouldThrowImmediately: true,
+      shouldThrowImmediately: false,
     });
 
     const { IS_EE } = projectConfig.testEnvironmentOptions;
