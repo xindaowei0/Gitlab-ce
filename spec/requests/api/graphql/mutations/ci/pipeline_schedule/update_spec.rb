@@ -42,6 +42,12 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
               variableType
             }
           }
+          inputs {
+            nodes {
+              name
+              value
+            }
+          }
         }
         errors
       QL
@@ -124,6 +130,35 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
               { "key" => 'newbar', "value" => 'newbarvalue', "variableType" => 'ENV_VAR' },
               { "key" => 'ABC', "value" => "ABC123", "variableType" => 'ENV_VAR' }
             ]
+          )
+      end
+    end
+
+    context 'when the pipeline schedule has inputs' do
+      let(:pipeline_schedule_parameters) do
+        {
+          inputs: [
+            { name: 'new_input', value: 'value' },
+            { name: 'input_for_update', value: 'new_value' },
+            { name: 'input_for_destroy', value: 'value', destroy: true }
+          ]
+        }
+      end
+
+      before do
+        create(:ci_pipeline_schedule_input, name: 'input_for_update', value: 'value')
+        create(:ci_pipeline_schedule_input, name: 'input_for_destroy', value: 'value')
+      end
+
+      it 'adds, updates, and deletes inputs' do
+        post_graphql_mutation(mutation, current_user: current_user)
+
+        expect(response).to have_gitlab_http_status(:success)
+
+        expect(mutation_response['pipelineSchedule']['inputs']['nodes'])
+          .to contain_exactly(
+            { 'name' => 'new_input', 'value' => 'value' },
+            { 'name' => 'input_for_update', 'value' => 'new_value' }
           )
       end
     end

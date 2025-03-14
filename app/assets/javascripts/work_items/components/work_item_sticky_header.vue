@@ -155,7 +155,7 @@ export default {
             v-if="canUpdate"
             category="secondary"
             data-testid="work-item-edit-button-sticky"
-            class="shortcut-edit-wi-description gl-shrink-0"
+            class="shortcut-edit-wi-description"
             @click="$emit('toggleEditMode')"
           >
             {{ __('Edit') }}

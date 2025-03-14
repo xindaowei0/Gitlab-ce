@@ -19,11 +19,7 @@ module Gitlab
       InvalidPathError = Class.new(StandardError)
 
       class << self
-        delegate :url, :store, :encrypted_secrets, to: :new
-
-        def params
-          @params ||= new.params.freeze
-        end
+        delegate :params, :url, :store, :encrypted_secrets, to: :new
 
         def with
           pool.with { |redis| yield redis }

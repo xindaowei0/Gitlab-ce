@@ -22,6 +22,7 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
       ::WorkItems::Widgets::Development,
       ::WorkItems::Widgets::CrmContacts,
       ::WorkItems::Widgets::EmailParticipants,
+      ::WorkItems::Widgets::Status,
       ::WorkItems::Widgets::ErrorTracking
     ]
 
@@ -36,8 +37,7 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
         ::WorkItems::Widgets::TestReports,
         ::WorkItems::Widgets::Color,
         ::WorkItems::Widgets::CustomFields,
-        ::WorkItems::Widgets::Vulnerabilities,
-        ::WorkItems::Widgets::Status
+        ::WorkItems::Widgets::Vulnerabilities
       ]
     end
 

@@ -1,4 +1,3 @@
-import { GlLoadingIcon } from '@gitlab/ui';
 import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { Mousetrap } from '~/lib/mousetrap';
@@ -112,16 +111,10 @@ describe('WorkItemSidebarWidget component', () => {
     });
 
     describe('when updating', () => {
-      beforeEach(() => {
-        createComponent({ canUpdate: true, isUpdating: true });
-      });
-
       it('renders Edit button as disabled', () => {
-        expect(findEditButton().props('disabled')).toBe(true);
-      });
+        createComponent({ canUpdate: true, isUpdating: true });
 
-      it('shows loading icon', () => {
-        expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+        expect(findEditButton().props('disabled')).toBe(true);
       });
     });
   });

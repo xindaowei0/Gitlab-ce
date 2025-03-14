@@ -16,6 +16,11 @@ module Types
           Inputs::ValueInputType,
           required: true,
           description: 'Value of the input.'
+
+        argument :destroy,
+          GraphQL::Types::Boolean,
+          required: false,
+          description: 'Set to `true` to delete the input.'
       end
     end
   end

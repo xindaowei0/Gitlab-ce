@@ -238,20 +238,16 @@ class Repository
   def has_ambiguous_refs?
     return false unless branch_names.present? && tag_names.present?
 
-    with_slash = []
-    no_slash = []
-    (branch_names + tag_names).each do |ref|
-      slash_index = ref.index('/')
-      if slash_index.present?
-        with_slash << ref.first(slash_index)
-      else
-        no_slash << ref
-      end
-    end
+    with_slash, no_slash = (branch_names + tag_names).partition { |ref| ref.include?('/') }
 
     return false if with_slash.empty?
 
-    with_slash.intersect?(no_slash)
+    prefixes = no_slash.map { |ref| Regexp.escape(ref) }.join('|')
+    prefix_regex = %r{^(#{prefixes})/}
+
+    with_slash.any? do |ref|
+      prefix_regex.match?(ref)
+    end
   end
   cache_method :has_ambiguous_refs?
 
@@ -263,8 +259,8 @@ class Repository
     end
   end
 
-  def add_branch(user, branch_name, ref, expire_cache: true, skip_ci: false)
-    branch = raw_repository.add_branch(branch_name, user: user, target: ref, skip_ci: skip_ci)
+  def add_branch(user, branch_name, ref, expire_cache: true)
+    branch = raw_repository.add_branch(branch_name, user: user, target: ref)
 
     after_create_branch(expire_cache: expire_cache)
 

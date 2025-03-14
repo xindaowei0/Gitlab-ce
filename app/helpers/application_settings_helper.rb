@@ -258,8 +258,6 @@ module ApplicationSettingsHelper
       :authorized_keys_enabled,
       :auto_devops_enabled,
       :auto_devops_domain,
-      :autocomplete_users_limit,
-      :autocomplete_users_unauthenticated_limit,
       :concurrent_github_import_jobs_limit,
       :concurrent_bitbucket_import_jobs_limit,
       :concurrent_bitbucket_server_import_jobs_limit,
@@ -683,24 +681,6 @@ module ApplicationSettingsHelper
       after_sign_up_text: @application_setting[:after_sign_up_text].to_s,
       pending_user_count: pending_user_count
     }
-  end
-
-  def vscode_extension_marketplace_settings_view
-    # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
-    return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
-
-    {
-      title: _('VS Code Extension Marketplace'),
-      description: vscode_extension_marketplace_settings_description,
-      view_model: {
-        initialSettings: @application_setting.vscode_extension_marketplace || {}
-      }
-    }
-  end
-
-  def vscode_extension_marketplace_settings_description
-    # NOTE: description is overridden in EE
-    _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.')
   end
 end
 

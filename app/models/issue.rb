@@ -630,9 +630,6 @@ class Issue < ApplicationRecord
     true
   end
 
-  # Overriden in EE
-  def supports_parent?; end
-
   def as_json(options = {})
     super(options).tap do |json|
       if options.key?(:labels)
@@ -815,14 +812,6 @@ class Issue < ApplicationRecord
     return false if group_level?
 
     project.autoclose_referenced_issues
-  end
-
-  def epic_work_item?
-    work_item_type&.epic?
-  end
-
-  def group_epic_work_item?
-    epic_work_item? && group_level?
   end
 
   private
