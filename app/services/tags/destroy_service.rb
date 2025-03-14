@@ -4,29 +4,23 @@ module Tags
   class DestroyService < BaseService
     def execute(tag_name, skip_find: false)
       repository = project.repository
+      tag = repository.find_tag(tag_name) unless skip_find
 
-      # If we've found the tag upstream we don't need to refind it so we can
-      # pass skip_find: true
-      unless skip_find
-        tag = repository.find_tag(tag_name)
+      return failed_to_remove_tag_error unless tag && allowed_to_delete?(tag)
 
-        return error('No such tag', 404) unless tag
-        return error("You don't have access to delete the tag") unless allowed_to_delete?(tag)
+      expected_old_oid = tag&.dereferenced_target&.id
+
+      if repository.rm_tag(tag_name, user: current_user, expected_old_oid: expected_old_oid)
+        destroy_releases(tag_name)
+        unlock_artifacts(tag_name)
+        success('Tag was removed')
+      else
+        failed_to_remove_tag_error
       end
-
-      repository.rm_tag(current_user, tag_name)
-
-      # When a tag in a repository is destroyed, release assets will be
-      # destroyed too.
-      destroy_releases(tag_name)
-
-      unlock_artifacts(tag_name)
-
-      success('Tag was removed')
     rescue Gitlab::Git::PreReceiveError => ex
-      error(ex.message)
-    rescue Gitlab::Git::CommandError
-      failed_to_remove_tag_error
+      error("Pre-receive error: #{ex.message}")
+    rescue Gitlab::Git::CommandError => ex
+      error("Command error: #{ex.message}")
     end
 
     def error(message, return_code = 400)

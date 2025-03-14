@@ -664,10 +664,16 @@ module Gitlab
         end
       end
 
-      def rm_tag(tag_name, user:)
+      def rm_tag(tag_name, user:, expected_old_oid: nil)
         wrapped_gitaly_errors do
-          gitaly_operation_client.rm_tag(tag_name, user)
+          gitaly_operation_client.rm_tag(tag_name, user, expected_old_oid: expected_old_oid)
         end
+      rescue Gitlab::Git::PreReceiveError => e
+        Gitlab::AppLogger.error("Pre-receive hook failed: #{e.message}")
+        false
+      rescue Gitlab::Git::CommandError => e
+        Gitlab::AppLogger.error("Tag deletion command error: #{e.message}")
+        false
       end
 
       def merge_to_ref(user, **kwargs)

@@ -284,13 +284,12 @@ class Repository
     true
   end
 
-  def rm_tag(user, tag_name)
-    before_remove_tag
-
-    raw_repository.rm_tag(tag_name, user: user)
-
-    after_remove_tag
-    true
+  def rm_tag(tag_name, user:, expected_old_oid: nil)
+    wrapped_gitaly_errors do
+      gitaly_operation_client.rm_tag(tag_name, user, expected_old_oid: expected_old_oid)
+    end
+  rescue Gitlab::Git::PreReceiveError, Gitlab::Git::CommandError
+    false
   end
 
   def ref_names

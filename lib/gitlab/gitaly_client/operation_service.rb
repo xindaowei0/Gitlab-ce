@@ -17,18 +17,32 @@ module Gitlab
         self.repository_actor = repository
       end
 
-      def rm_tag(tag_name, user)
-        request = Gitaly::UserDeleteTagRequest.new(
+      def rm_tag(tag_name, user, expected_old_oid: nil)
+        request_params = {
           repository: @gitaly_repo,
           tag_name: encode_binary(tag_name),
           user: Gitlab::Git::User.from_gitlab(user).to_gitaly
+        }
+
+        request_params[:expected_old_oid] = encode_binary(expected_old_oid) if expected_old_oid
+
+        request = Gitaly::UserDeleteTagRequest.new(request_params)
+
+        response = gitaly_client_call(
+          @repository.storage,
+          :operation_service,
+          :user_delete_tag,
+          request,
+          timeout: GitalyClient.long_timeout
         )
 
-        response = gitaly_client_call(@repository.storage, :operation_service, :user_delete_tag, request, timeout: GitalyClient.long_timeout)
+        raise Gitlab::Git::PreReceiveError, response.pre_receive_error if response.pre_receive_error.present?
 
-        if pre_receive_error = response.pre_receive_error.presence
-          raise Gitlab::Git::PreReceiveError, pre_receive_error
-        end
+        true
+      rescue GRPC::FailedPrecondition
+        raise Gitlab::Git::CommandError, "Tag deletion failed: expected SHA mismatch"
+      rescue GRPC::InvalidArgument
+        raise Gitlab::Git::CommandError, "Tag deletion failed: invalid argument"
       end
 
       def add_tag(tag_name, user, target, message)
