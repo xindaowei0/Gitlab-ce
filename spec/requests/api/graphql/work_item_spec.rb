@@ -52,6 +52,30 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
   end
 
+  context "for showPromotion field" do
+    context "when the namespace is in a paid plan" do
+      before do
+        stub_licensed_features(epics: true)
+        post_graphql(query, current_user: current_user)
+      end
+
+      it "returns false" do
+        expect(work_item_data).to include('showPromotion' => false)
+      end
+    end
+
+    context "when the namespace is in a free plan" do
+      before do
+        stub_licensed_features(epics: false)
+        post_graphql(query, current_user: current_user)
+      end
+
+      it "returns true" do
+        expect(work_item_data).to include('showPromotion' => true)
+      end
+    end
+  end
+
   context 'when the user can read the work item' do
     let(:incoming_email_token) { current_user.incoming_email_token }
     let(:work_item_email) do

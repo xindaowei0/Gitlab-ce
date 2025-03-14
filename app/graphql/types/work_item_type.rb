@@ -84,6 +84,8 @@ module Types
       description: 'URL of the work item that the work item is marked as a duplicate of.'
     field :moved_to_work_item_url, GraphQL::Types::String, null: true,
       description: 'URL of the work item that the work item was moved to.'
+    field :show_promotion, GraphQL::Types::Boolean, null: false,
+      description: 'Whether to show the promotion badge of the work item.'
 
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true
@@ -104,6 +106,10 @@ module Types
       return false if object.project.blank?
 
       object.project.archived?
+    end
+
+    def show_promotion
+      !object.namespace.licensed_feature_available?(:epics)
     end
   end
 end
