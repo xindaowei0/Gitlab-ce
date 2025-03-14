@@ -17,11 +17,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import { sanitize } from '~/lib/dompurify';
-import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { keysFor, ISSUABLE_EDIT_DESCRIPTION } from '~/behaviors/shortcuts/keybindings';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -39,7 +34,6 @@ import {
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
   STATE_OPEN,
-  WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
   WORK_ITEM_TYPE_VALUE_INCIDENT,
@@ -77,7 +71,6 @@ import WorkItemDescription from './work_item_description.vue';
 import WorkItemNotes from './work_item_notes.vue';
 import WorkItemAwardEmoji from './work_item_award_emoji.vue';
 import WorkItemRelationships from './work_item_relationships/work_item_relationships.vue';
-import WorkItemErrorTracking from './work_item_error_tracking.vue';
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
 import WorkItemTitle from './work_item_title.vue';
@@ -120,7 +113,6 @@ export default {
     WorkItemTree,
     WorkItemNotes,
     WorkItemRelationships,
-    WorkItemErrorTracking,
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitle,
@@ -306,6 +298,9 @@ export default {
     workItemType() {
       return this.workItem.workItemType?.name;
     },
+    workItemTypeId() {
+      return this.workItem.workItemType?.id;
+    },
     workItemAuthorId() {
       return getIdFromGraphQLId(this.workItem.author?.id);
     },
@@ -318,9 +313,6 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canMove() {
-      return this.workItem.userPermissions?.moveWorkItem;
-    },
     canReportSpam() {
       return this.workItem.userPermissions?.reportSpam;
     },
@@ -332,9 +324,6 @@ export default {
     },
     canAssignUnassignUser() {
       return this.workItemAssignees && this.canUpdateMetadata;
-    },
-    canSummarizeComments() {
-      return this.workItem.userPermissions?.summarizeComments;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
@@ -404,9 +393,6 @@ export default {
     workItemAwardEmoji() {
       return this.findWidget(WIDGET_TYPE_AWARD_EMOJI);
     },
-    workItemErrorTrackingIdentifier() {
-      return this.findWidget(WIDGET_TYPE_ERROR_TRACKING)?.identifier;
-    },
     workItemHierarchy() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY);
     },
@@ -465,16 +451,6 @@ export default {
     shouldShowEditButton() {
       return !this.editMode && this.canUpdate;
     },
-    editShortcutKey() {
-      return shouldDisableShortcuts() ? null : keysFor(ISSUABLE_EDIT_DESCRIPTION)[0];
-    },
-    editTooltip() {
-      const description = __('Edit title and description');
-      const key = this.editShortcutKey;
-      return shouldDisableShortcuts()
-        ? description
-        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
     modalCloseButtonClass() {
       return {
         'sm:gl-hidden': !this.error,
@@ -529,42 +505,6 @@ export default {
     isModalOrDrawer() {
       return this.isModal || this.isDrawer;
     },
-    workItemActionProps() {
-      return {
-        fullPath: this.workItemFullPath,
-        workItemId: this.workItem.id,
-        hideSubscribe: this.newTodoAndNotificationsEnabled,
-        subscribedToNotifications: this.workItemNotificationsSubscribed,
-        workItemType: this.workItemType,
-        workItemIid: this.iid,
-        projectId: this.workItemProjectId,
-        canDelete: this.canDelete,
-        canReportSpam: this.canReportSpam,
-        canUpdate: this.canUpdate,
-        canUpdateMetadata: this.canUpdateMetadata,
-        canMove: this.canMove,
-        isConfidential: this.workItem.confidential,
-        isDiscussionLocked: this.isDiscussionLocked,
-        isParentConfidential: this.parentWorkItemConfidentiality,
-        workItemReference: this.workItem.reference,
-        workItemWebUrl: this.workItem.webUrl,
-        workItemCreateNoteEmail: this.workItem.createNoteEmail,
-        isModal: this.isModalOrDrawer,
-        workItemState: this.workItem.state,
-        hasChildren: this.hasChildren,
-        hasParent: this.shouldShowAncestors,
-        parentId: this.parentWorkItemId,
-        workItemAuthorId: this.workItemAuthorId,
-        canCreateRelatedItem: this.workItemLinkedItems !== undefined,
-        isGroup: this.isGroupWorkItem,
-        widgets: this.widgets,
-        allowedChildTypes: this.allowedChildTypes,
-        namespaceFullName: this.namespaceFullName,
-      };
-    },
-  },
-  mounted() {
-    addShortcutsExtension(ShortcutsWorkItems);
   },
   methods: {
     handleWorkItemCreated() {
@@ -632,11 +572,7 @@ export default {
         return;
       }
 
-      if (this.activeChildItem && this.activeChildItem.iid === modalWorkItem.iid) {
-        this.activeChildItem = null;
-      } else {
-        this.activeChildItem = modalWorkItem;
-      }
+      this.activeChildItem = modalWorkItem;
     },
     openReportAbuseModal(reply) {
       if (this.isModal) {
@@ -726,7 +662,7 @@ export default {
         optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
         variables: {
           files: this.filesToBeSaved,
-          projectPath: this.workItemFullPath,
+          projectPath: this.fullPath,
           iid: this.iid,
         },
         context: {
@@ -740,7 +676,7 @@ export default {
       return this.$apollo
         .mutate(mutationPayload)
         .then((res) => this.onUploadDesignDone(res))
-        .catch((error) => this.onUploadDesignError(error));
+        .catch(() => this.onUploadDesignError());
     },
     afterUploadDesign(store, { data: { designManagementUpload } }) {
       updateStoreAfterUploadDesign(store, designManagementUpload, this.designCollectionQueryBody);
@@ -760,8 +696,7 @@ export default {
       // reset state
       this.resetFilesToBeSaved();
     },
-    onUploadDesignError(error) {
-      Sentry.captureException(error);
+    onUploadDesignError() {
       this.resetFilesToBeSaved();
       this.designUploadError = UPLOAD_DESIGN_ERROR_MESSAGE;
     },
@@ -875,22 +810,7 @@ export default {
       @workItemStateUpdated="$emit('workItemStateUpdated')"
       @toggleReportAbuseModal="toggleReportAbuseModal"
       @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
-    >
-      <template #actions>
-        <work-item-actions
-          v-if="workItemPresent"
-          v-bind="workItemActionProps"
-          @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-          @toggleWorkItemConfidentiality="toggleConfidentiality"
-          @error="updateError = $event"
-          @promotedToObjective="$emit('promotedToObjective', iid)"
-          @workItemStateUpdated="$emit('workItemStateUpdated')"
-          @workItemTypeChanged="workItemTypeChanged"
-          @toggleReportAbuseModal="toggleReportAbuseModal"
-          @workItemCreated="handleWorkItemCreated"
-        />
-      </template>
-    </work-item-sticky-header>
+    />
     <section class="work-item-view">
       <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
         s__('WorkItem|Edit work item')
@@ -924,7 +844,7 @@ export default {
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
           v-else-if="error"
-          :title="s__('WorkItem|Work item not found')"
+          :title="$options.i18n.fetchErrorTitle"
           :description="error"
           :svg-path="$options.noAccessSvg"
         />
@@ -946,8 +866,6 @@ export default {
             <div class="gl-ml-auto gl-mt-1 gl-flex gl-gap-3 gl-self-start">
               <gl-button
                 v-if="shouldShowEditButton"
-                v-gl-tooltip.bottom.html
-                :title="editTooltip"
                 category="secondary"
                 data-testid="work-item-edit-form-button"
                 class="shortcut-edit-wi-description"
@@ -973,7 +891,34 @@ export default {
               />
               <work-item-actions
                 v-if="workItemPresent"
-                v-bind="workItemActionProps"
+                :full-path="workItemFullPath"
+                :work-item-id="workItem.id"
+                :hide-subscribe="newTodoAndNotificationsEnabled"
+                :subscribed-to-notifications="workItemNotificationsSubscribed"
+                :work-item-type="workItemType"
+                :work-item-type-id="workItemTypeId"
+                :work-item-iid="iid"
+                :can-delete="canDelete"
+                :can-report-spam="canReportSpam"
+                :can-update="canUpdate"
+                :can-update-metadata="canUpdateMetadata"
+                :is-confidential="workItem.confidential"
+                :is-discussion-locked="isDiscussionLocked"
+                :is-parent-confidential="parentWorkItemConfidentiality"
+                :work-item-reference="workItem.reference"
+                :work-item-web-url="workItem.webUrl"
+                :work-item-create-note-email="workItem.createNoteEmail"
+                :is-modal="isModalOrDrawer"
+                :work-item-state="workItem.state"
+                :has-children="hasChildren"
+                :has-parent="shouldShowAncestors"
+                :parent-id="parentWorkItemId"
+                :work-item-author-id="workItemAuthorId"
+                :can-create-related-item="workItemLinkedItems !== undefined"
+                :is-group="isGroupWorkItem"
+                :widgets="widgets"
+                :allowed-child-types="allowedChildTypes"
+                :namespace-full-name="namespaceFullName"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -1023,7 +968,6 @@ export default {
                 :work-item-iid="workItem.iid"
                 :update-in-progress="updateInProgress"
                 :without-heading-anchors="isDrawer"
-                :hide-fullscreen-markdown-button="isDrawer"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
@@ -1081,12 +1025,6 @@ export default {
               />
             </aside>
 
-            <work-item-error-tracking
-              v-if="workItemErrorTrackingIdentifier"
-              :full-path="workItemFullPath"
-              :identifier="workItemErrorTrackingIdentifier"
-            />
-
             <design-widget
               v-if="hasDesignWidget"
               :class="{ 'gl-mt-0': isDrawer }"
@@ -1114,7 +1052,7 @@ export default {
                   @change="onUploadDesign"
                 >
                   <template #upload-text>
-                    {{ s__('DesignManagement|Drag images here to add designs.') }}
+                    {{ $options.i18n.addDesignEmptyState }}
                   </template>
                 </design-dropzone>
               </template>
@@ -1157,6 +1095,7 @@ export default {
               :work-item-id="workItem.id"
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
+              :work-item-type="workItem.workItemType.name"
             />
             <work-item-notes
               v-if="workItemNotes"
@@ -1165,10 +1104,8 @@ export default {
               :work-item-iid="workItem.iid"
               :work-item-type="workItemType"
               :is-modal="isModal"
-              :is-drawer="isDrawer"
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
-              :can-summarize-comments="canSummarizeComments"
               :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
@@ -1177,7 +1114,6 @@ export default {
               :use-h2="!isModalOrDrawer"
               :small-header-style="isModal"
               :parent-id="parentWorkItemId"
-              :hide-fullscreen-markdown-button="isDrawer"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"

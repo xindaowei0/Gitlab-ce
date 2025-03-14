@@ -12,14 +12,7 @@ title: Manage issues
 
 {{< /details >}}
 
-GitLab issues help you track work and collaborate with your team.
-You can manage issues to:
-
-- Edit details like title, description, assignees, and metadata.
-- Move issues between projects while maintaining their context and history.
-- Close completed issues and reopen them if needed.
-- Use bulk editing to update multiple issues efficiently.
-- Track issue health status to monitor progress and identify risks.
+After you create an issue, you can start working with it.
 
 ## Edit an issue
 
@@ -50,7 +43,8 @@ To edit an issue:
 - Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com
 - Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM: Anthropic [Claude 3 Haiku](https://docs.anthropic.com/en/docs/about-claude/models#claude-3-a-new-generation-of-ai)
+
 {{< /details >}}
 
 {{< history >}}

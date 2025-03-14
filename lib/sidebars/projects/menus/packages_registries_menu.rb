@@ -38,7 +38,7 @@ module Sidebars
           end
 
           ::Sidebars::MenuItem.new(
-            title: _('Package registry'),
+            title: _('Package Registry'),
             link: project_packages_path(context.project),
             super_sidebar_parent: Sidebars::Projects::SuperSidebarMenus::DeployMenu,
             active_routes: { controller: :packages },
