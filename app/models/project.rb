@@ -3478,6 +3478,10 @@ class Project < ApplicationRecord
     end
   end
 
+  def job_token_policies_enabled?
+    Feature.enabled?(:add_policies_to_ci_job_token, self)
+  end
+
   private
 
   def with_redis(&block)
