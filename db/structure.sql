@@ -10,19 +10,6 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
-CREATE FUNCTION assign_ci_runner_machines_id_value() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."id" IS NOT NULL THEN
-  RAISE WARNING 'Manually assigning ids is not allowed, the value will be ignored';
-END IF;
-NEW."id" := nextval('ci_runner_machines_id_seq'::regclass);
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION assign_ci_runner_taggings_id_value() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -31,19 +18,6 @@ IF NEW."id" IS NOT NULL THEN
   RAISE WARNING 'Manually assigning ids is not allowed, the value will be ignored';
 END IF;
 NEW."id" := nextval('ci_runner_taggings_id_seq'::regclass);
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION assign_ci_runners_id_value() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."id" IS NOT NULL THEN
-  RAISE WARNING 'Manually assigning ids is not allowed, the value will be ignored';
-END IF;
-NEW."id" := nextval('ci_runners_id_seq'::regclass);
 RETURN NEW;
 
 END
@@ -1705,38 +1679,6 @@ IF NEW."project_id" IS NULL THEN
   INTO NEW."project_id"
   FROM "alert_management_alerts"
   WHERE "alert_management_alerts"."id" = NEW."alert_management_alert_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_309294c3b889() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."snippet_project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."snippet_project_id"
-  FROM "snippets"
-  WHERE "snippets"."id" = NEW."snippet_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_363d0fd35f2c() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "packages_dependency_links"
-  WHERE "packages_dependency_links"."id" = NEW."dependency_link_id";
 END IF;
 
 RETURN NEW;
@@ -3558,22 +3500,6 @@ IF NEW."namespace_id" IS NULL THEN
   INTO NEW."namespace_id"
   FROM "issues"
   WHERE "issues"."id" = NEW."issue_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_cdfa6500a121() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."snippet_organization_id" IS NULL THEN
-  SELECT "organization_id"
-  INTO NEW."snippet_organization_id"
-  FROM "snippets"
-  WHERE "snippets"."id" = NEW."snippet_id";
 END IF;
 
 RETURN NEW;
@@ -10568,8 +10494,7 @@ CREATE TABLE ci_builds_runner_session (
     "authorization" character varying,
     build_id bigint NOT NULL,
     partition_id bigint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_2eb15fa9f3 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE ci_builds_runner_session_id_seq
@@ -11728,8 +11653,7 @@ CREATE TABLE ci_unit_test_failures (
     unit_test_id bigint NOT NULL,
     build_id bigint NOT NULL,
     partition_id bigint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_5e4c2d7261 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE ci_unit_test_failures_id_seq
@@ -14728,7 +14652,7 @@ CREATE SEQUENCE group_ssh_certificates_id_seq
 ALTER SEQUENCE group_ssh_certificates_id_seq OWNED BY group_ssh_certificates.id;
 
 CREATE TABLE group_type_ci_runner_machines (
-    id bigint NOT NULL,
+    id bigint DEFAULT nextval('ci_runner_machines_id_seq'::regclass) NOT NULL,
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     created_at timestamp with time zone NOT NULL,
@@ -14755,7 +14679,7 @@ CREATE TABLE group_type_ci_runner_machines (
 );
 
 CREATE TABLE group_type_ci_runners (
-    id bigint NOT NULL,
+    id bigint DEFAULT nextval('ci_runners_id_seq'::regclass) NOT NULL,
     creator_id bigint,
     sharding_key_id bigint,
     created_at timestamp with time zone,
@@ -15325,7 +15249,7 @@ CREATE SEQUENCE instance_integrations_id_seq
 ALTER SEQUENCE instance_integrations_id_seq OWNED BY instance_integrations.id;
 
 CREATE TABLE instance_type_ci_runner_machines (
-    id bigint NOT NULL,
+    id bigint DEFAULT nextval('ci_runner_machines_id_seq'::regclass) NOT NULL,
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     created_at timestamp with time zone NOT NULL,
@@ -15352,7 +15276,7 @@ CREATE TABLE instance_type_ci_runner_machines (
 );
 
 CREATE TABLE instance_type_ci_runners (
-    id bigint NOT NULL,
+    id bigint DEFAULT nextval('ci_runners_id_seq'::regclass) NOT NULL,
     creator_id bigint,
     sharding_key_id bigint,
     created_at timestamp with time zone,
@@ -18550,8 +18474,7 @@ CREATE TABLE packages_dependency_links (
     package_id bigint NOT NULL,
     dependency_id bigint NOT NULL,
     dependency_type smallint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_dea82eaa8e CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE packages_dependency_links_id_seq
@@ -18630,7 +18553,6 @@ ALTER SEQUENCE packages_npm_metadata_caches_id_seq OWNED BY packages_npm_metadat
 CREATE TABLE packages_nuget_dependency_link_metadata (
     dependency_link_id bigint NOT NULL,
     target_framework text NOT NULL,
-    project_id bigint,
     CONSTRAINT packages_nuget_dependency_link_metadata_target_framework_constr CHECK ((char_length(target_framework) <= 255))
 );
 
@@ -20601,7 +20523,7 @@ CREATE SEQUENCE project_topics_id_seq
 ALTER SEQUENCE project_topics_id_seq OWNED BY project_topics.id;
 
 CREATE TABLE project_type_ci_runner_machines (
-    id bigint NOT NULL,
+    id bigint DEFAULT nextval('ci_runner_machines_id_seq'::regclass) NOT NULL,
     runner_id bigint NOT NULL,
     sharding_key_id bigint,
     created_at timestamp with time zone NOT NULL,
@@ -20628,7 +20550,7 @@ CREATE TABLE project_type_ci_runner_machines (
 );
 
 CREATE TABLE project_type_ci_runners (
-    id bigint NOT NULL,
+    id bigint DEFAULT nextval('ci_runners_id_seq'::regclass) NOT NULL,
     creator_id bigint,
     sharding_key_id bigint,
     created_at timestamp with time zone,
@@ -22177,9 +22099,7 @@ CREATE TABLE snippet_statistics (
     snippet_id bigint NOT NULL,
     repository_size bigint DEFAULT 0 NOT NULL,
     file_count bigint DEFAULT 0 NOT NULL,
-    commit_count bigint DEFAULT 0 NOT NULL,
-    snippet_project_id bigint,
-    snippet_organization_id bigint
+    commit_count bigint DEFAULT 0 NOT NULL
 );
 
 CREATE TABLE snippet_user_mentions (
@@ -25848,9 +25768,13 @@ ALTER TABLE ONLY ci_resource_groups ALTER COLUMN id SET DEFAULT nextval('ci_reso
 
 ALTER TABLE ONLY ci_resources ALTER COLUMN id SET DEFAULT nextval('ci_resources_id_seq'::regclass);
 
+ALTER TABLE ONLY ci_runner_machines ALTER COLUMN id SET DEFAULT nextval('ci_runner_machines_id_seq'::regclass);
+
 ALTER TABLE ONLY ci_runner_namespaces ALTER COLUMN id SET DEFAULT nextval('ci_runner_namespaces_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_runner_projects ALTER COLUMN id SET DEFAULT nextval('ci_runner_projects_id_seq'::regclass);
+
+ALTER TABLE ONLY ci_runners ALTER COLUMN id SET DEFAULT nextval('ci_runners_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_running_builds ALTER COLUMN id SET DEFAULT nextval('ci_running_builds_id_seq'::regclass);
 
@@ -34938,8 +34862,6 @@ CREATE INDEX index_packages_npm_metadata_on_package_json_deprecate_exist ON pack
 
 CREATE INDEX index_packages_npm_metadata_on_project_id ON packages_npm_metadata USING btree (project_id);
 
-CREATE INDEX index_packages_nuget_dependency_link_metadata_on_project_id ON packages_nuget_dependency_link_metadata USING btree (project_id);
-
 CREATE INDEX index_packages_nuget_dl_metadata_on_dependency_link_id ON packages_nuget_dependency_link_metadata USING btree (dependency_link_id);
 
 CREATE INDEX index_packages_nuget_metadata_on_project_id ON packages_nuget_metadata USING btree (project_id);
@@ -35789,10 +35711,6 @@ CREATE INDEX index_snippet_repository_storage_moves_on_snippet_organization_ ON 
 CREATE INDEX index_snippet_repository_storage_moves_on_snippet_project_id ON snippet_repository_storage_moves USING btree (snippet_project_id);
 
 CREATE INDEX index_snippet_repository_storage_moves_on_state ON snippet_repository_storage_moves USING btree (state) WHERE (state = ANY (ARRAY[2, 3]));
-
-CREATE INDEX index_snippet_statistics_on_snippet_organization_id ON snippet_statistics USING btree (snippet_organization_id);
-
-CREATE INDEX index_snippet_statistics_on_snippet_project_id ON snippet_statistics USING btree (snippet_project_id);
 
 CREATE UNIQUE INDEX index_snippet_user_mentions_on_note_id ON snippet_user_mentions USING btree (note_id) WHERE (note_id IS NOT NULL);
 
@@ -36679,8 +36597,6 @@ CREATE UNIQUE INDEX issue_user_mentions_on_issue_id_index ON issue_user_mentions
 CREATE UNIQUE INDEX kubernetes_namespaces_cluster_and_namespace ON clusters_kubernetes_namespaces USING btree (cluster_id, namespace);
 
 CREATE UNIQUE INDEX lfs_objects_projects_on_project_id_lfs_object_id_null_repo_type ON lfs_objects_projects USING btree (project_id, lfs_object_id) WHERE (repository_type IS NULL);
-
-CREATE UNIQUE INDEX lfs_objects_projects_on_project_id_lfs_object_id_with_repo_type ON lfs_objects_projects USING btree (project_id, lfs_object_id, repository_type) WHERE (repository_type IS NOT NULL);
 
 CREATE UNIQUE INDEX merge_request_user_mentions_on_mr_id_and_note_id_index ON merge_request_user_mentions USING btree (merge_request_id, note_id);
 
@@ -38948,11 +38864,7 @@ ALTER INDEX p_ci_builds_token_encrypted_partition_id_idx ATTACH PARTITION unique
 
 CREATE TRIGGER ai_conversation_threads_loose_fk_trigger AFTER DELETE ON ai_conversation_threads REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
-CREATE TRIGGER assign_ci_runner_machines_id_trigger BEFORE INSERT ON ci_runner_machines FOR EACH ROW EXECUTE FUNCTION assign_ci_runner_machines_id_value();
-
 CREATE TRIGGER assign_ci_runner_taggings_id_trigger BEFORE INSERT ON ci_runner_taggings FOR EACH ROW EXECUTE FUNCTION assign_ci_runner_taggings_id_value();
-
-CREATE TRIGGER assign_ci_runners_id_trigger BEFORE INSERT ON ci_runners FOR EACH ROW EXECUTE FUNCTION assign_ci_runners_id_value();
 
 CREATE TRIGGER assign_p_ci_build_tags_id_trigger BEFORE INSERT ON p_ci_build_tags FOR EACH ROW EXECUTE FUNCTION assign_p_ci_build_tags_id_value();
 
@@ -39113,10 +39025,6 @@ CREATE TRIGGER trigger_2cb7e7147818 BEFORE INSERT OR UPDATE ON wiki_page_meta_us
 CREATE TRIGGER trigger_2dafd0d13605 BEFORE INSERT OR UPDATE ON pages_domain_acme_orders FOR EACH ROW EXECUTE FUNCTION trigger_2dafd0d13605();
 
 CREATE TRIGGER trigger_30209d0fba3e BEFORE INSERT OR UPDATE ON alert_management_alert_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_30209d0fba3e();
-
-CREATE TRIGGER trigger_309294c3b889 BEFORE INSERT OR UPDATE ON snippet_statistics FOR EACH ROW EXECUTE FUNCTION trigger_309294c3b889();
-
-CREATE TRIGGER trigger_363d0fd35f2c BEFORE INSERT OR UPDATE ON packages_nuget_dependency_link_metadata FOR EACH ROW EXECUTE FUNCTION trigger_363d0fd35f2c();
 
 CREATE TRIGGER trigger_36cb404f9a02 BEFORE INSERT OR UPDATE ON bulk_import_failures FOR EACH ROW EXECUTE FUNCTION trigger_36cb404f9a02();
 
@@ -39353,8 +39261,6 @@ CREATE TRIGGER trigger_catalog_resource_sync_event_on_project_update AFTER UPDAT
 CREATE TRIGGER trigger_cbecfadbc3e8 BEFORE INSERT ON project_security_settings FOR EACH ROW EXECUTE FUNCTION function_for_trigger_cbecfadbc3e8();
 
 CREATE TRIGGER trigger_cd50823537a3 BEFORE INSERT OR UPDATE ON issuable_slas FOR EACH ROW EXECUTE FUNCTION trigger_cd50823537a3();
-
-CREATE TRIGGER trigger_cdfa6500a121 BEFORE INSERT OR UPDATE ON snippet_statistics FOR EACH ROW EXECUTE FUNCTION trigger_cdfa6500a121();
 
 CREATE TRIGGER trigger_cf646a118cbb BEFORE INSERT OR UPDATE ON milestone_releases FOR EACH ROW EXECUTE FUNCTION trigger_cf646a118cbb();
 
@@ -40403,9 +40309,6 @@ ALTER TABLE ONLY work_item_number_field_values
 ALTER TABLE ONLY packages_conan_metadata
     ADD CONSTRAINT fk_7302a29cd9 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY snippet_statistics
-    ADD CONSTRAINT fk_73a34da7d8 FOREIGN KEY (snippet_organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY index_statuses
     ADD CONSTRAINT fk_74b2492545 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -40832,9 +40735,6 @@ ALTER TABLE ONLY merge_requests
 ALTER TABLE ONLY security_pipeline_execution_project_schedules
     ADD CONSTRAINT fk_a766128d99 FOREIGN KEY (security_policy_id) REFERENCES security_policies(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY snippet_statistics
-    ADD CONSTRAINT fk_a8031c4c3e FOREIGN KEY (snippet_project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY merge_requests_closing_issues
     ADD CONSTRAINT fk_a8703820ae FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -40882,9 +40782,6 @@ ALTER TABLE ONLY ml_experiments
 
 ALTER TABLE ONLY merge_request_metrics
     ADD CONSTRAINT fk_ae440388cc FOREIGN KEY (latest_closed_by_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY packages_nuget_dependency_link_metadata
-    ADD CONSTRAINT fk_ae9b989220 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_requests_approval_rules_projects
     ADD CONSTRAINT fk_af4078336f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;

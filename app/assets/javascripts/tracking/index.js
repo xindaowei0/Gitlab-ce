@@ -63,10 +63,7 @@ export function initDefaultTrackers() {
   }
 
   if (window.snowplowOptions.linkClickTracking) {
-    window.snowplow('enableLinkClickTracking', {
-      pseudoClicks: true,
-      context: [standardContext, ...experimentContexts],
-    });
+    window.snowplow('enableLinkClickTracking');
   }
 
   Tracking.flushPendingEvents();

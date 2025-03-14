@@ -1,16 +1,13 @@
 <script>
-import { GlIcon, GlTableLite } from '@gitlab/ui';
+import { GlTableLite } from '@gitlab/ui';
 import { __ } from '~/locale';
-import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import DynamicValueRenderer from './dynamic_value_renderer.vue';
 
 export default {
   name: 'PipelineInputsTable',
   components: {
     DynamicValueRenderer,
-    GlIcon,
     GlTableLite,
-    Markdown,
   },
   fields: [
     {
@@ -20,7 +17,6 @@ export default {
     {
       key: 'description',
       label: __('Description'),
-      tdAttr: { 'data-testid': 'input-description-cell' },
     },
     {
       key: 'type',
@@ -29,7 +25,7 @@ export default {
     {
       key: 'default',
       label: __('Value'),
-      tdClass: 'gl-max-w-26',
+      thAttr: { 'data-testid': 'input-values-th' },
     },
   ],
   props: {
@@ -41,11 +37,8 @@ export default {
   emits: ['update'],
   methods: {
     handleValueUpdated({ item, value }) {
-      const updatedInput = { ...item, default: value };
+      const updatedInput = { ...item, value };
       this.$emit('update', updatedInput);
-    },
-    hasDescription(description) {
-      return description?.length;
     },
   },
 };
@@ -66,8 +59,7 @@ export default {
       </span>
     </template>
     <template #cell(description)="{ item }">
-      <markdown v-if="hasDescription(item.description)" :markdown="item.description" />
-      <gl-icon v-else name="dash" :size="12" />
+      {{ item.description || '-' }}
     </template>
     <template #cell(default)="{ item }">
       <dynamic-value-renderer :item="item" @update="handleValueUpdated" />
