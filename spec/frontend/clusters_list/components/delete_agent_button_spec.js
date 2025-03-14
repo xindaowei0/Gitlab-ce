@@ -12,11 +12,11 @@ import { DELETE_AGENT_BUTTON } from '~/clusters_list/constants';
 import { stubComponent } from 'helpers/stub_component';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { mockDeleteResponse, mockErrorDeleteResponse } from '../mocks/apollo';
-import { clusterAgentsResponse } from './mock_data';
+import { getAgentResponse } from './mock_data';
 
 Vue.use(VueApollo);
 
-const fullPath = 'path/to/project';
+const projectPath = 'path/to/project';
 const defaultBranchName = 'default';
 const agent = {
   id: 'agent-id',
@@ -52,11 +52,10 @@ describe('DeleteAgentButton', () => {
     apolloProvider.clients.defaultClient.cache.writeQuery({
       query: getAgentsQuery,
       variables: {
-        fullPath,
+        projectPath,
         defaultBranchName,
-        isGroup: false,
       },
-      data: clusterAgentsResponse.data,
+      data: getAgentResponse.data,
     });
   };
 
@@ -66,9 +65,8 @@ describe('DeleteAgentButton', () => {
   } = {}) => {
     apolloProvider = createMockApolloProvider({ mutationResponse });
     const defaultProvide = {
-      fullPath,
+      projectPath,
       canAdminCluster: true,
-      isGroup: false,
     };
     const propsData = {
       defaultBranchName,

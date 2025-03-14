@@ -2,7 +2,7 @@
 
 require 'yaml'
 
-module Database
+class Database
   class QueryAnalyzers
     attr_reader :analyzers
 

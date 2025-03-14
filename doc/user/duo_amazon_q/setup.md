@@ -2,29 +2,20 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Set up GitLab Duo with Amazon Q
 ---
 
-{{< details >}}
+# Set up GitLab Duo with Amazon Q
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-- Status: Preview/Beta
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
+**Status:** Preview/Beta
 
-{{< /details >}}
+> - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
+> - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 
-{{< history >}}
-
-- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
-- Feature flag `amazon_q_integration` removed in GitLab 17.8.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
-
-{{< /alert >}}
 
 To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
@@ -45,7 +36,6 @@ To set up GitLab Duo with Amazon Q, you must:
 
 - You must have GitLab Self-Managed:
   - On GitLab 17.8 or later.
-  - On an instance in AWS.
   - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
     For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
   - With an Ultimate subscription that is synchronized with GitLab. (No trial access.)
@@ -79,11 +69,8 @@ Now, create an AWS identity provider:
 Next, you must create an IAM role that trusts the IAM identity provider and can
 access Amazon Q.
 
-{{< alert type="note" >}}
-
+NOTE:
 After you set up the IAM role, you cannot change the AWS account that's associated with the role.
-
-{{< /alert >}}
 
 1. In the AWS IAM console, select **Access Management > Roles > Create role**.
 1. Select **Web identity**.
@@ -203,15 +190,15 @@ Now add the Amazon Q service account user as a member of your project.
 
 Now configure your AI gateway.
 
-1. On your GitLab instance, in a Rails console, configure your AI gateway URL.
-
-   The default settings should work for the production setup. Be sure that `GITLAB_LICENSE_MODE`, `CUSTOMER_PORTAL_URL`, and `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` are NOT set.
-
-   If `ai_gateway_url` is set in the database, update it to point to the AI Gateway production endpoint:
+1. On your GitLab instance, in `/etc/gitlab/gitlab.rb`, in production mode, your `gitlab_rails['env']` configuration should look like:
 
    ```ruby
-   Ai::Setting.instance.update!(ai_gateway_url: "https://cloud.gitlab.com/ai")
+   gitlab_rails['env'] = {
+     "AI_GATEWAY_URL" => "https://ai-gateway-panda.runway.gitlab.net"
+   }
    ```
+
+   Be sure that `GITLAB_LICENSE_MODE`, `CUSTOMER_PORTAL_URL`, and `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` are NOT set.
 
    For staging, your `/etc/gitlab/gitlab.rb` should have:
 
@@ -219,13 +206,8 @@ Now configure your AI gateway.
    gitlab_rails['env'] = {
      "GITLAB_LICENSE_MODE" => "test",
      "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com",
+     "AI_GATEWAY_URL" => "https://ai-gateway-panda.staging.runway.gitlab.net"
    }
-   ```
-
-   For staging, your Rails console should have:
-
-   ```ruby
-   Ai::Setting.instance.update!(ai_gateway_url: "https://cloud.staging.gitlab.com/ai")
    ```
 
 1. Run `gitlab-ctl reconfigure` for these changes to take effect.

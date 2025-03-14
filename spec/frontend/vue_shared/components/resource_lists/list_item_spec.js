@@ -8,7 +8,6 @@ import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions
 import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
-  TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import { groups } from '../groups_list/mock_data';
 
@@ -36,8 +35,6 @@ describe('ListItem', () => {
         'avatar-meta': '<div data-testid="avatar-meta"></div>',
         stats: '<div data-testid="stats"></div>',
         footer: '<div data-testid="footer"></div>',
-        'children-toggle': '<div data-testid="children-toggle"></div>',
-        children: '<div data-testid="children"></div>',
         ...scopedSlots,
       },
       stubs,
@@ -83,18 +80,6 @@ describe('ListItem', () => {
     createComponent();
 
     expect(wrapper.findByTestId('footer').exists()).toBe(true);
-  });
-
-  it('renders children-toggle slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children-toggle').exists()).toBe(true);
-  });
-
-  it('renders children slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children').exists()).toBe(true);
   });
 
   describe('when avatar-default slot is provided', () => {
@@ -223,11 +208,10 @@ describe('ListItem', () => {
   });
 
   describe.each`
-    timestampType                      | expectedText | expectedTimeProp
-    ${TIMESTAMP_TYPE_CREATED_AT}       | ${'Created'} | ${resource.createdAt}
-    ${TIMESTAMP_TYPE_UPDATED_AT}       | ${'Updated'} | ${resource.updatedAt}
-    ${TIMESTAMP_TYPE_LAST_ACTIVITY_AT} | ${'Updated'} | ${resource.lastActivityAt}
-    ${undefined}                       | ${'Created'} | ${resource.createdAt}
+    timestampType                | expectedText | expectedTimeProp
+    ${TIMESTAMP_TYPE_CREATED_AT} | ${'Created'} | ${resource.createdAt}
+    ${TIMESTAMP_TYPE_UPDATED_AT} | ${'Updated'} | ${resource.updatedAt}
+    ${undefined}                 | ${'Created'} | ${resource.createdAt}
   `(
     'when `timestampType` prop is $timestampType',
     ({ timestampType, expectedText, expectedTimeProp }) => {
@@ -259,21 +243,5 @@ describe('ListItem', () => {
     it('does not render timestamp', () => {
       expect(findTimeAgoTooltip().exists()).toBe(false);
     });
-  });
-
-  describe('when contentTestid props is passed', () => {
-    beforeEach(() => {
-      createComponent({ propsData: { contentTestid: 'foo' } });
-    });
-
-    it('adds data-testid attribute to content', () => {
-      expect(wrapper.findByTestId('foo').exists()).toBe(true);
-    });
-  });
-
-  it('renders listItemClass prop on first div in li element', () => {
-    createComponent({ propsData: { listItemClass: 'foo' } });
-
-    expect(wrapper.element.firstChild.classList).toContain('foo');
   });
 });

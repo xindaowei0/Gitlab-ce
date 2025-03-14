@@ -39,7 +39,6 @@ class MergeRequest < ApplicationRecord
   SORTING_PREFERENCE_FIELD = :merge_requests_sort
   CI_MERGE_REQUEST_DESCRIPTION_MAX_LENGTH = 2700
   MERGE_LEASE_TIMEOUT = 15.minutes.to_i
-  DIFF_VERSION_LIMIT = 1_000
 
   belongs_to :target_project, class_name: "Project"
   belongs_to :source_project, class_name: "Project"
@@ -68,7 +67,6 @@ class MergeRequest < ApplicationRecord
   delegate :suggested_reviewers, to: :predictions
 
   has_one :merge_schedule, class_name: 'MergeRequests::MergeSchedule', inverse_of: :merge_request
-  has_one :metrics, inverse_of: :merge_request, autosave: true
 
   belongs_to :latest_merge_request_diff, class_name: 'MergeRequestDiff'
   manual_inverse_association :latest_merge_request_diff, :merge_request
@@ -102,10 +100,6 @@ class MergeRequest < ApplicationRecord
     class_name: 'MergeRequestsClosingIssues',
     inverse_of: :merge_request,
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
-
-  has_one :approval_metrics,
-    class_name: 'MergeRequest::ApprovalMetrics',
-    inverse_of: :merge_request
 
   has_many :cached_closes_issues, through: :merge_requests_closing_issues, source: :issue
   has_many :pipelines_for_merge_request, foreign_key: 'merge_request_id', class_name: 'Ci::Pipeline', inverse_of: :merge_request
@@ -334,13 +328,6 @@ class MergeRequest < ApplicationRecord
     includes(:target_project)
   end
   scope :by_commit_sha, ->(sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
-      Gitlab::AppLogger.info(
-        event: 'merge_request_by_commit_sha_call',
-        message: "MergeRequest.by_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
-      )
-    end
-
     where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(sha)).reorder(nil)
   end
   scope :by_merge_commit_sha, ->(sha) do
@@ -356,13 +343,6 @@ class MergeRequest < ApplicationRecord
     from_union([by_squash_commit_sha(sha), by_merge_commit_sha(sha), by_merged_commit_sha(sha)])
   end
   scope :by_related_commit_sha, ->(sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops)
-      Gitlab::AppLogger.info(
-        event: 'merge_request_by_related_commit_sha_call',
-        message: "MergeRequest.by_related_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
-      )
-    end
-
     from_union(
       [
         by_commit_sha(sha),
@@ -401,7 +381,7 @@ class MergeRequest < ApplicationRecord
       :assignees, :author, :unresolved_notes, :labels, :milestone,
       :timelogs, :latest_merge_request_diff, :reviewers,
       :merge_schedule,
-      target_project: [:project_feature, :project_setting],
+      target_project: :project_feature,
       metrics: [:latest_closed_by, :merged_by]
     )
   }
@@ -485,18 +465,6 @@ class MergeRequest < ApplicationRecord
       reviewers_subquery
         .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
         .exists
-    )
-  end
-
-  scope :no_review_states, ->(states) do
-    where(
-      reviewers_subquery.exists
-    )
-    .where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
-        .exists
-        .not
     )
   end
 
@@ -901,12 +869,6 @@ class MergeRequest < ApplicationRecord
     end
   end
 
-  def latest_diffs
-    diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-
-    diff.diffs(diff_options)
-  end
-
   def diffs(diff_options = {})
     if compare
       # When saving MR diffs, `expanded` is implicitly added (because we need
@@ -1041,8 +1003,8 @@ class MergeRequest < ApplicationRecord
   # We use these attributes to force these to the intended values.
   attr_writer :target_branch_sha, :source_branch_sha
 
-  def source_branch_ref(or_sha: true)
-    return @source_branch_sha if @source_branch_sha && or_sha
+  def source_branch_ref
+    return @source_branch_sha if @source_branch_sha
     return unless source_branch
 
     Gitlab::Git::BRANCH_REF_PREFIX + source_branch
@@ -1704,8 +1666,8 @@ class MergeRequest < ApplicationRecord
   end
 
   def squash_on_merge?
-    return true if squash_always?
-    return false if squash_never?
+    return true if target_project.squash_always?
+    return false if target_project.squash_never?
 
     squash?
   end
@@ -1746,13 +1708,8 @@ class MergeRequest < ApplicationRecord
     project.only_allow_merge_if_all_discussions_are_resolved?(inherit_group_setting: true)
   end
 
-  # We use a heuristic of if there are pipeline created, being created, or a ci integration is setup
   def has_ci_enabled?
-    has_ci? || pipeline_creating?
-  end
-
-  def pipeline_creating?
-    Ci::PipelineCreation::Requests.pipeline_creating_for_merge_request?(self)
+    has_ci? || project.has_ci?
   end
 
   def environments_in_head_pipeline(deployment_status: nil)
@@ -1760,7 +1717,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def fetch_ref!
-    target_project.repository.fetch_source_branch!(source_project.repository, source_branch_ref(or_sha: false), ref_path)
+    target_project.repository.fetch_source_branch!(source_project.repository, source_branch, ref_path)
     expire_ancestor_cache
   end
 
@@ -1892,7 +1849,6 @@ class MergeRequest < ApplicationRecord
     diff_head_pipeline&.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:test))
   end
 
-  # rubocop: disable Metrics/AbcSize -- Despite being long, this method is quite straightforward. Splitting it in smaller chunks would likely reduce readability.
   def predefined_variables
     Gitlab::Ci::Variables::Collection.new.tap do |variables|
       variables.append(key: 'CI_MERGE_REQUEST_ID', value: id.to_s)
@@ -1904,7 +1860,6 @@ class MergeRequest < ApplicationRecord
       variables.append(key: 'CI_MERGE_REQUEST_TARGET_BRANCH_NAME', value: target_branch.to_s)
       variables.append(key: 'CI_MERGE_REQUEST_TARGET_BRANCH_PROTECTED', value: ProtectedBranch.protected?(target_project, target_branch).to_s)
       variables.append(key: 'CI_MERGE_REQUEST_TITLE', value: title)
-      variables.append(key: 'CI_MERGE_REQUEST_DRAFT', value: work_in_progress?.to_s)
 
       mr_description, mr_description_truncated = truncate_mr_description
       variables.append(key: 'CI_MERGE_REQUEST_DESCRIPTION', value: mr_description)
@@ -1916,7 +1871,6 @@ class MergeRequest < ApplicationRecord
       variables.concat(source_project_variables)
     end
   end
-  # rubocop: enable Metrics/AbcSize
 
   def compare_test_reports
     unless has_test_reports?
@@ -2399,7 +2353,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def missing_required_squash?
-    !squash && squash_always?
+    !squash && target_project.squash_always?
   end
 
   def current_patch_id_sha
@@ -2470,18 +2424,6 @@ class MergeRequest < ApplicationRecord
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
     diff.paginated_diffs(1, limit).diff_files
-  end
-
-  def squash_option
-    target_project.project_setting
-  end
-
-  delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
-
-  def reached_versions_limit?
-    return false if Feature.disabled?(:merge_requests_diffs_limit, target_project)
-
-    merge_request_diffs.count >= DIFF_VERSION_LIMIT
   end
 
   private

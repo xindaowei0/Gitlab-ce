@@ -102,7 +102,7 @@
   .timeline-entry:last-child,
   .create-timeline-event {
     .timeline-event-bottom-border {
-      @apply gl-border-b;
+      border-bottom: solid $gl-border-size-1 $border-color;
       padding-top: $gl-spacing-scale-5;
     }
   }

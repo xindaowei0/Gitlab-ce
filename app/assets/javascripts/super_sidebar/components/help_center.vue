@@ -88,7 +88,7 @@ export default {
             },
             {
               text: this.$options.i18n.contribute,
-              href: helpPagePath('_index.md', { anchor: 'contribute-to-gitlab' }),
+              href: helpPagePath('', { anchor: 'contribute-to-gitlab' }),
               extraAttrs: {
                 ...this.trackingAttrs('contribute_to_gitlab'),
               },
@@ -151,7 +151,7 @@ export default {
           items: [
             {
               text: this.$options.i18n.version,
-              href: helpPagePath('update/_index.md'),
+              href: helpPagePath('update/index.md'),
               version: `${this.sidebarData.gitlab_version.major}.${this.sidebarData.gitlab_version.minor}`,
               extraAttrs: {
                 ...this.trackingAttrs('version_help_dropdown'),
@@ -239,7 +239,7 @@ export default {
         <span class="gl-flex gl-flex-col gl-leading-24">
           <span class="gl-text-sm gl-font-bold">
             {{ item.text }}
-            <gl-emoji data-name="rocket" aria-hidden="true" />
+            <gl-emoji data-name="rocket" />
           </span>
           <span>
             <span class="gl-mr-2">{{ item.version }}</span>
@@ -258,10 +258,8 @@ export default {
       <template #list-item="{ item }">
         <span class="-gl-my-1 gl-flex gl-items-center gl-justify-between">
           {{ item.text }}
-          <gl-badge v-if="item.count" pill variant="info" aria-hidden="true">{{
-            item.count
-          }}</gl-badge>
-          <kbd v-else-if="item.shortcut" aria-hidden="true" class="flat">?</kbd>
+          <gl-badge v-if="item.count" pill variant="info">{{ item.count }}</gl-badge>
+          <kbd v-else-if="item.shortcut" class="flat">?</kbd>
         </span>
       </template>
     </gl-disclosure-dropdown-group>

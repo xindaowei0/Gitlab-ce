@@ -1,6 +1,5 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlLink } from '@gitlab/ui';
 import WorkItemMilestone from '~/work_items/components/work_item_milestone.vue';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -10,7 +9,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import projectMilestonesQuery from '~/sidebar/queries/project_milestones.query.graphql';
-import { ISSUE_MR_CHANGE_MILESTONE } from '~/behaviors/shortcuts/keybindings';
 import {
   projectMilestonesResponse,
   projectMilestonesResponseWithNoMilestones,
@@ -69,12 +67,6 @@ describe('WorkItemMilestone component', () => {
     expect(findSidebarDropdownWidget().props('dropdownLabel')).toBe('Milestone');
   });
 
-  it('has key shortcut tooltip', () => {
-    createComponent();
-
-    expect(findSidebarDropdownWidget().props('shortcut')).toBe(ISSUE_MR_CHANGE_MILESTONE);
-  });
-
   describe('Default text with canUpdate false and milestone value', () => {
     describe.each`
       description             | milestone                      | value
@@ -87,20 +79,6 @@ describe('WorkItemMilestone component', () => {
         expect(findSidebarDropdownWidget().props('canUpdate')).toBe(false);
         expect(wrapper.text()).toContain(value);
       });
-    });
-
-    it('shows set milestone with attributes required for popover', () => {
-      createComponent({ mountFn: mountExtended, milestone: mockMilestoneWidgetResponse });
-
-      const milestoneLink = wrapper.findComponent(GlLink);
-      expect(milestoneLink.classes()).toContain('has-popover');
-      expect(milestoneLink.attributes()).toEqual(
-        expect.objectContaining({
-          'data-placement': 'left',
-          'data-reference-type': 'milestone',
-          'data-milestone': '30',
-        }),
-      );
     });
   });
 

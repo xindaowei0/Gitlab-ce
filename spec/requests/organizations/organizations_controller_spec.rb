@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::OrganizationsController, feature_category: :cell do
-  let_it_be(:organization) { create(:organization, :private) }
+  let_it_be(:organization) { create(:organization) }
 
   shared_examples 'when the user is signed in' do
     context 'when the user is signed in' do
@@ -208,37 +208,10 @@ RSpec.describe Organizations::OrganizationsController, feature_category: :cell d
         end
       end
 
-      context 'when organization has multiple projects',
-        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/524222' do
-        let_it_be(:stale_project) do
-          create(:project, :public, organization: organization, last_activity_at: 3.days.ago)
-            .tap { |project| create(:project_member, :developer, user:, project:) }
-        end
-
-        let_it_be(:recently_updated_project) do
-          create(:project, :public, organization: organization, last_activity_at: Date.current)
-            .tap { |project| create(:project_member, :developer, user:, project:) }
-        end
-
-        before_all do
-          sign_in(user)
-        end
-
-        it 'returns events from the projects with the most recent activities' do
-          stub_const("#{described_class}::DEFAULT_RESOURCE_LIMIT", 1)
-
-          get activity_organization_path(organization, format: :json)
-
-          expect(json_response['events'].size).to eq(1)
-          expect(json_response['events'].first["resource_parent"]["full_path"])
-            .to eq(recently_updated_project.full_path)
-        end
-      end
-
       context 'when most recent activities are from groups inaccessible to user' do
         let_it_be(:limit) { 5 }
 
-        let_it_be(:group) { create(:group, :private, organization: organization) }
+        let_it_be(:group) { create(:group, organization: organization) }
         let_it_be(:events) do
           create_list(:event, limit, :created, target: create(:milestone, group: group), group: group)
         end

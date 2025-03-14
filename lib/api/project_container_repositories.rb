@@ -20,7 +20,6 @@ module API
       requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
     end
     route_setting :authentication, job_token_allowed: true, job_token_scope: :project
-    route_setting :authorization, skip_job_token_policies: true
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       desc 'List container repositories within a project' do
         detail 'This feature was introduced in GitLab 11.8.'
@@ -171,7 +170,6 @@ module API
         failure [
           { code: 400, message: 'Bad Request' },
           { code: 401, message: 'Unauthorized' },
-          { code: 403, message: 'Forbidden' },
           { code: 404, message: 'Not Found' }
         ]
         tags %w[container_registry]
@@ -181,7 +179,7 @@ module API
         requires :tag_name, type: String, desc: 'The name of the tag'
       end
       delete ':id/registry/repositories/:repository_id/tags/:tag_name', requirements: REPOSITORY_ENDPOINT_REQUIREMENTS do
-        authorize_destroy_container_image_tag!
+        authorize_destroy_container_image!
 
         result = ::Projects::ContainerRepository::DeleteTagsService
           .new(repository.project, current_user, tags: [declared_params[:tag_name]])
@@ -191,10 +189,8 @@ module API
           track_package_event('delete_tag', :container, project: user_project, namespace: user_project.namespace)
 
           status :ok
-        elsif result[:message] == ::Projects::ContainerRepository::Gitlab::DeleteTagsService::PROTECTED_TAGS_ERROR_MESSAGE
-          forbidden!(result[:message])
         else
-          bad_request!
+          status :bad_request
         end
       end
     end
@@ -208,8 +204,8 @@ module API
         authorize! :read_container_image, repository
       end
 
-      def authorize_destroy_container_image_tag!
-        authorize! :destroy_container_image_tag, tag
+      def authorize_destroy_container_image!
+        authorize! :destroy_container_image, repository
       end
 
       def authorize_admin_container_image!

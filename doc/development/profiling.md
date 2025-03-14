@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Profiling
 ---
+
+# Profiling
 
 To make it easier to track down performance problems GitLab comes with a set of
 profiling tools, some of these are available by default while others need to be
@@ -217,11 +218,8 @@ Example output:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint is only available for Rails web workers. Sidekiq workers cannot be inspected this way.
-
-{{< /alert >}}
 
 ## Settings that impact performance
 
@@ -280,7 +278,7 @@ and a new method [`ruby-prof`](https://ruby-prof.github.io/).
 [Performance bar](../administration/monitoring/performance/performance_bar.md) is a great tool to get a stackprof report
 and see a flamegraph via a single click;
 
-![Performance Bar Flamegraph Link](img/performance_bar_flamegraph_link_v17_7.png)
+![Performance Bar Flamegraph Link](img/performance_bar_flamegraph_link.png)
 
 However, it's not available for other than GET requests.
 
@@ -302,7 +300,7 @@ curl --request POST \
 
 To get around this, we copy the request as `curl` and use it in the terminal.
 
-![Performance copy as curl](img/performance_copy_as_curl_v17_7.png)
+![Performance copy as curl](img/performance_copy_as_curl.png)
 
 We'll have a `curl` command like this:
 
@@ -333,12 +331,12 @@ curl "https://gitlab.com/api/v4/projects/:id/merge_requests/:iid/pipelines?perfo
 
 Then, we use the `flamegraph.json` file on the `https://www.speedscope.app/` website to see the flamegraph.
 
-![Speedscope flamegraph example](img/performance_speedscope_example_v17_7.png)
+![Speedscope flamegraph example](img/performance_speedscope_example.png)
 
 As an example, when investigating into this speedscope flamegraph, we saw that the `kubernetes_variables` method was
 taking a lot of time and created [an issue](https://gitlab.com/gitlab-org/gitlab/-/issues/498648).
 
-![Speedscope flamegraph Kubernetes example](img/performance_speedscope_example_kubernetes_v17_7.png)
+![Speedscope flamegraph Kubernetes example](img/performance_speedscope_example_kubernetes.png)
 
 ### Using `ruby-prof`
 
@@ -381,7 +379,7 @@ end
 ::Ci::DestroyPipelineService.new(project, user).execute(Ci::Pipeline.last)
 ```
 
-![Ruby-prof callstack report](img/performance_ruby-prof_example_v17_7.png)
+![Ruby-prof callstack report](img/performance_ruby-prof_example.png)
 
 Here, we can see that we call `Ci::GenerateKubeconfigService` ~2k times.
 This is a good indicator that we need to investigate this.
