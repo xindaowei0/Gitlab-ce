@@ -1,4 +1,4 @@
-query getOpenMrCountForBlobPath(
+query getOpenMrCountsForBlobPath(
   $projectPath: ID!
   $targetBranch: [String!]
   $blobPath: String!
