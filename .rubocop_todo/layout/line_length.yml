@@ -57,7 +57,6 @@ Layout/LineLength:
     - 'app/helpers/award_emoji_helper.rb'
     - 'app/helpers/blob_helper.rb'
     - 'app/helpers/button_helper.rb'
-    - 'app/helpers/ci/jobs_helper.rb'
     - 'app/helpers/ci/pipeline_editor_helper.rb'
     - 'app/helpers/ci/pipelines_helper.rb'
     - 'app/helpers/ci/runners_helper.rb'
