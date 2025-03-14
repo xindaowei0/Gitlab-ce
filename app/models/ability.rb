@@ -91,7 +91,7 @@ class Ability
 
       identity = ::Gitlab::Auth::Identity.fabricate(user)
 
-      if identity.present? && identity.composite?
+      if identity.present? && identity.composite? && identity.scoped_user != user
         return false unless identity.valid?
 
         result && allowed?(identity.scoped_user, ability, subject, **opts)

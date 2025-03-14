@@ -547,6 +547,16 @@ RSpec.describe Ability, feature_category: :system_access do
           expect(subject).to be_falsey
         end
       end
+
+      context 'when delegated user is the user' do
+        let_it_be(:delegated_user) { user }
+
+        it 'returns true' do
+          group.add_developer(user)
+
+          expect(subject).to be_truthy
+        end
+      end
     end
   end
 
