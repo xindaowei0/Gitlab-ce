@@ -32,6 +32,9 @@ fragment ListItemShared on CiRunner {
       name
       fullName
       webUrl
+      userPermissions {
+        readGroup
+      }
     }
   }
   ownerProject {

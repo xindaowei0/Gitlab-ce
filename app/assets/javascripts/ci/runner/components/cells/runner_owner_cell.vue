@@ -23,11 +23,12 @@ export default {
             text: I18N_ADMIN,
           };
         case GROUP_TYPE: {
-          const { name, fullName, webUrl } = this.runner?.groups?.nodes[0] || {};
+          const { name, fullName, webUrl, userPermissions } = this.runner?.groups?.nodes[0] || {};
+          const { readGroup } = userPermissions;
 
           return {
             text: name,
-            href: webUrl,
+            href: readGroup ? webUrl : undefined,
             tooltip: fullName !== name ? fullName : '',
           };
         }

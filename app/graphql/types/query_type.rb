@@ -155,7 +155,8 @@ module Types
       null: true,
       resolver: Resolvers::Ci::RunnersResolver,
       description: "Get all runners in the GitLab instance (project and shared). " \
-        "Access is restricted to users with administrator access."
+        "Access is restricted to users with administrator access.",
+      skip_type_authorization: [:read_group, :read_namespace]
     field :snippets,
       Types::SnippetType.connection_type,
       null: true,

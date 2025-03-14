@@ -8,10 +8,23 @@ module Types
 
     expose_permissions Types::PermissionTypes::Group
 
+    # refactor idea: move metadata fields to a concern
+    field :name, GraphQL::Types::String, null: false,
+      description: 'Name of the namespace.',
+      authorize: [:read_group_metadata],
+      skip_type_authorization: [:read_group]
+
+    field :full_name, GraphQL::Types::String, null: false,
+      description: 'Full name of the namespace.',
+      authorize: [:read_group_metadata],
+      skip_type_authorization: [:read_group]
+
     field :web_url,
       type: GraphQL::Types::String,
       null: false,
-      description: 'Web URL of the group.'
+      description: 'Web URL of the group.',
+      authorize: [:read_group_metadata],
+      skip_type_authorization: [:read_group]
 
     field :organization_edit_path, GraphQL::Types::String,
       null: true,
