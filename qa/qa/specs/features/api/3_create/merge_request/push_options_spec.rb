@@ -8,7 +8,10 @@ module QA
       # git config --global receive.advertisepushoptions true
 
       let(:branch) { "push-options-test-#{SecureRandom.hex(8)}" }
-      let(:target_branch) { create(:branch, name: "push-options-test-target-#{SecureRandom.hex(8)}", project: project) }
+      let(:target_branch) do
+        create(:branch, name: "push-options-test-target-#{SecureRandom.hex(8)}", project: project,
+          ref: project.default_branch)
+      end
       let(:title) { "MR push options test #{SecureRandom.hex(8)}" }
       let(:commit_message) { 'Add README.md' }
       let(:project) { create(:project, :with_readme) }
