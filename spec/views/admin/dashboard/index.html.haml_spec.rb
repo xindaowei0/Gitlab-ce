@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'admin/dashboard/index.html.haml' do
+RSpec.describe 'admin/dashboard/index.html.haml', :enable_admin_mode, feature_category: :shared do
   include Devise::Test::ControllerHelpers
   include StubVersion
 
@@ -29,6 +29,23 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
 
     expect(rendered).to have_content 'GitLab Workhorse'
     expect(rendered).to have_content Gitlab::Workhorse.version
+  end
+
+  it "shows link to create a new project, group and user" do
+    render
+
+    expect(rendered).to have_link _('New user'), href: new_admin_user_path
+    expect(rendered).to have_link _('New project'), href: new_project_path
+    expect(rendered).to have_link _('New group'), href: new_admin_group_path
+  end
+
+  it "shows link to view users including stats, groups and projects" do
+    render
+
+    expect(rendered).to have_link _('View latest projects'), href: admin_projects_path(sort: 'created_desc')
+    expect(rendered).to have_link _('View latest users'), href: admin_users_path(sort: 'created_desc')
+    expect(rendered).to have_link _('Users statistics'), href: admin_dashboard_stats_path
+    expect(rendered).to have_link _('View latest groups'), href: admin_groups_path(sort: 'created_desc')
   end
 
   it "includes revision of GitLab for pre VERSION" do
