@@ -355,9 +355,11 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
 
     context 'when scheduling partition drops for large partitions' do
       before do
-        allow_next_instance_of(described_class) do |instance|
-          allow(instance).to receive(:above_threshold?).and_return(true)
-        end
+        stub_const("#{described_class}::MAX_PARTITION_SIZE", 1.byte)
+
+        connection.execute(<<~SQL)
+          INSERT INTO #{partitioned_table_name} (created_at) VALUES ('2021-04-15');
+        SQL
       end
 
       it 'schedules large partitions for weekend drops' do
