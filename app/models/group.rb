@@ -151,9 +151,6 @@ class Group < Namespace
   delegate :project_runner_token_expiration_interval, :project_runner_token_expiration_interval=, :project_runner_token_expiration_interval_human_readable, :project_runner_token_expiration_interval_human_readable=, to: :namespace_settings, allow_nil: true
   delegate :force_pages_access_control, :force_pages_access_control=, to: :namespace_settings, allow_nil: true
 
-  delegate :require_dpop_for_manage_api_endpoints, :require_dpop_for_manage_api_endpoints=, to: :namespace_settings
-  delegate :require_dpop_for_manage_api_endpoints?, to: :namespace_settings
-
   accepts_nested_attributes_for :variables, allow_destroy: true
   accepts_nested_attributes_for :group_feature, update_only: true
 
@@ -1008,8 +1005,8 @@ class Group < Namespace
   end
 
   def work_item_status_feature_available?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_status_feature_flag, type: :wip) &&
-      licensed_feature_available?(:work_item_status)
+    feature_flag_enabled_for_self_or_ancestor?(:work_item_status, type: :wip) &&
+      licensed_feature_available?(:work_item_custom_status)
   end
 
   def continue_indented_text_feature_flag_enabled?

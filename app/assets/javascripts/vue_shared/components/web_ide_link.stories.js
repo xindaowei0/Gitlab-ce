@@ -27,6 +27,7 @@ const defaultArgs = {
   showGitpodButton: true,
   showPipelineEditorButton: true,
   disableForkModal: true,
+  gitpodUrl: 'http://example.com',
 };
 
 Default.args = {
