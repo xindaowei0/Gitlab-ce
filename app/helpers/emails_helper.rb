@@ -4,13 +4,17 @@ module EmailsHelper
   include AppearancesHelper
   include SafeFormatHelper
 
-  def subject_with_suffix(subject_line)
+  def subject_with_prefix_and_suffix(subject_line)
+    if Gitlab.config.gitlab.email_subject_prefix.present?
+      subject_line.unshift(Gitlab.config.gitlab.email_subject_prefix)
+    end
+
     subject_line << Gitlab.config.gitlab.email_subject_suffix if Gitlab.config.gitlab.email_subject_suffix.present?
 
     subject_line.join(' | ')
   end
 
-  module_function :subject_with_suffix
+  module_function :subject_with_prefix_and_suffix
 
   # Google Actions
   # https://developers.google.com/gmail/markup/reference/go-to-action
