@@ -35,8 +35,8 @@ class RunPipelineScheduleWorker
       .new(schedule.project, user, ref: schedule.ref)
       .execute(
         :schedule,
-        save_on_errors: true,
-        ignore_skip_ci: true, schedule: schedule
+        save_on_errors: true, ignore_skip_ci: true,
+        schedule: schedule, inputs: inputs(schedule)
       )
   rescue StandardError => e
     error(schedule, e)
@@ -74,5 +74,9 @@ class RunPipelineScheduleWorker
       :pipeline_schedule_creation_failed_total,
       "Counter of failed attempts of pipeline schedule creation"
     )
+  end
+
+  def inputs(schedule)
+    schedule.inputs.to_h { |input| [input.name, input.value] }
   end
 end
