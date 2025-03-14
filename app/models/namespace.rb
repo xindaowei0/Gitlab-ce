@@ -745,9 +745,19 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
-  def deleted?
+  # TODO: START Move the following methods to a dedicated class for composition
+
+  # Returns true if the namespace is being deleted.
+  def deletion_in_progress?
     !!deleted_at
   end
+
+  # Returns true if the namespace is being deleted or scheduled to be deleted.
+  # This method is overriden in EE::Group.
+  def deletion_scheduled_or_in_progress?
+    deletion_in_progress?
+  end
+  # TODO: END Move the following methods to a dedicated class for composition
 
   def uploads_sharding_key
     { organization_id: organization_id }

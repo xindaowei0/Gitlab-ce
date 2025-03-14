@@ -1,0 +1,6 @@
+- return unless deletion_scheduled_or_in_progress?(context)
+
+= render Pajamas::AlertComponent.new(variant: :warning,
+  dismissible: false) do |c|
+  = c.with_body do
+    = deletion_scheduled_or_in_progress_message(context)

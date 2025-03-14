@@ -104,6 +104,36 @@ module NamespacesHelper
   def group_usage_quotas_url(group, *args)
     Rails.application.routes.url_helpers.group_usage_quotas_url(group.root_ancestor, *args)
   end
+
+  def deletion_scheduled_or_in_progress?(container)
+    return false unless container.respond_to?(:deletion_scheduled_or_in_progress?)
+
+    container.deletion_scheduled_or_in_progress?
+  end
+
+  def deletion_scheduled_or_in_progress_message(container)
+    return unless deletion_scheduled_or_in_progress?(container)
+
+    deletion_in_progress_message(container) || deletion_scheduled_message(container)
+  end
+
+  def deletion_in_progress_message(container)
+    return unless container.deletion_in_progress?
+
+    case container.model_name.name
+    when 'Group'
+      _("This group and its subgroups are currently being deleted.")
+    when 'Project'
+      _("This project is currently being deleted. Repository and other project resources are read-only.")
+    else
+      raise "Unsupported container type: #{container.class.name}"
+    end
+  end
+
+  # Overriden in `ee/app/helpers/namespaces_helper.rb`
+  def deletion_scheduled_message(_container)
+    nil
+  end
 end
 
 NamespacesHelper.prepend_mod_with('NamespacesHelper')

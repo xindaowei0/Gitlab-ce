@@ -9956,4 +9956,26 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
   end
+
+  describe '#deletion_in_progress? and #deletion_scheduled_or_in_progress?' do
+    let_it_be(:project) { create(:project) }
+
+    context 'when deleted_at is nil' do
+      it 'returns false' do
+        expect(project).not_to be_deletion_in_progress
+        expect(project).not_to be_deletion_scheduled_or_in_progress
+      end
+    end
+
+    context 'when deleted_at is set' do
+      before do
+        project.update!(pending_delete: true)
+      end
+
+      it 'returns true' do
+        expect(project).to be_deletion_in_progress
+        expect(project).to be_deletion_scheduled_or_in_progress
+      end
+    end
+  end
 end
