@@ -1109,7 +1109,8 @@ end
 #
 Gitlab.ee do
   Settings['cloud_connector'] = {}
-  Settings.cloud_connector['base_url'] ||= ENV['CLOUD_CONNECTOR_BASE_URL'] || 'https://cloud.gitlab.com'
+  # Settings.cloud_connector['base_url'] ||= ENV['CLOUD_CONNECTOR_BASE_URL'] || 'http://192.168.1.7:5052'
+  Settings.cloud_connector['base_url'] = 'http://192.168.1.7:5052'
 end
 
 #
