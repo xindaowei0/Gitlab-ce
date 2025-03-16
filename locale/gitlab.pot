@@ -35703,6 +35703,9 @@ msgstr ""
 msgid "MemberRole|Added from %{role}"
 msgstr ""
 
+msgid "MemberRole|Admin role"
+msgstr ""
+
 msgid "MemberRole|Are you sure you want to delete this custom role?"
 msgstr ""
 
@@ -35722,6 +35725,18 @@ msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
 msgid "MemberRole|Could not update role."
+msgstr ""
+
+msgid "MemberRole|Create a role to manage member permissions for groups and projects"
+msgstr ""
+
+msgid "MemberRole|Create a role to manage permissions in the Admin area."
+msgstr ""
+
+msgid "MemberRole|Create admin role"
+msgstr ""
+
+msgid "MemberRole|Create member role"
 msgstr ""
 
 msgid "MemberRole|Create role"
@@ -35766,6 +35781,12 @@ msgstr ""
 msgid "MemberRole|Dismiss Planner role promotion"
 msgstr ""
 
+msgid "MemberRole|Edit admin role"
+msgstr ""
+
+msgid "MemberRole|Edit member role"
+msgstr ""
+
 msgid "MemberRole|Edit role"
 msgstr ""
 
@@ -35793,7 +35814,7 @@ msgstr ""
 msgid "MemberRole|Failed to fetch roles."
 msgstr ""
 
-msgid "MemberRole|Failed to load custom role."
+msgid "MemberRole|Failed to load role."
 msgstr ""
 
 msgid "MemberRole|Failed to save role."
@@ -35812,6 +35833,9 @@ msgid "MemberRole|Manage roles"
 msgstr ""
 
 msgid "MemberRole|Manage which actions users can take with %{linkStart}roles and permissions%{linkEnd}."
+msgstr ""
+
+msgid "MemberRole|Member role"
 msgstr ""
 
 msgid "MemberRole|Name"
@@ -38768,7 +38792,7 @@ msgstr ""
 msgid "No data available"
 msgstr ""
 
-msgid "No data found for this query."
+msgid "No data found for this query"
 msgstr ""
 
 msgid "No deployments found"
