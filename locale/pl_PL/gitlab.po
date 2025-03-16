@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: pl\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-14 12:58\n"
+"PO-Revision-Date: 2025-03-12 12:34\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} do %{end}"
@@ -1851,6 +1851,15 @@ msgstr ""
 
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr "%{total} ostrzeżeń znaleziono: pokazano pierwsze %{warningsDisplayed}"
+
+msgid "%{type} '%{name}' has been successfully restored."
+msgstr ""
+
+msgid "%{type} '%{name}' is being deleted."
+msgstr ""
+
+msgid "%{type} '%{name}' will be deleted on %{date}."
+msgstr ""
 
 msgid "%{type} must be a %{help_link}"
 msgstr ""
@@ -4150,10 +4159,7 @@ msgstr ""
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr ""
 
-msgid "AdherenceReport|Show old report"
-msgstr ""
-
-msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
+msgid "AdherenceReport|We've updated the Adherence Report with new features to enhance your compliance workflow."
 msgstr ""
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
@@ -4255,9 +4261,6 @@ msgstr "%{billable_users_link_start} Dowiedz się więcej%{billable_users_link_e
 msgid "AdminArea|Active users"
 msgstr "Aktywni użytkownicy"
 
-msgid "AdminArea|Add new message"
-msgstr ""
-
 msgid "AdminArea|Are you sure?"
 msgstr ""
 
@@ -4325,9 +4328,6 @@ msgid "AdminArea|Manage applications for your instance that can use GitLab as an
 msgstr ""
 
 msgid "AdminArea|Manage applications for your instance that can use GitLab as an OAuth provider."
-msgstr ""
-
-msgid "AdminArea|Messages"
 msgstr ""
 
 msgid "AdminArea|Minimal access"
@@ -4538,9 +4538,6 @@ msgid "AdminSelfHostedModels|Model identifier must start with \"%{bedrockIdentif
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model uses an API token"
-msgstr ""
-
-msgid "AdminSelfHostedModels|More features are available in beta. You can %{linkStart}turn on AI-powered beta features%{linkEnd}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
@@ -11305,9 +11302,6 @@ msgstr ""
 msgid "BulkImport|%{count} placeholder users not matched to users."
 msgstr ""
 
-msgid "BulkImport|%{count} placeholder users skipped."
-msgstr ""
-
 msgid "BulkImport|%{feature} (require v%{version})"
 msgstr ""
 
@@ -12120,12 +12114,6 @@ msgid "Cancelling Preview"
 msgstr ""
 
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
-msgstr ""
-
-msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
-msgstr ""
-
-msgid "Cannot assign this work item type to parent type"
 msgstr ""
 
 msgid "Cannot be merged automatically"
@@ -15755,9 +15743,6 @@ msgstr ""
 msgid "ComplianceReport|and %{count} more"
 msgstr ""
 
-msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
@@ -17336,9 +17321,6 @@ msgstr ""
 msgid "Copy file path"
 msgstr ""
 
-msgid "Copy file permalink"
-msgstr ""
-
 msgid "Copy image URL"
 msgstr ""
 
@@ -17697,9 +17679,6 @@ msgid "Create a new release"
 msgstr ""
 
 msgid "Create a new repository"
-msgstr ""
-
-msgid "Create a new targeted message"
 msgstr ""
 
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
@@ -18096,9 +18075,6 @@ msgid "Created On"
 msgstr ""
 
 msgid "Created a branch and a merge request to resolve this issue."
-msgstr ""
-
-msgid "Created at"
 msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
@@ -25198,9 +25174,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
-msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr ""
 
@@ -25256,9 +25229,6 @@ msgid "Failed to create repository"
 msgstr ""
 
 msgid "Failed to create resources"
-msgstr ""
-
-msgid "Failed to create targeted message."
 msgstr ""
 
 msgid "Failed to create wiki"
@@ -25331,9 +25301,6 @@ msgid "Failed to load"
 msgstr ""
 
 msgid "Failed to load Roadmap"
-msgstr ""
-
-msgid "Failed to load additional diffs information. Try reloading the page."
 msgstr ""
 
 msgid "Failed to load assignees. Please try again."
@@ -26435,12 +26402,6 @@ msgid "Function `labels` can only take a maximum of 10 parameters."
 msgstr ""
 
 msgid "GCP region configured"
-msgstr ""
-
-msgid "GLQL list"
-msgstr ""
-
-msgid "GLQL table"
 msgstr ""
 
 msgid "GLQL view timed out. Add more filters to reduce the number of results."
@@ -28702,9 +28663,6 @@ msgstr ""
 msgid "Group '%{group_name}' was successfully updated."
 msgstr ""
 
-msgid "Group '%{group_name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Group Git LFS status:"
 msgstr ""
 
@@ -29263,9 +29221,6 @@ msgstr ""
 msgid "GroupSettings|Enable sending email notifications for this group and all its subgroups and projects"
 msgstr ""
 
-msgid "GroupSettings|Enforce DPoP authentication for manage API endpoints for group"
-msgstr ""
-
 msgid "GroupSettings|Enforce SSH Certificates"
 msgstr ""
 
@@ -29297,9 +29252,6 @@ msgid "GroupSettings|Group path cannot be longer than %{length} characters."
 msgstr ""
 
 msgid "GroupSettings|How do I manage group SSH certificates?"
-msgstr ""
-
-msgid "GroupSettings|If enabled, DPoP authentication will be enforced for manage API endpoints for this group."
 msgstr ""
 
 msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens. %{learn_more_link}."
@@ -30028,6 +29980,9 @@ msgid "Hide comments on this file"
 msgstr ""
 
 msgid "Hide details"
+msgstr ""
+
+msgid "Hide empty"
 msgstr ""
 
 msgid "Hide file browser"
@@ -35396,9 +35351,6 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-msgid "Local time is displayed."
-msgstr ""
-
 msgid "Localization"
 msgstr ""
 
@@ -36251,19 +36203,16 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
-msgid "MemberRole|%{adminCount} Admin"
-msgstr ""
-
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
-msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
+msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr ""
 
-msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
+msgid "MemberRole|%{rolesStart}Roles:%{rolesEnd} %{customCount} Custom %{defaultCount} Default"
 msgstr ""
 
 msgid "MemberRole|Access level"
@@ -36303,12 +36252,6 @@ msgid "MemberRole|Could not update role."
 msgstr ""
 
 msgid "MemberRole|Create role"
-msgstr ""
-
-msgid "MemberRole|Custom admin role"
-msgstr ""
-
-msgid "MemberRole|Custom member role"
 msgstr ""
 
 msgid "MemberRole|Custom permissions"
@@ -39066,6 +39009,9 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
+msgid "New issue look"
+msgstr ""
+
 msgid "New issue title"
 msgstr ""
 
@@ -39076,12 +39022,6 @@ msgid "New label"
 msgstr ""
 
 msgid "New list"
-msgstr ""
-
-msgid "New look"
-msgstr ""
-
-msgid "New look (Beta)"
 msgstr ""
 
 msgid "New merge request"
@@ -39139,9 +39079,6 @@ msgid "New subgroup"
 msgstr ""
 
 msgid "New tag"
-msgstr ""
-
-msgid "New targeted message"
 msgstr ""
 
 msgid "New test case"
@@ -39262,6 +39199,9 @@ msgid "No %{title} have been added."
 msgstr ""
 
 msgid "No AI gateway available."
+msgstr ""
+
+msgid "No Author"
 msgstr ""
 
 msgid "No Epic"
@@ -39421,6 +39361,9 @@ msgid "No groups or projects found"
 msgstr ""
 
 msgid "No issues found"
+msgstr ""
+
+msgid "No items"
 msgstr ""
 
 msgid "No iteration"
@@ -43280,6 +43223,9 @@ msgstr ""
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr ""
 
+msgid "PipelineCharts|CI/CD Analytics"
+msgstr ""
+
 msgid "PipelineCharts|Failure rate"
 msgstr ""
 
@@ -44519,9 +44465,6 @@ msgstr ""
 msgid "Please enter a name for the custom emoji."
 msgstr ""
 
-msgid "Please enter a name with less than %{number} characters."
-msgstr ""
-
 msgid "Please enter a non-negative number"
 msgstr ""
 
@@ -45073,6 +45016,9 @@ msgid "Preview size limit exceeded, changes collapsed."
 msgstr ""
 
 msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
+msgstr ""
+
+msgid "Preview the new issues experience, with real time updates and refreshed design."
 msgstr ""
 
 msgid "Previous commit"
@@ -48687,9 +48633,6 @@ msgstr ""
 msgid "Rate the review"
 msgstr ""
 
-msgid "Rate this response %{separator} %{codeStart}%{botUser}%{codeEnd} in reply for more questions"
-msgstr ""
-
 msgid "Raw blob request rate limit per minute"
 msgstr ""
 
@@ -48905,9 +48848,6 @@ msgid "RegistrationFeatures|send emails to users"
 msgstr ""
 
 msgid "RegistrationFeatures|use this feature"
-msgstr ""
-
-msgid "Registration|There are no seats left on your GitLab instance. Please contact your GitLab administrator."
 msgstr ""
 
 msgid "Registries enqueued to be resynced"
@@ -53334,24 +53274,6 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|CS"
-msgstr ""
-
-msgid "SecurityInventory|DAST"
-msgstr ""
-
-msgid "SecurityInventory|DS"
-msgstr ""
-
-msgid "SecurityInventory|IaC"
-msgstr ""
-
-msgid "SecurityInventory|SAST"
-msgstr ""
-
-msgid "SecurityInventory|SD"
-msgstr ""
-
 msgid "SecurityInventory|Security inventory"
 msgstr ""
 
@@ -53685,9 +53607,6 @@ msgid "SecurityOrchestration|Edit policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|Edit scan execution policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Edit vulnerability management policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Empty policy name"
@@ -54069,7 +53988,7 @@ msgstr ""
 msgid "SecurityOrchestration|Schedule a new"
 msgstr ""
 
-msgid "SecurityOrchestration|Schedule to run for %{branchSelector}"
+msgid "SecurityOrchestration|Schedule a pipeline on a %{cadenceSelector} cadence for branches"
 msgstr ""
 
 msgid "SecurityOrchestration|Scope"
@@ -54427,9 +54346,6 @@ msgid "SecurityOrchestration|are false positives"
 msgstr ""
 
 msgid "SecurityOrchestration|are not false positives"
-msgstr ""
-
-msgid "SecurityOrchestration|at the following times: %{cadenceSelector}, start at %{start}, run for: %{duration}, and timezone is %{timezoneSelector}"
 msgstr ""
 
 msgid "SecurityOrchestration|branch"
@@ -55132,9 +55048,6 @@ msgstr ""
 msgid "Select a role"
 msgstr ""
 
-msgid "Select a target type"
-msgstr ""
-
 msgid "Select a template repository"
 msgstr ""
 
@@ -55429,9 +55342,6 @@ msgstr ""
 msgid "Service account token expiration"
 msgstr ""
 
-msgid "Service account was successfully updated."
-msgstr ""
-
 msgid "Service accounts"
 msgstr ""
 
@@ -55472,9 +55382,6 @@ msgid "ServiceAccount|User does not have permission to create a service account.
 msgstr ""
 
 msgid "ServiceAccount|User does not have permission to delete a service account."
-msgstr ""
-
-msgid "ServiceAccount|You are not authorized to update service accounts in this namespace."
 msgstr ""
 
 msgid "ServiceDesk|%{customEmail} with SMTP host %{smtpAddress} is %{badgeStart}verified%{badgeEnd}"
@@ -56176,6 +56083,9 @@ msgstr ""
 msgid "Show details"
 msgstr ""
 
+msgid "Show empty"
+msgstr ""
+
 msgid "Show file browser"
 msgstr ""
 
@@ -56727,13 +56637,7 @@ msgstr ""
 msgid "Snippets|Files"
 msgstr ""
 
-msgid "Snippets|New snippet"
-msgstr ""
-
 msgid "Snippets|Snippet actions"
-msgstr ""
-
-msgid "Snippets|Snippets"
 msgstr ""
 
 msgid "Snippets|Snippets are limited to %{total} files."
@@ -58777,9 +58681,6 @@ msgstr ""
 msgid "Target Path"
 msgstr ""
 
-msgid "Target Type"
-msgstr ""
-
 msgid "Target branch"
 msgstr ""
 
@@ -58798,16 +58699,7 @@ msgstr ""
 msgid "Target roles"
 msgstr ""
 
-msgid "Target type"
-msgstr ""
-
 msgid "Target-Branch"
-msgstr ""
-
-msgid "Targeted Messages"
-msgstr ""
-
-msgid "Targeted message was successfully created."
 msgstr ""
 
 msgid "Task"
@@ -59373,9 +59265,6 @@ msgstr ""
 msgid "The base URL to the Harbor instance linked to the GitLab project. For example, `https://demo.goharbor.io`."
 msgstr ""
 
-msgid "The blob is too large to render"
-msgstr ""
-
 msgid "The branch for this project has no active pipeline configuration."
 msgstr ""
 
@@ -59545,9 +59434,6 @@ msgid "The following items will NOT be exported:"
 msgstr ""
 
 msgid "The following items will be exported:"
-msgstr ""
-
-msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
 msgstr ""
 
 msgid "The following personal access token was revoked by an administrator, %{username}."
@@ -62117,9 +62003,6 @@ msgstr ""
 msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr ""
 
-msgid "Todos|Wiki page"
-msgstr ""
-
 msgid "Todos|Work item"
 msgstr ""
 
@@ -63604,9 +63487,6 @@ msgstr ""
 msgid "Upload a certificate for your domain with all intermediates"
 msgstr ""
 
-msgid "Upload a csv file for targeted namespaces"
-msgstr ""
-
 msgid "Upload a private key for your certificate"
 msgstr ""
 
@@ -64243,9 +64123,6 @@ msgstr[2] ""
 msgstr[3] ""
 
 msgid "User is blocked"
-msgstr ""
-
-msgid "User is not a service account"
 msgstr ""
 
 msgid "User is not allowed to resolve thread"
@@ -66076,9 +65953,6 @@ msgstr ""
 msgid "Vulnerability|View training"
 msgstr ""
 
-msgid "Vulnerability|Vulnerability identifiers"
-msgstr ""
-
 msgid "Vulnerability|Vulnerable class:"
 msgstr ""
 
@@ -66631,9 +66505,6 @@ msgstr ""
 msgid "Welcome, %{name}!"
 msgstr ""
 
-msgid "We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
 
@@ -67074,9 +66945,6 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
-msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
-msgstr ""
-
 msgid "Work item not supported"
 msgstr ""
 
@@ -67261,19 +67129,7 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr ""
 
-msgid "WorkItem|Assignee"
-msgstr ""
-
 msgid "WorkItem|Assignees"
-msgstr ""
-
-msgid "WorkItem|At risk"
-msgstr ""
-
-msgid "WorkItem|Author"
-msgstr ""
-
-msgid "WorkItem|Back"
 msgstr ""
 
 msgid "WorkItem|Blocked by"
@@ -67459,16 +67315,7 @@ msgstr ""
 msgid "WorkItem|Forest green"
 msgstr ""
 
-msgid "WorkItem|Group by"
-msgstr ""
-
-msgid "WorkItem|Health Status"
-msgstr ""
-
 msgid "WorkItem|Health status"
-msgstr ""
-
-msgid "WorkItem|Hide empty"
 msgstr ""
 
 msgid "WorkItem|History only"
@@ -67496,9 +67343,6 @@ msgid "WorkItem|Key Result"
 msgstr ""
 
 msgid "WorkItem|Key result"
-msgstr ""
-
-msgid "WorkItem|Label"
 msgstr ""
 
 msgid "WorkItem|Labels"
@@ -67555,9 +67399,6 @@ msgstr ""
 msgid "WorkItem|Must be a valid hex code"
 msgstr ""
 
-msgid "WorkItem|Needs attention"
-msgstr ""
-
 msgid "WorkItem|New"
 msgstr ""
 
@@ -67589,9 +67430,6 @@ msgid "WorkItem|No child items are currently assigned. Use child items to break 
 msgstr ""
 
 msgid "WorkItem|No child items are currently open."
-msgstr ""
-
-msgid "WorkItem|No items"
 msgstr ""
 
 msgid "WorkItem|No iteration"
@@ -67628,9 +67466,6 @@ msgid "WorkItem|Number"
 msgstr ""
 
 msgid "WorkItem|Objective"
-msgstr ""
-
-msgid "WorkItem|On track"
 msgstr ""
 
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
@@ -67723,9 +67558,6 @@ msgstr ""
 msgid "WorkItem|Show closed items"
 msgstr ""
 
-msgid "WorkItem|Show empty"
-msgstr ""
-
 msgid "WorkItem|Show labels"
 msgstr ""
 
@@ -67739,9 +67571,6 @@ msgid "WorkItem|Some fields are not present in %{workItemType}. If you change ty
 msgstr ""
 
 msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
-msgstr ""
-
-msgid "WorkItem|Some values are not present in %{groupName} and will be removed."
 msgstr ""
 
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."

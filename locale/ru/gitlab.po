@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ru\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-14 12:58\n"
+"PO-Revision-Date: 2025-03-12 12:34\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} по %{end}"
@@ -1018,7 +1018,7 @@ msgid "%{count} of %{total}"
 msgstr "%{count} из %{total}"
 
 msgid "%{count} open"
-msgstr "Открыто: %{count}"
+msgstr "%{count} открыто"
 
 msgid "%{count} project"
 msgid_plural "%{count} projects"
@@ -1851,6 +1851,15 @@ msgstr "Оставшийся вес обсуждений %{total}"
 
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr "Найдено %{total} предупреждений, показаны первые %{warningsDisplayed}."
+
+msgid "%{type} '%{name}' has been successfully restored."
+msgstr ""
+
+msgid "%{type} '%{name}' is being deleted."
+msgstr ""
+
+msgid "%{type} '%{name}' will be deleted on %{date}."
+msgstr ""
 
 msgid "%{type} must be a %{help_link}"
 msgstr ""
@@ -4150,11 +4159,8 @@ msgstr "Есть вопросы или идеи по новым улучшени
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr "Подробнее об изменениях в нашей %{linkStart}документации%{linkEnd}."
 
-msgid "AdherenceReport|Show old report"
-msgstr "Показать старый отчёт"
-
-msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
-msgstr "Мы добавили в отчёт о соблюдении норм новые функции для улучшения вашего рабочего процесса."
+msgid "AdherenceReport|We've updated the Adherence Report with new features to enhance your compliance workflow."
+msgstr "Мы обновили отчёт об обеспечении соблюдения норм, добавив новые функции для улучшения вашего рабочего процесса."
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
 msgstr "Настройте частоту опроса обновлений в интерфейсе GitLab."
@@ -4255,9 +4261,6 @@ msgstr "%{billable_users_link_start}Узнайте больше%{billable_users_
 msgid "AdminArea|Active users"
 msgstr "Активные пользователи"
 
-msgid "AdminArea|Add new message"
-msgstr ""
-
 msgid "AdminArea|Are you sure?"
 msgstr "Вы уверены?"
 
@@ -4326,9 +4329,6 @@ msgstr "Управляйте приложениями для вашего экз
 
 msgid "AdminArea|Manage applications for your instance that can use GitLab as an OAuth provider."
 msgstr "Управляйте приложениями для вашего экземпляра, которые могут использовать GitLab в качестве поставщика OAuth."
-
-msgid "AdminArea|Messages"
-msgstr ""
 
 msgid "AdminArea|Minimal access"
 msgstr "Минимальный доступ"
@@ -4539,9 +4539,6 @@ msgstr "Идентификатор модели должен начинатьс�
 
 msgid "AdminSelfHostedModels|Model uses an API token"
 msgstr "Модель использует токен API"
-
-msgid "AdminSelfHostedModels|More features are available in beta. You can %{linkStart}turn on AI-powered beta features%{linkEnd}."
-msgstr "Больше функций доступно в бета-версии. Вы можете %{linkStart}включить бета-версии функций на основе ИИ%{linkEnd}."
 
 msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
 msgstr "Больше моделей доступно в бета-версии. Вы можете %{linkStart}включить бета-функции для самостоятельно размещённых моделей%{linkEnd}."
@@ -5033,7 +5030,7 @@ msgid "AdminSettings|The URL of your Cube instance."
 msgstr ""
 
 msgid "AdminSettings|The default domain to use for Auto Review Apps and Auto Deploy stages in all projects."
-msgstr "Домен по умолчанию для автоматических приложений для рецензии и этапов автоматического развёртывания во всех проектах."
+msgstr "Домен по умолчанию для использования в приложениях Auto Review и этапах Auto Deploy во всех проектах"
 
 msgid "AdminSettings|The host of your data collector instance."
 msgstr ""
@@ -9338,7 +9335,7 @@ msgid "Awaiting user signup"
 msgstr ""
 
 msgid "AwardEmoji|No emoji found."
-msgstr "Эмодзи не найдено."
+msgstr ""
 
 msgid "AwsDestinationValidator validates only aws external audit event destinations."
 msgstr ""
@@ -11300,13 +11297,10 @@ msgid "BulkImport| %{host} is running outdated GitLab version (v%{version})"
 msgstr "%{host} использует устаревшую версию GitLab (v%{version})"
 
 msgid "BulkImport|%{count} placeholder users matched to users."
-msgstr "Пользователей, совпавших с заполнителями: %{count}."
+msgstr ""
 
 msgid "BulkImport|%{count} placeholder users not matched to users."
-msgstr "Пользователей, не совпавших с заполнителями: %{count}."
-
-msgid "BulkImport|%{count} placeholder users skipped."
-msgstr "Пользователи-заполнители пропущены: %{count}."
+msgstr ""
 
 msgid "BulkImport|%{feature} (require v%{version})"
 msgstr ""
@@ -11315,7 +11309,7 @@ msgid "BulkImport|A CSV file containing a list of placeholder reassignment error
 msgstr "К этому письму прикреплён CSV-файл, содержащий список ошибок переназначения заполняющих элементов."
 
 msgid "BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
-msgstr "Все элементы, назначенные пользователям-заполнителям, были переназначены пользователям в группе %{strong_open}%{group}%{strong_close} в соответствии с загруженным CSV файлом."
+msgstr ""
 
 msgid "BulkImport|Be aware of %{linkStart}visibility rules%{linkEnd} when importing groups."
 msgstr ""
@@ -11324,7 +11318,7 @@ msgid "BulkImport|Because of settings on the source GitLab instance or group, yo
 msgstr "Из-за настроек исходного экземпляра или группы GitLab вы не можете импортировать проекты с этой группой. Чтобы разрешить импорт проектов с этой группой, перенастройте исходный экземпляр или группу GitLab. %{linkStart}Подробнее%{linkEnd}."
 
 msgid "BulkImport|Bulk reassignment failed"
-msgstr "Массовое переназначение не удалось"
+msgstr ""
 
 msgid "BulkImport|Check that the source instance base URL and the personal access token meet the necessary requirements."
 msgstr "Убедитесь, что базовый URL исходного экземпляра и личный токен доступа соответствуют необходимым требованиям."
@@ -11366,7 +11360,7 @@ msgid "BulkImport|Import failed: Destination cannot be a subgroup of the source 
 msgstr "Ошибка импорта: место назначения не может быть подгруппой исходной группы. Измените место назначения и попробуйте ещё раз."
 
 msgid "BulkImport|Import failed: Must have exactly one of organization, group or project."
-msgstr "Ошибка импорта: Должен быть указан только один из параметров: организация, группа или проект."
+msgstr ""
 
 msgid "BulkImport|Import groups by direct transfer"
 msgstr ""
@@ -11384,7 +11378,7 @@ msgid "BulkImport|Import without projects"
 msgstr ""
 
 msgid "BulkImport|Importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature."
-msgstr "Импорт проектов — это функция %{docsLinkStart}бета-версии%{docsLinkEnd}."
+msgstr ""
 
 msgid "BulkImport|Importing the group failed."
 msgstr ""
@@ -11393,7 +11387,7 @@ msgid "BulkImport|Invalid source URL. Enter only the base URL of the source GitL
 msgstr ""
 
 msgid "BulkImport|Items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
-msgstr "Все элементы, назначенные пользователям-заполнителям, были переназначены пользователям в группе %{strong_open}%{group}%{strong_close} в соответствии с загруженным CSV файлом."
+msgstr ""
 
 msgid "BulkImport|Items that failed to be imported for %{id}"
 msgstr ""
@@ -11441,7 +11435,7 @@ msgid "BulkImport|Path of the new group."
 msgstr ""
 
 msgid "BulkImport|Placeholder reassignments completed successfully"
-msgstr "Переназначение пользователей-заполнителей успешно завершено"
+msgstr ""
 
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr "Переназначение заполнителей завершено с ошибками"
@@ -11462,7 +11456,7 @@ msgid "BulkImport|Select parent group"
 msgstr ""
 
 msgid "BulkImport|Select the groups and projects you want to import."
-msgstr "Выберите группы и проекты, которые вы хотите импортировать."
+msgstr ""
 
 msgid "BulkImport|Select whether user memberships in groups and projects are imported."
 msgstr "Выберите, следует ли импортировать участников в группах и проектах."
@@ -11495,7 +11489,7 @@ msgid "BulkImport|This %{importable} was imported from another instance."
 msgstr ""
 
 msgid "BulkImport|Unable to process the CSV file for %{strong_open}%{group}%{strong_close} to reassign placeholders. Try to upload the file again."
-msgstr "Невозможно обработать CSV файл для группы %{strong_open}%{group}%{strong_close} для переназначения пользователей-заполнителей. Попробуйте загрузить файл снова."
+msgstr ""
 
 msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{version}'."
 msgstr ""
@@ -11510,7 +11504,7 @@ msgid "BulkImport|View import results"
 msgstr "Посмотреть результаты импорта"
 
 msgid "BulkImport|View placeholders"
-msgstr "Просмотр пользователей-заполнителей"
+msgstr ""
 
 msgid "BulkImport|Your imported groups and projects will appear here."
 msgstr "Ваши импортированные группы и проекты появятся здесь."
@@ -12121,12 +12115,6 @@ msgstr "Отмена предпросмотра"
 
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr ""
-
-msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
-msgstr "Нельзя назначить конфиденциальный родительский элемент неконфиденциальному рабочему элементу. Сделайте рабочий элемент конфиденциальным и попробуйте снова."
-
-msgid "Cannot assign this work item type to parent type"
-msgstr "Нельзя назначить этот тип рабочего элемента родительскому типу"
 
 msgid "Cannot be merged automatically"
 msgstr "Нет возможности объединить автоматически"
@@ -14092,10 +14080,10 @@ msgid "ClusterIntegration|Add Kubernetes cluster"
 msgstr "Добавить кластер Kubernetes"
 
 msgid "ClusterIntegration|Adding a Kubernetes cluster to your group will automatically share the cluster across all your projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
-msgstr "Добавление кластера Kubernetes в вашу группу автоматически сделает его доступным для всех ваших проектов. Используйте приложения для рецензии, развёртывайте приложения и легко запускайте конвейеры для всех проектов с использованием одного кластера."
+msgstr "Добавление кластера Kubernetes в вашу группу автоматически разделит кластер во всех ваших проектах. Используйте приложения для просмотра, развертывайте приложения и легко запускайте свои сборочные линии для всех проектов с использованием одного и того же кластера."
 
 msgid "ClusterIntegration|Adding a Kubernetes cluster will automatically share the cluster across all projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
-msgstr "Добавление кластера Kubernetes автоматически сделает его доступным для всех проектов. Используйте приложения для рецензии, развёртывайте приложения и легко запускайте конвейеры для всех проектов с использованием одного кластера."
+msgstr "Добавление кластера Kubernetes автоматически разделит кластер между всеми проектами. Используйте приложения для рецензирования, развертывайте приложения и легко запускайте сборочные линии для всех проектов, использующих один и тот же кластер."
 
 msgid "ClusterIntegration|Adding an integration to your group will share the cluster across all your projects."
 msgstr "Добавление интеграции в вашу группу позволит использовать кластер во всех ваших проектах."
@@ -14383,7 +14371,7 @@ msgid "ClusterIntegration|Something went wrong while creating your Kubernetes cl
 msgstr "Произошла ошибка при создании вашего кластера Kubernetes."
 
 msgid "ClusterIntegration|Specifying a domain will allow you to use Auto Review Apps and Auto Deploy stages for %{linkStart}Auto DevOps.%{linkEnd} The domain should have a wildcard DNS configured matching the domain. "
-msgstr "Указание домена позволит вам использовать автоматические приложения для рецензии и автоматические этапы развёртывания для %{linkStart}Auto DevOps.%{linkEnd} Домен должен иметь настроенную DNS-запись с шаблоном, соответствующим этому домену. "
+msgstr "Указание домена позволит вам использовать Автоматические приложения для рецензирования и этапы Автоматического развёртывания для %{linkStart}Auto DevOps.%{linkEnd} Домен должен иметь настроенную DNS-запись с шаблоном, соответствующим этому домену. "
 
 msgid "ClusterIntegration|Step 1. Connect the agent"
 msgstr "Шаг 1. Подключите агента"
@@ -14455,10 +14443,10 @@ msgid "ClusterIntegration|Unknown Error"
 msgstr "Неизвестная ошибка"
 
 msgid "ClusterIntegration|Use GitLab to deploy to your cluster, run jobs, use review apps, and more."
-msgstr "Используйте GitLab для развёртывания в кластер, запуска заданий, использования автоматических приложений для рецензии и других задач."
+msgstr "Используйте GitLab для развертывания в ваш кластер, выполнения заданий, использования приложений для рецензирования и многого другого."
 
 msgid "ClusterIntegration|Use the %{linkStart}GitLab agent%{linkEnd} to safely connect your Kubernetes clusters to GitLab. You can deploy your applications, run your pipelines, use Review Apps, and much more."
-msgstr "Используйте %{linkStart}агент GitLab%{linkEnd} для безопасного подключения кластеров Kubernetes к GitLab. Вы можете разворачивать приложения, запускать конвейеры, использовать автоматические приложения для рецензии и многое другое."
+msgstr "Используйте %{linkStart}GitLab Agent%{linkEnd} для безопасного подключения кластеров Kubernetes к GitLab. Вы можете разворачивать приложения, запускать сборочные линии, использовать Приложения для ревизий и многое другое."
 
 msgid "ClusterIntegration|Using AutoDevOps with multiple clusters? %{help_link_start}Read this first.%{help_link_end}"
 msgstr ""
@@ -14798,7 +14786,7 @@ msgid "Collapse issues"
 msgstr ""
 
 msgid "Collapse jobs"
-msgstr "Свернуть задания"
+msgstr ""
 
 msgid "Collapse merge checks"
 msgstr "Свернуть проверки перед слиянием"
@@ -15754,9 +15742,6 @@ msgstr ""
 
 msgid "ComplianceReport|and %{count} more"
 msgstr ""
-
-msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
-msgstr "Новый отчёт (заполнитель)"
 
 msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
@@ -17336,9 +17321,6 @@ msgstr "Скопировать содержимое файла"
 msgid "Copy file path"
 msgstr "Скопировать путь к файлу"
 
-msgid "Copy file permalink"
-msgstr "Скопировать постоянную ссылку на файл"
-
 msgid "Copy image URL"
 msgstr "Скопировать URL изображения"
 
@@ -17698,9 +17680,6 @@ msgstr "Создать новый релиз"
 
 msgid "Create a new repository"
 msgstr "Создать новый репозиторий"
-
-msgid "Create a new targeted message"
-msgstr ""
 
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr "Создать личный токен для вашей учётной записи для получения или отправки через %{protocol}."
@@ -18097,9 +18076,6 @@ msgstr ""
 
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr "Создана ветка и запрос на слияние для решения этого обсуждения."
-
-msgid "Created at"
-msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "Создана ветка %{branch_name} и запрос на слияние для решения этого обсуждения."
@@ -21055,10 +21031,10 @@ msgstr "Развертывания"
 
 msgid "Deployments|%{deployments} environment impacted."
 msgid_plural "Deployments|%{deployments} environments impacted."
-msgstr[0] "Затронуто %{deployments} окружение."
-msgstr[1] "Затронуто %{deployments} окружения."
-msgstr[2] "Затронуто %{deployments} окружений."
-msgstr[3] "Затронуто %{deployments} окружений."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
 
 msgid "Deployments|Add an %{codeStart}environment:name%{codeEnd} to your CI/CD jobs to register a deployment action. %{linkStart}Learn more about environments.%{linkEnd}"
 msgstr "Добавьте %{codeStart}environment:name%{codeEnd} в ваши задания CI/CD, чтобы зарегистрировать действие развертывания. %{linkStart}Подробнее об окружениях%{linkEnd}."
@@ -22475,7 +22451,7 @@ msgid "DuoEnterpriseDiscover|AI-powered vulnerability explanation and resolution
 msgstr ""
 
 msgid "DuoEnterpriseDiscover|Advanced troubleshooting"
-msgstr "Расширенное устранение неполадок"
+msgstr ""
 
 msgid "DuoEnterpriseDiscover|Boost productivity with smart code assistance"
 msgstr ""
@@ -23379,40 +23355,40 @@ msgid "Enable wiki tab in global search results"
 msgstr "Включить вкладку вики в результатах глобального поиска"
 
 msgid "EnableReviewApp|Add a job in your CI/CD configuration that:"
-msgstr "Добавьте задание в вашу конфигурацию CI/CD, которое:"
+msgstr ""
 
 msgid "EnableReviewApp|Copy snippet"
-msgstr "Скопировать сниппет"
+msgstr ""
 
 msgid "EnableReviewApp|Have access to infrastructure that can host and deploy the review apps."
-msgstr "Иметь доступ к инфраструктуре, которая может размещать и развёртывать приложения для рецензии."
+msgstr ""
 
 msgid "EnableReviewApp|Install and configure a runner to do the deployment."
-msgstr "Установить и настроить средство выполнения для развёртывания."
+msgstr ""
 
 msgid "EnableReviewApp|Make sure your project has an environment configured with the target URL set to your website URL. If not, create a new one before continuing."
-msgstr "Убедитесь, что в вашем проекте настроено окружение с целевым URL, равным URL вашего сайта. Если такого окружения нет, создайте новое окружение прежде чем продолжить."
+msgstr ""
 
 msgid "EnableReviewApp|Only runs for feature branches or merge requests."
 msgstr "Работает только для функциональных веток или запросов на слияние."
 
 msgid "EnableReviewApp|Recommended: Set up a job that manually stops the Review Apps."
-msgstr "Рекомендуется настроить задание, которое вручную останавливает приложения для рецензии."
+msgstr ""
 
 msgid "EnableReviewApp|Review apps are dynamic environments that you can use to provide a live preview of changes made in a feature branch."
-msgstr "Приложения для рецензии — это динамичные окружения, которые можно использовать для предоставления живого предварительного просмотра изменений, сделанных в ветке с новой функцией."
+msgstr "Приложения для рецензирования — это динамичные среды, которые можно использовать для предоставления живого предпросмотра изменений, внесенных в функциональную ветку."
 
 msgid "EnableReviewApp|To configure a dynamic review app, you must:"
-msgstr "Для настройки динамического приложения для рецензии необходимо:"
+msgstr ""
 
 msgid "EnableReviewApp|Uses a predefined CI/CD variable like %{codeStart}$(CI_COMMIT_REF_SLUG)%{codeEnd} to dynamically create the review app environments. For example, for a configuration using merge request pipelines:"
-msgstr "Использует предопределённую переменную CI/CD, такую как %{codeStart}$(CI_COMMIT_REF_SLUG)%{codeEnd}, для динамического создания окружений приложения для рецензии. Например, для конфигурации с конвейерами для запросов на слияние:"
+msgstr ""
 
 msgid "EnableReviewApp|Using a static site?"
-msgstr "Используете статичный сайт?"
+msgstr ""
 
 msgid "EnableReviewApp|View more example projects"
-msgstr "Посмотреть другие примеры проектов"
+msgstr ""
 
 msgid "Enabled"
 msgstr "Включено"
@@ -23751,10 +23727,10 @@ msgid "Environments|Edit environment"
 msgstr ""
 
 msgid "Environments|Enable Review Apps"
-msgstr "Включение приложений для рецензии"
+msgstr ""
 
 msgid "Environments|Enable review apps"
-msgstr "Включить приложения для рецензии"
+msgstr ""
 
 msgid "Environments|Environment"
 msgstr "Окружение"
@@ -23763,7 +23739,7 @@ msgid "Environments|Environments"
 msgstr "Окружения"
 
 msgid "Environments|Environments are places where code gets deployed, such as staging or production. You can create an environment in the UI or in your .gitlab-ci.yml file. You can also enable review apps, which assist with providing an environment to showcase product changes. %{linkStart}Learn more%{linkEnd} about environments."
-msgstr "Окружения — это места, куда развёртывается код, такие как staging или production. Вы можете создать окружение через интерфейс или в вашем файле .gitlab-ci.yml. Также можно включить приложения для рецензии, которые помогают предоставить окружение для демонстрации изменений в продукте. %{linkStart}Подробнее%{linkEnd} об окружениях."
+msgstr "Окружения — это места, куда развертывается код, такие как staging или production. Вы можете создать окружение в интерфейсе или в вашем файле .gitlab-ci.yml. Также можно включить приложения для рецензирования, которые помогают предоставить окружение для демонстрации изменений в продукте. %{linkStart}Подробнее об окружениях%{linkEnd}."
 
 msgid "Environments|Get started with environments"
 msgstr ""
@@ -24039,7 +24015,7 @@ msgid "Environment|View details."
 msgstr ""
 
 msgid "Environment|You don't have permission to view all the namespaces in the cluster. If a namespace is not shown, you can still enter its name to select it."
-msgstr "У вас нет прав для просмотра всех пространств имён в кластере. Если пространство имён не отображается, вы всё равно можете ввести его название, чтобы выбрать его."
+msgstr ""
 
 msgid "Epic"
 msgstr "Цель"
@@ -24861,7 +24837,7 @@ msgid "Expand issues"
 msgstr ""
 
 msgid "Expand jobs"
-msgstr "Развернуть задания"
+msgstr ""
 
 msgid "Expand merge checks"
 msgstr "Развернуть проверки перед слиянием"
@@ -25198,9 +25174,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr "Не удалось назначить пользователя, так как пользовать не найден."
 
-msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr ""
 
@@ -25256,9 +25229,6 @@ msgid "Failed to create repository"
 msgstr ""
 
 msgid "Failed to create resources"
-msgstr ""
-
-msgid "Failed to create targeted message."
 msgstr ""
 
 msgid "Failed to create wiki"
@@ -25332,9 +25302,6 @@ msgstr ""
 
 msgid "Failed to load Roadmap"
 msgstr "Не удалось загрузить план развития"
-
-msgid "Failed to load additional diffs information. Try reloading the page."
-msgstr "Не удалось загрузить дополнительную информацию о различиях. Попробуйте перезагрузить страницу."
 
 msgid "Failed to load assignees. Please try again."
 msgstr "Не удалось загрузить исполнителей. Повторите попытку."
@@ -26399,7 +26366,7 @@ msgid "Frequency"
 msgstr "Частота"
 
 msgid "Frequently searched"
-msgstr "Часто ищут"
+msgstr ""
 
 msgid "Fri"
 msgstr ""
@@ -26436,12 +26403,6 @@ msgstr ""
 
 msgid "GCP region configured"
 msgstr ""
-
-msgid "GLQL list"
-msgstr "Список GLQL"
-
-msgid "GLQL table"
-msgstr "Таблица GLQL"
 
 msgid "GLQL view timed out. Add more filters to reduce the number of results."
 msgstr "Время ожидания представления данных GLQL истекло. Добавьте больше фильтров, чтобы уменьшить количество результатов."
@@ -28702,9 +28663,6 @@ msgstr ""
 msgid "Group '%{group_name}' was successfully updated."
 msgstr ""
 
-msgid "Group '%{group_name}' will be deleted on %{date}."
-msgstr "Группа «%{group_name}» будет удалена %{date}."
-
 msgid "Group Git LFS status:"
 msgstr ""
 
@@ -29263,9 +29221,6 @@ msgstr ""
 msgid "GroupSettings|Enable sending email notifications for this group and all its subgroups and projects"
 msgstr "Включить отправку уведомлений по электронной почте для этой группы, а также для всех её подгрупп и проектов"
 
-msgid "GroupSettings|Enforce DPoP authentication for manage API endpoints for group"
-msgstr "Принудительная аутентификация DPoP для управления эндпоинтами API группы"
-
 msgid "GroupSettings|Enforce SSH Certificates"
 msgstr "Принудительное использование сертификатов SSH"
 
@@ -29298,9 +29253,6 @@ msgstr ""
 
 msgid "GroupSettings|How do I manage group SSH certificates?"
 msgstr ""
-
-msgid "GroupSettings|If enabled, DPoP authentication will be enforced for manage API endpoints for this group."
-msgstr "Если включено, аутентификация DPoP будет принудительно применяться для управления эндпоинтами API этой группы."
 
 msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens. %{learn_more_link}."
 msgstr ""
@@ -30029,6 +29981,9 @@ msgstr "Скрыть комментарии к этому файлу"
 
 msgid "Hide details"
 msgstr "Скрыть подробности"
+
+msgid "Hide empty"
+msgstr "Скрыть пустые"
 
 msgid "Hide file browser"
 msgstr "Скрыть файлы"
@@ -33019,7 +32974,7 @@ msgid "Iterations|Error loading iteration cadences."
 msgstr ""
 
 msgid "Iterations|Incomplete issues will be added to the next iteration at %{strongStart}midnight, %{timezone}%{strongEnd}."
-msgstr "Незавершённые обсуждения будут добавлены в следующую итерацию в %{strongStart}полночь, %{timezone}%{strongEnd}."
+msgstr ""
 
 msgid "Iterations|Iteration cadence"
 msgstr ""
@@ -33829,13 +33784,13 @@ msgid "Jobs older than the configured time are considered expired and are archiv
 msgstr "Задания старше настроенного времени считаются просроченными и архивируются. Заархивированные задания больше нельзя повторить. Оставьте пустым, чтобы никогда не архивировать задания автоматически. Единицей измерения по умолчанию являются дни, но вы можете использовать и другие единицы измерения, например %{code_open}15 days%{code_close}, %{code_open}1 month%{code_close}, %{code_open}2 years%{code_close}. Минимальное значение 1 день."
 
 msgid "Jobs|All"
-msgstr "Все"
+msgstr ""
 
 msgid "Jobs|Are you sure you want to proceed?"
-msgstr "Вы уверены, что хотите продолжить?"
+msgstr ""
 
 msgid "Jobs|Are you sure you want to retry this job?"
-msgstr "Вы уверены, что хотите повторить это задание?"
+msgstr ""
 
 msgid "Jobs|Create CI/CD configuration file"
 msgstr ""
@@ -33868,7 +33823,7 @@ msgid "Jobs|There was a problem fetching the failed jobs."
 msgstr ""
 
 msgid "Jobs|Troubleshoot"
-msgstr "Устранение неполадок"
+msgstr ""
 
 msgid "Jobs|Use jobs to automate your tasks"
 msgstr "Используйте задания для автоматизации ваших задач"
@@ -35396,9 +35351,6 @@ msgstr "Загрузка…"
 msgid "Local"
 msgstr ""
 
-msgid "Local time is displayed."
-msgstr ""
-
 msgid "Localization"
 msgstr "Локализация"
 
@@ -36251,19 +36203,16 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
-msgid "MemberRole|%{adminCount} Admin"
-msgstr ""
-
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
-msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
+msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr ""
 
-msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
+msgid "MemberRole|%{rolesStart}Roles:%{rolesEnd} %{customCount} Custom %{defaultCount} Default"
 msgstr ""
 
 msgid "MemberRole|Access level"
@@ -36304,12 +36253,6 @@ msgstr "Не удалось обновить роль."
 
 msgid "MemberRole|Create role"
 msgstr "Создать роль"
-
-msgid "MemberRole|Custom admin role"
-msgstr ""
-
-msgid "MemberRole|Custom member role"
-msgstr ""
 
 msgid "MemberRole|Custom permissions"
 msgstr "Настраиваемые привилегии"
@@ -39066,6 +39009,9 @@ msgstr[1] "Новых обсуждения"
 msgstr[2] "Новых обсуждений"
 msgstr[3] "Новых обсуждений"
 
+msgid "New issue look"
+msgstr ""
+
 msgid "New issue title"
 msgstr "Заголовок нового обсуждения"
 
@@ -39076,12 +39022,6 @@ msgid "New label"
 msgstr "Новая метка"
 
 msgid "New list"
-msgstr ""
-
-msgid "New look"
-msgstr ""
-
-msgid "New look (Beta)"
 msgstr ""
 
 msgid "New merge request"
@@ -39118,7 +39058,7 @@ msgid "New public deploy key"
 msgstr "Новый открытый ключ развертывания"
 
 msgid "New related %{issueType}"
-msgstr "Создать и связать %{issueType}"
+msgstr ""
 
 msgid "New release"
 msgstr "Новый релиз"
@@ -39140,9 +39080,6 @@ msgstr "Новая подгруппа"
 
 msgid "New tag"
 msgstr "Новый тег"
-
-msgid "New targeted message"
-msgstr ""
 
 msgid "New test case"
 msgstr "Новый тест-кейс"
@@ -39263,6 +39200,9 @@ msgstr ""
 
 msgid "No AI gateway available."
 msgstr "Шлюз ИИ недоступен"
+
+msgid "No Author"
+msgstr "Без автора"
 
 msgid "No Epic"
 msgstr "Нет цели"
@@ -39422,6 +39362,9 @@ msgstr "Группы или проекты не найдены"
 
 msgid "No issues found"
 msgstr ""
+
+msgid "No items"
+msgstr "Нет элементов"
 
 msgid "No iteration"
 msgstr "Нет итераций"
@@ -43280,6 +43223,9 @@ msgstr "Произошла ошибка при загрузке аналитик
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr "При обработке аналитики CI/CD произошла неизвестная ошибка."
 
+msgid "PipelineCharts|CI/CD Analytics"
+msgstr "Аналитика CI/CD"
+
 msgid "PipelineCharts|Failure rate"
 msgstr "Доля сбоев"
 
@@ -44519,9 +44465,6 @@ msgstr "Пожалуйста, введите название для шабло�
 msgid "Please enter a name for the custom emoji."
 msgstr "Пожалуйста, введите название для пользовательского эмодзи."
 
-msgid "Please enter a name with less than %{number} characters."
-msgstr "Введите имя, которое содержит менее %{number} символов."
-
 msgid "Please enter a non-negative number"
 msgstr "Пожалуйста, введите неотрицательное число"
 
@@ -44634,7 +44577,7 @@ msgid "Please use an email address or domain you control."
 msgstr ""
 
 msgid "Please use this form to report to the administrator users who create spam issues, comments or behave inappropriately. A member of the abuse team will review your report as soon as possible."
-msgstr "Используйте эту форму для сообщения администратору о пользователях, которые создают спам-обсуждения, комментарии или ведут себя неподобающим образом. Участник команды по борьбе с нарушениями рассмотрит ваш отчёт как можно скорее."
+msgstr ""
 
 msgid "Please wait a few moments while we load the file history for this line."
 msgstr ""
@@ -45074,6 +45017,9 @@ msgstr ""
 
 msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
 msgstr ""
+
+msgid "Preview the new issues experience, with real time updates and refreshed design."
+msgstr "Предпросмотр нового опыта работы с обсуждениями, с обновлениями в реальном времени и обновлённым дизайном."
 
 msgid "Previous commit"
 msgstr "Предыдущий коммит"
@@ -48687,9 +48633,6 @@ msgstr "Ограничения на частоту запросов могут �
 msgid "Rate the review"
 msgstr ""
 
-msgid "Rate this response %{separator} %{codeStart}%{botUser}%{codeEnd} in reply for more questions"
-msgstr "Оцените этот ответ %{separator} %{codeStart}%{botUser}%{codeEnd}, чтобы задать другие вопросы"
-
 msgid "Raw blob request rate limit per minute"
 msgstr "Ограничение количества запросов на бинарные данные в минуту"
 
@@ -48906,9 +48849,6 @@ msgstr "отправлять электронные письма пользов�
 
 msgid "RegistrationFeatures|use this feature"
 msgstr "использовать эту функцию"
-
-msgid "Registration|There are no seats left on your GitLab instance. Please contact your GitLab administrator."
-msgstr "В вашем экземпляре GitLab не осталось свободных мест. Обратитесь к администратору GitLab."
 
 msgid "Registries enqueued to be resynced"
 msgstr ""
@@ -50285,7 +50225,7 @@ msgid "Review"
 msgstr "Рецензия"
 
 msgid "Review App|View app"
-msgstr "Просмотр приложения"
+msgstr ""
 
 msgid "Review App|View latest app"
 msgstr "Просмотр последнего приложения"
@@ -53334,24 +53274,6 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|CS"
-msgstr "CS"
-
-msgid "SecurityInventory|DAST"
-msgstr "DAST"
-
-msgid "SecurityInventory|DS"
-msgstr "DS"
-
-msgid "SecurityInventory|IaC"
-msgstr "IaC"
-
-msgid "SecurityInventory|SAST"
-msgstr "SAST"
-
-msgid "SecurityInventory|SD"
-msgstr "SD"
-
 msgid "SecurityInventory|Security inventory"
 msgstr "Инвентаризация безопасности"
 
@@ -53686,9 +53608,6 @@ msgstr "Редактировать проект политики"
 
 msgid "SecurityOrchestration|Edit scan execution policy"
 msgstr ""
-
-msgid "SecurityOrchestration|Edit vulnerability management policy"
-msgstr "Редактирование политики управления уязвимостями"
 
 msgid "SecurityOrchestration|Empty policy name"
 msgstr ""
@@ -54069,8 +53988,8 @@ msgstr ""
 msgid "SecurityOrchestration|Schedule a new"
 msgstr "Запланировать новый"
 
-msgid "SecurityOrchestration|Schedule to run for %{branchSelector}"
-msgstr "Запланировать запуск для %{branchSelector}"
+msgid "SecurityOrchestration|Schedule a pipeline on a %{cadenceSelector} cadence for branches"
+msgstr "Запланировать конвейер с периодичностью %{cadenceSelector} для веток"
 
 msgid "SecurityOrchestration|Scope"
 msgstr ""
@@ -54428,9 +54347,6 @@ msgstr "являются ложными срабатываниями"
 
 msgid "SecurityOrchestration|are not false positives"
 msgstr "не являются ложными срабатываниями"
-
-msgid "SecurityOrchestration|at the following times: %{cadenceSelector}, start at %{start}, run for: %{duration}, and timezone is %{timezoneSelector}"
-msgstr "в следующие моменты: %{cadenceSelector}, начало в %{start}, выполнение в течение %{duration}, часовой пояс — %{timezoneSelector}."
 
 msgid "SecurityOrchestration|branch"
 msgstr ""
@@ -55132,9 +55048,6 @@ msgstr ""
 msgid "Select a role"
 msgstr "Выберите роль"
 
-msgid "Select a target type"
-msgstr ""
-
 msgid "Select a template repository"
 msgstr ""
 
@@ -55429,9 +55342,6 @@ msgstr "Учётная запись службы сгенерирована ус
 msgid "Service account token expiration"
 msgstr "Срок действия токена учётной записи службы"
 
-msgid "Service account was successfully updated."
-msgstr "Учётная запись службы успешно обновлена."
-
 msgid "Service accounts"
 msgstr "Учётные записи служб"
 
@@ -55473,9 +55383,6 @@ msgstr "У пользователя нет прав для создания уч
 
 msgid "ServiceAccount|User does not have permission to delete a service account."
 msgstr "У пользователя нет прав для удаления учётной записи службы."
-
-msgid "ServiceAccount|You are not authorized to update service accounts in this namespace."
-msgstr "Вам запрещено обновлять учётные записи служб в этом пространстве имён."
 
 msgid "ServiceDesk|%{customEmail} with SMTP host %{smtpAddress} is %{badgeStart}verified%{badgeEnd}"
 msgstr ""
@@ -56176,6 +56083,9 @@ msgstr "Показать текущий статус индексировани�
 msgid "Show details"
 msgstr "Показать подробности"
 
+msgid "Show empty"
+msgstr "Показать пустые"
+
 msgid "Show file browser"
 msgstr "Показать файлы"
 
@@ -56727,13 +56637,7 @@ msgstr ""
 msgid "Snippets|Files"
 msgstr "Файлы"
 
-msgid "Snippets|New snippet"
-msgstr ""
-
 msgid "Snippets|Snippet actions"
-msgstr ""
-
-msgid "Snippets|Snippets"
 msgstr ""
 
 msgid "Snippets|Snippets are limited to %{total} files."
@@ -58777,9 +58681,6 @@ msgstr "Ветка"
 msgid "Target Path"
 msgstr ""
 
-msgid "Target Type"
-msgstr ""
-
 msgid "Target branch"
 msgstr "Целевая ветка"
 
@@ -58798,16 +58699,7 @@ msgstr "Целевой проект не может совпадать с исх
 msgid "Target roles"
 msgstr ""
 
-msgid "Target type"
-msgstr ""
-
 msgid "Target-Branch"
-msgstr ""
-
-msgid "Targeted Messages"
-msgstr ""
-
-msgid "Targeted message was successfully created."
 msgstr ""
 
 msgid "Task"
@@ -59199,7 +59091,7 @@ msgid "TestReports|Job artifacts are expired"
 msgstr "Срок действия артефактов задания истек"
 
 msgid "TestReports|Jobs"
-msgstr "Задания"
+msgstr ""
 
 msgid "TestReports|Learn how to upload pipeline test reports"
 msgstr ""
@@ -59277,7 +59169,7 @@ msgid "That's OK, I don't want to renew"
 msgstr ""
 
 msgid "The %{plan_name} is no longer available to purchase. For more information about how this will impact you, check our %{faq_link_start}frequently asked questions%{faq_link_end}."
-msgstr "Тариф %{plan_name} больше недоступен для покупки. Для получения дополнительной информации о том, как это повлияет на вас, ознакомьтесь с нашими %{faq_link_start}часто задаваемыми вопросами%{faq_link_end}."
+msgstr ""
 
 msgid "The %{type} contains the following error:"
 msgid_plural "The %{type} contains the following errors:"
@@ -59372,9 +59264,6 @@ msgstr "Токен аутентификации."
 
 msgid "The base URL to the Harbor instance linked to the GitLab project. For example, `https://demo.goharbor.io`."
 msgstr ""
-
-msgid "The blob is too large to render"
-msgstr "Этот объект слишком большой, чтобы его отобразить"
 
 msgid "The branch for this project has no active pipeline configuration."
 msgstr "Ветка для этого проекта не имеет активной конфигурации сборочной линии."
@@ -59546,9 +59435,6 @@ msgstr "Следующие элементы НЕ будут экспортиро
 
 msgid "The following items will be exported:"
 msgstr "Следующие предметы будут экспортированы:"
-
-msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
-msgstr ""
 
 msgid "The following personal access token was revoked by an administrator, %{username}."
 msgstr ""
@@ -60789,7 +60675,7 @@ msgid "This job is an out-of-date deployment to %{environmentLink}. View the %{d
 msgstr "Это задание является устаревшим развёртыванием в %{environmentLink}. Смотрите %{deploymentLink}."
 
 msgid "This job is archived. Only the complete pipeline can be retried."
-msgstr "Это задание архивировано. Можно повторно запустить только весь конвейер."
+msgstr ""
 
 msgid "This job is creating a deployment to %{environmentLink} using cluster %{clusterNameOrLink} and namespace %{kubernetesNamespace}."
 msgstr ""
@@ -62116,9 +62002,6 @@ msgstr ""
 
 msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr "Когда задачи будут отложены, они отобразятся здесь."
-
-msgid "Todos|Wiki page"
-msgstr "Страница вики"
 
 msgid "Todos|Work item"
 msgstr ""
@@ -63604,9 +63487,6 @@ msgstr "Загрузить новый файл"
 msgid "Upload a certificate for your domain with all intermediates"
 msgstr ""
 
-msgid "Upload a csv file for targeted namespaces"
-msgstr ""
-
 msgid "Upload a private key for your certificate"
 msgstr "Загрузите закрытый ключ для вашего сертификата"
 
@@ -64245,9 +64125,6 @@ msgstr[3] ""
 msgid "User is blocked"
 msgstr ""
 
-msgid "User is not a service account"
-msgstr "Пользователь не является учётной записью службы"
-
 msgid "User is not allowed to resolve thread"
 msgstr "Пользователь не имеет права решать тему"
 
@@ -64576,7 +64453,7 @@ msgid "UserMapping|Reassignments in %{group} rejected"
 msgstr ""
 
 msgid "UserMapping|Reassignments in %{group} waiting for review"
-msgstr "Переназначения в группе %{group} ожидают рассмотрения"
+msgstr ""
 
 msgid "UserMapping|Reject"
 msgstr ""
@@ -64585,10 +64462,10 @@ msgid "UserMapping|Rejected"
 msgstr ""
 
 msgid "UserMapping|Review and complete the CSV file."
-msgstr "Рассмотрите и завершите работу с файлом CSV."
+msgstr ""
 
 msgid "UserMapping|Review reassignment details"
-msgstr "Рассмотрите детали переназначения"
+msgstr ""
 
 msgid "UserMapping|Search placeholder users"
 msgstr ""
@@ -65232,10 +65109,10 @@ msgid "VersionCheck|Additionally, there is an available stable patch for your cu
 msgstr "Кроме того, доступен стабильный патч в вашей текущей минорной версии GitLab: %{latestStableVersionOfMinor}"
 
 msgid "VersionCheck|Important notice - Critical patch release"
-msgstr "Важное уведомление — патч с исправлением критичных проблем"
+msgstr "Важное уведомление – Выпуск критического патча"
 
 msgid "VersionCheck|Learn more about this critical patch release."
-msgstr "Подробнее об этом патче с исправлением критичных проблем."
+msgstr "Подробнее об этом выпуске критического патча."
 
 msgid "VersionCheck|Remind me again in 3 days"
 msgstr "Напомнить через 3 дня"
@@ -65286,7 +65163,7 @@ msgid "View all activity"
 msgstr "Просмотреть всю активность"
 
 msgid "View all environments."
-msgstr "Просмотреть все окружения."
+msgstr ""
 
 msgid "View all issues"
 msgstr ""
@@ -66076,9 +65953,6 @@ msgstr "Просмотреть пути зависимостей"
 msgid "Vulnerability|View training"
 msgstr ""
 
-msgid "Vulnerability|Vulnerability identifiers"
-msgstr "Идентификаторы уязвимостей"
-
 msgid "Vulnerability|Vulnerable class:"
 msgstr ""
 
@@ -66631,9 +66505,6 @@ msgstr "Добро пожаловать на новую главную стра�
 msgid "Welcome, %{name}!"
 msgstr ""
 
-msgid "We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
 
@@ -67074,9 +66945,6 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
-msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
-msgstr "Рабочий элемент %{work_item_reference} уже добавлен в родительский %{parent_reference}."
-
 msgid "Work item not supported"
 msgstr ""
 
@@ -67261,20 +67129,8 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr ""
 
-msgid "WorkItem|Assignee"
-msgstr ""
-
 msgid "WorkItem|Assignees"
 msgstr "Исполнители"
-
-msgid "WorkItem|At risk"
-msgstr ""
-
-msgid "WorkItem|Author"
-msgstr ""
-
-msgid "WorkItem|Back"
-msgstr ""
 
 msgid "WorkItem|Blocked by"
 msgstr ""
@@ -67459,17 +67315,8 @@ msgstr ""
 msgid "WorkItem|Forest green"
 msgstr ""
 
-msgid "WorkItem|Group by"
-msgstr ""
-
-msgid "WorkItem|Health Status"
-msgstr ""
-
 msgid "WorkItem|Health status"
 msgstr "Состояние здоровья"
-
-msgid "WorkItem|Hide empty"
-msgstr ""
 
 msgid "WorkItem|History only"
 msgstr ""
@@ -67496,9 +67343,6 @@ msgid "WorkItem|Key Result"
 msgstr ""
 
 msgid "WorkItem|Key result"
-msgstr ""
-
-msgid "WorkItem|Label"
 msgstr ""
 
 msgid "WorkItem|Labels"
@@ -67555,9 +67399,6 @@ msgstr ""
 msgid "WorkItem|Must be a valid hex code"
 msgstr ""
 
-msgid "WorkItem|Needs attention"
-msgstr ""
-
 msgid "WorkItem|New"
 msgstr ""
 
@@ -67574,7 +67415,7 @@ msgid "WorkItem|New related %{workItemType}"
 msgstr "Создать и связать %{workItemType}"
 
 msgid "WorkItem|New related item"
-msgstr "Новый связанный элемент"
+msgstr ""
 
 msgid "WorkItem|New task"
 msgstr "Новую задачу"
@@ -67590,9 +67431,6 @@ msgstr "В данный момент нет назначенных дочерн�
 
 msgid "WorkItem|No child items are currently open."
 msgstr "В данный момент нет открытых дочерних элементов."
-
-msgid "WorkItem|No items"
-msgstr ""
 
 msgid "WorkItem|No iteration"
 msgstr ""
@@ -67628,9 +67466,6 @@ msgid "WorkItem|Number"
 msgstr ""
 
 msgid "WorkItem|Objective"
-msgstr ""
-
-msgid "WorkItem|On track"
 msgstr ""
 
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
@@ -67723,9 +67558,6 @@ msgstr "Показать всех предков"
 msgid "WorkItem|Show closed items"
 msgstr "Закрытые элементы"
 
-msgid "WorkItem|Show empty"
-msgstr ""
-
 msgid "WorkItem|Show labels"
 msgstr "Метки"
 
@@ -67739,9 +67571,6 @@ msgid "WorkItem|Some fields are not present in %{workItemType}. If you change ty
 msgstr "Некоторые поля отсутствуют в %{workItemType}. Если вы сейчас измените тип, эта информация будет потеряна."
 
 msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
-msgstr ""
-
-msgid "WorkItem|Some values are not present in %{groupName} and will be removed."
 msgstr ""
 
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."
@@ -71562,7 +71391,7 @@ msgid "organizations can only be added to root groups and groups configured as C
 msgstr ""
 
 msgid "overdue"
-msgstr "просрочено"
+msgstr ""
 
 msgid "packages"
 msgstr ""
