@@ -23,7 +23,8 @@ module ActiveContext
 
         def search(_query)
           with_connection do |conn|
-            res = conn.execute('SELECT * FROM pg_stat_activity')
+            sql = Processor.transform(collection, query)
+            res = conn.execute(sql)
             QueryResult.new(res)
           end
         end
