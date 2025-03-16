@@ -35703,7 +35703,7 @@ msgstr ""
 msgid "MemberRole|Added from %{role}"
 msgstr ""
 
-msgid "MemberRole|Are you sure you want to delete this custom role?"
+msgid "MemberRole|Are you sure you want to delete this role?"
 msgstr ""
 
 msgid "MemberRole|Base role"
@@ -35751,10 +35751,10 @@ msgstr ""
 msgid "MemberRole|Default roles"
 msgstr ""
 
-msgid "MemberRole|Delete custom role?"
+msgid "MemberRole|Delete role"
 msgstr ""
 
-msgid "MemberRole|Delete role"
+msgid "MemberRole|Delete role?"
 msgstr ""
 
 msgid "MemberRole|Description"
@@ -35848,6 +35848,9 @@ msgid "MemberRole|Role ID: %{id}"
 msgstr ""
 
 msgid "MemberRole|Role details"
+msgstr ""
+
+msgid "MemberRole|Role is assigned to one or more admins. Remove role from all admins, then delete role."
 msgstr ""
 
 msgid "MemberRole|Role is assigned to one or more group members. Remove role from all group members, then delete role."
