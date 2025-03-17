@@ -53,31 +53,14 @@ The following Rake tasks are available for use with GitLab:
 
 To list all available Rake tasks:
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
 ```shell
+# Omnibus GitLab
 sudo gitlab-rake -vT
-```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-```shell
+# GitLab Helm chart
 gitlab-rake -vT
-```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
+# Installations from source
 cd /home/git/gitlab
 sudo -u git -H bundle exec rake -vT RAILS_ENV=production
 ```
-
-{{< /tab >}}
-
-{{< /tabs >}}

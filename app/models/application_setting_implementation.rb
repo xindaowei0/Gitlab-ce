@@ -44,8 +44,6 @@ module ApplicationSettingImplementation
         allow_possible_spam: false,
         asset_proxy_enabled: false,
         authorized_keys_enabled: true, # TODO default to false if the instance is configured to use AuthorizedKeysCommand
-        autocomplete_users_limit: 300,
-        autocomplete_users_unauthenticated_limit: 100,
         ci_max_total_yaml_size_bytes: 314572800, # max_yaml_size_bytes * ci_max_includes = 2.megabyte * 150
         commit_email_hostname: default_commit_email_hostname,
         container_expiration_policies_enable_historic_entries: false,
@@ -319,7 +317,7 @@ module ApplicationSettingImplementation
         seat_control: 0,
         show_migrate_from_jenkins_banner: true,
         ropc_without_client_credentials: true,
-        vscode_extension_marketplace_enabled: false
+        vscode_extension_marketplace: {}
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

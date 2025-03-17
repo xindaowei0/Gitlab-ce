@@ -47,15 +47,10 @@ docs-lint markdown:
   needs: []
   script:
     - source ./scripts/utils.sh
-    - |
-      function docs_lint_markdown() {
-        yarn_install_script
-        install_gitlab_gem
-        scripts/lint-doc.sh
-        scripts/lint/check_mermaid.mjs
-      }
-
-      run_with_custom_exit_code docs_lint_markdown
+    - yarn_install_script
+    - install_gitlab_gem
+    - scripts/lint-doc.sh
+    - scripts/lint/check_mermaid.mjs
 
 docs code_quality:
   extends:
@@ -102,10 +97,8 @@ docs-lint links:
     - .docs-markdown-lint-image
   stage: lint
   needs: []
-  before_script:
-    - source scripts/utils.sh
   script:
-    - run_with_custom_exit_code lychee --offline --no-progress --include-fragments doc
+    - lychee --offline --no-progress --include-fragments doc
 
 docs-lint deprecations-and-removals:
   variables:
@@ -118,13 +111,8 @@ docs-lint deprecations-and-removals:
   stage: lint
   needs: []
   script:
-    - |
-      function docs_lint_deprecations_and_removals() {
-        bundle exec rake gitlab:docs:check_deprecations
-        bundle exec rake gitlab:docs:check_windows
-      }
-
-      run_with_custom_exit_code docs_lint_deprecations_and_removals
+    - bundle exec rake gitlab:docs:check_deprecations
+    - bundle exec rake gitlab:docs:check_windows
 
 docs-lint redirects:
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine
@@ -133,7 +121,5 @@ docs-lint redirects:
     - .default-retry
     - .docs:rules:redirect-check
   needs: []
-  before_script:
-    - source scripts/utils.sh
   script:
-    - run_with_custom_exit_code ./scripts/lint-docs-redirects.rb
+    - ./scripts/lint-docs-redirects.rb

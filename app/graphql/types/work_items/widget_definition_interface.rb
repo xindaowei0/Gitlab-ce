@@ -14,12 +14,14 @@ module Types
       ORPHAN_TYPES = [
         ::Types::WorkItems::WidgetDefinitions::AssigneesType,
         ::Types::WorkItems::WidgetDefinitions::GenericType,
-        ::Types::WorkItems::WidgetDefinitions::HierarchyType
+        ::Types::WorkItems::WidgetDefinitions::HierarchyType,
+        ::Types::WorkItems::WidgetDefinitions::StatusType
       ].freeze
 
       TYPE_MAPPING = {
         ::WorkItems::Widgets::Assignees => ::Types::WorkItems::WidgetDefinitions::AssigneesType,
-        ::WorkItems::Widgets::Hierarchy => ::Types::WorkItems::WidgetDefinitions::HierarchyType
+        ::WorkItems::Widgets::Hierarchy => ::Types::WorkItems::WidgetDefinitions::HierarchyType,
+        ::WorkItems::Widgets::Status => ::Types::WorkItems::WidgetDefinitions::StatusType
       }.freeze
 
       def self.ce_orphan_types

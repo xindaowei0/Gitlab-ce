@@ -698,8 +698,6 @@
 
 .rubocop-patterns: &rubocop-patterns
   - ".{rubocop,rubocop_todo}.yml"
-  - "{,spec/}rubocop/cop/.rubocop.yml"
-  - ".rubocop/*.yml"
   - ".rubocop_todo/**/*.yml"
   - "{,ee/,jh/}rubocop/**/*"  # We might be changing custom cops
   - "{,ee/,jh/}Gemfile.lock"  # This should include gitlab-styles, rubocop itself, and any plugins we might be using
@@ -2378,7 +2376,7 @@
     - !reference [".rails:rules:ee-gitlab-duo-chat-base", rules]
     - <<: *if-merge-request
       changes: *backend-patterns
-      when: never
+      when: manual
       allow_failure: true
 
 .rails:rules:ee-gitlab-duo-chat-always:
@@ -2392,7 +2390,7 @@
     - !reference [".rails:rules:ee-gitlab-duo-chat-optional", rules]
     - <<: *if-default-branch-refs
       changes: *setup-test-env-patterns
-      when: never
+      when: manual
       allow_failure: true
 
 .rails:rules:db:check-schema:
@@ -3410,10 +3408,9 @@
 ##############################
 .ai-gateway:rules:tagging:
   rules:
-    - if: '$AIGW_TAGGING_ACCESS_TOKEN == null'
+    - if: '$AIGW_PIPELINE_TRIGGER_TOKEN == null'
       when: never
-    - if: '$CI_COMMIT_TAG && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+(-ee)?$/'
-      # Only run when a version tag is created (release is cut)
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+-ee$/'
 
 ###################
 # Benchmark rules #

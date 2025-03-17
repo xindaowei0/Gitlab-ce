@@ -640,9 +640,9 @@ module Gitlab
         # TODO: implement this method
       end
 
-      def add_branch(branch_name, user:, target:, skip_ci: false)
+      def add_branch(branch_name, user:, target:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_create_branch(branch_name, user, target, skip_ci: skip_ci)
+          gitaly_operation_client.user_create_branch(branch_name, user, target)
         end
       end
 

@@ -65,12 +65,6 @@ RSpec.describe BasePolicy do
       end
     end
 
-    context 'with the admin bot user' do
-      let(:current_user) { ::Users::Internal.admin_bot }
-
-      it { is_expected.to be_allowed(ability) }
-    end
-
     context 'with anonymous' do
       let(:current_user) { nil }
 
@@ -84,16 +78,6 @@ RSpec.describe BasePolicy do
         expect { Gitlab::Auth::CurrentUserMode.bypass_session!(current_user.id) }
           .to change { policy.allowed?(ability) }.from(false).to(true)
       end
-    end
-
-    context 'with a limited admin user', :enable_admin_mode do
-      let(:current_user) { build_stubbed(:user) }
-
-      before do
-        allow(current_user).to receive(:can_access_admin_area?).and_return(true)
-      end
-
-      it { is_expected.not_to be_allowed(ability) }
     end
   end
 

@@ -10,7 +10,7 @@ title: GitLab Duo Workflow
 - Tier: Ultimate
 - Offering: GitLab.com
 - Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 
 {{< /details >}}
 
@@ -49,7 +49,7 @@ Workflow:
 
 ## Prerequisites
 
-Before you can use Workflow, you must:
+Before you can use Duo Workflow, you must:
 
 - [Install Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
 - [Set up the GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup). Minimum version 5.16.0.
@@ -63,7 +63,7 @@ Before you can use Workflow, you must:
   - The repository you want to work with should be small or medium-sized.
     Workflow can be slow or fail for large repositories.
 
-To isolate GitLab Duo Workflow in a Docker container, you must complete the [Docker setup](docker_set_up.md). This is not the preferred method to run Workflow.
+To isolate GitLab Duo Workflow in a Docker container, you must complete the [Docker setup](docker_set_up.md). This is not the preferred method to run Duo Workflow.
 
 ## Use Workflow in VS Code
 
@@ -76,8 +76,8 @@ To use Workflow in VS Code:
    - On macOS: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
    - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>P</kbd>.
 1. Type `GitLab Duo Workflow` and select **GitLab: Show Duo Workflow**.
-1. In the text box, specify a code task in detail.
-   - For assistance writing your prompt, see [use case examples](use_cases.md) and [best practices](best_practices.md).
+1. To create a workflow, select **New workflow**.
+1. For **Task description**, specify a junior-level code task in detail.
    - Workflow is aware of all files available to Git in the project branch.
    - You can also give Workflow [additional context](#the-context-workflow-is-aware-of).
    - Workflow cannot access external sources or the web.

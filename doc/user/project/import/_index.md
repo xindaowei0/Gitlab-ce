@@ -201,8 +201,6 @@ To maintain a connection with a user on a source instance, placeholder users hav
 - A source user's name (`source_name`) to help with reassignment of contributions.
 - A source user's username (`source_username`) to facilitate group owners during the reassignment of the contribution.
 - An import type (`import_type`) to distinguish which importer created the placeholder.
-- A timestamp of when the source user was created (`created_at`) in local time for migration tracking
-  ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/507297) in GitLab 17.10).
 
 To preserve historical context, the placeholder user name and username are derived from the source user name and username:
 
@@ -364,7 +362,7 @@ Before a user accepts the reassignment, you can [cancel the request](#cancel-rea
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455901) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_reassignment_csv`. [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/478022).
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455901) in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_reassignment_csv`. [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/478022).
 
 {{< /history >}}
 
@@ -395,10 +393,6 @@ after you've uploaded the completed CSV file.
 **Source user name** and **Source username** identify the source user
 and are not used after you've uploaded the CSV file.
 
-You do not have to update every row of the CSV file.
-Only rows with **GitLab username** or **GitLab public email** are processed.
-All other rows are skipped.
-
 To request reassignment of contributions and memberships by using a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
@@ -406,24 +400,13 @@ To request reassignment of contributions and memberships by using a CSV file:
 1. Select the **Placeholders** tab.
 1. Select **Reassign with CSV**.
 1. Download the prefilled CSV template.
-1. In **GitLab username** or **GitLab public email**, enter the username or public email address
+1. In **GitLab username** or **GitLab public email**, enter the username or email address
    of the GitLab user on the destination instance.
-   Instance administrators can reassign users with any confirmed email address.
+   You can use only public email addresses for reassignment.
 1. Upload the completed CSV file.
 1. Select **Reassign**.
 
-You can assign only contributions from a single placeholder user
-to each active non-bot user on the destination instance.
-Users receive an email to review and [accept any contributions](#accept-contribution-reassignment) you've reassigned to them.
-You can [cancel the reassignment request](#cancel-reassignment-request) before the user reviews it.
-
-After you reassign contributions, GitLab sends you an email with the number of:
-
-- Successfully processed rows
-- Unsuccessfully processed rows
-- Skipped rows
-
-If any rows have not been successfully processed, the email has a CSV file with more detailed results.
+Users receive an email to review and accept any contributions reassigned to them.
 
 #### Keep as placeholder
 

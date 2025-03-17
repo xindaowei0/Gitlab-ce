@@ -1,5 +1,5 @@
-<!-- eslint-disable @gitlab/require-i18n-strings -->
 <script>
+import { __ } from '~/locale';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import PipelineInputsTable from './pipeline_inputs_table.vue';
 
@@ -9,61 +9,49 @@ export default {
     CrudComponent,
     PipelineInputsTable,
   },
-  emits: ['update-inputs'],
   data() {
     return {
       inputs: [
         {
-          name: 'environment',
-          description: 'Target **deployment** environment',
-          type: 'STRING',
-          required: true,
-          regex: '^(production|staging|development)$',
-          default: 'development',
-          options: ['production', 'staging', 'development'],
+          name: 'username',
+          description: __('This is a username.'),
+          type: 'string',
+          value: 'test',
         },
         {
-          name: 'api_version',
-          description: 'API version format (e.g. v1, v2.1)',
-          type: 'STRING',
-          required: true,
-          regex: '^v\\d+(\\.\\d+)?$',
-          default: 'v1',
-          options: null,
-        },
-        {
-          name: 'debug_mode',
+          name: 'priority',
           description: '',
-          type: 'BOOLEAN',
-          required: false,
-          regex: null,
-          default: false,
-          options: null,
+          type: 'string',
+          options: ['1', '2', '3'],
+          value: '2',
         },
         {
-          name: 'replicas',
-          description: 'Number of replicas to deploy',
-          type: 'NUMBER',
+          name: 'thisOrThat',
+          description: __('testing a boolean'),
+          type: 'boolean',
+          value: 'false',
           required: true,
-          regex: '^[1-9][0-9]*$',
-          default: 1,
-          options: null,
+        },
+        {
+          name: 'lalala',
+          description: __('This is something else.'),
+          type: 'number',
+          value: 0,
+        },
+        {
+          name: 'userID',
+          description: __('This is an ID.'),
+          type: 'array',
+          value: [{ hello: '2' }, '4', '6'],
         },
       ],
     };
   },
   methods: {
-    handleInputsUpdated(updatedInput) {
+    handleInputUpdated(updatedInput) {
       this.inputs = this.inputs.map((input) =>
         input.name === updatedInput.name ? updatedInput : input,
       );
-
-      const nameValuePairs = this.inputs.map((input) => ({
-        name: input.name,
-        value: input.default,
-      }));
-
-      this.$emit('update-inputs', nameValuePairs);
     },
   },
 };
@@ -76,6 +64,6 @@ export default {
     :title="s__('Pipelines|Inputs')"
     icon="code"
   >
-    <pipeline-inputs-table :inputs="inputs" @update="handleInputsUpdated" />
+    <pipeline-inputs-table :inputs="inputs" @update="handleInputUpdated" />
   </crud-component>
 </template>
