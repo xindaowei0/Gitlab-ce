@@ -545,15 +545,16 @@ function log_disk_usage() {
 function run_with_custom_exit_code() {
   set +e # temporarily disable exit on error to prevent premature exit
 
-  # runs command passed in as argument, save standard error and standard output
-  output=$(set -e; "$@" 2>&1)
-  initial_exit_code=$?
-
-  echo "initial_exit_code: $initial_exit_code"
-
   local trace_file="stdout_stderr_log.out"
-
-  echo "$output" | tee "$trace_file"
+  
+  # Run the command and tee output to both the terminal and the file
+  "$@" 2>&1 | tee "$trace_file"
+  
+  # Capture the exit code from the command (not from tee)
+  # ${PIPESTATUS[0]} refers to the exit code of the first command in the pipe
+  initial_exit_code=${PIPESTATUS[0]}
+  
+  echo "initial_exit_code: $initial_exit_code"
 
   find_custom_exit_code "$initial_exit_code" "$trace_file"
   new_exit_code=$?
