@@ -1,7 +1,7 @@
 @import 'mixins_and_variables_and_functions';
 
 .description {
-  li {
+  li:not(.gl-new-dropdown-item) {
     position: relative;
     margin-inline-start: 2.25rem;
 
