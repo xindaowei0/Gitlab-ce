@@ -68,6 +68,7 @@ describe('PipelinesDashboardClickhouse', () => {
       expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(1);
       expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
         fullPath: projectPath,
+        source: null,
         fromTime: new Date('2022-02-08'),
         toTime: new Date('2022-02-15'),
       });
@@ -81,6 +82,7 @@ describe('PipelinesDashboardClickhouse', () => {
       expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(2);
       expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
         fullPath: projectPath,
+        source: null,
         fromTime: new Date('2021-11-17'),
         toTime: new Date('2022-02-15'),
       });
