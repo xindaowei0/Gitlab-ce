@@ -50329,9 +50329,6 @@ msgstr ""
 msgid "Runners|Jobs"
 msgstr ""
 
-msgid "Runners|Jobs in projects you have access to."
-msgstr ""
-
 msgid "Runners|Last contact"
 msgstr ""
 
@@ -50750,6 +50747,9 @@ msgstr ""
 msgid "Runners|Show runner installation and registration instructions"
 msgstr ""
 
+msgid "Runners|Shows only jobs in projects you have access to."
+msgstr ""
+
 msgid "Runners|Something went wrong while deleting. Please refresh the page to try again."
 msgstr ""
 
@@ -51036,6 +51036,12 @@ msgid "Runner|Export runner usage"
 msgstr ""
 
 msgid "Runner|Export runner usage for selected dates"
+msgstr ""
+
+msgid "Runner|Jobs"
+msgstr ""
+
+msgid "Runner|Runner"
 msgstr ""
 
 msgid "Runner|Runner actions"

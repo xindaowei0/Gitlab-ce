@@ -1,7 +1,7 @@
 - add_page_specific_style 'page_bundles/ci_status'
 - add_page_specific_style 'page_bundles/runner_details'
 
-- runner_name = runner_short_name(@runner)
+- runner_name = runner_short_title(@runner)
 - breadcrumb_title runner_name
 - page_title runner_name
 - add_to_breadcrumbs _('Runners'), admin_runners_path

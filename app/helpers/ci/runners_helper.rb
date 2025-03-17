@@ -46,6 +46,10 @@ module Ci
       "##{runner.id} (#{runner.short_sha})"
     end
 
+    def runner_short_title(runner)
+      "#{s_('Runner|Runner')} ##{runner.id} (#{runner.short_sha})"
+    end
+
     def runner_link(runner)
       display_name = truncate(runner.display_name, length: 15)
       id = "\##{runner.id}"

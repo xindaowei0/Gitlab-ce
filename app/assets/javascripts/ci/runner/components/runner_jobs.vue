@@ -1,6 +1,7 @@
 <script>
 import { GlSkeletonLoader } from '@gitlab/ui';
 import { createAlert } from '~/alert';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import runnerJobsQuery from '../graphql/show/runner_jobs.query.graphql';
 import { I18N_FETCH_ERROR, I18N_NO_JOBS_FOUND, RUNNER_DETAILS_JOBS_PAGE_SIZE } from '../constants';
 import { captureException } from '../sentry_utils';
@@ -16,6 +17,7 @@ export default {
     RunnerJobsTable,
     RunnerPagination,
     RunnerJobsEmptyState,
+    CrudComponent,
   },
 
   props: {
@@ -73,13 +75,24 @@ export default {
 </script>
 
 <template>
-  <div class="gl-pt-3">
+  <div>
     <div v-if="loading" class="gl-py-5">
       <gl-skeleton-loader />
     </div>
-    <runner-jobs-table v-else-if="jobs.items.length" :jobs="jobs.items" />
-    <runner-jobs-empty-state v-else />
+    <crud-component v-else :title="s__('Runner|Jobs')" :count="jobs.items.length">
+      <runner-jobs-table :jobs="jobs.items" />
 
-    <runner-pagination :disabled="loading" :page-info="jobs.pageInfo" @input="onPaginationInput" />
+      <template v-if="jobs.items.length === 0" #empty>
+        <runner-jobs-empty-state />
+      </template>
+
+      <template #pagination>
+        <runner-pagination
+          :disabled="loading"
+          :page-info="jobs.pageInfo"
+          @input="onPaginationInput"
+        />
+      </template>
+    </crud-component>
   </div>
 </template>

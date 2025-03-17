@@ -1,4 +1,4 @@
-import { formatNumber } from '~/locale';
+import { s__, formatNumber } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { RUNNER_JOB_COUNT_LIMIT } from './constants';
 
@@ -91,4 +91,14 @@ export const parseInterval = (interval) => {
  */
 export const formatRunnerName = ({ id, shortSha }) => {
   return `#${getIdFromGraphQLId(id)} (${shortSha})`;
+};
+
+/**
+ * Creates formatted runner name
+ *
+ * @param {Object} runner - Runner object
+ * @returns Formatted name
+ */
+export const formatRunnerTitle = ({ id, shortSha }) => {
+  return `${s__('Runner|Runner')} #${getIdFromGraphQLId(id)} (${shortSha})`;
 };

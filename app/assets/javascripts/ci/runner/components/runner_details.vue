@@ -88,7 +88,7 @@ export default {
 
 <template>
   <div>
-    <div class="gl-pt-4">
+    <div class="md:gl-columns-2">
       <dl class="runner-details-grid-template gl-mb-0 gl-grid">
         <runner-detail :label="s__('Runners|Description')" :value="runner.description" />
         <runner-detail

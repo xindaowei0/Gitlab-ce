@@ -2,7 +2,7 @@
 import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import { I18N_LOCKED_RUNNER_DESCRIPTION } from '../constants';
-import { formatRunnerName } from '../utils';
+import { formatRunnerTitle } from '../utils';
 import RunnerCreatedAt from './runner_created_at.vue';
 import RunnerTypeBadge from './runner_type_badge.vue';
 import RunnerStatusBadge from './runner_status_badge.vue';
@@ -28,7 +28,7 @@ export default {
   },
   computed: {
     name() {
-      return formatRunnerName(this.runner);
+      return formatRunnerTitle(this.runner);
     },
   },
   I18N_LOCKED_RUNNER_DESCRIPTION,
@@ -37,6 +37,7 @@ export default {
 <template>
   <page-heading :heading="name" inline-actions>
     <template #description>
+      <slot name="info"></slot>
       <div class="gl-flex gl-flex-wrap gl-items-start gl-gap-3">
         <runner-status-badge :contacted-at="runner.contactedAt" :status="runner.status" />
         <runner-type-badge :type="runner.runnerType" />
