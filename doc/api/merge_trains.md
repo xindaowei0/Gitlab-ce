@@ -240,7 +240,8 @@ Supported attributes:
 | `merge_request_iid`      | integer        | Yes      | The internal ID of the merge request. |
 | `sha`                    | string         | No       | If present, the SHA must match the `HEAD` of the source branch, otherwise the merge fails. |
 | `squash`                 | boolean        | No       | If true, the commits are squashed into a single commit on merge. |
-| `when_pipeline_succeeds` | boolean        | No       | If true, the merge request is added to the merge train when the pipeline succeeds. When false or unspecified, the merge request is added directly to the merge train. |
+| `when_pipeline_succeeds` | boolean        | No       | Deprecated in favour of auto_merge parameter. |
+| `auto_merge`             | boolean        | No       | If true, the merge request is added to the merge train when the checks pass. When false or unspecified, the merge request is added directly to the merge train. |
 
 Example request:
 
