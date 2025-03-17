@@ -399,6 +399,8 @@ module Ci
             PipelineNotificationWorker
               .perform_async(pipeline.id, 'ref_status' => ref_status&.to_s)
           end
+
+          Security::PipelineAnalyzersStatusUpdateWorker.perform_async(pipeline.id)
         end
       end
 
