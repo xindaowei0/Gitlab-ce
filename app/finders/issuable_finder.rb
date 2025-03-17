@@ -129,7 +129,9 @@ class IssuableFinder
     # https://www.postgresql.org/docs/current/static/queries-with.html
     items = by_search(items)
 
-    sort(items)
+    items = sort(items)
+
+    exclude_hidden_items(items)
   end
 
   def filter_items(items)
@@ -164,6 +166,16 @@ class IssuableFinder
     items = by_negated_release(items)
     items = by_negated_my_reaction_emoji(items)
     by_negated_iids(items)
+  end
+
+  def exclude_hidden_items(items)
+    return items if params.user_can_see_all_issuables?
+
+    cte = Gitlab::SQL::CTE.new(klass.table_name, items)
+
+    # Only admins and auditors can see hidden issuables, for other users we filter out hidden issuables
+    klass.with(cte.to_arel).from(klass.table_name) # rubocop: disable CodeReuse/ActiveRecord -- only used for the finder
+      .without_hidden
   end
 
   def row_count
@@ -253,10 +265,7 @@ class IssuableFinder
   end
 
   def init_collection
-    return klass.all if params.user_can_see_all_issuables?
-
-    # Only admins and auditors can see hidden issuables, for other users we filter out hidden issuables
-    klass.without_hidden
+    klass.all
   end
 
   def default_or_simple_sort?
