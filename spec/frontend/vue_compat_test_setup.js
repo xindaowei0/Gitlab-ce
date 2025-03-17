@@ -122,9 +122,7 @@ if (global.document) {
     MountingPortal: {
       template: '<h1>MOUNTING-PORTAL</h1>',
     },
-    Wormhole: {
-      hasTarget: jest.fn(),
-    },
+    Wormhole: {},
   }));
 
   VTU.config.global.renderStubDefaultSlot = true;
