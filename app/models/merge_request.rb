@@ -26,6 +26,8 @@ class MergeRequest < ApplicationRecord
   include Todoable
   include Spammable
 
+  ignore_columns :latest_merge_request_diff_id_convert_to_bigint, remove_with: '18.1', remove_after: '2025-04-17'
+
   extend ::Gitlab::Utils::Override
 
   sha_attribute :squash_commit_sha
