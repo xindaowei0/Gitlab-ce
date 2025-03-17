@@ -31,6 +31,56 @@ class WorkItem < Issue
     includes(:author, :work_item_type, project: :project_feature)
   }
 
+  scope :order_due_date_asc, -> do
+    coalesced_arel = Arel.sql('COALESCE(work_item_dates_sources.due_date, issues.due_date)')
+    attribute_name = 'coalesced_due_date'
+
+    order = ::Gitlab::Pagination::Keyset::Order.build(
+      [
+        ::Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: attribute_name,
+          column_expression: coalesced_arel,
+          order_expression: coalesced_arel.asc.nulls_last,
+          reversed_order_expression: coalesced_arel.desc.nulls_first,
+          order_direction: :asc,
+          add_to_projections: true,
+          nullable: :nulls_last
+        ),
+        ::Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'id',
+          order_expression: arel_table['id'].desc
+        )
+      ]
+    )
+
+    order.apply_cursor_conditions(left_joins(:dates_source)).reorder(order)
+  end
+
+  scope :order_due_date_desc, -> do
+    coalesced_arel = Arel.sql('COALESCE(work_item_dates_sources.due_date, issues.due_date)')
+    attribute_name = 'coalesced_due_date'
+
+    order = ::Gitlab::Pagination::Keyset::Order.build(
+      [
+        ::Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: attribute_name,
+          column_expression: coalesced_arel,
+          order_expression: coalesced_arel.desc.nulls_last,
+          reversed_order_expression: coalesced_arel.asc.nulls_first,
+          order_direction: :desc,
+          add_to_projections: true,
+          nullable: :nulls_last
+        ),
+        ::Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'id',
+          order_expression: arel_table['id'].desc
+        )
+      ]
+    )
+
+    order.apply_cursor_conditions(left_joins(:dates_source)).reorder(order)
+  end
+
   scope :within_timeframe, ->(start_date, due_date) do
     date_filtered_issue_ids = ::WorkItems::DatesSource
                                 .select('issue_id')

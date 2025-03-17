@@ -163,8 +163,8 @@ class Issue < ApplicationRecord
 
   scope :not_authored_by, ->(user) { where.not(author_id: user) }
 
-  scope :order_due_date_asc, -> { reorder(arel_table[:due_date].asc.nulls_last) }
-  scope :order_due_date_desc, -> { reorder(arel_table[:due_date].desc.nulls_last) }
+  scope :order_due_date_asc, -> { reorder(arel_table[:due_date].asc.nulls_last).with_order_id_desc }
+  scope :order_due_date_desc, -> { reorder(arel_table[:due_date].desc.nulls_last).with_order_id_desc }
   scope :order_closest_future_date, -> { reorder(Arel.sql("CASE WHEN issues.due_date >= CURRENT_DATE THEN 0 ELSE 1 END ASC, ABS(CURRENT_DATE - issues.due_date) ASC")) }
   scope :order_created_at_desc, -> { reorder(created_at: :desc) }
   scope :order_severity_asc, -> do
@@ -436,9 +436,9 @@ class Issue < ApplicationRecord
       {
         'closest_future_date' => -> { order_closest_future_date },
         'closest_future_date_asc' => -> { order_closest_future_date },
-        'due_date' => -> { order_due_date_asc.with_order_id_desc },
-        'due_date_asc' => -> { order_due_date_asc.with_order_id_desc },
-        'due_date_desc' => -> { order_due_date_desc.with_order_id_desc },
+        'due_date' => -> { order_due_date_asc },
+        'due_date_asc' => -> { order_due_date_asc },
+        'due_date_desc' => -> { order_due_date_desc },
         'relative_position' => -> { order_by_relative_position },
         'relative_position_asc' => -> { order_by_relative_position }
       }
@@ -448,8 +448,8 @@ class Issue < ApplicationRecord
   def self.sort_by_attribute(method, excluded_labels: [])
     case method.to_s
     when 'closest_future_date', 'closest_future_date_asc' then order_closest_future_date
-    when 'due_date', 'due_date_asc'                       then order_due_date_asc.with_order_id_desc
-    when 'due_date_desc'                                  then order_due_date_desc.with_order_id_desc
+    when 'due_date', 'due_date_asc'                       then order_due_date_asc
+    when 'due_date_desc'                                  then order_due_date_desc
     when 'relative_position', 'relative_position_asc'     then order_by_relative_position
     when 'severity_asc'                                   then order_severity_asc
     when 'severity_desc'                                  then order_severity_desc
