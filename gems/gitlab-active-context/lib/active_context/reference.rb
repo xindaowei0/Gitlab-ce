@@ -78,5 +78,9 @@ module ActiveContext
     def partition_number
       collection.partition_for(routing)
     end
+
+    def partition
+      "#{partition_name}#{ActiveContext.adapter.separator}#{partition_number}"
+    end
   end
 end
