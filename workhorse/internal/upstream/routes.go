@@ -15,6 +15,7 @@ import (
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/artifacts"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/builds"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/channel"
+	chatpkg "gitlab.com/gitlab-org/gitlab/workhorse/internal/chat"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/dependencyproxy"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/git"
@@ -268,6 +269,7 @@ func configureRoutes(u *upstream) {
 	healthUpstream := static.ErrorPagesUnless(u.DevelopmentMode, staticpages.ErrorFormatText, proxy)
 
 	gob := gobpkg.NewProxy(api, u.Version, u.ProxyHeadersTimeout, u.Config)
+	chat := chatpkg.NewProxy(api, u.Version, u.ProxyHeadersTimeout, u.Config)
 
 	u.Routes = []routeEntry{
 		// Git Clone
@@ -447,6 +449,12 @@ func configureRoutes(u *upstream) {
 			newRoute(apiPattern+`v4/users\z`, "api_users", railsBackend), tempfileMultipartProxy),
 		u.route("PUT",
 			newRoute(apiPattern+`v4/users/[0-9]+\z`, "api_users", railsBackend), tempfileMultipartProxy),
+
+		// Duo Chat
+		u.route("POST",
+			newRoute(apiPattern+`v4/chat/completions`, "api_chat_duo", railsBackend),
+			chat.Handler(),
+		),
 
 		// GitLab Observability Backend (GOB). Write paths are versioned with v1 to align with
 		// OpenTelemetry compatibility, where SDKs POST to /v1/traces, /v1/logs and /v1/metrics.

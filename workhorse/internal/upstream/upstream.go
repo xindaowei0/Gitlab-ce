@@ -34,7 +34,7 @@ import (
 
 var (
 	// DefaultBackend is the default URL for the backend.
-	DefaultBackend         = helper.URLMustParse("http://localhost:8080")
+	DefaultBackend         = helper.URLMustParse("http://127.0.0.1:3123")
 	requestHeaderBlacklist = []string{
 		upload.RewrittenFieldsHeader,
 	}
