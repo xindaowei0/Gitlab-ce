@@ -334,11 +334,11 @@
   }
 
   .idiff.addition {
-    background-color: var(--ide-diff-insert, $line-added-dark);
+    background-color: var(--ide-diff-insert, $diff-constant-addition-highlight-background-color);
   }
 
   .idiff.deletion {
-    background-color: var(--ide-diff-remove, $line-removed-dark);
+    background-color: var(--ide-diff-remove, $diff-constant-deletion-highlight-background-color);
   }
 
   ~ .popover {

@@ -165,7 +165,7 @@ $white-gc-bg: #eaf2f5;
     .diff-line-num {
       &.old,
       &.old-nomappinginraw {
-        background-color: $line-number-old;
+        background-color: $diff-constant-deletion-base-background-color;
 
         a {
           color: scale-color($gl-color-neutral-300, $red: -30%, $green: -30%, $blue: -30%);
@@ -174,7 +174,7 @@ $white-gc-bg: #eaf2f5;
 
       &.new,
       &.new-nomappinginraw {
-        background-color: $line-number-new;
+        background-color: $diff-constant-addition-base-background-color;
 
         a {
           color: scale-color($gl-color-neutral-200, $red: -30%, $green: -30%, $blue: -30%);
@@ -213,27 +213,27 @@ $white-gc-bg: #eaf2f5;
     .line_content {
       &.old,
       &.old-nomappinginraw {
-        background-color: $line-removed;
+        background-color: $diff-constant-deletion-base-background-color;
 
         &::before {
-          color: scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%);
+          color: $diff-constant-deletion-base-text-color;
         }
 
         span.idiff {
-          background-color: $line-removed-dark;
+          background-color: $diff-constant-deletion-highlight-background-color;
         }
       }
 
       &.new,
       &.new-nomappinginraw {
-        background-color: $line-added;
+        background-color: $diff-constant-addition-base-background-color;
 
         &::before {
-          color: scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%);
+          color: $diff-constant-addition-base-text-color;
         }
 
         span.idiff {
-          background-color: $line-added-dark;
+          background-color: $diff-constant-addition-highlight-background-color;
         }
       }
 
@@ -255,12 +255,12 @@ $white-gc-bg: #eaf2f5;
     .line-inline-findings {
       &.old,
       &.old-nomappinginraw {
-        background-color: $line-removed;
+        background-color: $diff-constant-deletion-base-background-color;
       }
 
       &.new,
       &.new-nomappinginraw {
-        background-color: $line-added;
+        background-color: $diff-constant-addition-base-background-color;
       }
 
       &.hll {

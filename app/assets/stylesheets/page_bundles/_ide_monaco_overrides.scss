@@ -80,11 +80,11 @@
     }
 
     .char-insert {
-      background-color: $line-added-dark-transparent;
+      background-color: $diff-alpha-addition-highlight-background-color;
     }
 
     .char-delete {
-      background-color: $line-removed-dark-transparent;
+      background-color: $diff-alpha-deletion-highlight-background-color;
     }
 
     .line-numbers {
@@ -93,11 +93,11 @@
 
     .view-overlays {
       .line-insert {
-        background-color: $line-added-transparent;
+        background-color: $diff-alpha-addition-base-background-color;
       }
 
       .line-delete {
-        background-color: $line-removed-transparent;
+        background-color: $diff-alpha-deletion-base-background-color;
       }
     }
 
@@ -106,11 +106,11 @@
       border-right: 1px solid $gray-100;
 
       .line-insert {
-        border-right: 1px solid $line-added-dark;
+        border-right: 1px solid $diff-constant-addition-highlight-background-color;
       }
 
       .line-delete {
-        border-right: 1px solid $line-removed-dark;
+        border-right: 1px solid $diff-constant-deletion-highlight-background-color;
       }
     }
   }

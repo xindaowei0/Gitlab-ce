@@ -115,11 +115,11 @@
 }
 
 .rd-line-number:where([data-change=removed]) {
-  background-color: var(--rd-line-number-removed-background-color, $line-number-old);
+  background-color: var(--rd-line-number-removed-background-color, $diff-constant-deletion-base-background-color);
 }
 
 .rd-line-number:where([data-change=added]) {
-  background-color: var(--rd-line-number-added-background-color, $line-number-new);
+  background-color: var(--rd-line-number-added-background-color, $diff-constant-addition-base-background-color);
 }
 
 .rd-line-number-border-right,
@@ -163,20 +163,20 @@
 }
 
 .rd-line-content:where([data-change=removed]) {
-  background-color: var(--rd-line-content-removed-background-color, $line-removed);
+  background-color: var(--rd-line-content-removed-background-color, $diff-constant-deletion-base-background-color);
 
   &::before {
     content: "-";
-    color: var(--rd-line-content-removed-pseudo-color, scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%));
+    color: var(--rd-line-content-removed-pseudo-color, $diff-constant-deletion-base-text-color);
   }
 }
 
 .rd-line-content:where([data-change=added]) {
-  background-color: var(--rd-line-content-added-background-color, $line-added);
+  background-color: var(--rd-line-content-added-background-color, $diff-constant-addition-base-background-color);
 
   &::before {
     content: "+";
-    color: var(--rd-line-content-added-pseudo-color, scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%));
+    color: var(--rd-line-content-added-pseudo-color, $diff-constant-addition-base-text-color);
   }
 }
 

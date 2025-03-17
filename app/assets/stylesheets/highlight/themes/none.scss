@@ -105,13 +105,13 @@ $none-code-mark: #d3e3f4;
     .diff-line-num {
       &.old {
         a {
-          color: scale-color($line-number-old, $red: -30%, $green: -30%, $blue: -30%);
+          color: $diff-constant-deletion-base-text-color;
         }
       }
 
       &.new {
         a {
-          color: scale-color($line-number-new, $red: -30%, $green: -30%, $blue: -30%);
+          color: $diff-constant-addition-base-text-color;
         }
       }
 

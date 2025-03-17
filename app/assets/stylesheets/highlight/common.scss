@@ -11,8 +11,8 @@
 }
 
 @mixin dark-diff-match-line {
-  color: $dark-diff-match-bg;
-  background: $dark-diff-match-color;
+  color: $gl-color-alpha-light-36;
+  background: $gl-color-alpha-light-8;
 }
 
 @mixin diff-expansion($background, $color, $hover-background, $hover-color) {
@@ -28,7 +28,7 @@
 
 @mixin dark-diff-expansion-line {
   &.expansion .diff-td {
-    background-color: $dark-diff-match-color;
+    background-color: $gl-color-alpha-light-8;
   }
 }
 

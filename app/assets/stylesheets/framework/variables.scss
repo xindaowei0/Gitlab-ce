@@ -179,12 +179,15 @@ $gl-btn-active-background: rgba(0, 0, 0, 0.16);
 /*
  * Commit Diff Colors
  */
-$added: #63c363;
-$deleted: #f77;
-$line-added: #ecfdf0;
-$line-added-dark: #c7f0d2 !default;
-$line-removed: #fbe9eb;
-$line-removed-dark: #fac5cd !default;
+// Addition
+$diff-constant-addition-base-text-color: $gl-color-green-500;
+$diff-constant-addition-base-background-color: $gl-color-green-50;
+$diff-constant-addition-highlight-background-color: $gl-color-green-100;
+
+// Deletion
+$diff-constant-deletion-base-text-color: $gl-color-red-500;
+$diff-constant-deletion-base-background-color: $gl-color-red-50;
+$diff-constant-deletion-highlight-background-color: $gl-color-red-100;
 
 /*
  * The transparent colors are used in Monaco editor. Using full opacity colors
@@ -193,20 +196,16 @@ $line-removed-dark: #fac5cd !default;
  * When the transparent colors get layered on white background, they create their
  * full opacity counterparts:
  *
- *  - white + $line-added-transparent = $line-added
- *  - white + $line-added-transparent + $line-added-dark-transparent = $line-added-dark
+ *  - white + $diff-alpha-addition-base-background-color = $diff-constant-addition-base-background-color
+ *  - white + $diff-alpha-addition-base-background-color + $diff-alpha-addition-highlight-background-color = $diff-constant-addition-highlight-background-color
  *
  * More details: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/41553
  */
-$line-added-transparent: rgba(160, 245, 180, 0.2);
-$line-added-dark-transparent: rgba(51, 188, 90, 0.2);
-$line-removed-transparent: rgba(235, 145, 155, 0.2);
-$line-removed-dark-transparent: rgba(246, 53, 85, 0.2);
-$line-number-old: #f9d7dc;
-$line-number-new: #ddfbe6;
-$line-target-blue: $blue-50;
-$dark-diff-match-bg: rgba($white, 0.3);
-$dark-diff-match-color: rgba($white, 0.1);
+$diff-alpha-addition-base-background-color: rgba(160, 245, 180, 0.2);
+$diff-alpha-addition-highlight-background-color: rgba(51, 188, 90, 0.2);
+$diff-alpha-deletion-base-background-color: rgba(235, 145, 155, 0.2);
+$diff-alpha-deletion-highlight-background-color: rgba(246, 53, 85, 0.2);
+
 $diff-jagged-border-gradient-color: $gray-200;
 $diff-jagged-bg-color: var(--gl-background-color-subtle);
 

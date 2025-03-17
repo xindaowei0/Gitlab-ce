@@ -97,13 +97,13 @@ $highlighted-gc-bg: #eaf2f5;
   border-right: 1px solid $gray-50;
 
   &.old {
-    background-color: $line-number-old;
-    border-right-color: $line-removed-dark;
+    background-color: $diff-constant-deletion-base-background-color;
+    border-right-color: $diff-constant-deletion-highlight-background-color;
   }
 
   &.new {
-    background-color: $line-number-new;
-    border-right-color: $line-added-dark;
+    background-color: $diff-constant-addition-base-background-color;
+    border-right-color: $diff-constant-addition-highlight-background-color;
   }
 }
 
@@ -112,20 +112,20 @@ $highlighted-gc-bg: #eaf2f5;
   padding-right: 0.5em;
 
   &.old {
-    background-color: $line-removed;
+    background-color: $diff-constant-deletion-base-background-color;
 
     > .line > span.idiff,
     > .line > span > span.idiff {
-      background-color: $line-removed-dark;
+      background-color: $diff-constant-deletion-highlight-background-color;
     }
   }
 
   &.new {
-    background-color: $line-added;
+    background-color: $diff-constant-addition-base-background-color;
 
     > .line > span.idiff,
     > .line > span > span.idiff {
-      background-color: $line-added-dark;
+      background-color: $diff-constant-addition-highlight-background-color;
     }
   }
 
