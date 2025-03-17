@@ -46097,9 +46097,6 @@ msgstr ""
 msgid "ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets."
 msgstr ""
 
-msgid "ProjectSettings|Amazon Q"
-msgstr ""
-
 msgid "ProjectSettings|Analytics"
 msgstr ""
 
@@ -46187,7 +46184,13 @@ msgstr ""
 msgid "ProjectSettings|Enable \"Delete source branch\" option by default"
 msgstr ""
 
+msgid "ProjectSettings|Enable Amazon Q"
+msgstr ""
+
 msgid "ProjectSettings|Enable email notifications"
+msgstr ""
+
+msgid "ProjectSettings|Enable for this project"
 msgstr ""
 
 msgid "ProjectSettings|Enable merge trains"
@@ -54443,6 +54446,9 @@ msgid "Select a comment template"
 msgstr ""
 
 msgid "Select a country or region"
+msgstr ""
+
+msgid "Select a day"
 msgstr ""
 
 msgid "Select a file from the left sidebar to begin editing. Afterwards, you'll be able to commit your changes."
