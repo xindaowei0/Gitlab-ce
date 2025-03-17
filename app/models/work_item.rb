@@ -175,6 +175,16 @@ class WorkItem < Issue
     end
   end
 
+  def respond_to_missing?(method_name, ...)
+    method_name.ends_with?('_widget') || super
+  end
+
+  def method_missing(method_name, ...)
+    return super unless method_name.ends_with?('_widget')
+
+    get_widget(method_name.to_s.chomp('_widget').to_sym)
+  end
+
   # Returns widget object if available
   # type parameter can be a symbol, for example, `:description`.
   def get_widget(type)

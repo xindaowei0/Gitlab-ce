@@ -28,7 +28,7 @@ module Types
         ::WorkItems::Widgets::AwardEmoji => ::Types::WorkItems::Widgets::AwardEmojiType,
         ::WorkItems::Widgets::LinkedItems => ::Types::WorkItems::Widgets::LinkedItemsType,
         ::WorkItems::Widgets::Participants => ::Types::WorkItems::Widgets::ParticipantsType,
-        ::WorkItems::Widgets::TimeTracking => ::Types::WorkItems::Widgets::TimeTracking::TimeTrackingType,
+        ::WorkItems::Widgets::TimeTracking => ::Types::WorkItems::Widgets::TimeTrackingType,
         ::WorkItems::Widgets::Designs => ::Types::WorkItems::Widgets::DesignsType,
         ::WorkItems::Widgets::Development => ::Types::WorkItems::Widgets::DevelopmentType,
         ::WorkItems::Widgets::CrmContacts => ::Types::WorkItems::Widgets::CrmContactsType,

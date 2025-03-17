@@ -57,6 +57,18 @@ module Types
         description: 'Boolean option specifying whether the reference should be returned in full.'
     end
 
+    field :work_item_type, Types::WorkItems::TypeType, null: false,
+      description: 'Type assigned to the work item.'
+
+    field :archived, GraphQL::Types::Boolean, null: false,
+      description: 'Whether the work item belongs to an archived project. Always false for group level work items.',
+      experiment: { milestone: '16.5' }
+
+    field :duplicated_to_work_item_url, GraphQL::Types::String, null: true,
+      description: 'URL of the work item that the work item is marked as a duplicate of.'
+    field :moved_to_work_item_url, GraphQL::Types::String, null: true,
+      description: 'URL of the work item that the work item was moved to.'
+
     field :widgets,
       [Types::WorkItems::WidgetInterface],
       null: true,
@@ -73,17 +85,14 @@ module Types
         validates mutually_exclusive: %i[except_types only_types]
       end
 
-    field :work_item_type, Types::WorkItems::TypeType, null: false,
-      description: 'Type assigned to the work item.'
-
-    field :archived, GraphQL::Types::Boolean, null: false,
-      description: 'Whether the work item belongs to an archived project. Always false for group level work items.',
-      experiment: { milestone: '16.5' }
-
-    field :duplicated_to_work_item_url, GraphQL::Types::String, null: true,
-      description: 'URL of the work item that the work item is marked as a duplicate of.'
-    field :moved_to_work_item_url, GraphQL::Types::String, null: true,
-      description: 'URL of the work item that the work item was moved to.'
+    ::WorkItems::WidgetDefinition.widget_types.each_key do |type|
+      field "#{type}_widget",
+        ::Types::WorkItems::Widgets.const_get("#{type.camelize}Type", false),
+        null: true,
+        description: "#{type.humanize} widget of the work item."
+    rescue NameError
+      nil
+    end
 
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true

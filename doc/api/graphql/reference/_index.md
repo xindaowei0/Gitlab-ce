@@ -40085,29 +40085,59 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="workitemarchived"></a>`archived` {{< icon name="warning-solid" >}} | [`Boolean!`](#boolean) | **Introduced** in GitLab 16.5. **Status**: Experiment. Whether the work item belongs to an archived project. Always false for group level work items. |
+| <a id="workitemassigneeswidget"></a>`assigneesWidget` | [`WorkItemWidgetAssignees`](#workitemwidgetassignees) | Assignees widget of the work item. |
 | <a id="workitemauthor"></a>`author` {{< icon name="warning-solid" >}} | [`UserCore`](#usercore) | **Introduced** in GitLab 15.9. **Status**: Experiment. User that created the work item. |
+| <a id="workitemawardemojiwidget"></a>`awardEmojiWidget` | [`WorkItemWidgetAwardEmoji`](#workitemwidgetawardemoji) | Award emoji widget of the work item. |
 | <a id="workitemclosedat"></a>`closedAt` | [`Time`](#time) | Timestamp of when the work item was closed. |
+| <a id="workitemcolorwidget"></a>`colorWidget` | [`WorkItemWidgetColor`](#workitemwidgetcolor) | Color widget of the work item. |
 | <a id="workitemconfidential"></a>`confidential` | [`Boolean!`](#boolean) | Indicates the work item is confidential. |
 | <a id="workitemcreatenoteemail"></a>`createNoteEmail` | [`String`](#string) | User specific email address for the work item. |
 | <a id="workitemcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the work item was created. |
+| <a id="workitemcrmcontactswidget"></a>`crmContactsWidget` | [`WorkItemWidgetCrmContacts`](#workitemwidgetcrmcontacts) | Crm contacts widget of the work item. |
+| <a id="workitemcurrentusertodoswidget"></a>`currentUserTodosWidget` | [`WorkItemWidgetCurrentUserTodos`](#workitemwidgetcurrentusertodos) | Current user todos widget of the work item. |
+| <a id="workitemcustomfieldswidget"></a>`customFieldsWidget` | [`WorkItemWidgetCustomFields`](#workitemwidgetcustomfields) | Custom fields widget of the work item. |
 | <a id="workitemdescription"></a>`description` | [`String`](#string) | Description of the work item. |
 | <a id="workitemdescriptionhtml"></a>`descriptionHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `description`. |
+| <a id="workitemdescriptionwidget"></a>`descriptionWidget` | [`WorkItemWidgetDescription`](#workitemwidgetdescription) | Description widget of the work item. |
+| <a id="workitemdesignswidget"></a>`designsWidget` | [`WorkItemWidgetDesigns`](#workitemwidgetdesigns) | Designs widget of the work item. |
+| <a id="workitemdevelopmentwidget"></a>`developmentWidget` | [`WorkItemWidgetDevelopment`](#workitemwidgetdevelopment) | Development widget of the work item. |
 | <a id="workitemduplicatedtoworkitemurl"></a>`duplicatedToWorkItemUrl` | [`String`](#string) | URL of the work item that the work item is marked as a duplicate of. |
+| <a id="workitememailparticipantswidget"></a>`emailParticipantsWidget` | [`WorkItemWidgetEmailParticipants`](#workitemwidgetemailparticipants) | Email participants widget of the work item. |
+| <a id="workitemerrortrackingwidget"></a>`errorTrackingWidget` | [`WorkItemWidgetErrorTracking`](#workitemwidgeterrortracking) | Error tracking widget of the work item. |
+| <a id="workitemhealthstatuswidget"></a>`healthStatusWidget` | [`WorkItemWidgetHealthStatus`](#workitemwidgethealthstatus) | Health status widget of the work item. |
+| <a id="workitemhierarchywidget"></a>`hierarchyWidget` | [`WorkItemWidgetHierarchy`](#workitemwidgethierarchy) | Hierarchy widget of the work item. |
 | <a id="workitemid"></a>`id` | [`WorkItemID!`](#workitemid) | Global ID of the work item. |
 | <a id="workitemiid"></a>`iid` | [`String!`](#string) | Internal ID of the work item. |
+| <a id="workitemiterationwidget"></a>`iterationWidget` | [`WorkItemWidgetIteration`](#workitemwidgetiteration) | Iteration widget of the work item. |
+| <a id="workitemlabelswidget"></a>`labelsWidget` | [`WorkItemWidgetLabels`](#workitemwidgetlabels) | Labels widget of the work item. |
+| <a id="workitemlinkeditemswidget"></a>`linkedItemsWidget` | [`WorkItemWidgetLinkedItems`](#workitemwidgetlinkeditems) | Linked items widget of the work item. |
+| <a id="workitemlinkedresourceswidget"></a>`linkedResourcesWidget` | [`WorkItemWidgetLinkedResources`](#workitemwidgetlinkedresources) | Linked resources widget of the work item. |
 | <a id="workitemlockversion"></a>`lockVersion` | [`Int!`](#int) | Lock version of the work item. Incremented each time the work item is updated. |
+| <a id="workitemmilestonewidget"></a>`milestoneWidget` | [`WorkItemWidgetMilestone`](#workitemwidgetmilestone) | Milestone widget of the work item. |
 | <a id="workitemmovedtoworkitemurl"></a>`movedToWorkItemUrl` | [`String`](#string) | URL of the work item that the work item was moved to. |
 | <a id="workitemname"></a>`name` | [`String`](#string) | Name or title of the object. |
 | <a id="workitemnamespace"></a>`namespace` {{< icon name="warning-solid" >}} | [`Namespace`](#namespace) | **Introduced** in GitLab 15.10. **Status**: Experiment. Namespace the work item belongs to. |
+| <a id="workitemnoteswidget"></a>`notesWidget` | [`WorkItemWidgetNotes`](#workitemwidgetnotes) | Notes widget of the work item. |
+| <a id="workitemnotificationswidget"></a>`notificationsWidget` | [`WorkItemWidgetNotifications`](#workitemwidgetnotifications) | Notifications widget of the work item. |
+| <a id="workitemparticipantswidget"></a>`participantsWidget` | [`WorkItemWidgetParticipants`](#workitemwidgetparticipants) | Participants widget of the work item. |
+| <a id="workitemprogresswidget"></a>`progressWidget` | [`WorkItemWidgetProgress`](#workitemwidgetprogress) | Progress widget of the work item. |
 | <a id="workitemproject"></a>`project` {{< icon name="warning-solid" >}} | [`Project`](#project) | **Introduced** in GitLab 15.3. **Status**: Experiment. Project the work item belongs to. |
 | <a id="workitempromotedtoepicurl"></a>`promotedToEpicUrl` | [`String`](#string) | URL of the epic that the work item has been promoted to. |
+| <a id="workitemrequirementlegacywidget"></a>`requirementLegacyWidget` | [`WorkItemWidgetRequirementLegacy`](#workitemwidgetrequirementlegacy) | Requirement legacy widget of the work item. |
+| <a id="workitemstartandduedatewidget"></a>`startAndDueDateWidget` | [`WorkItemWidgetStartAndDueDate`](#workitemwidgetstartandduedate) | Start and due date widget of the work item. |
 | <a id="workitemstate"></a>`state` | [`WorkItemState!`](#workitemstate) | State of the work item. |
+| <a id="workitemstatuswidget"></a>`statusWidget` | [`WorkItemWidgetStatus`](#workitemwidgetstatus) | Status widget of the work item. |
+| <a id="workitemtestreportswidget"></a>`testReportsWidget` | [`WorkItemWidgetTestReports`](#workitemwidgettestreports) | Test reports widget of the work item. |
+| <a id="workitemtimetrackingwidget"></a>`timeTrackingWidget` | [`WorkItemWidgetTimeTracking`](#workitemwidgettimetracking) | Time tracking widget of the work item. |
 | <a id="workitemtitle"></a>`title` | [`String!`](#string) | Title of the work item. |
 | <a id="workitemtitlehtml"></a>`titleHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `title`. |
 | <a id="workitemupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the work item was last updated. |
 | <a id="workitemuserdiscussionscount"></a>`userDiscussionsCount` | [`Int!`](#int) | Number of user discussions in the work item. |
 | <a id="workitemuserpermissions"></a>`userPermissions` | [`WorkItemPermissions!`](#workitempermissions) | Permissions for the current user on the resource. |
+| <a id="workitemverificationstatuswidget"></a>`verificationStatusWidget` | [`WorkItemWidgetVerificationStatus`](#workitemwidgetverificationstatus) | Verification status widget of the work item. |
+| <a id="workitemvulnerabilitieswidget"></a>`vulnerabilitiesWidget` | [`WorkItemWidgetVulnerabilities`](#workitemwidgetvulnerabilities) | Vulnerabilities widget of the work item. |
 | <a id="workitemweburl"></a>`webUrl` | [`String`](#string) | URL of the object. |
+| <a id="workitemweightwidget"></a>`weightWidget` | [`WorkItemWidgetWeight`](#workitemwidgetweight) | Weight widget of the work item. |
 | <a id="workitemworkitemtype"></a>`workItemType` | [`WorkItemType!`](#workitemtype) | Type assigned to the work item. |
 
 #### Fields with arguments
