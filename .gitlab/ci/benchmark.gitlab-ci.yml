@@ -8,7 +8,7 @@ benchmark-markdown:
   needs:
     - setup-test-env
   script:
-    - section_start "gitaly-test-spawn" "Spawning Gitaly"; scripts/gitaly-test-spawn; section_end "gitaly-test-spawn";  # Do not use 'bundle exec' here
+    - run_with_custom_exit_code run_gitaly_section
     - bundle exec rake benchmark:banzai &> benchmark-markdown.txt
   artifacts:
     expire_in: 30 days

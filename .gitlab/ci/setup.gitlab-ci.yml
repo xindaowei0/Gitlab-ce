@@ -117,7 +117,7 @@ generate-frontend-fixtures-mapping:
   before_script:
     - !reference [.default-before_script, before_script]
     - source ./scripts/rspec_helpers.sh
-    - section_start "gitaly-test-spawn" "Spawning Gitaly"; scripts/gitaly-test-spawn; section_end "gitaly-test-spawn";  # Do not use 'bundle exec' here
+    - run_with_custom_exit_code run_gitaly_section
   script:
     - run_with_custom_exit_code generate_frontend_fixtures_mapping
   artifacts:

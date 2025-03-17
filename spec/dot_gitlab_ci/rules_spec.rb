@@ -212,7 +212,8 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
         'LICENSE',
         'Pipfile.lock',
         'storybook/.env.template',
-        'yarn-error.log'
+        'yarn-error.log',
+        "stdout_stderr_log.out"
       ] +
       Dir.glob('.bundle/**/*') +
       Dir.glob('.github/*') +

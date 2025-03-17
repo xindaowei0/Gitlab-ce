@@ -84,6 +84,12 @@ function rspec_section() {
   section_end "rspec"
 }
 
+function run_gitaly_section() {
+  section_start "gitaly-test-spawn" "Spawning Gitaly"
+  scripts/gitaly-test-spawn # Do not use 'bundle exec' here
+  section_end "gitaly-test-spawn"
+}
+
 function bundle_install_script() {
   local extra_install_args="${1}"
 
@@ -534,182 +540,46 @@ function log_disk_usage() {
       echo "********************************************************************"
 
       exit_code=111
-      alert_job_in_slack $exit_code "Auto-retried due to low free disk space."
+      scripts/pipeline/exit_code_slack_notifier.rb --exit-code "$exit_code" --reason "low free disk space"
 
       exit $exit_code
     fi
   fi
 }
 
-# all functions below are for customizing CI job exit code
 function run_with_custom_exit_code() {
   set +e # temporarily disable exit on error to prevent premature exit
 
-  # runs command passed in as argument, save standard error and standard output
+  # Run command passed in as arguments
+  # -e: Exit immediately if command returns non-zero status (fails)
+  # 2>&1: Redirect stderr to stdout to capture both in the output variable
   output=$(set -e; "$@" 2>&1)
-  initial_exit_code=$?
 
-  echo "initial_exit_code: $initial_exit_code"
+  initial_exit_code=$?
 
   local trace_file="stdout_stderr_log.out"
 
   echo "$output" | tee "$trace_file"
 
-  find_custom_exit_code "$initial_exit_code" "$trace_file"
-  new_exit_code=$?
+  echo "initial_exit_code=$initial_exit_code"
+
+  new_exit_code=$(scripts/pipeline/exit_code_parser.rb --exit-code "$initial_exit_code" --trace-file "$trace_file")
+  # parser_exit_code=$?
+
+  # # If the parser itself fails, use the initial exit code
+  # if [ $parser_exit_code -ne 0 ]; then
+  #   echo "Exit code parser failed with code $parser_exit_code, using initial_exit_code instead"
+  #   new_exit_code=$initial_exit_code
+  # fi
 
   echo "new_exit_code=$new_exit_code"
   set -e
 
-  exit "$new_exit_code"
-}
-
-function find_custom_exit_code() {
-  local exit_code="$1"
-  local trace_file="$2"
-
-  # Early return if exit code is 0
-  [ "$exit_code" -eq 0 ] && return 0
-
-  # Check if trace_file is set
-  if [ -z "$trace_file" ] || [ ! -f "$trace_file" ]; then
-      echoerr "$trace_file is not set or file does not exist"
-      exit "$exit_code"
+  # Only exit when the exit code is not 0
+  # This prevents premature termination when used as an intermediate command in job
+  if [ $new_exit_code -ne 0 ]; then
+      exit $new_exit_code
   fi
 
-  if grep -i -q \
-    -e "Failed to connect to 127.0.0.1" \
-    -e "Failed to open TCP connection to" \
-    -e "connection reset by peer" \
-    -e "OpenSSL::SSL::SSLError" "$trace_file"; then
-    echoerr "Detected network connection error. Changing exit code to 110."
-    exit_code=110
-    alert_job_in_slack "$exit_code" "Network connection error"
-
-  elif grep -i -q -e "no space left on device" "$trace_file"; then
-    echoerr "Detected no space left on device. Changing exit code to 111."
-    exit_code=111
-    alert_job_in_slack "$exit_code" "Low disk space"
-
-  elif grep -i -q \
-    -e "error: downloading artifacts from coordinator" \
-    -e "error: uploading artifacts as \"archive\" to coordinator" "$trace_file"; then
-    echoerr "Detected artifact transit error. Changing exit code to 160."
-    exit_code=160
-    alert_job_in_slack "$exit_code" "Artifact transit error"
-
-  elif grep -i -q \
-    -e "500 Internal Server Error" \
-    -e "Internal Server Error 500" \
-    -e "502 Bad Gateway" \
-    -e "502 Server Error" \
-    -e "502 \"Bad Gateway\"" \
-    -e "status code: 502" \
-    -e "503 Service Unavailable" "$trace_file"; then
-    echoerr "Detected 5XX error. Changing exit code to 161."
-    exit_code=161
-    alert_job_in_slack "$exit_code" "5XX error"
-
-  elif grep -i -q -e "gitaly spawn failed" "$trace_file"; then
-    echoerr "Detected gitaly spawn failure error. Changing exit code to 162."
-    exit_code=162
-    alert_job_in_slack "$exit_code" "Gitaly spawn failure"
-
-  elif grep -i -q -e \
-    "Rspec suite is exceeding the 80 minute limit and is forced to exit with error" "$trace_file"; then
-    echoerr "Detected rspec timeout risk. Changing exit code to 163."
-    exit_code=163
-    alert_job_in_slack "$exit_code" "RSpec taking longer than 80 minutes and forced to fail."
-
-  elif grep -i -q \
-    -e "Redis client could not fetch cluster information: Connection refused" \
-    -e "Redis::Cluster::CommandErrorCollection" \
-    -e "CLUSTERDOWN The cluster is down" "$trace_file"; then
-    echoerr "Detected Redis cluster error. Changing exit code to 164."
-    exit_code=164
-    alert_job_in_slack "$exit_code" "Redis cluster error"
-
-  elif grep -i -q -e "segmentation fault" "$trace_file"; then
-    echoerr "Detected segmentation fault. Changing exit code to 165."
-    exit_code=165
-    alert_job_in_slack "$exit_code" "Segmentation fault"
-
-  elif grep -i -q -e "Error: EEXIST: file already exists" "$trace_file"; then
-    echoerr "Detected EEXIST error. Changing exit code to 166."
-    exit_code=166
-    alert_job_in_slack "$exit_code" "EEXIST: file already exists"
-
-  elif grep -i -q -e \
-    "fatal: remote error: GitLab is currently unable to handle this request due to load" "$trace_file"; then
-    echoerr "Detected GitLab overload error in job trace. Changing exit code to 167."
-    exit_code=167
-    alert_job_in_slack "$exit_code" "gitlab.com overload"
-
-  elif grep -i -q -e "GRPC::ResourceExhausted" "$trace_file"; then
-    echoerr "Detected GRPC::ResourceExhausted. Changing exit code to 168."
-    exit_code=168
-
-  elif grep -i -q -e "Gitlab::QueryLimiting::Transaction::ThresholdExceededError" "$trace_file"; then
-    echoerr "Detected Gitlab::QueryLimiting::Transaction::ThresholdExceededError. Changing exit code to 169."
-    exit_code=169
-
-  elif grep -i -q -e \
-    "is write protected within this Gitlab database" "$trace_file"; then
-    echoerr "Detected SQL table is write-protected error in job trace. Changing exit code to 170."
-    exit_code=170
-  else
-    echoinfo "not changing exit code"
-  fi
-
-  echoinfo "will exit with $exit_code"
-  return "$exit_code"
-}
-
-function alert_job_in_slack() {
-  local exit_code=$1
-  local alert_reason=$2
-  local slack_channel="#dx_development-analytics_alerts"
-
-  echoinfo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
-
-  json_payload=$(cat <<JSON
-{
-	"blocks": [
-		{
-			"type": "section",
-			"text": {
-				"type": "mrkdwn",
-				"text": "*<${CI_PROJECT_URL}|${CI_PROJECT_PATH}> pipeline <${CI_PIPELINE_URL}|#${CI_PIPELINE_ID}> needs attention*"
-			}
-		},
-		{
-			"type": "section",
-			"fields": [
-				{
-					"type": "mrkdwn",
-					"text": "*Branch:* \n\`${CI_COMMIT_REF_NAME}\`"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Job:* \n<${CI_JOB_URL}|${CI_JOB_NAME}>"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Error code:* \n\`${exit_code}\`"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Reason:* \n${alert_reason}"
-				}
-			]
-		}
-	],
-  "channel": "${slack_channel}"
-}
-JSON
-)
-
-  curl --silent -o /dev/null -X POST "${CI_SLACK_WEBHOOK_URL}" \
-    -H 'Content-type: application/json' \
-    -d "${json_payload}"
+  return $new_exit_code
 }
