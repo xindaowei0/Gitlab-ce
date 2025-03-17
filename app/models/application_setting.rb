@@ -709,7 +709,9 @@ class ApplicationSetting < ApplicationRecord
     users_api_limit_gpg_key: [:integer, { default: 120 }]
 
   jsonb_accessor :service_ping_settings,
-    gitlab_environment_toolkit_instance: [:boolean, { default: false }]
+    gitlab_environment_toolkit_instance: [:boolean, { default: false }],
+    product_usage_data_enabled: [:boolean,
+      { default: Gitlab::Utils.to_boolean(ENV['GITLAB_PRODUCT_USAGE_DATA'], default: false) }]
 
   jsonb_accessor :rate_limits_unauthenticated_git_http,
     throttle_unauthenticated_git_http_enabled: [:boolean, { default: false }],
@@ -955,6 +957,7 @@ class ApplicationSetting < ApplicationRecord
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?
   before_validation :normalize_default_branch_name
+  before_validation :ensure_mutually_exclusive_snowplow_and_product_usage_data
 
   before_save :ensure_runners_registration_token
   before_save :ensure_health_check_access_token

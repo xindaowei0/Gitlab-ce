@@ -587,10 +587,6 @@ module ApplicationSettingImplementation
     signup_enabled? && password_authentication_enabled_for_web?
   end
 
-  def product_usage_data_enabled?
-    true
-  end
-
   def password_authentication_enabled?
     password_authentication_enabled_for_web? || password_authentication_enabled_for_git?
   end
@@ -710,6 +706,20 @@ module ApplicationSettingImplementation
     return if uuid?
 
     self.uuid = SecureRandom.uuid
+  end
+
+  def ensure_mutually_exclusive_snowplow_and_product_usage_data
+    return unless snowplow_enabled && product_usage_data_enabled
+
+    if product_usage_data_enabled_changed? && product_usage_data_enabled_was == false
+      # User is trying to enable product_usage_data, so disable snowplow
+      self.snowplow_enabled = false
+    else
+      # Either user is trying to enable snowplow, or
+      # product_usage_data is enabled during upgrade
+      # In both cases, prioritize snowplow and disable product_usage_data
+      self.product_usage_data_enabled = false
+    end
   end
 
   def coerce_repository_storages_weighted

@@ -1442,6 +1442,72 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
         expect(application_setting.attributes['error_tracking_access_token_encrypted']).to be_present
       end
     end
+
+    describe 'before_validation: ensure_mutually_exclusive_snowplow_and_product_usage_data',
+      :do_not_stub_snowplow_by_default do
+      before do
+        setting.snowplow_collector_hostname = 'localhost' # required to update snowplow_enabled property
+      end
+
+      context 'when both features are disabled' do
+        before do
+          setting.snowplow_enabled = false
+          setting.product_usage_data_enabled = false
+        end
+
+        it 'does not modify any values' do
+          expect { setting.valid? }
+            .not_to change { [setting.snowplow_enabled, setting.product_usage_data_enabled] }
+        end
+      end
+
+      context 'when only snowplow is enabled' do
+        before do
+          setting.snowplow_enabled = true
+          setting.product_usage_data_enabled = false
+        end
+
+        it 'does not modify any settings' do
+          expect { setting.valid? }
+            .not_to change { [setting.snowplow_enabled, setting.product_usage_data_enabled] }
+        end
+      end
+
+      context 'when both features are enabled' do
+        before do
+          setting.snowplow_enabled = true
+          setting.product_usage_data_enabled = true
+        end
+
+        context 'when product usage data was just enabled' do
+          before do
+            setting.product_usage_data_enabled = false
+            setting.save!
+            setting.product_usage_data_enabled = true
+          end
+
+          it 'disables snowplow' do
+            expect { setting.valid? }
+              .to change { setting.snowplow_enabled }.from(true).to(false)
+                                                     .and not_change { setting.product_usage_data_enabled }
+          end
+        end
+
+        context 'when snowplow was just enabled' do
+          before do
+            setting.snowplow_enabled = false
+            setting.save!
+            setting.snowplow_enabled = true
+          end
+
+          it 'disables product usage data' do
+            expect { setting.valid? }
+              .to change { setting.product_usage_data_enabled }.from(true).to(false)
+                                                               .and not_change { setting.snowplow_enabled }
+          end
+        end
+      end
+    end
   end
 
   describe '#runners_registration_token' do
