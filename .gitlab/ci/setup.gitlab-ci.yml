@@ -199,6 +199,9 @@ e2e-test-pipeline-generate:
     - .predictive-job
     - .qa:rules:determine-e2e-tests
   stage: prepare
+  needs:
+    - job: cache-qa-gems
+      optional: true
   variables:
     COLORIZED_LOGS: "true"
     GENERATED_PIPELINE_PATH: "${CI_PROJECT_DIR}/qa/tmp"
