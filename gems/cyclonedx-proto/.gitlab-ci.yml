@@ -1,0 +1,5 @@
+include:
+  - local: gems/gem.gitlab-ci.yml
+    inputs:
+      gem_name: "cyclonedx-proto"
+      gem_path_prefix: "vendor/gems/"

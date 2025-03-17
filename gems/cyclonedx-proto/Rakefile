@@ -1,0 +1,15 @@
+require "bundler/gem_tasks"
+
+Dir.glob('scripts/**/*.rb').each { |f| require_relative(f) }
+
+desc 'Clone the specification repo to tmp/'
+task :clone do |_, args|
+  Cloner.new(args[:version]).execute
+end
+
+desc 'Transpile protobuf definitions into Ruby'
+task :compile do
+  Compiler.run
+end
+
+task :default => [:clone, :compile]
