@@ -2919,6 +2919,9 @@ msgstr ""
 msgid "AccessTokens|Active"
 msgstr ""
 
+msgid "AccessTokens|Active tokens"
+msgstr ""
+
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -2982,10 +2985,16 @@ msgstr ""
 msgid "AccessTokens|Expired"
 msgstr ""
 
+msgid "AccessTokens|Expired tokens"
+msgstr ""
+
 msgid "AccessTokens|Expires"
 msgstr ""
 
 msgid "AccessTokens|Expiring"
+msgstr ""
+
+msgid "AccessTokens|Failed to fetch statistics."
 msgstr ""
 
 msgid "AccessTokens|Failed to revoke token"
@@ -3074,6 +3083,9 @@ msgstr ""
 msgid "AccessTokens|Revoked"
 msgstr ""
 
+msgid "AccessTokens|Revoked tokens"
+msgstr ""
+
 msgid "AccessTokens|Rotate"
 msgstr ""
 
@@ -3126,6 +3138,9 @@ msgid "AccessTokens|Token expires in less than two weeks."
 msgstr ""
 
 msgid "AccessTokens|Token name"
+msgstr ""
+
+msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr ""
 
 msgid "AccessTokens|Usage"
@@ -54443,6 +54458,9 @@ msgid "Select a comment template"
 msgstr ""
 
 msgid "Select a country or region"
+msgstr ""
+
+msgid "Select a day"
 msgstr ""
 
 msgid "Select a file from the left sidebar to begin editing. Afterwards, you'll be able to commit your changes."
