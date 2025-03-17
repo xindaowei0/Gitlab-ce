@@ -188,7 +188,8 @@ module Types
       end
 
       def previous_stage_jobs
-        BatchLoader::GraphQL.for([object.pipeline_id, object.stage_idx - 1]).batch(default_value: []) do |tuples, loader|
+        BatchLoader::GraphQL.for([object.pipeline_id,
+          object.stage_idx - 1]).batch(default_value: []) do |tuples, loader|
           pipeline_ids = tuples.map(&:first).uniq
           stage_idxs = tuples.map(&:second).uniq
 
