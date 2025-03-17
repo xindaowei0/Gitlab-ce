@@ -785,6 +785,9 @@ msgstr ""
 msgid "%{count} of %{total}"
 msgstr ""
 
+msgid "%{count} open"
+msgstr ""
+
 msgid "%{count} project"
 msgid_plural "%{count} projects"
 msgstr[0] ""
@@ -1223,9 +1226,6 @@ msgid "%{project_name} project members"
 msgstr ""
 
 msgid "%{project_path} is a project that you can use to add a README to your GitLab profile. Create a public project and initialize the repository with a README to get started. %{help_link_start}Learn more%{help_link_end}."
-msgstr ""
-
-msgid "%{projectsCount}, %{subGroupsCount}"
 msgstr ""
 
 msgid "%{project} has %{number} fork"
@@ -5452,6 +5452,9 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
+msgid "AiPowered|Beta Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5479,7 +5482,7 @@ msgstr ""
 msgid "AiPowered|Enable AI logs"
 msgstr ""
 
-msgid "AiPowered|Enabling self-hosted beta models and features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
@@ -5539,7 +5542,7 @@ msgstr ""
 msgid "AiPowered|Seat assignment for GitLab Duo has moved"
 msgstr ""
 
-msgid "AiPowered|Self-hosted beta models and features"
+msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
 msgid "AiPowered|Setting unavailable"
@@ -5557,7 +5560,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
+msgid "AiPowered|Use beta self-hosted models features"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -6264,9 +6267,6 @@ msgid "AmazonQ|Create fixes for review findings (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
-msgstr ""
-
-msgid "AmazonQ|Create unit tests for this merge request (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Delete the IAM identity provider created for AI gateway."
@@ -20031,10 +20031,10 @@ msgstr ""
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the latest successful scan of each project."
 msgstr ""
 
-msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
+msgid "Dependencies|The dependency list was succesfully exported."
 msgstr ""
 
-msgid "Dependencies|The dependency list was successfully exported."
+msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
 msgstr ""
 
 msgid "Dependencies|The location includes the lock file. For transitive dependencies a list of its direct dependents is shown."
@@ -24510,46 +24510,16 @@ msgstr ""
 msgid "Exported requirements"
 msgstr ""
 
-msgid "ExtensionMarketplace|A valid URL is required."
-msgstr ""
-
 msgid "ExtensionMarketplace|An unknown error occurred. Please try again."
 msgstr ""
 
-msgid "ExtensionMarketplace|Disable Open VSX extension registry to set a custom value for this field."
-msgstr ""
-
-msgid "ExtensionMarketplace|Enable Extension Marketplace"
-msgstr ""
-
-msgid "ExtensionMarketplace|Enable the VS Code extension marketplace for all users."
-msgstr ""
-
 msgid "ExtensionMarketplace|Extension marketplace settings updated."
-msgstr ""
-
-msgid "ExtensionMarketplace|Extension registry settings"
 msgstr ""
 
 msgid "ExtensionMarketplace|Failed to update extension marketplace settings."
 msgstr ""
 
 msgid "ExtensionMarketplace|Failed to update extension marketplace settings. %{message}"
-msgstr ""
-
-msgid "ExtensionMarketplace|Item URL"
-msgstr ""
-
-msgid "ExtensionMarketplace|Learn more about the %{linkStart}Open VSX Registry%{linkEnd}"
-msgstr ""
-
-msgid "ExtensionMarketplace|Resource URL Template"
-msgstr ""
-
-msgid "ExtensionMarketplace|Service URL"
-msgstr ""
-
-msgid "ExtensionMarketplace|Use Open VSX extension registry"
 msgstr ""
 
 msgid "External URL"
@@ -26205,9 +26175,6 @@ msgid "Geo|Filter Geo sites"
 msgstr ""
 
 msgid "Geo|Filter by name"
-msgstr ""
-
-msgid "Geo|Geo Replication - %{node_name}"
 msgstr ""
 
 msgid "Geo|Geo Settings"
@@ -38801,7 +38768,7 @@ msgstr ""
 msgid "No data available"
 msgstr ""
 
-msgid "No data found for this query."
+msgid "No data found for this query"
 msgstr ""
 
 msgid "No deployments found"
@@ -40818,15 +40785,6 @@ msgstr ""
 msgid "OpenAPI Specification file path or URL"
 msgstr ""
 
-msgid "OpenMrBadge|%{count} open"
-msgstr ""
-
-msgid "OpenMrBadge|Open"
-msgstr ""
-
-msgid "OpenMrBadge|Opened"
-msgstr ""
-
 msgid "OpenSSL version 3"
 msgstr ""
 
@@ -42361,9 +42319,6 @@ msgid "Paths with rate limiting for GET requests"
 msgstr ""
 
 msgid "Paths with rate limiting for POST requests"
-msgstr ""
-
-msgid "Pattern"
 msgstr ""
 
 msgid "Pause"
@@ -48143,9 +48098,6 @@ msgstr ""
 msgid "Ready to get started with GitLab? Follow these steps to get familiar with us:"
 msgstr ""
 
-msgid "Ready to merge"
-msgstr ""
-
 msgid "Ready to merge by members who can write to the target branch."
 msgstr ""
 
@@ -52670,9 +52622,6 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|Add project to this group to start tracking their security posture."
-msgstr ""
-
 msgid "SecurityInventory|CS"
 msgstr ""
 
@@ -52685,12 +52634,6 @@ msgstr ""
 msgid "SecurityInventory|IaC"
 msgstr ""
 
-msgid "SecurityInventory|Manage security configuration"
-msgstr ""
-
-msgid "SecurityInventory|No projects found."
-msgstr ""
-
 msgid "SecurityInventory|SAST"
 msgstr ""
 
@@ -52701,9 +52644,6 @@ msgid "SecurityInventory|Security inventory"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
-msgstr ""
-
-msgid "SecurityInventory||An error occurred while fetching subgroups and projects. Please try again."
 msgstr ""
 
 msgid "SecurityOrchestration| and "
@@ -54443,9 +54383,6 @@ msgid "Select a comment template"
 msgstr ""
 
 msgid "Select a country or region"
-msgstr ""
-
-msgid "Select a day"
 msgstr ""
 
 msgid "Select a file from the left sidebar to begin editing. Afterwards, you'll be able to commit your changes."
@@ -59253,12 +59190,6 @@ msgstr ""
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
 msgstr ""
 
-msgid "The value must contain only numbers."
-msgstr ""
-
-msgid "The value must match the defined regular expression."
-msgstr ""
-
 msgid "The value of the provided variable exceeds the %{count} character limit"
 msgstr ""
 
@@ -60003,19 +59934,25 @@ msgstr ""
 msgid "This is a security log of authentication events involving your account."
 msgstr ""
 
+msgid "This is a username."
+msgstr ""
+
+msgid "This is an ID."
+msgstr ""
+
 msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr ""
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr ""
 
-msgid "This is mandatory and must be defined."
-msgstr ""
-
 msgid "This is really just a warning"
 msgstr ""
 
 msgid "This is some information. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "This is something else."
 msgstr ""
 
 msgid "This is the highest peak of users on your installation since the license started."
@@ -61064,6 +61001,9 @@ msgstr ""
 msgid "To-Do List"
 msgstr ""
 
+msgid "To-do item successfully marked as done."
+msgstr ""
+
 msgid "Today"
 msgstr ""
 
@@ -61525,9 +61465,6 @@ msgid "Too many users found. Quick actions are limited to at most %{max_count} u
 msgstr ""
 
 msgid "Tool"
-msgstr ""
-
-msgid "Tool Coverage"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -64789,24 +64726,6 @@ msgstr ""
 msgid "Vulnerabilities over time"
 msgstr ""
 
-msgid "Vulnerabilities|%{link_start}Download the export%{link_end}."
-msgstr ""
-
-msgid "Vulnerabilities|Follow the link below to download the export."
-msgstr ""
-
-msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
-msgstr ""
-
-msgid "Vulnerabilities|The vulnerabilities list was successfully exported."
-msgstr ""
-
-msgid "Vulnerabilities|This link will expire in %{number} days."
-msgstr ""
-
-msgid "Vulnerabilities|Vulnerability report export"
-msgstr ""
-
 msgid "Vulnerability"
 msgstr ""
 
@@ -66523,9 +66442,6 @@ msgstr ""
 msgid "WorkItem|Cancel"
 msgstr ""
 
-msgid "WorkItem|Change appearance for all issues, epics, and tasks"
-msgstr ""
-
 msgid "WorkItem|Change type"
 msgstr ""
 
@@ -66707,9 +66623,6 @@ msgid "WorkItem|Health status"
 msgstr ""
 
 msgid "WorkItem|Hide empty"
-msgstr ""
-
-msgid "WorkItem|Hide sidebar"
 msgstr ""
 
 msgid "WorkItem|History only"
@@ -66970,9 +66883,6 @@ msgstr ""
 msgid "WorkItem|Show labels"
 msgstr ""
 
-msgid "WorkItem|Show sidebar"
-msgstr ""
-
 msgid "WorkItem|Similar items"
 msgstr ""
 
@@ -66980,6 +66890,9 @@ msgid "WorkItem|Single select"
 msgstr ""
 
 msgid "WorkItem|Some fields are not present in %{workItemType}. If you change type now, this information will be lost."
+msgstr ""
+
+msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
 msgstr ""
 
 msgid "WorkItem|Some values are not present in %{groupName} and will be removed."
@@ -67135,9 +67048,6 @@ msgstr ""
 msgid "WorkItem|Toggle details"
 msgstr ""
 
-msgid "WorkItem|Truncate descriptions"
-msgstr ""
-
 msgid "WorkItem|Turn off confidentiality"
 msgstr ""
 
@@ -67270,7 +67180,7 @@ msgstr ""
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
 msgstr ""
 
-msgid "Workspaces|A devfile is a file that defines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
+msgid "Workspaces|A devfile is a file that detines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
 msgstr ""
 
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
@@ -71095,6 +71005,9 @@ msgid "terraform states"
 msgstr ""
 
 msgid "test case"
+msgstr ""
+
+msgid "testing a boolean"
 msgstr ""
 
 msgid "the correct format."

@@ -2,105 +2,89 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
+import BlobControls from '~/repository/components/header_area/blob_controls.vue';
+import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import WebIdeLink from 'ee_else_ce/vue_shared/components/web_ide_link.vue';
+import createRouter from '~/repository/router';
+import { updateElementsVisibility } from '~/repository/utils/dom';
 import { resetShortcutsForTests } from '~/behaviors/shortcuts';
 import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
-import BlobControls from '~/repository/components/header_area/blob_controls.vue';
-import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
-import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
-import createRouter from '~/repository/router';
-import { updateElementsVisibility } from '~/repository/utils/dom';
 import OverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
-import { blobControlsDataMock, refMock, currentUserDataMock } from '../../mock_data';
+import { blobControlsDataMock, refMock } from '../../mock_data';
 
-Vue.use(VueApollo);
 jest.mock('~/repository/utils/dom');
 jest.mock('~/behaviors/shortcuts/shortcuts_blob');
 jest.mock('~/blob/blob_line_permalink_updater');
 
-describe('Blob controls component', () => {
-  let router;
-  let wrapper;
-  let fakeApollo;
+let router;
+let wrapper;
+let mockResolver;
 
-  const createComponent = async ({
-    props = {},
-    blobInfoOverrides = {},
-    glFeatures = { blobOverflowMenu: false },
-    routerOverride = {},
-  } = {}) => {
-    Vue.use(VueApollo);
+const createComponent = async ({
+  props = {},
+  blobInfoOverrides = {},
+  glFeatures = { blobOverflowMenu: false },
+  routerOverride = {},
+} = {}) => {
+  Vue.use(VueApollo);
 
-    const projectPath = 'some/project';
-    router = createRouter(projectPath, refMock);
+  const projectPath = 'some/project';
+  router = createRouter(projectPath, refMock);
 
-    await router.push({
-      name: 'blobPathDecoded',
-      params: { path: '/some/file.js' },
-      ...routerOverride,
-    });
+  await router.push({
+    name: 'blobPathDecoded',
+    params: { path: '/some/file.js' },
+    ...routerOverride,
+  });
 
-    const blobControlsMockResolver = jest.fn().mockResolvedValue({
-      data: {
-        project: {
-          ...blobControlsDataMock,
-          repository: {
-            ...blobControlsDataMock.repository,
-            blobs: {
-              ...blobControlsDataMock.repository.blobs,
-              nodes: [{ ...blobControlsDataMock.repository.blobs.nodes[0], ...blobInfoOverrides }],
-            },
+  mockResolver = jest.fn().mockResolvedValue({
+    data: {
+      project: {
+        __typename: 'Project',
+        id: '1234',
+        repository: {
+          __typename: 'Repository',
+          empty: blobControlsDataMock.repository.empty,
+          blobs: {
+            __typename: 'RepositoryBlobConnection',
+            nodes: [{ ...blobControlsDataMock.repository.blobs.nodes[0], ...blobInfoOverrides }],
           },
         },
       },
-    });
+    },
+  });
 
-    const currentUserMockResolver = jest
-      .fn()
-      .mockResolvedValue({ data: { currentUser: currentUserDataMock } });
+  await resetShortcutsForTests();
 
-    await resetShortcutsForTests();
+  wrapper = shallowMountExtended(BlobControls, {
+    router,
+    apolloProvider: createMockApollo([[blobControlsQuery, mockResolver]]),
+    provide: {
+      glFeatures,
+      currentRef: refMock,
+    },
+    propsData: {
+      projectPath,
+      isBinary: false,
+      refType: 'heads',
+      ...props,
+    },
+    mixins: [{ data: () => ({ ref: refMock }) }, glFeatureFlagMixin()],
+  });
 
-    fakeApollo = createMockApollo([
-      [blobControlsQuery, blobControlsMockResolver],
-      [userGitpodInfo, currentUserMockResolver],
-    ]);
+  await waitForPromises();
+};
 
-    wrapper = shallowMountExtended(BlobControls, {
-      router,
-      apolloProvider: fakeApollo,
-      provide: {
-        glFeatures,
-        currentRef: refMock,
-        gitpodEnabled: true,
-      },
-      propsData: {
-        projectPath,
-        projectIdAsNumber: 1,
-        isBinary: false,
-        refType: 'heads',
-        ...props,
-      },
-      mixins: [{ data: () => ({ ref: refMock }) }, glFeatureFlagMixin()],
-      stubs: {
-        WebIdeLink: false,
-      },
-    });
-
-    await waitForPromises();
-  };
-
+describe('Blob controls component', () => {
   const findOpenMrBadge = () => wrapper.findComponent(OpenMrBadge);
   const findFindButton = () => wrapper.findByTestId('find');
   const findBlameButton = () => wrapper.findByTestId('blame');
   const findPermalinkButton = () => wrapper.findByTestId('permalink');
-  const findWebIdeLink = () => wrapper.findComponent(WebIdeLink);
   const findOverflowMenu = () => wrapper.findComponent(OverflowMenu);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
@@ -108,8 +92,18 @@ describe('Blob controls component', () => {
     await createComponent();
   });
 
-  afterEach(() => {
-    fakeApollo = null;
+  describe('MR badge', () => {
+    it('should render the baadge if `filter_blob_path` flag is on', async () => {
+      await createComponent({ glFeatures: { filterBlobPath: true } });
+      expect(findOpenMrBadge().exists()).toBe(true);
+      expect(findOpenMrBadge().props('blobPath')).toBe('/some/file.js');
+      expect(findOpenMrBadge().props('projectPath')).toBe('some/project');
+    });
+
+    it('should not render the baadge if `filter_blob_path` flag is off', async () => {
+      await createComponent({ glFeatures: { filterBlobPath: false } });
+      expect(findOpenMrBadge().exists()).toBe(false);
+    });
   });
 
   describe('showBlobControls', () => {
@@ -125,46 +119,6 @@ describe('Blob controls component', () => {
         routerOverride: { name: 'blobPath', params: { path: '/some/file.js' } },
       });
       expect(wrapper.element).not.toBeVisible();
-    });
-  });
-
-  it.each`
-    name                 | path
-    ${'blobPathDecoded'} | ${null}
-    ${'treePathDecoded'} | ${'myFile.js'}
-  `(
-    'does not render any buttons if router name is $name and router path is $path',
-    async ({ name, path }) => {
-      await router.replace({ name, params: { path } });
-
-      await nextTick();
-
-      expect(findFindButton().exists()).toBe(false);
-      expect(findBlameButton().exists()).toBe(false);
-      expect(findPermalinkButton().exists()).toBe(false);
-      expect(updateElementsVisibility).toHaveBeenCalledWith('.tree-controls', true);
-    },
-  );
-
-  it('loads the ShortcutsBlob', () => {
-    expect(ShortcutsBlob).toHaveBeenCalled();
-  });
-
-  it('loads the BlobLinePermalinkUpdater', () => {
-    expect(BlobLinePermalinkUpdater).toHaveBeenCalled();
-  });
-
-  describe('MR badge', () => {
-    it('should render the badge if `filter_blob_path` flag is on', async () => {
-      await createComponent({ glFeatures: { filterBlobPath: true } });
-      expect(findOpenMrBadge().exists()).toBe(true);
-      expect(findOpenMrBadge().props('blobPath')).toBe('/some/file.js');
-      expect(findOpenMrBadge().props('projectPath')).toBe('some/project');
-    });
-
-    it('should not render the badge if `filter_blob_path` flag is off', async () => {
-      await createComponent({ glFeatures: { filterBlobPath: false } });
-      expect(findOpenMrBadge().exists()).toBe(false);
     });
   });
 
@@ -221,92 +175,72 @@ describe('Blob controls component', () => {
     expect(findPermalinkButton().attributes('href')).toBe('permalink/file.js');
   });
 
-  it('does not render WebIdeLink component', () => {
-    expect(findWebIdeLink().exists()).toBe(false);
+  it.each`
+    name                 | path
+    ${'blobPathDecoded'} | ${null}
+    ${'treePathDecoded'} | ${'myFile.js'}
+  `(
+    'does not render any buttons if router name is $name and router path is $path',
+    async ({ name, path }) => {
+      await router.replace({ name, params: { path } });
+
+      await nextTick();
+
+      expect(findFindButton().exists()).toBe(false);
+      expect(findBlameButton().exists()).toBe(false);
+      expect(findPermalinkButton().exists()).toBe(false);
+      expect(updateElementsVisibility).toHaveBeenCalledWith('.tree-controls', true);
+    },
+  );
+
+  it('loads the ShortcutsBlob', () => {
+    expect(ShortcutsBlob).toHaveBeenCalled();
   });
 
-  describe('when blobOverflowMenu feature flag is true', () => {
+  it('loads the BlobLinePermalinkUpdater', () => {
+    expect(BlobLinePermalinkUpdater).toHaveBeenCalled();
+  });
+
+  describe('BlobOverflow dropdown', () => {
     beforeEach(async () => {
       await createComponent({ glFeatures: { blobOverflowMenu: true } });
     });
 
-    describe('WebIdeLink component', () => {
-      it('renders the WebIdeLink component with the correct props', () => {
-        expect(findWebIdeLink().props()).toMatchObject({
-          showEditButton: false,
-          editUrl: 'edit/blob/path/file.js',
-          webIdeUrl: 'ide/blob/path/file.js',
-          needsToFork: false,
-          needsToForkWithWebIde: false,
-          showPipelineEditorButton: true,
-          pipelineEditorUrl: 'pipeline/editor/path/file.yml',
-          gitpodUrl: 'gitpod/blob/url/file.js',
-          showGitpodButton: true,
-          gitpodEnabled: true,
-        });
-      });
-
-      it('does not render WebIdeLink component if file is archived', async () => {
-        await createComponent({
-          blobInfoOverrides: {
-            ...blobControlsDataMock.repository.blobs.nodes[0],
-            archived: true,
-          },
-          glFeatures: { blobOverflowMenu: true },
-        });
-        expect(findWebIdeLink().exists()).toBe(false);
-      });
-
-      it('does not render WebIdeLink component if file is not editable', async () => {
-        await createComponent({
-          blobInfoOverrides: {
-            ...blobControlsDataMock.repository.blobs.nodes[0],
-            editBlobPath: '',
-          },
-          glFeatures: { blobOverflowMenu: true },
-        });
-        expect(findWebIdeLink().exists()).toBe(false);
+    it('renders BlobOverflow component with correct props', () => {
+      expect(findOverflowMenu().exists()).toBe(true);
+      expect(findOverflowMenu().props()).toEqual({
+        projectPath: 'some/project',
+        isBinary: true,
+        overrideCopy: true,
+        isEmptyRepository: false,
+        isUsingLfs: false,
       });
     });
 
-    describe('BlobOverflow dropdown', () => {
-      it('renders BlobOverflow component with correct props', () => {
-        expect(findOverflowMenu().exists()).toBe(true);
-        expect(findOverflowMenu().props()).toEqual({
-          projectPath: 'some/project',
-          isBinaryFileType: true,
-          overrideCopy: true,
-          isEmptyRepository: false,
-          isUsingLfs: false,
-          userPermissions: {
-            __typename: 'ProjectPermissions',
-            createMergeRequestIn: true,
-            downloadCode: true,
-            forkProject: true,
-            pushCode: true,
+    it('passes the correct isBinary value to BlobOverflow when viewing a binary file', async () => {
+      await createComponent({
+        props: {
+          isBinary: true,
+        },
+        blobInfoOverrides: {
+          simpleViewer: {
+            ...blobControlsDataMock.repository.blobs.nodes[0].simpleViewer,
+            fileType: 'podfile',
           },
-        });
+        },
+        glFeatures: {
+          blobOverflowMenu: true,
+        },
       });
 
-      it('passes the correct isBinaryFileType value to BlobOverflow when viewing a binary file', async () => {
-        await createComponent({
-          props: {
-            isBinary: true,
-          },
-          glFeatures: {
-            blobOverflowMenu: true,
-          },
-        });
+      expect(findOverflowMenu().props('isBinary')).toBe(true);
+    });
 
-        expect(findOverflowMenu().props('isBinaryFileType')).toBe(true);
-      });
+    it('copies to clipboard raw blob text, when receives copy event', () => {
+      jest.spyOn(navigator.clipboard, 'writeText');
+      findOverflowMenu().vm.$emit('copy');
 
-      it('copies to clipboard raw blob text, when receives copy event', () => {
-        jest.spyOn(navigator.clipboard, 'writeText');
-        findOverflowMenu().vm.$emit('copy');
-
-        expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Example raw text content');
-      });
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Example raw text content');
     });
   });
 });

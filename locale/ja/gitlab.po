@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ja\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-14 12:57\n"
+"PO-Revision-Date: 2025-03-13 12:57\n"
 
 msgid " %{start} to %{end}"
 msgstr "%{start}から%{end}まで"
@@ -3724,9 +3724,6 @@ msgstr "課金対象ユーザーの定義について%{billable_users_link_start
 msgid "AdminArea|Active users"
 msgstr "アクティブなユーザー"
 
-msgid "AdminArea|Add new message"
-msgstr ""
-
 msgid "AdminArea|Are you sure?"
 msgstr "本当によろしいですか？"
 
@@ -3795,9 +3792,6 @@ msgstr "GitLabを%{docs_link_start}OAuthプロバイダー%{docs_link_end}とし
 
 msgid "AdminArea|Manage applications for your instance that can use GitLab as an OAuth provider."
 msgstr "GitLabをOAuthプロバイダーとして使用できるインスタンスのアプリケーションを管理します。"
-
-msgid "AdminArea|Messages"
-msgstr ""
 
 msgid "AdminArea|Minimal access"
 msgstr "最小アクセス"
@@ -11489,12 +11483,6 @@ msgstr "プレビューをキャンセル"
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr "公開されているイシューに非公開のエピックは割り当てることができません。イシューを非公開にして、もう一度やり直してください。"
 
-msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
-msgstr ""
-
-msgid "Cannot assign this work item type to parent type"
-msgstr ""
-
 msgid "Cannot be merged automatically"
 msgstr "自動的にマージすることはできません"
 
@@ -17039,9 +17027,6 @@ msgstr "新しいリリースを作成する"
 msgid "Create a new repository"
 msgstr "新しいリポジトリを作成"
 
-msgid "Create a new targeted message"
-msgstr ""
-
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr "%{protocol}経由でプッシュまたはプルするためのパーソナルアクセストークンを作成します。"
 
@@ -17437,9 +17422,6 @@ msgstr "作成日時"
 
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr "ブランチを作成しマージリクエストを作成しました。これでこのイシューを解決できます。"
-
-msgid "Created at"
-msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "「%{branch_name}」ブランチを作成しマージリクエストを作成しました。これでこのイシューを解決できます。"
@@ -24433,9 +24415,6 @@ msgstr "ユーザが指定されていないため、レビュアーをアサイ
 msgid "Failed to assign a user because no user was found."
 msgstr "ユーザーが見つからなかったため、ユーザーのアサインに失敗しました。"
 
-msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr "プロジェクトへのフレームワークの割り当てに失敗しました"
 
@@ -24492,9 +24471,6 @@ msgstr "リポジトリの作成に失敗しました"
 
 msgid "Failed to create resources"
 msgstr "リソースの作成に失敗しました"
-
-msgid "Failed to create targeted message."
-msgstr ""
 
 msgid "Failed to create wiki"
 msgstr "wiki を作成できませんでした"
@@ -29231,6 +29207,9 @@ msgstr "このファイルのコメントを非表示にする"
 
 msgid "Hide details"
 msgstr "詳細を非表示にする"
+
+msgid "Hide empty"
+msgstr ""
 
 msgid "Hide file browser"
 msgstr "ファイルブラウザを非表示"
@@ -34529,9 +34508,6 @@ msgstr "読み込み中…"
 msgid "Local"
 msgstr "ローカル"
 
-msgid "Local time is displayed."
-msgstr ""
-
 msgid "Localization"
 msgstr "ローカライズ"
 
@@ -35384,20 +35360,17 @@ msgstr "%{member_name}があなたをGitLabに参加するよう招待しまし�
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr "%{project_or_group}の%{project_or_group_name}参加への招待"
 
-msgid "MemberRole|%{adminCount} Admin"
-msgstr ""
-
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr "%{total}のうち%{count}個の権限が追加されました"
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr "%{count}/%{total}件の権限が選択されています"
 
-msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
-msgstr ""
-
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr "%{permission}を有効にするには、%{requirement}を有効にする必要があります。"
+
+msgid "MemberRole|%{rolesStart}Roles:%{rolesEnd} %{customCount} Custom %{defaultCount} Default"
+msgstr "%{rolesStart}ロール：カスタム %{rolesEnd}%{customCount}デフォルト%{defaultCount}"
 
 msgid "MemberRole|Access level"
 msgstr "アクセスレベル"
@@ -35437,12 +35410,6 @@ msgstr "ロールを更新できませんでした。"
 
 msgid "MemberRole|Create role"
 msgstr "ロールを作成する"
-
-msgid "MemberRole|Custom admin role"
-msgstr ""
-
-msgid "MemberRole|Custom member role"
-msgstr ""
 
 msgid "MemberRole|Custom permissions"
 msgstr "カスタム権限"
@@ -38160,6 +38127,9 @@ msgid "New issue"
 msgid_plural "New issues"
 msgstr[0] "新しいイシュー"
 
+msgid "New issue look"
+msgstr "イシューの外観を新規作成"
+
 msgid "New issue title"
 msgstr "新規イシューのタイトル"
 
@@ -38171,12 +38141,6 @@ msgstr "新しいラベル"
 
 msgid "New list"
 msgstr "新しいリスト"
-
-msgid "New look"
-msgstr ""
-
-msgid "New look (Beta)"
-msgstr ""
 
 msgid "New merge request"
 msgstr "新しいマージリクエスト"
@@ -38234,9 +38198,6 @@ msgstr "新しいサブグループ"
 
 msgid "New tag"
 msgstr "新しいタグ"
-
-msgid "New targeted message"
-msgstr ""
 
 msgid "New test case"
 msgstr "新規テストケース"
@@ -38357,6 +38318,9 @@ msgstr "%{title}は追加されていません。"
 
 msgid "No AI gateway available."
 msgstr "利用可能なAIゲートウェイがありません。"
+
+msgid "No Author"
+msgstr ""
 
 msgid "No Epic"
 msgstr "エピックなし"
@@ -38516,6 +38480,9 @@ msgstr "グループまたはプロジェクトが見つかりません"
 
 msgid "No issues found"
 msgstr "イシューは見つかりませんでした"
+
+msgid "No items"
+msgstr ""
 
 msgid "No iteration"
 msgstr "イテレーションがありません"
@@ -42341,6 +42308,9 @@ msgstr ""
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr "CI/CD分析の処理中に不明なエラーが発生しました。"
 
+msgid "PipelineCharts|CI/CD Analytics"
+msgstr "CI/CD 分析"
+
 msgid "PipelineCharts|Failure rate"
 msgstr "失敗率"
 
@@ -44131,6 +44101,9 @@ msgid "Preview size limit exceeded, changes collapsed."
 msgstr ""
 
 msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
+msgstr ""
+
+msgid "Preview the new issues experience, with real time updates and refreshed design."
 msgstr ""
 
 msgid "Previous commit"
@@ -47736,9 +47709,6 @@ msgstr "レートリミットは、クローラーや不正なボットからの
 msgid "Rate the review"
 msgstr "レビューを評価"
 
-msgid "Rate this response %{separator} %{codeStart}%{botUser}%{codeEnd} in reply for more questions"
-msgstr ""
-
 msgid "Raw blob request rate limit per minute"
 msgstr "1 分あたりの Raw blob リクエストレート制限"
 
@@ -47952,9 +47922,6 @@ msgstr "ユーザーにメールを送信"
 
 msgid "RegistrationFeatures|use this feature"
 msgstr "この機能を使用する"
-
-msgid "Registration|There are no seats left on your GitLab instance. Please contact your GitLab administrator."
-msgstr ""
 
 msgid "Registries enqueued to be resynced"
 msgstr "レジストリは再同期するために、キューに入っています"
@@ -54052,9 +54019,6 @@ msgstr "共通ファイルのテンプレートを含むリポジトリを選択
 msgid "Select a role"
 msgstr "ロールを選択してください"
 
-msgid "Select a target type"
-msgstr ""
-
 msgid "Select a template repository"
 msgstr "テンプレートリポジトリを選択"
 
@@ -54349,9 +54313,6 @@ msgstr "サービスアカウントが正常に生成されました"
 msgid "Service account token expiration"
 msgstr "サービスアカウントトークンの有効期限"
 
-msgid "Service account was successfully updated."
-msgstr ""
-
 msgid "Service accounts"
 msgstr "サービスアカウント"
 
@@ -54393,9 +54354,6 @@ msgstr "サービスアカウントを作成する権限がありません。"
 
 msgid "ServiceAccount|User does not have permission to delete a service account."
 msgstr "サービスアカウントを削除する権限がありません。"
-
-msgid "ServiceAccount|You are not authorized to update service accounts in this namespace."
-msgstr ""
 
 msgid "ServiceDesk|%{customEmail} with SMTP host %{smtpAddress} is %{badgeStart}verified%{badgeEnd}"
 msgstr "SMTPホスト%{smtpAddress}の%{customEmail}は%{badgeStart}検証済み%{badgeEnd}"
@@ -55096,6 +55054,9 @@ msgstr "現在のインデックス作成ステータスを表示する"
 msgid "Show details"
 msgstr "詳細を表示"
 
+msgid "Show empty"
+msgstr ""
+
 msgid "Show file browser"
 msgstr "ファイルブラウザを表示"
 
@@ -55641,14 +55602,8 @@ msgstr "ファイル名(例: test.rb)"
 msgid "Snippets|Files"
 msgstr "ファイル"
 
-msgid "Snippets|New snippet"
-msgstr ""
-
 msgid "Snippets|Snippet actions"
 msgstr "スニペットアクション"
-
-msgid "Snippets|Snippets"
-msgstr ""
 
 msgid "Snippets|Snippets are limited to %{total} files."
 msgstr "スニペットは%{total}個のファイルに制限されています。"
@@ -57688,9 +57643,6 @@ msgstr "ターゲットブランチ"
 msgid "Target Path"
 msgstr "対象パス"
 
-msgid "Target Type"
-msgstr ""
-
 msgid "Target branch"
 msgstr "ターゲットブランチ"
 
@@ -57709,17 +57661,8 @@ msgstr "ターゲットプロジェクトはソースプロジェクトと同じ
 msgid "Target roles"
 msgstr "ターゲットロール"
 
-msgid "Target type"
-msgstr ""
-
 msgid "Target-Branch"
 msgstr "ターゲットブランチ"
-
-msgid "Targeted Messages"
-msgstr ""
-
-msgid "Targeted message was successfully created."
-msgstr ""
 
 msgid "Task"
 msgstr "タスク"
@@ -58442,9 +58385,6 @@ msgstr "次のアイテムはエクスポートできません。"
 
 msgid "The following items will be exported:"
 msgstr "次のアイテムがエクスポートされます。"
-
-msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
-msgstr ""
 
 msgid "The following personal access token was revoked by an administrator, %{username}."
 msgstr "次のパーソナルアクセストークンは管理者%{username}によって取り消されました。"
@@ -62380,9 +62320,6 @@ msgstr "新しいファイルをアップロード"
 msgid "Upload a certificate for your domain with all intermediates"
 msgstr "ドメインの証明書と中間証明書をアップロード"
 
-msgid "Upload a csv file for targeted namespaces"
-msgstr ""
-
 msgid "Upload a private key for your certificate"
 msgstr "証明書の秘密キーをアップロード"
 
@@ -63014,9 +62951,6 @@ msgstr[0] "サブスクリプションのユーザー"
 
 msgid "User is blocked"
 msgstr "ユーザーはブロックされています"
-
-msgid "User is not a service account"
-msgstr ""
 
 msgid "User is not allowed to resolve thread"
 msgstr "ユーザーはスレッドの解決を許可されていません"
@@ -65380,9 +65314,6 @@ msgstr ""
 msgid "Welcome, %{name}!"
 msgstr "%{name}さん、ようこそ!"
 
-msgid "We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr "リアルタイムのアップデート、追加機能、一新されたデザインなど、エピックページにいくつかの改善点が導入されました。変更に関して不明な点やご意見はありますか？"
 
@@ -65817,9 +65748,6 @@ msgstr "作業中の上限"
 msgid "Work in progress limit: %{wipLimit}"
 msgstr "作業中の制限: %{wipLimit}"
 
-msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
-msgstr ""
-
 msgid "Work item not supported"
 msgstr "作業アイテムはサポートされていません"
 
@@ -65992,20 +65920,8 @@ msgstr "ブロックされた%{workItemType}を本当に閉じますか？"
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr "本当に%{workItemType}を削除しますか ?このアクションは元に戻せません。"
 
-msgid "WorkItem|Assignee"
-msgstr ""
-
 msgid "WorkItem|Assignees"
 msgstr "担当者"
-
-msgid "WorkItem|At risk"
-msgstr ""
-
-msgid "WorkItem|Author"
-msgstr ""
-
-msgid "WorkItem|Back"
-msgstr ""
 
 msgid "WorkItem|Blocked by"
 msgstr "ブロックしたユーザー"
@@ -66190,17 +66106,8 @@ msgstr "固定"
 msgid "WorkItem|Forest green"
 msgstr "フォレストグリーン"
 
-msgid "WorkItem|Group by"
-msgstr ""
-
-msgid "WorkItem|Health Status"
-msgstr ""
-
 msgid "WorkItem|Health status"
 msgstr "ヘルスステータス"
-
-msgid "WorkItem|Hide empty"
-msgstr ""
 
 msgid "WorkItem|History only"
 msgstr "履歴のみ"
@@ -66228,9 +66135,6 @@ msgstr "主な結果"
 
 msgid "WorkItem|Key result"
 msgstr "主な結果"
-
-msgid "WorkItem|Label"
-msgstr ""
 
 msgid "WorkItem|Labels"
 msgstr "ラベル"
@@ -66286,9 +66190,6 @@ msgstr "複数選択"
 msgid "WorkItem|Must be a valid hex code"
 msgstr "HEXカラーコードである必要があります"
 
-msgid "WorkItem|Needs attention"
-msgstr ""
-
 msgid "WorkItem|New"
 msgstr "新規"
 
@@ -66321,9 +66222,6 @@ msgstr "現在アサインされた子アイテムはありません。子アイ
 
 msgid "WorkItem|No child items are currently open."
 msgstr "現在開かれている子アイテムはありません。"
-
-msgid "WorkItem|No items"
-msgstr ""
 
 msgid "WorkItem|No iteration"
 msgstr "反復なし"
@@ -66360,9 +66258,6 @@ msgstr "番号"
 
 msgid "WorkItem|Objective"
 msgstr "目標"
-
-msgid "WorkItem|On track"
-msgstr ""
 
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
 msgstr ""
@@ -66454,9 +66349,6 @@ msgstr "すべての祖先を表示"
 msgid "WorkItem|Show closed items"
 msgstr "クローズアイテムを表示"
 
-msgid "WorkItem|Show empty"
-msgstr ""
-
 msgid "WorkItem|Show labels"
 msgstr "ラベルを表示"
 
@@ -66471,9 +66363,6 @@ msgstr "%{workItemType}には存在しないフィールドがあります。今
 
 msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
 msgstr "一部のフィールドを読み込めません。ページを更新して再度お試しください。"
-
-msgid "WorkItem|Some values are not present in %{groupName} and will be removed."
-msgstr ""
 
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."
 msgstr "だれかがその記述をあなたと同時に編集しました。保存するとその変更内容が上書きされます。編集内容を保存するか確認してください。"
