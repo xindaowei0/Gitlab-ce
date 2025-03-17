@@ -5,7 +5,8 @@ module Resolvers
     type GraphQL::Types::Int, null: true
 
     def resolve
-      authorize!(object)
+      return 0 unless authorized_resource?(object)
+
       votes_batch_loader.load_upvotes(object)
     end
   end

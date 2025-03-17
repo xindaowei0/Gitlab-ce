@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::UserDiscussionsCountResolver do
+RSpec.describe Resolvers::UserDiscussionsCountResolver, feature_category: :team_planning do
   include GraphqlHelpers
 
   describe '#resolve' do
@@ -24,18 +24,18 @@ RSpec.describe Resolvers::UserDiscussionsCountResolver do
     end
 
     context 'when counting discussions from a work item' do
-      subject { batch_sync { resolve_user_discussions_count(work_item) } }
+      subject(:discussions_count) { batch_sync { resolve_user_discussions_count(work_item) } }
 
       it 'returns the number of discussions for the work item' do
-        expect(subject).to eq(2)
+        expect(discussions_count).to eq(2)
       end
     end
 
     context 'when counting discussions from a public issue' do
-      subject { batch_sync { resolve_user_discussions_count(issue) } }
+      subject(:discussions_count) { batch_sync { resolve_user_discussions_count(issue) } }
 
       it 'returns the number of discussions for the issue' do
-        expect(subject).to eq(2)
+        expect(discussions_count).to eq(2)
       end
     end
 
@@ -52,12 +52,10 @@ RSpec.describe Resolvers::UserDiscussionsCountResolver do
     end
 
     context 'when a user does not have permission to view discussions' do
-      subject { batch_sync { resolve_user_discussions_count(private_issue) } }
+      subject(:discussions_count) { batch_sync { resolve_user_discussions_count(private_issue) } }
 
-      it 'returns no discussions' do
-        expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ResourceNotAvailable) do
-          subject
-        end
+      it 'returns 0' do
+        expect(discussions_count).to eq(0)
       end
     end
   end

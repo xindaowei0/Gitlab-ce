@@ -2,12 +2,10 @@
 
 module Resolvers
   class UserDiscussionsCountResolver < BaseResolver
-    include Gitlab::Graphql::Authorize::AuthorizeResource
-
     type GraphQL::Types::Int, null: true
 
     def resolve
-      authorize!(object)
+      return 0 unless authorized_resource?(object)
 
       load_discussions_counts
     end

@@ -3,8 +3,6 @@
 module Resolvers
   module AwardEmoji
     class BaseVotesCountResolver < BaseResolver
-      include Gitlab::Graphql::Authorize::AuthorizeResource
-
       type GraphQL::Types::Int, null: true
 
       private

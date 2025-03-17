@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::UserNotesCountResolver do
+RSpec.describe Resolvers::UserNotesCountResolver, feature_category: :team_planning do
   include GraphqlHelpers
 
   describe '#resolve' do
@@ -22,17 +22,17 @@ RSpec.describe Resolvers::UserNotesCountResolver do
       let_it_be(:private_notes) { create_list(:note, 3, noteable: private_issue, project: private_project) }
 
       context 'when counting notes from a public issue' do
-        subject { batch_sync { resolve_user_notes_count(issue) } }
+        subject(:notes_count) { batch_sync { resolve_user_notes_count(issue) } }
 
         it 'returns the number of non-system notes for the issue' do
-          expect(subject).to eq(2)
+          expect(notes_count).to eq(2)
         end
 
         context 'when not logged in' do
           let(:user) { nil }
 
           it 'returns the number of non-system notes for the issue' do
-            expect(subject).to eq(2)
+            expect(notes_count).to eq(2)
           end
         end
       end
@@ -42,20 +42,18 @@ RSpec.describe Resolvers::UserNotesCountResolver do
           private_project.add_developer(user)
         end
 
-        subject { batch_sync { resolve_user_notes_count(private_issue) } }
+        subject(:notes_count) { batch_sync { resolve_user_notes_count(private_issue) } }
 
         it 'returns the number of notes for the issue' do
-          expect(subject).to eq(3)
+          expect(notes_count).to eq(3)
         end
       end
 
       context 'when a user does not have permission to view notes' do
-        subject { batch_sync { resolve_user_notes_count(private_issue) } }
+        subject(:notes_count) { batch_sync { resolve_user_notes_count(private_issue) } }
 
-        it 'generates an error' do
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ResourceNotAvailable) do
-            subject
-          end
+        it 'returns 0' do
+          expect(notes_count).to eq(0)
         end
       end
     end
@@ -68,7 +66,7 @@ RSpec.describe Resolvers::UserNotesCountResolver do
       let_it_be(:private_notes) { create_list(:note, 3, noteable: private_merge_request, project: private_project) }
 
       context 'when counting notes from a public merge request' do
-        subject { batch_sync { resolve_user_notes_count(merge_request) } }
+        subject(:notes_count) { batch_sync { resolve_user_notes_count(merge_request) } }
 
         it 'returns the number of non-system notes for the merge request' do
           expect(subject).to eq(2)
@@ -78,7 +76,7 @@ RSpec.describe Resolvers::UserNotesCountResolver do
           let(:user) { nil }
 
           it 'returns the number of non-system notes for the merge request' do
-            expect(subject).to eq(2)
+            expect(notes_count).to eq(2)
           end
         end
       end
@@ -88,20 +86,18 @@ RSpec.describe Resolvers::UserNotesCountResolver do
           private_project.add_developer(user)
         end
 
-        subject { batch_sync { resolve_user_notes_count(private_merge_request) } }
+        subject(:notes_count) { batch_sync { resolve_user_notes_count(private_merge_request) } }
 
         it 'returns the number of notes for the merge request' do
-          expect(subject).to eq(3)
+          expect(notes_count).to eq(3)
         end
       end
 
       context 'when a user does not have permission to view notes' do
-        subject { batch_sync { resolve_user_notes_count(private_merge_request) } }
+        subject(:notes_count) { batch_sync { resolve_user_notes_count(private_merge_request) } }
 
-        it 'generates an error' do
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ResourceNotAvailable) do
-            subject
-          end
+        it 'returns 0' do
+          expect(notes_count).to eq(0)
         end
       end
     end
