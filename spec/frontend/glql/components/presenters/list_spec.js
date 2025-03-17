@@ -51,9 +51,9 @@ describe('ListPresenter', () => {
     expect(htmlPresenter1.props('data')).toBe(MOCK_ISSUES.nodes[0].description);
     expect(htmlPresenter2.props('data')).toBe(MOCK_ISSUES.nodes[1].description);
 
-    expect(listItem1.text()).toEqual('Issue 1 (#1) @foobar ·  Open · This is a description');
+    expect(listItem1.text()).toEqual('Issue 1 (#1) · @foobar ·  Open · This is a description');
     expect(listItem2.text()).toEqual(
-      'Issue 2 (#2 - closed) @janedoe ·  Closed · This is another description',
+      'Issue 2 (#2 - closed) · @janedoe ·  Closed · This is another description',
     );
   });
 
@@ -85,7 +85,7 @@ describe('ListPresenter', () => {
   });
 
   it('shows a "No data" message if the list of items provided is empty', () => {
-    createWrapper({ data: { nodes: [] }, config: { fields: MOCK_FIELDS } }, mountExtended);
+    createWrapper({ data: { nodes: [] }, config: { fields: MOCK_FIELDS } });
 
     expect(wrapper.text()).toContain('No data found for this query');
   });

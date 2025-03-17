@@ -84,16 +84,11 @@ FactoryBot.define do
           end
         end
 
-        transient do
-          conaninfo_fixture { 'conaninfo.txt' }
-          fixture_path { "spec/fixtures/packages/conan/package_files/#{conaninfo_fixture}" }
-        end
-
-        file_fixture { fixture_path }
+        file_fixture { 'spec/fixtures/packages/conan/package_files/conaninfo.txt' }
         file_name { 'conaninfo.txt' }
         file_sha1 { 'be93151dc23ac34a82752444556fe79b32c7a1ad' }
         file_md5 { '12345abcde' }
-        size { File.size(fixture_path) }
+        size { 400.kilobytes }
       end
 
       trait(:conan_package) do
