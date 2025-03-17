@@ -207,33 +207,42 @@ module Gitlab
       # Gitlab::QuickActions::Dsl implementation
       def handle_set_parent(parent_param)
         parent = extract_work_items(parent_param).first
-        child = quick_action_target
+        child = quick_action_target.is_a?(WorkItem) ? quick_action_target : WorkItem.find(quick_action_target.id)
 
-        message =
-          if parent && current_user.can?(:read_work_item, parent)
-            if child&.work_item_parent == parent
-              format(_('Work item %{work_item_reference} has already been added to parent %{parent_reference}.'),
-                work_item_reference: child&.to_reference, parent_reference: parent.to_reference)
-            elsif parent.confidential? && !child&.confidential?
-              _("Cannot assign a confidential parent to a non-confidential work item. Make the work item " \
-                "confidential and try again")
-            elsif ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(parent.work_item_type_id,
-              child&.work_item_type_id).nil?
-              _("Cannot assign this work item type to parent type")
-            else
-              @updates[:set_parent] = parent
-              success_msg[:set_parent]
-            end
-          else
-            _("This parent does not exist or you don't have sufficient permission.")
-          end
+        error = set_parent_validation_message(parent, child)
 
-        @execution_message[:set_parent] = message
+        @execution_message[:set_parent] = if error.nil?
+                                            @updates[:set_parent] = parent
+                                            success_msg[:set_parent]
+                                          else
+                                            error
+                                          end
       end
       # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
       # overridden in EE
       def show_epic_alias?; end
+
+      def set_parent_validation_message(parent, child)
+        if parent && current_user.can?(:read_work_item, parent)
+          if child&.work_item_parent == parent
+            format(_('%{child_type} %{work_item_reference} has already been added to parent %{parent_reference}.'),
+              work_item_reference: child&.to_reference,
+              parent_reference: parent.to_reference,
+              child_type: child.work_item_type.name)
+          elsif parent.confidential? && !child&.confidential?
+            format(_("Cannot assign a confidential parent to a non-confidential %{child_type}. Make the " \
+              "%{child_type} confidential and try again"), child_type: child.work_item_type.name)
+          elsif ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(parent.work_item_type_id,
+            child&.work_item_type_id).nil?
+            format(_("Cannot assign a child %{child_type} to a %{parent_type}"),
+              child_type: child.work_item_type.name,
+              parent_type: parent.work_item_type.name)
+          end
+        else
+          _("This parent does not exist or you don't have sufficient permission.")
+        end
+      end
     end
   end
 end
