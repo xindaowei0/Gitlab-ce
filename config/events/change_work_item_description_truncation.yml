@@ -1,0 +1,18 @@
+---
+description: Description truncation enabled or disabled
+internal_events: true
+action: change_work_item_description_truncation
+identifiers:
+- user
+additional_properties:
+  label:
+    description: New user truncation setting
+product_group: project_management
+product_categories:
+- team_planning
+milestone: '17.10'
+introduced_by_url: TODO
+tiers:
+- free
+- premium
+- ultimate
