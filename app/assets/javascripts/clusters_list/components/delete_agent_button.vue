@@ -29,7 +29,7 @@ export default {
     GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['fullPath', 'canAdminCluster', 'isGroup'],
+  inject: ['projectPath', 'canAdminCluster'],
   props: {
     agent: {
       required: true,
@@ -59,8 +59,7 @@ export default {
     },
     getAgentsQueryVariables() {
       return {
-        fullPath: this.fullPath,
-        isGroup: this.isGroup,
+        projectPath: this.projectPath,
       };
     },
     modalId() {

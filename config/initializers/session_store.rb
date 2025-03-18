@@ -18,16 +18,7 @@ raw_config = if File.exist?(Rails.root.join('config/session_store.yml'))
                {}
              end
 
-# If session_cookie_token_prefix is not set, we fall back to cell id
-# only if the instance was enabled as a cell
-cell_id = Gitlab.config.cell.id if Gitlab.config.cell.enabled
-session_cookie_token_prefix = if raw_config.fetch(:session_cookie_token_prefix, '').present?
-                                raw_config.fetch(:session_cookie_token_prefix)
-                              elsif cell_id.present?
-                                "cell-#{cell_id}"
-                              else
-                                ""
-                              end
+session_cookie_token_prefix = raw_config.fetch(:session_cookie_token_prefix, "")
 
 cookie_key = if Rails.env.development?
                cookie_key_prefix = raw_config.fetch(:cookie_key, "_gitlab_session")
@@ -42,9 +33,20 @@ cookie_key = if Rails.env.development?
 
 ::Redis::Store::Factory.prepend(Gitlab::Patch::RedisStoreFactory)
 
-session_store_class, options = Gitlab::Sessions::StoreBuilder.new(cookie_key, session_cookie_token_prefix).prepare
-
 Rails.application.configure do
-  config.session_store(session_store_class, **options)
-  config.middleware.insert_after session_store_class, Gitlab::Middleware::UnauthenticatedSessionExpiry
+  config.session_store(
+    Gitlab::Sessions::RedisStore, # Using the cookie_store would enable session replay attacks
+    redis_server: Gitlab::Redis::Sessions.params.merge(
+      namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
+      serializer: Gitlab::Sessions::RedisStoreSerializer
+    ),
+    key: cookie_key,
+    secure: Gitlab.config.gitlab.https,
+    httponly: true,
+    expires_in: Settings.gitlab['session_expire_delay'] * 60,
+    path: Rails.application.config.relative_url_root.presence || '/',
+    session_cookie_token_prefix: session_cookie_token_prefix
+  )
+
+  config.middleware.insert_after Gitlab::Sessions::RedisStore, Gitlab::Middleware::UnauthenticatedSessionExpiry
 end

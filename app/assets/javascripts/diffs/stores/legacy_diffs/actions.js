@@ -30,6 +30,7 @@ import { useNotes } from '~/notes/store/legacy_notes';
 import {
   INLINE_DIFF_VIEW_TYPE,
   DIFF_VIEW_COOKIE_NAME,
+  MR_TREE_SHOW_KEY,
   TREE_LIST_STORAGE_KEY,
   OLD_LINE_KEY,
   NEW_LINE_KEY,
@@ -717,6 +718,18 @@ export function scrollToFile({ path }) {
   }
 }
 
+export function setShowTreeList({ showTreeList, saving = true }) {
+  this[types.SET_SHOW_TREE_LIST](showTreeList);
+
+  if (saving) {
+    localStorage.setItem(MR_TREE_SHOW_KEY, showTreeList);
+  }
+}
+
+export function toggleTreeList() {
+  this[types.SET_SHOW_TREE_LIST](!this.showTreeList);
+}
+
 export function openDiffFileCommentForm(formData) {
   const form = this.getCommentFormForDiffFile(formData.fileHash);
 
@@ -1046,7 +1059,7 @@ export function reviewFile({ file, reviewed = true }) {
 
   setReviewsForMergeRequest(mrPath, reviews);
 
-  this[types.SET_DIFF_FILE_VIEWED]({ id: file.id, seen: reviewed });
+  this[types.SET_DIFF_FILE_VIEWED]({ id: file.file_hash, seen: reviewed });
   this[types.SET_MR_FILE_REVIEWS](reviews);
 }
 

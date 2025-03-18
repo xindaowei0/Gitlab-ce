@@ -78,6 +78,7 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
       expect(member_user.assigned_open_merge_requests_count).to be(1)
       expect(member_user.assigned_open_issues_count).to be(1)
       expect(member_user.todos_pending_count).to be(1)
+      expect(member_user.todos_done_count).to be(1)
 
       service = described_class.new(current_user)
 
@@ -90,6 +91,7 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
       expect(member_user.assigned_open_merge_requests_count).to be(0)
       expect(member_user.assigned_open_issues_count).to be(0)
       expect(member_user.todos_pending_count).to be(0)
+      expect(member_user.todos_done_count).to be(0)
 
       unless opts[:unassign_issuables]
         expect(member_user.assigned_merge_requests.opened.count).to be(1)
@@ -222,6 +224,25 @@ RSpec.describe Members::DestroyService, feature_category: :groups_and_projects d
             .not_to receive(:new).with(lock_key, timeout: timeout)
 
           destroy_member
+        end
+
+        context 'when feature-flag `drop_lease_usage_project_recalculate_workers` is disabled' do
+          before do
+            stub_feature_flags(drop_lease_usage_project_recalculate_workers: false)
+          end
+
+          it 'refreshes user authorizations using a lock', :aggregate_failures do
+            expect(Gitlab::ExclusiveLease)
+            .to receive(:new).with(lock_key_for_update_highest_role, timeout: 10.minutes.to_i).and_call_original
+
+            expect(Gitlab::ExclusiveLease)
+              .to receive(:new).with(lock_key_for_authorizations_refresh, timeout: 10.seconds).and_call_original
+
+            expect(Gitlab::ExclusiveLease)
+              .not_to receive(:new).with(lock_key, timeout: timeout)
+
+            destroy_member
+          end
         end
 
         it 'destroys the membership' do

@@ -75,13 +75,6 @@ class MergeRequestDiff < ApplicationRecord
   scope :viewable, -> { without_state(:empty) }
   scope :by_head_commit_sha, ->(sha) { where(head_commit_sha: sha) }
   scope :by_commit_sha, ->(sha) do
-    if Feature.enabled?(:commit_sha_scope_logger, type: :ops) # rubocop:disable Gitlab/FeatureFlagWithoutActor  -- TODO: No actor needed
-      Gitlab::AppLogger.info(
-        event: 'merge_request_diff_by_commit_sha_call',
-        message: "MergeRequestDiff.by_commit_sha called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first}"
-      )
-    end
-
     joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha }).reorder(nil)
   end
 
@@ -212,7 +205,6 @@ class MergeRequestDiff < ApplicationRecord
   # All diff information is collected from repository after object is created.
   # It allows you to override variables like head_commit_sha before getting diff.
   after_create :save_git_content, unless: :importing?
-  after_create_commit :set_patch_id_sha, unless: :importing?
   after_create_commit :set_as_latest_diff, unless: :importing?
   after_create_commit :trigger_diff_generated_subscription, unless: :importing?
 
@@ -231,6 +223,7 @@ class MergeRequestDiff < ApplicationRecord
   # and save it to the database as serialized data
   def save_git_content
     ensure_commit_shas
+    set_patch_id_sha
 
     save_commits
     save_diffs
@@ -249,12 +242,10 @@ class MergeRequestDiff < ApplicationRecord
     return unless base_commit_sha && head_commit_sha
     return if base_commit_sha == head_commit_sha
 
-    patch_id_sha = project.repository&.get_patch_id(
+    self.patch_id_sha = project.repository&.get_patch_id(
       base_commit_sha,
       head_commit_sha
     )
-
-    update_column(:patch_id_sha, patch_id_sha)
   end
 
   def get_patch_id_sha
@@ -264,6 +255,7 @@ class MergeRequestDiff < ApplicationRecord
 
     return unless patch_id_sha.present?
 
+    save
     patch_id_sha
   end
 
@@ -353,19 +345,11 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def first_commit
-    if Feature.enabled?(:more_commits_from_gitaly, project)
-      commits(load_from_gitaly: true).last
-    else
-      commits.last
-    end
+    commits.last
   end
 
   def last_commit
-    if Feature.enabled?(:more_commits_from_gitaly, project)
-      commits(load_from_gitaly: true).first
-    else
-      commits.first
-    end
+    commits.first
   end
 
   def base_commit
@@ -863,7 +847,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def save_commits
-    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse, skip_commit_data: Feature.enabled?(:optimized_commit_storage, project))
+    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse)
     self.class.uncached { merge_request_diff_commits.reset }
   end
 
@@ -926,7 +910,7 @@ class MergeRequestDiff < ApplicationRecord
     return unless stored_externally?
     return if File.exist?(external_diff_cache_filepath)
 
-    FileUtils.mkdir_p(external_diff_cache_dir)
+    Dir.mkdir(external_diff_cache_dir) unless Dir.exist?(external_diff_cache_dir)
 
     opening_external_diff do |external_diff|
       File.open(external_diff_cache_filepath, 'wb') do |file|

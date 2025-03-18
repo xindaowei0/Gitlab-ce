@@ -9,17 +9,15 @@ module Types
     field :web_url,
       GraphQL::Types::String,
       null: true,
-      description: 'URL of the object.'
+      description: 'URL of this object.'
 
     field :name,
       GraphQL::Types::String,
       null: true,
-      description: 'Name or title of the object.'
+      description: 'Name or title of this object.'
 
     def self.resolve_type(object, context)
       case object
-      when User
-        Types::UserType
       when WorkItem
         Types::WorkItemType
       when Issue
@@ -38,8 +36,6 @@ module Types
         Types::GroupType
       when Key # SSH key
         Types::KeyType
-      when WikiPage::Meta
-        Types::Wikis::WikiPageType
       else
         raise "Unknown GraphQL type for #{object}"
       end

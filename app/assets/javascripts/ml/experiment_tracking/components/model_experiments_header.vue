@@ -28,6 +28,11 @@ export default {
       type: String,
       required: true,
     },
+    hideMlflowUsage: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     count: {
       type: Number,
       required: true,
@@ -40,16 +45,12 @@ export default {
       };
     },
     modelsCountLabel() {
-      return n__(
-        'MlExperimentTracking|%d experiment',
-        'MlExperimentTracking|%d experiments',
-        this.count,
-      );
+      return n__('MlModelRegistry|%d experiment', 'MlModelRegistry|%d experiments', this.count);
     },
   },
   i18n: {
-    createTitle: s__('MlExperimentTracking|Create'),
-    importMlflow: s__('MlExperimentTracking|Create experiments using MLflow'),
+    createTitle: s__('MlModelRegistry|Create'),
+    importMlflow: s__('MlModelRegistry|Create experiments using MLflow'),
   },
   mlflowModalId: MLFLOW_USAGE_MODAL_ID,
 };
@@ -73,6 +74,7 @@ export default {
     </template>
     <template #right-actions>
       <gl-disclosure-dropdown
+        v-if="!hideMlflowUsage"
         :toggle-text="$options.i18n.createTitle"
         toggle-class="gl-w-full"
         data-testid="create-dropdown"

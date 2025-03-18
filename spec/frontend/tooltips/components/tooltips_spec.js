@@ -9,9 +9,7 @@ describe('tooltips/components/tooltips.vue', () => {
   let wrapper;
 
   const buildWrapper = () => {
-    wrapper = shallowMount(Tooltips, {
-      stubs: { GlTooltip },
-    });
+    wrapper = shallowMount(Tooltips);
   };
 
   const createTooltipTarget = (attributes = {}) => {

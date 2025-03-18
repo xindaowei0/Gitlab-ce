@@ -2,23 +2,14 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Gitaly on Kubernetes
 ---
 
-{{< details >}}
+# Gitaly on Kubernetes
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced in GitLab 17.3 as an [experiment](../../policy/development_stages_support.md#experiment).
-- Promoted to [beta](../../policy/development_stages_support.md#beta) status in GitLab 17.10.
-
-{{< /history >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Experiment
 
 Running Gitaly on Kubernetes has availability trade-offs, so consider these trade-offs when planing a production environment and set expectations accordingly.
 This document describes and provides guidance on how to minimize, and plan for existing limitations.
@@ -39,7 +30,7 @@ masks the problem by:
 The same approach doesn't fit a container-based lifecycle where a container or pod needs to fully shutdown and start as a new container or pod.
 
 Gitaly Cluster (Praefect) solves the data and service high-availability aspect by replicating data across instances. However, Gitaly Cluster is unsuited to run in Kubernetes
-because of [existing issues and design constraints](_index.md#known-issues) that are augmented by a container-based platform.
+because of [existing issues and design constraints](index.md#known-issues) that are augmented by a container-based platform.
 
 To support a Cloud Native deployment, Gitaly (non-Cluster) is the only option.
 By leveraging the right Kubernetes and Gitaly features and configuration, you can minimize service disruption and provide a good user experience.
@@ -55,7 +46,6 @@ The information on this page assumes:
 - Pod access to node mountpoint `/sys/fs/cgroup`.
 - Pod init container (`init-cgroups`) access to `root` user filesystem permissions on `/sys/fs/cgroup`. Used to delegate the pod cgroup to the Gitaly container
   (user `git`, UID `1000`).
-- The cgroups filesystem is not mounted with the `nsdelegate` flag. For more information, see Gitaly issue [6480](https://gitlab.com/gitlab-org/gitaly/-/issues/6480).
 
 ## Guidance
 
@@ -123,7 +113,7 @@ gitlab:
 ### Address resource contention and saturation
 
 Gitaly service resource usage can be unpredictable because of the indeterminable nature of Git operations. Not all repositories are the same and size
-heavily influences performance and resource usage, especially for [monorepos](../../user/project/repository/monorepos/_index.md).
+heavily influences performance and resource usage, especially for [monorepos](../../user/project/repository/monorepos/index.md).
 
 In Kubernetes, uncontrolled resource usage can lead to Out Of Memory (OOM) events, which forces the platform to terminate the pod and kill all its processes.
 Pod termination raises two important concerns:
@@ -137,7 +127,7 @@ This section focuses on reducing the scope of impact and protecting the service 
 
 Isolating Git processes provides safety in guaranteeing that a single Git call can't consume all service and pod resources.
 
-Gitaly can use Linux [Control Groups (cgroups)](cgroups.md) to impose smaller, per repository quotas on resource usage.
+Gitaly can use Linux [Control Groups (cgroups)](configure_gitaly.md#control-groups) to impose smaller, per repository quotas on resource usage.
 
 You should maintain cgroup quotas below the overall pod resource allocation.
 CPU is not critical because it only slows down the service. However, memory saturation can lead to pod termination. A 1 GiB memory buffer between pod request and Git cgroup
@@ -166,7 +156,7 @@ For more information, see [Gitaly configuration documentation](configure_gitaly.
 
 #### Right size Pod resources
 
-Sizing the Gitaly pod is critical and [reference architectures](../reference_architectures/_index.md#cloud-native-hybrid) provide some guidance as a starting
+Sizing the Gitaly pod is critical and [reference architectures](../reference_architectures/index.md#cloud-native-hybrid) provide some guidance as a starting
 point. However, different repositories and usage patterns consume varying degrees of resources.
 You should monitor resource usage and adjust accordingly over time.
 

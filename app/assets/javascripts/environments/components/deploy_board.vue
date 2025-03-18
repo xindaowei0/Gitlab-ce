@@ -8,14 +8,7 @@
  * - Button Actions.
  * [Mockup](https://gitlab.com/gitlab-org/gitlab-foss/uploads/2f655655c0eadf655d0ae7467b53002a/environments__deploy-graphic.png)
  */
-import {
-  GlButton,
-  GlLoadingIcon,
-  GlLink,
-  GlTooltip,
-  GlTooltipDirective,
-  GlSprintf,
-} from '@gitlab/ui';
+import { GlLoadingIcon, GlLink, GlTooltip, GlTooltipDirective, GlSprintf } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__, n__ } from '~/locale';
@@ -28,7 +21,6 @@ export default {
   components: {
     InstanceComponent,
     CanaryIngress,
-    GlButton,
     GlLoadingIcon,
     GlLink,
     GlSprintf,
@@ -202,14 +194,13 @@ export default {
               rel="nofollow"
               >{{ __('Rollback') }}</gl-link
             >
-            <gl-button
+            <gl-link
               v-if="abortUrl"
               :href="abortUrl"
-              category="secondary"
-              variant="danger"
+              class="btn btn-danger btn-inverted"
               data-method="post"
               rel="nofollow"
-              >{{ __('Abort') }}</gl-button
+              >{{ __('Abort') }}</gl-link
             >
           </section>
         </div>

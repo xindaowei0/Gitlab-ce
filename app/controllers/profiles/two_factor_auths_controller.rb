@@ -162,18 +162,10 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
   def build_qr_code
     uri = current_user.otp_provisioning_uri(account_string, issuer: issuer_host)
-    svg = RQRCode::QRCode.new(uri, level: :m).as_svg(
+    RQRCode::QRCode.new(uri, level: :m).as_svg(
       shape_rendering: "crispEdges",
       module_size: 3
     )
-
-    doc = Nokogiri::XML(svg)
-    svg_node = doc.at('svg')
-    title = Nokogiri::XML::Node.new('title', doc)
-    title.content = _('Generated QR Code')
-    svg_node.children.before(title)
-
-    doc.to_xml
   end
 
   def account_string
@@ -222,7 +214,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   def groups_notification(groups)
     group_links = groups.map { |group| view_context.link_to group.full_name, group_path(group) }.to_sentence
     leave_group_links = groups.map do |group|
-      view_context.link_to safe_format(s_("leave %{group_name}"), group_name: group.full_name),
+      view_context.link_to (s_("leave %{group_name}") % { group_name: group.full_name }),
         leave_group_members_path(group),
         remote: false, method: :delete
     end.to_sentence

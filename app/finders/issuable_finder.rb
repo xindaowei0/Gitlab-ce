@@ -124,6 +124,8 @@ class IssuableFinder
     items = filter_negated_items(items) if should_filter_negated_args?
 
     # This has to be last as we use a CTE as an optimization fence
+    # for counts by passing the force_cte param and passing the
+    # attempt_group_search_optimizations param
     # https://www.postgresql.org/docs/current/static/queries-with.html
     items = by_search(items)
 
@@ -177,7 +179,7 @@ class IssuableFinder
   #
   # rubocop: disable CodeReuse/ActiveRecord
   def count_by_state
-    count_params = params.merge(state: nil, sort: nil)
+    count_params = params.merge(state: nil, sort: nil, force_cte: true)
     finder = self.class.new(current_user, count_params)
 
     state_counts = finder
@@ -244,6 +246,10 @@ class IssuableFinder
         end
       end
     end
+  end
+
+  def force_cte?
+    !!params[:force_cte]
   end
 
   def init_collection
@@ -518,16 +524,18 @@ class IssuableFinder
   end
 
   def can_filter_by_crm_contact?
-    current_user&.can?(:read_crm_contact, crm_group)
+    current_user&.can?(:read_crm_contact, root_group)
   end
 
   def can_filter_by_crm_organization?
-    current_user&.can?(:read_crm_organization, crm_group)
+    current_user&.can?(:read_crm_organization, root_group)
   end
 
-  def crm_group
-    strong_memoize(:crm_group) do
-      params.group&.crm_group || params.project&.crm_group
+  def root_group
+    strong_memoize(:root_group) do
+      base_group = params.group || params.project&.group
+
+      base_group&.root_ancestor
     end
   end
 end
