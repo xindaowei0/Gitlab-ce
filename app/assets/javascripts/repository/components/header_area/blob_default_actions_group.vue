@@ -36,7 +36,7 @@ export default {
       type: Boolean,
       required: true,
     },
-    isBinaryFileType: {
+    isBinary: {
       type: Boolean,
       required: true,
     },
@@ -90,7 +90,7 @@ export default {
       };
     },
     showCopyButton() {
-      return !this.hasRenderError && !this.isBinaryFileType;
+      return !this.hasRenderError && !this.isBinary;
     },
     copyDisabled() {
       return this.activeViewerType === 'rich';
@@ -130,7 +130,7 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-group bordered class="sm:gl-hidden">
+  <gl-disclosure-dropdown-group bordered>
     <gl-disclosure-dropdown-item
       v-if="showCopyButton"
       data-testid="copy-item"
@@ -138,11 +138,7 @@ export default {
       class="js-copy-blob-source-btn"
       @action="onCopy"
     />
-    <gl-disclosure-dropdown-item
-      v-if="!isBinaryFileType"
-      data-testid="open-raw-item"
-      :item="openRawItem"
-    />
+    <gl-disclosure-dropdown-item v-if="!isBinary" data-testid="open-raw-item" :item="openRawItem" />
     <gl-disclosure-dropdown-item
       v-if="!isEmpty && canDownloadCode"
       data-test="download-item"

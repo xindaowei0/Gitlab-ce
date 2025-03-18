@@ -60,22 +60,12 @@ export const useDiffsList = defineStore('diffsList', {
     streamRemainingDiffs(url) {
       return this.withDebouncedAbortController(async ({ signal }, previousController) => {
         this.status = statuses.fetching;
-        let request;
-        let streamSignal = signal;
-        if (window.gl.rapidDiffsPreload) {
-          const { controller, streamRequest } = window.gl.rapidDiffsPreload;
-          this.loadingController = controller;
-          request = streamRequest;
-          streamSignal = controller.signal;
-        } else {
-          request = fetch(url, { signal });
-        }
-        const { body } = await request;
+        const { body } = await fetch(url, { signal });
         if (previousController) previousController.abort();
         await this.renderDiffsStream(
           toPolyfillReadable(body),
           document.querySelector('#js-stream-container'),
-          streamSignal,
+          signal,
         );
         performanceMarkAndMeasure({
           mark: 'rapid-diffs-list-loaded',

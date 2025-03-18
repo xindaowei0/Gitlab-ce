@@ -1225,9 +1225,6 @@ msgstr ""
 msgid "%{project_path} is a project that you can use to add a README to your GitLab profile. Create a public project and initialize the repository with a README to get started. %{help_link_start}Learn more%{help_link_end}."
 msgstr ""
 
-msgid "%{projectsCount}, %{subGroupsCount}"
-msgstr ""
-
 msgid "%{project} has %{number} fork"
 msgid_plural "%{project} has %{number} forks"
 msgstr[0] ""
@@ -1781,9 +1778,6 @@ msgstr[1] ""
 msgid "+%{count} more"
 msgstr ""
 
-msgid "+%{count} new"
-msgstr ""
-
 msgid "+%{more_assignees_count}"
 msgstr ""
 
@@ -2323,6 +2317,15 @@ msgid "AIAgent|Update agent"
 msgstr ""
 
 msgid "AIAgent|Your agent's system prompt will be applied to the chat input."
+msgstr ""
+
+msgid "AIPoweredSM|By enabling this feature, you agree to the %{link_start}GitLab Testing Agreement%{link_end}."
+msgstr ""
+
+msgid "AIPoweredSM|Disable %{link_start}direct connections%{link_end} for this instance."
+msgstr ""
+
+msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
 msgstr ""
 
 msgid "AISummary|Generates a summary of this issue"
@@ -7416,7 +7419,7 @@ msgstr ""
 msgid "ApplicationSettings|A Metrics Dashboard menu item appears in the Monitoring section of the Admin area."
 msgstr ""
 
-msgid "ApplicationSettings|A user cap that exceeds the current licensed user count (%{licensedUserCount}) may result in %{linkStart}seat overages%{linkEnd}."
+msgid "ApplicationSettings|A user cap that exceeds the current licensed user count (%{licensedUserCount}) may result in a %{linkStart}true-up%{linkEnd}."
 msgstr ""
 
 msgid "ApplicationSettings|Add a link to Grafana"
@@ -10891,7 +10894,7 @@ msgstr ""
 msgid "BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
 msgstr ""
 
-msgid "BulkImport|Be aware of %{visibilityLinkStart}visibility rules%{visibilityLinkEnd} and %{placeholdersLinkStart}placeholder user limits%{placeholdersLinkEnd} when importing groups."
+msgid "BulkImport|Be aware of %{linkStart}visibility rules%{linkEnd} when importing groups."
 msgstr ""
 
 msgid "BulkImport|Because of settings on the source GitLab instance or group, you can't import projects with this group. To permit importing projects with this group, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}"
@@ -20025,10 +20028,10 @@ msgstr ""
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the latest successful scan of each project."
 msgstr ""
 
-msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
+msgid "Dependencies|The dependency list was succesfully exported."
 msgstr ""
 
-msgid "Dependencies|The dependency list was successfully exported."
+msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
 msgstr ""
 
 msgid "Dependencies|The location includes the lock file. For transitive dependencies a list of its direct dependents is shown."
@@ -35877,9 +35880,6 @@ msgstr ""
 msgid "MemberRole|Role details"
 msgstr ""
 
-msgid "MemberRole|Role is assigned to one or more admins. Remove role from all admins, then delete role."
-msgstr ""
-
 msgid "MemberRole|Role is assigned to one or more group members. Remove role from all group members, then delete role."
 msgstr ""
 
@@ -43416,9 +43416,6 @@ msgstr ""
 msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
-msgid "Pipelines|There was a problem fetching the pipeline inputs."
-msgstr ""
-
 msgid "Pipelines|There was a problem fetching the pipeline stage jobs."
 msgstr ""
 
@@ -48143,9 +48140,6 @@ msgstr ""
 msgid "Ready to get started with GitLab? Follow these steps to get familiar with us:"
 msgstr ""
 
-msgid "Ready to merge"
-msgstr ""
-
 msgid "Ready to merge by members who can write to the target branch."
 msgstr ""
 
@@ -52670,9 +52664,6 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|Add project to this group to start tracking their security posture."
-msgstr ""
-
 msgid "SecurityInventory|CS"
 msgstr ""
 
@@ -52685,12 +52676,6 @@ msgstr ""
 msgid "SecurityInventory|IaC"
 msgstr ""
 
-msgid "SecurityInventory|Manage security configuration"
-msgstr ""
-
-msgid "SecurityInventory|No projects found."
-msgstr ""
-
 msgid "SecurityInventory|SAST"
 msgstr ""
 
@@ -52701,9 +52686,6 @@ msgid "SecurityInventory|Security inventory"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
-msgstr ""
-
-msgid "SecurityInventory||An error occurred while fetching subgroups and projects. Please try again."
 msgstr ""
 
 msgid "SecurityOrchestration| and "
@@ -54443,9 +54425,6 @@ msgid "Select a comment template"
 msgstr ""
 
 msgid "Select a country or region"
-msgstr ""
-
-msgid "Select a day"
 msgstr ""
 
 msgid "Select a file from the left sidebar to begin editing. Afterwards, you'll be able to commit your changes."
@@ -59328,9 +59307,6 @@ msgstr ""
 msgid "There are no custom project templates set up for this GitLab instance. They are enabled from GitLab's Admin area. Contact your GitLab instance administrator to setup custom project templates."
 msgstr ""
 
-msgid "There are no inputs for this configuration."
-msgstr ""
-
 msgid "There are no issues to show"
 msgstr ""
 
@@ -61067,6 +61043,9 @@ msgstr ""
 msgid "To-Do List"
 msgstr ""
 
+msgid "To-do item successfully marked as done."
+msgstr ""
+
 msgid "Today"
 msgstr ""
 
@@ -61528,9 +61507,6 @@ msgid "Too many users found. Quick actions are limited to at most %{max_count} u
 msgstr ""
 
 msgid "Tool"
-msgstr ""
-
-msgid "Tool Coverage"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -63740,9 +63716,6 @@ msgstr ""
 msgid "UserMapping|Placeholder user could not be reassigned."
 msgstr ""
 
-msgid "UserMapping|Placeholder user limit"
-msgstr ""
-
 msgid "UserMapping|Placeholder user made permanent."
 msgstr ""
 
@@ -63867,9 +63840,6 @@ msgid "UserMapping|The provided CSV was not correctly formatted."
 msgstr ""
 
 msgid "UserMapping|The provided spreadsheet contains duplicate email addresses or usernames."
-msgstr ""
-
-msgid "UserMapping|This limit is shared with all subgroups in the group's hierarchy."
 msgstr ""
 
 msgid "UserMapping|Upload the completed CSV file."
@@ -64796,24 +64766,6 @@ msgid "Vulnerabilities"
 msgstr ""
 
 msgid "Vulnerabilities over time"
-msgstr ""
-
-msgid "Vulnerabilities|%{link_start}Download the export%{link_end}."
-msgstr ""
-
-msgid "Vulnerabilities|Follow the link below to download the export."
-msgstr ""
-
-msgid "Vulnerabilities|The vulnerabilities list was successfully exported for %{exportable}."
-msgstr ""
-
-msgid "Vulnerabilities|The vulnerabilities list was successfully exported."
-msgstr ""
-
-msgid "Vulnerabilities|This link will expire in %{number} days."
-msgstr ""
-
-msgid "Vulnerabilities|Vulnerability report export"
 msgstr ""
 
 msgid "Vulnerability"
@@ -66989,6 +66941,9 @@ msgid "WorkItem|Single select"
 msgstr ""
 
 msgid "WorkItem|Some fields are not present in %{workItemType}. If you change type now, this information will be lost."
+msgstr ""
+
+msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
 msgstr ""
 
 msgid "WorkItem|Some values are not present in %{groupName} and will be removed."

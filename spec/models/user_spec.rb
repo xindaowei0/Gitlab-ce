@@ -3129,9 +3129,11 @@ RSpec.describe User, feature_category: :user_profile do
 
           expect { user.ban }
             .to change { todo_users.map(&:todos_pending_count).uniq }.from([1]).to([0])
+                .and not_change { todo_users.map(&:todos_done_count) }
 
           expect { user.unban }
           .to change { todo_users.map(&:todos_pending_count).uniq }.from([0]).to([1])
+              .and not_change { todo_users.map(&:todos_done_count) }
         end
       end
 
@@ -6066,20 +6068,6 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.can_admin_all_resources?).to be_truthy
         end
       end
-    end
-  end
-
-  describe '#can_access_admin_area?' do
-    it 'returns false for regular user' do
-      user = build_stubbed(:user)
-
-      expect(user.can_access_admin_area?).to be_falsy
-    end
-
-    it 'returns true for admin user' do
-      user = build_stubbed(:user, :admin)
-
-      expect(user.can_access_admin_area?).to be_truthy
     end
   end
 

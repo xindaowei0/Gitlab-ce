@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: ru\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-15 12:57\n"
+"PO-Revision-Date: 2025-03-14 12:58\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} по %{end}"
@@ -1017,6 +1017,9 @@ msgstr "%{count} из %{required} одобрений от %{name}"
 msgid "%{count} of %{total}"
 msgstr "%{count} из %{total}"
 
+msgid "%{count} open"
+msgstr "Открыто: %{count}"
+
 msgid "%{count} project"
 msgid_plural "%{count} projects"
 msgstr[0] "%{count} проект"
@@ -1148,13 +1151,13 @@ msgid "%{fork_icon} %{source_project_path}:%{source_branch}"
 msgstr "%{fork_icon} %{source_project_path}:%{source_branch}"
 
 msgid "%{get_started}Get started with Git%{get_started_end} and learn %{git_config}how to configure it%{git_config_end}."
-msgstr "%{get_started}Начните работать с Git%{get_started_end} и узнайте, %{git_config}как его настроить%{git_config_end}."
+msgstr ""
 
 msgid "%{global_id} is not a valid ID for %{expected_types}."
 msgstr "%{global_id} не является допустимым ID для %{expected_types}."
 
 msgid "%{group_link} added this OAuth application "
-msgstr "Группа %{group_link} добавила это OAuth-приложение "
+msgstr ""
 
 msgid "%{group_name} activity"
 msgstr "активность %{group_name}"
@@ -1709,7 +1712,7 @@ msgstr[2] "%{strong_start}%{branch_count}%{strong_end} Веток"
 msgstr[3] "%{strong_start}%{branch_count}%{strong_end} Веток"
 
 msgid "%{strong_start}%{client_name}%{strong_end} is requesting access to your account on %{title}."
-msgstr "%{strong_start}%{client_name}%{strong_end} запрашивает доступ к вашей учётной записи на %{title}."
+msgstr ""
 
 msgid "%{strong_start}%{commit_count}%{strong_end} Commit"
 msgid_plural "%{strong_start}%{commit_count}%{strong_end} Commits"
@@ -1865,7 +1868,7 @@ msgid "%{userName}'s avatar"
 msgstr "Аватар %{userName}"
 
 msgid "%{user_link} added this OAuth application "
-msgstr "Пользователь %{user_link} добавил это OAuth-приложение "
+msgstr ""
 
 msgid "%{user_name} (%{user_username}) was removed from %{rotation} in %{schedule} in %{project}. "
 msgstr ""
@@ -2787,7 +2790,7 @@ msgid "AI|What does the selected code mean?"
 msgstr "Что означает выбранный код?"
 
 msgid "AI|Write a brief description and have AI fill in the details."
-msgstr "Напишите краткое описание, и ИИ дополнит детали."
+msgstr ""
 
 msgid "AI|Write a summary to fill out the selected issue template"
 msgstr ""
@@ -3385,7 +3388,7 @@ msgid "AccessTokens|Lifetime"
 msgstr "Срок действия"
 
 msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
-msgstr "Убедитесь, что вы сохранили его — вы больше не сможете получить к нему доступ."
+msgstr "Убедитесь, что вы сохранили его — повторно получить доступ к токену будет невозможно."
 
 msgid "AccessTokens|Name"
 msgstr "Название"
@@ -4253,7 +4256,7 @@ msgid "AdminArea|Active users"
 msgstr "Активные пользователи"
 
 msgid "AdminArea|Add new message"
-msgstr "Добавить новое сообщение"
+msgstr ""
 
 msgid "AdminArea|Are you sure?"
 msgstr "Вы уверены?"
@@ -4325,7 +4328,7 @@ msgid "AdminArea|Manage applications for your instance that can use GitLab as an
 msgstr "Управляйте приложениями для вашего экземпляра, которые могут использовать GitLab в качестве поставщика OAuth."
 
 msgid "AdminArea|Messages"
-msgstr "Сообщения"
+msgstr ""
 
 msgid "AdminArea|Minimal access"
 msgstr "Минимальный доступ"
@@ -5558,7 +5561,7 @@ msgid "AdminUsers|user cap"
 msgstr "лимит пользователей"
 
 msgid "Administrator Account Setup"
-msgstr "Настройка учётной записи администратора"
+msgstr ""
 
 msgid "Administrator users are required to enable Two-Factor Authentication for their account."
 msgstr "Администраторы должны включить двухфакторную аутентификацию для своей учётной записи."
@@ -5803,6 +5806,9 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr "Назначить места"
 
+msgid "AiPowered|Beta Self-hosted models"
+msgstr "Бета-версии самостоятельно размещённых моделей"
+
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr "Включая эти функции, вы принимаете %{linkStart}Соглашение о тестировании GitLab%{linkEnd}."
 
@@ -5830,7 +5836,7 @@ msgstr "Баннер программы раннего доступа закры
 msgid "AiPowered|Enable AI logs"
 msgstr ""
 
-msgid "AiPowered|Enabling self-hosted beta models and features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
@@ -5890,8 +5896,8 @@ msgstr ""
 msgid "AiPowered|Seat assignment for GitLab Duo has moved"
 msgstr ""
 
-msgid "AiPowered|Self-hosted beta models and features"
-msgstr ""
+msgid "AiPowered|Self-hosted AI models"
+msgstr "Самостоятельно размещённые модели ИИ"
 
 msgid "AiPowered|Setting unavailable"
 msgstr "Параметр недоступен"
@@ -5908,8 +5914,8 @@ msgstr "Чтобы упростить настройку GitLab Duo, настр�
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr "Включить экспериментальные и бета функции GitLab Duo"
 
-msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
-msgstr ""
+msgid "AiPowered|Use beta self-hosted models features"
+msgstr "Использовать функции бета-версий самостоятельно размещённых моделей"
 
 msgid "AiPowered|View GitLab Duo settings"
 msgstr "Посмотреть настройки GitLab Duo"
@@ -6621,9 +6627,6 @@ msgstr "Создать исправления для замечаний по р�
 msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
 msgstr ""
 
-msgid "AmazonQ|Create unit tests for this merge request (Beta)"
-msgstr "Создать модульные тесты для этого запроса на слияние (Бета)"
-
 msgid "AmazonQ|Delete the IAM identity provider created for AI gateway."
 msgstr "Удалите поставщика идентификации IAM, созданного для шлюза ИИ."
 
@@ -6754,7 +6757,7 @@ msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests 
 msgstr "Используйте GitLab Duo с Amazon Q для создания и рецензирования запросов на слияние и обновления Java.%{br}GitLab Duo с Amazon Q отделён от GitLab Duo Pro и Enterprise. %{help_link_start}Подробнее%{help_link_end}."
 
 msgid "AmazonQ|View configuration setup"
-msgstr "Посмотреть настройки"
+msgstr ""
 
 msgid "AmazonQ|When you save, Amazon Q will be turned off for all subgroups, and projects, even if they have previously enabled it.%{br}This will also remove the Amazon Q service account from these groups and projects."
 msgstr ""
@@ -7409,7 +7412,7 @@ msgid "Analytics|Dashboard was saved successfully"
 msgstr "Панель успешно сохранена"
 
 msgid "Analytics|Dashboards are created by editing the groups dashboard files."
-msgstr "Панели создаются путём редактирования файлов панели групп."
+msgstr ""
 
 msgid "Analytics|Dashboards are created by editing the projects dashboard files."
 msgstr ""
@@ -8393,13 +8396,13 @@ msgid "Are you sure you want to attempt to merge?"
 msgstr ""
 
 msgid "Are you sure you want to cancel creating this comment?"
-msgstr "Вы уверены, что хотите отменить создание комментария?"
+msgstr ""
 
 msgid "Are you sure you want to cancel editing this %{commentType}?"
 msgstr "Вы уверены, что хотите отменить редактирование этого %{commentType}?"
 
 msgid "Are you sure you want to cancel editing this comment?"
-msgstr "Вы уверены, что хотите отменить редактирование комментария?"
+msgstr ""
 
 msgid "Are you sure you want to close this blocked issue?"
 msgstr "Вы уверены, что хотите закрыть заблокированное обсуждение?"
@@ -9023,7 +9026,7 @@ msgid "AuditStreams|Select projects"
 msgstr ""
 
 msgid "AuditStreams|Setup streaming for audit events"
-msgstr "Настройка потоковой передачи событий аудита"
+msgstr ""
 
 msgid "AuditStreams|Stream added successfully"
 msgstr ""
@@ -9173,7 +9176,7 @@ msgid "Authorize"
 msgstr "Авторизовать"
 
 msgid "Authorize %{client_name}"
-msgstr "Авторизовать %{client_name}"
+msgstr ""
 
 msgid "Authorize identity provider link"
 msgstr "Авторизация связи с поставщиком идентификации"
@@ -9239,7 +9242,7 @@ msgid "AutoDevOps|Auto DevOps documentation"
 msgstr "Документация по Auto DevOps"
 
 msgid "AutoDevOps|Automatically build, test, and deploy your application based on a predefined CI/CD configuration."
-msgstr "Автоматически собирайте, тестируйте и развёртывайте ваше приложение на основе предустановленной конфигурации CI/CD."
+msgstr "Автоматически собирает, тестирует и развертывает ваше приложение на основе заранее определённой конфигурации CI/CD."
 
 msgid "AutoDevOps|Dismiss Auto DevOps box"
 msgstr "Закрыть окно Auto DevOps"
@@ -9908,7 +9911,7 @@ msgid "BillingPlans|Ultimate"
 msgstr ""
 
 msgid "BillingPlans|Upgrade"
-msgstr "Улучшить"
+msgstr ""
 
 msgid "BillingPlans|Upgrade to Premium"
 msgstr ""
@@ -11934,7 +11937,7 @@ msgid "CVE|Create CVE ID Request"
 msgstr ""
 
 msgid "CVE|Enable CVE ID requests in the issue sidebar"
-msgstr "Включить запросы ID CVE в боковой панели обсуждений"
+msgstr ""
 
 msgid "CVE|Request CVE ID"
 msgstr ""
@@ -12075,7 +12078,7 @@ msgid "CanaryIngress|Stable"
 msgstr ""
 
 msgid "CanaryIngress|You are changing the ratio of the canary rollout for %{environment} compared to the stable deployment to:"
-msgstr "Вы изменяете соотношение канареечного развёртывания для %{environment} по сравнению со стабильным развёртыванием на:"
+msgstr "Вы изменяете соотношение канареечного развёртывания для %{environment} по сравнению с стабильным развёртыванием на:"
 
 msgid "Cancel"
 msgstr "Отмена"
@@ -12084,7 +12087,7 @@ msgid "Cancel and close"
 msgstr "Отменить и закрыть"
 
 msgid "Cancel deletion for all indices"
-msgstr "Отменить удаление для всех индексов"
+msgstr ""
 
 msgid "Cancel downstream pipeline"
 msgstr "Отменить нисходящий конвейер"
@@ -13512,7 +13515,7 @@ msgid "CloudSeed|Databases"
 msgstr ""
 
 msgid "CloudSeed|Deployments"
-msgstr "Развёртывания"
+msgstr ""
 
 msgid "CloudSeed|Derive insights from unstructured text using Google machine learning"
 msgstr "Получение информации из неструктурированного текста с помощью машинного обучения Google"
@@ -14611,10 +14614,10 @@ msgid "CodeSuggestions|Enterprise"
 msgstr "Enterprise"
 
 msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
-msgstr "Начните использовать GitLab Duo Pro уже сегодня, чтобы повысить эффективность и сократить время, затрачиваемое на написание и понимание кода."
+msgstr ""
 
 msgid "CodeSuggestions|Get started with these Duo Pro features:"
-msgstr "Начните с этих функций Duo Pro:"
+msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo Enterprise"
 msgstr "GitLab Duo Enterprise"
@@ -16896,7 +16899,7 @@ msgid "Continue…"
 msgstr ""
 
 msgid "Continuous Integration and Deployment"
-msgstr "Непрерывная интеграция и развёртывание"
+msgstr "Непрерывная интеграция и развертывание"
 
 msgid "Contribute to GitLab"
 msgstr "Внести вклад в GitLab"
@@ -17697,7 +17700,7 @@ msgid "Create a new repository"
 msgstr "Создать новый репозиторий"
 
 msgid "Create a new targeted message"
-msgstr "Создание целевого сообщения"
+msgstr ""
 
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr "Создать личный токен для вашей учётной записи для получения или отправки через %{protocol}."
@@ -18096,7 +18099,7 @@ msgid "Created a branch and a merge request to resolve this issue."
 msgstr "Создана ветка и запрос на слияние для решения этого обсуждения."
 
 msgid "Created at"
-msgstr "Создано"
+msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "Создана ветка %{branch_name} и запрос на слияние для решения этого обсуждения."
@@ -20021,7 +20024,7 @@ msgid "Default projects limit"
 msgstr "Лимит проектов по умолчанию"
 
 msgid "Default role"
-msgstr "Роль по умолчанию"
+msgstr ""
 
 msgid "Default timeout"
 msgstr "Таймаут по умолчанию"
@@ -20679,10 +20682,10 @@ msgstr[3] ""
 
 msgid "Deploy"
 msgid_plural "Deploys"
-msgstr[0] "Развёртывание"
-msgstr[1] "Развёртывания"
-msgstr[2] "Развёртываний"
-msgstr[3] "Развёртывания"
+msgstr[0] "Развертывание"
+msgstr[1] "Развертывания"
+msgstr[2] "Развертываний"
+msgstr[3] "Развертывания"
 
 msgid "Deploy Token"
 msgstr ""
@@ -20724,7 +20727,7 @@ msgid "DeployBoard|Kubernetes Pods"
 msgstr "Поды Kubernetes"
 
 msgid "DeployFreeze|Add a freeze period to prevent unintended releases during a period of time for a given environment. You must update the deployment jobs in %{filename} according to the deploy freezes added here. %{freeze_period_link_start}Learn more.%{freeze_period_link_end}"
-msgstr "Добавьте период заморозки, чтобы предотвратить непреднамеренные релизы в указанном окружении в течение определённого времени. Необходимо обновить задания развёртывания в %{filename} в соответствии с добавленными здесь периодами заморозки. %{freeze_period_link_start}Подробнее.%{freeze_period_link_end}"
+msgstr "Добавьте период заморозки, чтобы предотвратить нежелательные релизы в течение определенного времени для данного окружения. Необходимо обновить задания на развертывание в %{filename} в соответствии с добавленными здесь заморозками развертывания. %{freeze_period_link_start}Подробнее%{freeze_period_link_end}."
 
 msgid "DeployFreeze|Add deploy freeze"
 msgstr "Добавить заморозку развёртывания"
@@ -20961,10 +20964,10 @@ msgid "Deployment Target|%{linkStart}How to provision or deploy to Kubernetes cl
 msgstr "%{linkStart}Как подготовить или развернуть кластеры Kubernetes из GitLab?%{linkEnd}"
 
 msgid "Deployment Target|Project deployment target (optional)"
-msgstr "Цель развёртывания проекта (необязательно)"
+msgstr ""
 
 msgid "Deployment Target|Select the deployment target"
-msgstr "Выберите цель развёртывания"
+msgstr ""
 
 msgid "Deployment approvals is not configured for this environment."
 msgstr "Одобрение для развертывания не настроено для этого окружения."
@@ -20976,7 +20979,7 @@ msgid "Deployment status"
 msgstr ""
 
 msgid "DeploymentApprovals|Allow pipeline triggerer to approve deployment."
-msgstr "Разрешить инициатору конвейера одобрять развёртывание."
+msgstr "Разрешить инициатору конвейера одобрять развертывание."
 
 msgid "DeploymentApprovals|Approvals"
 msgstr "Одобрения"
@@ -21006,46 +21009,46 @@ msgid "DeploymentApproval|Approval options"
 msgstr ""
 
 msgid "DeploymentTarget|Edge Computing (e.g. Cloudflare Workers)"
-msgstr "Граничные вычисления (например, Cloudflare Workers)"
+msgstr ""
 
 msgid "DeploymentTarget|GitLab Pages"
-msgstr "GitLab Pages"
+msgstr ""
 
 msgid "DeploymentTarget|Heroku"
-msgstr "Heroku"
+msgstr ""
 
 msgid "DeploymentTarget|Infrastructure provider (Terraform, Cloudformation, and so on)"
-msgstr "Поставщик инфраструктуры (Terraform, CloudFormation и так далее)"
+msgstr ""
 
 msgid "DeploymentTarget|Kubernetes (GKE, EKS, OpenShift, and so on)"
-msgstr "Kubernetes (GKE, EKS, OpenShift и так далее)"
+msgstr ""
 
 msgid "DeploymentTarget|Managed container runtime (Fargate, Cloud Run, DigitalOcean App)"
-msgstr "Управляемое выполнение контейнеров (Fargate, Cloud Run, DigitalOcean App)"
+msgstr ""
 
 msgid "DeploymentTarget|Mobile app store"
-msgstr "Магазин мобильных приложений"
+msgstr ""
 
 msgid "DeploymentTarget|No deployment planned"
-msgstr "Развёртывание не планируется"
+msgstr ""
 
 msgid "DeploymentTarget|Other hosting service"
-msgstr "Другая служба хостинга"
+msgstr ""
 
 msgid "DeploymentTarget|Registry (package or container)"
-msgstr "Реестр (пакетов или контейнеров)"
+msgstr ""
 
 msgid "DeploymentTarget|Self-managed container runtime (Podman, Docker Swarm, Docker Compose)"
-msgstr "Самостоятельное выполнение контейнеров (Podman, Docker Swarm, Docker Compose)"
+msgstr ""
 
 msgid "DeploymentTarget|Serverless backend (Lambda, Cloud functions)"
-msgstr "Безсерверный бэкенд (Lambda, Cloud Functions)"
+msgstr ""
 
 msgid "DeploymentTarget|Virtual machine (for example, EC2)"
-msgstr "Виртуальная машина (например, EC2)"
+msgstr ""
 
 msgid "DeploymentTarget|Web Deployment Platform (Netlify, Vercel, Gatsby)"
-msgstr "Веб-платформа для развёртывания (Netlify, Vercel, Gatsby)"
+msgstr ""
 
 msgid "Deployments"
 msgstr "Развертывания"
@@ -22571,7 +22574,7 @@ msgid "DuoEnterprise|Easily get up to speed on issue discussions with concise ov
 msgstr ""
 
 msgid "DuoEnterprise|Get started with these Duo Enterprise features:"
-msgstr "Начните с этих функций Duo Enterprise:"
+msgstr ""
 
 msgid "DuoEnterprise|Need help enabling features? Check to make sure an administrator has %{link_start}configured GitLab Duo on your instance%{link_end}."
 msgstr "Нужна помощь в включении функций? Убедитесь, что администратор %{link_start}настроил GitLab Duo на вашем экземпляре%{link_end}."
@@ -22872,7 +22875,7 @@ msgid "Edit environment"
 msgstr ""
 
 msgid "Edit file"
-msgstr "Редактировать файл"
+msgstr ""
 
 msgid "Edit files in the editor and commit changes here"
 msgstr "Отредактируйте файлы в редакторе и закоммитьте изменения здесь"
@@ -22932,7 +22935,7 @@ msgid "Edit release (%{title})"
 msgstr "Редактировать релиз (%{title})"
 
 msgid "Edit single file"
-msgstr "Редактировать один файл"
+msgstr ""
 
 msgid "Edit snippet"
 msgstr ""
@@ -22941,7 +22944,7 @@ msgid "Edit template"
 msgstr ""
 
 msgid "Edit this file only."
-msgstr "Редактировать только этот файл."
+msgstr ""
 
 msgid "Edit title and description"
 msgstr ""
@@ -23034,7 +23037,7 @@ msgid "Email"
 msgstr "Электронная почта"
 
 msgid "Email %{number}"
-msgstr "Электронная почта %{number}"
+msgstr ""
 
 msgid "Email Notification"
 msgstr ""
@@ -23733,7 +23736,7 @@ msgid "Environments|Deploy to..."
 msgstr ""
 
 msgid "Environments|Deployment"
-msgstr "Развёртывание"
+msgstr "Развертывание"
 
 msgid "Environments|Deployment %{status}"
 msgstr ""
@@ -23763,7 +23766,7 @@ msgid "Environments|Environments are places where code gets deployed, such as st
 msgstr "Окружения — это места, куда развёртывается код, такие как staging или production. Вы можете создать окружение через интерфейс или в вашем файле .gitlab-ci.yml. Также можно включить приложения для рецензии, которые помогают предоставить окружение для демонстрации изменений в продукте. %{linkStart}Подробнее%{linkEnd} об окружениях."
 
 msgid "Environments|Get started with environments"
-msgstr "Начните работать с окружениями"
+msgstr ""
 
 msgid "Environments|GitLab agent"
 msgstr "Агент GitLab"
@@ -23823,7 +23826,7 @@ msgid "Environments|Re-deploy environment %{name}?"
 msgstr ""
 
 msgid "Environments|Re-deploy to environment"
-msgstr "Повторное развёртывание в окружение"
+msgstr "Повторное развертывание в окружение"
 
 msgid "Environments|Refresh"
 msgstr "Обновить"
@@ -23922,7 +23925,7 @@ msgid "Environments|View logs"
 msgstr ""
 
 msgid "Environments|Write a description or drag your files here…"
-msgstr "Напишите описание или перетащите файлы сюда…"
+msgstr ""
 
 msgid "Environments|You are about to stop the environment %{environmentName}. Any deployments associated with this environment will no longer be accessible, and the environment will be moved to the Stopped tab."
 msgstr ""
@@ -24882,7 +24885,7 @@ msgid "Expand sidebar"
 msgstr "Развернуть панель"
 
 msgid "Experiment"
-msgstr "Экспериментальная функция"
+msgstr ""
 
 msgid "Experiment features' settings not allowed."
 msgstr ""
@@ -26694,9 +26697,6 @@ msgstr "Фильтровать сайты Geo"
 msgid "Geo|Filter by name"
 msgstr ""
 
-msgid "Geo|Geo Replication - %{node_name}"
-msgstr ""
-
 msgid "Geo|Geo Settings"
 msgstr ""
 
@@ -27079,7 +27079,7 @@ msgid "Git global setup"
 msgstr "Глобальные настройки Git"
 
 msgid "Git local setup"
-msgstr "Локальные настройки Git"
+msgstr ""
 
 msgid "Git repository URL"
 msgstr "URL репозитория Git"
@@ -29033,7 +29033,7 @@ msgid "GroupSAML|Identity provider single sign-on URL"
 msgstr ""
 
 msgid "GroupSAML|Make sure you save this token — you won't be able to access it again."
-msgstr "Убедитесь, что вы сохранили этот токен — вы больше не сможете получить к нему доступ."
+msgstr "Обязательно сохраните этот токен, так как потом вы не сможете получить к нему доступ."
 
 msgid "GroupSAML|Manage your group’s membership while adding another level of security with SAML."
 msgstr "Управляйте участниками своей группы, добавляя дополнительный уровень безопасности с помощью SAML."
@@ -29672,7 +29672,7 @@ msgid "Groups|Group path is unavailable. Path has been replaced with a suggested
 msgstr ""
 
 msgid "Groups|Learn more about subgroups"
-msgstr "Подробнее о подгруппах"
+msgstr "Узнайте больше о подгруппах"
 
 msgid "Groups|Members, projects, trials, and paid subscriptions are tied to a specific top-level group. If you are already a member of a top-level group, you can create a subgroup so your new work is part of your existing top-level group. Do you want to create a subgroup instead?"
 msgstr "Участники, проекты, пробные и платные подписки привязаны к конкретной группе верхнего уровня. Если вы уже являетесь участником группы верхнего уровня, вы можете создать подгруппу, чтобы ваша новая работа была частью вашей существующей группы верхнего уровня. Вы хотите создать подгруппу?"
@@ -29708,10 +29708,10 @@ msgid "Groups|This will create a project %{path} and add a README.md."
 msgstr "Это создаст проект %{path} и добавит файл README.md."
 
 msgid "Groups|You're creating a new top-level group"
-msgstr "Вы создаёте новую группу верхнего уровня"
+msgstr ""
 
 msgid "Groups|Your group name must not contain a period if you intend to use SCIM integration, as it can lead to errors."
-msgstr "Название вашей группы не должно содержать точку, если вы планируете использовать интеграцию SCIM, так как это может привести к ошибкам."
+msgstr ""
 
 msgid "Guest"
 msgstr "Гость"
@@ -30659,10 +30659,10 @@ msgid "If this email was added in error, you can remove it here: %{profile_email
 msgstr ""
 
 msgid "If this was a mistake you can %{leave_link_start}leave the %{source_type}%{link_end}."
-msgstr "Если это произошло по ошибке, вы можете %{leave_link_start}покинуть %{source_type}%{link_end}."
+msgstr "Если это была ошибка, вы можете %{leave_link_start}покинуть %{source_type}%{link_end}."
 
 msgid "If this was a mistake you can leave the %{source_type}."
-msgstr "Если это произошло по ошибке, вы можете покинуть %{source_type}."
+msgstr "Если это была ошибка, вы можете покинуть %{source_type}."
 
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr "Если вы используете GitHub, вы увидите статусы сборочных линии в GitHub для своих коммитов и запросов на слияние. %{more_info_link}"
@@ -31157,7 +31157,7 @@ msgid "In the background, we're attempting to connect you again."
 msgstr ""
 
 msgid "In this group"
-msgstr "В этой группе"
+msgstr ""
 
 msgid "In this page you will find information about the settings that are used in your current instance."
 msgstr "На этой странице вы найдете информацию о настройках, которые используются в вашем текущем экземпляре."
@@ -31532,7 +31532,7 @@ msgid "Includes an MVC structure to help you get started"
 msgstr ""
 
 msgid "Includes an MVC structure, Gemfile, Rakefile, along with many others, to help you get started"
-msgstr "Включает в себя структуру MVC, Gemfile, Rakefile и многое другое, чтобы помочь вам начать работу"
+msgstr ""
 
 msgid "Includes an MVC structure, mvnw and pom.xml to help you get started"
 msgstr ""
@@ -31646,7 +31646,7 @@ msgid "Initial default branch protection"
 msgstr "Начальная защита ветки по умолчанию"
 
 msgid "Initial setup complete!"
-msgstr "Первоначальная настройка завершена!"
+msgstr ""
 
 msgid "Inline"
 msgstr "Встроенные"
@@ -31865,10 +31865,10 @@ msgid "Integrations|All projects inheriting these settings will also be reset."
 msgstr "Все проекты, наследующие эти настройки, также будут сброшены."
 
 msgid "Integrations|An application called %{integration_name} is requesting access to your GitLab account."
-msgstr "Приложение %{integration_name} запрашивает доступ к вашей учётной записи GitLab."
+msgstr ""
 
 msgid "Integrations|An application called %{integration_name} is requesting access to your GitLab account. This application was created by GitLab Inc."
-msgstr "Приложение %{integration_name} запрашивает доступ к вашей учётной записи GitLab. Это приложение было создано компанией GitLab Inc."
+msgstr ""
 
 msgid "Integrations|An error occurred while loading projects using custom settings."
 msgstr "Произошла ошибка при загрузке проектов с пользовательскими настройками."
@@ -32336,7 +32336,7 @@ msgid "InviteMembersModal|During your trial, you can invite as many members to %
 msgstr "В течение пробного периода вы можете приглашать в %{groupName} любое количество участников. После его завершения в бесплатном тарифе останется не более %{dashboardLimit} участников. Чтобы добавить больше, %{linkStart}перейдите на платный тариф%{linkEnd}."
 
 msgid "InviteMembersModal|From this date onward, the user can no longer access the group or project. Learn more about %{linkStart}access%{linkEnd}."
-msgstr "С этой даты пользователь больше не сможет получить доступ к группе или проекту. Подробнее о %{linkStart}доступе%{linkEnd}."
+msgstr ""
 
 msgid "InviteMembersModal|GitLab is better with colleagues!"
 msgstr ""
@@ -32354,7 +32354,7 @@ msgid "InviteMembersModal|Invite members"
 msgstr "Пригласить участников"
 
 msgid "InviteMembersModal|Invited members are limited to this role or their current group role, whichever is higher. Learn more about %{linkStart}roles%{linkEnd}."
-msgstr "Приглашённые участники ограничены этой ролью или своей текущей ролью в группе, в зависимости от того, какая из них выше. Подробнее о %{linkStart}ролях%{linkEnd}."
+msgstr ""
 
 msgid "InviteMembersModal|Inviting a group %{linkStart}adds its members to your group%{linkEnd}, including members who join after the invite. This might put your group over the free %{count} user limit."
 msgstr "Приглашение группы %{linkStart}добавляет её участников в вашу группу%{linkEnd}, включая тех, кто присоединится позже. Это может превысить бесплатный лимит в %{count} участников."
@@ -32369,7 +32369,7 @@ msgid "InviteMembersModal|Manage members"
 msgstr ""
 
 msgid "InviteMembersModal|Members were successfully added."
-msgstr "Участники были успешно добавлены."
+msgstr ""
 
 msgid "InviteMembersModal|Please add members to invite"
 msgstr ""
@@ -32457,7 +32457,7 @@ msgid "InviteMember|Invite Members (optional)"
 msgstr "Пригласить участников (необязательно)"
 
 msgid "InviteMember|Invite another member"
-msgstr "Пригласить другого участника"
+msgstr ""
 
 msgid "InviteMember|Invite members"
 msgstr "Пригласить участников"
@@ -33424,10 +33424,10 @@ msgid "JiraService| on branch %{branch_link}"
 msgstr ""
 
 msgid "JiraService|%{jiraDocsLinkStart}Enable the Jira integration%{jiraDocsLinkEnd} to view your Jira issues in GitLab."
-msgstr "%{jiraDocsLinkStart}Включите интеграцию с Jira%{jiraDocsLinkEnd}, чтобы просматривать задачи Jira в GitLab."
+msgstr ""
 
 msgid "JiraService|%{jira_docs_link_start}Enable the Jira integration%{jira_docs_link_end} to view your Jira issues in GitLab."
-msgstr "%{jira_docs_link_start}Включите интеграцию с Jira%{jira_docs_link_end}, чтобы просматривать задачи Jira в GitLab."
+msgstr ""
 
 msgid "JiraService|%{user_link} mentioned this issue in %{entity_link} of %{project_link}%{branch}:{quote}%{entity_message}{quote}"
 msgstr ""
@@ -33589,7 +33589,7 @@ msgid "JiraService|Sign in to GitLab to get started."
 msgstr ""
 
 msgid "JiraService|This feature requires a Premium plan."
-msgstr "Эта функция доступна только на тарифе Premium."
+msgstr ""
 
 msgid "JiraService|Transition Jira issues to their final state:"
 msgstr ""
@@ -33607,7 +33607,7 @@ msgid "JiraService|Use regular expression to match Jira issue keys. The regular 
 msgstr ""
 
 msgid "JiraService|Using Jira for issue tracking?"
-msgstr "Используете Jira для отслеживания задач?"
+msgstr ""
 
 msgid "JiraService|View Jira issues"
 msgstr ""
@@ -33697,7 +33697,7 @@ msgid "JobAssistant|Input format"
 msgstr ""
 
 msgid "JobAssistant|Job Setup"
-msgstr "Настройка задания"
+msgstr ""
 
 msgid "JobAssistant|Job assistant"
 msgstr "Ассистент заданий"
@@ -33937,7 +33937,7 @@ msgid "Job|Finished at"
 msgstr ""
 
 msgid "Job|Force cancel"
-msgstr "Принудительно отменить"
+msgstr ""
 
 msgid "Job|Force cancel a job stuck in `canceling` state"
 msgstr "Принудительно отменить задание, застрявшее в состоянии `отмена`"
@@ -35589,7 +35589,7 @@ msgid "Make sure you have the correct permissions to link your project."
 msgstr ""
 
 msgid "Make sure you save it - you won't be able to access it again."
-msgstr "Убедитесь, что вы сохранили его — вы больше не сможете получить к нему доступ."
+msgstr ""
 
 msgid "Make sure you trust %{strong_start}%{client_name}%{strong_end} before authorizing."
 msgstr ""
@@ -38458,7 +38458,7 @@ msgid "Must start with letter, digit, emoji, or underscore. Can also contain per
 msgstr "Должно начинаться с буквы, цифры, эмодзи или символа подчёркивания. Также может содержать точки, дефисы, пробелы и скобки."
 
 msgid "My awesome group"
-msgstr "Моя потрясающая группа"
+msgstr ""
 
 msgid "My company or team"
 msgstr "Моя компания или команда"
@@ -38847,7 +38847,7 @@ msgid "Navigation|Code"
 msgstr "Код"
 
 msgid "Navigation|Deploy"
-msgstr "Развёртывание"
+msgstr "Развертывание"
 
 msgid "Navigation|Explore"
 msgstr "Обзор"
@@ -39372,7 +39372,7 @@ msgstr ""
 msgid "No data available"
 msgstr ""
 
-msgid "No data found for this query."
+msgid "No data found for this query"
 msgstr ""
 
 msgid "No deployments found"
@@ -40218,7 +40218,7 @@ msgid "Notify|If this key was added in error, you can remove it under %{removal_
 msgstr ""
 
 msgid "Notify|If this was a mistake you can change these settings or deactivate the custom email address in the project settings."
-msgstr "Если это произошло по ошибке, вы можете изменить эти настройки или деактивировать пользовательский адрес электронной почты в настройках проекта."
+msgstr "Если это была ошибка, вы можете изменить эти настройки или отключить пользовательский адрес электронной почты в настройках проекта."
 
 msgid "Notify|If you no longer wish to use this domain with GitLab Pages, please remove it from your GitLab project and delete any related DNS records."
 msgstr ""
@@ -41405,15 +41405,6 @@ msgstr "URL файла спецификации OpenAPI"
 msgid "OpenAPI Specification file path or URL"
 msgstr "Путь или URL файла спецификации OpenAPI"
 
-msgid "OpenMrBadge|%{count} open"
-msgstr ""
-
-msgid "OpenMrBadge|Open"
-msgstr ""
-
-msgid "OpenMrBadge|Opened"
-msgstr ""
-
 msgid "OpenSSL version 3"
 msgstr "OpenSSL версии 3"
 
@@ -41574,7 +41565,7 @@ msgid "Organization|Current organization"
 msgstr "Текущая организация"
 
 msgid "Organization|Get started with organizations"
-msgstr "Начните работу с организациями"
+msgstr ""
 
 msgid "Organization|Home organization"
 msgstr ""
@@ -42438,7 +42429,7 @@ msgid "PackageRegistry|Recipe: %{recipe}"
 msgstr ""
 
 msgid "PackageRegistry|Registry setup"
-msgstr "Настройка реестра"
+msgstr ""
 
 msgid "PackageRegistry|Remove package"
 msgstr "Удалить пакет"
@@ -42955,9 +42946,6 @@ msgstr "Пути с ограничением частоты для GET-запр�
 
 msgid "Paths with rate limiting for POST requests"
 msgstr "Пути с ограничением частоты для POST-запросов"
-
-msgid "Pattern"
-msgstr ""
 
 msgid "Pause"
 msgstr "Приостановить"
@@ -45283,7 +45271,7 @@ msgid "ProductAnalytics|For this option:"
 msgstr ""
 
 msgid "ProductAnalytics|Get started with product analytics"
-msgstr "Начните работу с аналитики продукта"
+msgstr ""
 
 msgid "ProductAnalytics|GitLab-managed provider"
 msgstr ""
@@ -46717,7 +46705,7 @@ msgid "ProjectSettings|Branches created from issues follow this pattern."
 msgstr "Ветки, созданные из обсуждений, следуют этому шаблону."
 
 msgid "ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations."
-msgstr "Собирайте, тестируйте и развёртывайте изменения. Не применяется к интеграциям проекта."
+msgstr "Сборка, тестирование и развертывание ваших изменений. Не применяется к интеграциям проекта."
 
 msgid "ProjectSettings|Change the location of dashboards?"
 msgstr ""
@@ -46810,7 +46798,7 @@ msgid "ProjectSettings|Every project can have its own space to store its Docker 
 msgstr "Каждый проект может иметь своё собственное пространство для хранения образов Docker"
 
 msgid "ProjectSettings|Every project can make deployments to environments either via CI/CD or API calls. Non-project members have read-only access."
-msgstr "Каждый проект может выполнять развёртывание в окружениях с помощью вызовов CI/CD или API. Участники, не относящиеся к проекту, имеют доступ только для чтения."
+msgstr "Каждый проект может выполнять развертывание в окружениях с помощью вызовов CI/CD или API. Участники, не относящиеся к проекту, имеют доступ только для чтения."
 
 msgid "ProjectSettings|Everyone"
 msgstr "Каждый"
@@ -47029,7 +47017,7 @@ msgid "ProjectSettings|Requirements management system."
 msgstr ""
 
 msgid "ProjectSettings|Roll out new features without redeploying with feature flags."
-msgstr "Внедряйте новые функции без повторного развёртывания с помощью флагов функций."
+msgstr "Внедряйте новые функции без повторного развертывания с помощью флагов функций."
 
 msgid "ProjectSettings|Search for topic"
 msgstr "Поиск по теме"
@@ -47828,7 +47816,7 @@ msgid "Promotions|Epics let you manage your portfolio of projects more efficient
 msgstr "Цели позволяют управлять портфелем проектов более эффективно и с меньшими усилиями, отслеживая объединённые общей тематикой группы обсуждений из различных проектов и этапов."
 
 msgid "Promotions|Get started with GitLab Mobile DevOps"
-msgstr "Начните работать с GitLab Mobile DevOps"
+msgstr ""
 
 msgid "Promotions|Improve issues management with Issue weight and GitLab Enterprise Edition."
 msgstr "Улучшите управление обсуждениями с помощью веса обсуждений и GitLab Enterprise Edition."
@@ -47888,13 +47876,13 @@ msgid "Promotions|Try it for free"
 msgstr ""
 
 msgid "Promotions|Upgrade plan"
-msgstr "Сменить тариф"
+msgstr ""
 
 msgid "Promotions|Upgrade your plan to activate Advanced Search."
 msgstr ""
 
 msgid "Promotions|Upgrade your plan to activate Group Webhooks."
-msgstr "Смените тариф, чтобы активировать вебхуки для группы."
+msgstr "Обновите свой тариф, чтобы активировать групповые вебхуки."
 
 msgid "Promotions|Upgrade your plan to activate audit events."
 msgstr ""
@@ -47903,7 +47891,7 @@ msgid "Promotions|Upgrade your plan to improve merge requests."
 msgstr ""
 
 msgid "Promotions|Upgrade your plan to improve milestones with Burndown Charts."
-msgstr "Смените тариф, чтобы улучшить этапы с помощью графиков сгорания."
+msgstr "Обновите ваш тариф, чтобы улучшить этапы с помощью графиков сгорания."
 
 msgid "Promotions|Upgrade your plan to improve repositories"
 msgstr ""
@@ -48742,7 +48730,7 @@ msgid "Read their documentation."
 msgstr "Читать их документацию."
 
 msgid "Ready to get started with GitLab? Follow these steps to get familiar with us:"
-msgstr "Готовы приступить к работе с GitLab? Выполните следующие действия, чтобы познакомиться с нами:"
+msgstr ""
 
 msgid "Ready to merge by members who can write to the target branch."
 msgstr ""
@@ -48935,7 +48923,7 @@ msgid "Registry entry enqueued to be reverified"
 msgstr ""
 
 msgid "Registry setup"
-msgstr "Настройка реестра"
+msgstr ""
 
 msgid "Reject"
 msgstr ""
@@ -50882,7 +50870,7 @@ msgid "Runners|For most CI/CD jobs, use a %{linkStart}N2D standard machine type%
 msgstr "Для большинства заданий CI/CD используйте %{linkStart}стандартный тип машины N2D%{linkEnd}. Должен иметь формат %{format}. Пример: %{example}."
 
 msgid "Runners|Get started with runners"
-msgstr "Начните работу со средствами выполнения"
+msgstr ""
 
 msgid "Runners|GitLab Runner must be installed before you can register a runner. %{linkStart}How do I install GitLab Runner?%{linkEnd}"
 msgstr "GitLab Runner должен быть установлен до того, как вы сможете зарегистрировать средство выполнения. %{linkStart}Как мне установить GitLab Runner?%{linkEnd}"
@@ -55196,7 +55184,7 @@ msgid "Select default branch"
 msgstr "Выберите ветку по умолчанию"
 
 msgid "Select due date"
-msgstr "Выберите срок выполнения"
+msgstr ""
 
 msgid "Select environment or create wildcard"
 msgstr "Выберите окружение или создайте шаблон"
@@ -55304,7 +55292,7 @@ msgid "Select timezone"
 msgstr "Выбрать часовой пояс"
 
 msgid "Select type"
-msgstr "Выберите тип"
+msgstr ""
 
 msgid "Select vulnerability"
 msgstr ""
@@ -56063,7 +56051,7 @@ msgid "Settings|Unable to load the merge request options settings. Try reloading
 msgstr ""
 
 msgid "Settings|What is experiment?"
-msgstr "Что такое экспериментальная функция?"
+msgstr ""
 
 msgid "Severity"
 msgstr ""
@@ -59948,12 +59936,6 @@ msgstr ""
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
 msgstr "Пользователь, которого вы пытаетесь отключить, был активен в последние %{minimum_inactive_days} дней и не может быть отключён"
 
-msgid "The value must contain only numbers."
-msgstr ""
-
-msgid "The value must match the defined regular expression."
-msgstr ""
-
 msgid "The value of the provided variable exceeds the %{count} character limit"
 msgstr ""
 
@@ -60432,7 +60414,7 @@ msgid "This also resolves this thread"
 msgstr "Это также решает эту тему"
 
 msgid "This application is provided by GitLab."
-msgstr "Это приложение предоставлено GitLab."
+msgstr ""
 
 msgid "This application will be able to:"
 msgstr ""
@@ -60698,13 +60680,16 @@ msgstr "Это приватная электронная почта %{helpIcon},
 msgid "This is a security log of authentication events involving your account."
 msgstr "Это журнал безопасности событий аутентификации, связанных с вашей учетной записью."
 
+msgid "This is a username."
+msgstr "Это имя пользователя."
+
+msgid "This is an ID."
+msgstr "Это идентификатор."
+
 msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr "Это архивный проект. Репозиторий и другие ресурсы проекта доступны только для чтения."
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
-msgstr ""
-
-msgid "This is mandatory and must be defined."
 msgstr ""
 
 msgid "This is really just a warning"
@@ -60712,6 +60697,9 @@ msgstr "Это всего лишь предупреждение"
 
 msgid "This is some information. %{linkStart}Learn more%{linkEnd}."
 msgstr "Это информация. %{linkStart}Подробнее%{linkEnd}."
+
+msgid "This is something else."
+msgstr "Это что-то другое."
 
 msgid "This is the highest peak of users on your installation since the license started."
 msgstr ""
@@ -61569,7 +61557,7 @@ msgid "Title"
 msgstr "Заголовок"
 
 msgid "Title (required)"
-msgstr "Название (обязательно)"
+msgstr ""
 
 msgid "Title:"
 msgstr "Заголовок:"
@@ -61904,7 +61892,7 @@ msgid "Todos|For one hour"
 msgstr ""
 
 msgid "Todos|Getting started with GitLab Duo"
-msgstr "Начало работы с GitLab Duo"
+msgstr ""
 
 msgid "Todos|Give yourself a pat on the back!"
 msgstr "Похлопайте себя по плечу!"
@@ -64082,7 +64070,7 @@ msgid "Use issue weight"
 msgstr "Использовать вес обсуждения"
 
 msgid "Use issues to collaborate on ideas, solve problems, and plan work"
-msgstr "Используйте обсуждения для совместной работы над идеями, решения проблем и планирования работы"
+msgstr ""
 
 msgid "Use one line per URI"
 msgstr ""
@@ -64357,7 +64345,7 @@ msgid "UserLists|Feature flag user list"
 msgstr "Список пользователей флага функции"
 
 msgid "UserLists|Get started with user lists"
-msgstr "Начните работу со списками пользователей"
+msgstr ""
 
 msgid "UserLists|Lists allow you to define a set of users to be used with feature flags. %{linkStart}Read more about feature flag lists.%{linkEnd}"
 msgstr "Списки позволяют определить набор пользователей, которые будут использоваться с флагами функций. %{linkStart}Подробнее о списках флагов функций.%{linkEnd}"
@@ -64924,7 +64912,7 @@ msgid "Users over subscription"
 msgstr ""
 
 msgid "Users requesting access to"
-msgstr "Пользователи, запрашивающие доступ к"
+msgstr ""
 
 msgid "Users to exclude from the rate limit"
 msgstr "Пользователи, которых следует исключить из ограничения частоты запросов"
@@ -65492,7 +65480,7 @@ msgid "Visibility level"
 msgstr "Уровень доступа"
 
 msgid "Visibility level not allowed"
-msgstr "Уровень видимости не разрешён"
+msgstr ""
 
 msgid "Visibility level:"
 msgstr "Уровень доступа:"
@@ -65537,13 +65525,13 @@ msgid "VisibilityLevel|The project can be accessed without any authentication."
 msgstr "Проект доступен без какой-либо аутентификации."
 
 msgid "VisibilityLevel|This visibility level has been restricted by your administrator."
-msgstr "Этот уровень видимости был ограничен вашим администратором."
+msgstr ""
 
 msgid "VisibilityLevel|This visibility level is not allowed because a child of %{group_name} has a less restrictive visibility level. %{learn_more_link_start}Learn more%{learn_more_link_end}."
-msgstr "Этот уровень видимости не разрешён, так как дочерний элемент группы %{group_name} имеет менее строгий уровень видимости. %{learn_more_link_start}Подробнее%{learn_more_link_end}."
+msgstr ""
 
 msgid "VisibilityLevel|This visibility level is not allowed because the organization has a more restrictive visibility level."
-msgstr "Этот уровень видимости не разрешён, так как в организации установлен более строгий уровень видимости."
+msgstr ""
 
 msgid "VisibilityLevel|This visibility level is not allowed because the parent group has a more restrictive visibility level."
 msgstr "Этот уровень видимости запрещён, потому что родительская группа имеет более строгий уровень видимости."
@@ -66341,7 +66329,7 @@ msgid "Webhooks|A confidential issue is created, updated, closed, or reopened."
 msgstr "Создано, обновлено, закрыто или вновь открыто конфиденциальное обсуждение."
 
 msgid "Webhooks|A deployment starts, finishes, fails, or is canceled."
-msgstr "Развёртывание начинается, завершается, завершается с ошибкой или отменяется."
+msgstr "Развертывание начинается, завершается, завершается с ошибкой или отменяется."
 
 msgid "Webhooks|A feature flag is turned on or off."
 msgstr "Флаг функции включён или выключен."
@@ -67300,9 +67288,6 @@ msgstr ""
 msgid "WorkItem|Cancel"
 msgstr "Отмена"
 
-msgid "WorkItem|Change appearance for all issues, epics, and tasks"
-msgstr ""
-
 msgid "WorkItem|Change type"
 msgstr "Изменить тип"
 
@@ -67484,9 +67469,6 @@ msgid "WorkItem|Health status"
 msgstr "Состояние здоровья"
 
 msgid "WorkItem|Hide empty"
-msgstr ""
-
-msgid "WorkItem|Hide sidebar"
 msgstr ""
 
 msgid "WorkItem|History only"
@@ -67727,7 +67709,7 @@ msgid "WorkItem|Select template"
 msgstr ""
 
 msgid "WorkItem|Select type"
-msgstr "Выберите тип"
+msgstr ""
 
 msgid "WorkItem|Select types"
 msgstr ""
@@ -67746,9 +67728,6 @@ msgstr ""
 
 msgid "WorkItem|Show labels"
 msgstr "Метки"
-
-msgid "WorkItem|Show sidebar"
-msgstr ""
 
 msgid "WorkItem|Similar items"
 msgstr "Похожие элементы"
@@ -67915,9 +67894,6 @@ msgstr "Задача"
 msgid "WorkItem|Toggle details"
 msgstr ""
 
-msgid "WorkItem|Truncate descriptions"
-msgstr ""
-
 msgid "WorkItem|Turn off confidentiality"
 msgstr "Выключить конфиденциальность"
 
@@ -68050,7 +68026,7 @@ msgstr ""
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
 msgstr ""
 
-msgid "Workspaces|A devfile is a file that defines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
+msgid "Workspaces|A devfile is a file that detines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
 msgstr ""
 
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
@@ -68306,13 +68282,13 @@ msgid "Write a comment…"
 msgstr "Напишите комментарий…"
 
 msgid "Write a description or drag your files here…"
-msgstr "Напишите описание или перетащите файлы сюда…"
+msgstr ""
 
 msgid "Write a description..."
-msgstr "Напишите описание..."
+msgstr ""
 
 msgid "Write a description…"
-msgstr "Напишите описание…"
+msgstr ""
 
 msgid "Write an internal note or drag your files here…"
 msgstr "Напишите внутреннюю заметку или перетащите сюда свои файлы…"
@@ -68544,10 +68520,10 @@ msgid "You can always edit this later"
 msgstr ""
 
 msgid "You can check it in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
-msgstr "Вы можете проверить его в настройках %{pat_link_start}личных токенов доступа%{pat_link_end}."
+msgstr ""
 
 msgid "You can check it in your in your personal access tokens settings %{pat_link}."
-msgstr "Вы можете проверить его в настройках личных токенов доступа %{pat_link}."
+msgstr ""
 
 msgid "You can check your tokens or create a new one in your %{pat_link_start}personal access tokens settings%{pat_link_end}."
 msgstr "Вы можете проверить свои токены или создать новый в %{pat_link_start}настройках личных токенов доступа%{pat_link_end}."
@@ -68607,13 +68583,13 @@ msgid "You can find more information about GitLab subscriptions in %{subscriptio
 msgstr ""
 
 msgid "You can invite a new member to %{project_name} or invite another group."
-msgstr "Вы можете пригласить нового участника в проект %{project_name} или пригласить другую группу."
+msgstr "Вы можете пригласить нового участника в %{project_name} или пригласить другую группу."
 
 msgid "You can invite a new member to %{project_name}."
 msgstr ""
 
 msgid "You can invite another group to %{project_name}."
-msgstr "Вы можете пригласить другую группу в проект %{project_name}."
+msgstr ""
 
 msgid "You can modify this job's CI/CD variables before running it again."
 msgstr "Вы можете изменить переменные CI/CD этого задания перед его повторным запуском."
@@ -68730,7 +68706,7 @@ msgid "You cannot write to this read-only GitLab instance."
 msgstr "Вы не можете записывать на этот экземпляр \"только для чтения\" кластера GitLab."
 
 msgid "You can’t edit files directly in this project."
-msgstr "Вы не можете редактировать файлы напрямую в этом проекте."
+msgstr ""
 
 msgid "You can’t edit files directly in this project. Fork this project and submit a merge request with your changes."
 msgstr "Вы не можете редактировать файлы напрямую в этом проекте. Форкните этот проект и отправьте запрос на слияние с вашими изменениями."
@@ -69175,7 +69151,7 @@ msgid "YouTube"
 msgstr "YouTube"
 
 msgid "Your %{changes_link} have been committed successfully."
-msgstr "Ваши %{changes_link} были успешно закоммичены."
+msgstr ""
 
 msgid "Your %{group} membership will now expire in %{days}."
 msgstr ""
@@ -69470,13 +69446,13 @@ msgid "Your namespace storage is full. This merge request cannot be merged. To c
 msgstr "Хранилище вашего пространства имён заполнено, поэтому выполнить этот запрос на слияние нельзя. Чтобы продолжить, %{link_start}перейдите в настройки хранилища%{link_end}."
 
 msgid "Your new %{accessTokenType}"
-msgstr "Ваш новый %{accessTokenType}"
+msgstr ""
 
 msgid "Your new %{accessTokenType} has been created."
-msgstr "Ваш новый %{accessTokenType} создан."
+msgstr ""
 
 msgid "Your new comment"
-msgstr "Ваш новый комментарий"
+msgstr ""
 
 msgid "Your password"
 msgstr ""
@@ -70885,7 +70861,7 @@ msgid "latest"
 msgstr "последние"
 
 msgid "latest deployment"
-msgstr "последнее развёртывание"
+msgstr "последнее развертывание"
 
 msgid "latest version"
 msgstr "последняя версия"
@@ -71493,7 +71469,7 @@ msgid "must only contain letters, digits, forward-slash, underscore, hyphen or p
 msgstr ""
 
 msgid "my-awesome-group"
-msgstr "my-awesome-group"
+msgstr ""
 
 msgid "my-channel"
 msgstr ""
@@ -71950,6 +71926,9 @@ msgstr "состояния terraform"
 
 msgid "test case"
 msgstr "тест-кейс"
+
+msgid "testing a boolean"
+msgstr "тестирование булевого значения"
 
 msgid "the correct format."
 msgstr ""
