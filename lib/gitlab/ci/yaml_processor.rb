@@ -78,6 +78,7 @@ module Gitlab
         validate_job_needs!(name, job)
         validate_dynamic_child_pipeline_dependencies!(name, job)
         validate_job_environment!(name, job)
+        validate_job_pages_publish!(name, job)
       end
 
       def validate_job_stage!(name, job)
@@ -189,6 +190,19 @@ module Gitlab
         unless on_stop_job[:environment][:action] == 'stop'
           error!("#{name} job: on_stop job #{on_stop} needs to have action stop defined")
         end
+      end
+
+      def validate_job_pages_publish!(name, job)
+        return unless pages_job?(name, job)
+        return unless job[:pages].is_a?(Hash)
+
+        if job.key?(:publish) && job[:pages].key?(:publish)
+          error!("#{name} job: either #{name}:publish or #{name}:pages:publish is allowed, but not both")
+        end
+      end
+
+      def pages_job?(name, job)
+        name == "pages" || job[:pages].is_a?(Hash) || job[:pages] == true
       end
 
       def check_circular_dependencies

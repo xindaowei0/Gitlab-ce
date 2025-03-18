@@ -3836,6 +3836,32 @@ module Gitlab
             end
           end
         end
+
+        context 'with different publish configurations' do
+          where(:config, :expected_errors) do
+            [
+              [
+                YAML.dump(
+                  { pages: { stage: 'deploy', script: 'test', pages: { publish: 'custom' }, publish: 'public' } }),
+                ['pages job: either pages:publish or pages:pages:publish is allowed, but not both']
+              ],
+              [
+                YAML.dump({ pages: { stage: 'deploy', script: 'test', publish: 'public' } }),
+                []
+              ],
+              [
+                YAML.dump({ pages: { stage: 'deploy', script: 'test', pages: { publish: 'custom' } } }),
+                []
+              ]
+            ]
+          end
+
+          with_them do
+            it 'validates publish configurations' do
+              expect(subject.errors).to match_array(expected_errors)
+            end
+          end
+        end
       end
     end
   end
