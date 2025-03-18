@@ -1015,7 +1015,7 @@ module API
     end
 
     def url_with_project_id(project)
-      new_params = params.merge(id: project.id.to_s).transform_values { |v| v.is_a?(String) ? CGI.escape(v) : v }
+      new_params = declared_params.except(:version).merge(id: project.id.to_s).transform_values { |v| v.is_a?(String) ? CGI.escape(v) : v }
       new_path = GrapePathHelpers::DecoratedRoute.new(route).path_segments_with_values(new_params).join('/')
 
       Rack::Request.new(env).tap do |r|
