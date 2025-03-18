@@ -76,6 +76,7 @@ namespace :ci do
     pipelines_for_selective_improved = [:test_on_gdk]
     logger.warn("*** Recreating #{pipelines_for_selective_improved} using spec list based on coverage mappings ***")
     tests_from_mapping = qa_changes.qa_tests(from_code_path_mapping: true)
+    QA::Tools::Ci::TrackPipelineEvents.new(tests_from_mapping).send_event
     logger.info("Following specs were selected for execution: '#{tests_from_mapping}'")
     QA::Tools::Ci::PipelineCreator.new(tests_from_mapping, **creator_args).create(pipelines_for_selective_improved)
   end

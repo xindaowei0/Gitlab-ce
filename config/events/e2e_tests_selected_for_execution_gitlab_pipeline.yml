@@ -1,0 +1,19 @@
+---
+description: when specific E2E tests are selected for execution
+internal_events: true
+action: e2e_tests_selected_for_execution_gitlab_pipeline
+identifiers:
+- project
+- namespace
+additional_properties:
+  label:
+    description: whether tests were selected or full suite was executed
+  value:
+    description: number of selected tests
+product_group: development_analytics
+milestone: '17.10'
+introduced_by_url: TODO
+tiers:
+- free
+- premium
+- ultimate
