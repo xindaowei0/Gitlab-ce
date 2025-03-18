@@ -26,6 +26,10 @@ RSpec.describe Ci::JobEntity, feature_category: :continuous_integration do
     expect(subject[:started]).to eq(true)
   end
 
+  it 'contains source' do
+    expect(subject).to include(:source)
+  end
+
   it 'contains complete to indicate if a pipeline is completed' do
     expect(subject).to include(:complete)
   end
