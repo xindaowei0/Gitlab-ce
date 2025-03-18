@@ -11,10 +11,7 @@ module Types
     expose_permissions Types::PermissionTypes::Project
 
     implements Types::TodoableInterface
-
-    field :id, GraphQL::Types::ID,
-      null: false,
-      description: 'ID of the project.'
+    implements Types::Projects::ProjectInterface
 
     field :ci_config_path_or_default, GraphQL::Types::String,
       null: false,
@@ -73,14 +70,6 @@ module Types
       calls_gitaly: true,
       description: 'SAST CI configuration for the project.'
 
-    field :name, GraphQL::Types::String,
-      null: false,
-      description: 'Name of the project (without namespace).'
-
-    field :name_with_namespace, GraphQL::Types::String,
-      null: false,
-      description: 'Full name of the project with its namespace.'
-
     field :description, GraphQL::Types::String,
       null: true,
       description: 'Short description of the project.'
@@ -103,10 +92,6 @@ module Types
     field :ssh_url_to_repo, GraphQL::Types::String,
       null: true,
       description: 'URL to connect to the project via SSH.'
-
-    field :web_url, GraphQL::Types::String,
-      null: true,
-      description: 'Web URL of the project.'
 
     field :forks_count, GraphQL::Types::Int,
       null: false,

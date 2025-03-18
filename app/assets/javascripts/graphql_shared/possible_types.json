@@ -167,6 +167,10 @@
     "PendingGroupMember",
     "PendingProjectMember"
   ],
+  "ProjectInterface": [
+    "Project",
+    "ProjectMetadata"
+  ],
   "Registrable": [
     "CiSecureFileRegistry",
     "ContainerRepositoryRegistry",

@@ -7,7 +7,7 @@ module Resolvers
       include LooksAhead
       include ProjectSearchArguments
 
-      type Types::ProjectType.connection_type, null: true
+      type Types::Projects::ProjectInterface.connection_type, null: true
       authorize :read_runner
       authorizes_object!
 
