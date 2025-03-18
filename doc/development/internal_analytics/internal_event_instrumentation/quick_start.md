@@ -234,17 +234,13 @@ it_behaves_like 'internal event tracking' do
 end
 ```
 
-If present in the context, the following legacy options will be respected by the shared example but are discouraged:
+These legacy options are now deprecated:
 
 - `label`
 - `property`
 - `value`
 
-Prefer including these attributes via `additional_properties` instead.
-
-```ruby
-let(:additional_properties) { { label: "value" } }
-```
+Prefer using `additional_properties` instead.
 
 #### Composable matchers
 

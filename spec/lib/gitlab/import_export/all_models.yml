@@ -569,8 +569,6 @@ create_access_levels:
 - protected_tag
 - group
 - deploy_key
-squash_option:
-- protected_branch
 container_repositories:
 - project
 - name
@@ -1238,7 +1236,6 @@ vulnerability_finding:
   - feedbacks
   - finding_evidence
   - security_findings
-  - finding_token_status
 scanner:
   - findings
   - security_findings

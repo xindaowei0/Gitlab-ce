@@ -18,19 +18,21 @@
       = s_('AdminUsers|Access level')
     - editing_current_user = (current_user == @user)
 
-    = f.gitlab_ui_radio_component :access_level, :regular,
-        s_('AdminUsers|Regular'),
-        radio_options: { disabled: editing_current_user },
-        help_text: s_('AdminUsers|Regular users have access to their groups and projects.')
+    #js-access-level-radios{ data: { access_level: @user.access_level, role_id: @user.user_member_roles.first&.member_role_id } }
 
-    = render_if_exists 'admin/users/auditor_access_level_radio', f: f, disabled: editing_current_user
-
-    - help_text = s_('AdminUsers|The user has unlimited access to all groups, projects, users, and features.')
-    - help_text += ' ' + s_('AdminUsers|You cannot remove your own administrator access.') if editing_current_user
-    = f.gitlab_ui_radio_component :access_level, :admin,
-        s_('AdminUsers|Administrator'),
-        radio_options: { disabled: editing_current_user },
-        help_text: help_text
+    -# = f.gitlab_ui_radio_component :access_level, :regular,
+    -#     s_('AdminUsers|Regular'),
+    -#     radio_options: { disabled: editing_current_user },
+    -#     help_text: s_('AdminUsers|Regular users have access to their groups and projects.')
+    -#
+    -# = render_if_exists 'admin/users/auditor_access_level_radio', f: f, disabled: editing_current_user
+    -#
+    -# - help_text = s_('AdminUsers|The user has unlimited access to all groups, projects, users, and features.')
+    -# - help_text += ' ' + s_('AdminUsers|You cannot remove your own administrator access.') if editing_current_user
+    -# = f.gitlab_ui_radio_component :access_level, :admin,
+    -#     s_('AdminUsers|Administrator'),
+    -#     radio_options: { disabled: editing_current_user },
+    -#     help_text: help_text
 
   .form-group.gl-form-group{ role: 'group' }
     = f.gitlab_ui_checkbox_component :external,

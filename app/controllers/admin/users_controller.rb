@@ -220,7 +220,7 @@ class Admin::UsersController < Admin::ApplicationController
 
     respond_to do |format|
       if response.success?
-        format.html { redirect_to default_route, notice: _('User was successfully created.') }
+        format.html { redirect_to default_route, notice: _('User was successfully created with ID ' + @user.id.to_s) }
         format.json { render json: @user, status: :created, location: @user }
       else
         if @user&.errors&.any?
