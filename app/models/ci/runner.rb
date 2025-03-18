@@ -379,11 +379,6 @@ module Ci
 
       begin
         transaction do
-          if projects.id_in(sharding_key_id).empty? && !update_project_id
-            self.errors.add(:assign_to, 'Runner is orphaned and no fallback owner exists')
-            next false
-          end
-
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
           self.save!
         end
@@ -418,11 +413,19 @@ module Ci
       when 'instance_type'
         ::User.find_by_id(creator_id)
       when 'group_type'
-        ::Group.find_by_id(sharding_key_id)
+        if runner_namespaces.first&.persisted?
+          runner_namespaces.order(:id).first&.namespace
+        else
+          # If runner namespaces are not yet saved, use first in array
+          runner_namespaces.first&.project
+        end
       when 'project_type'
-        owner_project = ::Project.find_by_id(sharding_key_id)
-
-        owner_project || fallback_owner_project
+        if runner_projects.first&.persisted?
+          runner_projects.order(:id).first&.project
+        else
+          # If runner projects are not yet saved, use first in array
+          runner_projects.first&.project
+        end
       end
     end
     strong_memoize_attr :owner
@@ -580,20 +583,6 @@ module Ci
       project_ids = runner_projects.order(:id).pluck(:project_id)
       projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
       Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
-    end
-
-    # Ensure we have a valid sharding_key_id. Logic is similar to the one used in
-    # Ci::Runners::UpdateProjectRunnersOwnerService when a project is deleted
-    def update_project_id
-      project_id = fallback_owner_project&.id
-
-      return if project_id.nil?
-
-      self.clear_memoization(:owner)
-      self.sharding_key_id = project_id
-
-      runner_managers.where(runner_type: :project_type).each_batch { |batch| batch.update_all(sharding_key_id: project_id) }
-      taggings.where(runner_type: :project_type).update_all(sharding_key_id: project_id)
     end
 
     def compute_token_expiration_instance
