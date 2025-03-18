@@ -184,6 +184,7 @@ class IssuableBaseService < ::BaseContainerService
   def create(issuable, skip_system_notes: false)
     # Set author early since this is used for ability checks
     set_issuable_author(issuable)
+    custom_field_changes = prepare_custom_field_changes(issuable)
 
     handle_quick_actions(issuable)
     filter_params(issuable)
@@ -211,7 +212,7 @@ class IssuableBaseService < ::BaseContainerService
     if issuable_saved
       @callbacks.each(&:after_save_commit)
 
-      create_system_notes(issuable, is_update: false) unless skip_system_notes
+      create_system_notes(issuable, is_update: false, custom_field_changes: custom_field_changes) unless skip_system_notes
       handle_changes(issuable, { params: params })
 
       after_create(issuable)
@@ -277,6 +278,7 @@ class IssuableBaseService < ::BaseContainerService
     ::Gitlab::Database::LoadBalancing::SessionMap.current(issuable.load_balancer).use_primary!
 
     old_associations = associations_before_update(issuable)
+    custom_field_changes = prepare_custom_field_changes(issuable)
 
     # We need to set the lock version early in case some of the callbacks below does a save
     # that increments the lock version. This will prevent a stale lock version when we get to
@@ -316,15 +318,13 @@ class IssuableBaseService < ::BaseContainerService
         @callbacks.each(&:after_save_commit)
 
         create_system_notes(
-          issuable, old_labels: old_associations[:labels], old_milestone: old_associations[:milestone]
+          issuable, old_labels: old_associations[:labels], old_milestone: old_associations[:milestone],
+          custom_field_changes: custom_field_changes
         )
 
         handle_changes(issuable, old_associations: old_associations, params: params)
 
-        new_assignees = issuable.assignees.to_a
-        affected_assignees = (old_associations[:assignees] + new_assignees) - (old_associations[:assignees] & new_assignees)
-
-        invalidate_cache_counts(issuable, users: affected_assignees.compact)
+        invalidate_cache_counts_for_assigness(issuable, old_associations[:assignees])
         after_update(issuable, old_associations)
         issuable.create_new_cross_references!(current_user)
         execute_hooks(
@@ -341,6 +341,14 @@ class IssuableBaseService < ::BaseContainerService
     trigger_update_subscriptions(issuable, old_associations)
 
     issuable
+  end
+
+  def invalidate_cache_counts_for_assigness(issuable, old_assignees)
+    new_assignees = issuable.assignees.to_a
+
+    affected_assignees = (old_assignees + new_assignees) - (old_assignees & new_assignees)
+
+    invalidate_cache_counts(issuable, users: affected_assignees.compact)
   end
 
   # Overriden in child class

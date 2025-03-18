@@ -42,6 +42,26 @@ module WorkItems
       handle_widget_quick_actions!(work_item)
     end
 
+    def prepare_custom_field_changes(work_item)
+      changes = []
+
+      if widget_params[:custom_fields_widget].present?
+        params = widget_params[:custom_fields_widget]
+        custom_fields = ::Issuables::CustomFieldsFinder.active_fields_for_work_item(work_item)
+                          .id_in(params.pluck(:custom_field_id)) # rubocop:disable CodeReuse/ActiveRecord, Database/AvoidUsingPluckWithoutLimit -- params is an Array
+                          .index_by(&:id)
+
+        changes = params.map do |field_params|
+          custom_field = custom_fields[field_params[:custom_field_id].to_i]
+
+          old_values, new_values = fetch_custom_field_values(work_item, custom_field, field_params)
+          { custom_field: custom_field, old_values: old_values, new_values: new_values }
+        end
+      end
+
+      changes
+    end
+
     private
 
     def new_type_excludes_widget?(widget, resource_parent)
@@ -64,6 +84,32 @@ module WorkItems
 
       widget_params.merge!(parsed_params[:widgets])
       params.merge!(parsed_params[:common])
+    end
+
+    def fetch_custom_field_values(work_item, custom_field, field_params)
+      if custom_field.field_type_text?
+        [
+          ::WorkItems::TextFieldValue.for_field_and_work_item(custom_field.id, work_item.id)&.first&.value,
+          field_params[:text_value]
+        ]
+      elsif custom_field.field_type_number?
+        [
+          ::WorkItems::NumberFieldValue.for_field_and_work_item(custom_field.id, work_item.id)&.first&.value,
+          field_params[:number_value]
+        ]
+      elsif custom_field.field_type_select?
+        # rubocop:disable CodeReuse/ActiveRecord, Database/AvoidUsingPluckWithoutLimit -- we limit the number of select options and param is an Array
+        [
+          WorkItems::SelectFieldValue.with_custom_field_select_option.for_field_and_work_item(custom_field.id,
+            work_item.id).pluck(:value),
+          custom_field.select_options.id_in(field_params[:selected_option_ids]).pluck(:value)
+        ]
+        # rubocop:enable CodeReuse/ActiveRecord, Database/AvoidUsingPluckWithoutLimit
+      else
+        raise_error "Unsupported field type: #{custom_field.field_type}"
+      end
+    rescue ActiveRecord::RecordInvalid, ArgumentError => e
+      raise_error e.message
     end
   end
 end
