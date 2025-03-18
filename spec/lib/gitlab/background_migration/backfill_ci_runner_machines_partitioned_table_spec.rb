@@ -7,9 +7,9 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillCiRunnerMachinesPartitionedT
   let(:connection) { Ci::ApplicationRecord.connection }
 
   describe '#perform' do
-    let(:runners) { table(:ci_runners, database: :ci) }
-    let(:runner_managers) { table(:ci_runner_machines, database: :ci) }
-    let(:partitioned_runner_managers) { table(:ci_runner_machines_687967fa8a, database: :ci) }
+    let(:runners) { table(:ci_runners, database: :ci, primary_key: :id) }
+    let(:runner_managers) { table(:ci_runner_machines, database: :ci, primary_key: :id) }
+    let(:partitioned_runner_managers) { table(:ci_runner_machines_687967fa8a, database: :ci, primary_key: :id) }
     let(:args) do
       min, max = runner_managers.pick('MIN(id)', 'MAX(id)')
 
