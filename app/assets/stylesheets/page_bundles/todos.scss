@@ -7,3 +7,9 @@
 .gl-label-scoped {
   --label-inset-border: inset 0 0 0 1px currentColor;
 }
+
+// stylelint-disable-next-line gitlab/no-gl-class
+[data-testid="todos-list-container"] .gl-sticky {
+  top: var(--application-header-height);
+  z-index: 2;
+}
