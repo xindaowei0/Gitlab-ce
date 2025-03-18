@@ -2,64 +2,71 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Credentials inventory for GitLab.com
 ---
 
-{{< details >}}
+# Credentials inventory for GitLab.com
 
-- Tier: Ultimate
-- Offering: GitLab.com
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/297441) on GitLab.com in GitLab 17.5.
 
-{{< history >}}
+As a GitLab.com top-level group owner, you are responsible for the overall security of your groups and projects.
+To assist, GitLab provides an inventory of all the credentials that can be used to access your groups and projects.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/297441) on GitLab.com in GitLab 17.5.
+This page describes how to manage the credentials inventory for GitLab.com. To manage credentials on GitLab self-managed, see [Credentials inventory for GitLab self-managed](../../administration/credentials_inventory.md).
 
-{{< /history >}}
+In the credentials inventory, you can view:
 
-{{< alert type="note" >}}
+- For [enterprise users](../enterprise_user/index.md):
+  - Personal access tokens (PATs).
+  - SSH keys.
 
-For GitLab Self-Managed, see [Credentials inventory for GitLab Self-Managed](../../administration/credentials_inventory.md).
+You can also:
 
-{{< /alert >}}
+- [Revoke a personal access token](#revoke-a-users-personal-access-token).
+- [Delete a user's SSH key](#delete-a-users-ssh-key).
+- View the following information about access tokens:
+  - Who they belong to.
+  - Their access scope.
+  - Their usage pattern.
+  - When they:
+    - Expire.
+    - Were revoked.
 
-Use the credentials inventory to monitor and control access to your groups and projects for GitLab.com.
+## Revoke a user's personal access token
 
-As the Owner for a top-level group, you can:
-
-- Revoke personal access tokens.
-- Delete SSH keys.
-- Review credential details for your [enterprise users](../enterprise_user/_index.md) including:
-  - Ownership.
-  - Access scopes.
-  - Usage patterns.
-  - Expiration dates.
-  - Revocation dates.
-
-## Revoke personal access tokens
-
-To revoke personal access tokens for enterprise users in your group:
+You can revoke an enterprise user's personal access token.
 
 1. On the left sidebar, select **Secure**.
 1. Select **Credentials**.
-1. Next to the personal access token, select **Revoke**.
-   If the token was previously expired or revoked, you'll see the date this happened instead.
+1. By the personal access token, select **Revoke**.
 
-The access token is revoked and the user is notified by email.
+If a **Revoke** option is not available, the token might already be revoked or have expired, or have an expiration date set.
 
-## Delete SSH keys
+| Token state | **Revoke** option displayed? | Comments                                                                   |
+|-------------|------------------------------|----------------------------------------------------------------------------|
+| Active      | Yes                          | Allows administrators to revoke the PAT, such as for a compromised account |
+| Expired     | No                           | Not applicable; token is already expired                                   |
+| Revoked     | No                           | Not applicable; token is already revoked                                   |
 
-To delete SSH keys for enterprise users in your group:
+When a PAT is revoked from the credentials inventory, the instance notifies the user by email.
+
+![The credentials inventory page listing personal access tokens.](img/group_credentials_inventory_personal_access_tokens_v17_5.png)
+
+## Delete a user's SSH key
 
 1. On the left sidebar, select **Secure**.
 1. Select **Credentials**.
 1. Select the **SSH Keys** tab.
-1. Next to the SSH key, select **Delete**.
+1. By the SSH key, select **Delete**.
 
-The SSH key is deleted and the user is notified.
+The instance notifies the user.
 
-## Revoke project or group access tokens
+![The credentials inventory page listing SSH keys.](img/group_credentials_inventory_ssh_keys_v17_5.png)
 
-You cannot view or revoke project or group access tokens using the credentials inventory on GitLab.com.
+## Revoke a project or group access token
+
+Credentials inventory on GitLab.com does not support viewing or revoking project or group access tokens.
 [Issue 498333](https://gitlab.com/gitlab-org/gitlab/-/issues/498333) proposes to add this feature.

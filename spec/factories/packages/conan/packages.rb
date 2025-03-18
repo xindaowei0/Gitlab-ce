@@ -10,17 +10,14 @@ FactoryBot.define do
 
     transient do
       without_package_files { false }
-      without_recipe_revisions { false }
-    end
-
-    conan_recipe_revisions do
-      next [] if without_recipe_revisions
-
-      [association(:conan_recipe_revision, package: instance)]
+      package_references { ['1234567890abcdef1234567890abcdef12345678'] }
     end
 
     conan_package_references do
-      [association(:conan_package_reference, package: instance, recipe_revision: instance.conan_recipe_revisions.first)]
+      package_references.map do |ref|
+        association(:conan_package_reference,
+          reference: ref, package: instance)
+      end
     end
 
     after :build do |package|
@@ -31,16 +28,16 @@ FactoryBot.define do
 
     after :create do |package, evaluator|
       unless evaluator.without_package_files
-        recipe_files = %i[conan_recipe_file conan_recipe_manifest]
-        package_file_traits = %i[conan_package_info conan_package_manifest conan_package]
-        recipe_files.each do |file|
-          create :conan_package_file, file, package: package,
-            conan_recipe_revision: package.conan_recipe_revisions.first
+        %i[conan_recipe_file conan_recipe_manifest].each do |file|
+          create :conan_package_file, file, package: package
         end
-        package_file_traits.each do |file|
-          create :conan_package_file, file, package: package,
-            conan_package_reference: package.conan_package_references.first,
-            conan_recipe_revision: package.conan_recipe_revisions.first
+
+        package_file_traits = %i[conan_package_info conan_package_manifest conan_package]
+        package.conan_package_references.each do |reference|
+          package_file_traits.each do |file|
+            create :conan_package_file, file, package: package,
+              conan_package_reference: reference
+          end
         end
       end
     end

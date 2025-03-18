@@ -7,8 +7,8 @@ import { GlButton } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { __ } from '~/locale';
-import { InternalEvents } from '~/tracking';
 import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 import ReviewerDrawer from '~/merge_requests/components/reviewers/reviewer_drawer.vue';
 import eventHub from '../../event_hub';
@@ -36,7 +36,7 @@ export default {
     ApprovalSummary: () =>
       import('ee_component/merge_requests/components/reviewers/approval_summary.vue'),
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [glFeatureFlagsMixin()],
   props: {
     mediator: {
       type: Object,
@@ -192,11 +192,9 @@ export default {
       }
     },
     toggleDrawerOpen(drawerOpen = !this.drawerOpen) {
-      this.drawerOpen = drawerOpen;
+      if (!this.glFeatures.reviewerAssignDrawer) return;
 
-      if (drawerOpen) {
-        this.trackEvent('open_reviewer_sidebar_panel_in_mr');
-      }
+      this.drawerOpen = drawerOpen;
     },
   },
 };
@@ -212,14 +210,12 @@ export default {
       @request-review="requestReview"
       @remove-reviewer="removeReviewerById"
     />
-    <approval-summary short-text class="gl-mb-2">
+    <approval-summary v-if="glFeatures.reviewerAssignDrawer" short-text class="gl-mb-2">
       <gl-button
-        v-if="canUpdate"
         size="small"
         category="tertiary"
         variant="confirm"
         class="gl-ml-2 !gl-text-sm"
-        data-testid="sidebar-reviewers-assign-button"
         @click="toggleDrawerOpen()"
       >
         {{ __('Assign') }}
@@ -236,7 +232,7 @@ export default {
       @assign-self="reviewBySelf"
       @remove-reviewer="removeReviewerById"
     />
-    <mounting-portal mount-to="#js-reviewer-drawer-portal">
+    <mounting-portal v-if="glFeatures.reviewerAssignDrawer" mount-to="#js-reviewer-drawer-portal">
       <reviewer-drawer
         :open="drawerOpen"
         @request-review="requestReview"

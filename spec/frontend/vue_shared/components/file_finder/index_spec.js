@@ -1,5 +1,6 @@
 import { GlLoadingIcon } from '@gitlab/ui';
 import { nextTick } from 'vue';
+import VirtualList from 'vue-virtual-scroll-list';
 import { Mousetrap } from '~/lib/mousetrap';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { file } from 'jest/ide/helpers';
@@ -38,14 +39,8 @@ describe('File finder item spec', () => {
 
   const findAllFileFinderItems = () => wrapper.findAllComponents(FileFinderItem);
   const findSearchInput = () => wrapper.findByTestId('search-input');
-  const enterSearchText = (text) => {
-    findSearchInput().setValue(text);
-    return nextTick();
-  };
-  const clearSearch = () => {
-    wrapper.findByTestId('clear-search-input').vm.$emit('click');
-    return nextTick();
-  };
+  const enterSearchText = (text) => findSearchInput().setValue(text);
+  const clearSearch = () => wrapper.findByTestId('clear-search-input').vm.$emit('click');
 
   describe('with entries', () => {
     beforeEach(() => {
@@ -60,6 +55,13 @@ describe('File finder item spec', () => {
       expect(wrapper.text()).toContain('index.js');
       expect(wrapper.text()).toContain('component.js');
       expect(wrapper.text()).not.toContain('folder');
+    });
+
+    it('filters entries', async () => {
+      await enterSearchText('index');
+
+      expect(wrapper.text()).toContain('index.js');
+      expect(wrapper.text()).not.toContain('component.js');
     });
 
     it('shows clear button when searchText is not empty', async () => {
@@ -87,17 +89,23 @@ describe('File finder item spec', () => {
       expect(findSearchInput().element).toBe(document.activeElement);
     });
 
+    describe('listShowCount', () => {
+      it('returns 1 when no filtered entries exist', async () => {
+        await enterSearchText('testing 123');
+
+        expect(wrapper.findComponent(VirtualList).props('remain')).toBe(1);
+      });
+
+      it('returns entries length when not filtered', () => {
+        expect(wrapper.findComponent(VirtualList).props('remain')).toBe(2);
+      });
+    });
+
     describe('filtering', () => {
       it('renders only items that match the filter', async () => {
         await enterSearchText('index');
 
-        const visibleItems = findAllFileFinderItems().filter(
-          (item) =>
-            item.element.closest('.vue-recycle-scroller__item-view').style.transform !==
-            'translateY(-9999px)',
-        );
-
-        expect(visibleItems).toHaveLength(1);
+        expect(findAllFileFinderItems()).toHaveLength(1);
       });
     });
 
@@ -117,7 +125,7 @@ describe('File finder item spec', () => {
           await enterSearchText('index');
           await nextTick();
 
-          expect(wrapper.vm.focusedIndex).toBe(0);
+          expect(findAllFileFinderItems().at(0).props('focused')).toBe(true);
         });
       });
 
@@ -172,36 +180,36 @@ describe('File finder item spec', () => {
     describe('onKeyDown', () => {
       describe('up key', () => {
         it('resets to last index when at top', async () => {
-          expect(wrapper.vm.focusedIndex).toBe(0);
+          expect(findAllFileFinderItems().at(0).props('focused')).toBe(true);
 
           await findSearchInput().trigger('keydown.up');
 
-          expect(wrapper.vm.focusedIndex).toBe(1);
+          expect(findAllFileFinderItems().at(-1).props('focused')).toBe(true);
         });
 
         it('minus 1 from focusedIndex', async () => {
           await findSearchInput().trigger('keydown.up');
           await findSearchInput().trigger('keydown.up');
 
-          expect(wrapper.vm.focusedIndex).toBe(0);
+          expect(findAllFileFinderItems().at(0).props('focused')).toBe(true);
         });
       });
 
       describe('down key', () => {
         it('resets to first index when at bottom', async () => {
           await findSearchInput().trigger('keydown.down');
-          expect(wrapper.vm.focusedIndex).toBe(1);
+          expect(findAllFileFinderItems().at(-1).props('focused')).toBe(true);
 
           await findSearchInput().trigger('keydown.down');
-          expect(wrapper.vm.focusedIndex).toBe(0);
+          expect(findAllFileFinderItems().at(0).props('focused')).toBe(true);
         });
 
         it('adds 1 to focusedIndex', async () => {
-          expect(wrapper.vm.focusedIndex).toBe(0);
+          expect(findAllFileFinderItems().at(0).props('focused')).toBe(true);
 
           await findSearchInput().trigger('keydown.down');
 
-          expect(wrapper.vm.focusedIndex).toBe(1);
+          expect(findAllFileFinderItems().at(1).props('focused')).toBe(true);
         });
       });
     });

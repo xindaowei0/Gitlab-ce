@@ -19,7 +19,6 @@ class Namespace < ApplicationRecord
   include Referable
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
-  include SafelyChangeColumnDefault
   include Todoable
 
   ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
@@ -27,8 +26,6 @@ class Namespace < ApplicationRecord
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
   ignore_column :emails_disabled, remove_with: '17.0', remove_after: '2024-04-24'
-
-  columns_changing_default :organization_id
 
   # Tells ActiveRecord not to store the full class name, in order to save some space
   # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/69794
@@ -120,7 +117,7 @@ class Namespace < ApplicationRecord
   has_many :bot_users, through: :bot_user_details, source: :user
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
-  validates :organization, presence: true
+  validates :organization, presence: true, if: :require_organization?
   validates :name,
     presence: true,
     length: { maximum: 255 }
@@ -161,7 +158,13 @@ class Namespace < ApplicationRecord
   validate :nesting_level_allowed, unless: -> { project_namespace? }
   validate :changing_shared_runners_enabled_is_allowed, unless: -> { project_namespace? }
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
-  validate :parent_organization_match
+  validate :parent_organization_match, if: :require_organization?
+
+  attribute :organization_id, :integer, default: -> do
+    return 1 if Feature.enabled?(:namespace_model_default_org, Feature.current_request)
+
+    columns_hash['organization_id'].default
+  end
 
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
@@ -187,7 +190,7 @@ class Namespace < ApplicationRecord
   delegate :math_rendering_limits_enabled?,
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
-  delegate :add_creator, :deleted_at, :deleted_at=,
+  delegate :add_creator, :pending_delete, :pending_delete=, :deleted_at, :deleted_at=,
     to: :namespace_details
   delegate :resource_access_token_notify_inherited,
     :resource_access_token_notify_inherited=,
@@ -198,7 +201,6 @@ class Namespace < ApplicationRecord
     :resource_access_token_notify_inherited_locked_by_ancestor?,
     :resource_access_token_notify_inherited_locked_by_application_setting?,
     to: :namespace_settings
-  delegate :jwt_ci_cd_job_token_enabled?, to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
   before_update :sync_share_with_group_lock_with_parent, if: :parent_changed?
@@ -231,7 +233,6 @@ class Namespace < ApplicationRecord
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
   scope :ordered_by_name, -> { order(:name) }
   scope :top_level, -> { by_parent(nil) }
-  scope :with_project_statistics, -> { includes(projects: :statistics) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -745,6 +746,11 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
+  # there is no service desk feature for group level items
+  def service_desk_alias_address
+    nil
+  end
+
   def deleted?
     !!deleted_at
   end
@@ -762,6 +768,12 @@ class Namespace < ApplicationRecord
   end
 
   private
+
+  def require_organization?
+    return false unless Feature.enabled?(:require_organization, Feature.current_request)
+
+    Gitlab::SafeRequestStore.fetch(:require_organization) { true } # rubocop:disable Style/RedundantFetchBlock -- This fetch has a different interface
+  end
 
   def parent_organization_match
     return unless parent

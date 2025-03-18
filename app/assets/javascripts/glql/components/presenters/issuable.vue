@@ -6,7 +6,6 @@ import { extractGroupOrProject } from '../../utils/common';
 const types = {
   Issue: 'issue',
   Epic: 'epic',
-  MergeRequest: 'merge_request',
 };
 
 export default {
@@ -46,9 +45,6 @@ export default {
 <template>
   <gl-link
     ref="reference"
-    class="gl-text-strong"
-    :class="`gfm gfm-${type}`"
-    :data-original="`${data.reference}+`"
     :data-reference-type="type"
     :title="data.title"
     :href="data.webUrl"
@@ -60,7 +56,6 @@ export default {
       <span>{{ truncateText(data.title) }}</span>
       <span> ({{ data.reference }}</span>
       <span v-if="data.state === 'closed'"> - {{ __('closed') }}</span>
-      <span v-if="data.state === 'merged'"> - {{ __('merged') }}</span>
       <span>)</span>
     </gl-intersperse>
   </gl-link>

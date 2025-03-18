@@ -66,11 +66,7 @@ module Gitlab
           .store[COMPOSITE_IDENTITY_USERS_KEY]
           .to_a.first
 
-        return unless user.present?
-
-        identity = new(user)
-
-        block_given? ? yield(identity) : identity
+        yield new(user) if user.present?
       end
 
       def self.fabricate(user)
@@ -85,7 +81,7 @@ module Gitlab
       end
 
       def composite?
-        @user.has_composite_identity?
+        @user.has_composite_identity? && composite_identity_enabled?
       end
 
       def sidekiq_link!(job)
@@ -93,6 +89,7 @@ module Gitlab
       end
 
       def link!(scope_user)
+        return self unless composite_identity_enabled?
         return self unless scope_user
 
         ##
@@ -126,6 +123,10 @@ module Gitlab
       end
 
       private
+
+      def composite_identity_enabled?
+        Feature.enabled?(:composite_identity, @user)
+      end
 
       def scoped_user_id
         scoped_user.id

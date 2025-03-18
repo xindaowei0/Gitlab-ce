@@ -20,7 +20,7 @@ export default {
       currentUser: {
         userPreferences: {},
       },
-      feedbackIssue: `https://gitlab.com/gitlab-org/gitlab/-/issues/523713`,
+      feedbackIssue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463598',
     };
   },
   apollo: {
@@ -68,11 +68,10 @@ export default {
   badgeId: uniqueId(),
   i18n: {
     previewWorkItems: __(
-      'We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?',
+      'Preview the new issues experience, with real time updates and refreshed design. Some features are not yet supported, see feedback issue for details.',
     ),
-    leaveFeedback: __('Provide feedback on the experience'),
-    badgeTitle: __('New look'),
-    popoverTitle: __('New look (Beta)'),
+    leaveFeedback: __('Leave feedback'),
+    newIssueLook: __('New issue look'),
   },
 };
 </script>
@@ -80,7 +79,7 @@ export default {
 <template>
   <div class="gl-flex gl-content-center">
     <gl-badge :id="$options.badgeId" variant="info" icon="information-o" href="#"
-      >{{ $options.i18n.badgeTitle }}: {{ onOff }}</gl-badge
+      >{{ $options.i18n.newIssueLook }}: {{ onOff }}</gl-badge
     >
     <gl-popover
       :target="$options.badgeId"
@@ -88,7 +87,7 @@ export default {
       triggers="focus click manual blur"
       placement="bottom"
       show-close-button
-      :title="$options.i18n.popoverTitle"
+      :title="$options.i18n.newIssueLook"
     >
       <gl-toggle
         :value="currentUser.userPreferences.useWorkItemsView"
@@ -99,8 +98,7 @@ export default {
       <div class="gl-pt-2">
         {{ $options.i18n.previewWorkItems }}
       </div>
-      <gl-link target="_blank" :href="feedbackIssue">{{ $options.i18n.leaveFeedback }}</gl-link
-      >.
+      <gl-link target="_blank" :href="feedbackIssue">{{ $options.i18n.leaveFeedback }}</gl-link>
     </gl-popover>
   </div>
 </template>

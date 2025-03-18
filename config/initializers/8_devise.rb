@@ -80,13 +80,6 @@ Devise.setup do |config|
   # Limiting the stretches to just one in testing will increase the performance of
   # your test suite dramatically. However, it is STRONGLY RECOMMENDED to not use
   # a value less than 10 in other environments.
-
-  # The bcrypt gem does not allow stretches to be set less than 4 (it will ignore it).
-  # To allow password WF upgrade testing (spec/models/concerns/encrypted_user_password_spec.rb),
-  # changing the test-side configuration to 5 to give the test something to do,
-  # along with changing the production value to 13 for https://gitlab.com/gitlab-org/gitlab/-/issues/222481.
-  # config.stretches = Rails.env.test? ? 5 : 13
-  # NOTE: This is being overridden in the `encrypted_user_password.rb` concern, behind an FF
   config.stretches = Rails.env.test? ? 1 : 10
 
   # Set up a pepper to generate the encrypted password.
@@ -116,15 +109,15 @@ Devise.setup do |config|
   # The time the user will be remembered without asking for credentials again.
   # config.remember_for = 2.weeks
 
-  # Invalidates all the remember me tokens when the user signs out.
-  config.expire_all_remember_me_on_sign_out = false
+  # If true, a valid remember token can be re-used between multiple browsers.
+  # config.remember_across_browsers = true
 
   # If true, extends the user's remember period when remembered via cookie.
   config.extend_remember_period = true
 
   # Options to be passed to the created cookie. For instance, you can set
   # secure: true in order to force SSL only cookies.
-  # config.rememberable_options = {}
+  # config.cookie_options = {}
 
   # When set to false, does not sign a user in automatically after their password is
   # changed. Defaults to true, so a user is signed in automatically after a password

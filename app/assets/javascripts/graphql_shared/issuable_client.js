@@ -11,14 +11,13 @@ import {
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
-  WIDGET_TYPE_LINKED_ITEMS,
+  WIDGET_TYPE_DESIGNS,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import activeDiscussionQuery from '~/work_items/components/design_management/graphql/client/active_design_discussion.query.graphql';
 import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/resolvers';
-import { preserveDetailsState } from '~/work_items/utils';
 
 export const config = {
   typeDefs,
@@ -46,38 +45,10 @@ export const config = {
             toReference({ __typename: 'LocalWorkItemChildIsExpanded', id: variables.id }),
         },
       },
-      MergeRequestConnection: {
-        merge: true,
-      },
-      DesignManagement: {
-        merge(existing = {}, incoming) {
-          return { ...existing, ...incoming };
-        },
-      },
       Project: {
         fields: {
           projectMembers: {
             keyArgs: ['fullPath', 'search', 'relations', 'first'],
-          },
-        },
-      },
-      Namespace: {
-        fields: {
-          merge: true,
-        },
-      },
-      WorkItemWidgetDescription: {
-        fields: {
-          descriptionHtml: {
-            merge(_, incoming) {
-              const el = document.querySelector('.work-item-description');
-              if (!el) {
-                return incoming;
-              }
-
-              const descriptionHtml = preserveDetailsState(el, incoming);
-              return descriptionHtml || incoming;
-            },
           },
         },
       },
@@ -187,28 +158,9 @@ export const config = {
                   };
                 }
 
-                // this ensures that we don’t override linkedItems.workItem when updating parent
-                if (incomingWidget?.type === WIDGET_TYPE_LINKED_ITEMS) {
-                  if (!incomingWidget.linkedItems) {
-                    return existingWidget;
-                  }
-
-                  const incomindNodes = incomingWidget.linkedItems?.nodes || [];
-                  const existingNodes = existingWidget.linkedItems?.nodes || [];
-
-                  const resultNodes = incomindNodes.map((incomingNode) => {
-                    const existingNode =
-                      existingNodes.find((n) => n.linkId === incomingNode.linkId) ?? {};
-                    return { ...existingNode, ...incomingNode };
-                  });
-
-                  return {
-                    ...incomingWidget,
-                    linkedItems: {
-                      ...incomingWidget.linkedItems,
-                      nodes: resultNodes,
-                    },
-                  };
+                // Prevent cache being overwritten when opening a design
+                if (incomingWidget?.type === WIDGET_TYPE_DESIGNS && context.variables.filenames) {
+                  return existingWidget;
                 }
 
                 return { ...existingWidget, ...incomingWidget };
@@ -246,26 +198,10 @@ export const config = {
         merge: true,
       },
       WorkItemType: {
-        // this prevents child and parent work item types from overriding each other
         fields: {
-          supportedConversionTypes: {
-            merge(__, incoming) {
-              return incoming;
-            },
-          },
           widgetDefinitions: {
             merge(existing = [], incoming) {
-              if (existing.length === 0) {
-                return incoming;
-              }
-
-              return existing.map((existingWidget) => {
-                const incomingWidget = incoming.find(
-                  (w) => w.type && w.type === existingWidget.type,
-                );
-
-                return { ...existingWidget, ...incomingWidget };
-              });
+              return [...existing, ...incoming];
             },
           },
         },

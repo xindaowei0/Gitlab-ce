@@ -2,32 +2,26 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Users API
 ---
 
-{{< details >}}
+# Users API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-You can [manage your account](../user/profile/_index.md) and
+You can [manage your account](../user/profile/index.md) and
 [manage other users](../user/profile/account/create_accounts.md) by using the REST API.
 
 ## List users
 
 Get a list of users.
 
-Takes [pagination parameters](rest/_index.md#offset-based-pagination) `page` and `per_page` to restrict the list of users.
+Takes [pagination parameters](rest/index.md#offset-based-pagination) `page` and `per_page` to restrict the list of users.
 
 ### As a regular user
 
-{{< history >}}
-
-- Keyset pagination [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5.
-
-{{< /history >}}
+> - Keyset pagination [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5.
 
 ```plaintext
 GET /users
@@ -38,7 +32,7 @@ Supported attributes:
 | Attribute              | Type     | Required | Description |
 |:-----------------------|:---------|:---------|:------------|
 | `username`             | string   | no       | Get a single user with a specific username. |
-| `search`               | string   | no       | Search for users by name, username, or public email. |
+| `search`               | string   | no       | Search for a username. |
 | `active`               | boolean  | no       | Filters only active users. Default is `false`. |
 | `external`             | boolean  | no       | Filters only external users. Default is `false`. |
 | `blocked`              | boolean  | no       | Filters only blocked users. Default is `false`. |
@@ -76,11 +70,12 @@ Example response:
 ]
 ```
 
-This endpoint supports [keyset pagination](rest/_index.md#keyset-based-pagination). In GitLab 17.0 and later, keyset pagination is required for responses of 50,000 and above.
+This endpoint supports [keyset pagination](rest/index.md#keyset-based-pagination). In GitLab 17.0 and later, keyset pagination is required for responses of 50,000 and above.
 
 You can also use `?search=` to search for users by name, username, or public email. For example, `/users?search=John`. When you search for a:
 
-- Public email, you must use the full email address to get an exact match.
+- Public email, you must use the full email address to get an exact match. A search might return a partial match. For
+  example, if you search for the email `on@example.com`, the search can return both `on@example.com` and `jon@example.com`.
 - Name or username, you do not have to get an exact match because this is a fuzzy search.
 
 In addition, you can lookup users by username:
@@ -95,11 +90,8 @@ For example:
 GET /users?username=jack_smith
 ```
 
-{{< alert type="note" >}}
-
-Username search is case-insensitive.
-
-{{< /alert >}}
+NOTE:
+Username search is case insensitive.
 
 In addition, you can filter users based on the states `blocked` and `active`.
 It does not support `active=false` or `blocked=false`.
@@ -121,7 +113,7 @@ GET /users?external=true
 
 GitLab supports bot users such as the [alert bot](../operations/incident_management/integrations.md)
 or the [support bot](../user/project/service_desk/configure.md#support-bot-user).
-You can exclude the following types of [internal users](../administration/internal_users.md)
+You can exclude the following types of [internal users](../administration/internal_users.md#internal-users)
 from the users' list with the `exclude_internal=true` parameter:
 
 - Alert bot
@@ -150,21 +142,14 @@ GET /users?without_project_bots=true
 
 ### As an administrator
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
-- The `scim_identities` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/324247) in GitLab 16.1.
-- The `auditors` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418023) in GitLab 16.2.
-- The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
-
-{{< /history >}}
+> - The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
+> - The `scim_identities` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/324247) in GitLab 16.1.
+> - The `auditors` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418023) in GitLab 16.2.
+> - The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
 
 ```plaintext
 GET /users
@@ -177,7 +162,6 @@ Supported attributes:
 
 | Attribute          | Type    | Required | Description |
 |:-------------------|:--------|:---------|:------------|
-| `search`           | string  | no       | Search for users by name, username, public email, or private email. |
 | `extern_uid`       | string  | no       | Get a single user with a specific external authentication provider UID. |
 | `provider`         | string  | no       | The external provider. |
 | `order_by`         | string  | no       | Return users ordered by `id`, `name`, `username`, `created_at`, or `updated_at` fields. Default is `id` |
@@ -422,19 +406,12 @@ Example response:
 
 ### As an administrator
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
-- The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
-
-{{< /history >}}
+> - The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
+> - The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
 
 Get a single user as an administrator.
 
@@ -507,11 +484,8 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `plan` and `trial` parameters are only available on GitLab Enterprise Edition.
-
-{{< /alert >}}
 
 Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also see
 the `shared_runners_minutes_limit`, `is_auditor`, and `extra_shared_runners_minutes_limit` parameters.
@@ -641,19 +615,12 @@ Users on [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/) also se
 
 ### As an administrator
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
-- The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
-
-{{< /history >}}
+> - The `created_by` field in the response was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93092) in GitLab 15.6.
+> - The `email_reset_offered_at` field in the response [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137610) in GitLab 16.7.
 
 Get your user details, or the details of another user.
 
@@ -727,18 +694,11 @@ parameters:
 
 ## Create a user
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Ability to create an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
-
-{{< /history >}}
+> - Ability to create an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
 
 Create a user.
 
@@ -757,13 +717,10 @@ If `reset_password` and `force_random_password` are both `false`, then `password
 `force_random_password` and `reset_password` take priority over `password`. Also, `reset_password` and
 `force_random_password` can be used together.
 
-{{< alert type="note" >}}
-
+NOTE:
 `private_profile` defaults to the value of the
 [Set profiles of new users to private by default](../administration/settings/account_and_limit_settings.md#set-profiles-of-new-users-to-private-by-default) setting.
 `bio` defaults to `""` instead of `null`.
-
-{{< /alert >}}
 
 ```plaintext
 POST /users
@@ -810,18 +767,11 @@ Supported attributes:
 
 ## Modify a user
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Ability to modify an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
-
-{{< /history >}}
+> - Ability to modify an auditor user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366404) in GitLab 15.3.
 
 Modify an existing user.
 
@@ -881,12 +831,9 @@ For example, when renaming the email address to an existing one.
 
 ## Delete a user
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 Delete a user.
 
@@ -1073,11 +1020,7 @@ Supported attributes:
 
 ## Upload an avatar for yourself
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148130) in GitLab 17.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148130) in GitLab 17.0.
 
 Upload an avatar for yourself.
 
@@ -1195,12 +1138,9 @@ Example response:
 
 ## List a user's activity
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 Prerequisites:
 
@@ -1261,12 +1201,9 @@ Example response:
 
 ## List projects and groups that a user is a member of
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 Prerequisites:
 
@@ -1323,18 +1260,11 @@ Returns:
 
 ## Disable two-factor authentication for a user
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/295260) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/295260) in GitLab 15.2.
 
 Prerequisites:
 
@@ -1370,12 +1300,9 @@ Returns:
 
 ## Create a runner linked to a user
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Create a runner linked to the current user.
 
@@ -1427,12 +1354,9 @@ Example response:
 
 ## Delete authentication identity from a user
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 Delete a user's authentication identity using the provider name associated with that identity.
 
@@ -1450,137 +1374,3 @@ Supported attributes:
 |:-----------|:--------|:---------|:------------|
 | `id`       | integer | yes      | ID of a user |
 | `provider` | string  | yes      | External provider name |
-
-## Create a Support PIN
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175040)
-in GitLab 17.8.
-
-{{< /history >}}
-
-Creates a Support PIN for your user account. The PIN expires seven days after creation.
-GitLab Support may ask for this PIN to validate your identity.
-
-Prerequisites:
-
-- You must be authenticated.
-
-```plaintext
-POST /user/support_pin
-```
-
-Example request:
-
-```shell
-curl --request POST |
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/user/support_pin"
-```
-
-Example response:
-
-```json
-{
-  "pin":"123456",
-  "expires_at":"2025-02-27T22:06:57Z"
-}
-```
-
-## Get details on a Support PIN
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175040)
-in GitLab 17.8.
-
-{{< /history >}}
-
-Gets details on the Support PIN for your account.
-GitLab Support may ask for this PIN to validate your identity.
-
-Prerequisites:
-
-- You must be authenticated.
-
-```plaintext
-GET /user/support_pin
-```
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/user/support_pin"
-```
-
-Example response:
-
-```json
-{
-  "pin":"123456",
-  "expires_at":"2025-02-27T22:06:57Z"
-}
-```
-
-## Get a Support PIN for a user
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175040)
-in GitLab 17.8.
-
-{{< /history >}}
-
-Gets details on a Support PIN for the specified user.
-GitLab Support may ask for this PIN to validate your identity.
-
-Prerequisites:
-
-- You must be an administrator.
-
-```plaintext
-GET /users/:id/support_pin
-```
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/1234/support_pin"
-```
-
-Example response:
-
-```json
-{
-  "pin":"123456",
-  "expires_at":"2025-02-27T22:06:57Z"
-}
-```
-
-Supported attributes:
-
-| Attribute              | Type     | Required | Description |
-|:-----------------------|:---------|:---------|:------------|
-| `id`             | integer   | yes       | ID of user account |

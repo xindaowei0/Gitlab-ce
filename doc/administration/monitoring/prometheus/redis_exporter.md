@@ -2,15 +2,13 @@
 stage: Shared responsibility based on functional area
 group: Shared responsibility based on functional area
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Redis exporter
 ---
 
-{{< details >}}
+# Redis exporter
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 The [Redis exporter](https://github.com/oliver006/redis_exporter) enables you to measure
 various [Redis](https://redis.io) metrics. For more information on what is exported,
@@ -20,7 +18,7 @@ For self-compiled installations, you must install and configure it yourself.
 
 To enable the Redis exporter:
 
-1. [Enable Prometheus](_index.md#configuring-prometheus).
+1. [Enable Prometheus](index.md#configuring-prometheus).
 1. Edit `/etc/gitlab/gitlab.rb`.
 1. Add (or find and uncomment) the following line, making sure it's set to `true`:
 

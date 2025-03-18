@@ -104,11 +104,10 @@ RSpec.describe Issuable, feature_category: :team_planning do
         stub_const('Example', Class.new(ActiveRecord::Base))
 
         Example.class_eval do
-          include Issuable # adds :labels, among others
+          include Issuable # adds :labels and :metrics, among others
 
           belongs_to :author
           has_many :assignees
-          has_one :metrics
         end
       end
 
@@ -554,7 +553,7 @@ RSpec.describe Issuable, feature_category: :team_planning do
           .to receive(:new).with(issue).and_return(builder)
       end
 
-      it 'delegates to Gitlab::DataBuilder::Issuable#build', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/450843' do
+      it 'delegates to Gitlab::DataBuilder::Issuable#build' do
         expect(builder).to receive(:build).with(
           user: user,
           action: 'update',

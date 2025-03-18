@@ -39,22 +39,14 @@ export default {
     },
   },
   i18n: {
-    stopTitle: s__('Environments|Stop environment'),
-    stoppingTitle: s__('Environments|Stopping environment'),
+    title: s__('Environments|Stop environment'),
+    stop: s__('Environments|Stop'),
   },
   data() {
     return {
       isLoading: false,
       isEnvironmentStopping: false,
     };
-  },
-  computed: {
-    isLoadingState() {
-      return this.environment.state === 'stopping' || this.isEnvironmentStopping || this.isLoading;
-    },
-    title() {
-      return this.isLoadingState ? this.$options.i18n.stoppingTitle : this.$options.i18n.stopTitle;
-    },
   },
   mounted() {
     eventHub.$on('stopEnvironment', this.onStopEnvironment);
@@ -84,23 +76,17 @@ export default {
 };
 </script>
 <template>
-  <div
+  <gl-button
     v-gl-tooltip="{ id: $options.stopEnvironmentTooltipId }"
-    :title="title"
-    :tabindex="isLoadingState ? 0 : null"
-    class="gl-relative -gl-ml-[1px]"
+    v-gl-modal-directive="'stop-environment-modal'"
+    :loading="isLoading || isEnvironmentStopping"
+    :title="$options.i18n.title"
+    :aria-label="$options.i18n.title"
+    icon="stop"
+    category="secondary"
+    variant="danger"
+    @click="onClick"
   >
-    <gl-button
-      v-gl-modal-directive="'stop-environment-modal'"
-      :loading="isLoadingState"
-      :aria-label="title"
-      :class="{ 'gl-pointer-events-none': isLoadingState }"
-      class="!gl-rounded-none"
-      size="small"
-      icon="stop"
-      category="secondary"
-      variant="danger"
-      @click="onClick"
-    />
-  </div>
+    {{ $options.i18n.stop }}
+  </gl-button>
 </template>
