@@ -55,3 +55,63 @@ If you encounter issues with your Docker setup for Duo Workflow, try the followi
 1. Check the executor logs:
    1. Use `docker ps -a | grep duo-workflow` to get the list of Workflow containers and their ids.
    1. Use `docker logs <container_id>` to view the logs for the specific container.
+
+## IDE configuration
+
+Here are know problems that could cause the "Use with a GitLab project" screen.
+
+### No Git Repository
+
+**Issue:** Your workspace doesn't have a Git repository initialized.
+
+**Solution:**
+
+1. Open the **Source Control** view (click the branch icon in the sidebar or press `Ctrl+Shift+G`)
+1. Click **Initialize Repository** to create a new repository
+1. Once initialized, follow the remote linking steps below
+
+### Git Repository with No GitLab Remote
+
+**Issue:** Your workspace has a Git repository but it's not linked to GitLab.
+
+**Solution:**
+
+1. Open the **Source Control** view
+1. Select **Publish Branch** or click **More Actions (...)** > **Remote** > **Add Remote**
+1. Enter your GitLab project URL when prompted
+1. Select the newly added remote as your upstream
+
+### Multiple GitLab Remotes
+
+**Issue:** Your repository has multiple GitLab remotes configured.
+
+**Solution:**
+
+1. Open the **Source Control** view
+1. Click on the current remote name in the status bar
+1. Select the appropriate GitLab remote from the dropdown list
+1. Ensure the selected remote belongs to a group namespace
+
+### Multiple GitLab Projects in Workspace
+
+**Issue:** Your VS Code workspace contains multiple GitLab projects.
+
+**Solution:**
+
+1. For best results, open a new VS Code window with just one GitLab project
+1. Or, in the GitLab extension sidebar, explicitly select the project you want to use
+1. Verify you can view issues and merge requests for the selected project
+
+### Project Not in a Group Namespace
+
+**Issue:** GitLab Duo Workflow requires projects that belong to a group namespace.
+
+**Solution:**
+
+1. Open the GitLab extension in your sidebar
+1. Verify your project belongs to a group namespace (not a personal namespace)
+1. If using a personal project, transfer it to a group in GitLab settings
+
+## Still Having Issues?
+
+Contact your GitLab administrator for assistance.

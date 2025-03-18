@@ -29,7 +29,6 @@ import {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   duoHelpPath,
-  amazonQHelpPath,
   pipelineExecutionPoliciesHelpPath,
   extendedPratExpiryWebhooksExecuteHelpPath,
 } from '../constants';
@@ -474,13 +473,6 @@ export default {
     },
     duoEnabledSetting() {
       // TODO(Q): What if both Amazon Q and Duo are available??
-      if (this.amazonQAvailable) {
-        return {
-          label: s__('ProjectSettings|Amazon Q'),
-          helpText: s__('ProjectSettings|This project can use Amazon Q.'),
-          helpPath: amazonQHelpPath,
-        };
-      }
       if (this.licensedAiFeaturesAvailable) {
         return {
           label: s__('ProjectSettings|GitLab Duo'),
