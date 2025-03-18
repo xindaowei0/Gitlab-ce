@@ -39,9 +39,10 @@ export default {
   },
   mixins: [trackingMixin],
   props: {
-    enableTruncation: {
+    disableTruncation: {
       type: Boolean,
-      required: true,
+      required: false,
+      default: false,
     },
     isGroup: {
       type: Boolean,
@@ -106,7 +107,7 @@ export default {
       return this.descriptionHtml?.trim() === '';
     },
     isTruncated() {
-      return this.truncated && this.enableTruncation;
+      return this.truncated && !this.disableTruncation;
     },
   },
   watch: {

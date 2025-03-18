@@ -6,10 +6,9 @@ import {
 import GroupsListItem from './groups_list_item.vue';
 
 export default {
-  name: 'GroupsList',
   components: { GroupsListItem },
   props: {
-    items: {
+    groups: {
       type: Array,
       required: true,
     },
@@ -38,11 +37,11 @@ export default {
 <template>
   <ul class="gl-list-none gl-p-0">
     <groups-list-item
-      v-for="group in items"
+      v-for="group in groups"
       :key="group.id"
       :group="group"
       :show-group-icon="showGroupIcon"
-      :list-item-class="listItemClass"
+      :class="listItemClass"
       :timestamp-type="timestampType"
       @delete="$emit('delete', $event)"
     />

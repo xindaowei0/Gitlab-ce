@@ -16,12 +16,7 @@ import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
 import { INSTRUMENT_TAB_LABELS, STATUS_BY_TAB, TODO_WAIT_BEFORE_RELOAD } from '~/todos/constants';
 import { mockTracking, unmockTracking } from 'jest/__helpers__/tracking_helper';
 import getPendingTodosCount from '~/todos/components/queries/get_pending_todos_count.query.graphql';
-import {
-  todosResponse,
-  todosResponseEmptyLastPage,
-  todosResponseNonFullFirstPage,
-  getPendingTodosCountResponse,
-} from '../mock_data';
+import { todosResponse, getPendingTodosCountResponse } from '../mock_data';
 
 Vue.use(VueApollo);
 
@@ -99,46 +94,6 @@ describe('TodosApp', () => {
         ...newCursor,
       }),
     );
-  });
-
-  it('resets cursor to "full last page" when seeing an empty list while not being on page 1', async () => {
-    createComponent();
-
-    const newCursor = { first: 20, after: 'id-39' };
-    findPagination().vm.$emit(CURSOR_CHANGED_EVENT, newCursor);
-    await waitForPromises();
-    expect(wrapper.vm.cursor.after).toBe('id-39');
-
-    todosQuerySuccessHandler.mockResolvedValueOnce(todosResponseEmptyLastPage);
-    wrapper.vm.$apollo.queries.todos.refetch();
-    await waitForPromises();
-
-    expect(wrapper.vm.cursor).toEqual({
-      first: null,
-      last: 20,
-      after: null,
-      before: null,
-    });
-  });
-
-  it('resets cursor to "full first page" when seeing a non-full list while being on page 1', async () => {
-    createComponent();
-
-    const newCursor = { last: 20, before: 'id-7' };
-    findPagination().vm.$emit(CURSOR_CHANGED_EVENT, newCursor);
-    await waitForPromises();
-    expect(wrapper.vm.cursor.before).toBe('id-7');
-
-    todosQuerySuccessHandler.mockResolvedValueOnce(todosResponseNonFullFirstPage);
-    wrapper.vm.$apollo.queries.todos.refetch();
-    await waitForPromises();
-
-    expect(wrapper.vm.cursor).toEqual({
-      first: 20,
-      last: null,
-      after: null,
-      before: null,
-    });
   });
 
   it('fetches the todos and counts when filters change', async () => {
@@ -359,18 +314,18 @@ describe('TodosApp', () => {
         });
         await waitForPromises();
 
-        expect(findSelectAllCheckbox().isVisible()).toBe(false);
+        expect(findSelectAllCheckbox().exists()).toBe(false);
       });
 
       it('is not visible on "All" tab', async () => {
         findGlTabs().vm.$emit('input', 3); // All tab
         await nextTick();
 
-        expect(findSelectAllCheckbox().isVisible()).toBe(false);
+        expect(findSelectAllCheckbox().exists()).toBe(false);
       });
 
       it('is visible on other tabs', () => {
-        expect(findSelectAllCheckbox().isVisible()).toBe(true);
+        expect(findSelectAllCheckbox().exists()).toBe(true);
       });
 
       it('becomes indeterminate when some but not all items are selected', async () => {

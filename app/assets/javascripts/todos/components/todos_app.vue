@@ -150,11 +150,8 @@ export default {
     isOnAllTab() {
       return this.currentTab === TABS_INDICES.all;
     },
-    isOnFirstPage() {
-      return !this.pageInfo.hasPreviousPage;
-    },
     showEmptyState() {
-      return this.isOnFirstPage && !this.isLoading && this.todos.length === 0;
+      return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
       if (this.glFeatures.todosBulkActions) return false;
@@ -178,28 +175,6 @@ export default {
     selectedIds(ids) {
       if (!ids.length) this.selectAllChecked = false;
       else if (ids.length === this.todos.length) this.selectAllChecked = true;
-    },
-    todos(todos) {
-      const pageSize = this.cursor.first || this.cursor.last;
-      // If we are on the last page, and have 0 todos, we want to load the previous page
-      if (!this.isOnFirstPage && todos.length === 0) {
-        this.updateCursor({
-          last: pageSize,
-          after: null,
-          first: null,
-          before: null,
-        });
-      }
-      // If we are on the first page, have less than a page full of todos, but more todos available,
-      // we load the full first page
-      else if (this.isOnFirstPage && todos.length < pageSize && this.pageInfo.hasNextPage) {
-        this.updateCursor({
-          last: null,
-          after: null,
-          first: pageSize,
-          before: null,
-        });
-      }
     },
   },
   created() {
@@ -397,7 +372,7 @@ export default {
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <div v-show="showSelectAll" class="gl-flex gl-items-baseline gl-gap-2 gl-px-5 gl-py-3">
+        <div v-if="showSelectAll" class="gl-flex gl-items-baseline gl-gap-2 gl-px-5 gl-py-3">
           <gl-form-checkbox
             v-model="selectAllChecked"
             data-testid="todos-select-all"

@@ -10,7 +10,6 @@ import {
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
-import { mapActions as mapPiniaActions, mapState as mapPiniaState } from 'pinia';
 import { __ } from '~/locale';
 import { setUrlParams } from '~/lib/utils/url_utility';
 import {
@@ -21,7 +20,6 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
 import CompareDropdownLayout from './compare_dropdown_layout.vue';
 
 export default {
@@ -49,13 +47,12 @@ export default {
       'diffCompareDropdownTargetVersions',
       'diffCompareDropdownSourceVersions',
     ]),
-    ...mapState('diffs', ['commit', 'startVersion', 'latestVersionPath']),
-    ...mapPiniaState(useFileBrowser, ['fileBrowserVisible']),
+    ...mapState('diffs', ['commit', 'showTreeList', 'startVersion', 'latestVersionPath']),
     toggleFileBrowserShortcutKey() {
       return shouldDisableShortcuts() ? null : keysFor(MR_TOGGLE_FILE_BROWSER)[0];
     },
     toggleFileBrowserTitle() {
-      return this.fileBrowserVisible ? __('Hide file browser') : __('Show file browser');
+      return this.showTreeList ? __('Hide file browser') : __('Show file browser');
     },
     toggleFileBrowserTooltip() {
       const description = this.toggleFileBrowserTitle;
@@ -116,7 +113,7 @@ export default {
     },
   },
   methods: {
-    ...mapPiniaActions(useFileBrowser, ['toggleFileBrowserVisibility']),
+    ...mapActions('diffs', ['setShowTreeList']),
     ...mapActions('diffs', ['moveToNeighboringCommit']),
   },
 };
@@ -133,10 +130,10 @@ export default {
         data-testid="file-tree-button"
         :aria-label="toggleFileBrowserTitle"
         :aria-keyshortcuts="toggleFileBrowserShortcutKey"
-        :selected="fileBrowserVisible"
-        @click="toggleFileBrowserVisibility"
+        :selected="showTreeList"
+        @click="setShowTreeList({ showTreeList: !showTreeList })"
       >
-        <gl-animated-sidebar-icon :is-on="fileBrowserVisible" />
+        <gl-animated-sidebar-icon :is-on="showTreeList" />
       </gl-button>
       <div v-if="commit">
         {{ __('Viewing commit') }}

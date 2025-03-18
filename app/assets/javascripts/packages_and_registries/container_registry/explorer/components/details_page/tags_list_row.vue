@@ -33,7 +33,6 @@ import {
   SIGNATURE_BADGE_TOOLTIP,
   DOCKER_MEDIA_TYPE,
   OCI_MEDIA_TYPE,
-  MinimumAccessLevelText,
 } from '../../constants/index';
 import SignatureDetailsModal from './signature_details_modal.vue';
 
@@ -100,8 +99,8 @@ export default {
       return [
         {
           text: this.$options.i18n.REMOVE_TAG_BUTTON_TITLE,
-          variant: 'danger',
           extraAttrs: {
+            class: '!gl-text-red-500',
             'data-testid': 'single-delete-button',
           },
           action: () => {
@@ -173,10 +172,10 @@ export default {
       return `${this.tag.name}_badge`;
     },
     accessLevelForDelete() {
-      return MinimumAccessLevelText[this.tag.protection?.minimumAccessLevelForDelete];
+      return this.tag.protection?.minimumAccessLevelForDelete;
     },
     accessLevelForPush() {
-      return MinimumAccessLevelText[this.tag.protection?.minimumAccessLevelForPush];
+      return this.tag.protection?.minimumAccessLevelForPush;
     },
   },
 };
@@ -217,16 +216,10 @@ export default {
             <strong>{{ s__('ContainerRegistry|This tag is protected') }}</strong>
             <br />
             <br />
-            <ul class="gl-m-0 gl-list-none gl-p-0">
-              <li>
-                <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
-                {{ accessLevelForPush }}
-              </li>
-              <li>
-                <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
-                {{ accessLevelForDelete }}
-              </li>
-            </ul>
+            <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
+            {{ accessLevelForPush }}
+            <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
+            {{ accessLevelForDelete }}
           </gl-popover>
         </template>
 
