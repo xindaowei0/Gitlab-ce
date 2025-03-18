@@ -1312,7 +1312,8 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         only_allow_merge_if_all_discussions_are_resolved: false,
         ci_config_path: 'a/custom/path',
         merge_method: 'ff',
-        squash_option: 'always'
+        squash_option: 'always',
+        merge_request_title_regex: 'always'
       }).tap do |attrs|
         attrs[:analytics_access_level] = 'disabled'
         attrs[:container_registry_access_level] = 'private'

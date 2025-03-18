@@ -43,6 +43,7 @@ module Projects
           squash_option
           allow_editing_commit_messages
           mr_default_target_self
+          merge_request_title_regex
         ]
       end
 
