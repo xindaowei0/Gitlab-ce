@@ -1441,10 +1441,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.123.0.tgz#1fa3b1a709755ff7c8ef67e18c0442101655ebf0"
   integrity sha512-yjVn+utOTIKk8d9JlvGo6EgJ4TQ+CKpe3RddflAqtsQqQuL/2MlVdtaUePybxYzWIaumFuh5LouQ6BrWyw1niQ==
 
-"@gitlab/ui@111.1.0":
-  version "111.1.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-111.1.0.tgz#ee51b7a35bb5d98418c040568de5732c98599191"
-  integrity sha512-76PvfUH93eIIUkstn7qmFPf8qnya1FRY5PLzlHVJYy3NHuNrUsfBNiYkHe4QtLjD4pigPMy4iylRT5m8fMHZvQ==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/9438890516/artifacts/raw/gitlab-ui.3150-remove-aria-label-attr.tgz":
+  version "111.3.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/9438890516/artifacts/raw/gitlab-ui.3150-remove-aria-label-attr.tgz#0831e8a5b65d67cc5eb6ed4b9641c15034f17e0c"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
