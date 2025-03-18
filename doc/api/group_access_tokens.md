@@ -29,18 +29,15 @@ GET /groups/:id/access_tokens
 GET /groups/:id/access_tokens?state=inactive
 ```
 
-| Attribute          | Type                | Required | Description |
+| Attribute          | Type                | required | Description |
 | ------------------ | ------------------- | -------- | ----------- |
 | `id`               | integer or string   | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
 | `created_after`    | datetime (ISO 8601) | No       | If defined, returns tokens created after the specified time. |
 | `created_before`   | datetime (ISO 8601) | No       | If defined, returns tokens created before the specified time. |
-| `expires_after`    | date (ISO 8601)     | No       | If defined, returns tokens that expire after the specified time. |
-| `expires_before`   | date (ISO 8601)     | No       | If defined, returns tokens that expire before the specified time. |
 | `last_used_after`  | datetime (ISO 8601) | No       | If defined, returns tokens last used after the specified time. |
 | `last_used_before` | datetime (ISO 8601) | No       | If defined, returns tokens last used before the specified time. |
 | `revoked`          | boolean             | No       | If `true`, only returns revoked tokens. |
 | `search`           | string              | No       | If defined, returns tokens that include the specified value in the name. |
-| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `expires_asc`, `expires_desc`, `last_used_asc`, `last_used_desc`, `name_asc`, `name_desc`.|
 | `state`            | string              | No       | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
 
 ```shell
@@ -185,8 +182,7 @@ curl --request POST \
 
 Rotates a group access token. This immediately revokes the previous token and creates a new token. Generally, this endpoint rotates a specific group access token by authenticating with a personal access token. You can also use a group access token to rotate itself. For more information, see [Self-rotate](#self-rotate).
 
-If you attempt to use this endpoint to rotate a token that was previously revoked, any active tokens from the same
-token family are revoked. For more information, see [Automatic reuse detection](personal_access_tokens.md#automatic-reuse-detection).
+If you attempt to use the revoked token later, GitLab immediately revokes the new token. For more information, see [Automatic reuse detection](personal_access_tokens.md#automatic-reuse-detection).
 
 Prerequisites:
 

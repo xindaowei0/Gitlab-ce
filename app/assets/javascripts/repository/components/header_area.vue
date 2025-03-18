@@ -265,7 +265,7 @@ export default {
           :upload-path="uploadPath"
           :new-dir-path="newDirPath"
         />
-        <!-- EE: = render_if_exists 'projects/tree/lock_link' -->
+        <!-- EE lock directory -->
         <lock-directory-button v-if="!isRoot" :project-path="projectPath" :path="currentPath" />
         <gl-button
           v-gl-tooltip.html="findFileTooltip"
@@ -369,12 +369,7 @@ export default {
       </div>
 
       <!-- Blob controls -->
-      <blob-controls
-        :project-path="projectPath"
-        :project-id-as-number="projectIdAsNumber"
-        :ref-type="getRefType"
-        :is-binary="isBinary"
-      />
+      <blob-controls :project-path="projectPath" :ref-type="getRefType" :is-binary="isBinary" />
     </div>
   </section>
 </template>

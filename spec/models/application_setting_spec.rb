@@ -38,8 +38,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.concurrent_bitbucket_server_import_jobs_limit).to eq(100) }
     it { expect(setting.nuget_skip_metadata_url_validation).to be(false) }
     it { expect(setting.silent_admin_exports_enabled).to be(false) }
-    it { expect(setting.autocomplete_users_limit).to eq(300) }
-    it { expect(setting.autocomplete_users_unauthenticated_limit).to eq(100) }
     it { expect(setting.group_api_limit).to eq(400) }
     it { expect(setting.group_invited_groups_api_limit).to eq(60) }
     it { expect(setting.group_projects_api_limit).to eq(600) }
@@ -70,8 +68,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.global_search_merge_requests_enabled).to be(true) }
     it { expect(setting.global_search_snippet_titles_enabled).to be(true) }
     it { expect(setting.global_search_users_enabled).to be(true) }
-    it { expect(setting.vscode_extension_marketplace).to eq({ "enabled" => false }) }
-    it { expect(setting.vscode_extension_marketplace_enabled?).to be(false) }
+    it { expect(setting.vscode_extension_marketplace).to eq({}) }
 
     it do
       expect(setting.sign_in_restrictions).to eq({
@@ -340,8 +337,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       where(:attribute) do
         %i[
           helm_max_packages_count
-          autocomplete_users_limit
-          autocomplete_users_unauthenticated_limit
           bulk_import_concurrent_pipeline_batch_limit
           code_suggestions_api_rate_limit
           concurrent_bitbucket_import_jobs_limit
@@ -1777,20 +1772,9 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     end
   end
 
-  describe '#vscode_extension_marketplace' do
+  describe 'vscode_extension_marketplace' do
     let(:invalid_custom) { { enabled: false, preset: "custom", custom_values: {} } }
-    let(:invalid_custom_urls) do
-      {
-        enabled: true,
-        preset: "custom",
-        custom_values: {
-          item_url: "abc",
-          service_url: "def",
-          resource_url_template: "ghi"
-        }
-      }
-    end
-
+    let(:valid_open_vsx) { { enabled: true, preset: "open_vsx" } }
     let(:valid_custom) do
       {
         enabled: false,
@@ -1803,38 +1787,15 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       }
     end
 
-    let(:valid_open_vsx) { { enabled: true, preset: "open_vsx" } }
-    let(:valid_open_vsx_with_custom) { valid_custom.merge(valid_open_vsx) }
-
     # valid json
     it { is_expected.to allow_value({}).for(:vscode_extension_marketplace) }
-    it { is_expected.to allow_value(valid_open_vsx).for(:vscode_extension_marketplace) }
-    it { is_expected.to allow_value(valid_open_vsx_with_custom).for(:vscode_extension_marketplace) }
+    it { is_expected.to allow_value({ enabled: true, preset: "open_vsx" }).for(:vscode_extension_marketplace) }
     it { is_expected.to allow_value(valid_custom).for(:vscode_extension_marketplace) }
 
     # invalid json
     it { is_expected.not_to allow_value({ enabled: false, preset: "foo" }).for(:vscode_extension_marketplace) }
     it { is_expected.not_to allow_value({ enabled: true, preset: "custom" }).for(:vscode_extension_marketplace) }
     it { is_expected.not_to allow_value(invalid_custom).for(:vscode_extension_marketplace) }
-    it { is_expected.not_to allow_value(invalid_custom_urls).for(:vscode_extension_marketplace) }
-  end
-
-  describe '#vscode_extension_marketplace_enabled' do
-    it 'is updated when underlying vscode_extension_marketplace changes' do
-      expect(setting.vscode_extension_marketplace_enabled).to be(false)
-
-      setting.vscode_extension_marketplace = { enabled: true, preset: "open_vsx" }
-
-      expect(setting.vscode_extension_marketplace_enabled).to be(true)
-    end
-
-    it 'updates the underlying vscode_extension_marketplace when changed' do
-      setting.vscode_extension_marketplace = { enabled: true, preset: "open_vsx" }
-
-      setting.vscode_extension_marketplace_enabled = false
-
-      expect(setting.vscode_extension_marketplace).to eq({ "enabled" => false, "preset" => "open_vsx" })
-    end
   end
 
   describe '#static_objects_external_storage_auth_token=', :aggregate_failures do

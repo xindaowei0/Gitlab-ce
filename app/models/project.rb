@@ -841,8 +841,8 @@ class Project < ApplicationRecord
 
   scope :with_topic, ->(topic) { where(id: topic.project_topics.select(:project_id)) }
 
-  scope :with_topic_by_name_and_organization_id, ->(topic_name, organization_ids) do
-    topic = Projects::Topic.find_by_name_and_organization_id(topic_name, organization_ids)
+  scope :with_topic_by_name, ->(topic_name) do
+    topic = Projects::Topic.find_by_name(topic_name)
 
     topic ? with_topic(topic) : none
   end
@@ -2012,6 +2012,7 @@ class Project < ApplicationRecord
     # seven_days interval but we have a setting to allow webhook execution
     # for thirty_days and sixty_days interval too.
     if hooks_scope == :resource_access_token_hooks &&
+        ::Feature.enabled?(:extended_expiry_webhook_execution_setting, self.namespace) &&
         data[:interval] != :seven_days &&
         !self.extended_prat_expiry_webhooks_execute?
 
@@ -3315,8 +3316,8 @@ class Project < ApplicationRecord
   end
 
   def work_item_status_feature_available?
-    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status_feature_flag, type: :wip)) &&
-      licensed_feature_available?(:work_item_status)
+    (group&.work_item_status_feature_available? || Feature.enabled?(:work_item_status, type: :wip)) &&
+      licensed_feature_available?(:work_item_custom_status)
   end
 
   def glql_integration_feature_flag_enabled?

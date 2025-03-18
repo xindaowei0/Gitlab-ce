@@ -61,12 +61,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'ci_pipeline_messages.project_id',
       # LFK already present on ci_pipeline_schedules and cascade delete all ci resources.
       'ci_pipeline_schedule_variables.project_id',
-      'ci_build_trace_chunks.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_job_annotations.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
-      'ci_build_pending_states.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
-      'ci_builds_runner_session.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_pipelines_config.project_id', # LFK already present on p_ci_pipelines and cascade delete all ci resources
-      'ci_unit_test_failures.project_id', # LFK already present on ci_unit_tests and cascade delete all ci resources
       'dast_profiles_pipelines.project_id', # LFK already present on dast_profiles and will cascade delete
       'dast_scanner_profiles_builds.project_id', # LFK already present on dast_scanner_profiles and will cascade delete
       'vulnerability_finding_links.project_id', # LFK already present on vulnerability_occurrence with cascade delete
@@ -100,9 +96,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     {
       # instance runners are exempted from sharding, but Ci::Build is prepared to handle missing runners
       "p_ci_builds" => %w[ci_runners],
-      # instance runners are exempted from sharding, but Ci::RunnerManagerBuild is prepared to handle missing
-      # runner managers
-      "p_ci_runner_machine_builds" => %w[ci_runner_machines],
       # instance runners are exempted from sharding, but Ci::Minutes::InstanceRunnerMonthlyUsage is prepared to handle
       # missing runners
       "ci_instance_runner_monthly_usages" => %w[ci_runners],
@@ -215,7 +208,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     # To add a table to this list, create an issue under https://gitlab.com/groups/gitlab-org/-/epics/11670.
     # Use https://gitlab.com/gitlab-org/gitlab/-/issues/476206 as an example.
     work_in_progress = {
-      "snippet_user_mentions" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517825",
       "bulk_import_failures" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517824",
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',

@@ -70,7 +70,7 @@ module Types
 
     field :releases, ::Types::ReleaseType.connection_type,
       null: true,
-      description: 'Releases associated with the milestone.'
+      description: 'Releases associated with this milestone.'
 
     def stats
       milestone

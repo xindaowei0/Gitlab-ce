@@ -551,7 +551,6 @@ protected_branches:
 - external_status_checks
 - required_code_owners_sections
 - squash_option
-- merge_request_approval_setting
 protected_tags:
 - project
 - create_access_levels
@@ -569,8 +568,6 @@ create_access_levels:
 - protected_tag
 - group
 - deploy_key
-squash_option:
-- protected_branch
 container_repositories:
 - project
 - name
@@ -1215,8 +1212,6 @@ vulnerabilities:
   - state_transitions
   - notes
   - user_mentions
-  - sbom_occurrences_vulnerabilities
-  - sbom_occurrences
 vulnerability_finding:
   - scanner
   - primary_identifier

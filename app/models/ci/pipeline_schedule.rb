@@ -11,7 +11,6 @@ module Ci
     include BatchNullifyDependentAssociations
     include Gitlab::Utils::StrongMemoize
 
-    MAX_INPUTS = 20
     VALID_REF_FORMAT_REGEX = %r{\A(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX})[\S]+}
 
     SORT_ORDERS = {
@@ -44,12 +43,6 @@ module Ci
     validates :ref, presence: { unless: :importing? }
     validates :description, presence: true
     validates :variables, nested_attributes_duplicates: true
-    validates :inputs, nested_attributes_duplicates: { child_attributes: %i[name] }
-
-    validates :inputs, length: {
-      maximum: MAX_INPUTS,
-      message: ->(*) { _('exceeds the limit of %{count}.') }
-    }
 
     strip_attributes! :cron
 
@@ -59,7 +52,6 @@ module Ci
     scope :owned_by, ->(user) { where(owner: user) }
     scope :for_project, ->(project_id) { where(project_id: project_id) }
 
-    accepts_nested_attributes_for :inputs, allow_destroy: true
     accepts_nested_attributes_for :variables, allow_destroy: true
 
     alias_attribute :real_next_run, :next_run_at

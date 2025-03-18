@@ -4,7 +4,6 @@ import { renderHtmlStreams } from '~/streaming/render_html_streams';
 import { toPolyfillReadable } from '~/streaming/polyfills';
 import { DiffFile } from '~/rapid_diffs/diff_file';
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
-import { performanceMarkAndMeasure } from '~/performance/utils';
 
 export const statuses = {
   idle: 'idle',
@@ -60,33 +59,13 @@ export const useDiffsList = defineStore('diffsList', {
     streamRemainingDiffs(url) {
       return this.withDebouncedAbortController(async ({ signal }, previousController) => {
         this.status = statuses.fetching;
-        let request;
-        let streamSignal = signal;
-        if (window.gl.rapidDiffsPreload) {
-          const { controller, streamRequest } = window.gl.rapidDiffsPreload;
-          this.loadingController = controller;
-          request = streamRequest;
-          streamSignal = controller.signal;
-        } else {
-          request = fetch(url, { signal });
-        }
-        const { body } = await request;
+        const { body } = await fetch(url, { signal });
         if (previousController) previousController.abort();
         await this.renderDiffsStream(
           toPolyfillReadable(body),
           document.querySelector('#js-stream-container'),
-          streamSignal,
+          signal,
         );
-        performanceMarkAndMeasure({
-          mark: 'rapid-diffs-list-loaded',
-          measures: [
-            {
-              name: 'rapid-diffs-list-loading',
-              start: 'rapid-diffs-first-diff-file-shown',
-              end: 'rapid-diffs-list-loaded',
-            },
-          ],
-        });
       });
     },
     reloadDiffs(url) {

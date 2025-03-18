@@ -880,12 +880,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     }
                   }
                 }
-                notes(last: 1) {
-                  nodes {
-                    id
-                    body
-                  }
-                }
               }
             }
           GRAPHQL
@@ -925,21 +919,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
           expect(notes).to contain_exactly(
             hash_including('maxAccessLevelOfAuthor' => 'Developer', 'authorIsContributor' => false)
-          )
-        end
-
-        it 'can return the latest note' do
-          latest_note = create(:note, project: work_item.project, noteable: work_item, note: 'Last note')
-
-          post_graphql(query, current_user: developer)
-
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          note = graphql_dig_at(notes_widget['notes'], :nodes).first
-
-          expect(note).to include(
-            'id' => latest_note.to_gid.to_s,
-            'body' => latest_note.note
           )
         end
 
@@ -1531,6 +1510,37 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             )
           )
         end
+      end
+    end
+
+    describe 'status widget' do
+      let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
+      let_it_be(:global_id) { task_work_item.to_global_id }
+      let(:work_item_fields) do
+        <<~GRAPHQL
+          id
+          widgets {
+            type
+            ... on WorkItemWidgetStatus {
+              id
+              name
+              iconName
+            }
+          }
+        GRAPHQL
+      end
+
+      it 'returns mock status data' do
+        expect(work_item_data).to include(
+          'widgets' => array_including(
+            hash_including(
+              'type' => 'STATUS',
+              'id' => 'gid://gitlab/WorkItems::Widgets::Status/10',
+              'name' => 'Status',
+              'iconName' => 'status icon'
+            )
+          )
+        )
       end
     end
 

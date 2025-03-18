@@ -20,7 +20,6 @@ title: Dependency scanning by using SBOM
 - Released [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment-features) in GitLab 17.4.
 - Released [Dependency Scanning CI/CD Component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0) in GitLab 17.5 with support for the [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer.
 - [Enabled by default with the latest Dependency Scanning CI/CD templates](https://gitlab.com/gitlab-org/gitlab/-/issues/519597) for Cargo, Conda, Cocoapods, and Swift in GitLab 17.9.
-- Feature flag `dependency_scanning_using_sbom_reports` removed in GitLab 17.10.
 
 {{< /history >}}
 
@@ -228,7 +227,7 @@ include:
 
 build:
   # Running in the build stage ensures that the dependency-scanning job
-  # receives the dependencies.lock artifacts.
+  # receives the maven.graph.json artifacts.
   stage: build
   script:
     - gradle generateLock saveLock
@@ -252,8 +251,6 @@ build:
 The following example `.gitlab-ci.yml` demonstrates how to enable the CI/CD
 component on a Maven project. The dependency graph is output as a job artifact
 in the `build` stage, before dependency scanning runs.
-
-Requirement: use at least version `3.7.0` of the maven-dependency-plugin.
 
 ```yaml
 stages:
@@ -335,10 +332,8 @@ include:
 
 build:
   stage: build
-  image: "python:3.12"
+  image: "python:latest"
   script:
-    - "pip install pipenv"
-    - "pipenv install"
     - "pipenv graph --json-tree > pipenv.graph.json"
   artifacts:
     when: on_success
