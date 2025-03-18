@@ -1198,7 +1198,7 @@ RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category:
 
     context "update no info when profile sync is nil" do
       it "does not have sync_attribute" do
-        expect(gl_user.user_synced_attributes_metadata).to be(nil)
+        expect(gl_user.user_synced_attributes_metadata).to be_nil
       end
 
       it "does not update the user email" do
@@ -1211,10 +1211,6 @@ RSpec.describe Gitlab::Auth::OAuth::User, :aggregate_failures, feature_category:
 
       it "does not update the user location" do
         expect(gl_user.location).not_to eq(info_hash[:address][:country])
-      end
-
-      it 'does not create associated user synced attributes metadata' do
-        expect(gl_user.user_synced_attributes_metadata).to be_nil
       end
     end
   end
