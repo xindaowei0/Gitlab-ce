@@ -1498,6 +1498,24 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
+    describe '.sorted_by_similarity_desc' do
+      let_it_be(:first) { create(:group, path: 'similar-1', name: 'similar-1') }
+      let_it_be(:last) { create(:group, path: 'different-path', name: 'different-name') }
+      let_it_be(:middle) { create(:group, path: 'similar-2', name: 'similar-2') }
+
+      let(:search_term) { 'similar' }
+
+      subject(:ids) do
+        described_class.where(id: [middle.id, last.id, first.id])
+                       .sorted_by_similarity_desc(search_term)
+                       .pluck(:id)
+      end
+
+      it 'sorts groups based on path, name, and description similarity' do
+        expect(ids).to eq([first.id, middle.id, last.id])
+      end
+    end
+
     describe '.in_organization' do
       let_it_be(:org1) { create(:organization) }
       let_it_be(:org2) { create(:organization) }
