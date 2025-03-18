@@ -66,6 +66,15 @@ const defaultProvide = {
 
 const defaultPropsData = {
   tabs: PROJECT_DASHBOARD_TABS,
+  filteredSearchSupportedTokens: [
+    FILTERED_SEARCH_TOKEN_LANGUAGE,
+    FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
+  ],
+  filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
+  filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
+  filteredSearchRecentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
+  sortOptions: SORT_OPTIONS,
+  defaultSortOption: SORT_OPTION_UPDATED,
 };
 
 const searchTerm = 'foo bar';
@@ -208,10 +217,11 @@ describe('TabsWithList', () => {
           },
         ],
         filteredSearchQuery: {},
-        filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
-        filteredSearchNamespace: FILTERED_SEARCH_NAMESPACE,
-        filteredSearchRecentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
-        sortOptions: SORT_OPTIONS,
+        filteredSearchTermKey: defaultPropsData.filteredSearchTermKey,
+        filteredSearchNamespace: defaultPropsData.filteredSearchNamespace,
+        filteredSearchRecentSearchesStorageKey:
+          defaultPropsData.filteredSearchRecentSearchesStorageKey,
+        sortOptions: defaultPropsData.sortOptions,
         activeSortOption: SORT_OPTION_CREATED,
         isAscending: false,
       });
@@ -222,13 +232,15 @@ describe('TabsWithList', () => {
         await createComponent();
 
         findFilteredSearchAndSort().vm.$emit('filter', {
-          [FILTERED_SEARCH_TERM_KEY]: searchTerm,
+          [defaultPropsData.filteredSearchTermKey]: searchTerm,
         });
         await waitForPromises();
       });
 
       it('updates query string', () => {
-        expect(router.currentRoute.query).toEqual({ [FILTERED_SEARCH_TERM_KEY]: searchTerm });
+        expect(router.currentRoute.query).toEqual({
+          [defaultPropsData.filteredSearchTermKey]: searchTerm,
+        });
       });
     });
 
@@ -238,7 +250,7 @@ describe('TabsWithList', () => {
           route: {
             ...defaultRoute,
             query: {
-              [FILTERED_SEARCH_TERM_KEY]: searchTerm,
+              [defaultPropsData.filteredSearchTermKey]: searchTerm,
               [QUERY_PARAM_END_CURSOR]: mockEndCursor,
             },
           },
@@ -250,7 +262,7 @@ describe('TabsWithList', () => {
 
       it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
-          [FILTERED_SEARCH_TERM_KEY]: searchTerm,
+          [defaultPropsData.filteredSearchTermKey]: searchTerm,
           sort: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}`,
         });
       });
@@ -272,7 +284,7 @@ describe('TabsWithList', () => {
           route: {
             ...defaultRoute,
             query: {
-              [FILTERED_SEARCH_TERM_KEY]: searchTerm,
+              [defaultPropsData.filteredSearchTermKey]: searchTerm,
               [QUERY_PARAM_END_CURSOR]: mockEndCursor,
             },
           },
@@ -284,7 +296,7 @@ describe('TabsWithList', () => {
 
       it('updates query string', () => {
         expect(router.currentRoute.query).toEqual({
-          [FILTERED_SEARCH_TERM_KEY]: searchTerm,
+          [defaultPropsData.filteredSearchTermKey]: searchTerm,
           sort: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}`,
         });
       });
@@ -329,7 +341,7 @@ describe('TabsWithList', () => {
   `('onMount when route name is $name', ({ name, expectedTab }) => {
     const query = {
       sort: 'name_desc',
-      [FILTERED_SEARCH_TERM_KEY]: 'foo',
+      [defaultPropsData.filteredSearchTermKey]: 'foo',
       [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
       [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
       [QUERY_PARAM_END_CURSOR]: mockEndCursor,
@@ -354,7 +366,7 @@ describe('TabsWithList', () => {
       expect(findTabView().props()).toMatchObject({
         sort: query.sort,
         filters: {
-          [FILTERED_SEARCH_TERM_KEY]: query[FILTERED_SEARCH_TERM_KEY],
+          [defaultPropsData.filteredSearchTermKey]: query[defaultPropsData.filteredSearchTermKey],
           [FILTERED_SEARCH_TOKEN_LANGUAGE]: query[FILTERED_SEARCH_TOKEN_LANGUAGE],
           [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: query[FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL],
         },
@@ -396,9 +408,9 @@ describe('TabsWithList', () => {
       });
     });
 
-    it('falls back to updated in ascending order', () => {
+    it('falls back to defaultSortOption prop ascending order', () => {
       expect(findTabView().props()).toMatchObject({
-        sort: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_ASC}`,
+        sort: `${defaultPropsData.defaultSortOption.value}_${SORT_DIRECTION_ASC}`,
       });
     });
   });
