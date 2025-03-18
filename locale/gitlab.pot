@@ -52977,6 +52977,9 @@ msgstr ""
 msgid "SecurityOrchestration|Custom scan experiment has ended in 17.3"
 msgstr ""
 
+msgid "SecurityOrchestration|Days of month"
+msgstr ""
+
 msgid "SecurityOrchestration|Default approval settings on this merge request have been overridden by policies based on their rules."
 msgstr ""
 
@@ -53053,6 +53056,9 @@ msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projec
 msgstr ""
 
 msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
+msgstr ""
+
+msgid "SecurityOrchestration|Enter days (1-31, comma separated)"
 msgstr ""
 
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
