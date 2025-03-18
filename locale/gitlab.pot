@@ -66398,7 +66398,7 @@ msgstr ""
 msgid "Work items"
 msgstr ""
 
-msgid "WorkItemCustomFields|Options could not be loaded for field: %{dropdownLabel}. Please try again."
+msgid "WorkItemCustomFields|Options could not be loaded for field: %{customFieldName}. Please try again."
 msgstr ""
 
 msgid "WorkItemCustomFields|Select one"

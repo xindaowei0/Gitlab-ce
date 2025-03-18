@@ -54,6 +54,7 @@ import {
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEM_TYPE_VALUE_INCIDENT,
   WORK_ITEM_TYPE_VALUE_EPIC,
+  WIDGET_TYPE_CUSTOM_FIELDS,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -97,6 +98,8 @@ export default {
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
+    WorkItemCustomFields: () =>
+      import('ee_component/work_items/components/work_item_custom_fields.vue'),
   },
   inject: ['fullPath', 'groupPath'],
   i18n: {
@@ -499,6 +502,9 @@ export default {
     },
     shouldDatesRollup() {
       return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
+    },
+    workItemCustomFields() {
+      return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues;
     },
   },
   watch: {
@@ -973,6 +979,17 @@ export default {
               class="work-item-attributes-item"
               :work-item="workItem"
               :full-path="fullPath"
+              :can-update="canUpdate"
+              @error="$emit('error', $event)"
+            />
+            <work-item-custom-fields
+              v-if="workItemCustomFields"
+              :is-create-flow="true"
+              :work-item-id="workItemId"
+              :work-item-type="selectedWorkItemTypeName"
+              :custom-fields="workItemCustomFields"
+              :full-path="fullPath"
+              :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />
