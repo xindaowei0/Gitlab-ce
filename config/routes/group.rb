@@ -77,7 +77,11 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resource :packages_and_registries, only: [:show]
     end
 
-    resources :usage_quotas, only: [:index]
+    resources :usage_quotas, only: [] do
+      collection do
+        get '/', to: 'usage_quotas#show'
+      end
+    end
 
     resource :variables, only: [:show, :update]
 
