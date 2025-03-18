@@ -14,7 +14,7 @@ stages:
 include:
   - local: .gitlab/ci/global.gitlab-ci.yml
 
-.build-cng-env:
+.cng-base:
   image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-slim-bookworm
   stage: prepare
   needs:
@@ -22,19 +22,25 @@ include:
     - pipeline: $PARENT_PIPELINE_ID
       job: build-assets-image
   variables:
-    BUILD_ENV: build.env
     CNG_PROJECT_PATH: "${CI_PROJECT_NAMESPACE}/$[[ inputs.cng_path ]]"
     CNG_SKIP_REDUNDANT_JOBS: "false"
     CNG_VAR_SETUP_LOG_FILE: "tmp/build-cng-env.log"
   before_script:
     - source ./scripts/utils.sh
     - install_gitlab_gem
-  script:
-    - 'ruby -r./scripts/trigger-build.rb -e "puts Trigger.variables_for_env_file(Trigger::CNG.new.variables)" > $BUILD_ENV'
-    - echo "GITLAB_ASSETS_TAG=$(assets_image_tag)" >> $BUILD_ENV
+    - export GITLAB_ASSETS_TAG=$(assets_image_tag)
+  after_script:
     - echo -e "section_start:`date +%s`:cng_var_setup_log[collapsed=true]\r\e[0KCNG Variables Script Log Output"
     - cat $CNG_VAR_SETUP_LOG_FILE
     - echo -e "section_end:`date +%s`:cng_var_setup_log\r\e[0K"
+
+.build-cng-env:
+  extends: .cng-base
+  variables:
+    BUILD_ENV: build.env
+  script:
+    - 'ruby -r./scripts/trigger-build.rb -e "puts Trigger.variables_for_env_file(Trigger::CNG.new.variables)" > $BUILD_ENV'
+    - echo "GITLAB_ASSETS_TAG=${GITLAB_ASSETS_TAG}" >> $BUILD_ENV
     - echo -e "section_start:`date +%s`:build_env[collapsed=true]\r\e[0KBuild Environment Variables"
     - cat $BUILD_ENV
     - echo -e "section_end:`date +%s`:build_env\r\e[0K"
@@ -43,7 +49,6 @@ include:
       dotenv: $BUILD_ENV
     paths:
       - $BUILD_ENV
-      - $CNG_VAR_SETUP_LOG_FILE
     expire_in: 7 days
     when: always
 
@@ -101,3 +106,9 @@ include:
     project: '${CI_PROJECT_NAMESPACE}/$[[ inputs.cng_path ]]'
     branch: $TRIGGER_BRANCH
     strategy: depend
+
+.build-cng-specific-ref:
+  extends: .cng-base
+  stage: prepare
+  script:
+    - ./scripts/trigger-build.rb "cng"

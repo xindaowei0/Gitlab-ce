@@ -35,7 +35,6 @@ workflow:
     - .e2e-test-base
     - .cng-qa-cache # cng-cache includes additional cached helm chart
   needs:
-    - build-cng-env
     - build-cng
   tags:
     - e2e
@@ -85,17 +84,13 @@ workflow:
 # ==========================================
 # Pre stage
 # ==========================================
-build-cng-env:
-  stage: .pre
-  extends: .build-cng-env
-
 build-cng:
   stage: .pre
-  extends: .build-cng
-  needs: [build-cng-env]
+  extends: .build-cng-specific-ref
   variables:
     # use larger runner for complex rails build jobs
     HIGH_CAPACITY_RUNNER_TAG: e2e
+    CNG_BRANCH: 2ca0e2d70c2412316d2271290a98c7a7ed47df1e
 
 # ==========================================
 # Test stage

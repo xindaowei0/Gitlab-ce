@@ -727,6 +727,8 @@ if $PROGRAM_NAME == __FILE__
   case ARGV[0]
   when 'gitlab-com-database-testing'
     Trigger::DatabaseTesting.new.invoke!
+  when 'cng'
+    Trigger::CNG.new.invoke!
   when 'docs'
     docs_trigger = Trigger::Docs.new
 
@@ -742,7 +744,7 @@ if $PROGRAM_NAME == __FILE__
   else
     puts "Please provide a valid option:
     docs - Triggers a pipeline that builds a documentation review app by using the docs-gitlab-com project
-    omnibus - Triggers a pipeline that builds the omnibus-gitlab package
+    cng - Triggers a pipeline that builds the cloud native gitlab packages
     gitlab-com-database-testing - Triggers a pipeline that tests database changes on GitLab.com data"
   end
 end
