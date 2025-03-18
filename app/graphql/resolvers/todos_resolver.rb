@@ -39,6 +39,8 @@ module Resolvers
       description: 'Sort todos by given criteria.'
 
     before_connection_authorization do |nodes, current_user|
+      Todos::Destroy::DeleteTodosForMissingTargetsService.new(nodes).execute
+
       Preloaders::UserMaxAccessLevelInProjectsPreloader.new(
         nodes.map(&:project).compact,
         current_user
