@@ -10,10 +10,26 @@ import {
   DATE_RANGE_LAST_180_DAYS,
 } from '../constants';
 import getPipelineAnalytics from '../graphql/queries/get_pipeline_analytics.query.graphql';
+
 import DashboardHeader from './dashboard_header.vue';
+import BranchCollapsibleListbox from './branch_collapsible_listbox.vue';
 import StatisticsList from './statistics_list.vue';
 import PipelineDurationChart from './pipeline_duration_chart.vue';
 import PipelineStatusChart from './pipeline_status_chart.vue';
+
+// CiPipelineCiSources values from GraphQL schema.
+const SOURCE_ANY = 'ANY';
+const SOURCE_PUSH = 'PUSH';
+const SOURCE_WEB = 'WEB';
+const SOURCE_TRIGGER = 'TRIGGER';
+const SOURCE_SCHEDULE = 'SCHEDULE';
+const SOURCE_API = 'API';
+const SOURCE_EXTERNAL = 'EXTERNAL';
+const SOURCE_PIPELINE = 'PIPELINE';
+const SOURCE_CHAT = 'CHAT';
+const SOURCE_MERGE_REQUEST_EVENT = 'MERGE_REQUEST_EVENT';
+const SOURCE_EXTERNAL_PULL_REQUEST_EVENT = 'EXTERNAL_PULL_REQUEST_EVENT';
+const SOURCE_UNKNOWN = 'UNKNOWN';
 
 export default {
   name: 'PipelinesDashboardClickhouse',
@@ -21,19 +37,30 @@ export default {
     GlCollapsibleListbox,
     GlFormGroup,
     DashboardHeader,
+    BranchCollapsibleListbox,
     StatisticsList,
     PipelineDurationChart,
     PipelineStatusChart,
   },
   inject: {
+    defaultBranch: {
+      type: String,
+      default: null,
+    },
     projectPath: {
       type: String,
       default: '',
     },
+    projectBranchCount: {
+      type: Number,
+      default: 0,
+    },
   },
   data() {
     return {
+      source: SOURCE_ANY,
       dateRange: DATE_RANGE_LAST_WEEK,
+      branch: this.defaultBranch,
       pipelineAnalytics: {
         aggregate: {
           count: null,
@@ -51,14 +78,7 @@ export default {
     pipelineAnalytics: {
       query: getPipelineAnalytics,
       variables() {
-        // Use UTC time and take beginning of day
-        const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
-
-        return {
-          fullPath: this.projectPath,
-          fromTime: getDateInPast(today, this.dateRange),
-          toTime: today,
-        };
+        return this.variables;
       },
       update(data) {
         return data?.project?.pipelineAnalytics;
@@ -76,6 +96,18 @@ export default {
     loading() {
       return this.$apollo.queries.pipelineAnalytics.loading;
     },
+    variables() {
+      // Use UTC time and take beginning of day
+      const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
+
+      return {
+        fullPath: this.projectPath,
+        source: this.source === SOURCE_ANY ? null : this.source,
+        branch: this.branch,
+        fromTime: getDateInPast(today, this.dateRange),
+        toTime: today,
+      };
+    },
     formattedCounts() {
       const { count, successCount, failedCount, durationStatistics } =
         this.pipelineAnalytics.aggregate;
@@ -87,22 +119,39 @@ export default {
       };
     },
   },
+  pipelineSources: [
+    { value: SOURCE_ANY, text: s__('PipelineSource|Any') },
+    { value: SOURCE_PUSH, text: s__('PipelineSource|Push') },
+    { value: SOURCE_WEB, text: s__('PipelineSource|Web') },
+    { value: SOURCE_TRIGGER, text: s__('PipelineSource|Trigger') },
+    { value: SOURCE_SCHEDULE, text: s__('PipelineSource|Schedule') },
+    { value: SOURCE_API, text: s__('PipelineSource|API') },
+    { value: SOURCE_EXTERNAL, text: s__('PipelineSource|External event') },
+    { value: SOURCE_PIPELINE, text: s__('PipelineSource|Pipeline') },
+    { value: SOURCE_CHAT, text: s__('PipelineSource|Chat') },
+    { value: SOURCE_MERGE_REQUEST_EVENT, text: s__('PipelineSource|Merge request') },
+    {
+      value: SOURCE_EXTERNAL_PULL_REQUEST_EVENT,
+      text: s__('PipelineSource|External Pull Request'),
+    },
+    { value: SOURCE_UNKNOWN, text: s__('PipelineSource|Unknown') },
+  ],
   dateRangeItems: [
     {
-      text: s__('PipelineCharts|Last week'),
       value: DATE_RANGE_LAST_WEEK,
+      text: s__('PipelineCharts|Last week'),
     },
     {
-      text: s__('PipelineCharts|Last 30 days'),
       value: DATE_RANGE_LAST_30_DAYS,
+      text: s__('PipelineCharts|Last 30 days'),
     },
     {
-      text: s__('PipelineCharts|Last 90 days'),
       value: DATE_RANGE_LAST_90_DAYS,
+      text: s__('PipelineCharts|Last 90 days'),
     },
     {
-      text: s__('PipelineCharts|Last 180 days'),
       value: DATE_RANGE_LAST_180_DAYS,
+      text: s__('PipelineCharts|Last 180 days'),
     },
   ],
 };
@@ -112,7 +161,23 @@ export default {
     <dashboard-header>
       {{ s__('PipelineCharts|Pipelines') }}
     </dashboard-header>
-    <div class="gl-mb-4 gl-bg-subtle gl-p-4 gl-pb-2">
+    <div class="gl-mb-4 gl-flex gl-flex-wrap gl-gap-4 gl-bg-subtle gl-p-4 gl-pb-2">
+      <gl-form-group :label="s__('PipelineCharts|Source')" label-for="pipeline-source">
+        <gl-collapsible-listbox
+          id="pipeline-source"
+          v-model="source"
+          :items="$options.pipelineSources"
+        />
+      </gl-form-group>
+      <gl-form-group :label="__('Branch')" label-for="branch">
+        <branch-collapsible-listbox
+          id="branch"
+          v-model="branch"
+          :default-branch="defaultBranch"
+          :project-path="projectPath"
+          :project-branch-count="projectBranchCount"
+        />
+      </gl-form-group>
       <gl-form-group :label="__('Date range')" label-for="date-range">
         <gl-collapsible-listbox
           id="date-range"

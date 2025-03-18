@@ -1,0 +1,8 @@
+query getBranches($limit: Int!, $offset: Int!, $fullPath: ID!, $searchPattern: String!) {
+  project(fullPath: $fullPath) {
+    id
+    repository {
+      branchNames(limit: $limit, offset: $offset, searchPattern: $searchPattern)
+    }
+  }
+}
