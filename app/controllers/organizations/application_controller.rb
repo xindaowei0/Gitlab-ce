@@ -2,6 +2,8 @@
 
 module Organizations
   class ApplicationController < ::ApplicationController
+    include ControllerWithCrossProjectAccessCheck
+
     before_action :check_feature_flag!
     before_action :organization
 

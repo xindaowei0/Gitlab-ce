@@ -2,6 +2,7 @@
 
 class GroupsController < Groups::ApplicationController
   include API::Helpers::RelatedResourcesHelpers
+  include Groups::Actions
   include Groups::Params
   include IssuableCollectionsAction
   include ParamsBackwardCompatibility
@@ -22,7 +23,6 @@ class GroupsController < Groups::ApplicationController
   # Authorize
   before_action :authorize_admin_group!, only: [:update, :projects, :transfer, :export, :download_export]
   before_action :authorize_view_edit_page!, only: :edit
-  before_action :authorize_remove_group!, only: :destroy
   before_action :authorize_create_group!, only: [:new]
 
   before_action :group_projects, only: [:projects, :activity, :issues, :merge_requests]
@@ -46,7 +46,7 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
-  skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy, :projects
+  skip_cross_project_access_check :index, :new, :create, :edit, :update, :projects
   # When loading show as an atom feed, we render events that could leak cross
   # project information
   skip_cross_project_access_check :show, if: -> { request.format.html? }
@@ -55,7 +55,7 @@ class GroupsController < Groups::ApplicationController
 
   feature_category :groups_and_projects, [
     :index, :new, :create, :show, :edit, :update,
-    :destroy, :details, :transfer, :activity
+    :details, :transfer, :activity
   ]
   feature_category :team_planning, [:issues, :issues_calendar, :preview_markdown]
   feature_category :code_review_workflow, [:merge_requests, :unfoldered_environment_names]
@@ -66,7 +66,7 @@ class GroupsController < Groups::ApplicationController
 
   urgency :low, [:issues, :issues_calendar, :preview_markdown]
   # TODO: Set #show to higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/334795
-  urgency :low, [:merge_requests, :show, :create, :new, :update, :destroy, :edit, :activity]
+  urgency :low, [:merge_requests, :show, :create, :new, :update, :edit, :activity]
 
   def index
     redirect_to(current_user ? dashboard_groups_path : explore_groups_path)
@@ -168,30 +168,6 @@ class GroupsController < Groups::ApplicationController
     else
       @group.reset
       render action: "edit"
-    end
-  end
-
-  def edit_group_origin_location
-    if params.dig(:group, :redirect_target) == 'repository_settings'
-      group_settings_repository_path(@group, anchor: 'js-default-branch-name')
-    else
-      edit_group_path(@group, anchor: params[:update_section])
-    end
-  end
-
-  def destroy
-    Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
-
-    respond_to do |format|
-      format.html do
-        flash[:toast] = message
-        redirect_to root_path, status: :found
-      end
-
-      format.json do
-        render json: { message: message }
-      end
     end
   end
 

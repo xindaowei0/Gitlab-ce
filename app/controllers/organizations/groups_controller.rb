@@ -2,15 +2,15 @@
 
 module Organizations
   class GroupsController < ApplicationController
+    include ::Groups::Actions
     include ::Groups::Params
 
     feature_category :cell
-    urgency :low, [:create, :new, :destroy]
+    urgency :low, [:create, :new]
 
     before_action :authorize_create_group!, only: [:new]
     before_action :authorize_read_organization!, only: [:edit]
     before_action :authorize_view_edit_page!, only: [:edit]
-    before_action :authorize_remove_group!, only: :destroy
 
     def new; end
 
@@ -25,13 +25,6 @@ module Organizations
       else
         render json: { message: @group.errors }, status: :unprocessable_entity
       end
-    end
-
-    def destroy
-      Groups::DestroyService.new(group, current_user).async_execute
-      render json: { message: format(_("Group '%{group_name}' is being deleted."), group_name: group.full_name) }
-    rescue Groups::DestroyService::DestroyError => error
-      render json: { message: error.message }, status: :unprocessable_entity
     end
 
     private
