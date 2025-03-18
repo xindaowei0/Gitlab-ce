@@ -361,19 +361,15 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
 
       context 'with project namespaces' do
-        shared_examples 'creates project namespace' do
-          it 'automatically creates a project namespace' do
-            project = build(:project, path: 'hopefully-valid-path1')
-            project.save!
+        it 'automatically creates a project namespace' do
+          project = build(:project, path: 'hopefully-valid-path1')
+          project.save!
 
-            expect(project).to be_persisted
-            expect(project.project_namespace).to be_persisted
-            expect(project.project_namespace).to be_in_sync_with_project(project)
-            expect(project.reload.project_namespace.traversal_ids).to eq([project.namespace.traversal_ids, project.project_namespace.id].flatten.compact)
-          end
+          expect(project).to be_persisted
+          expect(project.project_namespace).to be_persisted
+          expect(project.project_namespace).to be_in_sync_with_project(project)
+          expect(project.reload.project_namespace.traversal_ids).to eq([project.namespace.traversal_ids, project.project_namespace.id].flatten.compact)
         end
-
-        it_behaves_like 'creates project namespace'
       end
     end
 
@@ -396,19 +392,22 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(project.reload.project_namespace).to be_in_sync_with_project(project)
         end
 
-        context 'when same project is being updated in 2 instances' do
-          it 'syncs only changed attributes' do
-            project1 = described_class.last
-            project2 = described_class.last
+        it 'syncs changed attributes' do
+          project.update!(name: "New project name", path: "new_project_path")
 
-            project_name = project1.name
-            project_path = project1.path
+          expect(project.reload.project_namespace).to be_in_sync_with_project(project)
+        end
 
-            project1.update!(name: project_name + "-1")
-            project2.update!(path: project_path + "-1")
+        # Regression test after 0a71dc3f33e809198d522d3cf2a28781aeac5809
+        it 'syncs organization_id even when it is the only change' do
+          new_org = create(:organization)
 
-            expect(project.reload.project_namespace).to be_in_sync_with_project(project)
+          Project.transaction do
+            project.parent.update!(organization_id: new_org.id)
+            project.update!(organization_id: new_org.id)
           end
+
+          expect(project.reload.project_namespace).to be_in_sync_with_project(project)
         end
       end
     end
