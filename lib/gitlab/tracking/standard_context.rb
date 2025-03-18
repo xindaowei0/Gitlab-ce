@@ -53,7 +53,7 @@ module Gitlab
           correlation_id: Labkit::Correlation::CorrelationId.current_or_new_id,
           plan: plan_name,
           extra: extra,
-          user_id: user&.id,
+          user_id: Gitlab.com? ? user&.id : Pseudonymiser.pseudonymise(user&.id),
           global_user_id: global_user_id,
           is_gitlab_team_member: gitlab_team_member?(user&.id),
           namespace_id: namespace_id,
