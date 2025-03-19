@@ -16,6 +16,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   # This is not a linear condition (some policies available for planner might not be available for higher access levels)
   condition(:planner) { access_level == GroupMember::PLANNER }
   condition(:developer) { access_level >= GroupMember::DEVELOPER }
+  condition(:security_manager) { access_level >= GroupMember::SECURITY_MANAGER }
   condition(:owner) { access_level >= GroupMember::OWNER }
   condition(:maintainer) { access_level >= GroupMember::MAINTAINER }
   condition(:reporter) { access_level >= GroupMember::REPORTER }
@@ -161,6 +162,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_confidential_issues
     enable :read_crm_organization
     enable :read_crm_contact
+  end
+
+  rule { security_manager }.policy do
+    enable :security_manager_access
   end
 
   rule { admin | organization_owner }.policy do

@@ -25,6 +25,9 @@ class ProjectPolicy < BasePolicy
   desc "User has developer access"
   condition(:developer) { team_access_level >= Gitlab::Access::DEVELOPER }
 
+  desc "User has security manager access"
+  condition(:security_manager) { team_access_level >= Gitlab::Access::SECURITY_MANAGER }
+
   desc "User has maintainer access"
   condition(:maintainer) { team_access_level >= Gitlab::Access::MAINTAINER }
 
@@ -334,6 +337,7 @@ class ProjectPolicy < BasePolicy
   rule { planner }.enable :planner_access
   rule { reporter }.enable :reporter_access
   rule { developer }.enable :developer_access
+  rule { security_manager }.enable :security_manager_access
   rule { maintainer }.enable :maintainer_access
   rule { owner | admin | organization_owner }.enable :owner_access
 
@@ -415,6 +419,10 @@ class ProjectPolicy < BasePolicy
     enable :admin_wiki
     enable :read_merge_request
     enable :export_work_items
+  end
+
+  rule { security_manager }.policy do
+    # TODO: Add security manager abilities
   end
 
   rule { can?(:reporter_access) & can?(:create_issue) }.enable :create_incident

@@ -7,6 +7,7 @@ export const ACCESS_LEVEL_GUEST_INTEGER = 10;
 export const ACCESS_LEVEL_PLANNER_INTEGER = 15;
 export const ACCESS_LEVEL_REPORTER_INTEGER = 20;
 export const ACCESS_LEVEL_DEVELOPER_INTEGER = 30;
+export const ACCESS_LEVEL_SECURITY_MANAGER_INTEGER = 35;
 export const ACCESS_LEVEL_MAINTAINER_INTEGER = 40;
 export const ACCESS_LEVEL_OWNER_INTEGER = 50;
 export const ACCESS_LEVEL_ADMIN_INTEGER = 60;
@@ -18,6 +19,7 @@ export const ACCESS_LEVEL_GUEST_STRING = 'GUEST';
 export const ACCESS_LEVEL_PLANNER_STRING = 'PLANNER';
 export const ACCESS_LEVEL_REPORTER_STRING = 'REPORTER';
 export const ACCESS_LEVEL_DEVELOPER_STRING = 'DEVELOPER';
+export const ACCESS_LEVEL_SECURITY_MANAGER_STRING = 'SECURITY_MANAGER';
 export const ACCESS_LEVEL_MAINTAINER_STRING = 'MAINTAINER';
 export const ACCESS_LEVEL_OWNER_STRING = 'OWNER';
 
@@ -28,6 +30,7 @@ export const ACCESS_LEVELS_INTEGER_TO_STRING = {
   [ACCESS_LEVEL_PLANNER_INTEGER]: ACCESS_LEVEL_PLANNER_STRING,
   [ACCESS_LEVEL_REPORTER_INTEGER]: ACCESS_LEVEL_REPORTER_STRING,
   [ACCESS_LEVEL_DEVELOPER_INTEGER]: ACCESS_LEVEL_DEVELOPER_STRING,
+  [ACCESS_LEVEL_SECURITY_MANAGER_INTEGER]: ACCESS_LEVEL_SECURITY_MANAGER_STRING,
   [ACCESS_LEVEL_MAINTAINER_INTEGER]: ACCESS_LEVEL_MAINTAINER_STRING,
   [ACCESS_LEVEL_OWNER_INTEGER]: ACCESS_LEVEL_OWNER_STRING,
 };
@@ -38,6 +41,7 @@ const ACCESS_LEVEL_GUEST = __('Guest');
 const ACCESS_LEVEL_PLANNER = __('Planner');
 const ACCESS_LEVEL_REPORTER = __('Reporter');
 const ACCESS_LEVEL_DEVELOPER = __('Developer');
+const ACCESS_LEVEL_SECURITY_MANAGER = __('Security Manager');
 const ACCESS_LEVEL_MAINTAINER = __('Maintainer');
 const ACCESS_LEVEL_OWNER = __('Owner');
 
@@ -86,6 +90,15 @@ export const BASE_ROLES = [
     occupiesSeat: true,
     description: s__(
       'MemberRole|The Developer role gives users access to contribute code while restricting sensitive administrative actions.',
+    ),
+  },
+  {
+    value: 'SECURITY_MANAGER',
+    text: ACCESS_LEVEL_SECURITY_MANAGER,
+    accessLevel: ACCESS_LEVEL_SECURITY_MANAGER_INTEGER,
+    occupiesSeat: true,
+    description: s__(
+      'MemberRole|The Security Manager role is suitable for team members who need to manage security settings and track security issues.',
     ),
   },
   {

@@ -539,7 +539,7 @@ class Project < ApplicationRecord
   with_options to: :team do
     delegate :members, prefix: true
     delegate :add_member, :add_members, :member?
-    delegate :add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_owner, :add_role
+    delegate :add_guest, :add_planner, :add_reporter, :add_developer, :add_security_manager, :add_maintainer, :add_owner, :add_role
     delegate :has_user?
   end
 
@@ -3486,7 +3486,8 @@ class Project < ApplicationRecord
   end
 
   def job_token_policies_enabled?
-    Feature.enabled?(:add_policies_to_ci_job_token, self)
+    Feature.enabled?(:add_policies_to_ci_job_token, self) ||
+      namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
   end
   strong_memoize_attr :job_token_policies_enabled?
 

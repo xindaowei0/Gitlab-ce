@@ -190,6 +190,7 @@ class Member < ApplicationRecord
   scope :planners, -> { active.where(access_level: PLANNER) }
   scope :reporters, -> { active.where(access_level: REPORTER) }
   scope :developers, -> { active.where(access_level: DEVELOPER) }
+  scope :security_managers, -> { active.where(access_level: SECURITY_MANAGER) }
   scope :maintainers, -> { active.where(access_level: MAINTAINER) }
   scope :non_guests, -> { where('members.access_level > ?', GUEST) }
   scope :non_minimal_access, -> { where('members.access_level > ?', MINIMAL_ACCESS) }

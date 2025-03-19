@@ -23,6 +23,10 @@ class ProjectTeam
     add_member(user, :developer, current_user: current_user)
   end
 
+  def add_security_manager(user, current_user: nil)
+    add_member(user, :security_manager, current_user: current_user)
+  end
+
   def add_maintainer(user, current_user: nil)
     add_member(user, :maintainer, current_user: current_user)
   end
