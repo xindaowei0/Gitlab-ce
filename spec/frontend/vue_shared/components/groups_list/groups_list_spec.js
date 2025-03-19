@@ -8,7 +8,7 @@ describe('GroupsList', () => {
   let wrapper;
 
   const defaultPropsData = {
-    items: groups,
+    groups,
     listItemClass: 'gl-px-5',
   };
 
@@ -25,19 +25,24 @@ describe('GroupsList', () => {
     const expectedProps = groupsListItemWrappers.map((groupsListItemWrapper) =>
       groupsListItemWrapper.props(),
     );
+    const expectedClasses = groupsListItemWrappers.map((groupsListItemWrapper) =>
+      groupsListItemWrapper.classes(),
+    );
 
     expect(expectedProps).toEqual(
-      defaultPropsData.items.map((group) => ({
+      defaultPropsData.groups.map((group) => ({
         group,
         showGroupIcon: false,
-        listItemClass: defaultPropsData.listItemClass,
         timestampType: TIMESTAMP_TYPE_CREATED_AT,
       })),
+    );
+    expect(expectedClasses).toEqual(
+      defaultPropsData.groups.map(() => [defaultPropsData.listItemClass]),
     );
   });
 
   describe('when `GroupsListItem` emits `delete` event', () => {
-    const [firstGroup] = defaultPropsData.items;
+    const [firstGroup] = defaultPropsData.groups;
 
     beforeEach(() => {
       createComponent();

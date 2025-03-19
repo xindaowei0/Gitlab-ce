@@ -29,6 +29,7 @@ import {
 import {
   INLINE_DIFF_VIEW_TYPE,
   DIFF_VIEW_COOKIE_NAME,
+  MR_TREE_SHOW_KEY,
   TREE_LIST_STORAGE_KEY,
   OLD_LINE_KEY,
   NEW_LINE_KEY,
@@ -717,6 +718,18 @@ export const scrollToFile = ({ state, commit, getters }, { path }) => {
   }
 };
 
+export const setShowTreeList = ({ commit }, { showTreeList, saving = true }) => {
+  commit(types.SET_SHOW_TREE_LIST, showTreeList);
+
+  if (saving) {
+    localStorage.setItem(MR_TREE_SHOW_KEY, showTreeList);
+  }
+};
+
+export const toggleTreeList = ({ state, commit }) => {
+  commit(types.SET_SHOW_TREE_LIST, !state.showTreeList);
+};
+
 export const openDiffFileCommentForm = ({ commit, getters }, formData) => {
   const form = getters.getCommentFormForDiffFile(formData.fileHash);
 
@@ -1042,7 +1055,7 @@ export function reviewFile({ commit, state }, { file, reviewed = true }) {
 
   setReviewsForMergeRequest(mrPath, reviews);
 
-  commit(types.SET_DIFF_FILE_VIEWED, { id: file.id, seen: reviewed });
+  commit(types.SET_DIFF_FILE_VIEWED, { id: file.file_hash, seen: reviewed });
   commit(types.SET_MR_FILE_REVIEWS, reviews);
 }
 

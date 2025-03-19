@@ -32,7 +32,10 @@ export default {
       isLoading: false,
       item: {
         text: s__('Environments|Delete environment'),
-        variant: 'danger',
+        extraAttrs: {
+          variant: 'danger',
+          class: '!gl-text-red-500',
+        },
       },
     };
   },

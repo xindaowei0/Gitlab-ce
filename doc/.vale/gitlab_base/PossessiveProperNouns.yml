@@ -8,8 +8,7 @@ extends: existence
 message: "Remove 's from %s."
 level: warning
 ignorecase: true
-link: https://docs.gitlab.com/development/documentation/styleguide/#possessives
-vocab: false
+link: https://docs.gitlab.com/ee/development/documentation/styleguide/#possessives
 tokens:
   - Amazon's
   - Apple's

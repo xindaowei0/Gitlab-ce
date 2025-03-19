@@ -22,7 +22,7 @@ module Gitlab
         ]
       },
       ci: {
-        keys: [:skip, :variable, :input]
+        keys: [:skip, :variable]
       },
       integrations: {
         keys: [:skip_ci]
@@ -36,7 +36,6 @@ module Gitlab
     }).freeze
 
     MULTI_VALUE_OPTIONS = [
-      %w[ci input],
       %w[ci variable],
       %w[merge_request label],
       %w[merge_request unlabel],

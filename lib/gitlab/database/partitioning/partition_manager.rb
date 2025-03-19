@@ -5,7 +5,6 @@ module Gitlab
     module Partitioning
       class PartitionManager
         include ::Gitlab::Utils::StrongMemoize
-        include ::Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
 
         UnsafeToDetachPartitionError = Class.new(StandardError)
 
@@ -13,7 +12,6 @@ module Gitlab
         STATEMENT_TIMEOUT = 1.hour
         MANAGEMENT_LEASE_KEY = 'database_partition_management_%s'
         RETAIN_DETACHED_PARTITIONS_FOR = 1.week
-        MAX_PARTITION_SIZE = 150.gigabytes
 
         def initialize(model, connection: nil)
           @model = model
@@ -21,12 +19,8 @@ module Gitlab
           @connection_name = @connection.pool.db_config.name
         end
 
-        def execute(sql)
-          @connection.execute(sql)
-        end
-
         def sync_partitions(analyze: true)
-          return skip_syncing_partitions unless table_partitioned?
+          return skip_synching_partitions unless table_partitioned?
 
           Gitlab::AppLogger.info(
             message: "Checking state of dynamic postgres partitions",
@@ -98,8 +92,6 @@ module Gitlab
                   connection_name: @connection_name)
 
                 lock_partitions_for_writes(partition) if should_lock_for_writes?
-
-                attach_loose_foreign_key_trigger(partition) if parent_table_has_loose_foreign_key?
               end
 
               model.partitioning_strategy.after_adding_partitions
@@ -119,9 +111,10 @@ module Gitlab
         def detach_one_partition(partition)
           assert_partition_detachable!(partition)
 
-          schedule_detached_partition_cleanup(partition)
-
           connection.execute partition.to_detach_sql
+
+          Postgresql::DetachedPartition.create!(table_name: partition.partition_name,
+            drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now)
 
           Gitlab::AppLogger.info(
             message: "Detached Partition",
@@ -154,9 +147,9 @@ module Gitlab
           end
         end
 
-        def skip_syncing_partitions
+        def skip_synching_partitions
           Gitlab::AppLogger.warn(
-            message: "Skipping syncing partitions",
+            message: "Skipping synching partitions",
             table_name: model.table_name,
             connection_name: @connection_name
           )
@@ -231,48 +224,6 @@ module Gitlab
             database_name: @connection_name,
             with_retries: !connection.transaction_open?
           ).lock_writes
-        end
-
-        def attach_loose_foreign_key_trigger(partition)
-          partition_identifier = "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partition.partition_name}"
-
-          return unless has_loose_foreign_key?(partition.table)
-
-          track_record_deletions_override_table_name(partition_identifier, partition.table)
-        end
-
-        def parent_table_has_loose_foreign_key?
-          has_loose_foreign_key?(model.table_name)
-        end
-        strong_memoize_attr :parent_table_has_loose_foreign_key?
-
-        def schedule_detached_partition_cleanup(partition)
-          identifier = identifier(partition)
-
-          if above_threshold?(identifier)
-            Postgresql::DetachedPartition.create!(
-              table_name: partition.partition_name,
-              drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now.next_occurring(:saturday)
-            )
-          else
-            Postgresql::DetachedPartition.create!(
-              table_name: partition.partition_name,
-              drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now
-            )
-          end
-        end
-
-        def above_threshold?(identifier)
-          Gitlab::Database::SharedModel.using_connection(connection) do
-            Gitlab::Database::PostgresPartition
-              .for_identifier(identifier)
-              .above_threshold(MAX_PARTITION_SIZE)
-              .exists?
-          end
-        end
-
-        def identifier(partition)
-          "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partition.partition_name}"
         end
       end
     end

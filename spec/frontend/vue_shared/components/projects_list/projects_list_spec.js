@@ -9,7 +9,7 @@ describe('ProjectsList', () => {
   let wrapper;
 
   const defaultPropsData = {
-    items: convertObjectPropsToCamelCase(projects, { deep: true }),
+    projects: convertObjectPropsToCamelCase(projects, { deep: true }),
     listItemClass: 'gl-px-5',
   };
 
@@ -26,14 +26,19 @@ describe('ProjectsList', () => {
     const expectedProps = projectsListItemWrappers.map((projectsListItemWrapper) =>
       projectsListItemWrapper.props(),
     );
+    const expectedClasses = projectsListItemWrappers.map((projectsListItemWrapper) =>
+      projectsListItemWrapper.classes(),
+    );
 
     expect(expectedProps).toEqual(
-      defaultPropsData.items.map((project) => ({
+      defaultPropsData.projects.map((project) => ({
         project,
         showProjectIcon: false,
-        listItemClass: defaultPropsData.listItemClass,
         timestampType: TIMESTAMP_TYPE_CREATED_AT,
       })),
+    );
+    expect(expectedClasses).toEqual(
+      defaultPropsData.projects.map(() => [defaultPropsData.listItemClass]),
     );
   });
 

@@ -35,9 +35,7 @@ describe('WorkItemLinkChildContents', () => {
   const mockLabels = LABELS.labels.nodes;
 
   const mockRouterPush = jest.fn();
-  const defaultGetRoutesMock = jest.fn().mockReturnValue([{ name: 'workItem' }]);
 
-  const findLinkChild = () => wrapper.findByTestId('links-child');
   const findStatusBadgeComponent = () =>
     wrapper.findByTestId('item-status-icon').findComponent(WorkItemStateBadge);
   const findConfidentialIconComponent = () => wrapper.findByTestId('confidential-icon');
@@ -56,7 +54,6 @@ describe('WorkItemLinkChildContents', () => {
     showLabels = true,
     workItemFullPath = 'test-project-path',
     isGroup = false,
-    getRoutesMock = defaultGetRoutesMock,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
@@ -71,7 +68,6 @@ describe('WorkItemLinkChildContents', () => {
       mocks: {
         $router: {
           push: mockRouterPush,
-          getRoutes: getRoutesMock,
         },
       },
     });
@@ -101,14 +97,6 @@ describe('WorkItemLinkChildContents', () => {
 
     expect(findConfidentialIconComponent().props('name')).toBe('eye-slash');
     expect(findConfidentialIconComponent().attributes('title')).toBe('Confidential');
-  });
-
-  it('emits click event with correct parameters on clicking child', () => {
-    createComponent();
-    findLinkChild().trigger('click');
-
-    expect(wrapper.emitted('click')).toHaveLength(1);
-    expect(mockRouterPush).not.toHaveBeenCalled();
   });
 
   it('renders avatars for assignees', () => {
@@ -155,7 +143,18 @@ describe('WorkItemLinkChildContents', () => {
       expect(wrapper.emitted(emittedEvent)).toEqual([[]]);
     });
 
+    it('emits click event with correct parameters on clicking title', () => {
+      const eventObj = {
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      };
+      findTitleEl().vm.$emit('click', eventObj);
+
+      expect(wrapper.emitted('click')).toEqual([[eventObj]]);
+    });
+
     describe('when the linked item can be navigated to via Vue Router', () => {
+      const preventDefault = jest.fn();
       beforeEach(() => {
         createComponent({
           childItem: workItemEpic,
@@ -163,36 +162,17 @@ describe('WorkItemLinkChildContents', () => {
           workItemFullPath: 'gitlab-org/gitlab-test',
         });
 
-        findLinkChild().trigger('click');
+        findTitleEl().vm.$emit('click', { preventDefault, stopPropagation: jest.fn() });
       });
 
       it('pushes a new router state', () => {
         expect(mockRouterPush).toHaveBeenCalled();
       });
-
+      it('prevents the default event behaviour', () => {
+        expect(preventDefault).toHaveBeenCalled();
+      });
       it('does not emit a click event', () => {
         expect(wrapper.emitted('click')).not.toBeDefined();
-      });
-    });
-
-    describe('when the router is missing the workItem route', () => {
-      beforeEach(() => {
-        createComponent({
-          childItem: workItemEpic,
-          isGroup: true,
-          workItemFullPath: 'gitlab-org/gitlab-test',
-          getRoutesMock: jest.fn().mockReturnValue([]),
-        });
-
-        findLinkChild().trigger('click');
-      });
-
-      it('does not push router state', () => {
-        expect(mockRouterPush).not.toHaveBeenCalled();
-      });
-
-      it('emits a click event', () => {
-        expect(wrapper.emitted('click')).toBeDefined();
       });
     });
   });

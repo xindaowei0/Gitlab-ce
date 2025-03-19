@@ -6,7 +6,7 @@ module Users
 
     self.table_name = 'user_callouts'
 
-    enum :feature_name, {
+    enum feature_name: {
       gke_cluster_integration: 1,
       gcp_signup_offer: 2,
       cluster_security_warning: 3,
@@ -99,8 +99,7 @@ module Users
       new_mr_dashboard_banner: 96,
       planner_role_callout: 97,
       # EE-only
-      pipl_compliance_alert: 98,
-      new_merge_request_dashboard_welcome: 99
+      pipl_compliance_alert: 98
     }
 
     validates :feature_name,

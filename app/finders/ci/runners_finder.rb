@@ -22,7 +22,6 @@ module Ci
                 all_runners
               end
 
-      items = by_ids(items)
       items = search(items)
       items = by_active(items)
       items = by_status(items)
@@ -46,12 +45,6 @@ module Ci
 
     attr_reader :group, :project
 
-    def by_ids(items)
-      return items unless @params[:id_in]
-
-      items.id_in(@params[:id_in])
-    end
-
     def runner_type
       @params[:type_type]&.to_sym
     end
@@ -68,7 +61,7 @@ module Ci
     end
 
     def all_runners
-      raise Gitlab::Access::AccessDeniedError unless can?(@current_user, :read_admin_cicd)
+      raise Gitlab::Access::AccessDeniedError unless @current_user&.can_admin_all_resources?
 
       Ci::Runner.all
     end

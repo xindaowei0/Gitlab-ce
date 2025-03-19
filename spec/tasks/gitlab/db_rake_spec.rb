@@ -150,11 +150,13 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
   end
 
   describe 'configure' do
+    let(:topology_service_enabled) { true }
     let(:configured_cell) { true }
     let(:skip_sequence_alteration) { false }
 
     before do
-      stub_config(cell: { enabled: true, id: 1, database: { skip_sequence_alteration: skip_sequence_alteration } })
+      allow(Settings).to receive(:topology_service_enabled?).and_return(topology_service_enabled)
+      allow(Settings).to receive(:skip_sequence_alteration?).and_return(skip_sequence_alteration)
     end
 
     context 'with a single database' do
@@ -1370,7 +1372,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
   end
 
   describe 'gitlab:db:reset_as_non_superuser' do
-    let(:connection_pool) { instance_double(ActiveRecord::ConnectionAdapters::ConnectionPool) }
+    let(:connection_pool) { instance_double(ActiveRecord::ConnectionAdapters::ConnectionPool ) }
     let(:connection) { instance_double(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter) }
     let(:configurations) { double(ActiveRecord::DatabaseConfigurations) }
     let(:configuration) { instance_double(ActiveRecord::DatabaseConfigurations::HashConfig, env_name: 'test', name: 'main') }

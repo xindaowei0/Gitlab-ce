@@ -27,7 +27,7 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
                   fullPath
                 }
                 target {
-                  ... on CiJobTokenAccessibleGroup {
+                  ... on Group {
                     fullPath
                   }
                 }
@@ -46,7 +46,7 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
                   fullPath
                 }
                 target {
-                  ... on CiJobTokenAccessibleProject {
+                  ... on Project {
                     fullPath
                   }
                 }
@@ -176,11 +176,9 @@ RSpec.describe 'Querying CI_JOB_TOKEN allowlist for a project', feature_category
         expect(allowlist['projectsAllowlist']).to eq(expected_projects_allowlist)
       end
 
-      context 'when job token policies are disabled' do
+      context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
         before do
-          allow_next_found_instance_of(Project) do |project|
-            allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-          end
+          stub_feature_flags(add_policies_to_ci_job_token: false)
         end
 
         it 'returns job token policies as null', :aggregate_failures do

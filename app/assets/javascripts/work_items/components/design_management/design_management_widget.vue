@@ -4,11 +4,10 @@ import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { findDesignWidget, canRouterNav } from '~/work_items/utils';
+import { findDesignWidget } from '~/work_items/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import {
@@ -43,7 +42,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath'],
   props: {
     workItemId: {
@@ -70,23 +68,6 @@ export default {
       type: String,
       required: false,
       default: ALERT_VARIANTS.danger,
-    },
-    canReorderDesign: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    workItemFullPath: {
-      type: String,
-      required: true,
-    },
-    workItemWebUrl: {
-      type: String,
-      required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: true,
     },
   },
   apollo: {
@@ -174,7 +155,6 @@ export default {
       return (
         !this.$options.isLoggedIn ||
         !this.isLatestVersion ||
-        !this.canReorderDesign ||
         this.isReorderingInProgress ||
         this.isMobile
       );
@@ -203,21 +183,6 @@ export default {
       return this.hasSelectedDesigns
         ? s__('DesignManagement|Deselect all')
         : s__('DesignManagement|Select all');
-    },
-    issueAsWorkItem() {
-      return Boolean(
-        !this.isGroup &&
-          this.glFeatures.workItemsViewPreference &&
-          gon.current_user_use_work_items_view,
-      );
-    },
-    canUseRouter() {
-      return canRouterNav({
-        fullPath: this.fullPath,
-        webUrl: this.workItemWebUrl,
-        isGroup: this.isGroup,
-        issueAsWorkItem: this.issueAsWorkItem,
-      });
     },
   },
   methods: {
@@ -260,7 +225,7 @@ export default {
           mutation: archiveDesignMutation,
           variables: {
             filenames: this.selectedDesigns,
-            projectPath: this.workItemFullPath,
+            projectPath: this.fullPath,
             iid: this.workItemIid,
           },
           update: this.afterArchiveDesign,
@@ -367,10 +332,6 @@ export default {
   dragOptions: {
     animation: 200,
     ghostClass: 'gl-invisible',
-    forceFallback: true,
-    tag: 'ol',
-    filter: '.no-drag',
-    draggable: '.js-design-tile',
   },
   i18n: {
     designLoadingError: s__(
@@ -480,6 +441,10 @@ export default {
             :value="designs"
             :disabled="isDraggingDisabled"
             v-bind="$options.dragOptions"
+            :force-fallback="true"
+            tag="ol"
+            draggable=".js-design-tile"
+            filter=".no-drag"
             class="list-unstyled row -gl-my-1 gl-flex gl-gap-y-5"
             :class="{ 'gl-px-3 gl-py-2': hasDesigns, 'gl-hidden': !hasDesigns }"
             @end="onDragEnd"
@@ -490,7 +455,7 @@ export default {
             <li
               v-for="design in designs"
               :key="design.id"
-              class="col-sm-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
+              class="col-md-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
               @mousedown="onMouseDown"
               @pointerup="onPointerUp"
             >
@@ -500,8 +465,6 @@ export default {
                 :is-uploading="false"
                 :is-dragging="isDraggingDesign"
                 :work-item-iid="workItemIid"
-                :work-item-web-url="workItemWebUrl"
-                :use-router="canUseRouter"
                 data-testid="design-item"
                 @pointerup="onPointerUp"
               />
@@ -509,11 +472,9 @@ export default {
               <gl-form-checkbox
                 v-if="isLatestVersion"
                 :id="`design-checkbox-${design.id}`"
-                :name="design.filename"
                 :checked="isDesignSelected(design.filename)"
                 class="no-drag gl-absolute gl-left-5 gl-top-4 gl-ml-2"
                 data-testid="design-checkbox"
-                :data-qa-design="design.filename"
                 :aria-label="checkboxAriaLabel(design.filename)"
                 @change="changeSelectedDesigns(design.filename)"
               />
