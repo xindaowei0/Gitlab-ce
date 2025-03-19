@@ -2,7 +2,7 @@ import { __, n__, s__, sprintf } from '~/locale';
 
 const digitText = ({ digit, bold = false } = {}) =>
   bold ? `%{strong_start}${digit}%{strong_end}` : digit;
-const noText = (bold = false) => (bold ? __('%{strong_start}no%{strong_end}') : __('no'));
+const noText = (bold = false) => (bold ? '%{strong_start}no%{strong_end}' : 'no');
 
 export const TESTS_FAILED_STATUS = 'failed';
 export const ERROR_STATUS = 'error';
@@ -17,7 +17,6 @@ export const i18n = {
   fixedHeader: s__('Reports|Fixed'),
   fullReport: s__('Reports|Full report'),
   partialReport: s__('Reports|View partial report'),
-  partialReportTooltipText: s__('Reports|See test results while the pipeline is running'),
 
   noChanges: (bold) => sprintf(s__('Reports|%{no} changed test results'), { no: noText(bold) }),
   resultsString: (combinedString, resolvedString) =>

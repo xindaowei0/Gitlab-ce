@@ -13,7 +13,7 @@ export default {
   },
   data() {
     return {
-      dropzoneAllowList: ['.json'],
+      dropzoneAllowList: ['.JSON'],
     };
   },
   i18n: {

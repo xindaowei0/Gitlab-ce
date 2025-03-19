@@ -2,30 +2,22 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Performance bar
 ---
 
-{{< details >}}
+# Performance bar
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-The performance bar displays real-time metrics directly in your browser, giving you insights without
-making you look through logs or run separate profiling tools.
-
-For development teams, the performance bar simplifies debugging by showing exactly where they should focus their efforts.
+You can display the performance bar to see statistics for the performance of a GitLab UI page.
+For example:
 
 ![Performance bar](img/performance_bar_v14_4.png)
 
 ## Available information
 
-{{< history >}}
-
-- Rugged calls [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/421591) in GitLab 16.6.
-
-{{< /history >}}
+> - Rugged calls [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/421591) in GitLab 16.6.
 
 From left to right, the performance bar displays:
 
@@ -45,7 +37,7 @@ From left to right, the performance bar displays:
     GitLab features. The name shown is the same name used to configure database
     connections in GitLab.
 - **Gitaly calls**: the time taken (in milliseconds) and the total number of
-  [Gitaly](../../gitaly/_index.md) calls. Select to display a modal window with more
+  [Gitaly](../../gitaly/index.md) calls. Select to display a modal window with more
   details.
 - **Redis calls**: the time taken (in milliseconds) and the total number of
   Redis calls. Select to display a modal window with more details.
@@ -85,14 +77,11 @@ From left to right, the performance bar displays:
 - **Stats** (optional): if the `GITLAB_PERFORMANCE_BAR_STATS_URL` environment variable is set,
   this URL is displayed in the bar. Used only on GitLab.com.
 
-{{< alert type="note" >}}
-
+NOTE:
 Not all indicators are available in all environments. For instance, the memory view
 requires running Ruby with [specific patches](https://gitlab.com/gitlab-org/gitlab-build-images/-/blob/master/patches/ruby/2.7.4/thread-memory-allocations-2.7.patch)
 applied. When running GitLab locally using the [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit),
 this is typically not the case and the memory view cannot be used.
-
-{{< /alert >}}
 
 ## Keyboard shortcut
 
@@ -104,7 +93,7 @@ For non-administrators to display the performance bar, it must be
 
 ## Request warnings
 
-Requests that exceed predefined limits display a warning {{< icon name="warning" >}} icon and
+Requests that exceed predefined limits display a warning **{warning}** icon and
 explanation next to the metric. In this example, the Gitaly call duration
 exceeded the threshold.
 

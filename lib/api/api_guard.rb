@@ -63,8 +63,6 @@ module API
           forbidden!(api_access_denied_message(user))
         end
 
-        check_dpop!(user)
-
         user
       end
 
@@ -83,12 +81,6 @@ module API
       end
 
       private
-
-      def group_manage_endpoint?(user)
-        return false unless Feature.enabled?(:manage_pat_by_group_owners_ready, user)
-
-        request.path.match?(%r{/groups/(\d+)/manage/})
-      end
 
       def bypass_session_for_admin_mode?(user)
         return false unless user.is_a?(User) && Gitlab::CurrentSettings.admin_mode
@@ -120,20 +112,6 @@ module API
 
       def api_access_denied_message(user)
         Gitlab::Auth::UserAccessDeniedReason.new(user).rejection_message
-      end
-
-      def check_dpop!(user)
-        return unless Feature.enabled?(:dpop_authentication, user)
-        return unless api_request? && user.is_a?(User)
-
-        token = extract_personal_access_token
-        return unless PersonalAccessToken.find_by_token(token.to_s) # The token is not PAT, exit early
-
-        ::Auth::DpopAuthenticationService.new(current_user: user,
-          personal_access_token_plaintext: token,
-          request: current_request).execute(
-            enforce_dpop_authentication: group_manage_endpoint?(user),
-            group_id: params[:id])
       end
 
       def user_allowed_or_deploy_token?(user)
@@ -169,8 +147,7 @@ module API
                          Gitlab::Auth::ExpiredError,
                          Gitlab::Auth::RevokedError,
                          Gitlab::Auth::ImpersonationDisabled,
-                         Gitlab::Auth::InsufficientScopeError,
-                         Gitlab::Auth::DpopValidationError]
+                         Gitlab::Auth::InsufficientScopeError]
 
         base.__send__(:rescue_from, *error_classes, oauth2_bearer_token_error_handler) # rubocop:disable GitlabSecurity/PublicSend
       end
@@ -209,11 +186,6 @@ module API
                 :insufficient_scope,
                 Rack::OAuth2::Server::Resource::ErrorMethods::DEFAULT_DESCRIPTION[:insufficient_scope],
                 { scope: e.scopes })
-
-            when Gitlab::Auth::DpopValidationError
-              Rack::OAuth2::Server::Resource::Bearer::Unauthorized.new(
-                :dpop_error,
-                e)
             end
 
           status, headers, body = response.finish

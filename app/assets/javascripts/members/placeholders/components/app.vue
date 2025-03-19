@@ -28,15 +28,10 @@ import {
   PLACEHOLDER_USER_STATUS,
   PLACEHOLDER_USER_UNASSIGNED_STATUS_OPTIONS,
   PLACEHOLDER_USER_REASSIGNED_STATUS_OPTIONS,
-  PLACEHOLDER_SORT_ID_ASC,
-  PLACEHOLDER_SORT_ID_DESC,
-  PLACEHOLDER_SORT_CREATED_AT_ASC,
-  PLACEHOLDER_SORT_CREATED_AT_DESC,
   PLACEHOLDER_SORT_STATUS_DESC,
   PLACEHOLDER_SORT_STATUS_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_ASC,
   PLACEHOLDER_SORT_SOURCE_NAME_DESC,
-  PLACEHOLDER_SORT_VALUES,
   PLACEHOLDER_TAB_AWAITING,
   PLACEHOLDER_TAB_REASSIGNED,
 } from '~/import_entities/import_groups/constants';
@@ -54,10 +49,6 @@ import KeepAllAsPlaceholderModal from './keep_all_as_placeholder_modal.vue';
 
 const UPLOAD_CSV_PLACEHOLDERS_MODAL_ID = 'upload-placeholders-csv-modal';
 const KEEP_ALL_AS_PLACEHOLDER_MODAL_ID = 'keep-all-as-placeholder-modal';
-const mapCreatedAtToID = {
-  [PLACEHOLDER_SORT_CREATED_AT_ASC]: PLACEHOLDER_SORT_ID_ASC,
-  [PLACEHOLDER_SORT_CREATED_AT_DESC]: PLACEHOLDER_SORT_ID_DESC,
-};
 
 export default {
   name: 'PlaceholdersTabApp',
@@ -162,14 +153,6 @@ export default {
             ascending: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
           },
         },
-        {
-          id: 3,
-          title: __('Created at'),
-          sortDirection: {
-            descending: PLACEHOLDER_SORT_CREATED_AT_DESC,
-            ascending: PLACEHOLDER_SORT_CREATED_AT_ASC,
-          },
-        },
       ];
     },
     initialSortBy() {
@@ -215,7 +198,7 @@ export default {
 
       this.filterParams = { ...queryParams };
 
-      if (sort && PLACEHOLDER_SORT_VALUES.includes(sort)) {
+      if (sort) {
         this.sort = sort || PLACEHOLDER_SORT_SOURCE_NAME_ASC;
       }
 
@@ -296,16 +279,8 @@ export default {
     onSort(sort) {
       this.sort = sort;
     },
-    /**
-     * Maps created_at sort values to id sort values for backend queries.
-     * This preserves user-friendly created_at url params
-     * while using more efficient id-based sorting on the backend.
-     */
-    mapSortValue(sort) {
-      return mapCreatedAtToID[sort] || sort;
-    },
   },
-  helpUrl: helpPagePath('user/project/import/_index', {
+  helpUrl: helpPagePath('user/project/import/index', {
     anchor: 'security-considerations',
   }),
   uploadCsvModalId: UPLOAD_CSV_PLACEHOLDERS_MODAL_ID,
@@ -359,7 +334,7 @@ export default {
           data-testid="placeholders-table-unassigned"
           :query-statuses="unassignedUserStatuses"
           :query-search="filterParams.search"
-          :query-sort="mapSortValue(sort)"
+          :query-sort="sort"
           @confirm="onConfirm"
         />
       </gl-tab>
@@ -389,7 +364,7 @@ export default {
           data-testid="placeholders-table-reassigned"
           :query-statuses="reassignedUserStatuses"
           :query-search="filterParams.search"
-          :query-sort="mapSortValue(sort)"
+          :query-sort="sort"
           reassigned
         />
       </gl-tab>

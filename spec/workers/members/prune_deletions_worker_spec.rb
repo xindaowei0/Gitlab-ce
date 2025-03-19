@@ -8,6 +8,10 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
   describe '#perform_work' do
     subject(:perform_work) { worker.perform_work }
 
+    before do
+      stub_feature_flags(limited_capacity_member_destruction: true)
+    end
+
     context 'with Members::DeletionSchedule records' do
       let_it_be(:group) { create(:group) }
       let_it_be(:owner) { create(:user) }
@@ -55,8 +59,7 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
               message: 'Processed scheduled member deletion',
               user_id: user.id,
               namespace_id: group.id,
-              destroyed_count: 1,
-              destroy_duration_s: an_instance_of(Float)
+              destroyed_count: 1
             )
 
             perform_work
@@ -102,30 +105,20 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
         perform_work
       end
     end
-
-    context 'when the scheduler does not have permission to remove the user' do
-      before do
-        group = create(:group)
-        user = create(:user)
-        other_user = create(:user)
-        group.add_owner(user)
-
-        create(:members_deletion_schedules, user: user, namespace: group, scheduled_by: other_user)
-      end
-
-      it 'deletes the schedule and does not remove the user' do
-        expect do
-          perform_work
-        end.to change { Members::DeletionSchedule.count }.from(1).to(0)
-          .and not_change { GroupMember.count }
-      end
-    end
   end
 
   describe '#max_running_jobs' do
     subject { worker.max_running_jobs }
 
     it { is_expected.to eq(described_class::MAX_RUNNING_JOBS) }
+
+    context 'with limited_capacity_member_destruction disabled' do
+      before do
+        stub_feature_flags(limited_capacity_member_destruction: false)
+      end
+
+      it { is_expected.to eq 0 }
+    end
   end
 
   describe '#remaining_work_count' do
@@ -145,6 +138,16 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
       end
 
       it { is_expected.to eq(0) }
+    end
+
+    context 'with limited_capacity_member_destruction disabled' do
+      before do
+        create(:members_deletion_schedules)
+
+        stub_feature_flags(limited_capacity_member_destruction: false)
+      end
+
+      it { is_expected.to eq 0 }
     end
   end
 end

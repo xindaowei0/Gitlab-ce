@@ -80,7 +80,7 @@ function section_end () {
 
 function rspec_section() {
   section_start "rspec" "RSpec" "false"
-  run_with_custom_exit_code "$@"
+  "$@"
   section_end "rspec"
 }
 
@@ -197,21 +197,6 @@ function setup_db_praefect() {
 
 function setup_db() {
   section_start "setup-db" "Setting up DBs"
-
-  if [[ -f pg_dumpall.sql ]] && ! [[ "$DECOMPOSED_DB" =~ "false" ]]; then
-    echo "Found pg_dumpall.sql, applying!"
-
-    psql -h postgres -U postgres -q < pg_dumpall.sql > /dev/null
-    rm pg_dumpall.sql
-
-    section_end "setup-db"
-    return 0
-  fi
-
-  if [[ -f pg_dumpall.sql ]]; then
-    echo "Found pg_dumpall.sql but we're not using a standard multi-db (decomposed) setup. Performing a regular db setup instead."
-    rm pg_dumpall.sql
-  fi
 
   setup_db_user_only
   run_timed_command_with_metric "bundle exec rake db:drop db:create db:schema:load db:migrate gitlab:db:lock_writes" "setup_db"
@@ -515,6 +500,9 @@ function log_disk_usage() {
   section_start "log_disk_usage" "Disk usage detail" "true"
   echo -e "df -h"
   df -h
+
+  echo -e "du -h -d 1"
+  du -h -d 1
   section_end "log_disk_usage"
 
   if [[ "$exit_on_low_space" = "true" ]]; then
@@ -543,25 +531,21 @@ function log_disk_usage() {
 
 # all functions below are for customizing CI job exit code
 function run_with_custom_exit_code() {
-  set -o pipefail # Take the exit status of the rightmost command that failed
-  set +e          # temporarily disable exit on error to prevent premature exit
+  set +e # temprorarily disable exit on error to prevent premature exit
 
-  local trace_file="/tmp/stdout_stderr_log.out"
-  
-  # Run the command and tee output to both the terminal and the file
-  "$@" 2>&1 | tee "$trace_file"
+  # runs command passed in as argument, save standard error and standard output
+  output=$("$@" 2>&1)
   initial_exit_code=$?
-  
-  echo "initial_exit_code: $initial_exit_code"
+
+  local trace_file="stdout_stderr_log.out"
+
+  echo "$output" | tee "$trace_file"
 
   find_custom_exit_code "$initial_exit_code" "$trace_file"
   new_exit_code=$?
 
   echo "new_exit_code=$new_exit_code"
-
-  # Restore shell default behavior
   set -e
-  set +o pipefail
 
   exit "$new_exit_code"
 }
@@ -582,8 +566,8 @@ function find_custom_exit_code() {
   if grep -i -q \
     -e "Failed to connect to 127.0.0.1" \
     -e "Failed to open TCP connection to" \
-    -e "connection reset by peer" \
-    -e "OpenSSL::SSL::SSLError" "$trace_file"; then
+    -e "connection reset by peer" "$trace_file"; then
+
     echoerr "Detected network connection error. Changing exit code to 110."
     exit_code=110
     alert_job_in_slack "$exit_code" "Network connection error"
@@ -604,9 +588,6 @@ function find_custom_exit_code() {
     -e "500 Internal Server Error" \
     -e "Internal Server Error 500" \
     -e "502 Bad Gateway" \
-    -e "502 Server Error" \
-    -e "502 \"Bad Gateway\"" \
-    -e "status code: 502" \
     -e "503 Service Unavailable" "$trace_file"; then
     echoerr "Detected 5XX error. Changing exit code to 161."
     exit_code=161
@@ -647,18 +628,6 @@ function find_custom_exit_code() {
     exit_code=167
     alert_job_in_slack "$exit_code" "gitlab.com overload"
 
-  elif grep -i -q -e "GRPC::ResourceExhausted" "$trace_file"; then
-    echoerr "Detected GRPC::ResourceExhausted. Changing exit code to 168."
-    exit_code=168
-
-  elif grep -i -q -e "Gitlab::QueryLimiting::Transaction::ThresholdExceededError" "$trace_file"; then
-    echoerr "Detected Gitlab::QueryLimiting::Transaction::ThresholdExceededError. Changing exit code to 169."
-    exit_code=169
-
-  elif grep -i -q -e \
-    "is write protected within this Gitlab database" "$trace_file"; then
-    echoerr "Detected SQL table is write-protected error in job trace. Changing exit code to 170."
-    exit_code=170
   else
     echoinfo "not changing exit code"
   fi
@@ -672,7 +641,7 @@ function alert_job_in_slack() {
   local alert_reason=$2
   local slack_channel="#dx_development-analytics_alerts"
 
-  echoinfo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
+  echo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
 
   json_payload=$(cat <<JSON
 {

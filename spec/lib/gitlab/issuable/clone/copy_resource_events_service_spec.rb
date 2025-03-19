@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Issuable::Clone::CopyResourceEventsService, feature_category: :team_planning do
+RSpec.describe Gitlab::Issuable::Clone::CopyResourceEventsService do
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project1) { create(:project, :public, group: group) }
@@ -39,42 +39,28 @@ RSpec.describe Gitlab::Issuable::Clone::CopyResourceEventsService, feature_categ
       create_event(milestone3_project1)
     end
 
-    it 'copies existing resource milestone events', :aggregate_failures do
+    it 'copies existing resource milestone events' do
       subject.execute
 
       new_issue_milestone_events = new_issue.reload.resource_milestone_events
-      expect(new_issue_milestone_events.count).to eq(4)
+      expect(new_issue_milestone_events.count).to eq(3)
 
       expect_milestone_event(
         new_issue_milestone_events.first,
-        milestone: milestone1_project1,
+        milestone: milestone1_project2,
         action: 'add',
         state: 'opened',
-        namespace_id: new_issue.namespace_id,
         imported_from: 'bitbucket'
       )
       expect_milestone_event(
         new_issue_milestone_events.second,
-        milestone: milestone2_project1,
+        milestone: milestone2_project2,
         action: 'add',
         state: 'opened',
-        namespace_id: new_issue.namespace_id,
         imported_from: 'github'
       )
       expect_milestone_event(
-        new_issue_milestone_events.third,
-        milestone: nil,
-        action: 'remove',
-        state: 'opened',
-        namespace_id: new_issue.namespace_id
-      )
-      expect_milestone_event(
-        new_issue_milestone_events.fourth,
-        milestone: milestone3_project1,
-        action: 'add',
-        state: 'opened',
-        namespace_id: new_issue.namespace_id,
-        imported_from: 'github'
+        new_issue_milestone_events.third, milestone: nil, action: 'remove', state: 'opened'
       )
     end
 
@@ -86,7 +72,6 @@ RSpec.describe Gitlab::Issuable::Clone::CopyResourceEventsService, feature_categ
       expect(event.milestone_id).to eq(expected_attrs[:milestone]&.id)
       expect(event.action).to eq(expected_attrs[:action])
       expect(event.state).to eq(expected_attrs[:state])
-      expect(event.namespace_id).to eq(expected_attrs[:namespace_id])
       expect(event.imported_from).to eq('none')
     end
   end

@@ -8,4 +8,7 @@ import {
 initAccessTokenTableApp();
 initExpiresAtField();
 initNewAccessTokenApp();
-initInactiveAccessTokenTableApp();
+
+if (gon.features.retainResourceAccessTokenUserAfterRevoke) {
+  initInactiveAccessTokenTableApp();
+}

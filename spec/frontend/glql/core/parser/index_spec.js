@@ -51,7 +51,7 @@ title
 webUrl
 reference
 state
-
+type
 }
 pageInfo {
 startCursor
@@ -105,18 +105,16 @@ title
 webUrl
 reference
 state
+type
 assignees {
 nodes {
 id
 avatarUrl
 username
 name
-webUrl
-}
-
+webUrl}
 }
 dueDate
-
 }
 pageInfo {
 startCursor
@@ -171,18 +169,16 @@ title
 webUrl
 reference
 state
+type
 assignees {
 nodes {
 id
 avatarUrl
 username
 name
-webUrl
-}
-
+webUrl}
 }
 dueDate
-
 }
 pageInfo {
 startCursor

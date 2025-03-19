@@ -11,15 +11,20 @@ module Projects
         @merge_request
       end
 
-      def render_diff_file(diff_file)
-        render_to_string(
-          ::RapidDiffs::MergeRequestDiffFileComponent.new(
-            diff_file: diff_file,
-            merge_request: @merge_request,
-            parallel_view: view == :parallel
-          ),
-          layout: false
-        )
+      def stream_diff_files(options)
+        if !!ActiveModel::Type::Boolean.new.cast(params[:diff_blobs])
+          stream_diff_blobs(options)
+        else
+          super
+        end
+      end
+
+      def stream_diff_blobs(options)
+        @merge_request.diffs_for_streaming(options) do |diff_files_batch|
+          diff_files_batch.each do |diff_file|
+            response.stream.write(render_diff_file(diff_file))
+          end
+        end
       end
     end
   end

@@ -456,7 +456,7 @@ class Note < ApplicationRecord
   # Since we used `updated_at` as `last_edited_at`, it could be touched by transforming / resolving a note.
   # This makes sure it is only marked as edited when the note body is updated.
   def edited?
-    return false if read_attribute(:last_edited_at).blank? && updated_by.blank?
+    return false if updated_by.blank?
 
     super
   end
@@ -797,9 +797,7 @@ class Note < ApplicationRecord
   def does_not_exceed_notes_limit?
     return unless noteable
 
-    notes_count = noteable.persisted? ? noteable.notes.count : noteable.notes.size
-
-    errors.add(:base, _('Maximum number of comments exceeded')) if notes_count >= Noteable::MAX_NOTES_LIMIT
+    errors.add(:base, _('Maximum number of comments exceeded')) if noteable.notes.count >= Noteable::MAX_NOTES_LIMIT
   end
 
   def noteable_label_url_method

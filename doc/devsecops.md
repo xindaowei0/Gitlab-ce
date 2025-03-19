@@ -2,12 +2,13 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to use and administer GitLab, the most scalable Git-based fully integrated platform for software development.
-title: 'GitLab: The DevSecOps platform'
+description: 'Learn how to use and administer GitLab, the most scalable Git-based fully integrated platform for software development.'
 ---
 
-DevSecOps is a combination of development, security, and operations.
-It is an approach to software development that integrates security throughout the development lifecycle.
+# GitLab: The DevSecOps platform
+
+ DevSecOps is a combination of development, security, and operations.
+ It is an approach to software development that integrates security throughout the development lifecycle.
 
 ## DevSecOps compared to DevOps
 
@@ -43,17 +44,17 @@ If your organization is facing any of the following challenges, a DevSecOps appr
 
 <!-- Do not delete the double spaces at the end of these lines. They improve the rendered view. -->
 
-- **Development, security, and operations teams are siloed.**
+- **Development, security, and operations teams are siloed.**  
   If development and operations are isolated from security issues,
   they can't build secure software. And if security teams aren't part of the development process,
   they can't identify risks proactively. DevSecOps brings teams together to improve workflows
   and share ideas. Organizations might even see improved employee morale and retention.
 
-- **Long development cycles are making it difficult to meet customer or stakeholder demands.**
+- **Long development cycles are making it difficult to meet customer or stakeholder demands.**  
   One reason for the struggle could be security. DevSecOps implements security at every step of
   the development lifecycle, meaning that solid security doesn't require the whole process to come to a halt.
 
-- **You're migrating to the cloud (or considering it).**
+- **You're migrating to the cloud (or considering it).**  
   Moving to the cloud often means bringing on new development processes, tools, and systems.
   It's a great time to make processes faster and more secure — and DevSecOps could make that a lot easier.
 

@@ -7,22 +7,11 @@ RSpec.describe Import::SourceUsers::KeepAsPlaceholderService, feature_category: 
   let(:user) { import_source_user.namespace.owner }
   let(:current_user) { user }
   let(:service) { described_class.new(import_source_user, current_user: current_user) }
-  let(:result) { service.execute }
 
   describe '#execute' do
     context 'when reassignment is successful' do
       it 'returns success' do
-        expect { result }
-          .to trigger_internal_events('keep_as_placeholder_user')
-          .with(
-            user: current_user,
-            namespace: import_source_user.namespace,
-            additional_properties: {
-              label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
-              property: nil,
-              import_type: import_source_user.import_type
-            }
-          )
+        result = service.execute
 
         expect(result).to be_success
         expect(result.payload.reload).to eq(import_source_user)
@@ -36,6 +25,8 @@ RSpec.describe Import::SourceUsers::KeepAsPlaceholderService, feature_category: 
       let(:current_user) { create(:user) }
 
       it 'returns error no permissions' do
+        result = service.execute
+
         expect(result).to be_error
         expect(result.message).to eq('You have insufficient permissions to update the import source user')
       end
@@ -48,6 +39,7 @@ RSpec.describe Import::SourceUsers::KeepAsPlaceholderService, feature_category: 
       end
 
       it 'returns error invalid status' do
+        result = service.execute
         expect(result).to be_error
         expect(result.message).to eq('Import source user has an invalid status for this operation')
       end
@@ -61,6 +53,8 @@ RSpec.describe Import::SourceUsers::KeepAsPlaceholderService, feature_category: 
       end
 
       it 'returns an error' do
+        result = service.execute
+
         expect(result).to be_error
         expect(result.message).to eq(['Error'])
       end

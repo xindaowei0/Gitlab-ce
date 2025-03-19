@@ -152,10 +152,6 @@ module QA
           element 'mr-collapsible-title'
         end
 
-        view 'app/helpers/projects_helper.rb' do
-          element 'author-link'
-        end
-
         def start_review
           has_active_element?('start-review-button', wait: 0.5)
           click_element('start-review-button')
@@ -239,6 +235,12 @@ module QA
           click_by_javascript(find_element('edit-title-button', skip_finished_loading_check: true))
         end
 
+        def expand_merge_checks
+          within_element('.mr-widget-section') do
+            click_element('chevron-lg-down-icon')
+          end
+        end
+
         def has_file?(file_name)
           open_file_tree
 
@@ -286,12 +288,6 @@ module QA
 
         def has_title?(title)
           has_element?('title-content', text: title)
-        end
-
-        def has_author?(author_username)
-          within_element('author-link') do
-            has_text?(author_username)
-          end
         end
 
         def has_description?(description)
@@ -377,17 +373,12 @@ module QA
             break true unless find_element('merge-button').disabled?
 
             # If the widget shows "Merge blocked: new changes were just added" we can refresh the page and check again
-            next false if merge_blocked_by_new_changes?
+            next false if has_element?('head-mismatch-content', wait: 1)
 
-            QA::Runtime::Logger.debug("MR widget text: \"#{mr_widget_text}\"")
+            QA::Runtime::Logger.debug("MR widget text: #{mr_widget_text}")
 
             false
           end
-        end
-
-        # Returns true when widget shows "Merge blocked: new changes were just added"
-        def merge_blocked_by_new_changes?
-          has_element?('head-mismatch-content', wait: 1)
         end
 
         def rebase!
@@ -420,7 +411,6 @@ module QA
         def try_to_merge!(wait_for_no_auto_merge: true)
           wait_until_ready_to_merge
           wait_until { !find_element('merge-button').text.include?('auto-merge') } if wait_for_no_auto_merge # rubocop:disable Rails/NegateInclude -- Wait for text auto-merge to change
-          wait_until { !merge_blocked_by_new_changes? }
 
           click_element('merge-button')
         end
@@ -513,8 +503,6 @@ module QA
 
         def mr_widget_text
           find_element('mr-widget-content').text
-        rescue Capybara::ElementNotFound
-          ""
         end
 
         def has_fork_icon?

@@ -6,7 +6,7 @@ module Gitlab
       module StageEvents
         class MergeRequestLastBuildStarted < MetricsBasedStageEvent
           def self.name
-            s_("CycleAnalyticsEvent|Merge request last build started")
+            s_("CycleAnalyticsEvent|Merge request last build start time")
           end
 
           def self.identifier
