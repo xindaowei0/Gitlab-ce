@@ -385,7 +385,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="work-item-design-widget-container">
     <slot v-if="!hasDesignsAndVersions" name="empty-state"></slot>
     <crud-component
       v-if="hasDesignsAndVersions"
@@ -480,7 +480,7 @@ export default {
             :value="designs"
             :disabled="isDraggingDisabled"
             v-bind="$options.dragOptions"
-            class="list-unstyled row -gl-my-1 gl-flex gl-gap-y-5"
+            class="list-unstyled row work-item-design-grid -gl-my-1 gl-grid gl-gap-y-5"
             :class="{ 'gl-px-3 gl-py-2': hasDesigns, 'gl-hidden': !hasDesigns }"
             @end="onDragEnd"
             @change="onDesignsReorder"
@@ -490,7 +490,7 @@ export default {
             <li
               v-for="design in designs"
               :key="design.id"
-              class="col-sm-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
+              class="js-design-tile gl-relative gl-bg-transparent gl-px-3 gl-shadow-none"
               @mousedown="onMouseDown"
               @pointerup="onPointerUp"
             >
