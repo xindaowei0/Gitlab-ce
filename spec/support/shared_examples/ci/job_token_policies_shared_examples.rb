@@ -58,7 +58,8 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
       let(:allowlist) { nil }
 
       before do
-        stub_feature_flags(add_policies_to_ci_job_token: false)
+        allow(source_project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
+          :job_token_policies_enabled?).and_return(false)
       end
 
       it 'denies access' do
