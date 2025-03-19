@@ -20403,6 +20403,9 @@ msgstr ""
 msgid "DeployTokens|Allows read, write and delete access to the package registry."
 msgstr ""
 
+msgid "DeployTokens|Allows read, write and delete access to virtual registry and dependency proxy for containers."
+msgstr ""
+
 msgid "DeployTokens|Allows read-only access to registry images."
 msgstr ""
 
@@ -20412,10 +20415,19 @@ msgstr ""
 msgid "DeployTokens|Allows read-only access to the repository."
 msgstr ""
 
+msgid "DeployTokens|Allows read-only access to virtual registry and dependency proxy for containers."
+msgstr ""
+
+msgid "DeployTokens|Allows read-only access to virtual registry."
+msgstr ""
+
 msgid "DeployTokens|Allows write access to registry images."
 msgstr ""
 
 msgid "DeployTokens|Allows write access to registry images. You need both read and write access to push images."
+msgstr ""
+
+msgid "DeployTokens|Allows write access to virtual registry."
 msgstr ""
 
 msgid "DeployTokens|Cancel"

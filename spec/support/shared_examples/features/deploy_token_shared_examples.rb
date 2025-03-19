@@ -10,6 +10,8 @@ RSpec.shared_examples 'a deploy token in settings' do
       expect(page).to have_content(deploy_token.name)
       expect(page).to have_content('read_repository')
       expect(page).to have_content('read_registry')
+      expect(page).to have_content('read_virtual_registry')
+      expect(page).to have_content('write_virtual_registry')
       expect(page).to have_content('in 4 days')
     end
   end
@@ -25,6 +27,8 @@ RSpec.shared_examples 'a deploy token in settings' do
     end
     check 'read_repository'
     check 'read_registry'
+    check 'read_virtual_registry'
+    check 'write_virtual_registry'
     click_button 'Create deploy token'
 
     expect(page).to have_content("Your new #{entity_type} deploy token has been created")
