@@ -125,7 +125,10 @@ export default {
       }
 
       this.$apollo.queries.mergeRequests.refetch({
-        perPage: Math.min(100, Math.ceil(this.mergeRequests.nodes.length / PER_PAGE) * PER_PAGE),
+        perPage: Math.max(
+          20,
+          Math.min(100, Math.ceil(this.mergeRequests.nodes.length / PER_PAGE) * PER_PAGE),
+        ),
       });
 
       if (!this.hideCount) {
