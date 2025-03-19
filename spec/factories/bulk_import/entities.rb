@@ -4,8 +4,8 @@ FactoryBot.define do
   factory :bulk_import_entity, class: 'BulkImports::Entity' do
     bulk_import
 
-    organization do |entity|
-      association(:organization) unless [entity.group, entity.project, entity.project_id, entity.namespace_id].any?
+    after(:build) do |entity, _|
+      entity.organization = entity.bulk_import.organization unless [entity.group, entity.project].any?
     end
 
     source_type { :group_entity }

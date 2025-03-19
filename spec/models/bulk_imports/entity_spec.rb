@@ -73,7 +73,8 @@ RSpec.describe BulkImports::Entity, type: :model, feature_category: :importers d
 
     context 'when not associated with a group or project or organization' do
       it 'is not valid' do
-        entity = build(:bulk_import_entity, group: nil, project: nil, organization: nil)
+        entity = build(:bulk_import_entity, group: nil, project: nil)
+        entity.organization = nil # Must be done after build due to factory hooks
 
         expect(entity).not_to be_valid
 
