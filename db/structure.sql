@@ -21294,7 +21294,8 @@ CREATE TABLE resource_iteration_events (
     merge_request_id bigint,
     iteration_id bigint,
     created_at timestamp with time zone NOT NULL,
-    action smallint NOT NULL
+    action smallint NOT NULL,
+    group_id bigint NOT NULL
 );
 
 CREATE SEQUENCE resource_iteration_events_id_seq
@@ -22382,6 +22383,7 @@ CREATE TABLE sprints (
     state_enum smallint DEFAULT 1 NOT NULL,
     iterations_cadence_id bigint,
     sequence integer,
+    CONSTRAINT check_73910a3b6c CHECK ((group_id IS NOT NULL)),
     CONSTRAINT sprints_title CHECK ((char_length(title) <= 255))
 );
 
@@ -31995,6 +31997,8 @@ CREATE INDEX idx_protected_branch_merge_access_levels_protected_branch_proje ON 
 
 CREATE INDEX idx_reminder_frequency_on_work_item_progresses ON work_item_progresses USING btree (reminder_frequency);
 
+CREATE INDEX idx_resource_iteration_events_on_group_id ON resource_iteration_events USING btree (group_id);
+
 CREATE INDEX idx_resource_milestone_events_on_namespace_id ON resource_milestone_events USING btree (namespace_id);
 
 CREATE UNIQUE INDEX idx_sbom_components_on_name_purl_type_component_type_and_org_id ON sbom_components USING btree (name, purl_type, component_type, organization_id);
@@ -41524,6 +41528,9 @@ ALTER TABLE ONLY issue_emails
 
 ALTER TABLE ONLY cluster_agent_migrations
     ADD CONSTRAINT fk_ed8ffda028 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY resource_iteration_events
+    ADD CONSTRAINT fk_eddbbadd39 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY events
     ADD CONSTRAINT fk_eea90e3209 FOREIGN KEY (personal_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
