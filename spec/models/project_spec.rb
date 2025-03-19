@@ -6453,6 +6453,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         it_behaves_like 'webhook is added to execution list'
       end
 
+      context 'when feature flag is disabled' do
+        let(:data) { { interval: :thirty_days } }
+
+        before do
+          stub_feature_flags(extended_expiry_webhook_execution_setting: false)
+        end
+
+        it_behaves_like 'webhook is added to execution list'
+      end
+
       context 'when setting extended_prat_expiry_webhooks_execute is disabled' do
         before do
           project.update!(extended_prat_expiry_webhooks_execute: false)
@@ -9954,67 +9964,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it 'returns false' do
         expect(project.pages_domain_present?('https://unknown.com')).to be(false)
       end
-    end
-  end
-
-  describe '#has_container_registry_protected_tag_rules?' do
-    let_it_be_with_refind(:project) { create(:project) }
-
-    subject { project.has_container_registry_protected_tag_rules?(action: 'delete', access_level: Gitlab::Access::OWNER) }
-
-    it 'returns false when there is no matching tag protection rule' do
-      create(:container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: :admin,
-        minimum_access_level_for_delete: :maintainer
-      )
-
-      expect(subject).to eq(false)
-    end
-
-    it 'returns true when there exists a matching tag protection rule' do
-      create(
-        :container_registry_protection_tag_rule,
-        project: project,
-        minimum_access_level_for_push: :maintainer,
-        minimum_access_level_for_delete: :admin
-      )
-
-      expect(subject).to eq(true)
-    end
-
-    it 'memoizes the call' do
-      allow(project.container_registry_protection_tag_rules).to receive(:for_actions_and_access).and_call_original
-
-      2.times do
-        project.has_container_registry_protected_tag_rules?(action: 'push', access_level: :maintainer)
-      end
-
-      expect(project.container_registry_protection_tag_rules).to have_received(:for_actions_and_access).with(%w[push], :maintainer).once
-    end
-  end
-
-  describe '#job_token_policies_enabled?' do
-    let_it_be(:project) { build_stubbed(:project) }
-
-    subject { project.job_token_policies_enabled? }
-
-    where(:flag_enabled, :setting_enabled, :result) do
-      true  | true  | true
-      true  | false | true
-      false | true  | true
-      false | false | false
-    end
-
-    before do
-      project.clear_memoization(:job_token_policies_enabled?)
-      stub_feature_flags(add_policies_to_ci_job_token: flag_enabled)
-      allow(project).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings,
-        :job_token_policies_enabled?).and_return(setting_enabled)
-    end
-
-    with_them do
-      it { is_expected.to eq(result) }
     end
   end
 end

@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: it\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-15 12:56\n"
+"PO-Revision-Date: 2025-03-12 12:33\n"
 
 msgid " %{start} to %{end}"
 msgstr " Dal giorno %{start} al giorno %{end}"
@@ -785,6 +785,9 @@ msgstr "%{count} approvazioni su %{required} da %{name}"
 msgid "%{count} of %{total}"
 msgstr "%{count} di %{total}"
 
+msgid "%{count} open"
+msgstr "%{count} aperte"
+
 msgid "%{count} project"
 msgid_plural "%{count} projects"
 msgstr[0] ""
@@ -1548,6 +1551,15 @@ msgstr ""
 
 msgid "%{total} warnings found: showing first %{warningsDisplayed}"
 msgstr ""
+
+msgid "%{type} '%{name}' has been successfully restored."
+msgstr "%{type} \"%{name}'\" è stato ripristinato correttamente."
+
+msgid "%{type} '%{name}' is being deleted."
+msgstr "%{type} \"%{name}\" è in fase di eliminazione."
+
+msgid "%{type} '%{name}' will be deleted on %{date}."
+msgstr "%{type} \"%{name}\" verrà eliminato il giorno %{date}."
 
 msgid "%{type} must be a %{help_link}"
 msgstr ""
@@ -3793,11 +3805,8 @@ msgstr "Hai domande o idee sui nuovi miglioramenti che abbiamo apportato? %{link
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr "Per ulteriori informazioni sulle modifiche, consulta la nostra %{linkStart}documentazione%{linkEnd}."
 
-msgid "AdherenceReport|Show old report"
-msgstr ""
-
-msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
-msgstr ""
+msgid "AdherenceReport|We've updated the Adherence Report with new features to enhance your compliance workflow."
+msgstr "Abbiamo aggiornato il report sull'aderenza con nuove funzionalità per migliorare il flusso di lavoro di conformità."
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
 msgstr ""
@@ -3898,9 +3907,6 @@ msgstr ""
 msgid "AdminArea|Active users"
 msgstr ""
 
-msgid "AdminArea|Add new message"
-msgstr ""
-
 msgid "AdminArea|Are you sure?"
 msgstr ""
 
@@ -3969,9 +3975,6 @@ msgstr ""
 
 msgid "AdminArea|Manage applications for your instance that can use GitLab as an OAuth provider."
 msgstr "Gestisci le applicazioni per la tua istanza che possono utilizzare GitLab come provider OAuth."
-
-msgid "AdminArea|Messages"
-msgstr ""
 
 msgid "AdminArea|Minimal access"
 msgstr ""
@@ -4182,9 +4185,6 @@ msgstr "L'identificatore del modello deve iniziare con \"%{bedrockIdentifierPref
 
 msgid "AdminSelfHostedModels|Model uses an API token"
 msgstr "Il modello utilizza un token API"
-
-msgid "AdminSelfHostedModels|More features are available in beta. You can %{linkStart}turn on AI-powered beta features%{linkEnd}."
-msgstr ""
 
 msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
 msgstr "Sono disponibili altri modelli in versione beta. Puoi %{linkStart}attivare le funzionalità beta del modello in self-hosting%{linkEnd}."
@@ -5449,6 +5449,9 @@ msgstr "Sempre disattivate"
 msgid "AiPowered|Assign seats"
 msgstr "Assegna utenze"
 
+msgid "AiPowered|Beta Self-hosted models"
+msgstr "Modelli in self-hosting beta"
+
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr "Attivando queste funzionalità, accetti l'​​%{linkStart}Accordo per attività di test GitLab%{linkEnd}."
 
@@ -5476,8 +5479,8 @@ msgstr "Banner del programma Early Access ignorato. Non lo visualizzerai più pe
 msgid "AiPowered|Enable AI logs"
 msgstr "Abilita log IA"
 
-msgid "AiPowered|Enabling self-hosted beta models and features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
-msgstr ""
+msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgstr "Abilitando questa funzionalità accetti l'​​%{linkStart}Accordo per attività di test GitLab%{linkEnd}."
 
 msgid "AiPowered|End date: %{endDate}"
 msgstr "Data di fine: %{endDate}"
@@ -5536,8 +5539,8 @@ msgstr "Partecipa al programma Early Access e aiuta a migliorare GitLab"
 msgid "AiPowered|Seat assignment for GitLab Duo has moved"
 msgstr "L'assegnazione delle utenze per GitLab Duo è stata spostata"
 
-msgid "AiPowered|Self-hosted beta models and features"
-msgstr ""
+msgid "AiPowered|Self-hosted AI models"
+msgstr "Modelli di IA in self-hosting"
 
 msgid "AiPowered|Setting unavailable"
 msgstr "Impostazione non disponibile"
@@ -5554,8 +5557,8 @@ msgstr "Per semplificare la configurazione di GitLab Duo, le impostazioni sono s
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr "Attiva le funzionalità sperimentali e beta di GitLab Duo"
 
-msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
-msgstr ""
+msgid "AiPowered|Use beta self-hosted models features"
+msgstr "Utilizza le funzionalità dei modelli in self-hosting beta"
 
 msgid "AiPowered|View GitLab Duo settings"
 msgstr "Impostazioni di GitLab Duo"
@@ -6262,9 +6265,6 @@ msgstr "Crea correzioni per i risultati delle revisioni (beta)"
 
 msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
 msgstr "Crea test unitari per righe di codice selezionate in file Java o Python (Beta)"
-
-msgid "AmazonQ|Create unit tests for this merge request (Beta)"
-msgstr ""
 
 msgid "AmazonQ|Delete the IAM identity provider created for AI gateway."
 msgstr "Eliminare il provider di identità IAM creato per il gateway IA."
@@ -10882,9 +10882,6 @@ msgstr "%{count} utenti segnaposto corrispondenti agli utenti."
 msgid "BulkImport|%{count} placeholder users not matched to users."
 msgstr "%{count} utenti segnaposto non corrispondenti agli utenti."
 
-msgid "BulkImport|%{count} placeholder users skipped."
-msgstr ""
-
 msgid "BulkImport|%{feature} (require v%{version})"
 msgstr ""
 
@@ -11695,12 +11692,6 @@ msgid "Cancelling Preview"
 msgstr ""
 
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
-msgstr ""
-
-msgid "Cannot assign a confidential parent to a non-confidential work item. Make the work item confidential and try again"
-msgstr ""
-
-msgid "Cannot assign this work item type to parent type"
 msgstr ""
 
 msgid "Cannot be merged automatically"
@@ -15318,9 +15309,6 @@ msgstr "Stai visualizzando il centro di conformità per %{project}. Per vedere l
 msgid "ComplianceReport|and %{count} more"
 msgstr "e altri %{count}"
 
-msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr "Esportazione del report di adesione agli standard"
 
@@ -16893,9 +16881,6 @@ msgstr "Copia contenuto file"
 msgid "Copy file path"
 msgstr "Copia percorso file"
 
-msgid "Copy file permalink"
-msgstr ""
-
 msgid "Copy image URL"
 msgstr "Copia URL dell'immagine"
 
@@ -17254,9 +17239,6 @@ msgid "Create a new release"
 msgstr "Crea una nuova release"
 
 msgid "Create a new repository"
-msgstr ""
-
-msgid "Create a new targeted message"
 msgstr ""
 
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
@@ -17654,9 +17636,6 @@ msgstr "Creazione in data"
 
 msgid "Created a branch and a merge request to resolve this issue."
 msgstr "Per risolvere questo problema sono stati creati un ramo e una richiesta di merge."
-
-msgid "Created at"
-msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr "Per risolvere questo problema sono stati creati il ramo \"%{branch_name}\" e una richiesta di merge."
@@ -24685,9 +24664,6 @@ msgstr "Impossibile assegnare un revisore perché non è stato specificato alcun
 msgid "Failed to assign a user because no user was found."
 msgstr "Impossibile assegnare un utente perché non ne è stato trovato nessuno."
 
-msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr "Impossibile assegnare il framework al progetto"
 
@@ -24744,9 +24720,6 @@ msgstr "Impossibile creare il repository"
 
 msgid "Failed to create resources"
 msgstr "Impossibile creare le risorse"
-
-msgid "Failed to create targeted message."
-msgstr ""
 
 msgid "Failed to create wiki"
 msgstr "Impossibile creare il wiki"
@@ -24819,9 +24792,6 @@ msgstr "Impossibile caricare"
 
 msgid "Failed to load Roadmap"
 msgstr "Impossibile caricare la roadmap"
-
-msgid "Failed to load additional diffs information. Try reloading the page."
-msgstr ""
 
 msgid "Failed to load assignees. Please try again."
 msgstr "Impossibile caricare gli assegnatari. Riprova."
@@ -25918,12 +25888,6 @@ msgstr "La funzione \"label\" può accettare al massimo 10 parametri."
 msgid "GCP region configured"
 msgstr "Regione GCP configurata"
 
-msgid "GLQL list"
-msgstr ""
-
-msgid "GLQL table"
-msgstr ""
-
 msgid "GLQL view timed out. Add more filters to reduce the number of results."
 msgstr "Timeout della vista GLQL. Aggiungi altri filtri per ridurre il numero di risultati."
 
@@ -26173,9 +26137,6 @@ msgstr "Filtra i siti Geo"
 
 msgid "Geo|Filter by name"
 msgstr "Filtra per nome"
-
-msgid "Geo|Geo Replication - %{node_name}"
-msgstr ""
 
 msgid "Geo|Geo Settings"
 msgstr "Impostazioni di Geo"
@@ -28174,9 +28135,6 @@ msgstr "Il gruppo \"%{group_name}\" è in fase di eliminazione."
 msgid "Group '%{group_name}' was successfully updated."
 msgstr "Il gruppo \"%{group_name}\" è stato aggiornato correttamente."
 
-msgid "Group '%{group_name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Group Git LFS status:"
 msgstr ""
 
@@ -28735,9 +28693,6 @@ msgstr "Abilita l'aggregazione in background della panoramica per la dashboard d
 msgid "GroupSettings|Enable sending email notifications for this group and all its subgroups and projects"
 msgstr "Abilita invio di notifiche via email per questo gruppo e tutti i suoi sottogruppi e progetti"
 
-msgid "GroupSettings|Enforce DPoP authentication for manage API endpoints for group"
-msgstr ""
-
 msgid "GroupSettings|Enforce SSH Certificates"
 msgstr "Forza l'applicazione dei certificati SSH"
 
@@ -28770,9 +28725,6 @@ msgstr "Il percorso del gruppo non può essere più lungo di %{length} caratteri
 
 msgid "GroupSettings|How do I manage group SSH certificates?"
 msgstr "Come possono gestire i certificati SSH di un gruppo?"
-
-msgid "GroupSettings|If enabled, DPoP authentication will be enforced for manage API endpoints for this group."
-msgstr ""
 
 msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens. %{learn_more_link}."
 msgstr "Se questa opzione è abilitata, gli account utente Enterprise non potranno utilizzare token di accesso personali. %{learn_more_link}."
@@ -29497,6 +29449,9 @@ msgstr "Nascondi i commenti in questo file"
 
 msgid "Hide details"
 msgstr "Nascondi i dettagli"
+
+msgid "Hide empty"
+msgstr "Nascondi vuoti"
 
 msgid "Hide file browser"
 msgstr "Nascondi il browser di file"
@@ -34818,9 +34773,6 @@ msgstr ""
 msgid "Local"
 msgstr "Locale"
 
-msgid "Local time is displayed."
-msgstr ""
-
 msgid "Localization"
 msgstr "Localizzazione"
 
@@ -35673,20 +35625,17 @@ msgstr "%{member_name} ti ha invitato a iscriverti a GitLab"
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr "Invito a iscriversi a %{project_or_group} %{project_or_group_name}"
 
-msgid "MemberRole|%{adminCount} Admin"
-msgstr ""
-
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr "%{count} di %{total} autorizzazioni aggiunte"
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr "%{count} di %{total} autorizzazioni selezionate"
 
-msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
-msgstr ""
-
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr "È necessario abilitare %{requirement} per attivare %{permission}"
+
+msgid "MemberRole|%{rolesStart}Roles:%{rolesEnd} %{customCount} Custom %{defaultCount} Default"
+msgstr "%{rolesStart}Ruoli:%{rolesEnd} %{customCount} personalizzato/i %{defaultCount} predefinito/i"
 
 msgid "MemberRole|Access level"
 msgstr "Livello di accesso"
@@ -35726,12 +35675,6 @@ msgstr "Impossibile aggiornare il ruolo."
 
 msgid "MemberRole|Create role"
 msgstr "Crea ruolo"
-
-msgid "MemberRole|Custom admin role"
-msgstr ""
-
-msgid "MemberRole|Custom member role"
-msgstr ""
 
 msgid "MemberRole|Custom permissions"
 msgstr "Autorizzazioni personalizzate"
@@ -38462,6 +38405,9 @@ msgid_plural "New issues"
 msgstr[0] "Nuovo ticket"
 msgstr[1] "Nuovi ticket"
 
+msgid "New issue look"
+msgstr "Nuovo aspetto del ticket"
+
 msgid "New issue title"
 msgstr "Nuovo titolo ticket"
 
@@ -38473,12 +38419,6 @@ msgstr ""
 
 msgid "New list"
 msgstr "Nuovo elenco"
-
-msgid "New look"
-msgstr ""
-
-msgid "New look (Beta)"
-msgstr ""
 
 msgid "New merge request"
 msgstr "Nuova richiesta di merge"
@@ -38536,9 +38476,6 @@ msgstr "Nuovo sottogruppo"
 
 msgid "New tag"
 msgstr "Nuovo tag"
-
-msgid "New targeted message"
-msgstr ""
 
 msgid "New test case"
 msgstr "Nuovo scenario di test"
@@ -38660,6 +38597,9 @@ msgstr "Nessun %{title} aggiunto."
 msgid "No AI gateway available."
 msgstr "Nessun gateway AI disponibile."
 
+msgid "No Author"
+msgstr "Nessun autore"
+
 msgid "No Epic"
 msgstr "Nessuna epic"
 
@@ -38768,8 +38708,8 @@ msgstr "Nessun dato"
 msgid "No data available"
 msgstr "Nessun dato disponibile"
 
-msgid "No data found for this query."
-msgstr ""
+msgid "No data found for this query"
+msgstr "Nessun dato trovato per questa query"
 
 msgid "No deployments found"
 msgstr "Nessun deployment trovato"
@@ -38818,6 +38758,9 @@ msgstr "Nessun gruppo o progetto trovato"
 
 msgid "No issues found"
 msgstr "Nessun ticket trovato"
+
+msgid "No items"
+msgstr "Nessun elemento"
 
 msgid "No iteration"
 msgstr "Nessuna iterazione"
@@ -40785,15 +40728,6 @@ msgstr "URL del file della specifica OpenAPI"
 msgid "OpenAPI Specification file path or URL"
 msgstr "Percorso o URL del file della specifica OpenAPI"
 
-msgid "OpenMrBadge|%{count} open"
-msgstr ""
-
-msgid "OpenMrBadge|Open"
-msgstr ""
-
-msgid "OpenMrBadge|Opened"
-msgstr ""
-
 msgid "OpenSSL version 3"
 msgstr "OpenSSL versione 3"
 
@@ -42330,9 +42264,6 @@ msgstr "Percorsi con limite di frequenza per le richieste GET"
 msgid "Paths with rate limiting for POST requests"
 msgstr "Percorsi con limite di frequenza per le richieste POST"
 
-msgid "Pattern"
-msgstr ""
-
 msgid "Pause"
 msgstr ""
 
@@ -42665,6 +42596,9 @@ msgstr "Si è verificato un errore durante il caricamento dell'analisi della pip
 
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr "Si è verificato un errore sconosciuto durante l'elaborazione dell'analisi CI/CD."
+
+msgid "PipelineCharts|CI/CD Analytics"
+msgstr "Analisi CI/CD"
 
 msgid "PipelineCharts|Failure rate"
 msgstr "Tasso di errore"
@@ -43905,9 +43839,6 @@ msgstr "Inserisci un nome per il modello di commento."
 msgid "Please enter a name for the custom emoji."
 msgstr "Inserisci un nome per l'emoji personalizzata."
 
-msgid "Please enter a name with less than %{number} characters."
-msgstr ""
-
 msgid "Please enter a non-negative number"
 msgstr "Inserisci un numero non negativo"
 
@@ -44458,6 +44389,9 @@ msgstr "Superato il limite delle dimensioni dell'anteprima, le modifiche sono st
 
 msgid "Preview suppressed by a .gitattributes entry or the file's encoding is unsupported."
 msgstr "Anteprima soppressa da una voce .gitattributes oppure la codifica del file non è supportata."
+
+msgid "Preview the new issues experience, with real time updates and refreshed design."
+msgstr "Scopri in anteprima la nuova esperienza con aggiornamenti in tempo reale e design rinnovato."
 
 msgid "Previous commit"
 msgstr "Commit precedente"
@@ -48065,9 +47999,6 @@ msgstr "I limiti di frequenza possono aiutare a ridurre il volume delle richiest
 msgid "Rate the review"
 msgstr "Valuta la revisione"
 
-msgid "Rate this response %{separator} %{codeStart}%{botUser}%{codeEnd} in reply for more questions"
-msgstr ""
-
 msgid "Raw blob request rate limit per minute"
 msgstr "Limite di frequenza delle richieste blob non elaborate al minuto"
 
@@ -48282,9 +48213,6 @@ msgstr "invia email agli utenti"
 
 msgid "RegistrationFeatures|use this feature"
 msgstr "utilizza questa funzionalità"
-
-msgid "Registration|There are no seats left on your GitLab instance. Please contact your GitLab administrator."
-msgstr ""
 
 msgid "Registries enqueued to be resynced"
 msgstr "Registri in coda per essere risincronizzati"
@@ -52634,24 +52562,6 @@ msgstr "ad esempio: glpat-1234567890"
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr "ad esempio: spec/**/*.rb"
 
-msgid "SecurityInventory|CS"
-msgstr ""
-
-msgid "SecurityInventory|DAST"
-msgstr ""
-
-msgid "SecurityInventory|DS"
-msgstr ""
-
-msgid "SecurityInventory|IaC"
-msgstr ""
-
-msgid "SecurityInventory|SAST"
-msgstr ""
-
-msgid "SecurityInventory|SD"
-msgstr ""
-
 msgid "SecurityInventory|Security inventory"
 msgstr "Inventario di sicurezza"
 
@@ -52982,9 +52892,6 @@ msgstr "Modifica progetto dei criteri"
 
 msgid "SecurityOrchestration|Edit scan execution policy"
 msgstr "Modifica il criterio di esecuzione dell'analisi"
-
-msgid "SecurityOrchestration|Edit vulnerability management policy"
-msgstr ""
 
 msgid "SecurityOrchestration|Empty policy name"
 msgstr "Nome criterio vuoto"
@@ -53363,8 +53270,8 @@ msgstr "L'analisi sceglierà automaticamente un runner da eseguire perché non e
 msgid "SecurityOrchestration|Schedule a new"
 msgstr "Programma nuova"
 
-msgid "SecurityOrchestration|Schedule to run for %{branchSelector}"
-msgstr ""
+msgid "SecurityOrchestration|Schedule a pipeline on a %{cadenceSelector} cadence for branches"
+msgstr "Programma una pipeline su una cadenza %{cadenceSelector} per i rami"
 
 msgid "SecurityOrchestration|Scope"
 msgstr "Ambito"
@@ -53722,9 +53629,6 @@ msgstr "sono falsi positivi"
 
 msgid "SecurityOrchestration|are not false positives"
 msgstr "non sono falsi positivi"
-
-msgid "SecurityOrchestration|at the following times: %{cadenceSelector}, start at %{start}, run for: %{duration}, and timezone is %{timezoneSelector}"
-msgstr ""
 
 msgid "SecurityOrchestration|branch"
 msgstr "ramo"
@@ -54424,9 +54328,6 @@ msgstr "Seleziona un repository contenente modelli per i file comuni."
 msgid "Select a role"
 msgstr "Seleziona un ruolo"
 
-msgid "Select a target type"
-msgstr ""
-
 msgid "Select a template repository"
 msgstr "Seleziona un repository di modelli"
 
@@ -54721,9 +54622,6 @@ msgstr "Account di servizio generato correttamente"
 msgid "Service account token expiration"
 msgstr "Scadenza del token dell'account di servizio"
 
-msgid "Service account was successfully updated."
-msgstr ""
-
 msgid "Service accounts"
 msgstr "Account di servizio"
 
@@ -54765,9 +54663,6 @@ msgstr "L'utente non dispone dell'autorizzazione per creare un account di serviz
 
 msgid "ServiceAccount|User does not have permission to delete a service account."
 msgstr "L'utente non dispone dell'autorizzazione per eliminare un account di servizio."
-
-msgid "ServiceAccount|You are not authorized to update service accounts in this namespace."
-msgstr ""
 
 msgid "ServiceDesk|%{customEmail} with SMTP host %{smtpAddress} is %{badgeStart}verified%{badgeEnd}"
 msgstr "%{customEmail} con host SMTP %{smtpAddress} è %{badgeStart}verificato%{badgeEnd}"
@@ -55468,6 +55363,9 @@ msgstr "Mostra stato corrente dell'indicizzazione"
 msgid "Show details"
 msgstr "Mostra dettagli"
 
+msgid "Show empty"
+msgstr "Mostra vuoti"
+
 msgid "Show file browser"
 msgstr "Mostra il browser di file"
 
@@ -56015,14 +55913,8 @@ msgstr "Nome del file (ad esempio: test.rb)"
 msgid "Snippets|Files"
 msgstr "File"
 
-msgid "Snippets|New snippet"
-msgstr ""
-
 msgid "Snippets|Snippet actions"
 msgstr "Azioni dello snippet"
-
-msgid "Snippets|Snippets"
-msgstr ""
 
 msgid "Snippets|Snippets are limited to %{total} files."
 msgstr "Gli snippet sono limitati a %{total} file."
@@ -58063,9 +57955,6 @@ msgstr "Ramo di destinazione"
 msgid "Target Path"
 msgstr "Percorso di destinazione"
 
-msgid "Target Type"
-msgstr ""
-
 msgid "Target branch"
 msgstr ""
 
@@ -58084,17 +57973,8 @@ msgstr "Il progetto di destinazione non può essere uguale a quello di origine"
 msgid "Target roles"
 msgstr "Ruoli di destinazione"
 
-msgid "Target type"
-msgstr ""
-
 msgid "Target-Branch"
 msgstr "Ramo di destinazione"
-
-msgid "Targeted Messages"
-msgstr ""
-
-msgid "Targeted message was successfully created."
-msgstr ""
 
 msgid "Task"
 msgstr "Attività"
@@ -58649,9 +58529,6 @@ msgstr "Il token di autenticazione."
 msgid "The base URL to the Harbor instance linked to the GitLab project. For example, `https://demo.goharbor.io`."
 msgstr "L'URL di base dell'istanza Harbor collegata al progetto GitLab. Ad esempio, \"https://demo.goharbor.io\"."
 
-msgid "The blob is too large to render"
-msgstr ""
-
 msgid "The branch for this project has no active pipeline configuration."
 msgstr "Il ramo per questo progetto non ha alcuna configurazione di pipeline attiva."
 
@@ -58822,9 +58699,6 @@ msgstr "I seguenti elementi NON verranno esportati:"
 
 msgid "The following items will be exported:"
 msgstr "I seguenti elementi verranno esportati:"
-
-msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
-msgstr ""
 
 msgid "The following personal access token was revoked by an administrator, %{username}."
 msgstr "Il seguente token di accesso personale è stato revocato da un amministratore, %{username}."
@@ -59201,12 +59075,6 @@ msgstr "L'utente che stai tentando di approvare non è in attesa di approvazione
 
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
 msgstr "L'utente che stai tentando di disattivare è stato attivo negli ultimi %{minimum_inactive_days} giorni e non può essere disattivato"
-
-msgid "The value must contain only numbers."
-msgstr ""
-
-msgid "The value must match the defined regular expression."
-msgstr ""
 
 msgid "The value of the provided variable exceeds the %{count} character limit"
 msgstr "Il valore della variabile fornita supera il limite di %{count} caratteri"
@@ -59952,20 +59820,26 @@ msgstr "Questo è un indirizzo email privato %{helpIcon} generato solo per te. C
 msgid "This is a security log of authentication events involving your account."
 msgstr "Questo è un log di sicurezza degli eventi di autenticazione relativi al tuo account."
 
+msgid "This is a username."
+msgstr "Questo è un nome utente."
+
+msgid "This is an ID."
+msgstr "Questo è un ID."
+
 msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr "Questo è un progetto archiviato. Il repository e le altre risorse del progetto sono di sola lettura."
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr "Questa è una funzionalità sperimentale sviluppata da GitLab Incubation Engineering."
 
-msgid "This is mandatory and must be defined."
-msgstr ""
-
 msgid "This is really just a warning"
 msgstr "Questo è solo un avviso"
 
 msgid "This is some information. %{linkStart}Learn more%{linkEnd}."
 msgstr "Ecco alcune informazioni. %{linkStart}Scopri di più%{linkEnd}."
+
+msgid "This is something else."
+msgstr "Questo è altro."
 
 msgid "This is the highest peak of users on your installation since the license started."
 msgstr "Questo è il numero massimo di utenti da quanto hai attivato la licenza."
@@ -61322,9 +61196,6 @@ msgstr "Al completamento, le attività da svolgere vengono visualizzate qui."
 
 msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr "Quando vengono posticipate le attività da svolgere, vengono visualizzate qui."
-
-msgid "Todos|Wiki page"
-msgstr ""
 
 msgid "Todos|Work item"
 msgstr "Elemento di lavoro"
@@ -62800,9 +62671,6 @@ msgstr "Carica nuovo file"
 msgid "Upload a certificate for your domain with all intermediates"
 msgstr "Carica un certificato per il tuo dominio con tutti gli intermedi"
 
-msgid "Upload a csv file for targeted namespaces"
-msgstr ""
-
 msgid "Upload a private key for your certificate"
 msgstr "Carica una chiave privata per il tuo certificato"
 
@@ -63436,9 +63304,6 @@ msgstr[1] "Utenti in abbonamento"
 
 msgid "User is blocked"
 msgstr "L'utente è bloccato"
-
-msgid "User is not a service account"
-msgstr ""
 
 msgid "User is not allowed to resolve thread"
 msgstr "L'utente non è autorizzato a risolvere il thread"
@@ -65254,9 +65119,6 @@ msgstr "Visualizzza percorsi delle dipendenze"
 msgid "Vulnerability|View training"
 msgstr "Visualizza formazione"
 
-msgid "Vulnerability|Vulnerability identifiers"
-msgstr ""
-
 msgid "Vulnerability|Vulnerable class:"
 msgstr "Classe vulnerabile:"
 
@@ -65809,9 +65671,6 @@ msgstr "Ti diamo il benvenuto alla nuova home page delle richieste di merge. Que
 msgid "Welcome, %{name}!"
 msgstr "Ti diamo il benvenuto, %{name}!"
 
-msgid "We’ve introduced improvements to issues and epics, such as the ability to view full details from lists and boards, new features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr "Abbiamo introdotto alcuni miglioramenti alla pagina dell'epic, come aggiornamenti in tempo reale, funzionalità aggiuntive e una grafica aggiornata. Hai domande o idee in merito alle modifiche?"
 
@@ -66248,9 +66107,6 @@ msgstr "Limite Work in Progress"
 msgid "Work in progress limit: %{wipLimit}"
 msgstr "Limite Work in Progress: %{wipLimit}"
 
-msgid "Work item %{work_item_reference} has already been added to parent %{parent_reference}."
-msgstr ""
-
 msgid "Work item not supported"
 msgstr "Elemento di lavoro non supportato"
 
@@ -66427,20 +66283,8 @@ msgstr "Vuoi chiudere questo %{workItemType} bloccato?"
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr "Vuoi eliminare %{workItemType}? Questa operazione è irreversibile."
 
-msgid "WorkItem|Assignee"
-msgstr ""
-
 msgid "WorkItem|Assignees"
 msgstr "Assegnatari"
-
-msgid "WorkItem|At risk"
-msgstr ""
-
-msgid "WorkItem|Author"
-msgstr ""
-
-msgid "WorkItem|Back"
-msgstr ""
 
 msgid "WorkItem|Blocked by"
 msgstr "Bloccato da"
@@ -66453,9 +66297,6 @@ msgstr "Blu"
 
 msgid "WorkItem|Cancel"
 msgstr "Annulla"
-
-msgid "WorkItem|Change appearance for all issues, epics, and tasks"
-msgstr ""
 
 msgid "WorkItem|Change type"
 msgstr "Modifica tipo"
@@ -66628,20 +66469,8 @@ msgstr "Fisso"
 msgid "WorkItem|Forest green"
 msgstr "Verde foresta"
 
-msgid "WorkItem|Group by"
-msgstr ""
-
-msgid "WorkItem|Health Status"
-msgstr ""
-
 msgid "WorkItem|Health status"
 msgstr "Stato di integrità"
-
-msgid "WorkItem|Hide empty"
-msgstr ""
-
-msgid "WorkItem|Hide sidebar"
-msgstr ""
 
 msgid "WorkItem|History only"
 msgstr "Solo cronologia"
@@ -66669,9 +66498,6 @@ msgstr "Risultato chiave"
 
 msgid "WorkItem|Key result"
 msgstr "Risultato chiave"
-
-msgid "WorkItem|Label"
-msgstr ""
 
 msgid "WorkItem|Labels"
 msgstr "Etichette"
@@ -66727,9 +66553,6 @@ msgstr "Selezione multipla"
 msgid "WorkItem|Must be a valid hex code"
 msgstr "Deve essere un codice esadecimale valido"
 
-msgid "WorkItem|Needs attention"
-msgstr ""
-
 msgid "WorkItem|New"
 msgstr "Nuovo"
 
@@ -66762,9 +66585,6 @@ msgstr "Al momento non sono assegnati elementi secondari. Usa gli elementi secon
 
 msgid "WorkItem|No child items are currently open."
 msgstr "Al momento, nessun elemento secondario è aperto."
-
-msgid "WorkItem|No items"
-msgstr ""
 
 msgid "WorkItem|No iteration"
 msgstr "Nessuna iterazione"
@@ -66801,9 +66621,6 @@ msgstr "Numero"
 
 msgid "WorkItem|Objective"
 msgstr "Obiettivo"
-
-msgid "WorkItem|On track"
-msgstr ""
 
 msgid "WorkItem|One or more items cannot be shown. If you're using SAML authentication, this could mean your session has expired."
 msgstr "Uno o più elementi non possono essere mostrati. Se stai utilizzando l'autenticazione SAML, una simile condizione potrebbe significare che la tua sessione è scaduta."
@@ -66895,14 +66712,8 @@ msgstr "Mostra tutti i predecessori"
 msgid "WorkItem|Show closed items"
 msgstr "Mostra elementi chiusi"
 
-msgid "WorkItem|Show empty"
-msgstr ""
-
 msgid "WorkItem|Show labels"
 msgstr "Mostra etichette"
-
-msgid "WorkItem|Show sidebar"
-msgstr ""
 
 msgid "WorkItem|Similar items"
 msgstr "Elementi simili"
@@ -66915,9 +66726,6 @@ msgstr "Alcuni campi non sono presenti in %{workItemType}. Se cambi tipo ora, qu
 
 msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
 msgstr "Alcuni campi non possono essere caricati. Aggiorna la pagina per riprovare."
-
-msgid "WorkItem|Some values are not present in %{groupName} and will be removed."
-msgstr ""
 
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."
 msgstr "Qualcun altro ha modificato la descrizione nello stesso momento in cui lo hai fatto tu. Se salvi, sovrascriverai le modifiche apportate da quella persona. Conferma di voler salvare le tue modifiche."
@@ -67069,9 +66877,6 @@ msgstr "Elemento \"Da fare\""
 msgid "WorkItem|Toggle details"
 msgstr "Attiva/Disattiva dettagli"
 
-msgid "WorkItem|Truncate descriptions"
-msgstr ""
-
 msgid "WorkItem|Turn off confidentiality"
 msgstr "Disattiva riservatezza"
 
@@ -67204,8 +67009,8 @@ msgstr "Conclusione eseguita di %{workspaceName}."
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
 msgstr "Un devfile definisce l'ambiente di sviluppo per un progetto GitLab. Uno spazio di lavoro deve avere un devfile valido nel riferimento Git usato."
 
-msgid "Workspaces|A devfile is a file that defines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
-msgstr ""
+msgid "Workspaces|A devfile is a file that detines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
+msgstr "Un devfile è un file che definisce un ambiente di sviluppo specificando gli strumenti, i linguaggi, i tempi di esecuzione e altri componenti necessari per un progetto GitLab."
 
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
 msgstr "Uno spazio di lavoro è un ambiente sandbox virtuale per il tuo codice in GitLab."
@@ -71030,6 +70835,9 @@ msgstr "stati terraform"
 
 msgid "test case"
 msgstr "scenario di test"
+
+msgid "testing a boolean"
+msgstr "test di un valore booleano"
 
 msgid "the correct format."
 msgstr "il formato corretto."

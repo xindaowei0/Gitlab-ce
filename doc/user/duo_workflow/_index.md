@@ -10,7 +10,7 @@ title: GitLab Duo Workflow
 - Tier: Ultimate
 - Offering: GitLab.com
 - Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM: Anthropic [Claude 3.7 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-7-sonnet)
 
 {{< /details >}}
 
@@ -47,9 +47,6 @@ Workflow:
 - Understands the context of your project structure, codebase, and history.
   You can also add your own context, such as relevant GitLab issues or merge requests.
 
-For a click-through demo, see [GitLab Duo Workflow](https://gitlab.navattic.com/duo-workflow).
-<!-- Demo published on 2025-03-18 -->
-
 ## Prerequisites
 
 Before you can use Workflow, you must:
@@ -79,8 +76,8 @@ To use Workflow in VS Code:
    - On macOS: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
    - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>P</kbd>.
 1. Type `GitLab Duo Workflow` and select **GitLab: Show Duo Workflow**.
-1. In the text box, specify a code task in detail.
-   - For assistance writing your prompt, see [use case examples](use_cases.md) and [best practices](best_practices.md).
+1. To create a workflow, select **New workflow**.
+1. For **Task description**, specify a junior-level code task in detail.
    - Workflow is aware of all files available to Git in the project branch.
    - You can also give Workflow [additional context](#the-context-workflow-is-aware-of).
    - Workflow cannot access external sources or the web.

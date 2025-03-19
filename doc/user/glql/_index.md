@@ -8,8 +8,8 @@ title: GitLab Query Language (GLQL)
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+- Offering: GitLab.com, GitLab Self-Managed
+- Status: Experiment
 
 {{< /details >}}
 
@@ -17,8 +17,7 @@ title: GitLab Query Language (GLQL)
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
 - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
-- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
+- `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
 
 {{< /history >}}
 
@@ -30,7 +29,8 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-GitLab Query Language (GLQL) is an attempt to create a single query language for all of GitLab.
+GitLab Query Language (GLQL) is an [experimental](../../policy/development_stages_support.md) attempt
+to create a single query language for all of GitLab.
 Use it to filter and embed content from anywhere in the platform, using familiar syntax.
 
 Embed queries in Markdown code blocks.
@@ -41,7 +41,7 @@ To test GLQL views:
 - On GitLab Self-Managed, ask your administrator to enable the `glql_integration` feature flag on your instance.
 - On GitLab.com, contact your account representative.
 
-Share your feedback in the [GLQL beta feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509791).
+Share your feedback in [epic 14939](https://gitlab.com/groups/gitlab-org/-/epics/14939).
 
 ## Query syntax
 
