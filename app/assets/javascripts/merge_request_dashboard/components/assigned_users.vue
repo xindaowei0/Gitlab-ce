@@ -142,7 +142,7 @@ export default {
 }
 
 .mr-users-list .gl-avatar {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--gl-background-color-subtle);
   outline-offset: 0;
 }
 </style>
