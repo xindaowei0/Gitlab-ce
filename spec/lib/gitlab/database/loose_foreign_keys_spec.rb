@@ -41,6 +41,21 @@ RSpec.describe Gitlab::Database::LooseForeignKeys do
       end
     end
 
+    context 'ensure no ci partitions are included' do
+      let(:partition_tables, %w[ci_pipelines ci_builds])
+      let(:error, "'%{table}' is a partitioned table, include the parent partitioned table instead.")
+
+      it 'does not include ci partition tables as source tables' do
+        config = YAML.load_file(described_class.loose_foreign_keys_yaml_path)
+        config.each_value do |sources|
+          sources.each do |source|
+            source_table = source["table"]
+            expect(partition_tables).not_to include(source_table), format(error, table: source_table)
+          end
+        end
+      end
+    end
+
     context 'ensure no duplicates are found' do
       it 'does not have duplicate tables defined' do
         # since we use hash to detect duplicate hash keys we need to parse YAML document
