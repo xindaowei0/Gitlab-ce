@@ -1323,7 +1323,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ### `Query.selfManagedAddOnEligibleUsers`
 
-Users within the self-managed instance who are eligible for add-ons.
+Users within the GitLab Self-Managed instance who are eligible for add-ons.
 
 {{< details >}}
 **Introduced** in GitLab 16.7.
@@ -1348,7 +1348,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ### `Query.selfManagedUsersQueuedForRolePromotion`
 
-Fields related to users within a self-managed instance that are pending role promotion approval.
+Fields related to users within a GitLab Self-Managed instance that are pending role promotion approval.
 
 {{< details >}}
 **Introduced** in GitLab 17.1.
