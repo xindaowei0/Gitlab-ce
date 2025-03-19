@@ -14,7 +14,7 @@ module Gitlab
           end
 
           def action_title
-            'Run again'
+            _('Run again')
           end
 
           def action_button_title
