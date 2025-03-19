@@ -765,6 +765,18 @@ Possible response status codes:
 
 ## Cancel a job
 
+{{< history >}}
+
+- Support for force flag [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467107) in GitLab 17.10 [with a flag](../administration/feature_flags.md) named `force_cancel_build`. Disabled by default. This feature is an [experiment](../policy/development_stages_support.md).
+
+{{< /history >}}
+
+{{< alert type="flag">}}
+
+The force attribute behavior is controlled by a feature flag.
+
+{{< /alert >}}
+
 Cancel a single job of a project.
 
 ```plaintext
@@ -775,7 +787,7 @@ POST /projects/:id/jobs/:job_id/cancel
 |-----------|----------------|----------|-------------|
 | `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `job_id`  | integer        | Yes      | ID of a job. |
-| `force`   | boolean        | No       | [Forces cancellation](../ci/jobs/job_logs.md#force-cancel-a-job) of a job in `canceling` state when set to `true`. |
+| `force`   | boolean        | No       | [Forces cancellation](../ci/jobs/job_logs.md#force-cancel-a-job) of a job in `canceling` state when set to `true`. **Status**: Experiment. Available only when the flag `force_cancel_build` is enabled. |
 
 ```shell
 curl --request POST \

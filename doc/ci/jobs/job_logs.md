@@ -208,11 +208,17 @@ To cancel a job from the job log:
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467107) in GitLab 17.10.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467107) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `force_cancel_build`. Disabled by default. This feature is an [experiment](../../policy/development_stages_support.md).
 
 {{< /history >}}
 
-If a job is stuck in the `canceling` state due to runner issues (for example, due to a runner hardware failure), you can force cancel it to complete its pipeline.
+{{< alert type="flag">}}
+
+The force flag behavior is controlled by a feature flag.
+
+{{< /alert >}}
+
+If a job is stuck in the `canceling` state, you can force it to the `canceled` state.
 
 Prerequisites:
 
