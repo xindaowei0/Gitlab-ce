@@ -2,7 +2,7 @@
 
 module QA
   RSpec.describe 'Data Stores' do
-    describe 'Subgroup transfer', product_group: :organizations do
+    describe 'Subgroup transfer', product_group: :tenant_scale do
       let(:source_group) { create(:group, path: "source-group-for-transfer_#{SecureRandom.hex(8)}") }
 
       let!(:target_group) { create(:group, path: "target-group-for-transfer_#{SecureRandom.hex(8)}") }
@@ -16,7 +16,7 @@ module QA
         sub_group_for_transfer.visit!
       end
 
-      it 'transfers a subgroup to another group',
+      it 'transfers a subgroup to another group', :blocking,
         quarantine: {
           issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/471699',
           type: :investigating

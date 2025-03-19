@@ -5,9 +5,9 @@ import { visitUrlWithAlerts, joinPaths } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
 import OrganizationUrlField from '~/organizations/shared/components/organization_url_field.vue';
 import { FORM_FIELD_PATH, FORM_FIELD_PATH_VALIDATORS } from '~/organizations/shared/constants';
-import FormErrorsAlert from '~/organizations/shared/components/errors_alert.vue';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ORGANIZATION } from '~/graphql_shared/constants';
+import FormErrorsAlert from '~/vue_shared/components/form/errors_alert.vue';
 import organizationUpdateMutation from '../graphql/mutations/organization_update.mutation.graphql';
 
 export default {
@@ -95,7 +95,11 @@ export default {
 <template>
   <div>
     <form-errors-alert v-model="errors" />
-    <gl-card class="gl-mt-0">
+    <gl-card
+      class="gl-mt-0"
+      header-class="gl-px-5 gl-py-4 gl-border-b-1 gl-border-b-solid gl-border-gray-100"
+      body-class="gl-px-5 gl-py-4"
+    >
       <template #header>
         <div class="gl-flex gl-grow">
           <h4 class="gl-m-0 gl-text-base gl-leading-24">{{ $options.i18n.cardHeaderTitle }}</h4>

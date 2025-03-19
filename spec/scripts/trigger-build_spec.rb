@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 # rubocop:disable RSpec/VerifiedDoubles
 
 require 'fast_spec_helper'
@@ -22,8 +21,7 @@ RSpec.describe Trigger, feature_category: :tooling do
       'GITLAB_USER_NAME' => 'gitlab_user_name',
       'GITLAB_USER_LOGIN' => 'gitlab_user_login',
       'QA_IMAGE' => 'qa_image',
-      'DOCS_PROJECT_API_TOKEN' => nil,
-      'CNG_SKIP_REDUNDANT_JOBS' => "false"
+      'DOCS_PROJECT_API_TOKEN' => nil
     }
   end
 
@@ -460,30 +458,11 @@ RSpec.describe Trigger, feature_category: :tooling do
           end
         end
       end
-
-      describe "#extra_variables" do
-        before do
-          stub_env('CI_PROJECT_PATH_SLUG', 'project-path')
-          stub_env('ARCH_LIST', 'amd64,arm64')
-        end
-
-        it 'includes extra variables' do
-          expect(subject.variables).to include({
-            "FULL_RUBY_VERSION" => RUBY_VERSION,
-            "SKIP_JOB_REGEX" => "/final-images-listing/",
-            "DEBIAN_IMAGE" => "debian:bookworm-slim",
-            "ALPINE_IMAGE" => "alpine:3.20",
-            "CONTAINER_VERSION_SUFFIX" => "project-path",
-            "CACHE_BUSTER" => "false",
-            "ARCH_LIST" => 'amd64,arm64'
-          })
-        end
-      end
     end
   end
 
   describe Trigger::Docs do
-    let(:downstream_project_path) { 'gitlab-org/technical-writing/docs-gitlab-com' }
+    let(:downstream_project_path) { 'gitlab-org/gitlab-docs' }
 
     describe '#variables' do
       describe "BRANCH_CE" do
@@ -565,7 +544,7 @@ RSpec.describe Trigger, feature_category: :tooling do
 
         context 'when CI_MERGE_REQUEST_IID is set' do
           it 'sets REVIEW_SLUG' do
-            expect(subject.variables['REVIEW_SLUG']).to eq("ce-#{env['CI_MERGE_REQUEST_IID']}")
+            expect(subject.variables['REVIEW_SLUG']).to eq("-ce-#{env['CI_MERGE_REQUEST_IID']}")
           end
         end
 
@@ -575,7 +554,7 @@ RSpec.describe Trigger, feature_category: :tooling do
           end
 
           it 'sets REVIEW_SLUG' do
-            expect(subject.variables['REVIEW_SLUG']).to eq("ce-#{env['CI_COMMIT_REF_SLUG']}")
+            expect(subject.variables['REVIEW_SLUG']).to eq("-ce-#{env['CI_COMMIT_REF_SLUG']}")
           end
         end
       end
@@ -583,14 +562,14 @@ RSpec.describe Trigger, feature_category: :tooling do
 
     describe '.access_token' do
       context 'when DOCS_PROJECT_API_TOKEN is set' do
-        let(:docs_hugo_project_api_token) { 'docs_hugo_project_api_token' }
+        let(:docs_project_api_token) { 'docs_project_api_token' }
 
         before do
-          stub_env('DOCS_PROJECT_API_TOKEN', docs_hugo_project_api_token)
+          stub_env('DOCS_PROJECT_API_TOKEN', docs_project_api_token)
         end
 
         it 'returns the docs-specific access token' do
-          expect(subject.access_token).to eq(docs_hugo_project_api_token)
+          expect(described_class.access_token).to eq(docs_project_api_token)
         end
       end
 
@@ -600,13 +579,13 @@ RSpec.describe Trigger, feature_category: :tooling do
         end
 
         it 'returns the default access token' do
-          expect(subject.access_token).to eq(Trigger::Base.new.access_token)
+          expect(described_class.access_token).to eq(Trigger::Base.access_token)
         end
       end
     end
 
     describe '#invoke!' do
-      let(:trigger_token) { 'docs_hugo_trigger_token' }
+      let(:trigger_token) { 'docs_trigger_token' }
       let(:ref) { 'main' }
 
       let(:env) do
@@ -682,19 +661,6 @@ RSpec.describe Trigger, feature_category: :tooling do
 
           subject.cleanup!
         end
-      end
-    end
-
-    describe '#app_url' do
-      let(:review_slug) { 'ce-123' }
-
-      before do
-        allow(subject).to receive(:review_slug).and_return(review_slug)
-      end
-
-      it 'returns the correct app URL' do
-        expected_url = "https://docs.gitlab.com/upstream-review-mr-#{review_slug}/"
-        expect(subject.send(:app_url)).to eq(expected_url)
       end
     end
   end

@@ -2,12 +2,15 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   it_behaves_like 'default allowlist'
 
   describe 'custom allowlist' do
+    it_behaves_like 'XSS prevention'
+    it_behaves_like 'sanitize link'
+
     it 'customizes the allowlist only once' do
       instance = described_class.new('Foo')
       control_count = instance.allowlist[:transformers].size
@@ -38,19 +41,6 @@ RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown d
     it 'sanitizes `class` attribute from non-highlight spans' do
       act = %q(<span class="k">def</span>)
       expect(filter(act).to_html).to eq %q(<span>def</span>)
-    end
-
-    it 'allows `data-table-*` attributes on `table` elements' do
-      html = <<-HTML
-        <table data-table-fields="foo" data-table-filter="true" data-table-markdown="true">
-        </table>
-      HTML
-
-      doc = filter(html)
-
-      expect(doc.at_css('table')['data-table-fields']).to eq 'foo'
-      expect(doc.at_css('table')['data-table-filter']).to eq 'true'
-      expect(doc.at_css('table')['data-table-markdown']).to eq 'true'
     end
 
     it 'allows `text-align` property in `style` attribute on table elements' do
@@ -233,8 +223,6 @@ RSpec.describe Banzai::Filter::SanitizationFilter, feature_category: :markdown d
       end
     end
   end
-
-  it_behaves_like 'does not use pipeline timing check'
 
   it_behaves_like 'a filter timeout' do
     let(:text) { 'text' }

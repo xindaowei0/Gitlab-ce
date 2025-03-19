@@ -4,8 +4,8 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_memory_store_caching, feature_category: :importers do
   let(:group) { create(:group, maintainers: importer_user) }
-  let(:members_mapper) { double('members_mapper').as_null_object }
   let(:project) { create(:project, :repository, group: group) }
+  let(:members_mapper) { double('members_mapper').as_null_object }
   let(:admin) { create(:admin) }
   let(:importer_user) { admin }
   let(:excluded_keys) { [] }
@@ -20,8 +20,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       user: importer_user,
       importable: project,
       import_source: ::Import::SOURCE_PROJECT_EXPORT_IMPORT,
-      excluded_keys: excluded_keys,
-      rewrite_mentions: true
+      excluded_keys: excluded_keys
     )
   end
 
@@ -30,7 +29,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     stub_const('FooModel', Class.new)
     FooModel.class_eval do
       include ActiveModel::Model
-      include ActiveModel::AttributeMethods
 
       def initialize(params = {})
         params.each { |key, value| send("#{key}=", value) }
@@ -149,7 +147,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
         'updated_at' => "2016-06-14T15:02:56.815Z",
         'state' => "opened",
         'merge_status' => "unchecked",
-        'description' => "I said to @sam the code should follow @bob's advice. @alice?",
+        'description' => "Description",
         'position' => 0,
         'source_branch_sha' => "ABCD",
         'target_branch_sha' => "DCBA",
@@ -173,12 +171,8 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       expect(created_object.target_project).to equal(project)
     end
 
-    it 'has auto merge set to false' do
+    it 'has MWPS set to false' do
       expect(created_object.merge_when_pipeline_succeeds).to eq(false)
-    end
-
-    it 'inserts backticks around username mentions' do
-      expect(created_object.description).to eq("I said to `@sam` the code should follow `@bob`'s advice. `@alice`?")
     end
   end
 
@@ -223,7 +217,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
         'created_at' => "2016-06-14T15:02:36.568Z",
         'updated_at' => "2016-06-14T15:02:56.815Z",
         'state' => "opened",
-        'description' => "I said to @sam the code should follow @bob's advice. @alice?",
+        'description' => "Description",
         "relative_position" => 25111 # just a random position
       }
     end
@@ -284,10 +278,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       it 'makes work_item_type take precedence over issue_type' do
         expect(created_object.work_item_type).to eq(incident_type)
       end
-    end
-
-    it 'inserts backticks around username mentions' do
-      expect(created_object.description).to eq("I said to `@sam` the code should follow `@bob`'s advice. `@alice`?")
     end
   end
 
@@ -387,19 +377,18 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
   # `project_id`, `described_class.USER_REFERENCES`, noteable_id, target_id, and some project IDs are already
   # re-assigned by described_class.
   context 'Potentially hazardous foreign keys' do
-    let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
     let(:relation_sym) { :hazardous_foo_model }
     let(:relation_hash) do
       {
-        'integration_id' => dummy_int,
-        'moved_to_id' => dummy_int,
-        'namespace_id' => dummy_int,
-        'ci_id' => dummy_int,
-        'random_project_id' => dummy_int,
-        'random_id' => dummy_int,
-        'milestone_id' => dummy_int,
-        'project_id' => dummy_int,
-        'user_id' => dummy_int
+        'integration_id' => 99,
+        'moved_to_id' => 99,
+        'namespace_id' => 99,
+        'ci_id' => 99,
+        'random_project_id' => 99,
+        'random_id' => 99,
+        'milestone_id' => 99,
+        'project_id' => 99,
+        'user_id' => 99
       }
     end
 
@@ -413,20 +402,19 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     end
 
     it 'does not preserve any foreign key IDs' do
-      expect(created_object.values).to match_array([created_object.project_id])
+      expect(created_object.values).not_to include(99)
     end
   end
 
   context 'overrided model with pluralized name' do
-    let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
     let(:relation_sym) { :metrics }
 
     let(:relation_hash) do
       {
-        'id' => dummy_int,
-        'merge_request_id' => dummy_int,
+        'id' => 99,
+        'merge_request_id' => 99,
         'merged_at' => Time.now,
-        'merged_by_id' => dummy_int,
+        'merged_by_id' => 99,
         'latest_closed_at' => nil,
         'latest_closed_by_id' => nil
       }
@@ -438,10 +426,9 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
   end
 
   context 'Project references' do
-    let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
     let(:relation_sym) { :project_foo_model }
     let(:relation_hash) do
-      Gitlab::ImportExport::Project::RelationFactory::PROJECT_REFERENCES.map { |ref| { ref => dummy_int } }.inject(:merge)
+      Gitlab::ImportExport::Project::RelationFactory::PROJECT_REFERENCES.map { |ref| { ref => 99 } }.inject(:merge)
     end
 
     before do
@@ -454,7 +441,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     end
 
     it 'does not preserve any project foreign key IDs' do
-      expect(created_object.values).not_to include(dummy_int)
+      expect(created_object.values).not_to include(99)
     end
   end
 
@@ -507,42 +494,9 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     it 'has preloaded project' do
       expect(created_object.project).to equal(project)
     end
-
-    it 'builds an event' do
-      expect(created_object).to be_an(Event)
-    end
-
-    context 'when user ID maps to no user' do
-      let(:members_mapper) { double('members_mapper', map: {}) }
-
-      it 'does not build an event' do
-        expect(created_object).to be_nil
-      end
-    end
   end
 
-  describe 'approval object' do
-    let(:relation_sym) { :approvals }
-    let(:relation_hash) do
-      {
-        'user_id' => admin.id
-      }
-    end
-
-    it 'builds an approvals' do
-      expect(created_object).to be_an(Approval)
-    end
-
-    context 'when user ID maps to no user' do
-      let(:members_mapper) { double('members_mapper', map: {}) }
-
-      it 'does not build an approval' do
-        expect(created_object).to be_nil
-      end
-    end
-  end
-
-  describe 'protected refs access levels' do
+  describe 'protected branch access levels' do
     shared_examples 'access levels' do
       let(:relation_hash) { { 'access_level' => access_level, 'created_at' => '2022-03-29T09:53:13.457Z', 'updated_at' => '2022-03-29T09:54:13.457Z' } }
 
@@ -599,26 +553,16 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       end
     end
 
-    describe 'protected branch access levels' do
-      context 'merge access level' do
-        let(:relation_sym) { :'ProtectedBranch::MergeAccessLevel' }
+    describe 'merge access level' do
+      let(:relation_sym) { :'ProtectedBranch::MergeAccessLevel' }
 
-        include_examples 'access levels'
-      end
-
-      context 'push access level' do
-        let(:relation_sym) { :'ProtectedBranch::PushAccessLevel' }
-
-        include_examples 'access levels'
-      end
+      include_examples 'access levels'
     end
 
-    describe 'protected tag access levels' do
-      context 'create access level' do
-        let(:relation_sym) { :'ProtectedTag::CreateAccessLevel' }
+    describe 'push access level' do
+      let(:relation_sym) { :'ProtectedBranch::PushAccessLevel' }
 
-        include_examples 'access levels'
-      end
+      include_examples 'access levels'
     end
   end
 

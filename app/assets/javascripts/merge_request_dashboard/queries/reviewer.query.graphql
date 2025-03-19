@@ -6,24 +6,20 @@ query reviewRequests(
   $reviewState: MergeRequestReviewState
   $reviewStates: [MergeRequestReviewState!]
   $mergedAfter: Time
-  $not: MergeRequestsResolverNegatedParams
   $perPage: Int!
   $afterCursor: String
-  $sort: MergeRequestSort = UPDATED_DESC
-  $includeMergeabilityChecks: Boolean = false
 ) {
   currentUser {
     id
-    mergeRequests: reviewRequestedMergeRequests(
+    reviewRequestedMergeRequests(
       state: $state
       reviewState: $reviewState
       reviewStates: $reviewStates
       mergedAfter: $mergedAfter
-      not: $not
       first: $perPage
       after: $afterCursor
-      sort: $sort
     ) {
+      count
       pageInfo {
         ...PageInfo
       }

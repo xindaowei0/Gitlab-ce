@@ -21,30 +21,17 @@ module Gitlab
           user_id = user_finder.user_id_for(collaborator)
           return if user_id.nil?
 
+          membership = existing_user_membership(user_id)
           access_level = map_access_level
+          return if membership && membership[:access_level] >= map_access_level
 
-          if user_finder.source_user_accepted?(collaborator)
-            membership = existing_user_membership(user_id)
-            return if membership && membership[:access_level] > map_access_level
-
-            create_membership!(user_id, access_level)
-          else
-            ::Import::PlaceholderMemberships::CreateService.new(
-              source_user: user_finder.source_user(collaborator),
-              access_level: access_level,
-              project: project
-            ).execute
-          end
+          create_membership!(user_id, access_level)
         end
 
         private
 
         def existing_user_membership(user_id)
-          members_finder.execute(include_relations: member_finder_relations).find_by_user_id(user_id)
-        end
-
-        def member_finder_relations
-          ::Import::ReassignPlaceholderUserRecordsService::PROJECT_FINDER_MEMBER_RELATIONS
+          members_finder.execute.find_by_user_id(user_id)
         end
 
         def map_access_level

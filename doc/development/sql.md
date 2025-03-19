@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: SQL Query Guidelines
 ---
+
+# SQL Query Guidelines
 
 This document describes various guidelines to follow when writing SQL queries,
 either using ActiveRecord/Arel or raw SQL queries.
@@ -224,30 +225,8 @@ Project.select(:id, :user_id).joins(:merge_requests)
 
 ## Plucking IDs
 
-Be very careful using ActiveRecord's `pluck` to load a set of values into memory only to
-use them as an argument for another query. In general, moving query logic out of PostgreSQL
-and into Ruby is detrimental because PostgreSQL has a query optimizer that performs better
-when it has relatively more context about the desired operation.
-
-If, for some reason, you need to `pluck` and use the results in a *single* query then,
-most likely, a materialized CTE will be a better choice:
-
-```sql
-WITH ids AS MATERIALIZED (
-  SELECT id FROM table...
-)
-SELECT * FROM projects
-WHERE id IN (SELECT id FROM ids);
-```
-
-which will make PostgreSQL pluck the values into an internal array.
-
-Some pluck-related mistakes that you should avoid:
-
-- Passing too many integers into a query. While not explicitly limited, PostgreSQL has a
-practical arity limit of a couple thousand IDs. We don't want to run up against this limit.
-- Generating gigantic query text that can cause problems for our logging infrastructure.
-- Accidentally scanning an entire table. For example, this executes an
+Never use ActiveRecord's `pluck` to pluck a set of values into memory only to
+use them as an argument for another query. For example, this executes an
 extra unnecessary database query and load a lot of unnecessary data into memory:
 
 ```ruby
@@ -262,10 +241,9 @@ Instead you can just use sub-queries which perform far better:
 MergeRequest.where(source_project_id: Project.all.select(:id))
 ```
 
-A few specific reasons you might choose `pluck`:
-
-- You actually need to operate on the values in Ruby itself. For example, writing them to a file.
-- The values get cached or memoized in order to be reused in **multiple related queries**.
+The _only_ time you should use `pluck` is when you actually need to operate on
+the values in Ruby itself (for example, writing them to a file). In almost all other cases
+you should ask yourself "Can I not just use a sub-query?".
 
 In line with our `CodeReuse/ActiveRecord` cop, you should only use forms like
 `pluck(:id)` or `pluck(:user_id)` within model code. In the former case, you can
@@ -273,9 +251,7 @@ use the `ApplicationRecord`-provided `.pluck_primary_key` helper method instead.
 In the latter, you should add a small helper method to the relevant model.
 
 If you have strong reasons to use `pluck`, it could make sense to limit the number
-of records plucked. `MAX_PLUCK` defaults to `1_000` in `ApplicationRecord`. In all cases,
-you should still consider using a subquery and make sure that using `pluck` is a reliably
-better option.
+of records plucked. `MAX_PLUCK` defaults to `1_000` in `ApplicationRecord`.
 
 ## Inherit from ApplicationRecord
 
@@ -435,37 +411,14 @@ scope2 = User.select(*columns).where(id: [10, 11, 12]) # uses SELECT users.*
 User.connection.execute(Gitlab::SQL::Union.new([scope1, scope2]).to_sql)
 ```
 
-## Ordering by Creation Date (`created_at`)
+## Ordering by Creation Date
 
-In short, you should prefer `ORDER BY id` over `ORDER BY created_at` unless you
-are sure it is going to cause problems for your feature.
-
-There is a common user facing desire to provide data that is sorted by
-`created_at`. It's common in paginated table views and paginated APIs to want
-to see the most recent first (or oldest first). This usually results in us
-wanting to add something like `ORDER BY created_at DESC LIMIT 20` to our
-queries. Adding this query would mean that we need to add an index on
-`created_at` (or composite index depending on the other filtering
-requirements). Adding indexes comes with
-[a cost](database/adding_database_indexes.md#maintenance-overhead).
-Furthermore, since `created_at` usually isn't a unique column then sorting
-and paginating over it would be unstable and we'd still need to add a
-[tie-breaker column to the sort](database/pagination_performance_guidelines.md#tie-breaker-column)
-(e.g. `ORDER BY created_at, id`) with an appropriate index for that.
-
-But, for the majority of features our users find that `ORDER BY id` is a good
-enough proxy for what they need. It's not technically always
-true that ordering by `id` is exactly the same as ordering by `created_at` but
-it is close enough and considering that `created_at` is almost never controlled
-directly by users (ie. it's an internal implementation detail), then there is
-rarely a case where the user actually cares about the difference between these
-2 columns.
-
-So there are at least 3 advantages to ordering by `id`:
-
-1. As a primary key, it is already indexed, which may be sufficient for simple queries that don't have other filtering or sorting parameters.
-1. If a composite index is required, indexes such as `btree (namespace_id, id)` are smaller than `btree (namespace_id, created_at, id)`.
-1. It is unique and thus stable for sorting and paginating.
+When ordering records based on the time they were created, you can order
+by the `id` column instead of ordering by `created_at`. Because IDs are always
+unique and incremented in the order that rows are created, doing so produces the
+exact same results. This also means there's no need to add an index on
+`created_at` to ensure consistent performance as `id` is already indexed by
+default.
 
 ## Use `WHERE EXISTS` instead of `WHERE IN`
 
@@ -617,11 +570,8 @@ Limit  (cost=817.27..818.12 rows=1 width=4)
               Index Cond: (id = group_ids.id)
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Due to their complexity, using CTEs should be the last resort. Use CTEs only when simpler query changes don't produce a favorable execution plan.
-
-{{< /alert >}}
 
 ## `.find_or_create_by` is not atomic
 
@@ -670,9 +620,7 @@ If your code is generally isolated (for example it's executed in a worker only) 
 
 Additionally, we have a RuboCop rule `Performance/ActiveRecordSubtransactionMethods` that prevents the usage of `.safe_find_or_create_by`. This rule can be disabled on a case by case basis via `# rubocop:disable Performance/ActiveRecordSubtransactionMethods`.
 
-### Alternatives to .find_or_create_by
-
-#### Alternative 1: `UPSERT`
+## Alternative 1: `UPSERT`
 
 The [`.upsert`](https://api.rubyonrails.org/v7.0.5/classes/ActiveRecord/Persistence/ClassMethods.html#method-i-upsert) method can be an alternative solution when the table is backed by a unique index.
 
@@ -722,7 +670,7 @@ To work around this, we have two options:
 - Remove the uniqueness validation from the `ActiveRecord` model.
 - Use the [`on` keyword](https://guides.rubyonrails.org/active_record_validations.html#on) and implement context-specific validation.
 
-#### Alternative 2: Check existence and rescue
+### Alternative 2: Check existence and rescue
 
 When the chance of concurrently creating the same record is very low, we can use a simpler approach:
 
@@ -888,8 +836,5 @@ PersonalAccessToken
   .update_all(revoked: true)
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Avoid updating large volumes of unbounded data. If there are no [application limits](application_limits.md) on the data, or you are unsure about the data volume, you should [update the data in batches](database/iterating_tables_in_batches.md).
-
-{{< /alert >}}

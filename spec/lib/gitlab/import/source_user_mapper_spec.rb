@@ -3,9 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_category: :importers do
-  let_it_be(:namespace) { create(:group) }
+  let_it_be(:namespace) { create(:namespace) }
   let_it_be(:import_type) { 'github' }
-  let_it_be(:source_hostname) { 'https://github.com' }
+  let_it_be(:source_hostname) { 'github.com' }
 
   let_it_be(:existing_import_source_user) do
     create(
@@ -24,7 +24,6 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
     let(:source_name) { 'Pry Contributor' }
     let(:source_username) { 'a_pry_contributor' }
     let(:source_user_identifier) { '123456' }
-    let(:cache) { false }
 
     subject(:find_or_create_source_user) do
       described_class.new(
@@ -34,8 +33,7 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
       ).find_or_create_source_user(
         source_name: source_name,
         source_username: source_username,
-        source_user_identifier: source_user_identifier,
-        cache: cache
+        source_user_identifier: source_user_identifier
       )
     end
 
@@ -62,9 +60,8 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
         new_placeholder_user = User.where(user_type: :placeholder).last
 
         expect(new_placeholder_user.name).to eq("Placeholder #{source_name}")
-        expect(new_placeholder_user.username).to match(/^aprycontributor_placeholder_[[:alnum:]]+$/)
-        expect(new_placeholder_user.email)
-          .to match(/^aprycontributor_placeholder_[[:alnum:]]+@noreply.#{Settings.gitlab.host}$/)
+        expect(new_placeholder_user.username).to match(/^aprycontributor_placeholder_user_\d+$/)
+        expect(new_placeholder_user.email).to match(/^aprycontributor_placeholder_user_\d+@#{Settings.gitlab.host}$/)
       end
     end
 
@@ -94,31 +91,6 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
             source_username: source_username,
             source_user_identifier: source_user_identifier
           ).source_user_identifier).to eq(source_user_identifier)
-        end
-      end
-
-      context 'when another source user was created before the lease was obtained' do
-        let(:race_condition_source_user) do
-          create(:import_source_user,
-            namespace: namespace,
-            import_type: import_type,
-            source_hostname: source_hostname,
-            source_name: source_name,
-            source_username: source_username,
-            source_user_identifier: source_user_identifier
-          )
-        end
-
-        it 'returns the existing source user' do
-          expect_next_instance_of(described_class) do |source_user_mapper|
-            expect(source_user_mapper).to receive(:create_source_user).and_wrap_original do |original_method, **args|
-              race_condition_source_user
-
-              original_method.call(**args)
-            end
-          end
-
-          expect(find_or_create_source_user).to eq(race_condition_source_user)
         end
       end
 
@@ -157,30 +129,6 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
 
         it_behaves_like 'it does not create an import_source_user or placeholder user'
       end
-
-      context 'when source host name has a path' do
-        let(:source_hostname) { 'https://github.com/path' }
-
-        it 'normalizes the source_hostname' do
-          expect(find_or_create_source_user.source_hostname).to eq('https://github.com')
-        end
-      end
-
-      context 'when source host name has a port' do
-        let(:source_hostname) { 'https://github.com:8443/path' }
-
-        it 'normalizes the base URI and keeps the port in the source_hostname' do
-          expect(find_or_create_source_user.source_hostname).to eq('https://github.com:8443')
-        end
-      end
-
-      context 'when source host name has a subdomain' do
-        let(:source_hostname) { 'https://subdomain.github.com/path' }
-
-        it 'normalizes the base URI and keeps the subdomain in the source_hostname' do
-          expect(find_or_create_source_user.source_hostname).to eq('https://subdomain.github.com')
-        end
-      end
     end
 
     context 'when the placeholder user limit has been reached' do
@@ -200,71 +148,6 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
         expect(new_import_source_user.placeholder_user).to eq(import_user)
       end
     end
-
-    context 'when namespace is a personal namespace' do
-      let_it_be(:namespace) { create(:namespace) }
-      let_it_be(:import_user) { create(:namespace_import_user, namespace: namespace).import_user }
-
-      it 'does not create any placeholder users and assigns the import user' do
-        expect { find_or_create_source_user }
-          .to change { Import::SourceUser.count }.by(1)
-
-        new_import_source_user = Import::SourceUser.last
-
-        expect(new_import_source_user.placeholder_user).to eq(import_user)
-      end
-    end
-
-    context 'when ActiveRecord::RecordNotUnique exception is raised during the source user creation' do
-      before do
-        allow_next_instance_of(::Import::SourceUser) do |source_user|
-          allow(source_user).to receive(:save!).and_raise(ActiveRecord::RecordNotUnique)
-        end
-      end
-
-      it 'raises DuplicatedUserError' do
-        expect { find_or_create_source_user }.to raise_error(described_class::DuplicatedUserError)
-      end
-    end
-
-    context 'when ActiveRecord::RecordInvalid exception because the placeholder user email or username is taken' do
-      it 'rescue the exception and raises DuplicatedUserError' do
-        create(:user, email: 'user@example.com')
-        user = build(:user, email: 'user@example.com').tap(&:valid?)
-        allow(User).to receive(:new).and_return(user)
-
-        expect { find_or_create_source_user }.to raise_error(described_class::DuplicatedUserError)
-      end
-    end
-
-    context 'when ActiveRecord::RecordInvalid exception raises for another reason' do
-      it 'bubbles up the ActiveRecord::RecordInvalid exception' do
-        user = build(:user, email: nil)
-        allow(User).to receive(:new).and_return(user)
-
-        expect { find_or_create_source_user }.to raise_error(ActiveRecord::RecordInvalid)
-      end
-    end
-
-    context 'when cache is true' do
-      let(:cache) { true }
-
-      it 'caches the created source user' do
-        source_user = find_or_create_source_user
-
-        expect(Gitlab::SafeRequestStore[:source_user_cache][source_user.source_user_identifier]).to eq(source_user)
-      end
-    end
-
-    context 'when cache is false' do
-      let(:cache) { false }
-
-      it 'does not cache the created source user' do
-        source_user = find_or_create_source_user
-
-        expect(Gitlab::SafeRequestStore[:source_user_cache][source_user.source_user_identifier]).to eq(nil)
-      end
-    end
   end
 
   describe '#find_source_user' do
@@ -280,55 +163,6 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
 
     it 'returns the existing source user' do
       expect(find_source_user).to eq(existing_import_source_user)
-    end
-
-    context 'when source_hostname has a path, and the source user record does not' do
-      let(:source_hostname) { 'https://github.com/path' }
-
-      it 'returns the existing source user' do
-        expect(find_source_user).to eq(existing_import_source_user)
-        expect(existing_import_source_user.source_hostname).to eq('https://github.com')
-      end
-    end
-
-    context 'when source_hostname has a port, and the source user record does not' do
-      let(:source_hostname) { 'https://github.com:8443' }
-
-      it 'does not return the existing source user' do
-        expect(find_source_user).to be_nil
-      end
-    end
-
-    context 'when source_hostname has a subdomain, and the source user record does not' do
-      let(:source_hostname) { 'https://subdomain.github.com' }
-
-      it 'does not return the existing source user' do
-        expect(find_source_user).to be_nil
-      end
-    end
-
-    context 'when source_hostname scheme does not match' do
-      let(:source_hostname) { 'http://github.com' }
-
-      it 'does not return the existing source user' do
-        expect(find_source_user).to be_nil
-      end
-    end
-
-    context 'when namespace does not match' do
-      let(:namespace) { create(:group) }
-
-      it 'does not return the existing source user' do
-        expect(find_source_user).to be_nil
-      end
-    end
-
-    context 'when import_type does not match' do
-      let(:import_type) { 'gitea' }
-
-      it 'does not return the existing source user' do
-        expect(find_source_user).to be_nil
-      end
     end
 
     context 'when source user does not exist' do
@@ -369,146 +203,6 @@ RSpec.describe Gitlab::Import::SourceUserMapper, :request_store, feature_categor
             import_type: import_type,
             source_hostname: source_hostname
           ).find_source_user(source_user_identifier)
-        end
-      end
-    end
-
-    context "when the source user is in a state that returns nil for `#mapped_user_id`" do
-      include ExclusiveLeaseHelpers
-
-      shared_examples 'returns the existing source user, in a reset state' do
-        specify do
-          allow(::Import::Framework::Logger).to receive(:info).and_call_original
-
-          expect(::Import::Framework::Logger).to receive(:info).with(
-            message: 'Resetting source user state',
-            source_user_status: existing_import_source_user.status,
-            source_user_id: existing_import_source_user.id,
-            source_user_reassign_to_user_id: existing_import_source_user.reassign_to_user_id,
-            source_user_placeholder_user_id: existing_import_source_user.placeholder_user_id
-          )
-
-          expect { find_source_user }.to change { existing_import_source_user.reload.mapped_user_id }.from(nil)
-          expect(find_source_user).to eq(existing_import_source_user)
-          expect(find_source_user).to have_attributes(
-            status: 0,
-            reassign_to_user_id: nil,
-            placeholder_user_id: be_present,
-            reassignment_token: nil
-          )
-        end
-
-        it 'takes an exclusive lease' do
-          key = end_with(":#{existing_import_source_user.source_user_identifier}")
-          lease = stub_exclusive_lease(key, timeout: described_class::LOCK_TTL)
-
-          expect(lease).to receive(:try_obtain)
-          expect(lease).to receive(:cancel)
-
-          find_source_user
-        end
-
-        context 'when exclusive lease was retried' do
-          let(:update_sql) { start_with('UPDATE "import_source_users"') }
-
-          context 'and source user was not reset while waiting' do
-            before do
-              allow_next_instance_of(described_class) do |source_user_mapper|
-                allow(source_user_mapper).to receive(:in_lock).and_yield(true)
-              end
-            end
-
-            it 'continues to reset the source user' do
-              recorder = ActiveRecord::QueryRecorder.new { find_source_user }
-
-              expect(recorder.log).to include(update_sql)
-              expect(find_source_user).to eq(existing_import_source_user)
-            end
-          end
-
-          context 'and source user was reset while waiting' do
-            before do
-              allow_next_instance_of(described_class) do |source_user_mapper|
-                allow(source_user_mapper).to receive(:in_lock).and_yield(true)
-                allow(source_user_mapper).to receive(:reset_source_user?).and_return(true, false)
-              end
-            end
-
-            it 'does not continue to reset the source user' do
-              recorder = ActiveRecord::QueryRecorder.new { find_source_user }
-
-              expect(recorder.log).not_to include(update_sql)
-              expect(find_source_user).to eq(existing_import_source_user)
-            end
-          end
-        end
-
-        context 'when there are ActiveRecord validation errors' do
-          before do
-            allow_next_found_instance_of(Import::SourceUser) do |source_user|
-              allow(source_user).to receive(:save).and_return(false)
-              allow(source_user).to receive_message_chain(:errors, :full_messages).and_return(['mocked_error'])
-            end
-          end
-
-          it 'logs the errors and destroys the source user record' do
-            expect(::Import::Framework::Logger).to receive(:error).with(
-              message: 'Failed to save source user after resetting',
-              source_user_id: kind_of(Integer),
-              source_user_validation_errors: ['mocked_error']
-            )
-
-            expect(existing_import_source_user).to be_invalid
-            expect { find_source_user }.to change { Import::SourceUser.count }.by(-1)
-            expect(find_source_user).to be_nil
-            expect(Import::SourceUser.find_by_id(existing_import_source_user.id)).to be_nil
-          end
-        end
-      end
-
-      context 'as the reassigned to user was deleted' do
-        let_it_be_with_reload(:existing_import_source_user) do
-          create(
-            :import_source_user,
-            :completed,
-            namespace: namespace,
-            import_type: import_type,
-            source_hostname: source_hostname
-          )
-        end
-
-        before do
-          existing_import_source_user.reassign_to_user.destroy!
-          existing_import_source_user.reload
-        end
-
-        it_behaves_like 'returns the existing source user, in a reset state'
-
-        it 'retains its placeholder user' do
-          expect { find_source_user }.not_to change { existing_import_source_user.reload.placeholder_user_id }
-        end
-      end
-
-      context 'as placeholder user was deleted' do
-        let_it_be_with_reload(:existing_import_source_user) do
-          create(
-            :import_source_user,
-            :awaiting_approval,
-            namespace: namespace,
-            import_type: import_type,
-            source_hostname: source_hostname
-          )
-        end
-
-        before do
-          existing_import_source_user.placeholder_user.destroy!
-          existing_import_source_user.reload
-        end
-
-        it_behaves_like 'returns the existing source user, in a reset state'
-
-        it 'creates a new placeholder user' do
-          expect { find_source_user }.to change { existing_import_source_user.reload.placeholder_user_id }.from(nil)
         end
       end
     end

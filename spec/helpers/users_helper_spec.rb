@@ -111,7 +111,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
       end
 
       it 'is empty' do
-        expect(profile_actions).to be_empty
+        expect(profile_actions).to match_array []
       end
     end
 
@@ -179,22 +179,6 @@ RSpec.describe UsersHelper, feature_category: :user_management do
 
       it 'hides the profile and the settings tab' do
         expect(items).not_to include(:settings, :profile, :help)
-      end
-    end
-  end
-
-  describe '#impersonation_enabled' do
-    context 'when impersonation is enabled' do
-      before do
-        stub_config_setting(impersonation_enabled: true)
-      end
-
-      it 'allows the admin to impersonate a  user' do
-        expect(helper.impersonation_enabled?).to eq(true)
-      end
-
-      it 'allows impersonation tokens' do
-        expect(helper.impersonation_tokens_enabled?).to eq(true)
       end
     end
   end
@@ -374,16 +358,6 @@ RSpec.describe UsersHelper, feature_category: :user_management do
         badges = helper.user_badges_in_admin_section(locked_user)
 
         expect(filter_ee_badges(badges)).to match_array([text: s_("AdminUsers|Locked"), variant: "warning"])
-      end
-    end
-
-    context 'with a placeholder user' do
-      it 'returns the "Placeholder" badge' do
-        placeholder_user = create(:user, :placeholder)
-
-        badges = helper.user_badges_in_admin_section(placeholder_user)
-
-        expect(filter_ee_badges(badges)).to match_array([text: s_("UserMapping|Placeholder"), variant: "muted"])
       end
     end
 
@@ -633,7 +607,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
     end
   end
 
-  describe '#user_profile_app_data' do
+  describe '#user_profile_tabs_app_data' do
     before do
       allow(helper).to receive(:current_user).and_return(user)
       allow(helper).to receive(:user_calendar_path).with(user, :json).and_return('/users/root/calendar.json')
@@ -646,7 +620,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
     it 'returns expected hash' do
       allow(helper).to receive(:can?).with(user, :create_snippet).and_return(true)
 
-      expect(helper.user_profile_app_data(user)).to match({
+      expect(helper.user_profile_tabs_app_data(user)).to match({
         followees_count: 3,
         followers_count: 2,
         user_calendar_path: '/users/root/calendar.json',
@@ -665,7 +639,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
       end
 
       it 'returns nil for new_snippet_path property' do
-        expect(helper.user_profile_app_data(user)[:new_snippet_path]).to be_nil
+        expect(helper.user_profile_tabs_app_data(user)[:new_snippet_path]).to be_nil
       end
     end
   end

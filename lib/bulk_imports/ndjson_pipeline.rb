@@ -7,17 +7,6 @@ module BulkImports
     include Pipeline
     include Pipeline::IndexCacheStrategy
 
-    IGNORE_PLACEHOLDER_USER_CREATION = {
-      'approvals' => ['user_id'],
-      'bridges' => ['user_id'],
-      'builds' => ['user_id'],
-      'ci_pipelines' => ['user_id'],
-      'events' => ['author_id'],
-      'generic_commit_statuses' => ['user_id'],
-      'issues' => ['last_edited_by_id'],
-      'notes' => %w[updated_by_id resolved_by_id]
-    }.freeze
-
     included do
       file_extraction_pipeline!
 
@@ -41,8 +30,7 @@ module BulkImports
             user: context.current_user,
             excluded_keys: import_export_config.relation_excluded_keys(key),
             import_source: Import::SOURCE_DIRECT_TRANSFER,
-            original_users_map: original_users_map,
-            rewrite_mentions: context.importer_user_mapping_enabled?
+            original_users_map: original_users_map
           )
         end
 
@@ -56,34 +44,33 @@ module BulkImports
 
         return unless object
 
-        begin
-          if object.new_record?
-            saver = Gitlab::ImportExport::Base::RelationObjectSaver.new(
-              relation_object: object,
-              relation_key: relation,
-              relation_definition: relation_definition,
-              importable: portable
-            )
+        if object.new_record?
+          saver = Gitlab::ImportExport::Base::RelationObjectSaver.new(
+            relation_object: object,
+            relation_key: relation,
+            relation_definition: relation_definition,
+            importable: portable
+          )
 
-            saver.execute
+          saver.execute
 
-            capture_invalid_subrelations(saver.invalid_subrelations)
-          else
-            if object.invalid?
-              Gitlab::Import::Errors.merge_nested_errors(object)
+          capture_invalid_subrelations(saver.invalid_subrelations)
+        else
+          if object.invalid?
+            Gitlab::Import::Errors.merge_nested_errors(object)
 
-              raise(ActiveRecord::RecordInvalid, object)
-            end
-
-            object.save!
+            raise(ActiveRecord::RecordInvalid, object)
           end
 
-        ensure
-          push_placeholder_references(original_users_map) if context.importer_user_mapping_enabled?
+          object.save!
         end
+
+        push_placeholder_references(object, original_users_map) if context.importer_user_mapping_enabled?
       end
 
       def deep_transform_relation!(relation_hash, relation_key, relation_definition, &block)
+        relation_key = relation_key_override(relation_key)
+
         relation_definition.each do |sub_relation_key, sub_relation_definition|
           sub_relation = relation_hash[sub_relation_key]
 
@@ -93,7 +80,7 @@ module BulkImports
             if sub_relation.is_a?(Array)
               sub_relation
                 .map { |entry| deep_transform_relation!(entry, sub_relation_key, sub_relation_definition, &block) }
-                .tap(&:compact!)
+                .tap { |entry| entry.compact! }
                 .presence
             else
               deep_transform_relation!(sub_relation, sub_relation_key, sub_relation_definition, &block)
@@ -190,14 +177,9 @@ module BulkImports
       # Import::SourceUser records with source_user_identifier 100 and 101 will be
       # created if none are found in the database, along with a placeholder user
       # for each record.
-      def create_import_source_users(relation_key, relation_hash)
+      def create_import_source_users(_relation_key, relation_hash)
         relation_factory::USER_REFERENCES.each do |reference|
           next unless relation_hash[reference]
-
-          # Skip creating placeholder users for these relations.
-          # These may reference users that no longer exist in the source instance
-          # as they lack a foreign key constraint.
-          next if IGNORE_PLACEHOLDER_USER_CREATION[relation_key]&.include?(reference)
 
           source_user_mapper.find_or_create_source_user(
             source_name: nil,
@@ -207,31 +189,58 @@ module BulkImports
         end
       end
 
-      # Pushes a placeholder reference for each source_user_identifier contained in
-      # the original_users_map.
+      # Method recursively scans through the relationships of an object based
+      # on the relation_definition and places all objects into a flattened list
+      # of objects.
       #
-      # The `original_users_map` is a hash where the key is an object built by the
-      # RelationFactory, and the value is another hash. This second hash maps
-      # attributes that reference user IDs to the user IDs from the source instance,
-      # essentially the information present in the NDJSON file.
+      # For example, if the relation_definition is: { "notes" => { "events" => {} } }
       #
-      # For example, below is an example of `original_users_map`:
+      # and the relation_object a merge_request with the following notes:
       #
-      # {
-      #   #<Issue:0x0001: {"author_id"=>1, "updated_by_id"=>2, "last_edited_by_id"=>2, "closed_by_id"=>2 },
-      #   #<ResourceStateEvent:0x0002: {"user_id"=>1"]},
-      #   #<ResourceStateEvent:0x0003: {"user_id"=>2"]},
-      #   #<ResourceStateEvent:0x0004: {"user_id"=>2"]},
-      #   #<Note:0x0005: {"author_id"=>1"]},
-      #   #<Note:0x0006: {"author_id"=>2"]}
-      # }
-      def push_placeholder_references(original_users_map)
-        original_users_map.each do |object, user_references|
+      # event1 = Event.new
+      # note1 = Note.new(events: [event1])
+      # event2 = Event.new
+      # note2 = Note.new(events: [event2])
+      # merge_request = MergeRequest.new(notes:[note1, note2])
+      #
+      # the flatten_objects list will contain:
+      # [note1, event1, note2, event2]
+      #
+      # rubocop:disable GitlabSecurity/PublicSend -- only methods in the relation_definition are called
+      def scan_objects(relation_definition, relation_object, flatten_objects)
+        relation_definition.each_key do |definition|
+          subrelation = relation_object.public_send(definition)
+          association = relation_object.class.reflect_on_association(definition)
+
+          next if subrelation.nil? || association.nil?
+
+          if association.collection?
+            subrelation.records.each do |record|
+              flatten_objects << record
+
+              scan_objects(relation_definition[definition], record, flatten_objects)
+            end
+          else
+            flatten_objects << subrelation
+          end
+        end
+      end
+      # rubocop:enable GitlabSecurity/PublicSend
+
+      def push_placeholder_references(object, original_users_map)
+        flatten_objects = [object]
+
+        scan_objects(relation_definition, object, flatten_objects)
+
+        flatten_objects.each do |object|
           next unless object.persisted?
 
-          user_references.each do |attribute, source_user_identifier|
+          original_users = original_users_map[object]
+
+          next unless original_users
+
+          original_users.each do |attribute, source_user_identifier|
             source_user = source_user_mapper.find_source_user(source_user_identifier)
-            next unless source_user
 
             # Do not create a reference if the object is already associated
             # with a real user.

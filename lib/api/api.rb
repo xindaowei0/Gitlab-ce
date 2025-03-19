@@ -43,7 +43,8 @@ module API
         Gitlab::GrapeLogging::Loggers::CorrelationIdLogger.new,
         Gitlab::GrapeLogging::Loggers::ContextLogger.new,
         Gitlab::GrapeLogging::Loggers::ContentLogger.new,
-        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new
+        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new,
+        Gitlab::GrapeLogging::Loggers::ResponseLogger.new
       ]
 
     allow_access_with_scope :api
@@ -90,6 +91,13 @@ module API
       )
 
       increment_http_router_metrics
+    end
+
+    before do
+      ::Current.organization = Gitlab::Current::Organization.new(
+        params: {},
+        user: @current_user
+      ).organization
     end
 
     before do
@@ -214,16 +222,13 @@ module API
         mount ::API::Admin::InstanceClusters
         mount ::API::Admin::Migrations
         mount ::API::Admin::PlanLimits
-        mount ::API::Admin::Token
         mount ::API::AlertManagementAlerts
         mount ::API::Appearance
         mount ::API::Applications
         mount ::API::Avatar
-        mount ::API::AwardEmoji
         mount ::API::Badges
         mount ::API::Branches
         mount ::API::BulkImports
-        mount ::API::Ci::Catalog
         mount ::API::Ci::JobArtifacts
         mount ::API::Groups
         mount ::API::Ci::Jobs
@@ -235,15 +240,14 @@ module API
         mount ::API::Ci::PipelineSchedules
         mount ::API::Ci::Triggers
         mount ::API::Ci::Variables
-        mount ::API::ClusterDiscovery
         mount ::API::Clusters::AgentTokens
+        mount ::API::Clusters::AgentUrlConfigurations
         mount ::API::Clusters::Agents
         mount ::API::Commits
         mount ::API::CommitStatuses
         mount ::API::ComposerPackages
-        mount ::API::Conan::V1::InstancePackages
-        mount ::API::Conan::V1::ProjectPackages
-        mount ::API::Conan::V2::ProjectPackages
+        mount ::API::ConanInstancePackages
+        mount ::API::ConanProjectPackages
         mount ::API::ContainerRegistryEvent
         mount ::API::ContainerRepositories
         mount ::API::DebianGroupPackages
@@ -272,7 +276,6 @@ module API
         mount ::API::GroupExport
         mount ::API::GroupImport
         mount ::API::GroupPackages
-        mount ::API::GroupPlaceholderReassignments
         mount ::API::GroupVariables
         mount ::API::HelmPackages
         mount ::API::ImportBitbucket
@@ -302,7 +305,6 @@ module API
         mount ::API::NpmProjectPackages
         mount ::API::NugetGroupPackages
         mount ::API::NugetProjectPackages
-        mount ::API::Organizations
         mount ::API::PackageFiles
         mount ::API::Pages
         mount ::API::PagesDomains
@@ -334,7 +336,6 @@ module API
         mount ::API::Release::Links
         mount ::API::RemoteMirrors
         mount ::API::Repositories
-        mount ::API::ResourceAccessTokens::SelfRotation
         mount ::API::ResourceAccessTokens
         mount ::API::ResourceMilestoneEvents
         mount ::API::RpmProjectPackages
@@ -353,14 +354,12 @@ module API
         mount ::API::Topics
         mount ::API::Unleash
         mount ::API::UsageData
-        mount ::API::UsageDataServicePing
-        mount ::API::UsageDataTrack
         mount ::API::UsageDataNonSqlMetrics
         mount ::API::UsageDataQueries
         mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
-        mount ::API::WebCommits
+        mount ::API::VirtualRegistries::Packages::Maven
         mount ::API::Wikis
 
         add_open_api_documentation!
@@ -368,6 +367,7 @@ module API
 
       # Keep in alphabetical order
       mount ::API::Admin::Sidekiq
+      mount ::API::AwardEmoji
       mount ::API::Boards
       mount ::API::Ci::Pipelines
       mount ::API::Ci::PipelineSchedules
@@ -393,12 +393,9 @@ module API
       mount ::API::Templates
       mount ::API::Todos
       mount ::API::UsageData
-      mount ::API::UsageDataServicePing
-      mount ::API::UsageDataTrack
       mount ::API::UsageDataNonSqlMetrics
       mount ::API::VsCode::Settings::VsCodeSettingsSync
       mount ::API::Ml::Mlflow::Entrypoint
-      mount ::API::Ml::MlflowArtifacts::Entrypoint
     end
 
     mount ::API::Internal::AutoFlow
@@ -412,7 +409,7 @@ module API
     mount ::API::Internal::Workhorse
     mount ::API::Internal::Shellhorse
 
-    route :any, '*path', feature_category: :not_owned do
+    route :any, '*path', feature_category: :not_owned do # rubocop:todo Gitlab/AvoidFeatureCategoryNotOwned
       error!('404 Not Found', 404)
     end
   end

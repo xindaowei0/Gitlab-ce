@@ -149,7 +149,10 @@ events:
   unique: user.id
 - name: i_quickactions_invite_email_multiple
   unique: user.id
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

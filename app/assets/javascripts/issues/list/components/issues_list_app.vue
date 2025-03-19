@@ -48,12 +48,7 @@ import axios from '~/lib/utils/axios_utils';
 import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
-import {
-  getParameterByName,
-  joinPaths,
-  removeParams,
-  updateHistory,
-} from '~/lib/utils/url_utility';
+import { getParameterByName, joinPaths } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import {
   OPERATORS_IS,
@@ -72,7 +67,6 @@ import {
   TOKEN_TITLE_TYPE,
   TOKEN_TITLE_CREATED,
   TOKEN_TITLE_CLOSED,
-  TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_CONFIDENTIAL,
@@ -86,19 +80,13 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
-import {
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-} from '~/work_items/constants';
+import { WORK_ITEM_TYPE_ENUM_OBJECTIVE } from '~/work_items/constants';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
-import { makeDrawerUrlParam } from '~/work_items/utils';
 import {
   CREATED_DESC,
   i18n,
@@ -168,9 +156,6 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagMixin(), hasNewIssueDropdown()],
-  provide: {
-    [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
-  },
   inject: [
     'autocompleteAwardEmojisPath',
     'calendarPath',
@@ -200,18 +185,12 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'commentTemplatePaths',
   ],
   props: {
     eeSearchTokens: {
       type: Array,
       required: false,
       default: () => [],
-    },
-    searchedByEpic: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -265,7 +244,6 @@ export default {
         }
         this.pageInfo = data[this.namespace]?.issues.pageInfo ?? {};
         this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
-        this.checkDrawerParams();
       },
       error(error) {
         this.issuesError = this.$options.i18n.errorFetchingIssues;
@@ -301,14 +279,12 @@ export default {
         iid: isIidSearch ? this.searchQuery.slice(1) : undefined,
         isProject: this.isProject,
         isSignedIn: this.isSignedIn,
-        searchByEpic: Boolean(this.apiFilterParams.epicId),
         sort: this.sortKey,
         state: this.state,
         ...this.pageParams,
         ...this.apiFilterParams,
         search: isIidSearch ? undefined : this.searchQuery,
         types: this.apiFilterParams.types || this.defaultWorkItemTypes,
-        searchedByEpic: this.searchedByEpic,
       };
     },
     namespace() {
@@ -439,26 +415,6 @@ export default {
           token: GlFilteredSearchToken,
           options: this.typeTokenOptions,
         },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: this.$options.i18n.subscribedExplicitly,
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: this.$options.i18n.unsubscribedExplicitly,
-            },
-          ],
-        },
       ];
 
       if (this.isProject) {
@@ -582,10 +538,7 @@ export default {
       return this.tabCounts[this.state] ?? 0;
     },
     urlParams() {
-      const show = this.activeIssuable
-        ? makeDrawerUrlParam(this.activeIssuable, this.fullPath)
-        : undefined;
-      const base = {
+      return {
         sort: urlSortParams[this.sortKey],
         state: this.state,
         ...this.urlFilterParams,
@@ -594,10 +547,6 @@ export default {
         page_after: this.pageParams.afterCursor ?? undefined,
         page_before: this.pageParams.beforeCursor ?? undefined,
       };
-      if (show) {
-        return { ...base, show };
-      }
-      return base;
     },
     // due to the issues with cache-and-network, we need this hack to check if there is any data for the query in the cache.
     // if we have cached data, we disregard the loading state
@@ -620,18 +569,13 @@ export default {
       return !isEmpty(this.activeIssuable);
     },
     issuesDrawerEnabled() {
-      return this.glFeatures?.issuesListDrawer || gon.current_user_use_work_items_view;
+      return this.glFeatures?.issuesListDrawer;
     },
   },
   watch: {
     $route(newValue, oldValue) {
       if (newValue.fullPath !== oldValue.fullPath) {
         this.updateData(getParameterByName(PARAM_SORT));
-      }
-      if (newValue.query.show) {
-        this.checkDrawerParams();
-      } else {
-        this.activeIssuable = null;
       }
     },
   },
@@ -730,9 +674,6 @@ export default {
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
       this.pageParams = getInitialPageParams(this.pageSize);
 
       this.$router.push({ query: this.urlParams });
@@ -856,10 +797,6 @@ export default {
       const tokens = getFilterTokens(window.location.search);
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
 
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
-
       this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
       this.pageParams = getInitialPageParams(
         this.pageSize,
@@ -881,24 +818,7 @@ export default {
       this.viewType = ISSUES_LIST_VIEW_KEY;
     },
     handleSelectIssuable(issuable) {
-      if (
-        this.issuesDrawerEnabled &&
-        this.activeIssuable &&
-        this.activeIssuable.iid === issuable.iid
-      ) {
-        this.activeIssuable = null;
-
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        if (queryParam) {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      } else {
-        this.activeIssuable = {
-          ...issuable,
-        };
-      }
+      this.activeIssuable = issuable;
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -908,12 +828,8 @@ export default {
       });
 
       const activeIssuable = issuesList[this.namespace].issues.nodes.find(
-        (issue) => getIdFromGraphQLId(issue.id) === getIdFromGraphQLId(workItem.id),
+        (issue) => issue.iid === workItem.iid,
       );
-
-      if (!activeIssuable) {
-        return;
-      }
 
       // when we change issuable state, it's moved to a different tab
       // to ensure that we show 20 items of the first page, we need to refetch issuables
@@ -964,29 +880,6 @@ export default {
 
       client.writeQuery({ query: getIssuesQuery, variables: this.queryVariables, data });
     },
-    checkDrawerParams() {
-      const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-
-      if (this.activeIssuable || !queryParam) {
-        return;
-      }
-
-      const params = JSON.parse(atob(queryParam));
-      if (params.id) {
-        const issue = this.issues.find((i) => getIdFromGraphQLId(i.id) === params.id);
-        if (issue) {
-          this.activeIssuable = {
-            ...issue,
-            // we need fullPath here to prevent cache invalidation
-            fullPath: params.full_path,
-          };
-        } else {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      }
-    },
   },
 };
 </script>
@@ -998,8 +891,6 @@ export default {
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
-      :new-comment-template-paths="commentTemplatePaths"
-      click-outside-exclude-selector=".issuable-list"
       @close="activeIssuable = null"
       @work-item-updated="updateIssuablesCache"
       @work-item-emoji-updated="updateIssuableEmojis"
@@ -1007,12 +898,10 @@ export default {
       @deleteWorkItemError="issuesError = __('An error occurred while deleting an issuable.')"
       @workItemDeleted="deleteIssuable"
       @promotedToObjective="promoteToObjective"
-      @workItemTypeChanged="updateIssuablesCache($event)"
     />
     <issuable-list
       v-if="hasAnyIssues"
       :namespace="fullPath"
-      :full-path="fullPath"
       recent-searches-storage-key="issues"
       :search-tokens="searchTokens"
       :has-scoped-labels-feature="hasScopedLabelsFeature"
@@ -1081,7 +970,7 @@ export default {
           <gl-button
             v-if="canBulkUpdate"
             :disabled="isBulkEditButtonDisabled"
-            class="gl-shrink-0 gl-grow"
+            class="gl-grow"
             @click="handleBulkUpdateClick"
           >
             {{ __('Bulk edit') }}

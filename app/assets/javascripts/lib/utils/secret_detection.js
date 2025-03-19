@@ -12,7 +12,7 @@ const CONTENT_TYPE = {
 
 const defaultContentType = CONTENT_TYPE.COMMENT;
 
-const documentationHref = helpPagePath('user/application_security/secret_detection/client/_index');
+const documentationHref = helpPagePath('user/application_security/secret_detection/client/index');
 
 export const SHOW_CLIENT_SIDE_SECRET_DETECTION_WARNING =
   'show_client_side_secret_detection_warning';
@@ -40,7 +40,7 @@ const redactString = (inputString) => {
 
   const prefix = inputString.substring(0, 5); // Keep the first 5 characters
   const suffix = inputString.substring(inputString.length - 4); // Keep the last 4 characters
-  const redactLength = Math.min(inputString.length - prefix.length - suffix.length, 22);
+  const redactLength = inputString.length - prefix.length - suffix.length;
 
   return `${prefix}${'*'.repeat(redactLength)}${suffix}`;
 };

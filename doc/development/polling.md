@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Polling with ETag caching
 ---
+
+# Polling with ETag caching
 
 Polling for changes (repeatedly asking server if there are any new changes)
 introduces high load on a GitLab instance, because it usually requires
@@ -31,33 +32,11 @@ Instead you should use polling mechanism with ETag caching in Redis.
 
 Cache Miss:
 
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-sequenceDiagram
-   Client->>+Rails: GET /projects/5/pipelines
-   Rails->>+EtagCaching: GET /projects/5/pipelines
-   EtagCaching->>+Redis: read(key = 'GET <ETag>')
-   rect rgb(255, 204, 203)
-     Redis->>+EtagCaching: cache MISS
-   end
-   EtagCaching->>+Redis: write('<New ETag>')
-   EtagCaching->>+Rails: GET /projects/5/pipelines
-   Rails->>+Client: JSON response with ETag
-```
+![Cache miss](img/cache-miss.svg)
 
 Cache Hit:
 
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-sequenceDiagram
-   Client->>+Rails: GET /projects/5/pipelines
-   Rails->>+EtagCaching: GET /projects/5/pipelines
-   EtagCaching->>+Redis: read(key = 'GET <ETag>')
-   rect rgb(144, 238, 144)
-     Redis->>+EtagCaching: cache HIT
-   end
-   EtagCaching->>+Client: 304 Not Modified
-```
+![Cache hit](img/cache-hit.svg)
 
 1. Whenever a resource changes we generate a random value and store it in
    Redis.

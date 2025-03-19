@@ -10,7 +10,6 @@ export const rawMockData = {
   minimumPasswordLengthHelpLink: 'help/link',
   domainAllowlistRaw: 'domain1.com, domain2.com',
   newUserSignupsCap: '8',
-  seatControl: '1',
   domainDenylistEnabled: 'true',
   denylistTypeRawSelected: 'true',
   domainDenylistRaw: 'domain2.com, domain3.com',
@@ -25,9 +24,6 @@ export const rawMockData = {
   passwordSymbolRequired: 'true',
   promotionManagementAvailable: 'true',
   enableMemberPromotionManagement: 'true',
-  canDisableMemberPromotionManagement: false,
-  rolePromotionRequestsPath: '/admin/role_promotion',
-  licensedUserCount: '',
 };
 
 export const mockData = {
@@ -42,7 +38,6 @@ export const mockData = {
   minimumPasswordLengthHelpLink: 'help/link',
   domainAllowlistRaw: 'domain1.com, domain2.com',
   newUserSignupsCap: '8',
-  seatControl: '1',
   domainDenylistEnabled: true,
   denylistTypeRawSelected: true,
   domainDenylistRaw: 'domain2.com, domain3.com',
@@ -57,7 +52,4 @@ export const mockData = {
   passwordSymbolRequired: true,
   promotionManagementAvailable: true,
   enableMemberPromotionManagement: true,
-  canDisableMemberPromotionManagement: false,
-  rolePromotionRequestsPath: '/admin/role_promotion',
-  licensedUserCount: '',
 };

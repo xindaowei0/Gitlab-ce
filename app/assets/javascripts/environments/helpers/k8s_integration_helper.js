@@ -56,12 +56,7 @@ const fluxAnyFailed = (fluxConditions) => {
   });
 };
 
-export const fluxSyncStatus = (fluxResourceStatus) => {
-  const fluxConditions = fluxResourceStatus.conditions;
-
-  if (fluxResourceStatus.suspend) {
-    return { status: 'suspended' };
-  }
+export const fluxSyncStatus = (fluxConditions) => {
   if (fluxAnyFailed(fluxConditions)) {
     return { status: 'failed', message: fluxAnyFailed(fluxConditions).message };
   }
@@ -88,14 +83,11 @@ export const buildKubernetesErrors = (errors = []) => ({
   __typename: 'LocalKubernetesErrors',
 });
 
-export const updateFluxRequested = ({
-  path = '/metadata/annotations/reconcile.fluxcd.io~1requestedAt',
-  value = new Date(),
-} = {}) =>
+export const updateFluxRequested = () =>
   JSON.stringify([
     {
       op: 'replace',
-      path,
-      value,
+      path: '/metadata/annotations/reconcile.fluxcd.io~1requestedAt',
+      value: new Date(),
     },
   ]);

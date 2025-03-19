@@ -28,7 +28,6 @@ class BulkImports::Entity < ApplicationRecord
   belongs_to :parent, class_name: 'BulkImports::Entity', optional: true
 
   belongs_to :project, optional: true
-  belongs_to :organization, class_name: 'Organizations::Organization', optional: true
   belongs_to :group, foreign_key: :namespace_id, optional: true, inverse_of: :bulk_import_entities
 
   has_many :trackers,
@@ -41,13 +40,14 @@ class BulkImports::Entity < ApplicationRecord
     inverse_of: :entity,
     foreign_key: :bulk_import_entity_id
 
+  validates :project, absence: true, if: :group
+  validates :group, absence: true, if: :project
   validates :source_type, presence: true
   validates :source_full_path, presence: true
   validates :destination_name, presence: true, if: -> { group || project }
   validates :destination_namespace, exclusion: [nil], if: :group
   validates :destination_namespace, presence: true, if: :project?
 
-  validate :validate_only_one_sharding_key_present
   validate :validate_parent_is_a_group, if: :parent
   validate :validate_imported_entity_type
   validate :validate_destination_namespace_ascendency, if: :group_entity?
@@ -175,7 +175,9 @@ class BulkImports::Entity < ApplicationRecord
     url = File.join(export_relations_url_path_base, 'download')
     params = { relation: relation }
 
-    params.merge!(batched: true, batch_number: batch_number) if batch_number && bulk_import.supports_batched_export?
+    if batch_number && bulk_import.supports_batched_export?
+      params.merge!(batched: true, batch_number: batch_number)
+    end
 
     Gitlab::Utils.add_url_parameters(url, params)
   end
@@ -238,14 +240,10 @@ class BulkImports::Entity < ApplicationRecord
 
   private
 
-  def validate_only_one_sharding_key_present
-    return if [group, project, organization].compact.one?
-
-    errors.add(:base, s_("BulkImport|Import failed: Must have exactly one of organization, group or project."))
-  end
-
   def validate_parent_is_a_group
-    errors.add(:parent, s_('BulkImport|must be a group')) unless parent.group_entity?
+    unless parent.group_entity?
+      errors.add(:parent, s_('BulkImport|must be a group'))
+    end
   end
 
   def validate_imported_entity_type
@@ -265,8 +263,6 @@ class BulkImports::Entity < ApplicationRecord
   end
 
   def validate_destination_namespace_ascendency
-    return unless bulk_import&.source_equals_destination?
-
     source = Group.find_by_full_path(source_full_path)
 
     return unless source

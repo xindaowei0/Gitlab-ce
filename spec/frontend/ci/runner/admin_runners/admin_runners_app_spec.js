@@ -92,11 +92,6 @@ describe('AdminRunnersApp', () => {
   let wrapper;
   const showToast = jest.fn();
 
-  const defaultProps = {
-    newRunnerPath,
-    canAdminRunners: true,
-  };
-
   const findRunnerStats = () => wrapper.findComponent(RunnerStats);
   const findRunnerActionsCell = () => wrapper.findComponent(RunnerActionsCell);
   const findRegistrationDropdown = () => wrapper.findComponent(RegistrationDropdown);
@@ -106,12 +101,10 @@ describe('AdminRunnersApp', () => {
   const findRunnerPagination = () => extendedWrapper(wrapper.findComponent(RunnerPagination));
   const findRunnerPaginationNext = () => findRunnerPagination().findByText('Next');
   const findRunnerFilteredSearchBar = () => wrapper.findComponent(RunnerFilteredSearchBar);
-  const findNewInstanceRunnerButton = () => wrapper.findByText('New instance runner');
 
   const createComponent = ({
     props = {},
     mountFn = shallowMountExtended,
-    stubs,
     provide,
     ...options
   } = {}) => {
@@ -127,7 +120,7 @@ describe('AdminRunnersApp', () => {
     wrapper = mountFn(AdminRunnersApp, {
       apolloProvider: createMockApollo(handlers, {}, cacheConfig),
       propsData: {
-        ...defaultProps,
+        newRunnerPath,
         ...props,
       },
       provide: {
@@ -138,10 +131,6 @@ describe('AdminRunnersApp', () => {
         $toast: {
           show: showToast,
         },
-      },
-      stubs: {
-        RunnerFilteredSearchBar: true,
-        ...stubs,
       },
       ...options,
     });
@@ -164,44 +153,18 @@ describe('AdminRunnersApp', () => {
     showToast.mockReset();
   });
 
-  describe('runner registration dropdown', () => {
-    it('shows the runner registration token instructions', () => {
-      createComponent({
-        props: {
-          allowRegistrationToken: true,
-          registrationToken: mockRegistrationToken,
-        },
-      });
-
-      expect(findRegistrationDropdown().props()).toEqual({
+  it('shows the runner registration token instructions', () => {
+    createComponent({
+      props: {
         allowRegistrationToken: true,
         registrationToken: mockRegistrationToken,
-        type: INSTANCE_TYPE,
-      });
+      },
     });
 
-    describe('when canAdminRunners prop is false', () => {
-      it('is not shown', () => {
-        createComponent({ props: { canAdminRunners: false } });
-
-        expect(findRegistrationDropdown().exists()).toBe(false);
-      });
-    });
-  });
-
-  describe('new instance runner button', () => {
-    it('is shown', () => {
-      createComponent();
-
-      expect(findNewInstanceRunnerButton().exists()).toBe(true);
-    });
-
-    describe('when canAdminRunners prop is false', () => {
-      it('is not shown', () => {
-        createComponent({ props: { canAdminRunners: false } });
-
-        expect(findNewInstanceRunnerButton().exists()).toBe(false);
-      });
+    expect(findRegistrationDropdown().props()).toEqual({
+      allowRegistrationToken: true,
+      registrationToken: mockRegistrationToken,
+      type: INSTANCE_TYPE,
     });
   });
 
@@ -215,11 +178,10 @@ describe('AdminRunnersApp', () => {
     });
 
     it('shows the runner tabs', () => {
-      const tabs = findRunnerTypeTabs().text().replace(/\s+/g, ' ');
-      expect(tabs).toContain(`All ${mockRunnersCount}`);
-      expect(tabs).toContain(`${I18N_INSTANCE_TYPE} ${mockRunnersCount}`);
-      expect(tabs).toContain(`${I18N_GROUP_TYPE} ${mockRunnersCount}`);
-      expect(tabs).toContain(`${I18N_PROJECT_TYPE} ${mockRunnersCount}`);
+      const tabs = findRunnerTypeTabs().text();
+      expect(tabs).toMatchInterpolatedText(
+        `All ${mockRunnersCount} ${I18N_INSTANCE_TYPE} ${mockRunnersCount} ${I18N_GROUP_TYPE} ${mockRunnersCount} ${I18N_PROJECT_TYPE} ${mockRunnersCount}`,
+      );
     });
 
     it('shows the total', () => {
@@ -245,6 +207,10 @@ describe('AdminRunnersApp', () => {
 
     it('fetches only tab counts', () => {
       expect(mockRunnersCountHandler).toHaveBeenCalledTimes(TAB_COUNT_QUERIES);
+    });
+
+    it('does not shows counters', () => {
+      expect(findRunnerStats().text()).toBe('');
     });
   });
 
@@ -497,18 +463,12 @@ describe('AdminRunnersApp', () => {
 
   describe('Bulk delete', () => {
     describe('Before runners are deleted', () => {
-      it('runner list is checkable', async () => {
+      beforeEach(async () => {
         await createComponent({ mountFn: mountExtended });
-
-        expect(findRunnerList().props('checkable')).toBe(true);
       });
 
-      describe('when canAdminRunners prop is false', () => {
-        it('runner list is not checkable', async () => {
-          await createComponent({ props: { canAdminRunners: false }, mountFn: mountExtended });
-
-          expect(findRunnerList().props('checkable')).toBe(false);
-        });
+      it('runner list is checkable', () => {
+        expect(findRunnerList().props('checkable')).toBe(true);
       });
     });
 

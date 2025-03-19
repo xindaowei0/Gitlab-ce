@@ -7,7 +7,6 @@
 module WorkItems
   class WorkItemsFinder < IssuesFinder
     include Gitlab::Utils::StrongMemoize
-    include TimeFrameFilter
 
     def klass
       WorkItem
@@ -21,10 +20,6 @@ module WorkItems
 
     def filter_items(items)
       items = super(items)
-
-      # We require namespace_level_work_items to be true here, since we need the namespace_ids CTE provided by the
-      # by_parent method for performance reasons see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181904
-      items = by_timeframe(items) if include_namespace_level_work_items?
 
       by_widgets(items)
     end
@@ -123,7 +118,7 @@ module WorkItems
     end
 
     def project_namespaces
-      return if !include_descendants? || exclude_projects?
+      return unless include_descendants?
 
       projects = Project.in_namespace(params.group.self_and_descendant_ids)
       projects = projects.id_in(params[:projects]) if params[:projects]
@@ -135,7 +130,7 @@ module WorkItems
     end
 
     def include_namespace_level_work_items?
-      params.group? && params.group.namespace_work_items_enabled?
+      params.group? && params.group.namespace_work_items_enabled?(current_user)
     end
 
     def include_descendants?
@@ -147,11 +142,6 @@ module WorkItems
       params.fetch(:include_ancestors, false)
     end
     strong_memoize_attr :include_ancestors?
-
-    def exclude_projects?
-      params.fetch(:exclude_projects, false)
-    end
-    strong_memoize_attr :exclude_projects?
   end
 end
 

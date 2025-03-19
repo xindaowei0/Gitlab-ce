@@ -3,12 +3,9 @@ import { shallowMount } from '@vue/test-utils';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
-import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -17,28 +14,23 @@ import {
   setSortPreferenceMutationResponseWithErrors,
 } from 'jest/issues/list/mock_data';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
-import setWindowLocation from 'helpers/set_window_location_helper';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { STATUS_CLOSED, STATUS_OPEN, TYPE_ISSUE } from '~/issues/constants';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import { CREATED_DESC, UPDATED_DESC } from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
-import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_IS,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
-  TOKEN_TYPE_CLOSED,
   TOKEN_TYPE_CONFIDENTIAL,
-  TOKEN_TYPE_CREATED,
   TOKEN_TYPE_GROUP,
   TOKEN_TYPE_LABEL,
   TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_MY_REACTION,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TYPE_TYPE,
-  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
@@ -46,12 +38,7 @@ import { sortOptions, urlSortParams } from '~/work_items/pages/list/constants';
 import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
-import {
-  STATE_CLOSED,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-} from '~/work_items/constants';
-import { createRouter } from '~/work_items/router';
+import { STATE_CLOSED } from '~/work_items/constants';
 import {
   groupWorkItemsQueryResponse,
   groupWorkItemStateCountsQueryResponse,
@@ -59,7 +46,6 @@ import {
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
-jest.mock('~/lib/utils/url_utility');
 
 const skipReason = new SkipReason({
   name: 'WorkItemsListApp component',
@@ -72,40 +58,22 @@ describeSkipVue3(skipReason, () => {
   let wrapper;
 
   Vue.use(VueApollo);
-  Vue.use(VueRouter);
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
-  const defaultCountsQueryHandler = jest
-    .fn()
-    .mockResolvedValue(groupWorkItemStateCountsQueryResponse);
+  const countsQueryHandler = jest.fn().mockResolvedValue(groupWorkItemStateCountsQueryResponse);
   const mutationHandler = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
 
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
-  const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
-  const findEmptyStateWithoutAnyIssues = () => wrapper.findComponent(EmptyStateWithoutAnyIssues);
 
   const mountComponent = ({
     provide = {},
     queryHandler = defaultQueryHandler,
-    countsQueryHandler = defaultCountsQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
-    workItemsViewPreference = false,
-    workItemsToggleEnabled = true,
-    props = {},
   } = {}) => {
-    window.gon = {
-      ...window.gon,
-      features: {
-        workItemsViewPreference,
-        workItemsClientSideBoards: false,
-      },
-      current_user_use_work_items_view: workItemsToggleEnabled,
-    };
     wrapper = shallowMount(WorkItemsListApp, {
-      router: createRouter({ fullPath: '/work_item' }),
       apolloProvider: createMockApollo([
         [getWorkItemsQuery, queryHandler],
         [getWorkItemStateCountsQuery, countsQueryHandler],
@@ -121,11 +89,7 @@ describeSkipVue3(skipReason, () => {
         isGroup: true,
         isSignedIn: true,
         workItemType: null,
-        hasIssueDateFilterFeature: false,
         ...provide,
-      },
-      propsData: {
-        ...props,
       },
     });
   };
@@ -171,10 +135,6 @@ describeSkipVue3(skipReason, () => {
       expect(findIssueCardTimeInfo().exists()).toBe(true);
     });
 
-    it('renders IssueHealthStatus component', () => {
-      expect(findWorkItemHealthStatus().exists()).toBe(true);
-    });
-
     it('renders work items', () => {
       expect(findIssuableList().props('issuables')).toEqual(
         groupWorkItemsQueryResponse.data.group.workItems.nodes,
@@ -182,26 +142,14 @@ describeSkipVue3(skipReason, () => {
     });
 
     it('calls query to fetch work items', () => {
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          firstPageSize: 20,
-          types: ['ISSUE', 'INCIDENT', 'TASK'],
-        }),
-      );
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          excludeProjects: false,
-        }),
-      );
-    });
-
-    it('calls `getParameterByName` to get the `show` param', () => {
-      expect(getParameterByName).toHaveBeenCalledWith(DETAIL_VIEW_QUERY_PARAM_NAME);
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: ['ISSUE', 'INCIDENT', 'TASK'],
+      });
     });
   });
 
@@ -225,36 +173,18 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('when workItemType is provided', () => {
-    it('filters work items by workItemType', async () => {
+    it('filters work items by workItemType', () => {
       const type = 'EPIC';
       mountComponent({ provide: { workItemType: type } });
 
-      await waitForPromises();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          fullPath: 'full/path',
-          includeDescendants: true,
-          sort: CREATED_DESC,
-          state: STATUS_OPEN,
-          types: type,
-        }),
-      );
-    });
-  });
-
-  describe('when workItemType EPIC is provided', () => {
-    it('sends excludeProjects variable in GraphQL query', async () => {
-      const type = 'EPIC';
-      mountComponent({ provide: { workItemType: type } });
-
-      await waitForPromises();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          excludeProjects: true,
-        }),
-      );
+      expect(defaultQueryHandler).toHaveBeenCalledWith({
+        fullPath: 'full/path',
+        includeDescendants: true,
+        sort: CREATED_DESC,
+        state: STATUS_OPEN,
+        firstPageSize: 20,
+        types: type,
+      });
     });
   });
 
@@ -350,51 +280,9 @@ describeSkipVue3(skipReason, () => {
     });
   });
 
-  describe('custom field tokens', () => {
-    it('combines eeSearchTokens with default search tokens', async () => {
-      const customToken = {
-        type: `custom`,
-        title: 'Custom Field',
-        token: () => {},
-      };
-
-      mountComponent({
-        props: {
-          eeSearchTokens: [customToken],
-        },
-      });
-
-      await waitForPromises();
-
-      const searchTokens = findIssuableList().props('searchTokens');
-
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: customToken.type,
-          title: customToken.title,
-        }),
-      );
-
-      // Other tokens are still included
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: TOKEN_TYPE_ASSIGNEE,
-        }),
-      );
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: TOKEN_TYPE_LABEL,
-        }),
-      );
-    });
-  });
-
   describe('events', () => {
     describe('when "click-tab" event is emitted by IssuableList', () => {
       beforeEach(async () => {
-        getParameterByName.mockImplementation((args) =>
-          jest.requireActual('~/lib/utils/url_utility').getParameterByName(args),
-        );
         mountComponent();
         await waitForPromises();
 
@@ -418,13 +306,17 @@ describeSkipVue3(skipReason, () => {
         ]);
         await nextTick();
 
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            search: 'find issues',
-            authorUsername: 'homer',
-            in: 'TITLE',
-          }),
-        );
+        expect(defaultQueryHandler).toHaveBeenCalledWith({
+          fullPath: 'full/path',
+          includeDescendants: true,
+          sort: CREATED_DESC,
+          state: STATUS_OPEN,
+          search: 'find issues',
+          authorUsername: 'homer',
+          in: 'TITLE',
+          firstPageSize: 20,
+          types: ['ISSUE', 'INCIDENT', 'TASK'],
+        });
       });
     });
 
@@ -434,9 +326,6 @@ describeSkipVue3(skipReason, () => {
       ${'previous-page'} | ${{ beforeCursor: 'startCursor', lastPageSize: 20 }}
     `('when "$event" event is emitted by IssuableList', ({ event, params }) => {
       beforeEach(async () => {
-        getParameterByName.mockImplementation((args) =>
-          jest.requireActual('~/lib/utils/url_utility').getParameterByName(args),
-        );
         mountComponent();
         await waitForPromises();
 
@@ -525,311 +414,92 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('work item drawer', () => {
-    describe('when rendering issues list', () => {
-      describe('when issues_list_drawer feature is disabled', () => {
-        it('is not rendered when feature is disabled', async () => {
-          mountComponent({
-            workItemsToggleEnabled: false,
-            provide: {
-              glFeatures: {
-                issuesListDrawer: false,
-                epicsListDrawer: true,
-              },
+    describe('when issues_list_drawer feature is disabled', () => {
+      it('is not rendered when feature is disabled', async () => {
+        mountComponent({
+          provide: {
+            glFeatures: {
+              issuesListDrawer: false,
             },
-          });
-          await waitForPromises();
-
-          expect(findDrawer().exists()).toBe(false);
+          },
         });
-      });
+        await waitForPromises();
 
-      describe('when issues_list_drawer feature is enabled', () => {
-        beforeEach(async () => {
-          mountComponent({
-            provide: {
-              glFeatures: {
-                issuesListDrawer: true,
-                epicsListDrawer: false,
-              },
-            },
-          });
-          await waitForPromises();
-        });
-
-        it('is rendered when feature is enabled', () => {
-          expect(findDrawer().exists()).toBe(true);
-        });
-
-        describe('selecting issues', () => {
-          const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-          const payload = {
-            iid: issue.iid,
-            webUrl: issue.webUrl,
-            fullPath: issue.namespace.fullPath,
-          };
-
-          beforeEach(async () => {
-            findIssuableList().vm.$emit('select-issuable', payload);
-
-            await nextTick();
-          });
-
-          it('opens drawer when work item is selected', () => {
-            expect(findDrawer().props('open')).toBe(true);
-            expect(findDrawer().props('activeItem')).toEqual(payload);
-          });
-
-          it('closes drawer when work item is clicked again', async () => {
-            findIssuableList().vm.$emit('select-issuable', payload);
-            await nextTick();
-
-            expect(findDrawer().props('open')).toBe(false);
-            expect(findDrawer().props('activeItem')).toBeNull();
-          });
-
-          const checkThatDrawerPropsAreEmpty = () => {
-            expect(findDrawer().props('activeItem')).toBeNull();
-            expect(findDrawer().props('open')).toBe(false);
-          };
-
-          it('resets the selected item when the drawer is closed', async () => {
-            findDrawer().vm.$emit('close');
-
-            await nextTick();
-
-            checkThatDrawerPropsAreEmpty();
-          });
-
-          it('refetches and resets when work item is deleted', async () => {
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
-            findDrawer().vm.$emit('workItemDeleted');
-
-            await nextTick();
-
-            checkThatDrawerPropsAreEmpty();
-
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
-          });
-
-          it('refetches when the selected work item is closed', async () => {
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
-            // component displays open work items by default
-            findDrawer().vm.$emit('work-item-updated', {
-              state: STATE_CLOSED,
-            });
-
-            await nextTick();
-
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
-          });
-        });
+        expect(findDrawer().exists()).toBe(false);
       });
     });
 
-    describe('when rendering epics list', () => {
-      describe('when epics_list_drawer feature is disabled', () => {
-        it('is not rendered when feature is disabled', async () => {
-          mountComponent({
-            workItemsToggleEnabled: false,
-            provide: {
-              glFeatures: {
-                issuesListDrawer: true,
-                epicsListDrawer: false,
-              },
-              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
+    describe('when issues_list_drawer feature is enabled', () => {
+      beforeEach(async () => {
+        mountComponent({
+          provide: {
+            glFeatures: {
+              issuesListDrawer: true,
             },
-          });
-          await waitForPromises();
-
-          expect(findDrawer().exists()).toBe(false);
+          },
         });
+        await waitForPromises();
       });
 
-      describe('when issues_list_drawer feature is enabled', () => {
-        beforeEach(async () => {
-          mountComponent({
-            provide: {
-              glFeatures: {
-                issuesListDrawer: false,
-                epicsListDrawer: true,
-              },
-              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
-            },
-          });
-          await waitForPromises();
-        });
-
-        it('is rendered when feature is enabled', () => {
-          expect(findDrawer().exists()).toBe(true);
-        });
+      it('is rendered when feature is enabled', () => {
+        expect(findDrawer().exists()).toBe(true);
       });
-    });
 
-    describe('When the `show` parameter matches an item in the list', () => {
-      it('displays the item in the drawer', async () => {
+      describe('selecting issues', () => {
         const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-        const showParams = {
-          id: getIdFromGraphQLId(issue.id),
+        const payload = {
           iid: issue.iid,
-          full_path: issue.namespace.fullPath,
+          webUrl: issue.webUrl,
+          fullPath: issue.namespace.fullPath,
         };
-        const show = btoa(JSON.stringify(showParams));
-        setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-        getParameterByName.mockReturnValue(show);
-        mountComponent({
-          provide: {
-            workItemType: TYPE_ISSUE,
-            glFeatures: {
-              issuesListDrawer: true,
-            },
-          },
+
+        beforeEach(async () => {
+          findIssuableList().vm.$emit('select-issuable', payload);
+
+          await nextTick();
         });
-        await waitForPromises();
-        await nextTick();
-        expect(findDrawer().props('open')).toBe(true);
-        expect(findDrawer().props('activeItem')).toMatchObject(issue);
-      });
-    });
 
-    describe('When the `show` parameter does not match an item in the list', () => {
-      beforeEach(async () => {
-        const showParams = { id: 9999, iid: '9999', full_path: 'does/not/match' };
-        const show = btoa(JSON.stringify(showParams));
-        setWindowLocation(`?${DETAIL_VIEW_QUERY_PARAM_NAME}=${show}`);
-        getParameterByName.mockReturnValue(show);
-        mountComponent({
-          provide: {
-            workItemType: TYPE_ISSUE,
-            glFeatures: {
-              issuesListDrawer: true,
-            },
-          },
+        it('opens drawer when work item is selected', () => {
+          expect(findDrawer().props('open')).toBe(true);
+          expect(findDrawer().props('activeItem')).toEqual(payload);
         });
-        await waitForPromises();
-      });
-      it('calls `updateHistory', () => {
-        expect(updateHistory).toHaveBeenCalled();
-      });
-      it('calls `removeParams` to remove the `show` param', () => {
-        expect(removeParams).toHaveBeenCalledWith([DETAIL_VIEW_QUERY_PARAM_NAME]);
-      });
-    });
-  });
 
-  describe('when withTabs is false', () => {
-    beforeEach(async () => {
-      mountComponent({ props: { withTabs: false } });
-      await waitForPromises();
-    });
-    it('includes "State", in searchTokens', () => {
-      expect(
-        findIssuableList()
-          .props('searchTokens')
-          .map((token) => token.type),
-      ).toContain(TOKEN_TYPE_STATE);
-    });
-    it('passes empty array in the tabs props', () => {
-      expect(findIssuableList().props('tabs')).toEqual([]);
-    });
-  });
+        const checkThatDrawerPropsAreEmpty = () => {
+          expect(findDrawer().props('activeItem')).toBeNull();
+          expect(findDrawer().props('open')).toBe(false);
+        };
 
-  describe('empty states', () => {
-    const emptyWorkItemsResponse = cloneDeep(groupWorkItemsQueryResponse);
-    emptyWorkItemsResponse.data.group.workItems.nodes = [];
+        it('resets the selected item when the drawer is closed', async () => {
+          findDrawer().vm.$emit('close');
 
-    const emptyCountsResponse = cloneDeep(groupWorkItemStateCountsQueryResponse);
-    emptyCountsResponse.data.group.workItemStateCounts = {
-      all: 0,
-      closed: 0,
-      opened: 0,
-    };
+          await nextTick();
 
-    describe('when filters are applied and no work items match', () => {
-      beforeEach(async () => {
-        setWindowLocation('?label_name=bug');
-        mountComponent({
-          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
-          countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
+          checkThatDrawerPropsAreEmpty();
         });
-        await waitForPromises();
-      });
 
-      it('renders IssuableList component with empty results', () => {
-        expect(findIssuableList().exists()).toBe(true);
-        expect(findIssuableList().props('issuables')).toEqual([]);
-      });
-    });
+        it('refetches and resets when work item is deleted', async () => {
+          findDrawer().vm.$emit('workItemDeleted');
 
-    describe('when there are no work items', () => {
-      beforeEach(async () => {
-        mountComponent({
-          queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsResponse),
-          countsQueryHandler: jest.fn().mockResolvedValue(emptyCountsResponse),
+          await nextTick();
+
+          checkThatDrawerPropsAreEmpty();
+
+          // first call when mounted, second call after deletion
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
         });
-        await waitForPromises();
+
+        it('refetches when the selected work item is closed', async () => {
+          // component displays open work items by default
+          findDrawer().vm.$emit('work-item-updated', {
+            state: STATE_CLOSED,
+          });
+
+          await nextTick();
+
+          // first call when mounted, second call after update
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
+        });
       });
-
-      it('renders the list empty state', () => {
-        expect(findEmptyStateWithoutAnyIssues().exists()).toBe(true);
-      });
-    });
-  });
-
-  describe('group filter', () => {
-    describe('filtering by group', () => {
-      it('query excludes descendants and excludes projects', async () => {
-        mountComponent();
-        await waitForPromises();
-
-        findIssuableList().vm.$emit('filter', [
-          {
-            type: TOKEN_TYPE_GROUP,
-            value: { data: 'path/to/another/group', operator: OPERATOR_IS },
-          },
-        ]);
-        await nextTick();
-
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            excludeProjects: true,
-            includeDescendants: false,
-          }),
-        );
-      });
-    });
-
-    describe('not filtering by group', () => {
-      it('query includes descendants and includes projects', async () => {
-        mountComponent();
-        await waitForPromises();
-
-        findIssuableList().vm.$emit('filter', [
-          { type: TOKEN_TYPE_AUTHOR, value: { data: 'homer', operator: OPERATOR_IS } },
-        ]);
-        await nextTick();
-
-        expect(defaultQueryHandler).toHaveBeenCalledWith(
-          expect.objectContaining({
-            excludeProjects: false,
-            includeDescendants: true,
-          }),
-        );
-      });
-    });
-  });
-
-  describe('when issue_date_filter is enabled', () => {
-    it('includes created and closed date in searchTokens', async () => {
-      mountComponent({ provide: { hasIssueDateFilterFeature: true } });
-      await waitForPromises();
-
-      const tokenTypes = findIssuableList()
-        .props('searchTokens')
-        .map((token) => token.type);
-
-      expect(tokenTypes).toEqual(expect.arrayContaining([TOKEN_TYPE_CLOSED, TOKEN_TYPE_CREATED]));
     });
   });
 });

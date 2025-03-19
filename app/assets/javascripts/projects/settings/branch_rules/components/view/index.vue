@@ -10,10 +10,8 @@ import {
   visitUrl,
   setUrlParams,
 } from '~/lib/utils/url_utility';
-import { InternalEvents } from '~/tracking';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import branchRulesQuery from 'ee_else_ce/projects/settings/branch_rules/queries/branch_rules_details.query.graphql';
-import squashOptionQuery from '~/projects/settings/branch_rules/queries/squash_option.query.graphql';
 import { createAlert } from '~/alert';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
@@ -21,21 +19,10 @@ import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mutations/edit_branch_rule.mutation.graphql';
 import { getAccessLevels, getAccessLevelInputFromEdges } from 'ee_else_ce/projects/settings/utils';
-import {
-  BRANCH_RULE_DETAILS_LABEL,
-  CHANGED_BRANCH_RULE_TARGET,
-  CHANGED_ALLOWED_TO_MERGE,
-  CHANGED_ALLOWED_TO_PUSH_AND_MERGE,
-  CHANGED_ALLOW_FORCE_PUSH,
-  UNPROTECTED_BRANCH,
-  CHANGED_REQUIRE_CODEOWNER_APPROVAL,
-} from 'ee_else_ce/projects/settings/branch_rules/tracking/constants';
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
-import editSquashOptionMutation from '../../mutations/edit_squash_option.mutation.graphql';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
 import Protection from './protection.vue';
-import AccessLevelsDrawer from './access_levels_drawer.vue';
-import SquashSettingsDrawer from './squash_settings_drawer.vue';
+import RuleDrawer from './rule_drawer.vue';
 import ProtectionToggle from './protection_toggle.vue';
 import {
   I18N,
@@ -45,10 +32,9 @@ import {
   EDIT_RULE_MODAL_ID,
 } from './constants';
 
-const protectedBranchesHelpDocLink = helpPagePath('user/project/repository/branches/protected');
-const codeOwnersHelpDocLink = helpPagePath('user/project/codeowners/_index');
+const protectedBranchesHelpDocLink = helpPagePath('user/project/protected_branches');
+const codeOwnersHelpDocLink = helpPagePath('user/project/codeowners/index');
 const pushRulesHelpDocLink = helpPagePath('user/project/repository/push_rules');
-const squashSettingsHelpDocLink = helpPagePath('user/project/merge_requests/squash_and_merge');
 
 export default {
   name: 'RuleView',
@@ -57,7 +43,6 @@ export default {
   protectedBranchesHelpDocLink,
   codeOwnersHelpDocLink,
   pushRulesHelpDocLink,
-  squashSettingsHelpDocLink,
   directives: {
     GlModal: GlModalDirective,
   },
@@ -71,15 +56,13 @@ export default {
     GlModal,
     GlButton,
     BranchRuleModal,
-    AccessLevelsDrawer,
-    SquashSettingsDrawer,
+    RuleDrawer,
     PageHeading,
     CrudComponent,
     SettingsSection,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
-    allowEditSquashSetting: { default: false },
     projectPath: {
       default: '',
     },
@@ -98,16 +81,13 @@ export default {
     showStatusChecks: { default: false },
     showApprovers: { default: false },
     showCodeOwners: { default: false },
-    canAdminProtectedBranches: { default: false },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     project: {
       query: branchRulesQuery,
       variables() {
         return {
           projectPath: this.projectPath,
-          buildMissing: this.isAllBranchesRule,
         };
       },
       update({ project: { branchRules, group } }) {
@@ -129,24 +109,6 @@ export default {
         createAlert({ message: error });
       },
     },
-    squashOption: {
-      query: squashOptionQuery,
-      variables() {
-        return {
-          projectPath: this.projectPath,
-        };
-      },
-      update({ project }) {
-        const squashOptions = project?.branchRules?.nodes || [];
-        return squashOptions.find((option) => option.name === this.branch)?.squashOption || {};
-      },
-      skip() {
-        return !this.showSquashSetting;
-      },
-      error(error) {
-        createAlert({ message: error });
-      },
-    },
   },
   data() {
     return {
@@ -158,11 +120,9 @@ export default {
       matchingBranchesCount: null,
       isAllowedToMergeDrawerOpen: false,
       isAllowedToPushAndMergeDrawerOpen: false,
-      isSquashSettingsDrawerOpen: false,
       isRuleUpdating: false,
       isAllowForcePushLoading: false,
       isCodeOwnersLoading: false,
-      squashOption: {},
     };
   },
   computed: {
@@ -227,14 +187,11 @@ export default {
     statusChecksCount() {
       return '0';
     },
-    isAllBranchesRule() {
-      return this.branch === this.$options.i18n.allBranches;
-    },
-    isAllProtectedBranchesRule() {
-      return this.branch === this.$options.i18n.allProtectedBranches;
-    },
     isPredefinedRule() {
-      return this.isAllBranchesRule || this.isAllProtectedBranchesRule;
+      return (
+        this.branch === this.$options.i18n.allBranches ||
+        this.branch === this.$options.i18n.allProtectedBranches
+      );
     },
     hasPushAccessLevelSet() {
       return this.pushAccessLevels?.total > 0;
@@ -247,23 +204,8 @@ export default {
     accessLevelsDrawerData() {
       return this.isAllowedToMergeDrawerOpen ? this.mergeAccessLevels : this.pushAccessLevels;
     },
-    showStatusChecksSection() {
-      return this.showStatusChecks && this.branch !== this.$options.i18n.allProtectedBranches;
-    },
-    showMergeRequestsSection() {
-      return this.showApprovers || this.showSquashSetting;
-    },
-    showSquashSetting() {
-      return (
-        this.glFeatures.branchRuleSquashSettings &&
-        !this.branch?.includes('*') &&
-        !this.isAllProtectedBranchesRule
-      ); // Squash settings are not available for wildcards or All protected branches
-    },
-    showEditSquashSetting() {
-      return (
-        this.canAdminProtectedBranches && (this.allowEditSquashSetting || this.isAllBranchesRule)
-      );
+    showStatusChecksWithDrawer() {
+      return this.glFeatures.editBranchRules && !this.isPredefinedRule;
     },
   },
   methods: {
@@ -283,9 +225,6 @@ export default {
         .then(
           // eslint-disable-next-line consistent-return
           ({ data: { branchRuleDelete } = {} } = {}) => {
-            InternalEvents.trackEvent(UNPROTECTED_BRANCH, {
-              label: BRANCH_RULE_DETAILS_LABEL,
-            });
             const [error] = branchRuleDelete.errors;
             if (error) {
               return createAlert({
@@ -313,12 +252,6 @@ export default {
     openAllowedToPushAndMergeDrawer() {
       this.isAllowedToPushAndMergeDrawerOpen = true;
     },
-    onEditRuleTarget(ruleTarget) {
-      this.editBranchRule({
-        name: ruleTarget,
-        trackEvent: CHANGED_BRANCH_RULE_TARGET,
-      });
-    },
     onEnableForcePushToggle(isChecked) {
       this.isAllowForcePushLoading = true;
       const toastMessage = isChecked
@@ -328,7 +261,6 @@ export default {
       this.editBranchRule({
         branchProtection: { allowForcePush: isChecked },
         toastMessage,
-        trackEvent: CHANGED_ALLOW_FORCE_PUSH,
       });
     },
     onEnableCodeOwnersToggle(isChecked) {
@@ -340,7 +272,6 @@ export default {
       this.editBranchRule({
         branchProtection: { codeOwnerApprovalRequired: isChecked },
         toastMessage,
-        trackEvent: CHANGED_REQUIRE_CODEOWNER_APPROVAL,
       });
     },
     onEditAccessLevels(accessLevels) {
@@ -350,45 +281,15 @@ export default {
         this.editBranchRule({
           branchProtection: { mergeAccessLevels: accessLevels },
           toastMessage: s__('BranchRules|Allowed to merge updated'),
-          trackEvent: CHANGED_ALLOWED_TO_MERGE,
         });
       } else if (this.isAllowedToPushAndMergeDrawerOpen) {
         this.editBranchRule({
           branchProtection: { pushAccessLevels: accessLevels },
           toastMessage: s__('BranchRules|Allowed to push and merge updated'),
-          trackEvent: CHANGED_ALLOWED_TO_PUSH_AND_MERGE,
         });
       }
     },
-    onEditSquashSettings(selectedOption) {
-      this.isRuleUpdating = true;
-      const branchRuleId = this.branchRule.id;
-
-      this.$apollo
-        .mutate({
-          mutation: editSquashOptionMutation,
-          variables: { input: { branchRuleId, squashOption: selectedOption } },
-        })
-        .then(({ data: { branchRuleSquashOptionUpdate } }) => {
-          if (branchRuleSquashOptionUpdate?.errors.length) {
-            createAlert({ message: this.$options.i18n.updateBranchRuleError });
-            return;
-          }
-
-          this.$apollo.queries.squashOption.refetch();
-        })
-        .catch(() => createAlert({ message: this.$options.i18n.updateBranchRuleError }))
-        .finally(() => {
-          this.isSquashSettingsDrawerOpen = false;
-          this.isRuleUpdating = false;
-        });
-    },
-    editBranchRule({
-      name = this.branchRule.name,
-      branchProtection = null,
-      toastMessage = '',
-      trackEvent = '',
-    }) {
+    editBranchRule({ name = this.branchRule.name, branchProtection = null, toastMessage = '' }) {
       this.$apollo
         .mutate({
           mutation: editBranchRuleMutation,
@@ -414,12 +315,6 @@ export default {
           if (branchRuleUpdate.errors.length) {
             createAlert({ message: this.$options.i18n.updateBranchRuleError });
             return;
-          }
-
-          if (trackEvent.length) {
-            InternalEvents.trackEvent(trackEvent, {
-              label: BRANCH_RULE_DETAILS_LABEL,
-            });
           }
 
           const isRedirectNeeded = !branchProtection;
@@ -448,7 +343,7 @@ export default {
     <page-heading :heading="$options.i18n.pageTitle">
       <template #actions>
         <gl-button
-          v-if="glFeatures.editBranchRules && branchRule && canAdminProtectedBranches"
+          v-if="glFeatures.editBranchRules && branchRule"
           v-gl-modal="$options.deleteModalId"
           data-testid="delete-rule-button"
           category="secondary"
@@ -462,24 +357,10 @@ export default {
     <gl-loading-icon v-if="$apollo.loading" size="lg" />
     <div v-else-if="!branchRule && !isPredefinedRule">{{ $options.i18n.noData }}</div>
     <div v-else>
-      <access-levels-drawer
-        :is-open="isAllowedToMergeDrawerOpen || isAllowedToPushAndMergeDrawerOpen"
-        :roles="accessLevelsDrawerData.roles"
-        :users="accessLevelsDrawerData.users"
-        :groups="accessLevelsDrawerData.groups"
-        :deploy-keys="accessLevelsDrawerData.deployKeys"
-        :is-loading="isRuleUpdating"
-        :group-id="groupId"
-        :title="accessLevelsDrawerTitle"
-        :is-push-access-levels="isAllowedToPushAndMergeDrawerOpen"
-        @editRule="onEditAccessLevels"
-        @close="closeAccessLevelsDrawer"
-      />
-
       <crud-component :title="$options.i18n.ruleTarget" data-testid="rule-target-card">
         <template #actions>
           <gl-button
-            v-if="glFeatures.editBranchRules && !isPredefinedRule && canAdminProtectedBranches"
+            v-if="glFeatures.editBranchRules && !isPredefinedRule"
             v-gl-modal="$options.editModalId"
             data-testid="edit-rule-name-button"
             size="small"
@@ -487,7 +368,9 @@ export default {
           >
         </template>
 
-        <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">*</div>
+        <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">
+          {{ $options.i18n.allBranches }}
+        </div>
         <code v-else class="gl-bg-transparent gl-p-0 gl-text-base" data-testid="branch">{{
           branch
         }}</code>
@@ -521,9 +404,22 @@ export default {
           :users="mergeAccessLevels.users"
           :groups="mergeAccessLevels.groups"
           :empty-state-copy="$options.i18n.allowedToMergeEmptyState"
-          :is-edit-available="canAdminProtectedBranches"
+          is-edit-available
           data-testid="allowed-to-merge-content"
           @edit="openAllowedToMergeDrawer"
+        />
+
+        <rule-drawer
+          :is-open="isAllowedToMergeDrawerOpen || isAllowedToPushAndMergeDrawerOpen"
+          :roles="accessLevelsDrawerData.roles"
+          :users="accessLevelsDrawerData.users"
+          :groups="accessLevelsDrawerData.groups"
+          :deploy-keys="accessLevelsDrawerData.deployKeys"
+          :is-loading="isRuleUpdating"
+          :group-id="groupId"
+          :title="accessLevelsDrawerTitle"
+          @editRule="onEditAccessLevels"
+          @close="closeAccessLevelsDrawer"
         />
 
         <!-- Allowed to push -->
@@ -539,7 +435,7 @@ export default {
           :deploy-keys="pushAccessLevels.deployKeys"
           :empty-state-copy="$options.i18n.allowedToPushEmptyState"
           :help-text="$options.i18n.allowedToPushDescription"
-          :is-edit-available="canAdminProtectedBranches"
+          is-edit-available
           data-testid="allowed-to-push-content"
           @edit="openAllowedToPushAndMergeDrawer"
         />
@@ -575,76 +471,39 @@ export default {
         />
       </settings-section>
 
-      <!-- Merge requests -->
+      <!-- Approvals -->
       <settings-section
-        v-if="showMergeRequestsSection"
-        :heading="$options.i18n.mergeRequestsTitle"
+        v-if="showApprovers"
+        :heading="$options.i18n.approvalsTitle"
         class="gl-mt-5"
       >
+        <template #description>
+          <gl-sprintf :message="$options.i18n.approvalsDescription">
+            <template #link="{ content }">
+              <gl-link :href="$options.approvalsHelpDocLink">
+                {{ content }}
+              </gl-link>
+            </template>
+          </gl-sprintf>
+        </template>
+
         <!-- eslint-disable-next-line vue/no-undef-components -->
         <approval-rules-app
-          v-if="showApprovers"
           :is-mr-edit="false"
           :is-branch-rules-edit="true"
           class="!gl-mt-0"
           @submitted="$apollo.queries.project.refetch()"
         >
-          <template #description>
-            <gl-sprintf :message="$options.i18n.approvalsDescription">
-              <template #link="{ content }">
-                <gl-link :href="$options.approvalsHelpDocLink">
-                  {{ content }}
-                </gl-link>
-              </template>
-            </gl-sprintf>
-          </template>
-
           <template #rules>
             <!-- eslint-disable-next-line vue/no-undef-components -->
             <project-rules :is-branch-rules-edit="true" />
           </template>
         </approval-rules-app>
-
-        <!-- Squash setting-->
-        <protection
-          v-if="showSquashSetting"
-          :header="$options.i18n.squashSettingHeader"
-          :empty-state-copy="$options.i18n.squashSettingEmptyState"
-          :is-edit-available="showEditSquashSetting"
-          :icon="null"
-          class="gl-mt-5"
-          data-testid="squash-setting-content"
-          @edit="isSquashSettingsDrawerOpen = true"
-        >
-          <template #description>
-            <gl-sprintf :message="$options.i18n.squashSettingHelpText">
-              <template #link="{ content }">
-                <gl-link :href="$options.squashSettingsHelpDocLink">
-                  {{ content }}
-                </gl-link>
-              </template>
-            </gl-sprintf>
-          </template>
-          <template v-if="squashOption && squashOption.option" #content>
-            <div>
-              <span>{{ squashOption.option }}</span>
-              <p class="gl-text-subtle">{{ squashOption.helpText }}</p>
-            </div>
-          </template>
-        </protection>
       </settings-section>
-
-      <squash-settings-drawer
-        :is-open="isSquashSettingsDrawerOpen"
-        :is-loading="isRuleUpdating"
-        :selected-option="squashOption.option"
-        @submit="onEditSquashSettings"
-        @close="isSquashSettingsDrawerOpen = false"
-      />
 
       <!-- Status checks -->
       <settings-section
-        v-if="showStatusChecksSection"
+        v-if="showStatusChecks"
         :heading="$options.i18n.statusChecksTitle"
         class="-gl-mt-5"
       >
@@ -660,11 +519,10 @@ export default {
 
         <!-- eslint-disable-next-line vue/no-undef-components -->
         <status-checks
-          v-if="glFeatures.editBranchRules"
-          :branch-rule-id="branchRule && branchRule.id"
+          v-if="showStatusChecksWithDrawer"
+          :branch-rule-id="branchRule.id"
           :status-checks="statusChecks"
           :project-path="projectPath"
-          :is-all-branches-rule="isAllBranchesRule"
           class="gl-mt-3"
         />
 
@@ -701,7 +559,7 @@ export default {
         :ref="$options.editModalId"
         :title="$options.i18n.updateTargetRule"
         :action-primary-text="$options.i18n.update"
-        @primary="onEditRuleTarget"
+        @primary="editBranchRule({ name: $event })"
       />
     </div>
   </div>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # WARNING: This module has been deprecated and will be removed in the future
-# Use InternalEvents.track_event instead https://docs.gitlab.com/ee/development/internal_analytics/internal_event_instrumentation/
+# Use InternalEvents.track_event instead https://docs.gitlab.com/ee/development/internal_analytics/internal_event_instrumentation/index.html
 
 module Gitlab
   module Tracking
@@ -26,7 +26,7 @@ module Gitlab
             namespace_id: namespace&.id,
             plan_name: namespace&.actual_plan_name,
             project_id: project_id,
-            user: user,
+            user_id: user&.id,
             **extra).to_context, *context
         ]
 
@@ -55,7 +55,7 @@ module Gitlab
 
       private
 
-      def track_struct_event(destination, category, action, label:, property:, value:, contexts:)
+      def track_struct_event(destination, category, action, label:, property:, value:, contexts:) # rubocop:disable Metrics/ParameterLists
         destination
           .event(category, action, label: label, property: property, value: value, context: contexts)
       rescue StandardError => error

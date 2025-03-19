@@ -98,11 +98,6 @@ RSpec.describe API::Terraform::StateVersion, feature_category: :infrastructure_a
     context 'job token authentication' do
       let(:auth_header) { job_basic_auth_header(job) }
 
-      it_behaves_like 'enforcing job token policies', :read_terraform_state do
-        let_it_be(:user) { maintainer }
-        let(:auth_header) { job_basic_auth_header(target_job) }
-      end
-
       context 'with maintainer permissions' do
         let(:job) { create(:ci_build, status: :running, project: project, user: maintainer) }
 
@@ -146,10 +141,10 @@ RSpec.describe API::Terraform::StateVersion, feature_category: :infrastructure_a
         let(:current_user) { user_without_access }
         let(:job) { create(:ci_build, status: :running, user: current_user) }
 
-        it 'returns forbidden status' do
+        it 'returns not found status' do
           request
 
-          expect(response).to have_gitlab_http_status(:forbidden)
+          expect(response).to have_gitlab_http_status(:not_found)
         end
       end
     end
@@ -157,11 +152,6 @@ RSpec.describe API::Terraform::StateVersion, feature_category: :infrastructure_a
 
   describe 'DELETE /projects/:id/terraform/state/:name/versions/:serial' do
     subject(:request) { delete api(state_version_path), headers: auth_header }
-
-    it_behaves_like 'enforcing job token policies', :admin_terraform_state do
-      let_it_be(:user) { maintainer }
-      let(:auth_header) { job_basic_auth_header(target_job) }
-    end
 
     it_behaves_like 'it depends on value of the `terraform_state.enabled` config', { success_status: :no_content }
 

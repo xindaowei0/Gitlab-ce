@@ -89,16 +89,16 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
     end
   end
 
-  describe 'with non-ASCII characters' do
+  describe 'with HTML-encoded entities' do
     before do
-      described_class.test_email('test@test.com', 'Subject', 'Some body with 中文 &mdash;').deliver
+      described_class.test_email('test@test.com', 'Subject', 'Some body with &mdash;').deliver
     end
 
     subject { ActionMailer::Base.deliveries.last }
 
-    it 'removes HTML encoding and uses UTF-8 charset' do
-      expect(subject.charset).to eq('UTF-8')
-      expect(subject.body).to include('中文 —')
+    it 'retains 7bit encoding' do
+      expect(subject.body.ascii_only?).to eq(true)
+      expect(subject.body.encoding).to eq('7bit')
     end
   end
 
@@ -554,11 +554,71 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       end
     end
 
+    describe 'project access requested' do
+      let(:project) do
+        create(:project, :public) do |project|
+          project.add_maintainer(project.first_owner)
+        end
+      end
+
+      let(:project_member) do
+        project.request_access(user)
+        project.requesters.find_by(user_id: user.id)
+      end
+
+      subject { described_class.member_access_requested_email('project', project_member.id, recipient.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        to_emails = subject.header[:to].addrs.map(&:address)
+        expect(to_emails).to eq([recipient.notification_email_or_default])
+
+        is_expected.to have_subject "Request to join the #{project.full_name} project"
+        is_expected.to have_body_text project.full_name
+        is_expected.to have_body_text project_project_members_url(project)
+        is_expected.to have_body_text project_member.human_access
+      end
+    end
+
+    describe 'project access denied' do
+      let_it_be(:project) { create(:project, :public) }
+      let_it_be(:project_member) { create(:project_member, :developer, :access_request, user: user, source: project) }
+
+      subject { described_class.member_access_denied_email('project', project.id, user.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        is_expected.to have_subject "Access to the #{project.full_name} project was denied"
+        is_expected.to have_body_text project.full_name
+        is_expected.to have_body_text project.web_url
+      end
+
+      context 'when user can not read project' do
+        let_it_be(:project) { create(:project, :private) }
+
+        it 'hides project name from subject and body' do
+          is_expected.to have_subject "Access to the Hidden project was denied"
+          is_expected.to have_body_text "Hidden project"
+          is_expected.not_to have_body_text project.full_name
+          is_expected.not_to have_body_text project.web_url
+        end
+      end
+    end
+
     describe 'project access changed' do
       let(:owner) { create(:user, name: "Chang O'Keefe") }
       let(:project) { create(:project, :public, namespace: owner.namespace) }
       let(:project_member) { create(:project_member, project: project, user: user) }
-      let(:organization) { project.organization }
 
       subject { described_class.member_access_granted_email('project', project_member.id) }
 
@@ -568,31 +628,14 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
 
-      it 'contains all the useful information', :aggregate_failures do
+      it 'contains all the useful information' do
         is_expected.to have_subject "Access to the #{project.full_name} project was granted"
         is_expected.to have_body_text project.full_name
         is_expected.to have_body_text project.web_url
-        is_expected.to have_body_text organization.name
-        is_expected.to have_body_text organization.web_url
         is_expected.to have_body_text project_member.human_access
+        is_expected.to have_body_text 'default role'
         is_expected.to have_body_text 'leave the project'
         is_expected.to have_body_text project_url(project, leave: 1)
-      end
-
-      context 'when ui_for_organizations feature is disabled' do
-        before do
-          stub_feature_flags(ui_for_organizations: false)
-        end
-
-        it 'contains all the useful information', :aggregate_failures do
-          is_expected.to have_subject "Access to the #{project.full_name} project was granted"
-          is_expected.to have_body_text project.full_name
-          is_expected.to have_body_text project.web_url
-          is_expected.to have_body_text project_member.human_access
-          is_expected.to have_body_text 'default role'
-          is_expected.to have_body_text 'leave the project'
-          is_expected.to have_body_text project_url(project, leave: 1)
-        end
       end
     end
 
@@ -606,6 +649,58 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         user: user,
         created_by: inviter
       )
+    end
+
+    describe 'project invitation accepted' do
+      let(:invited_user) { create(:user, name: 'invited user') }
+      let(:recipient) { create(:user, maintainer_of: project) }
+      let(:project_member) do
+        invitee = invite_to_project(project, inviter: recipient)
+        invitee.accept_invite!(invited_user)
+        invitee
+      end
+
+      subject { described_class.member_invite_accepted_email('project', project_member.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'an email sent to a user'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        is_expected.to have_subject 'Invitation accepted'
+        is_expected.to have_body_text project.full_name
+        is_expected.to have_body_text project.web_url
+        is_expected.to have_body_text project_member.invite_email
+        is_expected.to have_body_text invited_user.name
+      end
+    end
+
+    describe 'project invitation declined' do
+      let(:recipient) { create(:user, maintainer_of: project) }
+      let(:project_member) do
+        invitee = invite_to_project(project, inviter: recipient)
+        invitee.decline_invite!
+        invitee
+      end
+
+      subject { described_class.member_invite_declined_email('Project', project.id, project_member.invite_email, recipient.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'an email sent to a user'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        is_expected.to have_subject 'Invitation declined'
+        is_expected.to have_body_text project.full_name
+        is_expected.to have_body_text project.web_url
+        is_expected.to have_body_text project_member.invite_email
+      end
     end
 
     context 'items that are noteable, the email for a note' do
@@ -699,9 +794,8 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
         it 'contains an introduction' do
           issuable_url = "project_#{note.noteable_type.underscore}_url"
-          anchor = "note_#{note.id}"
 
-          is_expected.to have_body_text "started a new <a href=\"#{public_send(issuable_url, project, note.noteable, anchor: anchor)}\">discussion</a>"
+          is_expected.to have_body_text "started a new <a href=\"#{public_send(issuable_url, project, note.noteable, anchor: "note_#{note.id}")}\">discussion</a>"
         end
 
         context 'when a comment on an existing discussion' do
@@ -828,7 +922,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
           end
 
           it 'does not include diffs with character-level highlighting' do
-            is_expected.not_to have_body_text '<span class="n">path</span>'
+            is_expected.not_to have_body_text '<span class="p">}</span></span>'
           end
         end
 
@@ -839,12 +933,12 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
           it "does not show diff and displays a separate message" do
             is_expected.to have_body_text 'This project does not include diff previews in email notifications'
-            is_expected.not_to have_body_text '<span class="n">path</span>'
+            is_expected.not_to have_body_text '<span class="p">}</span></span>'
           end
         end
 
         it 'includes diffs with character-level highlighting' do
-          is_expected.to have_body_text '<span class="n">path</span>'
+          is_expected.to have_body_text '<span class="p">}</span></span>'
         end
 
         it 'contains a link to the diff file' do
@@ -960,7 +1054,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         context 'when custom email is enabled' do
-          let_it_be(:credentials) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
+          let_it_be(:credentials) { create(:service_desk_custom_email_credential, project: project) }
           let_it_be(:verification) { create(:service_desk_custom_email_verification, project: project) }
 
           let_it_be(:settings) do
@@ -1013,7 +1107,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         end
 
         context 'when custom email is enabled' do
-          let_it_be(:credentials) { build(:service_desk_custom_email_credential, project: project).save!(validate: false) }
+          let_it_be(:credentials) { create(:service_desk_custom_email_credential, project: project) }
           let_it_be(:verification) { create(:service_desk_custom_email_verification, project: project) }
 
           let_it_be(:settings) do
@@ -1523,8 +1617,67 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
   end
 
   context 'for a group' do
+    describe 'group access requested' do
+      let(:group) { create(:group, :public) }
+      let(:group_member) do
+        group.request_access(user)
+        group.requesters.find_by(user_id: user.id)
+      end
+
+      subject { described_class.member_access_requested_email('group', group_member.id, recipient.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'an email sent to a user'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        to_emails = subject.header[:to].addrs.map(&:address)
+        expect(to_emails).to eq([recipient.notification_email_or_default])
+
+        is_expected.to have_subject "Request to join the #{group.name} group"
+        is_expected.to have_body_text group.name
+        is_expected.to have_body_text group_group_members_url(group)
+        is_expected.to have_body_text group_member.human_access
+      end
+    end
+
+    describe 'group access denied' do
+      let_it_be(:group) { create(:group, :public) }
+      let_it_be(:group_member) { create(:group_member, :developer, :access_request, user: user, source: group) }
+
+      let(:recipient) { user }
+
+      subject { described_class.member_access_denied_email('group', group.id, user.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'an email sent to a user'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        is_expected.to have_subject "Access to the #{group.name} group was denied"
+        is_expected.to have_body_text group.name
+        is_expected.to have_body_text group.web_url
+      end
+
+      context 'when user can not read group' do
+        let_it_be(:group) { create(:group, :private) }
+
+        it 'hides group name from subject and body' do
+          is_expected.to have_subject "Access to the Hidden group was denied"
+          is_expected.to have_body_text "Hidden group"
+          is_expected.not_to have_body_text group.name
+          is_expected.not_to have_body_text group.web_url
+        end
+      end
+    end
+
     describe 'group access changed' do
-      let(:organization) { group.organization }
       let(:group_member) { create(:group_member, group: group, user: user) }
       let(:recipient) { user }
 
@@ -1537,30 +1690,13 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
 
-      it 'contains all the useful information', :aggregate_failures do
+      it 'contains all the useful information' do
         is_expected.to have_subject "Access to the #{group.name} group was granted"
         is_expected.to have_body_text group.name
         is_expected.to have_body_text group.web_url
-        is_expected.to have_body_text organization.name
-        is_expected.to have_body_text organization.web_url
         is_expected.to have_body_text group_member.human_access
         is_expected.to have_body_text 'leave the group'
         is_expected.to have_body_text group_url(group, leave: 1)
-      end
-
-      context 'when ui_for_organizations feature is disabled' do
-        before do
-          stub_feature_flags(ui_for_organizations: false)
-        end
-
-        it 'contains all the useful information', :aggregate_failures do
-          is_expected.to have_subject "Access to the #{group.name} group was granted"
-          is_expected.to have_body_text group.name
-          is_expected.to have_body_text group.web_url
-          is_expected.to have_body_text group_member.human_access
-          is_expected.to have_body_text 'leave the group'
-          is_expected.to have_body_text group_url(group, leave: 1)
-        end
       end
     end
 
@@ -1574,6 +1710,56 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         user: user,
         created_by: inviter
       )
+    end
+
+    describe 'group invitation accepted' do
+      let(:invited_user) { create(:user, name: 'invited user') }
+      let(:owner) { create(:user, owner_of: group) }
+      let(:group_member) do
+        invitee = invite_to_group(group, inviter: owner)
+        invitee.accept_invite!(invited_user)
+        invitee
+      end
+
+      subject { described_class.member_invite_accepted_email('group', group_member.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        is_expected.to have_subject 'Invitation accepted'
+        is_expected.to have_body_text group.name
+        is_expected.to have_body_text group.web_url
+        is_expected.to have_body_text group_member.invite_email
+        is_expected.to have_body_text invited_user.name
+      end
+    end
+
+    describe 'group invitation declined' do
+      let(:owner) { create(:user, owner_of: group) }
+      let(:group_member) do
+        invitee = invite_to_group(group, inviter: owner)
+        invitee.decline_invite!
+        invitee
+      end
+
+      subject { described_class.member_invite_declined_email('group', group.id, group_member.invite_email, owner.id) }
+
+      it_behaves_like 'an email sent from GitLab'
+      it_behaves_like 'it should not have Gmail Actions links'
+      it_behaves_like "a user cannot unsubscribe through footer link"
+      it_behaves_like 'appearance header and footer enabled'
+      it_behaves_like 'appearance header and footer not enabled'
+
+      it 'contains all the useful information' do
+        is_expected.to have_subject 'Invitation declined'
+        is_expected.to have_body_text group.name
+        is_expected.to have_body_text group.web_url
+        is_expected.to have_body_text group_member.invite_email
+      end
     end
 
     describe 'group expiration date updated' do
@@ -1726,10 +1912,11 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
 
       subject { @email = described_class.send_admin_notification(user.id, 'Admin announcement', 'Text') }
 
-      it_behaves_like 'an email sent from GitLab'
-      it_behaves_like 'it should not have Gmail Actions links'
-      it_behaves_like 'appearance header and footer enabled'
-      it_behaves_like 'appearance header and footer not enabled'
+      it 'is sent as the author' do
+        sender = subject.header[:from].addrs[0]
+        expect(sender.display_name).to eq("GitLab")
+        expect(sender.address).to eq(gitlab_sender)
+      end
 
       it 'is sent to recipient' do
         is_expected.to deliver_to user.email
@@ -1743,21 +1930,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         unsubscribe_link = "http://localhost/unsubscribes/#{Base64.urlsafe_encode64(user.email)}"
         is_expected.to have_body_text(unsubscribe_link)
       end
-    end
-  end
-
-  describe 'admin unsubscribe notification' do
-    let(:user) { create(:user) }
-
-    subject { @email = described_class.send_unsubscribed_notification(user.id) }
-
-    it_behaves_like 'an email sent from GitLab'
-    it_behaves_like 'it should not have Gmail Actions links'
-    it_behaves_like 'appearance header and footer enabled'
-    it_behaves_like 'appearance header and footer not enabled'
-
-    it 'is sent to recipient' do
-      is_expected.to deliver_to user.email
     end
   end
 
@@ -2151,56 +2323,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         is_expected.to have_subject "Re: #{project.name} | #{merge_request.title} (#{merge_request.to_reference})"
 
         is_expected.to have_body_text project_merge_request_path(project, merge_request)
-      end
-    end
-
-    context 'with internal notes' do
-      let!(:review) { create(:review, project: project, merge_request: merge_request) }
-      let!(:notes) { nil } # This was done to avoid the creation of notes defined in the parent context
-
-      before do
-        create(:note, :internal, note: 'Internal note 1', review: review, project: project, author: reviewer, noteable: merge_request)
-        create(:note, :internal, note: 'Internal note 2', review: review, project: project, author: reviewer, noteable: merge_request)
-      end
-
-      subject { described_class.new_review_email(recipient.id, review.id).text_part }
-
-      context 'when the review contains both public and internal notes' do
-        before do
-          create(:note, note: 'Public note 1', review: review, project: project, author: reviewer, noteable: merge_request)
-        end
-
-        context 'when the recipient can read internal notes' do
-          before do
-            project.add_maintainer(recipient)
-          end
-
-          it 'includes all notes', :aggregate_failures do
-            expect(subject).to have_body_text 'Internal note 1'
-            expect(subject).to have_body_text 'Internal note 2'
-            expect(subject).to have_body_text 'Public note 1'
-          end
-        end
-
-        context 'when the recipient cannot read internal notes' do
-          let(:recipient) { create(:user, guest_of: project) }
-
-          it 'does not include internal notes', :aggregate_failures do
-            expect(subject).not_to have_body_text 'Internal note 1'
-            expect(subject).not_to have_body_text 'Internal note 2'
-            expect(subject).to have_body_text 'Public note 1'
-          end
-        end
-      end
-
-      context 'when the review contains internal notes only' do
-        context 'when the recipient cannot read internal notes' do
-          let(:recipient) { create(:user, guest_of: project) }
-
-          it 'does not send an email' do
-            expect(subject).to be_nil
-          end
-        end
       end
     end
   end

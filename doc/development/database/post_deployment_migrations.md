@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Post Deployment Migrations
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Post Deployment Migrations
 
 Post deployment migrations are regular Rails migrations that can optionally be
 executed after a deployment. By default these migrations are executed alongside
@@ -21,8 +22,7 @@ bundle exec rake db:migrate
 This however skips post deployment migrations:
 
 ```shell
-export SKIP_POST_DEPLOYMENT_MIGRATIONS=true
-bundle exec rake db:migrate
+SKIP_POST_DEPLOYMENT_MIGRATIONS=true bundle exec rake db:migrate
 ```
 
 For GitLab.com, these migrations are executed on a daily basis at the discretion of
@@ -37,8 +37,7 @@ usually use the command `chef-client` to do so. To make use of this feature
 you'd have to run this command as follows:
 
 ```shell
-export SKIP_POST_DEPLOYMENT_MIGRATIONS=true
-sudo chef-client
+SKIP_POST_DEPLOYMENT_MIGRATIONS=true sudo chef-client
 ```
 
 Once all servers have been updated you can run `chef-client` again on a single

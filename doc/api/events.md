@@ -1,16 +1,14 @@
 ---
-stage: none
-group: unassigned
+stage: Govern
+group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Events API
 ---
 
-{{< details >}}
+# Events API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## Filter parameters
 
@@ -19,28 +17,21 @@ title: Events API
 See [User contribution events](../user/profile/contributions_calendar.md#user-contribution-events) for available types for the `action` parameter.
 These options are in lowercase.
 
-### Target types
-
-{{< history >}}
-
-- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. Your administrator must have [enabled the new look for epics](../user/group/epics/epic_work_items.md).
-
-{{< /history >}}
+### Target Types
 
 Available target types for the `target_type` parameter are:
 
-- `epic`. Your administrator must have [enabled the new look for epics](../user/group/epics/epic_work_items.md).
-- `issue`.
-- `milestone`.
-- `merge_request`.
+- `issue`
+- `milestone`
+- `merge_request`
 - `note` - Some notes on merge requests may be of the type `DiscussionNote`, instead of `Note`.
   `DiscussionNote` items are [not available using the API](discussions.md#understand-note-types-in-the-api).
-- `project`.
-- `snippet`.
-- `user`.
+- `project`
+- `snippet`
+- `user`
 
 These options are in lowercase.
-Some epic features like child items, linked items, start dates, due dates, and health statuses are not available using the API.
+Events associated with epics are not available using the API.
 Some discussions on merge requests may be of type `DiscussionNote`. These are not available using the API.
 
 ### Date formatting
@@ -53,10 +44,7 @@ YYYY-MM-DD
 
 ### Event Time Period Limit
 
-For information about activity retention limits, see:
-
-- [User activity time period limit](../user/profile/contributions_calendar.md#event-time-period-limit)
-- [Project activity time period limit](../user/project/working_with_projects.md#event-time-period-limit)
+GitLab removes events older than 3 years from the events table for performance reasons.
 
 ## List currently authenticated user's events
 
@@ -287,11 +275,8 @@ Example response:
 
 ## List a Project's visible events
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint has been around longer than the others. Documentation was formerly located in the [Projects API pages](projects.md).
-
-{{< /alert >}}
 
 Get a list of visible events for a particular project.
 
@@ -303,7 +288,7 @@ Parameters:
 
 | Attribute     | Type           | Required | Description                                                                                         |
 |---------------|----------------|----------|-----------------------------------------------------------------------------------------------------|
-| `project_id`  | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths)                 |
+| `project_id`  | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding)                 |
 | `action`      | string         | no       | Include only events of a particular [action type](#actions)                                         |
 | `target_type` | string         | no       | Include only events of a particular [target type](#target-types)                                    |
 | `before`      | date           | no       | Include only events created before a particular date. [View how to format dates](#date-formatting). |

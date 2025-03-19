@@ -13,12 +13,14 @@ import {
   GlDisclosureDropdownItem,
   GlModalDirective,
 } from '@gitlab/ui';
+import semverLt from 'semver/functions/lt';
+import semverInc from 'semver/functions/inc';
+import semverPrerelease from 'semver/functions/prerelease';
 import { __, s__, sprintf } from '~/locale';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { MAX_LIST_COUNT, AGENT_STATUSES, I18N_AGENT_TABLE, CONNECT_MODAL_ID } from '../constants';
 import { getAgentConfigPath } from '../clusters_util';
 import DeleteAgentButton from './delete_agent_button.vue';
@@ -30,9 +32,6 @@ export default {
     connectActionText: s__('ClusterAgents|Connect to %{agentName}'),
     deleteActionText: s__('ClusterAgents|Delete agent'),
     actions: __('Actions'),
-    receptiveAgentTooltip: s__(
-      'ClusterAgents|GitLab will establish the connection to this agent. A URL configuration is required.',
-    ),
   },
   components: {
     GlLink,
@@ -48,7 +47,6 @@ export default {
     TimeAgoTooltip,
     DeleteAgentButton,
     ConnectToAgentModal,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -57,13 +55,13 @@ export default {
   mixins: [timeagoMixin],
   AGENT_STATUSES,
   troubleshootingLink: helpPagePath('user/clusters/agent/troubleshooting'),
-  versionUpdateLink: helpPagePath('user/clusters/agent/install/_index', {
+  versionUpdateLink: helpPagePath('user/clusters/agent/install/index', {
     anchor: 'update-the-agent-version',
   }),
-  configHelpLink: helpPagePath('user/clusters/agent/install/_index', {
+  configHelpLink: helpPagePath('user/clusters/agent/install/index', {
     anchor: 'create-an-agent-configuration-file',
   }),
-  inject: ['isGroup'],
+  inject: ['kasCheckVersion'],
   props: {
     agents: {
       required: true,
@@ -90,61 +88,41 @@ export default {
   computed: {
     fields() {
       const tdClass = '!gl-pt-3 !gl-pb-4 !gl-align-middle';
-      const thClass = '!gl-border-t-0';
       return [
         {
           key: 'name',
           label: this.$options.i18n.nameLabel,
-          isRowHeader: true,
           tdClass,
-          thClass,
         },
         {
           key: 'status',
           label: this.$options.i18n.statusLabel,
           tdClass,
-          thClass,
         },
         {
           key: 'lastContact',
           label: this.$options.i18n.lastContactLabel,
           tdClass,
-          thClass,
         },
         {
           key: 'version',
           label: this.$options.i18n.versionLabel,
           tdClass,
-          thClass,
         },
         {
           key: 'agentID',
           label: this.$options.i18n.agentIdLabel,
           tdClass,
-          thClass,
         },
-        ...(this.isGroup
-          ? [
-              {
-                key: 'project',
-                label: this.$options.i18n.projectLabel,
-                tdClass,
-                thClass,
-              },
-            ]
-          : [
-              {
-                key: 'configuration',
-                label: this.$options.i18n.configurationLabel,
-                tdClass,
-                thClass,
-              },
-            ]),
+        {
+          key: 'configuration',
+          label: this.$options.i18n.configurationLabel,
+          tdClass,
+        },
         {
           key: 'options',
           label: '',
           tdClass,
-          thClass,
         },
       ];
     },
@@ -154,8 +132,8 @@ export default {
       }
 
       return this.agents.map((agent) => {
-        const { versions, warnings } = this.getAgentVersions(agent);
-        return { ...agent, versions, warnings };
+        const versions = this.getAgentVersions(agent);
+        return { ...agent, versions };
       });
     },
     showPagination() {
@@ -188,27 +166,14 @@ export default {
     getAgentConfigPath,
     getAgentVersions(agent) {
       const agentConnections = agent.connections?.nodes || [];
-      const versions = [];
-      const warnings = [];
 
-      agentConnections.forEach((connection) => {
-        const version = connection.metadata.version?.replace('v', '');
-        if (version && !versions.includes(version)) {
-          versions.push(version);
-        }
+      const agentVersions = agentConnections.map((agentConnection) =>
+        agentConnection.metadata.version.replace('v', ''),
+      );
 
-        connection.warnings?.forEach((warning) => {
-          const message = warning?.version?.message;
-          if (message && !warnings.includes(message)) {
-            warnings.push(message);
-          }
-        });
-      });
+      const uniqueAgentVersions = [...new Set(agentVersions)];
 
-      return {
-        versions: versions.sort((a, b) => a.localeCompare(b)),
-        warnings,
-      };
+      return uniqueAgentVersions.sort((a, b) => a.localeCompare(b));
     },
     getAgentVersionString(agent) {
       return agent.versions[0] || '';
@@ -216,18 +181,37 @@ export default {
     isVersionMismatch(agent) {
       return agent.versions.length > 1;
     },
-    hasWarnings(agent) {
-      return agent.warnings.length > 0;
+    // isVersionOutdated determines if the agent version is outdated compared to the KAS / GitLab version
+    // using the following heuristics:
+    // - KAS Version is used as *server* version if available, otherwise the GitLab version is used.
+    // - returns `outdated` if the agent has a different major version than the server
+    // - returns `outdated` if the agents minor version is at least two proper versions older than the server
+    //   - *proper* -> not a prerelease version. Meaning that server prereleases (with `-rcN`) suffix are counted as the previous minor version
+    //
+    // Note that it does NOT support if the agent is newer than the server version.
+    isVersionOutdated(agent) {
+      if (!agent.versions.length) return false;
+
+      const agentVersion = this.getAgentVersionString(agent);
+      let allowableAgentVersion = semverInc(agentVersion, 'minor');
+
+      const isServerPrerelease = Boolean(semverPrerelease(this.kasCheckVersion));
+      if (isServerPrerelease) {
+        allowableAgentVersion = semverInc(allowableAgentVersion, 'minor');
+      }
+
+      return semverLt(allowableAgentVersion, this.kasCheckVersion);
     },
+
     getVersionPopoverTitle(agent) {
-      if (this.isVersionMismatch(agent) && this.hasWarnings(agent)) {
-        return this.$options.i18n.versionWarningsMismatchTitle;
+      if (this.isVersionMismatch(agent) && this.isVersionOutdated(agent)) {
+        return this.$options.i18n.versionMismatchOutdatedTitle;
       }
       if (this.isVersionMismatch(agent)) {
         return this.$options.i18n.versionMismatchTitle;
       }
-      if (this.hasWarnings(agent)) {
-        return this.$options.i18n.versionWarningsTitle;
+      if (this.isVersionOutdated(agent)) {
+        return this.$options.i18n.versionOutdatedTitle;
       }
 
       return null;
@@ -273,22 +257,10 @@ export default {
       data-testid="cluster-agent-list-table"
     >
       <template #cell(name)="{ item }">
-        <div
-          class="gl-flex gl-flex-wrap gl-justify-end gl-gap-3 gl-font-normal md:gl-justify-start"
-        >
-          <gl-link :href="item.webPath" data-testid="cluster-agent-name-link">{{
-            item.name
-          }}</gl-link
-          ><gl-badge v-if="item.isShared">{{ $options.i18n.sharedBadgeText }}</gl-badge>
-          <gl-badge
-            v-if="item.isReceptive"
-            v-gl-tooltip
-            :title="$options.i18n.receptiveAgentTooltip"
-            :aria-label="$options.i18n.receptiveAgentTooltip"
-            data-testid="cluster-agent-is-receptive"
-            >{{ $options.i18n.receptiveBadgeText }}</gl-badge
-          >
-        </div>
+        <gl-link :href="item.webPath" data-testid="cluster-agent-name-link">{{ item.name }}</gl-link
+        ><gl-badge v-if="item.isShared" class="gl-ml-3">{{
+          $options.i18n.sharedBadgeText
+        }}</gl-badge>
       </template>
 
       <template #cell(status)="{ item }">
@@ -342,32 +314,44 @@ export default {
           {{ getAgentVersionString(item) }}
 
           <gl-icon
-            v-if="isVersionMismatch(item) || hasWarnings(item)"
+            v-if="isVersionMismatch(item) || isVersionOutdated(item)"
             name="warning"
-            class="gl-ml-2"
-            variant="warning"
+            class="gl-ml-2 gl-text-orange-500"
           />
         </span>
 
         <gl-popover
-          v-if="isVersionMismatch(item) || hasWarnings(item)"
+          v-if="isVersionMismatch(item) || isVersionOutdated(item)"
           :target="getVersionCellId(item)"
           :title="getVersionPopoverTitle(item)"
           :data-testid="getPopoverTestId(item)"
           placement="right"
           container="viewport"
         >
-          <p v-if="isVersionMismatch(item)" class="gl-mb-0">
+          <div v-if="isVersionMismatch(item) && isVersionOutdated(item)">
+            <p>{{ $options.i18n.versionMismatchText }}</p>
+
+            <p class="gl-mb-0">
+              <gl-sprintf :message="$options.i18n.versionOutdatedText">
+                <template #version>{{ kasCheckVersion }}</template>
+              </gl-sprintf>
+              <gl-link :href="$options.versionUpdateLink" class="gl-text-sm">
+                {{ $options.i18n.viewDocsText }}</gl-link
+              >
+            </p>
+          </div>
+          <p v-else-if="isVersionMismatch(item)" class="gl-mb-0">
             {{ $options.i18n.versionMismatchText }}
           </p>
-          <div v-if="hasWarnings(item)">
-            <p v-for="(warning, index) of item.warnings" :key="index" class="gl-mb-0">
-              {{ warning }}
-            </p>
+
+          <p v-else-if="isVersionOutdated(item)" class="gl-mb-0">
+            <gl-sprintf :message="$options.i18n.versionOutdatedText">
+              <template #version>{{ kasCheckVersion }}</template>
+            </gl-sprintf>
             <gl-link :href="$options.versionUpdateLink" class="gl-text-sm">
               {{ $options.i18n.viewDocsText }}</gl-link
             >
-          </div>
+          </p>
         </gl-popover>
       </template>
 
@@ -395,24 +379,14 @@ export default {
               :title="$options.i18n.defaultConfigTooltip"
               :aria-label="$options.i18n.defaultConfigTooltip"
               class="gl-align-middle"
-              ><help-icon /></gl-link
+              ><gl-icon name="question-o" :size="14" /></gl-link
           ></span>
         </span>
       </template>
 
-      <template #cell(project)="{ item }">
-        <gl-link
-          v-if="item.project"
-          :href="item.project.webUrl"
-          data-testid="cluster-agent-project-link"
-        >
-          {{ item.project.fullPath }}
-        </gl-link>
-      </template>
-
       <template #cell(options)="{ item }">
         <gl-disclosure-dropdown
-          :toggle-text="$options.i18n.actions"
+          :title="$options.i18n.actions"
           text-sr-only
           category="tertiary"
           no-caret

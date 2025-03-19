@@ -31,7 +31,10 @@ describe('ImportProjectsTable', () => {
   };
 
   const findImportAllButton = () =>
-    wrapper.findAllComponents(GlButton).wrappers.find((w) => w.props('variant') === 'confirm');
+    wrapper
+      .findAllComponents(GlButton)
+      .filter((w) => w.props().variant === 'confirm')
+      .at(0);
   const findImportAllModal = () => wrapper.findComponent({ ref: 'importAllModal' });
   const findIntersectionObserver = () => wrapper.findComponent(GlIntersectionObserver);
 
@@ -102,7 +105,7 @@ describe('ImportProjectsTable', () => {
     expect(
       wrapper
         .findAll('th')
-        .wrappers.find((w) => w.text() === `From ${providerTitle}`)
+        .filter((w) => w.text() === `From ${providerTitle}`)
         .exists(),
     ).toBe(true);
 

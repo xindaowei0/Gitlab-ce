@@ -9,14 +9,12 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:developer) { create(:user, developer_of: group) }
 
-  let(:work_item_create_type) { WorkItems::Type.default_by_type(:task) }
-  let(:work_item_type_gid) { work_item_create_type.to_gid }
   let(:input) do
     {
       'title' => 'new title',
       'description' => 'new description',
       'confidential' => true,
-      'workItemTypeId' => work_item_type_gid.to_s
+      'workItemTypeId' => WorkItems::Type.default_by_type(:task).to_gid.to_s
     }
   end
 
@@ -24,19 +22,11 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
   let(:mutation_response) { graphql_mutation_response(:work_item_create) }
   let(:current_user) { developer }
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   RSpec.shared_examples 'creates work item' do
     it 'creates the work item' do
-      expect(work_item_type_gid.model_id.to_i).to eq(work_item_create_type.id)
-
-      expect { post_graphql_mutation(mutation, current_user: current_user) }
-        .to change { WorkItem.count }.by(1)
+      expect do
+        post_graphql_mutation(mutation, current_user: current_user)
+      end.to change(WorkItem, :count).by(1)
 
       created_work_item = WorkItem.last
       expect(response).to have_gitlab_http_status(:success)
@@ -48,30 +38,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           'workItemType' => hash_including('name' => 'Task')
         )
       )
-    end
-
-    context 'when an old ID is used' do
-      let(:work_item_type_gid) do
-        ::Gitlab::GlobalId.build(work_item_create_type, id: work_item_create_type.old_id).to_s
-      end
-
-      it 'converts the work item' do
-        expect(work_item_create_type.old_id).not_to eq(work_item_create_type.id)
-
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.to change { WorkItem.count }.by(1)
-
-        created_work_item = WorkItem.last
-        expect(response).to have_gitlab_http_status(:success)
-        expect(created_work_item.work_item_type).to eq(work_item_create_type)
-        expect(mutation_response['workItem']).to include(
-          input.except('workItemTypeId').merge(
-            'id' => created_work_item.to_gid.to_s,
-            'workItemType' => hash_including('name' => 'Task')
-          )
-        )
-      end
     end
 
     context 'when input is invalid' do
@@ -88,49 +54,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
     it_behaves_like 'has spam protection' do
       let(:mutation_class) { ::Mutations::WorkItems::Create }
-    end
-
-    context 'with description widget input' do
-      let(:input) do
-        {
-          title: 'title',
-          workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
-          descriptionWidget: { description: 'some description' }
-        }
-      end
-
-      let(:widgets_response) { mutation_response['workItem']['widgets'] }
-      let(:fields) do
-        <<~FIELDS
-        workItem {
-          widgets {
-            type
-            ... on WorkItemWidgetDescription {
-              description
-              lastEditedAt
-              lastEditedBy {
-                id
-              }
-            }
-          }
-        }
-        errors
-        FIELDS
-      end
-
-      it 'sets the description but does not set last_edited_at and last_edited_by' do
-        post_graphql_mutation(mutation, current_user: current_user)
-
-        expect(response).to have_gitlab_http_status(:success)
-        expect(widgets_response).to include(
-          {
-            'type' => 'DESCRIPTION',
-            'description' => 'some description',
-            'lastEditedAt' => nil,
-            'lastEditedBy' => nil
-          }
-        )
-      end
     end
 
     context 'with hierarchy widget input' do
@@ -222,8 +145,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           end
 
           it 'creates work item and sets the relative position to be BEFORE adjacent' do
-            expect { post_graphql_mutation(mutation, current_user: current_user) }
-              .to change { WorkItem.count }.by(1)
+            expect do
+              post_graphql_mutation(mutation, current_user: current_user)
+            end.to change(WorkItem, :count).by(1)
 
             expect(response).to have_gitlab_http_status(:success)
             expect(widgets_response).to include(
@@ -285,8 +209,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
         shared_examples "work item's milestone is set" do
           it "sets the work item's milestone" do
-            expect { post_graphql_mutation(mutation, current_user: current_user) }
-              .to change { WorkItem.count }.by(1)
+            expect do
+              post_graphql_mutation(mutation, current_user: current_user)
+            end.to change(WorkItem, :count).by(1)
 
             expect(response).to have_gitlab_http_status(:success)
             expect(widgets_response).to include(
@@ -350,8 +275,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         end
 
         it "sets the work item's assignee" do
-          expect { post_graphql_mutation(mutation, current_user: current_user) }
-            .to change { WorkItem.count }.by(1)
+          expect do
+            post_graphql_mutation(mutation, current_user: current_user)
+          end.to change(WorkItem, :count).by(1)
 
           expect(response).to have_gitlab_http_status(:success)
           expect(widgets_response).to include(
@@ -396,8 +322,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         end
 
         it "sets the work item's labels" do
-          expect { post_graphql_mutation(mutation, current_user: current_user) }
-            .to change { WorkItem.count }.by(1)
+          expect do
+            post_graphql_mutation(mutation, current_user: current_user)
+          end.to change(WorkItem, :count).by(1)
 
           expect(response).to have_gitlab_http_status(:success)
           expect(mutation_response['workItem']['widgets']).to include(
@@ -414,8 +341,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
     end
 
     context 'with linked items widget input' do
-      let_it_be(:item1_global_id) { create(:work_item, :task, project: project).to_global_id.to_s }
-      let_it_be(:item2_global_id) { create(:work_item, :task, project: project).to_global_id.to_s }
+      let_it_be(:items) { create_list(:work_item, 2, :task, project: project) }
 
       let(:widgets_response) { mutation_response['workItem']['widgets'] }
 
@@ -442,26 +368,23 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         {
           title: 'item1',
           workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
-          linkedItemsWidget: { 'workItemsIds' => [item1_global_id, item2_global_id], 'linkType' => 'RELATED' }
+          linkedItemsWidget: { 'workItemsIds' => items.map(&:to_gid).map(&:to_s), 'linkType' => 'RELATED' }
         }
       end
 
       it 'creates work item with related items' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .to change { WorkItem.count }.by(1)
-          .and change { WorkItems::RelatedWorkItemLink.count }.by(2)
-
-        # We don't control the order in which links are created and we don't need to.
-        # Because of that, we can't control the order of the returned linked items. But we do want to assert they are
-        # ordered by `"issue_links"."id" DESC` when fetched from the API
-        expected_ordered_linked_items = WorkItems::RelatedWorkItemLink.order(id: :desc).limit(2).map do |linked_item|
-          { 'linkType' => 'relates_to', "workItem" => { "id" => linked_item.target.to_gid.to_s } }
-        end
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change { WorkItem.count }.by(1)
+           .and change { WorkItems::RelatedWorkItemLink.count }.by(2)
 
         expect(response).to have_gitlab_http_status(:success)
         expect(widgets_response).to include(
           {
-            'linkedItems' => { 'nodes' => expected_ordered_linked_items },
+            'linkedItems' => { 'nodes' => [
+              { 'linkType' => 'relates_to', "workItem" => { "id" => items[1].to_global_id.to_s } },
+              { 'linkType' => 'relates_to', "workItem" => { "id" => items[0].to_global_id.to_s } }
+            ] },
             'type' => 'LINKED_ITEMS'
           }
         )
@@ -477,14 +400,13 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       end
 
       context 'with invalid items' do
-        let_it_be(:private_project) { create(:project, :private) }
-        let_it_be(:item1_global_id) { create(:work_item, :task, project: private_project).to_global_id.to_s }
-        let_it_be(:item2_global_id) { create(:work_item, :task, project: private_project).to_global_id.to_s }
+        let_it_be(:items) { create_list(:work_item, 2, :task, project: create(:project, :private)) }
 
         it 'creates the work item without linking items' do
-          expect { post_graphql_mutation(mutation, current_user: current_user) }
-            .to change { WorkItem.count }.by(1)
-            .and not_change { WorkItems::RelatedWorkItemLink.count }
+          expect do
+            post_graphql_mutation(mutation, current_user: current_user)
+          end.to change { WorkItem.count }.by(1)
+             .and not_change { WorkItems::RelatedWorkItemLink.count }
 
           expect(mutation_response['errors']).to contain_exactly(
             'No matching work item found. Make sure you are adding a valid ID and you have access to the item.'
@@ -492,58 +414,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         end
       end
     end
-
-    context 'with due and start date widget input', :freeze_time do
-      let(:start_date) { Date.today }
-      let(:due_date) { 1.week.from_now.to_date }
-      let(:fields) do
-        <<~FIELDS
-          workItem {
-            widgets {
-              type
-              ... on WorkItemWidgetStartAndDueDate {
-                startDate
-                dueDate
-              }
-              ... on WorkItemWidgetDescription {
-                description
-              }
-            }
-          }
-          errors
-        FIELDS
-      end
-
-      let(:input) do
-        {
-          'title' => 'new title',
-          'description' => 'new description',
-          'confidential' => true,
-          'workItemTypeId' => WorkItems::Type.default_by_type(:task).to_gid.to_s,
-          'startAndDueDateWidget' => {
-            'startDate' => start_date.to_s,
-            'dueDate' => due_date.to_s
-          }
-        }
-      end
-
-      it 'updates start and due date' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .to change { WorkItem.count }.by(1)
-
-        expect(response).to have_gitlab_http_status(:success)
-        expect(mutation_response['workItem']['widgets']).to include(
-          {
-            'startDate' => start_date.to_s,
-            'dueDate' => due_date.to_s,
-            'type' => 'START_AND_DUE_DATE'
-          }
-        )
-      end
-    end
   end
 
-  context 'when the user is not allowed to create a work item' do
+  context 'the user is not allowed to create a work item' do
     let(:current_user) { create(:user) }
     let(:mutation) { graphql_mutation(:workItemCreate, input.merge('projectPath' => project.full_path), fields) }
 
@@ -580,8 +453,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       let(:mutation) { graphql_mutation(:workItemCreate, input.merge(namespacePath: group.full_path), fields) }
 
       it 'does not create the work item' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .not_to change { WorkItem.count }
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.not_to change(WorkItem, :count)
       end
 
       it_behaves_like 'a mutation that returns top-level errors', errors: [
@@ -624,8 +498,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
   context 'with time tracking widget input' do
     shared_examples 'mutation creating work item with time tracking data' do
       it 'creates work item with time tracking data' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .to change { WorkItem.count }.by(1)
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change(WorkItem, :count).by(1)
 
         expect(mutation_response['workItem']['widgets']).to include(
           'timeEstimate' => 12.hours.to_i,
@@ -714,8 +589,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       end
 
       it 'ignores the quick action' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .to change { WorkItem.count }.by(1)
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change(WorkItem, :count).by(1)
 
         expect(mutation_response['workItem']['widgets']).not_to include('type' => 'TIME_TRACKING')
         expect(mutation_response['workItem']['widgets']).to include(
@@ -751,8 +627,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
     shared_examples 'mutation setting work item contacts' do
       it 'creates work item with contact data' do
-        expect { post_graphql_mutation(mutation, current_user: current_user) }
-          .to change { WorkItem.count }.by(1)
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change(WorkItem, :count).by(1)
 
         expect(mutation_response['workItem']['widgets']).to include(
           'contacts' => {
@@ -788,111 +665,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         end
 
         it_behaves_like 'mutation setting work item contacts'
-      end
-    end
-  end
-
-  context 'when resolving a merge request discussion' do
-    let_it_be(:merge_request) { create(:merge_request, source_project: project) }
-    let_it_be_with_reload(:discussion_note1) do
-      create(:discussion_note, project: project, noteable: merge_request)
-    end
-
-    let_it_be_with_reload(:discussion_note2) do
-      create(:discussion_note, project: project, noteable: merge_request)
-    end
-
-    let_it_be_with_reload(:discussion_reply1) do
-      create(:discussion_note, project: project, noteable: merge_request, in_reply_to: discussion_note1)
-    end
-
-    let_it_be_with_reload(:discussion_reply2) do
-      create(:discussion_note, project: project, noteable: merge_request, in_reply_to: discussion_note2)
-    end
-
-    let(:namespace_argument) { { 'namespacePath' => project.full_path } }
-    let(:mutation) do
-      graphql_mutation(
-        :workItemCreate,
-        input.merge(resolve_discussion_arguments).merge(namespace_argument),
-        fields
-      )
-    end
-
-    let(:fields) do
-      <<~GRAPHQL
-        workItem {
-          id
-        }
-        errors
-      GRAPHQL
-    end
-
-    context 'when a noteable that is not a merge reques is specified' do
-      let(:resolve_discussion_arguments) do
-        {
-          discussions_to_resolve: { noteable_id: create(:issue, project: project).to_gid.to_s }
-        }
-      end
-
-      it 'returns an error' do
-        post_graphql_mutation(mutation, current_user: current_user)
-
-        expect(graphql_errors).to contain_exactly(
-          hash_including(
-            'message' => _('Only Merge Requests are allowed as a noteable to resolve discussions of at the moment.')
-          )
-        )
-      end
-    end
-
-    context 'when no discussion ID is provided' do
-      let(:resolve_discussion_arguments) do
-        {
-          discussions_to_resolve: { noteable_id: merge_request.to_gid.to_s }
-        }
-      end
-
-      it 'resolves all discussions for the MR', :aggregate_failures do
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.to change { discussion_note1.reload.resolved? }.from(false).to(true)
-          .and(change { discussion_note1.reload.resolved? }.from(false).to(true))
-          .and(change { WorkItem.count }.by(1))
-      end
-
-      context 'when user cannot resolve discussions' do
-        it 'returns an error' do
-          post_graphql_mutation(mutation, current_user: create(:user, guest_of: project))
-
-          expect(graphql_errors).to contain_exactly(
-            hash_including(
-              'message' => "The resource that you are attempting to access does not exist or you don't " \
-                'have permission to perform this action'
-            )
-          )
-        end
-      end
-    end
-
-    context 'when a discussion ID is provided', :aggregate_failures do
-      let(:resolve_discussion_arguments) do
-        {
-          discussions_to_resolve: {
-            noteable_id: merge_request.to_gid.to_s,
-            discussion_id: discussion_note1.discussion_id
-          }
-        }
-      end
-
-      it 'resolves only the specified discussion' do
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.to change { discussion_note1.reload.resolved? }.from(false).to(true)
-          .and(change { discussion_reply1.reload.resolved? }.from(false).to(true))
-          .and(not_change { discussion_note2.reload.resolved? }.from(false))
-          .and(not_change { discussion_reply2.reload.resolved? }.from(false))
-          .and(change { WorkItem.count }.by(1))
       end
     end
   end

@@ -2,14 +2,6 @@
 import { GlTooltipDirective, GlIcon, GlLink } from '@gitlab/ui';
 import GlSafeHtmlDirective from '~/vue_shared/directives/safe_html';
 import { s__ } from '~/locale';
-import { InternalEvents } from '~/tracking';
-import { initLineHighlight, isUnsupportedLanguage } from '~/search/results/utils';
-import {
-  EVENT_CLICK_BLOB_RESULT_LINE,
-  EVENT_CLICK_BLOB_RESULT_BLAME_LINE,
-} from '~/search/results/tracking';
-
-const trackingMixin = InternalEvents.mixin();
 
 export default {
   name: 'BlobChunks',
@@ -21,7 +13,6 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml: GlSafeHtmlDirective,
   },
-  mixins: [trackingMixin],
   i18n: {
     viewBlame: s__('GlobalSearch|View blame'),
     viewLine: s__('GlobalSearch|View line in repository'),
@@ -29,10 +20,6 @@ export default {
   props: {
     chunk: {
       type: Object,
-      required: true,
-    },
-    language: {
-      type: String,
       required: true,
     },
     blameLink: {
@@ -45,68 +32,25 @@ export default {
       required: false,
       default: '',
     },
-    position: {
-      type: Number,
-      required: true,
-    },
-  },
-  data() {
-    return {
-      lines: this.chunk.lines.map((line) => ({
-        ...line,
-        richText: null,
-      })),
-    };
   },
   computed: {
     codeTheme() {
       return gon.user_color_scheme || 'white';
     },
   },
-  mounted() {
-    this.chunk.lines.forEach(this.processLine);
-  },
   methods: {
-    codeHighlighting(line) {
-      return initLineHighlight({
-        line,
-        fileUrl: this.fileUrl,
-        language: this.language.toLowerCase(),
-        that: this,
-      });
-    },
-    async processLine(line, index) {
-      if (isUnsupportedLanguage(this.language.toLowerCase())) {
-        this.lines[index].text = await this.codeHighlighting(line);
-        return;
-      }
-      this.lines[index].richText = await this.codeHighlighting(line);
-    },
-    trackLineClick(lineNumber) {
-      this.trackEvent(EVENT_CLICK_BLOB_RESULT_LINE, {
-        property: lineNumber,
-        value: this.position,
-      });
-    },
-    trackBlameClick(lineNumber) {
-      this.trackEvent(EVENT_CLICK_BLOB_RESULT_BLAME_LINE, {
-        property: lineNumber,
-        value: this.position,
-      });
+    highlightedRichText(richText) {
+      return richText.replace('<b>', '<b class="hll">');
     },
   },
 };
 </script>
 
 <template>
-  <div
-    id="search-blob-content"
-    class="file-content code gl-rounded-none !gl-border-0 !gl-border-transparent"
-    :class="codeTheme"
-  >
-    <div class="blob-content">
+  <div id="search-blob-content" class="file-content code" :class="codeTheme">
+    <div class="blob-content" data-blob-id="" data-path="" data-highlight-line="">
       <div
-        v-for="line in lines"
+        v-for="line in chunk.lines"
         :key="line.lineNumber"
         class="line_holder code-search-line gl-flex"
         data-testid="search-blob-line"
@@ -119,8 +63,6 @@ export default {
                 :href="`${blameLink}#L${line.lineNumber}`"
                 :title="$options.i18n.viewBlame"
                 class="js-navigation-open"
-                data-testid="search-blob-line-blame-link"
-                @click="trackBlameClick(line.lineNumber)"
                 ><gl-icon name="git"
               /></gl-link>
             </span>
@@ -130,30 +72,14 @@ export default {
                 :href="`${fileUrl}#L${line.lineNumber}`"
                 :title="$options.i18n.viewLine"
                 class="!gl-flex gl-items-center gl-justify-end"
-                data-testid="search-blob-line-link"
-                @click="trackLineClick(line.lineNumber)"
                 >{{ line.lineNumber }}</gl-link
               >
             </span>
           </div>
         </div>
-        <pre
-          v-if="line.richText"
-          class="code highlight gl-flex gl-grow"
-          data-testid="search-blob-line-code-highlighted"
-        >
-          <code
-            v-safe-html="line.richText"
-            class="gl-leading-normal gl-shrink">
-          </code>
-        </pre>
-        <pre
-          v-else
-          class="code gl-flex gl-grow"
-          data-testid="search-blob-line-code-non-highlighted"
-        >
-          <code class="gl-leading-normal gl-shrink">
-            <span v-safe-html="line.text" class="line"></span>
+        <pre class="code highlight gl-grow" data-testid="search-blob-line-code">
+          <code class="!gl-inline">
+            <span v-safe-html="highlightedRichText(line.richText)" class="line"></span>
           </code>
         </pre>
       </div>

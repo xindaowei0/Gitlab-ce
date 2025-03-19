@@ -23,20 +23,20 @@ import {
   TOKEN_TYPE_LABEL,
   TOKEN_TYPE_EPIC,
   TOKEN_TYPE_WEIGHT,
-  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 import {
   WORK_ITEM_TO_ISSUABLE_MAP,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_AWARD_EMOJI,
+  EMOJI_THUMBSUP,
+  EMOJI_THUMBSDOWN,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_TASK,
 } from '~/work_items/constants';
-import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 import { BoardType } from '~/boards/constants';
 import { STATUS_CLOSED, STATUS_OPEN, TYPE_EPIC } from '../constants';
 import {
@@ -74,8 +74,6 @@ import {
   urlSortParams,
   WEIGHT_ASC,
   WEIGHT_DESC,
-  MERGED_AT_ASC,
-  MERGED_AT_DESC,
 } from './constants';
 
 /**
@@ -128,7 +126,6 @@ export const getSortOptions = ({
   hasIssuableHealthStatusFeature,
   hasIssueWeightsFeature,
   hasManualSort = true,
-  hasMergedDate = false,
 } = {}) => {
   const sortOptions = [
     {
@@ -213,17 +210,6 @@ export const getSortOptions = ({
     },
   ];
 
-  if (hasMergedDate) {
-    sortOptions.push({
-      id: sortOptions.length + 1,
-      title: s__('SortOptions|Merged date'),
-      sortDirection: {
-        ascending: MERGED_AT_ASC,
-        descending: MERGED_AT_DESC,
-      },
-    });
-  }
-
   if (hasIssuableHealthStatusFeature) {
     sortOptions.push({
       id: sortOptions.length + 1,
@@ -275,11 +261,9 @@ const getOperatorFromUrlParamKey = (tokenType, urlParamKey) =>
     Object.values(filterObj).includes(urlParamKey),
   )[0];
 
-export const getFilterTokens = (locationSearch, includeStateToken = false) =>
+export const getFilterTokens = (locationSearch) =>
   Array.from(new URLSearchParams(locationSearch).entries())
-    .filter(
-      ([key]) => urlParamKeys.includes(key) && (includeStateToken || key !== TOKEN_TYPE_STATE),
-    )
+    .filter(([key]) => urlParamKeys.includes(key))
     .map(([key, data]) => {
       const type = getTokenTypeFromUrlParamKey(key);
       const operator = getOperatorFromUrlParamKey(type, key);
@@ -519,7 +503,6 @@ export function mapWorkItemWidgetsToIssuableFields({
 
     activeItem.title = workItem.title;
     activeItem.confidential = workItem.confidential;
-    activeItem.type = workItem?.workItemType?.name?.toUpperCase();
   });
 }
 
@@ -538,10 +521,9 @@ export function updateUpvotesCount({ list, workItem, namespace = BoardType.proje
     }
 
     const upvotesCount =
-      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBS_UP)?.length ?? 0;
+      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBSUP)?.length ?? 0;
     const downvotesCount =
-      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBS_DOWN)?.length ??
-      0;
+      currentWidget[property].nodes.filter((emoji) => emoji.name === EMOJI_THUMBSDOWN)?.length ?? 0;
     activeItem.upvotes = upvotesCount;
     activeItem.downvotes = downvotesCount;
   });

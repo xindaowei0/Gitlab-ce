@@ -81,15 +81,14 @@ module MergeRequests
       notification_service.async.changed_reviewer_of_merge_request(merge_request, current_user, old_reviewers)
       todo_service.reassigned_reviewable(merge_request, current_user, old_reviewers)
       invalidate_cache_counts(merge_request, users: affected_reviewers.compact)
-      invalidate_cache_counts(merge_request, users: merge_request.assignees)
 
       new_reviewers = merge_request.reviewers - old_reviewers
       merge_request_activity_counter.track_users_review_requested(users: new_reviewers)
       merge_request_activity_counter.track_reviewers_changed_action(user: current_user)
       trigger_merge_request_reviewers_updated(merge_request)
 
+      capture_suggested_reviewers_accepted(merge_request)
       set_first_reviewer_assigned_at_metrics(merge_request) if new_reviewers.any?
-      trigger_user_merge_request_updated(merge_request)
     end
 
     def cleanup_environments(merge_request)
@@ -172,10 +171,6 @@ module MergeRequests
       end
     end
 
-    def request_duo_code_review(merge_request)
-      # Overriden in EE
-    end
-
     def filter_params(merge_request)
       super
 
@@ -200,9 +195,7 @@ module MergeRequests
         params[:reviewer_ids] = params[:reviewer_ids].first(1)
       end
 
-      reviewer_ids = User.id_in(params[:reviewer_ids]).select do |reviewer|
-        user_can_read?(merge_request, reviewer)
-      end.map(&:id)
+      reviewer_ids = params[:reviewer_ids].select { |reviewer_id| user_can_read?(merge_request, reviewer_id) }
 
       if params[:reviewer_ids].map(&:to_s) == [IssuableFinder::Params::NONE]
         params[:reviewer_ids] = []
@@ -233,14 +226,17 @@ module MergeRequests
 
     def create_pipeline_for(merge_request, user, async: false, allow_duplicate: false)
       create_pipeline_params = params.slice(:push_options).merge(allow_duplicate: allow_duplicate)
-      service = MergeRequests::CreatePipelineService.new(
-        project: project, current_user: user, params: create_pipeline_params
-      )
 
       if async
-        service.execute_async(merge_request)
+        MergeRequests::CreatePipelineWorker.perform_async(
+          project.id,
+          user.id,
+          merge_request.id,
+          create_pipeline_params.deep_stringify_keys)
       else
-        service.execute(merge_request)
+        MergeRequests::CreatePipelineService
+          .new(project: project, current_user: user, params: create_pipeline_params)
+          .execute(merge_request)
       end
     end
 
@@ -279,10 +275,8 @@ module MergeRequests
       GraphqlTriggers.merge_request_approval_state_updated(merge_request)
     end
 
-    def trigger_user_merge_request_updated(merge_request)
-      [merge_request.assignees, merge_request.reviewers].flatten.uniq.each do |user|
-        GraphqlTriggers.user_merge_request_updated(user, merge_request)
-      end
+    def capture_suggested_reviewers_accepted(merge_request)
+      # Implemented in EE
     end
 
     def set_first_reviewer_assigned_at_metrics(merge_request)

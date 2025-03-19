@@ -23,7 +23,6 @@ class Upload < ApplicationRecord
   scope :preload_uploaded_by_user, -> { preload(:uploaded_by_user) }
 
   before_save :calculate_checksum!, if: :foreground_checksummable?
-  before_save :ensure_sharding_key
   # as the FileUploader is not mounted, the default CarrierWave ActiveRecord
   # hooks are not executed and the file will not be deleted
   after_destroy :delete_file!, if: -> { uploader_class <= FileUploader }
@@ -62,16 +61,6 @@ class Upload < ApplicationRecord
       items_to_remove.each do |store_class, keys|
         store_class.new.delete_keys_async(keys)
       end
-    end
-
-    def destroy_for_associations!(records, uploader = AttachmentUploader)
-      return if records.blank?
-
-      for_model_type_and_id(records.klass, records.pluck_primary_key)
-        .for_uploader(uploader)
-        .then { |uploads| [uploads, uploads.begin_fast_destroy] }
-        .tap { |uploads, _| uploads.delete_all }
-        .tap { |_, files| finalize_fast_destroy(files) }
     end
   end
 
@@ -191,18 +180,7 @@ class Upload < ApplicationRecord
   end
 
   def update_project_statistics
-    ProjectCacheWorker.perform_async(model_id, [], %w[uploads_size])
-  end
-
-  def ensure_sharding_key
-    sharding_key = model&.uploads_sharding_key
-    return unless sharding_key.present?
-
-    # This is workaround for some migrations that rely on application code to use
-    # bot users, and creating these fail in tests if the column is not present yet.
-    return unless sharding_key.each_key.all? { |k| respond_to?(k) }
-
-    assign_attributes(sharding_key)
+    ProjectCacheWorker.perform_async(model_id, [], ['uploads_size'])
   end
 end
 

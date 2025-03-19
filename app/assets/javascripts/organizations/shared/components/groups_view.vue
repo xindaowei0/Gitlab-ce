@@ -7,11 +7,12 @@ import GroupsList from '~/vue_shared/components/groups_list/groups_list.vue';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { DEFAULT_PER_PAGE } from '~/api';
 import axios from '~/lib/utils/axios_utils';
-import { formatGroups, timestampType } from '~/organizations/shared/utils';
 import {
   renderDeleteSuccessToast,
   deleteParams,
-} from 'ee_else_ce/vue_shared/components/groups_list/utils';
+  formatGroups,
+  timestampType,
+} from 'ee_else_ce/organizations/shared/utils';
 import groupsQuery from '../graphql/queries/groups.query.graphql';
 import { SORT_ITEM_NAME, SORT_DIRECTION_ASC } from '../constants';
 import NewGroupButton from './new_group_button.vue';
@@ -192,7 +193,7 @@ export default {
   <gl-loading-icon v-if="isLoading" class="gl-mt-5" size="md" />
   <div v-else-if="nodes.length">
     <groups-list
-      :items="nodes"
+      :groups="nodes"
       show-group-icon
       :list-item-class="listItemClass"
       :timestamp-type="timestampType"

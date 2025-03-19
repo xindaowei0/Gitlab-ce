@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Data Stores', :requires_admin, product_group: :organizations do
+  RSpec.describe 'Data Stores', :requires_admin, product_group: :tenant_scale do
     describe 'Group member access request' do
       let!(:admin_api_client) { Runtime::API::Client.as_admin }
 
@@ -25,7 +25,11 @@ module QA
         end
       end
 
-      it 'generates a todo item for the group owner',
+      after do
+        user&.remove_via_api!
+      end
+
+      it 'generates a todo item for the group owner', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/370132' do
         Page::Dashboard::Todos.perform do |todos|
           expect(todos).to have_latest_todo_with_author(
@@ -49,7 +53,7 @@ module QA
             end
           end
 
-          it 'adds user to the group',
+          it 'adds user to the group', :blocking,
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/386792' do
             found_member = group.reload!.find_member(user.username)
 
@@ -66,7 +70,7 @@ module QA
             end
           end
 
-          it 'does not add user to the group',
+          it 'does not add user to the group', :blocking,
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/386793' do
             found_member = group.reload!.find_member(user.username)
 

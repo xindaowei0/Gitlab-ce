@@ -8,10 +8,7 @@ module API
 
     helpers Helpers::ProjectsHelpers
 
-    before do
-      authenticate_non_get!
-      set_current_organization(user: current_user)
-    end
+    before { authenticate_non_get! }
 
     allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
@@ -122,7 +119,7 @@ module API
 
       params :sort_params do
         optional :order_by, type: String,
-          values: %w[id name path created_at updated_at last_activity_at similarity star_count] + Helpers::ProjectsHelpers::STATISTICS_SORT_PARAMS,
+          values: %w[id name path created_at updated_at last_activity_at similarity] + Helpers::ProjectsHelpers::STATISTICS_SORT_PARAMS,
           default: 'created_at', desc: "Return projects ordered by field. #{Helpers::ProjectsHelpers::STATISTICS_SORT_PARAMS.join(', ')} are only available to admins. Similarity is available when searching and is limited to projects the user has access to."
         optional :sort, type: String, values: %w[asc desc], default: 'desc',
           desc: 'Return projects sorted in ascending and descending order'
@@ -165,7 +162,7 @@ module API
       end
 
       def load_projects
-        project_params = project_finder_params.merge(current_organization: Current.organization)
+        project_params = project_finder_params
         support_order_by_similarity!(project_params)
         verify_project_filters!(project_params)
         ProjectsFinder.new(current_user: current_user, params: project_params).execute
@@ -273,7 +270,7 @@ module API
         user = find_user(params[:user_id])
         not_found!('User') unless user
 
-        contributed_projects = ContributedProjectsFinder.new(user: user, current_user: current_user).execute.joined(user)
+        contributed_projects = ContributedProjectsFinder.new(user).execute(current_user).joined(user)
         present_projects contributed_projects
       end
 
@@ -321,6 +318,7 @@ module API
       get feature_category: :groups_and_projects, urgency: :low do
         validate_projects_api_rate_limit!
         validate_updated_at_order_and_filter!
+
         present_projects load_projects
       end
 
@@ -565,7 +563,6 @@ module API
         attrs = declared_params(include_missing: false)
         authorize! :rename_project, user_project if attrs[:name].present?
         authorize! :change_visibility_level, user_project if user_project.visibility_attribute_present?(attrs)
-        authorize! :destroy_pipeline, user_project if attrs.key?(:ci_delete_pipelines_in_seconds)
 
         attrs = translate_params_for_compatibility(attrs)
         attrs = add_import_params(attrs)
@@ -770,9 +767,8 @@ module API
         requires :group_id, type: Integer, desc: 'The ID of a group', documentation: { example: 1 }
         requires :group_access, type: Integer, values: Gitlab::Access.all_values, as: :link_group_access, desc: 'The group access level'
         optional :expires_at, type: Date, desc: 'Share expiration date'
-        use :share_project_params_ee
       end
-      post ":id/share", feature_category: :groups_and_projects, urgency: :low do
+      post ":id/share", feature_category: :groups_and_projects do
         authorize! :admin_project, user_project
         shared_with_group = Group.find_by_id(params[:group_id])
 

@@ -70,6 +70,9 @@ export default {
       }
     },
   },
+  errorCaptured(err, _vm, info) {
+    reportToSentry('action_component', `error: ${err}, info: ${info}`);
+  },
   methods: {
     /**
      * The request should not be handled here.
@@ -95,7 +98,6 @@ export default {
         .post(`${this.link}.json`)
         .then(() => {
           this.isLoading = false;
-          this.isDisabled = false;
 
           this.$emit('pipelineActionRequestComplete');
         })

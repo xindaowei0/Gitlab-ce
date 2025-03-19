@@ -2,22 +2,16 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Container registry metadata database
 ---
 
-{{< details >}}
+# Container registry metadata database
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 16.4 as a [beta feature](../../policy/development_stages_support.md) for GitLab Self-Managed.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 16.4 as a [beta feature](../../policy/experiment-beta-support.md) for self-managed GitLab instances.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
 
 The metadata database enables many new registry features, including
 online garbage collection, and increases the efficiency of many registry operations.
@@ -32,15 +26,12 @@ By using a database to store this data, many new features are possible, includin
 which removes old data automatically with zero downtime.
 
 This database works in conjunction with the object storage already used by the registry, but does not replace object storage.
-You must continue to maintain an object storage solution even after migrating to the metadata database.
-
-For Helm Charts installations, see [Manage the container registry metadata database](https://docs.gitlab.com/charts/charts/registry/metadata_database.html#create-the-database)
-in the Helm Charts documentation.
+You must continue to maintain an object storage solution even after migrating to a metadata database.
 
 ## Known Limitations
 
 - No support for online migrations.
-- Geo functionality is limited. Additional features are proposed in [epic 15325](https://gitlab.com/groups/gitlab-org/-/epics/15325).
+- Geo Support is not confirmed.
 - Registry database migrations must be run manually when upgrading versions.
 - No guarantee for registry [zero downtime during upgrades](../../update/zero_downtime.md) on multi-node Omnibus GitLab environments.
 
@@ -103,7 +94,7 @@ To enable the database:
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. [Apply database migrations](#apply-database-migrations).
+1. [Apply schema migrations](#apply-schema-migrations).
 1. Enable the database by editing `/etc/gitlab/gitlab.rb` and setting `enabled` to `true`:
 
    ```ruby
@@ -133,8 +124,7 @@ A few factors affect the duration of the migration:
 - The number of registry instances running.
 - Network latency between the registry, PostgresSQL and your configured Object Storage.
 
-{{< alert type="note" >}}
-
+NOTE:
 The migration only targets tagged images. Untagged and unreferenced manifests, and the layers
 exclusively referenced by them, are left behind and become inaccessible. Untagged images
 were never visible through the GitLab UI or API, but they can become "dangling" and
@@ -142,19 +132,14 @@ left behind in the backend. After migration to the new registry, all images are 
 to continuous online garbage collection, by default deleting any untagged and unreferenced manifests
 and layers that remain for longer than 24 hours.
 
-{{< /alert >}}
-
 Choose the one or three step method according to your registry installation.
 
 #### One-step migration
 
-{{< alert type="warning" >}}
-
+WARNING:
 The registry must be shut down or remain in `read-only` mode during the migration.
 Only choose this method if you do not need to write to the registry during the migration
 and your registry contains a relatively small amount of data.
-
-{{< /alert >}}
 
 1. Add the `database` section to your `/etc/gitlab/gitlab.rb` file, but start with the metadata database **disabled**:
 
@@ -165,7 +150,7 @@ and your registry contains a relatively small amount of data.
      'port' => 5432,
      'user' => 'registry-database-user',
      'password' => 'registry-database-password',
-     'dbname' => 'registry-database-name',
+     'dbname' => 'registry-database-name'
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
      'sslcert' => '/path/to/cert.pem',
      'sslkey' => '/path/to/private.key',
@@ -195,7 +180,7 @@ and your registry contains a relatively small amount of data.
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. [Apply database migrations](#apply-database-migrations) if you have not done so.
+1. [Apply schema migrations](#apply-schema-migrations) if you have not done so.
 1. Run the following command:
 
    ```shell
@@ -244,12 +229,9 @@ Follow this guide to migrate your existing container registry data.
 This procedure is recommended for larger sets of data or if you are
 trying to minimize downtime while completing the migration.
 
-{{< alert type="note" >}}
-
+NOTE:
 Users have reported step one import completed at [rates of 2 to 4 TB per hour](https://gitlab.com/gitlab-org/gitlab/-/issues/423459).
 At the slower speed, registries with over 100TB of data could take longer than 48 hours.
-
-{{< /alert >}}
 
 ##### Pre-import repositories (step one)
 
@@ -257,13 +239,10 @@ For larger instances, this command can take hours to days to complete, depending
 on the size of your registry. You may continue to use the registry as normal while
 step one is being completed.
 
-{{< alert type="warning" >}}
-
+WARNING:
 It is [not yet possible](https://gitlab.com/gitlab-org/container-registry/-/issues/1162)
 to restart the migration, so it's important to let the migration run to completion.
 If you must halt the operation, you have to restart this step.
-
-{{< /alert >}}
 
 1. Add the `database` section to your `/etc/gitlab/gitlab.rb` file, but start with the metadata database **disabled**:
 
@@ -274,7 +253,7 @@ If you must halt the operation, you have to restart this step.
      'port' => 5432,
      'user' => 'registry-database-user',
      'password' => 'registry-database-password',
-     'dbname' => 'registry-database-name',
+     'dbname' => 'registry-database-name'
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
      'sslcert' => '/path/to/cert.pem',
      'sslkey' => '/path/to/private.key',
@@ -283,21 +262,18 @@ If you must halt the operation, you have to restart this step.
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. [Apply database migrations](#apply-database-migrations) if you have not done so.
+1. [Apply schema migrations](#apply-schema-migrations) if you have not done so.
 1. Run the first step to begin the migration:
 
    ```shell
    sudo gitlab-ctl registry-database import --step-one
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You should try to schedule the following step as soon as possible
 to reduce the amount of downtime required. Ideally, less than one week
 after step one completes. Any new data written to the registry between steps one and two,
 causes step two to take more time.
-
-{{< /alert >}}
 
 ##### Import all repository data (step two)
 
@@ -308,7 +284,7 @@ Allow enough time for downtime while step two is being executed.
 
    Edit your `/etc/gitlab/gitlab.rb` and add the `maintenance` section to the `registry['storage']`
    configuration. For example, for a `gcs` backed registry using a `gs://my-company-container-registry`
-   bucket, the configuration could be:
+   bucket , the configuration could be:
 
    ```ruby
    ## Object Storage - Container Registry
@@ -389,52 +365,39 @@ delay ensures that online garbage collection does not interfere with image pushe
 Check out the [monitor online garbage collection](#online-garbage-collection-monitoring) section
 to see how to monitor the progress and health of the online garbage collector.
 
-## Database migrations
+## Manage schema migrations
 
-The container registry supports two types of migrations:
+Use the following commands to run the schema migrations for the Container registry metadata database.
+The registry must be enabled and the configuration section must have the database section filled.
 
-- **Regular schema migrations**: Changes to the database structure that must run before deploying new application code. These should be fast (no more than a few minutes) to avoid deployment delays.
+### Apply schema migrations
 
-- **Post-deployment migrations**: Changes to the database structure that can run while the application is running. Used for longer operations like creating indexes on large tables, avoiding startup delays and extended upgrade downtimes.
-
-By default, the registry applies both regular schema and post-deployment migrations simultaneously. To reduce downtime during upgrades, you can skip post-deployment migrations and apply them manually after the application starts.
-
-### Apply database migrations
-
-To apply both regular schema and post-deployment migrations before the application starts:
-
-1. Run database migrations:
+1. Run the registry database schema migrations
 
    ```shell
    sudo gitlab-ctl registry-database migrate up
    ```
 
-To skip post-deployment migrations:
+1. The registry must stop if it's running. Type `y` to confirm and wait for the process to finish.
 
-1. Run regular schema migrations only:
-
-   ```shell
-   sudo gitlab-ctl registry-database migrate up --skip-post-deployment
-   ```
-
-   As an alternative to the `--skip-post-deployment` flag, you can also set the `SKIP_POST_DEPLOYMENT_MIGRATIONS` environment variable to `true`:
-
-   ```shell
-   SKIP_POST_DEPLOYMENT_MIGRATIONS=true sudo gitlab-ctl registry-database migrate up
-   ```
-
-1. After starting the application, apply any pending post-deployment migrations:
-
-   ```shell
-   sudo gitlab-ctl registry-database migrate up
-   ```
-
-{{< alert type="note" >}}
-
+NOTE:
 The `migrate up` command offers some extra flags that can be used to control how the migrations are applied.
 Run `sudo gitlab-ctl registry-database migrate up --help` for details.
 
-{{< /alert >}}
+### Undo schema migrations
+
+You can undo schema migrations in case anything goes wrong, but this is a non-recoverable action.
+If you pushed new images while the database was in use, they will no longer be accessible
+after this.
+
+1. Undo the registry database schema migrations:
+
+   ```shell
+   sudo gitlab-ctl registry-database migrate down
+   ```
+
+NOTE:
+The `migrate down` command offers some extra flags. Run `sudo gitlab-ctl registry-database migrate down --help` for details.
 
 ## Online garbage collection monitoring
 
@@ -456,7 +419,7 @@ pay special attention to logs filtered by `component=registry.gc.*`.
 Use monitoring tools like Prometheus and Grafana to visualize and track garbage collection metrics,
 focusing on metrics with a prefix of `registry_gc_*`. These include the number of objects
 marked for deletion, objects successfully deleted, run intervals, and durations.
-See [enable the registry debug server](container_registry_troubleshooting.md#enable-the-registry-debug-server)
+See [enable the registry debug server](container_registry.md#enable-the-registry-debug-server)
 for how to enable Prometheus.
 
 ### Queue monitoring
@@ -538,64 +501,9 @@ to each other. To restore the registry, you must apply both backups together.
 To downgrade the registry to a previous version after the migration is complete,
 you must restore to a backup of the desired version in order to downgrade.
 
-## Database architecture with Geo
-
-When using GitLab Geo with the container registry, you must configure separate database and
-object storage stacks for the registry at each site. Geo replication to the
-container registry uses events generated from registry notifications,
-rather than by database replication.
-
-### Prerequisites
-
-Each Geo site requires a separate, site-specific:
-
-1. PostgreSQL instance for the container registry database.
-1. Object storage instance for the container registry.
-1. Container registry configured to use these site-specific resources.
-
-This diagram illustrates the data flow and basic architecture:
-
-```mermaid
-flowchart TB
-    subgraph "Primary site"
-        P_Rails[GitLab Rails]
-        P_Reg[Container registry]
-        P_RegDB[(Registry database)]
-        P_Obj[(Object storage)]
-        P_Reg --> P_RegDB
-        P_RegDB --> P_Obj
-    end
-
-    subgraph "Secondary site"
-        S_Rails[GitLab Rails]
-        S_Reg[Container registry]
-        S_RegDB[(Registry database)]
-        S_Obj[(Object storage)]
-        S_Reg --> S_RegDB
-        S_RegDB --> S_Obj
-    end
-
-    P_Reg -- "Notifications" --> P_Rails
-    P_Rails -- "Events" --> S_Rails
-    S_Rails --> S_Reg
-
-    classDef primary fill:#d1f7c4
-    classDef secondary fill:#b8d4ff
-
-    class P_Rails,P_Reg,P_MainDB,P_RegDB,P_Obj primary
-    class S_Rails,S_Reg,S_MainDB,S_RegDB,S_Obj secondary
-```
-
-Use separate database instances on each site because:
-
-1. The main GitLab database is replicated to the secondary site as read-only.
-1. This replication cannot be selectively disabled for the registry database.
-1. The container registry requires write access to its database at both sites.
-1. Homogeneous setups ensure the greatest parity between Geo sites.
-
 ## Troubleshooting
 
-### Error: `there are pending database migrations`
+### `there are pending database migrations` error
 
 If the registry has been updated and there are pending schema migrations,
 the registry fails to start with the following error message:
@@ -604,9 +512,9 @@ the registry fails to start with the following error message:
 FATA[0000] configuring application: there are pending database migrations, use the 'registry database migrate' CLI command to check and apply them
 ```
 
-To fix this issue, follow the steps to [apply database migrations](#apply-database-migrations).
+To fix this issue, follow the steps to [apply schema migrations](#apply-schema-migrations).
 
-### Error: `offline garbage collection is no longer possible`
+### `offline garbage collection is no longer possible` error
 
 If the registry uses the metadata database and you try to run
 [offline garbage collection](container_registry.md#container-registry-garbage-collection),
@@ -624,7 +532,7 @@ You must either:
 
 ### Error: `cannot execute <STATEMENT> in a read-only transaction`
 
-The registry could fail to [apply database migrations](#apply-database-migrations)
+The registry could fail to [apply schema migrations](#apply-schema-migrations)
 with the following error message:
 
 ```shell
@@ -665,7 +573,7 @@ If either of these values is set to `on`, you must disable it:
    ```
 
 1. Restart your Postgres server to apply these settings.
-1. Try to [apply database migrations](#apply-database-migrations) again, if applicable.
+1. Try to [apply schema migrations](#apply-schema-migrations) again, if applicable.
 1. Restart the registry `sudo gitlab-ctl restart registry`.
 
 ### Error: `cannot import all repositories while the tags table has entries`
@@ -715,59 +623,3 @@ You must truncate the table manually on your PostgreSQL instance:
    ```
 
 1. After truncating the `tags` table, try running the migration process again.
-
-### Error: `database-in-use lockfile exists`
-
-If you try to [migrate existing registries](#existing-registries) and encounter the following error:
-
-```shell
-|  [0s] step two: import tags failed to import metadata: importing all repositories: 1 error occurred:
-    * could not restore lockfiles: database-in-use lockfile exists
-```
-
-This error means that you have previously imported the registry and completed importing all
-repository data (step two) and the `database-in-use` exists in the registry file system.
-You should not run the importer again if you encounter this issue.
-
-If you must proceed, you must delete the `database-in-use` lock file manually from the file system.
-The file is located at `/path/to/rootdirectory/docker/registry/lockfiles/database-in-use`.
-
-### Error: `pre importing all repositories: AccessDenied:`
-
-You might receive an `AccessDenied` error when [importing existing registries](#existing-registries)
-and using AWS S3 as your storage backend:
-
-```shell
-/opt/gitlab/embedded/bin/registry database import --step-one /var/opt/gitlab/registry/config.yml
-  [0s] step one: import manifests
-  [0s] step one: import manifests failed to import metadata: pre importing all repositories: AccessDenied: Access Denied
-```
-
-Ensure that the user executing the command has the
-correct [permission scopes](https://docker-docs.uclv.cu/registry/storage-drivers/s3/#s3-permission-scopes).
-
-### Registry fails to start due to metadata management issues
-
-The registry could fail to start with of the following errors:
-
-#### Error: `registry filesystem metadata in use, please import data before enabling the database`
-
-This error happens when the database is enabled in your configuration `registry['database'] = { 'enabled' => true}`
-but you have not [migrated existing data](#existing-registries) to the metadata database yet.
-
-#### Error: `registry metadata database in use, please enable the database`
-
-This error happens when you have completed [migrating existing data](#existing-registries) to the metadata database,
-but you have not enabled the database in your configuration.
-
-#### Problems checking or creating the lock files
-
-If you encounter any of the following errors:
-
-- `could not check if filesystem metadata is locked`
-- `could not check if database metadata is locked`
-- `failed to mark filesystem for database only usage`
-- `failed to mark filesystem only usage`
-
-The registry cannot access the configured `rootdirectory`. This error is unlikely to happen if you
-had a working registry previously. Review the error logs for any misconfiguration issues.

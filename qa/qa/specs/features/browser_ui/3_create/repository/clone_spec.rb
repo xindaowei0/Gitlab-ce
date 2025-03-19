@@ -13,7 +13,7 @@ module QA
 
           repository.act do
             clone
-            use_default_identity
+            configure_identity('GitLab QA', 'root@gitlab.com')
             checkout(default_branch, new_branch: true)
             commit_file('test.rb', 'class Test; end', 'Add Test class')
             commit_file('README.md', '# Test', 'Add Readme')
@@ -30,7 +30,7 @@ module QA
 
           repository.clone
 
-          expect(repository.commits.size).to eq(2), "Expected 2 commits, got: #{repository.commits.size}"
+          expect(repository.commits.size).to eq 2
         end
       end
 
@@ -41,7 +41,7 @@ module QA
 
           repository.shallow_clone
 
-          expect(repository.commits.size).to eq(1), "Expected 1 commit, got: #{repository.commits.size}"
+          expect(repository.commits.size).to eq 1
           expect(repository.commits.first).to include 'Add Readme'
         end
       end

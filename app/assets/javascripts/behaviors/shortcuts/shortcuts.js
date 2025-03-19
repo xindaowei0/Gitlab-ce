@@ -18,7 +18,6 @@ import {
   HIDE_APPEARING_CONTENT,
   TOGGLE_CANARY,
   TOGGLE_MARKDOWN_PREVIEW,
-  FIND_AND_REPLACE,
   GO_TO_YOUR_TODO_LIST,
   GO_TO_ACTIVITY_FEED,
   GO_TO_YOUR_ISSUES,
@@ -88,20 +87,8 @@ export default class Shortcuts {
       [GO_TO_YOUR_TODO_LIST, () => findAndFollowLink('.shortcuts-todos')],
       [GO_TO_ACTIVITY_FEED, () => findAndFollowLink('.dashboard-shortcuts-activity')],
       [GO_TO_YOUR_ISSUES, () => findAndFollowLink('.dashboard-shortcuts-issues')],
-      [
-        GO_TO_YOUR_MERGE_REQUESTS,
-        () =>
-          findAndFollowLink(
-            '.dashboard-shortcuts-merge_requests, .js-merge-request-dashboard-shortcut',
-          ),
-      ],
-      [
-        GO_TO_YOUR_REVIEW_REQUESTS,
-        () =>
-          findAndFollowLink(
-            '.dashboard-shortcuts-review_requests, .js-merge-request-dashboard-shortcut',
-          ),
-      ],
+      [GO_TO_YOUR_MERGE_REQUESTS, () => findAndFollowLink('.dashboard-shortcuts-merge_requests')],
+      [GO_TO_YOUR_REVIEW_REQUESTS, () => findAndFollowLink('.dashboard-shortcuts-review_requests')],
       [GO_TO_YOUR_PROJECTS, () => findAndFollowLink('.dashboard-shortcuts-projects')],
       [GO_TO_YOUR_GROUPS, () => findAndFollowLink('.dashboard-shortcuts-groups')],
       [GO_TO_MILESTONE_LIST, () => findAndFollowLink('.dashboard-shortcuts-milestones')],
@@ -114,25 +101,11 @@ export default class Shortcuts {
       keysFor(TOGGLE_MARKDOWN_PREVIEW).includes(combo) ? false : undefined,
     );
 
-    if (gon?.features?.findAndReplace) {
-      this.add(FIND_AND_REPLACE, Shortcuts.toggleFindAndReplaceBar);
-
-      addStopCallback((e, element, combo) =>
-        keysFor(FIND_AND_REPLACE).includes(combo) ? false : undefined,
-      );
-    }
-
     $(document).on('click', '.js-shortcuts-modal-trigger', this.onToggleHelp);
 
     if (shouldDisableShortcuts()) {
       disableShortcuts();
     }
-
-    this.filterSelectors = [
-      'input[type=search]',
-      '.gl-filtered-search-term-input',
-      '.filtered-search',
-    ];
   }
 
   /**
@@ -270,15 +243,11 @@ export default class Shortcuts {
     $(document).triggerHandler('markdown-preview:toggle', [e]);
   }
 
-  static toggleFindAndReplaceBar(e) {
-    $(document).triggerHandler('markdown-editor:find-and-replace', [e]);
-  }
-
   focusFilter(e) {
-    const elements = document.querySelectorAll(this.filterSelectors.join(','));
-    const visibleElement = Array.from(elements).find((el) => el.offsetParent);
-
-    visibleElement?.focus();
+    if (!this.filterInput) {
+      this.filterInput = $('input[type=search]', '.nav-controls');
+    }
+    this.filterInput.focus();
     e.preventDefault();
   }
 

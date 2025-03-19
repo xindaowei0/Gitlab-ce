@@ -11,9 +11,7 @@ module Import
       source_name_asc: { order_by: 'source_name', sort: 'asc' },
       source_name_desc: { order_by: 'source_name', sort: 'desc' },
       status_asc: { order_by: 'status', sort: 'asc' },
-      status_desc: { order_by: 'status', sort: 'desc' },
-      id_asc: { order_by: 'id', sort: 'asc' },
-      id_desc: { order_by: 'id', sort: 'desc' }
+      status_desc: { order_by: 'status', sort: 'desc' }
     }.freeze
 
     belongs_to :placeholder_user, class_name: 'User', optional: true
@@ -22,13 +20,8 @@ module Import
     belongs_to :namespace
 
     validates :namespace_id, :import_type, :source_hostname, :source_user_identifier, :status, presence: true
-    validates :source_user_identifier, uniqueness: { scope: [:namespace_id, :source_hostname, :import_type] }
     validates :placeholder_user_id, presence: true, unless: :completed?
-    validates :reassignment_token, absence: true, unless: :awaiting_approval?
-    validates :reassignment_token, length: { is: 32 }, if: :awaiting_approval?
-    validates :reassign_to_user_id, presence: true, if: -> {
-                                                          awaiting_approval? || reassignment_in_progress? || completed?
-                                                        }
+    validates :reassign_to_user_id, presence: true, if: -> { reassignment_in_progress? || completed? }
     validates :reassign_to_user_id, absence: true, if: -> { pending_reassignment? || keep_as_placeholder? }
     validates :reassign_to_user_id, uniqueness: {
       scope: [:namespace_id, :source_hostname, :import_type],
@@ -37,11 +30,8 @@ module Import
         s_('Import|already assigned to another placeholder')
       }
     }
-    validate :validate_source_hostname, if: :source_hostname_changed?
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
-    scope :by_source_hostname, ->(source_hostname) { where(source_hostname: source_hostname) }
-    scope :by_import_type, ->(import_type) { where(import_type: import_type) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
     scope :awaiting_reassignment, -> { where(status: [0, 1, 2, 3, 4]) }
     scope :reassigned, -> { where(status: [5, 6]) }
@@ -63,14 +53,6 @@ module Import
     state_machine :status, initial: :pending_reassignment do
       STATUSES.each do |status_name, value|
         state status_name, value: value
-      end
-
-      before_transition awaiting_approval: any do |source_user|
-        source_user.reassignment_token = nil
-      end
-
-      before_transition any => :awaiting_approval do |source_user|
-        source_user.reassignment_token = SecureRandom.hex
       end
 
       event :reassign do
@@ -130,15 +112,6 @@ module Import
         for_namespace(namespace).distinct.limit(limit).count(:placeholder_user_id) -
           (namespace.namespace_import_user.present? ? 1 : 0)
       end
-
-      def source_users_with_missing_information(namespace:, source_hostname:, import_type:)
-        for_namespace(namespace)
-          .by_source_hostname(source_hostname)
-          .by_import_type(import_type)
-          .and(
-            where(source_name: nil).or(where(source_username: nil))
-          )
-      end
     end
 
     def mapped_user
@@ -159,16 +132,6 @@ module Import
 
     def cancelable_status?
       STATUSES.slice(*CANCELABLE_STATUSES).value?(status)
-    end
-
-    def validate_source_hostname
-      return unless source_hostname
-
-      uri = Gitlab::Utils.parse_url(source_hostname)
-
-      return if uri && uri.scheme && uri.host && uri.path.blank?
-
-      errors.add(:source_hostname, :invalid, message: 'must contain scheme and host, and not path')
     end
   end
 end

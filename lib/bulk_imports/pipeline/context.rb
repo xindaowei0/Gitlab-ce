@@ -7,8 +7,6 @@ module BulkImports
 
       attr_reader :tracker
 
-      delegate :source_xid, :entity_type, to: :entity
-
       def initialize(tracker, extra = {})
         @tracker = tracker
         @extra = extra
@@ -50,7 +48,7 @@ module BulkImports
         @source_user_mapper ||= Gitlab::Import::SourceUserMapper.new(
           namespace: portable.root_ancestor,
           import_type: Import::SOURCE_DIRECT_TRANSFER,
-          source_hostname: configuration.url
+          source_hostname: configuration.source_hostname
         )
       end
 

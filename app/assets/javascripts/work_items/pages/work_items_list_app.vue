@@ -1,12 +1,9 @@
 <script>
-import { GlFilteredSearchToken, GlLoadingIcon, GlButton } from '@gitlab/ui';
+import { GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
-import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -14,11 +11,9 @@ import {
   getDefaultWorkItemTypes,
   getInitialPageParams,
   getTypeTokenOptions,
-  getFilterTokens,
-  convertToUrlParams,
 } from 'ee_else_ce/issues/list/utils';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
 import {
   STATUS_ALL,
   STATUS_CLOSED,
@@ -27,64 +22,38 @@ import {
   WORKSPACE_PROJECT,
 } from '~/issues/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
-import {
-  CREATED_DESC,
-  PARAM_FIRST_PAGE_SIZE,
-  PARAM_LAST_PAGE_SIZE,
-  PARAM_PAGE_AFTER,
-  PARAM_PAGE_BEFORE,
-  PARAM_STATE,
-  PARAM_SORT,
-} from '~/issues/list/constants';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import { fetchPolicies } from '~/lib/graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
-import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { __, s__ } from '~/locale';
 import {
-  OPERATOR_IS,
   OPERATORS_IS,
   OPERATORS_IS_NOT_OR,
-  OPERATORS_AFTER_BEFORE,
   TOKEN_TITLE_ASSIGNEE,
   TOKEN_TITLE_AUTHOR,
-  TOKEN_TITLE_CLOSED,
   TOKEN_TITLE_CONFIDENTIAL,
-  TOKEN_TITLE_CREATED,
   TOKEN_TITLE_GROUP,
   TOKEN_TITLE_LABEL,
   TOKEN_TITLE_MILESTONE,
   TOKEN_TITLE_MY_REACTION,
   TOKEN_TITLE_SEARCH_WITHIN,
   TOKEN_TITLE_TYPE,
-  TOKEN_TITLE_STATE,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
-  TOKEN_TYPE_CLOSED,
   TOKEN_TYPE_CONFIDENTIAL,
-  TOKEN_TYPE_CREATED,
   TOKEN_TYPE_GROUP,
   TOKEN_TYPE_LABEL,
   TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_MY_REACTION,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TYPE_TYPE,
-  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import DateToken from '~/vue_shared/components/filtered_search_bar/tokens/date_token.vue';
-import { getParameterByName, removeParams, updateHistory } from '~/lib/utils/url_utility';
-import {
-  STATE_CLOSED,
-  STATE_OPEN,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-} from '../constants';
+import { STATE_CLOSED, STATE_OPEN, WORK_ITEM_TYPE_ENUM_EPIC } from '../constants';
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
 import getWorkItemStateCountsQuery from '../graphql/list/get_work_item_state_counts.query.graphql';
 import { sortOptions, urlSortParams } from './list/constants';
@@ -98,7 +67,6 @@ const LabelToken = () =>
 const MilestoneToken = () =>
   import('~/vue_shared/components/filtered_search_bar/tokens/milestone_token.vue');
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
-const LocalBoard = () => import('./local_board.vue');
 
 const statusMap = {
   [STATUS_OPEN]: STATE_OPEN,
@@ -110,15 +78,10 @@ export default {
   sortOptions,
   components: {
     GlLoadingIcon,
-    GlButton,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
     WorkItemDrawer,
-    WorkItemHealthStatus,
-    EmptyStateWithoutAnyIssues,
-    CreateWorkItemModal,
-    LocalBoard,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -131,7 +94,6 @@ export default {
     'isGroup',
     'isSignedIn',
     'workItemType',
-    'hasIssueDateFilterFeature',
   ],
   props: {
     eeWorkItemUpdateCount: {
@@ -144,21 +106,6 @@ export default {
       required: false,
       default: false,
     },
-    withTabs: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    eeSearchTokens: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -167,17 +114,14 @@ export default {
       hasAnyIssues: false,
       isInitialLoadComplete: false,
       pageInfo: {},
-      pageParams: {},
+      pageParams: getInitialPageParams(),
       pageSize: DEFAULT_PAGE_SIZE,
-      sortKey: CREATED_DESC,
+      sortKey: deriveSortKey({ sort: this.initialSort, sortMap: urlSortParams }),
       state: STATUS_OPEN,
       workItems: [],
       workItemStateCounts: {},
       activeItem: null,
       isRefetching: false,
-      hasStateToken: false,
-      initialLoadWasFiltered: false,
-      showLocalBoard: false,
     };
   },
   apollo: {
@@ -187,22 +131,18 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.[this.namespace].workItems.nodes ?? [];
-      },
-      skip() {
-        return isEmpty(this.pageParams);
+        return data?.group.workItems.nodes ?? [];
       },
       result({ data }) {
-        this.pageInfo = data?.[this.namespace].workItems.pageInfo ?? {};
+        this.pageInfo = data?.group.workItems.pageInfo ?? {};
 
-        if (data?.[this.namespace]) {
-          document.title = this.calculateDocumentTitle(data);
+        if (data?.group) {
+          const rootBreadcrumbName =
+            this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC
+              ? __('Epics')
+              : s__('WorkItem|Work items');
+          document.title = `${rootBreadcrumbName} · ${data.group.name} · GitLab`;
         }
-        if (!this.withTabs) {
-          this.hasAnyIssues = Boolean(data?.[this.namespace].workItems.nodes);
-          this.isInitialLoadComplete = true;
-        }
-        this.checkDrawerParams();
       },
       error(error) {
         this.error = s__(
@@ -217,18 +157,14 @@ export default {
         return this.queryVariables;
       },
       update(data) {
-        return data?.[this.namespace].workItemStateCounts ?? {};
-      },
-      skip() {
-        return isEmpty(this.pageParams) || !this.withTabs;
+        return data?.group.workItemStateCounts ?? {};
       },
       result({ data }) {
-        const { all } = data?.[this.namespace].workItemStateCounts ?? {};
+        const { all } = data?.group.workItemStateCounts ?? {};
 
         if (!this.isInitialLoadComplete) {
           this.hasAnyIssues = Boolean(all);
           this.isInitialLoadComplete = true;
-          this.initialLoadWasFiltered = this.filterTokens.length > 0;
         }
       },
       error(error) {
@@ -252,11 +188,7 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      if (gon.current_user_use_work_items_view) return true;
-      return this.isEpicsList ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
-    },
-    isEpicsList() {
-      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
+      return this.glFeatures?.issuesListDrawer;
     },
     hasSearch() {
       return Boolean(this.searchQuery);
@@ -271,7 +203,6 @@ export default {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
     queryVariables() {
-      const hasGroupFilter = Boolean(this.urlFilterParams.group_path);
       return {
         fullPath: this.fullPath,
         sort: this.sortKey,
@@ -279,10 +210,8 @@ export default {
         search: this.searchQuery,
         ...this.apiFilterParams,
         ...this.pageParams,
-        excludeProjects: hasGroupFilter || this.isEpicsList,
-        includeDescendants: !hasGroupFilter,
+        includeDescendants: !this.apiFilterParams.fullPath,
         types: this.apiFilterParams.types || this.workItemType || this.defaultWorkItemTypes,
-        isGroup: this.isGroup,
       };
     },
     searchQuery() {
@@ -312,6 +241,7 @@ export default {
           isProject: !this.isGroup,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-assignee`,
           preloadedUsers,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
         },
         {
           type: TOKEN_TYPE_AUTHOR,
@@ -325,6 +255,16 @@ export default {
           isProject: !this.isGroup,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-author`,
           preloadedUsers,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
+        },
+        {
+          type: TOKEN_TYPE_GROUP,
+          icon: 'group',
+          title: TOKEN_TITLE_GROUP,
+          unique: true,
+          token: GroupToken,
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
         },
         {
           type: TOKEN_TYPE_LABEL,
@@ -335,6 +275,7 @@ export default {
           fetchLabels: this.fetchLabels,
           fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
         },
         {
           type: TOKEN_TYPE_MILESTONE,
@@ -359,18 +300,6 @@ export default {
           ],
         },
       ];
-
-      if (this.isGroup) {
-        tokens.push({
-          type: TOKEN_TYPE_GROUP,
-          icon: 'group',
-          title: TOKEN_TITLE_GROUP,
-          unique: true,
-          token: GroupToken,
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-        });
-      }
 
       if (!this.workItemType) {
         tokens.push({
@@ -408,46 +337,6 @@ export default {
         });
       }
 
-      if (!this.withTabs) {
-        tokens.push({
-          type: TOKEN_TYPE_STATE,
-          title: TOKEN_TITLE_STATE,
-          icon: 'issue-open-m',
-          unique: true,
-          token: GlFilteredSearchToken,
-          operators: OPERATORS_IS,
-          options: [
-            { value: STATUS_ALL, title: __('Any') },
-            { value: STATUS_OPEN, title: __('Open') },
-            { value: STATUS_CLOSED, title: __('Closed') },
-          ],
-        });
-      }
-
-      if (this.hasIssueDateFilterFeature) {
-        tokens.push({
-          type: TOKEN_TYPE_CLOSED,
-          title: TOKEN_TITLE_CLOSED,
-          icon: 'history',
-          unique: true,
-          token: DateToken,
-          operators: OPERATORS_AFTER_BEFORE,
-        });
-
-        tokens.push({
-          type: TOKEN_TYPE_CREATED,
-          title: TOKEN_TITLE_CREATED,
-          icon: 'history',
-          unique: true,
-          token: DateToken,
-          operators: OPERATORS_AFTER_BEFORE,
-        });
-      }
-
-      if (this.eeSearchTokens.length) {
-        tokens.push(...this.eeSearchTokens);
-      }
-
       tokens.sort((a, b) => a.title.localeCompare(b.title));
 
       return tokens;
@@ -473,41 +362,6 @@ export default {
         hasQualityManagementFeature: this.hasQualityManagementFeature,
       });
     },
-    urlFilterParams() {
-      return convertToUrlParams(this.filterTokens);
-    },
-    urlParams() {
-      return {
-        sort: urlSortParams[this.sortKey],
-        state: this.state,
-        ...this.urlFilterParams,
-        first_page_size: this.pageParams.firstPageSize,
-        last_page_size: this.pageParams.lastPageSize,
-        page_after: this.pageParams.afterCursor ?? undefined,
-        page_before: this.pageParams.beforeCursor ?? undefined,
-      };
-    },
-    activeWorkItemType() {
-      const activeWorkItemTypeName =
-        typeof this.activeItem?.workItemType === 'object'
-          ? this.activeItem?.workItemType?.name
-          : this.activeItem?.workItemType;
-      return this.workItemType || activeWorkItemTypeName;
-    },
-    tabs() {
-      if (this.withTabs) {
-        return this.$options.issuableListTabs;
-      }
-      return [];
-    },
-    enableClientSideBoardsExperiment() {
-      return this.glFeatures.workItemsClientSideBoards;
-    },
-    workItemTypeName() {
-      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC
-        ? WORK_ITEM_TYPE_ENUM_EPIC
-        : WORK_ITEM_TYPE_ENUM_ISSUE;
-    },
   },
   watch: {
     eeWorkItemUpdateCount() {
@@ -517,48 +371,13 @@ export default {
       }
       this.$apollo.queries.workItems.refetch();
     },
-    $route(newValue, oldValue) {
-      if (newValue.fullPath !== oldValue.fullPath) {
-        this.updateData(getParameterByName(PARAM_SORT));
-      }
-      if (newValue.query[DETAIL_VIEW_QUERY_PARAM_NAME] && !this.$apollo.queries.workItems.loading) {
-        this.checkDrawerParams();
-      } else {
-        this.activeItem = null;
-      }
-    },
   },
   created() {
-    this.updateData(this.initialSort);
-    this.addStateToken();
     this.autocompleteCache = new AutocompleteCache();
   },
   methods: {
-    handleToggle(item) {
-      if (item && this.activeItem?.iid === item.iid) {
-        this.activeItem = null;
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        if (queryParam) {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      } else {
-        this.activeItem = item;
-      }
-    },
-    calculateDocumentTitle(data) {
-      const middleCrumb = this.isGroup ? data.group.name : data.project.name;
-      if (this.glFeatures.workItemPlanningView) {
-        return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
-      }
-      if (this.isGroup && this.isEpicsList) {
-        return `${__('Epics')} · ${middleCrumb} · GitLab`;
-      }
-      if (this.isGroup) {
-        return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
-      }
-      return `${__('Issues')} · ${middleCrumb} · GitLab`;
+    handleSelect(item) {
+      this.activeItem = item;
     },
     fetchEmojis(search) {
       return this.autocompleteCache.fetch({
@@ -598,16 +417,10 @@ export default {
 
       this.state = state;
       this.pageParams = getInitialPageParams(this.pageSize);
-
-      this.$router.push({ query: this.urlParams });
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      this.hasStateToken = this.checkIfStateTokenExists();
-      this.updateState(tokens);
       this.pageParams = getInitialPageParams(this.pageSize);
-
-      this.$router.push({ query: this.urlParams });
     },
     handleNextPage() {
       this.pageParams = {
@@ -615,15 +428,11 @@ export default {
         firstPageSize: this.pageSize,
       };
       scrollUp();
-
-      this.$router.push({ query: this.urlParams });
     },
     handlePageSizeChange(pageSize) {
       this.pageSize = pageSize;
       this.pageParams = getInitialPageParams(pageSize);
       scrollUp();
-
-      this.$router.push({ query: this.urlParams });
     },
     handlePreviousPage() {
       this.pageParams = {
@@ -631,8 +440,6 @@ export default {
         lastPageSize: this.pageSize,
       };
       scrollUp();
-
-      this.$router.push({ query: this.urlParams });
     },
     handleSort(sortKey) {
       if (this.sortKey === sortKey) {
@@ -645,8 +452,6 @@ export default {
       if (this.isSignedIn) {
         this.saveSortPreference(sortKey);
       }
-
-      this.$router.push({ query: this.urlParams });
     },
     saveSortPreference(sortKey) {
       this.$apollo
@@ -680,80 +485,6 @@ export default {
       await this.$apollo.queries.workItems.refetch();
       this.isRefetching = false;
     },
-    updateData(sort) {
-      const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
-      const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
-      const state = getParameterByName(PARAM_STATE);
-
-      this.filterTokens = getFilterTokens(window.location.search, !this.withTabs);
-      if (!this.hasStateToken && this.state === STATUS_ALL) {
-        this.filterTokens = this.filterTokens.filter(
-          (filterToken) => filterToken.type !== TOKEN_TYPE_STATE,
-        );
-      }
-
-      this.pageParams = getInitialPageParams(
-        this.pageSize,
-        isPositiveInteger(firstPageSize) ? parseInt(firstPageSize, 10) : undefined,
-        isPositiveInteger(lastPageSize) ? parseInt(lastPageSize, 10) : undefined,
-        getParameterByName(PARAM_PAGE_AFTER) ?? undefined,
-        getParameterByName(PARAM_PAGE_BEFORE) ?? undefined,
-      );
-
-      // Trigger pageSize UI component update based on URL changes
-      this.pageSize = this.pageParams.firstPageSize;
-      this.sortKey = deriveSortKey({ sort, sortMap: urlSortParams });
-      this.state = state || STATUS_OPEN;
-    },
-    checkDrawerParams() {
-      const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-
-      if (!queryParam) {
-        return;
-      }
-
-      const params = JSON.parse(atob(queryParam));
-      if (params.id) {
-        const issue = this.workItems.find((i) => getIdFromGraphQLId(i.id) === params.id);
-        if (issue) {
-          this.activeItem = {
-            ...issue,
-            // we need fullPath here to prevent cache invalidation
-            fullPath: params.full_path,
-          };
-        } else {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      }
-    },
-    updateState(tokens) {
-      if (!this.withTabs) {
-        this.state =
-          tokens.find((token) => token.type === TOKEN_TYPE_STATE)?.value.data || STATUS_ALL;
-      }
-    },
-    addStateToken() {
-      this.hasStateToken = this.checkIfStateTokenExists();
-      if (!this.withTabs && !this.hasStateToken) {
-        this.filterTokens.push({
-          type: TOKEN_TYPE_STATE,
-          value: {
-            data: STATUS_OPEN,
-            operator: OPERATOR_IS,
-          },
-        });
-      }
-    },
-    checkIfStateTokenExists() {
-      return this.filterTokens.some((filterToken) => filterToken.type === TOKEN_TYPE_STATE);
-    },
-    handleWorkItemCreated() {
-      this.isInitialLoadComplete = false;
-      this.$apollo.queries.workItems.refetch();
-      this.$apollo.queries.workItemStateCounts.refetch();
-    },
   },
 };
 </script>
@@ -761,115 +492,82 @@ export default {
 <template>
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
-  <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
-    <div v-if="showLocalBoard">
-      <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
-    </div>
-    <template v-else>
-      <work-item-drawer
-        v-if="workItemDrawerEnabled"
-        :active-item="activeItem"
-        :open="isItemSelected"
-        :issuable-type="activeWorkItemType"
-        :new-comment-template-paths="newCommentTemplatePaths"
-        click-outside-exclude-selector=".issuable-list"
-        @close="activeItem = null"
-        @addChild="refetchItems"
-        @workItemDeleted="deleteItem"
-        @work-item-updated="handleStatusChange"
-      />
-      <issuable-list
-        :active-issuable="activeItem"
-        :add-padding="!withTabs"
-        :current-tab="state"
-        :default-page-size="pageSize"
-        :error="error"
-        :has-next-page="pageInfo.hasNextPage"
-        :has-previous-page="pageInfo.hasPreviousPage"
-        :initial-filter-value="filterTokens"
-        :initial-sort-by="sortKey"
-        :issuables="workItems"
-        :issuables-loading="isLoading"
-        :show-bulk-edit-sidebar="showBulkEditSidebar"
-        namespace="work-items"
-        :full-path="fullPath"
-        recent-searches-storage-key="issues"
-        :search-tokens="searchTokens"
-        show-filtered-search-friendly-text
-        :show-page-size-selector="showPageSizeSelector"
-        :show-pagination-controls="showPaginationControls"
-        show-work-item-type-icon
-        :sort-options="$options.sortOptions"
-        sync-filter-and-sort
-        :tab-counts="tabCounts"
-        :tabs="tabs"
-        use-keyset-pagination
-        :prevent-redirect="workItemDrawerEnabled"
-        @click-tab="handleClickTab"
-        @dismiss-alert="error = undefined"
-        @filter="handleFilter"
-        @next-page="handleNextPage"
-        @page-size-change="handlePageSizeChange"
-        @previous-page="handlePreviousPage"
-        @sort="handleSort"
-        @select-issuable="handleToggle"
-      >
-        <template #nav-actions>
-          <gl-button
-            v-if="enableClientSideBoardsExperiment"
-            data-testid="show-local-board-button"
-            @click="showLocalBoard = true"
-            >{{ __('Launch board') }}</gl-button
-          >
-          <slot name="nav-actions"> </slot>
-        </template>
+  <div v-else-if="hasAnyIssues || error">
+    <work-item-drawer
+      v-if="workItemDrawerEnabled"
+      :active-item="activeItem"
+      :open="isItemSelected"
+      @close="activeItem = null"
+      @addChild="refetchItems"
+      @workItemDeleted="deleteItem"
+      @work-item-updated="handleStatusChange"
+    />
+    <issuable-list
+      :current-tab="state"
+      :default-page-size="pageSize"
+      :error="error"
+      :has-next-page="pageInfo.hasNextPage"
+      :has-previous-page="pageInfo.hasPreviousPage"
+      :initial-sort-by="sortKey"
+      :issuables="workItems"
+      :issuables-loading="isLoading"
+      :show-bulk-edit-sidebar="showBulkEditSidebar"
+      namespace="work-items"
+      recent-searches-storage-key="issues"
+      :search-tokens="searchTokens"
+      show-filtered-search-friendly-text
+      :show-page-size-selector="showPageSizeSelector"
+      :show-pagination-controls="showPaginationControls"
+      show-work-item-type-icon
+      :sort-options="$options.sortOptions"
+      :tab-counts="tabCounts"
+      :tabs="$options.issuableListTabs"
+      use-keyset-pagination
+      :prevent-redirect="workItemDrawerEnabled"
+      @click-tab="handleClickTab"
+      @dismiss-alert="error = undefined"
+      @filter="handleFilter"
+      @next-page="handleNextPage"
+      @page-size-change="handlePageSizeChange"
+      @previous-page="handlePreviousPage"
+      @sort="handleSort"
+      @select-issuable="handleSelect"
+    >
+      <template #nav-actions>
+        <slot name="nav-actions"></slot>
+      </template>
 
-        <template #timeframe="{ issuable = {} }">
-          <issue-card-time-info :issue="issuable" :is-work-item-list="true" />
-        </template>
+      <template #timeframe="{ issuable = {} }">
+        <issue-card-time-info :issue="issuable" />
+      </template>
 
-        <template #status="{ issuable }">
-          {{ getStatus(issuable) }}
-        </template>
+      <template #status="{ issuable }">
+        {{ getStatus(issuable) }}
+      </template>
 
-        <template #statistics="{ issuable = {} }">
-          <issue-card-statistics :issue="issuable" />
-        </template>
+      <template #statistics="{ issuable = {} }">
+        <issue-card-statistics :issue="issuable" />
+      </template>
 
-        <template #empty-state>
-          <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
-        </template>
+      <template #empty-state>
+        <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
+      </template>
 
-        <template #list-body>
-          <slot name="list-body"></slot>
-        </template>
+      <template #list-body>
+        <slot name="list-body"></slot>
+      </template>
 
-        <template #bulk-edit-actions="{ checkedIssuables }">
-          <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
-        </template>
+      <template #bulk-edit-actions="{ checkedIssuables }">
+        <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
+      </template>
 
-        <template #sidebar-items="{ checkedIssuables }">
-          <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
-        </template>
-
-        <template #health-status="{ issuable = {} }">
-          <work-item-health-status :issue="issuable" />
-        </template>
-      </issuable-list>
-    </template>
+      <template #sidebar-items="{ checkedIssuables }">
+        <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
+      </template>
+    </issuable-list>
   </div>
 
   <div v-else>
-    <slot name="page-empty-state">
-      <empty-state-without-any-issues>
-        <template #new-issue-button>
-          <create-work-item-modal
-            :is-group="isGroup"
-            :work-item-type-name="workItemTypeName"
-            @workItemCreated="handleWorkItemCreated"
-          />
-        </template>
-      </empty-state-without-any-issues>
-    </slot>
+    <slot name="page-empty-state"></slot>
   </div>
 </template>

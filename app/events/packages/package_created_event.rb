@@ -16,8 +16,8 @@ module Packages
       }
     end
 
-    def ml_model?
-      data[:package_type] == 'ml_model'
+    def generic?
+      data[:package_type] == 'generic'
     end
   end
 end

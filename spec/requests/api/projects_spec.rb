@@ -2,6 +2,50 @@
 
 require 'spec_helper'
 
+RSpec.shared_examples 'languages and percentages JSON response' do
+  let(:expected_languages) { project.repository.languages.to_h { |language| language.values_at(:label, :value) } }
+
+  before do
+    allow(project.repository).to receive(:languages).and_return(
+      [{ value: 66.69, label: "Ruby", color: "#701516", highlight: "#701516" },
+       { value: 22.98, label: "JavaScript", color: "#f1e05a", highlight: "#f1e05a" },
+       { value: 7.91, label: "HTML", color: "#e34c26", highlight: "#e34c26" },
+       { value: 2.42, label: "CoffeeScript", color: "#244776", highlight: "#244776" }]
+    )
+  end
+
+  context "when the languages haven't been detected yet" do
+    it 'returns expected language values', :aggregate_failures, :sidekiq_might_not_need_inline do
+      get api("/projects/#{project.id}/languages", user)
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response).to eq({})
+
+      get api("/projects/#{project.id}/languages", user)
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(Gitlab::Json.parse(response.body)).to eq(expected_languages)
+    end
+  end
+
+  context 'when the languages were detected before' do
+    before do
+      Projects::DetectRepositoryLanguagesService.new(project, project.first_owner).execute
+    end
+
+    it 'returns the detection from the database', :aggregate_failures do
+      # Allow this to happen once, so the expected languages can be determined
+      expect(project.repository).to receive(:languages).once
+
+      get api("/projects/#{project.id}/languages", user)
+
+      expect(response).to have_gitlab_http_status(:ok)
+      expect(json_response).to eq(expected_languages)
+      expect(json_response.count).to be > 1
+    end
+  end
+end
+
 RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and_projects do
   include ProjectForksHelper
   include WorkhorseHelpers
@@ -62,50 +106,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         lang_shares.each do |lang, share|
           create(:repository_language, project: proj, programming_language: lang, share: share)
         end
-      end
-    end
-  end
-
-  shared_examples 'languages and percentages JSON response' do
-    let(:expected_languages) { project.repository.languages.to_h { |language| language.values_at(:label, :value) } }
-
-    before do
-      allow(project.repository).to receive(:languages).and_return(
-        [{ value: 66.69, label: "Ruby", color: "#701516", highlight: "#701516" },
-         { value: 22.98, label: "JavaScript", color: "#f1e05a", highlight: "#f1e05a" },
-         { value: 7.91, label: "HTML", color: "#e34c26", highlight: "#e34c26" },
-         { value: 2.42, label: "CoffeeScript", color: "#244776", highlight: "#244776" }]
-      )
-    end
-
-    context "when the languages haven't been detected yet" do
-      it 'returns expected language values', :aggregate_failures, :sidekiq_might_not_need_inline do
-        get api("/projects/#{project.id}/languages", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to eq({})
-
-        get api("/projects/#{project.id}/languages", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(Gitlab::Json.parse(response.body)).to eq(expected_languages)
-      end
-    end
-
-    context 'when the languages were detected before' do
-      before do
-        Projects::DetectRepositoryLanguagesService.new(project, project.first_owner).execute
-      end
-
-      it 'returns the detection from the database', :aggregate_failures do
-        # Allow this to happen once, so the expected languages can be determined
-        expect(project.repository).to receive(:languages).once
-
-        get api("/projects/#{project.id}/languages", user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to eq(expected_languages)
-        expect(json_response.count).to be > 1
       end
     end
   end
@@ -187,54 +187,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
     end
 
-    shared_examples_for 'filtering by topic (column topic_list)' do
-      let(:project_with_topics) { nil }
-
-      before do
-        project_with_topics.update!(topic_list: %w[ruby javascript])
-      end
-
-      it 'returns no projects' do
-        get api(path, user), params: { topic: 'foo' }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_empty
-      end
-
-      it 'returns matching project for a single topic' do
-        get api(path, user), params: { topic: 'ruby' }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to contain_exactly a_hash_including('id' => project_with_topics.id)
-      end
-
-      it 'returns matching project for multiple topics' do
-        get api(path, user), params: { topic: 'ruby, javascript' }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to contain_exactly a_hash_including('id' => project_with_topics.id)
-      end
-
-      it 'returns no projects if project match only some topic' do
-        get api(path, user), params: { topic: 'ruby, foo' }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_empty
-      end
-
-      it 'ignores topic if it is empty' do
-        get api(path, user), params: { topic: '' }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to include_pagination_headers
-        expect(json_response).to be_present
-      end
-    end
-
     context 'when unauthenticated' do
       it_behaves_like 'projects response' do
         let(:filter) { { search: project.path } }
@@ -244,21 +196,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       it_behaves_like 'projects response without N + 1 queries', 1 do
         let(:current_user) { nil }
-      end
-
-      it_behaves_like 'filtering by topic (column topic_list)' do
-        let(:user) { nil }
-        let(:current_user) { nil }
-        let(:namespace) { create(:namespace) }
-        let(:project_with_topics) do
-          create(:project, :repository, :public, namespace: namespace, updated_at: 5.days.ago)
-        end
-
-        before do
-          allow(Organizations::Organization).to(
-            receive(:default_organization).and_return(namespace.organization)
-          )
-        end
       end
     end
 
@@ -271,12 +208,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       it_behaves_like 'projects response without N + 1 queries', 0 do
         let(:current_user) { user }
-      end
-
-      it_behaves_like 'filtering by topic (column topic_list)' do
-        let(:project_with_topics) do
-          create(:project, :repository, namespace: user.namespace, updated_at: 5.days.ago)
-        end
       end
 
       shared_examples 'includes container_registry_access_level' do
@@ -395,9 +326,55 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response.find { |hash| hash['id'] == project.id }.keys).not_to include('open_issues_count')
       end
 
+      context 'filter by topic (column topic_list)' do
+        before do
+          project.update!(topic_list: %w[ruby javascript])
+        end
+
+        it 'returns no projects' do
+          get api(path, user), params: { topic: 'foo' }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to include_pagination_headers
+          expect(json_response).to be_empty
+        end
+
+        it 'returns matching project for a single topic' do
+          get api(path, user), params: { topic: 'ruby' }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to include_pagination_headers
+          expect(json_response).to contain_exactly a_hash_including('id' => project.id)
+        end
+
+        it 'returns matching project for multiple topics' do
+          get api(path, user), params: { topic: 'ruby, javascript' }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to include_pagination_headers
+          expect(json_response).to contain_exactly a_hash_including('id' => project.id)
+        end
+
+        it 'returns no projects if project match only some topic' do
+          get api(path, user), params: { topic: 'ruby, foo' }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to include_pagination_headers
+          expect(json_response).to be_empty
+        end
+
+        it 'ignores topic if it is empty' do
+          get api(path, user), params: { topic: '' }
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to include_pagination_headers
+          expect(json_response).to be_present
+        end
+      end
+
       context 'filter by topic_id' do
-        let_it_be(:topic1) { create(:topic, organization_id: project.organization_id) }
-        let_it_be(:topic2) { create(:topic, organization_id: project.organization_id) }
+        let_it_be(:topic1) { create(:topic) }
+        let_it_be(:topic2) { create(:topic) }
 
         let(:current_user) { user }
 
@@ -916,23 +893,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     context 'sorting' do
-      context 'by star_count' do
-        let_it_be(:project_most_stars) { create(:project, :public, star_count: 100) }
-        let_it_be(:project_no_stars) { create(:project, :public, star_count: 0) }
-        let_it_be(:project_few_stars) { create(:project, :public, star_count: 10) }
-
-        it 'with order_by=star_count, returns list of projects sorted by star_count descending' do
-          get api(path), params: { order_by: 'star_count' }
-
-          expected_order = [project_most_stars, project_few_stars, project_no_stars, public_project]
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to include_pagination_headers
-          expect(json_response).to be_an Array
-          expect(json_response.map { |x| x['id'] }).to eq(expected_order.map(&:id))
-        end
-      end
-
       context 'by project statistics' do
         %w[repository_size storage_size wiki_size packages_size].each do |order_by|
           context "sorting by #{order_by}" do
@@ -2694,7 +2654,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
             security_and_compliance_enabled
             issues_template
             merge_requests_template
-            secret_push_protection_enabled
+            pre_receive_secret_detection_enabled
           ]
         end
 
@@ -3248,7 +3208,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         expect(json_response['default_branch']).to eq(project.default_branch)
         expect(json_response['ci_config_path']).to eq(project.ci_config_path)
         expect(json_response['forked_from_project']).to eq(project.forked_from_project)
-        expect(json_response['service_desk_address']).to eq(::ServiceDesk::Emails.new(project).address)
+        expect(json_response['service_desk_address']).to eq(project.service_desk_address)
         expect(json_response).not_to include(
           'ci_default_git_depth',
           'ci_forward_deployment_enabled',
@@ -3457,7 +3417,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
 
         context 'and user is a reporter of target group' do
-          let_it_be_with_reload(:target_group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
+          let_it_be_with_reload(:target_group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
           let_it_be_with_reload(:project_fork_target) { create(:project, namespace: target_group) }
 
           before do
@@ -3473,7 +3433,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         end
 
         context 'and user is a developer of target group' do
-          let_it_be_with_reload(:target_group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
+          let_it_be_with_reload(:target_group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
           let_it_be_with_reload(:project_fork_target) { create(:project, namespace: target_group) }
 
           before do
@@ -4254,26 +4214,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       expect(json_response['error']).to match('at least one parameter must be provided')
     end
 
-    it 'changes the max_artifacts_size attribute' do
-      expect(project.max_artifacts_size).to be_nil
-
-      put api(path, admin, admin_mode: true), params: { max_artifacts_size: 1 }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(project.reload.max_artifacts_size).to eq(1)
-      expect(json_response['max_artifacts_size']).to eq(1)
-    end
-
-    it 'does not change the max_artifacts_size attribute when a user does not have permissions' do
-      project.add_maintainer(user2)
-
-      put api(path, user2), params: { max_artifacts_size: 1 }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(project.reload.max_artifacts_size).not_to eq(1)
-      expect(json_response['max_artifacts_size']).not_to eq(1)
-    end
-
     context 'when unauthenticated' do
       it 'returns authentication error' do
         project_param = { name: 'bar' }
@@ -4454,58 +4394,51 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
 
       context 'when ci_pipeline_variables_minimum_override_role is owner' do
-        let(:ci_cd_settings) { project3.ci_cd_settings }
-
         before do
           project3.add_maintainer(user2)
+          ci_cd_settings = project3.ci_cd_settings
+          ci_cd_settings.restrict_user_defined_variables = false
           ci_cd_settings.pipeline_variables_minimum_override_role = 'owner'
           ci_cd_settings.save!
         end
 
-        context 'and resrict_user_defined_variables is false' do
-          before do
-            ci_cd_settings.restrict_user_defined_variables = false
-            ci_cd_settings.save!
+        context 'and current user is maintainer' do
+          let_it_be(:current_user) { user2 }
+
+          it 'rejects to change restrict_user_defined_variables' do
+            project_param = { restrict_user_defined_variables: true }
+
+            put api("/projects/#{project3.id}", current_user), params: project_param
+
+            expect(response).to have_gitlab_http_status(:bad_request)
           end
 
-          context 'and current user is maintainer' do
-            let_it_be(:current_user) { user2 }
+          it 'rejects to change ci_pipeline_variables_minimum_override_role' do
+            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
 
-            it 'accepts to change restrict_user_defined_variables' do
-              project_param = { restrict_user_defined_variables: true }
+            put api("/projects/#{project3.id}", current_user), params: project_param
 
-              put api("/projects/#{project3.id}", current_user), params: project_param
+            expect(response).to have_gitlab_http_status(:bad_request)
+          end
+        end
 
-              expect(response).to have_gitlab_http_status(:ok)
-            end
+        context 'and current user is owner' do
+          let_it_be(:current_user) { user }
 
-            it 'accepts to change ci_pipeline_variables_minimum_override_role' do
-              project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
+          it 'successfully changes restrict_user_defined_variables' do
+            project_param = { restrict_user_defined_variables: true }
 
-              put api("/projects/#{project3.id}", current_user), params: project_param
+            put api("/projects/#{project3.id}", current_user), params: project_param
 
-              expect(response).to have_gitlab_http_status(:ok)
-            end
+            expect(response).to have_gitlab_http_status(:ok)
           end
 
-          context 'and current user is owner' do
-            let_it_be(:current_user) { user }
+          it 'successfully changes ci_pipeline_variables_minimum_override_role' do
+            project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
 
-            it 'successfully changes restrict_user_defined_variables' do
-              project_param = { restrict_user_defined_variables: true }
+            put api("/projects/#{project3.id}", current_user), params: project_param
 
-              put api("/projects/#{project3.id}", current_user), params: project_param
-
-              expect(response).to have_gitlab_http_status(:ok)
-            end
-
-            it 'successfully changes ci_pipeline_variables_minimum_override_role' do
-              project_param = { ci_pipeline_variables_minimum_override_role: 'developer' }
-
-              put api("/projects/#{project3.id}", current_user), params: project_param
-
-              expect(response).to have_gitlab_http_status(:ok)
-            end
+            expect(response).to have_gitlab_http_status(:ok)
           end
         end
       end
@@ -4514,8 +4447,8 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         before do
           project3.add_maintainer(user2)
           ci_cd_settings = project3.ci_cd_settings
-          ci_cd_settings.pipeline_variables_minimum_override_role = 'maintainer'
           ci_cd_settings.restrict_user_defined_variables = false
+          ci_cd_settings.pipeline_variables_minimum_override_role = 'maintainer'
           ci_cd_settings.save!
         end
 
@@ -4785,26 +4718,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
         expect(response).to have_gitlab_http_status(:bad_request)
       end
-
-      it 'updates ci_delete_pipelines_in_seconds' do
-        project_param = { ci_delete_pipelines_in_seconds: 1.week.to_i }
-
-        put api("/projects/#{project3.id}", user), params: project_param
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['ci_delete_pipelines_in_seconds']).to eq(1.week.to_i)
-      end
-
-      it 'clears ci_delete_pipelines_in_seconds' do
-        project3.update!(ci_delete_pipelines_in_seconds: 1.week.to_i)
-
-        project_param = { ci_delete_pipelines_in_seconds: nil }
-
-        put api("/projects/#{project3.id}", user), params: project_param
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to match(a_hash_including('ci_delete_pipelines_in_seconds' => nil))
-      end
     end
 
     context 'when authenticated as project maintainer' do
@@ -4910,25 +4823,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['error']).to eq('container_expiration_policy_attributes[keep_n] is invalid')
-      end
-
-      it "doesn't update ci_delete_pipelines_in_seconds" do
-        project_param = { ci_delete_pipelines_in_seconds: 1.week.to_i }
-
-        put api("/projects/#{project3.id}", user4), params: project_param
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-        expect(project3.reload.ci_delete_pipelines_in_seconds).to be_nil
-      end
-
-      it "doesn't remove ci_delete_pipelines_in_seconds" do
-        project3.update!(ci_delete_pipelines_in_seconds: 1.week.to_i)
-        project_param = { ci_delete_pipelines_in_seconds: nil }
-
-        put api("/projects/#{project3.id}", user4), params: project_param
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-        expect(project3.reload.ci_delete_pipelines_in_seconds).to eq(1.week)
       end
     end
 
@@ -5750,14 +5644,14 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
   end
 
   describe 'POST /projects/:id/housekeeping' do
-    let(:housekeeping) { ::Repositories::HousekeepingService.new(project) }
+    let(:housekeeping) { Repositories::HousekeepingService.new(project) }
     let(:params) { {} }
     let(:path) { "/projects/#{project.id}/housekeeping" }
 
     subject(:request) { post api(path, user), params: params }
 
     before do
-      allow(::Repositories::HousekeepingService).to receive(:new).with(project, :eager).and_return(housekeeping)
+      allow(Repositories::HousekeepingService).to receive(:new).with(project, :eager).and_return(housekeeping)
     end
 
     context 'when authenticated as owner' do
@@ -5786,7 +5680,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         let(:params) { { task: :prune } }
 
         it 'triggers a prune' do
-          expect(::Repositories::HousekeepingService).to receive(:new).with(project, :prune).and_return(housekeeping)
+          expect(Repositories::HousekeepingService).to receive(:new).with(project, :prune).and_return(housekeeping)
           expect(housekeeping).to receive(:execute).once
 
           request
@@ -5799,7 +5693,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         let(:params) { { task: :unsupported_task } }
 
         it 'responds with bad_request' do
-          expect(::Repositories::HousekeepingService).not_to receive(:new)
+          expect(Repositories::HousekeepingService).not_to receive(:new)
 
           request
 
@@ -5809,7 +5703,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
 
       context 'when housekeeping lease is taken' do
         it 'returns conflict' do
-          expect(housekeeping).to receive(:execute).once.and_raise(::Repositories::HousekeepingService::LeaseTaken)
+          expect(housekeeping).to receive(:execute).once.and_raise(Repositories::HousekeepingService::LeaseTaken)
 
           request
 
@@ -5918,7 +5812,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
 
       context 'target namespace allows developers to create projects' do
-        let(:group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
+        let(:group) { create(:group, project_creation_level: ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
 
         it 'fails transferring the project to the target namespace' do
           put api(path, user), params: { namespace: group.id }

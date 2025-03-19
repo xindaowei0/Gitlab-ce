@@ -1,34 +1,25 @@
 import { nextTick } from 'vue';
-import MockAdapter from 'axios-mock-adapter';
 import { GlModal } from '@gitlab/ui';
-import axios from '~/lib/utils/axios_utils';
-import { createAlert } from '~/alert';
-import {
-  HTTP_STATUS_OK,
-  HTTP_STATUS_INTERNAL_SERVER_ERROR,
-  HTTP_STATUS_UNPROCESSABLE_ENTITY,
-} from '~/lib/utils/http_status';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CsvUploadModal from '~/members/placeholders/components/csv_upload_modal.vue';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 
-jest.mock('~/alert');
-
-const MOCK_REASSIGNMENT_CSV_PATH = 'group_members/bulk_reassignment_file';
+const csrfToken = 'mock-csrf-token';
+jest.mock('~/lib/utils/csrf', () => ({ token: csrfToken }));
 
 describe('CsvUploadModal', () => {
   let wrapper;
-  let mockAxios;
 
   const defaultInjectedAttributes = {
-    reassignmentCsvPath: MOCK_REASSIGNMENT_CSV_PATH,
+    reassignmentCsvPath: 'foo/bar',
   };
 
   const findDownloadLink = () => wrapper.findByTestId('csv-download-button');
   const findUploadDropzone = () => wrapper.findComponent(UploadDropzone);
   const findUploadErrorAlert = () => wrapper.findByTestId('upload-error');
   const findGlModal = () => wrapper.findComponent(GlModal);
+  const findForm = () => wrapper.find('form');
 
   function createComponent() {
     return shallowMountExtended(CsvUploadModal, {
@@ -42,12 +33,7 @@ describe('CsvUploadModal', () => {
   }
 
   beforeEach(() => {
-    mockAxios = new MockAdapter(axios);
     wrapper = createComponent();
-  });
-
-  afterEach(() => {
-    mockAxios.restore();
   });
 
   it('has the CSV download button with the required attributes', () => {
@@ -58,6 +44,10 @@ describe('CsvUploadModal', () => {
   });
 
   describe('CSV upload', () => {
+    beforeEach(() => {
+      jest.spyOn(FileReader.prototype, 'readAsText');
+    });
+
     it('renders the upload dropzone', () => {
       expect(findUploadDropzone().exists()).toBe(true);
     });
@@ -69,7 +59,7 @@ describe('CsvUploadModal', () => {
 
       expect(findUploadErrorAlert().exists()).toBe(true);
       expect(findUploadErrorAlert().text()).toBe(
-        'Could not upload the file. Check that the file follows the CSV template and try again.',
+        'Unable to upload the file. Check that the file follows the CSV template and try again.',
       );
     });
 
@@ -85,78 +75,35 @@ describe('CsvUploadModal', () => {
       expect(isFileValid({ name: `upload${extension}` })).toBe(false);
     });
 
-    describe('submitting the data', () => {
-      const preventDefault = jest.fn();
-      const file = new File(['test'], 'file.csv');
+    describe('form', () => {
+      it('has the correct action', () => {
+        const form = findForm();
 
-      beforeEach(() => {
-        jest.spyOn(axios, 'post');
-
-        findUploadDropzone().vm.$emit('change', file);
+        expect(form.attributes('action')).toBe(defaultInjectedAttributes.reassignmentCsvPath);
       });
 
-      it('prevents modal from getting closed', () => {
-        findGlModal().vm.$emit('primary', { preventDefault });
+      it('has the correct form data', async () => {
+        const uploadDropzone = findUploadDropzone();
+        const form = findForm();
+        const file = new File(['test'], 'file.csv');
 
-        expect(preventDefault).toHaveBeenCalled();
-      });
-
-      it('calls the endpoint with the correct data', async () => {
-        findGlModal().vm.$emit('primary', { preventDefault });
+        uploadDropzone.vm.$emit('change', file);
         await waitForPromises();
 
-        const expectedFormData = new FormData();
-        expectedFormData.append('file', file);
+        expect(FileReader.prototype.readAsText).toHaveBeenCalledWith(file);
 
-        expect(axios.post).toHaveBeenCalledWith(MOCK_REASSIGNMENT_CSV_PATH, expectedFormData);
+        await waitForPromises();
+        expect(form.find('input[name="authenticity_token"]').attributes('value')).toBe(csrfToken);
+        expect(form.find('input[name="file"]').attributes('value')).toBe('test');
       });
 
-      describe('when the request succeeds', () => {
-        it('displays the message from the response', async () => {
-          const mockMessage = 'file is being processed';
+      it('submits the form when the primary button is clicked', async () => {
+        const submitSpy = jest.spyOn(findForm().element, 'submit');
 
-          mockAxios
-            .onPost(MOCK_REASSIGNMENT_CSV_PATH)
-            .reply(HTTP_STATUS_OK, { message: mockMessage });
+        findGlModal().vm.$emit('primary');
+        await waitForPromises();
 
-          findGlModal().vm.$emit('primary', { preventDefault });
-          await waitForPromises();
-
-          expect(createAlert).toHaveBeenCalledWith({
-            message: mockMessage,
-            variant: 'success',
-          });
-        });
-      });
-
-      describe('when the request fails', () => {
-        it('displays the message from the response if present', async () => {
-          const mockMessage = 'file too large';
-
-          mockAxios
-            .onPost(MOCK_REASSIGNMENT_CSV_PATH)
-            .reply(HTTP_STATUS_UNPROCESSABLE_ENTITY, { message: mockMessage });
-
-          findGlModal().vm.$emit('primary', { preventDefault });
-          await waitForPromises();
-
-          expect(createAlert).toHaveBeenCalledWith({
-            message: mockMessage,
-          });
-        });
-
-        it('display an alert error message', async () => {
-          mockAxios
-            .onPost(MOCK_REASSIGNMENT_CSV_PATH)
-            .reply(HTTP_STATUS_INTERNAL_SERVER_ERROR, { error: new Error('error uploading CSV') });
-
-          findGlModal().vm.$emit('primary', { preventDefault });
-          await waitForPromises();
-
-          expect(createAlert).toHaveBeenCalledWith({
-            message: 'Something went wrong while uploading the CSV file.',
-          });
-        });
+        expect(submitSpy).toHaveBeenCalled();
       });
     });
   });

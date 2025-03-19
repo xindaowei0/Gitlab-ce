@@ -3,7 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttributesTransformer,
-  feature_category: :importers do
+  :with_current_organization, feature_category: :importers do
+  let_it_be(:default_organization) { create(:organization, :default) }
   let_it_be(:user) { create(:user) }
   let_it_be(:bulk_import) { create(:bulk_import, :with_configuration, user: user) }
 
@@ -14,7 +15,7 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
     let_it_be(:import_source_user) do
       create(:import_source_user,
         namespace: context.portable.root_ancestor,
-        source_hostname: bulk_import.configuration.url,
+        source_hostname: bulk_import.configuration.source_hostname,
         import_type: Import::SOURCE_DIRECT_TRANSFER,
         source_user_identifier: '101'
       )
@@ -23,7 +24,7 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
     let_it_be(:reassigned_import_source_user) do
       create(:import_source_user, :completed,
         namespace: context.portable.root_ancestor,
-        source_hostname: bulk_import.configuration.url,
+        source_hostname: bulk_import.configuration.source_hostname,
         import_type: Import::SOURCE_DIRECT_TRANSFER,
         source_user_identifier: '102'
       )
@@ -90,14 +91,8 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
         )
       end
 
-      it 'returns placeholder membership hash' do
-        expect(subject.transform(context, data)).to eq(
-          source_user: Import::SourceUser.last,
-          access_level: 30,
-          expires_at: nil,
-          group: entity.group,
-          project: entity.project
-        )
+      it 'retuns nil' do
+        expect(subject.transform(context, data)).to eq(nil)
       end
 
       context 'when importer_user_mapping is disabled' do
@@ -120,50 +115,14 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
         expect { subject.transform(context, data) }.not_to change { Import::SourceUser.count }
       end
 
-      it 'returns placeholder membership hash' do
-        expect(subject.transform(context, data)).to eq(
-          source_user: import_source_user,
-          access_level: 30,
-          expires_at: nil,
-          group: entity.group,
-          project: entity.project
-        )
+      it 'retuns nil' do
+        expect(subject.transform(context, data)).to eq(nil)
       end
     end
 
     context 'when data is nil' do
-      let(:data) { nil }
-
       it 'returns nil' do
-        expect(subject.transform(context, data)).to eq(nil)
-      end
-
-      it 'does not create an import source user' do
-        expect { subject.transform(context, data) }.not_to change { Import::SourceUser.count }
-      end
-    end
-
-    context 'when user is nil' do
-      let(:data) { member_data(source_user_id: nil) }
-
-      it 'returns nil' do
-        expect(subject.transform(context, data)).to eq(nil)
-      end
-
-      it 'does not create an import source user' do
-        expect { subject.transform(context, data) }.not_to change { Import::SourceUser.count }
-      end
-    end
-
-    context 'when ActiveRecord::RecordNotUnique is raised when creating the source user' do
-      before do
-        allow_next_instance_of(Gitlab::Import::SourceUserMapper) do |mapper|
-          allow(mapper).to receive(:find_or_create_source_user).and_raise(ActiveRecord::RecordNotUnique)
-        end
-      end
-
-      it 'raises BulkImports::RetryPipelineError' do
-        expect { subject.transform(context, data) }.to raise_error { BulkImports::RetryPipelineError }
+        expect(subject.transform(context, nil)).to eq(nil)
       end
     end
   end
@@ -183,14 +142,6 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
   end
 
   def member_data(source_user_id:, access_level: 30)
-    user = if source_user_id
-             {
-               'user_gid' => "gid://gitlab/User/#{source_user_id}",
-               'username' => 'source_username',
-               'name' => 'source_name'
-             }
-           end
-
     {
       'created_at' => '2020-01-01T00:00:00Z',
       'updated_at' => '2020-01-01T00:00:00Z',
@@ -198,7 +149,11 @@ RSpec.describe Import::BulkImports::Common::Transformers::SourceUserMemberAttrib
       'access_level' => {
         'integer_value' => access_level
       },
-      'user' => user
+      'user' => {
+        'user_gid' => "gid://gitlab/User/#{source_user_id}",
+        'username' => 'source_username',
+        'name' => 'source_name'
+      }
     }
   end
 end

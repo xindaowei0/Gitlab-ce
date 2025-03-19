@@ -13,7 +13,10 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - users_creating_work_items
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

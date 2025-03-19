@@ -68,8 +68,8 @@ export default {
         {
           text: this.$options.i18n.deletePackage,
           action: () => this.$emit('delete'),
-          variant: 'danger',
           extraAttrs: {
+            class: '!gl-text-red-500',
             'data-testid': 'action-delete',
           },
         },
@@ -99,7 +99,7 @@ export default {
       <div class="gl-mr-5 gl-flex gl-min-w-0 gl-items-center gl-gap-3" data-testid="package-name">
         <gl-link
           v-if="containsWebPathLink"
-          class="gl-min-w-0 gl-break-all gl-text-default"
+          class="gl-min-w-0 gl-break-all gl-text-primary"
           :class="errorPackageStyle"
           :href="packageLink"
         >

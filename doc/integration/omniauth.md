@@ -1,16 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: OmniAuth
 ---
 
-{{< details >}}
+# OmniAuth
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Users can sign in to GitLab by using their credentials from Google, GitHub, and other popular services.
 [OmniAuth](https://rubygems.org/gems/omniauth/) is the Rack framework that GitLab uses to provide this authentication.
@@ -45,28 +43,19 @@ GitLab supports the following OmniAuth providers.
 Before you configure the OmniAuth provider,
 configure the settings that are common for all providers.
 
-| Option | Description |
-| ------ | ----------- |
-| `allow_bypass_two_factor`    | Allows users to sign in with the specified providers without two-factor authentication (2FA). Can be set to `true`, `false`, or an array of providers. For more information, see [Bypass two-factor authentication](#bypass-two-factor-authentication). |
-| `allow_single_sign_on`       | Enables the automatic creation of accounts when signing in with OmniAuth. Can be set to `true`, `false` or an array of providers. For provider names, see the [supported providers table](#supported-providers). When `false`, signing in using your OmniAuth provider account without a pre-existing GitLab account is not allowed. You must create a GitLab account first, and then connect it to your OmniAuth provider account through your profile settings. |
-| `auto_link_ldap_user`        | Creates an LDAP identity in GitLab for users that are created through an OmniAuth provider. To enable this setting, you must have [LDAP integration](../administration/auth/ldap/_index.md) enabled. Requires the `uid` of the user to be the same in both LDAP and the OmniAuth provider. |
-| `auto_link_saml_user`        | Allows users authenticating through a SAML provider to be automatically linked to a current GitLab user if their emails match. To enable this setting, you must have SAML integration enabled. |
-| `auto_link_user`             | Allows users authenticating through an OmniAuth provider to be automatically linked to a current GitLab user if their emails match. Can be set to `true`, `false`, or an array of providers. For provider names, see the [supported providers table](#supported-providers). |
-| `auto_sign_in_with_provider` | Enables users to use a single provider name to automatically sign in. This must match the name of the provider, such as `saml` or `google_oauth2`. To prevent an infinite sign-in loop, users must sign out of their identity provider accounts before signing out of GitLab. There are ongoing feature enhancements like [SAML](https://gitlab.com/gitlab-org/gitlab/-/issues/14414) to implement federated sign out for supported OmniAuth providers. |
-| `block_auto_created_users`   | Places automatically-created users in a [pending approval](../administration/moderate_users.md#users-pending-approval) state (unable to sign in) until they are approved by an administrator. When `false`, make sure you define providers that you can control, like SAML or Google. Otherwise, any user on the internet can sign in to GitLab without an administrator's approval. When `true`, auto-created users are blocked by default and must be unblocked by an administrator before they are able to sign in. |
-| `enabled`                    | Enables and disables the use of OmniAuth with GitLab. When `false`, OmniAuth provider buttons are not visible in the user interface. |
-| `external_providers`         | Enables you to define which OmniAuth providers you want to be `external`, so that all users creating accounts, or signing in through these providers are unable to access internal projects. You must use the full name of the provider, like `google_oauth2` for Google. For more information, see [Create an external providers list](#create-an-external-providers-list). |
-| `providers`                  | The provider names are available in the [supported providers table](#supported-providers). |
-| `sync_profile_attributes`    | List of profile attributes to sync from the provider when signing in. For more information, see [Keep OmniAuth user profiles up to date](#keep-omniauth-user-profiles-up-to-date). |
-| `sync_profile_from_provider` | List of provider names that GitLab should automatically sync profile information from. Entries must match the name of the provider, such as `saml` or `google_oauth2`. For more information, see [Keep OmniAuth user profiles up to date](#keep-omniauth-user-profiles-up-to-date). |
+| Linux package, Docker, and self-compiled | Helm chart | Description | Default value |
+| ----------------------------|------------|-------------|-----------|
+| `allow_single_sign_on`     | `allowSingleSignOn` | List of providers that automatically create a GitLab account. The provider names are available in the **OmniAuth provider name** column in the [supported providers table](#supported-providers). | `false`, which means that signing in using your OmniAuth provider account without a pre-existing GitLab account is not allowed. You must create a GitLab account first, and then connect it to your OmniAuth provider account through your profile settings. |
+| `auto_link_ldap_user`      | `autoLinkLdapUser` | Creates an LDAP identity in GitLab for users that are created through an OmniAuth provider. You can enable this setting if you have [LDAP integration](../administration/auth/ldap/index.md) enabled. Requires the `uid` of the user to be the same in both LDAP and the OmniAuth provider. | `false` |
+| `block_auto_created_users` | `blockAutoCreatedUsers` | Places automatically-created users in a [Pending approval](../administration/moderate_users.md#users-pending-approval) state (unable to sign in) until they are approved by an administrator. | `true`. If you set the value to `false`, make sure you define providers that you can control, like SAML or Google. Otherwise, any user on the internet can sign in to GitLab without an administrator's approval. |
 
 ### Configure initial settings
 
 To change the OmniAuth settings:
 
-  {{< tabs >}}
+  ::Tabs
 
-  {{< tab title="Linux package (Omnibus)" >}}
+  :::TabTitle Linux package (Omnibus)
 
   1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -86,9 +75,7 @@ To change the OmniAuth settings:
      sudo gitlab-ctl reconfigure
      ```
 
-  {{< /tab >}}
-
-  {{< tab title="Helm chart (Kubernetes)" >}}
+  :::TabTitle Helm chart (Kubernetes)
 
   1. Export the Helm values:
 
@@ -117,9 +104,7 @@ To change the OmniAuth settings:
      helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
      ```
 
-  {{< /tab >}}
-
-  {{< tab title="Docker" >}}
+  :::TabTitle Docker
 
   1. Edit `docker-compose.yml`:
 
@@ -140,9 +125,7 @@ To change the OmniAuth settings:
      docker compose up -d
      ```
 
-  {{< /tab >}}
-
-  {{< tab title="Self-compiled (source)" >}}
+  :::TabTitle Self-compiled (source)
 
   1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -175,20 +158,14 @@ To change the OmniAuth settings:
      sudo service gitlab restart
      ```
 
-  {{< /tab >}}
-
-  {{< /tabs >}}
+  ::EndTabs
 
 After configuring these settings, you can configure
 your chosen [provider](#supported-providers).
 
 ### Per-provider configuration
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89379) in GitLab 15.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89379) in GitLab 15.3.
 
 If `allow_single_sign_on` is set, GitLab uses one of the following fields returned in the OmniAuth `auth_hash` to establish a username in GitLab for the user signing in,
 choosing the first that exists:
@@ -200,9 +177,9 @@ choosing the first that exists:
 You can create GitLab configuration on a per-provider basis, which is supplied to the [provider](#supported-providers) using `args`. If you set the `gitlab_username_claim`
 variable in `args` for a provider, you can select another claim to use for the GitLab username. The chosen claim must be unique to avoid collisions.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_rails['omniauth_providers'] = [
@@ -230,28 +207,24 @@ gitlab_rails['omniauth_providers'] = [
 ]
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 - { name: 'PROVIDER_NAME',
-  # ...
+  ...
   args: { gitlab_username_claim: 'sub' }
 }
 - { name: 'github',
-  # ...
+  ...
   args: { gitlab_username_claim: 'name' }
 }
 - { name: 'kerberos',
-  # ...
+  ...
   args: { gitlab_username_claim: 'uid' }
 }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Passwords for users created via OmniAuth
 
@@ -279,11 +252,8 @@ You can now use your chosen OmniAuth provider to sign in to GitLab.
 
 Administrators can enable or disable sign-in for some OmniAuth providers.
 
-{{< alert type="note" >}}
-
+NOTE:
 By default, sign-in is enabled for all the OAuth providers configured in `config/gitlab.yml`.
-
-{{< /alert >}}
 
 To enable or disable an OmniAuth provider:
 
@@ -300,26 +270,22 @@ if providers are configured and [enabled](#enable-or-disable-sign-in-with-an-omn
 If OmniAuth providers are causing problems even when individually disabled, you
 can disable the entire OmniAuth subsystem by modifying the configuration file.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_rails['omniauth_enabled'] = false
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 omniauth:
   enabled: false
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Link existing users to OmniAuth users
 
@@ -328,26 +294,22 @@ You can automatically link OmniAuth users with existing GitLab users if their em
 The following example enables automatic linking
 for the OpenID Connect provider and the Google OAuth provider.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_rails['omniauth_auto_link_user'] = ["openid_connect", "google_oauth2"]
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 omniauth:
   auto_link_user: ["openid_connect", "google_oauth2"]
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 This method of enabling automatic linking works for all providers
 [except SAML](https://gitlab.com/gitlab-org/gitlab/-/issues/338293).
@@ -362,155 +324,111 @@ To define the external providers list, use the full name of the provider,
 for example, `google_oauth2` for Google. For provider names, see the
 **OmniAuth provider name** column in the [supported providers table](#supported-providers).
 
-{{< alert type="note" >}}
-
+NOTE:
 If you remove an OmniAuth provider from the external providers list,
 you must manually update the users that use this sign-in method so their
 accounts are upgraded to full internal accounts.
 
-{{< /alert >}}
+::Tabs
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_rails['omniauth_external_providers'] = ['saml', 'google_oauth2']
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 omniauth:
   external_providers: ['saml', 'google_oauth2']
 ```
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
+## Use a custom OmniAuth provider
+
+NOTE:
+The following information only applies to self-compiled installations.
+
+If you have to integrate with an authentication solution other than the [OmniAuth](https://github.com/omniauth/omniauth) providers included with GitLab,
+you can use a custom OmniAuth provider.
+
+These steps are general. Read the OmniAuth provider's documentation for the exact
+implementation details.
+
+1. Stop GitLab:
+
+   ```shell
+   sudo service gitlab stop
+   ```
+
+1. Add the gem to your [`Gemfile`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/Gemfile):
+
+   ```shell
+   gem "omniauth-your-auth-provider"
+   ```
+
+1. Install the new OmniAuth provider gem:
+
+   ```shell
+   sudo -u git -H bundle install --without development test mysql --path vendor/bundle --no-deployment
+   ```
+
+   These commands are the same as the commands for [installing gems](../install/installation.md#install-gems)
+   during initial installation, with `--path vendor/bundle --no-deployment` instead of `--deployment`.
+
+1. Start GitLab:
+
+   ```shell
+   sudo service gitlab start
+   ```
+
+### Custom OmniAuth provider examples
+
+If you have successfully set up a provider that is not already integrated with GitLab,
+let us know.
+
+We can't officially support every possible authentication mechanism available,
+but we'd like to at least help those with specific needs.
 
 ## Keep OmniAuth user profiles up to date
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/505575) `job_title` and `organization` attributes in GitLab 17.9.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
-Some providers require additional configuration to synchronize these attributes. For example, SAML providers require [mapping profile attributes](saml.md#map-profile-attributes).
-
-{{< /alert >}}
 
 You can enable profile syncing from selected OmniAuth providers.
 You can sync any combination of the following user attributes:
 
 - `name`
 - `email`
-- `job_title`
 - `location`
-- `organization`
 
 When authenticating using LDAP, the user's name and email are always synced.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
-1. Edit `/etc/gitlab/gitlab.rb`:
+```ruby
+gitlab_rails['omniauth_sync_profile_from_provider'] = ['saml', 'google_oauth2']
+gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email', 'location']
+```
 
-   ```ruby
-   gitlab_rails['omniauth_sync_profile_from_provider'] = ['saml', 'google_oauth2']
-   gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email', 'job_title', 'location', 'organization']
-   ```
+:::TabTitle Self-compiled (source)
 
-1. Save the file and reconfigure GitLab:
+```yaml
+omniauth:
+  sync_profile_from_provider: ['saml', 'google_oauth2']
+  sync_profile_attributes: ['email', 'location']
+```
 
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > values.yaml
-   ```
-
-1. Edit `values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-       omniauth:
-         syncProfileFromProvider: ['saml', 'google_oauth2']
-         syncProfileAttributes: ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f values.yaml gitlab gitlab/gitlab
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           gitlab_rails['omniauth_sync_profile_from_provider'] = ['saml', 'google_oauth2']
-           gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     omniauth:
-       sync_profile_from_provider: ['saml', 'google_oauth2']
-       sync_profile_attributes: ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Bypass two-factor authentication
 
 With certain OmniAuth providers, users can sign in without using two-factor authentication (2FA).
+
+Because of a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/196131) users must
+[set up 2FA](../user/profile/account/two_factor_authentication.md#enable-two-factor-authentication) on their GitLab
+account to bypass 2FA. Otherwise, they are prompted to set up 2FA when they sign in to GitLab.
 
 To bypass 2FA, you can either:
 
@@ -521,26 +439,22 @@ This option should be configured only for providers that already have 2FA. The d
 
 This configuration doesn't apply to SAML.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_rails['omniauth_allow_bypass_two_factor'] = ['saml', 'google_oauth2']
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 omniauth:
   allow_bypass_two_factor: ['saml', 'google_oauth2']
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Sign in with a provider automatically
 
@@ -551,26 +465,22 @@ authentication. This removes the need to select the provider before signing in.
 For example, to enable automatic sign-in for the
 [Azure v2 integration](azure.md):
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_rails['omniauth_auto_sign_in_with_provider'] = 'azure_activedirectory_v2'
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 omniauth:
   auto_sign_in_with_provider: azure_activedirectory_v2
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 Keep in mind that every sign-in attempt is redirected to the OmniAuth
 provider, so you can't sign in using local credentials. Ensure at least
@@ -597,7 +507,7 @@ then override the icon in one of two ways:
 
 - **Embed an image directly in a configuration file**: This example creates a Base64-encoded
   version of your image you can serve through a
-  [Data URL](https://developer.mozilla.org/en-US/docs/Web/URI/Schemes/data):
+  [Data URL](https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs):
 
   1. Encode your image file with a GNU `base64` command (such as `base64 -w 0 <logo.png>`)
      which returns a single-line `<base64-data>` string.
@@ -609,7 +519,7 @@ then override the icon in one of two ways:
        providers:
          - { name: '...'
              icon: 'data:image/png;base64,<base64-data>'
-             # Additional parameters removed for readability
+             ...
            }
      ```
 
@@ -635,7 +545,7 @@ your current provider for the same user.
 
 There are two methods to update the `extern_uid`:
 
-- Using the [Users API](../api/users.md#modify-a-user). Pass the provider name and the new `extern_uid`.
+- Using the [Users API](../api/users.md#user-modification). Pass the provider name and the new `extern_uid`.
 - Using the [Rails console](../administration/operations/rails_console.md):
 
   ```ruby

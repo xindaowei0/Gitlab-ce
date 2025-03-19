@@ -44,16 +44,6 @@ module Feature
     end
   end
 
-  # Generates the same flipper_id for a given kubernetes pod,
-  # or for the entire gitlab application if deployed on a single host.
-  class FlipperPod
-    attr_reader :flipper_id
-
-    def initialize
-      @flipper_id = "FlipperPod:#{Socket.gethostname}".freeze
-    end
-  end
-
   # Generates a unique flipper_id for the current GitLab instance.
   class FlipperGitlabInstance
     attr_reader :flipper_id
@@ -68,22 +58,13 @@ module Feature
   end
 
   InvalidFeatureFlagError = Class.new(Exception) # rubocop:disable Lint/InheritException
-  InvalidOperation = Class.new(ArgumentError)
+  InvalidOperation = Class.new(ArgumentError) # rubocop:disable Lint/InheritException
 
   class << self
     delegate :group, to: :flipper
 
     def all
       flipper.features.to_a
-    end
-
-    # Preload the features with the given names.
-    #
-    # names - An Array of String or Symbol names of the features.
-    #
-    # https://github.com/flippercloud/flipper/blob/bf6a13f34fc7f45a597c3d66ec291f3e5855e830/lib/flipper/dsl.rb#L229
-    def preload(names)
-      flipper.preload(names) # rubocop:disable CodeReuse/ActiveRecord -- This cop is not relevant in the Flipper context
     end
 
     RecursionError = Class.new(RuntimeError)
@@ -240,7 +221,7 @@ module Feature
 
     # This method is called from config/initializers/0_inject_feature_flags.rb and can be used
     # to register Flipper groups.
-    # See https://docs.gitlab.com/ee/development/feature_flags/
+    # See https://docs.gitlab.com/ee/development/feature_flags/index.html
     #
     # EE feature groups should go inside the ee/lib/ee/feature.rb version of this method.
     def register_feature_groups; end
@@ -261,10 +242,6 @@ module Feature
       else
         @flipper_request ||= FlipperRequest.new
       end
-    end
-
-    def current_pod
-      @flipper_pod ||= FlipperPod.new
     end
 
     def gitlab_instance
@@ -304,8 +281,6 @@ module Feature
         gitlab_instance
       when :request, :current_request
         current_request
-      when :pod, :current_pod
-        current_pod
       else
         thing
       end

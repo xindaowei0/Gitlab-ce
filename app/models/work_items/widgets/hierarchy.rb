@@ -27,12 +27,6 @@ module WorkItems
         end
       end
 
-      def depth_limit_reached_by_type
-        work_item.work_item_type.descendant_types.map do |child_type|
-          { work_item_type: child_type, depth_limit_reached: work_item.max_depth_reached?(child_type) }
-        end
-      end
-
       def self.quick_action_commands
         [:set_parent, :add_child, :remove_parent, :remove_child]
       end
@@ -56,14 +50,8 @@ module WorkItems
       private
 
       def counts_by_state(work_item_type)
-        open_count = counts_by_type_and_state.fetch(
-          [work_item_type.id, WorkItem.available_states[:opened]],
-          0
-        )
-        closed_count = counts_by_type_and_state.fetch(
-          [work_item_type.id, WorkItem.available_states[:closed]],
-          0
-        )
+        open_count = counts_by_type_and_state.fetch([work_item_type.id, WorkItem.available_states[:opened]], 0)
+        closed_count = counts_by_type_and_state.fetch([work_item_type.id, WorkItem.available_states[:closed]], 0)
 
         {
           all: open_count + closed_count,
@@ -73,7 +61,9 @@ module WorkItems
       end
 
       def counts_by_type_and_state
-        work_item.descendants.group(:work_item_type_id, :state_id).count
+        work_item.descendants
+          .group(:work_item_type_id, :state_id)
+          .count
       end
       strong_memoize_attr :counts_by_type_and_state
     end

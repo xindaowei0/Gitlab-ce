@@ -5,7 +5,6 @@ module InternalEventsCli
     :key_path,
     :description,
     :product_group,
-    :product_categories,
     :performance_indicator_type,
     :value_type,
     :status,
@@ -14,7 +13,9 @@ module InternalEventsCli
     :time_frame,
     :data_source,
     :data_category,
-    :tiers,
+    :product_category,
+    :distribution,
+    :tier,
     :events
   ].freeze
 
@@ -77,17 +78,13 @@ module InternalEventsCli
     def file_path
       File.join(
         *[
-          distribution_path,
+          distribution.directory_name,
           'config',
           'metrics',
           time_frame.directory_name,
           file_name
         ].compact
       )
-    end
-
-    def distribution_path
-      'ee' unless tiers.include?('free')
     end
 
     def file_name
@@ -104,6 +101,10 @@ module InternalEventsCli
 
     def identifier
       Metric::Identifier.new(self[:identifier])
+    end
+
+    def distribution
+      Metric::Distribution.new(self[:distribution])
     end
 
     def key
@@ -128,7 +129,7 @@ module InternalEventsCli
 
     def event_params(action, filter = nil)
       params = { 'name' => action }
-      params['unique'] = identifier.reference if identifier.value
+      params['unique'] = "#{identifier.value}.id" if identifier.value
       params['filter'] = filter if filter&.any?
 
       params
@@ -155,29 +156,23 @@ module InternalEventsCli
       filters.expected?
     end
 
-    # Automatically prepended to all new descriptions
-    # ex) Total count of
-    # ex) Weekly/Monthly count of unique
-    # ex) Count of
     def description_prefix
-      description_components = [
-        time_frame.description,
-        identifier.prefix,
-        *(identifier.plural if identifier.default?)
-      ].compact
-
-      description_components.join(' ').capitalize
+      [time_frame.description, identifier.description].join(' ')
     end
 
     # Provides simplified but technically accurate description
-    # to be used before the user has provided a description
     def technical_description
       event_name = actions.first if events.length == 1 && !filtered?
       event_name ||= 'the selected events'
-      [
-        time_frame.description,
-        (identifier.description % event_name).to_s
-      ].compact.join(' ').capitalize
+
+      case identifier.value
+      when 'user'
+        "#{description_prefix} who triggered #{event_name}"
+      when 'project', 'namespace'
+        "#{description_prefix} where #{event_name} occurred"
+      else
+        "#{description_prefix} #{event_name} occurrences"
+      end
     end
 
     def bulk_assign(key_value_pairs)
@@ -189,71 +184,41 @@ module InternalEventsCli
     TimeFrame = Struct.new(:value) do
       def description
         case value
-        when Array
-          nil # array time_frame metrics have no description prefix
         when '7d'
-          'weekly'
+          'Weekly'
         when '28d'
-          'monthly'
+          'Monthly'
         when 'all'
-          'total'
+          'Total'
         end
       end
 
       def directory_name
-        return "counts_all" if value.is_a? Array
-
         "counts_#{value}"
       end
 
       def key_path
-        description&.downcase if %w[7d 28d].include?(value)
+        description&.downcase if value != 'all'
       end
     end
 
     Identifier = Struct.new(:value) do
-      # returns a description of the identifier with appropriate
-      # grammer to interpolate a description of events
       def description
-        if value.nil?
-          "#{prefix} %s occurrences"
-        elsif value == 'user'
-          "#{prefix} users who triggered %s"
-        elsif %w[project namespace].include?(value)
-          "#{prefix} #{plural} where %s occurred"
-        else
-          "#{prefix} #{plural} from %s occurrences"
-        end
-      end
-
-      # handles generic pluralization for unknown indentifers
-      def plural
-        default? ? "#{value}s" : "values for '#{value}'"
-      end
-
-      def prefix
         if value
-          "count of unique"
+          "count of unique #{value}s"
         else
           "count of"
         end
       end
 
-      # returns a slug which can be used in the
-      # metric's key_path and filepath
       def key_path
-        value ? "distinct_#{reference.tr('.', '_')}_from" : 'total'
+        value ? "distinct_#{value}_id_from" : 'total'
       end
+    end
 
-      # Returns the identifier string that will be included in the yml
-      def reference
-        default? ? "#{value}.id" : value
-      end
-
-      # Refers to the top-level identifiers not included in
-      # additional_properties
-      def default?
-        %w[user project namespace].include?(value)
+    Distribution = Struct.new(:value) do
+      def directory_name
+        'ee' unless value.include?('ce')
       end
     end
 

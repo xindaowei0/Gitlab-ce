@@ -3,17 +3,16 @@ import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import setWindowLocation from 'helpers/set_window_location_helper';
+import { setHTMLFixture } from 'helpers/fixtures';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
-import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import SystemNote from '~/work_items/components/notes/system_note.vue';
 import WorkItemNotes from '~/work_items/components/work_item_notes.vue';
 import WorkItemDiscussion from '~/work_items/components/notes/work_item_discussion.vue';
 import WorkItemAddNote from '~/work_items/components/notes/work_item_add_note.vue';
 import WorkItemNotesActivityHeader from '~/work_items/components/notes/work_item_notes_activity_header.vue';
 import WorkItemNotesLoading from '~/work_items/components/notes/work_item_notes_loading.vue';
-import workItemNoteQuery from '~/work_items/graphql/notes/work_item_note.query.graphql';
 import workItemNotesByIidQuery from '~/work_items/graphql/notes/work_item_notes_by_iid.query.graphql';
 import deleteWorkItemNoteMutation from '~/work_items/graphql/notes/delete_work_item_notes.mutation.graphql';
 import workItemNoteCreatedSubscription from '~/work_items/graphql/notes/work_item_note_created.subscription.graphql';
@@ -33,13 +32,8 @@ import {
   mockWorkItemNotesResponseWithComments,
 } from '../mock_data';
 
-jest.mock('~/lib/utils/resize_observer', () => ({
-  scrollToTargetOnResize: jest.fn(),
-}));
-
 const mockWorkItemId = workItemQueryResponse.data.workItem.id;
 const mockWorkItemIid = workItemQueryResponse.data.workItem.iid;
-
 const mockNotesWidgetResponse = mockWorkItemNotesResponse.data.workItem.widgets.find(
   (widget) => widget.type === WIDGET_TYPE_NOTES,
 );
@@ -58,15 +52,6 @@ const firstSystemNodeId = mockNotesWidgetResponse.discussions.nodes[0].notes.nod
 
 const mockDiscussions = mockWorkItemNotesWidgetResponseWithComments.discussions.nodes;
 
-const mockWorkItemNoteResponse = {
-  data: {
-    note: {
-      id: mockDiscussions[0].notes.nodes[0].id,
-      discussion: { id: mockDiscussions[0].id, notes: mockDiscussions[0].notes },
-    },
-  },
-};
-
 describe('WorkItemNotes component', () => {
   let wrapper;
 
@@ -84,7 +69,6 @@ describe('WorkItemNotes component', () => {
   const findDeleteNoteModal = () => wrapper.findComponent(GlModal);
   const findWorkItemAddNote = () => wrapper.findComponent(WorkItemAddNote);
 
-  const workItemNoteQueryHandler = jest.fn().mockResolvedValue(mockWorkItemNoteResponse);
   const workItemNotesQueryHandler = jest.fn().mockResolvedValue(mockWorkItemNotesByIidResponse);
   const workItemMoreNotesQueryHandler = jest.fn().mockResolvedValue(mockMoreWorkItemNotesResponse);
   const workItemNotesWithCommentsQueryHandler = jest
@@ -110,15 +94,11 @@ describe('WorkItemNotes component', () => {
     defaultWorkItemNotesQueryHandler = workItemNotesQueryHandler,
     deleteWINoteMutationHandler = deleteWorkItemNoteMutationSuccessHandler,
     isGroup = false,
-    isDrawer = false,
     isModal = false,
     isWorkItemConfidential = false,
-    parentId = null,
-    propsData = {},
   } = {}) => {
     wrapper = shallowMount(WorkItemNotes, {
       apolloProvider: createMockApollo([
-        [workItemNoteQuery, workItemNoteQueryHandler],
         [workItemNotesByIidQuery, defaultWorkItemNotesQueryHandler],
         [deleteWorkItemNoteMutation, deleteWINoteMutationHandler],
         [workItemNoteCreatedSubscription, notesCreateSubscriptionHandler],
@@ -134,11 +114,8 @@ describe('WorkItemNotes component', () => {
         workItemIid,
         workItemType: 'task',
         reportAbusePath: '/report/abuse/path',
-        isDrawer,
         isModal,
         isWorkItemConfidential,
-        parentId,
-        ...propsData,
       },
       stubs: {
         GlModal: stubComponent(GlModal, { methods: { show: showModal } }),
@@ -147,6 +124,7 @@ describe('WorkItemNotes component', () => {
   };
 
   beforeEach(() => {
+    setHTMLFixture('<div id="content-body"></div>');
     createComponent();
   });
 
@@ -162,110 +140,10 @@ describe('WorkItemNotes component', () => {
     it('does not render system notes', () => {
       expect(findAllSystemNotes().exists()).toBe(false);
     });
-
-    it('skips query for target note if no note_id in URL', () => {
-      createComponent();
-
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('skips query for target note if invalid note_id in URL', () => {
-      setWindowLocation('#not_a_note');
-
-      createComponent();
-
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('skips query for target note if note_id is for a synthetic note', () => {
-      setWindowLocation('#note_517f0177a539a244bf9c5a720b6d6f376a268996');
-
-      createComponent();
-
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('skips preview note if modal is open', async () => {
-      const mockPreviewNote = {
-        id: 'gid://gitlab/Note/174',
-        discussion: { id: 'discussion-1' },
-      };
-
-      createComponent({
-        propsData: {
-          previewNote: mockPreviewNote,
-          isModal: true,
-        },
-      });
-
-      await waitForPromises();
-
-      // Preview note should not be rendered when modal is open
-      const discussions = wrapper.findAllComponents(WorkItemDiscussion);
-      expect(discussions.length).toBe(0);
-
-      // Should still show loading state
-      expect(findNotesLoading().exists()).toBe(true);
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('skips preview note if open in drawer', async () => {
-      const mockPreviewNote = {
-        id: 'gid://gitlab/Note/174',
-        discussion: { id: 'discussion-1' },
-      };
-
-      createComponent({
-        propsData: {
-          previewNote: mockPreviewNote,
-          isDrawer: true,
-        },
-      });
-
-      await waitForPromises();
-
-      // Preview note should not be rendered when modal is open
-      const discussions = wrapper.findAllComponents(WorkItemDiscussion);
-      expect(discussions.length).toBe(0);
-
-      // Should still show loading state
-      expect(findNotesLoading().exists()).toBe(true);
-      expect(workItemNoteQueryHandler).not.toHaveBeenCalled();
-      expect(scrollToTargetOnResize).not.toHaveBeenCalled();
-    });
-
-    it('makes query for target note if note_id in URL', () => {
-      setWindowLocation('#note_174');
-
-      createComponent();
-
-      expect(scrollToTargetOnResize).toHaveBeenCalled();
-      expect(workItemNoteQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/Note/174',
-      });
-    });
-
-    it('renders note above skeleton notes once loaded', async () => {
-      setWindowLocation('#note_174');
-
-      createComponent();
-
-      await waitForPromises();
-
-      expect(findWorkItemCommentNoteAtIndex(0).props('discussion')).toEqual(
-        mockWorkItemNoteResponse.data.note.discussion.notes.nodes,
-      );
-    });
   });
 
   describe('when notes have been loaded', () => {
-    it('does not render skeleton loader', async () => {
-      await waitForPromises();
-
+    it('does not render skeleton loader', () => {
       expect(findNotesLoading().exists()).toBe(true);
     });
 
@@ -275,7 +153,7 @@ describe('WorkItemNotes component', () => {
         after: undefined,
         fullPath: 'test-path',
         iid: '1',
-        pageSize: 20,
+        pageSize: 30,
       });
       expect(findAllSystemNotes()).toHaveLength(mockNotesWidgetResponse.discussions.nodes.length);
     });
@@ -537,7 +415,6 @@ describe('WorkItemNotes component', () => {
 
       await waitForPromises();
       await nextTick();
-
       expect(findAllWorkItemCommentNotes().at(0).props('isExpandedOnLoad')).toBe(true);
     });
   });
@@ -571,30 +448,6 @@ describe('WorkItemNotes component', () => {
           isGroup: true,
         }),
       );
-    });
-  });
-
-  it('passes the `parentId` prop down to the `WorkItemAddNote` component', async () => {
-    createComponent({ parentId: 'example-id' });
-    await waitForPromises();
-
-    expect(findWorkItemAddNote().props('parentId')).toBe('example-id');
-  });
-
-  describe('when hideFullscreenMarkdownButton prop is true', () => {
-    beforeEach(async () => {
-      createComponent({
-        defaultWorkItemNotesQueryHandler: workItemNotesWithCommentsQueryHandler,
-        propsData: { hideFullscreenMarkdownButton: true },
-      });
-      await waitForPromises();
-    });
-
-    it('passes prop to work-item-add-note', () => {
-      expect(findWorkItemAddNote().props('hideFullscreenMarkdownButton')).toBe(true);
-    });
-    it('passes prop to work-item-discussion', () => {
-      expect(findAllWorkItemCommentNotes().at(0).props('hideFullscreenMarkdownButton')).toBe(true);
     });
   });
 });

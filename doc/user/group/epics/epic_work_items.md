@@ -2,37 +2,37 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Test a new look for epics
 ---
 
-{{< details >}}
+# Test a new look for epics
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
+**Status:** Experiment
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9290) in GitLab 17.2. This feature is an [experiment](../../../policy/experiment-beta-support.md#experiment).
 
-{{< history >}}
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can enable the feature flags listed in [Feature flags](#feature-flags).
+On GitLab.com and GitLab Dedicated, this feature is not available. This feature is available for testing, but not ready for production use.
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9290) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `work_item_epics`. Disabled by default. This feature is in [beta](../../../policy/development_stages_support.md#beta).
-- Listing epics using the [GraphQL API](../../../api/graphql/reference/_index.md) [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12852) in GitLab 17.4.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/470685) in GitLab 17.6.
-- [Enabled by default on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/468310) in GitLab 17.7.
+DISCLAIMER:
+This page contains information related to upcoming products, features, and functionality.
+It is important to note that the information presented is for informational purposes only.
+Please do not rely on this information for purchasing or planning purposes.
+The development, release, and timing of any products, features, or functionality may be subject
+to change or delay and remain at the sole discretion of GitLab Inc.
 
-{{< /history >}}
+WARNING:
+This project is still in the experimental stage and could result in corruption or loss of production data.
+If you would like to enable this feature with no consequences, you are strongly advised to do so in a test environment.
 
-{{< alert type="flag" >}}
+<!-- When epics as work items are made GA, incorporate this content into epics/index.md and redirect
+this page there -->
 
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-{{< /alert >}}
-
-<!-- When epics as work items are generally available and `work_item_epics` flag is removed,
-incorporate this content into epics/index.md and redirect this page there -->
-
-We have changed how epics look by migrating them to a unified framework for work items to better
+We're working on changing how epics look by migrating them to a unified framework for work items to better
 meet the product needs of our Agile Planning offering.
 
 For more information, see [epic 9290](https://gitlab.com/groups/gitlab-org/-/epics/9290) and the
@@ -41,33 +41,23 @@ following blog posts:
 - [First look: The new Agile planning experience in GitLab](https://about.gitlab.com/blog/2024/06/18/first-look-the-new-agile-planning-experience-in-gitlab/) (June 2024)
 - [Unveiling a new epic experience for improved Agile planning](https://about.gitlab.com/blog/2024/07/03/unveiling-a-new-epic-experience-for-improved-agile-planning/) (July 2024)
 
-## Troubleshooting
+## Feature flags
 
-If you run into any issues while navigating your data in the new experience, there are a couple
-of ways you can try to resolve it.
+To try out this change on GitLab self-managed, enable the following feature flags.
+Because this is an experimental feature,
+**we strongly advise to enable the feature flags on a new group that does not contain any critical data**.
 
-### Access the old experience
-
-You can temporarily load the old experience by editing URL to include `force_legacy_view=true` parameter,
-for example, `https://gitlab.com/groups/gitlab-org/-/epics/9290?force_legacy_view=true`. Use this parameter to do any comparison
-between old and new experience to provide details while opening support request.
-
-### Disable the new experience
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-We don't recommend disabling this change, because we'd like your feedback on what you don't like about it.
-If you have to disable the new experience to unblock your workflow, disable the `work_item_epics`
-[feature flag](../../../administration/feature_flags.md#how-to-enable-and-disable-features-behind-flags).
+| Flag                                          | Description                                                                                              | Actor | Status | Milestone |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----- | ------ | ------ |
+| `work_item_epics`                             | Consolidated flag that contains all the changes needed to get epic work items to work for a given group. | Group | **Required** | 17.2 |
+| `work_items_rolledup_dates`                   | Calculates the start and due dates in a hierarchy for work items.                                        | Group | **Required** | 17.2 |
+| `epic_and_work_item_associations_unification` | Delegates other epic and work item associations.                                                         | Group | **Required** | 17.2 |
+| `work_item_epics_rollout`                     | Feature flag per user to enable or disable the new work item view as the default experience.             | User  | **Required** | 17.3 |
 
 ## Feedback
 
-If you run into any issues while trying out this change, you can use
-[feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/494462) to provide more details.
+If you run into any issue while trying out this change, you can use
+[feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/463598) to provide more details.
 
 ## Related topics
 

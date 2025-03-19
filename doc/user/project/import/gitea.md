@@ -2,25 +2,23 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Import your project from Gitea to GitLab
 ---
 
-{{< details >}}
+# Import your project from Gitea to GitLab
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381902) in GitLab 15.8, GitLab no longer automatically creates namespaces or groups that don't exist. GitLab also no longer falls back to using the user's personal namespace if the namespace or group name is taken.
-- Ability to import projects with a `.` in their path [added](https://gitlab.com/gitlab-org/gitlab/-/issues/434175) in GitLab 16.11.
-- An **Imported** badge on some imported items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461208) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381902) in GitLab 15.8, GitLab no longer automatically creates namespaces or groups that don't exist. GitLab also no longer falls back to using the user's personal namespace if the namespace or group name is taken.
+> - Ability to import projects with a `.` in their path [added](https://gitlab.com/gitlab-org/gitlab/-/issues/434175) in GitLab 16.11.
+> - An **Imported** badge on some imported items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461208) in GitLab 17.2.
 
 Import your projects from Gitea to GitLab.
+
+WARNING:
+Importing from Gitea to GitLab.com is [currently unavailable](https://status.gitlab.com). We don't have an
+estimated time for resolution. For more information, please [contact support](https://about.gitlab.com/support/).
 
 The Gitea importer can import:
 
@@ -41,15 +39,12 @@ When importing:
 - Because Gitea is not an OAuth provider, the author or assignee cannot be mapped to users on
   your GitLab instance. The project creator (usually the user who started the import process)
   is then set as the author. For issues, you can still see the original Gitea author.
-- The Gitea importer does not import diff notes from pull requests. See [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/450973) for more information.
+- Because Gitea cannot get comments from merge requests through the API, these comments are not imported.
+  For more information, see the [Gitea API documentation](https://docs.gitea.com/api/1.20/#tag/repository/operation/repoGetPullRequest).
 
 ## Prerequisites
 
-{{< history >}}
-
-- Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
-
-{{< /history >}}
+> - Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
 
 - Gitea version 1.0.0 or later.
 - [Gitea import source](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources)
@@ -61,7 +56,7 @@ When importing:
 
 The Gitea importer page is visible when you create a new project. To begin a Gitea import:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Gitea** to start the import authorization process.
 
 ### Authorize access to your repositories using a personal access token
@@ -98,24 +93,3 @@ You also can:
 - Filter projects by name. If a filter is applied, **Import all projects**
   imports only selected projects.
 - Choose a different name for the project and a different namespace if you have the privileges to do so.
-
-## User contribution and membership mapping
-
-{{< history >}}
-
-- [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [user contribution and membership mapping](../import/_index.md#user-contribution-and-membership-mapping) in GitLab 17.8.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176675) in GitLab 17.8.
-
-{{< /history >}}
-
-The Gitea importer uses an [improved method](../import/_index.md#user-contribution-and-membership-mapping)
-of mapping user contributions for GitLab.com and GitLab Self-Managed.
-
-### Old method of user contribution mapping
-
-You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-To use this method, `importer_user_mapping` and `gitea_user_mapping` must be disabled.
-For imports to GitLab.com, you must
-use the [improved method](../import/_index.md#user-contribution-and-membership-mapping) instead.
-
-Using the old method, user contributions are assigned to the project creator (usually the user who started the import process) by default.

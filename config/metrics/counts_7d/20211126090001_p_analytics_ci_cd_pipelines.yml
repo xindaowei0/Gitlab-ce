@@ -12,7 +12,10 @@ data_source: internal_events
 events:
 - name: p_analytics_ci_cd_pipelines
   unique: user.id
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

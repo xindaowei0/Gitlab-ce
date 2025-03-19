@@ -1,5 +1,5 @@
 # To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
+# https://docs.gitlab.com/ee/development/cicd/templates.html
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/DAST-On-Demand-Scan.gitlab-ci.yml
 # NOTE: This template is intended for internal GitLab use only and likely will not work properly
@@ -17,7 +17,6 @@ variables:
   # Setting this variable will affect all Security templates
   # (SAST, Dependency Scanning, ...)
   SECURE_ANALYZERS_PREFIX: "$CI_TEMPLATE_REGISTRY_HOST/security-products"
-  DAST_IMAGE_SUFFIX: ""
 
 dast:
   stage: dast
@@ -30,13 +29,12 @@ dast:
     - /analyze
   artifacts:
     access: 'developer'
-    when: always
     reports:
       dast: gl-dast-report.json
-    paths:
-      - gl-dast-*.*
   rules:
     - if: $CI_GITLAB_FIPS_MODE == "true"
       variables:
         DAST_IMAGE_SUFFIX: "-fips"
-    - when: on_success
+    - if: $CI_GITLAB_FIPS_MODE != "true"
+      variables:
+        DAST_IMAGE_SUFFIX: ""

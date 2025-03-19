@@ -3,9 +3,9 @@ import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
 import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
 import { setUrlParams, joinPaths } from '~/lib/utils/url_utility';
-import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import {
   EDITING_MODE_KEY,
   EDITING_MODE_MARKDOWN_FIELD,
@@ -34,8 +34,8 @@ async function waitFor(getEl, interval = 10, timeout = 2000) {
 export default {
   components: {
     GlAlert,
-    MarkdownField,
     LocalStorageSync,
+    MarkdownField,
     ContentEditor: () =>
       import(
         /* webpackChunkName: 'content_editor' */ '~/content_editor/components/content_editor.vue'
@@ -119,47 +119,18 @@ export default {
       required: false,
       default: () => ({}),
     },
-    noteableType: {
-      type: String,
-      required: false,
-      default: '',
-    },
     restrictedToolBarItems: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    newCommentTemplatePaths: {
       type: Array,
       required: false,
       default: () => [],
     },
   },
   data() {
-    let editingMode;
-    switch (window.gon?.text_editor) {
-      case 'rich_text_editor':
-        editingMode = EDITING_MODE_CONTENT_EDITOR;
-        break;
-      case 'plain_text_editor':
-        editingMode = EDITING_MODE_MARKDOWN_FIELD;
-        break;
-      default:
-        editingMode =
-          localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
-    }
-
-    const autosaveValue = this.autosaveKey ? getDraft(this.autosaveKey) : '';
-    const initialValue = this.restoreFromAutosave ? autosaveValue : this.value;
-
+    const editingMode =
+      localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
     return {
       alert: null,
-      markdown: initialValue || autosaveValue || '',
+      markdown: this.value || (this.autosaveKey ? getDraft(this.autosaveKey) : '') || '',
       editingMode,
       autofocused: false,
     };
@@ -177,12 +148,14 @@ export default {
 
       return [...this.restrictedToolBarItems, ...restrictAttachments];
     },
-    isDefaultEditorEnabled() {
-      return ['plain_text_editor', 'rich_text_editor'].includes(window.gon?.text_editor);
-    },
   },
   watch: {
-    value: 'updateValue',
+    value(val) {
+      this.markdown = val;
+
+      this.saveDraft();
+      this.autosizeTextarea();
+    },
   },
   mounted() {
     this.autofocusTextarea();
@@ -205,24 +178,11 @@ export default {
       return this.markdown;
     },
     setValue(value) {
-      this.$emit('input', value);
-      this.updateValue(value);
-    },
-    updateValue(value) {
       this.markdown = value;
+      this.$emit('input', value);
+
       this.saveDraft();
       this.autosizeTextarea();
-    },
-    append(value) {
-      if (!value) {
-        this.focus();
-        return;
-      }
-      const newValue = [this.markdown.trim(), value].filter(Boolean).join('\n\n');
-      this.updateValue(`${newValue}\n\n`);
-      this.$nextTick(() => {
-        this.focus();
-      });
     },
     setTemplate(template, force = false) {
       if (!this.markdown || force) {
@@ -256,6 +216,7 @@ export default {
       this.$emit('input', target.value);
 
       this.saveDraft();
+      this.autosizeTextarea();
     },
     renderMarkdown(markdown) {
       const url = setUrlParams(
@@ -265,7 +226,7 @@ export default {
       return axios
         .post(url, { text: markdown })
         .then(({ data: { html, body, ...otherData } = {} } = {}) => ({
-          body: body || html || '',
+          body: body || html,
           ...otherData,
         }));
     },
@@ -274,7 +235,6 @@ export default {
       this.notifyEditingModeChange(editingMode);
     },
     onEditingModeRestored(editingMode) {
-      if (!this.isDefaultEditorEnabled) return;
       if (editingMode === EDITING_MODE_CONTENT_EDITOR && !this.enableContentEditor) {
         this.editingMode = EDITING_MODE_MARKDOWN_FIELD;
         return;
@@ -298,13 +258,6 @@ export default {
       if (this.autofocus && this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
         this.$refs.textarea.focus();
         this.setEditorAsAutofocused();
-      }
-    },
-    focus() {
-      if (this.editingMode === EDITING_MODE_MARKDOWN_FIELD) {
-        this.$refs.textarea.focus();
-      } else {
-        this.$refs.contentEditor.focus();
       }
     },
     setEditorAsAutofocused() {
@@ -352,9 +305,8 @@ export default {
 };
 </script>
 <template>
-  <div class="md-area-wrapper gl-rounded-lg !gl-px-0">
+  <div class="!gl-px-0">
     <local-storage-sync
-      v-if="!isDefaultEditorEnabled"
       :value="editingMode"
       as-string
       :storage-key="$options.EDITING_MODE_KEY"
@@ -378,7 +330,6 @@ export default {
       v-bind="$attrs"
       data-testid="markdown-field"
       :markdown-preview-path="renderMarkdownPath"
-      :new-comment-template-paths="newCommentTemplatePaths"
       :can-attach-file="!disableAttachments"
       :can-suggest="codeSuggestionsConfig.canSuggest"
       :line="codeSuggestionsConfig.line"
@@ -397,8 +348,6 @@ export default {
       @enableContentEditor="onEditingModeChange('contentEditor')"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
     >
-      <template #header-buttons><slot name="header-buttons"></slot></template>
-      <template #toolbar><slot name="toolbar"></slot></template>
       <template #textarea>
         <textarea
           v-bind="formFieldProps"
@@ -406,8 +355,6 @@ export default {
           :value="markdown"
           class="note-textarea js-gfm-input markdown-area"
           dir="auto"
-          :data-can-suggest="codeSuggestionsConfig.canSuggest"
-          :data-noteable-type="noteableType"
           :data-supports-quick-actions="supportsQuickActions"
           :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
           :disabled="disabled"
@@ -421,7 +368,6 @@ export default {
         ref="contentEditor"
         :render-markdown="renderMarkdown"
         :markdown-docs-path="markdownDocsPath"
-        :new-comment-template-paths="newCommentTemplatePaths"
         :uploads-path="uploadsPath"
         :markdown="markdown"
         :supports-quick-actions="supportsQuickActions"
@@ -433,16 +379,17 @@ export default {
         :editable="!disabled"
         :disable-attachments="disableAttachments"
         :code-suggestions-config="codeSuggestionsConfig"
-        :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
         @initialized="setEditorAsAutofocused"
         @change="updateMarkdownFromContentEditor"
         @keydown="onKeydown"
         @enableMarkdownEditor="onEditingModeChange('markdownField')"
-      >
-        <template #header-buttons><slot name="header-buttons"></slot></template>
-        <template #toolbar><slot name="toolbar"></slot></template>
-      </content-editor>
-      <input v-bind="formFieldProps" :value="markdown" type="hidden" />
+      />
+      <input
+        v-bind="formFieldProps"
+        :value="markdown"
+        data-testid="markdown-editor-form-field"
+        type="hidden"
+      />
     </div>
   </div>
 </template>

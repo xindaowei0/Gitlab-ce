@@ -7,14 +7,14 @@ module Gitlab
         class TerraformState < Task
           def self.id = 'terraform_state'
 
-          def human_name = 'Terraform States'
+          def human_name = _('terraform states')
 
           def destination_path = 'terraform_state.tar.gz'
 
           private
 
-          def local
-            Gitlab::Backup::Cli::Targets::Files.new(context, storage_path, excludes: ['tmp'])
+          def target
+            check_object_storage(::Backup::Targets::Files.new(nil, storage_path, options: options, excludes: ['tmp']))
           end
 
           def storage_path = context.terraform_state_path

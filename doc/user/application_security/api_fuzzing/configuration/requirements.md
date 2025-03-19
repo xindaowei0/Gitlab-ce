@@ -1,10 +1,11 @@
 ---
-type: reference, howto
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Requirements
+type: reference, howto
 ---
+
+# Requirements
 
 - A web API using one of the supported API types:
   - REST API
@@ -16,7 +17,7 @@ title: Requirements
   - [GraphQL Schema](enabling_the_analyzer.md#graphql-schema)
   - [HTTP Archive (HAR)](enabling_the_analyzer.md#http-archive-har)
   - [Postman Collection v2.0 or v2.1](enabling_the_analyzer.md#postman-collection)
-- [GitLab Runner](../../../../ci/runners/_index.md) available, with the
+- [GitLab Runner](../../../../ci/runners/index.md) available, with the
   [`docker` executor](https://docs.gitlab.com/runner/executors/docker.html) on Linux/amd64.
 - Target application deployed. For more details, read [Deployment options](#application-deployment-options).
 - `fuzz` stage added to the CI/CD pipeline definition. This should be added after the deploy step, for example:
@@ -32,11 +33,10 @@ title: Requirements
 ## Recommendations
 
 - Configure runners to use the [always pull policy](https://docs.gitlab.com/runner/executors/docker.html#using-the-always-pull-policy) to run the latest versions of the analyzers.
-- By default, API Fuzzing downloads all artifacts defined by previous jobs in the pipeline. If your
-  API Fuzzing job does not rely on `environment_url.txt` to define the URL under test or any other
-  files created in previous jobs, you should not download artifacts. To avoid downloading artifacts,
-  extend the analyzer CI/CD job to specify no dependencies. For example, for the API fuzzing
-  analyzer, add the following to your `.gitlab-ci.yml` file:
+- By default, API Fuzzing downloads all artifacts defined by previous jobs in the pipeline. If
+  your API Fuzzing job does not rely on `environment_url.txt` to define the URL under test or any other files created
+  in previous jobs, we recommend you don't download artifacts. To avoid downloading
+  artifacts, extend the analyzer CI/CD job to specify no dependencies. For example, for the DAST proxy-based analyzer add the following to your `.gitlab-ci.yml` file:
 
   ```yaml
   apifuzzer_fuzz:
@@ -62,7 +62,7 @@ on how to configure review apps for DAST.
 
 If your application uses Docker containers you have another option for deploying and scanning with API Fuzzing.
 After your Docker build job completes and your image is added to your container registry, you can use the image as a
-[service](../../../../ci/services/_index.md).
+[service](../../../../ci/services/index.md).
 
 By using service definitions in your `.gitlab-ci.yml`, you can scan services with the DAST analyzer.
 

@@ -32,7 +32,6 @@ export default {
   },
   connectModalId: CONNECT_MODAL_ID,
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     clusterAgent: {
       query: getClusterAgentQuery,
       variables() {
@@ -153,13 +152,13 @@ export default {
 
       <integration-status
         :tokens="tokens"
-        class="gl-border-t-1 gl-border-t-default gl-py-5 gl-border-t-solid"
+        class="gl-border-t-1 gl-border-t-gray-100 gl-py-5 gl-border-t-solid"
       />
 
       <gl-tabs
         sync-active-tab-with-query-params
         lazy
-        class="gl-border-t-1 gl-border-t-default gl-border-t-solid"
+        class="gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid"
       >
         <gl-tab :title="$options.i18n.activity" query-param-value="activity">
           <activity-events :agent-name="agentName" :project-path="projectPath" />

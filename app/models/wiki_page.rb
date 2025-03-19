@@ -71,10 +71,6 @@ class WikiPage
     set_attributes if persisted?
   end
 
-  def find_or_create_meta
-    WikiPage::Meta.find_or_create(slug, self)
-  end
-
   # The escaped URL path of this page.
   def slug
     attributes[:slug].presence || ::Wiki.preview_slug(title, format)

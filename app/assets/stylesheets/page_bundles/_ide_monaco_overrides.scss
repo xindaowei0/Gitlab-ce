@@ -5,6 +5,10 @@
   flex-direction: column;
   justify-content: center;
 
+  .vertical-center {
+    min-height: auto;
+  }
+
   .monaco-editor .lines-content .cigr {
     display: none;
   }
@@ -71,7 +75,7 @@
 
     .diffOverview {
       background-color: $white;
-      @apply gl-border-l;
+      border-left: 1px solid $border-color;
       cursor: ns-resize;
     }
 
@@ -88,7 +92,7 @@
     }
 
     .line-numbers {
-      @apply gl-text-alpha-dark-24;
+      color: $t-gray-a-24;
     }
 
     .view-overlays {
@@ -112,6 +116,11 @@
       .line-delete {
         border-right: 1px solid $line-removed-dark;
       }
+    }
+
+    .margin-view-overlays .insert-sign,
+    .margin-view-overlays .delete-sign {
+      opacity: 0.4;
     }
   }
 }

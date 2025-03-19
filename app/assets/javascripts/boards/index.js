@@ -2,6 +2,7 @@ import PortalVue from 'portal-vue';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import BoardApp from '~/boards/components/board_app.vue';
+import '~/boards/filters/due_date_filters';
 import { TYPE_ISSUE, WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import {
   navigationType,
@@ -35,21 +36,10 @@ defaultClient.cache.policies.addTypePolicies({
       };
     },
   },
-  BoardEpicConnection: {
-    merge(existing = { nodes: [] }, incoming, { args }) {
-      if (!args.after) {
-        return incoming;
-      }
-      return {
-        ...incoming,
-        nodes: [...existing.nodes, ...incoming.nodes],
-      };
-    },
-  },
   Board: {
     fields: {
       epics: {
-        keyArgs: ['boardId', 'issueFilters'],
+        keyArgs: ['boardId'],
       },
     },
   },
@@ -68,7 +58,6 @@ function mountBoardApp(el) {
     wiHasScopedLabelsFeature,
     wiGroupPath,
     wiCanAdminLabel,
-    wiNewCommentTemplatePaths,
   } = el.dataset;
 
   const rawFilterParams = queryToObject(window.location.search, { gatherArrays: true });
@@ -139,9 +128,6 @@ function mountBoardApp(el) {
       hasIssueWeightsFeature: parseBoolean(el.dataset.weightFeatureAvailable),
       hasIssuableHealthStatusFeature: parseBoolean(el.dataset.healthStatusFeatureAvailable),
       hasSubepicsFeature: parseBoolean(el.dataset.subEpicsFeatureAvailable),
-      hasLinkedItemsEpicsFeature: parseBoolean(el.dataset.hasLinkedItemsEpicsFeature),
-      hasOkrsFeature: parseBoolean(el.dataset.hasOkrsFeature),
-      commentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
     },
     render: (createComponent) => createComponent(BoardApp),
   });

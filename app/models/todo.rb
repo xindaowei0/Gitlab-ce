@@ -23,11 +23,7 @@ class Todo < ApplicationRecord
   MEMBER_ACCESS_REQUESTED = 10
   REVIEW_SUBMITTED = 11 # This is an EE-only feature
   OKR_CHECKIN_REQUESTED = 12 # This is an EE-only feature
-  ADDED_APPROVER = 13 # This is an EE-only feature,
-  SSH_KEY_EXPIRED = 14
-  SSH_KEY_EXPIRING_SOON = 15
-  DUO_PRO_ACCESS_GRANTED = 16 # This is an EE-only feature,
-  DUO_ENTERPRISE_ACCESS_GRANTED = 17 # This is an EE-only feature,
+  ADDED_APPROVER = 13 # This is an EE-only feature
 
   ACTION_NAMES = {
     ASSIGNED => :assigned,
@@ -42,21 +38,10 @@ class Todo < ApplicationRecord
     MEMBER_ACCESS_REQUESTED => :member_access_requested,
     REVIEW_SUBMITTED => :review_submitted,
     OKR_CHECKIN_REQUESTED => :okr_checkin_requested,
-    ADDED_APPROVER => :added_approver,
-    SSH_KEY_EXPIRED => :ssh_key_expired,
-    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon,
-    DUO_PRO_ACCESS_GRANTED => :duo_pro_access_granted,
-    DUO_ENTERPRISE_ACCESS_GRANTED => :duo_enterprise_access_granted
+    ADDED_APPROVER => :added_approver
   }.freeze
 
   ACTIONS_MULTIPLE_ALLOWED = [Todo::MENTIONED, Todo::DIRECTLY_ADDRESSED, Todo::MEMBER_ACCESS_REQUESTED].freeze
-
-  PARENTLESS_ACTION_TYPES = [
-    DUO_PRO_ACCESS_GRANTED,
-    DUO_ENTERPRISE_ACCESS_GRANTED,
-    SSH_KEY_EXPIRED,
-    SSH_KEY_EXPIRING_SOON
-  ].freeze
 
   belongs_to :author, class_name: "User"
   belongs_to :note
@@ -68,7 +53,7 @@ class Todo < ApplicationRecord
     else
       self
     end
-  }, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
+  }, polymorphic: true, touch: true # rubocop:disable Cop/PolymorphicAssociations
 
   belongs_to :user
   belongs_to :issue, -> { where("target_type = 'Issue'") }, foreign_key: :target_id
@@ -79,12 +64,10 @@ class Todo < ApplicationRecord
   validates :author, presence: true
   validates :target_id, presence: true, unless: :for_commit?
   validates :commit_id, presence: true, if: :for_commit?
-  validates :project, presence: true, unless: -> { group_id || parentless_type? }
-  validates :group, presence: true, unless: -> { project_id || parentless_type? }
+  validates :project, presence: true, unless: :group_id
+  validates :group, presence: true, unless: :project_id
 
   scope :pending, -> { with_state(:pending) }
-  scope :snoozed, -> { where(arel_table[:snoozed_until].gt(Time.current)) }
-  scope :not_snoozed, -> { where(arel_table[:snoozed_until].lteq(Time.current)).or(where(snoozed_until: nil)) }
   scope :done, -> { with_state(:done) }
   scope :for_action, ->(action) { where(action: action) }
   scope :for_author, ->(author) { where(author: author) }
@@ -107,7 +90,7 @@ class Todo < ApplicationRecord
   scope :pending_without_hidden, -> { pending.without_banned_user }
   scope :all_without_hidden, -> { without_banned_user.or(where.not(state: :pending)) }
 
-  enum :resolved_by_action, { system_done: 0, api_all_done: 1, api_done: 2, mark_all_done: 3, mark_done: 4 }, prefix: :resolved_by
+  enum resolved_by_action: { system_done: 0, api_all_done: 1, api_done: 2, mark_all_done: 3, mark_done: 4 }, _prefix: :resolved_by
 
   state_machine :state, initial: :pending do
     event :done do
@@ -117,6 +100,8 @@ class Todo < ApplicationRecord
     state :pending
     state :done
   end
+
+  after_save :keep_around_commit, if: :commit_id
 
   class << self
     # Returns all todos for the given group ids and their descendants.
@@ -137,15 +122,6 @@ class Todo < ApplicationRecord
           for_project(Project.for_group(groups_and_descendants)),
           for_group(groups_and_descendants)
         ], remove_duplicates: false)
-    end
-
-    def pending_for_expiring_ssh_keys(ssh_key_ids)
-      where(
-        target_type: Key,
-        target_id: ssh_key_ids,
-        action: ::Todo::SSH_KEY_EXPIRING_SOON,
-        state: :pending
-      )
     end
 
     # Returns `true` if the current user has any todos for the given target with the optional given state.
@@ -173,13 +149,8 @@ class Todo < ApplicationRecord
     #
     # Returns an `Array` containing the IDs of the updated todos.
     def batch_update(**new_attributes)
-      # We force a `WHERE todo.id IN ()` SQL clause to circumvent issues where resolving todos
-      # associated to a specific group would also resolve other todos due to limitations of the
-      # `update_all` which doesn't handle UNIONs well.
-      ids_to_update = select(:id)
-      todos_to_update = where(id: ids_to_update)
       # Only update those that have different state
-      base = todos_to_update.where.not(state: new_attributes[:state]).except(:order)
+      base = where.not(state: new_attributes[:state]).except(:order)
       ids = base.pluck(:id)
 
       base.update_all(new_attributes.merge(updated_at: Time.current))
@@ -193,8 +164,6 @@ class Todo < ApplicationRecord
     def sort_by_attribute(method)
       sorted =
         case method.to_s
-        when 'snoozed_and_creation_dates_asc' then sort_by_snoozed_and_creation_dates(direction: :asc)
-        when 'snoozed_and_creation_dates_desc' then sort_by_snoozed_and_creation_dates
         when 'priority', 'label_priority', 'label_priority_asc' then order_by_labels_priority(asc: true)
         when 'label_priority_desc' then order_by_labels_priority(asc: false)
         else order_by(method)
@@ -204,24 +173,6 @@ class Todo < ApplicationRecord
 
       # Break ties with the ID column for pagination
       sorted.order(id: :desc)
-    end
-
-    def sort_by_snoozed_and_creation_dates(direction: :desc)
-      coalesced_arel = Arel.sql('timestamp_coalesce(todos.snoozed_until, todos.created_at)')
-      attribute_name = 'coalesced_date'
-
-      order = Gitlab::Pagination::Keyset::Order.build([
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: attribute_name,
-          column_expression: coalesced_arel,
-          order_expression: direction == :asc ? coalesced_arel.asc : coalesced_arel.desc,
-          reversed_order_expression: direction == :asc ? coalesced_arel.desc : coalesced_arel.asc,
-          nullable: :not_nullable,
-          order_direction: direction
-        )
-      ])
-
-      select("todos.*, #{coalesced_arel} AS #{attribute_name}").order(order)
     end
 
     # Order by priority depending on which issue/merge request the Todo belongs to
@@ -264,12 +215,19 @@ class Todo < ApplicationRecord
       distinct.pluck(:user_id)
     end
 
-    # Count pending todos grouped by user_id and state
-    # so we can utilize the index on state / user id.
-    def pending_count_by_user_id
-      where(state: :pending)
-        .group(:user_id)
-        .count(:id)
+    # Count todos grouped by user_id and state, using an UNION query
+    # so we can utilize the partial indexes for each state.
+    def count_grouped_by_user_id_and_state
+      grouped_count = select(:user_id, 'count(id) AS count').group(:user_id)
+
+      done = grouped_count.where(state: :done).select("'done' AS state")
+      pending = grouped_count.where(state: :pending).select("'pending' AS state")
+      union = unscoped.from_union([done, pending], remove_duplicates: false)
+        .select(:user_id, :count, :state)
+
+      connection.select_all(union).each_with_object({}) do |row, counts|
+        counts[[row['user_id'], row['state']]] = row['count']
+      end
     end
   end
 
@@ -353,18 +311,6 @@ class Todo < ApplicationRecord
     [Issue.name, WorkItem.name].any?(target_type)
   end
 
-  def for_ssh_key?
-    target_type == Key.name
-  end
-
-  def for_duo_access_granted?
-    action == DUO_PRO_ACCESS_GRANTED || action == DUO_ENTERPRISE_ACCESS_GRANTED
-  end
-
-  def parentless_type?
-    PARENTLESS_ACTION_TYPES.include?(action)
-  end
-
   # override to return commits, which are not active record
   def target
     if for_commit?
@@ -391,8 +337,6 @@ class Todo < ApplicationRecord
   def target_url
     return if target.nil?
 
-    return build_duo_getting_started_url if for_duo_access_granted?
-
     case target
     when WorkItem
       build_work_item_target_url
@@ -410,10 +354,6 @@ class Todo < ApplicationRecord
       build_project_target_url
     when Group
       build_group_target_url
-    when Key
-      build_ssh_key_target_url
-    when WikiPage::Meta
-      build_wiki_page_target_url
     end
   end
 
@@ -427,8 +367,8 @@ class Todo < ApplicationRecord
 
   private
 
-  def build_duo_getting_started_url
-    ::Gitlab::Routing.url_helpers.help_page_path('user/get_started/getting_started_gitlab_duo.md')
+  def keep_around_commit
+    project.repository.keep_around(self.commit_id, source: self.class.name)
   end
 
   def build_work_item_target_url
@@ -500,17 +440,6 @@ class Todo < ApplicationRecord
     ::Gitlab::Routing.url_helpers.group_group_members_url(
       target,
       tab: 'access_requests'
-    )
-  end
-
-  def build_ssh_key_target_url
-    ::Gitlab::Routing.url_helpers.user_settings_ssh_key_url(target)
-  end
-
-  def build_wiki_page_target_url
-    ::Gitlab::UrlBuilder.build(
-      target,
-      anchor: note.present? ? ActionView::RecordIdentifier.dom_id(note) : nil
     )
   end
 end

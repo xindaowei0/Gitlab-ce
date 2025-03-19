@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Data Stores', :smoke, product_group: :organizations, feature_flag: {
-    name: 'new_project_creation_form'
-  } do
+  RSpec.describe 'Data Stores', :smoke, product_group: :tenant_scale do
     describe 'Project' do
       shared_examples 'successful project creation' do
         it 'creates a new project' do
@@ -15,7 +13,6 @@ module QA
       end
 
       before do
-        Runtime::Feature.disable(:new_project_creation_form)
         Flow::Login.sign_in
         project
       end
@@ -32,12 +29,15 @@ module QA
         it_behaves_like 'successful project creation'
       end
 
-      context 'in personal namespace', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347643' do
+      context(
+        'in personal namespace',
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347643'
+      ) do
         let(:project_name) { "project-in-personal-namespace-#{SecureRandom.hex(8)}" }
         let(:project) do
           Resource::Project.fabricate_via_browser_ui! do |project|
             project.name = project_name
-            project.personal_namespace = Runtime::User::Store.test_user.username
+            project.personal_namespace = Runtime::User.username
             project.description = nil
           end
         end

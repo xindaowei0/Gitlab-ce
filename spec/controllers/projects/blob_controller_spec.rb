@@ -169,41 +169,6 @@ RSpec.describe Projects::BlobController, feature_category: :source_code_manageme
         end
       end
     end
-
-    context 'when rendering a GitLab CI file' do
-      let_it_be(:files_to_create) do
-        {
-          '.gitlab-ci.yml' => <<~YAML
-            rspec:
-              script: exit 0
-          YAML
-        }
-      end
-
-      let_it_be(:project) { create(:project, :public, :custom_repo, files: files_to_create) }
-
-      let(:id) { "#{project.default_branch}/.gitlab-ci.yml" }
-
-      it 'displays the validation section' do
-        request
-
-        is_expected.to respond_with(:success)
-
-        expect(response.body).to include('Validating GitLab CI configuration')
-      end
-
-      context 'when the blob ref is a commit SHA' do
-        let(:id) { "#{project.repository.commit.id}/.gitlab-ci.yml" }
-
-        it 'does not display the validation section' do
-          request
-
-          is_expected.to respond_with(:success)
-
-          expect(response.body).not_to include('Validating GitLab CI configuration')
-        end
-      end
-    end
   end
 
   describe 'GET diff' do
@@ -463,22 +428,6 @@ RSpec.describe Projects::BlobController, feature_category: :source_code_manageme
       it_behaves_like 'internal event tracking' do
         let(:namespace) { project.namespace.reload }
         let(:event) { target_event }
-      end
-    end
-
-    context 'when the commit fails' do
-      before do
-        allow_next_instance_of(Files::UpdateService) do |instance|
-          allow(instance).to receive(:execute).and_return({ status: :error, message: 'Invalid commit message' })
-        end
-      end
-
-      it 'responds with 422 Unprocessable Entity and sets flash alert' do
-        put :update, params: default_params, format: :json
-
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response['error']).to eq('Invalid commit message')
-        expect(json_response['filePath']).to eq(project_blob_path(project, 'master/CHANGELOG'))
       end
     end
   end

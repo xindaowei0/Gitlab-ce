@@ -4,7 +4,7 @@ module PersonalAccessTokens
   class RevokeService < BaseService
     attr_reader :token, :current_user, :group, :source
 
-    VALID_SOURCES = %i[self secret_detection group_token_revocation_service api_admin_token].freeze
+    VALID_SOURCES = %i[self secret_detection group_token_revocation_service].freeze
 
     def initialize(current_user = nil, token: nil, group: nil, source: nil)
       @current_user = current_user
@@ -32,18 +32,18 @@ module PersonalAccessTokens
     private
 
     def error_message
-      _('Could not revoke personal access token "%{personal_access_token_name}".') % { personal_access_token_name: token.name }
+      _("Could not revoke personal access token %{personal_access_token_name}.") % { personal_access_token_name: token.name }
     end
 
     def success_message
-      _('Revoked personal access token "%{personal_access_token_name}".') % { personal_access_token_name: token.name }
+      _("Revoked personal access token %{personal_access_token_name}!") % { personal_access_token_name: token.name }
     end
 
     def revocation_permitted?
       case source
       when :self
         Ability.allowed?(current_user, :revoke_token, token)
-      when :secret_detection, :group_token_revocation_service, :api_admin_token
+      when :secret_detection, :group_token_revocation_service
         true
       else
         false

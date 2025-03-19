@@ -96,9 +96,8 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
 
       it 'can batch-resolve merge requests from different projects', :request_store do
-        # 2 queries for organization_users, 2 for project_authorizations, and 2 for merge_requests
-        extra_auth_queries = 2
-        results = batch_sync(max_queries: (queries_per_project + extra_auth_queries) * 2) do
+        # 2 queries for project_authorizations, and 2 for merge_requests
+        results = batch_sync(max_queries: queries_per_project * 2) do
           a = resolve_mr(project, iids: [iid_1])
           b = resolve_mr(project, iids: [iid_2])
           c = resolve_mr(other_project, iids: [other_iid])
@@ -134,17 +133,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
     end
 
-    context 'with negated author argument' do
-      let_it_be(:author) { current_user }
-      let_it_be(:different_author_mr) { create(:merge_request, **common_attrs, author: create(:user)) }
-
-      it 'excludes merge requests with given author from selection' do
-        result = resolve_mr(project, not: { author_username: author.username })
-
-        expect(result).to contain_exactly(different_author_mr)
-      end
-    end
-
     context 'with source branches argument' do
       it 'takes one argument' do
         result = resolve_mr(project, source_branches: [merge_request_3.source_branch])
@@ -161,16 +149,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
     end
 
-    context 'with negated source branches argument' do
-      it 'excludes merge requests with given source branches from selection' do
-        mrs = [merge_request_3, merge_request_4]
-        branches = mrs.map(&:source_branch)
-        result = resolve_mr(project, not: { source_branches: branches })
-
-        expect(result).not_to include(*mrs)
-      end
-    end
-
     context 'with target branches argument' do
       it 'takes one argument' do
         result = resolve_mr(project, target_branches: [merge_request_3.target_branch])
@@ -184,17 +162,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
         result = resolve_mr(project, target_branches: branches)
 
         expect(result).to match_array(mrs)
-      end
-    end
-
-    context 'with negated target branches argument' do
-      it 'excludes merge requests with given target branches from selection' do
-        mrs = [merge_request_3, merge_request_4]
-        branches = mrs.map(&:target_branch)
-        result = resolve_mr(project, not: { target_branches: branches })
-
-        expect(result).not_to include(merge_request_3, merge_request_4)
-        expect(result).to include(merge_request_1, merge_request_2, merge_request_5, merge_request_6)
       end
     end
 
@@ -361,7 +328,7 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
 
       it 'does not return anything' do
-        result = resolve_mr(project, my_reaction_emoji: AwardEmoji::THUMBS_UP)
+        result = resolve_mr(project, my_reaction_emoji: "thumbsup")
 
         expect(result).to be_empty
       end
@@ -431,38 +398,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
     end
 
-    context 'when filtering by environment' do
-      let_it_be(:gstg) { create(:environment, project: project, name: 'gstg') }
-      let_it_be(:gprd) { create(:environment, project: project, name: 'gprd') }
-
-      let_it_be(:deploy1) do
-        create(
-          :deployment,
-          :success,
-          deployable: nil,
-          environment: gstg,
-          project: project,
-          sha: merge_request_1.diff_head_sha
-        )
-      end
-
-      before do
-        deploy1.link_merge_requests(MergeRequest.where(id: merge_request_1.id))
-      end
-
-      it 'returns merge requests for a given environment' do
-        result = resolve_mr(project, environment_name: gstg.name)
-
-        expect(result).to contain_exactly(merge_request_1)
-      end
-
-      it 'returns an empty list when no merge requests exist in a given environment' do
-        result = resolve_mr(project, environment_name: gprd.name)
-
-        expect(result).to be_empty
-      end
-    end
-
     context 'with created_after and created_before arguments' do
       before do
         merge_request_1.update!(created_at: 4.days.ago)
@@ -525,18 +460,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
     end
 
-    it_behaves_like 'graphql query for searching issuables' do
-      let_it_be(:parent) { project }
-      let_it_be(:issuable1) { create(:merge_request, :unique_branches, title: 'Fixed a bug', **common_attrs) }
-      let_it_be(:issuable1) { create(:merge_request, :unique_branches, title: 'first created', **common_attrs) }
-      let_it_be(:issuable2) { create(:merge_request, :unique_branches, title: 'second created', description: 'text 1', **common_attrs) }
-      let_it_be(:issuable3) { create(:merge_request, :unique_branches, title: 'third', description: 'text 2', **common_attrs) }
-      let_it_be(:issuable4) { create(:merge_request, :unique_branches, **common_attrs) }
-
-      let_it_be(:finder_class) { MergeRequestsFinder }
-      let_it_be(:optimization_param) { :attempt_project_search_optimizations }
-    end
-
     context 'with negated milestone argument' do
       it 'filters out merge requests with given milestone title' do
         result = resolve_mr(project, not: { milestone_title: milestone.title })
@@ -562,79 +485,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
         expect(result).to be_empty
       end
     end
-
-    context 'with blob path argument' do
-      subject(:resolve_query) { resolve_mr(project, blob_path: blob_path, target_branches: target_branches, state: state, created_after: created_after) }
-
-      let(:blob_path) { 'files/ruby/feature.rb' }
-      let(:state) { 'opened' }
-      let(:target_branches) { ['master'] }
-      let(:created_after) { 5.days.ago.to_s }
-
-      it 'filters merge requests by blob path' do
-        is_expected.to contain_exactly(merge_request_1)
-      end
-
-      context 'when state is not provided' do
-        let(:state) { nil }
-
-        it 'raises an ArgumentError' do
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ArgumentError, 'state field must be specified to filter by blobPath') do
-            resolve_query
-          end
-        end
-      end
-
-      context 'when target_branches are not provided' do
-        let(:target_branches) { nil }
-
-        it 'raises an ArgumentError' do
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ArgumentError, 'targetBranches field must be specified to filter by blobPath') do
-            resolve_query
-          end
-        end
-      end
-
-      context 'when created_after is not provided' do
-        let(:created_after) { nil }
-
-        it 'raises an ArgumentError' do
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ArgumentError, 'createdAfter field must be specified to filter by blobPath') do
-            resolve_query
-          end
-        end
-      end
-
-      context 'when created_after is too much in the past' do
-        let(:created_after) { 31.days.ago }
-
-        it 'raises an ArgumentError' do
-          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ArgumentError, 'createdAfter must be within the last 30 days to filter by blobPath') do
-            resolve_query
-          end
-        end
-      end
-
-      context 'when there are no merge requests that changed requested blob' do
-        let(:blob_path) { 'unknown' }
-
-        it 'does not find anything' do
-          is_expected.to be_empty
-        end
-
-        context 'when feature flag "filter_blob_path" is disabled' do
-          before do
-            stub_feature_flags(filter_blob_path: false)
-          end
-
-          it 'ignores requested blob path' do
-            is_expected.to contain_exactly(merge_request_1)
-          end
-        end
-      end
-    end
-
-    # subscribed filtering handled in request spec, spec/requests/api/graphql/merge_requests/merge_requests_spec.rb
 
     describe 'combinations' do
       it 'requires all filters' do
@@ -746,144 +596,6 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
         it 'sorts issues descending' do
           expect(resolve_mr(project, sort: :title_desc).to_a).to eq [mr1, mr4, mr3, mr2]
         end
-      end
-    end
-  end
-
-  describe 'private methods' do
-    # Create a test subclass that exposes private methods
-    let(:test_resolver_class) do
-      Class.new(Resolvers::MergeRequestsResolver) do
-        # Make private methods public
-        public :prepare_finder_params, :prepare_assignee_username_params, :rewrite_param_name
-      end
-    end
-
-    let(:resolver) { test_resolver_class.allocate }
-
-    before do
-      allow(resolver).to receive(:super).and_return({ base_param: 'value' })
-    end
-
-    describe '#prepare_finder_params' do
-      it 'converts :not to a hash' do
-        args = { not: { assignee_usernames: [current_user.username] } }
-        result = resolver.prepare_finder_params(args)
-
-        expect(result[:not]).to eq({ assignee_username: [current_user.username] })
-      end
-
-      it 'converts :or to a hash' do
-        args = { or: { assignee_usernames: [current_user.username] } }
-        result = resolver.prepare_finder_params(args)
-
-        expect(result[:or]).to eq({ assignee_username: [current_user.username] })
-      end
-
-      it 'returns the modified params' do
-        args = { assignee_usernames: ['user1'] }
-        result = resolver.prepare_finder_params(args)
-
-        expect(result).to include(assignee_username: ['user1'])
-        expect(result).not_to include(:assignee_usernames)
-      end
-
-      it 'handles nested conditions' do
-        args = {
-          or: { assignee_usernames: ['user1'] },
-          not: { assignee_usernames: ['user2'] }
-        }
-        result = resolver.prepare_finder_params(args)
-
-        expect(result[:or]).to include(assignee_username: ['user1'])
-        expect(result[:not]).to include(assignee_username: ['user2'])
-      end
-    end
-
-    describe '#prepare_assignee_username_params' do
-      it 'rewrites assignee_usernames to assignee_username in the main args' do
-        args = { assignee_usernames: %w[user1 user2] }
-        resolver.prepare_assignee_username_params(args)
-
-        expect(args[:assignee_username]).to eq(%w[user1 user2])
-        expect(args[:assignee_usernames]).to be_nil
-      end
-
-      it 'rewrites assignee_usernames in :or conditions' do
-        args = { or: { assignee_usernames: %w[user1 user2] } }
-        resolver.prepare_assignee_username_params(args)
-
-        expect(args[:or][:assignee_username]).to eq(%w[user1 user2])
-        expect(args[:or][:assignee_usernames]).to be_nil
-      end
-
-      it 'rewrites assignee_usernames in :not conditions' do
-        args = { not: { assignee_usernames: %w[user1 user2] } }
-        resolver.prepare_assignee_username_params(args)
-
-        expect(args[:not][:assignee_username]).to eq(%w[user1 user2])
-        expect(args[:not][:assignee_usernames]).to be_nil
-      end
-    end
-
-    describe '#rewrite_param_name' do
-      it 'rewrites parameter name when old_name exists and has a value' do
-        params = { old_name: 'value' }
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params[:new_name]).to eq('value')
-        expect(params[:old_name]).to be_nil
-      end
-
-      it 'does nothing when old_name exists but is empty' do
-        params = { old_name: '' }
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params[:new_name]).to be_nil
-        expect(params[:old_name]).to eq('')
-      end
-
-      it 'does nothing when old_name exists but is nil' do
-        params = { old_name: nil }
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params[:new_name]).to be_nil
-        expect(params[:old_name]).to be_nil
-      end
-
-      it 'does nothing when old_name does not exist' do
-        params = { different_name: 'value' }
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params[:new_name]).to be_nil
-        expect(params[:different_name]).to eq('value')
-      end
-
-      it 'handles nil params' do
-        expect { resolver.rewrite_param_name(nil, :old_name, :new_name) }.not_to raise_error
-      end
-
-      it 'handles empty params' do
-        params = {}
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params).to eq({})
-      end
-
-      it 'handles arrays as values' do
-        params = { old_name: %w[value1 value2] }
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params[:new_name]).to eq(%w[value1 value2])
-        expect(params[:old_name]).to be_nil
-      end
-
-      it 'handles hashes as values' do
-        params = { old_name: { nested: 'value' } }
-        resolver.rewrite_param_name(params, :old_name, :new_name)
-
-        expect(params[:new_name]).to eq({ nested: 'value' })
-        expect(params[:old_name]).to be_nil
       end
     end
   end

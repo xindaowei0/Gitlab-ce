@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
+stage: Govern
+group: Anti-Abuse
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Exploratory testing of CAPTCHAs
 ---
+
+# Exploratory testing of CAPTCHAs
 
 You can reliably test CAPTCHA on review apps, and in your local development environment (GDK).
 You can always:
@@ -26,7 +27,8 @@ Enable any relevant feature flag, if the spam/CAPTCHA support is behind a featur
 
 1. To set up reCAPTCHA:
    1. Review the [GitLab reCAPTCHA documentation](../../integration/recaptcha.md).
-   1. Follow the instructions provided by Google to get the official [test reCAPTCHA credentials](https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha.-what-should-i-do).
+   1. Get Google's official test reCAPTCHA credentials using the instructions from
+      [Google's reCAPTCHA documentation](https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha.-what-should-i-do).
       1. For **Site key**, use: `6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI`
       1. For **Secret key**, use: `6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe`
    1. Go to **Admin -> Settings -> Reporting** settings: `http://gdk.test:3000/admin/application_settings/reporting#js-spam-settings`
@@ -83,15 +85,12 @@ no CAPTCHA popup displays. You are prevented from submitting the form at all.
 
 ### HTML page to render reCAPTCHA
 
-{{< alert type="note" >}}
-
-If you use **the Google official test reCAPTCHA credentials** listed in
+NOTE:
+If you use **Google's official test reCAPTCHA credentials** listed in
 [Set up Akismet and reCAPTCHA](#set-up-akismet-and-recaptcha), the
 CAPTCHA response string does not matter. It can be any string. If you use a
 real, valid key pair, you must solve the CAPTCHA to obtain a
 valid CAPTCHA response to use. You can do this once only, and only before it expires.
-
-{{< /alert >}}
 
 To directly test the GraphQL API via GraphQL Explorer (`http://gdk.test:3000/-/graphql-explorer`),
 get a reCAPTCHA response string via this form: `public/recaptcha.html` (`http://gdk.test:3000/recaptcha.html`):
@@ -255,13 +254,10 @@ REST response:
 
 GraphQL request:
 
-{{< alert type="note" >}}
-
+NOTE:
 The GitLab GraphiQL implementation doesn't allow passing of headers, so we must write
 this as a `curl` query. Here, `--data-binary` is used to properly handle escaped double quotes
 in the JSON-embedded query.
-
-{{< /alert >}}
 
 ```shell
 export CAPTCHA_RESPONSE="<CAPTCHA response obtained from HTML page to render CAPTCHA>"

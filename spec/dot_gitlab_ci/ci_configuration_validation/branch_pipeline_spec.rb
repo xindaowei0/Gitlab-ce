@@ -37,6 +37,12 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
     end
 
     context 'with gitlab.com gitlab-org/gitlab master pipeline' do
+      context 'with default master pipeline' do
+        let(:expected_job_name) { 'db:migrate:multi-version-upgrade' }
+
+        it_behaves_like 'default branch pipeline'
+      end
+
       context 'with scheduled nightly' do
         let(:ci_pipeline_source) { 'schedule' }
         let(:expected_job_name) { 'db:rollback single-db' }
@@ -58,25 +64,8 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
       end
     end
 
-    context 'with gitlab.com gitlab-org/gitlab rails-next branch scheduled pipeline' do
-      let(:ci_commit_branch) { 'rails-next' }
-      let(:ci_pipeline_source) { 'schedule' }
-      let(:expected_job_name) { 'ruby_syntax: [${RUBY_VERSION_DEFAULT}]' }
-
-      before do
-        sync_local_files_to_project(
-          gitlab_org_gitlab_project,
-          user,
-          ci_commit_branch,
-          files: ci_glob_with_common_file_globs
-        )
-      end
-
-      it_behaves_like 'default branch pipeline'
-    end
-
-    context 'with gitlab.com gitlab-org/gitlab ruby-next branch scheduled pipeline' do
-      let(:ci_commit_branch) { 'ruby-next' }
+    context 'with gitlab.com gitlab-org/gitlab ruby3_2 branch scheduled pipeline' do
+      let(:ci_commit_branch) { 'ruby3_2' }
       let(:ci_pipeline_source) { 'schedule' }
       let(:expected_job_name) { 'ruby_syntax: [${RUBY_VERSION_DEFAULT}]' }
       let(:variables_attributes) do
@@ -157,19 +146,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
 
           it_behaves_like 'default branch pipeline'
         end
-
-        context 'with stable-ee branch pipeline' do
-          let(:ci_commit_branch)  { '17-6-stable-ee' }
-          let(:expected_job_name) { 'compile-production-assets' }
-
-          # Test requires syncing CI file, which means the test project's latest commit includes CI file changes
-          # This results in `[".frontend:rules:assets-shared", rules]` always evaluates to true.
-          # If we don't want to test this specific condition
-          # Make sure you comment out `- !reference [".frontend:rules:assets-shared", rules]` everywhere
-          # before running this test scenario.
-          # Otherwise, this test case always passes.
-          it_behaves_like 'default branch pipeline'
-        end
       end
 
       context 'with gitlab.com gitlab-org gitlab-foss project' do
@@ -185,15 +161,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
         context 'with scheduled master pipeline' do
           let(:ci_pipeline_source) { 'schedule' }
           let(:expected_job_name) { 'db:backup_and_restore single-db' }
-
-          it_behaves_like 'default branch pipeline'
-        end
-
-        # required for building an up-to-date version of GitLab
-        # see https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18926
-        context 'with build-assets-image' do
-          let(:ci_commit_branch) { master_branch }
-          let(:expected_job_name) { 'build-assets-image' }
 
           it_behaves_like 'default branch pipeline'
         end

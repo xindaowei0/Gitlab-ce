@@ -20,21 +20,21 @@ export default {
       type: Number,
       required: true,
     },
-    diffsCount: {
-      type: [String, Number],
+    diffFilesCountText: {
+      type: String,
       required: false,
       default: null,
     },
   },
   computed: {
     diffFilesLength() {
-      return parseInt(this.diffsCount, 10);
+      return parseInt(this.diffFilesCountText, 10);
     },
     filesText() {
       return n__('file', 'files', this.diffFilesLength);
     },
     isCompareVersionsHeader() {
-      return Boolean(this.diffsCount);
+      return Boolean(this.diffFilesCountText);
     },
     hasDiffFiles() {
       return isNumber(this.diffFilesLength) && this.diffFilesLength >= 0;
@@ -62,18 +62,18 @@ export default {
     </div>
     <div v-else class="diff-stats-contents">
       <div v-if="hasDiffFiles" class="diff-stats-group">
-        <gl-icon name="doc-code" class="diff-stats-icon" variant="subtle" />
-        <span class="gl-font-bold gl-text-subtle">{{ diffsCount }} {{ filesText }}</span>
+        <gl-icon name="doc-code" class="diff-stats-icon gl-text-gray-500" />
+        <span class="gl-font-bold gl-text-gray-500">{{ diffFilesCountText }} {{ filesText }}</span>
       </div>
       <div
-        class="diff-stats-group gl-flex gl-items-center gl-text-success"
+        class="diff-stats-group gl-flex gl-items-center gl-text-green-600"
         :class="{ 'gl-font-bold': isCompareVersionsHeader }"
       >
         <span>+</span>
         <span data-testid="js-file-addition-line">{{ addedLines }}</span>
       </div>
       <div
-        class="diff-stats-group gl-flex gl-items-center gl-text-danger"
+        class="diff-stats-group gl-flex gl-items-center gl-text-red-500"
         :class="{ 'gl-font-bold': isCompareVersionsHeader }"
       >
         <span>−</span>

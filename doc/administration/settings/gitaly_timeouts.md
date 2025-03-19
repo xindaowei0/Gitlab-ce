@@ -2,17 +2,15 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Gitaly timeouts
 ---
 
-{{< details >}}
+# Gitaly timeouts
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-[Gitaly](../gitaly/_index.md) provides two types of configurable timeouts:
+[Gitaly](../gitaly/index.md) provides two types of configurable timeouts:
 
 - Call timeouts, configured by using the GitLab UI.
 - Negotiation timeouts, configured by using Gitaly configuration files.
@@ -33,17 +31,13 @@ Different call timeouts are available for different Gitaly operations.
 
 | Timeout | Default    | Description |
 |:--------|:-----------|:------------|
-| Default | 55 seconds | Timeout for most Gitaly calls (not enforced for `git` `fetch` and `push` operations, or Sidekiq jobs). For example, checking if a repository exists on disk. Makes sure that Gitaly calls made in a web request cannot exceed the entire request timeout. It should be shorter than the [worker timeout](../operations/puma.md#change-the-worker-timeout) that can be configured for [Puma](../../install/requirements.md#puma). If a Gitaly call timeout exceeds the worker timeout, the remaining time from the worker timeout is used to avoid having to terminate the worker. |
+| Default | 55 seconds | Timeout for most Gitaly calls (not enforced for `git` `fetch` and `push` operations, or Sidekiq jobs). For example, checking if a repository exists on disk. Makes sure that Gitaly calls made in a web request cannot exceed the entire request timeout. It should be shorter than the [worker timeout](../operations/puma.md#change-the-worker-timeout) that can be configured for [Puma](../../install/requirements.md#puma-settings). If a Gitaly call timeout exceeds the worker timeout, the remaining time from the worker timeout is used to avoid having to terminate the worker. |
 | Fast    | 10 seconds | Timeout for fast Gitaly operations used in requests, sometimes multiple times. For example, checking if a repository exists on disk. If fast operations exceed this threshold, there may be a problem with a storage shard. Failing fast can help maintain the stability of the GitLab instance. |
 | Medium  | 30 seconds | Timeout for Gitaly operations that should be fast (possibly in requests) but preferably not used multiple times in a request. For example, loading blobs. Timeout that should be set between Default and Fast. |
 
 ## Configure the negotiation timeouts
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5574) in GitLab 16.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5574) in GitLab 16.5.
 
 You might need to increase the negotiation timeout:
 
@@ -57,9 +51,9 @@ You can configure negotiation timeouts for:
 
 To configure these timeouts:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb`:
 
@@ -72,9 +66,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml`:
 
@@ -84,9 +76,7 @@ upload_pack_negotiation = "10m"
 upload_archive_negotiation = "20m"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 For the values, use the format of [`ParseDuration`](https://pkg.go.dev/time#ParseDuration) in Go.
 

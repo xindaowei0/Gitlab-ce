@@ -42,19 +42,9 @@ export default {
       required: false,
       default: 'current-password',
     },
-    required: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     name: {
       type: String,
       required: true,
-    },
-    disabled: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -82,11 +72,11 @@ export default {
 </script>
 
 <template>
-  <div class="gl-field-error-anchor gl-relative">
+  <div class="gl-field-error-anchor input-icon-wrapper">
     <gl-form-input
       :id="id"
       class="js-password-complexity-validation js-track-error !gl-pr-8"
-      :required="required"
+      required
       :autocomplete="autocomplete"
       :name="name"
       :minlength="minimumPasswordLength"
@@ -94,15 +84,13 @@ export default {
       :data-track-action-for-errors="trackActionForErrors"
       :title="title"
       :type="type"
-      :disabled="disabled"
     />
     <gl-button
       v-gl-tooltip="toggleVisibilityLabel"
-      class="gl-absolute gl-right-0 gl-top-0"
+      class="input-icon-right !gl-right-0"
       category="tertiary"
       :aria-label="toggleVisibilityLabel"
       :icon="toggleVisibilityIcon"
-      :disabled="disabled"
       @click="handleToggleVisibilityButtonClick"
     />
   </div>

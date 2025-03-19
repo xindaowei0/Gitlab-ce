@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe MarkupHelper, feature_category: :markdown do
+RSpec.describe MarkupHelper, feature_category: :team_planning do
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) do
     user = create(:user, username: 'gfm')
@@ -420,16 +420,6 @@ RSpec.describe MarkupHelper, feature_category: :markdown do
       helper.markup('foo.md', content, context)
 
       expect(context).to include(text_source: :blob)
-      expect(context).to include(requested_path: nil)
-    end
-
-    it 'sets the :requested_path to @path when :text_source is a blob' do
-      context = {}
-      assign(:path, 'path')
-
-      helper.markup('foo.md', content, context)
-
-      expect(context).to include(requested_path: 'path')
     end
 
     it 'preserves encoding' do

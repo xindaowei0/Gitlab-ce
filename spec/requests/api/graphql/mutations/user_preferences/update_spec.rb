@@ -13,12 +13,10 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
     {
       'extensionsMarketplaceOptInStatus' => 'ENABLED',
       'issuesSort' => sort_value,
-      'projects_sort' => 'NAME_DESC',
       'organizationGroupsProjectsDisplay' => 'GROUPS',
       'organizationGroupsProjectsSort' => 'NAME_DESC',
       'visibilityPipelineIdType' => 'IID',
-      'useWorkItemsView' => true,
-      'mergeRequestDashboardListType' => 'ROLE_BASED'
+      'useWebIdeExtensionMarketplace' => true
     }
   end
 
@@ -32,19 +30,16 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       expect(response).to have_gitlab_http_status(:success)
       expect(mutation_response['userPreferences']['extensionsMarketplaceOptInStatus']).to eq('ENABLED')
       expect(mutation_response['userPreferences']['issuesSort']).to eq(sort_value)
-      expect(mutation_response['userPreferences']['projectsSort']).to eq('NAME_DESC')
       expect(mutation_response['userPreferences']['organizationGroupsProjectsDisplay']).to eq('GROUPS')
       expect(mutation_response['userPreferences']['organizationGroupsProjectsSort']).to eq('NAME_DESC')
       expect(mutation_response['userPreferences']['visibilityPipelineIdType']).to eq('IID')
-      expect(mutation_response['userPreferences']['useWorkItemsView']).to eq(true)
-      expect(mutation_response['userPreferences']['mergeRequestDashboardListType']).to eq('ROLE_BASED')
+      expect(mutation_response['userPreferences']['useWebIdeExtensionMarketplace']).to eq(true)
 
       expect(current_user.user_preference.persisted?).to eq(true)
       expect(current_user.user_preference.extensions_marketplace_opt_in_status).to eq('enabled')
       expect(current_user.user_preference.issues_sort).to eq(Types::IssueSortEnum.values[sort_value].value.to_s)
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
-      expect(current_user.user_preference.use_work_items_view).to eq(true)
-      expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
+      expect(current_user.user_preference.use_web_ide_extension_marketplace).to eq(false)
     end
   end
 
@@ -53,12 +48,10 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
       {
         extensions_marketplace_opt_in_status: 'enabled',
         issues_sort: Types::IssueSortEnum.values['TITLE_DESC'].value,
-        projects_sort: 'CREATED_DESC',
         organization_groups_projects_display: Types::Organizations::GroupsProjectsDisplayEnum.values['GROUPS'].value,
         organization_groups_projects_sort: 'NAME_DESC',
         visibility_pipeline_id_type: 'id',
-        use_work_items_view: false,
-        merge_request_dashboard_list_type: 'action_based'
+        use_web_ide_extension_marketplace: false
       }
     end
 
@@ -73,15 +66,12 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
 
       expect(response).to have_gitlab_http_status(:success)
       expect(mutation_response['userPreferences']['issuesSort']).to eq(sort_value)
-      expect(mutation_response['userPreferences']['projectsSort']).to eq('NAME_DESC')
       expect(mutation_response['userPreferences']['organizationGroupsProjectsDisplay']).to eq('GROUPS')
       expect(mutation_response['userPreferences']['organizationGroupsProjectsSort']).to eq('NAME_DESC')
       expect(mutation_response['userPreferences']['visibilityPipelineIdType']).to eq('IID')
 
       expect(current_user.user_preference.issues_sort).to eq(Types::IssueSortEnum.values[sort_value].value.to_s)
       expect(current_user.user_preference.visibility_pipeline_id_type).to eq('iid')
-      expect(current_user.user_preference.use_work_items_view).to eq(true)
-      expect(current_user.user_preference.merge_request_dashboard_list_type).to eq('role_based')
     end
 
     context 'when input has nil attributes' do
@@ -89,11 +79,10 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
         {
           'extensionsMarketplaceOptInStatus' => nil,
           'issuesSort' => nil,
-          'projectsSort' => nil,
           'organizationGroupsProjectsDisplay' => nil,
           'organizationGroupsProjectsSort' => nil,
           'visibilityPipelineIdType' => nil,
-          'useWorkItemsView' => nil
+          'useWebIdeExtensionMarketplace' => nil
         }
       end
 
@@ -107,13 +96,12 @@ RSpec.describe Mutations::UserPreferences::Update, feature_category: :user_profi
         expect(current_user.user_preference).to have_attributes({
           # These are nullable and are expected to change
           issues_sort: nil,
-          projects_sort: nil,
           organization_groups_projects_sort: nil,
           # These should not have changed
           organization_groups_projects_display: init_user_preference[:organization_groups_projects_display],
           extensions_marketplace_opt_in_status: init_user_preference[:extensions_marketplace_opt_in_status],
           visibility_pipeline_id_type: init_user_preference[:visibility_pipeline_id_type],
-          use_work_items_view: init_user_preference[:use_work_items_view]
+          use_web_ide_extension_marketplace: init_user_preference[:use_web_ide_extension_marketplace]
         })
       end
     end

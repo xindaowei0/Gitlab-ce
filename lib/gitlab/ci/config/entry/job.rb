@@ -16,8 +16,6 @@ module Gitlab
                             coverage retry parallel timeout
                             release id_tokens publish pages manual_confirmation run].freeze
 
-          PUBLIC_DIR = 'public'
-
           validations do
             validates :config, allowed_keys: Gitlab::Ci::Config::Entry::Job.allowed_keys + PROCESSABLE_ALLOWED_KEYS
             validates :config, mutually_exclusive_keys: %i[script run]
@@ -52,13 +50,17 @@ module Gitlab
               else
                 missing_needs = dependencies - needs_value[:job].pluck(:name) # rubocop:disable CodeReuse/ActiveRecord -- Array#pluck
 
-                errors.add(:dependencies, "the #{missing_needs.join(', ')} should be part of needs") if missing_needs.any?
+                errors.add(:dependencies, "the #{missing_needs.join(", ")} should be part of needs") if missing_needs.any?
               end
             end
 
             validates :publish,
               absence: { message: "can only be used within a `pages` job" },
-              unless: -> { config.is_a?(Hash) && pages_job? }
+              unless: -> { pages_job? }
+
+            validates :pages,
+              absence: { message: "can only be used within a `pages` job" },
+              unless: -> { pages_job? }
           end
 
           entry :before_script, Entry::Commands,
@@ -145,7 +147,11 @@ module Gitlab
             :allow_failure, :publish, :pages, :manual_confirmation, :run
 
           def self.matching?(name, config)
-            !name.to_s.start_with?('.') && config.is_a?(Hash) && (config.key?(:script) || config.key?(:run))
+            if ::Gitlab::Ci::Config::FeatureFlags.enabled?(:pipeline_run_keyword, type: :gitlab_com_derisk)
+              !name.to_s.start_with?('.') && config.is_a?(Hash) && (config.key?(:script) || config.key?(:run))
+            else
+              !name.to_s.start_with?('.') && config.is_a?(Hash) && config.key?(:script)
+            end
           end
 
           def self.visible?
@@ -171,7 +177,7 @@ module Gitlab
               retry: retry_defined? ? retry_value : nil,
               parallel: has_parallel? ? parallel_value : nil,
               timeout: parsed_timeout,
-              artifacts: artifacts_with_pages_publish_path,
+              artifacts: artifacts_value,
               release: release_value,
               after_script: after_script_value,
               hooks: hooks_value,
@@ -183,7 +189,7 @@ module Gitlab
               publish: publish,
               pages: pages,
               manual_confirmation: self.manual_confirmation,
-              run: run
+              run: ::Gitlab::Ci::Config::FeatureFlags.enabled?(:pipeline_run_keyword, type: :gitlab_com_derisk) ? run : nil
             ).compact
           end
 
@@ -198,20 +204,7 @@ module Gitlab
           end
 
           def pages_job?
-            return true if config[:pages].present?
-
-            name == :pages && config[:pages] != false # legacy behavior, overridable with `pages: false`
-          end
-
-          def artifacts_with_pages_publish_path
-            return artifacts_value unless pages_job?
-
-            artifacts = artifacts_value || {}
-            artifacts = artifacts.reverse_merge(paths: [])
-
-            return artifacts if artifacts[:paths].include?(pages_publish_path)
-
-            artifacts.merge(paths: artifacts[:paths] + [pages_publish_path])
+            name == :pages
           end
 
           def self.allowed_keys
@@ -230,14 +223,6 @@ module Gitlab
             return false if allow_failure_value.is_a?(Hash)
 
             allow_failure_value
-          end
-
-          def pages_publish_path
-            path = config[:publish] || PUBLIC_DIR
-
-            return path unless config[:pages].is_a?(Hash)
-
-            config.dig(:pages, :publish) || path
           end
         end
       end

@@ -31,7 +31,6 @@ RSpec.describe 'Deleting a package protection rule', :aggregate_failures, featur
         'id' => package_protection_rule.to_global_id.to_s,
         'packageNamePattern' => package_protection_rule.package_name_pattern,
         'packageType' => package_protection_rule.package_type.upcase,
-        'minimumAccessLevelForDelete' => package_protection_rule.minimum_access_level_for_delete.upcase,
         'minimumAccessLevelForPush' => package_protection_rule.minimum_access_level_for_push.upcase
       }
     )
@@ -75,5 +74,15 @@ RSpec.describe 'Deleting a package protection rule', :aggregate_failures, featur
 
       it { subject.tap { expect_graphql_errors_to_include(/you don't have permission to perform this action/) } }
     end
+  end
+
+  context "when feature flag ':packages_protected_packages' disabled" do
+    before do
+      stub_feature_flags(packages_protected_packages: false)
+    end
+
+    it_behaves_like 'an erroneous response'
+
+    it { subject.tap { expect_graphql_errors_to_include(/'packages_protected_packages' feature flag is disabled/) } }
   end
 end

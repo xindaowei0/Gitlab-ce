@@ -1,9 +1,10 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Advanced search development guidelines
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Advanced search development guidelines
 
 This page includes information about developing and working with Elasticsearch.
 
@@ -30,10 +31,6 @@ In August 2020, a second Deep Dive was hosted, focusing on
 [recording on YouTube](https://www.youtube.com/watch?v=0WdPR9oB2fg) and the
 [slides](https://lulalala.gitlab.io/gitlab-elasticsearch-deepdive/) are available.
 Everything covered in this deep dive was accurate as of GitLab 13.3.
-
-In July 2024, Terri Chu hosted a Lunch and Learn on Advanced search basics, integration, indexing and search. The [Google Slides](https://docs.google.com/presentation/d/1Fy3pfFIGK_2ZCoB93EksRKhaS7uuNp81I3L5_joWa04/edit?usp=sharing_) (GitLab team members only) and
- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[recording on YouTube](https://youtu.be/5OXK1isDaks) (GitLab team members only) are available.
-Everything covered in this deep dive was accurate as of GitLab 17.0.
 
 ## Supported Versions
 
@@ -75,12 +72,9 @@ source of security bugs so pay close attention to them!
 
 ### Architecture
 
-{{< alert type="note" >}}
-
+NOTE:
 We are migrating away from this architecture pattern in
 [this epic](https://gitlab.com/groups/gitlab-org/-/epics/13873).
-
-{{< /alert >}}
 
 The traditional setup, provided by `elasticsearch-rails`, is to communicate through its internal proxy classes.
 Developers would write model-specific logic in a module for the model to include in (for example, `SnippetsSearch`).
@@ -91,7 +85,7 @@ The `__elasticsearch__` methods would return a proxy object, for example:
 
 These proxy objects would talk to Elasticsearch server directly (see top half of the diagram).
 
-![Diagram showing how GitLab integrates with Elasticsearch across multiple indices](img/elasticsearch_architecture_v12_3.svg)
+![Elasticsearch Architecture](img/elasticsearch_architecture.svg)
 
 In the planned new design, each model would have a pair of corresponding sub-classed proxy objects, in which
 model-specific logic is located. For example, `Snippet` would have `SnippetClassProxy` being a subclass
@@ -116,14 +110,10 @@ during indexing and searching operations. Some of the benefits and tradeoffs to 
 - Routing is not used if too many shards would be hit for global and group scoped searches.
 - Shard size imbalance might occur.
 
-<!-- vale gitlab_base.Spelling = NO -->
-
 ## Existing analyzers and tokenizers
 
 The following analyzers and tokenizers are defined in
 [`ee/lib/elastic/latest/config.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/elastic/latest/config.rb).
-
-<!-- vale gitlab_base.Spelling = YES -->
 
 ### Analyzers
 
@@ -148,6 +138,9 @@ and the [`word_delimiter_graph`](https://www.elastic.co/guide/en/elasticsearch/r
 The `whitespace` tokenizer was selected to have more control over how tokens are split. For example the string `Foo::bar(4)` needs to generate tokens like `Foo` and `bar(4)` to be properly searched.
 
 See the `code` filter for an explanation on how tokens are split.
+
+NOTE:
+The [Elasticsearch `code_analyzer` doesn't account for all code cases](../integration/advanced_search/elasticsearch_troubleshooting.md#elasticsearch-code_analyzer-doesnt-account-for-all-code-cases).
 
 ### Tokenizers
 
@@ -199,10 +192,9 @@ If data cannot be added to one of the [existing indices in Elasticsearch](../int
   ```shell
   curl "http://localhost:9200"
   ```
-<!-- vale gitlab_base.Spelling = NO -->
+
 - [Run Kibana](https://www.elastic.co/guide/en/kibana/current/install.html#_install_kibana_yourself) to interact
   with your local Elasticsearch cluster. Alternatively, you can use [Cerebro](https://github.com/lmenezes/cerebro) or a similar tool.
-<!-- vale gitlab_base.Spelling = YES -->
 - To tail the logs for Elasticsearch, run this command:
 
   ```shell
@@ -213,26 +205,16 @@ See [Recommended process for adding a new document type](#recommended-process-fo
 
 ### Create the index
 
-All new indexes must have:
-
-- `project_id` and `namespace_id` fields (if available). One of the fields must be used for routing.
-- A `traversal_ids` field for efficient global and group search. Populate the field with `object.namespace.elastic_namespace_ancestry`
-- Fields for authorization:
-  - For project data - `visibility_level`
-  - For group data - `namespace_visibility_level`
-  - Any required access level fields. These correspond to project feature access levels such as `issues_access_level` or `repository_access_level`
-- A `schema_version` integer field in a `YYWW` (year/week) format. This field is used for data migrations.
-
 1. Create a `Search::Elastic::Types::` class in `ee/lib/search/elastic/types/`.
 1. Define the following class methods:
    - `index_name`: in the format `gitlab-<env>-<type>` (for example, `gitlab-production-work_items`).
-   - `mappings`: a hash containing the index schema such as fields, data types, and analyzers. Data types for primary and foreign keys must match the column type in the database. For example, the database column type `integer` maps to `integer` and `bigint` maps to `long` in the mapping.
+   - `mappings`: a hash containing the index schema such as fields, data types, and analyzers.
    - `settings`: a hash containing the index settings such as replicas and tokenizers.
      The default is good enough for most cases.
 1. Add a new [advanced search migration](search/advanced_search_migration_styleguide.md) to create the index
    by executing `scripts/elastic-migration` and following the instructions.
    The migration name must be in the format `Create<Name>Index`.
-1. Use the [`Search::Elastic::MigrationCreateIndexHelper`](search/advanced_search_migration_styleguide.md#searchelasticmigrationcreateindexhelper)
+1. Use the [`Elastic::MigrationCreateIndex`](search/advanced_search_migration_styleguide.md#elasticmigrationcreateindex)
    helper and the `'migration creates a new index'` shared example for the specification file created.
 1. Add the target class to `Gitlab::Elastic::Helper::ES_SEPARATE_CLASSES`.
 1. To test the index creation, run `Elastic::MigrationWorker.new.perform` in a console and check that the index
@@ -251,12 +233,10 @@ All new indexes must have:
 Create a `Search::Elastic::References::` class in `ee/lib/search/elastic/references/`.
 
 The reference is used to perform bulk operations in Elasticsearch.
-The file must inherit from `Search::Elastic::Reference` and define the following constant and methods:
+The file must inherit from `Search::Elastic::Reference` and define the following methods:
 
 ```ruby
 include Search::Elastic::Concerns::DatabaseReference # if there is a corresponding database record for every document
-
-SCHEMA_VERSION = 24_46 # integer in YYWW format
 
 override :serialize
 def self.serialize(record)
@@ -352,18 +332,9 @@ tail -f log/elasticsearch.log
 
 For `ActiveRecord` objects, the `ApplicationVersionedSearch` concern can be included on the model to index data based on callbacks. If that's not suitable, call `Elastic::ProcessBookkeepingService.track!()` with an instance of `Search::Elastic::Reference` whenever a document should be indexed.
 
-Always check for `Gitlab::CurrentSettings.elasticsearch_indexing?` and `use_elasticsearch?` because some GitLab Self-Managed instances do not have Elasticsearch enabled and [namespace limiting](../integration/advanced_search/elasticsearch.md#limit-the-amount-of-namespace-and-project-data-to-index) can be enabled.
+Always check for `Gitlab::CurrentSettings.elasticsearch_indexing?` and `use_elasticsearch?` because some self-managed instances do not have Elasticsearch enabled and [namespace limiting](../integration/advanced_search/elasticsearch.md#limit-the-amount-of-namespace-and-project-data-to-index) can be enabled.
 
 Also check that the index is able to handle the index request. For example, check that the index exists if it was added in the current major release by verifying that the migration to add the index was completed: `Elastic::DataMigrationService.migration_has_finished?`.
-
-#### Transfers and deletes
-
-Project and group transfers and deletes must make updates to the index to avoid orphaned data.
-
-Indexes that contain a `project_id` field must use the [`Search::Elastic::DeleteWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic/delete_worker.rb). Indexes that contain a `namespace_id` field but no `project_id` field must use [`Search::ElasticGroupAssociationDeleteWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/search/elastic_group_association_deletion_worker.rb).
-
-1. Add the indexed class to `excluded_classes` in [`ElasticDeleteProjectWorker`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/elastic_delete_project_worker.rb)
-1. Update the worker to remove documents from the index
 
 ### Recommended process for adding a new document type
 
@@ -393,16 +364,9 @@ New scopes must be added to the following constants:
 - `ALLOWED_SCOPES` in `Gitlab::Search::AbuseDetection`
 - `search_tab_ability_map` method in `Search::Navigation`. Override in the EE version if needed
 
-{{< alert type="note" >}}
-
-Global search can be disabled for a scope. You can do the following changes for disabling global search:
-
-{{< /alert >}}
-
-1. Add an application setting named `global_search_SCOPE_enabled` that defaults to `true` under the `search` jsonb accessor in [`app/models/application_setting.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/application_setting.rb).
-1. Add an entry in JSON schema validator file [`app/validators/json_schemas/application_setting_search.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/validators/json_schemas/application_setting_search.json)
-1. Add the setting checkbox in the Admin UI by creating an entry in `global_search_settings_checkboxes` method in [`ApplicationSettingsHelper`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/helpers/application_settings_helper.rb`).
-1. Add it to the `global_search_enabled_for_scope?` method in [`SearchService`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search_service.rb).
+NOTE:
+Global search can be disabled for a scope. Create an ops feature flag named `global_search_SCOPE_tab` that defaults to `true`
+and add it to the `global_search_enabled_for_scope?` method in [`SearchService`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/services/search_service.rb).
 
 #### Results classes
 
@@ -438,7 +402,7 @@ New scopes must add support to these methods within `Gitlab::Elastic::SearchResu
 - `failed?`
 - `error`
 
-### Building a query
+#### Building a query
 
 The query builder framework is used to build Elasticsearch queries.
 
@@ -451,1057 +415,6 @@ A query is built using:
 
 New scopes must create a new query builder class that inherits from `Search::Elastic::QueryBuilder`.
 
-#### Understanding Queries vs Filters
-
-Queries in Elasticsearch serve two key purposes: filtering documents and calculating relevance scores. When building
-search functionality:
-
-- **Queries** are essential when relevance scoring is required to rank results by how well they match search criteria.
-  They use the Boolean query's `must`, `should`, and `must_not` clauses, all of which influence the document's final
-  relevance score.
-
-- **Filters** (within query context) determine whether documents appear in search results without affecting their score.
-  For search operations where results only need to be included/excluded without ranking by relevance, using filters
-  alone is more efficient and performs better at scale.
-
-Choose the appropriate approach based on your search requirements - use queries with scoring clauses for ranked results,
-and rely on filters for simple inclusion/exclusion logic.
-
-#### Available Queries
-
-All query builders must return a standardized `query_hash` structure that conforms to Elasticsearch's Boolean query
-syntax. The `Search::Elastic::BoolExpr` class provides an interface for constructing Boolean queries.
-
-The required query hash structure is:
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [],
-      "must_not": [],
-      "should": [],
-      "filters": [],
-      "minimum_should_match": null
-    }
-  }
-}
-```
-
-##### `by_iid`
-
-Query by `iid` field and document type. Requires `type` and `iid` fields.
-
-```json
-{
-  "query": {
-    "bool": {
-      "filter": [
-        {
-          "term": {
-            "iid": {
-              "_name": "milestone:related:iid",
-              "value": 1
-            }
-          }
-        },
-        {
-          "term": {
-            "type": {
-              "_name": "doc:is_a:milestone",
-              "value": "milestone"
-            }
-          }
-        }
-      ]
-    }
-  }
-}
-```
-
-##### `by_full_text`
-
-Performs a full text search. This query will use `by_multi_match_query` or `by_simple_query_string` if Advanced search syntax is used in the query string. `by_multi_match_query` is behind the `search_uses_match_queries` feature flag.
-
-##### `by_multi_match_query`
-
-Uses `multi_match` Elasticsearch API. Can be customized with the following options:
-
-- `count_only` - uses the Boolean query clause `filter`. Scoring and highlighting are not performed.
-- `query` - if no query is passed, uses `match_all` Elasticsearch API
-- `keyword_match_clause` - if `:should` is passed, uses the Boolean query clause `should`. Default: `must` clause 
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "bool": {
-            "must": [],
-            "must_not": [],
-            "should": [
-              {
-                "multi_match": {
-                  "_name": "project:multi_match:and:search_terms",
-                  "fields": [
-                    "name^10",
-                    "name_with_namespace^2",
-                    "path_with_namespace",
-                    "path^9",
-                    "description"
-                  ],
-                  "query": "search",
-                  "operator": "and",
-                  "lenient": true
-                }
-              },
-              {
-                "multi_match": {
-                  "_name": "project:multi_match_phrase:search_terms",
-                  "type": "phrase",
-                  "fields": [
-                    "name^10",
-                    "name_with_namespace^2",
-                    "path_with_namespace",
-                    "path^9",
-                    "description"
-                  ],
-                  "query": "search",
-                  "lenient": true
-                }
-              }
-            ],
-            "filter": [],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "must_not": [],
-      "should": [],
-      "filter": [],
-      "minimum_should_match": null
-    }
-  }
-}
-```
-
-##### `by_simple_query_string`
-
-Uses `simple_query_string` Elasticsearch API. Can be customized with the following options:
-
-- `count_only` - uses the Boolean query clause `filter`. Scoring and highlighting are not performed.
-- `query` - if no query is passed, uses `match_all` Elasticsearch API
-- `keyword_match_clause` - if `:should` is passed, uses the Boolean query clause `should`. Default: `must` clause
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "simple_query_string": {
-            "_name": "project:match:search_terms",
-            "fields": [
-              "name^10",
-              "name_with_namespace^2",
-              "path_with_namespace",
-              "path^9",
-              "description"
-            ],
-            "query": "search",
-            "lenient": true,
-            "default_operator": "and"
-          }
-        }
-      ],
-      "must_not": [],
-      "should": [],
-      "filter": [],
-      "minimum_should_match": null
-    }
-  }
-}
-```
-
-##### `by_knn`
-
-Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
-
-Performs a hybrid search using embeddings. Uses `full_text_search` unless embeddings are supported.
-
-{{< alert type="warning" >}}
-
-Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this query must be used with the `by_knn` filter.
-
-{{< /alert >}}
-
-The example below is for Elasticsearch.
-
-```json
-{
-  "query": {
-    "bool": {
-      "must": [
-        {
-          "bool": {
-            "must": [],
-            "must_not": [],
-            "should": [
-              {
-                "multi_match": {
-                  "_name": "work_item:multi_match:and:search_terms",
-                  "fields": [
-                    "iid^50",
-                    "title^2",
-                    "description"
-                  ],
-                  "query": "test",
-                  "operator": "and",
-                  "lenient": true
-                }
-              },
-              {
-                "multi_match": {
-                  "_name": "work_item:multi_match_phrase:search_terms",
-                  "type": "phrase",
-                  "fields": [
-                    "iid^50",
-                    "title^2",
-                    "description"
-                  ],
-                  "query": "test",
-                  "lenient": true
-                }
-              }
-            ],
-            "filter": [],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "must_not": [],
-      "should": [],
-      "filter": [],
-      "minimum_should_match": null
-    }
-  },
-  "knn": {
-    "field": "embedding_0",
-    "query_vector": [
-      0.030752448365092278,
-      -0.05360432341694832
-    ],
-    "boost": 5,
-    "k": 25,
-    "num_candidates": 100,
-    "similarity": 0.6,
-    "filter": []
-  }
-}
-```
-
-#### Available Filters
-
-The query builder framework provides a collection of pre-built filters to handle common search scenarios. These filters
-simplify the process of constructing complex query conditions without having to write raw Elasticsearch query DSL.
-
-#### Filter Requirements and Usage
-
-To use any filter:
-
-1. The index mapping must include all required fields specified in each filter's documentation
-1. Pass the appropriate parameters via the `options` hash when calling the filter
-1. Each filter will generate the appropriate JSON structure and add it to your `query_hash`
-
-Filters can be composed together to create sophisticated search queries while maintaining readable and maintainable
-code. The following sections detail each available filter, its required fields, supported options, and example output.
-
-##### `by_type`
-
-Requires `type` field. Query with `doc_type` in options.
-
-```json
-{
-  "term": {
-    "type": {
-      "_name": "filters:doc:is_a:milestone",
-      "value": "milestone"
-    }
-  }
-}
-```
-
-##### `by_group_level_confidentiality`
-
-Requires `current_user` and `group_ids` fields. Query based on the permissions to user to read confidential group entities.
-
-```json
-{
-  "bool": {
-    "must": [
-      {
-        "term": {
-          "confidential": {
-            "value": true,
-            "_name": "confidential:true"
-          }
-        }
-      },
-      {
-        "terms": {
-          "namespace_id": [
-            1
-          ],
-          "_name": "groups:can:read_confidential_work_items"
-        }
-      }
-    ]
-  },
-  "should": {
-    "term": {
-      "confidential": {
-        "value": false,
-        "_name": "confidential:false"
-      }
-    }
-  }
-}
-```
-
-##### `by_project_confidentiality`
-
-Requires `confidential`, `author_id`, `assignee_id`, `project_id` fields. Query with `confidential` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "confidential": {
-            "_name": "filters:non_confidential",
-            "value": false
-          }
-        }
-      },
-      {
-        "bool": {
-          "must": [
-            {
-              "term": {
-                "confidential": {
-                  "_name": "filters:confidential",
-                  "value": true
-                }
-              }
-            },
-            {
-              "bool": {
-                "should": [
-                  {
-                    "term": {
-                      "author_id": {
-                        "_name": "filters:confidential:as_author",
-                        "value": 1
-                      }
-                    }
-                  },
-                  {
-                    "term": {
-                      "assignee_id": {
-                        "_name": "filters:confidential:as_assignee",
-                        "value": 1
-                      }
-                    }
-                  },
-                  {
-                    "terms": {
-                      "_name": "filters:confidential:project:membership:id",
-                      "project_id": [
-                        12345
-                      ]
-                    }
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-##### `by_label_ids`
-
-Requires `label_ids` field. Query with `label_names` in options.
-
-```json
-{
-  "bool": {
-    "must": [
-      {
-        "terms": {
-          "_name": "filters:label_ids",
-          "label_ids": [
-            1
-          ]
-        }
-      }
-    ]
-  }
-}
-```
-
-##### `by_archived`
-
-Requires `archived` field. Query with `search_level` and `include_archived` in options.
-
-```json
-{
-  "bool": {
-    "_name": "filters:non_archived",
-    "should": [
-      {
-        "bool": {
-          "filter": {
-            "term": {
-              "archived": {
-                "value": false
-              }
-            }
-          }
-        }
-      },
-      {
-        "bool": {
-          "must_not": {
-            "exists": {
-              "field": "archived"
-            }
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-##### `by_state`
-
-Requires `state` field. Supports values: `all`, `opened`, `closed`, and `merged`. Query with `state` in options.
-
-```json
-{
-  "match": {
-    "state": {
-      "_name": "filters:state",
-      "query": "opened"
-    }
-  }
-}
-```
-
-##### `by_not_hidden`
-
-Requires `hidden` field. Not applied for admins.
-
-```json
-{
-  "term": {
-    "hidden": {
-      "_name": "filters:not_hidden",
-      "value": false
-    }
-  }
-}
-```
-
-##### `by_work_item_type_ids`
-
-Requires `work_item_type_id` field. Query with `work_item_type_ids` or `not_work_item_type_ids` in options.
-
-```json
-{
-  "bool": {
-    "must_not": {
-      "terms": {
-        "_name": "filters:not_work_item_type_ids",
-        "work_item_type_id": [
-          8
-        ]
-      }
-    }
-  }
-}
-```
-
-##### `by_author`
-
-Requires `author_id` field. Query with `author_username` or `not_author_username` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "author_id": {
-            "_name": "filters:author",
-            "value": 1
-          }
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-##### `by_target_branch`
-
-Requires `target_branch` field. Query with `target_branch` or `not_target_branch` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "target_branch": {
-            "_name": "filters:target_branch",
-            "value": "master"
-          }
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-##### `by_source_branch`
-
-Requires `source_branch` field. Query with `source_branch` or `not_source_branch` in options.
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "term": {
-          "source_branch": {
-            "_name": "filters:source_branch",
-            "value": "master"
-          }
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-##### `by_search_level_and_group_membership`
-
-Requires `current_user`, `group_ids`, `traversal_id`, `search_level` fields. Query with `search_level` and
-filter on `namespace_visibility_level` based on permissions user has for each group. 
-
-{{< alert type="note" >}}
-
-This filter can be used in place of `by_search_level_and_membership` if the data being searched does not contain the `project_id` field. 
-
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
-Examples are shown for an authenticated user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-{{< /alert >}}
-
-###### global
-
-```json
-{
-  "bool": {
-    "should": [
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 20,
-                  "_name": "filters:namespace_visibility_level:public"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 10,
-                  "_name": "filters:namespace_visibility_level:internal"
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "bool": {
-          "filter": [
-            {
-              "term": {
-                "namespace_visibility_level": {
-                  "value": 0,
-                  "_name": "filters:namespace_visibility_level:private"
-                }
-              }
-            },
-            {
-              "terms": {
-                "namespace_id": [
-                  33,
-                  22
-                ]
-              }
-            }
-          ]
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-###### group
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "22-"
-            }
-          }
-        }
-      ]
-    }
-  },
-  {
-    "bool": {
-      "should": [
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 20,
-                    "_name": "filters:namespace_visibility_level:public"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 10,
-                    "_name": "filters:namespace_visibility_level:internal"
-                  }
-                }
-              }
-            ]
-          }
-        },
-        {
-          "bool": {
-            "filter": [
-              {
-                "term": {
-                  "namespace_visibility_level": {
-                    "value": 0,
-                    "_name": "filters:namespace_visibility_level:private"
-                  }
-                }
-              },
-              {
-                "terms": {
-                  "namespace_id": [
-                    22
-                  ]
-                }
-              }
-            ]
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "22-"
-            }
-          }
-        }
-      ]
-    }
-  }
-]
-```
-
-##### `by_search_level_and_membership`
-
-Requires `project_id`, `traversal_id` and project visibility (defaulting to `visibility_level` but can set with the `project_visibility_level_field` option) fields. Supports feature `*_access_level` fields. Query with `search_level`
- and optionally `project_ids`, `group_ids`, `features`, and `current_user` in options.
-
-Filtering is applied for:
-
-- search level for global, group, or project
-- membership for direct membership to groups and projects or shared membership through direct access to a group
-- any feature access levels passed through `features`
-
-{{< alert type="note" >}}
-
-Examples are shown for a logged in user. The JSON may be different for users with authorizations, admins, external, or anonymous users
-
-{{< /alert >}}
-
-###### global
-
-```json
-{
-  "bool": {
-    "_name": "filters:permissions:global",
-    "should": [
-      {
-        "bool": {
-          "must": [
-            {
-              "terms": {
-                "_name": "filters:permissions:global:visibility_level:public_and_internal",
-                "visibility_level": [
-                  20,
-                  10
-                ]
-              }
-            }
-          ],
-          "should": [
-            {
-              "terms": {
-                "_name": "filters:permissions:global:repository_access_level:enabled",
-                "repository_access_level": [
-                  20
-                ]
-              }
-            }
-          ],
-          "minimum_should_match": 1
-        }
-      },
-      {
-        "bool": {
-          "must": [
-            {
-              "bool": {
-                "should": [
-                  {
-                    "terms": {
-                      "_name": "filters:permissions:global:repository_access_level:enabled_or_private",
-                      "repository_access_level": [
-                        20,
-                        10
-                      ]
-                    }
-                  }
-                ],
-                "minimum_should_match": 1
-              }
-            }
-          ],
-          "should": [
-            {
-              "prefix": {
-                "traversal_ids": {
-                  "_name": "filters:permissions:global:ancestry_filter:descendants",
-                  "value": "123-"
-                }
-              }
-            },
-            {
-              "terms": {
-                "_name": "filters:permissions:global:project:member",
-                "project_id": [
-                  456
-                ]
-              }
-            }
-          ],
-          "minimum_should_match": 1
-        }
-      }
-    ],
-    "minimum_should_match": 1
-  }
-}
-```
-
-###### group
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:group",
-      "minimum_should_match": 1,
-      "should": [
-        {
-          "prefix": {
-            "traversal_ids": {
-              "_name": "filters:level:group:ancestry_filter:descendants",
-              "value": "123-"
-            }
-          }
-        }
-      ]
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:permissions:group",
-      "should": [
-        {
-          "bool": {
-            "must": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:group:visibility_level:public_and_internal",
-                  "visibility_level": [
-                    20,
-                    10
-                  ]
-                }
-              }
-            ],
-            "should": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:group:repository_access_level:enabled",
-                  "repository_access_level": [
-                    20
-                  ]
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        },
-        {
-          "bool": {
-            "must": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "terms": {
-                        "_name": "filters:permissions:group:repository_access_level:enabled_or_private",
-                        "repository_access_level": [
-                          20,
-                          10
-                        ]
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ],
-            "should": [
-              {
-                "prefix": {
-                  "traversal_ids": {
-                    "_name": "filters:permissions:group:ancestry_filter:descendants",
-                    "value": "123-"
-                  }
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  }
-]
-```
-
-###### project
-
-```json
-[
-  {
-    "bool": {
-      "_name": "filters:level:project",
-      "must": {
-        "terms": {
-          "project_id": [
-            456
-          ]
-        }
-      }
-    }
-  },
-  {
-    "bool": {
-      "_name": "filters:permissions:project",
-      "should": [
-        {
-          "bool": {
-            "must": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:project:visibility_level:public_and_internal",
-                  "visibility_level": [
-                    20,
-                    10
-                  ]
-                }
-              }
-            ],
-            "should": [
-              {
-                "terms": {
-                  "_name": "filters:permissions:project:repository_access_level:enabled",
-                  "repository_access_level": [
-                    20
-                  ]
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        },
-        {
-          "bool": {
-            "must": [
-              {
-                "bool": {
-                  "should": [
-                    {
-                      "terms": {
-                        "_name": "filters:permissions:project:repository_access_level:enabled_or_private",
-                        "repository_access_level": [
-                          20,
-                          10
-                        ]
-                      }
-                    }
-                  ],
-                  "minimum_should_match": 1
-                }
-              }
-            ],
-            "should": [
-              {
-                "prefix": {
-                  "traversal_ids": {
-                    "_name": "filters:permissions:project:ancestry_filter:descendants",
-                    "value": "123-"
-                  }
-                }
-              }
-            ],
-            "minimum_should_match": 1
-          }
-        }
-      ],
-      "minimum_should_match": 1
-    }
-  }
-]
-```
-
-##### `by_knn`
-
-Requires options: `vectors_supported` (set to `:elasticsearch` or `:opensearch`) and `embedding_field`. Callers may optionally provide options: `embeddings`
-
-{{< alert type="warning" >}}
-
-Elasticsearch and OpenSearch DSL for `knn` queries is different. To support both, this filter must be used with the
-`by_knn` query.
-
-{{< /alert >}}
-
-### Creating a filter
-
-Filters are essential components in building effective Elasticsearch queries. They help narrow down search results
-without affecting the relevance scoring.
-
-- All filters must be documented.
-- Filters are created as class level methods in `Search::Elastic::Filters` 
-- The method should start with `by_`.
-- The method must take `query_hash` and `options` parameters only.
-- `query_hash` is expected to contain a hash with this format.
-
-  ```json
-   { "query": 
-     { "bool": 
-       {
-         "must": [],
-         "must_not": [],
-         "should": [],  
-         "filters": [],
-         "minimum_should_match": null    
-       }
-     }
-   }
-  ```
-
-- Use `add_filter` to add the filter to the query hash. Filters should add to the `filters` to avoid calculating score. The score calculation is done by the query itself. 
-- Use `context.name(:filters)` around the filter to add a name to the filter. This helps identify which part of a query and filter have allowed a result to be returned by the search
-
-  ```ruby
-    def by_new_filter_type(query_hash:, options:)
-        filter_selected_value = options[:field_value]
-
-        context.name(:filters) do
-          add_filter(query_hash, :query, :bool, :filter) do
-            { term: { field_name: { _name: context.name(:field_name), value: filter_selected_value } } }
-          end
-        end
-    end
-  ```
-
 ### Sending queries to Elasticsearch
 
 The queries are sent to `::Gitlab::Search::Client` from `Gitlab::Elastic::SearchResults`.
@@ -1510,7 +423,7 @@ the response from Elasticsearch.
 
 #### Model requirements
 
-The model must respond to the `to_ability_name` method so that the redaction logic can check if it has
+The model must response to the `to_ability_name` method so that the redaction logic can check if it has
 `Ability.allowed?(current_user, :"read_#{object.to_ability_name}", object)?`. The method must be added if
 it does not exist.
 
@@ -1553,11 +466,8 @@ Create the following MRs and have them reviewed by a member of the Global Search
 
 ## Zero-downtime reindexing with multiple indices
 
-{{< alert type="note" >}}
-
+NOTE:
 This is not applicable yet as multiple indices functionality is not fully implemented.
-
-{{< /alert >}}
 
 Currently GitLab can only handle a single version of setting. Any setting/schema changes would require reindexing everything from scratch. Since reindexing can take a long time, this can cause search functionality downtime.
 
@@ -1593,7 +503,7 @@ the volume of updates.
 
 All of the indexing happens in Sidekiq, so much of the relevant logs for the
 Elasticsearch integration can be found in
-[`sidekiq.log`](../administration/logs/_index.md#sidekiqlog). In particular, all
+[`sidekiq.log`](../administration/logs/index.md#sidekiqlog). In particular, all
 Sidekiq workers that make requests to Elasticsearch in any way will log the
 number of requests and time taken querying/writing to Elasticsearch. This can
 be useful to understand whether or not your cluster is keeping up with
@@ -1602,12 +512,12 @@ indexing.
 Searching Elasticsearch is done via ordinary web workers handling requests. Any
 requests to load a page or make an API request, which then make requests to
 Elasticsearch, will log the number of requests and the time taken to
-[`production_json.log`](../administration/logs/_index.md#production_jsonlog). These
+[`production_json.log`](../administration/logs/index.md#production_jsonlog). These
 logs will also include the time spent on Database and Gitaly requests, which
 may help to diagnose which part of the search is performing poorly.
 
 There are additional logs specific to Elasticsearch that are sent to
-[`elasticsearch.log`](../administration/logs/_index.md#elasticsearchlog)
+[`elasticsearch.log`](../administration/logs/index.md#elasticsearchlog)
 that may contain information to help diagnose performance issues.
 
 ### Performance Bar
@@ -1626,14 +536,6 @@ is forwarded by all requests from Rails to Elasticsearch as the
 header which allows us to track any
 [tasks](https://www.elastic.co/guide/en/elasticsearch/reference/current/tasks.html)
 in the cluster back the request in GitLab.
-
-## Development tips
-
-- [Kibana](advanced_search/tips.md#kibana)
-- [Viewing index status](advanced_search/tips.md#viewing-index-status)
-- [Creating indices from scratch](advanced_search/tips.md#creating-all-indices-from-scratch-and-populating-with-local-data)
-- [Testing migrations](advanced_search/tips.md#testing-migrations)
-- [Index data](advanced_search/tips.md#index-data)
 
 ## Troubleshooting
 

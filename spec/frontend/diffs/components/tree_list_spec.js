@@ -9,9 +9,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { SET_LINKED_FILE_HASH, SET_TREE_DATA, SET_DIFF_FILES } from '~/diffs/store/mutation_types';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { sortTree } from '~/ide/stores/utils';
-import { isElementClipped } from '~/lib/utils/common_utils';
-
-jest.mock('~/lib/utils/common_utils');
 
 describe('Diffs tree list component', () => {
   let wrapper;
@@ -23,10 +20,10 @@ describe('Diffs tree list component', () => {
 
   Vue.use(Vuex);
 
-  const createComponent = ({ hideFileStats = false, ...rest } = {}) => {
+  const createComponent = ({ hideFileStats = false } = {}) => {
     wrapper = shallowMountExtended(TreeList, {
       store,
-      propsData: { hideFileStats, ...rest },
+      propsData: { hideFileStats },
       stubs: {
         // eslint will fail if we import the real component
         RecycleScroller: stubComponent(
@@ -37,8 +34,7 @@ describe('Diffs tree list component', () => {
             },
           },
           {
-            template:
-              '<div><template v-for="item in items"><slot :item="item"></slot></template></div>',
+            template: '<div><slot :item="{ tree: [] }"></slot></div>',
           },
         ),
       },
@@ -67,12 +63,10 @@ describe('Diffs tree list component', () => {
             allBlobs: getters.allBlobs,
             flatBlobsList: getters.flatBlobsList,
             linkedFile: getters.linkedFile,
-            fileTree: getters.fileTree,
           },
           mutations: { ...mutations },
           actions: {
             toggleTreeOpen: actions.toggleTreeOpen,
-            setTreeOpen: actions.setTreeOpen,
             goToFile: actions.goToFile,
             setRenderTreeList: setRenderTreeListMock,
           },
@@ -89,31 +83,6 @@ describe('Diffs tree list component', () => {
         name: 'app',
         type: 'tree',
         tree: [],
-        opened: true,
-      },
-      javascript: {
-        key: 'appjavascript',
-        path: 'app/javascript',
-        name: 'javascript',
-        type: 'tree',
-        tree: [
-          {
-            addedLines: 0,
-            changed: true,
-            deleted: false,
-            fileHash: 'appjavascriptfile',
-            key: 'file.js',
-            name: 'file.js',
-            path: 'app/javascript/file.rb',
-            removedLines: 0,
-            tempFile: true,
-            type: 'blob',
-            parentPath: 'app/javascript',
-            tree: [],
-            file_path: 'app/javascript/file.js',
-            file_hash: 'appjavascriptfile',
-          },
-        ],
         opened: true,
       },
       'index.js': {
@@ -136,7 +105,7 @@ describe('Diffs tree list component', () => {
         addedLines: 0,
         changed: true,
         deleted: false,
-        fileHash: 'apptest',
+        fileHash: 'test',
         key: 'test.rb',
         name: 'test.rb',
         path: 'app/test.rb',
@@ -172,7 +141,7 @@ describe('Diffs tree list component', () => {
         treeEntries.LICENSE,
         {
           ...treeEntries.app,
-          tree: [treeEntries.javascript, treeEntries['index.js'], treeEntries['test.rb']],
+          tree: [treeEntries['index.js'], treeEntries['test.rb']],
         },
       ],
     });
@@ -232,13 +201,7 @@ describe('Diffs tree list component', () => {
     });
 
     it('renders tree', () => {
-      expect(getScroller().props('items')).toHaveLength(6);
-    });
-
-    it('re-emits clickFile event', () => {
-      const obj = {};
-      wrapper.findComponent(DiffFileRow).vm.$emit('clickFile', obj);
-      expect(wrapper.emitted('clickFile')).toStrictEqual([[obj]]);
+      expect(getScroller().props('items')).toHaveLength(4);
     });
 
     it('hides file stats', () => {
@@ -260,23 +223,6 @@ describe('Diffs tree list component', () => {
       await nextTick();
       expect(getScroller().props('items')).toHaveLength(5);
     });
-
-    it('dispatches setTreeOpen with all paths for the current diff file', async () => {
-      jest.spyOn(store, 'dispatch').mockReturnValue(undefined);
-
-      store.state.diffs.currentDiffFileId = 'appjavascriptfile';
-
-      await nextTick();
-
-      expect(store.dispatch).toHaveBeenCalledWith('diffs/setTreeOpen', {
-        opened: true,
-        path: 'app',
-      });
-      expect(store.dispatch).toHaveBeenCalledWith('diffs/setTreeOpen', {
-        opened: true,
-        path: 'app/javascript',
-      });
-    });
   });
 
   describe('with viewedDiffFileIds', () => {
@@ -292,46 +238,6 @@ describe('Diffs tree list component', () => {
 
       await nextTick();
       expect(getFileRow().props('viewedFiles')).toBe(viewedDiffFileIds);
-    });
-  });
-
-  describe('diff tree set current file auto scoll', () => {
-    const filePaths = [];
-
-    for (let i = 1; i <= 10; i += 1) {
-      const fileName = `${i.toString().padStart(2, '0')}.txt`;
-      filePaths.push([fileName, 'folder/']);
-    }
-
-    const createFile = (name, path = '') => ({
-      file_hash: name,
-      path: `${path}${name}`,
-      new_path: `${path}${name}`,
-      file_path: `${path}${name}`,
-    });
-
-    const setupFiles = (diffFiles) => {
-      const { treeEntries, tree } = generateTreeList(diffFiles);
-      store.commit(`diffs/${SET_TREE_DATA}`, {
-        treeEntries,
-        tree: sortTree(tree),
-      });
-    };
-
-    beforeEach(() => {
-      createComponent();
-      setupFiles(filePaths.map(([name, path]) => createFile(name, path)));
-    });
-
-    it('auto scroll', async () => {
-      wrapper.element.insertAdjacentHTML('afterbegin', `<div data-file-row="05.txt"><div>`);
-      isElementClipped.mockReturnValueOnce(true);
-      wrapper.vm.$refs.scroller.scrollToItem = jest.fn();
-      store.state.diffs.currentDiffFileId = '05.txt';
-      await nextTick();
-
-      expect(wrapper.vm.currentDiffFileId).toBe('05.txt');
-      expect(wrapper.vm.$refs.scroller.scrollToItem).toHaveBeenCalledWith(5);
     });
   });
 
@@ -423,38 +329,5 @@ describe('Diffs tree list component', () => {
         expect(wrapper.findByTestId(selectedToggle).props('selected')).toBe(true);
       },
     );
-  });
-
-  describe('loading state', () => {
-    const getLoadedFiles = (offset = 1) =>
-      store.state.diffs.tree.slice(offset).reduce((acc, el) => {
-        acc[el.fileHash] = true;
-        return acc;
-      }, {});
-
-    beforeEach(() => {
-      setupFilesInState();
-    });
-
-    it('sets loading state for loading files', () => {
-      const loadedFiles = getLoadedFiles();
-      createComponent({ loadedFiles });
-      const [firstItem, secondItem] = getScroller().props('items');
-      expect(firstItem.loading).toBe(true);
-      expect(secondItem.loading).toBe(false);
-    });
-
-    it('is not focusable', () => {
-      const loadedFiles = getLoadedFiles();
-      createComponent({ loadedFiles });
-      expect(wrapper.findAllComponents(DiffFileRow).at(0).attributes('tabindex')).toBe('-1');
-    });
-
-    it('ignores clicks on loading files', () => {
-      const loadedFiles = getLoadedFiles();
-      createComponent({ loadedFiles });
-      wrapper.findAllComponents(DiffFileRow).at(0).vm.$emit('clickFile', {});
-      expect(wrapper.emitted('clickFile')).toBe(undefined);
-    });
   });
 });

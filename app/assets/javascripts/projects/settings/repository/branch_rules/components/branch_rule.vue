@@ -1,18 +1,13 @@
 <script>
 import { GlBadge, GlButton } from '@gitlab/ui';
-import { createAlert } from '~/alert';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { s__, sprintf, n__ } from '~/locale';
-import { accessLevelsConfig } from '~/projects/settings/branch_rules/components/view/constants';
-import squashOptionQuery from '~/projects/settings/branch_rules/queries/squash_option.query.graphql';
 import { getAccessLevels } from '../../../utils';
 
 export default {
   name: 'BranchRule',
-  accessLevelsConfig,
   i18n: {
     defaultLabel: s__('BranchRules|default'),
+    protectedLabel: s__('BranchRules|protected'),
     detailsButtonLabel: s__('BranchRules|View details'),
     allowForcePush: s__('BranchRules|Allowed to force push'),
     codeOwnerApprovalRequired: s__('BranchRules|Requires CODEOWNERS approval'),
@@ -21,33 +16,10 @@ export default {
     matchingBranches: s__('BranchRules|%{total} matching %{subject}'),
     pushAccessLevels: s__('BranchRules|Allowed to push and merge'),
     mergeAccessLevels: s__('BranchRules|Allowed to merge'),
-    squashSetting: s__('BranchRules|Squash commits: %{setting}'),
   },
   components: {
     GlBadge,
     GlButton,
-    ProtectedBadge,
-  },
-  mixins: [glFeatureFlagsMixin()],
-  apollo: {
-    squashOption: {
-      query: squashOptionQuery,
-      variables() {
-        return {
-          projectPath: this.projectPath,
-        };
-      },
-      update({ project }) {
-        const squashOptions = project?.branchRules?.nodes || [];
-        return squashOptions.find((option) => option.name === this.name)?.squashOption;
-      },
-      skip() {
-        return !this.glFeatures.branchRuleSquashSettings;
-      },
-      error(error) {
-        createAlert({ message: error });
-      },
-    },
   },
   inject: {
     branchRulesPath: {
@@ -59,10 +31,6 @@ export default {
   },
   props: {
     name: {
-      type: String,
-      required: true,
-    },
-    projectPath: {
       type: String,
       required: true,
     },
@@ -91,11 +59,6 @@ export default {
       required: false,
       default: 0,
     },
-  },
-  data() {
-    return {
-      squashOption: null,
-    };
   },
   computed: {
     isWildcard() {
@@ -126,11 +89,6 @@ export default {
       return sprintf(this.$options.i18n.matchingBranches, {
         total: this.matchingBranchesCount,
         subject: n__('branch', 'branches', this.matchingBranchesCount),
-      });
-    },
-    squashSettingText() {
-      return sprintf(this.$options.i18n.squashSetting, {
-        setting: this.squashOption?.option,
       });
     },
     mergeAccessLevels() {
@@ -170,9 +128,6 @@ export default {
       if (this.pushAccessLevels.total > 0) {
         approvalDetails.push(this.pushAccessLevelsText);
       }
-      if (this.glFeatures.branchRuleSquashSettings && this.squashOption) {
-        approvalDetails.push(this.squashSettingText);
-      }
       return approvalDetails;
     },
   },
@@ -181,10 +136,7 @@ export default {
     getAccessLevelsText(beginString = '', accessLevels) {
       const textParts = [];
       if (accessLevels.roles.length) {
-        const roles = accessLevels.roles.map(
-          (roleInteger) => accessLevelsConfig[roleInteger].accessLevelLabel,
-        );
-        textParts.push(roles.join(', '));
+        textParts.push(n__('1 role', '%d roles', accessLevels.roles.length));
       }
       if (accessLevels.groups.length) {
         textParts.push(n__('1 group', '%d groups', accessLevels.groups.length));
@@ -212,9 +164,11 @@ export default {
           $options.i18n.defaultLabel
         }}</gl-badge>
 
-        <protected-badge v-if="isProtected" />
+        <gl-badge v-if="isProtected" variant="neutral" class="gl-ml-2">{{
+          $options.i18n.protectedLabel
+        }}</gl-badge>
 
-        <ul v-if="hasApprovalDetails" class="gl-mb-0 gl-mt-2 gl-pl-6 gl-text-subtle">
+        <ul v-if="hasApprovalDetails" class="gl-mb-0 gl-mt-2 gl-pl-6 gl-text-gray-500">
           <li v-for="(detail, index) in approvalDetails" :key="index">{{ detail }}</li>
         </ul>
       </div>

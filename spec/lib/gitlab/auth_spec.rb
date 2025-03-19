@@ -3,19 +3,16 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_category: :system_access do
-  include StubRequests
-
   let_it_be(:project) { create(:project) }
 
   let(:auth_failure) { { actor: nil, project: nil, type: nil, authentication_abilities: nil } }
   let(:gl_auth) { described_class }
 
-  let(:request) { instance_double(ActionDispatch::Request, ip: 'ip', path: path) }
-  let(:path) { '/some_path/example' }
+  let(:request) { instance_double(ActionDispatch::Request, ip: 'ip') }
 
   describe 'constants' do
     it 'API_SCOPES contains all scopes for API access' do
-      expect(subject::API_SCOPES).to match_array %i[api read_user read_api create_runner manage_runner k8s_proxy self_rotate]
+      expect(subject::API_SCOPES).to match_array %i[api read_user read_api create_runner manage_runner k8s_proxy]
     end
 
     it 'ADMIN_SCOPES contains all scopes for ADMIN access' do
@@ -37,10 +34,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     it 'DEFAULT_SCOPES contains all default scopes' do
       expect(subject::DEFAULT_SCOPES).to match_array [:api]
     end
-
-    it 'VIRTUAL_REGISTRY_SCOPES contains all scopes for Virtual Registry access' do
-      expect(subject::VIRTUAL_REGISTRY_SCOPES).to match_array %i[read_virtual_registry write_virtual_registry]
-    end
   end
 
   describe 'available_scopes' do
@@ -52,7 +45,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       expect(subject.all_available_scopes).to match_array %i[
         api read_user read_api read_repository read_service_ping write_repository read_registry write_registry
         sudo admin_mode read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-        self_rotate
       ]
     end
 
@@ -61,7 +53,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
       expect(subject.available_scopes_for(user)).to match_array %i[
         api read_user read_api read_repository write_repository read_registry write_registry
-        create_runner manage_runner k8s_proxy ai_features self_rotate
+        create_runner manage_runner k8s_proxy ai_features
       ]
     end
 
@@ -70,7 +62,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
       expect(subject.available_scopes_for(user)).to match_array %i[
         api read_user read_api read_repository read_service_ping write_repository read_registry write_registry
-        sudo admin_mode create_runner manage_runner k8s_proxy ai_features self_rotate
+        sudo admin_mode create_runner manage_runner k8s_proxy ai_features
       ]
     end
 
@@ -78,7 +70,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       expect(subject.available_scopes_for(project)).to match_array %i[
         api read_api read_repository write_repository read_registry write_registry
         read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-        self_rotate
       ]
     end
 
@@ -88,7 +79,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       expect(subject.available_scopes_for(group)).to match_array %i[
         api read_api read_repository write_repository read_registry write_registry
         read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-        self_rotate
       ]
     end
 
@@ -113,9 +103,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         read_repository
         read_service_ping
         read_user
-        self_rotate
         sudo
-        user:*
         write_observability
         write_registry
         write_repository
@@ -135,7 +123,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(group)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry create_runner manage_runner
-            k8s_proxy ai_features self_rotate
+            k8s_proxy ai_features
           ]
         end
 
@@ -147,7 +135,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(project)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry create_runner manage_runner
-            k8s_proxy ai_features self_rotate
+            k8s_proxy ai_features
           ]
         end
       end
@@ -168,7 +156,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject.available_scopes_for(group)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
             read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-            self_rotate
           ]
         end
 
@@ -177,7 +164,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(user)).to match_array %i[
             api read_user read_api read_repository write_repository read_registry write_registry read_service_ping
-            sudo admin_mode create_runner manage_runner k8s_proxy ai_features self_rotate
+            sudo admin_mode create_runner manage_runner k8s_proxy ai_features
           ]
         end
 
@@ -185,7 +172,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject.available_scopes_for(project)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
             read_observability write_observability create_runner manage_runner k8s_proxy ai_features
-            self_rotate
           ]
         end
 
@@ -198,7 +184,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
           expect(subject.available_scopes_for(other_group)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
             create_runner manage_runner k8s_proxy ai_features
-            self_rotate
           ]
         end
 
@@ -211,7 +196,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
           expect(subject.available_scopes_for(other_project)).to match_array %i[
             api read_api read_repository write_repository read_registry write_registry
-            create_runner manage_runner k8s_proxy ai_features self_rotate
+            create_runner manage_runner k8s_proxy ai_features
           ]
         end
       end
@@ -235,28 +220,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         it 'contains all registry related scopes' do
           expect(subject.registry_scopes).to eq %i[read_registry write_registry]
-        end
-      end
-    end
-
-    context 'virtual_registry_scopes' do
-      context 'when dependency proxy and virtual registry are both disabled' do
-        before do
-          stub_config(dependency_proxy: { enabled: false })
-        end
-
-        it 'is empty' do
-          expect(subject.virtual_registry_scopes).to eq []
-        end
-      end
-
-      context 'when dependency proxy is enabled' do
-        before do
-          stub_config(dependency_proxy: { enabled: true })
-        end
-
-        it 'contains all virtual registry related scopes' do
-          expect(subject.virtual_registry_scopes).to eq %i[read_virtual_registry write_virtual_registry]
         end
       end
     end
@@ -331,10 +294,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         end
 
         context 'when failure goes over threshold' do
-          let(:token_prefix) { Gitlab::ApplicationSettingFetcher.current_application_settings.personal_access_token_prefix }
-          let(:token_string) { "#{token_prefix}PAT1234" }
-          let(:relative_url) { "/some/project.git/info/refs?private_token=#{token_string}" }
-          let(:request) { request_for_url(relative_url) }
+          let(:request) { instance_double(ActionDispatch::Request, fullpath: '/some/project.git/info/refs', request_method: 'GET', ip: 'ip') }
 
           before do
             expect_next_instance_of(Gitlab::Auth::IpRateLimiter) do |rate_limiter|
@@ -342,14 +302,13 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
             end
           end
 
-          it 'logs a message with a filtered path' do
+          it 'logs a message' do
             expect(Gitlab::AuthLogger).to receive(:error).with(
-              message: "Rack_Attack: Git auth failures has exceeded the threshold. " \
-                "IP has been temporarily banned from Git auth.",
+              message: include('IP has been temporarily banned from Git auth'),
               env: :blocklist,
               remote_ip: request.ip,
               request_method: request.request_method,
-              path: request.filtered_path,
+              path: request.fullpath,
               login: user.username
             )
 
@@ -449,19 +408,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
     end
 
     context 'while using LFS authenticate' do
-      let(:path) { '/namespace/project.git/info/lfs/objects/batch' }
-
-      context 'while using LFS token on non-LFS path' do
-        let(:path) { '/namespace/project.git/other/path' }
-
-        it 'does not authenticate with LFS token on non-LFS path' do
-          user = create(:user)
-          token = Gitlab::LfsToken.new(user, project).token
-
-          expect(gl_auth.find_for_git_client(user.username, token, project: nil, request: request)).to have_attributes(auth_failure)
-        end
-      end
-
       it 'recognizes user lfs tokens' do
         user = create(:user)
         token = Gitlab::LfsToken.new(user, project).token
@@ -526,28 +472,15 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
     end
 
-    describe 'using OAuth tokens as passwords' do
-      let_it_be(:organization) { create(:organization) }
-
-      let(:user) { create(:user, organizations: [organization]) }
+    context 'while using OAuth tokens as passwords' do
+      let(:user) { create(:user) }
       let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
-      let(:scopes) { 'api' }
-
-      let(:token) do
-        Doorkeeper::AccessToken.create!(
-          application_id: application.id,
-          resource_owner_id: user.id,
-          scopes: scopes,
-          organization_id: organization.id).plaintext_token
-      end
-
-      def authenticate(username:, password:)
-        gl_auth.find_for_git_client(username, password, project: nil, request: request)
-      end
 
       shared_examples 'an oauth failure' do
         it 'fails' do
-          expect(authenticate(username: "oauth2", password: token))
+          access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api')
+
+          expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
             .to have_attributes(auth_failure)
         end
       end
@@ -573,28 +506,27 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         with_them do
           it 'authenticates with correct abilities' do
-            expect(authenticate(username: 'oauth2', password: token))
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes)
+
+            expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
           end
 
           it 'authenticates with correct abilities without special username' do
-            expect(authenticate(username: user.username, password: token))
-              .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
-          end
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes)
 
-          it 'tracks any composite identity' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_oauth_token).and_call_original
-
-            expect(authenticate(username: "oauth2", password: token))
+            expect(gl_auth.find_for_git_client(user.username, access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
           end
         end
       end
 
       it 'does not try password auth before oauth' do
+        access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api')
+
         expect(gl_auth).not_to receive(:find_with_user_password)
 
-        authenticate(username: "oauth2", password: token)
+        gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request)
       end
 
       context 'blocked user' do
@@ -1106,9 +1038,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
   end
 
   describe '#build_access_token_check' do
-    subject(:result) do
-      gl_auth.find_for_git_client('gitlab-ci-token', build.token, project: build.project, request: request)
-    end
+    subject { gl_auth.find_for_git_client('gitlab-ci-token', build.token, project: build.project, request: request) }
 
     let_it_be(:user) { create(:user) }
 
@@ -1116,35 +1046,15 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       let!(:build) { create(:ci_build, :running, user: user) }
 
       it 'executes query using primary database' do
-        expect(::Ci::JobToken::Jwt).to receive(:decode).with(build.token).and_wrap_original do |m, *args|
-          expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-            .to be(true)
+        expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
+          expect(::Gitlab::Database::LoadBalancing::Session.current.use_primary?).to eq(true)
           m.call(*args)
         end
 
-        expect(result).to be_a(Gitlab::Auth::Result)
-        expect(result.actor).to eq(user)
-        expect(result.project).to eq(build.project)
-        expect(result.type).to eq(:build)
-      end
-
-      context 'with a database token' do
-        before do
-          stub_feature_flags(ci_job_token_jwt: false)
-        end
-
-        it 'executes query using primary database' do
-          expect(Ci::Build).to receive(:find_by_token).with(build.token).and_wrap_original do |m, *args|
-            expect(::Gitlab::Database::LoadBalancing::SessionMap.current(Ci::Build.load_balancer).use_primary?)
-              .to be(true)
-            m.call(*args)
-          end
-
-          expect(result).to be_a(Gitlab::Auth::Result)
-          expect(result.actor).to eq(user)
-          expect(result.project).to eq(build.project)
-          expect(result.type).to eq(:build)
-        end
+        expect(subject).to be_a(Gitlab::Auth::Result)
+        expect(subject.actor).to eq(user)
+        expect(subject.project).to eq(build.project)
+        expect(subject.type).to eq(:build)
       end
     end
   end
@@ -1311,8 +1221,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
     it { is_expected.to include(*described_class::API_SCOPES - [:read_user]) }
     it { is_expected.to include(*described_class::REPOSITORY_SCOPES) }
-
-    it { is_expected.to include(*described_class.registry_scopes) } unless described_class.registry_scopes.empty?
+    it { is_expected.to include(*described_class.registry_scopes) }
     it { is_expected.to include(*described_class::OBSERVABILITY_SCOPES) }
   end
 

@@ -10,7 +10,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   let_it_be(:user) { create(:user) }
-  let_it_be_with_refind(:project) { create(:project, :repository) }
+  let_it_be(:project) { create(:project, :repository) }
 
   let(:repository) { project.repository }
   let(:broken_repository) { create(:project, :broken_storage).repository }
@@ -1274,14 +1274,14 @@ RSpec.describe Repository, feature_category: :source_code_management do
     it 'properly handles when query is not present' do
       results = repository.search_files_by_content('', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles query when repo is empty' do
       repository = create(:project, :empty_repo).repository
       results = repository.search_files_by_content('test', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     describe 'when storage is broken', :broken_storage do
@@ -1316,13 +1316,13 @@ RSpec.describe Repository, feature_category: :source_code_management do
     it 'properly handles when query is only slashes' do
       results = repository.search_files_by_name('//', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles when query is not present' do
       results = repository.search_files_by_name('', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles query when repo is empty' do
@@ -1330,7 +1330,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       results = repository.search_files_by_name('test', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     describe 'when storage is broken', :broken_storage do
@@ -1799,7 +1799,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     it "calls Gitaly's OperationService" do
       expect_any_instance_of(Gitlab::GitalyClient::OperationService)
-        .to receive(:user_create_branch).with(branch_name, user, target, skip_ci: false)
+        .to receive(:user_create_branch).with(branch_name, user, target)
         .and_return(nil)
 
       subject
@@ -1830,41 +1830,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         expect(repository).not_to receive(:expire_branches_cache)
 
         repository.add_branch(user, branch_name, target, expire_cache: false)
-      end
-    end
-
-    context 'skip_ci' do
-      context 'when skip_ci: true' do
-        it 'passes skip-ci: true gitaly context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target, skip_ci: true)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, gitaly_context: { 'skip-ci' => true }, timeout: anything)
-        end
-      end
-
-      context 'when skip_ci: false' do
-        it 'does not pass gitaly_context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target, skip_ci: false)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, timeout: anything)
-        end
-      end
-
-      context 'when skip_ci not provided' do
-        it 'does not pass gitaly_context' do
-          allow(::Gitlab::GitalyClient).to receive(:call).and_call_original
-
-          repository.add_branch(user, branch_name, target)
-
-          expect(::Gitlab::GitalyClient).to have_received(:call)
-            .with(anything, anything, :user_create_branch, anything, timeout: anything)
-        end
       end
     end
   end
@@ -2062,7 +2027,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
 
       it 'returns empty array' do
-        expect(repository.blobs_at([%w[master foobar]])).to be_empty
+        expect(repository.blobs_at([%w[master foobar]])).to match_array([])
       end
     end
   end
@@ -2749,6 +2714,34 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository).to receive(:repository_event).with(:create_repository)
 
       repository.after_create
+    end
+
+    context 'when repository is attached to a personal snippet' do
+      let(:repository) { create(:personal_snippet).repository }
+
+      it 'does not raise an error for onboarding considerations' do
+        expect { repository.after_create }.not_to raise_error
+      end
+    end
+
+    context 'when namespace is onboarded', :sidekiq_inline do
+      before do
+        ::Onboarding::Progress.onboard(project.namespace)
+      end
+
+      it 'records the onboarding progress' do
+        repository.after_create
+
+        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(true)
+      end
+    end
+
+    context 'when namespace is not onboarded', :sidekiq_inline do
+      it 'does not record the onboarding progress' do
+        repository.after_create
+
+        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(false)
+      end
     end
   end
 
@@ -3515,13 +3508,12 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     let(:order_by) { nil }
     let(:sort) { nil }
-    let(:ref) { nil }
 
     before do
-      allow(repository).to receive(:commits).with(ref, limit: 2000, offset: 0, skip_merges: true).and_return(stubbed_commits)
+      allow(repository).to receive(:commits).with(nil, limit: 2000, offset: 0, skip_merges: true).and_return(stubbed_commits)
     end
 
-    subject { repository.contributors(ref: ref, order_by: order_by, sort: sort) }
+    subject { repository.contributors(order_by: order_by, sort: sort) }
 
     def expect_contributors(*contributors)
       expect(subject.map(&:email)).to eq(contributors.map(&:email))
@@ -3605,24 +3597,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       it 'returns the contributors unsorted' do
         expect_contributors(author_a, author_b, author_c)
-      end
-    end
-
-    context 'when passing a ref param' do
-      let(:ref) { 'ref' }
-      let(:author_d) { build(:author, email: 'johndoe@gitlab.com', name: 'John Doe') }
-      let(:stubbed_commits) do
-        [build(:commit, author: author_a),
-         build(:commit, author: author_a),
-         build(:commit, author: author_b),
-         build(:commit, author: author_c),
-         build(:commit, author: author_c),
-         build(:commit, author: author_c),
-         build(:commit, author: author_d)]
-      end
-
-      it 'returns the contributors for ref' do
-        expect_contributors(author_a, author_b, author_c, author_d)
       end
     end
   end
@@ -3907,37 +3881,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#diffs_by_changed_paths' do
-    let(:diff_refs) do
-      Gitlab::Diff::DiffRefs.new(
-        base_sha: "913c66a37b4a45b9769037c55c2d238bd0942d2e",
-        head_sha: "874797c3a73b60d2187ed6e2fcabd289ff75171e"
-      )
-    end
-
-    it 'delegates diffs retrieval to BlobPairsService and verifies the returned diff files' do
-      expected_diff_files = [
-        instance_double(Gitlab::Diff::File, new_path: 'a.md'),
-        instance_double(Gitlab::Diff::File, new_path: 'b.md')
-      ]
-
-      allow_next_instance_of(Gitlab::Git::BlobPairsDiffs) do |svc|
-        allow(svc)
-          .to receive(:diffs_by_changed_paths)
-          .with(diff_refs, 0, 10)
-          .and_yield(expected_diff_files)
-      end
-
-      retrieved_diff_files = []
-
-      repository.diffs_by_changed_paths(diff_refs, 0, 10) do |diff_files|
-        retrieved_diff_files.concat(diff_files)
-      end
-
-      expect(retrieved_diff_files).to eq(expected_diff_files)
-    end
-  end
-
   describe '#change_head' do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -4089,7 +4032,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
     let(:project) { create(:project, :repository) }
 
     it 'returns patch_id of given revisions' do
-      expect(repository.get_patch_id('HEAD~', 'HEAD')).to eq('67cc1b19744f71ee68e5aa6aa0dbadf03a6ba912')
+      expect(repository.get_patch_id('HEAD~', 'HEAD')).to eq('45435e5d7b339dd76d939508c7687701d0c17fff')
     end
 
     context 'when one of the param is invalid' do
@@ -4138,30 +4081,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
           )
 
         repository.get_patch_id('HEAD~', 'HEAD')
-      end
-    end
-
-    context 'when a Gitlab::Git::CommandTimedOut is raised' do
-      before do
-        expect(repository.raw_repository)
-          .to receive(:get_patch_id).and_raise(Gitlab::Git::CommandTimedOut)
-      end
-
-      it 'returns nil' do
-        expect(repository.get_patch_id('HEAD', 'f' * 40)).to be_nil
-      end
-
-      it 'reports the exception' do
-        expect(Gitlab::ErrorTracking)
-          .to receive(:track_exception)
-          .with(
-            instance_of(Gitlab::Git::CommandTimedOut),
-            project_id: repository.project.id,
-            old_revision: 'HEAD',
-            new_revision: 'HEAD'
-          )
-
-        repository.get_patch_id('HEAD', 'HEAD')
       end
     end
 
@@ -4461,70 +4380,35 @@ RSpec.describe Repository, feature_category: :source_code_management do
       subject
     end
 
+    context 'when validate_target_sha_in_user_commit_files feature flag is disabled' do
+      let_it_be(:project) { create(:project, :repository) }
+      let(:target_sha) { nil }
+
+      before do
+        stub_feature_flags(validate_target_sha_in_user_commit_files: false)
+      end
+
+      it 'does not find or pass the branches target_sha' do
+        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+          expect(client).to receive(:user_commit_files).with(*expected_params)
+        end
+        expect(repository).not_to receive(:commit)
+
+        subject
+      end
+    end
+
     context 'with an empty branch' do
       let_it_be(:project) { create(:project, :empty_repo) }
+      let(:target_sha) { nil }
 
-      context 'when feature flag is enabled' do
-        before do
-          stub_feature_flags(commit_files_target_sha: true)
+      it 'calls UserCommitFiles RPC' do
+        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+          expect(client).to receive(:user_commit_files).with(*expected_params)
         end
 
-        let(:target_sha) { repository.blank_ref }
-
-        it 'calls UserCommitFiles RPC' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          subject
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        let(:project) { create(:project, :empty_repo) }
-        let(:target_sha) { nil }
-
-        before do
-          stub_feature_flags(commit_files_target_sha: false)
-        end
-
-        it 'calls UserCommitFiles RPC with nil target_sha' do
-          expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-            expect(client).to receive(:user_commit_files).with(*expected_params)
-          end
-
-          subject
-        end
+        subject
       end
     end
-  end
-
-  describe '#ignore_revs_file_blob' do
-    subject { repository.ignore_revs_file_blob }
-
-    context 'when there is a ignore revs file on the default branch' do
-      let(:file_content) { project.commit.id }
-      let(:project_files) do
-        { Gitlab::Blame::IGNORE_REVS_FILE_NAME => file_content }
-      end
-
-      around do |example|
-        create_and_delete_files(project, project_files) do
-          example.run
-        end
-      end
-
-      it { is_expected.to be_a_kind_of(Blob) }
-
-      context 'when the blame_ignore_revs is not enabled' do
-        before do
-          stub_feature_flags(blame_ignore_revs: false)
-        end
-
-        it { is_expected.to be_nil }
-      end
-    end
-
-    it { is_expected.to be_nil }
   end
 end

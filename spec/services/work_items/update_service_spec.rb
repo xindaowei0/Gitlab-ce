@@ -13,13 +13,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
   let(:opts) { {} }
   let(:current_user) { developer }
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   describe '#execute' do
     let(:service) do
       described_class.new(
@@ -73,10 +66,30 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           lock_version
           updated_at
           updated_by_id
-        ],
-        widgets: %w[
-          description_widget
         ]
+
+      context 'when work item type is not the default Issue' do
+        before do
+          task_type = WorkItems::Type.default_by_type(:task)
+          work_item.update_columns(work_item_type_id: task_type.id)
+        end
+
+        it 'does not apply the quick action' do
+          expect do
+            update_work_item
+          end.to change(work_item, :description).to('/shrug')
+        end
+      end
+
+      context 'when work item type is the default Issue' do
+        let(:issue) { create(:work_item, description: '') }
+
+        it 'applies the quick action' do
+          expect do
+            update_work_item
+          end.to change(work_item, :description).to('¯\＿(ツ)＿/¯')
+        end
+      end
 
       it_behaves_like 'issuable record that supports quick actions' do
         let(:opts) { params }
@@ -108,12 +121,30 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         let(:updated_issuable) { update_work_item[:work_item] }
       end
 
-      context 'when work item labels, assignees & milestone widgets are disabled' do
+      context 'when work item type is not default issue' do
+        # when quick actions are passed in `description` param those are not interpreted and just saved into description
+        # as plain text
+        #
+        # it_behaves_like 'issuable record that does not supports quick actions' do
+        #   let(:opts) { params }
+        #   let(:current_user) { user }
+        #   let(:work_item) { create(:work_item, :task, project: project, description: "some random description") }
+        #   let(:issuable) { update_work_item[:work_item] }
+        # end
+
+        it_behaves_like 'issuable record that supports quick actions', with_widgets: true do
+          let(:opts) { params }
+          let(:current_user) { user }
+          let(:work_item) { create(:work_item, :task, project: project, description: "some random description") }
+          let(:issuable) { update_work_item[:work_item] }
+        end
+      end
+
+      context 'when work item labels widget is disabled' do
         before do
           widget_definitions = WorkItems::Type.default_by_type(:issue).widget_definitions
           widget_definitions.find_by_widget_type(:labels).update!(disabled: true)
           widget_definitions.find_by_widget_type(:assignees).update!(disabled: true)
-          widget_definitions.find_by_widget_type(:milestone).update!(disabled: true)
         end
 
         it_behaves_like 'issuable record that does not supports quick actions' do
@@ -176,9 +207,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           lock_version
           updated_at
           updated_by_id
-        ],
-        widgets: %w[
-          description_widget
         ]
 
       it 'does not trigger issuable_title_updated graphql subscription' do
@@ -227,9 +255,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           lock_version
           updated_at
           updated_by_id
-        ],
-        widgets: %w[
-          description_widget
         ]
 
       it 'triggers GraphQL description updated subscription' do
@@ -306,14 +331,14 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
       let(:supported_widgets) do
         [
-          { klass: Issuable::Callbacks::Description, callback: :after_initialize },
-          { klass: WorkItems::Callbacks::Hierarchy, callback: :after_update }
+          { klass: WorkItems::Callbacks::Description, callback: :after_initialize },
+          { klass: WorkItems::Widgets::HierarchyService::UpdateService, callback: :before_update_in_transaction, params: { parent: parent } }
         ]
       end
     end
 
     context 'when updating widgets' do
-      let(:widget_service_class) { Issuable::Callbacks::Description }
+      let(:widget_service_class) { WorkItems::Callbacks::Description }
       let(:widget_params) { { description_widget: { description: 'changed' } } }
 
       context 'when widget service is not present' do
@@ -393,6 +418,16 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           it 'returns validation errors' do
             expect(update_work_item[:message]).to contain_exactly("Title can't be blank")
           end
+
+          it 'does not execute after-update widgets', :aggregate_failures do
+            expect(service).to receive(:update).and_call_original
+            expect(service).not_to receive(:execute_widgets).with(callback: :update, widget_params: widget_params)
+
+            expect do
+              update_work_item
+              work_item.reload
+            end.not_to change(work_item, :description)
+          end
         end
       end
 
@@ -470,19 +505,17 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
         let(:widget_params) { { hierarchy_widget: { children: [child_work_item] } } }
 
-        context 'when quarantined shared example', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/485044' do
-          include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
-            attributes: %w[
-              title
-              title_html
-              lock_version
-              updated_at
-              updated_by_id
-            ],
-            widgets: %w[
-              hierarchy_widget
-            ]
-        end
+        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+          attributes: %w[
+            title
+            title_html
+            lock_version
+            updated_at
+            updated_by_id
+          ],
+          widgets: %w[
+            hierarchy_widget
+          ]
 
         it 'updates the children of the work item' do
           expect do
@@ -524,6 +557,14 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
           it 'returns validation errors' do
             expect(update_work_item[:message]).to contain_exactly("Title can't be blank")
+          end
+
+          it 'does not execute after-update widgets', :aggregate_failures do
+            expect(service).to receive(:update).and_call_original
+            expect(service).not_to receive(:execute_widgets).with(callback: :before_update_in_transaction, widget_params: widget_params)
+            expect(work_item.work_item_children).not_to include(child_work_item)
+
+            update_work_item
           end
         end
       end
@@ -637,18 +678,14 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           end.to change(work_item, :assignees).from([developer]).to([assignee]).and change(work_item, :updated_at)
         end
 
-        context 'when quarantined shared example', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/485027' do
-          it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
-            attributes:
-            %w[
-              updated_at
-              updated_by_id
-            ],
-            widgets:
-            %w[
-              assignees_widget
-            ]
-        end
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
+          attributes: %w[
+            updated_at
+            updated_by_id
+          ],
+          widgets: %w[
+            assignees_widget
+          ]
 
         context 'when work item validation fails' do
           let(:opts) { { title: '' } }

@@ -22,7 +22,7 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
   shared_examples 'time limits pipeline cancellation' do
     context 'with old pipelines' do
-      let(:old_pipeline) { create(:ci_pipeline, project: project, created_at: 8.days.ago) }
+      let(:old_pipeline) { create(:ci_pipeline, project: project, created_at: 5.days.ago) }
 
       before do
         create(:ci_build, :interruptible, :pending, pipeline: old_pipeline)
@@ -249,22 +249,6 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
             end
           end
         end
-
-        it 'cancels the parent first' do
-          create(:ci_build, :interruptible, :running, pipeline: child_pipeline)
-
-          expect(Ci::CancelPipelineService)
-            .to receive(:new).with(a_hash_including({ pipeline: prev_pipeline }))
-            .and_call_original
-            .ordered
-
-          expect(Ci::CancelPipelineService)
-            .to receive(:new).with(a_hash_including({ pipeline: child_pipeline }))
-            .and_call_original
-            .ordered
-
-          execute
-        end
       end
 
       context 'when the pipeline is a child pipeline' do
@@ -407,6 +391,19 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
             )
             expect(job_statuses(pipeline)).to contain_exactly('pending')
           end
+        end
+      end
+
+      context 'when auto_cancel_on_new_commit is an invalid value' do
+        before do
+          allow(prev_pipeline).to receive(:auto_cancel_on_new_commit).and_return('invalid')
+          relation = Ci::Pipeline.id_in(prev_pipeline.id)
+          allow(relation).to receive(:each).and_yield(prev_pipeline)
+          allow(Ci::Pipeline).to receive(:id_in).and_return(relation)
+        end
+
+        it 'raises an error' do
+          expect { execute }.to raise_error(ArgumentError, 'Unknown auto_cancel_on_new_commit value: invalid')
         end
       end
 

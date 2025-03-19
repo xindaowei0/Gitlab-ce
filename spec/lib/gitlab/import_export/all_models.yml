@@ -5,7 +5,6 @@ issues:
 - own_award_emoji
 - author
 - assignees
-- assignees_by_name_and_id
 - updated_by
 - milestone
 - iteration
@@ -29,7 +28,6 @@ issues:
 - own_resource_label_events
 - own_description_versions
 - own_events
-- own_subscriptions
 - sync_object
 - last_edited_by
 - todos
@@ -83,24 +81,22 @@ issues:
 - observability_metrics
 - observability_logs
 - observability_traces
-- dates_source
 work_item_type:
 - issues
 - namespace
+- work_items
 - widget_definitions
 - enabled_widget_definitions
 - child_restrictions
 - parent_restrictions
 - allowed_child_types_by_name
 - allowed_parent_types_by_name
-- user_preferences
 events:
 - author
 - project
 - group
 - target
 - push_event_payload
-- personal_namespace
 notes:
 - award_emoji
 - project
@@ -231,7 +227,6 @@ merge_requests:
 - merge_request_context_commits
 - merge_request_context_commit_diff_files
 - merge_request_stage_events
-- merge_schedule
 - events
 - merge_requests_closing_issues
 - cached_closes_issues
@@ -255,9 +250,6 @@ merge_requests:
 - approver_users
 - approver_groups
 - approved_by_users
-- v2_approval_rules
-- v2_approval_rules_projects
-- v2_approval_rules_merge_requests
 - draft_notes
 - merge_train_car
 - blocks_as_blocker
@@ -279,13 +271,9 @@ merge_requests:
 - scan_result_policy_violations
 - applicable_post_merge_approval_rules
 - requested_changes
-- change_requesters
 - scan_result_policy_reads_through_violations
-- security_policies_through_violations
 - scan_result_policy_reads_through_approval_rules
 - running_scan_result_policy_violations
-- failed_scan_result_policy_violations
-- approval_metrics
 external_pull_requests:
 - project
 merge_request_diff:
@@ -305,11 +293,9 @@ merge_request_diff_files:
 merge_request_context_commits:
 - merge_request
 - diff_files
-merge_schedule:
-- merge_request
 cleanup_schedule:
 - merge_request
-ci_pipelines: &pipeline_definition
+ci_pipelines:
 - project
 - user
 - ci_ref
@@ -326,7 +312,6 @@ ci_pipelines: &pipeline_definition
 - bridges
 - processables
 - generic_commit_statuses
-- trigger
 - trigger_requests
 - variables
 - auto_canceled_by
@@ -334,7 +319,6 @@ ci_pipelines: &pipeline_definition
 - auto_canceled_jobs
 - pending_builds
 - failed_builds
-- limited_failed_builds
 - retryable_builds
 - cancelable_statuses
 - manual_actions
@@ -359,7 +343,9 @@ ci_pipelines: &pipeline_definition
 - parent_pipeline
 - downstream_bridges
 - job_artifacts
+- vulnerabilities_finding_pipelines
 - vulnerability_findings
+- vulnerability_state_transitions
 - pipeline_config
 - security_scans
 - security_findings
@@ -419,7 +405,6 @@ builds:
 - resource_group
 - metadata
 - runner
-- trigger
 - trigger_request
 - erased_by
 - deployment
@@ -474,7 +459,6 @@ builds:
 - tag_links
 - tag_taggings
 - tags
-- simple_tags
 - security_scans
 - dast_site_profiles_build
 - dast_site_profile
@@ -495,7 +479,6 @@ bridges:
 - deployment
 - resource_group
 - metadata
-- trigger
 - trigger_request
 - downstream_pipeline
 - upstream_pipeline
@@ -517,7 +500,6 @@ pipeline_schedules:
 - pipelines
 - last_pipeline
 - variables
-- inputs
 pipeline_schedule:
 - pipelines
 pipeline_schedule_variables:
@@ -550,8 +532,6 @@ protected_branches:
 - approval_project_rules_with_unique_policies
 - external_status_checks
 - required_code_owners_sections
-- squash_option
-- merge_request_approval_setting
 protected_tags:
 - project
 - create_access_levels
@@ -569,20 +549,15 @@ create_access_levels:
 - protected_tag
 - group
 - deploy_key
-squash_option:
-- protected_branch
 container_repositories:
 - project
 - name
 project:
-- instance_runner_monthly_usages
-- hosted_runner_monthly_usages
 - catalog_resource
 - catalog_resource_sync_events
 - catalog_resource_versions
 - ci_components
 - ci_component_usages
-- ci_component_last_usages
 - external_status_checks
 - base_tags
 - project_topics
@@ -739,7 +714,6 @@ project:
 - container_repositories
 - container_registry_data_repair_detail
 - container_registry_protection_rules
-- container_registry_protection_tag_rules
 - uploads
 - file_uploads
 - import_state
@@ -779,9 +753,6 @@ project:
 - approval_merge_request_rules
 - approval_merge_request_rule_sources
 - approval_project_rules
-- v2_approval_rules
-- v2_approval_rules_projects
-- v2_approval_rules_merge_requests
 - approvers
 - approver_users
 - audit_events
@@ -792,7 +763,6 @@ project:
 - source_pipelines
 - sourced_pipelines
 - vulnerabilities
-- vulnerability_archives
 - vulnerability_exports
 - vulnerability_findings
 - vulnerability_feedback
@@ -898,6 +868,7 @@ project:
 - design_management_repository_state
 - compliance_standards_adherence
 - compliance_requirements
+- compliance_checks
 - scan_result_policy_reads
 - scan_result_policy_violations
 - project_state
@@ -907,28 +878,20 @@ project:
 - dora_performance_scores
 - xray_reports
 - member_approvals
-- zoekt_repositories
+- zoekt_repository
 - security_policy_management_project_linked_configurations
 - security_policy_project_linked_projects
 - security_policy_project_linked_namespaces
-- security_policy_project_linked_groups
 - relation_import_trackers
 - saved_replies
 - security_policy_project_links
 - security_policies
 - approval_policy_rule_project_links
 - approval_policy_rules
-- security_pipeline_execution_config_links
 - secrets_manager
 - observability_metrics
 - observability_traces
 - observability_logs
-- security_exclusions
-- security_statistics
-- vulnerability_management_policies
-- project_control_compliance_statuses
-- approval_policies
-- project_requirement_compliance_statuses
 award_emoji:
 - awardable
 - user
@@ -993,7 +956,6 @@ epic_issues:
 - issue
 - epic
 - work_item
-- work_item_parent_link
 feature_flag_issues:
 - issue
 - feature_flag
@@ -1103,12 +1065,10 @@ epic:
 - epic_board_positions
 - work_item
 - own_subscriptions
-- work_item_parent_link
 epic_issue:
 - epic
 - issue
 - work_item
-- work_item_parent_link
 system_note_metadata:
 - note
 - description_version
@@ -1134,7 +1094,6 @@ resource_milestone_events:
   - work_item
   - merge_request
   - milestone
-  - namespace
 resource_state_events:
   - user
   - issue
@@ -1179,7 +1138,7 @@ approval_rules:
   - approval_project_rules_users
   - approval_project_rules_protected_branches
   - scan_result_policy_read
-  - approval_policy_rule
+  - approval_policy_rules
 approval_project_rules_users:
   - user
   - approval_project_rule
@@ -1193,62 +1152,3 @@ timelog_category:
   - billing_rate
 note_diff_file:
   - diff_note
-vulnerabilities:
-  - vulnerability_finding
-  - findings
-  - vulnerability_read
-  - award_emoji
-  - author
-  - resolved_by
-  - dismissed_by
-  - confirmed_by
-  - group
-  - representation_information
-  - dismissed_findings
-  - merge_request_links
-  - merge_requests
-  - external_issue_links
-  - issue_links
-  - related_issues
-  - latest_severity_override
-  - severity_overrides
-  - state_transitions
-  - notes
-  - user_mentions
-  - sbom_occurrences_vulnerabilities
-  - sbom_occurrences
-vulnerability_finding:
-  - scanner
-  - primary_identifier
-  - vulnerability
-  - one_vulnerability
-  - state_transitions
-  - issue_links
-  - external_issue_links
-  - merge_request_links
-  - finding_identifiers
-  - identifiers
-  - finding_links
-  - finding_remediations
-  - remediations
-  - initial_finding_pipeline
-  - latest_finding_pipeline
-  - signatures
-  - vulnerability_flags
-  - feedbacks
-  - finding_evidence
-  - security_findings
-  - finding_token_status
-scanner:
-  - findings
-  - security_findings
-identifiers: &identifiers_definition
-  - finding_identifiers
-  - findings
-  - primary_findings
-primary_identifier: *identifiers_definition
-initial_finding_pipeline: *pipeline_definition
-latest_finding_pipeline: *pipeline_definition
-vulnerability_read:
-  - vulnerability
-  - scanner

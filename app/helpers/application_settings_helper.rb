@@ -72,44 +72,19 @@ module ApplicationSettingsHelper
     end
   end
 
-  def global_search_settings_checkboxes(form)
-    [
-      form.gitlab_ui_checkbox_component(
-        :global_search_issues_enabled,
-        _("Enable issues tab in global search results"),
-        checkbox_options: { checked: @application_setting.global_search_issues_enabled, multiple: false }
-      ),
-      form.gitlab_ui_checkbox_component(
-        :global_search_merge_requests_enabled,
-        _("Enable merge requests tab in global search results"),
-        checkbox_options: { checked: @application_setting.global_search_merge_requests_enabled, multiple: false }
-      ),
-      form.gitlab_ui_checkbox_component(
-        :global_search_snippet_titles_enabled,
-        _("Enable snippet tab in global search results"),
-        checkbox_options: { checked: @application_setting.global_search_snippet_titles_enabled, multiple: false }
-      ),
-      form.gitlab_ui_checkbox_component(
-        :global_search_users_enabled,
-        _("Enable users tab in global search results"),
-        checkbox_options: { checked: @application_setting.global_search_users_enabled, multiple: false }
-      )
-    ]
-  end
-
   def restricted_level_checkboxes(form)
     restricted_visibility_levels_help_text = {
       Gitlab::VisibilityLevel::PUBLIC => s_(
         'AdminSettings|If selected, only administrators are able to create public groups, projects, ' \
-          'and snippets. Also, profiles are only visible to authenticated users.'
+        'and snippets. Also, profiles are only visible to authenticated users.'
       ),
       Gitlab::VisibilityLevel::INTERNAL => s_(
         'AdminSettings|If selected, only administrators are able to create internal groups, projects, and ' \
-          'snippets.'
+        'snippets.'
       ),
       Gitlab::VisibilityLevel::PRIVATE => s_(
         'AdminSettings|If selected, only administrators are able to create private groups, projects, and ' \
-          'snippets.'
+        'snippets.'
       )
     }
 
@@ -187,7 +162,7 @@ module ApplicationSettingsHelper
 
   def external_authorization_description
     s_("ExternalAuthorization|Access to projects is validated on an external service "\
-      "using their classification label.")
+        "using their classification label.")
   end
 
   def external_authorization_allow_token_help_text
@@ -196,7 +171,7 @@ module ApplicationSettingsHelper
 
   def external_authorization_timeout_help_text
     s_("ExternalAuthorization|Period GitLab waits for a response from the external "\
-      "service. If there is no response, access is denied. Default: 0.5 seconds.")
+        "service. If there is no response, access is denied. Default: 0.5 seconds.")
   end
 
   def external_authorization_url_help_text
@@ -207,21 +182,21 @@ module ApplicationSettingsHelper
 
   def external_authorization_client_certificate_help_text
     s_("ExternalAuthorization|Certificate used to authenticate with the external authorization service. "\
-      "If blank, the server certificate is validated when accessing over HTTPS.")
+        "If blank, the server certificate is validated when accessing over HTTPS.")
   end
 
   def external_authorization_client_key_help_text
     s_("ExternalAuthorization|Private key of client authentication certificate. "\
-      "Encrypted when stored.")
+        "Encrypted when stored.")
   end
 
   def external_authorization_client_pass_help_text
     s_("ExternalAuthorization|Passphrase required to decrypt the private key. "\
-      "Encrypted when stored.")
+        "Encrypted when stored.")
   end
 
   def external_authorization_client_url_help_text
-    s_("ExternalAuthorization|Classification label to use when requesting authorization if no specific "\
+    s_("ExternalAuthorization|Classification label to use when requesting authorization if no specific  "\
       "label is defined on the project.")
   end
 
@@ -258,8 +233,6 @@ module ApplicationSettingsHelper
       :authorized_keys_enabled,
       :auto_devops_enabled,
       :auto_devops_domain,
-      :autocomplete_users_limit,
-      :autocomplete_users_unauthenticated_limit,
       :concurrent_github_import_jobs_limit,
       :concurrent_bitbucket_import_jobs_limit,
       :concurrent_bitbucket_server_import_jobs_limit,
@@ -283,8 +256,6 @@ module ApplicationSettingsHelper
       :deny_all_requests_except_allowed,
       :disable_admin_oauth_scopes,
       :disable_feed_token,
-      :disable_password_authentication_for_users_with_sso_identities,
-      :root_moved_permanently_redirection,
       :disabled_oauth_sign_in_sources,
       :domain_denylist,
       :domain_denylist_enabled,
@@ -306,8 +277,6 @@ module ApplicationSettingsHelper
       :email_author_in_body,
       :email_confirmation_setting,
       :enabled_git_access_protocol,
-      :enforce_ci_inbound_job_token_scope_enabled,
-      :enforce_email_subaddress_restrictions,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,
@@ -348,7 +317,6 @@ module ApplicationSettingsHelper
       :jira_connect_application_key,
       :jira_connect_public_key_storage_enabled,
       :jira_connect_proxy_url,
-      :jira_connect_additional_audience_url,
       :math_rendering_limits_enabled,
       :max_artifacts_content_include_size,
       :max_artifacts_size,
@@ -373,7 +341,6 @@ module ApplicationSettingsHelper
       :performance_bar_allowed_group_path,
       :performance_bar_enabled,
       :personal_access_token_prefix,
-      :instance_token_prefix,
       :kroki_enabled,
       :kroki_url,
       :kroki_formats,
@@ -390,6 +357,7 @@ module ApplicationSettingsHelper
       :recaptcha_site_key,
       :login_recaptcha_protection_enabled,
       :receive_max_input_size,
+      :receptive_cluster_agents_enabled,
       :repository_checks_enabled,
       :repository_storages_weighted,
       :require_admin_approval_after_user_signup,
@@ -401,7 +369,6 @@ module ApplicationSettingsHelper
       :session_expire_delay,
       :shared_runners_enabled,
       :shared_runners_text,
-      :sign_in_restrictions,
       :signup_enabled,
       :silent_mode_enabled,
       :slack_app_enabled,
@@ -512,8 +479,6 @@ module ApplicationSettingsHelper
       :keep_latest_artifact,
       :whats_new_variant,
       :user_deactivation_emails_enabled,
-      :resource_access_token_notify_inherited,
-      :lock_resource_access_token_notify_inherited,
       :sentry_enabled,
       :sentry_dsn,
       :sentry_clientside_dsn,
@@ -535,13 +500,10 @@ module ApplicationSettingsHelper
       :pipeline_limit_per_project_user_sha,
       :invitation_flow_enforcement,
       :can_create_group,
-      :can_create_organization,
       :bulk_import_concurrent_pipeline_batch_limit,
-      :concurrent_relation_batch_export_limit,
       :bulk_import_enabled,
       :bulk_import_max_download_file_size,
       :silent_admin_exports_enabled,
-      :allow_contribution_mapping_to_admins,
       :allow_runner_registration_token,
       :user_defaults_to_private_profile,
       :deactivation_email_additional_text,
@@ -554,17 +516,9 @@ module ApplicationSettingsHelper
       :project_api_limit,
       :project_invited_groups_api_limit,
       :projects_api_limit,
-      :create_organization_api_limit,
       :user_contributed_projects_api_limit,
       :user_projects_api_limit,
       :user_starred_projects_api_limit,
-      :users_api_limit_followers,
-      :users_api_limit_following,
-      :users_api_limit_status,
-      :users_api_limit_ssh_keys,
-      :users_api_limit_ssh_key,
-      :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
       :gitlab_dedicated_instance,
       :gitlab_environment_toolkit_instance,
       :ci_max_includes,
@@ -580,22 +534,12 @@ module ApplicationSettingsHelper
       :ai_action_api_rate_limit,
       :code_suggestions_api_rate_limit,
       :require_personal_access_token_expiry,
-      :observability_backend_ssl_verification_enabled,
-      :show_migrate_from_jenkins_banner,
-      :ropc_without_client_credentials,
-      :global_search_snippet_titles_enabled,
-      :global_search_users_enabled,
-      :global_search_issues_enabled,
-      :global_search_merge_requests_enabled,
-      :vscode_extension_marketplace,
-      :vscode_extension_marketplace_enabled
+      :observability_backend_ssl_verification_enabled
     ].tap do |settings|
       unless Gitlab.com?
-        settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
-        settings << :helm_max_packages_count
       end
     end
   end
@@ -662,7 +606,7 @@ module ApplicationSettingsHelper
 
   def signup_form_data
     {
-      host: new_user_registration_url(host: Gitlab.config.gitlab.host),
+      host: new_user_session_url(host: Gitlab.config.gitlab.host),
       settings_path: general_admin_application_settings_path(anchor: 'js-signup-settings'),
       signup_enabled: @application_setting[:signup_enabled].to_s,
       require_admin_approval_after_user_signup: @application_setting[:require_admin_approval_after_user_signup].to_s,
@@ -684,29 +628,6 @@ module ApplicationSettingsHelper
       after_sign_up_text: @application_setting[:after_sign_up_text].to_s,
       pending_user_count: pending_user_count
     }
-  end
-
-  def vscode_extension_marketplace_settings_view
-    # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
-    return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
-
-    presets = ::WebIde::ExtensionMarketplacePreset.all.map do |preset|
-      preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
-    end
-
-    {
-      title: _('VS Code Extension Marketplace'),
-      description: vscode_extension_marketplace_settings_description,
-      view_model: {
-        presets: presets,
-        initialSettings: @application_setting.vscode_extension_marketplace || {}
-      }
-    }
-  end
-
-  def vscode_extension_marketplace_settings_description
-    # NOTE: description is overridden in EE
-    _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.')
   end
 end
 

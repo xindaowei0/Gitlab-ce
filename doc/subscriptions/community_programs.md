@@ -1,10 +1,11 @@
 ---
 stage: none
 group: unassigned
-info: For help with this Community Programs page, see https://handbook.gitlab.com/handbook/marketing/developer-relations/community-programs/
 description: Education, Open Source, Startups.
-title: Community programs
+info: For help with this Community Programs page, see https://handbook.gitlab.com/handbook/marketing/developer-relations/community-programs/
 ---
+
+# Community programs
 
 GitLab provides the following community program subscriptions.
 
@@ -25,15 +26,12 @@ To add a license to a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. On the overview page, select **Add LICENSE**. If the license you want is not available as a license template, manually copy the entire, unaltered [text of your chosen license](https://opensource.org/license) into the `LICENSE` file. GitLab defaults to **All rights reserved** if users do not perform this action.
 
-![Add license](img/add-license_v15_7.png)
+![Add license](img/add-license.png)
 
 Applicants must add the correct license to each project in their respective groups or namespaces. When you're sure you're using OSI-approved licenses for your projects, you can take your screenshots.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab for Open Source Program benefits apply to an entire GitLab namespace. To qualify for the GitLab for Open Source Program, all projects in an applicant's namespace must meet program requirements. Applicants submit materials related to one project in the applying namespace, and the open source program team uses that project to verify eligibility of the entire namespace.
-
-{{< /alert >}}
 
 ### Verification for Open Source Program
 
@@ -43,11 +41,8 @@ Next, take screenshots of your project to confirm that project's eligibility. Yo
 - [OSI-approved license contents](#screenshot-2-license-contents)
 - [Publicly visible settings](#screenshot-3-publicly-visible-settings)
 
-{{< alert type="note" >}}
-
+NOTE:
 Benefits of the GitLab Open Source Program apply to all projects in a GitLab namespace. All projects in an eligible namespace must meet program requirements.
-
-{{< /alert >}}
 
 #### Screenshot 1: License overview
 
@@ -55,7 +50,7 @@ Benefits of the GitLab Open Source Program apply to all projects in a GitLab nam
 1. Select your project avatar. If you haven't specified an avatar for your project, the avatar displays as a single letter.
 1. Take a screenshot of the project overview that clearly displays the license you've chosen for your project.
 
-![License overview](img/license-overview_v14_0.png)
+![License overview](img/license-overview.png)
 
 #### Screenshot 2: License contents
 
@@ -63,7 +58,7 @@ Benefits of the GitLab Open Source Program apply to all projects in a GitLab nam
 1. Select **Code > Repository** and locate the project's `LICENSE` file.
 1. Take a screenshot of the contents of the file. Make sure the screenshot includes the title of the license.
 
-![License file](img/license-file_v14_0.png)
+![License file](img/license-file.png)
 
 #### Screenshot 3: Publicly visible settings
 
@@ -76,13 +71,10 @@ To be eligible for the GitLab Open Source Program, projects must be publicly vis
 1. Select the **Users can request access** checkbox.
 1. Take a screenshot of this view. Include as much of the publicly visible settings as possible. Make sure to include your project's name in the upper-left of the screenshot.
 
-![Publicly visible setting](img/publicly-visible_v14_0.png)
+![Publicly visible setting](img/publicly-visible.png)
 
-{{< alert type="note" >}}
-
+NOTE:
 Exceptions to this public visibility requirement apply in select circumstances (for example, in cases where a project in an applicant's namespace may hold sensitive data). Email `opensource@gitlab.com` with details of your use case to request written permission for exceptions.
-
-{{< /alert >}}
 
 ## GitLab for Startups
 

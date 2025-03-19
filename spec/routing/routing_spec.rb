@@ -115,8 +115,8 @@ RSpec.describe HelpController, "routing" do
     path = '/help/user/markdown.md'
     expect(get(path)).to route_to('help#show', path: 'user/markdown', format: 'md')
 
-    path = '/help/user/markdown/markdown_logo_v17_11.png'
-    expect(get(path)).to route_to('help#show', path: 'user/markdown/markdown_logo_v17_11', format: 'png')
+    path = '/help/user/markdown/markdown_logo.png'
+    expect(get(path)).to route_to('help#show', path: 'user/markdown/markdown_logo', format: 'png')
   end
 end
 
@@ -231,11 +231,6 @@ end
 RSpec.describe DashboardController, "routing" do
   it "to #index" do
     expect(get("/dashboard")).to route_to('dashboard/projects#index')
-    expect(get("/dashboard/projects")).to route_to('dashboard/projects#index')
-    expect(get("/dashboard/projects/contributed")).to route_to('dashboard/projects#index')
-    expect(get("/dashboard/projects/personal")).to route_to('dashboard/projects#index')
-    expect(get("/dashboard/projects/member")).to route_to('dashboard/projects#index')
-    expect(get("/dashboard/projects/inactive")).to route_to('dashboard/projects#index')
   end
 
   it "to #issues" do

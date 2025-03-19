@@ -37,13 +37,13 @@ describe('ListActions', () => {
       {
         text: 'Edit',
         href: '/-/edit',
-        order: 1,
       },
       {
         text: 'Delete',
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
         action: expect.any(Function),
-        order: 3,
       },
     ]);
   });
@@ -68,7 +68,6 @@ describe('ListActions', () => {
       {
         text: 'Edit',
         href: '/-/edit',
-        order: 1,
       },
       {
         text: 'Leave project',
@@ -76,9 +75,10 @@ describe('ListActions', () => {
       },
       {
         text: 'Delete',
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
         action: expect.any(Function),
-        order: 3,
       },
     ]);
   });
@@ -94,7 +94,6 @@ describe('ListActions', () => {
       {
         text: 'Edit',
         href: '/-/edit',
-        order: 1,
       },
     ]);
   });
@@ -109,14 +108,14 @@ describe('ListActions', () => {
     expect(getDropdownItemsProp()).toEqual([
       {
         text: 'Delete',
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
         action: expect.any(Function),
-        order: 3,
       },
       {
         text: 'Edit',
         href: '/-/edit',
-        order: 1,
       },
     ]);
   });

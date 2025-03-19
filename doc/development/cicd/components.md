@@ -2,21 +2,22 @@
 stage: Verify
 group: Pipeline Authoring
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Development guide for GitLab official CI/CD components
 ---
 
-This document explains how to develop [CI/CD components](../../ci/components/_index.md) that are maintained by GitLab, either the official public ones or those for internal use.
+# Development guide for GitLab official CI/CD components
+
+This document explains how to develop [CI/CD components](../../ci/components/index.md) that are maintained by GitLab, either the official public ones or those for internal use.
 
 The location for all official GitLab component projects is the [`gitlab.com/components`](https://gitlab.com/components) group.
 This group contains all components that are designed to be generic, served to all GitLab users, and maintained by GitLab.
 For example: SAST, Secret Detection and Code Quality components.
 A component project can initially be created under a different group (for example `gitlab-org`)
-but it needs to be moved into the `components` group before the first version gets published to the catalog. All projects under [`gitlab.com/components`](https://gitlab.com/components) group must be public
+but it needs to be moved into the `components` group before the first version gets published to the catalog.
 
 Components that are for GitLab internal use only, for example specific to `gitlab-org/gitlab` project, should be
 implemented under `gitlab-org` group.
 
-Component projects that are expected to be published in the [CI/CD catalog](../../ci/components/_index.md#cicd-catalog)
+Component projects that are expected to be published in the [CI/CD catalog](../../ci/components/index.md#cicd-catalog)
 should first be dogfooded to ensure we stay on top of the project quality and have first-hand
 experience with it.
 
@@ -40,21 +41,18 @@ to a set of owners before the first version gets published to the catalog.
 The `README.md` file in the project repository must indicate the main owners of the project so that
 they can be contacted by the wider community if needed.
 
-{{< alert type="note" >}}
-
+NOTE:
 If a set of project owners cannot be guaranteed or the components cannot be dogfooded, we strongly recommend
 not creating an official GitLab component project and instead let the wider community fulfill the demand
 in the catalog.
-
-{{< /alert >}}
 
 ## Development process
 
 1. Create a project under [`gitlab.com/components`](https://gitlab.com/components)
    or ask one of the group owners to create an empty project for you.
-1. Follow the [standard guide for creating components](../../ci/components/_index.md).
+1. Follow the [standard guide for creating components](../../ci/components/index.md).
 1. Add a concise project description that clearly describes the capabilities offered by the component project.
-1. Make sure to follow the general guidance given to [write a component](../../ci/components/_index.md#write-a-component) as well as
+1. Make sure to follow the general guidance given to [write a component](../../ci/components/index.md#write-a-component) as well as
    the guidance [for official components](#best-practices-for-official-components).
 1. Add a `LICENSE.md` file with the MIT license ([example](https://gitlab.com/components/ruby/-/blob/d8db5288b01947e8a931d8d1a410befed69325a7/LICENSE.md)).
 1. The project must have a `.gitlab-ci.yml` file that:
@@ -62,7 +60,7 @@ in the catalog.
      ([example](https://gitlab.com/components/secret-detection/-/blob/646d0fcbbf3c2a3e4b576f1884543c874041c633/.gitlab-ci.yml#L11-23)).
    - Contains a `release` job to publish newly released tags to the catalog
      ([example](https://gitlab.com/components/secret-detection/-/blob/646d0fcbbf3c2a3e4b576f1884543c874041c633/.gitlab-ci.yml#L50-58)).
-1. For official component projects, upload the [official avatar image](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/cicd/img/avatar_component_project_v16_8.png) to the component project.
+1. For official component projects, upload the [official avatar image](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/development/cicd/img/avatar_component_project.png) to the component project.
 
 ### Best practices for official components
 
@@ -71,9 +69,9 @@ in the catalog.
    - **Components**: Sub-sections for each component, each with:
      - **Usage**: Examples with and without inputs (when optional).
      - **Inputs**: A table showing the input names, types, default values (if any) and descriptions.
-     - **Variables** (when applicable): The variable names, supported values, and descriptions.
+     - **Variables** (when applicable): The variable names, possible values, and descriptions.
    - **Contribute**: Notes and how to get in touch with the maintainers.
-     Usually the contribution process should follow the [official guide](../../ci/components/_index.md).
+     Usually the contribution process should follow the [official guide](../../ci/components/index.md).
 1. Use underscores `_` for composite input names and hyphens `-` as separators, if necessary. For example: `service_x-project_name`.
 
 ## Review and contribution process for official components
@@ -105,9 +103,9 @@ The responsibilities for this group of maintainers:
 
 Requirements for becoming a maintainer:
 
-- Have a an in-depth understanding of the [CI/CD YAML syntax](../../ci/yaml/_index.md) and features.
+- Have a an in-depth understanding of the [CI/CD YAML syntax](../../ci/yaml/index.md) and features.
 - Understand how CI components work and demonstrate experience developing them.
-- Have a solid understanding of how to [write a component](../../ci/components/_index.md#write-a-component).
+- Have a solid understanding of how to [write a component](../../ci/components/index.md#write-a-component).
 
 How to join the `gitlab-components` group of general maintainers:
 

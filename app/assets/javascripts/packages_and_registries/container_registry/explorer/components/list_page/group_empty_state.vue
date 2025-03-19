@@ -1,6 +1,5 @@
 <script>
 import { GlEmptyState, GlSprintf, GlLink } from '@gitlab/ui';
-import { helpPagePath } from '~/helpers/help_page_helper';
 
 export default {
   name: 'GroupEmptyState',
@@ -10,7 +9,6 @@ export default {
     GlLink,
   },
   inject: ['config'],
-  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/_index'),
 };
 </script>
 <template>
@@ -24,14 +22,12 @@ export default {
         <gl-sprintf
           :message="
             s__(
-              `ContainerRegistry|With the container registry, every project can have its own space to store its Docker images. Push at least one Docker image in one of this group's projects in order to show up here. %{docLinkStart}More Information%{docLinkEnd}`,
+              `ContainerRegistry|With the Container Registry, every project can have its own space to store its Docker images. Push at least one Docker image in one of this group's projects in order to show up here. %{docLinkStart}More Information%{docLinkEnd}`,
             )
           "
         >
           <template #docLink="{ content }">
-            <gl-link :href="$options.containerRegistryHelpUrl" target="_blank">{{
-              content
-            }}</gl-link>
+            <gl-link :href="config.helpPagePath" target="_blank">{{ content }}</gl-link>
           </template>
         </gl-sprintf>
       </p>

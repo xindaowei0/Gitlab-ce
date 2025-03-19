@@ -6,25 +6,12 @@ export const MOCK_ISSUE = {
   reference: '#1',
 };
 
-export const MOCK_WORK_ITEM = {
-  ...MOCK_ISSUE,
-  __typename: 'WorkItem',
-};
-
 export const MOCK_EPIC = {
   __typename: 'Epic',
   webUrl: 'https://gitlab.com/groups/gitlab-org/-/epics/1',
   title: 'Epic 1',
   state: 'opened',
   reference: '&1',
-};
-
-export const MOCK_MERGE_REQUEST = {
-  __typename: 'MergeRequest',
-  webUrl: 'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/1',
-  title: 'Merge request 1',
-  state: 'opened',
-  reference: '!1',
 };
 
 export const MOCK_USER = {
@@ -40,10 +27,6 @@ export const MOCK_MILESTONE = {
   __typename: 'Milestone',
   webPath: '/gitlab-org/gitlab-test/-/milestones/1',
   title: 'Milestone 1',
-};
-
-export const MOCK_ITERATION = {
-  __typename: 'Iteration',
 };
 
 export const MOCK_ISSUES = {
@@ -103,28 +86,4 @@ export const MOCK_ASSIGNEES = {
   ],
 };
 
-export const MOCK_MR_AUTHOR = {
-  ...MOCK_USER,
-  __typename: 'MergeRequestAuthor',
-};
-
-export const MOCK_MR_ASSIGNEES = {
-  nodes: MOCK_ASSIGNEES.nodes.map(({ __typename, ...assignee }) => ({
-    __typename: 'MergeRequestAssignee',
-    ...assignee,
-  })),
-};
-
-export const MOCK_MR_REVIEWERS = {
-  nodes: MOCK_ASSIGNEES.nodes.map(({ __typename, ...assignee }) => ({
-    __typename: 'MergeRequestReviewer',
-    ...assignee,
-  })),
-};
-
-export const MOCK_FIELDS = [
-  { key: 'title', label: 'Title', name: 'title' },
-  { key: 'author', label: 'Author', name: 'author' },
-  { key: 'state', label: 'State', name: 'state' },
-  { key: 'description', label: 'Description', name: 'description' },
-];
+export const MOCK_FIELDS = ['title', 'author', 'state', 'description'];

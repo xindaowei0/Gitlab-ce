@@ -32,20 +32,16 @@ describe('GroupsListItem', () => {
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
       },
-      scopedSlots: {
-        'children-toggle': '<div data-testid="children-toggle"></div>',
-        children: '<div data-testid="children"></div>',
-      },
     });
   };
 
   const findAvatarLabeled = () => wrapper.findComponent(GlAvatarLabeled);
-  const findGroupDescription = () => wrapper.findByTestId('description');
+  const findGroupDescription = () => wrapper.findByTestId('group-description');
   const findVisibilityIcon = () => findAvatarLabeled().findComponent(GlIcon);
   const findListActions = () => wrapper.findComponent(ListActions);
   const findConfirmationModal = () => wrapper.findComponent(GroupListItemDeleteModal);
   const findPreventDeleteModal = () => wrapper.findComponent(GroupListItemPreventDeleteModal);
-  const findAccessLevelBadge = () => wrapper.findByTestId('user-access-role');
+  const findAccessLevelBadge = () => wrapper.findByTestId('access-level-badge');
   const findTimeAgoTooltip = () => wrapper.findComponent(TimeAgoTooltip);
   const fireDeleteAction = () => findListActions().props('actions')[ACTION_DELETE].action();
 
@@ -62,7 +58,6 @@ describe('GroupsListItem', () => {
     expect(avatarLabeled.attributes()).toMatchObject({
       'entity-id': group.id.toString(),
       'entity-name': group.fullName,
-      src: group.avatarUrl,
       shape: 'rect',
     });
   });
@@ -80,31 +75,34 @@ describe('GroupsListItem', () => {
   it('renders subgroup count', () => {
     createComponent();
 
-    expect(wrapper.findByTestId('subgroups-count').props()).toMatchObject({
-      tooltipText: 'Subgroups',
-      iconName: 'subgroup',
-      stat: group.descendantGroupsCount.toString(),
-    });
+    const countWrapper = wrapper.findByTestId('subgroups-count');
+    const tooltip = getBinding(countWrapper.element, 'gl-tooltip');
+
+    expect(tooltip.value).toBe(GroupsListItem.i18n.subgroups);
+    expect(countWrapper.text()).toBe(group.descendantGroupsCount.toString());
+    expect(countWrapper.findComponent(GlIcon).props('name')).toBe('subgroup');
   });
 
   it('renders projects count', () => {
     createComponent();
 
-    expect(wrapper.findByTestId('projects-count').props()).toMatchObject({
-      tooltipText: 'Projects',
-      iconName: 'project',
-      stat: group.projectsCount.toString(),
-    });
+    const countWrapper = wrapper.findByTestId('projects-count');
+    const tooltip = getBinding(countWrapper.element, 'gl-tooltip');
+
+    expect(tooltip.value).toBe(GroupsListItem.i18n.projects);
+    expect(countWrapper.text()).toBe(group.projectsCount.toString());
+    expect(countWrapper.findComponent(GlIcon).props('name')).toBe('project');
   });
 
   it('renders members count', () => {
     createComponent();
 
-    expect(wrapper.findByTestId('members-count').props()).toMatchObject({
-      tooltipText: 'Direct members',
-      iconName: 'users',
-      stat: group.groupMembersCount.toString(),
-    });
+    const countWrapper = wrapper.findByTestId('members-count');
+    const tooltip = getBinding(countWrapper.element, 'gl-tooltip');
+
+    expect(tooltip.value).toBe(GroupsListItem.i18n.directMembers);
+    expect(countWrapper.text()).toBe(group.groupMembersCount.toString());
+    expect(countWrapper.findComponent(GlIcon).props('name')).toBe('users');
   });
 
   describe('when visibility is not provided', () => {
@@ -384,23 +382,5 @@ describe('GroupsListItem', () => {
     it('does not render timestamp', () => {
       expect(findTimeAgoTooltip().exists()).toBe(false);
     });
-  });
-
-  it('renders listItemClass prop on first div in li element', () => {
-    createComponent({ propsData: { listItemClass: 'foo' } });
-
-    expect(wrapper.element.firstChild.classList).toContain('foo');
-  });
-
-  it('renders children-toggle slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children-toggle').exists()).toBe(true);
-  });
-
-  it('renders children slot', () => {
-    createComponent();
-
-    expect(wrapper.findByTestId('children').exists()).toBe(true);
   });
 });

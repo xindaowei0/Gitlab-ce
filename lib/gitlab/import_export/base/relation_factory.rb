@@ -5,11 +5,10 @@ module Gitlab
     module Base
       class RelationFactory
         include Gitlab::Utils::StrongMemoize
-        include Import::UsernameMentionRewriter
 
         IMPORTED_OBJECT_MAX_RETRIES = 5
 
-        OVERRIDES = { user_contributions: :user, merge_schedule: 'MergeRequests::MergeSchedule' }.freeze
+        OVERRIDES = { user_contributions: :user }.freeze
         EXISTING_OBJECT_RELATIONS = %i[].freeze
 
         # This represents all relations that have unique key on `project_id` or `group_id`
@@ -32,7 +31,7 @@ module Gitlab
 
         TOKEN_RESET_MODELS = %i[Project Namespace Group Ci::Trigger Ci::Build Ci::Runner ProjectHook ErrorTracking::ProjectErrorTrackingSetting].freeze
 
-        attr_reader :relation_name, :relation_hash, :importable
+        attr_reader :relation_name, :importable
 
         def self.create(*args, **kwargs)
           new(*args, **kwargs).create
@@ -51,7 +50,7 @@ module Gitlab
         end
 
         # rubocop:disable Metrics/ParameterLists -- Keyword arguments are not adding complexity to initializer
-        def initialize(relation_sym:, relation_index:, relation_hash:, members_mapper:, object_builder:, user:, importable:, import_source:, excluded_keys: [], original_users_map: nil, rewrite_mentions: false)
+        def initialize(relation_sym:, relation_index:, relation_hash:, members_mapper:, object_builder:, user:, importable:, import_source:, excluded_keys: [], original_users_map: nil)
           @relation_sym = relation_sym
           @relation_name = self.class.overrides[relation_sym]&.to_sym || relation_sym
           @relation_index = relation_index
@@ -65,7 +64,6 @@ module Gitlab
           @relation_hash[importable_column_name] = @importable.id
           @original_user = {}
           @original_users_map = original_users_map
-          @rewrite_mentions = rewrite_mentions
 
           # Remove excluded keys from relation_hash
           # We don't do this in the parsed_relation_hash because of the 'transformed attributes'
@@ -86,8 +84,6 @@ module Gitlab
 
           setup_base_models
           setup_models
-
-          return if @relation_hash.empty?
 
           generate_imported_object
         end
@@ -343,9 +339,7 @@ module Gitlab
 
         def existing_object?
           strong_memoize(:_existing_object) do
-            self.class.existing_object_relations.include?(@relation_name) ||
-              self.class.existing_object_relations.include?(@relation_sym) ||
-              unique_relation?
+            self.class.existing_object_relations.include?(@relation_name) || unique_relation?
           end
         end
 

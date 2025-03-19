@@ -2,15 +2,13 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage runners
 ---
 
-{{< details >}}
+# Manage runners
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab Runner has the following types of runners, which are available based on who you want to have access:
 
@@ -27,26 +25,22 @@ Use instance runners when you have multiple jobs with similar requirements. Rath
 having multiple runners idling for many projects, you can have a few runners that handle
 multiple projects.
 
-If you are using GitLab Self-Managed, administrators can:
+If you are using a self-managed instance of GitLab, administrators can:
 
-- [Install GitLab Runner](https://docs.gitlab.com/runner/install/) and register an instance runner.
-- Configure a maximum number of instance runner [compute minutes for each group](../../administration/cicd/compute_minutes.md#set-the-compute-quota-for-a-group).
+- [Install GitLab Runner](https://docs.gitlab.com/runner/install/index.html) and register an instance runner.
+- Configure a maximum number of instance runner [compute minutes for each group](../pipelines/compute_minutes.md#set-the-compute-quota-for-a-specific-namespace).
 
 If you are using GitLab.com:
 
-- You can select from a list of [instance runners that GitLab maintains](_index.md).
+- You can select from a list of [instance runners that GitLab maintains](index.md).
 - The instance runners consume the [compute minutes](../pipelines/compute_minutes.md)
   included with your account.
 
 ### Create an instance runner with a runner authentication token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383139) in GitLab 15.10. Deployed behind the `create_runner_workflow_for_admin` [flag](../../administration/feature_flags.md)
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/389269) in GitLab 16.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/415447) in GitLab 16.2. Feature flag `create_runner_workflow_for_admin` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383139) in GitLab 15.10. Deployed behind the `create_runner_workflow_for_admin` [flag](../../administration/feature_flags.md)
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/389269) in GitLab 16.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/415447) in GitLab 16.2. Feature flag `create_runner_workflow_for_admin` removed.
 
 Prerequisites:
 
@@ -74,27 +68,20 @@ To create an instance runner:
 
 You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) to create a runner.
 
-{{< alert type="note" >}}
-
+NOTE:
 The runner authentication token displays in the UI for a limited period of time during registration. After you register the runner,
 the authentication token is stored in the `config.toml`.
 
-{{< /alert >}}
-
 ### Create an instance runner with a registration token (deprecated)
 
-{{< alert type="warning" >}}
-
-The option to pass a runner registration token and support for certain configuration arguments was
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6. They are scheduled for removal
-in GitLab 18.0. Use runner authentication tokens instead. For more information, see
-[Migrating to the new runner registration workflow](new_creation_workflow.md).
-
-{{< /alert >}}
+WARNING:
+The ability to pass a runner registration token, and support for certain configuration arguments was
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and will be removed in GitLab 18.0. Runner authentication tokens
+should be used instead. For more information, see [Migrating to the new runner registration workflow](new_creation_workflow.md).
 
 Prerequisites:
 
-- Runner registration tokens must be [enabled](../../administration/settings/continuous_integration.md#allow-runner-registration-tokens) in the **Admin** area.
+- Runner registration tokens must be [enabled](../../administration/settings/continuous_integration.md#enable-runner-registrations-tokens) in the **Admin** area.
 - You must be an administrator.
 
 To create an instance runner:
@@ -117,8 +104,8 @@ You can pause a runner so that it does not accept jobs from groups and projects 
 1. Select **CI/CD > Runners**.
 1. In the search box, enter the runner description or filter the runner list.
 1. In the runner list, to the right of the runner:
-   - To pause the runner, select **Pause** ({{< icon name="pause" >}}).
-   - To resume the runner, select **Resume** ({{< icon name="play" >}}).
+   - To pause the runner, select **Pause** (**{pause}**).
+   - To resume the runner, select **Resume** (**{play}**).
 
 ### Delete instance runners
 
@@ -136,22 +123,22 @@ To delete a single or multiple instance runners:
 1. Select **CI/CD > Runners**.
 1. In the search box, enter the runner description or filter the list of runners.
 1. Delete the instance runner:
-   - To delete a single runner, next to the runner, select **Delete runner** ({{< icon name="remove" >}}).
+   - To delete a single runner, next to the runner, select **Delete runner** (**{remove}**).
    - To delete multiple instance runners, select the checkbox for each runner and select **Delete selected**.
    - To delete all runners, select the checkbox at the top of the runner list and select **Delete selected**.
 1. Select **Permanently delete runner**.
 
 ### Enable instance runners for a project
 
-On GitLab.com, [instance runners](_index.md) are enabled in all projects by
+On GitLab.com, [instance runners](index.md) are enabled in all projects by
 default.
 
-On GitLab Self-Managed, an administrator can
+On self-managed instances of GitLab, an administrator can
 [enable them for all new projects](../../administration/settings/continuous_integration.md#enable-instance-runners-for-new-projects).
 
 For existing projects, an administrator must
-[install](https://docs.gitlab.com/runner/install/) and
-[register](https://docs.gitlab.com/runner/register/) them.
+[install](https://docs.gitlab.com/runner/install/index.html) and
+[register](https://docs.gitlab.com/runner/register/index.html) them.
 
 To enable instance runners for a project:
 
@@ -185,7 +172,7 @@ To disable instance runners for a project:
 Instance runners are automatically disabled for a project:
 
 - If the instance runners setting for the parent group is disabled, and
-- If overriding this setting is not permitted for projects.
+- If overriding this setting is not permitted at the project level.
 
 ### Disable instance runners for a group
 
@@ -223,7 +210,7 @@ When several CI/CD jobs run concurrently, the fair usage algorithm assigns jobs 
 1. Job 6 is next, because 6 is now the lowest job number from projects with no running jobs (Projects 1 and 2 have jobs running).
 1. Job 2 is next, because, of projects with the lowest number of jobs running (each has 1), it is the lowest job number.
 1. Job 5 is next, because Project 1 now has 2 jobs running and Job 5 is the lowest remaining job number between Projects 2 and 3.
-1. Finally is Job 3 because it's the only job left.
+1. Finally is Job 3... because it's the only job left.
 
 When only one job runs at a time, the fair usage algorithm assigns jobs in this order:
 
@@ -234,7 +221,7 @@ When only one job runs at a time, the fair usage algorithm assigns jobs in this 
 1. We finish Job 4.
 1. Job 5 is next, because having finished Job 4, Project 2 has no jobs running again.
 1. Job 6 is next, because Project 3 is the only project left with no running jobs.
-1. Lastly we choose Job 3, because, again, it's the only job left.
+1. Lastly we choose Job 3... because, again, it's the only job left.
 
 ## Group runners
 
@@ -245,19 +232,15 @@ Group runners process jobs by using a first in, first out queue.
 
 ### Create a group runner with a runner authentication token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383143) in GitLab 15.10. Deployed behind the `create_runner_workflow_for_namespace` [flag](../../administration/feature_flags.md). Disabled by default.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/393919) in GitLab 16.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/415447) in GitLab 16.2. Feature flag `create_runner_workflow_for_admin` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383143) in GitLab 15.10. Deployed behind the `create_runner_workflow_for_namespace` [flag](../../administration/feature_flags.md). Disabled by default.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/393919) in GitLab 16.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/415447) in GitLab 16.2. Feature flag `create_runner_workflow_for_admin` removed.
 
 Prerequisites:
 
 - You must have the Owner role for the group.
 
-You can create a group runner for GitLab Self-Managed or for GitLab.com.
+You can create a group runner for your self-managed GitLab instance or for GitLab.com.
 When you create a runner, it is assigned a runner authentication token that you use to register it.
 The runner uses the token to authenticate with GitLab when it picks up jobs from the job queue.
 
@@ -283,28 +266,17 @@ To create a group runner:
 
 You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) to create a runner.
 
-{{< alert type="note" >}}
-
+NOTE:
 The runner authentication token displays in the UI for only a short period of time during registration.
-
-{{< /alert >}}
 
 ### Create a group runner with a registration token (deprecated)
 
-{{< history >}}
+> - Path changed from **Settings > CI/CD > Runners**.
 
-- Path changed from **Settings > CI/CD > Runners**.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
-The option to pass a runner registration token and support for certain configuration arguments was
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6. They are scheduled for removal
-in GitLab 18.0. Use runner authentication tokens instead. For more information, see
-[Migrating to the new runner registration workflow](new_creation_workflow.md).
-
-{{< /alert >}}
+WARNING:
+The ability to pass a runner registration token, and support for certain configuration arguments was
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and will be removed in GitLab 18.0. Authentication tokens
+should be used instead. For more information, see [Migrating to the new runner registration workflow](new_creation_workflow.md).
 
 Prerequisites:
 
@@ -325,30 +297,22 @@ how to [register a runner](https://docs.gitlab.com/runner/register/#register-wit
 
 ### View group runners
 
-{{< history >}}
-
-- Ability for users with the Maintainer role to view group runners [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384179) in GitLab 16.4.
-
-{{< /history >}}
+> - Ability for users with the Maintainer role to view group runners [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384179) in GitLab 16.4.
 
 Prerequisites:
 
 - You must have the Maintainer or Owner role for the group.
 
 You can view all runners for a group and its subgroups and projects.
-You can do this for GitLab Self-Managed or for GitLab.com.
+You can do this for your self-managed GitLab instance or for GitLab.com.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Build > Runners**.
 
 #### Filter group runners to show only inherited
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337838/) in GitLab 15.5.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/101099) in GitLab 15.5. Feature flag `runners_finder_all_available` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337838/) in GitLab 15.5.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/101099) in GitLab 15.5. Feature flag `runners_finder_all_available` removed.
 
 You can choose to show all runners in the list, or show only
 those that are inherited from the instance or other groups.
@@ -375,16 +339,12 @@ instance. If you pause a group runner that is used by multiple projects, the run
 1. Select **Build > Runners**.
 1. In the search box, enter the runner description or filter the runner list.
 1. In the runner list, to the right of the runner:
-   - To pause the runner, select **Pause** ({{< icon name="pause" >}}).
-   - To resume the runner, select **Resume** ({{< icon name="play" >}}).
+   - To pause the runner, select **Pause** (**{pause}**).
+   - To resume the runner, select **Resume** (**{play}**).
 
 ### Delete a group runner
 
-{{< history >}}
-
-- Multiple runner deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361721/) in GitLab 15.6.
-
-{{< /history >}}
+> - Multiple runner deletion [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361721/) in GitLab 15.6.
 
 Prerequisites:
 
@@ -400,25 +360,18 @@ To delete a single or multiple group runners:
 1. Select **Build > Runners**.
 1. In the search box, enter the runner description or filter the list of runners.
 1. Delete the group runner:
-   - To delete a single runner, next to the runner, select **Delete runner** ({{< icon name="remove" >}}).
+   - To delete a single runner, next to the runner, select **Delete runner** (**{remove}**).
    - To delete multiple instance runners, select the checkbox for each runner and select **Delete selected**.
    - To delete all runners, select the checkbox at the top of the runner list and select **Delete selected**.
 1. Select **Permanently delete runner**.
 
 ### Clean up stale group runners
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363012) in GitLab 15.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363012) in GitLab 15.1.
 
 Prerequisites:
 
@@ -435,7 +388,7 @@ Group runners are those that were created in a specific group.
 
 #### View stale runner cleanup logs
 
-You can check the [Sidekiq logs](../../administration/logs/_index.md#sidekiq-logs) to see the cleanup result. In Kibana you can use the following query:
+You can check the [Sidekiq logs](../../administration/logs/index.md#sidekiq-logs) to see the cleanup result. In Kibana you can use the following query:
 
 ```json
 {
@@ -475,40 +428,21 @@ must be enabled for each project explicitly.
 
 Project runners process jobs by using a first in, first out ([FIFO](https://en.wikipedia.org/wiki/FIFO_(computing_and_electronics))) queue.
 
-{{< alert type="note" >}}
-
+NOTE:
 Project runners do not get instance with forked projects automatically.
 A fork *does* copy the CI/CD settings of the cloned repository.
 
-{{< /alert >}}
-
-### Project runner ownership
-
-When a runner first connects to a project, that project becomes the runner's owner.
-
-If you delete the owner project:
-
-1. GitLab finds all other projects that share the runner.
-1. GitLab assigns ownership to the project with the oldest association.
-1. If no other projects share the runner, GitLab deletes the runner automatically.
-
-You cannot unassign a runner from the owner project. Delete the runner instead.
-
 ### Create a project runner with a runner authentication token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383143) in GitLab 15.10. Deployed behind the `create_runner_workflow_for_namespace` [flag](../../administration/feature_flags.md). Disabled by default.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/393919) in GitLab 16.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/415447) in GitLab 16.2. Feature flag `create_runner_workflow_for_admin` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383143) in GitLab 15.10. Deployed behind the `create_runner_workflow_for_namespace` [flag](../../administration/feature_flags.md). Disabled by default.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/393919) in GitLab 16.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/415447) in GitLab 16.2. Feature flag `create_runner_workflow_for_admin` removed.
 
 Prerequisites:
 
 - You must have the Maintainer role for the project.
 
-You can create a project runner for GitLab Self-Managed or for GitLab.com. When you create a runner,
+You can create a project runner for your self-managed GitLab instance or for GitLab.com. When you create a runner,
 it is assigned a runner authentication token that you use to register to the runner. The runner uses the token to
 authenticate with GitLab when it picks up jobs from the job queue.
 
@@ -536,22 +470,15 @@ To create a project runner:
 
 You can also [use the API](../../api/users.md#create-a-runner-linked-to-a-user) to create a runner.
 
-{{< alert type="note" >}}
-
+NOTE:
 The runner authentication token displays in the UI for only a short period of time during registration.
-
-{{< /alert >}}
 
 ### Create a project runner with a registration token (deprecated)
 
-{{< alert type="warning" >}}
-
-The option to pass a runner registration token and support for certain configuration arguments was
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6. They are scheduled for removal
-in GitLab 18.0. Use runner authentication tokens instead. For more information, see
-[Migrating to the new runner registration workflow](new_creation_workflow.md).
-
-{{< /alert >}}
+WARNING:
+The ability to pass a runner registration token, and support for certain configuration arguments was
+[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and will be removed in GitLab 18.0. Runner authentication tokens
+should be used instead. For more information, see [Migrating to the new runner registration workflow](new_creation_workflow.md).
 
 Prerequisites:
 
@@ -585,8 +512,8 @@ in the GitLab instance.
 1. Expand **Runners**.
 1. In the **Assigned project runners** section, find the runner.
 1. To the right of the runner:
-   - To pause the runner, select **Pause** ({{< icon name="pause" >}}), then select **Pause**.
-   - To resume the runner, select **Resume** ({{< icon name="play" >}}).
+   - To pause the runner, select **Pause** (**{pause}**), then select **Pause**.
+   - To resume the runner, select **Resume** (**{play}**).
 
 ### Delete a project runner
 
@@ -598,11 +525,6 @@ Prerequisites:
 When you delete a project runner, it is permanently deleted from the GitLab instance and can
 no longer be used by projects. If you want to temporarily stop the runner from accepting
 jobs, you can [pause](#pause-or-resume-a-project-runner) the runner instead.
-
-When you delete a runner, its configuration still exists in the runner host's `config.toml` file.
-If the deleted runner's configuration is still present in this file, the runner host continues to contact GitLab.
-To prevent unnecessary API traffic, you must also
-[unregister the deleted runner](https://docs.gitlab.com/runner/commands/#gitlab-runner-unregister).
 
 1. On the left sidebar, select **Search or go to** and
    find the project where you want to enable the runner.
@@ -650,7 +572,7 @@ To lock or unlock a project runner:
 1. Select **Settings > CI/CD**.
 1. Expand **Runners**.
 1. Find the project runner you want to lock or unlock. Make sure it's enabled. You cannot lock instance or group runners.
-1. Select **Edit** ({{< icon name="pencil" >}}).
+1. Select **Edit** (**{pencil}**).
 1. Select the **Lock to current projects** checkbox.
 1. Select **Save changes**.
 
@@ -660,30 +582,18 @@ A runner can have one of the following statuses.
 
 | Status  | Description |
 |---------|-------------|
-| `online`  | The runner has contacted GitLab in the last 2 hours and is available to run jobs. |
+| `online`  | The runner has contacted GitLab within the last 2 hours and is available to run jobs. |
 | `offline` | The runner has not contacted GitLab in more than 2 hours and is not available to run jobs. Check the runner to see if you can bring it online. |
 | `stale`   | The runner has not contacted GitLab in more than 7 days. If the runner was created more than 7 days ago, but it never contacted the instance, it is also considered **stale**. |
 | `never_contacted` | The runner has never contacted GitLab. To make the runner contact GitLab, run `gitlab-runner run`. |
 
-## Stale runner manager cleanup
-
-GitLab periodically deletes stale runner managers to maintain a lean database.
-If a runner contacts the GitLab instance, the connection is recreated.
-
 ## View statistics for runner performance
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377963) in GitLab 15.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377963) in GitLab 15.8.
 
 As an administrator, you can view runner statistics to learn about the performance of your runner fleet.
 
@@ -691,8 +601,8 @@ The **Median job queued time** value is calculated by sampling the queue duratio
 most recent 100 jobs that were run by Instance runners. Jobs from only the latest 5000
 runners are considered.
 
-The median is a value that falls into the 50th percentile. Half of the jobs
-queue longer than the median value, and half queue for less time than the
+The median is a value that falls into the 50th percentile: half of the jobs
+queued for longer than the median value, and half of the jobs queued for less than the
 median value.
 
 To view runner statistics:
@@ -703,21 +613,14 @@ To view runner statistics:
 
 ## Determine which runners need to be upgraded
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365078) in GitLab 15.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/365078) in GitLab 15.3.
 
 The version of GitLab Runner used by your runners should be
-[kept up-to-date](https://docs.gitlab.com/runner/#gitlab-runner-versions).
+[kept up-to-date](https://docs.gitlab.com/runner/index.html#gitlab-runner-versions).
 
 To determine which runners need to be upgraded:
 
@@ -738,10 +641,11 @@ To determine which runners need to be upgraded:
 
 ## Determine the IP address of a runner
 
-To troubleshoot runner issues, you might need to know the runner's IP address.
-GitLab stores and displays the IP address by viewing the source of the
-HTTP requests when the runner polls for jobs.
-GitLab automatically updates the runner's IP address whenever it is updated.
+It may be useful to know the IP address of a runner so you can troubleshoot
+issues with that runner. GitLab stores and displays the IP address by viewing
+the source of the HTTP requests it makes to GitLab when polling for jobs. The
+IP address is always kept up to date so if the runner IP changes it
+automatically updates in GitLab.
 
 The IP address for instance runners and project runners can be found in
 different places.
@@ -758,7 +662,7 @@ To determine the IP address of an instance runner:
 1. Select **CI/CD > Runners**.
 1. Find the runner in the table and view the **IP Address** column.
 
-![Instance runner IP address](img/shared_runner_ip_address_v14_5.png)
+![Instance runner IP address](img/shared_runner_ip_address_14_5.png)
 
 ### Determine the IP address of a project runner
 
@@ -769,32 +673,23 @@ project.
 1. Go to the project's **Settings > CI/CD** and expand the **Runners** section.
 1. Select the runner name and find the **IP Address** row.
 
-![Project runner IP address](img/project_runner_ip_address_v17_6.png)
+![Project runner IP address](img/project_runner_ip_address.png)
 
 ## Enable use of runner registration tokens in projects and groups
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148557) in GitLab 16.11
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148557) in GitLab 16.11
+WARNING:
+The ability to pass a runner registration token, and support for certain configuration arguments was deprecated in GitLab 15.6 and will be removed in GitLab 18.0. Runner authentication tokens should be used instead. For more information, see [Migrating to the new runner registration workflow](../../ci/runners/new_creation_workflow.md).
 
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
-The option to pass a runner registration token and support for certain configuration arguments was
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6. They are scheduled for removal
-in GitLab 18.0. Use runner authentication tokens instead. For more information, see
-[Migrating to the new runner registration workflow](new_creation_workflow.md).
-
-{{< /alert >}}
-
-In GitLab 17.0, the use of runner registration tokens is disabled in all GitLab instances.
+In GitLab 17.0, the use of runner registration tokens to create runners will be disabled in all GitLab instances.
+Users must use runner authentication tokens instead.
+If you have not yet [migrated to the use of runner authentication tokens](../../ci/runners/new_creation_workflow.md),
+you can enable runner registration tokens for projects and groups. This setting and support for runner registration tokens will be removed in GitLab 18.0.
 
 Prerequisites:
 
-- Runner registration tokens must be [enabled](../../administration/settings/continuous_integration.md#allow-runner-registration-tokens) in the **Admin** area.
-
-To enable the use of runner registration token in project and groups:
+- Runner registration tokens must be [enabled](../../administration/settings/continuous_integration.md#enable-runner-registrations-tokens) in the **Admin** area.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > CI/CD**.

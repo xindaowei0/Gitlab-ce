@@ -834,65 +834,6 @@ describe('DiffsStoreMutations', () => {
 
         expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussionsExpanded).toBe(true);
       });
-
-      it('should keep expanded state when re-adding existing discussions', () => {
-        const diffPosition = {
-          base_sha: 'ed13df29948c41ba367caa757ab3ec4892509910',
-          head_sha: 'b921914f9a834ac47e6fd9420f78db0f83559130',
-          new_line: null,
-          new_path: '500-lines-4.txt',
-          old_line: 5,
-          old_path: '500-lines-4.txt',
-          start_sha: 'ed13df29948c41ba367caa757ab3ec4892509910',
-        };
-
-        const state = {
-          latestDiff: true,
-          diffFiles: [
-            {
-              file_hash: 'ABC',
-              discussions: [],
-              [INLINE_DIFF_LINES_KEY]: [
-                {
-                  line_code: 'ABC_1',
-                  discussions: [],
-                },
-              ],
-            },
-          ],
-        };
-        const discussion = {
-          id: 1,
-          line_code: 'ABC_2',
-          line_codes: ['ABC_1'],
-          diff_discussion: true,
-          resolvable: true,
-          original_position: {},
-          position: {},
-          positions: [diffPosition],
-          diff_file: {
-            file_hash: state.diffFiles[0].file_hash,
-          },
-        };
-
-        const diffPositionByLineCode = {
-          ABC_1: diffPosition,
-        };
-
-        mutations[types.SET_LINE_DISCUSSIONS_FOR_FILE](state, {
-          discussion,
-          diffPositionByLineCode,
-        });
-
-        mutations[types.SET_EXPAND_ALL_DIFF_DISCUSSIONS](state, false);
-
-        mutations[types.SET_LINE_DISCUSSIONS_FOR_FILE](state, {
-          discussion,
-          diffPositionByLineCode,
-        });
-
-        expect(state.diffFiles[0][INLINE_DIFF_LINES_KEY][0].discussionsExpanded).toBe(false);
-      });
     });
   });
 
@@ -948,22 +889,6 @@ describe('DiffsStoreMutations', () => {
     });
   });
 
-  describe('SET_FOLDER_OPEN', () => {
-    it('toggles entry opened prop', () => {
-      const state = {
-        treeEntries: {
-          path: {
-            opened: false,
-          },
-        },
-      };
-
-      mutations[types.SET_FOLDER_OPEN](state, { path: 'path', opened: true });
-
-      expect(state.treeEntries.path.opened).toBe(true);
-    });
-  });
-
   describe('TREE_ENTRY_DIFF_LOADING', () => {
     it('sets the entry loading state to true by default', () => {
       const state = {
@@ -991,6 +916,16 @@ describe('DiffsStoreMutations', () => {
       mutations[types.TREE_ENTRY_DIFF_LOADING](state, { path: 'path', loading: false });
 
       expect(state.treeEntries.path.diffLoading).toBe(false);
+    });
+  });
+
+  describe('SET_SHOW_TREE_LIST', () => {
+    it('sets showTreeList', () => {
+      const state = createState();
+
+      mutations[types.SET_SHOW_TREE_LIST](state, true);
+
+      expect(state.showTreeList).toBe(true, 'Failed to toggle showTreeList to true');
     });
   });
 
@@ -1412,22 +1347,6 @@ describe('DiffsStoreMutations', () => {
       mutations[types.SET_LINKED_FILE_HASH](state, file.file_hash);
 
       expect(state.linkedFileHash).toBe(file.file_hash);
-    });
-  });
-
-  describe('SET_COLLAPSED_STATE_FOR_ALL_FILES', () => {
-    it('sets collapsed state for all files', () => {
-      const state = {
-        diffFiles: [getDiffFileMock(), getDiffFileMock()],
-      };
-
-      mutations[types.SET_COLLAPSED_STATE_FOR_ALL_FILES](state, { collapsed: true });
-
-      expect(
-        state.diffFiles.every(
-          ({ viewer }) => viewer.manuallyCollapsed && !viewer.automaticallyCollapsed,
-        ),
-      ).toBe(true);
     });
   });
 });

@@ -74,10 +74,14 @@ class PagesDeployment < ApplicationRecord
     update(deleted_at: Time.now.utc)
   end
 
-  def self.count_versioned_deployments_for(projects, limit, group_by_project: false)
-    query = project_id_in(projects).active.versioned
-    query = query.group(:project_id) if group_by_project
-    query.limit(limit).count
+  def self.count_versioned_deployments_for(project_or_namespace, limit)
+    namespace = project_or_namespace.try(:root_ancestor) || project_or_namespace
+
+    project_id_in(namespace.all_projects)
+      .active
+      .versioned
+      .limit(limit)
+      .count
   end
 
   def active?
@@ -85,9 +89,11 @@ class PagesDeployment < ApplicationRecord
   end
 
   def url
-    ::Gitlab::Pages::UrlBuilder
-      .new(project, { path_prefix: path_prefix.to_s })
-      .pages_url
+    base_url = ::Gitlab::Pages::UrlBuilder
+      .new(project)
+      .pages_url(with_unique_domain: true)
+
+    File.join(base_url.to_s, path_prefix.to_s)
   end
 
   def deactivate
@@ -96,7 +102,6 @@ class PagesDeployment < ApplicationRecord
 
   def restore
     update_attribute(:deleted_at, nil)
-    deactivate_deployments_with_same_path_prefix
   end
 
   private
@@ -121,11 +126,6 @@ class PagesDeployment < ApplicationRecord
     return unless file && file.exists?
 
     update_column(:upload_ready, true)
-  end
-
-  # Stop existing active deployment with same path when a deleted one is restored
-  def deactivate_deployments_with_same_path_prefix
-    project.pages_deployments.active.where.not(id: id).with_path_prefix(path_prefix).each(&:deactivate)
   end
 end
 

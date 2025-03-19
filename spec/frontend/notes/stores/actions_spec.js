@@ -703,7 +703,6 @@ describe('Actions Notes Store', () => {
         },
         [{ type: mutationTypes.UPDATE_DISCUSSION, payload: discussion }],
         [
-          { type: 'updateOrCreateNotes', payload: [] },
           { type: 'updateMergeRequestWidget' },
           { type: 'startTaskList' },
           { type: 'updateResolvableDiscussionsCounts' },
@@ -822,10 +821,7 @@ describe('Actions Notes Store', () => {
       });
 
       it('dispatches clearDrafts is command names contains submit_review', async () => {
-        const response = {
-          quick_actions_status: { command_names: ['submit_review'] },
-          valid: true,
-        };
+        const response = { command_names: ['submit_review'], valid: true };
         dispatch = jest.fn().mockResolvedValue(response);
         await actions.saveNote(
           {

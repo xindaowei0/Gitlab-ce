@@ -7,19 +7,17 @@ import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 import Tracking from '~/tracking';
-import { getParameterByName } from '~/lib/utils/url_utility';
 import listQuery from 'ee_else_ce/boards/graphql/board_lists_deferred.query.graphql';
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import BoardNewIssue from 'ee_else_ce/boards/components/board_new_issue.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_BOARD_LIST_ITEMS_SIZE,
   DraggableItemTypes,
   listIssuablesQueries,
   ListType,
-  WIP_WEIGHT,
 } from 'ee_else_ce/boards/constants';
-import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import {
   addItemToList,
   removeItemFromList,
@@ -49,7 +47,7 @@ export default {
     GlIntersectionObserver,
     BoardCardMoveToPosition,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   inject: [
     'isEpicBoard',
     'isIssueBoard',
@@ -77,10 +75,6 @@ export default {
       required: false,
       default: false,
     },
-    columnIndex: {
-      type: Number,
-      required: true,
-    },
   },
   data() {
     return {
@@ -92,11 +86,9 @@ export default {
       addItemToListInProgress: false,
       updateIssueOrderInProgress: false,
       dragCancelled: false,
-      hasMadeDrawerAttempt: false,
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     boardList: {
       query: listQuery,
       variables() {
@@ -130,28 +122,6 @@ export default {
           error,
           message: s__('Boards|An error occurred while fetching a list. Please try again.'),
         });
-      },
-      result({ data }) {
-        if (this.hasMadeDrawerAttempt) {
-          return;
-        }
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-
-        if (!data || !queryParam) {
-          return;
-        }
-
-        const { iid, full_path: fullPath } = JSON.parse(atob(queryParam));
-        const boardItem = this.boardListItems.find(
-          (item) => item.iid === iid && item.referencePath.includes(fullPath),
-        );
-
-        if (boardItem) {
-          this.setActiveWorkItem(boardItem);
-        } else {
-          this.$emit('cannot-find-active-item');
-        }
-        this.hasMadeDrawerAttempt = true;
       },
     },
     toList: {
@@ -187,41 +157,15 @@ export default {
     boardListItems() {
       return this.currentList?.[`${this.issuableType}s`].nodes || [];
     },
-    beforeIssueCutLine() {
+    beforeCutLine() {
       return this.boardItemsSizeExceedsMax
         ? this.boardListItems.slice(0, this.list.maxIssueCount)
         : this.boardListItems;
     },
-    afterIssueCutLine() {
+    afterCutLine() {
       return this.boardItemsSizeExceedsMax
         ? this.boardListItems.slice(this.list.maxIssueCount)
         : [];
-    },
-    weightCutOffIndex() {
-      let sumOfWeight = 0;
-      const cutoffIndex = this.boardListItems.findIndex((item) => {
-        sumOfWeight += item.weight;
-        return sumOfWeight > this.list.maxIssueWeight;
-      });
-      return cutoffIndex;
-    },
-    beforeWeightCutLine() {
-      return this.weightCutOffIndex === -1
-        ? this.boardListItems
-        : this.boardListItems.slice(0, this.weightCutOffIndex);
-    },
-    afterWeightCutLine() {
-      return this.weightCutOffIndex === -1 ? [] : this.boardListItems.slice(this.weightCutOffIndex);
-    },
-    beforeCutLine() {
-      return this.list.limitMetric === WIP_WEIGHT
-        ? this.beforeWeightCutLine
-        : this.beforeIssueCutLine;
-    },
-    afterCutLine() {
-      return this.list.limitMetric === WIP_WEIGHT
-        ? this.afterWeightCutLine
-        : this.afterIssueCutLine;
     },
     listQueryVariables() {
       return {
@@ -236,9 +180,6 @@ export default {
     listItemsCount() {
       return this.isEpicBoard ? this.list.metadata.epicsCount : this.boardList?.issuesCount;
     },
-    listItemsWeight() {
-      return this.isEpicBoard ? 0 : Number(this.boardList?.totalIssueWeight ?? 0);
-    },
     paginatedIssueText() {
       return sprintf(__('Showing %{pageSize} of %{total} %{issuableType}'), {
         pageSize: this.boardListItems.length,
@@ -247,20 +188,12 @@ export default {
       });
     },
     wipLimitText() {
-      const wipLimit = this.list.maxIssueCount || this.list.maxIssueWeight;
-      if (this.list.limitMetric === WIP_WEIGHT) {
-        return sprintf(s__('Boards|Work in progress limit: %{wipLimit} weight'), { wipLimit });
-      }
-      return sprintf(__('Work in progress limit: %{wipLimit} items'), { wipLimit });
+      return sprintf(__('Work in progress limit: %{wipLimit}'), {
+        wipLimit: this.list.maxIssueCount,
+      });
     },
     boardItemsSizeExceedsMax() {
       return this.list.maxIssueCount > 0 && this.listItemsCount > this.list.maxIssueCount;
-    },
-    boardItemsWeightExceedsMax() {
-      return this.list.maxIssueWeight > 0 && this.listItemsWeight > this.list.maxIssueWeight;
-    },
-    boardLimitExceeded() {
-      return this.boardItemsSizeExceedsMax || this.boardItemsWeightExceedsMax;
     },
     hasNextPage() {
       return this.currentList?.[`${this.issuableType}s`].pageInfo?.hasNextPage;
@@ -622,13 +555,7 @@ export default {
         await this.$apollo.mutate({
           mutation: listIssuablesQueries[this.issuableType].createMutation,
           variables: {
-            input: this.isEpicBoard
-              ? input
-              : {
-                  ...input,
-                  moveAfterId: this.boardListItems[0]?.id,
-                  iterationId: this.list.iteration?.id,
-                },
+            input: this.isEpicBoard ? input : { ...input, moveAfterId: this.boardListItems[0]?.id },
           },
           update: (cache, { data: { createIssuable } }) => {
             issuable = createIssuable.issuable;
@@ -671,18 +598,15 @@ export default {
         });
       } finally {
         this.addItemToListInProgress = false;
-        this.setActiveWorkItem(issuable);
+        this.$apollo.mutate({
+          mutation: setActiveBoardItemMutation,
+          variables: {
+            boardItem: issuable,
+            listId: this.list.id,
+            isIssue: this.isIssueBoard,
+          },
+        });
       }
-    },
-    setActiveWorkItem(boardItem) {
-      this.$apollo.mutate({
-        mutation: setActiveBoardItemMutation,
-        variables: {
-          boardItem,
-          listId: this.list.id,
-          isIssue: this.isIssueBoard,
-        },
-      });
     },
   },
 };
@@ -724,14 +648,12 @@ export default {
       :data-board="list.id"
       :data-board-type="list.listType"
       :class="{
-        'gl-rounded-bl-base gl-rounded-br-base gl-bg-red-50': boardLimitExceeded,
+        'gl-rounded-bl-base gl-rounded-br-base gl-bg-red-50': boardItemsSizeExceedsMax,
         'gl-overflow-hidden': disableScrollingWhenMutationInProgress,
         'gl-overflow-y-auto': !disableScrollingWhenMutationInProgress,
-        'list-empty': !listItemsCount,
-        'list-collapsed': list.collapsed,
       }"
       :draggable="canMoveIssue ? '.board-card' : false"
-      class="board-list gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-2"
+      class="board-list gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-0"
       data-testid="tree-root-wrapper"
       @start="handleDragOnStart"
       @end="handleDragOnEnd"
@@ -743,7 +665,6 @@ export default {
         :index="index"
         :list="list"
         :item="item"
-        :column-index="columnIndex"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
         @setFilters="$emit('setFilters', $event)"
@@ -762,18 +683,16 @@ export default {
           @appear="onReachingListBottom"
         />
       </board-card>
-      <board-cut-line v-if="boardLimitExceeded" :cut-line-text="wipLimitText" />
+      <board-cut-line v-if="boardItemsSizeExceedsMax" :cut-line-text="wipLimitText" />
       <board-card
         v-for="(item, index) in afterCutLine"
         ref="issue"
         :key="item.id"
-        :index="index + list.maxIssueCount"
+        :index="index"
         :list="list"
         :item="item"
-        :column-index="columnIndex"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
-        :list-items-length="boardListItems.length"
         @setFilters="$emit('setFilters', $event)"
       >
         <board-card-move-to-position
@@ -794,7 +713,7 @@ export default {
         <!-- for supporting previous structure with intersection observer -->
         <li
           v-if="showCount"
-          class="board-list-count gl-py-4 gl-text-center gl-text-subtle"
+          class="board-list-count gl-py-4 gl-text-center gl-text-secondary"
           data-issue-id="-1"
         >
           <gl-loading-icon

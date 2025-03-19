@@ -54,9 +54,9 @@ module IssuesHelper
   def awards_sort(awards)
     awards.sort_by do |award, award_emojis|
       case award
-      when AwardEmoji::THUMBS_UP
+      when "thumbsup"
         0
-      when AwardEmoji::THUMBS_DOWN
+      when "thumbsdown"
         1
       else
         2
@@ -102,8 +102,7 @@ module IssuesHelper
     return false unless issue.moved_from
     return false unless issue.from_service_desk?
 
-    ::ServiceDesk.enabled?(issue.moved_from.project) &&
-      !::ServiceDesk.enabled?(issue.project)
+    issue.moved_from.project.service_desk_enabled? && !issue.project.service_desk_enabled?
   end
 
   def issue_header_actions_data(project, issuable, current_user, issuable_sidebar)
@@ -145,7 +144,7 @@ module IssuesHelper
       is_signed_in: current_user.present?.to_s,
       rss_path: url_for(safe_params.merge(rss_url_options)),
       sign_in_path: new_user_session_path,
-      wi: work_items_data(namespace, current_user)
+      wi: work_items_show_data(namespace, current_user)
     }
   end
 
@@ -165,20 +164,20 @@ module IssuesHelper
       can_create_issue: can?(current_user, :create_issue, project).to_s,
       can_edit: can?(current_user, :admin_project, project).to_s,
       can_import_issues: can?(current_user, :import_issues, @project).to_s,
-      can_read_crm_contact: can?(current_user, :read_crm_contact, project.crm_group).to_s,
-      can_read_crm_organization: can?(current_user, :read_crm_organization, project.crm_group).to_s,
+      can_read_crm_contact: can?(current_user, :read_crm_contact, project.group).to_s,
+      can_read_crm_organization: can?(current_user, :read_crm_organization, project.group).to_s,
       email: current_user&.notification_email_or_default,
-      emails_help_page_path: help_page_path('development/emails.md', anchor: 'email-namespace'),
+      emails_help_page_path: help_page_path('development/emails', anchor: 'email-namespace'),
       export_csv_path: export_csv_project_issues_path(project),
       has_any_issues: project_issues(project).exists?.to_s,
       import_csv_issues_path: import_csv_namespace_project_issues_path,
       initial_email: project.new_issuable_address(current_user, 'issue'),
       is_project: true.to_s,
-      markdown_help_path: help_page_path('user/markdown.md'),
+      markdown_help_path: help_page_path('user/markdown'),
       max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
       new_issue_path: new_project_issue_path(project),
       project_import_jira_path: project_import_jira_path(project),
-      quick_actions_help_path: help_page_path('user/project/quick_actions.md'),
+      quick_actions_help_path: help_page_path('user/project/quick_actions'),
       releases_path: project_releases_path(project, format: :json),
       reset_path: new_issuable_address_project_path(project, issuable_type: 'issue'),
       show_new_issue_link: show_new_issue_link?(project).to_s
@@ -188,8 +187,8 @@ module IssuesHelper
   def group_issues_list_data(group, current_user)
     common_issues_list_data(group, current_user).merge(
       can_create_projects: can?(current_user, :create_projects, group).to_s,
-      can_read_crm_contact: can?(current_user, :read_crm_contact, group.crm_group).to_s,
-      can_read_crm_organization: can?(current_user, :read_crm_organization, group.crm_group).to_s,
+      can_read_crm_contact: can?(current_user, :read_crm_contact, group).to_s,
+      can_read_crm_organization: can?(current_user, :read_crm_organization, group).to_s,
       group_id: group.id,
       has_any_issues: @has_issues.to_s,
       has_any_projects: @has_projects.to_s,

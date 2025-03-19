@@ -2,35 +2,24 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Notes API
 ---
 
-{{< details >}}
+# Notes API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+Notes are comments on:
 
-The Notes API manages comments and system records attached to GitLab content.
-The Notes API:
+- [Commits](../user/project/repository/index.md#commit-changes-to-a-repository)
+- [Epics](../user/group/epics/index.md)
+- [Issues](../user/project/issues/index.md)
+- [Merge requests](../user/project/merge_requests/index.md)
+- [Snippets](../user/snippets.md)
 
-- Creates and modifies comments on issues, merge requests, epics, snippets, and commits.
-- Retrieves [system-generated notes](../user/project/system_notes.md) about object changes.
-- Provides options for sorting and pagination.
-- Controls visibility through confidential and internal flags.
-- Supports rate limiting to prevent abuse.
-
-Some system-generated notes are tracked as separate resource events:
-
-- [Resource label events](resource_label_events.md)
-- [Resource state events](resource_state_events.md)
-- [Resource milestone events](resource_milestone_events.md)
-- [Resource weight events](resource_weight_events.md)
-- [Resource iteration events](resource_iteration_events.md)
-
-By default, `GET` requests return 20 results at a time, because the API results are paginated.
-For more information, see [Pagination](rest/_index.md#pagination).
+This includes system notes, which are notes about changes to the object (for example, when an
+assignee changes, GitLab posts a system note).
 
 ## Resource events
 
@@ -47,7 +36,7 @@ Some system notes are not part of this API, but are recorded as separate events:
 By default, `GET` requests return 20 results at a time because the API results
 are paginated.
 
-Read more on [pagination](rest/_index.md#pagination).
+Read more on [pagination](rest/index.md#pagination).
 
 ## Rate limits
 
@@ -65,12 +54,12 @@ GET /projects/:id/issues/:issue_iid/notes
 GET /projects/:id/issues/:issue_iid/notes?sort=asc&order_by=updated_at
 ```
 
-| Attribute   | Type              | Required | Description |
-|-------------|-------------------|----------|-------------|
-| `id`        | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `issue_iid` | integer           | yes      | The IID of an issue |
-| `sort`      | string            | no       | Return issue notes sorted in `asc` or `desc` order. Default is `desc` |
-| `order_by`  | string            | no       | Return issue notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
+| Attribute           | Type             | Required   | Description                                                                                                                                         |
+| ------------------- | ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | integer or string   | yes        | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `issue_iid`         | integer          | yes        | The IID of an issue |
+| `sort`              | string           | no         | Return issue notes sorted in `asc` or `desc` order. Default is `desc` |
+| `order_by`          | string           | no         | Return issue notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
 
 ```json
 [
@@ -128,8 +117,7 @@ GET /projects/:id/issues/:issue_iid/notes?sort=asc&order_by=updated_at
 ```
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/issues/11/notes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/issues/11/notes"
 ```
 
 ### Get single issue note
@@ -142,15 +130,14 @@ GET /projects/:id/issues/:issue_iid/notes/:note_id
 
 Parameters:
 
-| Attribute   | Type              | Required | Description |
-|-------------|-------------------|----------|-------------|
-| `id`        | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `issue_iid` | integer           | yes      | The IID of a project issue |
-| `note_id`   | integer           | yes      | The ID of an issue note |
+| Attribute   | Type           | Required | Description                                                                     |
+|-------------|----------------|----------|---------------------------------------------------------------------------------|
+| `id`        | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `issue_iid` | integer        | yes      | The IID of a project issue                                                      |
+| `note_id`   | integer        | yes      | The ID of an issue note                                                         |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/issues/11/notes/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/issues/11/notes/1"
 ```
 
 ### Create new issue note
@@ -163,18 +150,17 @@ POST /projects/:id/issues/:issue_iid/notes
 
 Parameters:
 
-| Attribute      | Type              | Required | Description |
-|----------------|-------------------|----------|-------------|
-| `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `issue_iid`    | integer           | yes      | The IID of an issue. |
-| `body`         | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
-| `confidential` | boolean           | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0 and renamed to `internal`. The confidential flag of a note. Default is false. |
-| `internal`     | boolean           | no       | The internal flag of a note. Overrides `confidential` when both parameters are submitted. Default is false. |
-| `created_at`   | string            | no       | Date time string, ISO 8601 formatted. It must be after 1970-01-01. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
+| Attribute      | Type           | Required | Description                                                                                                                  |
+|----------------|----------------|----------|------------------------------------------------------------------------------------------------------------------------------|
+| `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding).                                           |
+| `issue_iid`    | integer        | yes      | The IID of an issue.                                                                                                         |
+| `body`         | string         | yes      | The content of a note. Limited to 1,000,000 characters.                                                                      |
+| `confidential` | boolean        | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0 and renamed to `internal`. The confidential flag of a note. Default is false.                                                                           |
+| `internal`     | boolean        | no       | The internal flag of a note. Overrides `confidential` when both parameters are submitted. Default is false.                                                                               |
+| `created_at`   | string         | no       | Date time string, ISO 8601 formatted. It must be after 1970-01-01. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/issues/11/notes?body=note"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/issues/11/notes?body=note"
 ```
 
 ### Modify existing issue note
@@ -187,17 +173,16 @@ PUT /projects/:id/issues/:issue_iid/notes/:note_id
 
 Parameters:
 
-| Attribute      | Type              | Required | Description |
-|----------------|-------------------|----------|-------------|
-| `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
-| `issue_iid`    | integer           | yes      | The IID of an issue. |
-| `note_id`      | integer           | yes      | The ID of a note. |
-| `body`         | string            | no       | The content of a note. Limited to 1,000,000 characters. |
+| Attribute      | Type           | Required    | Description                                                                                        |
+|----------------|----------------|-------------|----------------------------------------------------------------------------------------------------|
+| `id`           | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding).                    |
+| `issue_iid`    | integer           | yes      | The IID of an issue.                                                                               |
+| `note_id`      | integer           | yes      | The ID of a note.                                                                                  |
+| `body`         | string            | no       | The content of a note. Limited to 1,000,000 characters.                                            |
 | `confidential` | boolean           | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0. The confidential flag of a note. Default is false. |
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/issues/11/notes/636?body=note"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/issues/11/notes/636?body=note"
 ```
 
 ### Delete an issue note
@@ -210,15 +195,14 @@ DELETE /projects/:id/issues/:issue_iid/notes/:note_id
 
 Parameters:
 
-| Attribute   | Type              | Required | Description |
-|-------------|-------------------|----------|-------------|
-| `id`        | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `issue_iid` | integer           | yes      | The IID of an issue |
-| `note_id`   | integer           | yes      | The ID of a note |
+| Attribute | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `id` | integer or string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `issue_iid` | integer | yes | The IID of an issue |
+| `note_id` | integer | yes | The ID of a note |
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/issues/11/notes/636"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/issues/11/notes/636"
 ```
 
 ## Snippets
@@ -234,16 +218,15 @@ GET /projects/:id/snippets/:snippet_id/notes
 GET /projects/:id/snippets/:snippet_id/notes?sort=asc&order_by=updated_at
 ```
 
-| Attribute    | Type              | Required | Description |
-|--------------|-------------------|----------|-------------|
-| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `snippet_id` | integer           | yes      | The ID of a project snippet |
-| `sort`       | string            | no       | Return snippet notes sorted in `asc` or `desc` order. Default is `desc` |
-| `order_by`   | string            | no       | Return snippet notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
+| Attribute           | Type             | Required   | Description                                                                                                                                         |
+| ------------------- | ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | integer or string   | yes        | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `snippet_id`        | integer          | yes        | The ID of a project snippet |
+| `sort`              | string           | no         | Return snippet notes sorted in `asc` or `desc` order. Default is `desc` |
+| `order_by`          | string           | no         | Return snippet notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/snippets/11/notes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/snippets/11/notes"
 ```
 
 ### Get single snippet note
@@ -256,11 +239,11 @@ GET /projects/:id/snippets/:snippet_id/notes/:note_id
 
 Parameters:
 
-| Attribute    | Type              | Required | Description |
-|--------------|-------------------|----------|-------------|
-| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `snippet_id` | integer           | yes      | The ID of a project snippet |
-| `note_id`    | integer           | yes      | The ID of a snippet note |
+| Attribute    | Type           | Required | Description                                                                     |
+|--------------|----------------|----------|---------------------------------------------------------------------------------|
+| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `snippet_id` | integer        | yes      | The ID of a project snippet                                                     |
+| `note_id`    | integer        | yes      | The ID of a snippet note                                                        |
 
 ```json
 {
@@ -291,8 +274,7 @@ Parameters:
 ```
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/snippets/11/notes/11"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/snippets/11/notes/11"
 ```
 
 ### Create new snippet note
@@ -306,16 +288,15 @@ POST /projects/:id/snippets/:snippet_id/notes
 
 Parameters:
 
-| Attribute    | Type              | Required | Description |
-|--------------|-------------------|----------|-------------|
-| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `snippet_id` | integer           | yes      | The ID of a snippet |
-| `body`       | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
-| `created_at` | string            | no       | Date time string, ISO 8601 formatted. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
+| Attribute    | Type           | Required | Description                                                                                                                  |
+|--------------|----------------|----------|------------------------------------------------------------------------------------------------------------------------------|
+| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding)                                              |
+| `snippet_id` | integer        | yes      | The ID of a snippet                                                                                                          |
+| `body`       | string         | yes      | The content of a note. Limited to 1,000,000 characters.                                                                      |
+| `created_at` | string         | no       | Date time string, ISO 8601 formatted. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/snippet/11/notes?body=note"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/snippet/11/notes?body=note"
 ```
 
 ### Modify existing snippet note
@@ -328,16 +309,15 @@ PUT /projects/:id/snippets/:snippet_id/notes/:note_id
 
 Parameters:
 
-| Attribute    | Type              | Required | Description |
-|--------------|-------------------|----------|-------------|
-| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `snippet_id` | integer           | yes      | The ID of a snippet |
-| `note_id`    | integer           | yes      | The ID of a snippet note |
-| `body`       | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
+| Attribute    | Type           | Required | Description                                                                                                                  |
+|--------------|----------------|----------|------------------------------------------------------------------------------------------------------------------------------|
+| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding)                                              |
+| `snippet_id` | integer        | yes      | The ID of a snippet                                                                                                          |
+| `note_id`    | integer        | yes      | The ID of a snippet note                                                        |
+| `body`       | string         | yes      | The content of a note. Limited to 1,000,000 characters.                                                                      |
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/snippets/11/notes/1659?body=note"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/snippets/11/notes/1659?body=note"
 ```
 
 ### Delete a snippet note
@@ -350,15 +330,14 @@ DELETE /projects/:id/snippets/:snippet_id/notes/:note_id
 
 Parameters:
 
-| Attribute    | Type              | Required | Description |
-|--------------|-------------------|----------|-------------|
-| `id`         | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `snippet_id` | integer           | yes      | The ID of a snippet |
-| `note_id`    | integer           | yes      | The ID of a note |
+| Attribute | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `id` | integer or string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `snippet_id` | integer | yes | The ID of a snippet |
+| `note_id` | integer | yes | The ID of a note |
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/snippets/52/notes/1659"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/snippets/52/notes/1659"
 ```
 
 ## Merge requests
@@ -372,16 +351,15 @@ GET /projects/:id/merge_requests/:merge_request_iid/notes
 GET /projects/:id/merge_requests/:merge_request_iid/notes?sort=asc&order_by=updated_at
 ```
 
-| Attribute           | Type              | Required | Description |
-|---------------------|-------------------|----------|-------------|
-| `id`                | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `merge_request_iid` | integer           | yes      | The IID of a project merge request |
-| `sort`              | string            | no       | Return merge request notes sorted in `asc` or `desc` order. Default is `desc` |
-| `order_by`          | string            | no       | Return merge request notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
+| Attribute           | Type             | Required   | Description                                                                                                                                         |
+| ------------------- | ---------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | integer or string   | yes        | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `merge_request_iid` | integer          | yes        | The IID of a project merge request |
+| `sort`              | string           | no         | Return merge request notes sorted in `asc` or `desc` order. Default is `desc` |
+| `order_by`          | string           | no         | Return merge request notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes"
 ```
 
 ### Get single merge request note
@@ -394,11 +372,11 @@ GET /projects/:id/merge_requests/:merge_request_iid/notes/:note_id
 
 Parameters:
 
-| Attribute           | Type              | Required | Description |
-|---------------------|-------------------|----------|-------------|
-| `id`                | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `merge_request_iid` | integer           | yes      | The IID of a project merge request |
-| `note_id`           | integer           | yes      | The ID of a merge request note |
+| Attribute           | Type           | Required | Description                                                                     |
+|---------------------|----------------|----------|---------------------------------------------------------------------------------|
+| `id`                | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `merge_request_iid` | integer        | yes      | The IID of a project merge request                                              |
+| `note_id`           | integer        | yes      | The ID of a merge request note                                                        |
 
 ```json
 {
@@ -427,8 +405,7 @@ Parameters:
 ```
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes/1"
 ```
 
 ### Create new merge request note
@@ -447,19 +424,13 @@ POST /projects/:id/merge_requests/:merge_request_iid/notes
 
 Parameters:
 
-| Attribute                     | Type              | Required | Description |
-|-------------------------------|-------------------|----------|-------------|
-| `body`                        | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
-| `id`                          | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `merge_request_iid`           | integer           | yes      | The IID of a project merge request |
-| `created_at`                  | string            | no       | Date time string, ISO 8601 formatted. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
-| `internal`                    | boolean           | no       | The internal flag of a note. Default is false. |
-| `merge_request_diff_head_sha` | string            | no       | Required for the `/merge` [quick action](../user/project/quick_actions.md). The SHA of the head commit, which ensures the merge request wasn't updated after the API request was sent. |
-
-```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes?body=note"
-```
+| Attribute           | Type           | Required | Description                                                                                                                  |
+|---------------------|----------------|----------|------------------------------------------------------------------------------------------------------------------------------|
+| `id`                    | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding)                                              |
+| `merge_request_iid`     | integer        | yes      | The IID of a project merge request                                                                                           |
+| `body`                  | string         | yes      | The content of a note. Limited to 1,000,000 characters.                                                                      |
+| `created_at`            | string         | no       | Date time string, ISO 8601 formatted. Example: `2016-03-11T03:45:40Z` (requires administrator or project/group owner rights) |
+| `merge_request_diff_head_sha`| string         | no       | Required for the `/merge` [quick action](../user/project/quick_actions.md). The SHA of the head commit, which ensures the merge request wasn't updated after the API request was sent. |
 
 ### Modify existing merge request note
 
@@ -471,17 +442,16 @@ PUT /projects/:id/merge_requests/:merge_request_iid/notes/:note_id
 
 Parameters:
 
-| Attribute           | Type              | Required | Description |
-|---------------------|-------------------|----------|-------------|
-| `id`                | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `merge_request_iid` | integer           | yes      | The IID of a project merge request |
-| `note_id`           | integer           | no       | The ID of a note |
-| `body`              | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
+| Attribute           | Type              | Required | Description                                                                                        |
+|---------------------|-------------------|----------|----------------------------------------------------------------------------------------------------|
+| `id`                | integer or string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding)                     |
+| `merge_request_iid` | integer           | yes      | The IID of a project merge request                                                                 |
+| `note_id`           | integer           | no       | The ID of a note                                                                                   |
+| `body`              | string            | yes      | The content of a note. Limited to 1,000,000 characters.                                            |
 | `confidential`      | boolean           | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0. The confidential flag of a note. Default is false. |
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes/1?body=note"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/merge_requests/11/notes/1?body=note"
 ```
 
 ### Delete a merge request note
@@ -494,63 +464,45 @@ DELETE /projects/:id/merge_requests/:merge_request_iid/notes/:note_id
 
 Parameters:
 
-| Attribute           | Type              | Required | Description |
-|---------------------|-------------------|----------|-------------|
-| `id`                | integer or string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
-| `merge_request_iid` | integer           | yes      | The IID of a merge request |
-| `note_id`           | integer           | yes      | The ID of a note |
+| Attribute | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `id` | integer or string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) |
+| `merge_request_iid` | integer | yes | The IID of a merge request |
+| `note_id` | integer | yes | The ID of a note |
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/merge_requests/7/notes/1602"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/merge_requests/7/notes/1602"
 ```
 
 ## Epics
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
-The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
-and is planned for removal in v5 of the API.
-In GitLab 17.4 or later, if your administrator [enabled the new look for epics](../user/group/epics/epic_work_items.md), use the
-[Work Items API](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/) instead. For more information, see the [guide how to migrate your existing APIs](graphql/epic_work_items_api_migration_guide.md).
-This change is a breaking change.
-
-{{< /alert >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ### List all epic notes
 
 Gets a list of all notes for a single epic. Epic notes are comments users can post to an epic.
 
-{{< alert type="note" >}}
-
+NOTE:
 The epics notes API uses the epic ID instead of epic IID. If you use the epic's IID, GitLab returns either a 404
 error or notes for the wrong epic. It's different from the [issue notes API](#issues) and
 [merge requests notes API](#merge-requests).
-
-{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/notes
 GET /groups/:id/epics/:epic_id/notes?sort=asc&order_by=updated_at
 ```
 
-| Attribute  | Type              | Required | Description |
-|------------|-------------------|----------|-------------|
-| `id`       | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) |
-| `epic_id`  | integer           | yes      | The ID of a group epic |
-| `sort`     | string            | no       | Return epic notes sorted in `asc` or `desc` order. Default is `desc` |
-| `order_by` | string            | no       | Return epic notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
+| Attribute           | Type             | Required   | Description |
+| ------------------- | ---------------- | ---------- | ----------- |
+| `id`                | integer or string   | yes        | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
+| `epic_id`           | integer          | yes        | The ID of a group epic |
+| `sort`              | string           | no         | Return epic notes sorted in `asc` or `desc` order. Default is `desc` |
+| `order_by`          | string           | no         | Return epic notes ordered by `created_at` or `updated_at` fields. Default is `created_at` |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/5/epics/11/notes"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/epics/11/notes"
 ```
 
 ### Get single epic note
@@ -563,11 +515,11 @@ GET /groups/:id/epics/:epic_id/notes/:note_id
 
 Parameters:
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) |
-| `epic_id` | integer           | yes      | The ID of an epic |
-| `note_id` | integer           | yes      | The ID of a note |
+| Attribute | Type           | Required | Description |
+| --------- | -------------- | -------- | ----------- |
+| `id`      | integer or string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
+| `epic_id` | integer | yes  | The ID of an epic |
+| `note_id` | integer | yes  | The ID of a note |
 
 ```json
 {
@@ -598,8 +550,7 @@ Parameters:
 ```
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/5/epics/11/notes/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/epics/11/notes/1"
 ```
 
 ### Create new epic note
@@ -613,17 +564,16 @@ POST /groups/:id/epics/:epic_id/notes
 
 Parameters:
 
-| Attribute      | Type              | Required | Description |
-|----------------|-------------------|----------|-------------|
-| `body`         | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
-| `epic_id`      | integer           | yes      | The ID of an epic |
-| `id`           | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) |
-| `confidential` | boolean           | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0 and is renamed to `internal`. The confidential flag of a note. Default is `false`. |
-| `internal`     | boolean           | no       | The internal flag of a note. Overrides `confidential` when both parameters are submitted. Default is `false`. |
+| Attribute      | Type           | Required | Description |
+| ---------      | -------------- | -------- | ----------- |
+| `body`         | string  | yes  | The content of a note. Limited to 1,000,000 characters. |
+| `epic_id`      | integer | yes  | The ID of an epic |
+| `id`           | integer or string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
+| `confidential` | boolean        | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0 and is renamed to `internal`. The confidential flag of a note. Default is `false`. |
+| `internal`     | boolean        | no       | The internal flag of a note. Overrides `confidential` when both parameters are submitted. Default is `false`. |
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/5/epics/11/notes?body=note"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/epics/11/notes?body=note"
 ```
 
 ### Modify existing epic note
@@ -636,17 +586,16 @@ PUT /groups/:id/epics/:epic_id/notes/:note_id
 
 Parameters:
 
-| Attribute      | Type              | Required | Description |
-|----------------|-------------------|----------|-------------|
-| `id`           | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) |
-| `epic_id`      | integer           | yes      | The ID of an epic |
-| `note_id`      | integer           | yes      | The ID of a note |
-| `body`         | string            | yes      | The content of a note. Limited to 1,000,000 characters. |
+| Attribute      | Type              | Required | Description                                                                                        |
+| ---------------| ----------------- | -------- | ---------------------------------------------------------------------------------------------------|
+| `id`           | integer or string | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding)                       |
+| `epic_id`      | integer           | yes      | The ID of an epic                                                                                  |
+| `note_id`      | integer           | yes      | The ID of a note                                                                                   |
+| `body`         | string            | yes      | The content of a note. Limited to 1,000,000 characters.                                            |
 | `confidential` | boolean           | no       | **Deprecated:** Scheduled to be removed in GitLab 16.0. The confidential flag of a note. Default is false. |
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/5/epics/11/notes/1?body=note"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/epics/11/notes/1?body=note"
 ```
 
 ### Delete an epic note
@@ -659,13 +608,12 @@ DELETE /groups/:id/epics/:epic_id/notes/:note_id
 
 Parameters:
 
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | yes      | The ID or [URL-encoded path of the group](rest/_index.md#namespaced-paths) |
-| `epic_id` | integer           | yes      | The ID of an epic |
-| `note_id` | integer           | yes      | The ID of a note |
+| Attribute | Type           | Required | Description |
+| --------- | -------------- | -------- | ----------- |
+| `id`      | integer or string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
+| `epic_id` | integer | yes  | The ID of an epic |
+| `note_id` | integer | yes  | The ID of a note |
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/5/epics/52/notes/1659"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/epics/52/notes/1659"
 ```

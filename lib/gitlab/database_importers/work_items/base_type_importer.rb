@@ -16,7 +16,7 @@ module Gitlab
           weight: 'Weight',
           health_status: 'Health status',
           progress: 'Progress',
-          verification_status: 'Verification status',
+          status: 'Status',
           requirement_legacy: 'Requirement legacy',
           test_reports: 'Test reports',
           notifications: 'Notifications',
@@ -24,16 +24,12 @@ module Gitlab
           award_emoji: 'Award emoji',
           linked_items: 'Linked items',
           color: 'Color',
+          rolledup_dates: 'Rolledup dates',
           participants: 'Participants',
           time_tracking: 'Time tracking',
           designs: 'Designs',
           development: 'Development',
-          crm_contacts: 'CRM contacts',
-          email_participants: 'Email participants',
-          status: 'Status',
-          custom_fields: 'Custom fields',
-          error_tracking: 'Error tracking',
-          vulnerabilities: 'Vulnerabilities'
+          crm_contacts: 'CRM contacts'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -42,12 +38,9 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :designs,
             :development,
-            :email_participants,
-            :error_tracking,
             :health_status,
             :hierarchy,
             :iteration,
@@ -59,7 +52,6 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            :vulnerabilities,
             [:weight, { editable: true, rollup: false }]
           ],
           incident: [
@@ -67,15 +59,10 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :development,
-            :email_participants,
             :hierarchy,
-            :iteration,
-            :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
@@ -84,7 +71,6 @@ module Gitlab
           test_case: [
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :linked_items,
             :notes,
@@ -95,14 +81,13 @@ module Gitlab
           requirement: [
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :linked_items,
             :notes,
             :notifications,
             :participants,
             :requirement_legacy,
-            :verification_status,
+            :status,
             :test_reports,
             :time_tracking
           ],
@@ -111,7 +96,6 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :development,
             :hierarchy,
@@ -124,14 +108,12 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            [:weight, { editable: true, rollup: false }],
-            :status
+            [:weight, { editable: true, rollup: false }]
           ],
           objective: [
             :assignees,
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :health_status,
             :hierarchy,
@@ -147,7 +129,6 @@ module Gitlab
             :assignees,
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :health_status,
             :hierarchy,
@@ -165,18 +146,17 @@ module Gitlab
             :color,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :health_status,
             :hierarchy,
             :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
+            :rolledup_dates,
             :start_and_due_date,
-            :verification_status,
+            :status,
             :time_tracking,
             [:weight, { editable: false, rollup: true }]
           ],
@@ -185,11 +165,7 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
-            :designs,
-            :development,
-            :email_participants,
             :health_status,
             :hierarchy,
             :iteration,
@@ -209,15 +185,13 @@ module Gitlab
           current_time = Time.current
 
           base_types = ::WorkItems::Type::BASE_TYPES.map do |type, attributes|
-            attributes
-              .slice(:name, :icon_name, :id)
-              .merge(created_at: current_time, updated_at: current_time, base_type: type, correct_id: attributes[:id])
+            attributes.slice(:name, :icon_name)
+                      .merge(created_at: current_time, updated_at: current_time, base_type: type)
           end
 
           ::WorkItems::Type.upsert_all(
             base_types,
-            unique_by: :index_work_item_types_on_name_unique,
-            update_only: %i[name icon_name base_type]
+            unique_by: :index_work_item_types_on_name_unique
           )
 
           upsert_widgets

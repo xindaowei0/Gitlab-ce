@@ -7,9 +7,6 @@ class UsersController < ApplicationController
   include RendersProjectsList
   include ControllerWithCrossProjectAccessCheck
   include Gitlab::NoteableMetadata
-  include SafeFormatHelper
-
-  FOLLOWERS_FOLLOWING_USERS_PER_PAGE = 21
 
   requires_cross_project_access show: false,
     groups: false,
@@ -31,17 +28,7 @@ class UsersController < ApplicationController
   before_action only: [:exists] do
     check_rate_limit!(:username_exists, scope: request.ip)
   end
-  before_action only: [
-    :show,
-    :activity,
-    :groups,
-    :projects,
-    :contributed,
-    :starred,
-    :snippets,
-    :followers,
-    :following
-  ] do
+  before_action only: [:show] do
     push_frontend_feature_flag(:profile_tabs_vue, current_user)
   end
 
@@ -66,8 +53,7 @@ class UsersController < ApplicationController
       end
 
       format.json do
-        msg = safe_format("This endpoint is deprecated. Use %{user_activity_path} instead.",
-          user_activity_path: user_activity_path)
+        msg = "This endpoint is deprecated. Use %s instead." % user_activity_path
         render json: { message: msg }, status: :not_found
       end
     end
@@ -144,13 +130,13 @@ class UsersController < ApplicationController
 
   def followers
     present_users do
-      @user_followers = user.followers.page(params[:page]).per(FOLLOWERS_FOLLOWING_USERS_PER_PAGE)
+      @user_followers = user.followers.page(params[:page])
     end
   end
 
   def following
     present_users do
-      @user_following = user.followees.page(params[:page]).per(FOLLOWERS_FOLLOWING_USERS_PER_PAGE)
+      @user_following = user.followees.page(params[:page])
     end
   end
 
@@ -165,15 +151,7 @@ class UsersController < ApplicationController
       format.json do
         projects = yield
 
-        pager_json(
-          "shared/projects/_list",
-          projects.count,
-          projects: projects,
-          skip_pagination: skip_pagination,
-          skip_namespace: skip_namespace,
-          compact_mode: compact_mode,
-          card_mode: card_mode
-        )
+        pager_json("shared/projects/_list", projects.count, projects: projects, skip_pagination: skip_pagination, skip_namespace: skip_namespace, compact_mode: compact_mode, card_mode: card_mode)
       end
     end
   end
@@ -251,9 +229,7 @@ class UsersController < ApplicationController
   end
 
   def contributed_projects
-    ContributedProjectsFinder.new(
-      user: user, current_user: current_user, params: { sort: 'latest_activity_desc' }
-    ).execute
+    ContributedProjectsFinder.new(user).execute(current_user, order_by: 'latest_activity_desc')
   end
 
   def starred_projects

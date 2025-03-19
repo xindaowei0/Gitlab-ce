@@ -5,13 +5,7 @@ module Packages
     class CreatePackageService < ::Packages::CreatePackageService
       include ::Gitlab::Utils::StrongMemoize
 
-      ERROR_REASON_INVALID_PARAMETER = :invalid_parameter
-      ERROR_RESPONSE_UNAUTHORIZED = ServiceResponse.error(message: 'Unauthorized', reason: :unauthorized)
-
       def execute
-        return ERROR_RESPONSE_UNAUTHORIZED unless can_create_package?
-        return ERROR_RESPONSE_PACKAGE_PROTECTED if package_protected?
-
         ::Packages::Package.transaction do
           meta = Packages::Pypi::Metadatum.new(
             package: created_package,
@@ -36,15 +30,11 @@ module Packages
 
           ServiceResponse.success(payload: { package: created_package })
         end
-      rescue ActiveRecord::RecordInvalid, ArgumentError => e
-        ServiceResponse.error(message: e.message, reason: ERROR_REASON_INVALID_PARAMETER)
+      rescue ActiveRecord::RecordInvalid => e
+        ServiceResponse.error(message: e.message, reason: :invalid_parameter)
       end
 
       private
-
-      def package_protected?
-        super(package_name: params[:name], package_type: :pypi)
-      end
 
       def created_package
         find_or_create_package!(:pypi)

@@ -1,53 +1,23 @@
 <script>
-import { GlBadge, GlButton, GlTooltipDirective } from '@gitlab/ui';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlButton, GlBadge } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 
 export default {
   components: {
-    GlBadge,
     GlButton,
-    CrudComponent,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
+    GlBadge,
   },
   props: {
     title: {
       type: String,
       required: true,
     },
-    helpContent: {
-      type: String,
-      required: false,
-      default: '',
-    },
     count: {
       type: Number,
       required: false,
       default: null,
     },
-    hasMergeRequests: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     loading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    mergeRequests: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    newMergeRequestIds: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    activeList: {
       type: Boolean,
       required: false,
       default: false,
@@ -59,6 +29,9 @@ export default {
     };
   },
   computed: {
+    toggleButtonIcon() {
+      return this.open ? 'chevron-down' : 'chevron-right';
+    },
     toggleButtonLabel() {
       return sprintf(
         this.open
@@ -69,76 +42,48 @@ export default {
         },
       );
     },
-    newMergeRequests() {
-      return this.mergeRequests.filter((mr) => this.newMergeRequestIds.includes(mr.id));
-    },
-    newMergeRequestsBadgeText() {
-      return sprintf(__('+%{count} new'), { count: this.newMergeRequests.length });
-    },
   },
   watch: {
-    loading(newVal) {
-      this.open = newVal || this.hasMergeRequests;
+    count(newVal) {
+      this.open = newVal > 0;
     },
   },
   methods: {
-    onCollapsedSection() {
-      this.open = false;
-      this.$emit('clear-new');
-    },
-    onExpandSection() {
-      this.open = true;
+    toggleOpen() {
+      this.open = !this.open;
     },
   },
 };
 </script>
-2
 
 <template>
-  <crud-component
-    is-collapsible
-    :collapsed="!open"
-    :toggle-aria-label="toggleButtonLabel"
-    body-class="!gl-mx-0 gl-mb-0"
-    @collapsed="onCollapsedSection"
-    @expanded="onExpandSection"
-  >
-    <template #title>
-      {{ title }}
-      <gl-badge v-if="count !== null" size="sm">{{ count }}</gl-badge>
-    </template>
-
-    <template #actions>
-      <gl-badge
-        v-if="!open && newMergeRequests.length"
-        :variant="activeList ? 'success' : 'muted'"
-        class="gl-font-bold"
+  <div>
+    <section class="gl-border gl-rounded-base">
+      <header
+        :class="{ 'gl-rounded-base': !open }"
+        class="gl-rounded-tl-base gl-rounded-tr-base gl-bg-gray-10 gl-px-5 gl-py-4"
       >
-        {{ newMergeRequestsBadgeText }}
-      </gl-badge>
-      <gl-button
-        v-gl-tooltip
-        :title="helpContent"
-        icon="information-o"
-        variant="link"
-        class="gl-mr-2 gl-self-center"
-      />
-    </template>
-
-    <template v-if="!hasMergeRequests && !loading" #empty>
-      <p class="gl-pt-1 gl-text-center gl-text-subtle">
-        {{ __('No merge requests match this list.') }}
-      </p>
-    </template>
-
-    <template #default>
-      <div class="gl-contents" data-testid="section-content">
+        <h5 class="gl-m-0">
+          <gl-button
+            :icon="toggleButtonIcon"
+            size="small"
+            category="tertiary"
+            class="gl-mr-2"
+            :aria-label="toggleButtonLabel"
+            :disabled="count === 0"
+            data-testid="section-toggle-button"
+            @click="toggleOpen"
+          />
+          {{ title }}
+          <gl-badge v-if="!loading" class="gl-ml-1" variant="neutral" size="sm">{{
+            count
+          }}</gl-badge>
+        </h5>
+      </header>
+      <div v-if="open" data-testid="section-content">
         <slot></slot>
       </div>
-    </template>
-
-    <template v-if="open" #pagination>
-      <slot name="pagination"></slot>
-    </template>
-  </crud-component>
+    </section>
+    <slot v-if="open" name="pagination"></slot>
+  </div>
 </template>

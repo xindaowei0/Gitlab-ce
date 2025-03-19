@@ -5,8 +5,7 @@ class WorkItem < Issue
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata,
-    :duplicate, :promote_to_incident
+    :subscribe, :unsubscribe, :confidential, :award, :react
   ].freeze
 
   self.table_name = 'issues'
@@ -18,7 +17,11 @@ class WorkItem < Issue
 
   has_one :parent_link, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_id
   has_one :work_item_parent, through: :parent_link, class_name: 'WorkItem'
-  has_one :weights_source, class_name: 'WorkItems::WeightsSource'
+  has_one :dates_source,
+    class_name: 'WorkItems::DatesSource',
+    foreign_key: 'issue_id',
+    inverse_of: :work_item,
+    autosave: true
 
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
   has_many :work_item_children, through: :child_links, class_name: 'WorkItem',
@@ -27,23 +30,7 @@ class WorkItem < Issue
     through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
 
-  scope :inc_relations_for_permission_check, -> {
-    includes(:author, :work_item_type, project: :project_feature)
-  }
-
-  scope :within_timeframe, ->(start_date, due_date) do
-    date_filtered_issue_ids = ::WorkItems::DatesSource
-                                .select('issue_id')
-                                .where('start_date IS NOT NULL OR due_date IS NOT NULL')
-                                # Require the namespace_ids CTE from by_parent to be present when filtering by timeframe
-                                # for performance reasons.
-                                # see: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181904
-                                .where('namespace_id IN (SELECT id FROM namespace_ids)')
-                                .where('start_date IS NULL OR start_date <= ?', due_date)
-                                .where('due_date IS NULL OR due_date >= ?', start_date)
-
-    joins("INNER JOIN (#{date_filtered_issue_ids.to_sql}) AS filtered_dates ON issues.id = filtered_dates.issue_id")
-  end
+  scope :inc_relations_for_permission_check, -> { includes(:author, :work_item_type, project: :project_feature) }
 
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
@@ -86,11 +73,6 @@ class WorkItem < Issue
       Gitlab::Pagination::Keyset::Order.build(
         [
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'state_id',
-            column_expression: WorkItem.arel_table[:state_id],
-            order_expression: WorkItem.arel_table[:state_id].asc
-          ),
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'parent_link_relative_position',
             column_expression: WorkItems::ParentLink.arel_table[:relative_position],
             order_expression: WorkItems::ParentLink.arel_table[:relative_position].asc.nulls_last,
@@ -108,7 +90,7 @@ class WorkItem < Issue
     def work_item_children_keyset_order(_work_item)
       keyset_order = work_item_children_keyset_order_config
 
-      keyset_order.apply_cursor_conditions(joins(:parent_link)).reorder(keyset_order)
+      keyset_order.apply_cursor_conditions(includes(:parent_link)).reorder(keyset_order)
     end
 
     def linked_items_keyset_order
@@ -127,27 +109,6 @@ class WorkItem < Issue
     def related_link_class
       WorkItems::RelatedWorkItemLink
     end
-
-    def sync_callback_class(association_name)
-      ::WorkItems::DataSync::NonWidgets.const_get(association_name.to_s.camelcase, false)
-    rescue NameError
-      nil
-    end
-
-    def non_widgets
-      [:related_vulnerabilities, :pending_escalations]
-    end
-  end
-
-  def create_dates_source_from_current_dates
-    create_dates_source(
-      due_date: due_date,
-      start_date: start_date,
-      start_date_is_fixed: due_date.present? || start_date.present?,
-      due_date_is_fixed: due_date.present? || start_date.present?,
-      start_date_fixed: start_date,
-      due_date_fixed: due_date
-    )
   end
 
   def noteable_target_type_name
@@ -160,17 +121,10 @@ class WorkItem < Issue
     %w[Issue WorkItem]
   end
 
-  def widgets(except_types: [], only_types: nil)
-    raise ArgumentError, 'Only one filter is allowed' if only_types.present? && except_types.present?
-
-    strong_memoize_with(:widgets, only_types, except_types) do
-      except_types = Array.wrap(except_types)
-
-      widget_definitions.keys.filter_map do |type|
-        next if except_types.include?(type)
-        next if only_types&.exclude?(type)
-
-        get_widget(type)
+  def widgets
+    strong_memoize(:widgets) do
+      work_item_type.widgets(resource_parent).map do |widget_definition|
+        widget_definition.widget_class.new(self, widget_definition: widget_definition)
       end
     end
   end
@@ -178,20 +132,12 @@ class WorkItem < Issue
   # Returns widget object if available
   # type parameter can be a symbol, for example, `:description`.
   def get_widget(type)
-    strong_memoize_with(type) do
-      break unless widget_definitions.key?(type.to_sym)
-
-      widget_definitions[type].build_widget(self)
+    widgets.find do |widget|
+      widget.instance_of?(WorkItems::Widgets.const_get(type.to_s.camelize, false))
     end
+  rescue NameError
+    nil
   end
-
-  def widget_definitions
-    work_item_type
-      .widgets(resource_parent)
-      .index_by(&:widget_type)
-      .symbolize_keys
-  end
-  strong_memoize_attr :widget_definitions
 
   def ancestors
     hierarchy.ancestors(hierarchy_order: :asc)
@@ -261,32 +207,12 @@ class WorkItem < Issue
     work_item_type.supports_time_tracking?(resource_parent)
   end
 
-  def supports_parent?
-    return false if work_item_type.issue?
-
-    hierarchy_supports_parent?
-  end
-
   def due_date
     dates_source&.due_date || read_attribute(:due_date)
   end
 
   def start_date
     dates_source&.start_date || read_attribute(:start_date)
-  end
-
-  def max_depth_reached?(child_type)
-    restriction = ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
-      work_item_type_id,
-      child_type.id
-    )
-    return false unless restriction&.maximum_depth
-
-    if work_item_type_id == child_type.id
-      same_type_base_and_ancestors.count >= restriction.maximum_depth
-    else
-      hierarchy(different_type_id: child_type.id).base_and_ancestors.count >= restriction.maximum_depth
-    end
   end
 
   private
@@ -311,7 +237,6 @@ class WorkItem < Issue
   def hierarchy(options = {})
     base = self.class.where(id: id)
     base = base.where(work_item_type_id: work_item_type_id) if options[:same_type]
-    base = base.where(work_item_type_id: options[:different_type_id]) if options[:different_type_id]
 
     ::Gitlab::WorkItems::WorkItemHierarchy.new(base, options: options)
   end
@@ -399,10 +324,6 @@ class WorkItem < Issue
          (issue_links.source_id = issues.id AND issue_links.target_id = #{id}#{type_condition})
          OR
          (issue_links.target_id = issues.id AND issue_links.source_id = #{id}#{type_condition})")
-  end
-
-  def hierarchy_supports_parent?
-    ::WorkItems::HierarchyRestriction.find_by_child_type_id(work_item_type_id).present?
   end
 end
 

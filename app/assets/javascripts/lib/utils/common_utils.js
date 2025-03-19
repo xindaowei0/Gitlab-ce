@@ -33,8 +33,7 @@ export const isInDesignPage = () => checkPageAndAction('issues', 'designs');
 export const isInMRPage = () =>
   checkPageAndAction('merge_requests', 'show') ||
   checkPageAndAction('merge_requests', 'diffs') ||
-  checkPageAndAction('merge_requests', 'rapid_diffs') ||
-  checkPageAndAction('merge_requests', 'reports');
+  checkPageAndAction('merge_requests', 'rapid_diffs');
 export const isInEpicPage = () => checkPageAndAction('epics', 'show');
 
 export const getDashPath = (path = window.location.pathname) => path.split('/-/')[1] || null;
@@ -149,29 +148,13 @@ export const isInViewport = (el, offset = {}) => {
   );
 };
 
-export const isElementClipped = (element, scrollContainer) => {
-  const elementRect = element.getBoundingClientRect();
-  const containerRect = scrollContainer.getBoundingClientRect();
-
-  return (
-    elementRect.top < containerRect.top ||
-    elementRect.bottom > containerRect.bottom ||
-    elementRect.left < containerRect.left ||
-    elementRect.right > containerRect.right
-  );
-};
-
-export const isModifierKey = (e) => e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
-
-export const isMetaKey = (e) => e.metaKey || e.ctrlKey;
+export const isMetaKey = (e) => e.metaKey || e.ctrlKey || e.altKey || e.shiftKey;
 
 // Identify following special clicks
 // 1) Cmd + Click on Mac (e.metaKey)
 // 2) Ctrl + Click on PC (e.ctrlKey)
 // 3) Middle-click or Mouse Wheel Click (e.which is 2)
 export const isMetaClick = (e) => e.metaKey || e.ctrlKey || e.which === 2;
-
-export const isMetaEnterKeyPair = (e) => isMetaKey(e) && e.key === 'Enter';
 
 /**
  * Get the current computed outer height for given selector.
@@ -227,18 +210,7 @@ export const contentTop = () => {
   }, 0);
 };
 
-/**
- * Scrolls to the top of a particular element.
- *
- * @param {jQuery | HTMLElement | String} element The target jQuery element, HTML element, or query selector to scroll to.
- * @param {Object} [options={}] Object containing additional options.
- * @param {Number} [options.duration=200] The scroll animation duration.
- * @param {Number} [options.offset=0] The scroll offset.
- * @param {String} [options.behavior=smooth|auto] The scroll animation behavior.
- * @param {HTMLElement | String} [options.parent] The parent HTML element or query selector to scroll.
- */
 export const scrollToElement = (element, options = {}) => {
-  let scrollingEl = window;
   let el = element;
   if (element instanceof $) {
     // eslint-disable-next-line prefer-destructuring
@@ -251,21 +223,9 @@ export const scrollToElement = (element, options = {}) => {
     // In the previous implementation, jQuery naturally deferred this scrolling.
     // Unfortunately, we're quite coupled to this implementation detail now.
     defer(() => {
-      const {
-        duration = 200,
-        offset = 0,
-        behavior = duration ? 'smooth' : 'auto',
-        parent,
-      } = options;
+      const { duration = 200, offset = 0, behavior = duration ? 'smooth' : 'auto' } = options;
       const y = el.getBoundingClientRect().top + window.pageYOffset + offset - contentTop();
-
-      if (parent && typeof parent === 'string') {
-        scrollingEl = document.querySelector(parent);
-      } else if (parent) {
-        scrollingEl = parent;
-      }
-
-      scrollingEl.scrollTo({ top: y, behavior });
+      window.scrollTo({ top: y, behavior });
     });
   }
 };
@@ -719,8 +679,7 @@ export const navigationType = {
  * @param {Object} label
  * @returns Boolean
  */
-export const isScopedLabel = ({ title = '', name = '' } = {}) =>
-  title.includes(SCOPED_LABEL_DELIMITER) || name.includes(SCOPED_LABEL_DELIMITER);
+export const isScopedLabel = ({ title = '' } = {}) => title.includes(SCOPED_LABEL_DELIMITER);
 
 const scopedLabelRegex = new RegExp(`(.*)${SCOPED_LABEL_DELIMITER}.*`);
 

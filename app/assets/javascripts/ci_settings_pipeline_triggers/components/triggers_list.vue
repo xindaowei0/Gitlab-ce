@@ -62,7 +62,7 @@ export default {
     {
       key: 'token',
       label: s__('Pipelines|Token'),
-      thClass: 'gl-w-10/20',
+      thClass: 'gl-w-12/20',
       tdClass: '!gl-align-middle',
     },
     {
@@ -84,17 +84,10 @@ export default {
       tdClass: '!gl-align-middle',
     },
     {
-      key: 'expireTime',
-      label: s__('Pipelines|Expires'),
-      thClass: 'gl-w-2/20',
-      tdClass: '!gl-align-middle',
-    },
-    {
       key: 'actions',
       label: __('Actions'),
       tdClass: 'gl-text-right gl-whitespace-nowrap',
-      thAlignRight: true,
-      thClass: `gl-w-1/20`,
+      thClass: `gl-text-right gl-w-1/20`,
     },
   ],
   computed: {
@@ -228,10 +221,6 @@ export default {
       </template>
       <template #cell(lastUsed)="{ item }">
         <time-ago-tooltip v-if="item.lastUsed" :time="item.lastUsed" />
-        <span v-else>{{ __('Never') }}</span>
-      </template>
-      <template #cell(expireTime)="{ item }">
-        <time-ago-tooltip v-if="item.expiresAt" :time="item.expiresAt" />
         <span v-else>{{ __('Never') }}</span>
       </template>
       <template #cell(actions)="{ item }">

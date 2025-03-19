@@ -1,16 +1,7 @@
 <script>
-import {
-  GlButton,
-  GlForm,
-  GlLoadingIcon,
-  GlCollapsibleListbox,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlButton, GlForm, GlLoadingIcon, GlCollapsibleListbox } from '@gitlab/ui';
 import { isEmpty, debounce } from 'lodash';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
-import { sanitize } from '~/lib/dompurify';
-import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { keysFor } from '~/behaviors/shortcuts/keybindings';
 
 import { s__, __, sprintf } from '~/locale';
 
@@ -27,9 +18,6 @@ export default {
     GlLoadingIcon,
     GlForm,
     GlCollapsibleListbox,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   props: {
     canUpdate: {
@@ -115,16 +103,6 @@ export default {
       required: false,
       default: undefined,
     },
-    searchPlaceholder: {
-      type: String,
-      required: false,
-      default: __('Search'),
-    },
-    shortcut: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -147,22 +125,6 @@ export default {
       return !this.toggleDropdownText && !this.hasValue
         ? sprintf(__(`No %{label}`), { label: this.dropdownLabel.toLowerCase() })
         : this.toggleDropdownText;
-    },
-    disableShortcuts() {
-      return shouldDisableShortcuts() || Object.keys(this.shortcut).length === 0;
-    },
-    shortcutDescription() {
-      return this.disableShortcuts ? null : this.shortcut.description;
-    },
-    shortcutKey() {
-      return this.disableShortcuts ? null : keysFor(this.shortcut)[0];
-    },
-    tooltipText() {
-      const description = this.shortcutDescription;
-      const key = this.shortcutKey;
-      return this.disableShortcuts
-        ? null
-        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
     },
   },
   watch: {
@@ -231,12 +193,10 @@ export default {
       <gl-loading-icon v-if="updateInProgress" />
       <gl-button
         v-if="canUpdate && !isEditing"
-        v-gl-tooltip.viewport.html
-        :title="tooltipText"
         data-testid="edit-button"
         category="tertiary"
         size="small"
-        class="shortcut-sidebar-dropdown-toggle gl-ml-auto gl-flex-shrink-0"
+        class="shortcut-sidebar-dropdown-toggle gl-ml-auto"
         :disabled="updateInProgress"
         @click="isEditing = true"
         >{{ $options.i18n.editButtonLabel }}</gl-button
@@ -249,7 +209,6 @@ export default {
           data-testid="apply-button"
           category="tertiary"
           size="small"
-          class="gl-flex-shrink-0"
           :disabled="updateInProgress"
           @click="isEditing = false"
           >{{ $options.i18n.applyButtonLabel }}</gl-button
@@ -269,7 +228,6 @@ export default {
           :searching="loading"
           :header-text="headerText"
           :toggle-text="toggleText"
-          :search-placeholder="searchPlaceholder"
           :no-results-text="$options.i18n.noMatchingResults"
           :items="listItems"
           :selected="localSelectedItem"
@@ -286,7 +244,7 @@ export default {
             <slot name="list-item" :item="item">{{ item.text }}</slot>
           </template>
           <template v-if="showFooter" #footer>
-            <div class="gl-border-t-1 gl-border-t-dropdown !gl-p-2 gl-border-t-solid">
+            <div class="gl-border-t-1 gl-border-t-gray-200 !gl-p-2 gl-border-t-solid">
               <slot name="footer"></slot>
             </div>
           </template>
@@ -295,7 +253,7 @@ export default {
     </gl-form>
     <slot v-else-if="hasValue" name="readonly"></slot>
     <slot v-else name="none">
-      <span class="gl-text-subtle">{{ $options.i18n.none }}</span>
+      <span class="gl-text-secondary">{{ $options.i18n.none }}</span>
     </slot>
   </div>
 </template>

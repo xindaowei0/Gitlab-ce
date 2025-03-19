@@ -2,42 +2,52 @@
 
 module Gitlab
   module InternalEvents
+    UnknownEventError = Class.new(StandardError)
+    InvalidPropertyError = Class.new(StandardError)
+    InvalidPropertyTypeError = Class.new(StandardError)
+
     SNOWPLOW_EMITTER_BUFFER_SIZE = 100
     DEFAULT_BUFFER_SIZE = 1
+    BASE_ADDITIONAL_PROPERTIES = {
+      label: [String],
+      property: [String],
+      value: [Integer, Float]
+    }.freeze
     KEY_EXPIRY_LENGTH = Gitlab::UsageDataCounters::HLLRedisCounter::KEY_EXPIRY_LENGTH
 
     class << self
       include Gitlab::Tracking::Helpers
       include Gitlab::Utils::StrongMemoize
       include Gitlab::UsageDataCounters::RedisCounter
-      include Gitlab::UsageDataCounters::RedisSum
 
-      def track_event(event_name, category: nil, additional_properties: {}, **kwargs)
+      def track_event(
+        event_name, category: nil, send_snowplow_event: true,
+        additional_properties: {}, **kwargs)
+
+        extra = custom_additional_properties(additional_properties)
+        additional_properties = additional_properties.slice(*BASE_ADDITIONAL_PROPERTIES.keys)
+
         unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-          Gitlab::AppJsonLogger.warn("InternalEvents.track_event called with undefined event: #{event_name}")
+          raise UnknownEventError, "Unknown event: #{event_name}"
         end
 
-        Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
+        validate_properties!(additional_properties, kwargs)
 
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-        send_snowplow_event = kwargs.fetch(:send_snowplow_event, true)
+        project = kwargs[:project]
+        kwargs[:namespace] ||= project.namespace if project
 
-        track_analytics_event(event_name, send_snowplow_event, category: category,
-          additional_properties: additional_properties, **kwargs)
+        update_redis_values(event_name, additional_properties, kwargs)
+        trigger_snowplow_event(event_name, category, additional_properties, extra, kwargs) if send_snowplow_event
+        send_application_instrumentation_event(event_name, additional_properties, kwargs) if send_snowplow_event
 
-        return unless event_definition
-
-        kwargs[:additional_properties] = additional_properties
-        event_definition.extra_tracking_classes.each do |tracking_class|
-          tracking_class.track_event(event_name, **kwargs)
+        if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
+          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
         end
-
       rescue StandardError => e
         extra = {}
         kwargs.each_key do |k|
           extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
         end
-
         Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
           e,
           event_name: event_name,
@@ -49,20 +59,26 @@ module Gitlab
 
       private
 
-      def track_analytics_event(event_name, send_snowplow_event, category: nil, additional_properties: {}, **kwargs)
-        extra = custom_additional_properties(additional_properties)
-        base_additional_properties = additional_properties.slice(*base_additional_properties_keys)
+      def validate_properties!(additional_properties, kwargs)
+        validate_property!(kwargs, :user, User)
+        validate_property!(kwargs, :namespace, Namespaces::UserNamespace, Group)
+        validate_property!(kwargs, :project, Project)
+        validate_additional_properties!(additional_properties)
+      end
 
-        project = kwargs[:project]
-        kwargs[:namespace] ||= project.namespace if project
+      def validate_property!(hash, key, *class_names)
+        return unless hash.has_key?(key)
+        return if hash[key].nil?
+        return if class_names.include?(hash[key].class)
 
-        update_redis_values(event_name, additional_properties, kwargs)
-        trigger_snowplow_event(event_name, category, base_additional_properties, extra, kwargs) if send_snowplow_event
-        send_application_instrumentation_event(event_name, base_additional_properties, kwargs) if send_snowplow_event
+        raise InvalidPropertyTypeError, "#{key} should be an instance of #{class_names.join(', ')}"
+      end
 
-        return unless Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-
-        create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
+      def validate_additional_properties!(additional_properties)
+        BASE_ADDITIONAL_PROPERTIES.keys.intersection(additional_properties.keys).each do |key|
+          allowed_classes = BASE_ADDITIONAL_PROPERTIES[key]
+          validate_property!(additional_properties, key, *allowed_classes)
+        end
       end
 
       def update_redis_values(event_name, additional_properties, kwargs)
@@ -77,16 +93,14 @@ module Gitlab
 
           if event_selection_rule.total_counter?
             update_total_counter(event_selection_rule)
-          elsif event_selection_rule.sum?
-            update_sums(event_selection_rule, **kwargs, **additional_properties)
           else
-            update_unique_counter(event_selection_rule, **kwargs, **additional_properties)
+            update_unique_counter(event_selection_rule, kwargs)
           end
         end
       end
 
       def custom_additional_properties(additional_properties)
-        additional_properties.except(*base_additional_properties_keys)
+        additional_properties.except(*BASE_ADDITIONAL_PROPERTIES.keys)
       end
 
       def update_total_counter(event_selection_rule)
@@ -96,27 +110,16 @@ module Gitlab
         increment(event_selection_rule.redis_key_for_date, expiry: expiry)
       end
 
-      def update_sums(event_selection_rule, properties)
-        # Hardcoded to only look at 'value' since that all the schema allows.
-        # Should be dynamic based on the event selection rule
-        return unless properties.has_key?(:value)
-
-        expiry = event_selection_rule.time_framed? ? KEY_EXPIRY_LENGTH : nil
-
-        increment_sum_by(event_selection_rule.redis_key_for_date, properties[:value], expiry: expiry)
-      end
-
-      def update_unique_counter(event_selection_rule, properties)
+      def update_unique_counter(event_selection_rule, kwargs)
         identifier_name = event_selection_rule.unique_identifier_name
 
-        unless properties[identifier_name]
+        unless kwargs[identifier_name]
           message = "#{event_selection_rule.name} should be triggered with a named parameter '#{identifier_name}'."
           Gitlab::AppJsonLogger.warn(message: message)
           return
         end
 
-        # Use id for ActiveRecord objects, else normalize size of stored value
-        unique_value = properties[identifier_name].try(:id) || properties[identifier_name].hash
+        unique_value = kwargs[identifier_name].id
 
         # Overrides for legacy keys of unique counters are handled in `event_selection_rule.redis_key_for_date`
         Gitlab::Redis::HLL.add(
@@ -134,7 +137,7 @@ module Gitlab
 
         standard_context = Tracking::StandardContext.new(
           project_id: project&.id,
-          user: user,
+          user_id: user&.id,
           namespace_id: namespace&.id,
           plan_name: namespace&.actual_plan_name,
           feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
@@ -190,10 +193,6 @@ module Gitlab
         GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: buffer_size)
       end
       strong_memoize_attr :gitlab_sdk_client
-
-      def base_additional_properties_keys
-        Gitlab::Tracking::EventValidator::BASE_ADDITIONAL_PROPERTIES.keys
-      end
     end
   end
 end

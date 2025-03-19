@@ -16,7 +16,7 @@ module Types
     field :organization_edit_path, GraphQL::Types::String,
       null: true,
       description: 'Path for editing group at the organization level.',
-      experiment: { milestone: '17.1' }
+      alpha: { milestone: '17.1' }
 
     field :avatar_url,
       type: GraphQL::Types::String,
@@ -40,7 +40,7 @@ module Types
     field :share_with_group_lock,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if sharing a project with another group within the group is prevented.'
+      description: 'Indicates if sharing a project with another group within this group is prevented.'
 
     field :project_creation_level,
       type: GraphQL::Types::String,
@@ -57,7 +57,7 @@ module Types
     field :require_two_factor_authentication,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates if all users in the group are required to set up two-factor authentication.'
+      description: 'Indicates if all users in this group are required to set up two-factor authentication.'
 
     field :two_factor_grace_period,
       type: GraphQL::Types::Int,
@@ -67,7 +67,7 @@ module Types
     field :auto_devops_enabled,
       type: GraphQL::Types::Boolean,
       null: true,
-      description: 'Indicates whether Auto DevOps is enabled for all projects within the group.'
+      description: 'Indicates whether Auto DevOps is enabled for all projects within this group.'
 
     field :emails_disabled,
       type: GraphQL::Types::Boolean,
@@ -81,7 +81,7 @@ module Types
 
     field :max_access_level, Types::AccessLevelType,
       null: false,
-      description: 'Maximum access level of the current user in the group.'
+      description: 'The maximum access level of the current user in the group.'
 
     field :mentions_disabled,
       type: GraphQL::Types::Boolean,
@@ -139,7 +139,7 @@ module Types
     field :label,
       Types::LabelType,
       null: true,
-      description: 'Label available on the group.' do
+      description: 'Label available on this group.' do
       argument :title,
         type: GraphQL::Types::String,
         required: true,
@@ -151,7 +151,7 @@ module Types
       resolver: Resolvers::GroupMembersResolver
 
     field :container_repositories,
-      Types::ContainerRegistry::ContainerRepositoryType.connection_type,
+      Types::ContainerRepositoryType.connection_type,
       null: true,
       description: 'Container repositories of the group.',
       resolver: Resolvers::ContainerRepositoriesResolver,
@@ -238,22 +238,17 @@ module Types
     field :descendant_groups_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct descendant groups of the group.'
+      description: 'Count of direct descendant groups of this group.'
 
     field :group_members_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct members of the group.'
+      description: 'Count of direct members of this group.'
 
     field :projects_count,
       GraphQL::Types::Int,
       null: false,
-      description: 'Count of direct projects in the group.'
-
-    field :pipeline_analytics, Types::Ci::AnalyticsType,
-      null: true,
-      description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
+      description: 'Count of direct projects in this group.'
 
     field :ci_variables,
       Types::Ci::GroupVariableType.connection_type,
@@ -307,21 +302,21 @@ module Types
     field :work_items,
       null: true,
       description: 'Work items that belong to the namespace.',
-      experiment: { milestone: '16.3' },
+      alpha: { milestone: '16.3' },
       resolver: ::Resolvers::Namespaces::WorkItemsResolver
 
     field :work_item, Types::WorkItemType,
       resolver: Resolvers::Namespaces::WorkItemResolver,
-      experiment: { milestone: '16.4' },
+      alpha: { milestone: '16.4' },
       description: 'Find a work item by IID directly associated with the group. Returns `null` if the ' \
-        '`namespace_level_work_items` feature flag is disabled.'
+                   '`namespace_level_work_items` feature flag is disabled.'
 
     field :work_item_state_counts,
       Types::WorkItemStateCountsType,
       null: true,
-      experiment: { milestone: '16.7' },
+      alpha: { milestone: '16.7' },
       description: 'Counts of work items by state for the namespace. Returns `null` if the ' \
-        '`namespace_level_work_items` feature flag is disabled.',
+                   '`namespace_level_work_items` feature flag is disabled.',
       resolver: Resolvers::Namespaces::WorkItemStateCountsResolver
 
     field :autocomplete_users,
@@ -339,7 +334,7 @@ module Types
       GraphQL::Types::Boolean,
       null: true,
       method: :math_rendering_limits_enabled?,
-      description: 'Indicates if math rendering limits are used for the group.'
+      description: 'Indicates if math rendering limits are used for this group.'
 
     field :is_linked_to_subscription,
       GraphQL::Types::Boolean,

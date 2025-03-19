@@ -47,14 +47,11 @@ module MergeRequests
       delegate :project, :author_id, :changed_paths, to: :merge_request
 
       def contains_locked_lfs_files?
-        return false unless project.lfs_file_locks.exists?
-
-        paths = changed_paths.map(&:path).uniq
-        project.lfs_file_locks.for_paths(paths).not_for_users(author_id).exists?
+        project.lfs_file_locks.for_paths(changed_paths.map(&:path)).not_for_users(author_id).exists?
       end
 
       def check_inactive?
-        !project.lfs_enabled?
+        Feature.disabled?(:locked_lfs_files_mergeability_check, project) || !project.lfs_enabled?
       end
       strong_memoize_attr :check_inactive?
     end

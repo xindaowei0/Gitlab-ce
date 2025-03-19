@@ -2,11 +2,7 @@ import { isEqual, orderBy, isEmpty } from 'lodash';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { formatNumber } from '~/locale';
 import { joinPaths, queryToObject, objectToQuery, getBaseURL } from '~/lib/utils/url_utility';
-import {
-  LABEL_AGREGATION_NAME,
-  LANGUAGE_FILTER_PARAM,
-  SCOPE_BLOB,
-} from '~/search/sidebar/constants';
+import { languageFilterData } from '~/search/sidebar/components/language_filter/data';
 import {
   MAX_FREQUENT_ITEMS,
   MAX_FREQUENCY,
@@ -14,8 +10,9 @@ import {
   NUMBER_FORMATING_OPTIONS,
   REGEX_PARAM,
   LS_REGEX_HANDLE,
-  SEARCH_WINDOW_TITLE,
 } from './constants';
+
+const LANGUAGE_AGGREGATION_NAME = languageFilterData.filterParam;
 
 function extractKeys(object, keyList) {
   return Object.fromEntries(keyList.map((key) => [key, object[key]]));
@@ -115,6 +112,7 @@ export const mergeById = (inflatedData, storedData) => {
 
 export const isSidebarDirty = (currentQuery, urlQuery) => {
   return SIDEBAR_PARAMS.some((param) => {
+    // userAddParam ensures we don't get a false dirty from null !== undefined
     const userAddedParam = !urlQuery[param] && currentQuery[param];
     const userChangedExistingParam = urlQuery[param] && urlQuery[param] !== currentQuery[param];
 
@@ -142,7 +140,7 @@ export const getAggregationsUrl = () => {
 };
 
 const sortLanguages = (state, entries) => {
-  const queriedLanguages = state.query?.[LANGUAGE_FILTER_PARAM] || [];
+  const queriedLanguages = state.query?.[LANGUAGE_AGGREGATION_NAME] || [];
 
   if (!Array.isArray(queriedLanguages) || !queriedLanguages.length) {
     return entries;
@@ -153,25 +151,12 @@ const sortLanguages = (state, entries) => {
   return orderBy(entries, [({ key }) => queriedLanguagesSet.has(key), 'count'], ['desc', 'desc']);
 };
 
-const getUniqueNamesOnly = (items) => {
-  return items.filter(
-    (item, index, array) => index === array.findIndex((obj) => obj.title === item.title),
-  );
-};
-
 export const prepareSearchAggregations = (state, aggregationData) =>
   aggregationData.map((item) => {
-    if (item?.name === LANGUAGE_FILTER_PARAM) {
+    if (item?.name === LANGUAGE_AGGREGATION_NAME) {
       return {
         ...item,
         buckets: sortLanguages(state, item.buckets),
-      };
-    }
-
-    if (item?.name === LABEL_AGREGATION_NAME) {
-      return {
-        ...item,
-        buckets: getUniqueNamesOnly(item.buckets),
       };
     }
 
@@ -193,48 +178,4 @@ export const injectRegexSearch = (link) => {
     return urlObject.pathname;
   }
   return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
-};
-
-export const scopeCrawler = (navigation, parentScope = null) => {
-  for (const value of Object.values(navigation)) {
-    if (value.active) {
-      return parentScope || value.scope;
-    }
-
-    if (value.sub_items) {
-      const subItemScope = scopeCrawler(value.sub_items, value.scope);
-      if (subItemScope) {
-        return subItemScope;
-      }
-    }
-  }
-
-  return null;
-};
-
-export const skipBlobESCount = (state, itemScope) =>
-  !(
-    (state.query?.group_id || state.query?.project_id) &&
-    window.gon.features?.zoektMultimatchFrontend &&
-    state.zoektAvailable &&
-    itemScope === SCOPE_BLOB
-  );
-
-export const buildDocumentTitle = (title) => {
-  const prevTitle = document.title;
-
-  if (prevTitle.includes(SEARCH_WINDOW_TITLE)) {
-    if (prevTitle.startsWith(SEARCH_WINDOW_TITLE)) {
-      return `${title} · ${SEARCH_WINDOW_TITLE}`;
-    }
-
-    if (prevTitle.trim().startsWith(` · ${SEARCH_WINDOW_TITLE}`.trim())) {
-      return `${title} · ${SEARCH_WINDOW_TITLE}`;
-    }
-
-    const pattern = new RegExp(`^.*?(?= · ${SEARCH_WINDOW_TITLE})`);
-    return prevTitle.replace(pattern, title);
-  }
-  // If pattern not found, return the original
-  return title;
 };

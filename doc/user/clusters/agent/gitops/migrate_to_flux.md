@@ -2,15 +2,13 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate from legacy GitOps to Flux
 ---
 
-{{< details >}}
+# Migrate from legacy GitOps to Flux
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Most users can migrate from their legacy agent-based GitOps solution
 to Flux without additional work or downtime. In most cases, Flux can
@@ -89,7 +87,7 @@ If you have multiple items under `gitops.manifest_projects` or under the `paths`
 
 ## Bootstrap Flux
 
-Before you begin:
+Prerequisites:
 
 - You disabled the GitOps functionality in your agent.
 - You installed the Flux CLI in a terminal with access to your cluster.

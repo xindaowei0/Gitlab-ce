@@ -35,8 +35,6 @@ module Gitlab
       attr_accessor(*SERIALIZE_KEYS)
       attr_reader :repository
 
-      attr_accessor :log_message
-
       def ==(other)
         return false unless other.is_a?(Gitlab::Git::Commit)
 
@@ -107,6 +105,7 @@ module Gitlab
         #   Commit.last_for_path(repo, 'master', 'Gemfile')
         #
         def last_for_path(repo, ref, path = nil, literal_pathspec: false)
+          # rubocop: disable Rails/FindBy
           # This is not where..first from ActiveRecord
           where(
             repo: repo,
@@ -115,6 +114,7 @@ module Gitlab
             limit: 1,
             literal_pathspec: literal_pathspec
           ).first
+          # rubocop: enable Rails/FindBy
         end
 
         # Get commits between two revspecs
@@ -144,8 +144,6 @@ module Gitlab
           end
         end
 
-        # Prefer `list_all` since it deprecates this RPC and `FindCommits`.
-        #
         # Returns commits collection
         #
         # Ex.
@@ -167,15 +165,6 @@ module Gitlab
         def find_all(repo, options = {})
           wrapped_gitaly_errors do
             Gitlab::GitalyClient::CommitService.new(repo).find_all_commits(options)
-          end
-        end
-
-        # ListCommits lists all commits reachable via a set of references by doing a graph walk.
-        # This deprecates FindAllCommits and FindCommits (except Follow is not yet supported).
-        # Any unknown revisions will cause the RPC to fail.
-        def list_all(repo, options = {})
-          wrapped_gitaly_errors do
-            Gitlab::GitalyClient::CommitService.new(repo).list_commits(options[:revisions], options.except(:revisions))
           end
         end
 
@@ -272,9 +261,7 @@ module Gitlab
       def parent_ids
         return @parent_ids unless @lazy_load_parents
 
-        @parent_ids = @repository.commit(id).parent_ids if @parent_ids.nil? || @parent_ids.empty?
-
-        @parent_ids
+        @parent_ids ||= @repository.commit(id).parent_ids
       end
 
       def parent_id
@@ -360,14 +347,6 @@ module Gitlab
       end
 
       def message
-        if log_message
-          Gitlab::AppLogger.info(
-            event: 'mrdc_message_method_git',
-            message:
-              "mrdc#message called via #{caller_locations.reject { |line| line.path.include?('/gems/') }.first(10)}"
-          )
-        end
-
         encode! @message
       end
 
@@ -434,8 +413,6 @@ module Gitlab
 
       def init_from_hash(hash)
         raw_commit = hash.symbolize_keys
-
-        self.log_message = raw_commit[:log_message] if raw_commit[:log_message]
 
         serialize_keys.each do |key|
           send("#{key}=", raw_commit[key]) # rubocop:disable GitlabSecurity/PublicSend

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Pipeline::Chain::Command do
   let_it_be(:project) { create(:project, :repository) }
 
   describe '#initialize' do
@@ -18,8 +18,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
   describe '#dry_run?' do
     subject { command.dry_run? }
 
-    let(:command) { described_class.new(dry_run: dry_run) }
+    let(:command) { described_class.new(dry_run: dry_run, execution_policy_dry_run: execution_policy_dry_run) }
     let(:dry_run) { false }
+    let(:execution_policy_dry_run) { false }
 
     it { is_expected.to eq(false) }
 
@@ -28,38 +29,11 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Command, feature_category: :pipeline
 
       it { is_expected.to eq(true) }
     end
-  end
 
-  describe '#linting?' do
-    subject { command.linting? }
-
-    let(:command) { described_class.new(linting: linting) }
-    let(:linting) { false }
-
-    it { is_expected.to eq(false) }
-
-    context 'when linting is true' do
-      let(:linting) { true }
+    context 'when execution_policy_dry_run is true' do
+      let(:execution_policy_dry_run) { true }
 
       it { is_expected.to eq(true) }
-    end
-  end
-
-  describe '#readonly?' do
-    using RSpec::Parameterized::TableSyntax
-
-    subject { command.readonly? }
-
-    let(:command) { described_class.new(dry_run: dry_run, linting: linting) }
-
-    where(:dry_run, :linting, :result) do
-      false | false | false
-      true  | false | true
-      false | true  | true
-    end
-
-    with_them do
-      it { is_expected.to eq(result) }
     end
   end
 

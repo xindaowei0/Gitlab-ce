@@ -2,15 +2,12 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Local setup and debugging
 ---
 
-{{< alert type="note" >}}
+# Local setup and debugging
 
-To track user interactions in the browser, browser settings, such as privacy filters (e.g.
-AdBlock, uBlock) and Do-Not-Track (DNT). [Read more about settings that affects tracking](https://snowplow.io/blog/how-many-visitors-block-your-tracking/).
-
-{{< /alert >}}
+NOTE:
+To track user interactions in the browser, Do-Not-Track (“DNT”) needs to be disabled. DNT is disabled by default for most browsers.
 
 Internal events are using a tool called Snowplow under the hood. To develop and test internal events, there are several tools to test frontend and backend events:
 
@@ -45,7 +42,7 @@ rails runner scripts/internal_events/monitor.rb i_code_review_user_create_mr
 The monitor can show two tables:
 
 - The `RELEVANT METRICS` table lists all the metrics that are defined on the `i_code_review_user_create_mr` event.
-  The second right-most column shows the value of each metric when the monitor was started and the right most column shows the current value of each metric.
+   The second right-most column shows the value of each metric when the monitor was started and the right most column shows the current value of each metric.
 
 - The `SNOWPLOW EVENTS` table lists a selection of properties from only Snowplow events fired after the monitor was started and those that match the event name. It is no longer a requirement to set up [Snowplow Micro](#snowplow-micro) for this table to be visible.
 
@@ -86,7 +83,7 @@ The Monitor's Keyboard commands:
 
 ## Snowplow Micro
 
-By default, GitLab Self-Managed instances do not collect event data through Snowplow. We can use [Snowplow Micro](https://docs.snowplow.io/docs/testing-debugging/snowplow-micro/what-is-micro/), a Docker based Snowplow collector, to test events locally:
+By default, self-managed instances do not collect event data through Snowplow. We can use [Snowplow Micro](https://docs.snowplow.io/docs/testing-debugging/snowplow-micro/what-is-micro/), a Docker based Snowplow collector, to test events locally:
 
 1. Ensure [Docker is installed and working](https://www.docker.com/get-started/).
 
@@ -155,9 +152,9 @@ It works in production, staging, and local development environments. It is espec
 
 ## Remote event collector
 
-On GitLab.com events are sent to a collector configured by GitLab. By default, GitLab Self-Managed instances do not have a collector configured and do not collect data with Snowplow.
+On GitLab.com events are sent to a collector configured by GitLab. By default, self-managed instances do not have a collector configured and do not collect data with Snowplow.
 
-You can configure your instance to use a custom Snowplow collector.
+You can configure your self-managed GitLab instance to use a custom Snowplow collector.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.

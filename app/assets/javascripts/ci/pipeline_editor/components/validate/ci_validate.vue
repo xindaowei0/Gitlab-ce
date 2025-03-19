@@ -3,6 +3,7 @@ import {
   GlAlert,
   GlButton,
   GlDisclosureDropdown,
+  GlIcon,
   GlLoadingIcon,
   GlLink,
   GlTooltip,
@@ -13,7 +14,6 @@ import {
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { pipelineEditorTrackingOptions } from '../../constants';
 import ValidatePipelinePopover from '../popovers/validate_pipeline_popover.vue';
 import CiLintResults from '../lint/ci_lint_results.vue';
@@ -60,13 +60,13 @@ export default {
     GlAlert,
     GlButton,
     GlDisclosureDropdown,
+    GlIcon,
     GlLoadingIcon,
     GlLink,
     GlSprintf,
     GlTooltip,
     GlEmptyState,
     ValidatePipelinePopover,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -80,7 +80,6 @@ export default {
     },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     initialBlobContent: {
       query: getBlobContent,
       variables() {
@@ -94,7 +93,6 @@ export default {
         return data?.project?.repository?.blobs?.nodes[0]?.rawBlob;
       },
     },
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     currentBranch: {
       query: getCurrentBranch,
       update(data) {
@@ -188,7 +186,7 @@ export default {
   },
   i18n,
   BASE_CLASSES,
-  lintHref: helpPagePath('ci/yaml/lint.md'),
+  lintHref: helpPagePath('ci/lint.md'),
 };
 </script>
 
@@ -196,20 +194,26 @@ export default {
   <div>
     <div class="gl-mt-3 gl-flex gl-justify-between">
       <div>
-        <label id="pipeline-source-dropdown-label">{{ $options.i18n.pipelineSource }}</label>
+        <label>{{ $options.i18n.pipelineSource }}</label>
         <gl-disclosure-dropdown
           v-gl-tooltip.hover
           class="gl-ml-3"
           :title="$options.i18n.pipelineSourceTooltip"
           :toggle-text="$options.i18n.pipelineSourceDefault"
-          toggle-aria-labelled-by="pipeline-source-dropdown-label"
           disabled
         />
         <validate-pipeline-popover />
-        <help-icon id="validate-pipeline-help" class="gl-ml-1" :aria-label="$options.i18n.help" />
+        <gl-icon
+          id="validate-pipeline-help"
+          name="question-o"
+          class="gl-ml-1 gl-fill-blue-500"
+          category="secondary"
+          variant="link"
+          :aria-label="$options.i18n.help"
+        />
       </div>
       <div v-if="canResimulatePipeline">
-        <span class="gl-text-subtle" data-testid="content-status">
+        <span class="gl-text-gray-400" data-testid="content-status">
           {{ $options.i18n.contentChange }}
         </span>
         <gl-button

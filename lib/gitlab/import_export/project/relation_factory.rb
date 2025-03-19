@@ -42,8 +42,7 @@ module Gitlab
                       committer: 'MergeRequest::DiffCommitUser',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
-                      user_contributions: 'User',
-                      squash_option: 'Projects::BranchRules::SquashOption' }.freeze
+                      user_contributions: 'User' }.freeze
 
         BUILD_MODELS = %i[Ci::Build Ci::Bridge commit_status generic_commit_status].freeze
 
@@ -72,22 +71,6 @@ module Gitlab
           WorkItems::Type
         ].freeze
 
-        RELATIONS_WITH_REWRITABLE_USERNAMES = %i[
-          milestones
-          milestone
-          merge_requests
-          merge_request
-          issues
-          issue
-          notes
-          note
-          epics
-          epic
-          snippets
-          snippet
-          WorkItems::Type
-        ].freeze
-
         def create
           @object = super
 
@@ -106,7 +89,7 @@ module Gitlab
           legacy_trigger?
         end
 
-        def setup_models # rubocop:disable Metrics/CyclomaticComplexity -- real sum complexity not as high as rubocop thinks.
+        def setup_models
           case @relation_name
           when :merge_request_diff_files then setup_diff
           when :note_diff_file then setup_diff
@@ -115,22 +98,15 @@ module Gitlab
           when *BUILD_MODELS then setup_build
           when :issues then setup_work_item
           when :'Ci::PipelineSchedule' then setup_pipeline_schedule
-          when :'ProtectedBranch::MergeAccessLevel' then setup_protected_ref_access_level
-          when :'ProtectedBranch::PushAccessLevel' then setup_protected_ref_access_level
-          when :'ProtectedTag::CreateAccessLevel' then setup_protected_ref_access_level
+          when :'ProtectedBranch::MergeAccessLevel' then setup_protected_branch_access_level
+          when :'ProtectedBranch::PushAccessLevel' then setup_protected_branch_access_level
           when :ApprovalProjectRulesProtectedBranch then setup_merge_approval_protected_branch
           when :releases then setup_release
           when :merge_requests, :MergeRequest, :merge_request then setup_merge_request
-          when :approvals then setup_approval
-          when :events then setup_event
           end
 
           update_project_references
           update_group_references
-
-          return unless RELATIONS_WITH_REWRITABLE_USERNAMES.include?(@relation_name) && @rewrite_mentions
-
-          update_username_mentions(@relation_hash)
         end
 
         def generate_imported_object
@@ -230,15 +206,7 @@ module Gitlab
           @relation_hash['merge_when_pipeline_succeeds'] = false
         end
 
-        def setup_approval
-          @relation_hash = {} if @relation_hash['user_id'].nil?
-        end
-
-        def setup_event
-          @relation_hash = {} if @relation_hash['author_id'].nil?
-        end
-
-        def setup_protected_ref_access_level
+        def setup_protected_branch_access_level
           return if root_group_owner?
           return if @relation_hash['access_level'] == Gitlab::Access::NO_ACCESS
           return if @relation_hash['access_level'] == Gitlab::Access::MAINTAINER

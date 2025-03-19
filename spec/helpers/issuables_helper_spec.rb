@@ -254,7 +254,7 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
           issuableRef: "##{issue.iid}",
           imported: issue.imported?,
           markdownPreviewPath: "/#{@project.full_path}/-/preview_markdown?target_id=#{issue.iid}&target_type=Issue",
-          markdownDocsPath: '/help/user/markdown.md',
+          markdownDocsPath: '/help/user/markdown',
           lockVersion: issue.lock_version,
           issuableTemplateNamesPath: template_names_path(@project, issue),
           initialTitleHtml: issue.title,
@@ -477,6 +477,30 @@ RSpec.describe IssuablesHelper, feature_category: :team_planning do
         it 'returns nil' do
           expect(helper.issuable_initial_data(issue)[:movedToIssueUrl]).to be_nil
         end
+      end
+    end
+  end
+
+  describe '#issuable_squash_option?' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:issuable_persisted, :squash, :squash_enabled_by_default, :expectation) do
+      true  | true  | true  | true
+      true  | false | true  | false
+      false | false | false | false
+      false | false | true  | true
+      false | true  | false | false
+      false | true  | true  | true
+    end
+
+    with_them do
+      it 'returns the correct value' do
+        project = double(
+          squash_enabled_by_default?: squash_enabled_by_default
+        )
+        issuable = double(persisted?: issuable_persisted, squash: squash)
+
+        expect(helper.issuable_squash_option?(issuable, project)).to eq(expectation)
       end
     end
   end

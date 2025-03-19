@@ -4,14 +4,15 @@ import {
   GlDisclosureDropdownItem,
   GlIcon,
   GlTooltipDirective,
+  GlBadge,
 } from '@gitlab/ui';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { sprintf, n__, s__ } from '~/locale';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import { formatDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   CREATED_AT,
   LAST_PUBLISHED_AT,
@@ -43,12 +44,12 @@ export default {
     GlIcon,
     TitleArea,
     MetadataItem,
-    ProtectedBadge,
+    GlBadge,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [timeagoMixin],
+  mixins: [timeagoMixin, glFeatureFlagsMixin()],
   inject: ['config'],
   props: {
     image: {
@@ -108,15 +109,13 @@ export default {
       return n__('%d tag', '%d tags', this.imageDetails.tagsCount);
     },
     cleanupTextAndTooltip() {
-      if (!this.imageDetails.project.containerTagsExpirationPolicy?.enabled) {
+      if (!this.imageDetails.project.containerExpirationPolicy?.enabled) {
         return { text: CLEANUP_DISABLED_TEXT, tooltip: CLEANUP_DISABLED_TOOLTIP };
       }
       return {
         [UNSCHEDULED_STATUS]: {
           text: sprintf(CLEANUP_UNSCHEDULED_TEXT, {
-            time: this.timeFormatted(
-              this.imageDetails.project.containerTagsExpirationPolicy.nextRunAt,
-            ),
+            time: this.timeFormatted(this.imageDetails.project.containerExpirationPolicy.nextRunAt),
           }),
         },
         [SCHEDULED_STATUS]: { text: CLEANUP_SCHEDULED_TEXT, tooltip: CLEANUP_SCHEDULED_TOOLTIP },
@@ -138,7 +137,10 @@ export default {
       return size ? numberToHumanSize(Number(size)) : null;
     },
     showBadgeProtected() {
-      return Boolean(this.image?.protectionRuleExists);
+      return (
+        Boolean(this.glFeatures.containerRegistryProtectedContainers) &&
+        Boolean(this.image?.protectionRuleExists)
+      );
     },
   },
   methods: {
@@ -213,10 +215,15 @@ export default {
     </template>
 
     <template #metadata-protection-rule-exists>
-      <protected-badge
+      <gl-badge
         v-if="showBadgeProtected"
-        :tooltip-text="$options.i18n.BADGE_PROTECTED_TOOLTIP_TEXT"
-      />
+        v-gl-tooltip="{ title: $options.i18n.BADGE_PROTECTED_TOOLTIP_TEXT }"
+        icon-size="sm"
+        size="sm"
+        variant="neutral"
+      >
+        {{ __('protected') }}
+      </gl-badge>
     </template>
 
     <template v-if="!deleteButtonDisabled" #right-actions>

@@ -11,7 +11,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
   let_it_be(:developer) { create(:user, developer_of: group) }
   let_it_be(:reporter) { create(:user, reporter_of: group) }
   let_it_be(:guest) { create(:user, guest_of: group) }
-  let_it_be(:planner) { create(:user, planner_of: group) }
   let_it_be(:work_item, refind: true) { create(:work_item, project: project, author: author) }
 
   let(:input) { { 'stateEvent' => 'CLOSE', 'title' => 'updated title' } }
@@ -29,14 +28,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
   let(:mutation) { graphql_mutation(:workItemUpdate, input.merge('id' => mutation_work_item.to_gid.to_s), fields) }
 
   let(:mutation_response) { graphql_mutation_response(:work_item_update) }
-  let(:widgets_response) { mutation_response['workItem']['widgets'] }
-
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
 
   shared_examples 'request with error' do |message|
     it 'ignores update and returns an error' do
@@ -49,20 +40,13 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
   end
 
   context 'the user is not allowed to update a work item' do
-    let(:current_user) { guest }
+    let(:current_user) { create(:user) }
 
     it_behaves_like 'a mutation that returns a top-level access error'
-
-    context 'with incident type' do
-      let(:work_item) { create(:work_item, :incident, project: project) }
-      let(:current_user) { planner }
-
-      it_behaves_like 'a mutation that returns a top-level access error'
-    end
   end
 
   context 'when user has permissions to update a work item' do
-    let(:current_user) { planner }
+    let(:current_user) { developer }
 
     it_behaves_like 'has spam protection' do
       let(:mutation_class) { ::Mutations::WorkItems::Update }
@@ -150,7 +134,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       end
     end
 
-    context 'with description widget input', :freeze_time do
+    context 'with description widget input' do
       let(:fields) do
         <<~FIELDS
           workItem {
@@ -160,11 +144,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetDescription {
-                description
-                lastEditedAt
-                lastEditedBy {
-                  id
-                }
+                      description
               }
             }
           }
@@ -246,41 +226,15 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           it_behaves_like 'mutation updating work item labels'
         end
 
-        context 'when work item belongs directly to the group', if: Gitlab.ee? do
+        context 'when work item belongs directly to the group' do
           let(:mutation_work_item) { group_work_item }
 
-          before do
-            stub_licensed_features(epics: true)
-          end
-
           it_behaves_like 'mutation updating work item labels'
-
-          context 'without group level work item license' do
-            before do
-              stub_licensed_features(epics: false)
-            end
-
-            it_behaves_like 'a mutation that returns top-level errors', errors: [
-              "The resource that you are attempting to access does not exist or you don't have " \
-                "permission to perform this action"
-            ]
-          end
 
           context 'with quick action' do
             let(:input) { { 'descriptionWidget' => { 'description' => "/remove_label ~\"#{existing_label.name}\"" } } }
 
             it_behaves_like 'mutation updating work item labels'
-
-            context 'without group level work item license' do
-              before do
-                stub_licensed_features(epics: false)
-              end
-
-              it_behaves_like 'a mutation that returns top-level errors', errors: [
-                "The resource that you are attempting to access does not exist or you don't have " \
-                  "permission to perform this action"
-              ]
-            end
           end
         end
       end
@@ -299,25 +253,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           it_behaves_like 'mutation updating work item labels'
         end
 
-        context 'when work item belongs directly to the group', if: Gitlab.ee? do
+        context 'when work item belongs directly to the group' do
           let(:mutation_work_item) { group_work_item }
 
-          before do
-            stub_licensed_features(epics: true)
-          end
-
           it_behaves_like 'mutation updating work item labels'
-
-          context 'without group level work item license' do
-            before do
-              stub_licensed_features(epics: false)
-            end
-
-            it_behaves_like 'a mutation that returns top-level errors', errors: [
-              "The resource that you are attempting to access does not exist or you don't have " \
-                "permission to perform this action"
-            ]
-          end
 
           context 'with quick action' do
             let(:input) do
@@ -325,17 +264,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             end
 
             it_behaves_like 'mutation updating work item labels'
-
-            context 'without group level work item license' do
-              before do
-                stub_licensed_features(epics: false)
-              end
-
-              it_behaves_like 'a mutation that returns top-level errors', errors: [
-                "The resource that you are attempting to access does not exist or you don't have " \
-                  "permission to perform this action"
-              ]
-            end
           end
         end
       end
@@ -356,25 +284,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           it_behaves_like 'mutation updating work item labels'
         end
 
-        context 'when work item belongs directly to the group', if: Gitlab.ee? do
+        context 'when work item belongs directly to the group' do
           let(:mutation_work_item) { group_work_item }
 
-          before do
-            stub_licensed_features(epics: true)
-          end
-
           it_behaves_like 'mutation updating work item labels'
-
-          context 'without group level work item license' do
-            before do
-              stub_licensed_features(epics: false)
-            end
-
-            it_behaves_like 'a mutation that returns top-level errors', errors: [
-              "The resource that you are attempting to access does not exist or you don't have " \
-                "permission to perform this action"
-            ]
-          end
         end
       end
 
@@ -573,6 +486,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
     end
 
     context 'with hierarchy widget input' do
+      let(:widgets_response) { mutation_response['workItem']['widgets'] }
       let(:fields) do
         <<~FIELDS
           workItem {
@@ -604,6 +518,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       let(:child1_ref) { { adjacentWorkItemId: valid_child1.to_global_id.to_s } }
       let(:child2_ref) { { adjacentWorkItemId: valid_child2.to_global_id.to_s } }
       let(:relative_range) { [valid_child1, valid_child2].map(&:parent_link).map(&:relative_position) }
+
+      let(:invalid_relative_position_error) do
+        WorkItems::Widgets::HierarchyService::UpdateService::INVALID_RELATIVE_POSITION_ERROR
+      end
 
       shared_examples 'updates work item parent and sets the relative position' do
         it do
@@ -643,8 +561,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           end.to not_change(work_item, :work_item_parent)
 
           expect(mutation_response['workItem']).to be_nil
-          expect(mutation_response['errors'])
-            .to match_array([WorkItems::Callbacks::Hierarchy::INVALID_RELATIVE_POSITION_ERROR])
+          expect(mutation_response['errors']).to match_array([invalid_relative_position_error])
         end
       end
 
@@ -997,7 +914,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           end
 
           context 'when conversion is not permitted' do
-            let_it_be(:work_item) { create(:work_item, :task, project: project) }
             let_it_be(:issue) { create(:work_item, project: project) }
             let_it_be(:link) { create(:parent_link, work_item_parent: issue, work_item: work_item) }
 
@@ -1523,7 +1439,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
                 'upvotes' => 1,
                 'downvotes' => 0,
                 'awardEmoji' => { 'nodes' => [
-                  { 'name' => AwardEmoji::THUMBS_UP, 'user' => { 'id' => current_user.to_gid.to_s } },
+                  { 'name' => 'thumbsup', 'user' => { 'id' => current_user.to_gid.to_s } },
                   { 'name' => award_name, 'user' => { 'id' => current_user.to_gid.to_s } }
                 ] },
                 'type' => 'AWARD_EMOJI'
@@ -1546,7 +1462,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let(:award_action) { 'REMOVE' }
 
           context 'when emoji was awarded by current user' do
-            let(:award_name) { AwardEmoji::THUMBS_UP }
+            let(:award_name) { 'thumbsup' }
 
             it_behaves_like 'request that removes emoji'
           end
@@ -1559,7 +1475,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             end
 
             it_behaves_like 'request with error',
-              "User has not awarded emoji of type #{AwardEmoji::THUMBS_DOWN} on the awardable"
+              'User has not awarded emoji of type thumbsdown on the awardable'
           end
         end
 
@@ -1567,7 +1483,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let(:award_action) { 'TOGGLE' }
 
           context 'when emoji award is present' do
-            let(:award_name) { AwardEmoji::THUMBS_UP }
+            let(:award_name) { 'thumbsup' }
 
             it_behaves_like 'request that removes emoji'
           end
@@ -1612,7 +1528,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       end
 
       context 'when user has permissions to update the work item' do
-        let(:current_user) { planner }
+        let(:current_user) { reporter }
 
         it 'updates work item discussion locked attribute on notes widget' do
           expect do
@@ -1777,25 +1693,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             it_behaves_like 'mutation updating work item with time tracking data'
           end
 
-          context 'when work item belongs to a group', if: Gitlab.ee? do
+          context 'when work item belongs to a group' do
             let(:mutation_work_item) { group_work_item }
 
-            before do
-              stub_licensed_features(epics: true)
-            end
-
             it_behaves_like 'mutation updating work item with time tracking data'
-
-            context 'without group level work item license' do
-              before do
-                stub_licensed_features(epics: false)
-              end
-
-              it_behaves_like 'a mutation that returns top-level errors', errors: [
-                "The resource that you are attempting to access does not exist or you don't have " \
-                  "permission to perform this action"
-              ]
-            end
           end
 
           context 'when time estimate format is invalid' do
@@ -1828,25 +1729,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             it_behaves_like 'mutation updating work item with time tracking data'
           end
 
-          context 'when work item belongs to a group', if: Gitlab.ee? do
+          context 'when work item belongs to a group' do
             let(:mutation_work_item) { group_work_item }
 
-            before do
-              stub_licensed_features(epics: true)
-            end
-
             it_behaves_like 'mutation updating work item with time tracking data'
-
-            context 'without group level work item license' do
-              before do
-                stub_licensed_features(epics: false)
-              end
-
-              it_behaves_like 'a mutation that returns top-level errors', errors: [
-                "The resource that you are attempting to access does not exist or you don't have " \
-                  "permission to perform this action"
-              ]
-            end
           end
         end
       end

@@ -5,7 +5,7 @@ module BulkImports
     include ApplicationWorker
 
     idempotent!
-    data_consistency :sticky
+    data_consistency :always
     feature_category :importers
     sidekiq_options dead: false, retry: 5
     worker_has_external_dependencies!
@@ -69,9 +69,9 @@ module BulkImports
 
     def entity_source_xid
       response = graphql_client.execute(
-        query: entity_query.to_s,
-        variables: { full_path: entity.source_full_path }
-      )
+        graphql_client.parse(entity_query.to_s),
+        { full_path: entity.source_full_path }
+      ).original_hash
 
       ::GlobalID.parse(response.dig(*entity_query.data_path, 'id')).model_id
     rescue StandardError => e

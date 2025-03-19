@@ -48,8 +48,8 @@ module Gitlab
 
       def toml
         @toml ||= begin
-          Gitlab::Utils::TomlParser.safe_parse(plain_text)
-        rescue Gitlab::Utils::TomlParser::ParseError
+          TomlRB.parse(plain_text)
+        rescue StandardError
           nil
         end
       end

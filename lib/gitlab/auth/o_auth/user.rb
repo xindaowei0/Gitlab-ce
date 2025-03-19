@@ -45,7 +45,7 @@ module Gitlab
         end
 
         def valid?
-          !any_auth_hash_errors? && gl_user.try(:valid?)
+          gl_user.try(:valid?)
         end
 
         def valid_sign_in?
@@ -53,8 +53,6 @@ module Gitlab
         end
 
         def save(provider = protocol_name)
-          return false if any_auth_hash_errors?
-
           raise SigninDisabledForProviderError if oauth_provider_disabled?
           raise SignupDisabledError unless gl_user
 
@@ -111,8 +109,6 @@ module Gitlab
 
         protected
 
-        attr_reader :user_params
-
         def activate_user_if_user_cap_not_reached
           nil
         end
@@ -134,6 +130,8 @@ module Gitlab
             log.info "Correct LDAP account has been found. identity to user: #{gl_user.username}."
             gl_user.identities.build(provider: ldap_person.provider, extern_uid: ldap_person.dn)
           end
+
+          identity
         end
 
         def find_or_build_ldap_user
@@ -224,8 +222,8 @@ module Gitlab
         end
 
         def build_new_user(skip_confirmation: true)
-          augmented_user_params = user_attributes.merge(skip_confirmation: skip_confirmation)
-          Users::AuthorizedBuildService.new(nil, augmented_user_params).execute
+          user_params = user_attributes.merge(skip_confirmation: skip_confirmation)
+          Users::AuthorizedBuildService.new(nil, user_params).execute
         end
 
         def user_attributes
@@ -249,7 +247,7 @@ module Gitlab
             password: auth_hash.password,
             password_confirmation: auth_hash.password,
             password_automatically_set: true,
-            organization_id: user_params[:organization_id]
+            organization_id: @user_params[:organization_id]
           }
         end
 
@@ -309,19 +307,6 @@ module Gitlab
 
           auto_link = Array(auto_link)
           auto_link.include?(auth_hash.provider)
-        end
-
-        def any_auth_hash_errors?
-          return false if auth_hash.errors.empty?
-
-          assign_errors_from_auth_hash
-          true
-        end
-
-        def assign_errors_from_auth_hash
-          auth_hash.errors.each do |attr, error|
-            gl_user.errors.add(attr, error)
-          end
         end
       end
     end

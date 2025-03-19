@@ -4,6 +4,7 @@ module Clusters
   class Agent < ApplicationRecord
     include FromUnion
     include Gitlab::Utils::StrongMemoize
+    include IgnorableColumns
 
     self.table_name = 'cluster_agents'
 
@@ -15,6 +16,8 @@ module Clusters
 
     has_many :agent_tokens, -> { order_last_used_at_desc }, class_name: 'Clusters::AgentToken', inverse_of: :agent
     has_many :active_agent_tokens, -> { active.order_last_used_at_desc }, class_name: 'Clusters::AgentToken', inverse_of: :agent
+
+    has_one :agent_url_configuration, class_name: 'Clusters::Agents::UrlConfiguration', inverse_of: :agent
 
     has_many :ci_access_group_authorizations, class_name: 'Clusters::Agents::Authorizations::CiAccess::GroupAuthorization'
     has_many :ci_access_authorized_groups, class_name: '::Group', through: :ci_access_group_authorizations, source: :group
@@ -91,10 +94,6 @@ module Clusters
         user_access_project_authorizations.select('config').limit(1),
         user_access_group_authorizations.select('config').limit(1)
       ).select('config').compact.first
-    end
-
-    def resource_management_enabled?
-      false # Overridden in EE
     end
 
     private

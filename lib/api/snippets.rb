@@ -8,10 +8,6 @@ module API
     feature_category :source_code_management
     urgency :low
 
-    before do
-      set_current_organization
-    end
-
     helpers do
       def find_snippets(user: current_user, params: {})
         SnippetsFinder.new(user, params).execute
@@ -148,8 +144,7 @@ module API
           present snippet, with: Entities::PersonalSnippet, current_user: current_user
         else
           with_captcha_check_rest_api(spammable: snippet) do
-            http_status = Helpers::Snippets::HttpResponseMap.status_for(service_response.reason)
-            render_api_error!({ error: service_response.message }, http_status)
+            render_api_error!({ error: service_response.message }, service_response.http_status)
           end
         end
       end
@@ -196,8 +191,7 @@ module API
           present snippet, with: Entities::PersonalSnippet, current_user: current_user
         else
           with_captcha_check_rest_api(spammable: snippet) do
-            http_status = Helpers::Snippets::HttpResponseMap.status_for(service_response.reason)
-            render_api_error!({ error: service_response.message }, http_status)
+            render_api_error!({ error: service_response.message }, service_response.http_status)
           end
         end
       end
@@ -227,7 +221,7 @@ module API
           response = service.execute
 
           if response.error?
-            render_api_error!({ error: response.message }, response.reason)
+            render_api_error!({ error: response.message }, response.http_status)
           end
         end
       end

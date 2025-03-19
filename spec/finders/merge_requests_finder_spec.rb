@@ -399,44 +399,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         end
       end
 
-      context 'filter by blob path' do
-        let(:params) { { project_id: project_id, blob_path: blob_path } }
-
-        let_it_be(:merge_request) { create(:merge_request, :opened, source_project: project1, target_project: project1, source_branch: 'feature', target_branch: 'master') }
-        let_it_be(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
-        let_it_be(:merge_request_diff_file) { create(:merge_request_diff_file, merge_request_diff: merge_request_diff) }
-
-        let(:project_id) { project1 }
-        let(:target_branch) { merge_request.target_branch }
-        let(:blob_path) { merge_request_diff_file.old_path }
-
-        it 'returns merge requests with blobs by requested path' do
-          merge_requests = described_class.new(user, params).execute
-
-          expect(merge_requests).to contain_exactly(merge_request)
-        end
-
-        context 'when blob path is not found' do
-          let(:blob_path) { 'unknown' }
-
-          it 'does not return merge requests' do
-            merge_requests = described_class.new(user, params).execute
-
-            expect(merge_requests).to be_empty
-          end
-        end
-
-        context 'when project_id is not set' do
-          let(:project_id) { nil }
-
-          it 'does not return merge requests' do
-            merge_requests = described_class.new(user, params).execute
-
-            expect(merge_requests).to be_empty
-          end
-        end
-      end
-
       describe '.scalar_params' do
         it 'contains scalar params related to merge requests' do
           scalar_params = described_class.scalar_params
@@ -485,50 +447,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
 
         it_behaves_like 'any assignee filter' do
           let(:expected_issuables) { [merge_request1, merge_request2, merge_request3] }
-        end
-
-        context 'filtering by multiple assignee usernames' do
-          let(:merge_request1) { create(:merge_request, source_project: project1, source_branch: 'feature_x', target_branch: 'master') }
-          let(:merge_request2) { create(:merge_request, source_project: project1, source_branch: 'feature_y', target_branch: 'master') }
-          let(:user1) { create(:user) }
-          let(:user2) { create(:user) }
-
-          before do
-            project1.add_developer(user1)
-            project1.add_developer(user2)
-            merge_request1.assignees = [user1]
-            merge_request2.assignees = [user2]
-          end
-
-          it 'returns merge requests that are assigned to any of the users' do
-            params = { or: { assignee_usernames: [user1.username, user2.username] }, project_id: project1.id }
-
-            merge_requests = described_class.new(user1, params).execute
-
-            expect(merge_requests).to contain_exactly(merge_request1, merge_request2)
-          end
-
-          it 'returns no merge requests when users do not have any assignments' do
-            unassigned_user = create(:user)
-            project1.add_developer(unassigned_user)
-            params = { or: { assignee_username: [unassigned_user.username] }, project_id: project1 }
-
-            merge_requests = described_class.new(user, params).execute
-
-            expect(merge_requests).to be_empty
-          end
-
-          context 'when using NOT filter' do
-            it 'excludes merge requests assigned to any of the specified users' do
-              params = { not: { assignee_username: [user1.username, user2.username] }, project_id: project1.id }
-              merge_request3 = create(:merge_request, source_project: project1)
-
-              merge_requests = described_class.new(user, params).execute
-
-              expect(merge_requests).to contain_exactly(merge_request3)
-              expect(merge_requests).not_to include(merge_request1, merge_request2)
-            end
-          end
         end
       end
 
@@ -649,17 +567,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         end
 
         it { is_expected.to contain_exactly(*expected_mr) }
-
-        context 'by NOT review_states' do
-          let(:params) { { not: { review_states: %w[requested_changes reviewed] } } }
-          let(:expected_mr) { [merge_request3] }
-
-          before do
-            merge_request2.merge_request_reviewers.update_all(state: :reviewed)
-          end
-
-          it { is_expected.to contain_exactly(*expected_mr) }
-        end
       end
 
       context 'assignee or reviewer filtering' do

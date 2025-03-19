@@ -31,14 +31,12 @@ import TimelineEntryItem from './timeline_entry_item.vue';
 
 const MAX_VISIBLE_COMMIT_LIST_COUNT = 3;
 const ICON_COLORS = {
-  check: 'system-note-icon-success',
-  'merge-request-close': 'system-note-icon-danger',
-  merge: 'system-note-icon-info',
-  'issue-close': 'system-note-icon-info',
-  issues: 'system-note-icon-success',
-  error: 'system-note-icon-danger',
-  'review-warning': 'system-note-icon-warning',
-  'comment-lines': 'system-note-icon-info',
+  check: 'gl-bg-green-100 gl-text-green-700 icon-success',
+  'merge-request-close': 'gl-bg-red-100 gl-text-red-700 icon-danger',
+  merge: 'gl-bg-blue-100 gl-text-blue-700 icon-info',
+  'issue-close': 'gl-bg-blue-100 gl-text-blue-700 icon-info',
+  issues: 'gl-bg-green-100 gl-text-green-700 icon-success',
+  error: 'gl-bg-red-100 gl-text-red-700 icon-danger',
 };
 
 export default {
@@ -62,6 +60,11 @@ export default {
     note: {
       type: Object,
       required: true,
+    },
+    variant: {
+      type: String,
+      required: false,
+      default: '',
     },
   },
   data() {
@@ -107,7 +110,7 @@ export default {
       return this.getNoteableData.noteableType === 'MergeRequest';
     },
     iconBgClass() {
-      return ICON_COLORS[this.note.system_note_icon_name] || 'gl-text-subtle';
+      return ICON_COLORS[this.note.system_note_icon_name] || 'gl-bg-gray-50 gl-text-gray-600';
     },
     systemNoteIconName() {
       let icon = this.note.system_note_icon_name;
@@ -152,15 +155,16 @@ export default {
     :class="{
       target: isTargetNote,
       'pr-0': shouldShowDescriptionVersion,
+      [`system-note-variant-${variant}`]: variant,
     }"
-    class="system-note"
+    class="system-note-v2"
   >
     <div
       :class="[
         iconBgClass,
         {
-          'system-note-icon -gl-mt-1 gl-ml-2 gl-h-6 gl-w-6': isAllowedIcon,
-          'system-note-dot -gl-top-1 gl-ml-4 gl-mt-3 gl-h-3 gl-w-3 gl-border-2 gl-border-solid gl-border-subtle':
+          'system-note-icon-v2 -gl-mt-1 gl-ml-2 gl-h-6 gl-w-6': isAllowedIcon,
+          'system-note-dot -gl-top-1 gl-ml-4 gl-mt-3 gl-h-3 gl-w-3 gl-border-2 gl-border-solid gl-border-gray-50 gl-bg-gray-900':
             !isAllowedIcon,
         },
       ]"
@@ -209,18 +213,18 @@ export default {
           </template>
         </note-header>
       </div>
-      <div class="note-body gl-pb-3 gl-pl-3">
+      <div class="note-body-v2 gl-pb-3 gl-pl-3">
         <div
           v-safe-html="note.note_html"
           :class="{
             'gl-block gl-overflow-hidden': hasMoreCommits,
-            'system-note-commit-list': hasMoreCommits && !expanded,
+            'system-note-commit-list-v2': hasMoreCommits && !expanded,
           }"
-          class="note-text md"
+          class="note-text-v2 md"
         ></div>
         <div v-if="hasMoreCommits" class="flex-list">
           <div
-            class="flex-row gl-relative gl-z-2 gl-cursor-pointer gl-pl-4 gl-pt-3 gl-text-link hover:gl-underline"
+            class="flex-row gl-relative gl-z-2 gl-cursor-pointer gl-pl-4 gl-pt-3 gl-text-blue-500 hover:gl-underline"
             @click="expanded = !expanded"
           >
             <gl-icon :name="toggleIcon" :size="12" class="gl-mr-2" />
@@ -256,7 +260,7 @@ export default {
         </div>
         <div
           v-if="lines.length && showLines"
-          class="gl-my-2 gl-mr-5 gl-overflow-hidden gl-overflow-visible gl-rounded-small gl-border-1 gl-border-solid gl-border-strong gl-pl-0"
+          class="gl-my-2 gl-mr-5 gl-overflow-hidden gl-overflow-visible gl-rounded-small gl-border-1 gl-border-solid gl-border-gray-200 gl-pl-0"
         >
           <table
             :class="$options.userColorSchemeClass"

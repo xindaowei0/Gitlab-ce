@@ -20,16 +20,6 @@ module Gitlab
         # - scoped_variables_for_pipeline_seed
         def scoped_variables(job, environment:, dependencies:)
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
-            if pipeline.only_workload_variables?
-              # predefined_project_variables includes things like $CI_PROJECT_PATH which are used by the runner to clone
-              # the repo
-              variables.concat(project.predefined_project_variables)
-
-              # yaml_variables is how we inject dynamic configuration into a workload
-              variables.concat(job.yaml_variables)
-              next
-            end
-
             variables.concat(predefined_variables(job, environment))
             variables.concat(project.predefined_variables)
             variables.concat(pipeline_variables_builder.predefined_variables)
@@ -49,16 +39,6 @@ module Gitlab
 
         def unprotected_scoped_variables(job, expose_project_variables:, expose_group_variables:, environment:, dependencies:)
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
-            if pipeline.only_workload_variables?
-              # predefined_project_variables includes things like $CI_PROJECT_PATH which are used by the runner to clone
-              # the repo
-              variables.concat(project.predefined_project_variables)
-
-              # yaml_variables is how we inject dynamic configuration into a workload
-              variables.concat(job.yaml_variables)
-              next
-            end
-
             variables.concat(predefined_variables(job, environment))
             variables.concat(project.predefined_variables)
             variables.concat(pipeline_variables_builder.predefined_variables)
@@ -76,23 +56,13 @@ module Gitlab
           end
         end
 
-        def scoped_variables_for_pipeline_seed(job_attr, environment:, kubernetes_namespace:, user:, trigger_or_request:)
+        def scoped_variables_for_pipeline_seed(job_attr, environment:, kubernetes_namespace:, user:, trigger_request:)
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
-            if pipeline.only_workload_variables?
-              # predefined_project_variables includes things like $CI_PROJECT_PATH which are used by the runner to clone
-              # the repo
-              variables.concat(project.predefined_project_variables)
-
-              # yaml_variables is how we inject dynamic configuration into a workload
-              variables.concat(job_attr[:yaml_variables])
-              next
-            end
-
-            variables.concat(predefined_variables_from_job_attr(job_attr, environment, trigger_or_request))
+            variables.concat(predefined_variables_from_job_attr(job_attr, environment, trigger_request))
             variables.concat(project.predefined_variables)
             variables.concat(pipeline_variables_builder.predefined_variables)
             # job.runner.predefined_variables: No need because it's not available in the Seed step.
-            variables.concat(kubernetes_variables_from_attr(environment: environment, kubernetes_namespace: kubernetes_namespace))
+            variables.concat(kubernetes_variables_from_attr(environment: environment, token: nil, kubernetes_namespace: kubernetes_namespace))
             variables.concat(job_attr[:yaml_variables])
             variables.concat(user_variables(user))
             # job.dependency_variables: No need because dependencies are not in the Seed step.
@@ -108,7 +78,6 @@ module Gitlab
         def config_variables
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
             break variables unless project
-            next if pipeline.only_workload_variables?
 
             variables.concat(project.predefined_variables)
             variables.concat(pipeline_variables_builder.predefined_variables)
@@ -125,35 +94,24 @@ module Gitlab
             # NOTE: deployment_variables will be removed as part of cleanup for
             # https://gitlab.com/groups/gitlab-org/configure/-/epics/8
             # Until then, we need to make both the old and the new KUBECONFIG contexts available
-            collection.concat(deployment_variables(environment, kubernetes_namespace))
-            collection.concat(kubeconfig_variables(environment, kubernetes_namespace, token, collection['KUBECONFIG']&.value))
-          end
-        end
-
-        def deployment_variables(environment, kubernetes_namespace)
-          strong_memoize_with(:deployment_variables, environment, kubernetes_namespace) do
-            next [] unless environment
-
-            project.deployment_variables(
-              environment: environment,
-              kubernetes_namespace: kubernetes_namespace
-            )
-          end
-        end
-
-        def kubeconfig_variables(environment, kubernetes_namespace, token, kubeconfig_yaml)
-          # kubernetes_namespace is part of the cache key because the value of KUBECONFIG depends on it.
-          # And we don't want to use `kubeconfig_yaml` in the cache key because it can be too large.
-          strong_memoize_with(:kubeconfig_variables, environment, token, kubernetes_namespace) do
-            template = ::Ci::GenerateKubeconfigService.new(pipeline, token: token, environment: environment).execute
+            collection.concat(deployment_variables(environment: environment, kubernetes_namespace: kubernetes_namespace))
+            template = ::Ci::GenerateKubeconfigService.new(pipeline, token: token.call, environment: environment).execute
+            kubeconfig_yaml = collection['KUBECONFIG']&.value
             template.merge_yaml(kubeconfig_yaml) if kubeconfig_yaml.present?
 
-            next [] unless template.valid?
-
-            ::Gitlab::Ci::Variables::Collection.new.tap do |collection|
+            if template.valid?
               collection.append(key: 'KUBECONFIG', value: template.to_yaml, public: false, file: true)
             end
           end
+        end
+
+        def deployment_variables(environment:, kubernetes_namespace:)
+          return [] unless environment
+
+          project.deployment_variables(
+            environment: environment,
+            kubernetes_namespace: kubernetes_namespace.call
+          )
         end
 
         def user_variables(user)
@@ -213,16 +171,10 @@ module Gitlab
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
             variables.append(key: 'CI_JOB_NAME', value: job.name)
             variables.append(key: 'CI_JOB_NAME_SLUG', value: job_name_slug(job.name))
-            variables.append(key: 'CI_JOB_GROUP_NAME', value: Gitlab::Utils::Job.group_name(job.name))
             variables.append(key: 'CI_JOB_STAGE', value: job.stage_name)
             variables.append(key: 'CI_JOB_MANUAL', value: 'true') if job.action?
-
-            trigger_presence = Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project) ? job.pipeline.trigger_id : job.trigger_request
-
-            if trigger_presence
-              variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true')
-              variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: job.trigger_short_token)
-            end
+            variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if job.trigger_request
+            variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: job.trigger_short_token) if job.trigger_request
 
             variables.append(key: 'CI_NODE_INDEX', value: job.options[:instance].to_s) if job.options&.include?(:instance)
             variables.append(key: 'CI_NODE_TOTAL', value: ci_node_total_value(job.options).to_s)
@@ -236,15 +188,14 @@ module Gitlab
           end
         end
 
-        def predefined_variables_from_job_attr(job_attr, environment, trigger_or_request)
+        def predefined_variables_from_job_attr(job_attr, environment, trigger_request)
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
             variables.append(key: 'CI_JOB_NAME', value: job_attr[:name])
             variables.append(key: 'CI_JOB_NAME_SLUG', value: job_name_slug(job_attr[:name]))
-            variables.append(key: 'CI_JOB_GROUP_NAME', value: Gitlab::Utils::Job.group_name(job_attr[:name]))
             variables.append(key: 'CI_JOB_STAGE', value: job_attr[:stage])
             variables.append(key: 'CI_JOB_MANUAL', value: 'true') if ::Ci::Processable::ACTIONABLE_WHEN.include?(job_attr[:when])
-            variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if trigger_or_request
-            variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: trigger_or_request.trigger_short_token) if trigger_or_request
+            variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if trigger_request
+            variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: trigger_request.trigger_short_token) if trigger_request
             variables.append(key: 'CI_NODE_INDEX', value: job_attr[:options][:instance].to_s) if job_attr[:options]&.include?(:instance)
             variables.append(key: 'CI_NODE_TOTAL', value: ci_node_total_value(job_attr[:options]).to_s)
 
@@ -252,9 +203,9 @@ module Gitlab
               variables.append(key: 'CI_ENVIRONMENT_NAME', value: environment)
 
               if job_attr[:options].present?
-                variables.append(key: 'CI_ENVIRONMENT_ACTION', value: environment_action_from_job_options(job_attr[:options]))
-                variables.append(key: 'CI_ENVIRONMENT_TIER', value: environment_tier_from_job_options(job_attr[:options], environment))
-                variables.append(key: 'CI_ENVIRONMENT_URL', value: environment_url_from_job_options(job_attr[:options], environment))
+                variables.append(key: 'CI_ENVIRONMENT_ACTION', value: job_attr[:options].fetch(:environment, {}).fetch(:action, 'start'))
+                variables.append(key: 'CI_ENVIRONMENT_TIER', value: job_attr[:options].dig(:environment, :deployment_tier))
+                variables.append(key: 'CI_ENVIRONMENT_URL', value: job_attr[:options].dig(:environment, :url)) if job_attr[:options].dig(:environment, :url)
               end
             end
           end
@@ -272,20 +223,19 @@ module Gitlab
           end
         end
 
-        def kubernetes_variables_from_attr(environment:, kubernetes_namespace:)
+        def kubernetes_variables_from_attr(environment:, token:, kubernetes_namespace:)
           kubernetes_variables(
             environment: environment,
-            token: nil,
-            kubernetes_namespace: kubernetes_namespace
+            token: -> { token },
+            kubernetes_namespace: -> { kubernetes_namespace }
           )
         end
 
         def kubernetes_variables_from_job(environment:, job:)
           kubernetes_variables(
             environment: environment,
-            token: job.try(:token),
-            kubernetes_namespace: environment ? job.expanded_kubernetes_namespace : nil
-            # environment.nil? means also that this is called from `simple_variables`.
+            token: -> { job.try(:token) },
+            kubernetes_namespace: -> { job.expanded_kubernetes_namespace }
           )
         end
 
@@ -295,7 +245,7 @@ module Gitlab
 
         def ci_node_total_value(job_options)
           parallel = job_options&.dig(:parallel)
-          parallel = parallel[:total] if parallel.is_a?(Hash)
+          parallel = parallel.dig(:total) if parallel.is_a?(Hash)
           parallel || 1
         end
 
@@ -309,26 +259,6 @@ module Gitlab
           return unless @pipeline.tag?
 
           project.releases.find_by_tag(@pipeline.ref)
-        end
-
-        def environment_action_from_job_options(options)
-          options.fetch(:environment, {}).fetch(:action, 'start')
-        end
-
-        # We use the `environment` parameter instead of `options[:environment]` because `environment` is expanded.
-        def environment_tier_from_job_options(options, environment)
-          options.dig(:environment, :deployment_tier) || persisted_environment(environment).try(:tier)
-        end
-
-        # We use the `environment` parameter instead of `options[:environment]` because `environment` is expanded.
-        def environment_url_from_job_options(options, environment)
-          options.dig(:environment, :url) || persisted_environment(environment).try(:external_url)
-        end
-
-        def persisted_environment(environment)
-          strong_memoize_with(:persisted_environment, environment) do
-            project.batch_loaded_environment_by_name(environment)
-          end
         end
       end
     end

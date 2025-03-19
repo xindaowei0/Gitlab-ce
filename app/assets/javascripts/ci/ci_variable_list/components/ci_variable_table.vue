@@ -41,8 +41,7 @@ export default {
     {
       key: 'actions',
       label: __('Actions'),
-      thAlignRight: true,
-      thClass: 'gl-w-15',
+      thClass: 'gl-text-right gl-w-15',
     },
   ],
   inheritedVarsFields: [
@@ -284,7 +283,7 @@ export default {
                 :aria-label="__('Copy to clipboard')"
               />
             </div>
-            <div v-if="item.description" class="gl-mt-2 gl-text-sm gl-text-subtle">
+            <div v-if="item.description" class="gl-mt-2 gl-text-sm gl-text-secondary">
               {{ item.description }}
             </div>
             <div data-testid="ci-variable-table-row-attributes" class="gl-mt-2">
@@ -387,7 +386,7 @@ export default {
           </div>
         </template>
         <template #empty>
-          <p class="gl-mb-0 gl-py-1 gl-text-center gl-text-subtle">
+          <p class="gl-mb-0 gl-py-1 gl-text-center gl-text-secondary">
             {{ __('There are no variables yet.') }}
           </p>
         </template>

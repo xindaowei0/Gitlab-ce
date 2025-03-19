@@ -21,31 +21,8 @@ RSpec.describe 'admin/application_settings/network.html.haml', feature_category:
     end
   end
 
-  context 'for Users API rate limits' do
-    it 'renders the reset disclaimer' do
-      render
-
-      expect(rendered).to have_content('Set to 0 to disable the limits.')
-    end
-
-    it 'renders the users rate limit fields', :aggregate_failures do
-      render
-
-      expect(rendered).to have_field('application_setting_users_api_limit_followers')
-      expect(rendered).to have_field('application_setting_users_api_limit_following')
-      expect(rendered).to have_field('application_setting_users_api_limit_status')
-      expect(rendered).to have_field('application_setting_users_api_limit_ssh_keys')
-      expect(rendered).to have_field('application_setting_users_api_limit_ssh_key')
-      expect(rendered).to have_field('application_setting_users_api_limit_gpg_keys')
-      expect(rendered).to have_field('application_setting_users_api_limit_gpg_key')
-
-      expect(rendered).to have_field('application_setting_users_get_by_id_limit')
-      expect(rendered).to have_field('application_setting_users_get_by_id_limit_allowlist_raw')
-    end
-  end
-
   context 'for Projects API rate limits' do
-    it 'renders the project rate limit fields' do
+    it 'renders the `projects_api_rate_limit_unauthenticated` field' do
       render
 
       expect(rendered).to have_field('application_setting_projects_api_rate_limit_unauthenticated')
@@ -58,20 +35,12 @@ RSpec.describe 'admin/application_settings/network.html.haml', feature_category:
   end
 
   context 'for Groups API rate limits' do
-    it 'renders the group rate limit fields' do
+    it 'renders the `projects_api_rate_limit_unauthenticated` field' do
       render
 
       expect(rendered).to have_field('application_setting_groups_api_limit')
       expect(rendered).to have_field('application_setting_group_api_limit')
       expect(rendered).to have_field('application_setting_group_projects_api_limit')
-    end
-  end
-
-  context 'for Organizations API rate limits' do
-    it 'renders the organization rate limit fields' do
-      render
-
-      expect(rendered).to have_field('application_setting_create_organization_api_limit')
     end
   end
 

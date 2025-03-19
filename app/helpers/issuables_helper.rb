@@ -166,7 +166,7 @@ module IssuablesHelper
       issuableRef: issuable.to_reference,
       imported: issuable.imported?,
       markdownPreviewPath: preview_markdown_path(parent, target_type: issuable.model_name, target_id: issuable.iid),
-      markdownDocsPath: help_page_path('user/markdown.md'),
+      markdownDocsPath: help_page_path('user/markdown'),
       lockVersion: issuable.lock_version,
       issuableTemplateNamesPath: template_names_path(parent, issuable),
       initialTitleHtml: markdown_field(issuable, :title),
@@ -204,6 +204,14 @@ module IssuablesHelper
 
   def has_filter_bar_param?
     finder.class.scalar_params.any? { |p| params[p].present? }
+  end
+
+  def issuable_squash_option?(issuable, project)
+    if issuable.persisted?
+      issuable.squash
+    else
+      project.squash_enabled_by_default?
+    end
   end
 
   def issuable_type_selector_data(issuable)
@@ -269,7 +277,7 @@ module IssuablesHelper
     end
   end
 
-  def issuable_sidebar_options(issuable, project)
+  def issuable_sidebar_options(issuable)
     {
       endpoint: "#{issuable[:issuable_json_path]}?serializer=sidebar_extras",
       toggleSubscriptionEndpoint: issuable[:toggle_subscription_path],
@@ -285,8 +293,7 @@ module IssuablesHelper
       timeTrackingLimitToHours: Gitlab::CurrentSettings.time_tracking_limit_to_hours,
       canCreateTimelogs: issuable.dig(:current_user, :can_create_timelogs),
       createNoteEmail: issuable[:create_note_email],
-      issuableType: issuable[:type],
-      directlyInviteMembers: can_admin_project_member?(project).to_s
+      issuableType: issuable[:type]
     }
   end
 
@@ -339,7 +346,7 @@ module IssuablesHelper
       zoomMeetingUrl: ZoomMeeting.canonical_meeting_url(issuable),
       **incident_only_initial_data(issuable),
       **issue_header_data(issuable),
-      **work_items_only_data
+      **work_items_data
     }
   end
 
@@ -376,7 +383,7 @@ module IssuablesHelper
     end
   end
 
-  def work_items_only_data
+  def work_items_data
     {
       registerPath: new_user_registration_path(redirect_to_referer: 'yes'),
       signInPath: new_session_path(:user, redirect_to_referer: 'yes')

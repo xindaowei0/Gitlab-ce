@@ -11,7 +11,10 @@ instrumentation_class: GitlabConfigMetric
 options:
   config:
     ldap: enabled
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -1,9 +1,10 @@
 ---
-stage: Tenant Scale
-group: Cells Infrastructure
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Loose foreign keys
 ---
+
+# Loose foreign keys
 
 ## Problem statement
 
@@ -45,11 +46,8 @@ we can:
 1. For each record in the table, delete the associated `ci_pipelines` records
    using the `project_id` column.
 
-{{< alert type="note" >}}
-
+NOTE:
 For this procedure to work, we must register which tables to clean up asynchronously.
-
-{{< /alert >}}
 
 ## The `scripts/decomposition/generate-loose-foreign-key`
 
@@ -58,11 +56,8 @@ decomposition effort. It presents existing keys and allows chosen foreign keys t
 converted into loose foreign keys. This ensures consistency between foreign key and loose foreign
 key definitions, and ensures that they are properly tested.
 
-{{< alert type="warning" >}}
-
+WARNING:
 We strongly advise you to use the automation script for swapping any foreign key to a loose foreign key.
-
-{{< /alert >}}
 
 The tool ensures that all aspects of swapping a foreign key are covered. This includes:
 
@@ -382,7 +377,7 @@ end
 ```
 
 This endpoint still works when the parent `Project` model is deleted. This can be considered a
-data leak which should not happen under typical circumstances:
+a data leak which should not happen under typical circumstances:
 
 ```ruby
 def show
@@ -392,12 +387,9 @@ def show
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This example is unlikely in GitLab, because we usually look up the parent models to perform
 permission checks.
-
-{{< /alert >}}
 
 ## A note on `dependent: :destroy` and `dependent: :nullify`
 
@@ -411,31 +403,6 @@ For non-trivial objects that need to clean up data outside the
 database (for example, object storage) where you might wish to use `dependent: :destroy`,
 see alternatives in
 [Avoid `dependent: :nullify` and `dependent: :destroy` across databases](multiple_databases.md#avoid-dependent-nullify-and-dependent-destroy-across-databases).
-
-## Update target column to a value
-
-A loose foreign key might be used to update a target column to a value when an
-entry in parent table is deleted.
-
-It's important to add an index (if it doesn't exist yet) on
-(`column`, `target_column`) to avoid any performance issues.
-Any index starting with these two columns will work.
-
-The configuration requires additional information:
-
-- Column to be updated (`target_column`)
-- Value to be set in the target column (`target_value`)
-
-Example definition:
-
-```yaml
-packages:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 4
-```
 
 ## Risks of loose foreign keys and possible mitigations
 
@@ -852,11 +819,8 @@ When the cleanup is done, the older partitions are automatically detached by the
 
 ### PartitionManager bug
 
-{{< alert type="note" >}}
-
+NOTE:
 This issue happened in the past on Staging and it has been mitigated.
-
-{{< /alert >}}
 
 When adding a new partition, the default value of the `partition` column is also updated. This is
 a schema change that is executed in the same transaction as the new partition creation. It's highly

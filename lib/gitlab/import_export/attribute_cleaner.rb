@@ -20,11 +20,6 @@ module Gitlab
         /\Aremote_\w+_(url|urls|request_header)\Z/ # carrierwave automatically creates these attribute methods for uploads
       ).freeze
 
-      ALLOWED_REFERENCES_PER_CLASS = {
-        'Vulnerabilities::Scanner': ['external_id'],
-        'Vulnerabilities::Identifier': ['external_id']
-      }.freeze
-
       def self.clean(*args, **kwargs)
         new(*args, **kwargs).clean
       end
@@ -36,7 +31,6 @@ module Gitlab
       end
 
       def clean
-        @relation_class.define_attribute_methods
         @relation_hash.reject do |key, _value|
           prohibited_key?(key) || !@relation_class.attribute_method?(key) || excluded_key?(key)
         end.except('id')
@@ -45,8 +39,6 @@ module Gitlab
       private
 
       def prohibited_key?(key)
-        return false if ALLOWED_REFERENCES_PER_CLASS[@relation_class.name.to_sym]&.include?(key)
-
         key =~ PROHIBITED_REFERENCES && !permitted_key?(key)
       end
 

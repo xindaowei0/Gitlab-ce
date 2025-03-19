@@ -1,28 +1,25 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Use GitLab Observability with a Django application'
 ---
 
-{{< alert type="flag" >}}
+# Tutorial: Use GitLab Observability with a Django application
 
+FLAG:
 The availability of this feature is controlled by a feature flag.
-For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
+For more information, see the history of the [**Distributed tracing** feature](../../operations/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
-
-{{< /alert >}}
 
 In this tutorial, we'll show you how to create, configure, instrument, and monitor a Django application using GitLab observability features.
 
 <!-- vale gitlab_base.SentenceSpacing = NO -->
-<!-- vale gitlab_base.FutureTense = NO -->
 
 ## Before you begin
 
 To follow along this tutorial, you should have:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com or GitLab self-managed
 - A local installation of Python 3 and Django (You can install it with `python -m pip install Django`.)
 - Basic knowledge of Git and Python
 - Basic knowledge of the core concepts of [OpenTelemetry](https://opentelemetry.io/)
@@ -32,7 +29,7 @@ To follow along this tutorial, you should have:
 First, create a GitLab project and a corresponding access token.
 This tutorial uses the project name `animals`.
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create blank project**.
 1. Enter the project details.
    - In the **Project name** field, enter `animals`.
@@ -148,7 +145,7 @@ To create an application:
 
 1. To instrument the application, in the `manage.py` file, add the following code.
    - Replace `{{PROJECT_ACCESS_TOKEN}}` and `{{PROJECT_ID}}` with the values from your project.
-   - If you're using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+   - If you're using self-managed GitLab, replace `gitlab.com` with your self-managed instance hostname.
 
    ```python
    resource = Resource(attributes={
@@ -176,7 +173,7 @@ To create an application:
 
 1. To start collecting traces, restart the Django server. After refreshing `/animals` a few times, you should see traces in the GitLab UI.
 
-   ![Django traces](img/django_traces_v17_3.png)
+   ![Django traces](img/django_traces.png)
 
 1. Optional. Django will also export certain metrics by default to GitLab, but custom metrics are supported too. For example, to increment a counter metric every time a page is loaded, add the following code:
 
@@ -189,6 +186,6 @@ To create an application:
     work_counter.add(1)
    ```
 
-  ![Django metrics](img/django_metrics_v17_3.png)
+  ![Django metrics](img/django_metrics.png)
 
 <!-- vale gitlab_base.SentenceSpacing = YES -->

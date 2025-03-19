@@ -31,21 +31,15 @@ static-analysis:
     - .static-analysis:rules:static-analysis
   parallel: 2
   script:
-    - |
-      function static_analysis() {
-        yarn_install_script
-        fail_on_warnings scripts/static-analysis
-      }
-
-      run_with_custom_exit_code static_analysis
-
+    - yarn_install_script
+    - fail_on_warnings scripts/static-analysis
 
 static-verification-with-database:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache
     - .static-analysis:rules:static-verification-with-database
-    - .use-pg16
+    - .use-pg14
   script:
     - bundle exec rake lint:static_verification_with_database
   variables:
@@ -54,7 +48,7 @@ static-verification-with-database:
 generate-apollo-graphql-schema:
   extends:
     - .static-analysis-base
-    - .frontend:rules:default-frontend-jobs
+    - .frontend:rules:default-frontend-jobs-with-docs-changes
   image:
     name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:apollo
     entrypoint: [""]
@@ -73,39 +67,13 @@ eslint:
   extends:
     - .static-analysis-base
     - .yarn-cache
-    - .frontend:rules:default-frontend-jobs
+    - .frontend:rules:default-frontend-jobs-with-docs-changes
   needs: ['generate-apollo-graphql-schema']
   variables:
     USE_BUNDLE_INSTALL: "false"
-    ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
   script:
-    - |
-      function eslint_script() {
-        yarn_install_script
-        run_timed_command "yarn run lint:eslint:all --format gitlab"
-      }
-
-      run_with_custom_exit_code eslint_script
-
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
-
-eslint-docs:
-  extends:
-    - .static-analysis-base
-    - .yarn-cache
-    - .frontend:rules:default-frontend-jobs-with-docs-changes
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  script:
-    - |
-      function eslint_docs_script() {
-        yarn_install_script
-        run_timed_command "scripts/frontend/lint_docs_links.mjs"
-      }
-
-      run_with_custom_exit_code eslint_docs_script
+    - yarn_install_script
+    - run_timed_command "yarn run lint:eslint:all"
 
 haml-lint:
   extends:
@@ -156,34 +124,6 @@ rubocop:
         fi
       fi
 
-rubocop-docs:
-  extends:
-    - .static-analysis-base
-    - .rubocop-job-cache
-    - .docs:rules:docs-lint
-  script:
-    - bundle exec rubocop --only Gitlab/DocumentationLinks/Link
-
-rails-next-dependency-check:
-  stage: lint
-  needs: []
-  extends:
-    - .ruby-cache
-    - .rails:rules:rails-next-dependency-check
-  variables:
-    BUNDLE_GEMFILE: Gemfile.next
-  script:
-    - bundle install
-    - cp Gemfile.lock Gemfile.next.lock
-    - bundle lock
-    - bundle install
-  after_script:
-    - |
-      if [ "$CI_JOB_STATUS" == "failed" ]; then
-        echo "Gemfile.next.lock contains outdated dependencies, please run the following command and push the changes:"
-        echo "bundle exec rake bundler:gemfile:sync"
-      fi
-
 feature-flags-usage:
   extends:
     - .static-analysis-base
@@ -199,21 +139,11 @@ feature-flags-usage:
     paths:
       - tmp/feature_flags/
 
-ensure-application-settings-have-definition-file:
-  image: ruby:${RUBY_VERSION}-alpine
-  extends:
-    - .static-analysis-base
-    - .static-analysis:rules:ensure-application-settings-have-definition-file
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  script:
-    - run_timed_command "scripts/cells/ci-ensure-application-settings-have-definition-file.rb"
-
 semgrep-appsec-custom-rules:
   stage: lint
   extends:
     - .semgrep-appsec-custom-rules:rules
-  image: returntocorp/semgrep:1.99.0
+  image: returntocorp/semgrep
   needs: []
   script:
     - git fetch origin master
@@ -259,26 +189,13 @@ custom-roles-verify:
   script:
     - bundle exec rake gitlab:custom_roles:check_docs
 
-ci-job-token-policies-verify:
-  variables:
-    SETUP_DB: "false"
-  extends:
-    - .default-retry
-    - .ruby-cache
-    - .default-before_script
-    - .ci-job-token-policies:rules:ci-job-token-policies-verify
-  stage: lint
-  needs: []
-  script:
-    - bundle exec rake ci:job_tokens:check_policies
-
 templates-shellcheck:
   extends:
     - .ci-templates:rules:shellcheck
     - .default-before_script
     - .default-retry
     - .ruby-cache
-    - .use-pg17
+    - .use-pg16
   stage: lint
   needs:
     - setup-test-env

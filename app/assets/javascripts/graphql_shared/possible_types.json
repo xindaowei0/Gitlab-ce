@@ -1,8 +1,4 @@
 {
-  "AccessLevelInterface": [
-    "ContainerProtectionAccessLevel",
-    "ContainerProtectionTagRule"
-  ],
   "AlertManagementIntegration": [
     "AlertManagementHttpIntegration",
     "AlertManagementPrometheusIntegration"
@@ -15,24 +11,11 @@
     "GroupAuditEventStreamingDestination",
     "InstanceAuditEventStreamingDestination"
   ],
-  "BaseDiscussionInterface": [
-    "AbuseReportDiscussion",
-    "Discussion"
-  ],
   "BaseHeaderInterface": [
     "AuditEventStreamingHeader",
     "AuditEventsStreamingInstanceHeader"
   ],
-  "BaseNoteInterface": [
-    "AbuseReportNote",
-    "Note"
-  ],
-  "CiJobTokenScopeTarget": [
-    "CiJobTokenAccessibleGroup",
-    "CiJobTokenAccessibleProject"
-  ],
   "CiRunnerCloudProvisioning": [
-    "CiRunnerGkeProvisioning",
     "CiRunnerGoogleCloudProvisioning"
   ],
   "CiVariable": [
@@ -68,30 +51,9 @@
     "Submodule",
     "TreeEntry"
   ],
-  "EventTargetType": [
-    "Design",
-    "Issue",
-    "MergeRequest",
-    "Milestone",
-    "Note",
-    "Project",
-    "Snippet",
-    "UserCore",
-    "WikiPage"
-  ],
   "Eventable": [
     "BoardEpic",
     "Epic"
-  ],
-  "ExpressionInterface": [
-    "BooleanExpression",
-    "IntegerExpression",
-    "StringExpression"
-  ],
-  "ExpressionValue": [
-    "BooleanExpression",
-    "IntegerExpression",
-    "StringExpression"
   ],
   "ExternalAuditEventDestinationInterface": [
     "ExternalAuditEventDestination",
@@ -117,17 +79,13 @@
     "CiBuildNeed",
     "CiJob"
   ],
-  "LabelInterface": [
-    "AbuseReportLabel",
-    "Label"
-  ],
   "MemberInterface": [
     "GroupMember",
     "PendingGroupMember",
-    "PendingProjectMember",
     "ProjectMember"
   ],
   "NoteableInterface": [
+    "AbuseReport",
     "AlertManagementAlert",
     "BoardEpic",
     "Design",
@@ -136,8 +94,7 @@
     "Issue",
     "MergeRequest",
     "Snippet",
-    "Vulnerability",
-    "WikiPage"
+    "Vulnerability"
   ],
   "NoteableType": [
     "Design",
@@ -148,8 +105,7 @@
     "ApprovalPolicy",
     "PipelineExecutionPolicy",
     "ScanExecutionPolicy",
-    "ScanResultPolicy",
-    "VulnerabilityManagementPolicy"
+    "ScanResultPolicy"
   ],
   "PackageFileMetadata": [
     "ConanFileMetadata",
@@ -162,10 +118,6 @@
     "NugetMetadata",
     "PypiMetadata",
     "TerraformModuleMetadata"
-  ],
-  "PendingMemberInterface": [
-    "PendingGroupMember",
-    "PendingProjectMember"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -186,15 +138,8 @@
     "UploadRegistry"
   ],
   "ResolvableInterface": [
-    "AbuseReportDiscussion",
-    "AbuseReportNote",
     "Discussion",
     "Note"
-  ],
-  "RoleInterface": [
-    "AdminMemberRole",
-    "MemberRole",
-    "StandardRole"
   ],
   "SecurityPolicySource": [
     "GroupSecurityPolicySource",
@@ -214,28 +159,17 @@
     "Milestone"
   ],
   "Todoable": [
-    "AddOnUser",
     "AlertManagementAlert",
-    "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CurrentUser",
     "Design",
     "Epic",
     "EpicIssue",
     "Group",
     "Issue",
-    "Key",
     "MergeRequest",
-    "MergeRequestAssignee",
-    "MergeRequestAuthor",
-    "MergeRequestParticipant",
-    "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "UserCore",
-    "Vulnerability",
-    "WikiPage",
     "WorkItem"
   ],
   "User": [
@@ -252,7 +186,6 @@
     "VulnerabilityDetailBase",
     "VulnerabilityDetailBoolean",
     "VulnerabilityDetailCode",
-    "VulnerabilityDetailCodeFlows",
     "VulnerabilityDetailCommit",
     "VulnerabilityDetailDiff",
     "VulnerabilityDetailFileLocation",
@@ -275,50 +208,39 @@
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
   ],
-  "WorkItemCustomFieldValue": [
-    "WorkItemNumberFieldValue",
-    "WorkItemSelectFieldValue",
-    "WorkItemTextFieldValue"
-  ],
   "WorkItemWidget": [
     "WorkItemWidgetAssignees",
     "WorkItemWidgetAwardEmoji",
     "WorkItemWidgetColor",
     "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
-    "WorkItemWidgetCustomFields",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",
     "WorkItemWidgetDevelopment",
-    "WorkItemWidgetEmailParticipants",
-    "WorkItemWidgetErrorTracking",
     "WorkItemWidgetHealthStatus",
     "WorkItemWidgetHierarchy",
     "WorkItemWidgetIteration",
     "WorkItemWidgetLabels",
     "WorkItemWidgetLinkedItems",
-    "WorkItemWidgetLinkedResources",
     "WorkItemWidgetMilestone",
     "WorkItemWidgetNotes",
     "WorkItemWidgetNotifications",
     "WorkItemWidgetParticipants",
     "WorkItemWidgetProgress",
     "WorkItemWidgetRequirementLegacy",
+    "WorkItemWidgetRolledupDates",
     "WorkItemWidgetStartAndDueDate",
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",
     "WorkItemWidgetTimeTracking",
-    "WorkItemWidgetVerificationStatus",
-    "WorkItemWidgetVulnerabilities",
     "WorkItemWidgetWeight"
   ],
   "WorkItemWidgetDefinition": [
     "WorkItemWidgetDefinitionAssignees",
-    "WorkItemWidgetDefinitionCustomFields",
     "WorkItemWidgetDefinitionGeneric",
+    "WorkItemWidgetDefinitionHealthStatus",
     "WorkItemWidgetDefinitionHierarchy",
     "WorkItemWidgetDefinitionLabels",
-    "WorkItemWidgetDefinitionStatus",
     "WorkItemWidgetDefinitionWeight"
   ]
 }

@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
-
-  before do
-    Current.organization = current_organization
-  end
-
   describe '#sidebar_tracking_attributes_by_object' do
     subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
 
@@ -227,58 +221,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       it { is_expected.to include({ is_admin: true }) }
     end
 
-    describe "what's new information" do
-      context 'when display_whats_new? is true' do
-        before do
-          allow(helper).to receive(:display_whats_new?).and_return(true)
-        end
-
-        it do
-          is_expected.to include({
-            whats_new_most_recent_release_items_count: helper.whats_new_most_recent_release_items_count,
-            whats_new_version_digest: helper.whats_new_version_digest
-          })
-        end
-      end
-
-      context 'when display_whats_new? is false' do
-        before do
-          allow(helper).to receive(:display_whats_new?).and_return(false)
-        end
-
-        it do
-          is_expected.not_to have_key(:whats_new_most_recent_release_items_count)
-          is_expected.not_to have_key(:whats_new_version_digest)
-        end
-      end
-    end
-
-    describe 'instance version information' do
-      context 'when show_version_check? is true' do
-        before do
-          allow(helper).to receive(:show_version_check?).and_return(true)
-        end
-
-        it do
-          is_expected.to include({
-            gitlab_version: Gitlab.version_info,
-            gitlab_version_check: helper.gitlab_version_check
-          })
-        end
-      end
-
-      context 'when show_version_check? is false' do
-        before do
-          allow(helper).to receive(:show_version_check?).and_return(false)
-        end
-
-        it do
-          is_expected.not_to have_key(:gitlab_version)
-          is_expected.not_to have_key(:gitlab_version_check)
-        end
-      end
-    end
-
     describe "shortcut links" do
       describe "as the anonymous user" do
         let_it_be(:user) { nil }
@@ -479,7 +421,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
               avatarUrl: project.avatar_url,
               name: project.name,
               namespace: project.full_name,
-              fullPath: project.full_path,
               webUrl: project_path(project)
             }
           })
@@ -503,7 +444,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
               avatarUrl: group.avatar_url,
               name: group.name,
               namespace: group.full_name,
-              fullPath: group.full_path,
               webUrl: group_path(group)
             }
           })
@@ -686,9 +626,9 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       describe 'admin user' do
-        let(:user) { build(:admin) }
+        it 'returns Admin Panel for admin nav', :aggregate_failures do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
 
-        it 'returns Admin Panel for admin nav', :enable_admin_mode do
           expect(helper.super_sidebar_nav_panel(nav: 'admin', user: user)).to be_a(Sidebars::Admin::Panel)
         end
       end

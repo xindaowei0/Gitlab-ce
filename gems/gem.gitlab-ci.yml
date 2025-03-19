@@ -36,7 +36,7 @@ variables:
 include:
   - local: .gitlab/ci/version.yml
 
-.default: &default
+default:
   tags:
     - gitlab-org
   image: "ruby:${RUBY_VERSION}"
@@ -47,14 +47,10 @@ include:
   before_script:
     - cd $[[inputs.gem_path_prefix]]$[[inputs.gem_name]]
     - ruby -v                                   # Print out ruby version for debugging
-    - gem update --system
     - bundle_version=$(grep -A 1 "BUNDLED WITH" Gemfile.lock | tail -n 1 | sed -e 's/[[:space:]]//')
     - gem install bundler --version "$bundle_version" --no-document # Bundler is not installed with the image
     - bundle config                             # Show bundler configuration
     - bundle install --jobs=$(nproc) --retry=3
-
-default:
-  <<: *default
 
 .ruby_matrix:
   parallel:
@@ -75,15 +71,6 @@ validate-gem:
     - if: "'$[[inputs.gem_path_prefix]]' == 'gems/'"
   script:
     - $CI_PROJECT_DIR/scripts/validate-monorepo-gem "$[[inputs.gem_name]]"
-
-validate-gemfile-lock:
-  extends: .ruby_matrix
-  rules:
-    # Validate all Gemfile.lock stored in `gems/`.
-    - if: "'$[[inputs.gem_path_prefix]]' == 'gems/'"
-      exists: ["$[[inputs.gem_path_prefix]]$[[inputs.gem_name]]/Gemfile.lock"]
-  script:
-    - bundle lock --add-checksums
 
 rubocop:
   extends: .ruby_matrix

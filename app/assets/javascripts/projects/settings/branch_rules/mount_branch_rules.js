@@ -4,7 +4,7 @@ import createDefaultClient from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import View from 'ee_else_ce/projects/settings/branch_rules/components/view/index.vue';
 
-export default function mountBranchRules(el, store, allowEditSquashSetting = false) {
+export default function mountBranchRules(el, store) {
   if (!el) {
     return null;
   }
@@ -26,8 +26,6 @@ export default function mountBranchRules(el, store, allowEditSquashSetting = fal
     showStatusChecks,
     showApprovers,
     showCodeOwners,
-    showEnterpriseAccessLevels,
-    canAdminProtectedBranches,
   } = el.dataset;
 
   return new Vue({
@@ -45,9 +43,6 @@ export default function mountBranchRules(el, store, allowEditSquashSetting = fal
       showStatusChecks: parseBoolean(showStatusChecks),
       showApprovers: parseBoolean(showApprovers),
       showCodeOwners: parseBoolean(showCodeOwners),
-      showEnterpriseAccessLevels: parseBoolean(showEnterpriseAccessLevels),
-      canAdminProtectedBranches: parseBoolean(canAdminProtectedBranches),
-      allowEditSquashSetting,
     },
     render(h) {
       return h(View);

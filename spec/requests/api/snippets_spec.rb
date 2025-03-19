@@ -262,7 +262,7 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
     end
   end
 
-  describe 'POST /snippets/', :with_current_organization do
+  describe 'POST /snippets/' do
     let(:base_params) do
       {
         title: 'Test Title',
@@ -280,15 +280,11 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
 
     subject { post api("/snippets/", personal_access_token: user_token), params: params }
 
-    before do
-      allow(Current).to receive(:organization_id).and_return(current_organization.id)
-    end
-
     shared_examples 'snippet creation' do
       let(:snippet) { Snippet.find(json_response["id"]) }
-      let(:organization_id) { current_organization.id }
+      let(:organization_id) { Current.organization_id }
 
-      it 'creates a new snippet' do
+      it 'creates a new snippet', :with_current_organization do
         expect do
           subject
         end.to change { PersonalSnippet.count }.by(1)
@@ -544,24 +540,6 @@ RSpec.describe API::Snippets, :aggregate_failures, factory_default: :keep, featu
 
       expect(response).to have_gitlab_http_status(:not_found)
       expect(json_response['message']).to eq('404 Snippet Not Found')
-    end
-
-    context "when destruction fails" do
-      let(:error_message) { "some service error message" }
-      let(:error_response) { ServiceResponse.error(message: error_message, reason: :bad_request) }
-
-      before do
-        allow_next_instance_of(::Snippets::DestroyService) do |service|
-          allow(service).to receive(:execute).and_return(error_response)
-        end
-      end
-
-      it 'returns an error when DestroyService fails' do
-        delete api("/snippets/#{public_snippet.id}", personal_access_token: user_token)
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq({ "error" => error_message })
-      end
     end
 
     it_behaves_like '412 response' do

@@ -1,9 +1,9 @@
 <script>
-import emptyStateSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-issues-add-md.svg';
+import emptyStateSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-issues-md.svg';
 import { GlButton, GlDisclosureDropdown, GlEmptyState, GlLink, GlSprintf } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import CsvImportExportButtons from '~/issuable/components/csv_import_export_buttons.vue';
-import { s__, __ } from '~/locale';
+import { s__ } from '~/locale';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
 import { hasNewIssueDropdown } from '../has_new_issue_dropdown_mixin';
 
@@ -14,7 +14,7 @@ export default {
     ),
   },
   emptyStateSvg,
-  issuesHelpPagePath: helpPagePath('user/project/issues/_index'),
+  issuesHelpPagePath: helpPagePath('user/project/issues/index'),
   jiraIntegrationPath: helpPagePath('integration/jira/configure', { anchor: 'view-jira-issues' }),
   components: {
     CsvImportExportButtons,
@@ -57,12 +57,10 @@ export default {
       required: false,
       default: false,
     },
-  },
-  computed: {
-    createProjectMessage() {
-      return this.showNewIssueDropdown
-        ? __('Issues exist in projects. Select a project to create an issue, or create a project.')
-        : __('Issues exist in projects. To create an issue, first create a project.');
+    showIssuableByEmail: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
 };
@@ -79,16 +77,10 @@ export default {
       <gl-empty-state
         :title="__('Use issues to collaborate on ideas, solve problems, and plan work')"
         :svg-path="$options.emptyStateSvg"
+        :svg-height="150"
         data-testid="issuable-empty-state"
       >
         <template #description>
-          <p
-            v-if="canCreateProjects"
-            data-testid="create-project-message"
-            class="gl-my-2 gl-text-subtle"
-          >
-            {{ createProjectMessage }}
-          </p>
           <gl-link
             :href="$options.issuesHelpPagePath"
             :data-track-action="isProject && 'click_learn_more_project_issues_empty_list_page'"
@@ -96,36 +88,30 @@ export default {
           >
             {{ __('Learn more about issues.') }}
           </gl-link>
+          <p v-if="canCreateProjects">
+            <strong>{{
+              __('Issues exist in projects, so to create an issue, first create a project.')
+            }}</strong>
+          </p>
         </template>
         <template #actions>
-          <slot name="actions"></slot>
-          <new-resource-dropdown
-            v-if="showNewIssueDropdown"
-            class="gl-mx-2 gl-mb-3 gl-self-center"
-            :query="$options.searchProjectsQuery"
-            :query-variables="newIssueDropdownQueryVariables"
-            :extract-projects="extractProjects"
-            :group-id="groupId"
-          />
-          <slot name="new-issue-button">
-            <gl-button
-              v-if="showNewIssueLink"
-              :href="newIssuePath"
-              variant="confirm"
-              class="gl-mx-2 gl-mb-3"
-              data-track-action="click_new_issue_project_issues_empty_list_page"
-              data-track-label="new_issue_project_issues_empty_list"
-            >
-              {{ __('New issue') }}
-            </gl-button>
-          </slot>
           <gl-button
             v-if="canCreateProjects"
             :href="newProjectPath"
-            :variant="showNewIssueDropdown ? 'default' : 'confirm'"
+            variant="confirm"
             class="gl-mx-2 gl-mb-3"
           >
             {{ __('New project') }}
+          </gl-button>
+          <gl-button
+            v-if="showNewIssueLink"
+            :href="newIssuePath"
+            variant="confirm"
+            class="gl-mx-2 gl-mb-3"
+            data-track-action="click_new_issue_project_issues_empty_list_page"
+            data-track-label="new_issue_project_issues_empty_list"
+          >
+            {{ __('New issue') }}
           </gl-button>
 
           <gl-disclosure-dropdown
@@ -137,8 +123,18 @@ export default {
             <csv-import-export-buttons
               :export-csv-path="exportCsvPathWithQuery"
               :issuable-count="currentTabCount"
+              track-import-click
             />
           </gl-disclosure-dropdown>
+
+          <new-resource-dropdown
+            v-if="showNewIssueDropdown"
+            class="gl-mx-2 gl-mb-3 gl-self-center"
+            :query="$options.searchProjectsQuery"
+            :query-variables="newIssueDropdownQueryVariables"
+            :extract-projects="extractProjects"
+            :group-id="groupId"
+          />
         </template>
       </gl-empty-state>
       <hr />
@@ -158,7 +154,7 @@ export default {
           </template>
         </gl-sprintf>
       </p>
-      <p class="gl-text-center gl-text-subtle">
+      <p class="gl-text-center gl-text-secondary">
         {{ s__('JiraService|This feature requires a Premium plan.') }}
       </p>
     </div>

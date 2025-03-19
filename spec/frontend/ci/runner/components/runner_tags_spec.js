@@ -32,6 +32,6 @@ describe('RunnerTags', () => {
       props: { tagList: null },
     });
 
-    expect(wrapper.text()).toEqual('');
+    expect(wrapper.html()).toEqual('');
   });
 });

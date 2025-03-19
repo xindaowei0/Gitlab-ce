@@ -59,13 +59,12 @@
 - Repositories::BranchNamesFinder
 - Repositories::ChangelogTagFinder
 - Repositories::TreeFinder
+- Security::FindingsFinder
 - Security::PipelineVulnerabilitiesFinder
 - Security::ScanExecutionPoliciesFinder
 - Security::ScanResultPoliciesFinder
 - Security::PipelineExecutionPoliciesFinder
-- Security::VulnerabilityManagementPoliciesFinder
 - Security::SecurityPoliciesFinder
-- Security::SecurityProjectGroupFinder
 - SentryIssueFinder
 - ServerlessDomainFinder
 - TagsFinder
@@ -73,6 +72,3 @@
 - UploaderFinder
 - UserGroupNotificationSettingsFinder
 - UserGroupsCounter
-- Ai::FeatureSettings::FeatureSettingFinder
-- Autocomplete::VulnerabilitiesAutocompleteFinder
-- Sbom::DependencyPathsFinder

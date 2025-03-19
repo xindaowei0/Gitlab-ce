@@ -42,7 +42,6 @@
 - i_ci_secrets_management_gcp_secret_manager_build_created
 - i_ci_secrets_management_id_tokens_build_created
 - i_ci_secrets_management_vault_build_created
-- i_ci_secrets_management_gitlab_secrets_manager_build_created
 - i_code_review_click_diff_view_setting
 - i_code_review_click_file_browser_setting
 - i_code_review_click_single_file_mode_setting
@@ -157,6 +156,7 @@
 - i_code_review_user_resolve_thread_in_issue
 - i_code_review_user_review_requested
 - i_code_review_user_reviewers_changed
+- i_code_review_user_searches_diff
 - i_code_review_user_single_file_diffs
 - i_code_review_user_time_estimate_changed
 - i_code_review_user_time_spent_changed
@@ -168,6 +168,16 @@
 - i_code_review_widget_nothing_merge_click_new_file
 - i_compliance_audit_events
 - i_compliance_credential_inventory
+- i_container_registry_create_repository_deploy_token
+- i_container_registry_create_repository_user
+- i_container_registry_delete_repository_deploy_token
+- i_container_registry_delete_repository_user
+- i_container_registry_delete_tag_deploy_token
+- i_container_registry_delete_tag_user
+- i_container_registry_push_repository_deploy_token
+- i_container_registry_push_repository_user
+- i_container_registry_push_tag_deploy_token
+- i_container_registry_push_tag_user
 - i_ecosystem_jira_service_close_issue
 - i_ecosystem_jira_service_create_issue
 - i_ecosystem_jira_service_cross_reference
@@ -208,7 +218,6 @@
 - i_package_npm_user
 - i_package_nuget_deploy_token
 - i_package_nuget_user
-- i_package_ml_model_user
 - i_package_pypi_deploy_token
 - i_package_pypi_user
 - i_package_rpm_deploy_token
@@ -238,7 +247,6 @@
 - i_quickactions_copy_metadata_issue
 - i_quickactions_copy_metadata_merge_request
 - i_quickactions_create_merge_request
-- i_quickactions_q
 - i_quickactions_done
 - i_quickactions_draft
 - i_quickactions_due
@@ -345,6 +353,7 @@
 - k8s_api_proxy_requests_unique_agents_via_pat_access
 - k8s_api_proxy_requests_unique_agents_via_user_access
 - merge_request_action
+- o_pipeline_authoring_unique_users_committing_ciconfigfile
 - o_pipeline_authoring_unique_users_pushing_mr_ciconfigfile
 - p_analytics_code_reviews
 - p_analytics_insights
@@ -549,3 +558,4 @@
 - users_visiting_security_vulnerability_report
 - users_visiting_testing_license_compliance_full_report
 - users_visiting_testing_manage_license_compliance
+- wiki_action

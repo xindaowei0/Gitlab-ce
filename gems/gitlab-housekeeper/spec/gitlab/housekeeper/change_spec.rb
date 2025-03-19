@@ -71,18 +71,6 @@ RSpec.describe ::Gitlab::Housekeeper::Change do
     end
   end
 
-  describe '#already_approved?' do
-    it 'is true when changes include approvals' do
-      change.non_housekeeper_changes = [:code, :approvals]
-      expect(change.already_approved?).to eq(true)
-    end
-
-    it 'is false when changes do not approvals' do
-      change.non_housekeeper_changes = [:code, :title]
-      expect(change.already_approved?).to eq(false)
-    end
-  end
-
   describe '#commit_message' do
     it 'includes standard content' do
       expect(change.commit_message).to eq(
@@ -166,6 +154,27 @@ RSpec.describe ::Gitlab::Housekeeper::Change do
         change.public_send("#{attribute}=", nil)
         expect(change).not_to be_valid
       end
+    end
+  end
+
+  describe '#matches_filters?' do
+    let(:identifiers) { %w[this-is a-list of IdentifierS] }
+    let(:change) { create_change(identifiers: identifiers) }
+
+    it 'matches when all regexes match at least one identifier' do
+      expect(change.matches_filters?([/list/, /Ide.*fier/])).to eq(true)
+    end
+
+    it 'does not match when none of the regexes match' do
+      expect(change.matches_filters?([/nomatch/, /Ide.*fffffier/])).to eq(false)
+    end
+
+    it 'does not match when only some of the regexes match' do
+      expect(change.matches_filters?([/nomatch/, /Ide.*fier/])).to eq(false)
+    end
+
+    it 'matches an empty list of filters' do
+      expect(change.matches_filters?([])).to eq(true)
     end
   end
 end

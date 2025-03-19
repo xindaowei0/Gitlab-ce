@@ -61,6 +61,27 @@ $gl-spacing-scale-48: 48 * $grid-size;
 $gl-spacing-scale-75: 75 * $grid-size;
 /* End gitlab-ui#1709 */
 
+/*
+ * Why another sizing scale???
+ * Great question, friend!
+ * This size scale is a "backport" of the equivalent set of "named" sizes
+ * (e.g. `xl` versus `70`) that came from the following design document as of 2019-10-23:
+ *
+ * https://gitlab-org.gitlab.io/gitlab-design/hosted/design-gitlab-specs/forms-spec-previews/
+ *
+ * (See `input-` items at the bottom)
+ *
+ * The presumption here is that these sizes will be standardized in GitLab UI and thus will be
+ * broadly useful here in the GitLab product when not using the GitLab UI components.
+ */
+$size-scale: (
+  'xs': #{10 * $grid-size},
+  's': #{20 * $grid-size},
+  'm': #{30 * $grid-size},
+  'l': #{40 * $grid-size},
+  'xl': #{70 * $grid-size}
+);
+
 // Color schema
 $purple: #6d49cb !default;
 $purple-light: #ede8fb !default;
@@ -68,6 +89,7 @@ $purple-light: #ede8fb !default;
 /*
  * UI elements
  */
+$border-color: $gray-100;
 $well-expand-item: #e8f2f7 !default;
 
 /*
@@ -78,12 +100,29 @@ $gl-font-size-small: 12px;
 $gl-font-size-large: 16px;
 $gl-font-weight-normal: 400;
 $gl-font-weight-bold: 600;
+$gl-text-color: $gray-900;
+$gl-text-color-secondary: $gray-500 !default;
 $gl-text-color-tertiary: $gray-400;
-$link-color: var(--gl-text-color-link) !default;
-$link-hover-color: var(--gl-text-color-link) !default;
+$gl-text-color-inverted: $white;
+$gl-text-color-secondary-inverted: rgba($white, 0.85);
+$gl-text-color-disabled: $gray-400;
+$link-color: $blue-500 !default;
+$link-hover-color: $blue-500 !default;
+$gl-grayish-blue: #7f8fa4;
 $gl-font-size-12: 12px;
 $gl-font-size-14: 14px;
 $gl-font-size-16: 16px;
+$gl-font-size-28: 28px;
+$gl-font-size-42: 42px;
+
+$type-scale: (
+  1: 12px,
+  2: 14px,
+  3: 16px,
+  4: 20px,
+  5: 28px,
+  6: 42px
+);
 
 /*
  * Lists
@@ -96,7 +135,7 @@ $list-text-height: 42px;
  */
 $code-font-size: 90%;
 $code-line-height: 1.6;
-$code-font-size-fixed: 13px;
+$code-color: $gray-950;
 
 /*
  * Tooltips
@@ -143,7 +182,7 @@ $general-hover-transition-curve: linear;
 $performance-bar-height: 2.5rem;
 $system-header-height: 16px;
 $system-footer-height: $system-header-height;
-$mr-sticky-header-height: 4.5rem;
+$mr-sticky-header-height: 72px;
 $mr-review-bar-height: calc(2rem + 16px);
 $top-bar-height: 48px;
 $home-panel-title-row-height: 48px;
@@ -179,6 +218,8 @@ $gl-btn-active-background: rgba(0, 0, 0, 0.16);
 /*
  * Commit Diff Colors
  */
+$added: #63c363;
+$deleted: #f77;
 $line-added: #ecfdf0;
 $line-added-dark: #c7f0d2 !default;
 $line-removed: #fbe9eb;
@@ -202,10 +243,13 @@ $line-removed-transparent: rgba(235, 145, 155, 0.2);
 $line-removed-dark-transparent: rgba(246, 53, 85, 0.2);
 $line-number-old: #f9d7dc;
 $line-number-new: #ddfbe6;
+$line-target-blue: $blue-50;
 $dark-diff-match-bg: rgba($white, 0.3);
 $dark-diff-match-color: rgba($white, 0.1);
-$diff-jagged-border-gradient-color: $gray-200;
-$diff-jagged-bg-color: var(--gl-background-color-subtle);
+$diff-image-info-color: #808080;
+$diff-view-modes-color: #808080;
+$diff-view-modes-border: #c1c1c1;
+$diff-jagged-border-gradient-color: $gray-100;
 
 /*
  * Fonts
@@ -228,10 +272,17 @@ $dropdown-min-height: 40px;
 $dropdown-max-height: 312px;
 $dropdown-max-height-lg: 445px;
 $dropdown-vertical-offset: 4px;
+$dropdown-shadow-color: rgba(#000, 0.1);
 $dropdown-title-btn-color: #bfbfbf;
 $dropdown-loading-bg: rgba($white, 0.6);
+$dropdown-toggle-active-border-color: darken($border-color, 14%);
 $dropdown-fade-mask-height: 32px;
 $dropdown-member-form-control-width: 163px;
+
+/*
+* Filtered Search
+*/
+$filtered-search-term-shadow-color: rgba(0, 0, 0, 0.09);
 
 /*
 * Sidebar
@@ -274,8 +325,12 @@ $search-input-xl-width: 320px;
 /*
  *  Notes
  */
-$note-spacing-left: 2.5rem;
-$note-spacing-reply-left: 2rem;
+$note-disabled-comment-color: #b2b2b2;
+
+/*
+* Calendar
+*/
+$calendar-user-contrib-text: #959494;
 
 /*
 * Boards
@@ -283,10 +338,35 @@ $note-spacing-reply-left: 2rem;
 $issue-boards-card-shadow: rgba(0, 0, 0, 0.1);
 
 /*
+* Avatar
+*/
+$avatar-radius: 50%;
+$gl-avatar-border-opacity: 0.1;
+
+/*
+* Blame
+*/
+$blame-gray: #ededed;
+$blame-cyan: #acd5f2;
+$blame-blue: #254e77;
+
+/*
 * Builds
 */
 $builds-log-bg: #111;
 $job-line-number-width: 50px;
+
+/*
+ * Calendar
+ */
+// See https://gitlab.com/gitlab-org/gitlab/-/issues/332150 to align with Pajamas Design System
+$calendar-activity-colors: (
+  $gray-50,
+  $data-viz-blue-100,
+  $data-viz-blue-400,
+  $data-viz-blue-700,
+  $data-viz-blue-950,
+) !default;
 
 /*
 * Commit Page
@@ -305,6 +385,7 @@ $logs-p-color: #333;
 */
 $input-height: 32px;
 $input-danger-bg: #f2dede;
+$input-group-addon-bg: $gray-10;
 $gl-field-focus-shadow: rgba(0, 0, 0, 0.075);
 $gl-field-focus-shadow-error: rgba($red-500, 0.6);
 $input-short-width: 200px;
@@ -354,6 +435,9 @@ $gl-bronze-plan: #cd7f32;
 /*
 Performance Bar
 */
+$perf-bar-production: $gray-950;
+$perf-bar-staging: $purple-950;
+$perf-bar-development: $red-900;
 $perf-bar-bucket-bg: $black;
 $perf-bar-bucket-box-shadow-from: rgba($white, 0.2);
 $perf-bar-bucket-box-shadow-to: rgba($black, 0.25);
@@ -414,9 +498,3 @@ $source-editor-hover-dark-text-color: $gl-color-neutral-900;
  - Issue: https://gitlab.com/gitlab-org/design.gitlab.com/issues/242
  */
 $enable-validation-icons: false;
-
-/*
-Enable GitLab UI CSS Feature Flag
-for GlButton migration from box-shadow to border.
-*/
-$feature-button-border: true;

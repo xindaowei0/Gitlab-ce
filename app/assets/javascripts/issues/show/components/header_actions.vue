@@ -17,7 +17,7 @@ import { EVENT_ISSUABLE_VUE_APP_CHANGE } from '~/issuable/constants';
 import { keysFor, ISSUABLE_EDIT_DESCRIPTION } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
-import { STATUS_CLOSED, TYPE_ISSUE, TYPE_INCIDENT, issuableTypeText } from '~/issues/constants';
+import { STATUS_CLOSED, TYPE_ISSUE, issuableTypeText } from '~/issues/constants';
 import { ISSUE_STATE_EVENT_CLOSE, ISSUE_STATE_EVENT_REOPEN } from '~/issues/show/constants';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -35,7 +35,6 @@ import issuesEventHub from '../event_hub';
 import promoteToEpicMutation from '../queries/promote_to_epic.mutation.graphql';
 import updateIssueMutation from '../queries/update_issue.mutation.graphql';
 import DeleteIssueModal from './delete_issue_modal.vue';
-import HeaderActionsConfidentialityToggle from './header_actions_confidentiality_toggle.vue';
 
 const trackingMixin = Tracking.mixin({ label: 'delete_issue' });
 
@@ -54,7 +53,7 @@ export default {
       'Something went wrong while promoting the issue to an epic. Please try again.',
     ),
     promoteSuccessMessage: __(
-      'The issue was successfully promoted to an epic. Redirecting to epic…',
+      'The issue was successfully promoted to an epic. Redirecting to epic...',
     ),
     reportAbuse: __('Report abuse'),
     referenceFetchError: __('An error occurred while fetching reference'),
@@ -71,7 +70,6 @@ export default {
     AbuseCategorySelector,
     SidebarSubscriptionsWidget,
     IssuableLockForm,
-    HeaderActionsConfidentialityToggle,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -105,7 +103,6 @@ export default {
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     issuableReference: {
       query: issueReferenceQuery,
       variables() {
@@ -126,6 +123,10 @@ export default {
   computed: {
     ...mapState(['isToggleStateButtonLoading']),
     ...mapGetters(['openState', 'getBlockedByIssues']),
+    ...mapGetters(['getNoteableData']),
+    isLocked() {
+      return this.getNoteableData.discussion_locked;
+    },
     isClosed() {
       return this.openState === STATUS_CLOSED;
     },
@@ -176,7 +177,7 @@ export default {
       });
     },
     showLockIssueOption() {
-      return this.issueType === TYPE_ISSUE && this.isUserSignedIn && this.canUpdateIssue;
+      return this.issueType === TYPE_ISSUE && this.isUserSignedIn;
     },
     showMovedSidebarOptions() {
       return this.isUserSignedIn;
@@ -214,9 +215,6 @@ export default {
         },
       };
     },
-    showConfidentialityToggle() {
-      return [TYPE_ISSUE, TYPE_INCIDENT].includes(this.issueType) && this.canUpdateIssue;
-    },
   },
   created() {
     eventHub.$on('toggle.issuable.state', this.toggleIssueState);
@@ -226,6 +224,7 @@ export default {
   },
   methods: {
     ...mapActions(['toggleStateButtonLoading']),
+    ...mapActions(['updateLockedAttribute']),
     toggleIssueState() {
       if (!this.isClosed && this.getBlockedByIssues?.length) {
         this.$refs.blockedByIssuesModal.show();
@@ -378,10 +377,6 @@ export default {
         <template v-if="showLockIssueOption">
           <issuable-lock-form :is-editable="false" data-testid="lock-issue-toggle" />
         </template>
-        <header-actions-confidentiality-toggle
-          v-if="showConfidentialityToggle"
-          @closeActionsDropdown="closeActionsDropdown"
-        />
         <gl-disclosure-dropdown-item
           :data-clipboard-text="issuableReference"
           class="js-copy-reference"
@@ -482,10 +477,6 @@ export default {
       <template v-if="showLockIssueOption">
         <issuable-lock-form :is-editable="false" data-testid="lock-issue-toggle" />
       </template>
-      <header-actions-confidentiality-toggle
-        v-if="showConfidentialityToggle"
-        @closeActionsDropdown="closeActionsDropdown"
-      />
       <gl-disclosure-dropdown-item
         :data-clipboard-text="issuableReference"
         class="js-copy-reference"

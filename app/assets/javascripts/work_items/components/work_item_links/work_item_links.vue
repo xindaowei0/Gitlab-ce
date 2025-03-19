@@ -15,18 +15,13 @@ import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import {
   FORM_TYPES,
+  WIDGET_ICONS,
+  WORK_ITEM_STATUS_TEXT,
   TASKS_ANCHOR,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
   DETAIL_VIEW_QUERY_PARAM_NAME,
-  WORKITEM_LINKS_SHOWLABELS_LOCALSTORAGEKEY,
-  WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
 } from '../../constants';
-import {
-  findHierarchyWidgets,
-  saveToggleToLocalStorage,
-  getToggleFromLocalStorage,
-  getItems,
-} from '../../utils';
+import { findHierarchyWidgets } from '../../utils';
 import { removeHierarchyChild } from '../../graphql/cache_utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
@@ -122,11 +117,8 @@ export default {
       reportedUrl: '',
       widgetName: TASKS_ANCHOR,
       showLabels: true,
-      showClosed: true,
       fetchNextPageInProgress: false,
       disableContent: false,
-      showLabelsLocalStorageKey: WORKITEM_LINKS_SHOWLABELS_LOCALSTORAGEKEY,
-      showClosedLocalStorageKey: WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
     };
   },
   computed: {
@@ -185,14 +177,6 @@ export default {
     workItemType() {
       return this.workItem?.workItemType?.name || '';
     },
-    hasAllChildItemsHidden() {
-      const filterClosed = getItems(this.showClosed);
-      return filterClosed(this.children).length === 0;
-    },
-  },
-  mounted() {
-    this.showLabels = getToggleFromLocalStorage(this.showLabelsLocalStorageKey);
-    this.showClosed = getToggleFromLocalStorage(this.showClosedLocalStorageKey);
   },
   methods: {
     showAddForm(formType) {
@@ -238,15 +222,6 @@ export default {
     openReportAbuseModal(reply) {
       this.toggleReportAbuseModal(true, reply);
     },
-    toggleShowLabels() {
-      this.showLabels = !this.showLabels;
-      saveToggleToLocalStorage(this.showLabelsLocalStorageKey, this.showLabels);
-    },
-    toggleShowClosed() {
-      this.showClosed = !this.showClosed;
-      saveToggleToLocalStorage(this.showClosedLocalStorageKey, this.showClosed);
-    },
-    setShowLabelsFromLocalStorage() {},
     async fetchNextPage() {
       if (this.hasNextPage && !this.fetchNextPageInProgress) {
         this.fetchNextPageInProgress = true;
@@ -279,8 +254,9 @@ export default {
     addChildButtonLabel: s__('WorkItem|Add'),
     addChildOptionLabel: s__('WorkItem|Existing task'),
     createChildOptionLabel: s__('WorkItem|New task'),
-    noChildItemsOpen: s__('WorkItem|No child items are currently open.'),
   },
+  WIDGET_TYPE_TASK_ICON: WIDGET_ICONS.TASK,
+  WORK_ITEM_STATUS_TEXT,
   FORM_TYPES,
 };
 </script>
@@ -290,7 +266,7 @@ export default {
     ref="workItemsLinks"
     :anchor-id="widgetName"
     :title="$options.i18n.title"
-    icon="issue-type-task"
+    :icon="$options.WIDGET_TYPE_TASK_ICON"
     :count="childrenCountLabel"
     :is-loading="isLoading && !fetchNextPageInProgress"
     is-collapsible
@@ -326,10 +302,8 @@ export default {
         :full-path="fullPath"
         :work-item-type="workItemType"
         :show-labels="showLabels"
-        :show-closed="showClosed"
         :show-view-roadmap-action="false"
-        @toggle-show-labels="toggleShowLabels"
-        @toggle-show-closed="toggleShowClosed"
+        @toggle-show-labels="showLabels = !showLabels"
       />
     </template>
 
@@ -361,29 +335,25 @@ export default {
       <gl-alert v-if="error" variant="danger" @dismiss="error = undefined">
         {{ error }}
       </gl-alert>
-      <div v-if="!hasAllChildItemsHidden" class="!gl-px-3 gl-pb-3 gl-pt-2">
-        <work-item-children-wrapper
-          v-if="workItem"
-          :children="children"
-          :parent="workItem"
-          :can-update="canUpdate"
-          :full-path="fullPath"
-          :work-item-id="issuableGid"
-          :work-item-iid="iid"
-          :show-labels="showLabels"
-          :show-closed="showClosed"
-          :disable-content="disableContent"
-          :has-indirect-children="false"
-          @error="error = $event"
-          @show-modal="openChild"
-        />
-        <work-item-children-load-more
-          v-if="hasNextPage"
-          data-testid="work-item-load-more"
-          :fetch-next-page-in-progress="fetchNextPageInProgress"
-          @fetch-next-page="fetchNextPage"
-        />
-      </div>
+
+      <work-item-children-wrapper
+        :children="children"
+        :parent="workItem"
+        :can-update="canUpdate"
+        :full-path="fullPath"
+        :work-item-id="issuableGid"
+        :work-item-iid="iid"
+        :show-labels="showLabels"
+        :disable-content="disableContent"
+        @error="error = $event"
+        @show-modal="openChild"
+      />
+      <work-item-children-load-more
+        v-if="hasNextPage"
+        data-testid="work-item-load-more"
+        :fetch-next-page-in-progress="fetchNextPageInProgress"
+        @fetch-next-page="fetchNextPage"
+      />
       <work-item-detail-modal
         ref="modal"
         :work-item-id="activeChild.id"
@@ -400,14 +370,6 @@ export default {
         :reported-from-url="reportedUrl"
         @close-modal="toggleReportAbuseModal(false)"
       />
-
-      <div
-        v-if="hasAllChildItemsHidden"
-        class="gl-text-subtle"
-        data-testid="work-item-no-child-items-open"
-      >
-        {{ $options.i18n.noChildItemsOpen }}
-      </div>
     </template>
   </crud-component>
 </template>

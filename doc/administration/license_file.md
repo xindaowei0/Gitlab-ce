@@ -2,8 +2,9 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Activate GitLab EE with a license file or key
 ---
+
+# Activate GitLab EE with a license file or key
 
 If you receive a license file from GitLab (for example, for a trial), you can
 upload it to your instance or add it during installation. The license file is
@@ -12,9 +13,7 @@ a base64-encoded ASCII text file with a `.gitlab-license` extension.
 The first time you sign in to your GitLab instance, a note with a
 link to the **Add license** page should be displayed.
 
-Otherwise, add your license in the Admin area.
-
-## Add license in the Admin area
+Otherwise, to add your license:
 
 1. Sign in to GitLab as an administrator.
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -25,11 +24,7 @@ Otherwise, add your license in the Admin area.
 
 ## Activate subscription during installation
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114572) in GitLab 16.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114572) in GitLab 16.0.
 
 To activate your subscription during installation, set the `GITLAB_ACTIVATION_CODE` environment variable with the activation code:
 
@@ -60,26 +55,22 @@ If you have a license, you can also import it when you install GitLab.
 
 - For Helm Charts installations, use [the `global.gitlab.license` configuration keys](https://docs.gitlab.com/charts/installation/command-line-options.html#basic-configuration).
 
-{{< alert type="warning" >}}
-
+WARNING:
 These methods only add a license at the time of installation. To renew or upgrade
 a license, add the license in the **Admin area** in the web user interface.
 
-{{< /alert >}}
-
 ## Submit license usage data
 
-If you use a license file or key to activate your instance in an offline environment, you are encouraged to submit your license
-usage data monthly to simplify future purchases and renewals.
-To submit the data, [export your license usage](../subscriptions/self_managed/_index.md#export-your-license-usage)
+If you use a license file or key to activate your instance in an offline environment, you must submit your license
+usage data monthly.
+To submit the data, [export your license usage](../subscriptions/self_managed/index.md#export-your-license-usage)
 and send it by email to the renewals service, `renewals-service@customers.gitlab.com`. **You must not open the license
 usage file before you send it**. Otherwise, the file's content could be manipulated by the used program (for example,
 timestamps could be converted to another format) and cause failures when the file is being processed.
 
 If you don't submit your data each month after your subscription start date, an email is sent to the address
 associated with your subscription and a banner displays to remind you to submit your data. The banner displays
-in the **Admin** area on the **Dashboard** and on the **Subscription** pages, and can be dismissed after
-the usage file has been downloaded. You can only dismiss it until the
+in the **Admin area** on the **Dashboard** and on the **Subscription** pages. You can only dismiss it until the
 following month after you submit your license usage data.
 
 ## What happens when your license expires
@@ -101,15 +92,15 @@ For example, if a license has a start date of January 1, 2024 and an end date of
 - The grace period of 14 days starts at 12:00:00 AM server time January 1, 2025 and ends at 11:59:59 PM server time January 14, 2025.
 - Your instance becomes read-only at 12:00:00 AM server time January 15, 2025.
 
-To resume functionality, [renew your subscription](../subscriptions/self_managed/_index.md#renew-subscription-manually).
+To resume functionality, [renew your subscription](../subscriptions/self_managed/index.md#renew-subscription-manually).
 
-If the license has been expired for more than 30 days, you must purchase a [new subscription](../subscriptions/self_managed/_index.md) to resume functionality.
+If the license has been expired for more than 30 days, you must purchase a [new subscription](../subscriptions/self_managed/index.md) to resume functionality.
 
 To go back to Free features, [delete all expired licenses](#remove-a-license).
 
 ## Remove a license
 
-To remove a license from a GitLab Self-Managed instance:
+To remove a license from a self-managed instance:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
@@ -130,18 +121,15 @@ the current date range is the active license.
 When you add a future-dated license, it doesn't take effect until its applicable date.
 You can view all active subscriptions in the **Subscription history** table.
 
-You can also [export](../subscriptions/self_managed/_index.md) your license usage information to a CSV file.
+You can also [export](../subscriptions/self_managed/index.md) your license usage information to a CSV file.
 
 ## License commands in the Rails console
 
-The following commands can be run in the [Rails console](operations/rails_console.md#starting-a-rails-console-session).
+The following commands can be run in the [Rails console](../administration/operations/rails_console.md#starting-a-rails-console-session).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Any command that changes data directly could be damaging if not run correctly, or under the right conditions.
 We highly recommend running them in a test environment with a backup of the instance ready to be restored, just in case.
-
-{{< /alert >}}
 
 ### See current license information
 
@@ -223,14 +211,14 @@ License.current # check to make sure it applied
 ```
 
 These snippets can be saved to a file and executed [using the Rails Runner](operations/rails_console.md#using-the-rails-runner) so the
-license can be applied through shell automation scripts.
+license can be applied via shell automation scripts.
 
 This is needed for example in a known edge-case with
-[expired license and multiple LDAP servers](auth/ldap/ldap-troubleshooting.md#expired-license-causes-errors-with-multiple-ldap-servers).
+[expired license and multiple LDAP servers](../administration/auth/ldap/ldap-troubleshooting.md#expired-license-causes-errors-with-multiple-ldap-servers).
 
 ### Remove licenses
 
-To clean up the [License History table](license_file.md#view-license-details-and-history):
+To clean up the [License History table](../administration/license_file.md#view-license-details-and-history):
 
 ```ruby
 TYPE = :trial?
@@ -249,9 +237,9 @@ You cannot add your license because there is no **Subscription** area.
 This issue might occur if:
 
 - You're running GitLab Community Edition. Before you add your license, you
-  must [upgrade to Enterprise Edition](../update/_index.md#community-to-enterprise-edition).
-- You're using GitLab.com. You cannot add a GitLab Self-Managed license to GitLab.com.
-  To use paid features on GitLab.com, [purchase a separate subscription](../subscriptions/gitlab_com/_index.md).
+  must [upgrade to Enterprise Edition](../update/index.md#community-to-enterprise-edition).
+- You're using GitLab.com. You cannot add a self-managed license to GitLab.com.
+  To use paid features on GitLab.com, [purchase a separate subscription](../subscriptions/gitlab_com/index.md).
 
 ### Users exceed license limit upon renewal
 
@@ -276,4 +264,4 @@ the license.
 
 ### `Start GitLab Ultimate trial` still displays after adding license
 
-To fix this issue, restart [Puma or your entire GitLab instance](restart_gitlab.md).
+To fix this issue, restart [Puma or your entire GitLab instance](../administration/restart_gitlab.md).

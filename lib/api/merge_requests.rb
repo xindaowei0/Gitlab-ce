@@ -6,15 +6,12 @@ module API
     include PaginationParams
     include Helpers::Unidiff
 
-    helpers ::API::Helpers::HeadersHelpers
-
     CONTEXT_COMMITS_POST_LIMIT = 20
 
     before { authenticate_non_get! }
 
     allow_access_with_scope :ai_workflows, if: ->(request) do
-      request.get? || request.head? ||
-        (request.put? && request.path.match?(%r{/api/v\d+/projects/\d+/merge_requests/\d+$})) # Only allow basic MR updates
+      request.get? || request.head?
     end
 
     rescue_from ActiveRecord::QueryCanceled do |_e|
@@ -68,7 +65,6 @@ module API
         title
         state_event
         discussion_locked
-        merge_after
       ]
     end
 
@@ -96,35 +92,14 @@ module API
       end
       # rubocop: enable CodeReuse/ActiveRecord
 
-      def render_merge_requests(merge_requests, options, skip_cache: false)
-        return present merge_requests, options if skip_cache
-
-        cache_context = ->(mr) do
-          [
-            current_user&.cache_key,
-            mr.merge_status,
-            mr.labels.map(&:cache_key),
-            mr.merge_request_assignees.map(&:cache_key),
-            mr.merge_request_reviewers.map(&:cache_key)
-          ].join(":")
-        end
-
-        present_cached merge_requests,
-          expires_in: 8.hours,
-          cache_context: cache_context,
-          **options
-      end
-
       def merge_request_pipelines_with_access
         mr = find_merge_request_with_access(params[:merge_request_iid])
         ::Ci::PipelinesForMergeRequestFinder.new(mr, current_user).execute
       end
 
       def automatically_mergeable?(merge_when_pipeline_succeeds, merge_request)
-        available_strategies = AutoMergeService.new(merge_request.project,
-          current_user).available_strategies(merge_request)
-
-        merge_when_pipeline_succeeds && available_strategies.include?(merge_request.default_auto_merge_strategy)
+        pipeline_active = merge_request.head_pipeline_active? || merge_request.diff_head_pipeline_active?
+        merge_when_pipeline_succeeds && merge_request.mergeable_state?(skip_ci_check: true) && pipeline_active
       end
 
       def immediately_mergeable?(merge_when_pipeline_succeeds, merge_request)
@@ -282,7 +257,6 @@ module API
           optional :allow_collaboration, type: Boolean, desc: 'Allow commits from members who can merge to the target branch.'
           optional :allow_maintainer_to_push, type: Boolean, as: :allow_collaboration, desc: '[deprecated] See allow_collaboration'
           optional :squash, type: Grape::API::Boolean, desc: 'Squash commits into a single commit when merging.'
-          optional :merge_after, type: String, desc: 'Date after which the merge request can be merged.'
 
           use :optional_params_ee
         end
@@ -321,11 +295,18 @@ module API
 
         recheck_mergeability_of(merge_requests: merge_requests) unless options[:skip_merge_status_recheck]
 
-        skip_cache = [
-          declared_params[:with_labels_details] == true
-        ].any?
-
-        render_merge_requests(merge_requests, options, skip_cache: skip_cache)
+        present_cached merge_requests,
+          expires_in: 8.hours,
+          cache_context: ->(mr) do
+            [
+              current_user&.cache_key,
+              mr.merge_status,
+              mr.labels.map(&:cache_key),
+              mr.merge_request_assignees.map(&:cache_key),
+              mr.merge_request_reviewers.map(&:cache_key)
+            ].join(":")
+          end,
+          **options
       end
 
       desc 'Create merge request' do
@@ -446,9 +427,6 @@ module API
         present paginate(reviewers), with: Entities::MergeRequestReviewer
       end
 
-      params do
-        use :pagination
-      end
       desc 'Get single merge request commits' do
         detail 'Get a list of merge request commits.'
         success Entities::Commit
@@ -459,23 +437,10 @@ module API
       end
       get ':id/merge_requests/:merge_request_iid/commits', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
-        project = merge_request.target_project
-        merge_request_diff = merge_request.merge_request_diff
 
-        if ::Feature.enabled?(:commits_from_gitaly, project)
-          page = params[:page] > 0 ? params[:page] : 1
-          per_page = params[:per_page] > 0 ? params[:per_page] : Kaminari.config.default_per_page
-          limit = [per_page, Kaminari.config.max_per_page].min
-
-          gitaly_commits = merge_request_diff.commits(limit: limit, page: page, load_from_gitaly: true)
-
-          paginatable_array = Kaminari.paginate_array(gitaly_commits, total_count: merge_request_diff.commits_count).page(page).per(limit)
-          commits = paginate(paginatable_array)
-        else
-          commits =
-            paginate(merge_request.merge_request_diff.merge_request_diff_commits)
-              .map { |commit| Commit.from_hash(commit.to_hash, merge_request.project) }
-        end
+        commits =
+          paginate(merge_request.merge_request_diff.merge_request_diff_commits)
+            .map { |commit| Commit.from_hash(commit.to_hash, merge_request.project) }
 
         present commits, with: Entities::Commit
       end
@@ -606,22 +571,6 @@ module API
         present paginate(merge_request.merge_request_diff.paginated_diffs(params[:page], params[:per_page])).diffs, with: Entities::Diff, enable_unidiff: declared_params[:unidiff]
       end
 
-      desc 'Get the merge request raw diffs' do
-        detail 'Get the raw diffs of a merge request that can used programmatically.'
-        failure [
-          { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Not found' }
-        ]
-        tags %w[merge_requests]
-      end
-      get ':id/merge_requests/:merge_request_iid/raw_diffs', feature_category: :code_review_workflow, urgency: :low do
-        merge_request = find_merge_request_with_access(params[:merge_request_iid])
-
-        no_cache_headers
-
-        send_git_diff(merge_request.project.repository, merge_request.diff_refs)
-      end
-
       desc 'Get single merge request pipelines' do
         detail 'Get a list of merge request pipelines.'
         success Entities::Ci::PipelineBasic
@@ -655,14 +604,14 @@ module API
 
         merge_request_params = { allow_duplicate: true }
 
-        service = ::MergeRequests::CreatePipelineService.new(
-          project: user_project, current_user: current_user, params: merge_request_params
-        )
-
         if params[:async]
-          service.execute_async(merge_request)
+          ::MergeRequests::CreatePipelineWorker # rubocop:disable CodeReuse/Worker -- Worker wraps service and another service wrapping that is pointless
+            .perform_async(user_project.id, current_user.id, merge_request.id, merge_request_params)
         else
-          pipeline = service.execute(merge_request).payload
+          pipeline = ::MergeRequests::CreatePipelineService
+            .new(project: user_project, current_user: current_user, params: merge_request_params)
+            .execute(merge_request)
+            .payload
         end
 
         if params[:async]
@@ -750,7 +699,8 @@ module API
         merge_request = find_project_merge_request(params[:merge_request_iid])
 
         # Merge request can not be merged because the user doesn't have
-        #   permissions to push into target branch.
+        #   permissions to push into target branch
+        #
         unauthorized! unless merge_request.can_be_merged_by?(current_user)
 
         merge_when_pipeline_succeeds = to_boolean(params[:merge_when_pipeline_succeeds])
@@ -759,7 +709,7 @@ module API
 
         not_allowed! if !immediately_mergeable && !automatically_mergeable
 
-        render_api_error!('Branch cannot be merged', 422) unless automatically_mergeable || merge_request.mergeable?(skip_ci_check: automatically_mergeable)
+        render_api_error!('Branch cannot be merged', 422) unless merge_request.mergeable?(skip_ci_check: automatically_mergeable)
 
         check_sha_param!(params, merge_request)
 

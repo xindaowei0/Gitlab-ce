@@ -24,6 +24,7 @@ class Issue < ApplicationRecord
   include FromUnion
   include EachBatch
   include PgFullTextSearchable
+  include IgnorableColumns
   include Gitlab::DueAtFilterable
 
   extend ::Gitlab::Utils::Override
@@ -59,25 +60,13 @@ class Issue < ApplicationRecord
   # prevent caching this column by rails, as we want to easily remove it after the backfilling
   ignore_column :tmp_epic_id, remove_with: '16.11', remove_after: '2024-03-31'
 
-  # Interim columns to convert integer IDs to bigint
-  ignore_column :author_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :closed_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :duplicated_to_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :last_edited_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :milestone_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :moved_to_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :project_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :promoted_to_epic_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :updated_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :correct_work_item_type_id, remove_with: '18.0', remove_after: '2025-04-17'
-
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
 
   belongs_to :duplicated_to, class_name: 'Issue'
   belongs_to :closed_by, class_name: 'User'
-  belongs_to :work_item_type, class_name: 'WorkItems::Type'
+  belongs_to :work_item_type, class_name: 'WorkItems::Type', inverse_of: :work_items
+
   belongs_to :moved_to, class_name: 'Issue', inverse_of: :moved_from
   has_one :moved_from, class_name: 'Issue', foreign_key: :moved_to_id, inverse_of: :moved_to
 
@@ -92,8 +81,6 @@ class Issue < ApplicationRecord
 
   has_many :issue_assignees
   has_many :issue_email_participants
-  alias_method :email_participants, :issue_email_participants
-
   has_one :email
   has_many :assignees, class_name: "User", through: :issue_assignees
   has_many :zoom_meetings
@@ -105,26 +92,17 @@ class Issue < ApplicationRecord
       ordered.first
     end
   end
-  has_many :assignees_by_name_and_id, -> { ordered_by_name_asc_id_desc },
-    class_name: "User", through: :issue_assignees,
-    source: :assignee
 
   has_one :search_data, class_name: 'Issues::SearchData'
   has_one :issuable_severity
   has_one :sentry_issue
   has_one :alert_management_alert, class_name: 'AlertManagement::Alert'
   has_one :incident_management_issuable_escalation_status, class_name: 'IncidentManagement::IssuableEscalationStatus'
-  has_one :metrics, inverse_of: :issue, autosave: true
   has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :issue, validate: false
   has_many :issue_customer_relations_contacts, class_name: 'CustomerRelations::IssueContact', inverse_of: :issue
   has_many :customer_relations_contacts, through: :issue_customer_relations_contacts, source: :contact, class_name: 'CustomerRelations::Contact', inverse_of: :issues
   has_many :incident_management_timeline_events, class_name: 'IncidentManagement::TimelineEvent', foreign_key: :issue_id, inverse_of: :incident
   has_many :assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', inverse_of: :issue
-
-  has_one :dates_source,
-    class_name: 'WorkItems::DatesSource',
-    inverse_of: :work_item,
-    autosave: true
 
   alias_attribute :escalation_status, :incident_management_issuable_escalation_status
 
@@ -189,8 +167,6 @@ class Issue < ApplicationRecord
   scope :order_escalation_status_desc, -> { includes(:incident_management_issuable_escalation_status).order(IncidentManagement::IssuableEscalationStatus.arel_table[:status].desc.nulls_last).references(:incident_management_issuable_escalation_status) }
   scope :order_closed_at_asc, -> { reorder(arel_table[:closed_at].asc.nulls_last) }
   scope :order_closed_at_desc, -> { reorder(arel_table[:closed_at].desc.nulls_last) }
-  scope :order_start_date_asc, -> { left_joins(:dates_source).order(WorkItems::DatesSource.arel_table[:start_date].asc.nulls_last) }
-  scope :order_start_date_desc, -> { left_joins(:dates_source).order(WorkItems::DatesSource.arel_table[:start_date].desc.nulls_last) }
 
   scope :preload_associated_models, -> { preload(:assignees, :labels, project: :namespace) }
   scope :with_web_entity_associations, -> do
@@ -203,26 +179,25 @@ class Issue < ApplicationRecord
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
-    preload(:work_item_type,
-      :timelogs, :closed_by, :assignees, :author, :issuable_severity,
-      :labels, namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
+    preload(:work_item_type, :timelogs, :closed_by, :assignees, :author, :labels, :issuable_severity,
+      namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
       project: [:project_namespace, :project_feature, :route, { group: :route }, { namespace: :route }],
-      duplicated_to: { project: [:project_feature] }
-    )
+      duplicated_to: { project: [:project_feature] })
   }
   scope :with_issue_type, ->(types) {
-    type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
-    end
+    types = Array(types)
 
-    where(work_item_type_id: type_ids)
+    # Using != 1 since we also want the guard clause to handle empty arrays
+    return joins(:work_item_type).where(work_item_types: { base_type: types }) if types.size != 1
+
+    # This optimization helps the planer use the correct indexes when filtering by a single type
+    where(
+      '"issues"."work_item_type_id" = (?)',
+      WorkItems::Type.by_type(types.first).select(:id).limit(1)
+    )
   }
   scope :without_issue_type, ->(types) {
-    type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
-    end
-
-    where.not(work_item_type_id: type_ids)
+    joins(:work_item_type).where.not(work_item_types: { base_type: types })
   }
 
   scope :public_only, -> { where(confidential: false) }
@@ -235,14 +210,7 @@ class Issue < ApplicationRecord
 
   scope :counts_by_state, -> { reorder(nil).group(:state_id).count }
 
-  scope :service_desk, -> {
-    where(
-      "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
-      Users::Internal.support_bot.id,
-      WorkItems::Type.default_issue_type.id,
-      WorkItems::Type.default_by_type(:ticket).id
-    )
-  }
+  scope :service_desk, -> { where(author: ::Users::Internal.support_bot) }
   scope :inc_relations_for_view, -> do
     includes(author: :status, assignees: :status)
     .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422155')
@@ -271,9 +239,7 @@ class Issue < ApplicationRecord
   scope :with_non_null_relative_position, -> { where.not(relative_position: nil) }
   scope :with_projects_matching_search_data, -> { where('issue_search_data.project_id = issues.project_id') }
 
-  scope :with_work_item_type, -> {
-    joins(:work_item_type)
-  }
+  scope :with_work_item_type, -> { joins(:work_item_type) }
 
   before_validation :ensure_namespace_id, :ensure_work_item_type
 
@@ -352,12 +318,6 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
-  end
-
-  def work_item_type_id=(input_work_item_type_id)
-    work_item_type = WorkItems::Type.find_by_id_with_fallback(input_work_item_type_id)
-
-    super(work_item_type&.id)
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)
@@ -456,8 +416,6 @@ class Issue < ApplicationRecord
     when 'escalation_status_desc'                         then order_escalation_status_desc
     when 'closed_at', 'closed_at_asc'                     then order_closed_at_asc
     when 'closed_at_desc'                                 then order_closed_at_desc
-    when 'start_date', 'start_date_asc'                   then order_start_date_asc
-    when 'start_date_desc'                                then order_start_date_desc
     else
       super
     end
@@ -561,12 +519,13 @@ class Issue < ApplicationRecord
     self.duplicated_to_id = nil
   end
 
-  def can_move?(user, to_namespace = nil)
-    if to_namespace
-      return false unless user.can?(:admin_issue, to_namespace)
+  def can_move?(user, to_project = nil)
+    if to_project
+      return false unless user.can?(:admin_issue, to_project)
     end
 
-    !moved? && persisted? && user.can?(:admin_issue, self)
+    !moved? && persisted? &&
+      user.can?(:admin_issue, self.project)
   end
   alias_method :can_clone?, :can_move?
 
@@ -629,9 +588,6 @@ class Issue < ApplicationRecord
     true
   end
 
-  # Overriden in EE
-  def supports_parent?; end
-
   def as_json(options = {})
     super(options).tap do |json|
       if options.key?(:labels)
@@ -682,7 +638,7 @@ class Issue < ApplicationRecord
   end
 
   def from_service_desk?
-    author_id == Users::Internal.support_bot_id
+    author.id == Users::Internal.support_bot.id
   end
 
   def issue_link_type
@@ -816,14 +772,6 @@ class Issue < ApplicationRecord
     project.autoclose_referenced_issues
   end
 
-  def epic_work_item?
-    work_item_type&.epic?
-  end
-
-  def group_epic_work_item?
-    epic_work_item? && group_level?
-  end
-
   private
 
   def project_level_readable_by?(user)
@@ -832,7 +780,7 @@ class Issue < ApplicationRecord
     elsif project.personal? && project.team.owner?(user)
       true
     elsif confidential? && !assignee_or_author?(user)
-      project.member?(user, Gitlab::Access::PLANNER)
+      project.member?(user, Gitlab::Access::REPORTER)
     elsif project.public? || (project.internal? && !user.external?)
       project.feature_available?(:issues, user)
     else
@@ -845,7 +793,7 @@ class Issue < ApplicationRecord
     return false unless namespace.is_a?(::Group)
 
     if confidential? && !assignee_or_author?(user)
-      namespace.member?(user, Gitlab::Access::PLANNER)
+      namespace.member?(user, Gitlab::Access::REPORTER)
     else
       namespace.member?(user)
     end
@@ -918,7 +866,7 @@ class Issue < ApplicationRecord
   end
 
   def ensure_work_item_type
-    return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
+    return if work_item_type_id.present? || work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
   end
@@ -926,9 +874,7 @@ class Issue < ApplicationRecord
   def allowed_work_item_type_change
     return unless changes[:work_item_type_id]
 
-    involved_types = WorkItems::Type.where(
-      id: changes[:work_item_type_id].compact
-    ).pluck(:base_type).uniq
+    involved_types = WorkItems::Type.where(id: changes[:work_item_type_id].compact).pluck(:base_type).uniq
     disallowed_types = involved_types - WorkItems::Type::CHANGEABLE_BASE_TYPES
 
     return if disallowed_types.empty?

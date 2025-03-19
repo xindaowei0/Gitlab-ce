@@ -35,12 +35,7 @@ module Projects
         return ::Projects::CreateFromTemplateService.new(current_user, params).execute
       end
 
-      @project = Project.new.tap do |p|
-        # Explicitly build an association for ci_cd_settings
-        # See: https://gitlab.com/gitlab-org/gitlab/-/issues/421050
-        p.build_ci_cd_settings
-        p.assign_attributes(params.merge(creator: current_user))
-      end
+      @project = Project.new(params.merge(creator: current_user))
 
       if @import_export_upload
         @import_export_upload.project = project
@@ -75,7 +70,7 @@ module Projects
       @relations_block&.call(@project)
       yield(@project) if block_given?
 
-      validate_classification_label_param!(@project, :external_authorization_classification_label)
+      validate_classification_label(@project, :external_authorization_classification_label)
 
       # If the block added errors, don't try to save the project
       return @project if @project.errors.any?
@@ -92,7 +87,7 @@ module Projects
 
       @project
     rescue ActiveRecord::RecordInvalid => e
-      message = "Unable to save #{e.inspect}: #{e.record.errors.full_messages.join(', ')}"
+      message = "Unable to save #{e.inspect}: #{e.record.errors.full_messages.join(", ")}"
       fail(error: message)
     rescue ImportSourceDisabledError => e
       @project.errors.add(:import_source_disabled, e.message) if @project
@@ -136,7 +131,7 @@ module Projects
       yield if block_given?
 
       event_service.create_project(@project, current_user)
-      execute_hooks
+      system_hook_service.execute_hooks_for(@project, :create)
 
       setup_authorizations
 
@@ -178,13 +173,9 @@ module Projects
         # compare the inconsistency rates of both approaches, we still run
         # AuthorizedProjectsWorker but with some delay and lower urgency as a
         # safety net.
-        if Feature.enabled?(:project_authorizations_update_in_background, @project.group.root_ancestor)
-          AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(@project.group.id)
-        else
-          @project.group.refresh_members_authorized_projects(
-            priority: UserProjectAccessChangedService::LOW_PRIORITY
-          )
-        end
+        @project.group.refresh_members_authorized_projects(
+          priority: UserProjectAccessChangedService::LOW_PRIORITY
+        )
       else
         owner_user = @project.namespace.owner
         owner_member = @project.add_owner(owner_user, current_user: current_user)
@@ -221,10 +212,6 @@ module Projects
 
     def create_sast_commit
       ::Security::CiConfiguration::SastCreateService.new(@project, current_user, { initialize_with_sast: true }, commit_on_default: true).execute
-    end
-
-    def execute_hooks
-      system_hook_service.execute_hooks_for(@project, :create)
     end
 
     def repository_object_format
@@ -331,6 +318,9 @@ module Projects
       return if @import_export_upload.present? && import_type == 'gitlab_project'
 
       unless ::Gitlab::CurrentSettings.import_sources&.include?(import_type)
+        return if import_type == 'github' && Feature.enabled?(:override_github_disabled, current_user, type: :ops)
+        return if import_type == 'bitbucket_server' && Feature.enabled?(:override_bitbucket_server_disabled, current_user, type: :ops)
+
         raise ImportSourceDisabledError, "#{import_type} import source is disabled"
       end
     end

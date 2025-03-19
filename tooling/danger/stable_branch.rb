@@ -19,9 +19,7 @@ module Tooling
       }x
       # rubocop:enable Lint/MixedRegexpCaptureTypes
 
-      TEMPLATE_SOURCE_REGEX = %r{\s*template\s+sourced\s+from\s+(https?://\S+)}i
-
-      MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/policy/maintenance/'
+      MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/ee/policy/maintenance.html'
 
       MAINTENANCE_POLICY_MESSAGE = <<~MSG
       See the [release and maintenance policy](#{MAINTENANCE_POLICY_URL}) for more information.
@@ -36,7 +34,7 @@ module Tooling
       MSG
 
       VERSION_WARNING_MESSAGE = <<~MSG
-      Backporting to older releases requires an [exception request process](https://docs.gitlab.com/policy/maintenance/#backporting-to-older-releases)
+      Backporting to older releases requires an [exception request process](https://docs.gitlab.com/ee/policy/maintenance.html#backporting-to-older-releases)
       MSG
 
       FAILED_VERSION_REQUEST_MESSAGE = <<~MSG
@@ -58,16 +56,8 @@ module Tooling
       Read the "QA e2e:test-on-omnibus-ee" section for more details.
       MSG
 
-      NEEDS_STABLE_BRANCH_TEMPLATE_MESSAGE = <<~MSG
-      This backport does not use the [stable branch template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/merge_request_templates/Stable%20Branch.md).
-      Please update the merge request description to use the correct template. Steps for backporting a bug fix can be found on the
-      [engineer runbook](https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/patch/engineers.md#backporting-a-bug-fix-in-the-gitlab-project)
-      MSG
-
       def check!
         return unless valid_stable_branch?
-
-        fail NEEDS_STABLE_BRANCH_TEMPLATE_MESSAGE unless uses_stable_branch_template?
 
         fail FEATURE_ERROR_MESSAGE if has_feature_label?
         fail BUG_ERROR_MESSAGE unless bug_fixes_only?
@@ -182,21 +172,13 @@ module Tooling
 
         raise VersionApiError unless response.success?
 
-        version_list = response.parsed_response.map { |v| v['version'] }
+        version_list = response.parsed_response.map { |v| v['version'] } # rubocop:disable Rails/Pluck
 
         version_list.sort_by { |v| Gem::Version.new(v) }.reverse
       end
 
       def version_to_minor_string(version)
         "#{version[:major]}.#{version[:minor]}"
-      end
-
-      def template_source_path
-        helper.mr_description.scan(TEMPLATE_SOURCE_REGEX).flatten.first
-      end
-
-      def uses_stable_branch_template?
-        template_source_path&.include?('.gitlab/merge_request_templates/Stable%20Branch.md')
       end
     end
   end

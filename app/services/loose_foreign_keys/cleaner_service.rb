@@ -28,10 +28,6 @@ module LooseForeignKeys
       loose_foreign_key_definition.on_delete == :async_nullify
     end
 
-    def update_column_to?
-      loose_foreign_key_definition.on_delete == :update_column_to
-    end
-
     private
 
     attr_reader :loose_foreign_key_definition, :connection, :deleted_parent_records, :with_skip_locked, :logger
@@ -41,8 +37,6 @@ module LooseForeignKeys
                 delete_query
               elsif async_nullify?
                 update_query
-              elsif update_column_to?
-                update_target_column_query
               else
                 logger.error("Invalid on_delete argument: #{loose_foreign_key_definition.on_delete}")
                 return ""
@@ -83,19 +77,6 @@ module LooseForeignKeys
       add_in_query_with_limit(query, UPDATE_LIMIT)
     end
 
-    def update_target_column_query
-      column, value = loose_foreign_key_definition.options.values_at(:target_column, :target_value)
-
-      query = Arel::UpdateManager.new
-      query.table(quoted_table_name)
-      query.set([[arel_table[column], value]])
-
-      columns = Arel::Nodes::Grouping.new(primary_keys)
-      in_query = in_query_with_limit(UPDATE_LIMIT)
-      in_query.where(arel_table[column].not_eq(value))
-      query.where(columns.in(in_query)).to_sql
-    end
-
     # IN query with one or composite primary key
     # WHERE (primary_key1, primary_key2) IN (subselect)
     def add_in_query_with_limit(query, limit)
@@ -109,9 +90,6 @@ module LooseForeignKeys
       in_query = Arel::SelectManager.new
       in_query.from(quoted_table_name)
       in_query.where(arel_table[loose_foreign_key_definition.column].in(deleted_parent_records.map(&:primary_key_value)))
-      loose_foreign_key_definition.options[:conditions]&.each do |condition|
-        in_query.where(arel_table[condition[:column]].eq(condition[:value]))
-      end
       in_query.projections = primary_keys
       in_query.take(limit)
       in_query.lock(Arel.sql('FOR UPDATE SKIP LOCKED')) if with_skip_locked

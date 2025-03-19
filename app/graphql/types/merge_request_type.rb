@@ -16,8 +16,6 @@ module Types
 
     present_using MergeRequestPresenter
 
-    field :closed_at, Types::TimeType, null: true, complexity: 5,
-      description: 'Timestamp of when the merge request was closed, null if not closed.'
     field :created_at, Types::TimeType, null: false,
       description: 'Timestamp of when the merge request was created.'
     field :description, GraphQL::Types::String, null: true,
@@ -25,9 +23,9 @@ module Types
     field :diff_head_sha, GraphQL::Types::String, null: true, calls_gitaly: true,
       description: 'Diff head SHA of the merge request.'
     field :diff_refs, Types::DiffRefsType, null: true,
-      description: 'References of the base SHA, the head SHA, and the start SHA for the merge request.'
+      description: 'References of the base SHA, the head SHA, and the start SHA for this merge request.'
     field :diff_stats, [Types::DiffStatsType], null: true, calls_gitaly: true,
-      description: 'Details about which files were changed in the merge request.' do
+      description: 'Details about which files were changed in this merge request.' do
       argument :path, GraphQL::Types::String, required: false, description: 'Specific file path.'
     end
     field :draft, GraphQL::Types::Boolean, method: :draft?, null: false,
@@ -56,9 +54,6 @@ module Types
       description: 'State of the merge request.'
     field :target_branch, GraphQL::Types::String, null: false,
       description: 'Target branch of the merge request.'
-    field :target_branch_path, GraphQL::Types::String, method: :target_branch_commits_path, null: true,
-      calls_gitaly: true,
-      description: 'Path to the target branch of the merge request.'
     field :target_project, Types::ProjectType, null: false,
       description: 'Target project of the merge request.'
     field :target_project_id, GraphQL::Types::Int, null: false,
@@ -75,7 +70,7 @@ module Types
     field :default_squash_commit_message, GraphQL::Types::String, null: true, calls_gitaly: true,
       description: 'Default squash commit message of the merge request.'
     field :diff_stats_summary, Types::DiffStatsSummaryType, null: true, calls_gitaly: true,
-      description: 'Summary of which files were changed in the merge request.'
+      description: 'Summary of which files were changed in this merge request.'
     field :diverged_from_target_branch, GraphQL::Types::Boolean,
       null: false, calls_gitaly: true,
       method: :diverged_from_target_branch?,
@@ -103,10 +98,6 @@ module Types
       method: :public_merge_status, null: true,
       description: 'Merge status of the merge request.'
 
-    field :merge_after, ::Types::TimeType,
-      null: true,
-      description: 'Date after which the merge request can be merged.'
-
     field :detailed_merge_status, ::Types::MergeRequests::DetailedMergeStatusEnum, null: true,
       calls_gitaly: true,
       description: 'Detailed merge status of the merge request.'
@@ -115,12 +106,12 @@ module Types
       null: false,
       description: 'Status of all mergeability checks of the merge request.',
       method: :all_mergeability_checks_results,
-      experiment: { milestone: '16.5' },
+      alpha: { milestone: '16.5' },
       calls_gitaly: true
 
-    field :mergeable_discussions_state, GraphQL::Types::Boolean, null: true, calls_gitaly: true,
-      description: 'Indicates if all discussions in the merge request have been resolved, ' \
-        'allowing the merge request to be merged.'
+    field :mergeable_discussions_state, GraphQL::Types::Boolean, null: true,
+      calls_gitaly: true,
+      description: 'Indicates if all discussions in the merge request have been resolved, allowing the merge request to be merged.'
     field :rebase_commit_sha, GraphQL::Types::String, null: true,
       description: 'Rebase commit SHA of the merge request.'
     field :rebase_in_progress, GraphQL::Types::Boolean, method: :rebase_in_progress?, null: false, calls_gitaly: true,
@@ -143,10 +134,6 @@ module Types
       description: 'Number of upvotes for the merge request.',
       resolver: Resolvers::UpVotesCountResolver
 
-    field :resolvable_discussions_count, GraphQL::Types::Int, null: true,
-      description: 'Number of user discussions that are resolvable in the merge request.'
-    field :resolved_discussions_count, GraphQL::Types::Int, null: true,
-      description: 'Number of user discussions that are resolved in the merge request.'
     field :user_discussions_count, GraphQL::Types::Int, null: true,
       description: 'Number of user discussions in the merge request.',
       resolver: Resolvers::UserDiscussionsCountResolver
@@ -166,8 +153,7 @@ module Types
       description: 'Pipeline running on the branch HEAD of the merge request.'
     field :pipelines,
       null: true,
-      description: 'Pipelines for the merge request. Note: for performance reasons, ' \
-        'no more than the most recent 500 pipelines will be returned.',
+      description: 'Pipelines for the merge request. Note: for performance reasons, no more than the most recent 500 pipelines will be returned.',
       resolver: Resolvers::MergeRequestPipelinesResolver
 
     field :assignees,
@@ -176,7 +162,7 @@ module Types
       complexity: 5,
       description: 'Assignees of the merge request.'
     field :author, Types::MergeRequests::AuthorType, null: true,
-      description: 'User who created the merge request.'
+      description: 'User who created this merge request.'
     field :discussion_locked, GraphQL::Types::Boolean,
       description: 'Indicates if comments on the merge request are locked to members only.',
       null: false
@@ -197,12 +183,8 @@ module Types
       description: 'Indicates if the merge request has conflicts.'
     field :milestone, Types::MilestoneType, null: true,
       description: 'Milestone of the merge request.'
-    field :participants,
-      Types::MergeRequests::ParticipantType.connection_type,
-      null: true,
-      complexity: 15,
-      description: 'Participants in the merge request. This includes the author, ' \
-        'assignees, reviewers, and users mentioned in notes.',
+    field :participants, Types::MergeRequests::ParticipantType.connection_type, null: true, complexity: 15,
+      description: 'Participants in the merge request. This includes the author, assignees, reviewers, and users mentioned in notes.',
       resolver: Resolvers::Users::ParticipantsResolver
     field :reference, GraphQL::Types::String, null: false, method: :to_reference,
       description: 'Internal reference of the merge request. Returned in shortened format by default.' do
@@ -215,7 +197,7 @@ module Types
       complexity: 5,
       description: 'Users from whom a review has been requested.'
     field :subscribed, GraphQL::Types::Boolean, method: :subscribed?, null: false, complexity: 5,
-      description: 'Indicates if the currently logged in user is subscribed to the merge request.'
+      description: 'Indicates if the currently logged in user is subscribed to this merge request.'
     field :supports_lock_on_merge, GraphQL::Types::Boolean, null: false, method: :supports_lock_on_merge?,
       description: 'Indicates if the merge request supports locked labels.'
     field :task_completion_status, Types::TaskCompletionStatus, null: false,
@@ -236,40 +218,25 @@ module Types
       description: 'Selected auto merge strategy.'
     field :available_auto_merge_strategies, [GraphQL::Types::String], null: true, calls_gitaly: true,
       description: 'Array of available auto merge strategies.'
-    field :commits, Types::Repositories::CommitType.connection_type, null: true,
+    field :commits, Types::CommitType.connection_type, null: true,
       calls_gitaly: true, description: 'Merge request commits.'
-    field :commits_without_merge_commits, Types::Repositories::CommitType.connection_type, null: true,
+    field :commits_without_merge_commits, Types::CommitType.connection_type, null: true,
       calls_gitaly: true, description: 'Merge request commits excluding merge commits.'
     field :committers, Types::UserType.connection_type, null: true, complexity: 5,
       calls_gitaly: true, description: 'Users who have added commits to the merge request.'
     field :has_ci, GraphQL::Types::Boolean, null: false, method: :has_ci?,
       description: 'Indicates if the merge request has CI.'
     field :merge_user, Types::UserType, null: true,
-      description: 'User who merged the merge request or set it to auto-merge.'
+      description: 'User who merged this merge request or set it to auto-merge.'
     field :mergeable, GraphQL::Types::Boolean, null: false, method: :mergeable?, calls_gitaly: true,
       description: 'Indicates if the merge request is mergeable.'
-    field :security_auto_fix,
-      GraphQL::Types::Boolean,
-      null: true,
-      description: 'Indicates if the merge request is created by @GitLab-Security-Bot.',
-      deprecated: {
-        reason: 'Security Auto Fix experiment feature was removed. ' \
-          'It was always hidden behind `security_auto_fix` feature flag',
-        milestone: '16.11'
-      }
+    field :security_auto_fix, GraphQL::Types::Boolean, null: true,
+      description: 'Indicates if the merge request is created by @GitLab-Security-Bot.', deprecated: { reason: 'Security Auto Fix experiment feature was removed. It was always hidden behind `security_auto_fix` feature flag', milestone: '16.11' }
 
     field :squash, GraphQL::Types::Boolean, null: false,
-      description: <<~HEREDOC.squish
-                   Indicates if the merge request is set to be squashed when merged.
-                   [Project settings](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html#configure-squash-options-for-a-project)
-                   may override this value. Use `squash_on_merge` instead to take project squash options into account.
-      HEREDOC
+      description: 'Indicates if the merge request is set to be squashed when merged. [Project settings](https://docs.gitlab.com/ee/user/project/merge_requests/squash_and_merge.html#configure-squash-options-for-a-project) may override this value. Use `squash_on_merge` instead to take project squash options into account.'
     field :squash_on_merge, GraphQL::Types::Boolean, null: false, method: :squash_on_merge?,
       description: 'Indicates if the merge request will be squashed when merged.'
-    field :squash_read_only, GraphQL::Types::Boolean,
-      null: false,
-      description: 'Indicates if `squashReadOnly` is enabled.',
-      method: :squash_readonly?
     field :timelogs, Types::TimelogType.connection_type, null: false,
       description: 'Timelogs on the merge request.'
 
@@ -301,11 +268,28 @@ module Types
     field :retargeted, GraphQL::Types::Boolean, null: true,
       description: 'Indicates if merge request was retargeted.'
 
-    field :hidden, GraphQL::Types::Boolean, null: true,
-      description: 'Indicates the merge request is hidden because the author has been banned.', method: :hidden?
-
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true
+
+    def user_notes_count
+      BatchLoader::GraphQL.for(object.id).batch(key: :merge_request_user_notes_count) do |ids, loader, args|
+        counts = Note.count_for_collection(ids, 'MergeRequest').index_by(&:noteable_id)
+
+        ids.each do |id|
+          loader.call(id, counts[id]&.count || 0)
+        end
+      end
+    end
+
+    def user_discussions_count
+      BatchLoader::GraphQL.for(object.id).batch(key: :merge_request_user_discussions_count) do |ids, loader, args|
+        counts = Note.count_for_collection(ids, 'MergeRequest', 'COUNT(DISTINCT discussion_id) as count').index_by(&:noteable_id)
+
+        ids.each do |id|
+          loader.call(id, counts[id]&.count || 0)
+        end
+      end
+    end
 
     def diff_stats(path: nil)
       stats = Array.wrap(object.diff_stats&.to_a)
@@ -341,20 +325,12 @@ module Types
       AutoMergeService.new(object.project, current_user).available_strategies(object)
     end
 
-    def closed_at
-      object.metrics&.latest_closed_at
-    end
-
     def commits
-      object.commits(
-        load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, object.target_project)
-      ).commits
+      object.commits.commits
     end
 
     def commits_without_merge_commits
-      object.commits(
-        load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, object.target_project)
-      ).without_merge_commits
+      object.commits.without_merge_commits
     end
 
     def security_auto_fix
@@ -363,10 +339,6 @@ module Types
 
     def merge_user
       object.metrics&.merged_by || object.merge_user
-    end
-
-    def merge_after
-      object.merge_schedule&.merge_after
     end
 
     def detailed_merge_status
@@ -382,29 +354,6 @@ module Types
 
     def web_path
       ::Gitlab::Routing.url_helpers.project_merge_request_path(object.project, object)
-    end
-
-    def resolvable_discussions_count
-      notes_count_for_collection(:merge_request_resolvable_discussions_count, &:resolvable)
-    end
-
-    def resolved_discussions_count
-      notes_count_for_collection(:merge_request_resolved_discussions_count, &:resolved)
-    end
-
-    def notes_count_for_collection(key)
-      BatchLoader::GraphQL.for(object.id).batch(key: key) do |ids, loader, args|
-        counts = Note.count_for_collection(
-          ids,
-          'MergeRequest',
-          'COUNT(DISTINCT discussion_id) as count'
-        )
-        counts = yield(counts).index_by(&:noteable_id)
-
-        ids.each do |id|
-          loader.call(id, counts[id]&.count || 0)
-        end
-      end
     end
   end
 end

@@ -2,8 +2,9 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Metric lifecycle
 ---
+
+# Metric lifecycle
 
 The following guidelines explain the steps to follow at each stage of a metric's lifecycle.
 
@@ -13,11 +14,8 @@ Follow the [metrics instrumentation](metrics_instrumentation.md) guide.
 
 ## Change an existing metric
 
-{{< alert type="warning" >}}
-
+WARNING:
 We want to **PREVENT** changes to the calculation logic or important attributes on any metric as this invalidates comparisons of the same metric across different versions of GitLab.
-
-{{< /alert >}}
 
 If you change a metric, you have to consider that not all instances of GitLab are running on the newest version. Old instances will still report the old version of the metric.
 Additionally, a metric's reported numbers are primarily interesting compared to previously reported numbers.
@@ -36,7 +34,7 @@ Currently, the [Metrics Dictionary](https://metrics.gitlab.com/) is built automa
 
 1. Create an issue for removing the metric if none exists yet. The issue needs to outline why the metric should be removed. You can use this issue to document the removal process.
 
-   - **If the metric has at least one `performance_indicator_type` of the `[x]mau` or `customer_health_score` kind**:
+   - **If the metric has at least one `performance_indicator_type` of the `[x]mau` kind**:
      Notify the Customer Success Ops team (`@csops-team`), Analytics Engineers (`@gitlab-data/analytics-engineers`), and Product Analysts (`@gitlab-data/product-analysts`) by `@` mentioning the groups in a comment in the issue. Unexpected changes to these metric could break reporting.
    - **If the metric is owned by a different group than the one doing the removal**:
      Tag the PM and EM of the owning group according to the [stages file](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/stages.yml).
@@ -56,7 +54,7 @@ Currently, the [Metrics Dictionary](https://metrics.gitlab.com/) is built automa
    - Set `milestone_removed:` to the number of the
      milestone in which the metric was removed.
 
-   Do not remove the metric's YAML definition altogether. Some GitLab Self-Managed instances might not immediately update to the latest version of GitLab, and
+   Do not remove the metric's YAML definition altogether. Some self-managed instances might not immediately update to the latest version of GitLab, and
    therefore continue to report the removed metric. The Analytics Instrumentation team requires a record of all removed metrics to identify and filter them.
 
 ## Group name changes
@@ -78,7 +76,5 @@ Updated files:
 ```
 
 After running the script, you must commit all the modified files to Git and create a merge request.
-
-The script is part of GDK and a frontend or backend developer can run the script and prepare the merge request.
 
 If a group is split into multiple groups, you need to manually update the product_group.

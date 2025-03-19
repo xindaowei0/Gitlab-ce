@@ -23,19 +23,17 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
 
   describe 'session expiration' do
     context 'when user is authenticated' do
-      it 'sets the expire_after option from session_expire_delay setting' do
+      it 'does not set the expire_after option' do
         sign_in(user)
 
         get root_path
 
-        expect(request.env['rack.session.options'][:expire_after]).to eq(
-          Settings.gitlab['session_expire_delay'] * 60
-        )
+        expect(request.env['rack.session.options'][:expire_after]).to be_nil
       end
     end
 
     context 'when user is unauthenticated' do
-      it 'sets the expire_after option from unauthenticated_session_expire_delay' do
+      it 'sets the expire_after option' do
         get root_path
 
         expect(request.env['rack.session.options'][:expire_after]).to eq(
@@ -131,36 +129,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
           end
         end
 
-        context 'for classify action by SESSION_PREFIX' do
-          let(:headers) do
-            {
-              'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-              'X-Gitlab-Http-Router-Rule-Type' => 'SESSION_PREFIX'
-            }
-          end
-
-          it 'increments the counter with labels' do
-            expect { perform_request }.to change {
-              http_router_rule_counter.get(rule_action: 'classify', rule_type: 'SESSION_PREFIX')
-            }.by(1)
-          end
-        end
-
-        context 'for classify action by CELL_ID' do
-          let(:headers) do
-            {
-              'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-              'X-Gitlab-Http-Router-Rule-Type' => 'CELL_ID'
-            }
-          end
-
-          it 'increments the counter with labels' do
-            expect { perform_request }.to change {
-              http_router_rule_counter.get(rule_action: 'classify', rule_type: 'CELL_ID')
-            }.by(1)
-          end
-        end
-
         context 'for proxy action' do
           let(:headers) do
             {
@@ -225,60 +193,103 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
         'meta.caller_id' => 'Dashboard::GroupsController#index' }
     end
 
-    context 'when action is successfully called' do
-      it 'pushes static context to current context' do
-        context = {}
-        allow_next_instance_of(Dashboard::GroupsController) do |_controller|
-          context.merge!(Gitlab::ApplicationContext.current.to_h)
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(controller_static_context: false)
+      end
+
+      context 'and action is successfully called' do
+        it 'pushes static context to current context' do
+          controller = nil
+          allow_next_instance_of(Dashboard::GroupsController) do |instance|
+            controller = instance
+          end
+
+          get '/dashboard/groups' # randomly picked route
+
+          expect(response).to have_gitlab_http_status(:found)
+          expect(controller.instance_variable_get(:@current_context)).to include expected_context
         end
+      end
 
-        get '/dashboard/groups' # randomly picked route
+      context 'and an exception is thrown before action' do
+        it 'does not pushes static context to current context before controller callbacks' do
+          context = {}
+          unexpected_error = 'boom 💣💥'
 
-        expect(response).to have_gitlab_http_status(:found)
-        expect(context).to include expected_context
+          allow_next_instance_of(Dashboard::GroupsController) do |controller|
+            # picking up a random before_action method to raise an "unexpected" exception
+            allow(controller).to receive(:authenticate_user!).and_raise(unexpected_error)
+
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
+
+          expect { get '/dashboard/groups' }.to raise_error(unexpected_error)
+          expect(context.keys).not_to include(['meta.feature_category', 'meta.caller_id'])
+        end
       end
     end
 
-    context 'when an exception is thrown before action' do
-      it 'pushes static context to current context before controller callbacks' do
-        context = {}
-        unexpected_error = 'boom 💣💥'
-
-        allow_next_instance_of(Dashboard::GroupsController) do |controller|
-          # picking up a random before_action method to raise an "unexpected" exception
-          allow(controller).to receive(:authenticate_user!).and_raise(unexpected_error)
-
-          context.merge!(Gitlab::ApplicationContext.current.to_h)
-        end
-
-        expect { get '/dashboard/groups' }.to raise_error(unexpected_error)
-        expect(context).to include expected_context
+    context 'when feature flag is enabled' do
+      before do
+        stub_feature_flags(controller_static_context: true)
       end
-    end
 
-    context 'when controller overrides feature_category with nil' do
-      it 'ignores nil feature category override' do
-        context = {}
+      context 'when action is successfully called' do
+        it 'pushes static context to current context' do
+          context = {}
+          allow_next_instance_of(Dashboard::GroupsController) do |_controller|
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
 
-        allow_next_instance_of(Projects::NotesController) do |controller|
-          # mimicking a bug overriding feature_category with nil
-          allow(controller).to receive(:feature_category).and_return(nil)
+          get '/dashboard/groups' # randomly picked route
 
-          context.merge!(Gitlab::ApplicationContext.current.to_h)
+          expect(response).to have_gitlab_http_status(:found)
+          expect(context).to include expected_context
         end
+      end
 
-        project = create(:project, :public)
-        project_snippet = create(:project_snippet, project: project)
-        create(:note_on_project_snippet, project: project, noteable: project_snippet)
-        # picking a route targeting a controller that overrides feature_category
-        get project_noteable_notes_path(
-          project,
-          target_type: 'project_snippet',
-          target_id: project_snippet.id,
-          html: true
-        )
+      context 'when an exception is thrown before action' do
+        it 'pushes static context to current context before controller callbacks' do
+          context = {}
+          unexpected_error = 'boom 💣💥'
 
-        expect(context).to include({ 'meta.feature_category' => 'team_planning' })
+          allow_next_instance_of(Dashboard::GroupsController) do |controller|
+            # picking up a random before_action method to raise an "unexpected" exception
+            allow(controller).to receive(:authenticate_user!).and_raise(unexpected_error)
+
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
+
+          expect { get '/dashboard/groups' }.to raise_error(unexpected_error)
+          expect(context).to include expected_context
+        end
+      end
+
+      context 'when controller overrides feature_category with nil' do
+        it 'ignores nil feature category override' do
+          context = {}
+
+          allow_next_instance_of(Projects::NotesController) do |controller|
+            # mimicking a bug overriding feature_category with nil
+            allow(controller).to receive(:feature_category).and_return(nil)
+
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
+
+          project = create(:project, :public)
+          project_snippet = create(:project_snippet, project: project)
+          create(:note_on_project_snippet, project: project, noteable: project_snippet)
+          # picking a route targeting a controller that overrides feature_category
+          get project_noteable_notes_path(
+            project,
+            target_type: 'project_snippet',
+            target_id: project_snippet.id,
+            html: true
+          )
+
+          expect(context).to include({ 'meta.feature_category' => 'team_planning' })
+        end
       end
     end
   end

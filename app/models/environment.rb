@@ -3,7 +3,6 @@
 class Environment < ApplicationRecord
   include Gitlab::Utils::StrongMemoize
   include ReactiveCaching
-  include CacheMarkdownField
   include FastDestroyAll::Helpers
   include Presentable
   include NullifyIfBlank
@@ -16,14 +15,12 @@ class Environment < ApplicationRecord
   self.reactive_cache_hard_limit = 10.megabytes
   self.reactive_cache_work_type = :external_dependency
 
-  cache_markdown_field :description
-
   belongs_to :project, optional: false
   belongs_to :merge_request, optional: true
   belongs_to :cluster_agent, class_name: 'Clusters::Agent', optional: true, inverse_of: :environments
 
   use_fast_destroy :all_deployments
-  nullify_if_blank :external_url, :kubernetes_namespace, :flux_resource_path, :description
+  nullify_if_blank :external_url, :kubernetes_namespace, :flux_resource_path
 
   has_many :all_deployments, class_name: 'Deployment'
   has_many :deployments, -> { visible }
@@ -73,31 +70,17 @@ class Environment < ApplicationRecord
     length: { maximum: 255 },
     allow_nil: true
 
-  validates :description,
-    length: { maximum: 10000 },
-    allow_nil: true,
-    if: :description_changed?
-
-  validates :description_html,
-    length: { maximum: 50000 },
-    allow_nil: true,
-    if: :description_html_changed?
-
   validates :kubernetes_namespace,
     allow_nil: true,
     length: 1..63,
     format: {
       with: Gitlab::Regex.kubernetes_namespace_regex,
       message: Gitlab::Regex.kubernetes_namespace_regex_message
-    },
-    absence: { unless: :cluster_agent, message: 'cannot be set without a cluster agent' },
-    if: -> { cluster_agent_changed? || kubernetes_namespace_changed? }
+    }
 
   validates :flux_resource_path,
     length: { maximum: 255 },
-    allow_nil: true,
-    absence: { unless: :kubernetes_namespace, message: 'cannot be set without a kubernetes namespace' },
-    if: -> { kubernetes_namespace_changed? || flux_resource_path_changed? }
+    allow_nil: true
 
   validates :tier, presence: true
 
@@ -201,14 +184,9 @@ class Environment < ApplicationRecord
     other: 4
   }
 
-  enum auto_stop_setting: {
-    always: 0,
-    with_action: 1
-  }, _prefix: true
-
   state_machine :state, initial: :available do
     event :start do
-      transition %i[stopped stopping] => :available
+      transition stopped: :available
     end
 
     event :stop do
@@ -374,23 +352,27 @@ class Environment < ApplicationRecord
     stop_actions.present?
   end
 
-  # TODO: move this method and dependencies into Environments::StopService
-  def stop_with_actions!
+  def stop_with_actions!(current_user)
     return unless available?
 
-    if stop_actions.any? || auto_stop_setting_always?
-      stop!
+    stop!
+
+    actions = []
+
+    stop_actions.each do |stop_action|
+      Gitlab::OptimisticLocking.retry_lock(
+        stop_action,
+        name: 'environment_stop_with_actions'
+      ) do |job|
+        actions << job.play(current_user)
+      rescue StateMachines::InvalidTransition
+        # Ci::PlayBuildService rescues an error of StateMachines::InvalidTransition and fall back to retry. However,
+        # Ci::PlayBridgeService doesn't rescue it, so we're ignoring the error if it's not playable.
+        # We should fix this inconsistency in https://gitlab.com/gitlab-org/gitlab/-/issues/420855.
+      end
     end
 
-    # The current_user stopping the environment may not be the same actor that we use
-    # to run the stop action jobs. We need to ensure that if any of the actors require
-    # composite identity we link it before hand.
-    # This design assumes that all `stop_actions` have the same user.
-    link_identity = ::Gitlab::Auth::Identity.currently_linked.blank?
-
-    stop_actions.filter_map do |stop_action|
-      run_stop_action!(stop_action, link_identity: link_identity)
-    end
+    actions
   end
 
   def stop_actions
@@ -571,29 +553,7 @@ class Environment < ApplicationRecord
     end
   end
 
-  def ensure_environment_tier
-    self.tier ||= guess_tier
-  end
-
-  def set_default_auto_stop_setting
-    self.auto_stop_setting = if Feature.enabled?(:new_default_for_auto_stop, project)
-                               production? || staging? ? :with_action : :always
-                             else
-                               :always
-                             end
-  end
-
   private
-
-  def run_stop_action!(job, link_identity:)
-    ::Gitlab::Auth::Identity.link_from_job(job) if link_identity
-
-    job.play(job.user)
-  rescue StateMachines::InvalidTransition
-    # Ci::PlayBuildService rescues an error of StateMachines::InvalidTransition and fall back to retry.
-    # However, Ci::PlayBridgeService doesn't rescue it, so we're ignoring the error if it's not playable.
-    # We should fix this inconsistency in https://gitlab.com/gitlab-org/gitlab/-/issues/420855.
-  end
 
   # We deliberately avoid using AddressableUrlValidator to allow users to update their environments even if they have
   # misconfigured `environment:url` keyword. The external URL is presented as a clickable link on UI and not consumed
@@ -627,6 +587,10 @@ class Environment < ApplicationRecord
 
   def generate_slug
     self.slug = Gitlab::Slug::Environment.new(name).generate
+  end
+
+  def ensure_environment_tier
+    self.tier ||= guess_tier
   end
 
   def merge_request_not_changed

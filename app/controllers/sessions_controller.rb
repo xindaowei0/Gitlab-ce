@@ -58,7 +58,6 @@ class SessionsController < Devise::SessionsController
 
   CAPTCHA_HEADER = 'X-GitLab-Show-Login-Captcha'
   MAX_FAILED_LOGIN_ATTEMPTS = 5
-  PRESERVE_COOKIES = %w[current_signin_tab preferred_language].freeze
 
   def new
     set_minimum_password_length
@@ -81,7 +80,9 @@ class SessionsController < Devise::SessionsController
 
       accept_pending_invitations
 
-      synchronize_broadcast_message_dismissals(current_user)
+      if Feature.enabled?(:new_broadcast_message_dismissal, current_user, type: :gitlab_com_derisk)
+        synchronize_broadcast_message_dismissals
+      end
 
       log_audit_event(current_user, resource, with: authentication_method)
       log_user_activity(current_user)
@@ -100,8 +101,6 @@ class SessionsController < Devise::SessionsController
     # cookies must be deleted after super call
     # Warden sets some cookies for deletion, this will not override those settings
     cookies.each do |cookie|
-      next if PRESERVE_COOKIES.include?(cookie[0])
-
       cookies.delete(cookie[0])
     end
   end
@@ -268,8 +267,7 @@ class SessionsController < Devise::SessionsController
     # Prevent alert from popping up on the first page shown after authentication.
     flash[:alert] = nil
 
-    @provider_path = omniauth_authorize_path(:user, provider)
-    render 'devise/sessions/redirect_to_provider', layout: false
+    redirect_to omniauth_authorize_path(:user, provider)
   end
 
   def valid_otp_attempt?(user)
@@ -281,12 +279,9 @@ class SessionsController < Devise::SessionsController
   end
 
   def log_audit_event(user, resource, options = {})
-    Gitlab::AppLogger.info(
-      "Successful Login: username=#{resource.username} ip=#{request.remote_ip} " \
-        "method=#{options[:with]} admin=#{resource.admin?}"
-    )
+    Gitlab::AppLogger.info("Successful Login: username=#{resource.username} ip=#{request.remote_ip} method=#{options[:with]} admin=#{resource.admin?}")
     AuditEventService.new(user, user, options)
-                     .for_authentication.security_event
+      .for_authentication.security_event
   end
 
   def log_user_activity(user)

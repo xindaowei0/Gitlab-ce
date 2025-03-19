@@ -631,10 +631,6 @@ RSpec.describe SystemNoteService, feature_category: :shared do
 
       described_class.approve_mr(noteable, author)
     end
-
-    it 'creates system note' do
-      expect { described_class.approve_mr(noteable, author) }.to change { Note.count }.by(1)
-    end
   end
 
   describe '.unapprove_mr' do
@@ -644,10 +640,6 @@ RSpec.describe SystemNoteService, feature_category: :shared do
       end
 
       described_class.unapprove_mr(noteable, author)
-    end
-
-    it 'creates system note' do
-      expect { described_class.approve_mr(noteable, author) }.to change { Note.count }.by(1)
     end
   end
 
@@ -840,24 +832,6 @@ RSpec.describe SystemNoteService, feature_category: :shared do
       end
 
       described_class.requested_changes(noteable, author)
-    end
-
-    it 'creates system note' do
-      expect { described_class.approve_mr(noteable, author) }.to change { Note.count }.by(1)
-    end
-  end
-
-  describe '.reviewed' do
-    it 'calls MergeRequestsService' do
-      expect_next_instance_of(::SystemNotes::MergeRequestsService) do |service|
-        expect(service).to receive(:reviewed)
-      end
-
-      described_class.reviewed(noteable, author)
-    end
-
-    it 'creates system note' do
-      expect { described_class.reviewed(noteable, author) }.to change { Note.count }.by(1)
     end
   end
 end

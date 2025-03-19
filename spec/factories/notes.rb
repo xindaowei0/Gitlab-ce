@@ -18,7 +18,6 @@ FactoryBot.define do
     factory :note_on_personal_snippet,   traits: [:on_personal_snippet]
     factory :note_on_design,             traits: [:on_design]
     factory :note_on_alert,              traits: [:on_alert]
-    factory :note_on_wiki_page,          traits: [:on_wiki_page]
     factory :system_note, traits: [:system]
 
     factory :discussion_note, class: 'DiscussionNote'
@@ -40,11 +39,7 @@ FactoryBot.define do
 
     factory :discussion_note_on_project_snippet, traits: [:on_project_snippet], class: 'DiscussionNote'
 
-    factory :discussion_note_on_wiki_page, traits: [:on_wiki_page], class: 'DiscussionNote'
-
     factory :legacy_diff_note_on_commit, traits: [:on_commit, :legacy_diff_note], class: 'LegacyDiffNote'
-
-    factory :discussion_note_on_work_item, traits: [:on_work_item], class: 'DiscussionNote'
 
     factory :legacy_diff_note_on_merge_request, traits: [:on_merge_request, :legacy_diff_note], class: 'LegacyDiffNote' do
       association :project, :repository
@@ -145,10 +140,6 @@ FactoryBot.define do
       noteable { association(:work_item, :group_level) }
     end
 
-    trait :on_project_level_wiki do
-      noteable { association(:wiki_page_meta, project: project) }
-    end
-
     trait :on_merge_request do
       noteable { association(:merge_request, source_project: project) }
     end
@@ -180,10 +171,6 @@ FactoryBot.define do
       noteable { association(:alert_management_alert, project: project) }
     end
 
-    trait :on_wiki_page do
-      noteable { association(:wiki_page_meta, project: project) }
-    end
-
     trait :resolved do
       resolved_at { Time.now }
       resolved_by { association(:user) }
@@ -199,11 +186,11 @@ FactoryBot.define do
     end
 
     trait :downvote do
-      note { AwardEmoji::THUMBS_DOWN }
+      note { "thumbsdown" }
     end
 
     trait :upvote do
-      note { AwardEmoji::THUMBS_UP }
+      note { "thumbsup" }
     end
 
     trait :with_attachment do

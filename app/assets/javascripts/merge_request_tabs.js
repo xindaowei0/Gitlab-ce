@@ -104,7 +104,7 @@ function mountPipelines() {
       manualActionsLimit: 50,
       mergeRequestId: mrWidgetData ? mrWidgetData.iid : null,
       sourceProjectFullPath: mrWidgetData?.source_project_full_path || '',
-      useFailedJobsWidget: true,
+      useFailedJobsWidget: gon.features?.ciJobFailuresInMr || false,
     },
     render(createElement) {
       return createElement('merge-request-pipelines-table', {
@@ -173,7 +173,7 @@ export function toggleLoader(state) {
 }
 
 export function getActionFromHref(pathName) {
-  let action = pathName.match(/\/(\d+)\/(commits|diffs|pipelines|reports).*$/);
+  let action = pathName.match(/\/(\d+)\/(commits|diffs|pipelines).*$/);
 
   if (action) {
     action = action.at(-1).replace(/(^\/|\.html)/g, '');
@@ -187,7 +187,6 @@ export function getActionFromHref(pathName) {
 export const pageBundles = {
   show: () => import(/* webpackPrefetch: true */ '~/mr_notes/mount_app'),
   diffs: () => import(/* webpackPrefetch: true */ '~/diffs'),
-  reports: () => import('~/merge_requests/reports'),
 };
 
 export default class MergeRequestTabs {
@@ -210,7 +209,7 @@ export default class MergeRequestTabs {
     this.pageLayout = document.querySelector('.layout-page');
     this.expandSidebar = document.querySelectorAll('.js-expand-sidebar, .js-sidebar-toggle');
     this.paddingTop = 16;
-    this.actionRegex = /\/(commits|diffs|pipelines|reports(\/(.*))?)(\.html)?\/?$/;
+    this.actionRegex = /\/(commits|diffs|pipelines)(\.html)?\/?$/;
 
     this.scrollPositions = {};
 
@@ -367,8 +366,6 @@ export default class MergeRequestTabs {
         // this.hideSidebar();
         this.resetViewContainer();
         this.mountPipelinesView();
-      } else if (action === 'reports') {
-        this.resetViewContainer();
       } else {
         const notesTab = this.mergeRequestTabs.querySelector('.notes-tab');
         const notesPane = this.mergeRequestTabPanes.querySelector('#notes');
@@ -443,11 +440,7 @@ export default class MergeRequestTabs {
     let newStatePathname = pathname.replace(this.actionRegex, '');
 
     // Append the new action if we're on a tab other than 'notes'
-    if (
-      this.currentAction !== 'show' &&
-      this.currentAction !== 'new' &&
-      !/reports\/(.*)$/.test(pathname)
-    ) {
+    if (this.currentAction !== 'show' && this.currentAction !== 'new') {
       newStatePathname += `/${this.currentAction}`;
     }
 
@@ -582,7 +575,6 @@ export default class MergeRequestTabs {
 
   expandViewContainer() {
     this.contentWrapper.classList.remove('container-limited');
-    this.contentWrapper.classList.remove('rd-page-container');
     this.contentWrapper.classList.add('diffs-container-limited');
   }
 

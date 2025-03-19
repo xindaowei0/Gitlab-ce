@@ -1,46 +1,11 @@
-import {
-  NEW_WORK_ITEM_IID,
-  STATE_CLOSED,
-  STATE_OPEN,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
-  WORK_ITEM_TYPE_ENUM_TASK,
-  WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-  WORK_ITEM_TYPE_VALUE_EPIC,
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
-  WORK_ITEM_TYPE_VALUE_KEY_RESULT,
-  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
-  WORK_ITEM_TYPE_VALUE_REQUIREMENTS,
-  WORK_ITEM_TYPE_VALUE_TASK,
-  WORK_ITEM_TYPE_VALUE_TEST_CASE,
-  WORK_ITEM_TYPE_VALUE_TICKET,
-} from '~/work_items/constants';
+import { NEW_WORK_ITEM_IID } from '~/work_items/constants';
 import {
   autocompleteDataSources,
-  convertTypeEnumToName,
   markdownPreviewPath,
-  newWorkItemPath,
   isReference,
   getWorkItemIcon,
   workItemRoadmapPath,
-  saveToggleToLocalStorage,
-  getToggleFromLocalStorage,
-  makeDrawerUrlParam,
-  makeDrawerItemFullPath,
-  getItems,
-  canRouterNav,
-  formatSelectOptionForCustomField,
-  preserveDetailsState,
-  getParentGroupName,
 } from '~/work_items/utils';
-import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { TYPE_EPIC } from '~/issues/constants';
 
 describe('autocompleteDataSources', () => {
   beforeEach(() => {
@@ -66,10 +31,6 @@ describe('autocompleteDataSources', () => {
       mergeRequests:
         '/foobar/project/group/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=2',
       epics: '/foobar/project/group/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=2',
-      milestones:
-        '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
-      iterations:
-        '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
     });
   });
 
@@ -82,8 +43,6 @@ describe('autocompleteDataSources', () => {
       mergeRequests:
         '/foobar/project/group/-/autocomplete_sources/merge_requests?type=WorkItem&type_id=2',
       epics: '/foobar/project/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
-      milestones: '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
-      iterations: '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
     });
   });
 
@@ -107,10 +66,6 @@ describe('autocompleteDataSources', () => {
       mergeRequests:
         '/foobar/groups/group/-/autocomplete_sources/merge_requests?type=WorkItem&work_item_type_id=2',
       epics: '/foobar/groups/group/-/autocomplete_sources/epics?type=WorkItem&work_item_type_id=2',
-      milestones:
-        '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
-      iterations:
-        '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
     });
   });
 
@@ -129,8 +84,6 @@ describe('autocompleteDataSources', () => {
       mergeRequests:
         '/foobar/groups/group/-/autocomplete_sources/merge_requests?type=WorkItem&type_id=2',
       epics: '/foobar/groups/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
-      milestones: '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
-      iterations: '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
     });
   });
 });
@@ -150,57 +103,6 @@ describe('markdownPreviewPath', () => {
     expect(markdownPreviewPath({ fullPath: 'group', iid: '2', isGroup: true })).toBe(
       '/foobar/groups/group/-/preview_markdown?target_type=WorkItem&target_id=2',
     );
-  });
-});
-
-describe('newWorkItemPath', () => {
-  beforeEach(() => {
-    gon.relative_url_root = '/foobar';
-  });
-
-  it('returns correct path', () => {
-    expect(newWorkItemPath({ fullPath: 'group/project' })).toBe(
-      '/foobar/group/project/-/work_items/new',
-    );
-  });
-
-  it('returns correct path for workItemType', () => {
-    expect(
-      newWorkItemPath({ fullPath: 'group/project', workItemTypeName: WORK_ITEM_TYPE_ENUM_ISSUE }),
-    ).toBe('/foobar/group/project/-/issues/new');
-  });
-
-  it('returns correct data sources with group context', () => {
-    expect(
-      newWorkItemPath({
-        fullPath: 'group',
-        isGroup: true,
-        workItemTypeName: WORK_ITEM_TYPE_ENUM_EPIC,
-      }),
-    ).toBe('/foobar/groups/group/-/epics/new');
-  });
-
-  it('appends a query string to the path', () => {
-    expect(newWorkItemPath({ fullPath: 'project', query: '?foo=bar' })).toBe(
-      '/foobar/project/-/work_items/new?foo=bar',
-    );
-  });
-});
-
-describe('convertTypeEnumToName', () => {
-  it.each`
-    name                                 | enumValue
-    ${WORK_ITEM_TYPE_VALUE_EPIC}         | ${WORK_ITEM_TYPE_ENUM_EPIC}
-    ${WORK_ITEM_TYPE_VALUE_INCIDENT}     | ${WORK_ITEM_TYPE_ENUM_INCIDENT}
-    ${WORK_ITEM_TYPE_VALUE_ISSUE}        | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-    ${WORK_ITEM_TYPE_VALUE_KEY_RESULT}   | ${WORK_ITEM_TYPE_ENUM_KEY_RESULT}
-    ${WORK_ITEM_TYPE_VALUE_OBJECTIVE}    | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
-    ${WORK_ITEM_TYPE_VALUE_REQUIREMENTS} | ${WORK_ITEM_TYPE_ENUM_REQUIREMENTS}
-    ${WORK_ITEM_TYPE_VALUE_TASK}         | ${WORK_ITEM_TYPE_ENUM_TASK}
-    ${WORK_ITEM_TYPE_VALUE_TEST_CASE}    | ${WORK_ITEM_TYPE_ENUM_TEST_CASE}
-    ${WORK_ITEM_TYPE_VALUE_TICKET}       | ${WORK_ITEM_TYPE_ENUM_TICKET}
-  `('returns %name when given the enum %enumValue', ({ name, enumValue }) => {
-    expect(convertTypeEnumToName(enumValue)).toBe(name);
   });
 });
 
@@ -238,223 +140,5 @@ describe('workItemRoadmapPath', () => {
     expect(path).toBe(
       '/groups/project/group/-/roadmap?epic_iid=2&layout=MONTHS&timeframe_range_type=CURRENT_YEAR',
     );
-  });
-});
-
-describe('utils for remembering user showLabel preferences', () => {
-  useLocalStorageSpy();
-
-  afterEach(() => {
-    localStorage.clear();
-  });
-
-  describe('saveToggleToLocalStorage', () => {
-    it('saves the value to localStorage', () => {
-      const TEST_KEY = `test-key-${new Date().getTime}`;
-
-      expect(localStorage.getItem(TEST_KEY)).toBe(null);
-
-      saveToggleToLocalStorage(TEST_KEY, true);
-      expect(localStorage.setItem).toHaveBeenCalled();
-      expect(localStorage.getItem(TEST_KEY)).toBe(true);
-    });
-  });
-
-  describe('getToggleFromLocalStorage', () => {
-    it('defaults to true when there is no value from localStorage and no default value is passed', () => {
-      const TEST_KEY = `test-key-${new Date().getTime}`;
-
-      expect(localStorage.getItem(TEST_KEY)).toBe(null);
-
-      const result = getToggleFromLocalStorage(TEST_KEY);
-      expect(localStorage.getItem).toHaveBeenCalled();
-      expect(result).toBe(true);
-    });
-
-    it('returns the default boolean value passed when there is no value from localStorage', () => {
-      const TEST_KEY = `test-key-${new Date().getTime}`;
-      const DEFAULT_VALUE = false;
-
-      expect(localStorage.getItem(TEST_KEY)).toBe(null);
-
-      const result = getToggleFromLocalStorage(TEST_KEY, DEFAULT_VALUE);
-      expect(localStorage.getItem).toHaveBeenCalled();
-      expect(result).toBe(false);
-    });
-
-    it('returns the boolean value from localStorage if it exists', () => {
-      const TEST_KEY = `test-key-${new Date().getTime}`;
-      const DEFAULT_VALUE = true;
-
-      localStorage.setItem(TEST_KEY, 'false');
-
-      const newResult = getToggleFromLocalStorage(TEST_KEY, DEFAULT_VALUE);
-      expect(localStorage.getItem).toHaveBeenCalled();
-      expect(newResult).toBe(false);
-    });
-  });
-});
-
-describe('`makeDrawerItemFullPath`', () => {
-  it('returns the items `fullPath` if present', () => {
-    const result = makeDrawerItemFullPath(
-      { fullPath: 'this/should/be/returned' },
-      'this/should/not',
-    );
-    expect(result).toBe('this/should/be/returned');
-  });
-  it('returns the fallback `fullPath` if `activeItem` does not have a `referencePath`', () => {
-    const result = makeDrawerItemFullPath({}, 'this/should/be/returned');
-    expect(result).toBe('this/should/be/returned');
-  });
-  describe('when `activeItem` has a `referencePath`', () => {
-    it('handles the default `issuableType` of `ISSUE`', () => {
-      const result = makeDrawerItemFullPath(
-        { referencePath: 'this/should/be/returned#100' },
-        'this/should/not',
-      );
-      expect(result).toBe('this/should/be/returned');
-    });
-    it('handles case where `issuableType` is an `EPIC`', () => {
-      const result = makeDrawerItemFullPath(
-        { referencePath: 'this/should/be/returned&100' },
-        'this/should/not',
-        TYPE_EPIC,
-      );
-      expect(result).toBe('this/should/be/returned');
-    });
-  });
-});
-
-describe('`makeDrawerUrlParam`', () => {
-  it('returns iid, full_path, and id', () => {
-    const result = makeDrawerUrlParam(
-      { id: 'gid://gitlab/Issue/1', iid: '123', fullPath: 'gitlab-org/gitlab' },
-      'gitlab-org/gitlab',
-    );
-    expect(result).toEqual(
-      btoa(JSON.stringify({ iid: '123', full_path: 'gitlab-org/gitlab', id: 1 })),
-    );
-  });
-});
-
-describe('`getItems`', () => {
-  it('returns all children when showClosed flag is on', () => {
-    const children = [
-      { id: 1, state: STATE_OPEN },
-      { id: 2, state: STATE_CLOSED },
-    ];
-    const result = getItems(true)(children);
-    expect(result).toEqual(children);
-  });
-
-  it('returns only open children when showClosed flag is off', () => {
-    const openChildren = [
-      { id: 1, state: STATE_OPEN },
-      { id: 2, state: STATE_OPEN },
-    ];
-    const closedChildren = [{ id: 3, state: STATE_CLOSED }];
-    const children = openChildren.concat(closedChildren);
-    const result = getItems(false)(children);
-    expect(result).toEqual(openChildren);
-  });
-});
-
-describe('canRouterNav', () => {
-  const projectFullPath = 'gitlab-org/gitlab';
-  const groupFullPath = 'gitlab-org';
-  const projectWebUrl = (fullPath = projectFullPath) => `/${fullPath}/-/issues/1`;
-  const groupWebUrl = (fullPath = groupFullPath) => `/groups/${fullPath}/-/epics/1`;
-  it.each`
-    contextFullPath    | targetWebUrl                                | contextIsGroup | issueAsWorkItem | shouldRouterNav
-    ${projectFullPath} | ${projectWebUrl()}                          | ${false}       | ${false}        | ${false}
-    ${projectFullPath} | ${projectWebUrl()}                          | ${false}       | ${true}         | ${true}
-    ${projectFullPath} | ${projectWebUrl('gitlab-org/gitlab-other')} | ${false}       | ${false}        | ${false}
-    ${projectFullPath} | ${projectWebUrl('gitlab-org/gitlab-other')} | ${false}       | ${true}         | ${false}
-    ${groupFullPath}   | ${groupWebUrl()}                            | ${true}        | ${false}        | ${true}
-    ${groupFullPath}   | ${groupWebUrl()}                            | ${true}        | ${true}         | ${true}
-    ${groupFullPath}   | ${groupWebUrl('gitlab-other')}              | ${true}        | ${false}        | ${false}
-    ${groupFullPath}   | ${groupWebUrl('gitlab-other')}              | ${true}        | ${true}         | ${false}
-  `(
-    `returns $shouldRouterNav when fullPath is $contextFullPath, webUrl is $targetWebUrl, isGroup is $contextIsGroup, and issueAsWorkItem is $issueAsWorkItem`,
-    ({ contextFullPath, targetWebUrl, contextIsGroup, issueAsWorkItem, shouldRouterNav }) => {
-      expect(
-        canRouterNav({
-          fullPath: contextFullPath,
-          webUrl: targetWebUrl,
-          isGroup: contextIsGroup,
-          issueAsWorkItem,
-        }),
-      ).toBe(shouldRouterNav);
-    },
-  );
-});
-
-describe('formatSelectOptionForCustomField', () => {
-  it('returns object with text and value properties', () => {
-    const data = {
-      id: 1,
-      value: 'test',
-    };
-    const result = {
-      text: 'test',
-      value: 1,
-    };
-
-    expect(formatSelectOptionForCustomField(data)).toEqual(result);
-  });
-});
-
-describe('getParentGroupName', () => {
-  it('returns parent group name from namespace', () => {
-    const namespaceFullName = 'Flightjs / Flight';
-    expect(getParentGroupName(namespaceFullName)).toEqual('Flightjs');
-  });
-});
-
-describe('preserveDetailsState', () => {
-  const descriptionHtml = '<details><summary>Test</summary><p>Content</p></details>';
-  let element;
-
-  beforeEach(() => {
-    element = document.createElement('div');
-  });
-
-  it('returns null when there are no open details elements', () => {
-    element.innerHTML = '<details><summary>Test</summary><p>Content</p></details>';
-
-    expect(preserveDetailsState(element, descriptionHtml)).toBe(null);
-  });
-
-  it('returns null when number of details elements does not match', () => {
-    element.innerHTML = '<details open><summary>Test</summary><p>Content</p></details>';
-    const newDescriptionHtml =
-      '<details><summary>Test</summary><p>Content</p></details><details><summary>Test 2</summary><p>Content 2</p></details>';
-
-    expect(preserveDetailsState(element, newDescriptionHtml)).toBe(null);
-  });
-
-  it('preserves open state of details elements', () => {
-    element.innerHTML = '<details open><summary>Test</summary><p>Content</p></details>';
-
-    expect(preserveDetailsState(element, descriptionHtml)).toBe(
-      '<details open="true"><summary>Test</summary><p>Content</p></details>',
-    );
-  });
-
-  it('handles multiple details elements', () => {
-    element.innerHTML = `
-      <details open><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `;
-    const newDescriptionHtml = `
-      <details><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `;
-
-    expect(preserveDetailsState(element, newDescriptionHtml)).toBe(`
-      <details open="true"><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `);
   });
 });

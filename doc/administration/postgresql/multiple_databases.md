@@ -1,40 +1,31 @@
 ---
-stage: Tenant Scale
-group: Organizations
+
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Multiple Databases
 ---
 
-{{< details >}}
+# Multiple Databases
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/6168) in GitLab 15.7.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/6168) in GitLab 15.7.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
-This feature is not ready for production use.
-The migration script supports only dedicated `ci` databases.
-
-{{< /alert >}}
+WARNING:
+This feature is not ready for production use
 
 By default, GitLab uses a single application database, referred to as the `main` database.
 
 To scale GitLab, you can configure GitLab to use multiple application databases.
 
-Due to [known issues](#known-issues), configuring GitLab with multiple databases is in limited [beta](../../policy/development_stages_support.md#beta).
+Due to [known issues](#known-issues), configuring GitLab with multiple databases is in limited [beta](../../policy/experiment-beta-support.md#beta).
 
-After you set up multiple databases, GitLab may use secondary application databases for
-[CI/CD features](../../ci/_index.md) (referred to as a `ci` database) or [security features](../../user/application_security/secure_your_application.md) (referred to as a `sec` database). You can host multiple databases on a single PostgreSQL instance.
+After you have set up multiple databases, GitLab uses a second application database for
+[CI/CD features](../../ci/index.md), referred to as the `ci` database. We do not exclude hosting both databases on a single PostgreSQL instance.
 
-All tables have exactly the same structure in the `main`, `ci`, and `sec`
+All tables have exactly the same structure in both the `main`, and `ci`
 databases. Some examples:
 
 - When multiple databases are configured, the `ci_pipelines` table exists in
@@ -54,11 +45,7 @@ databases. Some examples:
 
 ## Migrate existing installations using a script
 
-{{< history >}}
-
-- A script for migrating existing Linux package installations for `ci` was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368729) in GitLab 16.8.
-
-{{< /history >}}
+> - A script for migrating existing Linux package installations was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368729) in GitLab 16.8.
 
 ### Existing Linux package installations
 
@@ -69,17 +56,17 @@ If something unexpected happens during the migration, it is safe to start over.
 
 1. Verify available disk space:
 
-   - The database node that will store the `gitlabhq_production_ci` database needs enough space to store a copy of the existing database: we _duplicate_ `gitlabhq_production`. Run the following SQL query to find out how much space is needed. Add 25%, to ensure you will not run out of disk space.
+    - The database node that will store the `gitlabhq_production_ci` database needs enough space to store a copy of the existing database: we _duplicate_ `gitlabhq_production`. Run the following SQL query to find out how much space is needed. Add 25%, to ensure you will not run out of disk space.
 
-     ```shell
-     sudo gitlab-psql -c "SELECT pg_size_pretty( pg_database_size('gitlabhq_production') );"
-     ```
+      ```shell
+      sudo gitlab-psql -c "SELECT pg_size_pretty( pg_database_size('gitlabhq_production') );"
+      ```
 
-   - During the process, a dump of the `gitlabhq_production` database needs to be temporarily stored on the filesystem of the node that will run the migration. Execute the following SQL statement to find out how much local disk space will be used. Add 25%, to ensure you will not run out of disk space.
+    - During the process, a dump of the `gitlabhq_production` database needs to be temporarily stored on the filesystem of the node that will run the migration. Execute the following SQL statement to find out how much local disk space will be used. Add 25%, to ensure you will not run out of disk space.
 
-     ```shell
-     sudo gitlab-psql -c "select sum(pg_table_size(concat(table_schema,'.',table_name))) from information_schema.tables where table_catalog = 'gitlabhq_production' and table_type = 'BASE TABLE'"
-     ```
+      ```shell
+      sudo gitlab-psql -c "select sum(pg_table_size(concat(table_schema,'.',table_name))) from information_schema.tables where table_catalog = 'gitlabhq_production' and table_type = 'BASE TABLE'"
+      ```
 
 1. Plan for downtime. The downtime is dependent on the size of the `gitlabhq_production` database.
 
@@ -104,7 +91,7 @@ This process includes downtime. Running the migration script will stop the GitLa
 
 1. Edit `/etc/gitlab/gitlab.rb` and save the changes. Do **not** run the reconfigure command, the migration script will run that for you.
 
-   ```ruby
+    ```ruby
    gitlab_rails['env'] = { 'GITLAB_ALLOW_SEPARATE_CI_DATABASE' => 'true' }
    gitlab_rails['databases']['ci']['enable'] = true
    gitlab_rails['databases']['ci']['db_database'] = 'gitlabhq_production_ci'
@@ -147,11 +134,8 @@ sudo gitlab-rake gitlab:db:truncate_legacy_tables:ci
 To migrate existing data from the `main` database to the `ci` database, you can
 copy the database across.
 
-{{< alert type="note" >}}
-
+NOTE:
 If something unexpected happens during the migration, it is safe to start over.
-
-{{< /alert >}}
 
 ### Existing self-compiled installation
 
@@ -240,20 +224,17 @@ see [PostgreSQL replication and failover for Linux package installations](replic
 
 To configure GitLab to use multiple application databases, follow the instructions below for your installation type.
 
-{{< alert type="warning" >}}
-
+WARNING:
 You must stop GitLab before setting up multiple databases. This prevents
 split-brain situations, where `main` data is written to the `ci` database, and
 the other way around.
-
-{{< /alert >}}
 
 ### Self-compiled installations
 
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/_index.md)
+1. [Back up GitLab](../../administration/backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:
@@ -309,7 +290,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/_index.md)
+1. [Back up GitLab](../../administration/backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:

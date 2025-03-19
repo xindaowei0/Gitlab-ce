@@ -32,7 +32,6 @@ class NotificationSetting < ApplicationRecord
   scope :preload_source_route, -> { preload(source: [:route]) }
 
   scope :order_by_id_asc, -> { order(id: :asc) }
-  scope :by_sources, ->(sources) { where(source: sources) }
 
   # NOTE: Applicable unfound_translations.rb also needs to be updated when below events are changed.
   EMAIL_EVENTS = [
@@ -87,6 +86,8 @@ class NotificationSetting < ApplicationRecord
   end
 
   def self.reset_email_for_user!(email)
+    return unless Feature.enabled?(:reset_notification_email_on_email_destroy) # rubocop:disable Gitlab/FeatureFlagWithoutActor
+
     where(
       user_id: email.user_id,
       notification_email: email.email

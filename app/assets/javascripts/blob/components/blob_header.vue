@@ -1,7 +1,6 @@
 <script>
 import DefaultActions from 'jh_else_ce/blob/components/blob_header_default_actions.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import userInfoQuery from '../queries/user_info.query.graphql';
 import applicationInfoQuery from '../queries/application_info.query.graphql';
 import BlobFilepath from './blob_header_filepath.vue';
@@ -17,9 +16,7 @@ export default {
     TableOfContents,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
   },
-  mixins: [glFeatureFlagMixin()],
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     currentUser: {
       query: userInfoQuery,
       error() {
@@ -37,6 +34,11 @@ export default {
     blob: {
       type: Object,
       required: true,
+    },
+    hideDefaultActions: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
     hideViewerSwitcher: {
       type: Boolean,
@@ -62,11 +64,6 @@ export default {
       type: Boolean,
       required: false,
       default: true,
-    },
-    showPathAsLink: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     overrideCopy: {
       type: Boolean,
@@ -103,11 +100,6 @@ export default {
       required: false,
       default: true,
     },
-    editButtonVariant: {
-      type: String,
-      required: false,
-      default: 'confirm',
-    },
   },
   data() {
     return {
@@ -116,6 +108,9 @@ export default {
     };
   },
   computed: {
+    showDefaultActions() {
+      return !this.hideDefaultActions;
+    },
     showWebIdeLink() {
       return !this.blob.archived && this.blob.editBlobPath;
     },
@@ -145,22 +140,16 @@ export default {
 </script>
 <template>
   <div class="js-file-title file-title-flex-parent">
-    <div class="gl-mb-3 gl-flex gl-gap-3 md:gl-mb-0">
-      <table-of-contents v-if="!glFeatures.blobOverflowMenu" class="gl-pr-2" />
-
-      <blob-filepath
-        :blob="blob"
-        :show-path="showPath"
-        :show-as-link="showPathAsLink"
-        :show-blob-size="showBlobSize"
-      >
+    <div class="gl-flex">
+      <table-of-contents class="gl-pr-2" />
+      <blob-filepath :blob="blob" :show-path="showPath" :show-blob-size="showBlobSize">
         <template #filepath-prepend>
           <slot name="prepend"></slot>
         </template>
       </blob-filepath>
     </div>
 
-    <div class="file-actions gl-flex gl-flex-wrap gl-gap-3">
+    <div class="file-actions gl-flex gl-flex-wrap">
       <viewer-switcher
         v-if="!hideViewerSwitcher"
         v-model="viewer"
@@ -170,13 +159,10 @@ export default {
         v-on="$listeners"
       />
 
-      <table-of-contents v-if="glFeatures.blobOverflowMenu" class="gl-pr-2" />
-
       <web-ide-link
-        v-if="!glFeatures.blobOverflowMenu && showWebIdeLink"
+        v-if="showWebIdeLink"
         :show-edit-button="!isBinary"
-        :button-variant="editButtonVariant"
-        class="sm:!gl-ml-0"
+        class="gl-mr-3"
         :edit-url="blob.editBlobPath"
         :web-ide-url="blob.ideEditPath"
         :needs-to-fork="showForkSuggestion"
@@ -198,6 +184,7 @@ export default {
       <slot name="actions"></slot>
 
       <default-actions
+        v-if="showDefaultActions"
         :raw-path="blob.externalStorageUrl || blob.rawPath"
         :active-viewer="viewer"
         :has-render-error="hasRenderError"

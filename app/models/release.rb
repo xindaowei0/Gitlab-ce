@@ -152,7 +152,7 @@ class Release < ApplicationRecord
   end
 
   def milestone_titles
-    self.milestones.order_by_dates_and_title.map(&:title).join(', ')
+    self.milestones.order_by_dates_and_title.map { |m| m.title }.join(', ')
   end
 
   def to_hook_data(action)
@@ -162,14 +162,6 @@ class Release < ApplicationRecord
   def execute_hooks(action)
     hook_data = to_hook_data(action)
     project.execute_hooks(hook_data, :release_hooks)
-  end
-
-  def related_deployments
-    Deployment
-      .with(Gitlab::SQL::CTE.new(:available_environments, project.environments.available.select(:id)).to_arel)
-      .where('environment_id IN (SELECT * FROM available_environments)')
-      .where(ref: tag)
-      .with_environment_page_associations
   end
 
   private

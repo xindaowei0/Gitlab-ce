@@ -1,10 +1,11 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Debugging tips for fixing problems in Git.
-title: Troubleshooting Git
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Debugging tips for fixing problems in Git."
 ---
+
+# Troubleshooting Git
 
 Sometimes things don't work the way they should or as you might expect when
 you're using Git. Here are some tips on troubleshooting and resolving issues
@@ -41,7 +42,6 @@ Git includes a complete set of [traces for debugging Git commands](https://git-s
 - `GIT_TRACE_PERFORMANCE=1`: enables tracing of performance data, showing how long each particular `git` invocation takes.
 - `GIT_TRACE_SETUP=1`: enables tracing of what `git` is discovering about the repository and environment it's interacting with.
 - `GIT_TRACE_PACKET=1`: enables packet-level tracing for network operations.
-- `GIT_CURL_VERBOSE=1`: enables `curl`'s verbose output, which [may include credentials](https://curl.se/docs/manpage.html#-v).
 
 ## Broken pipe errors on `git push`
 
@@ -131,11 +131,8 @@ instructions in the [SSH troubleshooting](../../user/ssh_troubleshooting.md#pass
 If you're a GitLab administrator with server access, you can also prevent
 session timeouts by configuring SSH `keep-alive` on the client or the server.
 
-{{< alert type="note" >}}
-
+NOTE:
 Configuring both the client and the server is unnecessary.
-
-{{< /alert >}}
 
 **To configure SSH on the client side**:
 
@@ -299,7 +296,7 @@ This problem is common in Git itself, due to its inability to handle large files
 - The existence of large files in the repository.
 
 If this error occurs when cloning a large repository, you can
-[decrease the cloning depth](../../user/project/repository/monorepos/_index.md#shallow-cloning) to a value of `1`. For example:
+[decrease the cloning depth](../../user/project/repository/monorepos/index.md#shallow-cloning) to a value of `1`. For example:
 
 This approach doesn't resolve the underlying cause, but you can successfully clone the repository.
 To decrease the cloning depth to `1`, run:
@@ -311,8 +308,8 @@ To decrease the cloning depth to `1`, run:
 
 ## Password expired error on Git fetch with SSH for LDAP user
 
-If `git fetch` returns this `HTTP 403 Forbidden` error on GitLab Self-Managed,
-the password expiration date (`users.password_expires_at`) for this user in the
+If `git fetch` returns this `HTTP 403 Forbidden` error on a self-managed instance of
+GitLab, the password expiration date (`users.password_expires_at`) for this user in the
 GitLab database is a date in the past:
 
 ```plaintext
@@ -340,10 +337,10 @@ To resolve this issue, you can update the password expiration by either:
 
 - Using `gitlab-psql`:
 
-  ```sql
-  # gitlab-psql
-  UPDATE users SET password_expires_at = null WHERE username='<USERNAME>';
-  ```
+   ```sql
+   # gitlab-psql
+   UPDATE users SET password_expires_at = null WHERE username='<USERNAME>';
+   ```
 
 The bug was reported [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/332455).
 
@@ -352,15 +349,10 @@ The bug was reported [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issu
 If you receive an `HTTP Basic: Access denied` error when using Git over HTTP(S),
 refer to the [two-factor authentication troubleshooting guide](../../user/profile/account/two_factor_authentication_troubleshooting.md).
 
-This error may also occur with [Git for Windows](https://gitforwindows.org/)
-2.46.0 and later when specifying an empty username.
-When authenticating with a token, the username can be any value, but an empty value
-could trigger an authentication error. To resolve this, specify a username string.
-
 ## `401` errors logged during successful `git clone`
 
 When cloning a repository with HTTP, the
-[`production_json.log`](../../administration/logs/_index.md#production_jsonlog) file
+[`production_json.log`](../../administration/logs/index.md#production_jsonlog) file
 may show an initial status of `401` (unauthorized), quickly followed by a `200`.
 
 ```json
@@ -420,7 +412,7 @@ your IP address has been blocked by the failed-authentication ban:
 fatal: unable to access 'https://gitlab.com/group/project.git/': The requested URL returned error: 403
 ```
 
-The `403` can be seen in the [`production_json.log`](../../administration/logs/_index.md#production_jsonlog):
+The `403` can be seen in the [`production_json.log`](../../administration/logs/index.md#production_jsonlog):
 
 ```json
 {
@@ -441,7 +433,7 @@ The `403` can be seen in the [`production_json.log`](../../administration/logs/_
 ```
 
 If your IP address has been blocked, a corresponding log entry exists in the
-[`auth_json.log`](../../administration/logs/_index.md#auth_jsonlog):
+[`auth_json.log`](../../administration/logs/index.md#auth_jsonlog):
 
 ```json
 {
@@ -456,5 +448,5 @@ If your IP address has been blocked, a corresponding log entry exists in the
 ```
 
 The failed authentication ban limits differ depending if you are using a
-[GitLab Self-Managed](../../security/rate_limits.md#failed-authentication-ban-for-git-and-container-registry)
-or [GitLab SaaS](../../user/gitlab_com/_index.md#ip-blocks).
+[self-managed instance](../../security/rate_limits.md#failed-authentication-ban-for-git-and-container-registry)
+or [GitLab.com](../../user/gitlab_com/index.md#ip-blocks).

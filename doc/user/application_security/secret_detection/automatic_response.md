@@ -1,16 +1,14 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Automatic response to leaked secrets
 ---
 
-{{< details >}}
+# Automatic response to leaked secrets
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab Secret Detection automatically responds when it finds certain types of leaked secrets.
 Automatic responses can:
@@ -36,11 +34,7 @@ GitLab supports automatic response for the following types of secrets:
 
 ## Feature availability
 
-{{< history >}}
-
-- [Enabled for non-default branches](https://gitlab.com/gitlab-org/gitlab/-/issues/299212) in GitLab 15.11.
-
-{{< /history >}}
+> - [Enabled for non-default branches](https://gitlab.com/gitlab-org/gitlab/-/issues/299212) in GitLab 15.11.
 
 Credentials are only post-processed when Secret Detection finds them:
 
@@ -115,8 +109,8 @@ accDescr: How a Partner API should receive and respond to leaked token revocatio
 1. The Partner API [verifies the signature](#verifying-the-request) against the actual request body, using the public key (**4**).
 1. The Partner API processes the leaked tokens, which may involve automatic revocation (**5**).
 1. The Partner API responds to the GitLab Token Revocation API (**6**) with the appropriate HTTP status code:
-   - A successful response code (HTTP 200 through 299) acknowledges that the partner has received and processed the request.
-   - An error code (HTTP 400 or higher) causes the GitLab Token Revocation API to retry the request.
+    - A successful response code (HTTP 200 through 299) acknowledges that the partner has received and processed the request.
+    - An error code (HTTP 400 or higher) causes the GitLab Token Revocation API to retry the request.
 
 #### Revocation request
 

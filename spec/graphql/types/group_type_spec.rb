@@ -59,13 +59,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
     end
   end
 
-  describe 'pipeline_analytics field' do
-    subject { described_class.fields['pipelineAnalytics'] }
-
-    it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::PipelineAnalyticsResolver) }
-  end
-
   describe 'contact_state_counts field' do
     subject { described_class.fields['contactStateCounts'] }
 
@@ -168,16 +161,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
 
         expect(result.dig('data', 'group', 'customEmoji', 'nodes').count).to eq(2)
       end
-    end
-
-    it 'avoids N+1 queries' do
-      control = ActiveRecord::QueryRecorder.new do
-        GitlabSchema.execute(query, context: { current_user: user })
-      end
-
-      create_list(:custom_emoji, 3, group: group)
-
-      expect { GitlabSchema.execute(query, context: { current_user: user }) }.not_to exceed_query_limit(control)
     end
   end
 

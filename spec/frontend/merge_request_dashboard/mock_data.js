@@ -2,10 +2,8 @@ export function createMockMergeRequest(mergeRequest = {}) {
   return {
     id: 1,
     reference: '!1',
-    title: 'Title',
+    titleHtml: 'Title',
     webUrl: '/',
-    draft: false,
-    state: 'opened',
     author: {
       id: 1,
       avatarUrl: '/',
@@ -26,18 +24,8 @@ export function createMockMergeRequest(mergeRequest = {}) {
     reviewers: {
       nodes: [],
     },
-    labels: {
-      nodes: [],
-    },
     headPipeline: null,
     userNotesCount: 0,
-    resolvedDiscussionsCount: 0,
-    resolvableDiscussionsCount: 0,
-    commitCount: 0,
-    sourceBranchExists: true,
-    targetBranchExists: true,
-    conflicts: false,
-    mergedAt: '',
     createdAt: '',
     updatedAt: '',
     approved: false,

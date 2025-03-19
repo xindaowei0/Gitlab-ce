@@ -12,7 +12,7 @@
 
 # This image is used by:
 # - The `e2e:test-on-omnibus` child pipeline test stage jobs
-# See https://docs.gitlab.com/ee/development/testing_guide/end_to_end/#testing-code-in-merge-requests for more details.
+# See https://docs.gitlab.com/ee/development/testing_guide/end_to_end/index.html#testing-code-in-merge-requests for more details.
 build-qa-image:
   extends:
     - .base-image-build-buildx
@@ -27,6 +27,13 @@ build-qa-image as-if-foss:
     - build-qa-image
     - .as-if-foss
     - .qa:rules:test-on-omnibus-ce:follow-up
+
+follow-up:build-qa-image:
+  extends:
+    - build-qa-image
+    - .qa:rules:follow-up-e2e
+  needs:
+    - manual:e2e-test-pipeline-generate
 
 retag-gdk-image:
   extends:
@@ -48,14 +55,13 @@ build-gdk-image:
     - .base-image-build-buildx
     - .build-images:rules:build-gdk-image
   tags:
-    - $GITLAB_LARGE_RUNNER_OPTIONAL
+    - docker
   stage: build-images
   needs:
-    - job: gdk:compile-test-assets
     - job: retag-gdk-image
       optional: true
   script:
-    - run_with_custom_exit_code run_timed_command "scripts/build_gdk_image"
+    - run_timed_command "scripts/build_gdk_image"
 
 # NOTE: release-tools verifies the presence on this job for a commit that is
 # candidate to an auto-deploy package. This job name can't be changed without
@@ -82,3 +88,9 @@ build-assets-image as-if-foss:
     - .as-if-foss
     - .qa:rules:test-on-omnibus-ce:follow-up
   needs: ["compile-production-assets as-if-foss"]
+
+follow-up:build-assets-image:
+  extends:
+    - build-assets-image
+    - .qa:rules:follow-up-e2e
+  needs: ["follow-up:compile-production-assets"]

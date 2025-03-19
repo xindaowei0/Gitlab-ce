@@ -9,11 +9,8 @@
 
   // Show active state.
   .gl-button.selected {
-    @apply gl-text-default #{!important};
-    @apply gl-bg-blue-50 #{!important};
-    @apply gl-border-blue-500 #{!important};
-    @apply gl-shadow-none #{!important};
-    @apply gl-border-2 #{!important};
+    background-color: var(--blue-50) !important;
+    box-shadow: inset 0 0 0 2px var(--blue-500) !important;
   }
 }
 
@@ -27,7 +24,7 @@
   width: $award-emoji-width;
   font-size: 14px;
   background-color: $white;
-  @apply gl-border;
+  border: 1px solid $border-color;
   border-radius: $border-radius-base;
   box-shadow: 0 6px 12px $award-emoji-menu-shadow;
   pointer-events: none;
@@ -132,6 +129,20 @@
 }
 
 .gl-button.btn.award-control {
+  margin: 4px 8px 4px 0;
+
+  &.disabled {
+    cursor: default;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background-color: $white;
+      border-color: $border-color;
+      box-shadow: none;
+    }
+  }
+
   &.active,
   &:hover,
   &:active,
@@ -151,6 +162,7 @@
   &:active {
     background-color: $blue-50;
     border-color: $blue-200;
+    box-shadow: inset 0 0 2px $blue-200;
   }
 
   &.is-active {
@@ -165,6 +177,18 @@
     }
   }
 
+  &.user-authored {
+    cursor: default;
+    background-color: $gray-10;
+    border-color: $gray-100;
+    color: $gl-text-color-disabled;
+
+    gl-emoji {
+      opacity: 0.4;
+      filter: grayscale(100%);
+    }
+  }
+
   &.btn {
     &:focus {
       outline: 0;
@@ -172,6 +196,7 @@
   }
 
   &.is-loading {
+    .award-control-icon-normal,
     .emoji-icon {
       display: none;
     }
@@ -182,13 +207,25 @@
   }
 
   .icon,
-  gl-emoji {
+  gl-emoji,
+  .award-control-icon {
     vertical-align: middle;
     line-height: 0.5em;
   }
 
   .award-control-icon-loading {
     display: none;
+  }
+
+  .award-control-icon {
+    color: $gray-100;
+
+    svg {
+      height: $default-icon-size;
+      width: $default-icon-size;
+      border-radius: 50%;
+      fill: $gray-500;
+    }
   }
 
   .award-control-icon-positive,
@@ -305,6 +342,15 @@
     border-top-left-radius: $input-focus-ring-border-radius !important;
     border-top-right-radius: $input-focus-ring-border-radius !important;
   }
+}
+
+.award-list .gl-button:focus {
+  @include gl-focus(
+    $outline: true,
+    $outline-offset: -2px,
+    $important: true
+  );
+  box-shadow: none !important;
 }
 
 .design-note.note-form .emoji-picker .gl-new-dropdown-panel {

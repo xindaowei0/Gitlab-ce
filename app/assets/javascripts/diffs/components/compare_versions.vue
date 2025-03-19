@@ -1,16 +1,7 @@
 <script>
-import {
-  GlTooltipDirective,
-  GlIcon,
-  GlLink,
-  GlButtonGroup,
-  GlButton,
-  GlSprintf,
-  GlAnimatedSidebarIcon,
-} from '@gitlab/ui';
+import { GlTooltipDirective, GlIcon, GlLink, GlButtonGroup, GlButton, GlSprintf } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
-import { mapActions as mapPiniaActions, mapState as mapPiniaState } from 'pinia';
 import { __ } from '~/locale';
 import { setUrlParams } from '~/lib/utils/url_utility';
 import {
@@ -21,8 +12,11 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
+import { EVT_EXPAND_ALL_FILES } from '../constants';
+import eventHub from '../event_hub';
 import CompareDropdownLayout from './compare_dropdown_layout.vue';
+import DiffStats from './diff_stats.vue';
+import SettingsDropdown from './settings_dropdown.vue';
 
 export default {
   components: {
@@ -32,30 +26,39 @@ export default {
     GlButtonGroup,
     GlButton,
     GlSprintf,
-    GlAnimatedSidebarIcon,
+    SettingsDropdown,
+    DiffStats,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   props: {
-    toggleFileTreeVisible: {
-      type: Boolean,
+    diffFilesCountText: {
+      type: String,
       required: false,
-      default: false,
+      default: null,
     },
   },
   computed: {
     ...mapGetters('diffs', [
+      'whichCollapsedTypes',
       'diffCompareDropdownTargetVersions',
       'diffCompareDropdownSourceVersions',
     ]),
-    ...mapState('diffs', ['commit', 'startVersion', 'latestVersionPath']),
-    ...mapPiniaState(useFileBrowser, ['fileBrowserVisible']),
+    ...mapState('diffs', [
+      'diffFiles',
+      'commit',
+      'showTreeList',
+      'startVersion',
+      'latestVersionPath',
+      'addedLines',
+      'removedLines',
+    ]),
     toggleFileBrowserShortcutKey() {
       return shouldDisableShortcuts() ? null : keysFor(MR_TOGGLE_FILE_BROWSER)[0];
     },
     toggleFileBrowserTitle() {
-      return this.fileBrowserVisible ? __('Hide file browser') : __('Show file browser');
+      return this.showTreeList ? __('Hide file browser') : __('Show file browser');
     },
     toggleFileBrowserTooltip() {
       const description = this.toggleFileBrowserTitle;
@@ -63,6 +66,9 @@ export default {
       return shouldDisableShortcuts()
         ? description
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
+    },
+    hasChanges() {
+      return this.diffFiles.length > 0;
     },
     hasSourceVersions() {
       return this.diffCompareDropdownSourceVersions.length > 0;
@@ -116,7 +122,10 @@ export default {
     },
   },
   methods: {
-    ...mapPiniaActions(useFileBrowser, ['toggleFileBrowserVisibility']),
+    ...mapActions('diffs', ['setShowTreeList']),
+    expandAllFiles() {
+      eventHub.$emit(EVT_EXPAND_ALL_FILES);
+    },
     ...mapActions('diffs', ['moveToNeighboringCommit']),
   },
 };
@@ -126,18 +135,17 @@ export default {
   <div class="mr-version-controls">
     <div class="mr-version-menus-container gl-px-5 gl-pb-2 gl-pt-3">
       <gl-button
-        v-if="toggleFileTreeVisible"
+        v-if="hasChanges"
         v-gl-tooltip.html="toggleFileBrowserTooltip"
         variant="default"
+        icon="sidebar"
         class="js-toggle-tree-list btn-icon gl-mr-3"
         data-testid="file-tree-button"
         :aria-label="toggleFileBrowserTitle"
         :aria-keyshortcuts="toggleFileBrowserShortcutKey"
-        :selected="fileBrowserVisible"
-        @click="toggleFileBrowserVisibility"
-      >
-        <gl-animated-sidebar-icon :is-on="fileBrowserVisible" />
-      </gl-button>
+        :selected="showTreeList"
+        @click="setShowTreeList({ showTreeList: !showTreeList })"
+      />
       <div v-if="commit">
         {{ __('Viewing commit') }}
         <gl-link :href="commit.commit_url" class="monospace">{{ commit.short_id }}</gl-link>
@@ -182,7 +190,7 @@ export default {
       </div>
       <gl-sprintf
         v-else-if="!commit && hasSourceVersions"
-        class="gl-flex gl-min-w-0 gl-items-center"
+        class="compare-versions-container gl-flex gl-items-center"
         :message="s__('MergeRequest|Compare %{target} and %{source}')"
       >
         <template #target>
@@ -208,6 +216,22 @@ export default {
       >
         {{ __('Show latest version') }}
       </gl-button>
+      <div v-if="hasChanges" class="inline-parallel-buttons ml-auto gl-hidden md:gl-flex">
+        <diff-stats
+          :diff-files-count-text="diffFilesCountText"
+          :added-lines="addedLines"
+          :removed-lines="removedLines"
+        />
+        <gl-button
+          v-show="whichCollapsedTypes.any"
+          variant="default"
+          class="gl-mr-3"
+          @click="expandAllFiles"
+        >
+          {{ __('Expand all files') }}
+        </gl-button>
+        <settings-dropdown />
+      </div>
     </div>
   </div>
 </template>

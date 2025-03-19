@@ -14,20 +14,27 @@ class SearchService
     @params = Gitlab::Search::Params.new(params, detect_abuse: true)
   end
 
+  # rubocop: disable CodeReuse/ActiveRecord
   def project
-    return unless params[:project_id].present? && valid_request?
-
-    the_project = Project.find_by_id(params[:project_id])
-    can?(current_user, :read_project, the_project) ? the_project : nil
+    strong_memoize(:project) do
+      if params[:project_id].present? && valid_request?
+        the_project = Project.find_by(id: params[:project_id])
+        can?(current_user, :read_project, the_project) ? the_project : nil
+      end
+    end
   end
-  strong_memoize_attr :project
+  # rubocop: enable CodeReuse/ActiveRecord
+
+  # rubocop: disable CodeReuse/ActiveRecord
   def group
-    return unless params[:group_id].present? && valid_request?
-
-    the_group = Group.find_by_id(params[:group_id])
-    can?(current_user, :read_group, the_group) ? the_group : nil
+    strong_memoize(:group) do
+      if params[:group_id].present? && valid_request?
+        the_group = Group.find_by(id: params[:group_id])
+        can?(current_user, :read_group, the_group) ? the_group : nil
+      end
+    end
   end
-  strong_memoize_attr :group
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def projects
     # overridden in EE
@@ -46,9 +53,10 @@ class SearchService
   end
 
   def show_snippets?
-    params[:snippets] == 'true'
+    strong_memoize(:show_snippets) do
+      params[:snippets] == 'true'
+    end
   end
-  strong_memoize_attr :show_snippets?
 
   delegate :scope, to: :search_service
   delegate :valid_terms_count?, :valid_query_length?, to: :params
@@ -73,20 +81,22 @@ class SearchService
   end
 
   def abuse_detected?
-    params.abusive? || pipe_abuse_detector.abusive?
+    strong_memoize(:abuse_detected) do
+      params.abusive?
+    end
   end
-  strong_memoize_attr :abuse_detected?
 
   def abuse_messages
-    return [] unless abuse_detected?
+    return [] unless params.abusive?
 
     params.abuse_detection.errors.full_messages
   end
 
   def valid_request?
-    params.valid?
+    strong_memoize(:valid_request) do
+      params.valid?
+    end
   end
-  strong_memoize_attr :valid_request?
 
   def level
     @level ||=
@@ -100,27 +110,29 @@ class SearchService
   end
 
   def global_search_enabled_for_scope?
-    return false if show_snippets? && !::Gitlab::CurrentSettings.global_search_snippet_titles_enabled?
+    return false if show_snippets? && Feature.disabled?(:global_search_snippet_titles_tab, current_user, type: :ops)
 
     case params[:scope]
+    when 'blobs'
+      Feature.enabled?(:global_search_code_tab, current_user, type: :ops)
+    when 'commits'
+      Feature.enabled?(:global_search_commits_tab, current_user, type: :ops)
     when 'issues'
-      ::Gitlab::CurrentSettings.global_search_issues_enabled?
+      Feature.enabled?(:global_search_issues_tab, current_user, type: :ops)
     when 'merge_requests'
-      ::Gitlab::CurrentSettings.global_search_merge_requests_enabled?
+      Feature.enabled?(:global_search_merge_requests_tab, current_user, type: :ops)
     when 'snippet_titles'
-      ::Gitlab::CurrentSettings.global_search_snippet_titles_enabled?
+      Feature.enabled?(:global_search_snippet_titles_tab, current_user, type: :ops)
+    when 'wiki_blobs'
+      Feature.enabled?(:global_search_wiki_tab, current_user, type: :ops)
     when 'users'
-      ::Gitlab::CurrentSettings.global_search_users_enabled?
+      Feature.enabled?(:global_search_users_tab, current_user, type: :ops)
     else
       true
     end
   end
 
   private
-
-  def pipe_abuse_detector
-    Search::PipeAbuseDetector.new(search_type, params)
-  end
 
   def page
     [1, params[:page].to_i].max
@@ -166,17 +178,7 @@ class SearchService
   end
 
   def log_redacted_search_results(filtered_results)
-    request_info = {
-      class: self.class.name,
-      message: 'redacted_search_results',
-      filtered: filtered_results,
-      current_user_id: current_user&.id,
-      query: params[:search],
-      "meta.search.type": search_type,
-      "meta.search.level": level
-    }
-
-    logger.error(request_info)
+    logger.error(message: "redacted_search_results", filtered: filtered_results, current_user_id: current_user&.id, query: params[:search])
   end
 
   def logger

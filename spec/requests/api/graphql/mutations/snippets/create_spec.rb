@@ -37,10 +37,6 @@ RSpec.describe 'Creating a Snippet', feature_category: :source_code_management d
     graphql_mutation_response(:create_snippet)
   end
 
-  before do
-    create(:organization, :default)
-  end
-
   subject { post_graphql_mutation(mutation, current_user: current_user) }
 
   context 'when the user does not have permission' do
@@ -119,7 +115,7 @@ RSpec.describe 'Creating a Snippet', feature_category: :source_code_management d
         it 'adds an organization_id' do
           expect do
             subject
-          end.to change { Snippet.where(organization_id: current_organization.id).count }.by(1)
+          end.to change { Snippet.where(organization_id: Current.organization_id).count }.by(1)
         end
       end
     end
@@ -137,7 +133,7 @@ RSpec.describe 'Creating a Snippet', feature_category: :source_code_management d
         it 'does not add an organization_id' do
           expect do
             subject
-          end.not_to change { Snippet.where(organization_id: current_organization.id).count }
+          end.not_to change { Snippet.where(organization_id: Current.organization_id).count }
         end
       end
 
@@ -177,7 +173,7 @@ RSpec.describe 'Creating a Snippet', feature_category: :source_code_management d
     context 'when there are uploaded files' do
       shared_examples 'expected files argument' do |file_value, expected_value|
         let(:uploaded_files) { file_value }
-        let(:snippet) { build(:personal_snippet) }
+        let(:snippet) { build(:snippet) }
         let(:creation_response) do
           ::ServiceResponse.error(message: 'urk', payload: { snippet: snippet })
         end

@@ -9,13 +9,12 @@ import { BACK_URL_PARAM, CREATED_ASC } from '~/releases/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import { __, sprintf } from '~/locale';
+import { __ } from '~/locale';
 import EvidenceBlock from './evidence_block.vue';
 import ReleaseBlockAssets from './release_block_assets.vue';
 import ReleaseBlockFooter from './release_block_footer.vue';
 import ReleaseBlockTitle from './release_block_title.vue';
 import ReleaseBlockMilestoneInfo from './release_block_milestone_info.vue';
-import ReleaseBlockDeployments from './release_block_deployments.vue';
 
 export default {
   name: 'ReleaseBlock',
@@ -27,7 +26,6 @@ export default {
     ReleaseBlockFooter,
     ReleaseBlockTitle,
     ReleaseBlockMilestoneInfo,
-    ReleaseBlockDeployments,
   },
   directives: {
     SafeHtml,
@@ -43,11 +41,6 @@ export default {
       type: String,
       required: false,
       default: CREATED_ASC,
-    },
-    deployments: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
   },
   data() {
@@ -91,12 +84,6 @@ export default {
 
       return undefined;
     },
-    shouldApplyDeploymentsBlockCss() {
-      return Boolean(this.shouldRenderAssets || this.hasEvidence || this.release.descriptionHtml);
-    },
-    shouldApplyAssetsBlockCss() {
-      return Boolean(this.hasEvidence || this.release.descriptionHtml);
-    },
   },
 
   mounted() {
@@ -120,9 +107,7 @@ export default {
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },
   i18n: {
     editButton: __('Edit release'),
-    editButtonAriaLabel: (title) => sprintf(__('Edit release (%{title})'), { title }),
   },
-  commonCssClasses: 'gl-border-b-1 gl-pb-5 gl-border-b-solid',
 };
 </script>
 <template>
@@ -131,7 +116,7 @@ export default {
     v-bind="$attrs"
     class="gl-mt-5"
     :is-highlighted="isHighlighted"
-    :class="{ '!gl-bg-feedback-info': isHighlighted }"
+    :class="{ 'bg-line-target-blue': isHighlighted }"
     data-testid="release-block"
   >
     <template #title>
@@ -145,17 +130,16 @@ export default {
         size="small"
         variant="default"
         class="js-edit-button"
-        :aria-label="$options.i18n.editButtonAriaLabel(release.name)"
         :href="editLink"
       >
         {{ $options.i18n.editButton }}
       </gl-button>
     </template>
 
-    <div class="gl-mx-5 gl-my-4 gl-flex gl-flex-col gl-gap-5">
+    <div class="gl-flex gl-flex-col gl-gap-5">
       <div
         v-if="shouldRenderMilestoneInfo"
-        class="gl-border-b-1 gl-border-default gl-border-b-solid"
+        class="gl-border-b-1 gl-border-gray-100 gl-border-b-solid"
       >
         <!-- TODO: Switch open* links to opened* once fields have been updated in GraphQL -->
         <release-block-milestone-info
@@ -168,31 +152,19 @@ export default {
         />
       </div>
 
-      <release-block-deployments
-        v-if="deployments.length"
-        :class="{
-          [`${$options.commonCssClasses} gl-border-gray-100`]: shouldApplyDeploymentsBlockCss,
-        }"
-        :deployments="deployments"
-      />
-
       <release-block-assets
         v-if="shouldRenderAssets"
         :assets="assets"
-        :expanded="!deployments.length"
         :class="{
-          [`${$options.commonCssClasses} gl-border-default`]: shouldApplyAssetsBlockCss,
+          'gl-border-b-1 gl-border-gray-100 gl-pb-5 gl-border-b-solid':
+            hasEvidence || release.descriptionHtml,
         }"
       />
       <evidence-block v-if="hasEvidence" :release="release" />
 
       <div v-if="release.descriptionHtml" ref="gfm-content">
         <h3 class="gl-heading-5 !gl-mb-2">{{ __('Release notes') }}</h3>
-        <div
-          v-safe-html:[$options.safeHtmlConfig]="release.descriptionHtml"
-          class="md"
-          data-testid="release-description"
-        ></div>
+        <div v-safe-html:[$options.safeHtmlConfig]="release.descriptionHtml" class="md"></div>
       </div>
     </div>
 

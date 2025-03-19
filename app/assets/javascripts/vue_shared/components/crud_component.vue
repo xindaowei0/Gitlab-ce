@@ -1,12 +1,11 @@
 <script>
-import { GlButton, GlIcon, GlBadge, GlLoadingIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton, GlIcon, GlLoadingIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
   components: {
     GlButton,
     GlIcon,
-    GlBadge,
     GlLoadingIcon,
     GlLink,
   },
@@ -49,16 +48,6 @@ export default {
       required: false,
       default: false,
     },
-    collapsed: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    containerTag: {
-      type: String,
-      required: false,
-      default: 'section',
-    },
     isLoading: {
       type: Boolean,
       required: false,
@@ -74,33 +63,15 @@ export default {
       required: false,
       default: null,
     },
-    titleClass: {
-      type: [String, Object],
-      required: false,
-      default: null,
-    },
     bodyClass: {
       type: [String, Object],
       required: false,
       default: null,
     },
-    footerClass: {
-      type: [String, Object],
-      required: false,
-      default: null,
-    },
-    persistCollapsedState: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isCollapsed:
-        this.collapsed ||
-        (this.persistCollapsedState &&
-          localStorage.getItem(this.getLocalStorageKeyName()) === 'true'),
+      collapsed: false,
       isFormVisible: false,
     };
   },
@@ -108,16 +79,16 @@ export default {
     isContentVisible() {
       const hasContent =
         this.$scopedSlots.default || this.$scopedSlots.empty || this.$scopedSlots.pagination;
-      return !(hasContent && this.isCollapsible && this.isCollapsed);
+      return !(hasContent && this.isCollapsible && this.collapsed);
     },
     toggleIcon() {
-      return this.isCollapsed ? 'chevron-lg-down' : 'chevron-lg-up';
+      return this.collapsed ? 'chevron-lg-down' : 'chevron-lg-up';
     },
     toggleLabel() {
-      return this.isCollapsed ? __('Expand') : __('Collapse');
+      return this.collapsed ? __('Expand') : __('Collapse');
     },
     ariaExpandedAttr() {
-      return this.isCollapsed ? 'false' : 'true';
+      return this.collapsed ? 'false' : 'true';
     },
     displayedCount() {
       if (this.isLoading) {
@@ -127,38 +98,19 @@ export default {
       return this.icon && !this.count ? '0' : this.count;
     },
     isFormUsedAndVisible() {
-      return this.$scopedSlots.form && this.isFormVisible && !this.isCollapsed;
-    },
-  },
-  watch: {
-    collapsed: {
-      handler(newVal) {
-        this.isCollapsed = newVal > 0;
-      },
+      return this.$scopedSlots.form && this.isFormVisible && !this.collapsed;
     },
   },
   methods: {
     toggleCollapse() {
-      this.isCollapsed = !this.isCollapsed;
-
-      if (this.isCollapsed) {
-        this.$emit('collapsed');
-      } else {
-        this.$emit('expanded');
-      }
-
-      if (this.persistCollapsedState) {
-        localStorage.setItem(this.getLocalStorageKeyName(), this.isCollapsed);
-      }
+      this.collapsed = !this.collapsed;
     },
     showForm() {
       this.isFormVisible = true;
-      this.isCollapsed = false;
-      this.$emit('showForm');
+      this.collapsed = false;
     },
     hideForm() {
       this.isFormVisible = false;
-      this.$emit('hideForm');
     },
     toggleForm() {
       if (this.isFormVisible) {
@@ -167,35 +119,30 @@ export default {
         this.showForm();
       }
     },
-    getLocalStorageKeyName() {
-      return `crud-collapse-${this.anchorId}`;
-    },
   },
 };
 </script>
 
 <template>
-  <component
-    :is="containerTag"
+  <section
     :id="anchorId"
     ref="crudComponent"
-    class="crud gl-border gl-rounded-base gl-border-section gl-bg-subtle"
+    class="crud gl-border gl-rounded-base gl-border-default gl-bg-subtle"
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      class="crud-header gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
       :class="[
         headerClass,
         {
-          'gl-rounded-base gl-border-b-transparent': !isContentVisible,
-          'gl-relative gl-pr-10': isCollapsible,
+          'gl-rounded-base gl-border-b-0': !isContentVisible,
+          'gl-relative gl-pr-9': isCollapsible,
         },
       ]"
     >
-      <div class="gl-flex gl-grow gl-flex-col gl-self-center">
+      <div class="gl-flex gl-flex-col gl-self-center">
         <h2
-          class="gl-m-0 gl-inline-flex gl-items-center gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
-          :class="titleClass"
+          class="gl-m-0 gl-inline-flex gl-items-start gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
           data-testid="crud-title"
         >
           <gl-link
@@ -209,28 +156,27 @@ export default {
 
           <span
             v-if="displayedCount || $scopedSlots.count"
-            class="crud-count gl-inline-flex gl-items-center gl-gap-2 gl-self-start gl-text-sm gl-text-subtle"
+            class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
             data-testid="crud-count"
           >
             <template v-if="displayedCount">
-              <gl-icon v-if="icon" :name="icon" variant="subtle" data-testid="crud-icon" />
-              <template v-if="icon">{{ displayedCount }}</template>
-              <gl-badge v-else class="gl-self-baseline">{{ displayedCount }}</gl-badge>
+              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
+              {{ displayedCount }}
             </template>
             <slot v-if="$scopedSlots.count" name="count"></slot>
           </span>
         </h2>
         <p
           v-if="description || $scopedSlots.description"
-          class="!gl-mb-0 !gl-mt-2 !gl-text-sm !gl-leading-normal !gl-text-subtle"
+          class="gl-mb-0 gl-mt-2 gl-text-sm gl-leading-normal gl-text-subtle"
           data-testid="crud-description"
         >
           <slot v-if="$scopedSlots.description" name="description"></slot>
           <template v-else>{{ description }}</template>
         </p>
       </div>
-      <div class="gl-flex gl-items-center gl-gap-3" data-testid="crud-actions">
-        <slot name="actions" :show-form="showForm"></slot>
+      <div class="gl-flex gl-items-baseline gl-gap-3" data-testid="crud-actions">
+        <slot name="actions"></slot>
         <gl-button
           v-if="toggleText && !isFormUsedAndVisible"
           size="small"
@@ -239,10 +185,7 @@ export default {
           @click="showForm"
           >{{ toggleText }}</gl-button
         >
-        <div
-          v-if="isCollapsible"
-          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
-        >
+        <div v-if="isCollapsible" class="gl-absolute gl-right-5 gl-top-4 gl-h-6">
           <gl-button
             v-gl-tooltip
             :title="toggleLabel"
@@ -262,10 +205,10 @@ export default {
 
     <div
       v-if="isFormUsedAndVisible"
-      class="gl-border-b gl-border-section gl-bg-subtle gl-p-5 gl-pt-4"
+      class="gl-border-b gl-border-default gl-bg-default gl-p-5 gl-pt-4"
       data-testid="crud-form"
     >
-      <slot name="form" :hide-form="hideForm"></slot>
+      <slot name="form"></slot>
     </div>
 
     <div
@@ -278,11 +221,11 @@ export default {
       <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
         <slot name="empty"></slot>
       </span>
-      <slot v-else :show-form="showForm"></slot>
+      <slot v-else></slot>
 
       <div
         v-if="$scopedSlots.pagination"
-        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-border-t-section gl-p-5"
+        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-p-5"
         data-testid="crud-pagination"
       >
         <slot name="pagination"></slot>
@@ -290,12 +233,11 @@ export default {
     </div>
 
     <footer
-      v-if="isContentVisible && $scopedSlots.footer"
-      class="gl-border-t gl-rounded-b-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
-      :class="footerClass"
+      v-if="$scopedSlots.footer"
+      class="gl-border-t gl-rounded-b-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
       data-testid="crud-footer"
     >
       <slot name="footer"></slot>
     </footer>
-  </component>
+  </section>
 </template>

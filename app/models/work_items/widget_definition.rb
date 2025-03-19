@@ -2,12 +2,16 @@
 
 module WorkItems
   class WidgetDefinition < ApplicationRecord
+    include IgnorableColumns
+
     self.table_name = 'work_item_widget_definitions'
+
+    ignore_column :namespace_id, remove_with: '17.5', remove_after: '2024-09-19'
 
     belongs_to :work_item_type, class_name: 'WorkItems::Type', inverse_of: :widget_definitions
 
     validates :name, presence: true
-    validates :name, custom_uniqueness: { unique_sql: 'TRIM(BOTH FROM lower(?))', scope: :work_item_type_id }
+    validates :name, uniqueness: { case_sensitive: false, scope: :work_item_type_id }
     validates :name, length: { maximum: 255 }
 
     validates :widget_options, if: :weight?,
@@ -16,7 +20,7 @@ module WorkItems
 
     scope :enabled, -> { where(disabled: false) }
 
-    enum :widget_type, {
+    enum widget_type: {
       assignees: 0,
       description: 1,
       hierarchy: 2,
@@ -28,7 +32,7 @@ module WorkItems
       weight: 8, # EE-only
       iteration: 9, # EE-only
       progress: 10, # EE-only
-      verification_status: 11, # EE-only
+      status: 11, # EE-only
       requirement_legacy: 12, # EE-only
       test_reports: 13, # EE-only
       notifications: 14,
@@ -36,20 +40,15 @@ module WorkItems
       award_emoji: 16,
       linked_items: 17,
       color: 18, # EE-only
+      rolledup_dates: 19, # EE-only
       participants: 20,
       time_tracking: 21,
       designs: 22,
       development: 23,
-      crm_contacts: 24,
-      email_participants: 25,
-      status: 26, # EE-only
-      linked_resources: 27,
-      custom_fields: 28, # EE-only
-      error_tracking: 29,
-      vulnerabilities: 30 # EE-only
+      crm_contacts: 24
     }
 
-    attribute :widget_options, ::Gitlab::Database::Type::IndifferentJsonb.new
+    attribute :widget_options, :ind_jsonb
 
     def self.available_widgets
       enabled.filter_map(&:widget_class).uniq
@@ -69,10 +68,6 @@ module WorkItems
       WorkItems::Widgets.const_get(widget_type.camelize, false)
     rescue NameError
       nil
-    end
-
-    def build_widget(work_item)
-      widget_class.new(work_item, widget_definition: self)
     end
   end
 end

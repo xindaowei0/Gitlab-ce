@@ -30,11 +30,11 @@ export default {
     </div>
 
     <div>
-      <span class="gl-mr-3 gl-font-bold !gl-text-default">
+      <span class="gl-mr-3 gl-font-bold !gl-text-gray-900">
         {{ group.full_name }}
       </span>
       <div v-if="group.description">
-        <p class="!gl-mt-2 gl-mb-0 gl-text-subtle" v-text="group.description"></p>
+        <p class="!gl-mt-2 gl-mb-0 gl-text-gray-600" v-text="group.description"></p>
       </div>
     </div>
   </div>

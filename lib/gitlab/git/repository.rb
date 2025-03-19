@@ -47,8 +47,7 @@ module Gitlab
 
       attr_reader :storage, :gl_repository, :gl_project_path, :container
 
-      delegate :list_oversized_blobs, :list_all_blobs, :list_blobs, to: :gitaly_blob_client
-      delegate :repository_info, to: :gitaly_repository_client
+      delegate :list_all_blobs, :list_blobs, to: :gitaly_blob_client
 
       # This remote name has to be stable for all types of repositories that
       # can join an object pool. If it's structure ever changes, a migration
@@ -261,8 +260,7 @@ module Gitlab
           'ArchivePrefix' => prefix,
           'ArchivePath' => archive_file_path(storage_path, commit.id, prefix, format),
           'CommitId' => commit.id,
-          'GitalyRepository' => gitaly_repository.to_h,
-          'StoragePath' => storage_path
+          'GitalyRepository' => gitaly_repository.to_h
         }
       end
 
@@ -538,13 +536,13 @@ module Gitlab
         empty_diff_stats
       end
 
-      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil, find_renames: false)
+      def find_changed_paths(treeish_objects, merge_commit_diff_mode: nil)
         processed_objects = treeish_objects.compact
 
         return [] if processed_objects.empty?
 
         wrapped_gitaly_errors do
-          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode, find_renames: find_renames)
+          gitaly_commit_client.find_changed_paths(processed_objects, merge_commit_diff_mode: merge_commit_diff_mode)
         end
       rescue CommandError, TypeError, NoRepository
         []
@@ -640,9 +638,9 @@ module Gitlab
         # TODO: implement this method
       end
 
-      def add_branch(branch_name, user:, target:, skip_ci: false)
+      def add_branch(branch_name, user:, target:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_create_branch(branch_name, user, target, skip_ci: skip_ci)
+          gitaly_operation_client.user_create_branch(branch_name, user, target)
         end
       end
 
@@ -878,9 +876,9 @@ module Gitlab
       end
 
       # peel_tags slows down the request by a factor of 3-4
-      def list_refs(...)
+      def list_refs(patterns = [Gitlab::Git::BRANCH_REF_PREFIX], pointing_at_oids: [], peel_tags: false)
         wrapped_gitaly_errors do
-          gitaly_ref_client.list_refs(...)
+          gitaly_ref_client.list_refs(patterns, pointing_at_oids: pointing_at_oids, peel_tags: peel_tags)
         end
       end
 
@@ -902,11 +900,12 @@ module Gitlab
       # forced - should we use --force flag?
       # no_tags - should we use --no-tags flag?
       # prune - should we use --prune flag?
+      # check_tags_changed - should we ask gitaly to calculate whether any tags changed?
       # resolved_address - resolved IP address for provided URL
-      def fetch_remote(
+      def fetch_remote( # rubocop:disable Metrics/ParameterLists
         url,
         refmap: nil, ssh_auth: nil, forced: false, no_tags: false, prune: true,
-        http_authorization_header: "", resolved_address: "")
+        check_tags_changed: false, http_authorization_header: "", resolved_address: "")
         wrapped_gitaly_errors do
           gitaly_repository_client.fetch_remote(
             url,
@@ -915,6 +914,7 @@ module Gitlab
             forced: forced,
             no_tags: no_tags,
             prune: prune,
+            check_tags_changed: check_tags_changed,
             timeout: GITLAB_PROJECTS_TIMEOUT,
             http_authorization_header: http_authorization_header,
             resolved_address: resolved_address
@@ -1268,7 +1268,7 @@ module Gitlab
       end
 
       def repository_info_size_megabytes
-        bytes = repository_info.size
+        bytes = gitaly_repository_client.repository_info.size
 
         Gitlab::Utils.bytes_to_megabytes(bytes).round(2)
       end

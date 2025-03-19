@@ -10,7 +10,6 @@ import UncollapsedAssigneeList from '~/sidebar/components/assignees/uncollapsed_
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import { s__, sprintf, __ } from '~/locale';
 import Tracking from '~/tracking';
-import { ISSUE_MR_CHANGE_ASSIGNEE } from '~/behaviors/shortcuts/keybindings';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
@@ -80,7 +79,6 @@ export default {
       currentUser: null,
       updateInProgress: false,
       localUsers: [],
-      shortcut: ISSUE_MR_CHANGE_ASSIGNEE,
     };
   },
   apollo: {
@@ -115,14 +113,6 @@ export default {
     },
     currentUser: {
       query: currentUserQuery,
-      result({ data }) {
-        if (!data) {
-          return;
-        }
-
-        const currentUsers = data.currentUser ? [data.currentUser] : [];
-        this.localUsers = unionBy(this.localUsers, currentUsers, 'id');
-      },
     },
   },
   computed: {
@@ -339,7 +329,6 @@ export default {
     :header-text="headerText"
     :update-in-progress="updateInProgress"
     :reset-button-label="__('Clear')"
-    :shortcut="shortcut"
     clear-search-on-item-select
     data-testid="work-item-assignees"
     @dropdownShown="onDropdownShown"
@@ -363,18 +352,15 @@ export default {
       </gl-button>
     </template>
     <template #none>
-      <div class="gl-flex gl-items-center gl-gap-2 gl-text-subtle">
+      <div class="gl-flex gl-items-center gl-gap-2 gl-text-gray-500">
         <span>{{ __('None') }}</span>
         <template v-if="currentUser && canUpdate">
           <span>-</span>
-          <gl-button
-            class="!gl-text-inherit hover:!gl-text-link"
-            variant="link"
-            data-testid="assign-self"
-            @click.stop="assignToCurrentUser"
+          <gl-button variant="link" data-testid="assign-self" @click.stop="assignToCurrentUser"
+            ><span class="gl-text-gray-500 hover:gl-text-blue-800">{{
+              __('assign yourself')
+            }}</span></gl-button
           >
-            {{ __('assign yourself') }}
-          </gl-button>
         </template>
       </div>
     </template>

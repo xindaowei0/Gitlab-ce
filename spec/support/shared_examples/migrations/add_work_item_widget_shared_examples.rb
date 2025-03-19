@@ -16,6 +16,17 @@ RSpec.shared_examples(
       expect(work_item_definitions.all.pluck(:name)).to include(widget_name)
     end
 
+    it 'logs a warning if the type is missing' do
+      type_name = work_item_types.first
+
+      allow(described_class::WorkItemType).to receive(find_method_name).and_call_original
+      allow(described_class::WorkItemType).to receive(find_method_name)
+        .with(type_name, nil).and_return(nil)
+
+      expect(Gitlab::AppLogger).to receive(:warn).with("type #{type_name} is missing, not adding widget")
+      migrate!
+    end
+
     context 'when the widget already exists' do
       let(:work_item_types_table) { table(:work_item_types) }
 
@@ -48,140 +59,64 @@ RSpec.shared_examples(
   end
 end
 
-# Setup context for shared examples
-# - migration that adds widgets to a work item type
-# - migration that removes widgets from work item types
-RSpec.shared_context 'with work item widget migration setup' do
+# Shared examples for testing migration that adds a single widget to a work item type
+#
+# It expects the following variables
+# - `target_type_enum_value`: Int, enum value for the target work item type, typically defined in the migration
+#                             as a constant
+# - `target_type`: Symbol, the target type's name
+# - `additional_types`: Hash (optional), name of work item types and their corresponding enum value that are defined
+#                       at the time the migration was created but are missing from `base_types`.
+# - `widgets_for_type`: Hash, name of the widgets included in the target type with their corresponding enum value
+RSpec.shared_examples 'migration that adds a widget to a work item type' do
   let(:work_item_types) { table(:work_item_types) }
   let(:work_item_widget_definitions) { table(:work_item_widget_definitions) }
-  let(:target_type_enum_values) do
-    if defined?(described_class::WORK_ITEM_TYPE_ENUM_VALUES)
-      Array(described_class::WORK_ITEM_TYPE_ENUM_VALUES)
-    else
-      Array(described_class::WORK_ITEM_TYPE_ENUM_VALUE)
-    end
+  let(:additional_base_types) { try(:additional_types) || {} }
+  let(:base_types) do
+    {
+      issue: 0,
+      incident: 1,
+      test_case: 2,
+      requirement: 3,
+      task: 4,
+      objective: 5,
+      key_result: 6,
+      epic: 7
+    }.merge!(additional_base_types)
   end
-
-  let(:widgets) do
-    if defined?(described_class::WIDGETS)
-      described_class::WIDGETS
-    else
-      [
-        {
-          name: described_class::WIDGET_NAME,
-          widget_type: described_class::WIDGET_ENUM_VALUE
-        }
-      ]
-    end
-  end
-end
-
-# Shared examples for testing migration that adds widgets to work item types
-#
-# It expects that the following constants are available in the migration
-# - `WORK_ITEM_TYPE_ENUM_VALUES`: Array, enum values for the work item types
-# - `WIDGETS`: Array of Hash, widget definitions (name:, widget_type:)
-# - (Old) `WORK_ITEM_TYPE_ENUM_VALUE`: Int, enum value for the work item type
-# - (Old) `WIDGET_ENUM_VALUE`: Int, enum value for the widget type
-# - (Old) `WIDGET_NAME`: String, name of the widget
-#
-# You can override `target_type_enum_values` to explicitly define the work item type enum value
-RSpec.shared_examples 'migration that adds widgets to a work item type' do
-  include_context 'with work item widget migration setup'
 
   describe '#up', :migration_with_transaction do
-    it_behaves_like 'adds widgets to work item types'
-  end
+    it "adds widget to work item type", :aggregate_failures do
+      expect do
+        migrate!
+      end.to change { work_item_widget_definitions.count }.by(1)
 
-  describe '#down', :migration_with_transaction do
-    it_behaves_like 'removes widgets from work item types'
-  end
-end
+      work_item_type = work_item_types.find_by(base_type: target_type_enum_value)
+      created_widget = work_item_widget_definitions.last
 
-# Shared examples for testing migration that removes widgets from a work item types
-#
-# It expects that the following constants are available in the migration
-# - `WORK_ITEM_TYPE_ENUM_VALUES`: Array, enum values for the work item types
-# - `WIDGETS`: Array of Hash, widget definitions (name:, widget_type:)
-# - (Old) `WORK_ITEM_TYPE_ENUM_VALUE`: Int, enum value for the work item type
-# - (Old) `WIDGET_ENUM_VALUE`: Int, enum value for the widget type
-# - (Old) `WIDGET_NAME`: String, name of the widget
-#
-# You can override `target_type_enum_values` to explicitly define the work item type enum value
-RSpec.shared_examples 'migration that removes widgets from work item types' do
-  include_context 'with work item widget migration setup'
-
-  describe '#up', :migration_with_transaction do
-    it_behaves_like 'removes widgets from work item types' do
-      let(:asserted_migration_method_sym) { :migrate! }
-    end
-  end
-
-  describe '#down', :migration_with_transaction do
-    it_behaves_like 'adds widgets to work item types' do
-      let(:asserted_migration_method_sym) { :schema_migrate_down! }
-    end
-  end
-end
-
-RSpec.shared_examples 'adds widgets to work item types' do
-  let(:asserted_migration_method_sym) { :migrate! }
-
-  before do
-    # Ensure we run up migration, so we can roll back
-    migrate! if asserted_migration_method_sym == :schema_migrate_down!
-  end
-
-  it "adds widgets to work item types", :aggregate_failures do
-    expect do
-      send(asserted_migration_method_sym)
-    end.to change { work_item_widget_definitions.count }.by(widgets.size * target_type_enum_values.size)
-    work_item_types_with_widgets = target_type_enum_values.map do |enum_value|
-      work_item_types.find_by(base_type: enum_value)
+      expect(created_widget).to have_attributes(
+        widget_type: described_class::WIDGET_ENUM_VALUE,
+        name: described_class::WIDGET_NAME,
+        work_item_type_id: work_item_type.id
+      )
     end
 
-    created_widgets = work_item_widget_definitions.where(
-      work_item_type_id: work_item_types_with_widgets.map(&:id)
-    )
-    work_item_types_with_widgets.each do |work_item_type|
-      widgets.each do |widget|
-        expected_attributes = {
-          work_item_type_id: work_item_type.id,
-          widget_type: widget[:widget_type],
-          name: widget[:name],
-          # Hashes from json from DB have string keys
-          widget_options: widget[:widget_options] ? widget[:widget_options].stringify_keys : nil
-        }
+    context 'when type does not exist' do
+      it 'skips creating the new widget definition' do
+        work_item_types.where(base_type: base_types[target_type]).delete_all
 
-        expect(created_widgets).to include(
-          have_attributes(expected_attributes)
-        )
+        expect do
+          migrate!
+        end.to not_change(work_item_widget_definitions, :count)
       end
     end
   end
 
-  context 'when types do not exist' do
-    it 'skips creating the new widget definitions' do
-      work_item_types.where(base_type: target_type_enum_values).delete_all
+  describe '#down', :migration_with_transaction do
+    it "removes widget from work item type" do
+      migrate!
 
-      expect do
-        migrate!
-      end.to not_change(work_item_widget_definitions, :count)
+      expect { schema_migrate_down! }.to change { work_item_widget_definitions.count }.by(-1)
     end
-  end
-end
-
-RSpec.shared_examples 'removes widgets from work item types' do
-  let(:asserted_migration_method_sym) { :schema_migrate_down! }
-
-  before do
-    # Ensure we run up migration, so we can roll back
-    migrate! if asserted_migration_method_sym == :schema_migrate_down!
-  end
-
-  it "removes widgets from work item type" do
-    expect { send(asserted_migration_method_sym) }.to change { work_item_widget_definitions.count }.by(
-      -(widgets.size * target_type_enum_values.size)
-    )
   end
 end

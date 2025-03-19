@@ -60,18 +60,16 @@ export default {
 <template>
   <li
     :class="{ '!gl-rounded-b-base gl-text-subtle': collapsed }"
-    class="toggle-replies-widget gl-border-r gl-border-l !gl-flex gl-flex-wrap gl-items-center gl-border-l-section gl-border-r-section gl-bg-subtle gl-px-5 gl-py-2 gl-leading-24"
+    class="toggle-replies-widget gl-border-r gl-border-l !gl-flex gl-flex-wrap gl-items-center gl-bg-subtle gl-px-5 gl-py-3"
     :aria-expanded="ariaState"
   >
     <gl-button
       ref="toggle"
-      class="gl-my-2 -gl-ml-3 gl-mr-2 !gl-p-0"
-      :class="{ '!gl-text-link': !collapsed }"
+      class="gl-my-2 gl-mr-3 !gl-p-0"
+      :class="{ '!gl-text-blue-600': !collapsed }"
       category="tertiary"
       :icon="buttonIcon"
       :aria-label="buttonLabel"
-      data-testid="replies-toggle"
-      size="small"
       @click="toggle"
     />
     <template v-if="collapsed">
@@ -94,19 +92,14 @@ export default {
           </gl-avatar-link>
         </template>
       </gl-avatars-inline>
-      <gl-button
-        class="gl-mr-2 gl-self-center"
-        variant="link"
-        data-testid="expand-replies-button"
-        @click="toggle"
-      >
+      <gl-button class="gl-mr-2" variant="link" data-testid="expand-replies-button" @click="toggle">
         {{ n__('%d reply', '%d replies', replies.length) }}
       </gl-button>
       <gl-sprintf :message="$options.i18n.lastReplyBy">
         <template #name>
           <gl-link
             :href="lastReply.author.path || lastReply.author.webUrl"
-            class="gl-mx-2 !gl-text-default !gl-no-underline"
+            class="gl-mx-2 !gl-text-primary !gl-no-underline"
           >
             {{ lastReply.author.name }}
           </gl-link>

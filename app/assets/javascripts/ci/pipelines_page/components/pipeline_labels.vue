@@ -14,6 +14,9 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
+    targetProjectFullPath: {
+      default: '',
+    },
     pipelineSchedulesPath: {
       default: '',
     },
@@ -31,8 +34,17 @@ export default {
     isTriggered() {
       return this.pipeline.source === TRIGGER_ORIGIN;
     },
-    isForked() {
-      return this.pipeline?.project?.forked;
+    isPipelineFromSource() {
+      if (!this.targetProjectFullPath) return true;
+
+      const fullPath = this.pipeline?.project?.full_path;
+      // We may or may not have a trailing slash in `targetProjectFullPath` value, so we account for both cases
+      return (
+        fullPath === `/${this.targetProjectFullPath}` || fullPath === this.targetProjectFullPath
+      );
+    },
+    isInFork() {
+      return !this.isPipelineFromSource;
     },
     showMergedResultsBadge() {
       // A merge train pipeline is technically also a merged results pipeline,
@@ -41,17 +53,11 @@ export default {
         this.pipeline.flags.merged_result_pipeline && !this.pipeline.flags.merge_train_pipeline
       );
     },
-    showBranchBadge() {
-      return this.pipeline.flags.type === 'branch';
-    },
-    showTagBadge() {
-      return this.pipeline.flags.type === 'tag';
-    },
     autoDevopsTagId() {
       return `pipeline-url-autodevops-${this.pipeline.id}`;
     },
     autoDevopsHelpPath() {
-      return helpPagePath('topics/autodevops/_index.md');
+      return helpPagePath('topics/autodevops/index.md');
     },
     isApi() {
       return this.pipeline.source === API_ORIGIN;
@@ -60,7 +66,7 @@ export default {
 };
 </script>
 <template>
-  <div class="label-container gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
+  <div class="label-container gl-mt-1">
     <gl-badge
       v-if="isScheduled"
       v-gl-tooltip
@@ -82,7 +88,7 @@ export default {
     <gl-badge
       v-if="pipeline.flags.latest"
       v-gl-tooltip
-      :title="__('Latest pipeline for the most recent commit on this ref')"
+      :title="__('Latest pipeline for the most recent commit on this branch')"
       variant="success"
       data-testid="pipeline-url-latest"
       >{{ __('latest') }}</gl-badge
@@ -156,22 +162,6 @@ export default {
       __('stuck')
     }}</gl-badge>
     <gl-badge
-      v-if="showTagBadge"
-      v-gl-tooltip
-      :title="s__(`Pipeline|This pipeline ran for a tag.`)"
-      variant="info"
-      data-testid="pipeline-url-tag"
-      >{{ s__('Pipeline|tag') }}</gl-badge
-    >
-    <gl-badge
-      v-if="showBranchBadge"
-      v-gl-tooltip
-      :title="s__(`Pipeline|This pipeline ran for a branch.`)"
-      variant="info"
-      data-testid="pipeline-url-branch"
-      >{{ s__('Pipeline|branch') }}</gl-badge
-    >
-    <gl-badge
       v-if="pipeline.flags.detached_merge_request_pipeline"
       v-gl-tooltip
       :title="
@@ -196,7 +186,7 @@ export default {
       >{{ s__('Pipeline|merged results') }}</gl-badge
     >
     <gl-badge
-      v-if="isForked"
+      v-if="isInFork"
       v-gl-tooltip
       :title="__('Pipeline ran in fork of project')"
       variant="info"

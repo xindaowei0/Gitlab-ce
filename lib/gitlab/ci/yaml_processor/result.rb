@@ -8,7 +8,7 @@ module Gitlab
       class Result
         include Gitlab::Utils::StrongMemoize
 
-        attr_reader :ci_config, :errors, :warnings,
+        attr_reader :errors, :warnings,
           :root_variables, :root_variables_with_prefill_data,
           :stages, :jobs,
           :workflow_rules, :workflow_name, :workflow_auto_cancel
@@ -41,12 +41,6 @@ module Gitlab
 
         def included_templates
           @included_templates ||= @ci_config.included_templates
-        end
-
-        def uses_keyword?(keyword)
-          jobs.values.any? do |job|
-            job[keyword].present?
-          end
         end
 
         def included_components

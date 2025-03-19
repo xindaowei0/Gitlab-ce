@@ -1,15 +1,13 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Matrix < Integration
-    include Base::ChatNotification
-
-    MATRIX_HOSTNAME = "%{hostname}/_matrix/client/v3/rooms/%{roomId}/send/m.room.message/"
+  class Matrix < BaseChatNotification
+    MATRIX_HOSTNAME = "%{hostname}/_matrix/client/v3/rooms/%{roomId}/send/m.room.message/?access_token=%{token}" # gitleaks:allow
 
     field :hostname,
       section: SECTION_TYPE_CONNECTION,
-      help: 'Custom hostname of the Matrix server. The default value is `https://matrix-client.matrix.org`.',
-      placeholder: 'https://matrix-client.matrix.org',
+      help: 'Custom hostname of the Matrix server. The default value is `https://matrix.org`.',
+      placeholder: 'https://matrix.org',
       exposes_secrets: true,
       required: false
 
@@ -70,7 +68,7 @@ module Integrations
 
     def self.help
       build_help_page_url(
-        'user/project/integrations/matrix.md',
+        'user/project/integrations/matrix',
         s_("MatrixIntegration|Send notifications about project events to Matrix.")
       )
     end
@@ -82,27 +80,24 @@ module Integrations
     private
 
     def set_webhook
-      hostname = self.hostname.presence || 'https://matrix-client.matrix.org'
+      hostname = self.hostname.presence || 'https://matrix.org'
 
       return unless token.present? && room.present?
 
-      self.webhook = format(MATRIX_HOSTNAME, hostname: hostname, roomId: room)
+      self.webhook = format(MATRIX_HOSTNAME, hostname: hostname, roomId: room, token: token)
     end
 
     def notify(message, _opts)
-      context = { no_sourcepos: true }.merge(project_level? ? { project: project } : { skip_project_check: true })
+      context = project_level? ? { project: project } : { skip_project_check: true }
 
       body = {
         body: message.summary,
-        msgtype: 'm.notice',
+        msgtype: 'm.text',
         format: 'org.matrix.custom.html',
         formatted_body: Banzai.render_and_post_process(message.summary, context)
       }.compact_blank
 
-      header = {
-        'Content-Type' => 'application/json',
-        'Authorization' => "Bearer #{token}"
-      }
+      header = { 'Content-Type' => 'application/json' }
       url = URI.parse(webhook)
       url.path << (Time.current.to_f * 1000).round.to_s
       response = Gitlab::HTTP.put(url, headers: header, body: Gitlab::Json.dump(body))

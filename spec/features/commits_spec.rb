@@ -148,9 +148,8 @@ RSpec.describe 'Commits', feature_category: :source_code_management do
         end
       end
 
-      context 'when accessing internal project with disallowed access', :js do
+      context 'when accessing internal project with disallowed access', :js, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/299575' do
         before do
-          project.add_reporter(user)
           project.update!(
             visibility_level: Gitlab::VisibilityLevel::INTERNAL,
             public_builds: false)
@@ -160,6 +159,7 @@ RSpec.describe 'Commits', feature_category: :source_code_management do
 
         it do
           expect(page).to have_content pipeline.sha[0..7]
+          expect(page).to have_content pipeline.git_commit_message.gsub!(/\s+/, ' ')
           expect(page).to have_content pipeline.user.name
 
           expect(page).not_to have_link('Cancel pipeline')
@@ -203,7 +203,7 @@ RSpec.describe 'Commits', feature_category: :source_code_management do
       commits = project.repository.commits(branch_name, limit: 40)
 
       commits.each do |commit|
-        expect(page).to have_content("authored #{commit.authored_date.strftime('%b %d, %Y')}")
+        expect(page).to have_content("authored #{commit.authored_date.strftime("%b %d, %Y")}")
       end
     end
 
@@ -234,7 +234,7 @@ RSpec.describe 'Commits', feature_category: :source_code_management do
     shared_examples 'show commits by author' do
       it "includes the author's commits" do
         commits.each do |commit|
-          expect(page).to have_content("#{author_commit.author_name} authored #{commit.authored_date.strftime('%b %d, %Y')}")
+          expect(page).to have_content("#{author_commit.author_name} authored #{commit.authored_date.strftime("%b %d, %Y")}")
         end
       end
     end

@@ -4,7 +4,6 @@ import { GlAlert, GlLoadingIcon } from '@gitlab/ui';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { createMockDirective } from 'helpers/vue_mock_directive';
 import waitForPromises from 'helpers/wait_for_promises';
 
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
@@ -15,18 +14,10 @@ import workItemLinkedItemsQuery from '~/work_items/graphql/work_item_linked_item
 import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
 import removeLinkedItemsMutation from '~/work_items/graphql/remove_linked_items.mutation.graphql';
 
-import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import * as utils from '~/work_items/utils';
-import {
-  WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
-} from '~/work_items/constants';
 import {
   removeLinkedWorkItemResponse,
   workItemLinkedItemsResponse,
   workItemEmptyLinkedItemsResponse,
-  workItemSingleLinkedItemResponse,
-  mockLinkedItems,
 } from '../../mock_data';
 
 describe('WorkItemRelationships', () => {
@@ -73,9 +64,6 @@ describe('WorkItemRelationships', () => {
       stubs: {
         CrudComponent,
       },
-      directives: {
-        GlTooltip: createMockDirective('gl-tooltip'),
-      },
     });
 
     await waitForPromises();
@@ -84,16 +72,13 @@ describe('WorkItemRelationships', () => {
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findErrorMessage = () => wrapper.findComponent(GlAlert);
   const findEmptyRelatedMessageContainer = () => wrapper.findByTestId('crud-empty');
-  const findLinkedItemsCountBadge = () => wrapper.findByTestId('linked-items-count-bage');
+  const findLinkedItemsCountContainer = () => wrapper.findByTestId('crud-count');
+  const findLinkedItemsHelpLink = () => wrapper.findByTestId('help-link');
   const findAllWorkItemRelationshipListComponents = () =>
     wrapper.findAllComponents(WorkItemRelationshipList);
   const findAddButton = () => wrapper.findByTestId('link-item-add-button');
   const findWorkItemRelationshipForm = () => wrapper.findComponent(WorkItemAddRelationshipForm);
   const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
-
-  beforeEach(() => {
-    utils.saveToggleToLocalStorage(WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY, true);
-  });
 
   it('calls workItemLinkedItemsQuery query', () => {
     createComponent();
@@ -116,6 +101,9 @@ describe('WorkItemRelationships', () => {
     expect(findEmptyRelatedMessageContainer().exists()).toBe(true);
     expect(findAddButton().exists()).toBe(true);
     expect(findWorkItemRelationshipForm().exists()).toBe(false);
+    expect(findLinkedItemsHelpLink().attributes('href')).toBe(
+      '/help/user/okrs.md#linked-items-in-okrs',
+    );
   });
 
   it('renders blocking, blocked by and related to linked item lists with proper count', async () => {
@@ -125,7 +113,7 @@ describe('WorkItemRelationships', () => {
 
     // renders all 3 lists: blocking, blocked by and related to
     expect(findAllWorkItemRelationshipListComponents().length).toBe(3);
-    expect(findLinkedItemsCountBadge().text()).toBe('3');
+    expect(findLinkedItemsCountContainer().text()).toBe('3');
   });
 
   it('shows an alert when list loading fails', async () => {
@@ -156,7 +144,7 @@ describe('WorkItemRelationships', () => {
   it('removes linked item and shows toast message when removeLinkedItem event is emitted', async () => {
     await createComponent();
 
-    expect(findLinkedItemsCountBadge().text()).toBe('3');
+    expect(findLinkedItemsCountContainer().text()).toBe('3');
 
     await findAllWorkItemRelationshipListComponents()
       .at(0)
@@ -173,7 +161,7 @@ describe('WorkItemRelationships', () => {
 
     expect($toast.show).toHaveBeenCalledWith('Linked item removed');
 
-    expect(findLinkedItemsCountBadge().text()).toBe('2');
+    expect(findLinkedItemsCountContainer().text()).toBe('2');
   });
 
   it.each`
@@ -198,18 +186,6 @@ describe('WorkItemRelationships', () => {
   );
 
   describe('more actions', () => {
-    useLocalStorageSpy();
-
-    beforeEach(async () => {
-      jest.spyOn(utils, 'getToggleFromLocalStorage');
-      jest.spyOn(utils, 'saveToggleToLocalStorage');
-      await createComponent();
-    });
-
-    afterEach(() => {
-      localStorage.clear();
-    });
-
     it('renders the `WorkItemMoreActions` component', async () => {
       await createComponent();
 
@@ -239,73 +215,5 @@ describe('WorkItemRelationships', () => {
 
       expect(findAllWorkItemRelationshipListComponents().at(0).props('showLabels')).toBe(true);
     });
-
-    it('calls saveToggleToLocalStorage on toggle-show-labels', () => {
-      findMoreActions().vm.$emit('toggle-show-labels');
-      expect(utils.saveToggleToLocalStorage).toHaveBeenCalled();
-    });
-
-    it('calls getToggleFromLocalStorage on mount showLabels', () => {
-      expect(utils.getToggleFromLocalStorage).toHaveBeenCalledWith(
-        WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
-      );
-    });
-
-    it('calls saveToggleToLocalStorage on toggle-show-closed', () => {
-      findMoreActions().vm.$emit('toggle-show-closed');
-      expect(utils.saveToggleToLocalStorage).toHaveBeenCalled();
-    });
-
-    it('calls getToggleFromLocalStorage on mount for showClosed', () => {
-      expect(utils.getToggleFromLocalStorage).toHaveBeenCalledWith(
-        WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
-      );
-    });
-
-    it.each`
-      ariaLabel                                                              | linkedItemsResponse
-      ${`Task has ${mockLinkedItems.linkedItems.nodes.length} linked items`} | ${workItemLinkedItemsResponse}
-      ${'Task has 1 linked item'}                                            | ${workItemSingleLinkedItemResponse}
-    `(
-      'renders the correct aria labels for the badge count',
-      async ({ ariaLabel, linkedItemsResponse }) => {
-        await createComponent({
-          workItemLinkedItemsHandler: jest.fn().mockResolvedValue(linkedItemsResponse),
-        });
-
-        expect(findLinkedItemsCountBadge().attributes('aria-label')).toBe(ariaLabel);
-      },
-    );
-
-    it('toggles `showClosed` when `toggle-show-closed` is emitted', async () => {
-      await createComponent();
-      expect(findMoreActions().props('showClosed')).toBe(true);
-
-      await findMoreActions().vm.$emit('toggle-show-closed');
-      expect(findMoreActions().props('showClosed')).toBe(false);
-
-      await findMoreActions().vm.$emit('toggle-show-closed');
-      expect(findMoreActions().props('showClosed')).toBe(true);
-    });
-  });
-
-  it('updates linked item relationship type in UI', async () => {
-    await createComponent();
-    const relationshipLists = findAllWorkItemRelationshipListComponents();
-    const blockingList = relationshipLists.at(0);
-    const blockedByList = relationshipLists.at(1);
-
-    expect(blockingList.props('linkedItems')).toHaveLength(1);
-    expect(blockedByList.props('linkedItems')).toHaveLength(1);
-
-    blockingList.vm.$emit('updateLinkedItem', {
-      linkedItem: blockingList.props('linkedItems')[0],
-      fromRelationshipType: 'blocks',
-      toRelationshipType: 'is_blocked_by',
-    });
-
-    await nextTick();
-
-    expect(blockedByList.props('linkedItems')).toHaveLength(2);
   });
 });

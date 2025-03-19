@@ -10,6 +10,8 @@ module Banzai
         prepend Concerns::TimeoutFilterHandler
         prepend Concerns::PipelineTimingCheck
 
+        RENDER_TIMEOUT = 2.seconds
+
         def initialize(doc, context = nil, result = nil)
           super
 
@@ -157,7 +159,7 @@ module Banzai
                   next
                 end
 
-                if link_pattern_anchor.match?(link)
+                if link =~ link_pattern_anchor
                   replace_link_node_with_href(node, index, link) do
                     object_link_filter(link, link_pattern_anchor, link_content: inner_html, link_reference: true)
                   end
@@ -228,7 +230,7 @@ module Banzai
 
               url.chomp!(matches[:format]) if matches.names.include?("format")
 
-              content = context[:link_text] || link_content || object_link_text(object, matches)
+              content = link_content || object_link_text(object, matches)
 
               link = %(<a href="#{url}" #{data}
                           title="#{escape_once(title)}"
@@ -286,7 +288,7 @@ module Banzai
           text = object.reference_link_text(parent)
 
           extras = object_link_text_extras(object, matches)
-          text += " (#{extras.join(', ')})" if extras.any?
+          text += " (#{extras.join(", ")})" if extras.any?
 
           text
         end

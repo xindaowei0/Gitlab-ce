@@ -124,8 +124,7 @@ module TestEnv
     'lock-detection' => '1ada92f78a19f27cb442a0a205f1c451a3a15432',
     'expanded-whitespace-target' => '279aa723d4688e711652d230c93f1fc33801dcb8',
     'expanded-whitespace-source' => 'e6f8b802fe2288b1b5e367c5dde736594971ebd1',
-    'submodule-with-dot' => 'b4a4435df7e7605dd9930d0c5402087b37da99bf',
-    'raw-cell-type' => '9b33108'
+    'submodule-with-dot' => 'b4a4435df7e7605dd9930d0c5402087b37da99bf'
   }.freeze
 
   # gitlab-test-fork is a fork of gitlab-fork, but we don't necessarily
@@ -139,20 +138,11 @@ module TestEnv
   }.freeze
 
   TMP_TEST_PATH = Rails.root.join('tmp', 'tests').freeze
-  SETUP_METHODS = %i[setup_go_projects setup_factory_repo setup_forked_repo].freeze
+  SETUP_METHODS = %i[setup_gitaly setup_gitlab_shell setup_workhorse setup_factory_repo setup_forked_repo].freeze
 
   # Can be overriden
   def setup_methods
     SETUP_METHODS
-  end
-
-  # Can be overriden
-  # The Go build cache is not safe for concurrent builds:
-  # https://github.com/golang/go/issues/43645
-  def setup_go_projects
-    setup_gitaly
-    setup_gitlab_shell
-    setup_workhorse
   end
 
   # Test environment
@@ -173,6 +163,7 @@ module TestEnv
     Parallel.each(setup_methods) do |method|
       public_send(method)
     end
+
     post_init
 
     puts "\nTest environment set up in #{Time.now - start} seconds"
@@ -416,13 +407,6 @@ module TestEnv
     Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter.upsert_types
     Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter.upsert_restrictions
     Gitlab::DatabaseImporters::WorkItems::RelatedLinksRestrictionsImporter.upsert_restrictions
-
-    # Updating old_id to simulate an environment that has gone through the process of cleaning
-    # the issues.work_item_type_id column. old_id is used as a fallback id.
-    # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/520023
-    WorkItems::Type.find_each do |work_item_type|
-      work_item_type.update!(old_id: -work_item_type.id)
-    end
   end
 
   private
@@ -535,8 +519,6 @@ module TestEnv
   end
 
   def component_ahead_of_target?(component_folder, expected_version)
-    return false unless Dir.exist?(File.join(component_folder, '.git'))
-
     # The HEAD of the component_folder will be used as heuristic for the version
     # of the binaries, allowing to use Git to determine if HEAD is later than
     # the expected version. Note: Git considers HEAD to be an anchestor of HEAD.
@@ -557,8 +539,6 @@ module TestEnv
     return false unless ::Gitlab::Git::COMMIT_ID.match?(expected_version)
 
     return false unless Dir.exist?(component_folder)
-
-    return false unless Dir.exist?(File.join(component_folder, '.git'))
 
     sha, exit_status = Gitlab::Popen.popen(%W[#{Gitlab.config.git.bin_path} rev-parse HEAD], component_folder)
     return false if exit_status != 0

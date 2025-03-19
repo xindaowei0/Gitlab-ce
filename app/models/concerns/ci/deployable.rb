@@ -15,7 +15,6 @@ module Ci
         after_transition any => [:success] do |job|
           job.run_after_commit do
             Environments::StopJobSuccessWorker.perform_async(id)
-            Environments::RecalculateAutoStopWorker.perform_async(id)
           end
         end
 
@@ -67,7 +66,14 @@ module Ci
       return unless has_environment_keyword?
 
       strong_memoize(:persisted_environment) do
-        project.batch_loaded_environment_by_name(expanded_environment_name)
+        # This code path has caused N+1s in the past, since environments are only indirectly
+        # associated to builds and pipelines; see https://gitlab.com/gitlab-org/gitlab/-/issues/326445
+        # We therefore batch-load them to prevent dormant N+1s until we found a proper solution.
+        BatchLoader.for(expanded_environment_name).batch(key: project_id) do |names, loader, args|
+          Environment.where(name: names, project: args[:key]).find_each do |environment|
+            loader.call(environment.name, environment)
+          end
+        end
       end
     end
 
@@ -108,32 +114,12 @@ module Ci
       end
     end
 
-    def expanded_auto_stop_in
-      return unless environment_auto_stop_in
-
-      ExpandVariables.expand(environment_auto_stop_in, -> { variables.sort_and_expand_all })
-    end
-    strong_memoize_attr :expanded_auto_stop_in
-
     def has_environment_keyword?
       environment.present?
     end
 
     def deployment_job?
       has_environment_keyword? && environment_action == 'start'
-    end
-    alias_method :starts_environment?, :deployment_job?
-
-    def accesses_environment?
-      has_environment_keyword? && environment_action == 'access'
-    end
-
-    def prepares_environment?
-      has_environment_keyword? && environment_action == 'prepare'
-    end
-
-    def verifies_environment?
-      has_environment_keyword? && environment_action == 'verify'
     end
 
     def stops_environment?

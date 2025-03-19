@@ -1,20 +1,12 @@
 <script>
-import { GlIcon, GlLink, GlSprintf, GlSkeletonLoader } from '@gitlab/ui';
-import { helpPagePath } from '~/helpers/help_page_helper';
-import { __ } from '~/locale';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlIcon } from '@gitlab/ui';
+import { toSentenceCase } from '../../utils/common';
 import Sorter from '../../core/sorter';
-import ThResizable from '../common/th_resizable.vue';
 
 export default {
   name: 'TablePresenter',
   components: {
     GlIcon,
-    GlLink,
-    GlSprintf,
-    GlSkeletonLoader,
-    ThResizable,
-    CrudComponent,
   },
   inject: ['presenter'],
   props: {
@@ -28,105 +20,58 @@ export default {
       type: Object,
       validator: ({ fields }) => Array.isArray(fields) && fields.length > 0,
     },
-    isPreview: {
-      required: false,
-      type: Boolean,
-      default: false,
-    },
   },
   data() {
     const items = this.data.nodes.slice();
 
     return {
       items,
-      fields: this.config.fields,
+      fields: this.config.fields.map((field) => ({
+        key: field,
+        label: toSentenceCase(field),
+      })),
       sorter: new Sorter(items),
-      table: null,
     };
-  },
-  computed: {
-    title() {
-      return this.config.title || __('GLQL table');
-    },
-    docsPath() {
-      return `${helpPagePath('user/glql/_index')}#glql-views`;
-    },
-  },
-  async mounted() {
-    await this.$nextTick();
-
-    this.table = this.$refs.table;
-  },
-  i18n: {
-    generatedMessage: __('%{linkStart}View%{linkEnd} powered by GLQL'),
   },
 };
 </script>
 <template>
-  <crud-component
-    :title="title"
-    :description="config.description"
-    :count="items.length"
-    is-collapsible
-    class="!gl-mt-5 gl-overflow-hidden"
-    :body-class="{ '!gl-m-[-1px] !gl-p-0': items.length || isPreview }"
-    footer-class="!gl-border-t-0"
-  >
-    <div class="gl-table-shadow">
-      <table ref="table" class="!gl-my-0 gl-overflow-y-hidden">
-        <thead class="gl-text-sm">
-          <tr v-if="table">
-            <th-resizable v-for="(field, fieldIndex) in fields" :key="field.key" :table="table">
-              <div
-                :data-testid="`column-${fieldIndex}`"
-                class="gl-cursor-pointer"
-                @click="sorter.sortBy(field.key)"
-              >
-                {{ field.label }}
-                <gl-icon
-                  v-if="sorter.options.fieldName === field.key"
-                  :name="sorter.options.ascending ? 'arrow-up' : 'arrow-down'"
-                />
-              </div>
-            </th-resizable>
-          </tr>
-        </thead>
-        <tbody class="!gl-bg-subtle">
-          <template v-if="isPreview">
-            <tr v-for="i in 5" :key="i">
-              <td v-for="field in fields" :key="field.key">
-                <gl-skeleton-loader :width="120" :lines="1" />
-              </td>
-            </tr>
-          </template>
-          <template v-else-if="items.length">
-            <tr
-              v-for="(item, itemIndex) in items"
-              :key="item.id"
-              :data-testid="`table-row-${itemIndex}`"
+  <div class="!gl-my-4">
+    <table class="!gl-mb-2 !gl-mt-0">
+      <thead>
+        <tr>
+          <th v-for="(field, fieldIndex) in fields" :key="field.key">
+            <div
+              :data-testid="`column-${fieldIndex}`"
+              class="gl-cursor-pointer"
+              @click="sorter.sortBy(field.key)"
             >
-              <td v-for="field in fields" :key="field.key">
-                <component :is="presenter.forField(item, field.key)" />
-              </td>
-            </tr>
-          </template>
-        </tbody>
-      </table>
-    </div>
-
-    <template v-if="!items.length && !isPreview" #empty>
-      {{ __('No data found for this query.') }}
-    </template>
-
-    <template #footer>
-      <div class="gl-flex gl-items-center gl-gap-1 gl-text-sm gl-text-subtle" data-testid="footer">
-        <gl-icon class="gl-mb-1 gl-mr-1" :size="12" name="tanuki" />
-        <gl-sprintf :message="$options.i18n.generatedMessage">
-          <template #link="{ content }">
-            <gl-link :href="docsPath" target="_blank">{{ content }}</gl-link>
-          </template>
-        </gl-sprintf>
-      </div>
-    </template>
-  </crud-component>
+              {{ field.label }}
+              <gl-icon
+                v-if="sorter.options.fieldName === field.key"
+                :name="sorter.options.ascending ? 'arrow-up' : 'arrow-down'"
+              />
+            </div>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="(item, itemIndex) in items"
+          :key="item.id"
+          :data-testid="`table-row-${itemIndex}`"
+        >
+          <td v-for="field in fields" :key="field.key">
+            <component :is="presenter.forField(item, field.key)" />
+          </td>
+        </tr>
+        <tr v-if="!items.length">
+          <td :colspan="fields.length" class="gl-text-center">
+            <em>{{ __('No data found for this query') }}</em>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <small>{{ __('Generated by GLQL') }}</small>
+  </div>
 </template>

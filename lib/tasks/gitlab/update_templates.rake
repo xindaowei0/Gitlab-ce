@@ -123,7 +123,6 @@ namespace :gitlab do
 
     if tmp_organization
       puts "Destroying temporary organization #{tmp_organization_path}"
-      tmp_organization.users.delete_all
       tmp_organization.destroy
     end
 
@@ -144,7 +143,7 @@ namespace :gitlab do
   end
 
   def clone_repository(url, directory)
-    FileUtils.rm_rf(directory)
+    FileUtils.rm_rf(directory) if Dir.exist?(directory)
 
     system("git clone #{url} --depth=1 --branch=master #{directory}")
   end
@@ -156,7 +155,7 @@ namespace :gitlab do
   # - Dir.entries returns also the entries '.' and '..'
   def remove_unneeded_files(directory, regex)
     Dir.foreach(directory) do |file|
-      FileUtils.rm_rf(File.join(directory, file)) unless regex.match?(file)
+      FileUtils.rm_rf(File.join(directory, file)) unless file =~ regex
     end
   end
 

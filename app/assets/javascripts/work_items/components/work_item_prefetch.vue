@@ -9,7 +9,6 @@ export default {
       default: '',
     },
   },
-  inheritAttrs: false,
   props: {
     workItemIid: {
       type: String,
@@ -27,7 +26,6 @@ export default {
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItem: {
       query() {
         return workItemByIidQuery;

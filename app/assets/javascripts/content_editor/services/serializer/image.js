@@ -1,6 +1,4 @@
-import { pickBy, identity } from 'lodash';
-import { preserveUnchanged, openTag } from '../serialization_helpers';
-import { escape, quote } from './link';
+import { preserveUnchanged } from '../serialization_helpers';
 
 function getMediaSrc(node, useCanonicalSrc = true) {
   const { canonicalSrc, src } = node.attrs;
@@ -11,19 +9,13 @@ function getMediaSrc(node, useCanonicalSrc = true) {
 
 const image = preserveUnchanged({
   render: (state, node) => {
-    const { alt, title, width, height, isReference, sourceMarkdown, sourceTagName } = node.attrs;
-
-    const realSrc = escape(getMediaSrc(node, state.options.useCanonicalSrc));
+    const { alt, title, width, height, isReference } = node.attrs;
+    const realSrc = getMediaSrc(node, state.options.useCanonicalSrc);
     // eslint-disable-next-line @gitlab/require-i18n-strings
     if (realSrc.startsWith('data:') || realSrc.startsWith('blob:')) return;
 
     if (realSrc) {
-      if (sourceTagName === 'img' && !sourceMarkdown) {
-        const attrs = pickBy({ alt, title, width, height }, identity);
-        state.write(openTag(sourceTagName, { src: realSrc, ...attrs }));
-        return;
-      }
-      const quotedTitle = title ? ` ${quote(title)}` : '';
+      const quotedTitle = title ? ` ${state.quote(title)}` : '';
       const sourceExpression = isReference ? `[${realSrc}]` : `(${realSrc}${quotedTitle})`;
 
       const sizeAttributes = [];
@@ -36,7 +28,7 @@ const image = preserveUnchanged({
 
       const attributes = sizeAttributes.length ? `{${sizeAttributes.join(' ')}}` : '';
 
-      state.write(`![${escape(alt || '')}]${sourceExpression}${attributes}`);
+      state.write(`![${state.esc(alt || '')}]${sourceExpression}${attributes}`);
     }
   },
   inline: true,

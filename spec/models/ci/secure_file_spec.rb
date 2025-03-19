@@ -104,7 +104,7 @@ RSpec.describe Ci::SecureFile, factory_default: :keep, feature_category: :mobile
 
     it 'returns nil if there is no file extension' do
       file = build(:ci_secure_file, name: 'file1')
-      expect(file.file_extension).to be_nil
+      expect(file.file_extension).to be nil
     end
   end
 
@@ -144,7 +144,7 @@ RSpec.describe Ci::SecureFile, factory_default: :keep, feature_category: :mobile
 
     it 'returns nil when the file type is not supported by any parsers' do
       file = build(:ci_secure_file, name: 'file1.foo')
-      expect(file.metadata_parser).to be_nil
+      expect(file.metadata_parser).to be nil
     end
   end
 
@@ -200,8 +200,7 @@ RSpec.describe Ci::SecureFile, factory_default: :keep, feature_category: :mobile
 
     it 'logs an error when something goes wrong with the file parsing' do
       corrupt_file = create(:ci_secure_file, name: 'file1.cer', file: CarrierWaveStringFile.new('11111111'))
-      message = 'Validation failed: Metadata must be a valid json schema ' \
-        '- PEM_read_bio_X509: no start line (Expecting: CERTIFICATE).'
+      message = 'Validation failed: Metadata must be a valid json schema - PEM_read_bio_X509: no start line.'
       expect(Gitlab::AppLogger).to receive(:error).with("Secure File Parser Failure (#{corrupt_file.id}): #{message}")
       corrupt_file.update_metadata!
     end

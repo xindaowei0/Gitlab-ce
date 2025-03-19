@@ -3,7 +3,7 @@ import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
+import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import isExpandedHierarchyTreeChildQuery from '../../graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
@@ -49,11 +49,6 @@ export default {
       required: false,
       default: true,
     },
-    showClosed: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     workItemFullPath: {
       type: String,
       required: false,
@@ -64,30 +59,10 @@ export default {
       required: false,
       default: false,
     },
-    draggedItemType: {
-      type: String,
+    allowedChildTypes: {
+      type: Array,
       required: false,
-      default: null,
-    },
-    showTaskWeight: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    allowedChildrenByType: {
-      type: Object,
-      required: false,
-      default: () => {},
-    },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    parentId: {
-      type: String,
-      required: false,
-      default: '',
+      default: () => [],
     },
   },
   data() {
@@ -159,21 +134,6 @@ export default {
         this.hierarchyWidget?.hasChildren
       );
     },
-    shouldExpandChildren() {
-      // In case the parent is the same as the child,
-      // it is creating a cycle and recursively expanding the tree
-      // Issue details: https://gitlab.com/gitlab-org/gitlab/-/issues/498106
-      if (this.parentId === this.childItem.id) {
-        return false;
-      }
-      const rolledUpCountsByType =
-        findHierarchyWidgets(this.childItem.widgets)?.rolledUpCountsByType || [];
-      const nrOpenChildren = rolledUpCountsByType
-        .map((i) => i.countsByState.all - i.countsByState.closed)
-        .reduce((sum, n) => sum + n, 0);
-
-      return this.hasChildren && (nrOpenChildren > 0 || this.showClosed);
-    },
     pageInfo() {
       return this.hierarchyWidget.pageInfo || {};
     },
@@ -191,7 +151,7 @@ export default {
     },
     iconClass() {
       if (this.childItemType === WORK_ITEM_TYPE_VALUE_TASK) {
-        return this.isItemOpen ? 'gl-fill-icon-success' : 'gl-fill-icon-info';
+        return this.isItemOpen ? 'gl-text-green-500' : 'gl-text-blue-500';
       }
       return '';
     },
@@ -209,28 +169,12 @@ export default {
     },
     childItemClass() {
       return {
+        'gl-ml-5': !this.hasChildren,
         '!gl-ml-0': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
-        'gl-bg-blue-50 hover:gl-bg-blue-50 gl-border-default': this.isActive,
       };
     },
-    shouldShowWeight() {
-      return this.childItemType === WORK_ITEM_TYPE_VALUE_TASK ? this.showTaskWeight : true;
-    },
-    allowedChildTypes() {
-      return this.allowedChildrenByType?.[this.childItemType] || [];
-    },
-    draggedItemTypeIsAllowed() {
-      return this.allowedChildTypes.includes(this.draggedItemType);
-    },
     showChildrenDropzone() {
-      return !this.hasChildren && this.draggedItemTypeIsAllowed;
-    },
-    displayableChildren() {
-      const filterClosed = getItems(this.showClosed);
-      return filterClosed(this.children);
-    },
-    isActive() {
-      return this.activeChildItemId === this.childItem.id;
+      return !this.hasChildren && this.allowedChildTypes.length > 0;
     },
   },
   methods: {
@@ -273,79 +217,55 @@ export default {
 </script>
 
 <template>
-  <li class="tree-item !gl-px-0 !gl-py-2">
+  <li class="tree-item !gl-border-b-0 !gl-p-0">
     <div class="gl-flex gl-items-start">
-      <div v-if="hasIndirectChildren" class="gl-mr-4 gl-h-7 gl-w-5">
-        <gl-button
-          v-if="shouldExpandChildren"
-          v-gl-tooltip.hover
-          :title="chevronTooltip"
-          :aria-label="chevronTooltip"
-          :icon="chevronType"
-          category="tertiary"
-          size="small"
-          :loading="isLoadingChildren && !fetchNextPageInProgress"
-          class="!gl-py-3"
-          data-testid="expand-child"
-          @click.stop="toggleItem"
-        />
-      </div>
-      <div
-        data-testid="child-contents-container"
-        class="gl-w-full"
-        :class="{
-          '!gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid gl-border-default !gl-pb-2':
-            isExpanded && shouldExpandChildren && !isLoadingChildren,
-        }"
-      >
-        <work-item-link-child-contents
-          :child-item="childItem"
-          :can-update="canUpdate"
-          :class="childItemClass"
-          :parent-work-item-id="issuableGid"
-          :work-item-type="workItemType"
-          :show-labels="showLabels"
-          :show-closed="showClosed"
-          :work-item-full-path="workItemFullPath"
-          :show-weight="shouldShowWeight"
-          :is-active="isActive"
-          @click="$emit('click', $event)"
-          @removeChild="$emit('removeChild', childItem)"
-        />
-      </div>
-    </div>
-    <div class="!gl-ml-6">
-      <work-item-children-wrapper
-        v-if="isExpanded || showChildrenDropzone"
+      <gl-button
+        v-if="hasChildren"
+        v-gl-tooltip.hover
+        :title="chevronTooltip"
+        :aria-label="chevronTooltip"
+        :icon="chevronType"
+        category="tertiary"
+        size="small"
+        :loading="isLoadingChildren && !fetchNextPageInProgress"
+        class="!gl-px-0 !gl-py-3"
+        data-testid="expand-child"
+        @click="toggleItem"
+      />
+      <work-item-link-child-contents
+        :child-item="childItem"
         :can-update="canUpdate"
-        :work-item-id="issuableGid"
-        :work-item-iid="childItem.iid"
+        :class="childItemClass"
+        :parent-work-item-id="issuableGid"
         :work-item-type="workItemType"
-        :children="displayableChildren"
-        :parent="childItem"
         :show-labels="showLabels"
-        :show-closed="showClosed"
-        :full-path="workItemFullPath"
-        :is-top-level="false"
-        :show-task-weight="showTaskWeight"
-        :has-indirect-children="hasIndirectChildren"
-        :dragged-item-type="draggedItemType"
-        :allowed-children-by-type="allowedChildrenByType"
-        :active-child-item-id="activeChildItemId"
-        :parent-id="parentId"
-        @drag="$emit('drag', $event)"
-        @drop="$emit('drop')"
-        @removeChild="$emit('removeChild', childItem)"
-        @error="$emit('error', $event)"
+        :work-item-full-path="workItemFullPath"
         @click="$emit('click', $event)"
-      />
-      <work-item-children-load-more
-        v-if="hasNextPage && isExpanded"
-        class="!gl-pl-5"
-        data-testid="work-item-load-more"
-        :fetch-next-page-in-progress="fetchNextPageInProgress"
-        @fetch-next-page="fetchNextPage"
+        @removeChild="$emit('removeChild', childItem)"
       />
     </div>
+    <work-item-children-wrapper
+      v-if="isExpanded || showChildrenDropzone"
+      class="!gl-ml-6"
+      :can-update="canUpdate"
+      :work-item-id="issuableGid"
+      :work-item-iid="childItem.iid"
+      :work-item-type="workItemType"
+      :children="children"
+      :parent="childItem"
+      :show-labels="showLabels"
+      :full-path="workItemFullPath"
+      :is-top-level="false"
+      @removeChild="$emit('removeChild', childItem)"
+      @error="$emit('error', $event)"
+      @click="$emit('click', $event)"
+    />
+    <work-item-children-load-more
+      v-if="hasNextPage && isExpanded"
+      data-testid="work-item-load-more"
+      class="gl-ml-7 gl-pl-2"
+      :fetch-next-page-in-progress="fetchNextPageInProgress"
+      @fetch-next-page="fetchNextPage"
+    />
   </li>
 </template>

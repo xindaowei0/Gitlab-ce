@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: GitLab EventStore
 ---
+
+# GitLab EventStore
 
 ## Background
 
@@ -123,26 +124,6 @@ back into Sidekiq to be retried.
 - Automatically enforce the fact that side-effects run asynchronously.
   This makes it safe for other domains to subscribe to events without affecting the performance of the
   main business transaction.
-
-## EventStore disadvantages
-
-- `EventStore` is built on top of Sidekiq.
-  Although Sidekiq workers support retries and exponential backoff,
-  there are instances when a worker exceeds a retry limit and Sidekiq jobs are
-  lost. Also, as part of incidents, and disaster recovery, Sidekiq jobs may be
-  dropped. Although many important GitLab features rely on the assumption of durability in Sidekiq, this may not be acceptable for some critical data integrity features. If you need to be sure
-  the work is done eventually you may need to implement a queuing mechanism in
-  Postgres where the jobs are picked up by Sidekiq cron workers. You can see
-  examples of this approach in `::LooseForeignKeys::CleanupWorker` and
-  `::BatchedGitRefUpdates::ProjectCleanupWorker`. Typically a partitioned
-  table is created and you insert data which is then processed later by a cron
-  worker and marked as `processed` in the database after doing some work.
-  There are also strategies for implementing reliable queues in Redis such as that used in `::Elastic::ProcessBookkeepingService`. If you are introducing new patterns for queueing in the codebase you will want to seek advice from maintainers early in the process.
-- Alternatively, consider not using `EventStore` if the logic needs to be
-  processed as part of the main business transaction, and is not a
-  side-effect.
-- Sidekiq workers aren't limited by default but you should consider configuring a
-  [concurrency limit](sidekiq/worker_attributes.md#concurrency-limit) if there is a risk of saturating shared resources.
 
 ## Define an event
 
@@ -301,12 +282,9 @@ end
 To subscribe the worker to a specific event in `lib/gitlab/event_store.rb`,
 add a line like this to the `Gitlab::EventStore.configure!` method:
 
-{{< alert type="warning" >}}
-
-New workers are recommended to be introduced with a feature flag in order to
+NOTE:
+New workers should be introduced with a feature flag in order to
 [ensure compatibility with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers).
-
-{{< /alert >}}
 
 ```ruby
 module Gitlab
@@ -348,12 +326,9 @@ the condition is met.
 This technique can avoid scheduling Sidekiq jobs if the subscriber is interested in a
 small subset of events.
 
-{{< alert type="warning" >}}
-
+WARNING:
 When using conditional dispatch it must contain only cheap conditions because they are
 executed synchronously every time the given event is published.
-
-{{< /alert >}}
 
 For complex conditions it's best to subscribe to all the events and then handle the logic
 in the `handle_event` method of the subscriber worker.
@@ -392,15 +367,6 @@ store.subscribe ::Security::RefreshProjectPoliciesWorker,
 ```
 
 The `handle_event` method in the subscriber worker is called for each of the events in the group.
-
-## Remove a subscriber
-
-As `Gitlab::EventStore` is backed by Sidekiq we follow the same guides for
-[removing Sidekiq workers](sidekiq/compatibility_across_updates.md#removing-worker-classes) starting
-with:
-
-- Removing the subscription in order to remove any code that enqueues the job
-- Making the subscriber worker no-op. For this we need to remove the `Gitlab::EventStore::Subscriber` module from the worker.
 
 ## Testing
 

@@ -31,7 +31,6 @@ export default {
   TYPE_MERGE_REQUEST,
   apollo: {
     $subscribe: {
-      // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
       title: {
         query() {
           return titleSubscription;
@@ -71,7 +70,6 @@ export default {
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
-    defaultBranchName: { default: '' },
     projectPath: { default: null },
     sourceProjectPath: { default: null },
     title: { default: '' },
@@ -133,9 +131,6 @@ export default {
         ? description
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>b</kbd>`);
     },
-    shouldShowTargetCopyButton() {
-      return this.getNoteableData.target_branch !== this.defaultBranchName;
-    },
   },
   watch: {
     discussionTabCounter(val) {
@@ -181,7 +176,7 @@ export default {
             class="gl-my-0 gl-ml-1 gl-mr-2 gl-hidden gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-font-bold gl-text-default lg:gl-block"
           ></a>
           <div class="gl-flex gl-items-center">
-            <gl-sprintf :message="__('%{source} %{copyButton} into %{target} %{targetCopyButton}')">
+            <gl-sprintf :message="__('%{source} %{copyButton} into %{target}')">
               <template #copyButton>
                 <clipboard-button
                   tooltip-placement="bottom"
@@ -196,7 +191,7 @@ export default {
                 <gl-link
                   :title="getNoteableData.source_branch"
                   :href="getNoteableData.source_branch_path"
-                  class="ref-container gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-text-sm gl-font-monospace"
+                  class="gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-bg-blue-50 gl-px-2 gl-text-sm gl-font-monospace"
                   data-testid="source-branch"
                 >
                   <span
@@ -210,22 +205,11 @@ export default {
                   {{ sourceBranch }}
                 </gl-link>
               </template>
-              <template #targetCopyButton>
-                <clipboard-button
-                  v-if="shouldShowTargetCopyButton"
-                  tooltip-placement="bottom"
-                  :title="__('Copy branch name')"
-                  :text="getNoteableData.target_branch"
-                  size="small"
-                  category="tertiary"
-                  class="gl-mx-1"
-                />
-              </template>
               <template #target>
                 <gl-link
                   :title="getNoteableData.target_branch"
                   :href="getNoteableData.target_branch_path"
-                  class="ref-container gl-ml-2 gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-text-sm gl-font-monospace"
+                  class="gl-ml-2 gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-bg-blue-50 gl-px-2 gl-text-sm !gl-text-blue-500 gl-font-monospace"
                 >
                   {{ getNoteableData.target_branch }}
                 </gl-link>

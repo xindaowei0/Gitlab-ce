@@ -23,9 +23,7 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
       description: "for #{user2.to_reference}",
       assignee_ids: [user3.id],
       project: project,
-      author: create(:user),
-      created_at: Time.current - 1.day,
-      updated_at: Time.current - 1.day
+      author: create(:user)
     )
   end
 
@@ -103,46 +101,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         expect(issue.confidential).to be_falsey
         expect(issue.milestone).to eq milestone
         expect(issue.issue_customer_relations_contacts.last.contact).to eq contact
-      end
-
-      it 'publishes created event' do
-        expect { update_issue(opts) }
-          .to publish_event(::WorkItems::WorkItemUpdatedEvent).with(
-            id: issue.id,
-            namespace_id: issue.namespace_id,
-            updated_attributes: %w[title updated_at description milestone_id updated_by_id due_date lock_version title_html description_html last_edited_at last_edited_by_id discussion_locked]
-          )
-      end
-
-      context 'with lock_version' do
-        let(:opts) do
-          {
-            description: 'Also please fix',
-            label_ids: [label.id]
-          }
-        end
-
-        context 'when given lock_version is valid' do
-          before do
-            opts[:lock_version] = issue.lock_version
-          end
-
-          it 'updates the issue successfully' do
-            update_issue(opts)
-
-            expect(issue).to be_valid
-          end
-        end
-
-        context 'when given lock_version is stale' do
-          before do
-            opts[:lock_version] = issue.lock_version - 1
-          end
-
-          it 'raises a stale object error' do
-            expect { update_issue(opts) }.to raise_error ActiveRecord::StaleObjectError
-          end
-        end
       end
 
       it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
@@ -471,8 +429,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
 
       context 'when current user cannot admin issues in the project' do
         it 'filters out params that cannot be set without the :admin_issue permission' do
-          issue.update!(author: guest)
-
           described_class.new(
             container: project, current_user: guest, params: opts.merge(
               confidential: true,
@@ -575,22 +531,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
             expect(issue.referenced_users).to be_empty
             expect(issue.valid?).to be false
           end
-        end
-      end
-
-      context 'when issue does not have due date' do
-        let(:due_date) { Time.zone.today }
-        let(:update_params) { { due_date: due_date } }
-
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/517311
-        it 'updates the issue dates with fixed start and due date', :sidekiq_inline do
-          expect { update_issue(update_params) }
-            .to change { issue.due_date }.to(due_date)
-
-          expect(issue.dates_source).not_to be_nil
-          expect(issue.dates_source.due_date).to be(due_date)
-          expect(issue.dates_source.due_date_is_fixed).to be(true)
-          expect(issue.dates_source.start_date_is_fixed).to be(true)
         end
       end
     end
@@ -1429,106 +1369,66 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
     end
 
     context 'move issue to another project' do
-      shared_examples 'move issue to another project' do
-        let_it_be(:target_project) { create(:project) }
+      let(:target_project) { create(:project) }
 
-        context 'valid project' do
-          before do
-            target_project.add_maintainer(user)
-          end
-
-          it 'calls the move service with the proper issue and project' do
-            expect_next_instance_of(move_service_class) do |service|
-              expect(service).to receive(:execute).and_call_original
-            end
-
-            new_issue = update_issue(target_project: target_project)
-
-            expect(new_issue.project).to eq(target_project)
-            expect(new_issue.title).to eq(issue.title)
-          end
+      context 'valid project' do
+        before do
+          target_project.add_maintainer(user)
         end
-      end
 
-      context 'with work_item_move_and_clone disabled' do
-        it_behaves_like 'move issue to another project' do
-          let(:move_service_class) { Issues::MoveService }
+        it 'calls the move service with the proper issue and project' do
+          move_stub = instance_double(Issues::MoveService)
+          allow(Issues::MoveService).to receive(:new).and_return(move_stub)
+          allow(move_stub).to receive(:execute).with(issue, target_project).and_return(issue)
 
-          before do
-            stub_feature_flags(work_item_move_and_clone: false)
-          end
-        end
-      end
+          expect(move_stub).to receive(:execute).with(issue, target_project)
 
-      context 'with work_item_move_and_clone enabled' do
-        it_behaves_like 'move issue to another project' do
-          let(:move_service_class) { ::WorkItems::DataSync::MoveService }
-
-          before do
-            stub_feature_flags(work_item_move_and_clone: true)
-          end
+          update_issue(target_project: target_project)
         end
       end
     end
 
     context 'clone an issue' do
-      shared_examples 'clone an issue' do
-        context 'clone' do
-          let_it_be(:target_project) { create(:project) }
+      context 'valid project' do
+        let(:target_project) { create(:project) }
 
-          before do
-            target_project.add_maintainer(user)
-          end
-
-          it 'calls the move service with the proper issue and project' do
-            expect_next_instance_of(clone_service_class) do |service|
-              expect(service).to receive(:execute).and_call_original
-            end
-
-            new_issue = update_issue(target_clone_project: target_project)
-
-            expect(new_issue.project).to eq(target_project)
-            expect(new_issue.title).to eq(issue.title)
-          end
-
-          context 'clone an issue with notes' do
-            it 'calls the move service with the proper issue and project' do
-              expect_next_instance_of(clone_service_class) do |service|
-                expect(service).to receive(:execute).and_call_original
-              end
-
-              new_issue = update_issue(target_clone_project: target_project, clone_with_notes: true)
-
-              expect(new_issue.project).to eq(target_project)
-              expect(new_issue.title).to eq(issue.title)
-              expect(new_issue.notes.count).to eq(issue.notes.count)
-            end
-          end
-        end
-      end
-
-      context 'with work_item_move_and_clone disabled' do
         before do
-          stub_feature_flags(work_item_move_and_clone: false)
+          target_project.add_maintainer(user)
         end
 
-        it_behaves_like 'clone an issue' do
-          let(:clone_service_class) { Issues::CloneService }
-        end
-      end
+        it 'calls the move service with the proper issue and project' do
+          clone_stub = instance_double(Issues::CloneService)
+          allow(Issues::CloneService).to receive(:new).and_return(clone_stub)
+          allow(clone_stub).to receive(:execute).with(issue, target_project, with_notes: nil).and_return(issue)
 
-      context 'with work_item_move_and_clone enabled' do
-        before do
-          stub_feature_flags(work_item_move_and_clone: true)
-        end
+          expect(clone_stub).to receive(:execute).with(issue, target_project, with_notes: nil)
 
-        it_behaves_like 'clone an issue' do
-          let(:clone_service_class) { ::WorkItems::DataSync::CloneService }
+          update_issue(target_clone_project: target_project)
         end
       end
     end
 
-    context 'when changing relative position of an issue ' do
+    context 'clone an issue with notes' do
+      context 'valid project' do
+        let(:target_project) { create(:project) }
+
+        before do
+          target_project.add_maintainer(user)
+        end
+
+        it 'calls the move service with the proper issue and project' do
+          clone_stub = instance_double(Issues::CloneService)
+          allow(Issues::CloneService).to receive(:new).and_return(clone_stub)
+          allow(clone_stub).to receive(:execute).with(issue, target_project, with_notes: true).and_return(issue)
+
+          expect(clone_stub).to receive(:execute).with(issue, target_project, with_notes: true)
+
+          update_issue(target_clone_project: target_project, clone_with_notes: true)
+        end
+      end
+    end
+
+    context 'when moving an issue ' do
       it 'raises an error for invalid move ids' do
         opts = { move_between_ids: [9000, non_existing_record_id] }
 

@@ -1,30 +1,24 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Rate limit on Groups API
 ---
 
-{{< details >}}
+# Rate limit on Groups API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- Rate limit for groups and projects API [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152733) in GitLab 17.1. with a [flag](../feature_flags.md) named `rate_limit_groups_and_projects_api`. Disabled by default.
-
-{{< /history >}}
+> - Rate limit for groups and projects API [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152733) in GitLab 17.1. with a [flag](../feature_flags.md) named `rate_limit_groups_and_projects_api`. Disabled by default.
 
 You can configure the per minute rate limit per IP address and per user for requests to the following [groups API](../../api/groups.md).
 
-| Limit                                                         | Default |
-|---------------------------------------------------------------|---------|
-| [GET /groups](../../api/groups.md#list-groups)                | 200     |
-| [GET /groups/:id](../../api/groups.md#get-a-single-group) | 400     |
-| [GET /groups/:id/projects](../../api/groups.md#list-projects) | 600     |
+| Limit                                                                  | Default |
+|------------------------------------------------------------------------|---------|
+| [GET /groups](../../api/groups.md#list-groups)                         | 200     |
+| [GET /groups/:id](../../api/groups.md#details-of-a-group)              | 400     |
+| [GET /groups/:id/projects](../../api/groups.md#list-a-groups-projects) | 600     |
 
 To change the rate limit:
 

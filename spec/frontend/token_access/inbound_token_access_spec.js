@@ -1,49 +1,34 @@
-import {
-  GlAlert,
-  GlDisclosureDropdown,
-  GlDisclosureDropdownItem,
-  GlFormRadioGroup,
-} from '@gitlab/ui';
-import Vue, { nextTick } from 'vue';
+import { GlAlert, GlCollapsibleListbox, GlLoadingIcon, GlFormRadioGroup } from '@gitlab/ui';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import InboundTokenAccess from '~/token_access/components/inbound_token_access.vue';
-import {
-  JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
-  JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
-} from '~/token_access/constants';
-import AutopopulateAllowlistModal from '~/token_access/components/autopopulate_allowlist_modal.vue';
-import NamespaceForm from '~/token_access/components/namespace_form.vue';
-import RemoveAutopopulatedEntriesModal from '~/token_access/components/remove_autopopulated_entries_modal.vue';
-import autopopulateAllowlistMutation from '~/token_access/graphql/mutations/autopopulate_allowlist.mutation.graphql';
+import GroupsAndProjectsListbox from '~/token_access/components/groups_and_projects_listbox.vue';
+import inboundAddGroupOrProjectCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_add_group_or_project_ci_job_token_scope.mutation.graphql';
 import inboundRemoveGroupCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_group_ci_job_token_scope.mutation.graphql';
 import inboundRemoveProjectCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_project_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
 import inboundGetCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
 import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
-import getAuthLogCountQuery from '~/token_access/graphql/queries/get_auth_log_count.query.graphql';
-import getCiJobTokenScopeAllowlistQuery from '~/token_access/graphql/queries/get_ci_job_token_scope_allowlist.query.graphql';
-import removeAutopopulatedEntriesMutation from '~/token_access/graphql/mutations/remove_autopopulated_entries.mutation.graphql';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import ConfirmActionModal from '~/vue_shared/components/confirm_action_modal.vue';
-import TokenAccessTable from '~/token_access/components/token_access_table.vue';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import { stubComponent } from 'helpers/stub_component';
+import getGroupsAndProjectsQuery from '~/token_access/graphql/queries/get_groups_and_projects.query.graphql';
 import {
   inboundJobTokenScopeEnabledResponse,
   inboundJobTokenScopeDisabledResponse,
   inboundGroupsAndProjectsWithScopeResponse,
-  inboundRemoveNamespaceSuccess,
+  inboundGroupsAndProjectsWithScopeResponseWithAddedItem,
+  getGroupsAndProjectsResponse,
+  inboundAddGroupOrProjectSuccessResponse,
+  inboundRemoveGroupSuccess,
+  inboundRemoveProjectSuccess,
   inboundUpdateScopeSuccessResponse,
-  mockAuthLogsCountResponse,
-  mockAutopopulateAllowlistResponse,
-  mockRemoveAutopopulatedEntriesResponse,
 } from './mock_data';
 
 const projectPath = 'root/my-repo';
+const testGroupPath = 'gitlab-org';
+const testProjectPath = 'root/test';
 const message = 'An error occurred';
 const error = new Error(message);
 
@@ -54,14 +39,6 @@ jest.mock('~/alert');
 describe('TokenAccess component', () => {
   let wrapper;
 
-  const authLogCountResponseHandler = jest.fn().mockResolvedValue(mockAuthLogsCountResponse(4));
-  const authLogZeroCountResponseHandler = jest.fn().mockResolvedValue(mockAuthLogsCountResponse(0));
-  const autopopulateAllowlistResponseHandler = jest
-    .fn()
-    .mockResolvedValue(mockAutopopulateAllowlistResponse());
-  const autopopulateAllowlistResponseErrorHandler = jest
-    .fn()
-    .mockResolvedValue(mockAutopopulateAllowlistResponse({ errorMessage: message }));
   const inboundJobTokenScopeEnabledResponseHandler = jest
     .fn()
     .mockResolvedValue(inboundJobTokenScopeEnabledResponse);
@@ -70,154 +47,69 @@ describe('TokenAccess component', () => {
     .mockResolvedValue(inboundJobTokenScopeDisabledResponse);
   const inboundGroupsAndProjectsWithScopeResponseHandler = jest
     .fn()
-    .mockResolvedValue(inboundGroupsAndProjectsWithScopeResponse(true));
-  const inboundGroupsAndProjectsWithoutAutopopulatedEntriesResponseHandler = jest
+    .mockResolvedValue(inboundGroupsAndProjectsWithScopeResponse);
+  const getGroupsAndProjectsSuccessResponseHandler = jest
     .fn()
-    .mockResolvedValue(inboundGroupsAndProjectsWithScopeResponse(false));
-  const inboundRemoveGroupSuccessHandler = jest
+    .mockResolvedValue(getGroupsAndProjectsResponse);
+  const inboundAddGroupOrProjectSuccessResponseHandler = jest
     .fn()
-    .mockResolvedValue(inboundRemoveNamespaceSuccess);
+    .mockResolvedValue(inboundAddGroupOrProjectSuccessResponse);
+  const inboundRemoveGroupSuccessHandler = jest.fn().mockResolvedValue(inboundRemoveGroupSuccess);
   const inboundRemoveProjectSuccessHandler = jest
     .fn()
-    .mockResolvedValue(inboundRemoveNamespaceSuccess);
+    .mockResolvedValue(inboundRemoveProjectSuccess);
   const inboundUpdateScopeSuccessResponseHandler = jest
     .fn()
     .mockResolvedValue(inboundUpdateScopeSuccessResponse);
-  const removeAutopopulatedEntriesMutationHandler = jest
-    .fn()
-    .mockResolvedValue(mockRemoveAutopopulatedEntriesResponse());
-  const removeAutopopulatedEntriesMutationErrorHandler = jest
-    .fn()
-    .mockResolvedValue(mockRemoveAutopopulatedEntriesResponse({ errorMessage: message }));
   const failureHandler = jest.fn().mockRejectedValue(error);
   const mockToastShow = jest.fn();
 
-  const findAutopopulateAllowlistModal = () => wrapper.findComponent(AutopopulateAllowlistModal);
-  const findAutopopulationAlert = () => wrapper.findByTestId('autopopulation-alert');
-  const findAllowlistOptions = () => wrapper.findComponent(GlDisclosureDropdown);
-  const findAllowlistOption = (index) =>
-    wrapper.findAllComponents(GlDisclosureDropdownItem).at(index).find('button');
-  const findFormSelector = () => wrapper.findByTestId('form-selector');
   const findRadioGroup = () => wrapper.findComponent(GlFormRadioGroup);
+  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
+  const findAddProjectBtn = () => wrapper.findByTestId('add-project-btn');
+  const findCancelBtn = () => wrapper.findByRole('button', { name: 'Cancel' });
+  const findGroupOrProjectFormGroup = () => wrapper.findByTestId('group-or-project-form-group');
+  const findGroupsAndProjectsListbox = () => wrapper.findComponent(GroupsAndProjectsListbox);
+  const findListboxInput = () => wrapper.findComponent(GlCollapsibleListbox);
+  const findRemoveProjectBtnAt = (i) =>
+    wrapper.findAllByRole('button', { name: 'Remove access' }).at(i);
+  const findToggleFormBtn = () => wrapper.findByTestId('toggle-form-btn');
   const findTokenDisabledAlert = () => wrapper.findComponent(GlAlert);
-  const findNamespaceForm = () => wrapper.findComponent(NamespaceForm);
   const findSaveChangesBtn = () => wrapper.findByTestId('save-ci-job-token-scope-changes-btn');
-  const findCountLoadingIcon = () => wrapper.findByTestId('count-loading-icon');
-  const findGroupCount = () => wrapper.findByTestId('group-count');
-  const findProjectCount = () => wrapper.findByTestId('project-count');
-  const findConfirmActionModal = () => wrapper.findComponent(ConfirmActionModal);
-  const findRemoveAutopopulatedEntriesModal = () =>
-    wrapper.findComponent(RemoveAutopopulatedEntriesModal);
-  const findTokenAccessTable = () => wrapper.findComponent(TokenAccessTable);
 
-  const createComponent = (
-    requestHandlers,
-    {
-      isJobTokenPoliciesEnabled = false,
-      enforceAllowlist = false,
-      projectAllowlistLimit = 2,
-      stubs = {},
-      isLoading = false,
-    } = {},
-  ) => {
-    wrapper = shallowMountExtended(InboundTokenAccess, {
+  const createMockApolloProvider = (requestHandlers) => {
+    return createMockApollo(requestHandlers);
+  };
+
+  const createComponent = (requestHandlers, mountFn = shallowMountExtended) => {
+    wrapper = mountFn(InboundTokenAccess, {
       provide: {
         fullPath: projectPath,
-        enforceAllowlist,
-        projectAllowlistLimit,
-        isJobTokenPoliciesEnabled,
       },
-      apolloProvider: createMockApollo(requestHandlers),
+      apolloProvider: createMockApolloProvider(requestHandlers),
       mocks: {
-        $toast: { show: mockToastShow },
-      },
-      directives: {
-        GlTooltip: createMockDirective('gl-tooltip'),
-      },
-      stubs: {
-        CrudComponent: stubComponent(CrudComponent),
-        ...stubs,
+        $toast: {
+          show: mockToastShow,
+        },
       },
     });
-
-    if (!isLoading) {
-      return waitForPromises();
-    }
-
-    return Promise.resolve();
   };
 
   describe('loading state', () => {
     it('shows loading state while waiting on query to resolve', async () => {
-      createComponent(
-        [
-          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-          [
-            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-            inboundGroupsAndProjectsWithScopeResponseHandler,
-          ],
-        ],
-        { isLoading: true },
-      );
-
-      await nextTick();
-
-      expect(findTokenAccessTable().props('loading')).toBe(true);
-      expect(findTokenAccessTable().props('loadingMessage')).toBe('');
-    });
-  });
-
-  describe('setting allowlist limit', () => {
-    // in the following tests, group count is 1, project count is 1, and auth log count is 4.
-    describe('when fetching auth log count is successful', () => {
-      const createComponentWithAllowlistLimit = async (projectAllowlistLimit) => {
-        await createComponent(
-          [
-            [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [getAuthLogCountQuery, authLogCountResponseHandler],
-          ],
-          { projectAllowlistLimit },
-        );
-      };
-
-      it('calls the query with the expected variables', async () => {
-        await createComponentWithAllowlistLimit(5);
-
-        expect(authLogCountResponseHandler).toHaveBeenCalledWith({ fullPath: 'root/my-repo' });
-      });
-
-      it('passes the correct limit values to the autopopulation modal when allowlist limit is not exceeded', async () => {
-        await createComponentWithAllowlistLimit(5);
-
-        expect(findAutopopulateAllowlistModal().props('authLogExceedsLimit')).toBe(true);
-        expect(findAutopopulateAllowlistModal().props('projectAllowlistLimit')).toBe(5);
-      });
-
-      it('passes the correct limit values to the autopopulation modal when allowlist limit is exceeded', async () => {
-        await createComponentWithAllowlistLimit(10);
-
-        expect(findAutopopulateAllowlistModal().props('authLogExceedsLimit')).toBe(false);
-        expect(findAutopopulateAllowlistModal().props('projectAllowlistLimit')).toBe(10);
-      });
-    });
-
-    it('handles fetches auth log count error correctly', async () => {
-      await createComponent([
+      createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
         [
           inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
           inboundGroupsAndProjectsWithScopeResponseHandler,
         ],
-        [getAuthLogCountQuery, failureHandler],
       ]);
 
-      expect(createAlert).toHaveBeenCalledWith({
-        message: 'There was a problem fetching authorization logs count.',
-      });
+      expect(findLoadingIcon().exists()).toBe(true);
+
+      await waitForPromises();
+
+      expect(findLoadingIcon().exists()).toBe(false);
     });
   });
 
@@ -242,10 +134,12 @@ describe('TokenAccess component', () => {
     });
 
     it('handles fetch groups and projects error correctly', async () => {
-      await createComponent([
+      createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
         [inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery, failureHandler],
       ]);
+
+      await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({
         message: 'There was a problem fetching the projects',
@@ -253,13 +147,15 @@ describe('TokenAccess component', () => {
     });
 
     it('handles fetch scope error correctly', async () => {
-      await createComponent([
+      createComponent([
         [inboundGetCIJobTokenScopeQuery, failureHandler],
         [
           inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
           inboundGroupsAndProjectsWithScopeResponseHandler,
         ],
       ]);
+
+      await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({
         message: 'There was a problem fetching the job token scope value',
@@ -269,7 +165,7 @@ describe('TokenAccess component', () => {
 
   describe('inbound CI job token scope', () => {
     it('is on and the alert is hidden', async () => {
-      await createComponent([
+      createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
         [
           inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
@@ -277,12 +173,14 @@ describe('TokenAccess component', () => {
         ],
       ]);
 
+      await waitForPromises();
+
       expect(findRadioGroup().attributes('checked')).toBe('true');
       expect(findTokenDisabledAlert().exists()).toBe(false);
     });
 
     it('is off and the alert is visible', async () => {
-      await createComponent([
+      createComponent([
         [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
         [
           inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
@@ -290,19 +188,23 @@ describe('TokenAccess component', () => {
         ],
       ]);
 
+      await waitForPromises();
+
       expect(findRadioGroup().attributes('checked')).toBeUndefined();
       expect(findTokenDisabledAlert().exists()).toBe(true);
     });
 
     describe('radio group', () => {
       it('uses the correct "options" prop', async () => {
-        await createComponent([
+        createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
           [
             inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
             inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
         ]);
+
+        await waitForPromises();
 
         const expectedOptions = [
           {
@@ -321,10 +223,12 @@ describe('TokenAccess component', () => {
 
     describe('on update', () => {
       it('calls inboundUpdateCIJobTokenScopeMutation mutation', async () => {
-        await createComponent([
+        createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [inboundUpdateCIJobTokenScopeMutation, inboundUpdateScopeSuccessResponseHandler],
         ]);
+
+        await waitForPromises();
 
         const radioGroup = findRadioGroup();
 
@@ -347,10 +251,12 @@ describe('TokenAccess component', () => {
       });
 
       it('when mutation is successful, renders toast message', async () => {
-        await createComponent([
+        createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [inboundUpdateCIJobTokenScopeMutation, inboundUpdateScopeSuccessResponseHandler],
         ]);
+
+        await waitForPromises();
 
         findSaveChangesBtn().vm.$emit('click');
 
@@ -362,10 +268,12 @@ describe('TokenAccess component', () => {
       });
 
       it('handles an update error correctly', async () => {
-        await createComponent([
+        createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
           [inboundUpdateCIJobTokenScopeMutation, failureHandler],
         ]);
+
+        await waitForPromises();
 
         const radioGroup = findRadioGroup();
 
@@ -386,10 +294,12 @@ describe('TokenAccess component', () => {
 
     describe('save changes button', () => {
       it('shows a loading state on click', async () => {
-        await createComponent([
+        createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [inboundUpdateCIJobTokenScopeMutation, inboundUpdateScopeSuccessResponseHandler],
         ]);
+
+        await waitForPromises();
 
         const button = findSaveChangesBtn();
 
@@ -405,66 +315,24 @@ describe('TokenAccess component', () => {
       });
 
       it('has a correct title', async () => {
-        await createComponent([
+        createComponent([
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [inboundUpdateCIJobTokenScopeMutation, inboundUpdateScopeSuccessResponseHandler],
         ]);
+
+        await waitForPromises();
 
         expect(findSaveChangesBtn().text()).toBe('Save Changes');
       });
     });
   });
 
-  describe('namespace form', () => {
-    beforeEach(() =>
-      createComponent(
-        [
-          [
-            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-            inboundGroupsAndProjectsWithScopeResponseHandler,
-          ],
-        ],
-        { stubs: { CrudComponent } },
-      ),
-    );
-
-    it('does not show form on page load', () => {
-      expect(findNamespaceForm().exists()).toBe(false);
-    });
-
-    describe('when Add group or project button is clicked', () => {
-      it('renders the namespace form when clicking "Add group or project option"', async () => {
-        expect(findNamespaceForm().exists()).toBe(false);
-
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
-        await nextTick();
-
-        expect(findNamespaceForm().exists()).toBe(true);
-      });
-
-      it('closes form when form emits close event', async () => {
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
-        await nextTick();
-
-        findNamespaceForm().vm.$emit('close');
-        await nextTick();
-
-        expect(findNamespaceForm().exists()).toBe(false);
-      });
-
-      it('refetches groups and projects when form emits saved event', async () => {
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
-        await nextTick();
-
-        findNamespaceForm().vm.$emit('saved');
-
-        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
-      });
-    });
-  });
-
-  describe('when importing entries from authorization log', () => {
-    beforeEach(() =>
+  describe.each`
+    type         | testPath
+    ${'group'}   | ${testGroupPath}
+    ${'project'} | ${testProjectPath}
+  `('add $type', ({ type, testPath }) => {
+    it(`calls add group or project mutation`, async () => {
       createComponent(
         [
           [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
@@ -472,492 +340,239 @@ describe('TokenAccess component', () => {
             inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
             inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          [autopopulateAllowlistMutation, autopopulateAllowlistResponseHandler],
-          [removeAutopopulatedEntriesMutation, removeAutopopulatedEntriesMutationHandler],
-          [getAuthLogCountQuery, authLogCountResponseHandler],
+          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
+          [
+            inboundAddGroupOrProjectCIJobTokenScopeMutation,
+            inboundAddGroupOrProjectSuccessResponseHandler,
+          ],
         ],
-        {
-          stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
-        },
-      ),
-    );
+        mountExtended,
+      );
 
-    describe('autopopulate entries', () => {
-      it('renders the autopopulate allowlist modal when clicking "All projects in authentication log"', async () => {
-        expect(findAutopopulateAllowlistModal().props('showModal')).toBe(false);
+      await waitForPromises();
 
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        await nextTick();
+      await findToggleFormBtn().trigger('click');
+      await findListboxInput().vm.$emit('select', testPath);
+      findAddProjectBtn().trigger('click');
 
-        expect(findAutopopulateAllowlistModal().props('showModal')).toBe(true);
-      });
-
-      it('unselects dropdown option when autopopulate allowlist modal is hidden', async () => {
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        findAutopopulateAllowlistModal().vm.$emit('hide');
-        await nextTick();
-
-        expect(findFormSelector().props('selected')).toBe(null);
-      });
-
-      it('shows loading state while autopopulating entries', async () => {
-        expect(findCountLoadingIcon().exists()).toBe(false);
-        expect(findTokenAccessTable().props('loading')).toBe(false);
-
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        findAutopopulateAllowlistModal().vm.$emit('autopopulate-allowlist');
-
-        await nextTick();
-
-        expect(findCountLoadingIcon().exists()).toBe(true);
-        expect(findTokenAccessTable().props('loading')).toBe(true);
-        expect(findTokenAccessTable().props('loadingMessage')).toBe(
-          'Auto-populating allowlist entries. Please wait while the action completes.',
-        );
-      });
-
-      it('resets loading state after autopopulating entries', async () => {
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        findAutopopulateAllowlistModal().vm.$emit('autopopulate-allowlist');
-
-        await nextTick();
-
-        expect(findTokenAccessTable().props('loadingMessage')).toBe(
-          'Auto-populating allowlist entries. Please wait while the action completes.',
-        );
-
-        await waitForPromises();
-
-        expect(findCountLoadingIcon().exists()).toBe(false);
-        expect(findTokenAccessTable().props('loading')).toBe(false);
-        expect(findTokenAccessTable().props('loadingMessage')).toBe('');
-      });
-
-      it('calls the autopopulate allowlist mutation and refetches allowlist and job token setting', async () => {
-        expect(autopopulateAllowlistResponseHandler).toHaveBeenCalledTimes(0);
-        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(1);
-        expect(inboundJobTokenScopeEnabledResponseHandler).toHaveBeenCalledTimes(1);
-
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        findAutopopulateAllowlistModal().vm.$emit('autopopulate-allowlist');
-        await waitForPromises();
-        await nextTick();
-
-        expect(autopopulateAllowlistResponseHandler).toHaveBeenCalledTimes(1);
-        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
-        expect(inboundJobTokenScopeEnabledResponseHandler).toHaveBeenCalledTimes(2);
-      });
-
-      it('shows error alert when mutation returns an error', async () => {
-        createComponent(
-          [
-            [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [autopopulateAllowlistMutation, autopopulateAllowlistResponseErrorHandler],
-            [getAuthLogCountQuery, authLogCountResponseHandler],
-          ],
-          {
-            stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
-          },
-        );
-
-        await waitForPromises();
-
-        expect(findAutopopulationAlert().exists()).toBe(false);
-
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        findAutopopulateAllowlistModal().vm.$emit('autopopulate-allowlist');
-        await waitForPromises();
-        await nextTick();
-
-        expect(findAutopopulationAlert().text()).toBe('An error occurred');
-      });
-
-      it('shows error alert when mutation fails', async () => {
-        createComponent(
-          [
-            [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [autopopulateAllowlistMutation, failureHandler],
-            [getAuthLogCountQuery, authLogCountResponseHandler],
-          ],
-          {
-            stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
-          },
-        );
-
-        await waitForPromises();
-
-        expect(findAutopopulationAlert().exists()).toBe(false);
-
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
-        findAutopopulateAllowlistModal().vm.$emit('autopopulate-allowlist');
-        await waitForPromises();
-        await nextTick();
-
-        expect(findAutopopulationAlert().text()).toBe(
-          'An error occurred while adding the authentication log entries. Please try again.',
-        );
+      expect(inboundAddGroupOrProjectSuccessResponseHandler).toHaveBeenCalledWith({
+        projectPath,
+        targetPath: testPath,
       });
     });
 
-    describe('remove autopopulated entries', () => {
-      const triggerRemoveEntries = () => {
-        findAllowlistOption(0).trigger('click');
-        findRemoveAutopopulatedEntriesModal().vm.$emit('remove-entries');
-      };
-
-      it('additional actions are available in the disclosure dropdown', () => {
-        expect(findAllowlistOptions().exists()).toBe(true);
-      });
-
-      it('"Remove only entries auto-added" renders the remove autopopulated entries modal', async () => {
-        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(false);
-
-        findAllowlistOption(0).trigger('click');
-        await nextTick();
-
-        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(true);
-      });
-
-      it('shows loading state while remove autopopulated entries mutation is processing', async () => {
-        expect(findCountLoadingIcon().exists()).toBe(false);
-        expect(findTokenAccessTable().props('loading')).toBe(false);
-
-        triggerRemoveEntries();
-
-        await nextTick();
-
-        expect(findCountLoadingIcon().exists()).toBe(true);
-        expect(findTokenAccessTable().props('loading')).toBe(true);
-        expect(findTokenAccessTable().props('loadingMessage')).toBe(
-          'Removing auto-added allowlist entries. Please wait while the action completes.',
-        );
-      });
-
-      it('resets loading state after removing autopopulated entries', async () => {
-        triggerRemoveEntries();
-        await nextTick();
-
-        expect(findTokenAccessTable().props('loadingMessage')).toBe(
-          'Removing auto-added allowlist entries. Please wait while the action completes.',
-        );
-
-        await waitForPromises();
-
-        expect(findCountLoadingIcon().exists()).toBe(false);
-        expect(findTokenAccessTable().props('loading')).toBe(false);
-        expect(findTokenAccessTable().props('loadingMessage')).toBe('');
-      });
-
-      it('calls the remove autopopulated entries mutation and refetches allowlist', async () => {
-        expect(removeAutopopulatedEntriesMutationHandler).toHaveBeenCalledTimes(0);
-        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(1);
-
-        triggerRemoveEntries();
-        await waitForPromises();
-        await nextTick();
-
-        expect(removeAutopopulatedEntriesMutationHandler).toHaveBeenCalledTimes(1);
-        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
-      });
-
-      it('shows toast message when mutation is successful', async () => {
-        triggerRemoveEntries();
-        await waitForPromises();
-        await nextTick();
-
-        expect(mockToastShow).toHaveBeenCalledWith(
-          'Authentication log entries were successfully removed from the allowlist.',
-        );
-      });
-
-      it('shows error alert when mutation returns an error', async () => {
-        createComponent(
+    it(`increments the ${type} count`, async () => {
+      createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [
-            [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [removeAutopopulatedEntriesMutation, removeAutopopulatedEntriesMutationErrorHandler],
-            [getAuthLogCountQuery, authLogCountResponseHandler],
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            jest
+              .fn()
+              .mockResolvedValueOnce(inboundGroupsAndProjectsWithScopeResponse)
+              .mockResolvedValueOnce(inboundGroupsAndProjectsWithScopeResponseWithAddedItem),
           ],
-          {
-            stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
-          },
-        );
-
-        await waitForPromises();
-
-        expect(findAutopopulationAlert().exists()).toBe(false);
-
-        triggerRemoveEntries();
-        await waitForPromises();
-        await nextTick();
-
-        expect(findAutopopulationAlert().text()).toBe('An error occurred');
-      });
-
-      it('shows error alert when mutation fails', async () => {
-        createComponent(
+          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
           [
-            [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithScopeResponseHandler,
-            ],
-            [removeAutopopulatedEntriesMutation, failureHandler],
-            [getAuthLogCountQuery, authLogCountResponseHandler],
+            inboundAddGroupOrProjectCIJobTokenScopeMutation,
+            inboundAddGroupOrProjectSuccessResponseHandler,
           ],
-          {
-            stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
-          },
-        );
+        ],
+        mountExtended,
+      );
 
-        await waitForPromises();
+      await waitForPromises();
 
-        expect(findAutopopulationAlert().exists()).toBe(false);
+      expect(wrapper.findByTestId(`${type}-count`).text()).toBe('1');
+      expect(wrapper.findByTestId(`${type}-count`).attributes('title')).toBe(
+        `1 ${type} has access`,
+      );
 
-        triggerRemoveEntries();
-        await waitForPromises();
-        await nextTick();
+      await findToggleFormBtn().trigger('click');
+      await findListboxInput().vm.$emit('select', testPath);
+      findAddProjectBtn().trigger('click');
 
-        expect(findAutopopulationAlert().text()).toBe(
-          'An error occurred while removing the auto-added log entries. Please try again.',
-        );
-      });
+      await waitForPromises();
 
-      it('modal can be re-opened again after it closes', async () => {
-        findAllowlistOption(0).trigger('click');
-        await nextTick();
-
-        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(true);
-
-        findRemoveAutopopulatedEntriesModal().vm.$emit('hide');
-        await nextTick();
-
-        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(false);
-
-        findAllowlistOption(0).trigger('click');
-        await nextTick();
-
-        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(true);
-      });
+      expect(wrapper.findByTestId(`${type}-count`).text()).toBe('2');
+      expect(wrapper.findByTestId(`${type}-count`).attributes('title')).toBe(
+        `2 ${type}s have access`,
+      );
     });
 
-    describe('allowlist actions', () => {
-      beforeEach(async () => {
-        await createComponent(
+    it('add group or project handles error correctly', async () => {
+      createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [
-            [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-            [
-              inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-              inboundGroupsAndProjectsWithoutAutopopulatedEntriesResponseHandler,
-            ],
-            [getAuthLogCountQuery, authLogZeroCountResponseHandler],
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          {
-            stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
-          },
-        );
-        await nextTick();
-      });
+          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
+          [inboundAddGroupOrProjectCIJobTokenScopeMutation, failureHandler],
+        ],
+        mountExtended,
+      );
 
-      it('hides add auth log entries option if auth log count is zero', () => {
-        expect(findFormSelector().props('items')).toMatchObject([
-          {
-            text: 'Group or project',
-            value: 'JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT',
-          },
-        ]);
-      });
+      await waitForPromises();
 
-      it('hides remove auth log entries option if there are no autopopulated entries', () => {
-        expect(findAllowlistOptions().exists()).toBe(false);
-      });
+      await findToggleFormBtn().trigger('click');
+      await findListboxInput().vm.$emit('select', testPath);
+      await findAddProjectBtn().trigger('click');
+
+      await waitForPromises();
+
+      expect(createAlert).toHaveBeenCalledWith({ message });
+    });
+
+    it('clicking cancel hides the form and clears the target path', async () => {
+      createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
+          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
+        ],
+        mountExtended,
+      );
+
+      await waitForPromises();
+
+      await findToggleFormBtn().trigger('click');
+
+      expect(findListboxInput().exists()).toBe(true);
+
+      await findListboxInput().vm.$emit('select', testPath);
+      await findCancelBtn().trigger('click');
+
+      expect(findListboxInput().exists()).toBe(false);
+
+      await findToggleFormBtn().trigger('click');
+
+      expect(findListboxInput().props('selected')).toEqual('');
     });
   });
 
   describe.each`
-    type                           | mutation                                       | handler
-    ${'CiJobTokenAccessibleGroup'} | ${inboundRemoveGroupCIJobTokenScopeMutation}   | ${inboundRemoveGroupSuccessHandler}
-    ${'Project'}                   | ${inboundRemoveProjectCIJobTokenScopeMutation} | ${inboundRemoveProjectSuccessHandler}
-  `('remove $type', ({ type, mutation, handler }) => {
-    describe('when remove button is clicked', () => {
-      beforeEach(async () => {
-        await createComponent([[mutation, handler]]);
-
-        findTokenAccessTable().vm.$emit('removeItem', { fullPath: 'full/path' });
-      });
-
-      it('shows remove confirmation modal', () => {
-        expect(findConfirmActionModal().props()).toMatchObject({
-          title: `Remove full/path`,
-          actionFn: wrapper.vm.removeItem,
-          actionText: 'Remove group or project',
-        });
-      });
-
-      describe('after confirmation modal closes', () => {
-        beforeEach(() => findConfirmActionModal().vm.$emit('close'));
-
-        it('hides remove confirmation modal', () => {
-          expect(findConfirmActionModal().exists()).toBe(false);
-        });
-      });
-    });
-
-    describe('when there is a mutation error', () => {
-      beforeEach(async () => {
-        await createComponent([[mutation, failureHandler]]);
-
-        findTokenAccessTable().vm.$emit('removeItem', { fullPath: 'full/path', __typename: type });
-      });
-
-      it('returns an error', async () => {
-        await expect(wrapper.vm.removeItem()).rejects.toThrow(error);
-      });
-    });
-  });
-
-  describe('when allowlist is enforced by admin', () => {
-    beforeEach(() => {
-      const requestHandlers = [
-        [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeDisabledResponseHandler],
+    type         | testPath
+    ${'group'}   | ${inboundGroupsAndProjectsWithScopeResponse.data.project.ciJobTokenScope.inboundAllowlist.nodes[0].fullPath}
+    ${'project'} | ${inboundGroupsAndProjectsWithScopeResponse.data.project.ciJobTokenScope.groupsAllowlist.nodes[0].fullPath}
+  `('add a duplicate $type', ({ testPath }) => {
+    it(`validates whether path is already in the allowlist`, async () => {
+      createComponent(
         [
-          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-          inboundGroupsAndProjectsWithScopeResponseHandler,
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
+          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
+          [
+            inboundAddGroupOrProjectCIJobTokenScopeMutation,
+            inboundAddGroupOrProjectSuccessResponseHandler,
+          ],
         ],
-      ];
+        mountExtended,
+      );
 
-      return createComponent(requestHandlers, { enforceAllowlist: true });
-    });
+      await waitForPromises();
 
-    it('hides alert, options, and submit button', () => {
-      expect(findTokenDisabledAlert().exists()).toBe(false);
-      expect(findRadioGroup().exists()).toBe(false);
-      expect(findSaveChangesBtn().exists()).toBe(false);
-    });
-  });
+      await findToggleFormBtn().trigger('click');
 
-  describe('allowlist counts', () => {
-    beforeEach(() => {
-      const requestHandlers = [
-        [
-          inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-          inboundGroupsAndProjectsWithScopeResponseHandler,
-        ],
-      ];
+      expect(findGroupOrProjectFormGroup().attributes('aria-invalid')).toBe(undefined);
+      expect(findGroupsAndProjectsListbox().props('isValid')).toBe(true);
 
-      return createComponent(requestHandlers, { stubs: { CrudComponent } });
-    });
+      await findListboxInput().vm.$emit('select', testPath);
 
-    describe('when allowlist query is loaded', () => {
-      it('does not show loading icon', () => {
-        expect(findCountLoadingIcon().exists()).toBe(false);
-      });
-
-      it('shows group count', () => {
-        expect(findGroupCount().text()).toBe('1');
-      });
-
-      it('has group count tooltip', () => {
-        const tooltip = getBinding(findGroupCount().element, 'gl-tooltip');
-
-        expect(tooltip).toMatchObject({ modifiers: { d0: true }, value: '1 group has access' });
-      });
-
-      it('shows project count', () => {
-        expect(findProjectCount().text()).toBe('1');
-      });
-
-      it('has project count tooltip', () => {
-        const tooltip = getBinding(findProjectCount().element, 'gl-tooltip');
-
-        expect(tooltip).toMatchObject({ modifiers: { d0: true }, value: '1 project has access' });
-      });
-    });
-
-    describe('when allowlist query is loading', () => {
-      beforeEach(async () => {
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
-        await nextTick();
-
-        findNamespaceForm().vm.$emit('saved');
-      });
-
-      it('shows loading icon', () => {
-        expect(findCountLoadingIcon().exists()).toBe(true);
-      });
-
-      it('does not show group count', () => {
-        expect(findGroupCount().exists()).toBe(false);
-      });
-
-      it('does not show project count', () => {
-        expect(findProjectCount().exists()).toBe(false);
-      });
+      expect(findGroupOrProjectFormGroup().attributes('aria-invalid')).toBe('true');
+      expect(findGroupsAndProjectsListbox().props('isValid')).toBe(false);
+      expect(findAddProjectBtn().props('disabled')).toBe(true);
     });
   });
 
   describe.each`
-    isJobTokenPoliciesEnabled | oldQueryCallCount | newQueryCallCount
-    ${true}                   | ${0}              | ${1}
-    ${false}                  | ${1}              | ${0}
-  `(
-    'when isJobTokenPoliciesEnabled is $isJobTokenPoliciesEnabled',
-    ({ isJobTokenPoliciesEnabled, oldQueryCallCount, newQueryCallCount }) => {
-      const oldQueryHandler = jest.fn();
-      const newQueryHandler = jest.fn();
-
-      beforeEach(() => {
-        createComponent(
+    type         | index | mutation                                       | handler                               | target
+    ${'group'}   | ${0}  | ${inboundRemoveGroupCIJobTokenScopeMutation}   | ${inboundRemoveGroupSuccessHandler}   | ${'targetGroupPath'}
+    ${'project'} | ${1}  | ${inboundRemoveProjectCIJobTokenScopeMutation} | ${inboundRemoveProjectSuccessHandler} | ${'targetProjectPath'}
+  `('remove $type', ({ type, index, mutation, handler, target }) => {
+    it(`calls remove ${type} mutation`, async () => {
+      createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [
-            [inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery, oldQueryHandler],
-            [getCiJobTokenScopeAllowlistQuery, newQueryHandler],
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          { isJobTokenPoliciesEnabled },
-        );
+          [mutation, handler],
+        ],
+        mountExtended,
+      );
+
+      await waitForPromises();
+
+      findRemoveProjectBtnAt(index).trigger('click');
+
+      expect(handler).toHaveBeenCalledWith({
+        projectPath,
+        [target]: expect.any(String),
       });
-
-      it(`calls the old query ${oldQueryCallCount} times`, () => {
-        expect(oldQueryHandler).toHaveBeenCalledTimes(oldQueryCallCount);
-      });
-
-      it(`calls the new query ${newQueryCallCount} times`, () => {
-        expect(newQueryHandler).toHaveBeenCalledTimes(newQueryCallCount);
-      });
-    },
-  );
-
-  describe('editing an allowlist item', () => {
-    const item = {};
-
-    beforeEach(async () => {
-      await createComponent([], { stubs: { CrudComponent } });
-      findTokenAccessTable().vm.$emit('editItem', item);
     });
 
-    it('shows the form with the namespace', () => {
-      expect(findNamespaceForm().props('namespace')).toBe(item);
+    it(`decrements the ${type} count`, async () => {
+      createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            jest
+              .fn()
+              .mockResolvedValueOnce(inboundGroupsAndProjectsWithScopeResponseWithAddedItem)
+              .mockResolvedValueOnce(inboundGroupsAndProjectsWithScopeResponse),
+          ],
+          [mutation, handler],
+        ],
+        mountExtended,
+      );
+
+      await waitForPromises();
+
+      expect(wrapper.findByTestId(`${type}-count`).text()).toBe('2');
+      expect(wrapper.findByTestId(`${type}-count`).attributes('title')).toBe(
+        `2 ${type}s have access`,
+      );
+
+      findRemoveProjectBtnAt(index).trigger('click');
+
+      await waitForPromises();
+
+      expect(wrapper.findByTestId(`${type}-count`).text()).toBe('1');
+      expect(wrapper.findByTestId(`${type}-count`).attributes('title')).toBe(
+        `1 ${type} has access`,
+      );
     });
 
-    describe('when form is closed', () => {
-      beforeEach(() => findNamespaceForm().vm.$emit('close'));
+    it(`remove ${type} handles error correctly`, async () => {
+      createComponent(
+        [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
+          [
+            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
+            inboundGroupsAndProjectsWithScopeResponseHandler,
+          ],
+          [mutation, failureHandler],
+        ],
+        mountExtended,
+      );
 
-      it('clears the selected namespace', async () => {
-        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
-        await nextTick();
+      await waitForPromises();
 
-        expect(findNamespaceForm().props('namespace')).toBe(null);
-      });
+      findRemoveProjectBtnAt(index).trigger('click');
+
+      await waitForPromises();
+
+      expect(createAlert).toHaveBeenCalledWith({ message });
     });
   });
 });

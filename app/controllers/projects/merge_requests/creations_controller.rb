@@ -5,7 +5,6 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   include DiffHelper
   include RendersCommits
   include ProductAnalyticsTracking
-  include RapidDiffsResource
 
   skip_before_action :merge_request
   before_action :authorize_create_merge_request_from!
@@ -106,16 +105,24 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     render json: ProjectSerializer.new.represent(get_target_projects)
   end
 
-  def diffs_resource
-    @merge_request&.compare&.diffs
-  end
-
   private
 
   def get_target_projects
     MergeRequestTargetProjectFinder
       .new(current_user: current_user, source_project: @project, project_feature: :repository)
-      .execute(include_routes: false, include_fork_networks: true, search: params[:search]).limit(20)
+      .execute(include_routes: false, search: params[:search]).limit(20)
+  end
+
+  def build_merge_request
+    params[:merge_request] ||= ActionController::Parameters.new(source_project: @project)
+    new_params = merge_request_params.merge(diff_options: diff_options)
+
+    # Gitaly N+1 issue: https://gitlab.com/gitlab-org/gitlab-foss/issues/58096
+    Gitlab::GitalyClient.allow_n_plus_1_calls do
+      @merge_request = ::MergeRequests::BuildService
+        .new(project: project, current_user: current_user, params: new_params)
+        .execute
+    end
   end
 
   def define_new_vars
@@ -123,12 +130,8 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     @target_project = @merge_request.target_project
     @source_project = @merge_request.source_project
 
-    recent_commits = @merge_request.recent_commits(
-      load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, @target_project)
-    ).with_latest_pipeline(@merge_request.source_branch)
-
     @commits = set_commits_for_rendering(
-      recent_commits,
+      @merge_request.recent_commits.with_latest_pipeline(@merge_request.source_branch),
       commits_count: @merge_request.commits_count
     )
 

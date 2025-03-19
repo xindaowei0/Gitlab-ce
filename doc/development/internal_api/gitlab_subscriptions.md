@@ -1,9 +1,10 @@
 ---
 stage: Fulfillment
 group: Provision
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Subscriptions Internal API
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
+
+# GitLab Subscriptions Internal API
 
 The GitLab Subscriptions internal API is used by the CustomersDot application,
 it cannot be used by other consumers. This documentation is intended for people
@@ -86,7 +87,7 @@ Parameters:
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer/string | yes      | ID or [URL-encoded path of the namespace](../../api/rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes      | ID or [URL-encoded path of the namespace](../../api/rest/index.md#namespaced-path-encoding) |
 
 Example request:
 
@@ -131,7 +132,7 @@ Parameters:
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer/string | yes      | ID or [URL-encoded path of the namespace](../../api/rest/_index.md#namespaced-paths) |
+| `id`      | integer/string | yes      | ID or [URL-encoded path of the namespace](../../api/rest/index.md#namespaced-path-encoding) |
 | `shared_runners_minutes_limit` | integer | no | Compute minutes quota |
 | `extra_shared_runners_minutes_limit` |  integer | no | Extra compute minutes |
 | `additional_purchased_storage_size` |  integer | no | Additional storage size |
@@ -168,116 +169,6 @@ Example response:
   "projects_count": 3
 }
 ```
-
-#### Provision a namespace
-
-Use to provision subscription related resources for a root namespace. This includes main plan, storage, compute minutes, and add-on purchases.
-The endpoint processes resources independently - if one resource fails to provision, others continue to be provisioned.
-
-You can provision one or more resources in a single request based on the parameters provided.
-
-```plaintext
-POST /internal/gitlab_subscriptions/namespaces/:id/provision
-```
-
-Parameters:
-
-| Attribute     | Type      | Required   | Description                      |
-| :------------ | :-------- | :--------- | :------------                    |
-| `id`          | integer   | yes        | ID of the namespace to provision |
-
-The endpoint supports parameters for each resource nested under the `provision` root key:
-
-| Attribute          | Type      | Required   | Description                                           |
-| :------------      | :-------- | :--------- | :------------                                         |
-| `main_plan`        | hash      | no         | Hash object containing GitLab Subscription attributes |
-| `storage`          | hash      | no         | Hash object containing Storage attributes             |
-| `compute_minutes`  | hash      | no         | Hash object containing Compute Minutes attributes     |
-| `add_on_purchases` | hash      | no         | Hash object containing Add-on Purchases attributes    |
-
-Main plan supported attributes:
-
-| Attribute         | Type      | Required   | Description                                                       |
-| :------------     | :-------- | :--------- | :------------                                                     |
-| `plan_code`       | string    | no         | Subscription tier code                                            |
-| `start_date`      | date      | no         | Start date of subscription                                        |
-| `end_date`        | date      | no         | End date of subscription                                          |
-| `seats`           | integer   | no         | Number of seats in subscription                                   |
-| `max_seats_used`  | integer   | no         | Highest number of billable users in the current subscription term |
-| `auto_renew`      | boolean   | no         | Whether subscription auto-renews on end date                      |
-| `trial`           | boolean   | no         | Whether subscription is a trial                                   |
-| `trial_starts_on` | date      | no         | Start date of trial. Required if trial is true                    |
-| `trial_ends_on`   | date      | no         | End date of trial                                                 |
-
-Storage supported attributes:
-
-| Attribute                              | Type      | Required   | Description                          |
-| :------------                          | :-------- | :--------- | :------------                        |
-| `additional_purchased_storage_size`    | integer   | no         | Additional storage size              |
-| `additional_purchased_storage_ends_on` | date      | no         | Additional purchased storage ends on |
-
-Compute Minutes supported attributes:
-
-| Attribute                            | Type      | Required   | Description           |
-| :------------                        | :-------- | :--------- | :------------         |
-| `shared_runners_minutes_limit`       | integer   | no         | Compute minutes quota |
-| `extra_shared_runners_minutes_limit` | integer   | no         | Extra compute minutes |
-
-Add-on Purchases Supported attributes:
-
-| Attribute      | Type      | Required   | Description                                                                                                                        |
-| :------------  | :-------- | :--------- | :------------                                                                                                                      |
-| `quantity`     | integer   | No         | Amount of units in the subscription add-on purchase. Must be a non-negative integer. (Example: Number of seats for Duo Pro add-on) |
-| `started_on`   | date      | Yes        | Date the subscription add-on purchase became available                                                                             |
-| `expires_on`   | date      | Yes        | Expiration date of the subscription add-on purchase                                                                                |
-| `purchase_xid` | string    | No         | Identifier for the subscription add-on purchase (Example: Subscription name for a Duo Pro add-on)                                  |
-| `trial`        | boolean   | No         | Whether the add-on is a trial                                                                                                      |
-
-Example request:
-
-```shell
-curl --request POST --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1/provision" \
---data '{
-  "provision": {
-    "main_plan": {
-      "plan_code": "ultimate",
-      "seats": 30,
-      "start_date": "2024-01-01",
-      "end_date": "2025-01-01",
-      "max_seats_used": 10,
-      "auto_renew": true,
-      "trial": false,
-      "trial_starts_on": null,
-      "trial_ends_on": null
-    },
-    "storage": {
-      "additional_purchased_storage_size": 100,
-      "additional_purchased_storage_ends_on": "2025-01-01"
-    },
-    "compute_minutes": {
-      "extra_shared_runners_minutes_limit": 90,
-      "shared_runners_minutes_limit": 100
-    },
-    "add_on_purchases": {
-      "duo_enterprise": [{
-        "started_on": "2024-01-01",
-        "expires_on": "2025-01-01",
-        "purchase_xid": "A-S00001",
-        "quantity": 1,
-        "trial": false
-      }]
-    }
-  }
-}'
-```
-
-Response Status Codes:
-
-- 200 OK - Namespace provisioned successfully (empty response)
-- 400 Bad Request - Invalid parameters or non-root namespace
-- 401 Unauthorized - Invalid token
-- 404 Not Found - Namespace doesn't exist
-- 422 Unprocessable Entity - Validation errors during provisioning
 
 ### Subscriptions
 
@@ -322,108 +213,6 @@ Example response:
     "subscription_start_date": "2020-07-15",
     "subscription_end_date": "2021-07-15",
     "trial_ends_on": null
-  }
-}
-```
-
-#### Create a subscription
-
-Use a POST command to create a subscription.
-
-```plaintext
-POST /internal/gitlab_subscriptions/namespaces/:id/gitlab_subscription
-```
-
-| Attribute   | Type    | Required | Description |
-|:------------|:--------|:---------|:------------|
-| `start_date` | date   | yes      | Start date of subscription |
-| `end_date`  | date    | no       | End date of subscription |
-| `plan_code` | string  | no       | Subscription tier code |
-| `seats`     | integer | no       | Number of seats in subscription |
-| `max_seats_used` | integer | no  | Highest number of billable users in the current subscription term |
-| `auto_renew` | boolean | no      | Whether subscription auto-renews on end date |
-| `trial`     | boolean | no       | Whether subscription is a trial |
-| `trial_starts_on` | date | no    | Start date of trial |
-| `trial_ends_on` | date | no      | End date of trial |
-
-Example request:
-
-```shell
-curl --request POST --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/gitlab_subscription?start_date="2020-07-15"&plan="premium"&seats=10"
-```
-
-Example response:
-
-```json
-{
-  "plan": {
-    "code":"premium",
-    "name":"premium",
-    "trial":false,
-    "auto_renew":null,
-    "upgradable":false
-  },
-  "usage": {
-    "seats_in_subscription":10,
-    "seats_in_use":1,
-    "max_seats_used":0,
-    "seats_owed":0
-  },
-  "billing": {
-    "subscription_start_date":"2020-07-15",
-    "subscription_end_date":null,
-    "trial_ends_on":null
-  }
-}
-```
-
-#### Update a subscription
-
-Use a PUT command to update an existing subscription.
-
-```plaintext
-PUT /internal/gitlab_subscriptions/namespaces/:id/gitlab_subscription
-```
-
-| Attribute   | Type    | Required | Description |
-|:------------|:--------|:---------|:------------|
-| `start_date` | date   | no       | Start date of subscription |
-| `end_date`  | date    | no       | End date of subscription |
-| `plan_code` | string  | no       | Subscription tier code |
-| `seats`     | integer | no       | Number of seats in subscription |
-| `max_seats_used` | integer | no  | Highest number of billable users in the current subscription term |
-| `auto_renew` | boolean | no      | Whether subscription auto-renews on end date |
-| `trial`     | boolean | no       | Whether subscription is a trial |
-| `trial_starts_on` | date | no    | Start date of trial. Required if trial is true. |
-| `trial_ends_on` | date | no      | End date of trial |
-
-Example request:
-
-```shell
-curl --request PUT --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/gitlab_subscription?max_seats_used=0"
-```
-
-Example response:
-
-```json
-{
-  "plan": {
-    "code":"premium",
-    "name":"premium",
-    "trial":false,
-    "auto_renew":null,
-    "upgradable":false
-  },
-  "usage": {
-    "seats_in_subscription":80,
-    "seats_in_use":82,
-    "max_seats_used":0,
-    "seats_owed":2
-  },
-  "billing": {
-    "subscription_start_date":"2020-07-15",
-    "subscription_end_date":"2021-07-15",
-    "trial_ends_on":null
   }
 }
 ```
@@ -554,201 +343,17 @@ Example response:
 }
 ```
 
+## Migrating Endpoints
+
+These endpoints are going to be [migrated to internal endpoints](https://gitlab.com/gitlab-org/gitlab/-/issues/463741). After that, they will be
+deprecated and then [removed in a future milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/473625).
+
 ### Add-On Purchases
 
 This API is used by CustomersDot to manage add-on purchases, excluding Compute Minutes
 and Storage packs.
 
-#### Create multiple subscription add-on purchases (Internal)
-
-Use a POST command to create, update, and deprovision multiple subscription add-on purchases. Possible add-on types are `duo_pro`, `duo_enterprise`, and `product_analytics`.
-
-```plaintext
-POST /internal/gitlab_subscriptions/namespaces/:id/subscription_add_on_purchases
-```
-
-Supported attributes:
-
-| Attribute   | Type    | Required | Description |
-|:------------|:--------|:---------|:------------|
-| `quantity` | integer | No | Amount of units in the subscription add-on purchase. Must be a non-negative integer. (Example: Number of seats for Duo Pro add-on)  |
-| `started_on` | date | Yes | Date the subscription add-on purchase became available |
-| `expires_on` | date | Yes | Expiration date of the subscription add-on purchase |
-| `purchase_xid` | string | No | Identifier for the subscription add-on purchase (Example: Subscription name for a Code Suggestions add-on) |
-| `trial` | boolean | No | Whether the add-on is a trial |
-
-If successful, returns [`201`](../../api/rest/troubleshooting.md#status-codes) and the following response attributes:
-
-| Attribute       | Type    | Description |
-|:----------------|:--------|:------------|
-| `namespace_id`  | integer | Unique identifier for the namespace associated with the purchase |
-| `namespace_name`| string  | Name of the namespace linked to the purchase |
-| `add_on`        | integer | Type of add-on related to the purchase. Possible add-on types are `Code Suggestions` alias Duo Pro, `Duo Enterprise` and `Product Analytics`  |
-| `quantity`      | integer | Number of units purchased for the subscription add-on |
-| `started_on`    | date    | Date the subscription add-on became active |
-| `expires_on`    | date    | Date the subscription add-on will expire |
-| `purchase_xid`  | string  | Unique identifier for the subscription add-on purchase |
-| `trial`         | boolean | Indicates whether the add-on is part of a trial |
-
-Example request for create/update:
-
-```shell
-curl --request POST \
---header --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" \
---header "Content-Type: application/json" \
---data '{ "add_on_purchases": { "duo_pro": [{ "quantity": 1, "started_on": "<YYYY-MM-DD>", "expires_on": "<YYYY-MM-DD>", "purchase_xid": "C-00123456", "trial": false }] } }' \
-"https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/subscription_add_on_purchases"
-```
-
-Example request for deprovision:
-
-```shell
-curl --request POST \
---header --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" \
---header "Content-Type: application/json" \
---data '{ "add_on_purchases": { "duo_pro": [{ "started_on": "<YYYY-MM-DD>", "expires_on": "<YYYY-MM-DD>" }] } }' \
-"https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/subscription_add_on_purchases"
-```
-
-The dates should reflect the day prior to the request (that is, yesterday).
-
-Example response:
-
-```json
-[
-  {
-    "namespace_id": 1234,
-    "namespace_name": "namespace-name",
-    "add_on": "Code Suggestions",
-    "quantity": 1,
-    "started_on": "2024-01-01",
-    "expires_on": "2024-12-31",
-    "purchase_xid": "C-00123456",
-    "trial": false
-  }
-]
-```
-
-#### Fetch a subscription add-on purchases
-
-Use a GET command to view an existing subscription add-on purchase.
-
-```plaintext
-GET /internal/gitlab_subscriptions/namespaces/:id/subscription_add_on_purchases/:add_on_name
-```
-
-Example request:
-
-```shell
-curl --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/subscription_add_on_purchases/code_suggestions"
-```
-
-Example response:
-
-```json
-{
-  "namespace_id":1234,
-  "namespace_name":"A Namespace Name",
-  "add_on":"Code Suggestions",
-  "quantity":15,
-  "started_on":"2024-06-15",
-  "expires_on":"2024-07-15",
-  "purchase_xid":"C-00123456",
-  "trial":true
-}
-```
-
-### Compute Minutes provisioning
-
-The compute minutes endpoints are used by [CustomersDot](https://gitlab.com/gitlab-org/customers-gitlab-com) (`customers.gitlab.com`)
-to apply additional packs of compute minutes, for personal namespaces or top-level groups in GitLab.com.
-
-#### Create an additional pack
-
-Use a POST command to create additional packs.
-
-```plaintext
-POST /internal/gitlab_subscriptions/namespaces/:id/minutes
-```
-
-| Attribute   | Type    | Required | Description |
-|:------------|:--------|:---------|:------------|
-| `packs`     | array   | yes      | An array of purchased compute packs |
-| `packs[expires_at]` | date   | yes      | Expiry date of the purchased pack|
-| `packs[number_of_minutes]`  | integer    | yes       | Number of additional compute minutes |
-| `packs[purchase_xid]` | string  | yes       | The unique ID of the purchase |
-
-Example request:
-
-```shell
-curl --request POST \
-  --url "http://localhost:3000/api/v4/internal/gitlab_subscriptions/namespaces/123/minutes" \
-  --header 'Content-Type: application/json' \
-  --header 'X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>' \
-  --data '{
-    "packs": [
-      {
-        "number_of_minutes": 10000,
-        "expires_at": "2022-01-01",
-        "purchase_xid": "C-00123456"
-      }
-    ]
-  }'
-```
-
-Example response:
-
-```json
-[
-  {
-    "namespace_id": 123,
-    "expires_at": "2022-01-01",
-    "number_of_minutes": 10000,
-    "purchase_xid": "C-00123456"
-  }
-]
-```
-
-#### Move additional packs
-
-Use a `PATCH` command to move additional packs from one namespace to another.
-
-```plaintext
-PATCH /internal/gitlab_subscriptions/namespaces/:id/minutes/move/:target_id
-```
-
-| Attribute   | Type    | Required | Description |
-|:------------|:--------|:---------|:------------|
-| `id` | string | yes | The ID of the namespace to transfer packs from |
-| `target_id`  | string | yes | The ID of the target namespace to transfer the packs to |
-
-Example request:
-
-```shell
-curl --request PATCH \
-  --url "http://localhost:3000/api/v4/internal/gitlab_subscriptions/namespaces/123/minutes/move/321" \
-  --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>"
-```
-
-Example response:
-
-```json
-{
-  "message": "202 Accepted"
-}
-```
-
-## Deprecated Endpoints
-
-These endpoints have been [migrated to internal endpoints](https://gitlab.com/gitlab-org/gitlab/-/issues/463741). Now, they are
-deprecated and will be [removed in a future milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/473625).
-
-### Add-On Purchases (deprecated)
-
-This API is used by CustomersDot to manage add-on purchases, excluding Compute Minutes
-and Storage packs.
-
-#### Create a subscription add-on purchase (deprecated)
+#### Create a subscription add-on purchase
 
 Use a POST command to create a subscription add-on purchase.
 
@@ -767,7 +372,7 @@ POST /namespaces/:id/subscription_add_on_purchase/:add_on_name
 Example request:
 
 ```shell
-curl --request POST --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=10&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="C-00123456"&trial=true"
+curl --request POST --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=10&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
 ```
 
 Example response:
@@ -780,12 +385,12 @@ Example response:
   "quantity":10,
   "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
-  "purchase_xid":"C-00123456",
+  "purchase_xid":"A-S12345678",
   "trial":true
 }
 ```
 
-#### Update a subscription add-on purchase (deprecated)
+#### Update a subscription add-on purchase
 
 Use a PUT command to update an existing subscription add-on purchase.
 
@@ -804,7 +409,7 @@ PUT /namespaces/:id/subscription_add_on_purchase/:add_on_name
 Example request:
 
 ```shell
-curl --request PUT --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=15&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="C-00123456"&trial=true"
+curl --request PUT --header "X-CUSTOMERS-DOT-INTERNAL-TOKEN: <json-web-token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=15&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
 ```
 
 Example response:
@@ -817,12 +422,12 @@ Example response:
   "quantity":15,
   "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
-  "purchase_xid":"C-00123456",
+  "purchase_xid":"A-S12345678",
   "trial":true
 }
 ```
 
-#### Fetch a subscription add-on purchases (deprecated)
+#### Fetch a subscription add-on purchases
 
 Use a GET command to view an existing subscription add-on purchase.
 
@@ -846,23 +451,19 @@ Example response:
   "quantity":15,
   "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
-  "purchase_xid":"C-00123456",
+  "purchase_xid":"A-S12345678",
   "trial":true
 }
 ```
 
-### Compute quota provisioning (deprecated)
+### Compute quota provisioning
 
-{{< history >}}
-
-- [Renamed](https://gitlab.com/groups/gitlab-com/-/epics/2150) from "CI/CD minutes" to "compute quota" and "compute minutes" in GitLab 16.1.
-
-{{< /history >}}
+> - [Renamed](https://gitlab.com/groups/gitlab-com/-/epics/2150) from "CI/CD minutes" to "compute quota" and "compute minutes" in GitLab 16.1.
 
 The compute quota endpoints are used by [CustomersDot](https://gitlab.com/gitlab-org/customers-gitlab-com) (`customers.gitlab.com`)
 to apply additional packs of compute minutes, for personal namespaces or top-level groups in GitLab.com.
 
-#### Create an additional pack (deprecated)
+#### Create an additional pack
 
 Use a POST command to create additional packs.
 
@@ -889,7 +490,7 @@ curl --request POST \
       {
         "number_of_minutes": 10000,
         "expires_at": "2022-01-01",
-        "purchase_xid": "C-00123456"
+        "purchase_xid": "46952fe69bebc1a4de10b2b4ff439d0c"
       }
     ]
   }'
@@ -903,12 +504,12 @@ Example response:
     "namespace_id": 123,
     "expires_at": "2022-01-01",
     "number_of_minutes": 10000,
-    "purchase_xid": "C-00123456"
+    "purchase_xid": "46952fe69bebc1a4de10b2b4ff439d0c"
   }
 ]
 ```
 
-#### Move additional packs (deprecated)
+#### Move additional packs
 
 Use a `PATCH` command to move additional packs from one namespace to another.
 
@@ -937,13 +538,13 @@ Example response:
 }
 ```
 
-### Subscriptions (deprecated)
+### Subscriptions (being migrated)
 
 The subscription endpoints are used by
 [CustomersDot](https://gitlab.com/gitlab-org/customers-gitlab-com) (`customers.gitlab.com`) to
 apply subscriptions (including trials) to personal namespaces, or top-level groups on GitLab.com.
 
-#### Create a subscription (deprecated)
+#### Create a subscription
 
 Use a POST command to create a subscription.
 
@@ -994,7 +595,7 @@ Example response:
 }
 ```
 
-#### Update a subscription (deprecated)
+#### Update a subscription
 
 Use a PUT command to update an existing subscription.
 
@@ -1045,7 +646,16 @@ Example response:
 }
 ```
 
-#### Fetch a subscription (deprecated)
+## Deprecated Endpoints
+
+These endpoints are no longer being used by CustomersDot as an internal version of these endpoints
+has already been created. They will be [removed in a future milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/473625).
+
+### Subscriptions (deprecated)
+
+These endpoints have been replaced with the ones in the [Internal Subscriptions API](#subscriptions).
+
+#### Fetch a subscription (namespaces API)
 
 Use a GET command to view an existing subscription.
 
@@ -1083,4 +693,68 @@ Example response:
     "trial_ends_on":null
   }
 }
+```
+
+### Upcoming Reconciliations (deprecated)
+
+These endpoints have been replaced with the ones in the [Internal Upcoming Reconciliations API](#upcoming-reconciliations).
+
+### Update `upcoming_reconciliations`
+
+Use a PUT command to update `upcoming_reconciliations`.
+
+```plaintext
+PUT /internal/upcoming_reconciliations
+```
+
+| Attribute          | Type       | Required | Description |
+|:-------------------|:-----------|:---------|:------------|
+| `upcoming_reconciliations` | array | yes | Array of upcoming reconciliations |
+
+Each array element contains:
+
+| Attribute          | Type       | Required | Description |
+|:-------------------|:-----------|:---------|:------------|
+| `namespace_id`          | integer | yes | ID of the namespace to be reconciled |
+| `next_reconciliation_date` | date | yes | Date of the next reconciliation |
+| `display_alert_from`       | date | yes | Start date to display alert of upcoming reconciliation |
+
+Example request:
+
+```shell
+curl --request PUT --header "PRIVATE-TOKEN: <admin_access_token>" --header "Content-Type: application/json" \
+     --data '{"upcoming_reconciliations": [{"namespace_id": 127, "next_reconciliation_date": "13 Jun 2021", "display_alert_from": "06 Jun 2021"}, {"namespace_id": 129, "next_reconciliation_date": "12 Jun 2021", "display_alert_from": "05 Jun 2021"}]}' \
+     "https://gitlab.com/api/v4/internal/upcoming_reconciliations"
+```
+
+Example response:
+
+```plaintext
+200
+```
+
+### Delete an `upcoming_reconciliation`
+
+Use a DELETE command to delete an `upcoming_reconciliation`.
+
+```plaintext
+DELETE /internal/upcoming_reconciliations
+```
+
+| Attribute      | Type    | Required | Description                                                                       |
+|:---------------|:--------|:---------|:----------------------------------------------------------------------------------|
+| `namespace_id` | integer | yes | The ID of the GitLab.com namespace that no longer has an upcoming reconciliation. |
+
+Example request:
+
+```shell
+curl --request DELETE \
+  --url "http://localhost:3000/api/v4/internal/upcoming_reconciliations?namespace_id=22" \
+  --header 'PRIVATE-TOKEN: <admin_access_token>'
+```
+
+Example response:
+
+```plaintext
+204
 ```

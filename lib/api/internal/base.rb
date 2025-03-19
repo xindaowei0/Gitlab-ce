@@ -12,12 +12,8 @@ module API
         api_endpoint = env['api.endpoint']
         feature_category = api_endpoint.options[:for].try(:feature_category_for_app, api_endpoint).to_s
 
-        add_gitaly_context(params)
-
         if actor.user
           load_balancer_stick_request(::User, :user, actor.user.id)
-          set_current_organization(user: actor.user)
-          link_scoped_user(params)
         end
 
         Gitlab::ApplicationContext.push(
@@ -40,25 +36,6 @@ module API
           # This is a separate method so that EE can alter its behaviour more
           # easily.
           container.lfs_http_url_to_repo
-        end
-
-        def add_gitaly_context(params)
-          params[:gitaly_context] = gitaly_context(params)
-        end
-
-        def link_scoped_user(params)
-          context = params[:gitaly_context]
-
-          return unless context
-
-          scoped_user_id = context['scoped-user-id']
-
-          return unless scoped_user_id.present?
-
-          scoped_user_id = scoped_user_id.to_i
-          identity = ::Gitlab::Auth::Identity.link_from_scoped_user_id(actor.user, scoped_user_id)
-
-          not_found!("User ID #{scoped_user_id} not found") unless identity
         end
 
         # rubocop: disable Metrics/AbcSize
@@ -152,7 +129,6 @@ module API
         #   relative_path - relative path of repository having access checks performed.
         #   action - git action (git-upload-pack or git-receive-pack)
         #   changes - changes as "oldrev newrev ref", see Gitlab::ChangesList
-        #   gitaly_client_context_bin - context provided by Gitaly client (base64 encoded JSON string)
         #   check_ip - optional, only in EE version, may limit access to
         #     group resources based on its IP restrictions
         #

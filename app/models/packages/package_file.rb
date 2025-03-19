@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 class Packages::PackageFile < ApplicationRecord
-  include AfterCommitQueue
   include EachBatch
   include UpdateProjectStatistics
   include FileStoreMounter
@@ -94,19 +93,9 @@ class Packages::PackageFile < ApplicationRecord
     where('EXISTS (?)', file_metadata.select(1))
   end
 
-  scope :with_conan_package_reference, ->(reference) do
-    joins(conan_file_metadatum: :package_reference)
-      .where(packages_conan_package_references: { reference: reference })
-  end
-
-  scope :with_conan_recipe_revision, ->(recipe_revision) do
-    joins(conan_file_metadatum: :recipe_revision)
-      .where(packages_conan_recipe_revisions: { revision: recipe_revision })
-  end
-
-  scope :without_conan_recipe_revision, -> do
+  scope :with_conan_package_reference, ->(conan_package_reference) do
     joins(:conan_file_metadatum)
-      .where(packages_conan_file_metadata: { recipe_revision_id: nil })
+      .where(packages_conan_file_metadata: { conan_package_reference: conan_package_reference })
   end
 
   def self.most_recent!

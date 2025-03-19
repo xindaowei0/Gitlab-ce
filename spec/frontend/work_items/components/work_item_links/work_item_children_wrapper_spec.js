@@ -6,7 +6,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import { ESC_KEY } from '~/lib/utils/keys';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemLinkChild from '~/work_items/components/work_item_links/work_item_link_child.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
@@ -63,7 +62,6 @@ describe('WorkItemChildrenWrapper', () => {
     mutationHandler = updateWorkItemMutationHandler,
     disableContent = false,
     canUpdate = false,
-    showClosed = true,
     moveWorkItemMutationHandler = moveWorkItemMutationSuccessHandler,
   } = {}) => {
     const mockApollo = createMockApollo(
@@ -88,6 +86,9 @@ describe('WorkItemChildrenWrapper', () => {
 
     wrapper = shallowMountExtended(WorkItemChildrenWrapper, {
       apolloProvider: mockApollo,
+      provide: {
+        isGroup: false,
+      },
       propsData: {
         fullPath: 'test/project',
         workItemType,
@@ -98,7 +99,6 @@ describe('WorkItemChildrenWrapper', () => {
         isTopLevel,
         disableContent,
         canUpdate,
-        showClosed,
         parent: workItemByIidResponseFactory().data.workspace.workItem,
       },
       mocks: {
@@ -117,18 +117,10 @@ describe('WorkItemChildrenWrapper', () => {
     );
   });
 
-  it('does not render children when show closed toggle is off', async () => {
-    await createComponent({ showClosed: false });
-
-    const workItemLinkChildren = findWorkItemLinkChildItems();
-    expect(workItemLinkChildren).toHaveLength(3);
-  });
-
   it('emits `show-modal` on `click` event', () => {
     createComponent();
     const event = {
       childItem: 'gid://gitlab/WorkItem/2',
-      stopPropagation: jest.fn(),
     };
 
     findFirstWorkItemLinkChildItem().vm.$emit('click', event);
@@ -138,14 +130,11 @@ describe('WorkItemChildrenWrapper', () => {
 
   it('emits `click` event when clicking on nested child', () => {
     createComponent({ isTopLevel: false });
-    const event = {
-      childItem: 'gid://gitlab/WorkItem/2',
-      stopPropagation: jest.fn(),
-    };
+    const event = expect.anything();
 
     findFirstWorkItemLinkChildItem().vm.$emit('click', event);
 
-    expect(wrapper.emitted('click')).toEqual([[event]]);
+    expect(wrapper.emitted('click')).toEqual([[{ event, childItem: 'gid://gitlab/WorkItem/2' }]]);
   });
 
   it.each`
@@ -183,57 +172,20 @@ describe('WorkItemChildrenWrapper', () => {
   });
 
   describe('drag & drop', () => {
-    let dragParams;
-    let draggedItem;
-
     beforeEach(() => {
       isLoggedIn.mockReturnValue(true);
       createComponent({ canUpdate: true, children: childrenWorkItemsObjectives });
-
-      draggedItem = findFirstWorkItemLinkChildItem().element;
-
-      dragParams = {
-        oldIndex: 1,
-        newIndex: 0,
-        from: wrapper.element,
-        to: wrapper.element,
-      };
-    });
-
-    it('emits drag event with child type and adds a class `is-dragging` to document body when dragging', async () => {
-      expect(document.body.classList.contains('is-dragging')).toBe(false);
-
-      wrapper.findComponent(Draggable).vm.$emit('start', { item: draggedItem });
-
-      expect(wrapper.emitted('drag')).toEqual([[draggedItem.dataset.childType]]);
-      expect(document.body.classList.contains('is-dragging')).toBe(true);
-
-      wrapper.findComponent(Draggable).vm.$emit('end', dragParams);
-      expect(wrapper.emitted('drop').length).toBe(1);
-      await nextTick();
-
-      expect(document.body.classList.contains('is-dragging')).toBe(false);
-    });
-
-    it('dispatches `mouseup` event and cancels drag when Escape key is pressed', async () => {
-      jest.spyOn(document, 'dispatchEvent');
-      wrapper.findComponent(Draggable).vm.$emit('start', { item: draggedItem });
-
-      const event = new Event('keyup');
-      event.code = ESC_KEY;
-      document.dispatchEvent(event);
-
-      wrapper.findComponent(Draggable).vm.$emit('end', dragParams);
-      await nextTick();
-
-      expect(document.dispatchEvent).toHaveBeenCalledWith(new Event('mouseup'));
-      expect(moveWorkItemMutationSuccessHandler).not.toHaveBeenCalled();
     });
 
     it('does not fetch nested children when reordering within the same work item', async () => {
       expect(wrapper.findComponent(Draggable).exists()).toBe(true);
 
-      wrapper.findComponent(Draggable).vm.$emit('end', dragParams);
+      wrapper.findComponent(Draggable).vm.$emit('end', {
+        oldIndex: 1,
+        newIndex: 0,
+        from: wrapper.element,
+        to: wrapper.element,
+      });
       await nextTick();
 
       expect(getWorkItemTreeQueryHandler).not.toHaveBeenCalled();
@@ -243,7 +195,9 @@ describe('WorkItemChildrenWrapper', () => {
       expect(wrapper.findComponent(Draggable).exists()).toBe(true);
 
       wrapper.findComponent(Draggable).vm.$emit('end', {
-        ...dragParams,
+        oldIndex: 1,
+        newIndex: 0,
+        from: wrapper.element,
         to: { dataset: { parentId: 'gid://gitlab/WorkItem/5', parentTitle: 'Objective 19' } },
       });
       await nextTick();
@@ -254,7 +208,12 @@ describe('WorkItemChildrenWrapper', () => {
     it('calls move mutation with reorder params when reordering within the same work item', async () => {
       expect(wrapper.findComponent(Draggable).exists()).toBe(true);
 
-      wrapper.findComponent(Draggable).vm.$emit('end', dragParams);
+      wrapper.findComponent(Draggable).vm.$emit('end', {
+        oldIndex: 1,
+        newIndex: 0,
+        from: wrapper.element,
+        to: wrapper.element,
+      });
       await waitForPromises();
 
       expect(moveWorkItemMutationSuccessHandler).toHaveBeenCalledWith({
@@ -272,7 +231,9 @@ describe('WorkItemChildrenWrapper', () => {
       expect(wrapper.findComponent(Draggable).exists()).toBe(true);
 
       wrapper.findComponent(Draggable).vm.$emit('end', {
-        ...dragParams,
+        oldIndex: 1,
+        newIndex: 0,
+        from: wrapper.element,
         to: { dataset: { parentId: 'gid://gitlab/WorkItem/5', parentTitle: 'Objective 19' } },
       });
       await waitForPromises();
@@ -296,7 +257,9 @@ describe('WorkItemChildrenWrapper', () => {
       });
 
       wrapper.findComponent(Draggable).vm.$emit('end', {
-        ...dragParams,
+        oldIndex: 1,
+        newIndex: 0,
+        from: wrapper.element,
         to: { dataset: { parentId: 'gid://gitlab/WorkItem/5', parentTitle: 'Objective 19' } },
       });
       await waitForPromises();
@@ -314,7 +277,12 @@ describe('WorkItemChildrenWrapper', () => {
         moveWorkItemMutationHandler: moveWorkItemMutationFailureHandler,
       });
 
-      wrapper.findComponent(Draggable).vm.$emit('end', dragParams);
+      wrapper.findComponent(Draggable).vm.$emit('end', {
+        oldIndex: 1,
+        newIndex: 0,
+        from: wrapper.element,
+        to: wrapper.element,
+      });
       await waitForPromises();
 
       expect(moveWorkItemMutationFailureHandler).toHaveBeenCalled();

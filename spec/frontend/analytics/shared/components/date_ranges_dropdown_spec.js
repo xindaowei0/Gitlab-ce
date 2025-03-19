@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlCollapsibleListbox } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlIcon } from '@gitlab/ui';
 import DateRangesDropdown from '~/analytics/shared/components/date_ranges_dropdown.vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
@@ -44,19 +44,11 @@ describe('DateRangesDropdown', () => {
 
   const findListBox = () => wrapper.findComponent(GlCollapsibleListbox);
   const findDateRangeString = () => wrapper.findByTestId('predefined-date-range-string');
-  const findHelpIcon = () => wrapper.findComponent('[name="information-o"]');
-  const findDropdownButton = () => wrapper.findByTestId('selected-date-range');
-  const findDropdownIcon = () => wrapper.findByTestId('dropdown-icon');
+  const findHelpIcon = () => wrapper.findComponent(GlIcon);
 
   describe('default state', () => {
     beforeEach(() => {
       createComponent();
-    });
-
-    it('should render custom toggle button with icon and text', () => {
-      expect(findDropdownButton().exists()).toBe(true);
-      expect(findDropdownIcon().exists()).toBe(true);
-      expect(findDropdownButton().text()).toBe('Date range');
     });
 
     it('should pass items to listbox `items` prop in correct order', () => {
@@ -131,8 +123,8 @@ describe('DateRangesDropdown', () => {
   describe('date range string', () => {
     it.each`
       selected           | expectedDates
-      ${lastWeekValue}   | ${'Sep 7 – 14, 2023'}
-      ${last30DaysValue} | ${'Aug 15 – Sep 14, 2023'}
+      ${lastWeekValue}   | ${'Sep 07, 2023 - Sep 14, 2023'}
+      ${last30DaysValue} | ${'Aug 15, 2023 - Sep 14, 2023'}
     `('should display correct dates selected', ({ selected, expectedDates }) => {
       createComponent({ props: { selected } });
 

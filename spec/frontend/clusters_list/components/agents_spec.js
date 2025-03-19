@@ -1,4 +1,4 @@
-import { GlAlert, GlLoadingIcon, GlBanner, GlTabs, GlTab } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon, GlBanner } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
 import Vue, { nextTick } from 'vue';
@@ -6,85 +6,79 @@ import AgentEmptyState from '~/clusters_list/components/agent_empty_state.vue';
 import AgentTable from '~/clusters_list/components/agent_table.vue';
 import Agents from '~/clusters_list/components/agents.vue';
 import {
+  ACTIVE_CONNECTION_TIME,
   AGENT_FEEDBACK_KEY,
   AGENT_FEEDBACK_ISSUE,
-  KAS_DISABLED_ERROR,
 } from '~/clusters_list/constants';
-import getAgentsQuery from 'ee_else_ce/clusters_list/graphql/queries/get_agents.query.graphql';
-import getSharedAgentsQuery from 'ee_else_ce/clusters_list/graphql/queries/get_shared_agents.query.graphql';
+import getAgentsQuery from '~/clusters_list/graphql/queries/get_agents.query.graphql';
 import getTreeListQuery from '~/clusters_list/graphql/queries/get_tree_list.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
-import {
-  clusterAgentsResponse,
-  clusterAgentsGroupResponse,
-  treeListResponseData,
-  expectedAgentsList,
-  sharedAgentsResponse,
-} from 'ee_else_ce_jest/clusters_list/components/mock_data';
 
 Vue.use(VueApollo);
 
 describe('Agents', () => {
   let wrapper;
+  let testDate = new Date();
 
   const defaultProps = {
     defaultBranchName: 'default',
   };
   const provideData = {
-    fullPath: 'path/to/project/group',
+    projectPath: 'path/to/project',
   };
 
-  const projectId = 'gid://gitlab/Project/1';
-
-  const emptyAgentsResponse = {
-    data: {
-      project: {
-        id: projectId,
-        clusterAgents: { nodes: [], count: 0 },
-      },
-    },
-  };
-
-  const emptySharedAgentsResponse = {
-    data: {
-      project: {
-        id: projectId,
-        ciAccessAuthorizedAgents: { nodes: [] },
-        userAccessAuthorizedAgents: { nodes: [] },
-      },
-    },
-  };
-
-  const emptyTreeListResponse = {
-    data: {
-      project: {
-        id: projectId,
-        repository: {
-          tree: {
-            trees: {
-              nodes: [],
-            },
-          },
-        },
-      },
-    },
+  const agentProject = {
+    id: '1',
+    fullPath: 'path/to/project',
   };
 
   const createWrapper = async ({
     props = {},
     glFeatures = {},
-    isGroup = false,
-    agentQueryResponse = jest.fn().mockResolvedValue(clusterAgentsResponse),
-    treeListQueryResponse = jest.fn().mockResolvedValue(emptyTreeListResponse),
-    sharedAgentsQueryResponse = jest.fn().mockResolvedValue(emptySharedAgentsResponse),
-    slots,
-  } = {}) => {
+    agents = [],
+    ciAccessAuthorizedAgentsNodes = [],
+    userAccessAuthorizedAgentsNodes = [],
+    trees = [],
+    queryResponse = null,
+  }) => {
+    const queryResponseData = {
+      data: {
+        project: {
+          id: 'gid://gitlab/Project/1',
+          clusterAgents: {
+            nodes: agents,
+            connections: { nodes: [] },
+            tokens: { nodes: [] },
+          },
+          ciAccessAuthorizedAgents: {
+            nodes: ciAccessAuthorizedAgentsNodes,
+          },
+          userAccessAuthorizedAgents: {
+            nodes: userAccessAuthorizedAgentsNodes,
+          },
+        },
+      },
+    };
+    const treeListResponseData = {
+      data: {
+        project: {
+          id: 'gid://gitlab/Project/1',
+          repository: {
+            tree: {
+              trees: { nodes: trees },
+            },
+          },
+        },
+      },
+    };
+    const agentQueryResponse = queryResponse || jest.fn().mockResolvedValue(queryResponseData);
+    const treeListQueryResponse = jest.fn().mockResolvedValue(treeListResponseData);
+
     const apolloProvider = createMockApollo(
       [
         [getAgentsQuery, agentQueryResponse],
-        [getSharedAgentsQuery, sharedAgentsQueryResponse],
         [getTreeListQuery, treeListQueryResponse],
       ],
       {},
@@ -99,70 +93,157 @@ describe('Agents', () => {
       },
       provide: {
         ...provideData,
-        isGroup,
         glFeatures,
       },
       stubs: {
         GlBanner,
         LocalStorageSync,
       },
-      slots,
     });
 
     await nextTick();
-    await waitForPromises();
   };
 
-  const findAgentTabs = () => wrapper.findComponent(GlTabs);
-  const findTab = () => wrapper.findAllComponents(GlTab);
   const findAgentTable = () => wrapper.findComponent(AgentTable);
   const findEmptyState = () => wrapper.findComponent(AgentEmptyState);
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findBanner = () => wrapper.findComponent(GlBanner);
-
-  const getAllTabTitles = () => findTab().wrappers.map((tab) => tab.attributes('title'));
 
   afterEach(() => {
     localStorage.removeItem(AGENT_FEEDBACK_KEY);
   });
 
   describe('when there is a list of agents', () => {
-    it('should not render empty state', async () => {
-      await createWrapper();
+    const agents = [
+      {
+        __typename: 'ClusterAgent',
+        id: '1',
+        name: 'agent-1',
+        webPath: '/agent-1',
+        createdAt: testDate,
+        userAccessAuthorizations: null,
+        connections: null,
+        tokens: null,
+        project: agentProject,
+      },
+      {
+        __typename: 'ClusterAgent',
+        id: '2',
+        name: 'agent-2',
+        webPath: '/agent-2',
+        createdAt: testDate,
+        userAccessAuthorizations: null,
+        connections: null,
+        tokens: {
+          nodes: [
+            {
+              id: 'token-1',
+              lastUsedAt: testDate,
+            },
+          ],
+        },
+        project: agentProject,
+      },
+    ];
+    const ciAccessAuthorizedAgentsNodes = [
+      {
+        agent: {
+          __typename: 'ClusterAgent',
+          id: '3',
+          name: 'ci-agent-1',
+          webPath: 'shared-project/agent-1',
+          createdAt: testDate,
+          userAccessAuthorizations: null,
+          connections: null,
+          tokens: null,
+          project: agentProject,
+        },
+      },
+    ];
+    const userAccessAuthorizedAgentsNodes = [
+      {
+        agent: {
+          ...agents[0],
+        },
+      },
+    ];
 
+    const trees = [
+      {
+        id: 'tree-1',
+        name: 'agent-2',
+        path: '.gitlab/agents/agent-2',
+        webPath: '/project/path/.gitlab/agents/agent-2',
+      },
+    ];
+
+    const expectedAgentsList = [
+      {
+        id: '1',
+        name: 'agent-1',
+        webPath: '/agent-1',
+        configFolder: undefined,
+        status: 'unused',
+        lastContact: null,
+        connections: null,
+        tokens: null,
+        project: agentProject,
+      },
+      {
+        id: '2',
+        name: 'agent-2',
+        configFolder: {
+          name: 'agent-2',
+          path: '.gitlab/agents/agent-2',
+          webPath: '/project/path/.gitlab/agents/agent-2',
+        },
+        webPath: '/agent-2',
+        status: 'active',
+        lastContact: new Date(testDate).getTime(),
+        connections: null,
+        tokens: {
+          nodes: [
+            {
+              lastUsedAt: testDate,
+            },
+          ],
+        },
+        project: agentProject,
+      },
+      {
+        id: '3',
+        name: 'ci-agent-1',
+        configFolder: undefined,
+        webPath: 'shared-project/agent-1',
+        status: 'unused',
+        isShared: true,
+        lastContact: null,
+        connections: null,
+        tokens: null,
+        project: agentProject,
+      },
+    ];
+
+    beforeEach(() => {
+      return createWrapper({
+        agents,
+        ciAccessAuthorizedAgentsNodes,
+        userAccessAuthorizedAgentsNodes,
+        trees,
+      });
+    });
+
+    it('should render agent table', () => {
+      expect(findAgentTable().exists()).toBe(true);
       expect(findEmptyState().exists()).toBe(false);
     });
 
-    it('should render agent tabs', async () => {
-      await createWrapper();
-
-      expect(findAgentTabs().exists()).toBe(true);
-    });
-
-    it('should render agent table', async () => {
-      await createWrapper();
-
-      expect(findAgentTable().exists()).toBe(true);
-    });
-
-    it('should pass agent and folder info to table component', async () => {
-      await createWrapper({
-        treeListQueryResponse: jest.fn().mockResolvedValue(treeListResponseData),
-      });
-
+    it('should pass agent and folder info to table component', () => {
       expect(findAgentTable().props('agents')).toMatchObject(expectedAgentsList);
     });
 
-    it('should emit agents count to the parent component', async () => {
-      await createWrapper();
-
+    it('should emit agents count to the parent component', () => {
       expect(wrapper.emitted().onAgentsLoad).toEqual([[expectedAgentsList.length]]);
-    });
-
-    it('should render a slot for alerts if provided', async () => {
-      await createWrapper({ slots: { alerts: 'slotContent' } });
-
-      expect(wrapper.text()).toContain('slotContent');
     });
 
     describe.each`
@@ -182,7 +263,7 @@ describe('Agents', () => {
             localStorage.setItem(AGENT_FEEDBACK_KEY, true);
           }
 
-          return createWrapper({ glFeatures });
+          return createWrapper({ glFeatures, agents, trees });
         });
 
         it(`should ${bannerShown ? 'show' : 'hide'} the feedback banner`, () => {
@@ -196,7 +277,7 @@ describe('Agents', () => {
         showGitlabAgentFeedback: true,
       };
       beforeEach(() => {
-        return createWrapper({ glFeatures });
+        return createWrapper({ glFeatures, agents, trees });
       });
 
       it('should render the correct title', () => {
@@ -208,165 +289,31 @@ describe('Agents', () => {
       });
     });
 
-    describe('agent tabs', () => {
-      it('should render project agents tab when the agents query has returned data', async () => {
-        await createWrapper();
-
-        expect(findTab().at(0).attributes('title')).toBe('Project agents');
+    describe('when the agent has recently connected tokens', () => {
+      it('should set agent status to active', () => {
+        expect(findAgentTable().props('agents')).toMatchObject(expectedAgentsList);
       });
+    });
 
-      it('should render project agents tab with alert when the agents query has errored', async () => {
-        await createWrapper({ agentQueryResponse: jest.fn().mockRejectedValue({}) });
-
-        expect(findTab().at(0).attributes('title')).toBe('Project agents');
-        expect(findTab().at(0).text()).toBe('An error occurred while loading your agents');
+    describe('when the agent has tokens connected more then 8 minutes ago', () => {
+      const now = new Date();
+      testDate = new Date(now.getTime() - ACTIVE_CONNECTION_TIME);
+      it('should set agent status to inactive', () => {
+        expect(findAgentTable().props('agents')).toMatchObject(expectedAgentsList);
       });
+    });
 
-      it('should not render shared agents tab when the query has not returned data', async () => {
-        await createWrapper();
-
-        expect(findTab()).toHaveLength(1);
-      });
-
-      it('should render shared agents tab when the query has returned data', async () => {
-        await createWrapper({
-          sharedAgentsQueryResponse: jest.fn().mockResolvedValue(sharedAgentsResponse),
-        });
-
-        expect(findTab()).toHaveLength(2);
-        expect(findTab().at(1).attributes('title')).toBe('Shared agents');
-      });
-
-      it('should render shared agents tab with alert when the agents query has errored', async () => {
-        await createWrapper({ sharedAgentsQueryResponse: jest.fn().mockRejectedValue({}) });
-
-        expect(findTab().at(1).attributes('title')).toBe('Shared agents');
-        expect(findTab().at(1).text()).toBe('An error occurred while loading your agents');
-      });
-
-      it('should render configurations tab when the query has returned data', async () => {
-        await createWrapper({
-          treeListQueryResponse: jest.fn().mockResolvedValue(treeListResponseData),
-        });
-
-        expect(findTab()).toHaveLength(2);
-        expect(findTab().at(1).attributes('title')).toBe('Available configurations');
+    describe('when the agent has no connected tokens', () => {
+      testDate = null;
+      it('should set agent status to unused', () => {
+        expect(findAgentTable().props('agents')).toMatchObject(expectedAgentsList);
       });
     });
   });
 
-  describe('sharedAgentsList computed property', () => {
-    const ciAccessAgent = sharedAgentsResponse.data.project.ciAccessAuthorizedAgents.nodes[0];
-    const userAccessAgent = sharedAgentsResponse.data.project.userAccessAuthorizedAgents.nodes[0];
-
-    const createSharedAgentsResponse = (ciAgents, userAgents) => ({
-      data: {
-        project: {
-          id: projectId,
-          ciAccessAuthorizedAgents: { nodes: ciAgents },
-          userAccessAuthorizedAgents: { nodes: userAgents },
-        },
-      },
-    });
-
-    it('filters out agents from the same project', async () => {
-      const sameProjectAgent = {
-        agent: {
-          ...userAccessAgent.agent,
-          project: {
-            id: projectId,
-            fullPath: provideData.fullPath,
-            webUrl: `https://gdl.test/${provideData.fullPath}`,
-          },
-        },
-      };
-
-      const updatedResponse = createSharedAgentsResponse([ciAccessAgent], [sameProjectAgent]);
-
-      await createWrapper({
-        sharedAgentsQueryResponse: jest.fn().mockResolvedValue(updatedResponse),
-      });
-
-      expect(findTab()).toHaveLength(2);
-      expect(findTab().at(1).attributes('title')).toBe('Shared agents');
-
-      expect(findTab().at(1).findComponent(AgentTable).props('agents')).toHaveLength(1);
-    });
-
-    it('filters out agents duplicates', async () => {
-      const updatedResponse = createSharedAgentsResponse(
-        [ciAccessAgent],
-        [ciAccessAgent, userAccessAgent],
-      );
-
-      await createWrapper({
-        sharedAgentsQueryResponse: jest.fn().mockResolvedValue(updatedResponse),
-      });
-
-      expect(findTab()).toHaveLength(2);
-      expect(findTab().at(1).attributes('title')).toBe('Shared agents');
-
-      expect(findTab().at(1).findComponent(AgentTable).props('agents')).toHaveLength(2);
-    });
-  });
-
-  describe('agent list update', () => {
-    const initialResponse = { ...clusterAgentsResponse };
-    const newAgent = {
-      ...clusterAgentsResponse.data.project.clusterAgents.nodes[0],
-      id: 'gid://gitlab/Clusters::Agent/999',
-    };
-    const updatedResponse = {
-      data: {
-        project: {
-          ...clusterAgentsResponse.data.project,
-          clusterAgents: {
-            nodes: [...clusterAgentsResponse.data.project.clusterAgents.nodes, newAgent],
-            count: 3,
-          },
-        },
-      },
-    };
-
+  describe('when the agent list is empty', () => {
     beforeEach(() => {
-      const agentQueryResponse = jest
-        .fn()
-        .mockResolvedValueOnce(initialResponse)
-        .mockResolvedValueOnce(updatedResponse);
-
-      return createWrapper({ agentQueryResponse });
-    });
-
-    it('should update the agent table when query data changes', async () => {
-      expect(findAgentTable().props('agents')).toHaveLength(expectedAgentsList.length);
-
-      await wrapper.vm.$apollo.queries.agents.refetch();
-      await waitForPromises();
-
-      expect(findAgentTable().props('agents')).toHaveLength(expectedAgentsList.length + 1);
-    });
-
-    it('should navigate to the project agents tab', async () => {
-      // The project agents tab is opened by default
-      expect(findAgentTabs().props('value')).toBe(0);
-
-      // Open the second tab
-      findAgentTabs().vm.$emit('input', 1);
-      await waitForPromises();
-      expect(findAgentTabs().props('value')).toBe(1);
-
-      // On data change, go back to the project agents tab
-      await wrapper.vm.$apollo.queries.agents.refetch();
-      await waitForPromises();
-      expect(findAgentTabs().props('value')).toBe(0);
-    });
-  });
-
-  describe('when the agent list and configuration list are empty', () => {
-    beforeEach(() => {
-      return createWrapper({
-        agentQueryResponse: jest.fn().mockResolvedValue(emptyAgentsResponse),
-      });
+      return createWrapper({ agents: [] });
     });
 
     it('should render empty state', () => {
@@ -380,108 +327,28 @@ describe('Agents', () => {
   });
 
   describe('when agents query has errored', () => {
-    it('displays an alert message', async () => {
-      await createWrapper({
-        agentQueryResponse: jest.fn().mockRejectedValue({}),
+    beforeEach(() => {
+      createWrapper({
+        queryResponse: jest.fn().mockRejectedValue({}),
       });
-
-      expect(findAlert().text()).toBe('An error occurred while loading your agents');
+      return waitForPromises();
     });
 
-    it('emits `kasDisabled` event if the error is related to KAS being disabled', async () => {
-      const error = new Error(KAS_DISABLED_ERROR);
-      await createWrapper({
-        agentQueryResponse: jest.fn().mockRejectedValue(error),
-      });
-
-      expect(wrapper.emitted().kasDisabled).toEqual([[true]]);
+    it('displays an alert message', () => {
+      expect(findAlert().text()).toBe('An error occurred while loading your agents');
     });
   });
 
   describe('when agents query is loading', () => {
     beforeEach(() => {
       createWrapper({
-        agentQueryResponse: jest.fn().mockReturnValue(new Promise(() => {})),
+        queryResponse: jest.fn().mockReturnValue(new Promise(() => {})),
       });
+      return waitForPromises();
     });
 
     it('displays a loading icon', () => {
       expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
-    });
-  });
-
-  describe('when on group page', () => {
-    const agentQueryResponse = jest.fn().mockReturnValue(new Promise(() => {}));
-    const sharedAgentsQueryResponse = jest.fn().mockReturnValue(new Promise(() => {}));
-    const treeListQueryResponse = jest.fn().mockReturnValue(new Promise(() => {}));
-
-    describe('request data', () => {
-      beforeEach(() => {
-        return createWrapper({
-          isGroup: true,
-          agentQueryResponse,
-          sharedAgentsQueryResponse,
-          treeListQueryResponse,
-        });
-      });
-
-      it('should request agents with correct variables', () => {
-        expect(agentQueryResponse).toHaveBeenCalledWith(
-          expect.objectContaining({
-            fullPath: 'path/to/project/group',
-            isGroup: true,
-          }),
-        );
-      });
-
-      it('should skip sharedAgents query', () => {
-        expect(sharedAgentsQueryResponse).not.toHaveBeenCalled();
-      });
-
-      it('should skip treeList query', () => {
-        expect(treeListQueryResponse).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('agent tabs', () => {
-      it('should render group agents tab when the agents query has returned data', async () => {
-        await createWrapper({
-          isGroup: true,
-          agentQueryResponse: jest.fn().mockResolvedValue(clusterAgentsGroupResponse),
-        });
-
-        expect(findTab().at(0).attributes('title')).toBe('Group agents');
-      });
-
-      it('should render group agents tab with alert when the agents query has errored', async () => {
-        await createWrapper({
-          isGroup: true,
-          agentQueryResponse: jest.fn().mockRejectedValue({}),
-        });
-
-        expect(findTab().at(0).attributes('title')).toBe('Group agents');
-        expect(findTab().at(0).text()).toBe('An error occurred while loading your agents');
-      });
-
-      it('should not render shared agents tab', async () => {
-        await createWrapper({
-          isGroup: true,
-          agentQueryResponse: jest.fn().mockResolvedValue(clusterAgentsGroupResponse),
-          sharedAgentsQueryResponse: jest.fn().mockRejectedValue({}),
-        });
-
-        expect(findTab()).toHaveLength(1);
-        expect(getAllTabTitles()).not.toContain('Shared agents');
-      });
-
-      it('should not render configurations tab', async () => {
-        await createWrapper({
-          isGroup: true,
-        });
-
-        expect(findTab()).toHaveLength(1);
-        expect(getAllTabTitles()).not.toContain('Available configurations');
-      });
     });
   });
 });

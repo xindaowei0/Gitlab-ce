@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class Projects::PipelineSchedulesController < Projects::ApplicationController
-  include SafeFormatHelper
-
   before_action :schedule, except: [:index, :new, :create]
 
   before_action :check_play_rate_limit!, only: [:play]
@@ -11,10 +9,6 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
   before_action :authorize_create_pipeline_schedule!, only: [:new, :create]
   before_action :authorize_update_pipeline_schedule!, only: [:edit, :update]
   before_action :authorize_admin_pipeline_schedule!, only: [:take_ownership, :destroy]
-
-  before_action do
-    push_frontend_feature_flag(:ci_inputs_for_pipelines, project)
-  end
 
   feature_category :continuous_integration
   urgency :low
@@ -25,7 +19,8 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
     @schedules = Ci::PipelineSchedulesFinder.new(@project).execute(scope: params[:scope])
   end
 
-  def new; end
+  def new
+  end
 
   def create
     response = Ci::PipelineSchedules::CreateService.new(@project, current_user, schedule_params).execute
@@ -38,7 +33,8 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
     end
   end
 
-  def edit; end
+  def edit
+  end
 
   def update
     response = Ci::PipelineSchedules::UpdateService.new(schedule, current_user, schedule_params).execute
@@ -51,13 +47,12 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
   end
 
   def play
-    job_id = Ci::PipelineSchedules::PlayService
-              .new(schedule.project, current_user)
-              .execute(schedule)
+    job_id = RunPipelineScheduleWorker.perform_async(schedule.id, current_user.id) # rubocop:disable CodeReuse/Worker
 
     if job_id
-      pipelines_link = helpers.link_to('', project_pipelines_path(@project))
-      flash[:notice] = safe_format(_("Successfully scheduled a pipeline to run. Go to the %{pipelines_link_start}Pipelines page%{pipelines_link_end} for details."), tag_pair(pipelines_link, :pipelines_link_start, :pipelines_link_end))
+      pipelines_link_start = "<a href=\"#{project_pipelines_path(@project)}\">"
+      message = _("Successfully scheduled a pipeline to run. Go to the %{pipelines_link_start}Pipelines page%{pipelines_link_end} for details.") % { pipelines_link_start: pipelines_link_start, pipelines_link_end: "</a>" }
+      flash[:notice] = message.html_safe
     else
       flash[:alert] = _('Unable to schedule a pipeline to run immediately')
     end

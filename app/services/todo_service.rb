@@ -10,8 +10,6 @@
 class TodoService
   include Gitlab::Utils::UsageData
 
-  BATCH_SIZE = 100
-
   # When create an issue we should:
   #
   #  * create a todo for assignee if issue is assigned
@@ -166,37 +164,6 @@ class TodoService
     resolve_todos_for_target(awardable, current_user)
   end
 
-  # When a SSH key is expiring soon we should:
-  #
-  # * create a todo for the user owning that SSH key
-  #
-  def ssh_key_expiring_soon(ssh_keys)
-    create_ssh_key_todos(Array(ssh_keys), ::Todo::SSH_KEY_EXPIRING_SOON)
-  end
-
-  # When a SSH key expired we should:
-  #
-  # * resolve any corresponding "expiring soon" todo
-  # * create a todo for the user owning that SSH key
-  #
-  def ssh_key_expired(ssh_keys)
-    ssh_keys = Array(ssh_keys)
-
-    # Resolve any pending "expiring soon" todos for these keys
-    expiring_key_todos = ::Todo.pending_for_expiring_ssh_keys(ssh_keys.map(&:id))
-    expiring_key_todos.batch_update(state: :done, resolved_by_action: :system_done)
-
-    create_ssh_key_todos(ssh_keys, ::Todo::SSH_KEY_EXPIRED)
-  end
-
-  # When a merge request receives a review
-  #
-  #   * Mark all outstanding todos on this MR for the current user as done
-  #
-  def new_review(review, current_user)
-    resolve_todos_for_target(review.merge_request, current_user)
-  end
-
   # When user marks a target as todo
   def mark_todo(target, current_user)
     project = target.project
@@ -217,8 +184,6 @@ class TodoService
     attributes = attributes_for_target(target)
 
     resolve_todos(pending_todos([current_user], attributes), current_user)
-
-    GraphqlTriggers.issuable_todo_updated(target)
   end
 
   # Resolves all todos related to target for all users
@@ -235,7 +200,7 @@ class TodoService
   end
 
   def resolve_todos(todos, current_user, resolution: :done, resolved_by_action: :system_done)
-    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action, snoozed_until: nil)
+    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
 
     current_user.update_todos_count_cache
 
@@ -245,9 +210,7 @@ class TodoService
   def resolve_todo(todo, current_user, resolution: :done, resolved_by_action: :system_done)
     return if todo.done?
 
-    todo.update(state: resolution, resolved_by_action: resolved_by_action, snoozed_until: nil)
-
-    GraphqlTriggers.issuable_todo_updated(todo.target)
+    todo.update(state: resolution, resolved_by_action: resolved_by_action)
 
     current_user.update_todos_count_cache
   end
@@ -315,41 +278,35 @@ class TodoService
 
     return if users.empty?
 
-    issue_type = attributes.delete(:issue_type)
+    users_single_todos, users_multiple_todos = users.partition { |u| Feature.disabled?(:multiple_todos, u) }
+    excluded_user_ids = []
 
-    excluded_user_ids = excluded_user_ids(users, attributes)
+    if users_single_todos.present?
+      excluded_user_ids += pending_todos(
+        users_single_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion)
+      ).distinct_user_ids
+    end
+
+    if users_multiple_todos.present? && Todo::ACTIONS_MULTIPLE_ALLOWED.exclude?(attributes.fetch(:action))
+      excluded_user_ids += pending_todos(
+        users_multiple_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
+      ).distinct_user_ids
+    end
+
     users.reject! { |user| excluded_user_ids.include?(user.id) }
 
-    todos = bulk_insert_todos(users, attributes)
-    users.each { |user| track_todo_creation(user, issue_type, namespace, project) }
+    todos = users.map do |user|
+      issue_type = attributes.delete(:issue_type)
+      track_todo_creation(user, issue_type, namespace, project)
+
+      Todo.create(attributes.merge(user_id: user.id))
+    end
 
     Users::UpdateTodoCountCacheService.new(users.map(&:id)).execute
 
     todos
-  end
-
-  def excluded_user_ids(users, attributes)
-    return [] unless users.present?
-    return [] if Todo::ACTIONS_MULTIPLE_ALLOWED.include?(attributes.fetch(:action))
-
-    pending_todos(
-      users,
-      attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
-    ).distinct_user_ids
-  end
-
-  def bulk_insert_todos(users, attributes)
-    todos_ids = []
-
-    users.each_slice(BATCH_SIZE) do |users_batch|
-      todos_attributes = users_batch.map do |user|
-        Todo.new(attributes.merge(user_id: user.id)).attributes.except('id', 'created_at', 'updated_at')
-      end
-
-      todos_ids += Todo.insert_all(todos_attributes, returning: :id).rows.flatten unless todos_attributes.blank?
-    end
-
-    Todo.id_in(todos_ids).to_a
   end
 
   def new_issuable(issuable, author)
@@ -387,20 +344,19 @@ class TodoService
   end
 
   def create_assignment_todo(target, author, old_assignees = [])
-    return unless target.assignees.any?
-
-    project = target.project
-    assignees = target.assignees - old_assignees
-    attributes = attributes_for_todo(project, target, author, ::Todo::ASSIGNED)
-
-    create_todos(assignees, attributes, target_namespace(target), project)
+    if target.assignees.any?
+      project = target.project
+      assignees = target.assignees - old_assignees
+      attributes = attributes_for_todo(project, target, author, Todo::ASSIGNED)
+      create_todos(assignees, attributes, target_namespace(target), project)
+    end
   end
 
   def create_reviewer_todo(target, author, old_reviewers = [])
-    return unless target.reviewers.any?
-
-    reviewers = target.reviewers - old_reviewers
-    create_request_review_todo(target, author, reviewers)
+    if target.reviewers.any?
+      reviewers = target.reviewers - old_reviewers
+      create_request_review_todo(target, author, reviewers)
+    end
   end
 
   def create_mention_todos(parent, target, author, note = nil, skip_users = [])
@@ -425,19 +381,6 @@ class TodoService
     project = merge_request.project
     attributes = attributes_for_todo(project, merge_request, todo_author, Todo::UNMERGEABLE)
     create_todos(todo_author, attributes, project.namespace, project)
-  end
-
-  def create_ssh_key_todos(ssh_keys, action)
-    ssh_keys.each do |ssh_key|
-      user = ssh_key.user
-      attributes = {
-        target_id: ssh_key.id,
-        target_type: Key,
-        action: action,
-        author_id: user.id
-      }
-      create_todos(user, attributes, nil, nil)
-    end
   end
 
   def attributes_for_target(target)

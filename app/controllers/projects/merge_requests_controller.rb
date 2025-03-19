@@ -13,7 +13,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   include Gitlab::Cache::Helpers
   include MergeRequestsHelper
   include ParseCommitDate
-  include RapidDiffsResource
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   skip_before_action :merge_request, only: [:index, :bulk_update, :export_csv]
@@ -38,11 +37,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
-  before_action only: [:show, :diffs, :rapid_diffs, :reports] do
+  before_action only: [:show, :diffs, :rapid_diffs] do
+    push_frontend_feature_flag(:core_security_mr_widget_counts, project)
     push_frontend_feature_flag(:mr_experience_survey, project)
+    push_frontend_feature_flag(:ci_job_failures_in_mr, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
+    push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
-    push_frontend_feature_flag(:mr_show_reports_immediately, project)
+    push_frontend_feature_flag(:reviewer_assign_drawer, current_user)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
@@ -106,11 +108,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   def rapid_diffs
     return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
-
-    streaming_offset = 5
-    @reload_stream_url = diffs_stream_url(@merge_request)
-    @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
-    @diffs_slice = @merge_request.first_diffs_slice(streaming_offset)
 
     show_merge_request
   end
@@ -389,27 +386,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   private
 
-  def set_issuables_index
-    return if request.format.html?
-
-    super
-  end
-
   def show_merge_request
     close_merge_request_if_no_source_project
     @merge_request.check_mergeability(async: true)
-
-    # We need to handle the exception that the auto merge was missed
-    # For example, the approval group was changed and now the approvals are passing
-    if @merge_request.auto_merge_enabled? && @merge_request.mergeability_checks_pass?
-      Gitlab::EventStore.publish(
-        MergeRequests::MergeableEvent.new(
-          data: { merge_request_id: @merge_request.id }
-        )
-      )
-    end
-
-    display_max_limit_warning
 
     respond_to do |format|
       format.html do
@@ -491,10 +470,8 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   def get_diffs_count
-    return @commit.raw_diffs.size if commit
     return @merge_request.context_commits_diff.raw_diffs.size if show_only_context_commits?
     return @merge_request.merge_request_diffs.find_by_id(params[:diff_id])&.size if params[:diff_id]
-    return @merge_request.merge_head_diff.size if @merge_request.diffable_merge_ref? && params[:start_sha].blank?
 
     @merge_request.diff_size
   end
@@ -674,28 +651,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
     payload[:metadata] ||= {}
     payload[:metadata]['meta.diffs_files_count'] = @merge_request.merge_request_diff.files_count
-  end
-
-  def diffs_stream_resource_url(merge_request, offset, diff_view)
-    diffs_stream_namespace_project_merge_request_path(
-      id: merge_request.iid,
-      project_id: merge_request.project.to_param,
-      namespace_id: merge_request.project.namespace.to_param,
-      offset: offset,
-      view: diff_view
-    )
-  end
-
-  def display_max_limit_warning
-    return unless @merge_request.reached_versions_limit?
-
-    flash[:alert] = format(
-      _("This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. " \
-        "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_VERSION_LIMIT)
-  end
-
-  def diffs_resource
-    @merge_request.latest_diffs
   end
 end
 

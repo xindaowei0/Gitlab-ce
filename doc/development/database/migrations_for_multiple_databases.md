@@ -1,9 +1,10 @@
 ---
-stage: Data Access
+stage: Data Stores
 group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Migrations for Multiple databases
 ---
+
+# Migrations for Multiple databases
 
 This document describes how to properly write database migrations
 for [the decomposed GitLab application using multiple databases](https://gitlab.com/groups/gitlab-org/-/epics/6168).
@@ -35,7 +36,6 @@ The DDL migrations are all migrations that:
 1. Create or drop trigger functions (for example, `create_trigger_function`).
 1. Attach or detach triggers from tables (for example, `track_record_deletions`, `untrack_record_deletions`).
 1. Prepare or not asynchronous indexes (for example, `prepare_async_index`, `unprepare_async_index_by_name`).
-1. Truncate a table (for example using the `truncate_tables!` helper method).
 
 As such DDL migrations **CANNOT**:
 

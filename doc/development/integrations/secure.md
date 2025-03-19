@@ -1,12 +1,13 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Static Analysis
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Security scanner integration
 ---
 
+# Security scanner integration
+
 Integrating a security scanner into GitLab consists of providing end users
-with a [CI/CD job definition](../../ci/jobs/_index.md)
+with a [CI/CD job definition](../../ci/jobs/index.md)
 they can add to their CI/CD configuration files to scan their GitLab projects.
 This job should then output its results in a GitLab-specified format. These results are then
 automatically presented in various places in GitLab, such as the Pipeline view, merge request
@@ -22,7 +23,7 @@ scanner, as well as requirements and guidelines for the Docker image.
 
 This section describes several important fields to add to the security scanner's job
 definition file. Full documentation on these and other available fields can be viewed
-in the [CI documentation](../../ci/yaml/_index.md#image).
+in the [CI documentation](../../ci/yaml/index.md#image).
 
 ### Name
 
@@ -38,40 +39,41 @@ For instance, the dependency scanning job based on the "MySec" scanner would be 
 
 ### Image
 
-The [`image`](../../ci/yaml/_index.md#image) keyword is used to specify
+The [`image`](../../ci/yaml/index.md#image) keyword is used to specify
 the [Docker image](../../ci/docker/using_docker_images.md#what-is-an-image)
 containing the security scanner.
 
 ### Script
 
-The [`script`](../../ci/yaml/_index.md#script) keyword
+The [`script`](../../ci/yaml/index.md#script) keyword
 is used to specify the commands to run the scanner.
 Because the `script` entry can't be left empty, it must be set to the command that performs the scan.
 It is not possible to rely on the predefined `ENTRYPOINT` and `CMD` of the Docker image
 to perform the scan automatically, without passing any command.
 
-The [`before_script`](../../ci/yaml/_index.md#before_script)
+The [`before_script`](../../ci/yaml/index.md#before_script)
 should not be used in the job definition because users may rely on this to prepare their projects before performing the scan.
 For instance, it is common practice to use `before_script` to install system libraries
 a particular project needs before performing SAST or Dependency Scanning.
 
-Similarly, [`after_script`](../../ci/yaml/_index.md#after_script)
+Similarly, [`after_script`](../../ci/yaml/index.md#after_script)
 should not be used in the job definition, because it may be overridden by users.
 
 ### Stage
 
 For consistency, scanning jobs should belong to the `test` stage when possible.
-The [`stage`](../../ci/yaml/_index.md#stage) keyword can be omitted because `test` is the default value.
+The [`stage`](../../ci/yaml/index.md#stage) keyword can be omitted because `test` is the default value.
 
 ### Fail-safe
 
-By default, scanning jobs do not block the pipeline when they fail,
-so the [`allow_failure`](../../ci/yaml/_index.md#allow_failure) parameter should be set to `true`.
+To be aligned with the [GitLab Security paradigm](https://about.gitlab.com/direction/secure/#security-paradigm),
+scanning jobs should not block the pipeline when they fail,
+so the [`allow_failure`](../../ci/yaml/index.md#allow_failure) parameter should be set to `true`.
 
 ### Artifacts
 
 Scanning jobs must declare a report that corresponds to the type of scanning they perform,
-using the [`artifacts:reports`](../../ci/yaml/_index.md#artifactsreports) keyword.
+using the [`artifacts:reports`](../../ci/yaml/index.md#artifactsreports) keyword.
 Valid reports are:
 
 - `dependency_scanning`
@@ -98,8 +100,8 @@ it's declared under the `reports:sast` key in the job definition, not because of
 
 ### Policies
 
-Certain GitLab workflows, such as [AutoDevOps](../../topics/autodevops/cicd_variables.md#job-skipping-variables),
-define CI/CD variables to indicate that given scans should be skipped. You can check for this by looking
+Certain GitLab workflows, such as [AutoDevOps](../../topics/autodevops/cicd_variables.md#job-disabling-variables),
+define CI/CD variables to indicate that given scans should be disabled. You can check for this by looking
 for variables such as:
 
 - `DEPENDENCY_SCANNING_DISABLED`
@@ -107,7 +109,7 @@ for variables such as:
 - `SAST_DISABLED`
 - `DAST_DISABLED`
 
-If appropriate based on the scanner type, you should then skip running the custom scanner.
+If appropriate based on the scanner type, you should then disable running the custom scanner.
 
 GitLab also defines a `CI_PROJECT_REPOSITORY_LANGUAGES` variable, which provides the list of
 languages in the repository. Depending on this value, your scanner may or may not do something different.
@@ -177,13 +179,6 @@ As documented in the [Docker Official Images](https://github.com/docker-library/
 it is strongly encouraged that version number tags be given aliases which allows the user to easily refer to the "most recent" release of a particular series.
 See also [Docker Tagging: Best practices for tagging and versioning Docker images](https://learn.microsoft.com/en-us/archive/blogs/stevelasker/docker-tagging-best-practices-for-tagging-and-versioning-docker-images).
 
-### Permissions
-
-To run a Docker container with non-root privileges the following user and group must be present in the container:
-
-- User `gitlab` with user ID `1000`
-- Group `gitlab` with group ID `1000`
-
 ## Command line
 
 A scanner is a command-line tool that takes environment variables as inputs,
@@ -193,7 +188,7 @@ It also generates text output on the standard output and standard error streams,
 ### Variables
 
 All CI/CD variables are passed to the scanner as environment variables.
-The scanned project is described by the [predefined CI/CD variables](../../ci/variables/_index.md).
+The scanned project is described by the [predefined CI/CD variables](../../ci/variables/index.md).
 
 #### SAST and Dependency Scanning
 
@@ -231,7 +226,7 @@ It is recommended to name the output file after the type of scanning, and to use
 Since all Secure reports are JSON files, it is recommended to use `.json` as a file extension.
 For instance, a suggested filename for a Dependency Scanning report is `gl-dependency-scanning.json`.
 
-The [`artifacts:reports`](../../ci/yaml/_index.md#artifactsreports) keyword
+The [`artifacts:reports`](../../ci/yaml/index.md#artifactsreports) keyword
 of the job definition must be consistent with the file path where the Security report is written.
 For instance, if a Dependency Scanning analyzer writes its report to the CI project directory,
 and if this report filename is `depscan.json`,
@@ -243,7 +238,7 @@ Following the POSIX exit code standard, the scanner exits with either `0` for su
 Success also includes the case when vulnerabilities are found.
 
 When a CI job fails, security report results are not ingested by GitLab, even if the job
-[allows failure](../../ci/yaml/_index.md#allow_failure). However, the report artifacts are still uploaded to GitLab and available
+[allows failure](../../ci/yaml/index.md#allow_failure). However, the report artifacts are still uploaded to GitLab and available
 for [download in the pipeline security tab](../../user/application_security/vulnerability_report/pipeline.md#downloading-security-scan-results).
 
 ### Logging
@@ -293,10 +288,10 @@ The report is a JSON document that combines vulnerabilities with possible remedi
 This documentation gives an overview of the report JSON format, recommendations, and examples to
 help integrators set its fields.
 The format is extensively described in the documentation of
-[SAST](../../user/application_security/sast/_index.md#download-a-sast-report),
-[DAST](../../user/application_security/dast/browser/_index.md),
-[Dependency Scanning](../../user/application_security/dependency_scanning/_index.md#output),
-and [Container Scanning](../../user/application_security/container_scanning/_index.md#reports-json-format)
+[SAST](../../user/application_security/sast/index.md#output),
+[DAST](../../user/application_security/dast/browser/index.md),
+[Dependency Scanning](../../user/application_security/dependency_scanning/index.md#output),
+and [Container Scanning](../../user/application_security/container_scanning/index.md#reports-json-format)
 
 You can find the schemas for these scanners here:
 
@@ -309,11 +304,7 @@ You can find the schemas for these scanners here:
 
 ### Report validation
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/351000) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/351000) in GitLab 15.0.
 
 You must ensure that reports generated by the scanner pass validation against the schema version
 declared in your reports. Reports that don't pass validation are not ingested by GitLab, and an
@@ -330,44 +321,47 @@ If a report uses a `PATCH` version that doesn't match any vendored schema versio
 the latest vendored `PATCH` version. For example, if a report version is 15.0.23 and the latest vendored
 version is 15.0.6, the report is validated against version 15.0.6.
 
-GitLab validates reports against security report JSON schemas
-it reads from the [`gitlab-security_report_schemas`](https://rubygems.org/gems/gitlab-security_report_schemas)
-gem. You can see which schema versions are supported in your GitLab version
-by looking at the version of the gem in your GitLab installation. For example,
-[GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/blob/93a2a651a48bd03d9d84847e1cade19962ab4292/Gemfile#L431)
-uses version `0.1.2.min15.0.0.max15.2.0`, which means it has versions in the range `15.0.0` and `15.2.0`.
+GitLab uses the
+[`json_schemer`](https://www.rubydoc.info/gems/json_schemer) gem to perform validation.
 
-To see the exact versions, read the [validate locally](#validate-locally) section.
+Ongoing improvements to report validation are tracked [in this epic](https://gitlab.com/groups/gitlab-org/-/epics/8900).
+In the meantime, you can see which versions are supported in the
+[source code](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/parsers/security/validators/schema_validator.rb#L9). Remember to pick the correct version for your instance, for example [`v15.7.3-ee`](https://gitlab.com/gitlab-org/gitlab/-/blob/v15.7.3-ee/lib/gitlab/ci/parsers/security/validators/schema_validator.rb#L9).
 
 #### Validate locally
 
 Before running your analyzer in GitLab, you should validate the report produced by your analyzer to
 ensure it complies with the declared schema version.
 
-1. Install [`gitlab-security_report_schemas`](https://rubygems.org/gems/gitlab-security_report_schemas).
-1. Run `security-report-schemas` to see what schema versions are supported.
-1. Run `security-report-schemas <report.json>` to validate a report.
+Use the script below to validate JSON files against a given schema.
 
-```shell
-$ gem install gitlab-security_report_schemas -v 0.1.2.min15.0.0.max15.2.1
-Successfully installed gitlab-security_report_schemas-0.1.2.min15.0.0.max15.2.1
-Parsing documentation for gitlab-security_report_schemas-0.1.2.min15.0.0.max15.2.1
-Done installing documentation for gitlab-security_report_schemas after 0 seconds
-1 gem installed
+```ruby
+require 'bundler/inline'
 
-$ security-report-schemas
-SecurityReportSchemas 0.1.2.min15.0.0.max15.2.1.
-Supported schema versions: ["15.0.0", "15.0.1", "15.0.2", "15.0.4", "15.0.5", "15.0.6", "15.0.7", "15.1.0", "15.1.1", "15.1.2", "15.1.3", "15.1.4", "15.2.0", "15.2.1"]
+gemfile do
+  source 'https://rubygems.org'
+  gem 'json_schemer'
+end
 
-Usage: security-report-schemas REPORT_FILE_PATH [options]
-    -r, --report_type=REPORT_TYPE    Override the report type
-    -w, --warnings                   Prints the warning messages
+require 'json'
+require 'pathname'
 
-$ security-report-schemas ~/Downloads/gl-dependency-scanning-report.json
-Validating dependency_scanning v15.0.0 against schema v15.0.0
-Content is invalid
-* root is missing required keys: dependency_files
+raise 'Usage: ruby script.rb <security schema filename> <report filename>' unless ARGV.size == 2
+
+schema = JSONSchemer.schema(Pathname.new(ARGV[0]))
+report = JSON.parse(File.open(ARGV[1]).read)
+schema_validation_errors = schema.validate(report).map { |error| JSONSchemer::Errors.pretty(error) }
+puts(schema_validation_errors)
 ```
+
+1. Download the appropriate schema that matches your report type and declared version. For
+   example, you can find version `15.0.6` of the `container_scanning` report schema at
+   `https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/raw/v15.0.6/dist/container-scanning-report-format.json?inline=false`.
+1. Save the Ruby script above in a file, for example, `validate.rb`.
+1. Run the script, passing the schema and report filenames as arguments in order. For example:
+   1. Using your local Ruby interpreter: `ruby validate.rb container-scanning-format_15-0-6.json gl-container-scanning-report.json`.
+   1. Using Docker: `docker run -it --rm -v $(pwd):/ci ruby:3 ruby /ci/validate.rb /ci/container-scanning-format_15-0-6.json  /ci/gl-container-scanning-report.json`
+1. Validation errors are shown on the screen. You must resolve these errors before GitLab can ingest your report.
 
 ### Report Fields
 
@@ -410,14 +404,14 @@ The `id` should not collide with any other analyzers or scanners another integra
 ##### Scan Primary Identifiers
 
 The `scan.primary_identifiers` field is an optional field containing an array of
-[primary identifiers](../../user/application_security/terminology/_index.md#primary-identifier)).
+[primary identifiers](../../user/application_security/terminology/index.md#primary-identifier)).
 This is an exhaustive list of all rulesets for which the analyzer performed the scan.
 
 Even when the [`Vulnerabilities`](#vulnerabilities) array for a given scan may be empty, this optional field
 should contain the complete list of potential identifiers to inform the Rails application of which
 rules were executed.
 
-When populated, the Rails application [may automatically resolve previously detected vulnerabilities](../../user/application_security/iac_scanning/_index.md#automatic-vulnerability-resolution) as no
+When populated, the Rails application [may automatically resolve previously detected vulnerabilities](../../user/application_security/iac_scanning/index.md#automatic-vulnerability-resolution) as no
 longer relevant when their primary identifier is not included.
 
 ##### Name, message, and description
@@ -431,7 +425,7 @@ whereas the `message` may repeat the location.
 As a visual example, this screenshot highlights where these fields are used when viewing a
 vulnerability as part of a pipeline view.
 
-![Example Vulnerability](img/example_vuln_v13_0.png)
+![Example Vulnerability](img/example_vuln.png)
 
 For instance, a `message` for a vulnerability
 reported by Dependency Scanning gives information on the vulnerable dependency,
@@ -496,7 +490,7 @@ new generic identifiers to if needed. Analyzers may also produce vendor-specific
 identifiers, which don't belong in the [common library](https://gitlab.com/gitlab-org/security-products/analyzers/common).
 
 The first item of the `identifiers` array is called the
-[primary identifier](../../user/application_security/terminology/_index.md#primary-identifier), and
+[primary identifier](../../user/application_security/terminology/index.md#primary-identifier), and
 it is used to
 [track vulnerabilities](#tracking-and-merging-vulnerabilities) as new commits are pushed to the repository.
 
@@ -648,7 +642,7 @@ and needs to be investigated.
 
 The `remediations` field of the report is an array of remediation objects.
 Each remediation describes a patch that can be applied to
-[resolve](../../user/application_security/vulnerabilities/_index.md#resolve-a-vulnerability)
+[resolve](../../user/application_security/vulnerabilities/index.md#resolve-a-vulnerability)
 a set of vulnerabilities.
 
 Here is an example of a report that contains remediations.

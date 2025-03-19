@@ -1,31 +1,26 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Create HAR Files
 ---
 
-{{< details >}}
+# Create HAR Files
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 HTTP Archive (HAR) format files are an industry standard for exchanging information about HTTP
 requests and HTTP responses. A HAR file's content is JSON formatted, containing browser interactions
 with a web site. The file extension `.har` is commonly used.
 
 The HAR files can be used to perform [web API Fuzz Testing](configuration/enabling_the_analyzer.md#http-archive-har) as part of
-your [GitLab CI/CD](../../../ci/_index.md) pipelines.
+your [GitLab CI/CD](../../../ci/index.md) pipelines.
 
-{{< alert type="warning" >}}
-
+WARNING:
 A HAR file stores information exchanged between web client and web server. It could also
 store sensitive information such as authentication tokens, API keys, and session cookies. We
 recommend that you review the HAR file contents before adding them to a repository.
-
-{{< /alert >}}
 
 ## HAR file creation
 
@@ -43,13 +38,10 @@ automatically record your network activity and generate the HAR file:
 1. [Chrome web browser](#chrome-web-browser).
 1. [Firefox web browser](#firefox-web-browser).
 
-{{< alert type="warning" >}}
-
+WARNING:
 HAR files may contain sensitive information such as authentication tokens, API keys, and
 session cookies. We recommend that you review the HAR file contents before adding them to a
 repository.
-
-{{< /alert >}}
 
 ### GitLab HAR Recorder
 
@@ -244,4 +236,4 @@ intact.
 The following example demonstrates use of [Visual Studio Code](https://code.visualstudio.com/) text
 editor to edit an Authorization token found in a header.
 
-![Authorization token edited in Visual Studio Code](img/vscode_har_edit_auth_header_v13_12.png)
+![Authorization token edited in Visual Studio Code](img/vscode_har_edit_auth_header.png)

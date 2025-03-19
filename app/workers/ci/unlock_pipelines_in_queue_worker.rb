@@ -3,9 +3,8 @@
 module Ci
   class UnlockPipelinesInQueueWorker
     include ApplicationWorker
-    include CronjobChildWorker
 
-    data_consistency :always
+    data_consistency :always # rubocop:disable SidekiqLoadBalancing/WorkerDataConsistency
 
     include LimitedCapacity::Worker
 

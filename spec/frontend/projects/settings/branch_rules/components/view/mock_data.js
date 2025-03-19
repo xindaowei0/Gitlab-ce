@@ -40,6 +40,8 @@ export const usersMock = [
 
 const groupsMock = [{ name: 'test_group_1' }, { name: 'test_group_2' }];
 
+const accessLevelsMock = [30, 40];
+
 export const deployKeysMock = [
   {
     id: '123123',
@@ -49,8 +51,6 @@ export const deployKeysMock = [
     },
   },
 ];
-
-const accessLevelsMock = [30, 40];
 
 const approvalsRequired = 3;
 
@@ -67,7 +67,6 @@ export const protectionPropsMock = {
   users: usersMock,
   groups: groupsMock,
   statusChecks: statusChecksRulesMock,
-  emptyStateCopy: 'Test empty state',
 };
 
 export const protectionEmptyStatePropsMock = {
@@ -132,36 +131,6 @@ const mergeAccessLevelEdges = [
 ];
 
 export const matchingBranchesCount = 3;
-
-export const squashOptionMockResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/6',
-      __typename: 'Project',
-      branchRules: {
-        __typename: 'BranchRuleConnection',
-        nodes: [
-          {
-            __typename: 'BranchRule',
-            name: 'main',
-            id: 'gid://gitlab/Projects/BranchRule/1',
-            squashOption: {
-              option: 'Encourage',
-              helpText: 'Checkbox is visible and selected by default.',
-              __typename: 'SquashOption',
-            },
-          },
-          {
-            __typename: 'BranchRule',
-            name: '*',
-            id: 'gid://gitlab/Projects/BranchRule/2',
-            squashOption: null,
-          },
-        ],
-      },
-    },
-  },
-};
 
 export const branchProtectionsMockResponse = {
   data: {
@@ -331,20 +300,6 @@ export const editBranchRuleMockResponse = {
           },
         },
       },
-    },
-  },
-};
-
-export const editSquashOptionMockResponse = {
-  data: {
-    branchRuleSquashOptionUpdate: {
-      errors: [],
-      squashOption: {
-        option: 'Encourage',
-        helpText: 'Checkbox is visible and selected by default.',
-        __typename: 'SquashOption',
-      },
-      __typename: 'BranchRuleSquashOptionUpdatePayload',
     },
   },
 };
