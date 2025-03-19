@@ -44,14 +44,21 @@ export default {
 </script>
 
 <template>
-  <gl-button-group>
-    <runner-edit-button v-if="canUpdate && editUrl" :href="editUrl" />
-    <runner-pause-button
-      v-if="canUpdate"
-      :runner="runner"
-      :compact="true"
-      @toggledPaused="onToggledPaused"
-    />
-    <runner-delete-button v-if="canDelete" :runner="runner" :compact="true" @deleted="onDeleted" />
-  </gl-button-group>
+  <div class="!gl-text-left">
+    <gl-button-group>
+      <runner-edit-button v-if="canUpdate && editUrl" :href="editUrl" />
+      <runner-pause-button
+        v-if="canUpdate"
+        :runner="runner"
+        :compact="true"
+        @toggledPaused="onToggledPaused"
+      />
+      <runner-delete-button
+        v-if="canDelete"
+        :runner="runner"
+        :compact="true"
+        @deleted="onDeleted"
+      />
+    </gl-button-group>
+  </div>
 </template>

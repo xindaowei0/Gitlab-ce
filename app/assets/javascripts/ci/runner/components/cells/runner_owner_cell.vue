@@ -49,7 +49,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="!gl-text-left">
     <gl-link v-if="cell.href" v-gl-tooltip="cell.tooltip" :href="cell.href" class="gl-text-default">
       {{ cell.text }}
     </gl-link>
