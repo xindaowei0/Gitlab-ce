@@ -105,8 +105,7 @@ class Clusters::ClustersController < ::Clusters::BaseController
     response = Clusters::Migration::CreateService.new(
       cluster.cluster,
       current_user: current_user,
-      configuration_project_id: migrate_params[:configuration_project_id],
-      agent_name: migrate_params[:agent_name]
+      configuration_project_id: migrate_params[:configuration_project_id]
     ).execute
 
     if response.success?
@@ -121,7 +120,7 @@ class Clusters::ClustersController < ::Clusters::BaseController
   private
 
   def migrate_params
-    params.require(:cluster_migration).permit(:configuration_project_id, :agent_name)
+    params.permit(:configuration_project_id)
   end
 
   def ensure_feature_enabled!

@@ -84,6 +84,10 @@
   color: $brand-info;
 }
 
+.bg-line-target-blue {
+  background: $line-target-blue;
+}
+
 .text-underline,
 .text-underline:hover {
   text-decoration: underline;
@@ -152,6 +156,14 @@ hr {
 }
 
 .item-title { font-weight: $gl-font-weight-bold; }
+
+.author-link {
+  color: $blue-600;
+}
+
+.author-link:hover {
+  text-decoration: none;
+}
 
 table {
   a code {

@@ -111,16 +111,10 @@ export default {
       required: false,
       default: false,
     },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       isEditing: false,
-      isUpdating: false,
       workItem: {},
     };
   },
@@ -242,11 +236,9 @@ export default {
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
     },
-    async updateNote({ commentText, executeOptimisticResponse = true }) {
+    async updateNote({ commentText }) {
       try {
         this.isEditing = false;
-        this.isUpdating = true;
-
         await this.$apollo.mutate({
           mutation: updateWorkItemNoteMutation,
           variables: {
@@ -255,18 +247,15 @@ export default {
               body: commentText,
             },
           },
-          // Ignore this when toggling checkbox https://gitlab.com/gitlab-org/gitlab/-/issues/521723
-          optimisticResponse: executeOptimisticResponse
-            ? {
-                updateNote: {
-                  errors: [],
-                  note: {
-                    ...this.note,
-                    bodyHtml: renderMarkdown(commentText),
-                  },
-                },
-              }
-            : undefined,
+          optimisticResponse: {
+            updateNote: {
+              errors: [],
+              note: {
+                ...this.note,
+                bodyHtml: renderMarkdown(commentText),
+              },
+            },
+          },
         });
         clearDraft(this.autosaveKey);
       } catch (error) {
@@ -274,8 +263,6 @@ export default {
         this.isEditing = true;
         this.$emit('error', __('Something went wrong when updating a comment. Please try again'));
         Sentry.captureException(error);
-      } finally {
-        this.isUpdating = false;
       }
     },
     getNewAssigneesAndWidget() {
@@ -429,21 +416,13 @@ export default {
             :is-discussion-resolvable="isDiscussionResolvable"
             :has-replies="hasReplies"
             :full-path="fullPath"
-            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
             class="gl-mt-3"
             @cancelEditing="cancelEditing"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateNote"
           />
           <div v-else class="timeline-discussion-body">
-            <note-body
-              ref="noteBody"
-              :note="note"
-              :has-admin-note-permission="hasAdminPermission"
-              :has-replies="hasReplies"
-              :is-updating="isUpdating"
-              @updateNote="updateNote"
-            />
+            <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
           </div>
           <edited-at
             v-if="note.lastEditedBy && !isEditing"
