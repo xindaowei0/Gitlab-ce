@@ -125,7 +125,7 @@ if you clear the context by typing `/reset` or `/clear` and selecting **Send**.
 
 {{< alert type="note" >}}
 
-Only the last 50 messages are retained in the chat history. The chat history expires 3 days after last use.
+Only the last 50 messages are retained in the chat history.
 
 {{< /alert >}}
 
