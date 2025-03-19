@@ -2,11 +2,7 @@ import { isEqual, orderBy, isEmpty } from 'lodash';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { formatNumber } from '~/locale';
 import { joinPaths, queryToObject, objectToQuery, getBaseURL } from '~/lib/utils/url_utility';
-import {
-  LABEL_AGREGATION_NAME,
-  LANGUAGE_FILTER_PARAM,
-  SCOPE_BLOB,
-} from '~/search/sidebar/constants';
+import { LABEL_AGREGATION_NAME, LANGUAGE_FILTER_PARAM } from '~/search/sidebar/constants';
 import {
   MAX_FREQUENT_ITEMS,
   MAX_FREQUENCY,
@@ -14,7 +10,6 @@ import {
   NUMBER_FORMATING_OPTIONS,
   REGEX_PARAM,
   LS_REGEX_HANDLE,
-  SEARCH_WINDOW_TITLE,
 } from './constants';
 
 function extractKeys(object, keyList) {
@@ -115,6 +110,7 @@ export const mergeById = (inflatedData, storedData) => {
 
 export const isSidebarDirty = (currentQuery, urlQuery) => {
   return SIDEBAR_PARAMS.some((param) => {
+    // userAddParam ensures we don't get a false dirty from null !== undefined
     const userAddedParam = !urlQuery[param] && currentQuery[param];
     const userChangedExistingParam = urlQuery[param] && urlQuery[param] !== currentQuery[param];
 
@@ -210,31 +206,4 @@ export const scopeCrawler = (navigation, parentScope = null) => {
   }
 
   return null;
-};
-
-export const skipBlobESCount = (state, itemScope) =>
-  !(
-    (state.query?.group_id || state.query?.project_id) &&
-    window.gon.features?.zoektMultimatchFrontend &&
-    state.zoektAvailable &&
-    itemScope === SCOPE_BLOB
-  );
-
-export const buildDocumentTitle = (title) => {
-  const prevTitle = document.title;
-
-  if (prevTitle.includes(SEARCH_WINDOW_TITLE)) {
-    if (prevTitle.startsWith(SEARCH_WINDOW_TITLE)) {
-      return `${title} · ${SEARCH_WINDOW_TITLE}`;
-    }
-
-    if (prevTitle.trim().startsWith(` · ${SEARCH_WINDOW_TITLE}`.trim())) {
-      return `${title} · ${SEARCH_WINDOW_TITLE}`;
-    }
-
-    const pattern = new RegExp(`^.*?(?= · ${SEARCH_WINDOW_TITLE})`);
-    return prevTitle.replace(pattern, title);
-  }
-  // If pattern not found, return the original
-  return title;
 };

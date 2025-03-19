@@ -1,59 +1,21 @@
-import { identity } from 'lodash';
 import { transform } from '~/glql/core/transformer/data';
 import * as functions from '~/glql/core/transformer/functions';
 
-const MOCK_LABELS1 = { nodes: [{ title: 'bug' }] };
-const MOCK_LABELS2 = { nodes: [{ title: 'feature' }] };
-
-const MOCK_ISSUES = {
-  issues: {
-    nodes: [
-      { id: '1', title: 'Lorem ipsum', labels: MOCK_LABELS1 },
-      { id: '2', title: 'Dolor sit amet', labels: MOCK_LABELS2 },
-    ],
-  },
-};
-
-const MOCK_MERGE_REQUESTS = {
-  mergeRequests: {
-    nodes: [
-      { id: '1', title: 'Lorem ipsum', labels: MOCK_LABELS1 },
-      { id: '2', title: 'Dolor sit amet', labels: MOCK_LABELS2 },
-    ],
-  },
-};
-
-const MOCK_WORK_ITEMS = {
-  workItems: {
-    nodes: [
-      {
-        id: '1',
-        title: 'Lorem ipsum',
-        widgets: [{}, {}, {}, { type: 'LABELS', labels: MOCK_LABELS1 }],
-      },
-      {
-        id: '2',
-        title: 'Dolor sit amet',
-        widgets: [{}, {}, {}, { type: 'LABELS', labels: MOCK_LABELS2 }],
-      },
-    ],
-  },
-};
-
 describe('GLQL Data Transformer', () => {
-  beforeEach(() => {
-    window.structuredClone = identity;
-  });
-
   describe('transform', () => {
-    it.each`
-      sourceType         | mockQuery
-      ${'issues'}        | ${MOCK_ISSUES}
-      ${'mergeRequests'} | ${MOCK_MERGE_REQUESTS}
-      ${'workItems'}     | ${MOCK_WORK_ITEMS}
-    `('extracts data for $sourceType source', ({ mockQuery }) => {
-      const mockData = { project: mockQuery };
+    it('transforms data for issues source', () => {
+      const mockData = {
+        project: {
+          issues: {
+            nodes: [
+              { id: '1', title: 'Issue 1', labels: { nodes: [{ title: 'bug' }] } },
+              { id: '2', title: 'Issue 2', labels: { nodes: [{ title: 'feature' }] } },
+            ],
+          },
+        },
+      };
       const mockConfig = {
+        source: 'issues',
         fields: [
           { key: 'title', name: 'title' },
           {
@@ -70,13 +32,13 @@ describe('GLQL Data Transformer', () => {
         nodes: [
           {
             id: '1',
-            title: 'Lorem ipsum',
+            title: 'Issue 1',
             labels_bug: { nodes: [{ title: 'bug' }] },
             labels: { nodes: [] },
           },
           {
             id: '2',
-            title: 'Dolor sit amet',
+            title: 'Issue 2',
             labels_bug: { nodes: [] },
             labels: { nodes: [{ title: 'feature' }] },
           },

@@ -1,10 +1,9 @@
-#import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
-
 fragment BaseProject on Project {
   id
   fullPath
   archived
   nameWithNamespace
+  organizationEditPath
   webUrl
   topics
   forksCount
@@ -16,10 +15,6 @@ fragment BaseProject on Project {
   descriptionHtml
   createdAt
   updatedAt
-  lastActivityAt
-  group {
-    id
-  }
   mergeRequestsAccessLevel {
     stringValue
   }
@@ -38,9 +33,4 @@ fragment BaseProject on Project {
   }
   isCatalogResource
   exploreCatalogPath
-  pipeline {
-    detailedStatus {
-      ...CiIcon
-    }
-  }
 }

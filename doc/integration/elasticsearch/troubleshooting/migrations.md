@@ -2,19 +2,17 @@
 stage: Foundations
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Elasticsearch migrations
 ---
 
-{{< details >}}
+# Troubleshooting Elasticsearch migrations
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 When working with Elasticsearch migrations, you might encounter the following issues.
 
-If [`elasticsearch.log`](../../../administration/logs/_index.md#elasticsearchlog) contains errors
+If [`elasticsearch.log`](../../../administration/logs/index.md#elasticsearchlog) contains errors
 and retrying failed migrations does not work, contact GitLab Support.
 For more information, see [advanced search migrations](../../advanced_search/elasticsearch.md#advanced-search-migrations).
 
@@ -22,6 +20,16 @@ For more information, see [advanced search migrations](../../advanced_search/ela
 
 If you have a similar exception, ensure you have the correct Elasticsearch version and you meet the [system requirements](../../advanced_search/elasticsearch.md#system-requirements).
 You can also check the version automatically by using the `sudo gitlab-rake gitlab:check` command.
+
+## Error: `Elasticsearch::Transport::Transport::Errors::RequestEntityTooLarge`
+
+```plaintext
+[413] {"Message":"Request size exceeded 10485760 bytes"}
+```
+
+This exception is seen when your Elasticsearch cluster is configured to reject requests above a certain size (10 MiB in this case). This corresponds to the `http.max_content_length` setting in `elasticsearch.yml`. Increase it to a larger size and restart your Elasticsearch cluster.
+
+AWS has [network limits](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/limits.html#network-limits) on the maximum size of HTTP request payloads based on the size of the underlying instance. Set the maximum bulk request size to a value lower than 10 MiB.
 
 ## Error: `Faraday::TimeoutError (execution expired)`
 
@@ -33,11 +41,8 @@ with the IP address of your Elasticsearch host.
 
 For a single-node Elasticsearch cluster, the functional cluster health status is yellow (never green). The reason is that the primary shard is allocated, but replicas cannot be as no other node to which Elasticsearch can assign a replica exists. This also applies if you are using the [Amazon OpenSearch](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/aes-handling-errors.html#aes-handling-errors-yellow-cluster-status) service.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Setting the number of replicas to `0` is discouraged (this is not allowed in the GitLab Elasticsearch Integration menu). If you are planning to add more Elasticsearch nodes (for a total of more than 1 Elasticsearch) the number of replicas needs to be set to an integer value larger than `0`. Failure to do so results in lack of redundancy (losing one node corrupts the index).
-
-{{< /alert >}}
 
 If you want to have a green status for your single-node Elasticsearch cluster, understand the risks and run the following query to set the number of replicas to `0`. The cluster no longer tries to create any shard replicas.
 
@@ -76,7 +81,7 @@ In some cases, Elasticsearch cannot connect to GitLab anymore because:
 - The Elasticsearch password has been updated on one side only (`Unauthorized [401] ... unable to authenticate user` errors).
 - A firewall or network issue impairs connectivity (`Failed to open TCP connection to <ip>:9200` errors).
 
-These errors are logged in [`gitlab-rails/elasticsearch.log`](../../../administration/logs/_index.md#elasticsearchlog). To retrieve the errors, use [`jq`](../../../administration/logs/log_parsing.md):
+These errors are logged in [`gitlab-rails/elasticsearch.log`](../../../administration/logs/index.md#elasticsearchlog). To retrieve the errors, use [`jq`](../../../administration/logs/log_parsing.md):
 
 ```shell
 $ jq --raw-output 'select(.severity == "ERROR") | [.error_class, .error_message] | @tsv' \
@@ -87,7 +92,7 @@ $ jq --raw-output 'select(.severity == "ERROR") | [.error_class, .error_message]
 `Elastic` workers and [Sidekiq jobs](../../../administration/admin_area.md#background-jobs) could also appear much more often
 because Elasticsearch frequently attempts to reindex if a previous job fails.
 You can use [`fast-stats`](https://gitlab.com/gitlab-com/support/toolbox/fast-stats#usage)
-or `jq` to count workers in the [Sidekiq logs](../../../administration/logs/_index.md#sidekiq-logs):
+or `jq` to count workers in the [Sidekiq logs](../../../administration/logs/index.md#sidekiq-logs):
 
 ```shell
 $ fast-stats --print-fields=count,score sidekiq/current

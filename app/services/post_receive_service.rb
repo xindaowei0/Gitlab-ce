@@ -16,6 +16,7 @@ class PostReceiveService
   def execute
     response = Gitlab::InternalPostReceive::Response.new
 
+    push_options = Gitlab::PushOptions.new(params[:push_options])
     mr_options = push_options.get(:merge_request)
 
     response.reference_counter_decreased = Gitlab::ReferenceCounter.new(params[:gl_repository]).decrease
@@ -25,13 +26,8 @@ class PostReceiveService
     # request synchronously, we can't rely on that, so invalidate the cache here
     repository&.expire_branches_cache if mr_options&.fetch(:create, false)
 
-    if project && repository && Feature.enabled?(:rename_post_receive_worker, project, type: :gitlab_com_derisk)
-      Repositories::PostReceiveWorker.perform_async(params[:gl_repository], params[:identifier],
-        params[:changes], push_options.as_json)
-    else
-      PostReceive.perform_async(params[:gl_repository], params[:identifier],
-        params[:changes], push_options.as_json)
-    end
+    PostReceive.perform_async(params[:gl_repository], params[:identifier],
+      params[:changes], push_options.as_json)
 
     if mr_options.present?
       message = process_mr_push_options(mr_options, params[:changes])
@@ -52,14 +48,6 @@ class PostReceiveService
     end
 
     response
-  end
-
-  def push_options
-    @push_options ||= begin
-      options = params[:push_options] || []
-      options += [Gitlab::PushOptions::CI_SKIP] if !!params.dig(:gitaly_context, 'skip-ci')
-      Gitlab::PushOptions.new(options)
-    end
   end
 
   def process_mr_push_options(push_options, changes)
@@ -94,23 +82,17 @@ class PostReceiveService
 
   def broadcast_message
     banner = nil
-    user_access_level = if project && user
-                          user.max_member_access_for_project(project.id)
-                        end
 
     if project
       scoped_messages =
-        System::BroadcastMessage.current_banner_messages(
-          current_path: project.full_path,
-          user_access_level: user_access_level
-        ).select do |message|
+        System::BroadcastMessage.current_banner_messages(current_path: project.full_path).select do |message|
           message.target_path.present? && message.matches_current_path(project.full_path) && message.show_in_cli?
         end
 
       banner = scoped_messages.last
     end
 
-    banner ||= System::BroadcastMessage.current_show_in_cli_banner_messages(user_access_level: user_access_level).last
+    banner ||= System::BroadcastMessage.current_show_in_cli_banner_messages.last
 
     banner&.message
   end

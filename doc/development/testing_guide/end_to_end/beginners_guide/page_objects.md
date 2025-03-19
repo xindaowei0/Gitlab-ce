@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Page objects in GitLab QA
 ---
+
+# Page objects in GitLab QA
 
 In GitLab QA we are using a known pattern, called _Page Objects_.
 
@@ -146,7 +147,7 @@ In our case, `data-testid="login-field"`, `data-testid="password-field"` and `da
 
 `app/views/my/view.html.haml`
 
-```ruby
+```haml
 = f.text_field :login, class: "form-control top", autofocus: "autofocus", autocapitalize: "off", autocorrect: "off", required: true, title: "This field is required.", data: { testid: 'login_field' }
 = f.password_field :password, class: "form-control bottom", required: true, title: "This field is required.", data: { testid: 'password_field' }
 = f.submit "Sign in", class: "btn btn-confirm", data: { testid: 'sign_in_button' }
@@ -163,11 +164,7 @@ Things to note:
 
 ### `data-testid` vs `data-qa-selector`
 
-{{< history >}}
-
-- Introduced in GitLab 16.1
-
-{{< /history >}}
+> - Introduced in GitLab 16.1
 
 Any existing `data-qa-selector` class should be considered deprecated
 and we should use the `data-testid` method of definition.
@@ -187,7 +184,7 @@ We got around this by adding the `data-qa-*` extensible selection mechanism.
 
 Given the following Rails view (using GitLab Issues as an example):
 
-```ruby
+```haml
 %ul.issues-list
  - @issues.each do |issue|
    %li.issue{data: { testid: 'issue', qa_issue_title: issue.title } }= link_to issue
@@ -219,7 +216,7 @@ end
 
 *By an index...*
 
-```ruby
+```haml
 %ol
   - @some_model.each_with_index do |model, idx|
     %li.model{ data: { testid: 'model', qa_index: idx } }

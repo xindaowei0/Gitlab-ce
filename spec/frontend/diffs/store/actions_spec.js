@@ -1290,18 +1290,6 @@ describe('DiffsStoreActions', () => {
     });
   });
 
-  describe('setTreeOpen', () => {
-    it('commits SET_FOLDER_OPEN', () => {
-      return testAction(
-        diffActions.setTreeOpen,
-        { path: 'path', opened: true },
-        {},
-        [{ type: types.SET_FOLDER_OPEN, payload: { path: 'path', opened: true } }],
-        [],
-      );
-    });
-  });
-
   describe('goToFile', () => {
     const getters = {};
     const file = { path: 'path' };
@@ -1416,6 +1404,34 @@ describe('DiffsStoreActions', () => {
       diffActions.scrollToFile({ state, commit, getters }, { path: 'path' });
 
       expect(commit).toHaveBeenCalledWith(types.SET_CURRENT_DIFF_FILE, 'test');
+    });
+  });
+
+  describe('setShowTreeList', () => {
+    it('commits toggle', () => {
+      return testAction(
+        diffActions.setShowTreeList,
+        { showTreeList: true },
+        {},
+        [{ type: types.SET_SHOW_TREE_LIST, payload: true }],
+        [],
+      );
+    });
+
+    it('updates localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      diffActions.setShowTreeList({ commit() {} }, { showTreeList: true });
+
+      expect(localStorage.setItem).toHaveBeenCalledWith('mr_tree_show', true);
+    });
+
+    it('does not update localStorage', () => {
+      jest.spyOn(localStorage, 'setItem').mockImplementation(() => {});
+
+      diffActions.setShowTreeList({ commit() {} }, { showTreeList: true, saving: false });
+
+      expect(localStorage.setItem).not.toHaveBeenCalled();
     });
   });
 

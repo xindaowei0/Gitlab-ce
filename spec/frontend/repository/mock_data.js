@@ -89,57 +89,16 @@ export const refWithSpecialCharMock = 'feat/selected-#-ref-#';
 export const encodedRefWithSpecialCharMock = 'feat/selected-%23-ref-%23';
 
 export const blobControlsDataMock = {
-  __typename: 'Project',
   id: '1234',
-  userPermissions: userPermissionsMock,
   repository: {
-    __typename: 'Repository',
-    empty: false,
     blobs: {
-      __typename: 'RepositoryBlobConnection',
       nodes: [
         {
-          __typename: 'RepositoryBlob',
           id: '5678',
-          name: 'file.js',
           blamePath: 'blame/file.js',
           permalinkPath: 'permalink/file.js',
-          path: 'some/file.js',
           storedExternally: false,
-          externalStorage: 'https://external-storage',
-          environmentFormattedExternalUrl: 'my.testing.environment',
-          environmentExternalUrlForRouteMap: 'https://my.testing.environment',
-          rawPath: 'https://testing.com/flightjs/flight/snippets/51/raw',
-          rawTextBlob: 'Example raw text content',
-          archived: false,
-          replacePath: 'some/replace/file.js',
-          webPath: 'some/file.js',
-          canCurrentUserPushToBranch: true,
-          canModifyBlob: true,
-          canModifyBlobWithWebIde: true,
-          forkAndViewPath: 'fork/view/path',
-          editBlobPath: 'edit/blob/path/file.js',
-          ideEditPath: 'ide/blob/path/file.js',
-          pipelineEditorPath: 'pipeline/editor/path/file.yml',
-          gitpodBlobUrl: 'gitpod/blob/url/file.js',
-          simpleViewer: {
-            __typename: 'BlobViewer',
-            collapsed: false,
-            loadingPartialName: 'loading',
-            renderError: null,
-            tooLarge: false,
-            type: 'simple',
-            fileType: 'rich',
-          },
-          richViewer: {
-            __typename: 'BlobViewer',
-            collapsed: false,
-            loadingPartialName: 'loading',
-            renderError: 'too big file',
-            tooLarge: false,
-            type: 'rich',
-            fileType: 'rich',
-          },
+          externalStorage: '',
         },
       ],
     },
@@ -281,15 +240,4 @@ export const headerAppInjected = {
   downloadArtifacts: [
     'https://gitlab.com/example-group/example-project/-/jobs/artifacts/main/download?job=build',
   ],
-  isBinary: false,
-};
-
-export const FILE_SIZE_3MB = 3000000;
-
-export const currentUserDataMock = {
-  __typename: 'User',
-  id: '1234',
-  gitpodEnabled: true,
-  preferencesGitpodPath: 'preferences/gitpod/path',
-  profileEnableGitpodPath: 'profile/enable/gitpod/path',
 };

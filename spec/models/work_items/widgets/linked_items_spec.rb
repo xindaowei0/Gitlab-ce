@@ -13,15 +13,10 @@ RSpec.describe WorkItems::Widgets::LinkedItems, feature_category: :portfolio_man
     it { is_expected.to eq(:linked_items) }
   end
 
-  describe '.quick_action_commands', unless: Gitlab.ee? do
+  describe '.quick_action_commands' do
     specify do
-      expect(described_class.quick_action_commands).to contain_exactly(:relate, :unlink)
-    end
-  end
-
-  describe '.sorting_keys', unless: Gitlab.ee? do
-    specify do
-      expect(described_class.sorting_keys.keys).to be_empty
+      expect(described_class.quick_action_commands)
+        .to contain_exactly(:blocks, :blocked_by, :relate)
     end
   end
 

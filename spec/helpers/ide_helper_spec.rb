@@ -3,16 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe IdeHelper, feature_category: :web_ide do
-  using RSpec::Parameterized::TableSyntax
-
   let_it_be(:project) { create(:project) }
   let_it_be(:user) { project.creator }
-
-  let_it_be(:disabled_vscode_settings) { { enabled: false } }
-  let_it_be(:enabled_vscode_settings) do
-    { enabled: true,
-      vscode_settings: { service_url: 'https://example.com', item_url: 'https://example.com', resource_url_template: 'https://example.com' } }
-  end
 
   before do
     allow(helper).to receive(:current_user).and_return(user)
@@ -76,7 +68,7 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
           'user-preferences-path' => profile_preferences_path,
           'sign-in-path' => 'test-sign-in-path',
           'new-web-ide-help-page-path' =>
-            help_page_path('user/project/web_ide/_index.md'),
+            help_page_path('user/project/web_ide/index.md'),
           'csp-nonce' => 'test-csp-nonce'
         }
       end
@@ -88,6 +80,15 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
       it 'returns hash' do
         expect(helper.ide_data(project: nil, fork_info: fork_info, params: params))
           .to include(base_data)
+      end
+
+      it 'includes extensions gallery settings' do
+        expect(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
+          .with(user: user).and_return({ enabled: false })
+
+        actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)
+
+        expect(actual).to include({ 'extensions-gallery-settings' => { enabled: false }.to_json })
       end
 
       it 'includes editor font configuration' do
@@ -123,27 +124,6 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
 
         expect(helper.ide_data(project: nil, fork_info: fork_info, params: params))
           .to include('use-new-web-ide' => 'false')
-      end
-
-      context 'for extension marketplace data' do
-        where(:settings, :expected_settings_hash) do
-          ref(:disabled_vscode_settings) | nil
-          ref(:enabled_vscode_settings) | 'c6620244fe72864fa8d8'
-        end
-
-        with_them do
-          it 'includes extension marketplace settings and settings context hash' do
-            expect(WebIde::ExtensionMarketplace).to receive(:webide_extension_marketplace_settings)
-              .with(user: user).and_return(settings)
-
-            actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)
-
-            expect(actual).to include({
-              'extension-marketplace-settings' => settings.to_json,
-              'settings-context-hash' => expected_settings_hash
-            })
-          end
-        end
       end
 
       context 'with project' do

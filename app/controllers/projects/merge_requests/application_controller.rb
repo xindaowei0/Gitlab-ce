@@ -8,9 +8,7 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
   feature_category :code_review_workflow
 
   before_action do
-    push_force_frontend_feature_flag(:glql_integration, !!project&.glql_integration_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:glql_load_on_click, !!project&.glql_load_on_click_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:glql_integration, project&.glql_integration_feature_flag_enabled?)
   end
 
   private
@@ -99,18 +97,6 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
     @commit ||= @project.commit(commit_id)
   end
   # rubocop: enable CodeReuse/ActiveRecord
-
-  def build_merge_request
-    params[:merge_request] ||= ActionController::Parameters.new(source_project: @project)
-    new_params = merge_request_params.merge(diff_options: diff_options)
-
-    # Gitaly N+1 issue: https://gitlab.com/gitlab-org/gitlab-foss/issues/58096
-    Gitlab::GitalyClient.allow_n_plus_1_calls do
-      @merge_request = ::MergeRequests::BuildService
-        .new(project: project, current_user: current_user, params: new_params)
-        .execute
-    end
-  end
 end
 
 Projects::MergeRequests::ApplicationController.prepend_mod_with('Projects::MergeRequests::ApplicationController')

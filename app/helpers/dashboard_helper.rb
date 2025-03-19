@@ -20,11 +20,7 @@ module DashboardHelper
 
         if href.present?
           concat(render(Pajamas::ButtonComponent.new(icon: 'settings', category: :tertiary, size: :small, href: href,
-            button_options: {
-              title: _('Configure'),
-              class: 'gl-ml-2 has-tooltip',
-              aria: { label: format(_('Configure feature "%{name}"'), name: title) }
-            })))
+            button_options: { title: _('Configure'), class: 'gl-ml-2 has-tooltip', aria: { label: _('Configure') } })))
         end
 
         if doc_href.present?
@@ -33,7 +29,6 @@ module DashboardHelper
             doc_href,
             class: 'gl-ml-4 gl-mr-2 has-tooltip',
             title: _('Documentation'),
-            aria: { label: format(_('Documentation about the "%{name}" feature'), name: title) },
             target: '_blank',
             rel: 'noopener noreferrer'
           )
@@ -46,17 +41,6 @@ module DashboardHelper
 
   def user_groups_requiring_reauth
     []
-  end
-
-  def user_roles_mapping
-    {
-      planner: 'Planner',
-      reporter: 'Reporter',
-      developer: 'Developer',
-      maintainer: 'Maintainer',
-      owner: 'Owner',
-      guest: 'Guest'
-    }
   end
 end
 

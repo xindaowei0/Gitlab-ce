@@ -223,38 +223,6 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
           root_namespace_id: group.parent_id
         )
     end
-
-    describe 'project authorizations refresh' do
-      let_it_be(:group) { create(:group, owners: user) }
-
-      subject(:create_proj) { create_project(user, opts.merge(namespace_id: group.id)) }
-
-      it 'enqueues a EnqueueGroupMembersRefreshAuthorizedProjectsWorker job' do
-        expect(AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker)
-          .to receive(:perform_async).with(group.id)
-
-        create_proj
-      end
-
-      context 'when project_authorizations_update_in_background feature flag is disabled' do
-        before do
-          stub_feature_flags(project_authorizations_update_in_background: false)
-        end
-
-        it 'calls refresh_members_authorized_projects on the project\'s group with correct params' do
-          expect_next_instances_of(Project, 4) do |instance|
-            allow(group).to receive(:refresh_members_authorized_projects)
-            allow(instance).to receive(:group).and_return(group)
-          end
-
-          create_proj
-
-          expect(group).to have_received(:refresh_members_authorized_projects).with(
-            priority: ::UserProjectAccessChangedService::LOW_PRIORITY
-          )
-        end
-      end
-    end
   end
 
   context "admin creates project with other user's namespace_id" do
@@ -1101,6 +1069,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
   context 'when github import source is disabled' do
     before do
       stub_application_setting(import_sources: [])
+      stub_feature_flags(override_github_disabled: false)
       opts[:import_type] = 'github'
     end
 
@@ -1110,11 +1079,25 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
       expect(project.errors[:import_source_disabled]).to include('github import source is disabled')
       expect(project).not_to be_persisted
     end
+
+    context 'when override_github_disabled ops flag is enabled for the user' do
+      before do
+        stub_feature_flags(override_github_disabled: user)
+      end
+
+      it 'creates the project' do
+        project = create_project(user, opts)
+
+        expect(project.errors).to be_blank
+        expect(project).to be_persisted
+      end
+    end
   end
 
   context 'when bitbucket server import source is disabled' do
     before do
       stub_application_setting(import_sources: [])
+      stub_feature_flags(override_bitbucket_server_disabled: false)
       opts[:import_type] = 'bitbucket_server'
     end
 
@@ -1123,6 +1106,19 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
       expect(project.errors[:import_source_disabled]).to include('bitbucket_server import source is disabled')
       expect(project).not_to be_persisted
+    end
+
+    context 'when override_bitbucket_server_disabled ops flag is enabled for the user' do
+      before do
+        stub_feature_flags(override_bitbucket_server_disabled: user)
+      end
+
+      it 'creates the project' do
+        project = create_project(user, opts)
+
+        expect(project.errors).to be_blank
+        expect(project).to be_persisted
+      end
     end
   end
 

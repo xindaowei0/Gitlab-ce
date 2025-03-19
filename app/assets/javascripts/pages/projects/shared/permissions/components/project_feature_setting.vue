@@ -12,11 +12,6 @@ export default {
     event: 'change',
   },
   props: {
-    id: {
-      type: String,
-      required: false,
-      default: '',
-    },
     label: {
       type: String,
       required: false,
@@ -42,91 +37,52 @@ export default {
       required: false,
       default: false,
     },
-    disabledSelectInput: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     showToggle: {
       type: Boolean,
       required: false,
       default: true,
     },
-    accessControlForced: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      valueWhenFeatureLastEnabled: this.isFeatureEnabled(this.value)
-        ? this.value
-        : this.lastOptionValue(),
-    };
   },
   computed: {
     internalValue: {
       get() {
-        if (this.accessControlForced && this.options.length > 0) {
-          return this.options[0].value;
-        }
         return this.value;
       },
       set(value) {
         this.$emit('change', value);
       },
     },
+
     featureEnabled() {
-      return this.isFeatureEnabled(this.value);
+      return this.value !== 0;
     },
+
     displayOptions() {
       if (this.featureEnabled) {
         return this.options;
       }
       return [featureAccessLevelNone];
     },
-    disableSelectInput() {
-      return (
-        this.disabledSelectInput ||
-        this.disabledInput ||
-        !this.featureEnabled ||
-        this.displayOptions.length < 2 ||
-        this.accessControlForced
-      );
-    },
-    valueWhenFeatureEnabled() {
-      return this.isValueInOptions(this.valueWhenFeatureLastEnabled)
-        ? this.valueWhenFeatureLastEnabled
-        : this.lastOptionValue();
-    },
-  },
-  watch: {
-    value(newValue) {
-      if (this.isFeatureEnabled(newValue)) {
-        this.valueWhenFeatureLastEnabled = newValue;
-      }
+
+    displaySelectInput() {
+      return this.disabledInput || !this.featureEnabled || this.displayOptions.length < 2;
     },
   },
   methods: {
-    lastOptionValue() {
-      return this.options[this.options.length - 1].value;
-    },
-    isFeatureEnabled(value) {
-      return value !== 0;
-    },
-    isValueInOptions(value) {
-      return this.options.some(({ value: optionValue }) => optionValue === value);
-    },
     toggleFeature(featureEnabled) {
-      this.$emit('change', featureEnabled ? this.valueWhenFeatureEnabled : 0);
+      if (featureEnabled === false || this.options.length < 1) {
+        this.$emit('change', 0);
+      } else {
+        const [firstOptionValue] = this.options[this.options.length - 1];
+        this.$emit('change', firstOptionValue);
+      }
     },
   },
 };
 </script>
 
 <template>
-  <div :data-for="name" class="project-feature-controls gl-mx-0 gl-mt-2 gl-flex gl-items-center">
+  <div :data-for="name" class="project-feature-controls gl-mx-0 gl-mt-2 gl-flex">
     <input v-if="name" :name="name" :value="value" type="hidden" />
     <gl-toggle
       v-if="showToggle"
@@ -139,13 +95,16 @@ export default {
     />
     <div class="select-wrapper gl-grow">
       <select
-        :id="id"
         v-model="internalValue"
-        :disabled="disableSelectInput"
+        :disabled="displaySelectInput"
         class="form-control project-repo-select select-control"
       >
-        <option v-for="option in displayOptions" :key="option.label" :value="option.value">
-          {{ option.label }}
+        <option
+          v-for="[optionValue, optionName] in displayOptions"
+          :key="optionValue"
+          :value="optionValue"
+        >
+          {{ optionName }}
         </option>
       </select>
       <gl-icon name="chevron-down" class="gl-absolute gl-right-3 gl-top-3" variant="default" />

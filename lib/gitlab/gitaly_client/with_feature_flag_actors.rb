@@ -78,9 +78,9 @@ module Gitlab
 
         if repository.container.nil?
           begin
-            identifier = Gitlab::Repositories::Identifier.parse(repository.gl_repository)
+            identifier = Gitlab::GlRepository::Identifier.parse(repository.gl_repository)
             identifier.container
-          rescue Gitlab::Repositories::Identifier::InvalidIdentifier
+          rescue Gitlab::GlRepository::Identifier::InvalidIdentifier
             nil
           end
         else

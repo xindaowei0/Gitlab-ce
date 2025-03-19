@@ -10,10 +10,7 @@ FactoryBot.define do
     started_at { 'Tue, 26 Jan 2016 08:21:42 +0100' }
     finished_at { 'Tue, 26 Jan 2016 08:23:42 +0100' }
     partition_id { pipeline&.partition_id }
-
-    transient do
-      stage { 'test' }
-    end
+    stage { 'test' }
 
     before(:create) do |commit_status, evaluator|
       next if commit_status.ci_stage

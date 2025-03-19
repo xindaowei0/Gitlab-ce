@@ -2,17 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Requirements for Auto DevOps
 ---
 
-{{< details >}}
+# Requirements for Auto DevOps
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-Before enabling [Auto DevOps](_index.md), we recommend you to prepare it for
+Before enabling [Auto DevOps](index.md), we recommend you to prepare it for
 deployment. If you don't, you can use it to build and test your apps, and
 then configure the deployment later.
 
@@ -29,12 +27,12 @@ To prepare the deployment:
    1. [Google Kubernetes Engine](cloud_deployments/auto_devops_with_gke.md).
    1. [Bare metal](#auto-devops-requirements-for-bare-metal).
 
-1. [Enable Auto DevOps](_index.md#enable-or-disable-auto-devops).
+1. [Enable Auto DevOps](index.md#enable-or-disable-auto-devops).
 
 ## Auto DevOps deployment strategy
 
 When using Auto DevOps to deploy your applications, choose the
-[continuous deployment strategy](../../ci/_index.md)
+[continuous deployment strategy](../../ci/index.md)
 that works best for your needs:
 
 | Deployment strategy | Setup | Methodology |
@@ -51,12 +49,9 @@ You can choose the deployment method when enabling Auto DevOps or later:
 1. Choose the deployment strategy.
 1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 Use the [blue-green deployment](../../ci/environments/incremental_rollouts.md#blue-green-deployment) technique
 to minimize downtime and risk.
-
-{{< /alert >}}
 
 ## Auto DevOps base domain
 
@@ -70,7 +65,7 @@ To define the base domain, either:
 - In the instance level: go to the **Admin** area, then **Settings > CI/CD > Continuous Integration and Delivery** and add it there.
 
 The base domain variable `KUBE_INGRESS_BASE_DOMAIN` follows the same order of
-[precedence as other environment variables](../../ci/variables/_index.md#cicd-variable-precedence).
+[precedence as other environment variables](../../ci/variables/index.md#cicd-variable-precedence).
 
 If you don't specify the base domain in your projects and groups, Auto DevOps uses the instance-wide **Auto DevOps domain**.
 
@@ -102,7 +97,7 @@ To make full use of Auto DevOps with Kubernetes, you need:
 
   To enable deployments, you need:
 
-  1. A [Kubernetes 1.12+ cluster](../../user/infrastructure/clusters/_index.md) for your
+  1. A [Kubernetes 1.12+ cluster](../../user/infrastructure/clusters/index.md) for your
      project.
      For Kubernetes 1.16+ clusters, you must perform additional configuration for
      [Auto Deploy for Kubernetes 1.16+](stages.md#kubernetes-116).
@@ -119,12 +114,9 @@ To make full use of Auto DevOps with Kubernetes, you need:
      the Ingress manifest to be scraped by Prometheus using
      `prometheus.io/scrape: "true"` and `prometheus.io/port: "10254"`.
 
-     {{< alert type="note" >}}
-
+     NOTE:
      If your cluster is installed on bare metal, see
      [Auto DevOps Requirements for bare metal](#auto-devops-requirements-for-bare-metal).
-
-     {{< /alert >}}
 
 - **Base domain** (for [Auto Review Apps](stages.md#auto-review-apps) and
   [Auto Deploy](stages.md#auto-deploy))
@@ -137,7 +129,7 @@ To make full use of Auto DevOps with Kubernetes, you need:
 
   Your runner must be configured to run Docker, usually with either the
   [Docker](https://docs.gitlab.com/runner/executors/docker.html)
-  or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/) executors, with
+  or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/index.html) executors, with
   [privileged mode enabled](https://docs.gitlab.com/runner/executors/docker.html#use-docker-in-docker-with-privileged-mode).
   The runners don't need to be installed in the Kubernetes cluster, but the
   Kubernetes executor is easy to use and automatically autoscales.
@@ -161,7 +153,7 @@ If you don't have Kubernetes or Prometheus configured, then
 [Auto Deploy](stages.md#auto-deploy)
 are skipped.
 
-After all requirements are met, you can [enable Auto DevOps](_index.md#enable-or-disable-auto-devops).
+After all requirements are met, you can [enable Auto DevOps](index.md#enable-or-disable-auto-devops).
 
 ## Auto DevOps requirements for bare metal
 
