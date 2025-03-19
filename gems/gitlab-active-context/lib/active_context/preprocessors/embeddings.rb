@@ -13,23 +13,58 @@ module ActiveContext
 
       class_methods do
         def bulk_embeddings(refs)
-          unless respond_to?(:embedding_content)
-            raise IndexingError, "#{self} should implement :embedding_content method"
+          batch = []
+          processed_refs = {}
+
+          refs.each do |ref|
+            chunked_data = ref.as_chunked_json
+            processed_refs[ref] = chunked_data
+
+            chunked_data.each do |chunk|
+              content = get_content(chunk, ref)
+
+              batch << { content: content, ref: ref, chunk: chunk }
+
+              if batch.size >= BATCH_SIZE
+                process_batch(batch)
+                batch = []
+              end
+            end
           end
 
-          refs.each_slice(BATCH_SIZE) do |batch|
-            contents = batch.map { |ref| embedding_content(ref) }
-            embeddings = ActiveContext::Embeddings.generate_embeddings(contents)
+          process_batch(batch)
 
-            batch.each_with_index do |ref, index|
-              ref.embedding = embeddings[index]
-            end
+          processed_refs.each do |ref, chunked_data|
+            ref.instance_variable_set(:@chunked_data, chunked_data)
           end
 
           refs
         rescue StandardError => e
           ::ActiveContext::Logger.exception(e)
-          refs # we will generate each embedding on the fly if bulk fails
+          refs
+        end
+
+        private
+
+        def get_content(chunk, ref)
+          return chunk[:content] if chunk[:content]
+
+          unless self.respond_to?(:embedding_content)
+            raise IndexingError, "#{self} should define :embedding_content method or use a chunker"
+          end
+
+          self.embedding_content(ref)
+        end
+
+        def process_batch(batch)
+          return if batch.empty?
+
+          contents = batch.map { |item| item[:content] }
+          embeddings = ActiveContext::Embeddings.generate_embeddings(contents)
+
+          batch.each_with_index do |item, index|
+            item[:chunk][:embeddings] = embeddings[index]
+          end
         end
       end
     end

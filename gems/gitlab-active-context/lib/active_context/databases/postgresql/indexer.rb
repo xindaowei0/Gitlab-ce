@@ -15,9 +15,9 @@ module ActiveContext
 
         def add_ref(ref)
           @refs << ref
-          @operations << build_operation(ref)
+          build_operation(ref)
 
-          refs.size >= BATCH_SIZE
+          @operations.size >= BATCH_SIZE
         end
 
         def empty?
@@ -43,16 +43,19 @@ module ActiveContext
         def build_operation(ref)
           case ref.operation.to_sym
           when :upsert
-            { "#{ref.partition_name}": { upsert: build_indexed_json(ref) }, ref: ref }
+            ref.as_chunked_json.each do |chunk|
+              @operations << { "#{ref.partition_name}": { upsert: convert_chunk(ref, chunk) }, ref: ref }
+            end
           when :delete
-            { "#{ref.partition_name}": { delete: ref.identifier }, ref: ref }
+            @operations << { "#{ref.partition_name}": { delete: ref.identifier }, ref: ref }
           else
             raise StandardError, "Operation #{ref.operation} is not supported"
           end
         end
 
-        def build_indexed_json(ref)
-          ref.as_indexed_json
+        def convert_chunk(ref, chunk)
+          chunk
+            .except(:content)
             .merge(partition_id: ref.partition_number)
             .transform_values { |value| convert_pg_array(value) }
         end

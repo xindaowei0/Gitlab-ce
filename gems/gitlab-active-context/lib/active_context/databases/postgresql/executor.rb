@@ -38,7 +38,7 @@ module ActiveContext
           fixed_columns, variable_columns = sort_fields_by_size(fields)
 
           adapter.client.with_connection do |connection|
-            connection.create_table(name, primary_key: [:id, :partition_id],
+            connection.create_table(name, primary_key: [:id, :chunk_number, :partition_id],
               options: 'PARTITION BY LIST (partition_id)') do |table|
               # Add partition_id first as it's required for partitioning
               table.integer :partition_id, null: false
@@ -48,8 +48,9 @@ module ActiveContext
                 add_column_from_field(table, field)
               end
 
-              # Add id column
+              # Add id and chunk_number columns
               table.string :id, null: false
+              table.integer :chunk_number, null: false
 
               # Add variable width columns last
               variable_columns.each do |field|

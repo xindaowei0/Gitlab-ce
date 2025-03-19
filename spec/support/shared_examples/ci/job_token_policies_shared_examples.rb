@@ -84,11 +84,9 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
         it { is_expected.to have_gitlab_http_status(expected_success_status) }
       end
 
-      context 'when job token policies are disabled' do
+      context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
         before do
-          allow_next_found_instance_of(Project) do |project|
-            allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-          end
+          stub_feature_flags(add_policies_to_ci_job_token: false)
         end
 
         it { is_expected.to have_gitlab_http_status(expected_success_status) }

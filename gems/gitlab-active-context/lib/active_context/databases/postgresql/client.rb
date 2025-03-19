@@ -13,6 +13,7 @@ module ActiveContext
         DEFAULT_POOL_SIZE = 5
         DEFAULT_CONNECT_TIMEOUT = 5
         BULK_OPERATIONS = [:upsert, :delete].freeze
+        PRIMARY_KEY_COLUMNS = [:id, :chunk_number, :partition_id].freeze
 
         attr_reader :connection_pool, :options
 
@@ -176,8 +177,8 @@ module ActiveContext
         def prepare_upsert_data(data)
           data.group_by(&:keys).map do |columns, grouped_data|
             {
-              unique_by: [:id, :partition_id],
-              update_only_columns: columns - [:id, :partition_id],
+              unique_by: PRIMARY_KEY_COLUMNS,
+              update_only_columns: columns - PRIMARY_KEY_COLUMNS,
               data: grouped_data
             }
           end

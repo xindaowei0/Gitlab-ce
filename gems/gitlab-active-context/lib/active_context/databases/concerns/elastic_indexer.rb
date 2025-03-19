@@ -32,7 +32,21 @@ module ActiveContext
         end
 
         def bulk
-          client.bulk(body: operations.flatten)
+          results = []
+          bulk_operations = operations.flatten.reject { |op| op[:delete] }
+
+          unless bulk_operations.empty?
+            results << client.bulk(body: bulk_operations)
+          end
+
+          delete_operations = operations.flatten.select { |op| op[:delete] }
+
+          delete_operations.each do |operation|
+            op = operation[:delete]
+            results << client.delete_by_query(index: op[:index], routing: op[:routing], body: op[:body])
+          end
+
+          results
         end
 
         def process_bulk_errors(result)
@@ -73,15 +87,32 @@ module ActiveContext
         def build_operation(ref)
           case ref.operation.to_sym
           when :index, :upsert
-            [
-              { update: { _index: ref.partition_name, _id: ref.identifier, routing: ref.routing }.compact },
-              { doc: ref.as_indexed_json, doc_as_upsert: true }
-            ]
+            build_indexing_operation(ref)
           when :delete
-            [{ delete: { _index: ref.partition_name, _id: ref.identifier, routing: ref.routing }.compact }]
+            build_delete_operation(ref)
           else
             raise StandardError, "Operation #{ref.operation} is not supported"
           end
+        end
+
+        def build_indexing_operation(ref)
+          ref.as_chunked_json.flat_map do |chunk|
+            identifier = ref.subidentifier(chunk_number: chunk[:chunk_number])
+            [
+              { update: { _index: ref.partition, _id: identifier, routing: ref.routing }.compact },
+              { doc: chunk, doc_as_upsert: true }
+            ]
+          end
+        end
+
+        def build_delete_operation(ref)
+          {
+            delete: {
+              index: ref.partition,
+              routing: ref.routing,
+              body: { query: { term: { id: ref.identifier } } }
+            }
+          }
         end
 
         def calculate_operation_size(operation)

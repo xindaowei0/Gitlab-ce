@@ -1,1 +1,0 @@
-window.structuredClone = (item) => ({ ...item });
