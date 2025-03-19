@@ -1127,6 +1127,10 @@ class Group < Namespace
     CustomerRelations::Organization.where(group_id: id).delete_all
   end
 
+  def work_item_types
+    WorkItems::Type.where(base_type: :epic)
+  end
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)

@@ -535,6 +535,7 @@ class Project < ApplicationRecord
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
   delegate :last_pipeline, to: :commit, allow_nil: true
   delegate :import_user, to: :root_ancestor
+  delegate :work_item_types, to: :project_namespace
 
   with_options to: :team do
     delegate :members, prefix: true
@@ -3484,6 +3485,11 @@ class Project < ApplicationRecord
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
+
+  def job_token_policies_enabled?
+    Feature.enabled?(:add_policies_to_ci_job_token, self)
+  end
+  strong_memoize_attr :job_token_policies_enabled?
 
   private
 

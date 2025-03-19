@@ -67,6 +67,12 @@ module Namespaces
     def all_projects
       Project.where(id: project.id)
     end
+
+    def work_item_types
+      %i[epic]
+        .then { |except| except.push(:objective, :key_result) unless project.okrs_mvc_feature_flag_enabled? }
+        .then { |except| WorkItems::Type.where.not(base_type: except) }
+    end
   end
 end
 
