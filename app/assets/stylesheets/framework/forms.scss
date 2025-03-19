@@ -228,7 +228,7 @@ label {
 
 .add-issuable-form-input-wrapper {
   &.focus {
-    border-color: var(--gray-700, $gray-700);
+    border-color: var(--gl-control-border-color-focus);
 
     input {
       box-shadow: none;
