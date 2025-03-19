@@ -220,6 +220,14 @@ module BulkImports
       next_batch.numbers.each do |batch_number|
         batch = pipeline_tracker.batches.create!(batch_number: batch_number)
 
+        export_batch = export_status.batch(batch_number)
+
+        # Mark the batch tracker as failed if the corresponding export batch on the source instance has failed.
+        fail_batch_tracker(batch) if export_batch&.dig('status') == BulkImports::ExportBatch::STATE_VALUES[:failed]
+
+        # Enqueue the worker for all batches regardless of status.
+        # PipelineBatchWorker will only process batches in 'started' or 'created' states
+        # and will ensure FinishBatchedPipelineWorker gets triggered eventually.
         with_context(bulk_import_entity_id: entity.id) do
           ::BulkImports::PipelineBatchWorker.perform_async(batch.id)
         end
@@ -266,6 +274,10 @@ module BulkImports
 
     def lease_key
       "gitlab:bulk_imports:pipeline_worker:#{pipeline_tracker.id}"
+    end
+
+    def fail_batch_tracker(batch)
+      batch.fail_op!
     end
   end
 end
