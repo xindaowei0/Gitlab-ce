@@ -48,23 +48,61 @@ RSpec.shared_examples 'file template shared examples' do |filename, file_extensi
   end
 end
 
-RSpec.shared_examples 'acts as branch pipeline' do |jobs|
-  context 'when branch pipeline' do
+RSpec.shared_examples 'acts as missing stage' do |stage_name|
+  it "fails due to missing '#{stage_name}' stage" do
+    expect(pipeline.builds.pluck(:name)).to be_empty
+    expect(pipeline.errors.full_messages.first).to match(
+      /job: chosen stage #{stage_name} does not exist; available stages are/
+    )
+  end
+end
+
+RSpec.shared_examples 'acts as default branch pipeline' do |jobs|
+  context 'when default branch pipeline' do
     let(:pipeline_branch) { default_branch }
     let(:service) { Ci::CreatePipelineService.new(project, user, ref: pipeline_branch) }
     let(:pipeline) { service.execute(:push).payload }
 
-    it 'includes a job' do
+    it 'includes a job', if: jobs.any? do
       expect(pipeline.builds.pluck(:name)).to match_array(jobs)
+    end
+
+    it 'includes no jobs', if: jobs.empty? do
+      expect(pipeline.builds.pluck(:name)).to be_empty
+      expect(pipeline.errors.full_messages).to match_array(
+        [sanitize_message(Ci::Pipeline.rules_failure_message)])
     end
   end
 end
 
-RSpec.shared_examples 'acts as MR pipeline' do |jobs, files|
+RSpec.shared_examples 'acts as feature branch pipeline' do |jobs|
+  context 'when feature branch pipeline' do
+    let(:pipeline_branch) { 'patch-1' }
+    let(:service) { Ci::CreatePipelineService.new(project, user, ref: pipeline_branch) }
+    let(:pipeline) { service.execute(:push).payload }
+
+    before do
+      project.repository.create_branch(pipeline_branch, default_branch)
+    end
+
+    it 'includes a job', if: jobs.any? do
+      expect(pipeline.builds.pluck(:name)).to match_array(jobs)
+    end
+
+    it 'includes no jobs', if: jobs.empty? do
+      expect(pipeline.builds.pluck(:name)).to be_empty
+      expect(pipeline.errors.full_messages).to match_array(
+        [sanitize_message(Ci::Pipeline.rules_failure_message)])
+    end
+  end
+end
+
+RSpec.shared_examples 'acts as MR pipeline' do |jobs, custom_files|
   context 'when MR pipeline' do
     let(:pipeline_branch) { 'patch-1' }
     let(:service) { MergeRequests::CreatePipelineService.new(project: project, current_user: user) }
     let(:pipeline) { service.execute(merge_request).payload }
+    let(:files) { custom_files.presence || { "default_test_file" => '' } }
 
     let(:merge_request) do
       create(:merge_request,
@@ -82,12 +120,33 @@ RSpec.shared_examples 'acts as MR pipeline' do |jobs, files|
           contents,
           message: "Add #{filename}",
           branch_name: pipeline_branch)
+      rescue Gitlab::Git::Index::IndexError
+        # When a file with this name already exists we can just continue
+        next
       end
     end
 
-    it 'includes a job' do
-      expect(pipeline).to be_merge_request_event
-      expect(pipeline.builds.pluck(:name)).to match_array(jobs)
+    context 'when AST_ENABLE_MR_PIPELINES is enabled' do
+      before do
+        create(:ci_variable, project: project, key: 'AST_ENABLE_MR_PIPELINES', value: 'true')
+      end
+
+      it 'includes expected jobs when MR pipelines are enabled for AST' do
+        expect(pipeline).to be_merge_request_event
+        expect(pipeline.builds.pluck(:name)).to match_array(jobs)
+      end
+    end
+
+    context 'when AST_ENABLE_MR_PIPELINES is disabled' do
+      before do
+        create(:ci_variable, project: project, key: 'AST_ENABLE_MR_PIPELINES', value: 'false')
+      end
+
+      it 'skip jobs when MR pipelines are disabled for AST' do
+        expect(pipeline).to be_merge_request_event
+        expect(pipeline.errors.full_messages).to match_array([sanitize_message(Ci::Pipeline.rules_failure_message)])
+        expect(pipeline.builds.pluck(:name)).to be_empty
+      end
     end
   end
 end

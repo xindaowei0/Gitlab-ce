@@ -104,7 +104,7 @@ pipelines, each of which may contain a security scan.
 - In GitLab 16.2 and earlier, only the results of the latest completed pipeline were evaluated
   when enforcing merge request approval policies.
 
-If a project uses [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md), you must use the [`latest` security templates](../../../development/cicd/templates.md) so that the security scanning jobs are present in the pipeline.
+If a project uses [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md), you must configure the CI/CD variable `AST_ENABLE_MR_PIPELINES` to `"true"` so that the security scanning jobs are present in the pipeline.
 For more information see [Use security scanning tools with merge request pipelines](../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 ## Merge request approval policy editor
@@ -787,7 +787,6 @@ If you notice any inconsistencies in your merge request approval rules, you can 
 
 - Unassign and then reassign the security policy project to the affected group or project.
 - Alternatively, you can update a policy to trigger that policy to resynchronize for the affected group or project.
-- Confirm that the syntax of the YAML file in the security policy project is valid.
 
 These actions help ensure that your merge request approval policies are correctly applied and consistent across all merge requests.
 

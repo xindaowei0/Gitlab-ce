@@ -86,14 +86,19 @@ the instructions for
 
 By default, the application security jobs are configured to run for branch pipelines only.
 To use them with [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md),
-you must reference their [`latest` edition template](#template-editions).
+you must configure the CI/CD variable `AST_ENABLE_MR_PIPELINES` to `"true"` (introduce in 17.10).
 
-For example, to run both SAST and Dependency Scanning, the following template is used:
+Alternatively, you can use the [`latest` edition template](#template-editions) which enable merge request pipelines by default.
+
+For example, to run both SAST and Dependency Scanning with merge requests pipeline enabled, the following configuration is used:
 
 ```yaml
 include:
-  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
-  - template: Jobs/SAST.latest.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/SAST.gitlab-ci.yml
+
+variables:
+  AST_ENABLE_MR_PIPELINES: "true"
 ```
 
 ### Use a custom scanning stage
