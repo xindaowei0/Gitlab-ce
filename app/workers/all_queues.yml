@@ -2807,6 +2807,16 @@
   :tags:
   - :cronjob_child
   :queue_namespace:
+- :name: anti_abuse_hide_banned_user_projects
+  :worker_name: AntiAbuse::HideBannedUserProjectsWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: anti_abuse_spam_abuse_events
   :worker_name: AntiAbuse::SpamAbuseEventsWorker
   :feature_category: :instance_resiliency
@@ -2829,6 +2839,16 @@
   :queue_namespace:
 - :name: anti_abuse_trust_score_cleanup
   :worker_name: AntiAbuse::TrustScoreCleanupWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
+- :name: anti_abuse_unhide_banned_user_projects
+  :worker_name: AntiAbuse::UnhideBannedUserProjectsWorker
   :feature_category: :instance_resiliency
   :has_external_dependencies: false
   :urgency: :low

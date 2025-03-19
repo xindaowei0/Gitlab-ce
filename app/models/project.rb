@@ -999,6 +999,7 @@ class Project < ApplicationRecord
 
   scope :active, -> { joins(:issues, :notes, :merge_requests).order('issues.created_at, notes.created_at, merge_requests.created_at DESC') }
   scope :abandoned, -> { where('projects.last_activity_at < ?', 6.months.ago) }
+  scope :hidden, -> { where(hidden: true) }
 
   scope :excluding_project, ->(project) { where.not(id: project) }
 
@@ -1032,6 +1033,15 @@ class Project < ApplicationRecord
   scope :with_active_owners, -> do
     where_exists(
       User.active.human.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = users.id'
+      ).where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
+
+  scope :with_all_owners_banned, -> do
+    where_not_exists(
+      User.not_banned.human.joins(
         'INNER JOIN project_authorizations ON project_authorizations.user_id = users.id'
       ).where('project_authorizations.project_id = projects.id')
         .where(project_authorizations: { access_level: Gitlab::Access::OWNER })

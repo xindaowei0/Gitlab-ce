@@ -51,6 +51,12 @@ RSpec.describe Users::UnbanService, feature_category: :user_management do
 
         unban_user
       end
+
+      it 'unhides banned user projects' do
+        expect(AntiAbuse::UnhideBannedUserProjectsWorker).to receive(:perform_async).with(user.id)
+
+        unban_user
+      end
     end
 
     context 'when failed' do

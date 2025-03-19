@@ -11,8 +11,7 @@ module Users
       return state_error(user) unless valid_state?(user)
 
       if update_user(user)
-        log_event(user)
-        track_event(user)
+        after_execute(user)
         success
       else
         messages = user.errors.full_messages
@@ -48,6 +47,11 @@ module Users
         "#{action}_by": current_user.username.to_s,
         ip_address: current_user.current_sign_in_ip.to_s
       )
+    end
+
+    def after_execute(user)
+      log_event(user)
+      track_event(user)
     end
   end
 end

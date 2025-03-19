@@ -2,6 +2,8 @@
 
 module Users
   class UnbanService < BannedUserBaseService
+    extend ::Gitlab::Utils::Override
+
     private
 
     def update_user(user)
@@ -14,6 +16,17 @@ module Users
 
     def action
       :unban
+    end
+
+    def unhide_projects(user)
+      AntiAbuse::UnhideBannedUserProjectsWorker.perform_async(user.id)
+    end
+
+    override :after_execute
+    def after_execute(user)
+      super
+
+      unhide_projects(user)
     end
   end
 end

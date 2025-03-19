@@ -1,0 +1,9 @@
+---
+name: hide_banned_user_projects_worker
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/522887
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185165
+rollout_issue_url:
+milestone: '17.11'
+group: group::authorization
+type: wip
+default_enabled: false

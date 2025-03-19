@@ -9063,6 +9063,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '.hidden' do
+    it 'lists projects that are not hidden' do
+      project = create(:project)
+      hidden_project = create(:project, :hidden)
+
+      expect(described_class.hidden).to contain_exactly(hidden_project)
+      expect(described_class.hidden).not_to include(project)
+    end
+  end
+
   describe '.not_hidden' do
     it 'lists projects that are not hidden' do
       project = create(:project)
@@ -9524,6 +9534,60 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       context 'when project creator is not an owner' do
         it 'does not include the project' do
           expect(results).not_to be_present
+        end
+      end
+    end
+  end
+
+  describe '.with_all_owners_banned' do
+    let_it_be(:project) { create(:project) }
+
+    subject(:results) { described_class.with_all_owners_banned }
+
+    context 'when the project owner is not banned' do
+      it 'does not include the project' do
+        expect(results).to be_empty
+      end
+    end
+
+    context 'when the sole project owner is banned' do
+      before_all do
+        project.owners.first.ban!
+      end
+
+      it 'includes the project owned by a banned user' do
+        expect(described_class.with_all_owners_banned).to contain_exactly(project)
+      end
+
+      context 'when the project has another owner that is not banned' do
+        context 'when the other owner is not human' do
+          let_it_be(:project_bot) { create(:user, :project_bot) }
+
+          it 'includes the project' do
+            project.add_owner(project_bot)
+
+            expect(described_class.with_all_owners_banned).to contain_exactly(project)
+          end
+        end
+
+        context 'when the other owner is human' do
+          let_it_be(:user) { create(:user) }
+
+          before do
+            project.add_owner(user)
+          end
+
+          it 'does not include the project' do
+            expect(results).to be_empty
+          end
+
+          context 'when the other owner is banned' do
+            it 'includes the project' do
+              user.ban!
+
+              expect(described_class.with_all_owners_banned).to contain_exactly(project)
+            end
+          end
         end
       end
     end

@@ -41,6 +41,8 @@
   - 1
 - - anti_abuse_banned_user_project_deletion
   - 1
+- - anti_abuse_hide_banned_user_projects
+  - 1
 - - anti_abuse_new_abuse_report
   - 1
 - - anti_abuse_spam_abuse_events
@@ -48,6 +50,8 @@
 - - anti_abuse_trust_score
   - 1
 - - anti_abuse_trust_score_cleanup
+  - 1
+- - anti_abuse_unhide_banned_user_projects
   - 1
 - - app_config_cascade_duo_features_enabled
   - 1

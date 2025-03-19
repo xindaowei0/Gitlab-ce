@@ -1273,6 +1273,16 @@ RSpec.describe User, feature_category: :user_profile do
           expect(subject).to contain_exactly(banned_user)
         end
       end
+
+      describe '.not_banned' do
+        subject { described_class.not_banned }
+
+        it 'returns users that are not banned' do
+          expect(subject).to contain_exactly(
+            active_user, blocked_user, ldap_blocked_user, blocked_pending_approval_user
+          )
+        end
+      end
     end
 
     describe '.with_two_factor' do

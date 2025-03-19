@@ -7,12 +7,7 @@ module Users
     private
 
     def update_user(user)
-      if user.ban
-        ban_duplicate_users(user)
-        true
-      else
-        false
-      end
+      user.ban
     end
 
     def valid_state?(user)
@@ -23,8 +18,20 @@ module Users
       :ban
     end
 
+    override :after_execute
+    def after_execute(user)
+      super
+
+      ban_duplicate_users(user)
+      hide_projects(user)
+    end
+
     def ban_duplicate_users(user)
       AntiAbuse::BanDuplicateUsersWorker.perform_async(user.id)
+    end
+
+    def hide_projects(user)
+      AntiAbuse::HideBannedUserProjectsWorker.perform_async(user.id)
     end
   end
 end

@@ -53,6 +53,12 @@ RSpec.describe Users::BanService, feature_category: :user_management do
 
         ban_user
       end
+
+      it 'hides banned user projects' do
+        expect(AntiAbuse::HideBannedUserProjectsWorker).to receive(:perform_async).with(user.id)
+
+        ban_user
+      end
     end
 
     context 'when failed' do
