@@ -194,7 +194,7 @@ export default {
       );
     },
     totalIssueWeight() {
-      return parseInt(this.boardList?.totalIssueWeight, 10);
+      return this.boardList?.totalIssueWeight;
     },
     canShowTotalWeight() {
       return this.weightFeatureAvailable && !this.isLoading;
@@ -320,7 +320,7 @@ export default {
   <header
     :class="{
       'gl-h-full': list.collapsed,
-      'gl-bg-strong': isSwimlanesHeader,
+      'gl-bg-gray-50': isSwimlanesHeader,
       'gl-rounded-tl-base gl-rounded-tr-base gl-border-4 gl-border-t-solid': isLabelList,
       'gl-rounded-tl-base gl-rounded-tr-base gl-bg-red-50': boardItemsSizeExceedsMax,
     }"
@@ -345,7 +345,7 @@ export default {
         :aria-label="chevronTooltip"
         :title="chevronTooltip"
         :icon="chevronIcon"
-        class="board-title-caret no-drag gl-cursor-pointer hover:gl-bg-strong"
+        class="board-title-caret no-drag gl-cursor-pointer hover:gl-bg-gray-50"
         :class="{
           '-gl-mt-1': list.collapsed && isLabelList,
           'gl-mb-2': list.collapsed && isLabelList && !isSwimlanesHeader,
@@ -460,8 +460,8 @@ export default {
             <gl-icon class="gl-mr-2" :name="countIcon" :size="14" />
             <item-count
               v-if="!isLoading"
-              :current-count="itemsCount"
-              :max-count="list.maxIssueCount"
+              :items-size="itemsCount"
+              :max-issue-count="list.maxIssueCount"
             />
           </span>
           <!-- EE start -->
@@ -469,11 +469,7 @@ export default {
             <gl-tooltip :target="() => $refs.weightTooltip" :title="weightCountToolTip" />
             <span ref="weightTooltip" class="gl-ml-3 gl-inline-flex" data-testid="weight">
               <gl-icon class="gl-mr-2" name="weight" :size="14" />
-              <item-count
-                v-if="!isLoading"
-                :current-count="totalIssueWeight"
-                :max-count="list.maxIssueWeight"
-              />
+              {{ totalIssueWeight }}
             </span>
           </template>
           <!-- EE end -->

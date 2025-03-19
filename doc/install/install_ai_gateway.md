@@ -1,10 +1,11 @@
 ---
 stage: AI-Powered
 group: AI Framework
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Set up your self-hosted model GitLab AI gateway
-title: Install the GitLab AI gateway
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
+
+# Install the GitLab AI gateway
 
 The [AI gateway](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/) is a standalone service that gives access to AI-powered GitLab Duo features.
 
@@ -24,43 +25,30 @@ The Docker image for the AI gateway is around 340 MB (compressed) for the `linux
 
 Find the GitLab official Docker image at:
 
-- AI Gateway Docker image on Container Registry:
-  - [Stable](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/3809284)
-  - [Nightly](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/8086262)
-- AI Gateway Docker image on DockerHub:
-  - [Stable](https://hub.docker.com/r/gitlab/model-gateway/tags)
-  - [Nightly](https://hub.docker.com/r/gitlab/model-gateway-self-hosted/tags)
+- [AI Gateway Docker image on Container Registry](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/container_registry/).
+- [AI Gateway Docker image on DockerHub](https://hub.docker.com/repository/docker/gitlab/model-gateway/tags).
 - [Release process for self-hosted AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/release.md).
 
-Use the image tag that corresponds to your GitLab version. For example, if your GitLab version is `v17.9.0`, use the `self-hosted-17.9.0-ee` tag. It is critical to ensure that the image version matches your GitLab version to avoid compatibility issues. Nightly builds are available to have access to newer features, but backwards compatibility is not guaranteed.
+Use the image tag that corresponds to your GitLab version. For example, if your GitLab version is `v17.6.0`, use the `self-hosted-17.6.0-ee` tag. It is critical to ensure that the image version matches your GitLab version to avoid compatibility issues.
 
-{{< alert type="note" >}}
-
+NOTE:
 Using the `:latest` tag is **not recommended** as it can cause incompatibility if your GitLab version lags behind or jumps ahead of the AI Gateway release. Always use an explicit version tag.
-
-{{< /alert >}}
 
 ### Start a Container from the Image
 
-1. Run the following command, replacing `<your_gitlab_instance>` and `<your_gitlab_domain>` with your GitLab instance's URL and domain:
+1. For Docker images with version `self-hosted-17.6.0-ee` and later, run the following command, replacing `<your_gitlab_instance>` and `<your_gitlab_domain>` with your GitLab instance's URL and domain:
 
    ```shell
-   docker run -d -p 5052:5052 \
+   docker run -p 5052:5052 \
     -e AIGW_GITLAB_URL=<your_gitlab_instance> \
     -e AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/ \
-    registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:<ai-gateway-tag> \
-   ```
+    registry.gitlab.com/gitlab-org/ai-gateway/self-hosted-17.6.0-ee:latest
+    ```
 
-   Replace `<ai-gateway-tag>` with the version that matches your GitLab instance. For example, if your GitLab version is `v17.9.0`, use `self-hosted-v17.9.0-ee`.
-   From the container host, accessing `http://localhost:5052` should return `{"error":"No authorization header presented"}`.
+   Replace `self-hosted-17.6.0-ee` with the version that matches your GitLab instance. For example, if your GitLab version is `v17.8.0`, use `self-hosted-17.8.0-ee`.
+   From the container host, accessing `http://localhost:5052/docs` should open the AI gateway API documentation.
 
-1. Ensure that port `5052` is forwarded to the container from the host and configure the AI gateway URL through the [Rails console](../administration/operations/rails_console.md):
-
-   ```ruby
-   Ai::Setting.instance.update!(ai_gateway_url: 'http://ai-gateway-host.example.com:5052')
-   ```
-
-   You should configure the URL this way because the URL is stored in the database, and you can then manage it through the Admin area. Although the `AI_GATEWAY_URL` environment variable is still supported for legacy reasons, using the database setting is preferred for better configuration management.
+1. Ensure that port `5052` is forwarded to the container from the host and is included in the `AI_GATEWAY_URL` environment variable.
 
 If you encounter issues loading the PEM file, resulting in errors like `JWKError`, you may need to resolve an SSL certificate error.
 
@@ -70,6 +58,16 @@ To fix this, set the appropriate certificate bundle path in the Docker container
 - `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
 
 Replace `/path/to/ca-bundle.pem` with the actual path to your certificate bundle.
+
+### Additional Configuration
+
+If you encounter authentication issues during health checks, bypass the authentication temporarily by setting the following environment variable:
+
+```shell
+-e AIGW_AUTH__BYPASS_EXTERNAL=true
+```
+
+This can be helpful for troubleshooting, but you should disable this after fixing the issues.
 
 ## Install using the AI gateway Helm chart
 
@@ -81,11 +79,11 @@ Prerequisites:
   - Working installation of `kubectl`.
   - Working installation of Helm, version v3.11.0 or later.
 
-For more information, see [Test the GitLab chart on GKE or EKS](https://docs.gitlab.com/charts/quickstart/).
+For more information, see [Test the GitLab chart on GKE or EKS](https://docs.gitlab.com/charts/quickstart/index.html).
 
 ### Add the AI gateway Helm repository
 
-Add the AI gateway Helm repository to the Helm configuration:
+Add the AI gateway Helm repository to Helm’s configuration:
 
 ```shell
 helm repo add ai-gateway \
@@ -187,7 +185,7 @@ sudo gitlab-rake gitlab:duo:verify_self_hosted_setup
 
 Ensure that:
 
-- The AI gateway URL is correctly configured (through `Ai::Setting.instance.ai_gateway_url`).
+- The environment variable `AI_GATEWAY_URL` is correctly set.
 - Duo access has been explicitly enabled for the root user through `/admin/code_suggestions`.
 
 If access issues persist, check that authentication is correctly configured, and that the health check passes.
@@ -200,7 +198,7 @@ These tests are performed for offline environments:
 
 | Test | Description |
 |-----------------|-------------|
-| Network | Tests whether: <br>- The AI gateway URL has been properly configured in the database through the `ai_settings` table.<br> - Your instance can connect to the configured URL.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../user/gitlab_duo/setup.md). Although the environment variable `AI_GATEWAY_URL` is still supported for legacy compatibility, configuring the URL through the database is recommended for better manageability. |
+| Network | Tests whether: <br>- The environment variable `AI_GATEWAY_URL` has been set to a valid URL.<br> - Your instance can connect to the URL specified by `AI_GATEWAY_URL`.<br><br>If your instance cannot connect to the URL, ensure that your firewall or proxy server settings [allow connection](../user/gitlab_duo/setup.md). |
 | License | Tests whether your license has the ability to access Code Suggestions feature. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |
 
@@ -256,7 +254,7 @@ resources:
 - Dedicate nodes or instances exclusively to the AI Gateway to prevent resource competition with other services.
 
 ## Scaling Strategies
-
+  
 - Use Kubernetes HPA to scale pods based on real-time metrics like:
   - Average CPU utilization exceeding 50%.
   - Request latency consistently above 500ms.
@@ -269,64 +267,3 @@ resources:
 | Small            | 2 vCPUs, 8 GB RAM | Single instance        | 40                              | Fixed deployment; no autoscaling.           |
 | Medium           | AWS t3.2xlarge    | Single instance     | 160                             | HPA based on CPU or latency thresholds.     |
 | Large            | Multiple t3.2xlarge | Clustered instances   | 160 per instance               | HPA + node autoscaling for high demand.     |
-
-## Support multiple GitLab instances
-
-You can deploy a single AI gateway to support multiple GitLab instances, or deploy separate AI gateways per instance or geographic region. To help decide which is appropriate, consider:
-
-- Expected traffic of approximately seven requests per second per 1,000 billable users.
-- Resource requirements based on total concurrent requests across all instances.
-- Best practice authentication configuration for each GitLab instance.
-
-## Co-locate your AI gateway and instance
-
-The AI gateway is available in multiple regions globally to ensure optimal performance for users regardless of location, through:
-
-- Improved response times for Duo features.
-- Reduced latency for geographically distributed users.
-- Data sovereignty requirements compliance.
-
-You should locate your AI gateway in the same geographic region as your GitLab instance to help provide a frictionless developer experience, particularly for latency-sensitive features like Code Suggestions.
-
-## Troubleshooting
-
-### OpenShift Permission Issues
-
-When deploying the AI gateway on OpenShift, you might encounter permission errors due to OpenShift's security model.
-
-By default, the AI Gateway uses `/home/aigateway/.hf` for caching HuggingFace models, which may not be writable in OpenShift's
-security-restricted environment. This can result in permission errors like:
-
-```shell
-[Errno 13] Permission denied: '/home/aigateway/.hf/...'
-```
-
-To resolve this, set the `HF_HOME` environment variable to a writable location. You can use `/var/tmp/huggingface` or any other directory that is writable by the container.
-
-You can configure this in either of the following ways:
-
-- Add to your `values.yaml`:
-
-  ```yaml
-  extraEnvironmentVariables:
-    - name: HF_HOME
-      value: /var/tmp/huggingface  # Use any writable directory
-  ```
-
-- Or include in your Helm upgrade command:
-
-  ```shell
-  --set "extraEnvironmentVariables[0].name=HF_HOME" \
-  --set "extraEnvironmentVariables[0].value=/var/tmp/huggingface"  # Use any writable directory
-  ```
-
-This configuration ensures the AI Gateway can properly cache HuggingFace models while respecting OpenShift's security constraints. The exact directory you choose may depend on your specific OpenShift configuration and security policies.
-
-### Self-signed certificate error
-
-A `[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain` error is logged by the AI gateway
-when the gateway tries to connect to a GitLab instance using either a certificate signed by a custom certificate authority (CA), or a self-signed certificate:
-
-- The use of custom CA certificates in the Helm chart configuration when deploying the AI gateway is not supported. For more information, see [issue 3](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart/-/issues/3). Use the [workaround](https://gitlab.com/gitlab-org/charts/ai-gateway-helm-chart/-/issues/3#workaround) detailed in this issue.
-
-- The use of a self-signed certificate by the GitLab instance is not supported. For more information, see [issue 799](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/799).

@@ -38,14 +38,9 @@ export const mockError = {
 };
 
 export const mockIdentityVerificationRequiredError = {
-  data: {
-    pipelineCreate: {
-      clientMutationId: 'test-mutation-id',
-      errors: ['Identity verification is required in order to run CI jobs'],
-      pipeline: null,
-      __typename: 'PipelineCreatePayload',
-    },
-  },
+  errors: ['Identity verification is required in order to run CI jobs'],
+  warnings: [],
+  total_warnings: 0,
 };
 
 export const mockBranchRefs = ['main', 'dev', 'release'];
@@ -55,17 +50,17 @@ export const mockTagRefs = ['1.0.0', '1.1.0', '1.2.0'];
 export const mockVariables = [
   {
     uniqueId: 'var-refs/heads/main2',
-    variableType: 'ENV_VAR',
+    variable_type: 'env_var',
     key: 'var_without_value',
     value: '',
   },
   {
     uniqueId: 'var-refs/heads/main3',
-    variableType: 'ENV_VAR',
+    variable_type: 'env_var',
     key: 'var_with_value',
     value: 'test_value',
   },
-  { uniqueId: 'var-refs/heads/main4', variableType: 'ENV_VAR', key: '', value: '' },
+  { uniqueId: 'var-refs/heads/main4', variable_type: 'env_var', key: '', value: '' },
 ];
 
 export const mockYamlVariables = [

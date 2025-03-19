@@ -65,8 +65,7 @@ module Gitlab
           'jsonb' => 'jsonb',
           'jsonpath' => 'jsonpath',
           'txid_snapshot' => 'txid_snapshot',
-          'pg_snapshot' => 'pg_snapshot',
-          'daterange' => 'daterange'
+          'pg_snapshot' => 'pg_snapshot'
         }.freeze
       end
     end

@@ -18,8 +18,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       due_date: 1.week.from_now,
       created_at: 1.week.ago,
       last_edited_at: 1.day.ago,
-      last_edited_by: guest,
-      user_agent_detail: create(:user_agent_detail)
+      last_edited_by: guest
     )
   end
 
@@ -78,7 +77,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         'reference' => work_item.to_reference,
         'createNoteEmail' => work_item_email,
         'archived' => false,
-        'userPermissions' => hash_including(
+        'userPermissions' => {
           'readWorkItem' => true,
           'updateWorkItem' => true,
           'deleteWorkItem' => false,
@@ -87,12 +86,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           'setWorkItemMetadata' => true,
           'createNote' => true,
           'adminWorkItemLink' => true,
-          'markNoteAsInternal' => true,
-          'moveWorkItem' => true,
-          'cloneWorkItem' => true,
-          'reportSpam' => false,
-          'summarizeComments' => false
-        ),
+          'markNoteAsInternal' => true
+        },
         'project' => hash_including('id' => project.to_gid.to_s, 'fullPath' => project.full_path)
       )
     end
@@ -104,7 +99,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
       it 'returns work item type information' do
         expect(work_item_data['workItemType']).to match(
-          expected_work_item_type_response(work_item.resource_parent, current_user, work_item.work_item_type).first
+          expected_work_item_type_response(work_item.resource_parent, work_item.work_item_type).first
         )
       end
     end
@@ -791,64 +786,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           )
         end
       end
-
-      context 'when filtering' do
-        context 'when selecting widgets' do
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets(onlyTypes: [DESCRIPTION]) {
-                type
-              }
-            GRAPHQL
-          end
-
-          it 'only returns selected widgets' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_gid.to_s,
-              'widgets' => [{
-                'type' => 'DESCRIPTION'
-              }]
-            )
-          end
-        end
-
-        context 'when excluding widgets' do
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets(exceptTypes: [DESCRIPTION]) {
-                type
-              }
-            GRAPHQL
-          end
-
-          it 'does not return excluded widgets' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_gid.to_s,
-              'widgets' => [
-                { "type" => "ASSIGNEES" },
-                { "type" => "AWARD_EMOJI" },
-                { "type" => "CRM_CONTACTS" },
-                { "type" => "CURRENT_USER_TODOS" },
-                { "type" => "DESIGNS" },
-                { "type" => "DEVELOPMENT" },
-                { "type" => "EMAIL_PARTICIPANTS" },
-                { "type" => "ERROR_TRACKING" },
-                { "type" => "HIERARCHY" },
-                { "type" => "LABELS" },
-                { "type" => "LINKED_ITEMS" },
-                { "type" => "MILESTONE" },
-                { "type" => "NOTES" },
-                { "type" => "NOTIFICATIONS" },
-                { "type" => "PARTICIPANTS" },
-                { "type" => "START_AND_DUE_DATE" },
-                { "type" => "TIME_TRACKING" }
-              ]
-            )
-          end
-        end
-      end
     end
 
     describe 'notes widget' do
@@ -878,12 +815,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                         }
                       }
                     }
-                  }
-                }
-                notes(last: 1) {
-                  nodes {
-                    id
-                    body
                   }
                 }
               }
@@ -925,21 +856,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
           expect(notes).to contain_exactly(
             hash_including('maxAccessLevelOfAuthor' => 'Developer', 'authorIsContributor' => false)
-          )
-        end
-
-        it 'can return the latest note' do
-          latest_note = create(:note, project: work_item.project, noteable: work_item, note: 'Last note')
-
-          post_graphql(query, current_user: developer)
-
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          note = graphql_dig_at(notes_widget['notes'], :nodes).first
-
-          expect(note).to include(
-            'id' => latest_note.to_gid.to_s,
-            'body' => latest_note.note
           )
         end
 
@@ -1014,15 +930,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           let(:object_params) { { id: global_id_of(object) } }
           let(:result_fields) { {} }
 
+          let(:expected_fields) do
+            result_fields.merge({ 'filename' => design.filename, 'project' => id_hash(project) })
+          end
+
           it 'retrieves the object' do
             post_query
             data = design_collection_data[GraphqlHelpers.fieldnamerize(object_field_name)]
 
-            expect(data).to match(
-              a_hash_including(
-                result_fields.merge({ 'filename' => design.filename, 'project' => id_hash(project) })
-              )
-            )
+            expect(data).to match(a_hash_including(expected_fields))
           end
 
           context 'when the user is unauthorized' do
@@ -1378,7 +1294,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
           it 'avoids N + 1 queries', :use_sql_query_cache do
             # warm-up already done in the before block
-            control = ActiveRecord::QueryRecorder.new do
+            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
               post_graphql(query, current_user: current_user)
             end
             expect(graphql_errors).to be_blank
@@ -1534,6 +1450,37 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       end
     end
 
+    describe 'custom status widget' do
+      let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
+      let_it_be(:global_id) { task_work_item.to_global_id }
+      let(:work_item_fields) do
+        <<~GRAPHQL
+          id
+          widgets {
+            type
+            ... on WorkItemWidgetCustomStatus {
+              id
+              name
+              iconName
+            }
+          }
+        GRAPHQL
+      end
+
+      it 'returns mock custom status data' do
+        expect(work_item_data).to include(
+          'widgets' => array_including(
+            hash_including(
+              'type' => 'CUSTOM_STATUS',
+              'id' => 'gid://gitlab/WorkItems::Widgets::CustomStatus/10',
+              'name' => 'Custom Status',
+              'iconName' => 'custom_status icon'
+            )
+          )
+        )
+      end
+    end
+
     context 'when an Issue Global ID is provided' do
       let(:global_id) { Issue.find(work_item.id).to_gid.to_s }
 
@@ -1571,25 +1518,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         'userPermissions' =>
           hash_including(
             'setWorkItemMetadata' => false
-          )
-      )
-    end
-  end
-
-  context 'when the user can submit a work item as spam' do
-    let(:current_user) { create(:user, :admin) }
-
-    before do
-      stub_application_setting(akismet_enabled: true)
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns correct user permission' do
-      expect(work_item_data).to include(
-        'id' => work_item.to_gid.to_s,
-        'userPermissions' =>
-          hash_including(
-            'reportSpam' => true
           )
       )
     end

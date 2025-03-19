@@ -43,7 +43,7 @@ module BulkImports
         # rubocop: enable CodeReuse/ActiveRecord
 
         def after_run(_)
-          FileUtils.rm_rf(tmpdir)
+          FileUtils.remove_entry(tmpdir) if Dir.exist?(tmpdir)
         end
 
         private

@@ -9,7 +9,7 @@ FactoryBot.define do
       {
         settings: { os: 'Linux', arch: 'x86_64' },
         requires: ['libA/1.0@user/testing'],
-        options: { fPIC: 'True' },
+        options: { fPIC: true },
         otherProperties: 'some_value'
       }
     end

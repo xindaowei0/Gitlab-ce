@@ -1,9 +1,9 @@
+import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import axios from 'axios';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SidebarReviewers from '~/sidebar/components/reviewers/sidebar_reviewers.vue';
 import SidebarService from '~/sidebar/services/sidebar_service';
 import SidebarMediator from '~/sidebar/sidebar_mediator';
@@ -21,10 +21,8 @@ describe('sidebar reviewers', () => {
   let mediator;
   let axiosMock;
 
-  const findAssignButton = () => wrapper.findByTestId('sidebar-reviewers-assign-button');
-
   const createComponent = (props) => {
-    wrapper = shallowMountExtended(SidebarReviewers, {
+    wrapper = shallowMount(SidebarReviewers, {
       apolloProvider: apolloMock,
       propsData: {
         issuableIid: '1',
@@ -62,40 +60,6 @@ describe('sidebar reviewers', () => {
     SidebarStore.singleton = null;
     SidebarMediator.singleton = null;
     axiosMock.restore();
-  });
-
-  it.each`
-    copy               | canUpdate | expected
-    ${'shows'}         | ${true}   | ${true}
-    ${'does not show'} | ${false}  | ${false}
-  `('$copy Assign button when canUpdate is $canUpdate', ({ canUpdate, expected }) => {
-    wrapper = shallowMountExtended(SidebarReviewers, {
-      apolloProvider: apolloMock,
-      propsData: {
-        issuableIid: '1',
-        issuableId: 1,
-        mediator,
-        field: '',
-        projectPath: 'projectPath',
-        changing: false,
-      },
-      data() {
-        return {
-          issuable: { userPermissions: { adminMergeRequest: canUpdate } },
-        };
-      },
-      provide: {
-        projectPath: 'projectPath',
-        issuableId: 1,
-        issuableIid: 1,
-        multipleApprovalRulesAvailable: false,
-      },
-      stubs: {
-        ApprovalSummary: true,
-      },
-    });
-
-    expect(findAssignButton().exists()).toBe(expected);
   });
 
   it('calls the mediator when it saves the reviewers', () => {

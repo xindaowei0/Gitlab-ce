@@ -231,23 +231,23 @@ export default {
       @click="toggleSubscribed"
     >
       <gl-animated-notification-icon
+        :class="{ '!gl-text-blue-500': subscribed }"
         :is-on="!subscribed"
-        :class="{ '!gl-text-status-info': subscribed }"
       />
     </gl-button>
     <gl-button
       v-if="!isMergeRequest"
       ref="tooltip"
       v-gl-tooltip.left.viewport
-      category="tertiary"
+      category="secondary"
       data-testid="subscribe-button"
       :title="notificationTooltip"
       class="sidebar-collapsed-icon sidebar-collapsed-container !gl-rounded-none !gl-border-0"
       @click="toggleSubscribed"
     >
       <gl-animated-notification-icon
+        :class="{ '!gl-text-blue-500': subscribed }"
         :is-on="!subscribed"
-        :class="{ '!gl-text-status-info': subscribed }"
       />
     </gl-button>
   </div>

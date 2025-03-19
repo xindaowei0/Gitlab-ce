@@ -3,7 +3,7 @@
 RSpec.describe QA::Tools::KnapsackReportUpdater, :aggregate_failures do
   include QA::Support::Helpers::StubEnv
 
-  subject(:report_updater) { described_class.new(wait_before_approve: 0, wait_before_merge: 0) }
+  subject(:report_updater) { described_class.new(wait_before_merge: 0) }
 
   let(:approver_id) { 1 }
   let(:mr_iid) { 1 }
@@ -77,11 +77,11 @@ RSpec.describe QA::Tools::KnapsackReportUpdater, :aggregate_failures do
       remove_source_branch: true,
       squash: true,
       reviewer_ids: reviewer_ids,
-      labels: "group::development analytics,type::maintenance,maintenance::pipelines,automation:bot-authored",
+      labels: "group::development analytics,type::maintenance,maintenance::pipelines",
       description: "Update fallback knapsack report and example runtime data report.".then do |description|
         next description unless reviewer_ids.nil?
 
-        "#{description}\n\ncc: @gl-dx/maintainers"
+        "#{description}\n\ncc: @gl-dx/qe-maintainers"
       end
     }.compact))
   end

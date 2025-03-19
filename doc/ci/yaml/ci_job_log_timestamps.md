@@ -1,10 +1,9 @@
 ---
-redirect_to: ../jobs/job_logs.md#job-log-timestamps
-remove_date: "2025-01-24"
+redirect_to: '../jobs/job_logs.md#job-log-timestamps'
+remove_date: '2025-01-24'
 ---
 
 <!-- markdownlint-disable -->
-<!-- vale off -->
 
 This document was moved to [another location](../jobs/job_logs.md#job-log-timestamps).
 

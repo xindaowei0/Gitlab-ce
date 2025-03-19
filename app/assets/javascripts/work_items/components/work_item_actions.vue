@@ -1,10 +1,8 @@
 <script>
 import {
   GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
   GlDropdownDivider,
-  GlIcon,
   GlLoadingIcon,
   GlModal,
   GlModalDirective,
@@ -20,24 +18,39 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import toast from '~/vue_shared/plugins/global_toast';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 
-import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
 import {
   sprintfWorkItem,
-  BASE_ALLOWED_CREATE_TYPES,
+  I18N_WORK_ITEM_DELETE,
+  I18N_WORK_ITEM_ARE_YOU_SURE_DELETE,
+  I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY,
+  TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
+  TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
+  TEST_ID_DELETE_ACTION,
+  TEST_ID_PROMOTE_ACTION,
+  TEST_ID_CHANGE_TYPE_ACTION,
+  TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION,
+  TEST_ID_COPY_REFERENCE_ACTION,
+  TEST_ID_TOGGLE_ACTION,
+  I18N_WORK_ITEM_ERROR_CONVERTING,
   WORK_ITEM_TYPE_VALUE_KEY_RESULT,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
-  WORK_ITEM_TYPE_ENUM_EPIC,
+  I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
+  I18N_WORK_ITEM_ERROR_COPY_REFERENCE,
+  I18N_WORK_ITEM_ERROR_COPY_EMAIL,
+  I18N_WORK_ITEM_NEW_RELATED_ITEM,
+  TEST_ID_LOCK_ACTION,
+  TEST_ID_REPORT_ABUSE,
+  TEST_ID_NEW_RELATED_WORK_ITEM,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  WORK_ITEM_TYPE_VALUE_MAP,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_ENUM_EPIC,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '../graphql/update_work_item_notifications.mutation.graphql';
 import convertWorkItemMutation from '../graphql/work_item_convert.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
+import WorkItemChangeTypeModal from './work_item_change_type_modal.vue';
 import WorkItemStateToggle from './work_item_state_toggle.vue';
 import CreateWorkItemModal from './create_work_item_modal.vue';
-import MoveWorkItemModal from './move_work_item_modal.vue';
 
 export default {
   i18n: {
@@ -63,15 +76,12 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlDropdownDivider,
-    GlDisclosureDropdownGroup,
-    GlIcon,
     GlLoadingIcon,
     GlModal,
     GlToggle,
     WorkItemStateToggle,
     CreateWorkItemModal,
     WorkItemChangeTypeModal,
-    MoveWorkItemModal,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -79,7 +89,17 @@ export default {
   },
   mixins: [glFeatureFlagMixin(), Tracking.mixin({ label: 'actions_menu' })],
   isLoggedIn: isLoggedIn(),
-  inject: ['hasOkrsFeature'],
+  notificationsToggleFormTestId: TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
+  confidentialityTestId: TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
+  copyReferenceTestId: TEST_ID_COPY_REFERENCE_ACTION,
+  copyCreateNoteEmailTestId: TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION,
+  deleteActionTestId: TEST_ID_DELETE_ACTION,
+  promoteActionTestId: TEST_ID_PROMOTE_ACTION,
+  changeTypeTestId: TEST_ID_CHANGE_TYPE_ACTION,
+  lockDiscussionTestId: TEST_ID_LOCK_ACTION,
+  stateToggleTestId: TEST_ID_TOGGLE_ACTION,
+  reportAbuseActionTestId: TEST_ID_REPORT_ABUSE,
+  newRelatedItemTestId: TEST_ID_NEW_RELATED_WORK_ITEM,
   props: {
     fullPath: {
       type: String,
@@ -105,7 +125,7 @@ export default {
       required: false,
       default: null,
     },
-    projectId: {
+    workItemTypeId: {
       type: String,
       required: false,
       default: null,
@@ -115,22 +135,7 @@ export default {
       required: false,
       default: false,
     },
-    canUpdateMetadata: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     canDelete: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canMove: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canReportSpam: {
       type: Boolean,
       required: false,
       default: false,
@@ -156,11 +161,6 @@ export default {
       default: false,
     },
     workItemReference: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    workItemWebUrl: {
       type: String,
       required: false,
       default: null,
@@ -219,30 +219,16 @@ export default {
       required: false,
       default: () => [],
     },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    showSidebar: {
-      type: Boolean,
-      required: true,
-    },
-    truncationEnabled: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
       isLockDiscussionUpdating: false,
       isDropdownVisible: false,
       isCreateWorkItemModalVisible: false,
-      isMoveWorkItemModalVisible: false,
-      workItemTypes: [],
     };
   },
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItemTypes: {
       query: namespaceWorkItemTypesQuery,
       variables() {
@@ -254,55 +240,37 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
-        return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_VALUE_KEY_RESULT;
+        return !this.canUpdate || this.workItemType !== WORK_ITEM_TYPE_VALUE_KEY_RESULT;
       },
     },
   },
   computed: {
     i18n() {
       return {
-        deleteWorkItem: sprintfWorkItem(s__('WorkItem|Delete %{workItemType}'), this.workItemType),
-        convertError: sprintfWorkItem(
-          s__(
-            'WorkItem|Something went wrong while promoting the %{workItemType}. Please try again.',
-          ),
-          this.workItemType,
-        ),
+        deleteWorkItem: sprintfWorkItem(I18N_WORK_ITEM_DELETE, this.workItemType),
+        convertError: sprintfWorkItem(I18N_WORK_ITEM_ERROR_CONVERTING, this.workItemType),
         copyCreateNoteEmail: sprintfWorkItem(
-          s__('WorkItem|Copy %{workItemType} email address'),
+          I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
           this.workItemType,
         ),
-        copyReferenceError: sprintfWorkItem(
-          s__(
-            'WorkItem|Something went wrong while copying the %{workItemType} reference. Please try again.',
-          ),
-          this.workItemType,
-        ),
+        copyReferenceError: sprintfWorkItem(I18N_WORK_ITEM_ERROR_COPY_REFERENCE, this.workItemType),
         copyCreateNoteEmailError: sprintfWorkItem(
-          s__(
-            'WorkItem|Something went wrong while copying the %{workItemType} email address. Please try again.',
-          ),
+          I18N_WORK_ITEM_ERROR_COPY_EMAIL,
           this.workItemType,
         ),
+        newRelatedItemLabel: sprintfWorkItem(I18N_WORK_ITEM_NEW_RELATED_ITEM, this.workItemType),
       };
     },
-    newRelatedItemLabel() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-        ? sprintfWorkItem(s__('WorkItem|New related %{workItemType}'), this.workItemType)
-        : s__('WorkItem|New related item');
-    },
     areYouSureDeleteMessage() {
-      const message = this.hasChildren
-        ? s__(
-            'WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed.',
-          )
-        : s__(
-            'WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed.',
-          );
-      return sprintfWorkItem(message, this.workItemType);
+      return this.hasChildren
+        ? sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY, this.workItemType)
+        : sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE, this.workItemType);
+    },
+    canLockWorkItem() {
+      return this.canUpdate;
     },
     canPromoteToObjective() {
-      return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_VALUE_KEY_RESULT;
+      return this.canUpdate && this.workItemType === WORK_ITEM_TYPE_VALUE_KEY_RESULT;
     },
     confidentialItem() {
       return {
@@ -326,19 +294,14 @@ export default {
     showDropdownTooltip() {
       return !this.isDropdownVisible ? this.$options.i18n.moreActions : '';
     },
-    submitAsSpamItem() {
-      const href = this.workItemWebUrl.replaceAll('work_items', 'issues').concat('/mark_as_spam');
-      return { text: __('Submit as spam'), href };
-    },
     isAuthor() {
       return this.workItemAuthorId === window.gon.current_user_id;
     },
     relatedItemData() {
       return {
         id: this.workItemId,
-        reference: this.workItemReference,
         type: this.workItemType,
-        webUrl: this.workItemWebUrl,
+        reference: this.workItemReference,
       };
     },
     isEpic() {
@@ -350,30 +313,7 @@ export default {
         : this.$options.i18n.confidentialityEnabled;
     },
     showChangeType() {
-      return !this.isEpic && this.canUpdateMetadata;
-    },
-    allowedWorkItemTypes() {
-      if (this.isGroup) {
-        return [];
-      }
-
-      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
-        return BASE_ALLOWED_CREATE_TYPES.concat(
-          WORK_ITEM_TYPE_VALUE_KEY_RESULT,
-          WORK_ITEM_TYPE_VALUE_OBJECTIVE,
-        );
-      }
-
-      return BASE_ALLOWED_CREATE_TYPES;
-    },
-    workItemTypeNameEnum() {
-      return WORK_ITEM_TYPE_VALUE_MAP[this.workItemType];
-    },
-    showMoveButton() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE && this.canMove;
-    },
-    toggleSidebarLabel() {
-      return this.showSidebar ? s__('WorkItem|Hide sidebar') : s__('WorkItem|Show sidebar');
+      return !this.isEpic && this.glFeatures.workItemsBeta;
     },
   },
   methods: {
@@ -534,14 +474,13 @@ export default {
       <template v-if="$options.isLoggedIn && !hideSubscribe">
         <gl-disclosure-dropdown-item
           class="gl-flex gl-w-full gl-justify-end"
-          data-testid="notifications-toggle-form"
+          :data-testid="$options.notificationsToggleFormTestId"
         >
           <template #list-item>
             <gl-toggle
               :value="subscribedToNotifications"
               :label="$options.i18n.notifications"
               label-position="left"
-              data-testid="notifications-toggle"
               class="work-item-dropdown-toggle gl-justify-between"
               @change="toggleNotifications($event)"
             />
@@ -552,7 +491,7 @@ export default {
 
       <work-item-state-toggle
         v-if="canUpdate"
-        data-testid="state-toggle-action"
+        :data-testid="$options.stateToggleTestId"
         :work-item-id="workItemId"
         :work-item-iid="workItemIid"
         :work-item-state="workItemState"
@@ -566,15 +505,15 @@ export default {
 
       <gl-disclosure-dropdown-item
         v-if="canCreateRelatedItem && canUpdate"
-        data-testid="new-related-work-item"
+        :data-testid="$options.newRelatedItemTestId"
         @action="isCreateWorkItemModalVisible = true"
       >
-        <template #list-item>{{ newRelatedItemLabel }}</template>
+        <template #list-item>{{ i18n.newRelatedItemLabel }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
         v-if="canPromoteToObjective"
-        data-testid="promote-action"
+        :data-testid="$options.promoteActionTestId"
         @action="promoteToObjective"
       >
         <template #list-item>{{ __('Promote to objective') }}</template>
@@ -582,23 +521,15 @@ export default {
 
       <gl-disclosure-dropdown-item
         v-if="showChangeType"
-        data-testid="change-type-action"
+        :data-testid="$options.changeTypeTestId"
         @action="showChangeTypeModal"
       >
         <template #list-item>{{ $options.i18n.changeWorkItemType }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
-        v-if="showMoveButton"
-        data-testid="move-action"
-        @action="isMoveWorkItemModalVisible = true"
-      >
-        <template #list-item>{{ __('Move') }}</template>
-      </gl-disclosure-dropdown-item>
-
-      <gl-disclosure-dropdown-item
-        v-if="canUpdateMetadata"
-        data-testid="lock-action"
+        v-if="canLockWorkItem"
+        :data-testid="$options.lockDiscussionTestId"
         @action="toggleDiscussionLock"
       >
         <template #list-item>
@@ -608,15 +539,15 @@ export default {
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
-        v-if="canUpdateMetadata"
+        v-if="canUpdate"
         v-gl-tooltip.left.viewport.d0="confidentialTooltip"
         :item="confidentialItem"
-        data-testid="confidentiality-toggle-action"
+        :data-testid="$options.confidentialityTestId"
         @action="handleToggleWorkItemConfidentiality"
       />
 
       <gl-disclosure-dropdown-item
-        data-testid="copy-reference-action"
+        :data-testid="$options.copyReferenceTestId"
         :data-clipboard-text="workItemReference"
         class="shortcut-copy-reference"
         @action="copyToClipboard(workItemReference, $options.i18n.referenceCopied)"
@@ -626,7 +557,7 @@ export default {
 
       <gl-disclosure-dropdown-item
         v-if="$options.isLoggedIn && workItemCreateNoteEmail"
-        data-testid="copy-create-note-email-action"
+        :data-testid="$options.copyCreateNoteEmailTestId"
         :data-clipboard-text="workItemCreateNoteEmail"
         @action="copyToClipboard(workItemCreateNoteEmail, $options.i18n.emailAddressCopied)"
       >
@@ -634,24 +565,17 @@ export default {
       </gl-disclosure-dropdown-item>
 
       <gl-dropdown-divider />
-
       <gl-disclosure-dropdown-item
         v-if="!isAuthor"
-        data-testid="report-abuse-action"
+        :data-testid="$options.reportAbuseActionTestId"
         @action="handleToggleReportAbuseModal"
       >
         <template #list-item>{{ $options.i18n.reportAbuse }}</template>
       </gl-disclosure-dropdown-item>
 
-      <gl-disclosure-dropdown-item
-        v-if="glFeatures.workItemsBeta && canReportSpam"
-        :item="submitAsSpamItem"
-        data-testid="submit-as-spam-item"
-      />
-
       <template v-if="canDelete">
         <gl-disclosure-dropdown-item
-          data-testid="delete-action"
+          :data-testid="$options.deleteActionTestId"
           variant="danger"
           @action="handleDelete"
         >
@@ -660,40 +584,6 @@ export default {
           </template>
         </gl-disclosure-dropdown-item>
       </template>
-
-      <gl-disclosure-dropdown-group bordered>
-        <template #group-label>
-          {{ __('View options') }}
-          <gl-icon
-            v-gl-tooltip
-            name="information-o"
-            class="gl-ml-2"
-            variant="link"
-            :title="s__('WorkItem|Change appearance for all issues, epics, and tasks')"
-          />
-        </template>
-        <gl-disclosure-dropdown-item
-          class="gl-flex gl-w-full gl-justify-end"
-          data-testid="truncation-toggle-action"
-          @action="$emit('toggleTruncationEnabled')"
-        >
-          <template #list-item>
-            <gl-toggle
-              :value="truncationEnabled"
-              :label="s__('WorkItem|Truncate descriptions')"
-              label-position="left"
-              class="work-item-dropdown-toggle gl-justify-between"
-            />
-          </template>
-        </gl-disclosure-dropdown-item>
-        <gl-disclosure-dropdown-item
-          data-testid="sidebar-toggle-action"
-          class="work-item-container-xs-hidden gl-hidden md:gl-block"
-          @action="$emit('toggleSidebar')"
-        >
-          <template #list-item>{{ toggleSidebarLabel }}</template>
-        </gl-disclosure-dropdown-item>
-      </gl-disclosure-dropdown-group>
     </gl-disclosure-dropdown>
 
     <gl-modal
@@ -709,11 +599,9 @@ export default {
     </gl-modal>
 
     <create-work-item-modal
-      :allowed-work-item-types="allowedWorkItemTypes"
-      :always-show-work-item-type-select="!isGroup"
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :work-item-type-name="workItemTypeNameEnum"
+      :work-item-type-name="workItemType.toUpperCase()"
       :show-project-selector="!isEpic"
       :is-group="isGroup"
       hide-button
@@ -724,25 +612,13 @@ export default {
       v-if="showChangeType"
       ref="workItemsChangeTypeModal"
       :work-item-id="workItemId"
-      :work-item-iid="workItemIid"
       :work-item-type="workItemType"
       :full-path="fullPath"
       :has-children="hasChildren"
       :has-parent="hasParent"
       :widgets="widgets"
       :allowed-child-types="allowedChildTypes"
-      :namespace-full-name="namespaceFullName"
       @workItemTypeChanged="$emit('workItemTypeChanged')"
-      @error="$emit('error', $event)"
-    />
-    <move-work-item-modal
-      v-if="projectId"
-      :visible="isMoveWorkItemModalVisible"
-      :work-item-id="workItemId"
-      :work-item-iid="workItemIid"
-      :full-path="fullPath"
-      :project-id="projectId"
-      @hideModal="isMoveWorkItemModalVisible = false"
     />
   </div>
 </template>

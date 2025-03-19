@@ -10,7 +10,6 @@ module QA
       HTTP_STATUS_NO_CONTENT = 204
       HTTP_STATUS_ACCEPTED = 202
       HTTP_STATUS_PERMANENT_REDIRECT = 308
-      HTTP_STATUS_BAD_REQUEST = 400
       HTTP_STATUS_UNAUTHORIZED = 401
       HTTP_STATUS_NOT_FOUND = 404
       HTTP_STATUS_TOO_MANY_REQUESTS = 429
@@ -134,9 +133,7 @@ module QA
           response = yield
 
           if response.code == HTTP_STATUS_TOO_MANY_REQUESTS
-            response_wait = response.headers[:retry_after].to_i
-            wait_seconds = response_wait <= 0 ? 60 : response_wait
-
+            wait_seconds = response.headers[:retry_after].to_i
             QA::Runtime::Logger.warn("Received 429 - Too many requests. Waiting for #{wait_seconds} seconds.")
 
             sleep wait_seconds

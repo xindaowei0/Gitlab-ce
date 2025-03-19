@@ -21,8 +21,6 @@ describe('Token access table', () => {
   const findProjectAvatar = () => wrapper.findByTestId('token-access-avatar');
   const findName = () => wrapper.findByTestId('token-access-name');
   const findPolicies = () => findAllTableRows().at(0).findAll('td').at(1);
-  const findAutopopulatedIcon = () => wrapper.findByTestId('autopopulated-icon');
-  const findLoadingMessage = () => wrapper.findByTestId('loading-message');
 
   describe.each`
     type         | items
@@ -87,17 +85,6 @@ describe('Token access table', () => {
       createComponent({ items: mockGroups, loading: true });
 
       expect(findTable().findComponent(GlLoadingIcon).props('size')).toBe('md');
-      expect(findLoadingMessage().exists()).toBe(false);
-    });
-
-    it('shows loading message when available', () => {
-      createComponent({
-        items: mockGroups,
-        loading: true,
-        loadingMessage: 'Removing auto-populated entries...',
-      });
-
-      expect(findLoadingMessage().text()).toBe('Removing auto-populated entries...');
     });
   });
 
@@ -135,34 +122,6 @@ describe('Token access table', () => {
 
     it('does not show edit button', () => {
       expect(findEditButton().exists()).toBe(false);
-    });
-  });
-
-  describe('group auto-populated icon', () => {
-    it('shows the icon when the item is auto-populated', () => {
-      createComponent({ items: [mockGroups[0]] });
-
-      expect(findAutopopulatedIcon().exists()).toBe(true);
-    });
-
-    it('does no shows the icon when the item is not auto-populated', () => {
-      createComponent({ items: [mockGroups[2]] });
-
-      expect(findAutopopulatedIcon().exists()).toBe(false);
-    });
-  });
-
-  describe('project auto-populated icon', () => {
-    it('shows the icon when the item is auto-populated', () => {
-      createComponent({ items: [mockProjects[0]] });
-
-      expect(findAutopopulatedIcon().exists()).toBe(true);
-    });
-
-    it('does no shows the icon when the item is not auto-populated', () => {
-      createComponent({ items: [mockProjects[1]] });
-
-      expect(findAutopopulatedIcon().exists()).toBe(false);
     });
   });
 });
