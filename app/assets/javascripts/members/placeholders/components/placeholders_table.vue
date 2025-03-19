@@ -23,7 +23,6 @@ import {
   PLACEHOLDER_STATUS_COMPLETED,
   placeholderUserBadges,
 } from '~/import_entities/import_groups/constants';
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import importSourceUsersQuery from '../graphql/queries/import_source_users.query.graphql';
 import PlaceholderActions from './placeholder_actions.vue';
 
@@ -119,10 +118,6 @@ export default {
           label: s__('BulkImport|Source'),
         },
         {
-          key: 'createdAt',
-          label: __('Created at'),
-        },
-        {
           key: 'status',
           label: s__('UserMapping|Reassignment status'),
         },
@@ -198,12 +193,8 @@ export default {
     onConfirm(item) {
       this.$emit('confirm', item);
     },
-
-    formatDate(dateString) {
-      return localeDateFormat.asDateTime.format(new Date(dateString));
-    },
   },
-  placeholderUsersHelpPath: helpPagePath('user/project/import/_index', {
+  placeholderUsersHelpPath: helpPagePath('user/project/import/index', {
     anchor: 'placeholder-users',
   }),
 };
@@ -270,24 +261,11 @@ export default {
         </div>
       </template>
 
-      <template #head(createdAt)="{ label }">
-        <span>{{ label }}</span>
-        <help-popover :aria-label="__('Local time is displayed.')" class="gl-ml-2 gl-inline-flex">
-          <gl-sprintf :message="__('Local time is displayed.')" />
-        </help-popover>
-      </template>
-      <template #cell(createdAt)="{ item }">
-        <span>
-          {{ formatDate(item.createdAt) }}
-        </span>
-      </template>
-
       <template #cell(status)="{ item }">
         <gl-badge
           v-if="statusBadge(item)"
           v-gl-tooltip="statusBadge(item).tooltip"
           :variant="statusBadge(item).variant"
-          data-testid="placeholder-status"
           tabindex="0"
           >{{ statusBadge(item).text }}</gl-badge
         >
@@ -301,7 +279,6 @@ export default {
             :src="reassignedUser(item).avatarUrl"
             :label="reassignedUser(item).name"
             :sub-label="`@${reassignedUser(item).username}`"
-            data-testid="placeholder-reassigned"
           />
         </template>
         <placeholder-actions v-else :key="item.id" :source-user="item" @confirm="onConfirm(item)" />

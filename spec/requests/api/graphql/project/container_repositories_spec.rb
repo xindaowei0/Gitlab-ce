@@ -12,7 +12,7 @@ RSpec.describe 'getting container repositories in a project', feature_category: 
   let_it_be(:container_repositories) { [container_repository, container_repositories_delete_scheduled, container_repositories_delete_failed].flatten }
   let_it_be(:container_expiration_policy) { project.container_expiration_policy }
 
-  let(:excluded_fields) { %w[pipeline jobs productAnalyticsState mlModels mergeTrains mlExperiments] }
+  let(:excluded_fields) { %w[pipeline jobs productAnalyticsState mlModels mergeTrains] }
   let(:container_repositories_fields) do
     <<~GQL
       edges {
@@ -155,7 +155,7 @@ RSpec.describe 'getting container repositories in a project', feature_category: 
   it_behaves_like 'handling graphql network errors with the container registry'
 
   it_behaves_like 'not hitting graphql network errors with the container registry' do
-    let(:excluded_fields) { %w[pipeline jobs tags tagsCount productAnalyticsState mlModels mergeTrains mlExperiments] }
+    let(:excluded_fields) { %w[pipeline jobs tags tagsCount productAnalyticsState mlModels mergeTrains] }
   end
 
   it 'returns the total count of container repositories' do
@@ -230,6 +230,18 @@ RSpec.describe 'getting container repositories in a project', feature_category: 
         end
     end
 
+    context "when feature flag ':container_registry_protected_containers' disabled" do
+      before do
+        stub_feature_flags(container_registry_protected_containers: false)
+      end
+
+      it 'returns false for the field "protectionRuleExists" for each container repository' do
+        subject
+
+        expect(container_repositories_response).to all include 'node' => include('protectionRuleExists' => false)
+      end
+    end
+
     # In order to trigger the N+1 query, we need to create project with different container repository counts.
     # In this case, project1 has 4 container repositories and project2 has 10 container repositories.
     describe "efficient database queries" do
@@ -282,57 +294,6 @@ RSpec.describe 'getting container repositories in a project', feature_category: 
 
         query2 = graphql_query_for('project', { 'fullPath' => project2.full_path }, fields)
         expect { post_graphql(query2, current_user: user2) }.not_to exceed_query_limit(control_count1)
-      end
-    end
-  end
-
-  describe 'destroyContainerRepository' do
-    describe 'efficient database queries' do
-      let_it_be(:project) { create(:project, :private) }
-      let_it_be(:project_container_repositories) { create_list(:container_repository, 2, project: project) }
-
-      let(:fields) do
-        <<~GQL
-          containerRepositories {
-            nodes {
-              userPermissions {
-                destroyContainerRepository
-              }
-            }
-          }
-        GQL
-      end
-
-      before_all do
-        create(:container_registry_protection_tag_rule,
-          project: project,
-          tag_name_pattern: 'x'
-        )
-      end
-
-      before do
-        project_container_repositories.each do |repository|
-          stub_container_registry_tags(repository: repository.path, tags: %w[tag1 tag2 tag3], with_manifest: false)
-        end
-      end
-
-      it 'avoids N+1 database queries', :use_sql_query_cache do
-        query = graphql_query_for('project', { 'fullPath' => project.full_path }, fields)
-
-        first_user = create(:user, developer_of: project)
-        control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-          post_graphql(query, current_user: first_user)
-        end
-
-        second_user = create(:user, developer_of: project)
-        new_repositories = create_list(:container_repository, 2, project: project)
-        new_repositories.each do |repository|
-          stub_container_registry_tags(repository: repository.path, tags: %w[tag1 tag2 tag3], with_manifest: false)
-        end
-
-        expect do
-          post_graphql(query, current_user: second_user)
-        end.to issue_same_number_of_queries_as(control)
       end
     end
   end

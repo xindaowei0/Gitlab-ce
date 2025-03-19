@@ -2,65 +2,43 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Description templates
 ---
 
-{{< details >}}
+# Description templates
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Work item support](https://gitlab.com/gitlab-org/gitlab/-/issues/512208) introduced in GitLab 17.10.
-
-{{< /history >}}
-
-Description templates standardize and automate how issues and merge requests are created in GitLab.
-
-Description templates:
-
-- Create consistent layouts for issues and merge requests across projects.
-- Provide specialized templates for different workflow stages and purposes.
-- Support custom templates for projects, groups, and the entire instance.
-- Auto-populate fields with variables and quick actions.
-- Ensure proper tracking of bugs, features, and other work items.
-- Format [Service Desk email responses](service_desk/configure.md#use-a-custom-template-for-service-desk-tickets).
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can define templates to use as descriptions
-for your:
+for your [issues](issues/index.md) and [merge requests](merge_requests/index.md).
 
-- [issues](issues/_index.md)
-- [epics](../group/epics/epic_work_items.md)
-- [tasks](../tasks.md)
-- [merge requests](merge_requests/_index.md)
+You can define these templates in a project, group, or instance. Projects
+inherit the templates defined at a higher level.
 
-Projects inherit templates from their group and instance.
+You might want to use these templates:
 
-Templates must be:
+- For different stages of your workflow, for example, feature proposal, feature improvement, or a bug report.
+- For every issue or merge request for a specific project, so the layout is consistent.
+- For a [Service Desk email template](service_desk/configure.md#use-a-custom-template-for-service-desk-tickets).
+
+For description templates to work, they must be:
 
 - Saved with the `.md` extension.
-- Stored in your project's repository in the `.gitlab/issue_templates` or `.gitlab/merge_request_templates` directory.
-- Present on the default branch.
+- Stored in your project's repository in the `.gitlab/issue_templates`
+  or `.gitlab/merge_request_templates` directory.
+- Be present on the default branch.
 
 ## Create an issue template
 
 Create a new Markdown (`.md`) file inside the `.gitlab/issue_templates/`
 directory in your repository.
 
-{{< alert type="note" >}}
-
-Issue templates are supported in all types of Work item including issues, epics, tasks, objectives and key results.
-
-{{< /alert >}}
-
 To create an issue description template:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Repository**.
-1. Next to the default branch, select {{< icon name="plus" >}}.
+1. Next to the default branch, select **{plus}**.
 1. Select **New file**.
 1. Next to the default branch, in the **File name** text box, enter `.gitlab/issue_templates/mytemplate.md`,
    where `mytemplate` is the name of your issue template.
@@ -80,7 +58,7 @@ To create a merge request description template for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Repository**.
-1. Next to the default branch, select {{< icon name="plus" >}}.
+1. Next to the default branch, select **{plus}**.
 1. Select **New file**.
 1. Next to the default branch, in the **File name** text box, enter `.gitlab/merge_request_templates/mytemplate.md`,
    where `mytemplate` is the name of your merge request template.
@@ -95,7 +73,7 @@ When you create or edit an issue or a merge request, it shows in the **Choose a 
 
 To apply a template:
 
-1. Create or edit an issue, work item, or a merge request.
+1. Create or edit an issue or a merge request.
 1. Select the **Choose a template** dropdown list.
 1. If the **Description** text box hasn't been empty, to confirm, select **Apply template**.
 1. Select **Save changes**.
@@ -104,29 +82,19 @@ When you select a description template, its content is copied to the description
 
 To discard any changes to the description you've made after selecting the template: expand the **Choose a template** dropdown list and select **Reset template**.
 
-![Choosing a description template in an issue](img/description_templates_v17_10.png)
+![Choosing a description template in an issue](img/description_templates_v14_7.png)
 
-{{< alert type="note" >}}
-
+NOTE:
 You can create shortcut links to create an issue using a designated template.
 For example: `https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal`. Read more about [creating issues using a URL with prefilled values](issues/create_issues.md#using-a-url-with-prefilled-values).
 
-{{< /alert >}}
-
 ### Supported variables in merge request templates
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89810) in GitLab 15.7.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89810) in GitLab 15.7.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 This feature is available only for
 [the default template](#set-a-default-template-for-merge-requests-and-issues).
-
-{{< /alert >}}
 
 When you save a merge request for the first time, GitLab replaces these variables in
 your merge request template with their values:
@@ -142,12 +110,9 @@ your merge request template with their values:
 
 ### Set instance-level description templates
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 You can set a description template at the **instance level** for issues
 and merge requests by using an [instance template repository](../../administration/settings/instance_template_repository.md).
@@ -158,12 +123,9 @@ that you can use when creating a new project in the instance.
 
 ### Set group-level description templates
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With **group-level** description templates, you can select a project within the group to store
 your templates. Then, you can access these templates in other projects in the group.
@@ -174,7 +136,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 - The project must be a direct child of the group.
 
-To re-use templates [you've created](description_templates.md#create-an-issue-template):
+To re-use templates [you've created](../project/description_templates.md#create-an-issue-template):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
@@ -200,7 +162,7 @@ Prerequisites:
 
 To set a default description template for merge requests, either:
 
-- [Create a merge request template](#create-a-merge-request-template) named `Default.md` (case-insensitive)
+- [Create a merge request template](#create-a-merge-request-template) named `Default.md` (case insensitive)
   and save it in `.gitlab/merge_request_templates/`.
   This [doesn't overwrite](#priority-of-default-description-templates) the default template if one has been set in the project settings.
 - Users on GitLab Premium and Ultimate: set the default template in project settings:
@@ -212,7 +174,7 @@ To set a default description template for merge requests, either:
 
 To set a default description template for issues, either:
 
-- [Create an issue template](#create-an-issue-template) named `Default.md` (case-insensitive)
+- [Create an issue template](#create-an-issue-template) named `Default.md` (case insensitive)
   and save it in `.gitlab/issue_templates/`.
   This [doesn't overwrite](#priority-of-default-description-templates) the default template if one has been set in the project settings.
 - Users on GitLab Premium and Ultimate: set the default template in project settings:
@@ -236,8 +198,8 @@ in various places, they have the following priorities in a project.
 The ones higher up override the ones below:
 
 1. Template set in project settings.
-1. `Default.md` (case-insensitive) from the parent group.
-1. `Default.md` (case-insensitive) from the project repository.
+1. `Default.md` (case insensitive) from the parent group.
+1. `Default.md` (case insensitive) from the project repository.
 
 Merge requests have [additional inheritance rules](merge_requests/creating_merge_requests.md)
 that depend on the contents of commit messages and branch names.
@@ -248,13 +210,10 @@ We use description templates for issues and merge requests in the
 [`.gitlab` folder](https://gitlab.com/gitlab-org/gitlab/-/tree/master/.gitlab) of the
 GitLab project, which you can refer to for some examples.
 
-{{< alert type="note" >}}
-
+NOTE:
 It's possible to use [quick actions](quick_actions.md) in description templates to quickly add
 labels, assignees, and milestones. The quick actions are only executed if the user submitting
 the issue or merge request has the permissions to perform the relevant actions.
-
-{{< /alert >}}
 
 Here is an example of a bug report template:
 

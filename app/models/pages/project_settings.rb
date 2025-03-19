@@ -6,7 +6,7 @@ module Pages
       @project = project
     end
 
-    def url = project.pages_url
+    def url = url_builder.pages_url
 
     def deployments = project.pages_deployments.active
 
@@ -14,10 +14,14 @@ module Pages
 
     def force_https? = project.pages_https_only?
 
-    def pages_primary_domain = project.project_setting.pages_primary_domain
+    def pages_default_domain_redirect = project.project_setting.pages_default_domain_redirect
 
     private
 
     attr_reader :project
+
+    def url_builder
+      @url_builder ||= ::Gitlab::Pages::UrlBuilder.new(project)
+    end
   end
 end

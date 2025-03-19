@@ -107,7 +107,6 @@ RSpec.describe Projects::Ml::ExperimentsHelper, feature_category: :mlops do
 
     it do
       is_expected.to eq({
-        'id' => experiment.id,
         'name' => experiment.name,
         'metadata' => experiment.metadata,
         'path' => "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
@@ -129,7 +128,6 @@ RSpec.describe Projects::Ml::ExperimentsHelper, feature_category: :mlops do
 
     it do
       is_expected.to include({
-        'id' => experiment.id,
         'name' => experiment.name,
         'metadata' => experiment.metadata,
         'path' => "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
@@ -141,6 +139,26 @@ RSpec.describe Projects::Ml::ExperimentsHelper, feature_category: :mlops do
           'path' => "/#{experiment.user.username}"
         }
       })
+    end
+  end
+
+  describe '#experiments_as_data' do
+    let(:experiments) { [experiment] }
+
+    subject { Gitlab::Json.parse(helper.experiments_as_data(project, experiments)) }
+
+    before do
+      allow(experiment).to receive(:candidate_count).and_return(2)
+    end
+
+    it 'generates the correct info' do
+      expected_info = {
+        "name" => experiment.name,
+        "path" => "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
+        "candidate_count" => 2
+      }
+
+      expect(subject[0]).to eq(expected_info)
     end
   end
 

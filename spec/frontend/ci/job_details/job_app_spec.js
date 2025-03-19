@@ -42,23 +42,20 @@ describe('Job App', () => {
     subscriptionsMoreMinutesUrl: 'https://customers.gitlab.com/buy_pipeline_minutes',
   };
 
-  const createComponent = (abilities = {}) => {
+  const createComponent = () => {
     wrapper = shallowMountExtended(JobApp, {
       propsData: { ...props },
       store,
-      provide: {
-        glAbilities: { troubleshootJobWithAi: false, ...abilities },
-      },
     });
   };
 
-  const setupAndMount = async ({ jobData = {}, jobLogData = {}, abilities = {} } = {}) => {
+  const setupAndMount = async ({ jobData = {}, jobLogData = {} } = {}) => {
     mock.onGet(initSettings.jobEndpoint).replyOnce(HTTP_STATUS_OK, { ...job, ...jobData });
     mock.onGet(initSettings.logEndpoint).reply(HTTP_STATUS_OK, jobLogData);
 
     const asyncInit = store.dispatch('init', initSettings);
 
-    createComponent(abilities);
+    createComponent();
 
     await asyncInit;
     jest.runOnlyPendingTimers();
@@ -78,7 +75,6 @@ describe('Job App', () => {
 
   const findJobContent = () => wrapper.findByTestId('job-content');
   const findArchivedJob = () => wrapper.findByTestId('archived-job');
-  const findStickyFooter = () => wrapper.findByTestId('rca-bar-component');
 
   beforeEach(() => {
     mock = new MockAdapter(axios);
@@ -169,9 +165,6 @@ describe('Job App', () => {
               details_path: 'path',
               action: {
                 confirmation_message: null,
-                button_title: 'Retry job',
-                method: 'post',
-                path: '/path',
               },
               illustration: {
                 content: 'Run this job again in order to create the necessary resources.',
@@ -189,45 +182,6 @@ describe('Job App', () => {
           },
         }).then(() => {
           expect(findFailedJobComponent().exists()).toBe(true);
-        }));
-    });
-
-    describe('sticky footer', () => {
-      it('does not display the sticky footer if troubleshootJobWithAi is false', () =>
-        setupAndMount({
-          jobData: {
-            status: {
-              group: 'failed',
-              icon: 'status_failed',
-            },
-            has_trace: true,
-            runners: {
-              available: true,
-            },
-            tags: [],
-          },
-        }).then(() => {
-          expect(findStickyFooter().exists()).toBe(false);
-        }));
-
-      it('displays the sticky footer if troubleshootJobWithAi is true', () =>
-        setupAndMount({
-          jobData: {
-            status: {
-              group: 'failed',
-              icon: 'status_failed',
-            },
-            has_trace: true,
-            runners: {
-              available: true,
-            },
-            tags: [],
-          },
-          abilities: {
-            troubleshootJobWithAi: true,
-          },
-        }).then(() => {
-          expect(findStickyFooter().exists()).toBe(true);
         }));
     });
 

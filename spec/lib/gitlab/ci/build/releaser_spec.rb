@@ -49,19 +49,8 @@ RSpec.describe Gitlab::Ci::Build::Releaser, feature_category: :continuous_integr
 
         let(:job) { build(:ci_build, pipeline: pipeline, options: { release: config[:release] }) }
 
-        it 'generates glab scripts' do
-          expect(script).to eq([
-            "if ! command -v glab &> /dev/null; then\n  " \
-              "echo \"Error: glab command not found. Please install glab 1.53.0 or higher. Troubleshooting: http://localhost/help/user/project/releases/_index.md#gitlab-cli-version-requirement\"\n  exit 1\nfi\n",
-            "if [ \"$(printf \"%s\n%s\" \"1.53.0\" \"$(glab --version | grep -oE '[0-9]+.[0-9]+.[0-9]+')\" | sort -V | head -n1)\" = \"1.53.0\" ]; " \
-              "then\n  echo \"Validating glab version. OK\"\nelse\n  echo \"Error: Please use glab 1.53.0 or higher. Troubleshooting: http://localhost/help/user/project/releases/_index.md#gitlab-cli-version-requirement\"\n  exit 1\nfi\n",
-            'glab auth login --job-token $CI_JOB_TOKEN --hostname $CI_SERVER_FQDN --api-protocol $CI_SERVER_PROTOCOL',
-            'GITLAB_HOST=$CI_SERVER_URL glab -R $CI_PROJECT_PATH release create "release-$CI_COMMIT_SHA" ' \
-              '--assets-links "[{\"name\":\"asset1\",\"url\":\"https://example.com/assets/1\",\"link_type\":\"other\",\"filepath\":\"/pretty/asset/1\"},{\"name\":\"asset2\",\"url\":\"https://example.com/assets/2\"}]" ' \
-              '--milestone "m1,m2,m3" --name "Release $CI_COMMIT_SHA" --experimental-notes-text-or-file "Created using the release-cli $EXTRA_DESCRIPTION" ' \
-              '--ref "$CI_COMMIT_SHA" --tag-message "Annotated tag message" --released-at "2020-07-15T08:00:00Z" ' \
-              '--publish-to-catalog --no-update --no-close-milestone'
-          ])
+        it 'generates the script with --catalog-publish' do
+          expect(script).to eq(["#{result_script} --catalog-publish"])
         end
 
         context 'when the FF ci_release_cli_catalog_publish_option is disabled' do
@@ -69,27 +58,9 @@ RSpec.describe Gitlab::Ci::Build::Releaser, feature_category: :continuous_integr
             stub_feature_flags(ci_release_cli_catalog_publish_option: false)
           end
 
-          it 'generates the release-cli script' do
+          it 'generates the script without --catalog-publish' do
             expect(script).to eq([result_script])
           end
-        end
-      end
-
-      context 'with runner information' do
-        let(:runner) { create(:ci_runner, :with_runner_manager) }
-        let(:runner_manager) { runner.runner_managers.first }
-        let(:job) { create(:ci_build, options: { release: config[:release] }, runner: runner, runner_manager: runner_manager) }
-
-        it 'logs the runner information' do
-          expect(Gitlab::AppJsonLogger).to receive(:info).with(
-            class: described_class.to_s,
-            message: 'The release script for the release build is being prepared.',
-            runner_id: runner&.id,
-            runner_type: runner&.runner_type,
-            runner_platform: runner_manager&.platform
-          )
-
-          script
         end
       end
     end

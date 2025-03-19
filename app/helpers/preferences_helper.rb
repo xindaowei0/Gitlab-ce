@@ -9,10 +9,6 @@ module PreferencesHelper
     ]
   end
 
-  def dashboard_value
-    current_user.dashboard
-  end
-
   # Returns an Array usable by a select field for more user-friendly option text
   def dashboard_choices
     dashboards = User.dashboards.keys
@@ -31,10 +27,15 @@ module PreferencesHelper
 
   # Maps `dashboard` values to more user-friendly option text
   def localized_dashboard_choices
+    projects = if Feature.enabled?(:your_work_projects_vue, current_user)
+                 _("Your Contributed Projects (default)")
+               else
+                 _("Your Projects (default)")
+               end
+
     {
-      projects: _("Your Contributed Projects (default)"),
+      projects: projects,
       stars: _("Starred Projects"),
-      member_projects: _("Member Projects"),
       your_activity: _("Your Activity"),
       project_activity: _("Your Projects' Activity"),
       starred_project_activity: _("Starred Projects' Activity"),
@@ -44,7 +45,7 @@ module PreferencesHelper
       issues: _("Assigned issues"),
       merge_requests: _("Assigned merge requests"),
       operations: _("Operations Dashboard")
-    }.compact.with_indifferent_access.freeze
+    }.with_indifferent_access.freeze
   end
 
   def project_view_choices
@@ -144,7 +145,7 @@ module PreferencesHelper
         }
       end
 
-      if Gitlab::CurrentSettings.sourcegraph_enabled
+      if Gitlab::Sourcegraph.feature_available? && Gitlab::CurrentSettings.sourcegraph_enabled
         views << {
           name: 'sourcegraph',
           message: sourcegraph_url_message,
@@ -163,7 +164,7 @@ module PreferencesHelper
   private
 
   def extensions_marketplace_view
-    return unless WebIde::ExtensionMarketplace.feature_enabled?(user: current_user)
+    return unless WebIde::ExtensionsMarketplace.feature_enabled?(user: current_user)
 
     build_extensions_marketplace_view(
       title: s_("Preferences|Web IDE"),
@@ -173,15 +174,13 @@ module PreferencesHelper
   end
 
   def build_extensions_marketplace_view(title:, message:)
-    marketplace_home_url = ::WebIde::ExtensionMarketplace.marketplace_home_url(user: current_user)
-
-    extensions_marketplace_home = "%{linkStart}#{marketplace_home_url}%{linkEnd}"
+    extensions_marketplace_home = "%{linkStart}#{::WebIde::ExtensionsMarketplace.marketplace_home_url}%{linkEnd}"
     {
       name: 'extensions_marketplace',
       message: format(message, extensions_marketplace_home: extensions_marketplace_home),
       title: title,
-      message_url: marketplace_home_url,
-      help_link: WebIde::ExtensionMarketplace.help_preferences_url
+      message_url: WebIde::ExtensionsMarketplace.marketplace_home_url,
+      help_link: WebIde::ExtensionsMarketplace.help_preferences_url
     }
   end
 

@@ -403,13 +403,12 @@ module Gitlab
         response.languages.map { |l| { value: l.share.round(2), label: l.name, color: l.color, highlight: l.color } }
       end
 
-      def raw_blame(revision, path, range:, ignore_revisions_blob: nil)
+      def raw_blame(revision, path, range:)
         request = Gitaly::RawBlameRequest.new(
           repository: @gitaly_repo,
           revision: encode_binary(revision),
           path: encode_binary(path),
-          range: (encode_binary(range) if range),
-          ignore_revisions_blob: (encode_binary(ignore_revisions_blob) if ignore_revisions_blob)
+          range: (encode_binary(range) if range)
         )
 
         response = gitaly_client_call(@repository.storage, :commit_service, :raw_blame, request, timeout: GitalyClient.medium_timeout)
@@ -420,10 +419,6 @@ module Gitlab
         case detailed_error.try(:error)
         when :out_of_range, :path_not_found
           raise ArgumentError, e.details
-        when :invalid_ignore_revs_format
-          raise Gitlab::Git::Blame::IgnoreRevsFormatError, e.details
-        when :resolve_ignore_revs
-          raise Gitlab::Git::Blame::IgnoreRevsFileError, e.details
         else
           raise e
         end

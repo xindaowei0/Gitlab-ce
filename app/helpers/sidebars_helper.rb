@@ -71,7 +71,10 @@ module SidebarsHelper
         admin_mode_active: current_user_mode.admin_mode?,
         enter_admin_mode_url: new_admin_session_path,
         leave_admin_mode_url: destroy_admin_session_path,
-        user_is_admin: user.can_access_admin_area?
+        # Usually, using current_user.admin? is discouraged because it does not
+        # check for admin mode, but since here we want to check admin? and admin mode
+        # separately, we'll have to ignore the cop rule.
+        user_is_admin: user.admin? # rubocop: disable Cop/UserAdmin
       },
       avatar_url: user.avatar_url,
       has_link_to_profile: current_user_menu?(:profile),
@@ -163,14 +166,7 @@ module SidebarsHelper
               context = Sidebars::Context.new(current_user: user, container: viewed_user, **context_adds)
               Sidebars::UserProfile::Panel.new(context)
             when 'explore'
-              Sidebars::Explore::Panel.new(
-                Sidebars::Context.new(
-                  current_user: user,
-                  container: nil,
-                  current_organization: Current.organization,
-                  **context_adds
-                )
-              )
+              Sidebars::Explore::Panel.new(Sidebars::Context.new(current_user: user, container: nil, **context_adds))
             when 'search'
               context = Sidebars::Context.new(current_user: user, container: nil, **context_adds)
               Sidebars::Search::Panel.new(context)
@@ -192,14 +188,7 @@ module SidebarsHelper
       context = your_work_sidebar_context(user, **context_adds)
       Sidebars::YourWork::Panel.new(context)
     else
-      Sidebars::Explore::Panel.new(
-        Sidebars::Context.new(
-          current_user: nil,
-          container: nil,
-          current_organization: Current.organization,
-          **context_adds
-        )
-      )
+      Sidebars::Explore::Panel.new(Sidebars::Context.new(current_user: nil, container: nil, **context_adds))
     end
   end
 
@@ -413,7 +402,7 @@ module SidebarsHelper
 
     if display_admin_area_link?
       links.append(
-        { title: s_('Navigation|Admin area'), link: admin_area_link, icon: 'admin' }
+        { title: s_('Navigation|Admin area'), link: admin_root_path, icon: 'admin' }
       )
     end
 
@@ -499,10 +488,6 @@ module SidebarsHelper
 
   def terms_link
     Gitlab::CurrentSettings.terms ? '/-/users/terms' : nil
-  end
-
-  def admin_area_link
-    admin_root_path
   end
 
   def display_admin_area_link?
