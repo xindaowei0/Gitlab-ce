@@ -49,7 +49,7 @@ module Sidebars
 
         override :pill_count_field
         def pill_count_field
-          'openIssuesCount'
+          %w[asyncCounts openIssuesCount].freeze
         end
 
         override :pill_html_options

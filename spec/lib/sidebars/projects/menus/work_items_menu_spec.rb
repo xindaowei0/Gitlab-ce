@@ -59,7 +59,7 @@ RSpec.describe Sidebars::Projects::Menus::WorkItemsMenu, feature_category: :navi
 
   describe '#pill_count_field' do
     it 'returns the correct GraphQL field name' do
-      expect(subject.pill_count_field).to eq('openIssuesCount')
+      expect(subject.pill_count_field).to eq(%w[asyncCounts openIssuesCount])
     end
   end
 

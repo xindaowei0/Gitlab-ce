@@ -33,7 +33,7 @@ module Sidebars
 
         override :pill_count_field
         def pill_count_field
-          'openMergeRequestsCount'
+          %w[asyncCounts openMergeRequestsCount].freeze
         end
 
         override :pill_html_options

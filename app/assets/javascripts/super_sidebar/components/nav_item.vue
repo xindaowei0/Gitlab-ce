@@ -7,6 +7,7 @@ import {
   TRACKING_UNKNOWN_ID,
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
+import { userCounts } from '~/super_sidebar/user_counts_manager';
 import eventHub from '../event_hub';
 import { formatAsyncCount } from '../utils';
 import NavItemLink from './nav_item_link.vue';
@@ -80,8 +81,15 @@ export default {
   },
   computed: {
     pillData() {
-      if (this.item.pill_count_field) {
-        return formatAsyncCount(this.asyncCount[this.item.pill_count_field]);
+      if (Array.isArray(this.item.pill_count_field)) {
+        const [source, field] = this.item.pill_count_field;
+        if (source === 'userCounts') {
+          return userCounts[field];
+        }
+        if (source === 'asyncCounts') {
+          return formatAsyncCount(this.asyncCount[field]);
+        }
+        return NaN;
       }
       return this.item.pill_count;
     },

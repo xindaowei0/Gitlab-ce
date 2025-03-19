@@ -11,6 +11,7 @@ import {
   TRACKING_UNKNOWN_PANEL,
 } from '~/super_sidebar/constants';
 import eventHub from '~/super_sidebar/event_hub';
+import { userCounts } from '~/super_sidebar/user_counts_manager';
 
 describe('NavItem component', () => {
   let wrapper;
@@ -104,7 +105,57 @@ describe('NavItem component', () => {
       });
     });
 
-    describe('if `pill_count_field` exists, use it to get async count', () => {
+    describe('if userCount `pill_count_field` exists, use it to get count', () => {
+      const userCountDefaults = {
+        todos: 1,
+        assigned_issues: 2,
+        assigned_merge_requests: 3,
+        review_requested_merge_requests: 4,
+      };
+
+      beforeEach(() => {
+        Object.assign(userCounts, userCountDefaults, { last_update: 0 });
+      });
+
+      it.each`
+        pillCountField                                       | result
+        ${['userCounts', 'todos']}                           | ${1}
+        ${['userCounts', 'assigned_issues']}                 | ${2}
+        ${['userCounts', 'assigned_merge_requests']}         | ${3}
+        ${['userCounts', 'review_requested_merge_requests']} | ${4}
+        ${['userCounts', 'total_merge_requests']}            | ${7}
+      `(
+        'returns `$result` when nav item `pill_count_field` is `$pillCountField`',
+        ({ pillCountField, result }) => {
+          createWrapper({
+            item: {
+              pill_count: 100,
+              pill_count_field: pillCountField,
+            },
+          });
+          expect(findPill().text()).toBe(`${result}`);
+        },
+      );
+    });
+
+    it.each([
+      [['doesNotExist', 'doesNotExist']],
+      [['asyncCounts', 'doesNotExist']],
+      [['userCounts', 'doesNotExist']],
+      [['userCounts', null]],
+      [['userCounts', 1]],
+      [[]],
+    ])('if `pill_count_field` is not valid, does not render pill', (pillCountField) => {
+      createWrapper({
+        item: {
+          pill_count: 100,
+          pill_count_field: pillCountField,
+        },
+      });
+      expect(findPill().exists()).toBe(false);
+    });
+
+    describe('if asyncCount `pill_count_field` exists, use it to get async count', () => {
       it.each`
         pillCountField              | asyncCountValue | result
         ${'openIssuesCount'}        | ${0}            | ${0}
@@ -118,8 +169,8 @@ describe('NavItem component', () => {
         ({ pillCountField, asyncCountValue, result }) => {
           createWrapper({
             item: {
-              pill_count: 0,
-              pill_count_field: pillCountField,
+              pill_count: 100,
+              pill_count_field: ['asyncCounts', pillCountField],
             },
             props: {
               asyncCount: {

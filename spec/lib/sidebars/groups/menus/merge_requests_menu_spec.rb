@@ -44,7 +44,7 @@ RSpec.describe Sidebars::Groups::Menus::MergeRequestsMenu, feature_category: :na
 
   describe '#pill_count_field' do
     it 'returns the correct GraphQL field name' do
-      expect(menu.pill_count_field).to eq('openMergeRequestsCount')
+      expect(menu.pill_count_field).to eq(%w[asyncCounts openMergeRequestsCount])
     end
   end
 end

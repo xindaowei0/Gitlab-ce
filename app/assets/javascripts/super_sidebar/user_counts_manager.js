@@ -9,6 +9,9 @@ export const userCounts = Vue.observable({
   assigned_issues: 0,
   assigned_merge_requests: 0,
   review_requested_merge_requests: 0,
+  get total_merge_requests() {
+    return this.assigned_merge_requests + this.review_requested_merge_requests;
+  },
 });
 
 function updateCounts(payload = {}) {

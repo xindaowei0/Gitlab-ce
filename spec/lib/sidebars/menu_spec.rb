@@ -94,14 +94,14 @@ RSpec.describe Sidebars::Menu, feature_category: :navigation do
 
     it 'returns pill_count_field if defined' do
       allow(menu).to receive(:has_pill?).and_return(true)
-      allow(menu).to receive(:pill_count_field).and_return('foo')
+      allow(menu).to receive(:pill_count_field).and_return(%w[foo bar])
       expect(menu.serialize_for_super_sidebar).to eq(
         {
           title: "Title",
           id: 'menu',
           avatar_shape: 'rect',
           is_active: false,
-          pill_count_field: 'foo',
+          pill_count_field: %w[foo bar],
           separated: false,
           items: []
         })
