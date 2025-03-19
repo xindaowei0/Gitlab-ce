@@ -25,7 +25,7 @@ function getRoutes() {
       }),
     },
     {
-      path: `/:type(${generateTypeRegex(WORK_ITEM_BASE_ROUTE_MAP)})/:iid`,
+      path: `/:type(${generateTypeRegex(WORK_ITEM_BASE_ROUTE_MAP)})/:iid(\\d+)(/designs)?`,
       name: ROUTES.workItem,
       component: WorkItemDetail,
       props: true,
