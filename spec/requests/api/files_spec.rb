@@ -212,6 +212,12 @@ RSpec.describe API::Files, feature_category: :source_code_management do
         let(:current_user) { nil }
         let(:options) { { personal_access_token: token } }
       end
+
+      it_behaves_like 'repository files' do
+        let(:token) { create(:personal_access_token, scopes: ['ai_workflows'], user: user) }
+        let(:current_user) { nil }
+        let(:options) { { personal_access_token: token } }
+      end
     end
 
     context 'when authenticated' do
@@ -714,8 +720,20 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     end
 
     context 'when PATs are used' do
-      it 'returns blame file by commit sha' do
+      it 'returns blame file by commit sha with read_repository scope' do
         token = create(:personal_access_token, scopes: ['read_repository'], user: user)
+
+        # This file is deleted on HEAD
+        file_path = 'files%2Fjs%2Fcommit%2Ejs%2Ecoffee'
+        params[:ref] = '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9'
+
+        get api(route(file_path) + '/blame', personal_access_token: token), params: params
+
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+
+      it 'returns blame file by commit sha with ai_workflows scope' do
+        token = create(:personal_access_token, scopes: ['ai_workflows'], user: user)
 
         # This file is deleted on HEAD
         file_path = 'files%2Fjs%2Fcommit%2Ejs%2Ecoffee'
@@ -972,8 +990,19 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     end
 
     context 'when PATs are used' do
-      it 'returns file by commit sha' do
+      it 'returns file by commit sha with read_repository scope' do
         token = create(:personal_access_token, scopes: ['read_repository'], user: user)
+
+        # This file is deleted on HEAD
+        file_path = 'files%2Fjs%2Fcommit%2Ejs%2Ecoffee'
+        params[:ref] = '6f6d7e7ed97bb5f0054f2b1df789b39ca89b6ff9'
+        url = api(route(file_path) + '/raw', personal_access_token: token)
+
+        expect_to_send_git_blob(url, params)
+      end
+
+      it 'returns file by commit sha with ai_workflows scope' do
+        token = create(:personal_access_token, scopes: ['ai_workflows'], user: user)
 
         # This file is deleted on HEAD
         file_path = 'files%2Fjs%2Fcommit%2Ejs%2Ecoffee'
@@ -1088,6 +1117,14 @@ RSpec.describe API::Files, feature_category: :source_code_management do
           context 'and PATs are used' do
             it 'returns 403 with `read_repository` scope' do
               token = create(:personal_access_token, scopes: ['read_repository'], user: user)
+
+              post api(route(file_path), personal_access_token: token), params: params
+
+              expect(response).to have_gitlab_http_status(:forbidden)
+            end
+
+            it 'returns 403 with `ai_workflows` scope' do
+              token = create(:personal_access_token, scopes: ['ai_workflows'], user: user)
 
               post api(route(file_path), personal_access_token: token), params: params
 

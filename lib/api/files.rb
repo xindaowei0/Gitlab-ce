@@ -11,7 +11,9 @@ module API
 
     feature_category :source_code_management
 
-    allow_access_with_scope :read_repository, if: ->(request) { request.get? || request.head? }
+    [:read_repository, :ai_workflows].each do |scope|
+      allow_access_with_scope scope, if: ->(request) { request.get? || request.head? }
+    end
 
     helpers ::API::Helpers::HeadersHelpers
 
