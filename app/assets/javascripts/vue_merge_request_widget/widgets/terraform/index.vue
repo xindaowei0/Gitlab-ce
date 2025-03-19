@@ -85,15 +85,20 @@ export default {
         .then((res) => {
           const reports = Object.keys(res.data).map((key) => {
             const report = res.data[key];
-            const creates = Number(report.create);
-            const updates = Number(report.update);
-            const deletes = Number(report.delete);
+            // We intentionally use Number.parseInt() over Number()
+            // as the behaviour is subtly different with empty strings!
+            // > Number.parseInt('') => NaN
+            // > Number('')          => 0
+            const creates = Number.parseInt(report.create, 10);
+            const updates = Number.parseInt(report.update, 10);
+            const deletes = Number.parseInt(report.delete, 10);
 
             // The sum of NaN plus anything is NaN, so if any of these
-            // didn't parse via the Number() calls above, we'll get
+            // didn't parse via the Number.parseInt() calls above, we'll get
             // infinity here, indicating a failed report which we want
             // to sort to the top to maximise visibility.
-            const sortIndex = creates + updates + deletes || Number.POSITIVE_INFINITY;
+            const totalChanges = creates + updates + deletes;
+            const sortIndex = Number.isNaN(totalChanges) ? Number.POSITIVE_INFINITY : totalChanges;
 
             // Replace the string versions of the create/update/delete
             // fields to avoid another case later
