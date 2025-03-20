@@ -10,7 +10,8 @@ module MergeRequestReviewerState
       requested_changes: 2,
       approved: 3,
       unapproved: 4,
-      review_started: 5
+      review_started: 5,
+      bot_reviewed: 6
     }
 
     validates :state,

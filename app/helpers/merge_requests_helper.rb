@@ -506,7 +506,8 @@ module MergeRequestsHelper
                 helpContent: _("You're assigned to these merge requests, but they don't have reviewers yet."),
                 query: 'assignedMergeRequests',
                 variables: {
-                  reviewerWildcardId: 'NONE'
+                  reviewerWildcardId: 'NONE',
+                  reviewStates: %w[BOT_REVIEWED]
                 }
               }
             ],

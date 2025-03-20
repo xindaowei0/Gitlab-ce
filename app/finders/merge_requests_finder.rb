@@ -243,7 +243,9 @@ class MergeRequestsFinder < IssuableFinder
   def by_reviewer(items)
     return items unless params.reviewer_id? || params.reviewer_username?
 
-    if params.filter_by_no_reviewer?
+    if params.filter_by_no_reviewer? && params.review_state
+      items.no_review_requested.or(items.review_states(params.review_state))
+    elsif params.filter_by_no_reviewer?
       items.no_review_requested
     elsif params.filter_by_any_reviewer?
       items.review_requested

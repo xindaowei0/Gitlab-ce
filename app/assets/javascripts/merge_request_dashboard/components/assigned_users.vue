@@ -22,6 +22,11 @@ const REVIEW_STATE_ICONS = {
     backgroundClass: 'gl-bg-status-info',
     foregroundClass: 'gl-fill-status-info',
   },
+  BOT_REVIEWED: {
+    name: 'comment-lines',
+    backgroundClass: 'gl-bg-status-info',
+    foregroundClass: 'gl-fill-status-info',
+  },
   REVIEW_STARTED: {
     name: 'comment-dots',
     backgroundClass: 'gl-bg-status-neutral',
