@@ -34,6 +34,8 @@ export default {
       filePath: null,
       isLoading: false,
       error: null,
+      fileNameInput: null,
+      fileName: null,
     };
   },
   computed: {
@@ -60,14 +62,33 @@ export default {
         : __('An error occurred creating the blob');
     },
   },
+  mounted() {
+    this.fileNameInput = this.editor.filepathFormMediator?.$filenameInput;
+    this.setFileName();
+    this.addFileNameInputListener();
+  },
+  beforeDestroy() {
+    this.removeFileNameInputListener();
+  },
   methods: {
+    addFileNameInputListener() {
+      if (!this.fileNameInput) return;
+      this.fileNameInput.on('input change', this.setFileName);
+    },
+    removeFileNameInputListener() {
+      if (!this.fileNameInput) return;
+      this.fileNameInput.off('input change', this.setFileName);
+    },
+    setFileName() {
+      this.fileName = this.fileNameInput.val();
+    },
     handleCancelButtonClick() {
       window.onbeforeunload = null;
     },
     openModal() {
       this.error = null;
       this.fileContent = this.editor.getFileContent();
-      this.filePath = this.editor.filepathFormMediator?.$filenameInput?.val();
+      this.filePath = this.fileName;
       this.$refs[this.updateModalId].show();
     },
     handleError(message) {
@@ -139,7 +160,12 @@ export default {
         @click="handleCancelButtonClick"
         >{{ $options.i18n.cancelButtonText }}</gl-button
       >
-      <gl-button variant="confirm" data-testid="blob-edit-header-commit-button" @click="openModal">
+      <gl-button
+        variant="confirm"
+        data-testid="blob-edit-header-commit-button"
+        :disabled="!fileName"
+        @click="openModal"
+      >
         {{ $options.i18n.commitButtonText }}
       </gl-button>
     </div>

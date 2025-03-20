@@ -23,7 +23,13 @@ describe('BlobEditHeader', () => {
 
   const mockEditor = {
     getFileContent: jest.fn().mockReturnValue(content),
-    filepathFormMediator: { $filenameInput: { val: jest.fn().mockReturnValue('.gitignore') } },
+    filepathFormMediator: {
+      $filenameInput: {
+        val: jest.fn().mockReturnValue('.gitignore'),
+        on: jest.fn(),
+        off: jest.fn(),
+      },
+    },
   };
 
   const createWrapper = ({ action = 'update' } = {}) => {
@@ -202,6 +208,34 @@ describe('BlobEditHeader', () => {
       const putData = JSON.parse(mock.history.post[0].data);
       expect(putData.content).toBe(content);
       expect(visitUrlSpy).toHaveBeenCalledWith('/new/file');
+    });
+  });
+
+  describe('file name validation', () => {
+    it.each`
+      fileName        | expectedDisabled | description
+      ${''}           | ${true}          | ${'disables commit button when file name is empty'}
+      ${'.gitignore'} | ${false}         | ${'enables commit button when file name is provided'}
+    `('$description', async ({ fileName, expectedDisabled }) => {
+      mockEditor.filepathFormMediator.$filenameInput.val.mockReturnValue(fileName);
+      wrapper = createWrapper();
+      await nextTick();
+
+      expect(findCommitChangesButton().props('disabled')).toBe(expectedDisabled);
+    });
+
+    it('removes event listener on component destroy', () => {
+      const mockOff = jest.fn();
+      mockEditor.filepathFormMediator.$filenameInput = {
+        val: jest.fn().mockReturnValue('.gitignore'),
+        on: jest.fn(),
+        off: mockOff,
+      };
+
+      wrapper = createWrapper();
+      wrapper.destroy();
+
+      expect(mockOff).toHaveBeenCalledWith('input change', expect.any(Function));
     });
   });
 });
