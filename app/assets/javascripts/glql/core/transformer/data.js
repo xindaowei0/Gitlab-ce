@@ -1,13 +1,15 @@
-import { omit } from 'lodash';
-
 const dataSourceTransformers = {
   issues: (data) => (data.project || data.group).issues,
   mergeRequests: (data) => (data.project || data.group).mergeRequests,
   workItems: (data) => {
     const { workItems } = structuredClone(data.project || data.group);
-    for (const workItem of workItems.nodes || []) {
-      for (const widget of workItem.widgets || []) {
-        Object.assign(workItem, omit(widget, ['type', '__typename']));
+    for (const workItem of workItems.nodes) {
+      for (const widget of workItem.widgets) {
+        for (const [attr, value] of Object.entries(widget)) {
+          if (!['type', '__typename'].includes(attr)) {
+            workItem[attr] = value;
+          }
+        }
       }
       delete workItem.widgets;
     }

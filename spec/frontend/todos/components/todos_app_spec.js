@@ -16,7 +16,6 @@ import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
 import { INSTRUMENT_TAB_LABELS, STATUS_BY_TAB, TODO_WAIT_BEFORE_RELOAD } from '~/todos/constants';
 import { mockTracking, unmockTracking } from 'jest/__helpers__/tracking_helper';
 import getPendingTodosCount from '~/todos/components/queries/get_pending_todos_count.query.graphql';
-import { userCounts } from '~/super_sidebar/user_counts_manager';
 import {
   todosResponse,
   todosResponseEmptyLastPage,
@@ -192,18 +191,15 @@ describe('TodosApp', () => {
   });
 
   it('shows the pending todos count once it has been fetched', async () => {
-    const previousCount = 5;
-    const updatedCount = getPendingTodosCountResponse.data.currentUser.todos.count;
-    Object.assign(userCounts, { todos: previousCount });
-    expect(previousCount).not.toBe(updatedCount);
-
     createComponent();
 
-    expect(findPendingTodosCount().text()).toBe(`${previousCount}`);
+    expect(findPendingTodosCount().text()).toBe('-');
 
     await waitForPromises();
 
-    expect(findPendingTodosCount().text()).toBe(`${updatedCount}`);
+    expect(findPendingTodosCount().text()).toBe(
+      String(getPendingTodosCountResponse.data.currentUser.todos.count),
+    );
   });
 
   it('refetches todos when page becomes visible again', async () => {
@@ -354,7 +350,6 @@ describe('TodosApp', () => {
 
     const findSelectedTodoItems = () => findTodoItems().filter((item) => item.props('selected'));
     const findSelectAllCheckbox = () => wrapper.findComponent(GlFormCheckbox);
-    const findTodosBulkBarContainer = () => wrapper.findByTestId('todos-bulk-bar-container');
     const findBulkBar = () => wrapper.findComponent(TodosBulkBar);
 
     describe('select all checkbox', () => {
@@ -389,21 +384,6 @@ describe('TodosApp', () => {
         expect(findSelectAllCheckbox().attributes()).toMatchObject({
           indeterminate: 'true',
         });
-      });
-
-      it('becomes sticky when items are selected', async () => {
-        const classIsSticky = 'is-sticky';
-
-        expect(findTodosBulkBarContainer().classes()).not.toContain(classIsSticky);
-
-        findFirstTodoItem().vm.$emit(
-          'select-change',
-          todosResponse.data.currentUser.todos.nodes[0].id,
-          true,
-        );
-        await nextTick();
-
-        expect(findTodosBulkBarContainer().classes()).toContain(classIsSticky);
       });
     });
 

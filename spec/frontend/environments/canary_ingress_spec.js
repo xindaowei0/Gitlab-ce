@@ -18,7 +18,7 @@ describe('/environments/components/canary_ingress.vue', () => {
     wrapper = mountExtended(CanaryIngress, {
       propsData: {
         canaryIngress: {
-          canaryWeight: 60,
+          canary_weight: 60,
         },
         ...props,
       },
@@ -84,6 +84,7 @@ describe('/environments/components/canary_ingress.vue', () => {
   describe('graphql', () => {
     beforeEach(() => {
       createComponent({
+        graphql: true,
         canaryIngress: rolloutStatus.canaryIngress,
       });
     });
