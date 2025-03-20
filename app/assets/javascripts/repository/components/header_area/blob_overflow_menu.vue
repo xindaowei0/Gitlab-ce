@@ -7,9 +7,8 @@ import { isLoggedIn } from '~/lib/utils/common_utils';
 import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
-import BlobButtonGroup from 'ee_else_ce/repository/components/header_area/blob_button_group.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
+import BlobButtonGroup from './blob_button_group.vue';
 import BlobDeleteFileGroup from './blob_delete_file_group.vue';
 import PermalinkDropdownItem from './permalink_dropdown_item.vue';
 
@@ -20,7 +19,6 @@ export const i18n = {
 };
 
 export default {
-  name: 'CEBlobOverflowMenu',
   i18n,
   components: {
     PermalinkDropdownItem,
@@ -32,7 +30,6 @@ export default {
   directives: {
     GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['blobInfo', 'currentRef'],
   provide() {
     return {
@@ -40,6 +37,10 @@ export default {
     };
   },
   props: {
+    userPermissions: {
+      type: Object,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
@@ -64,21 +65,6 @@ export default {
       required: false,
       default: false,
     },
-    eeCanModifyFile: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeCanLock: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeIsLocked: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
   },
   apollo: {
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
@@ -90,7 +76,7 @@ export default {
         };
       },
       update({ project }) {
-        this.userPermissions = project?.userPermissions;
+        this.pathLocks = project?.pathLocks || DEFAULT_BLOB_INFO.pathLocks;
       },
       error() {
         createAlert({ message: this.$options.i18n.fetchError });
@@ -99,7 +85,7 @@ export default {
   },
   data() {
     return {
-      userPermissions: DEFAULT_BLOB_INFO.userPermissions,
+      pathLocks: DEFAULT_BLOB_INFO.pathLocks,
       isLoggedIn: isLoggedIn(),
     };
   },
@@ -123,15 +109,6 @@ export default {
     },
     hasRenderError() {
       return Boolean(this.viewer.renderError);
-    },
-    canModifyFile() {
-      return this.eeCanModifyFile !== undefined ? this.eeCanModifyFile : true;
-    },
-    canLock() {
-      return this.eeCanLock !== undefined ? this.eeCanLock : false;
-    },
-    isLocked() {
-      return this.eeIsLocked !== undefined ? this.eeIsLocked : false;
     },
   },
   methods: {
@@ -162,9 +139,7 @@ export default {
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
       :is-loading="isLoading"
-      :can-lock="canLock"
-      :is-replace-disabled="!canModifyFile"
-      :is-locked="isLocked"
+      :path-locks="pathLocks"
     />
     <blob-default-actions-group
       :active-viewer-type="activeViewerType"
@@ -180,7 +155,6 @@ export default {
       :is-empty-repository="isEmptyRepository"
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
-      :disabled="!canModifyFile"
     />
   </gl-disclosure-dropdown>
 </template>

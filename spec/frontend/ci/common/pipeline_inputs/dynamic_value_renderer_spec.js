@@ -181,9 +181,8 @@ describe('DynamicValueRenderer', () => {
         ${'NUMBER'}  | ${'42'}    | ${42}              | ${false}
         ${'BOOLEAN'} | ${'true'}  | ${true}            | ${true}
         ${'BOOLEAN'} | ${'false'} | ${false}           | ${true}
-        ${'ARRAY'}   | ${'a,b,c'} | ${'a,b,c'}         | ${false}
       `(
-        'handles input value "$inputValue" for $type type appropriately',
+        'converts input value "$inputValue" to $type typed value',
         async ({ type, inputValue, expectedTypedValue, usesDropdown }) => {
           createComponent({
             props: { item: { ...defaultProps.item, type } },

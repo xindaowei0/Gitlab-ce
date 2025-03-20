@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: zh-TW\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-15 12:56\n"
+"PO-Revision-Date: 2025-03-14 12:56\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} 到 %{end}"
@@ -668,6 +668,9 @@ msgstr "%{name} 的 %{count}/%{required} 個核准"
 
 msgid "%{count} of %{total}"
 msgstr "%{count} / %{total}"
+
+msgid "%{count} open"
+msgstr ""
 
 msgid "%{count} project"
 msgid_plural "%{count} projects"
@@ -5272,6 +5275,9 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
+msgid "AiPowered|Beta Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5299,7 +5305,7 @@ msgstr ""
 msgid "AiPowered|Enable AI logs"
 msgstr ""
 
-msgid "AiPowered|Enabling self-hosted beta models and features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
@@ -5359,7 +5365,7 @@ msgstr ""
 msgid "AiPowered|Seat assignment for GitLab Duo has moved"
 msgstr ""
 
-msgid "AiPowered|Self-hosted beta models and features"
+msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
 msgid "AiPowered|Setting unavailable"
@@ -5377,7 +5383,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
+msgid "AiPowered|Use beta self-hosted models features"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -6082,9 +6088,6 @@ msgid "AmazonQ|Create fixes for review findings (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
-msgstr ""
-
-msgid "AmazonQ|Create unit tests for this merge request (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Delete the IAM identity provider created for AI gateway."
@@ -25914,9 +25917,6 @@ msgstr "過濾 Geo 站點"
 msgid "Geo|Filter by name"
 msgstr "依名稱過濾"
 
-msgid "Geo|Geo Replication - %{node_name}"
-msgstr ""
-
 msgid "Geo|Geo Settings"
 msgstr "Geo 設定"
 
@@ -38466,7 +38466,7 @@ msgstr "沒有資料"
 msgid "No data available"
 msgstr "沒有可用的資料"
 
-msgid "No data found for this query."
+msgid "No data found for this query"
 msgstr ""
 
 msgid "No deployments found"
@@ -40475,15 +40475,6 @@ msgstr "OpenAPI 規格文件 URL"
 msgid "OpenAPI Specification file path or URL"
 msgstr "OpenAPI 規範文件路徑或 URL"
 
-msgid "OpenMrBadge|%{count} open"
-msgstr ""
-
-msgid "OpenMrBadge|Open"
-msgstr ""
-
-msgid "OpenMrBadge|Opened"
-msgstr ""
-
 msgid "OpenSSL version 3"
 msgstr ""
 
@@ -42016,9 +42007,6 @@ msgstr "對 GET 請求進行速率限制的路徑"
 
 msgid "Paths with rate limiting for POST requests"
 msgstr "對 POST 請求進行速率限制的路徑"
-
-msgid "Pattern"
-msgstr ""
 
 msgid "Pause"
 msgstr "暫停"
@@ -58829,12 +58817,6 @@ msgstr "您嘗試核准的使用者不是待核准的使用者"
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
 msgstr "您正在嘗試凍結的使用者在過去%{minimum_inactive_days}天一直處於活動狀態，因此無法凍結。"
 
-msgid "The value must contain only numbers."
-msgstr ""
-
-msgid "The value must match the defined regular expression."
-msgstr ""
-
 msgid "The value of the provided variable exceeds the %{count} character limit"
 msgstr "提供的變數值超過了%{count}字元限制"
 
@@ -59579,19 +59561,25 @@ msgstr "這是專為您產生的私人電子郵件地址 %{helpIcon} 任何擁�
 msgid "This is a security log of authentication events involving your account."
 msgstr "這是涉及您帳號的身份驗證事件安全日誌。"
 
+msgid "This is a username."
+msgstr ""
+
+msgid "This is an ID."
+msgstr ""
+
 msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr "這是一個已歸檔專案，版本庫和其他專案資源是唯讀的。"
 
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr "這是 GitLab Incubation Engineering 開發的一項實驗性功能。"
 
-msgid "This is mandatory and must be defined."
-msgstr ""
-
 msgid "This is really just a warning"
 msgstr "這實際上只是一個警告"
 
 msgid "This is some information. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "This is something else."
 msgstr ""
 
 msgid "This is the highest peak of users on your installation since the license started."
@@ -66031,9 +66019,6 @@ msgstr "藍色"
 msgid "WorkItem|Cancel"
 msgstr "取消"
 
-msgid "WorkItem|Change appearance for all issues, epics, and tasks"
-msgstr ""
-
 msgid "WorkItem|Change type"
 msgstr ""
 
@@ -66215,9 +66200,6 @@ msgid "WorkItem|Health status"
 msgstr ""
 
 msgid "WorkItem|Hide empty"
-msgstr ""
-
-msgid "WorkItem|Hide sidebar"
 msgstr ""
 
 msgid "WorkItem|History only"
@@ -66478,9 +66460,6 @@ msgstr ""
 msgid "WorkItem|Show labels"
 msgstr "顯示標記"
 
-msgid "WorkItem|Show sidebar"
-msgstr ""
-
 msgid "WorkItem|Similar items"
 msgstr ""
 
@@ -66646,9 +66625,6 @@ msgstr ""
 msgid "WorkItem|Toggle details"
 msgstr ""
 
-msgid "WorkItem|Truncate descriptions"
-msgstr ""
-
 msgid "WorkItem|Turn off confidentiality"
 msgstr "關閉機密性"
 
@@ -66781,7 +66757,7 @@ msgstr ""
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
 msgstr "devfile 定義 GitLab 專案的開發環境，工作區必須在您使用的 Git 引用中具有有效的 devfile。"
 
-msgid "Workspaces|A devfile is a file that defines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
+msgid "Workspaces|A devfile is a file that detines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
 msgstr ""
 
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
@@ -70570,6 +70546,9 @@ msgstr "terraform 狀態"
 
 msgid "test case"
 msgstr "測試案例"
+
+msgid "testing a boolean"
+msgstr ""
 
 msgid "the correct format."
 msgstr "正確的格式。"
