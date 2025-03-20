@@ -6,15 +6,28 @@ module Resolvers
 
     calls_gitaly!
 
-    alias_method :tree, :object
+    argument :path, GraphQL::Types::String,
+      required: false,
+      default_value: '', # root of the repository
+      description: 'Path to get the last commit for. Default value is the root of the repository.'
+
+    argument :ref, GraphQL::Types::String,
+      required: false,
+      description: 'Commit ref to get the last commit for. Default value is HEAD.'
+
+    argument :ref_type, Types::RefTypeEnum,
+      required: false,
+      description: 'Type of ref.'
+
+    alias_method :repository, :object
 
     def resolve(**args)
       # Ensure merge commits can be returned by sending nil to Gitaly instead of '/'
-      path = tree.path == '/' ? nil : tree.path
-      commit = Gitlab::Git::Commit.last_for_path(tree.repository,
-        ExtractsRef::RefExtractor.qualify_ref(tree.sha, tree.ref_type), path, literal_pathspec: true)
+      path = args[:path] == '/' ? nil : args[:path]
+      commit = Gitlab::Git::Commit.last_for_path(repository,
+        ExtractsRef::RefExtractor.qualify_ref(args[:ref], args[:ref_type]), path, literal_pathspec: true)
 
-      ::Commit.new(commit, tree.repository.project) if commit
+      ::Commit.new(commit, repository.project) if commit
     end
   end
 end
