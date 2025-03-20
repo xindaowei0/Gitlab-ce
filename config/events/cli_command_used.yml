@@ -1,0 +1,22 @@
+---
+description: CLI Commands
+internal_events: true
+action: cli_command_used
+identifiers:
+- namespace
+additional_properties:
+  label:
+    description: command
+  property:
+    description: subcommand
+  value:
+    description: count
+product_group: code_review
+product_categories:
+- gitlab_cli
+milestone: '17.10'
+introduced_by_url: TODO
+tiers:
+- free
+- premium
+- ultimate
