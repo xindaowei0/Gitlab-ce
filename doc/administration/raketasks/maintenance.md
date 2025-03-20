@@ -477,6 +477,55 @@ You should not use the task for routine checks as database inconsistencies might
 gitlab-rake gitlab:db:schema_checker:run
 ```
 
+## Collect information and statistics about the database
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/groups/gitlab-com/-/epics/2456) in GitLab 17.11.
+
+{{< /history >}}
+
+This Rake task is for self-managed users to collect detailed information about their database configurations for the purpose of troubleshooting issues.  The Rake task will run for a period of 5 minutes creating the following compressed folder `tmp/sos` filled with a bunch of files.
+
+```shell
+gitlab-rake gitlab:db:sos
+```
+
+### Notes
+
+- Installing the `pg_stat_statements` is not required but strongly recommended as it
+  tracks the planning and execution statistics for all SQL queries performed by the
+  database.
+
+#### Instructions to install `pg_stat_statements`
+
+The `pg_stat_statements` extension can only be enabled or disabled by a PostgreSQL user
+with superuser privileges.
+
+Connect to each of your databases and run the following command:
+
+```shell
+CREATE EXTENSION pg_stat_statements;
+```
+
+You can check for the extension by doing the following query on your database:
+
+```shell
+select extname from pg_extension where extname = 'pg_stat_statements';
+```
+
+After successfully installing the extension, you'll need to add or uncomment the
+following parameters in your `postgresql.conf` file:
+
+```shell
+shared_preload_libraries = 'pg_stat_statements'
+pg_stat_statements.track = all
+```
+
+Then restart your PostgreSQL server for the changes to take effect.
+
+After the task is finished running, uncompress the `sos` folder in your `tmp` directory to find `sos/[database-name]/pg_stat_statements` filled with many timestamped csv files.
+
 ## Check the database for deduplicate CI/CD tags
 
 {{< history >}}
