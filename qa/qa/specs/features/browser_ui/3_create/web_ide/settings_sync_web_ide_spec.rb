@@ -30,7 +30,9 @@ module QA
 
       before do
         Runtime::Feature.enable(:web_ide_extensions_marketplace)
-
+        Runtime::ApplicationSettings.set_application_settings(
+          vscode_extension_marketplace_enabled: true
+        )
         load_web_ide(with_extensions_marketplace: true)
         settings_context_hash = get_settings_context_hash
 
