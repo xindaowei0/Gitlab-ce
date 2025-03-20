@@ -7,12 +7,11 @@ module Import
         @import_source_user = import_source_user
         @current_user = current_user
         @assignee_user = assignee_user
-        @root_namespace = import_source_user.namespace.root_ancestor
       end
 
       def execute
-        validation_error = run_validations
-        return validation_error if validation_error.is_a?(ServiceResponse) && validation_error.error?
+        return error_invalid_permissions unless current_user.can?(:admin_import_source_user, import_source_user)
+        return error_invalid_assignee unless valid_assignee?(assignee_user)
 
         invalid_status = false
         reassign_successful = false
@@ -29,42 +28,21 @@ module Import
 
         if reassign_successful
           send_user_reassign_email
-          track_reassignment_event('propose_placeholder_user_reassignment')
 
           ServiceResponse.success(payload: import_source_user)
         else
-          track_reassignment_event('fail_placeholder_user_reassignment')
           ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
         end
       end
 
       private
 
-      attr_reader :assignee_user, :root_namespace
+      attr_reader :assignee_user
 
       def reassign_user
         import_source_user.reassign_to_user = assignee_user
         import_source_user.reassigned_by_user = current_user
         import_source_user.reassign
-      end
-
-      def error_namespace_type
-        ServiceResponse.error(
-          message: invalid_namespace_message,
-          reason: :invalid_namespace,
-          payload: import_source_user
-        )
-      end
-
-      def invalid_namespace_message
-        s_("UserMapping|You cannot reassign user contributions of imports to a personal namespace.")
-      end
-
-      def run_validations
-        return error_invalid_permissions unless current_user.can?(:admin_import_source_user, import_source_user)
-        return error_namespace_type if root_namespace.user_namespace?
-
-        error_invalid_assignee unless valid_assignee?(assignee_user)
       end
 
       def error_invalid_assignee
@@ -101,5 +79,3 @@ module Import
     end
   end
 end
-
-Import::SourceUsers::ReassignService.prepend_mod

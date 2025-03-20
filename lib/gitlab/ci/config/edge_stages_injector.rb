@@ -21,9 +21,13 @@ module Gitlab
         end
 
         def to_hash
-          return config unless config.key?(:stages)
-
-          inject_edges
+          if config.key?(:stages)
+            process(:stages)
+          elsif config.key?(:types)
+            process(:types)
+          else
+            config
+          end
         end
 
         private
@@ -32,17 +36,17 @@ module Gitlab
 
         delegate :wrap_stages, to: :class
 
-        def inject_edges
-          stages = extract_stages
+        def process(keyword)
+          stages = extract_stages(keyword)
           return config if stages.empty?
 
           stages = wrap_stages(stages)
-          config[:stages] = stages
+          config[keyword] = stages
           config
         end
 
-        def extract_stages
-          stages = config[:stages]
+        def extract_stages(keyword)
+          stages = config[keyword]
           return [] unless stages.is_a?(Array)
 
           stages

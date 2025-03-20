@@ -12,17 +12,15 @@ title: Deploy tokens
 
 {{< /details >}}
 
-Deploy tokens provide secure access to GitLab resources without tying permissions to individual user accounts. Use them with Git operations, container registries, and package registries, giving your deployment
-automation access to exactly what it needs.
+You can use a deploy token to enable authentication of deployment tasks, independent of a user
+account. In most cases you use a deploy token from an external host, like a build server or CI/CD
+server.
 
-With deploy tokens, you have:
+With a deploy token, automated tasks can:
 
-- More secure deployments by removing personal credentials from automation systems
-- Fine-grained access control with specific permissions for each token
-- Simplified CI/CD pipelines with built-in authentication variables
-- Reliable deployment processes that won't break when team members change
-- Better audit trails by tracking deployments through dedicated token identities
-- Seamless integration with external build systems and deployment tools
+- Clone Git repositories.
+- Pull from and push to a GitLab container registry.
+- Pull from and push to a GitLab package registry.
 
 A deploy token is a pair of values:
 
@@ -205,7 +203,7 @@ Prerequisites:
 
 - A deploy token with the `read_package_registry` scope.
 
-For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authentication-tokens), follow the authentication
+For the [package type of your choice](../../packages/_index.md), follow the authentication
 instructions for deploy tokens.
 
 Example of installing a NuGet package from a GitLab registry:
@@ -223,7 +221,7 @@ Prerequisites:
 
 - A deploy token with the `write_package_registry` scope.
 
-For the [package type of your choice](../../packages/package_registry/supported_functionality.md#authentication-tokens), follow the authentication
+For the [package type of your choice](../../packages/_index.md), follow the authentication
 instructions for deploy tokens.
 
 Example of publishing a NuGet package to a package registry:

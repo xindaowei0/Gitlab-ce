@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe ActiveContext::BulkProcessor do
-  let(:connection) { double('Connection') }
-  let(:adapter) { ActiveContext::Databases::Elasticsearch::Adapter.new(connection, options: { url: 'http://localhost:9200' }) }
+  let(:adapter) { ActiveContext::Databases::Elasticsearch::Adapter.new(url: 'http://localhost:9200') }
   let(:logger) { instance_double(Logger) }
   let(:ref) { double }
 
@@ -16,7 +15,6 @@ RSpec.describe ActiveContext::BulkProcessor do
       id: 1,
       as_indexed_json: { title: 'Test Issue' },
       partition_name: 'issues',
-      partition: 'issues_0',
       identifier: '1',
       routing: 'group_1'
     )

@@ -47,7 +47,7 @@ export default {
       coveragePercentage: '',
       chartOptions: {
         yAxis: {
-          name: __('Code Coverage in %%'),
+          name: __('Bi-weekly code coverage'),
           type: 'value',
           min: 0,
           max: 100,

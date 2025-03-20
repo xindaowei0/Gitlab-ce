@@ -37,7 +37,6 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
       ref,
       escapedRef,
       refType,
-      rootRef,
       projectId,
       breadcrumbsCanCollaborate,
       breadcrumbsCanEditTree,
@@ -130,7 +129,6 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
         downloadArtifacts: downloadArtifacts ? JSON.parse(downloadArtifacts) : [],
         isBlobView,
         isBinary: parseBoolean(isBinary),
-        rootRef,
         ...provideWebIdeLink(options),
       },
       apolloProvider,
@@ -140,7 +138,9 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
           props: {
             refType,
             currentRef: ref,
+            // BlobControls:
             projectPath,
+            // RefSelector:
             projectId,
           },
         });

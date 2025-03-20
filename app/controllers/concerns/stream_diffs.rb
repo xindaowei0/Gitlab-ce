@@ -8,22 +8,14 @@ module StreamDiffs
   def diffs
     return render_404 unless rapid_diffs_enabled?
 
-    streaming_start_time = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-
     stream_headers
 
     offset = { offset_index: params.permit(:offset)[:offset].to_i }
 
     stream_diff_files(streaming_diff_options.merge(offset))
-
-    streaming_time = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - streaming_start_time).round(2)
-    response.stream.write "<server-timings streaming=\"#{streaming_time}\"></server-timings>"
-  rescue ActionController::Live::ClientDisconnected
-    # Ignored
   rescue StandardError => e
     Gitlab::AppLogger.error("Error streaming diffs: #{e.message}")
-    error_component = ::RapidDiffs::StreamingErrorComponent.new(message: e.message)
-    response.stream.write error_component.render_in(view_context)
+    response.stream.write e.message
   ensure
     response.stream.close
   end

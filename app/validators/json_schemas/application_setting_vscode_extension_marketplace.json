@@ -21,16 +21,13 @@
       "type": "object",
       "properties": {
         "service_url": {
-          "type": "string",
-          "pattern": "^(https?://)"
+          "type": "string"
         },
         "item_url": {
-          "type": "string",
-          "pattern": "^(https?://)"
+          "type": "string"
         },
         "resource_url_template": {
-          "type": "string",
-          "pattern": "^(https?://)"
+          "type": "string"
         }
       },
       "required": [

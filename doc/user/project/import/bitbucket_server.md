@@ -23,16 +23,6 @@ title: Import your project from Bitbucket Server
 
 Import your projects from Bitbucket Server to GitLab.
 
-## Estimating import duration
-
-Every import from Bitbucket Server is different, which affects the duration of imports you perform.
-However, to help estimate the duration of your import, a project comprised of the following data is likely to take 8 hours to import:
-
-- 13,000 pull requests
-- 10,00 branches
-- 7,000 tags
-- 500 GiB repository
-
 ## Prerequisites
 
 {{< history >}}
@@ -123,7 +113,7 @@ of mapping user contributions for GitLab.com and GitLab Self-Managed.
 ### Old method of user contribution mapping
 
 You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-To use this method, `importer_user_mapping` and `bitbucket_server_user_mapping` must be disabled.
+To use this method, `importer_user_mapping` and `bulk_import_importer_user_mapping` must be disabled.
 For imports to GitLab.com, you must
 use the [improved method](../import/_index.md#user-contribution-and-membership-mapping) instead.
 

@@ -245,7 +245,9 @@ module Gitlab
       end
 
       def ensure_directory
-        FileUtils.mkdir_p(default_directory)
+        unless Dir.exist?(default_directory)
+          FileUtils.mkdir_p(default_directory)
+        end
       end
 
       def current_path

@@ -2,8 +2,6 @@
 
 module RapidDiffs
   class AppComponent < ViewComponent::Base
-    renders_one :diffs_list
-
     def initialize(
       diffs_slice:,
       reload_stream_url:,
@@ -11,8 +9,7 @@ module RapidDiffs
       show_whitespace:,
       diff_view:,
       update_user_endpoint:,
-      metadata_endpoint:,
-      preload: true
+      metadata_endpoint:
     )
       @diffs_slice = diffs_slice
       @reload_stream_url = reload_stream_url
@@ -21,7 +18,6 @@ module RapidDiffs
       @diff_view = diff_view
       @update_user_endpoint = update_user_endpoint
       @metadata_endpoint = metadata_endpoint
-      @preload = preload
     end
 
     def initial_sidebar_width

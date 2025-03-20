@@ -119,11 +119,10 @@ It picks reviewers and maintainers from the list at the
 page, with these behaviors:
 
 - It doesn't pick people whose Slack or [GitLab status](../user/profile/_index.md#set-your-status):
-  - Contains the string `OOO`, `PTO`, `Parental Leave`, `Friends and Family`, `Conference` or `BUSY`.
+  - Contains the string `OOO`, `PTO`, `Parental Leave`, `Friends and Family`, or `Conference`.
   - Emoji is from one of these categories:
     - **On leave** - 🌴 `palm_tree`, 🏖️ `beach`, ⛱ `beach_umbrella`, 🏖 `beach_with_umbrella`, 🌞 `sun_with_face`, 🎡 `ferris_wheel`, 🏙 `cityscape`
     - **Out sick** - 🌡️ `thermometer`, 🤒 `face_with_thermometer`
-    - **BUSY** -  🔴 `red_circle`
   - Important: The status emojis are not detected when present on the free text input **status message**. They have to be set on your GitLab **status emoji** by clicking on the emoji selector beside the text input.
 - It doesn't pick people who are already assigned a number of reviews that is equal to
   or greater than their chosen "review limit". The review limit is the maximum number of
@@ -485,7 +484,7 @@ Here is a summary, which is also reflected in other sections.
 - Authors [request a review](../user/project/merge_requests/reviews/_index.md#request-a-review) by assigning users as Reviewers.
 - Authors [re-request a review](../user/project/merge_requests/reviews/_index.md#re-request-a-review) when they have made changes and wish a reviewer to re-review.
 - Reviewers use the [reviews feature](../user/project/merge_requests/reviews/_index.md#start-a-review) to submit feedback.
-  You can select **Start review** or **Start a review** rather than **Add comment now** in any comment context on the MR.
+  Tip: Select **Start review** or **Start a review** rather than **Add comment now** in any comment context on the MR.
 
 ## Best practices
 
@@ -852,16 +851,6 @@ Properties of customer critical merge requests:
 - Customer critical merge requests are required to not reduce security, introduce data-loss risk, reduce availability, nor break existing functionality per the process for [prioritizing technical decisions](https://handbook.gitlab.com/handbook/engineering/development/principles/#prioritizing-technical-decisions).
 - On customer critical requests, it is _recommended_ that those involved _consider_ coordinating synchronously (Zoom, Slack) in addition to asynchronously (merge requests comments) if they believe this may reduce the elapsed time to merge even though this _may_ sacrifice [efficiency](https://handbook.gitlab.com/handbook/company/culture/all-remote/asynchronous/#evaluating-efficiency).
 - After a customer critical merge request is merged, a retrospective must be completed with the intention of reducing the frequency of future customer critical merge requests.
-
-## Troubleshooting failing pipelines
-
-There are some cases where pipelines fail for reasons unrelated to the code changes that have been made. Some of these cases are listed here with a potential solution.
-
-Always remember that you don't need to have a passing pipeline in order to ask for a review, or help.
-If your pipeline is not passing and you have no idea why, feel free to reach out to the team, ask for help from MR coaches by leaving a comment on the MR with `@gitlab-bot help` as text, or reach out to the [Community Discord](https://discord.gg/gitlab) in the `contribute` channel.
-
-- **Tests failed for reasons that seem unrelated to the changes**: check if it also happens on the default branch. If that's the case you're facing a "broken master" and need to wait for the failure to be fixed on the default branch. After that, you can either rebase your branch, or simply run another pipeline if [merged results pipelines](../ci/pipelines/merged_results_pipelines.md) are enabled.
-- **The `danger-review` job failed**: check if your MR has more that 20 commits. If that's the case, rebase and squash them to have less commits, otherwise try to run the `danger-review` job again, it might just have been a temporary failure.
 
 ## Examples
 

@@ -1,29 +1,13 @@
-query getPipelineAnalytics(
-  $fullPath: ID!
-  $fromTime: Time!
-  $toTime: Time!
-  $source: CiPipelineCiSources
-) {
+query getPipelineAnalytics($fullPath: ID!, $fromTime: Time!, $toTime: Time!) {
   project(fullPath: $fullPath) {
     id
-    pipelineAnalytics(fromTime: $fromTime, toTime: $toTime, source: $source) {
+    pipelineAnalytics(fromTime: $fromTime, toTime: $toTime) {
       aggregate {
         count
         successCount: count(status: SUCCESS)
         failedCount: count(status: FAILED)
         durationStatistics {
           p50
-        }
-      }
-
-      timeSeries(period: DAY) {
-        label
-        successCount: count(status: SUCCESS)
-        failedCount: count(status: FAILED)
-        otherCount: count(status: OTHER)
-        durationStatistics {
-          p50
-          p95
         }
       }
     }
