@@ -1,8 +1,5 @@
-= render 'shared/runners/runner_description'
-
-.row
-  .col-sm-6
-    = render 'projects/runners/project_runners'
-  .col-sm-6
-    = render 'projects/runners/shared_runners'
-    = render 'projects/runners/group_runners'
+.gl-flex.gl-flex-col.gl-gap-5
+  = render 'shared/runners/runner_description'
+  = render 'projects/runners/project_runners'
+  = render 'projects/runners/group_runners'
+  = render 'projects/runners/shared_runners'

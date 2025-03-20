@@ -28372,9 +28372,6 @@ msgstr ""
 msgid "Group requires separate account"
 msgstr ""
 
-msgid "Group runners"
-msgstr ""
-
 msgid "Group runners can be managed with the %{link}."
 msgstr ""
 
@@ -50104,7 +50101,7 @@ msgstr ""
 msgid "Runners|Available"
 msgstr ""
 
-msgid "Runners|Available instance runners: %{count}"
+msgid "Runners|Available instance runners"
 msgstr ""
 
 msgid "Runners|Available to all projects"
@@ -50313,6 +50310,9 @@ msgstr ""
 msgid "Runners|Group area › Runners"
 msgstr ""
 
+msgid "Runners|Group runners"
+msgstr ""
+
 msgid "Runners|How do runners pick up jobs?"
 msgstr ""
 
@@ -50353,9 +50353,6 @@ msgid "Runners|Install the %{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} an
 msgstr ""
 
 msgid "Runners|Instance"
-msgstr ""
-
-msgid "Runners|Instance runners"
 msgstr ""
 
 msgid "Runners|Instance runners are disabled in the group settings."
@@ -54025,6 +54022,9 @@ msgstr ""
 msgid "SecurityReports|Cluster"
 msgstr ""
 
+msgid "SecurityReports|Coming soon: retention policies"
+msgstr ""
+
 msgid "SecurityReports|Comment (required)"
 msgstr ""
 
@@ -54307,6 +54307,9 @@ msgid "SecurityReports|Sometimes a scanner can't determine a finding's severity.
 msgstr ""
 
 msgid "SecurityReports|Sorry, your filter produced no results"
+msgstr ""
+
+msgid "SecurityReports|Starting 2025-05-15, vulnerabilities that have not been updated in the last 12 months will automatically move the vulnerability archive for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
 msgstr ""
 
 msgid "SecurityReports|Status"

@@ -107,6 +107,7 @@ export default {
         :disabled="isDisabledAndUnoverridable"
         :is-loading="isLoading"
         :label="__('Enable instance runners for this project')"
+        label-position="left"
         :value="isSharedRunnerEnabled"
         data-testid="toggle-shared-runners"
         @change="toggleSharedRunners"
