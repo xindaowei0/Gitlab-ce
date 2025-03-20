@@ -35162,6 +35162,9 @@ msgstr ""
 msgid "Manage secret detection behavior for all projects in your GitLab instance"
 msgstr ""
 
+msgid "Manage security policies settings in your GitLab instance"
+msgstr ""
+
 msgid "Manage templates..."
 msgstr ""
 
@@ -35570,6 +35573,9 @@ msgstr ""
 msgid "Maximum number of Helm packages that can be listed per channel. Must be at least 1."
 msgstr ""
 
+msgid "Maximum number of actions per scan execution policy"
+msgstr ""
+
 msgid "Maximum number of changes (branches or tags) in a single push above which a bulk push event is created (default is 3). Setting to 0 does not disable throttling."
 msgstr ""
 
@@ -35580,6 +35586,12 @@ msgid "Maximum number of comments exceeded"
 msgstr ""
 
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
+msgstr ""
+
+msgid "Maximum number of pipeline execution policies allowed per security policy configuration"
+msgstr ""
+
+msgid "Maximum number of pipeline execution policies that can be applied to a single pipeline"
 msgstr ""
 
 msgid "Maximum number of possible retries for Elasticsearch search requests."
@@ -52408,6 +52420,9 @@ msgid "Security dashboard"
 msgstr ""
 
 msgid "Security inventory"
+msgstr ""
+
+msgid "Security policies"
 msgstr ""
 
 msgid "Security policy"

@@ -211,6 +211,36 @@ To customize policy enforcement, you can define a policy's scope to either inclu
 specified projects, groups, or compliance framework labels. For more details, see
 [Scope](_index.md#scope).
 
+## Pipeline execution policy limits
+
+By default, GitLab limits the number of pipeline execution policies to:
+
+- Maximum 5 pipeline execution policies per security policy project
+- Maximum 5 pipeline execution policies applied per pipeline
+
+### Adjust policy limits (self-managed only)
+
+{{< history >}}
+
+- [Configurable limits introduced](https://gitlab.com/groups/gitlab-org/-/epics/16929) in GitLab 17.11.
+
+{{< /history >}}
+
+For self-managed GitLab instances, administrators can adjust these limits:
+
+1. Go to **Admin Area** > **Settings** > **Security and compliance**.
+1. Expand the **Security policies** section.
+1. Set the desired values for:
+   - **Maximum pipeline execution policies per configuration**
+   - **Maximum pipeline execution policies per pipeline**
+1. Select **Save changes**.
+
+The maximum configurable value for both settings is 20.
+
+{{< alert type="note" >}}
+Increasing these limits can affect system performance, especially for complex policies or when applying many policies simultaneously to pipelines.
+{{< /alert >}}
+
 ## Manage access to the CI/CD configuration
 
 When you enforce pipeline execution policies on a project, users that trigger pipelines must have at least read-only access to the project that contains the policy CI/CD configuration. You can grant access to the project manually or automatically.
