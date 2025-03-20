@@ -49822,6 +49822,8 @@ definitions:
         type: boolean
       read_vulnerability:
         type: boolean
+      read_vulnerability_archive:
+        type: boolean
   postApiV4GroupsIdMembers:
     type: object
     properties:

@@ -102,6 +102,9 @@
     },
     "remove_project": {
       "type": "boolean"
+    },
+    "read_vulnerability_archive": {
+      "type": "boolean"
     }
   }
 }

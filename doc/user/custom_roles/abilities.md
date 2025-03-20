@@ -83,6 +83,7 @@ Any dependencies are noted in the `Description` column for each permission.
 | Permission | Description | API Attribute | Scope | Introduced |
 |:-----------|:------------|:--------------|:------|:-----------|
 | Link to a security policy project | Allows linking security policy projects. | [`manage_security_policy_link`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148371) | Group,<br> Project | GitLab [16.11](https://gitlab.com/gitlab-org/gitlab/-/issues/440226) |
+| Read vulnerability archive | Read the vulnerability archive. | [`read_vulnerability_archive`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185240) | Group,<br> Project | GitLab [17.11](https://gitlab.com/gitlab-org/gitlab/-/issues/525863) |
 
 ## Source code management
 
