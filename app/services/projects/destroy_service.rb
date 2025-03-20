@@ -179,7 +179,6 @@ module Projects
       destroy_ci_records!
       destroy_deployments!
       destroy_mr_diff_relations!
-
       destroy_merge_request_diffs!
 
       # Rails attempts to load all related records into memory before
@@ -211,20 +210,41 @@ module Projects
     # rubocop: disable CodeReuse/ActiveRecord
     def destroy_mr_diff_relations!
       delete_batch_size = 1000
+      ff_enabled = Feature.enabled?(:delete_mr_diff_commits_without_fk, project)
 
       project.merge_requests.each_batch(column: :iid, of: BATCH_SIZE) do |relation_ids|
-        [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+        if ff_enabled
+          MergeRequestDiff
+            .delete_merge_request_diff_commits(
+              MergeRequestDiff.where(merge_request_id: relation_ids)
+            )
+
           loop do
-            inner_query = model
+            inner_query = MergeRequestDiffFile
               .select(:merge_request_diff_id, :relative_order)
               .where(merge_request_diff_id: MergeRequestDiff.where(merge_request_id: relation_ids).select(:id))
               .limit(delete_batch_size)
 
-            deleted_rows = model
-              .where("(#{model.table_name}.merge_request_diff_id, #{model.table_name}.relative_order) IN (?)", inner_query) # rubocop:disable GitlabSecurity/SqlInjection
+            deleted_rows = MergeRequestDiffFile
+              .where("(merge_request_diff_files.merge_request_diff_id, merge_request_diff_files.relative_order) IN (?)", inner_query)
               .delete_all
 
             break if deleted_rows == 0
+          end
+        else
+          [MergeRequestDiffCommit, MergeRequestDiffFile].each do |model|
+            loop do
+              inner_query = model
+                .select(:merge_request_diff_id, :relative_order)
+                .where(merge_request_diff_id: MergeRequestDiff.where(merge_request_id: relation_ids).select(:id))
+                .limit(delete_batch_size)
+
+              deleted_rows = model
+                .where("(#{model.table_name}.merge_request_diff_id, #{model.table_name}.relative_order) IN (?)", inner_query) # rubocop:disable GitlabSecurity/SqlInjection
+                .delete_all
+
+              break if deleted_rows == 0
+            end
           end
         end
       end

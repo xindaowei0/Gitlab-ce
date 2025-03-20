@@ -756,6 +756,64 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
         end
       end
     end
+
+    describe 'before destroy' do
+      let!(:merge_request) { create(:merge_request, :skip_diff_creation) }
+      let!(:mr_head_diff) { create(:merge_request_diff, :merge_head, merge_request: merge_request) }
+      let!(:mr_diff_1) { create(:merge_request_diff, merge_request: merge_request) }
+      let!(:mr_diff_2) { create(:merge_request_diff, merge_request: merge_request) }
+
+      before do
+        # This needs to be stubbed as deleting the merge head diff will also
+        # call `MergeRequestDiff.delete_merge_request_diff_commits` but only
+        # specific for that diff.
+        allow(MergeRequestDiff)
+          .to receive(:delete_merge_request_diff_commits)
+          .and_call_original
+      end
+
+      it 'deletes associated diffs and diff commits' do
+        expect(MergeRequestDiff)
+          .to receive(:delete_merge_request_diff_commits)
+          .with([mr_diff_1.id, mr_diff_2.id])
+
+        merge_request.destroy!
+
+        expect(merge_request).to be_destroyed
+        expect(mr_head_diff).to be_destroyed
+        expect(mr_diff_1).to be_destroyed
+        expect(mr_diff_2).to be_destroyed
+      end
+
+      context 'when deleting diff commits fails' do
+        it 'does not delete the MR and diffs' do
+          expect(MergeRequestDiff)
+            .to receive(:delete_merge_request_diff_commits)
+            .with([mr_diff_1.id, mr_diff_2.id])
+            .and_raise(StandardError)
+
+          expect { merge_request.destroy! }.to raise_error(StandardError)
+          expect(merge_request).not_to be_destroyed
+          expect(mr_head_diff).not_to be_destroyed
+          expect(mr_diff_1).not_to be_destroyed
+          expect(mr_diff_2).not_to be_destroyed
+        end
+      end
+
+      context 'when delete_mr_diff_commits_without_fk is disabled' do
+        before do
+          stub_feature_flags(delete_mr_diff_commits_without_fk: false)
+        end
+
+        it 'does not call MergeRequestDiff.delete_merge_request_diff_commits' do
+          expect(MergeRequestDiff).not_to receive(:delete_merge_request_diff_commits)
+
+          merge_request.destroy!
+
+          expect(merge_request).to be_destroyed
+        end
+      end
+    end
   end
 
   describe 'respond to' do

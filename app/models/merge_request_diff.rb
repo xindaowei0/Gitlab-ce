@@ -216,11 +216,28 @@ class MergeRequestDiff < ApplicationRecord
   after_create_commit :set_as_latest_diff, unless: :importing?
   after_create_commit :trigger_diff_generated_subscription, unless: :importing?
 
+  before_destroy :delete_merge_request_diff_commits
+
   after_save :update_external_diff_store
   after_save :set_count_columns
 
   def self.find_by_diff_refs(diff_refs)
     find_by(start_commit_sha: diff_refs.start_sha, head_commit_sha: diff_refs.head_sha, base_commit_sha: diff_refs.base_sha)
+  end
+
+  def self.delete_merge_request_diff_commits(ids, batch_size: 1000)
+    loop do
+      inner_query = MergeRequestDiffCommit
+        .select(:merge_request_diff_id, :relative_order)
+        .where(merge_request_diff_id: ids)
+        .limit(batch_size)
+
+      deleted_rows = MergeRequestDiffCommit
+        .where("(merge_request_diff_commits.merge_request_diff_id, merge_request_diff_commits.relative_order) IN (?)", inner_query)
+        .delete_all
+
+      break if deleted_rows == 0
+    end
   end
 
   def viewable?
@@ -944,6 +961,12 @@ class MergeRequestDiff < ApplicationRecord
       Dir.tmpdir,
       EXTERNAL_DIFFS_CACHE_TMPDIR % { project_id: project.id, mr_id: merge_request_id, id: id }
     )
+  end
+
+  def delete_merge_request_diff_commits
+    return unless Feature.enabled?(:delete_mr_diff_commits_without_fk, merge_request.project)
+
+    self.class.delete_merge_request_diff_commits([self.id])
   end
 end
 

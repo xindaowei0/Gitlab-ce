@@ -148,6 +148,9 @@ class MergeRequest < ApplicationRecord
   after_create :ensure_merge_request_diff, unless: :skip_ensure_merge_request_diff
   after_update :clear_memoized_shas
   after_update :reload_diff_if_branch_changed
+
+  before_destroy :delete_associated_merge_request_diffs
+
   after_save :keep_around_commit, unless: :importing?
   after_commit :ensure_metrics!, on: [:create, :update], unless: :importing?
   after_commit :expire_etag_cache, unless: :importing?
@@ -2566,6 +2569,14 @@ class MergeRequest < ApplicationRecord
     else
       [description, 'false']
     end
+  end
+
+  def delete_associated_merge_request_diffs
+    return unless Feature.enabled?(:delete_mr_diff_commits_without_fk, project)
+
+    merge_head_diff&.destroy!
+    MergeRequestDiff.delete_merge_request_diff_commits(merge_request_diffs.pluck(:id))
+    merge_request_diffs.delete_all
   end
 end
 

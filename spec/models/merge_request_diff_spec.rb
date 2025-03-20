@@ -1629,4 +1629,78 @@ RSpec.describe MergeRequestDiff, feature_category: :code_review_workflow do
       end
     end
   end
+
+  describe '.delete_merge_request_diff_commits' do
+    let_it_be(:mr_diff_1) { create(:merge_request_diff) }
+    let_it_be(:mr_diff_2) { create(:merge_request_diff) }
+
+    before_all do
+      [mr_diff_1, mr_diff_2].each do |mr_diff|
+        create(:merge_request_diff_commit, merge_request_diff: mr_diff, relative_order: 0)
+        create(:merge_request_diff_commit, merge_request_diff: mr_diff, relative_order: 1)
+        create(:merge_request_diff_commit, merge_request_diff: mr_diff, relative_order: 2)
+      end
+    end
+
+    it 'deletes all merge_request_diff_commits of specific MR diff IDs' do
+      described_class
+        .delete_merge_request_diff_commits([mr_diff_1.id, mr_diff_2.id])
+
+      expect(mr_diff_1.reload.merge_request_diff_commits).to be_empty
+      expect(mr_diff_2.reload.merge_request_diff_commits).to be_empty
+    end
+
+    context 'when batch_size is specified' do
+      it 'deletes all merge_request_diff_commits of specific MR diff IDs' do
+        described_class
+          .delete_merge_request_diff_commits(
+            [mr_diff_1.id, mr_diff_2.id],
+            batch_size: 1
+          )
+
+        expect(mr_diff_1.reload.merge_request_diff_commits).to be_empty
+        expect(mr_diff_2.reload.merge_request_diff_commits).to be_empty
+      end
+    end
+  end
+
+  describe 'before destroy' do
+    let(:mr_diff) { create(:merge_request_diff) }
+
+    it 'calls .delete_merge_request_diff_commits_by_ids with ID of MR diff' do
+      expect(described_class)
+        .to receive(:delete_merge_request_diff_commits)
+        .with([mr_diff.id])
+
+      mr_diff.destroy!
+
+      expect(mr_diff).to be_destroyed
+    end
+
+    context 'when .delete_merge_request_diff_commits_by_ids raises an error' do
+      it 'does not delete the MR diff' do
+        expect(described_class)
+          .to receive(:delete_merge_request_diff_commits)
+          .with([mr_diff.id])
+          .and_raise(StandardError)
+
+        expect { mr_diff.destroy! }.to raise_error(StandardError)
+        expect(mr_diff).not_to be_destroyed
+      end
+    end
+
+    context 'when delete_mr_diff_commits_without_fk is disabled' do
+      before do
+        stub_feature_flags(delete_mr_diff_commits_without_fk: false)
+      end
+
+      it 'does not call .delete_merge_request_diff_commits_by_ids' do
+        expect(described_class).not_to receive(:delete_merge_request_diff_commits)
+
+        mr_diff.destroy!
+
+        expect(mr_diff).to be_destroyed
+      end
+    end
+  end
 end
