@@ -35492,6 +35492,9 @@ msgstr ""
 msgid "Maximum allowed lifetime for SSH keys (days)"
 msgstr ""
 
+msgid "Maximum amount of requests allowed on API endpoints used by artifacts manager clients per periods of 15 seconds and per IP address."
+msgstr ""
+
 msgid "Maximum artifacts archive size (bytes)"
 msgstr ""
 
@@ -64830,6 +64833,15 @@ msgid "Violates security policy"
 msgstr ""
 
 msgid "Violation"
+msgstr ""
+
+msgid "VirtualRegistries|API endpoints rate limit"
+msgstr ""
+
+msgid "VirtualRegistries|Configure Virtual Registries settings."
+msgstr ""
+
+msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
 msgid "Visibility"

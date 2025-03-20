@@ -651,7 +651,8 @@ class ApplicationSetting < ApplicationRecord
       :users_api_limit_ssh_keys,
       :users_api_limit_ssh_key,
       :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key
+      :users_api_limit_gpg_key,
+      :virtual_registries_endpoints_api_limit
   end
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
@@ -684,7 +685,8 @@ class ApplicationSetting < ApplicationRecord
     users_api_limit_ssh_keys: [:integer, { default: 120 }],
     users_api_limit_ssh_key: [:integer, { default: 120 }],
     users_api_limit_gpg_keys: [:integer, { default: 120 }],
-    users_api_limit_gpg_key: [:integer, { default: 120 }]
+    users_api_limit_gpg_key: [:integer, { default: 120 }],
+    virtual_registries_endpoints_api_limit: [:integer, { default: 1000 }]
 
   jsonb_accessor :service_ping_settings,
     gitlab_environment_toolkit_instance: [:boolean, { default: false }]

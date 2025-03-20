@@ -72,6 +72,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.global_search_users_enabled).to be(true) }
     it { expect(setting.vscode_extension_marketplace).to eq({ "enabled" => false }) }
     it { expect(setting.vscode_extension_marketplace_enabled?).to be(false) }
+    it { expect(setting.virtual_registries_endpoints_api_limit).to eq(1000) }
 
     it do
       expect(setting.sign_in_restrictions).to eq({
@@ -313,6 +314,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           users_api_limit_ssh_key
           users_api_limit_gpg_keys
           users_api_limit_gpg_key
+          virtual_registries_endpoints_api_limit
         ]
       end
 

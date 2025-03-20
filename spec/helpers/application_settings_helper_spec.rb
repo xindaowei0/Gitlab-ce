@@ -83,6 +83,7 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
           group_invited_groups_api_limit
           project_invited_groups_api_limit
           create_organization_api_limit
+          virtual_registries_endpoints_api_limit
         ])
     end
 
