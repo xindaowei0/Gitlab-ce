@@ -310,11 +310,10 @@ export default {
         <gl-disclosure-dropdown-item
           v-if="showEdit"
           data-testid="delete-note-action"
-          variant="danger"
           @action="emitEvent('deleteNote')"
         >
           <template #list-item>
-            {{ $options.i18n.deleteNoteText }}
+            <span class="gl-text-red-500">{{ $options.i18n.deleteNoteText }}</span>
           </template>
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown-group>
