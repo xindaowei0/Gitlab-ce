@@ -37,6 +37,27 @@ class ProjectAuthorization < ApplicationRecord
     super(attributes, unique_by: connection.schema_cache.primary_keys(table_name))
   end
 
+  def self.create_authorization_for(user_id, project_id, access_level)
+    # we try to find a record if it exists.
+    find_by(user_id: user_id, project_id: project_id, access_level: access_level) ||
+
+      # If not, we try to create it with `upsert`.
+      # We use upsert for these reasons:
+      #    - No subtransactions
+      #    - Due to the use of `on_duplicate: :skip`, we are essentially issuing a `ON CONFLICT DO NOTHING`.
+      #       - Postgres will take care of skipping the record without errors if a similar record was created
+      #         by then in another thread.
+      #       - There is no explicit error being thrown because we said "ON CONFLICT DO NOTHING".
+      #         With this we avoid both the problems with subtransactions that could arise when we upgrade Rails,
+      #         see https://gitlab.com/gitlab-org/gitlab/-/issues/439567, and also with race conditions.
+
+      upsert(
+        { project_id: project_id, user_id: user_id, access_level: access_level, is_unique: true },
+        unique_by: [:project_id, :user_id], # skip unique_by access_level here to avoid conflicting access.
+        on_duplicate: :skip # Do not change access_level, could cause conflicting permissions.
+      )
+  end
+
   private
 
   def assign_is_unique
