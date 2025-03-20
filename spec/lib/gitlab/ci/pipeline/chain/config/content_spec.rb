@@ -252,6 +252,26 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Config::Content, feature_category: :
       end
     end
 
+    context 'when config contains more than the allowed inputs (50)' do
+      let(:ci_config_path) { 'path/to/config.yml' }
+      let(:inputs) do
+        {
+          'string' => 'strang',
+          boolean: true
+        }
+      end
+
+      before do
+        stub_const('Ci::PipelineCreation::Inputs::INPUTS_LIMIT', 1)
+      end
+
+      it 'raises an error' do
+        expect { subject.perform! }.to raise_error(
+          Ci::PipelineCreation::Inputs::InputsLimitError, 'There are a maximum of 1 inputs allowed'
+        )
+      end
+    end
+
     context 'when config is not defined anywhere' do
       let(:ci_config_path) { nil }
 

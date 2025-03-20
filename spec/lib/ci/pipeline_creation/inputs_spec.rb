@@ -37,5 +37,17 @@ RSpec.describe Ci::PipelineCreation::Inputs, feature_category: :pipeline_composi
         expect(parse_params).to eq('not a hash')
       end
     end
+
+    context 'when there are more than 50 inputs included in the params' do
+      before do
+        stub_const("#{described_class}::INPUTS_LIMIT", 1)
+      end
+
+      it 'raises an error' do
+        expect do
+          parse_params
+        end.to raise_error(described_class::InputsLimitError, 'There are a maximum of 1 inputs allowed')
+      end
+    end
   end
 end
