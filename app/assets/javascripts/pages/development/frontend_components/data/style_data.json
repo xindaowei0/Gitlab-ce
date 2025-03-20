@@ -1,0 +1,3885 @@
+{
+  "http://127.0.0.1:3000/qa-sandbox-5696d0c03b0d/code-owner-approve-and-merge-6ef7090086c557e1/-/merge_requests/1": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/merge_request.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issuable.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/design_management.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/merge_requests.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/pipelines.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/reports.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/ci_status.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/labels.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/users/sign_in": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/login.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/dashboard_projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-7fe80b45a18e/e2e-test-2025-03-12-14-37-23-410cd9e309975e51/project-with-secure-13be4387eb44dfe0": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-7fe80b45a18e/e2e-test-2025-03-12-14-37-23-410cd9e309975e51/project-with-secure-13be4387eb44dfe0/-/security/vulnerability_report": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/security_dashboard.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-7fe80b45a18e/e2e-test-2025-03-12-14-37-23-410cd9e309975e51/project-with-secure-13be4387eb44dfe0/-/security/vulnerabilities/587": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/security_dashboard.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/merge_request.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-7fe80b45a18e/e2e-test-2025-03-12-14-37-23-410cd9e309975e51/project-with-secure-13be4387eb44dfe0/-/issues/new?vulnerability_id=587": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/merge_request.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/labels.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issuable_list.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issues_list.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issues_show.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/design_management.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-ab43160b7871/e2e-test-2025-03-12-14-37-23-34f9467736cd6f03/branch-rule-project-8674fa8526e08c6f": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/e2e-sandbox-e88e809e1167/e2e-test-2025-03-12-14-37-23-26eea62845c6ed32": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-374781062fbf/e2e-test-2025-03-12-14-37-23-97e3cea2c8d4d131/webide-duo-chat-project-dc2b7612da276ce0": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/-/ide/project/e2e-sandbox-374781062fbf/e2e-test-2025-03-12-14-37-23-97e3cea2c8d4d131/webide-duo-chat-project-dc2b7612da276ce0/edit/main/-/": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/web_ide_loader.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/-/ide/oauth_redirect?code=42bfa045ac9996ba580b79bd291608335abe9f64d15bec8389ba55bc3b0932fe&state=44594682bdd2b88192840000d6b729c2": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-698b96506340/e2e-test-2025-03-12-14-37-23-108cda6c3c5d6e4b/project-with-snippets-bbe60d91b6702dfd/-/snippets/41": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-698b96506340/e2e-test-2025-03-12-14-37-23-108cda6c3c5d6e4b/project-with-snippets-bbe60d91b6702dfd/-/snippets/41/edit": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-0e6d50654a74/e2e-test-2025-03-12-14-37-23-7e1c92eee06cf01c/project-with-snippets-9e8e15fd3c1bc8bb/-/snippets/42": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-0e6d50654a74/e2e-test-2025-03-12-14-37-23-7e1c92eee06cf01c/project-with-snippets-9e8e15fd3c1bc8bb/-/snippets/42/edit": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-77eab2bd3ccd/e2e-test-2025-03-12-14-37-23-7820a0058ac02d90/custom-issue-template-project-58fc0c9770c119c2": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-77eab2bd3ccd/e2e-test-2025-03-12-14-37-23-7820a0058ac02d90/custom-issue-template-project-58fc0c9770c119c2/-/issues/new": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/merge_request.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/labels.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issuable_list.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issues_list.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issues_show.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/design_management.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-77eab2bd3ccd/e2e-test-2025-03-12-14-37-23-7820a0058ac02d90/custom-issue-template-project-58fc0c9770c119c2/-/issues/1": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/design_management.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/incidents.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issuable.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/issues_show.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/labels.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/promotions.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-2d0d09b68161/e2e-test-2025-03-12-14-37-23-9f4759b98a16a2a5/wiki_testing-778a148625fb0c20/-/wikis/Home": {
+    "stylesheets": [
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/wiki.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://qa-user-30c8557b3da9166e@127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-1070e4a56cf8/e2e-test-2025-03-12-14-37-23-911583a13a002318/wiki_testing-796c8f4c144476a2/-/wikis/Home": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/wiki.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-1070e4a56cf8/e2e-test-2025-03-12-14-37-23-911583a13a002318/wiki_testing-796c8f4c144476a2/-/wikis/Home?edit=true": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/wiki.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/input_copy_toggle_visibility/input_copy_toggle_visibility.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": ".input-copy-show-disc {\n  -webkit-text-security: disc;\n}\n/*\n  Bootstrap's invalid feedback displays based on a sibling selector which is incompatible with form-input-group.\n  So we must manually force the feedback to display when the input is invalid. See: https://github.com/bootstrap-vue/bootstrap-vue/issues/1251\n */\n.input-copy-toggle-visibility-is-invalid .invalid-feedback {\n  display: block;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css"
+        },
+        "content": ".resizable-component[data-v-3de5149f]{position:relative}.resizable-component>.resizable-r[data-v-3de5149f]{z-index:90;cursor:e-resize;top:0;height:100%}.resizable-component>.resizable-r[data-v-3de5149f],.resizable-component>.resizable-rb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;right:-6px}.resizable-component>.resizable-rb[data-v-3de5149f]{cursor:se-resize;height:12px;bottom:-6px;z-index:91}.resizable-component>.resizable-b[data-v-3de5149f]{z-index:90;cursor:s-resize;width:100%;left:0}.resizable-component>.resizable-b[data-v-3de5149f],.resizable-component>.resizable-lb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;bottom:-6px}.resizable-component>.resizable-lb[data-v-3de5149f]{cursor:sw-resize;width:12px;left:-6px;z-index:91}.resizable-component>.resizable-l[data-v-3de5149f]{z-index:90;cursor:w-resize;height:100%;top:0}.resizable-component>.resizable-l[data-v-3de5149f],.resizable-component>.resizable-lt[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;left:-6px}.resizable-component>.resizable-lt[data-v-3de5149f]{cursor:nw-resize;height:12px;top:-6px;z-index:91}.resizable-component>.resizable-t[data-v-3de5149f]{z-index:90;cursor:n-resize;width:100%;left:0}.resizable-component>.resizable-rt[data-v-3de5149f],.resizable-component>.resizable-t[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;top:-6px}.resizable-component>.resizable-rt[data-v-3de5149f]{cursor:ne-resize;width:12px;right:-6px;z-index:91}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/dashboard/groups": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/new": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/new_namespace.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-86cfab739ca4/e2e-test-2025-03-12-14-37-23-5dfdb693c3d754f9/project-with-board-list-5293012ed5bc1c8d": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-31f6479c689f/e2e-test-2025-03-12-14-37-23-0136b6165f4036f1/project-for-alerts-09d67ec26d619a40": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-31f6479c689f/e2e-test-2025-03-12-14-37-23-0136b6165f4036f1/project-for-alerts-09d67ec26d619a40#": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/input_copy_toggle_visibility/input_copy_toggle_visibility.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": ".input-copy-show-disc {\n  -webkit-text-security: disc;\n}\n/*\n  Bootstrap's invalid feedback displays based on a sibling selector which is incompatible with form-input-group.\n  So we must manually force the feedback to display when the input is invalid. See: https://github.com/bootstrap-vue/bootstrap-vue/issues/1251\n */\n.input-copy-toggle-visibility-is-invalid .invalid-feedback {\n  display: block;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css"
+        },
+        "content": ".resizable-component[data-v-3de5149f]{position:relative}.resizable-component>.resizable-r[data-v-3de5149f]{z-index:90;cursor:e-resize;top:0;height:100%}.resizable-component>.resizable-r[data-v-3de5149f],.resizable-component>.resizable-rb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;right:-6px}.resizable-component>.resizable-rb[data-v-3de5149f]{cursor:se-resize;height:12px;bottom:-6px;z-index:91}.resizable-component>.resizable-b[data-v-3de5149f]{z-index:90;cursor:s-resize;width:100%;left:0}.resizable-component>.resizable-b[data-v-3de5149f],.resizable-component>.resizable-lb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;bottom:-6px}.resizable-component>.resizable-lb[data-v-3de5149f]{cursor:sw-resize;width:12px;left:-6px;z-index:91}.resizable-component>.resizable-l[data-v-3de5149f]{z-index:90;cursor:w-resize;height:100%;top:0}.resizable-component>.resizable-l[data-v-3de5149f],.resizable-component>.resizable-lt[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;left:-6px}.resizable-component>.resizable-lt[data-v-3de5149f]{cursor:nw-resize;height:12px;top:-6px;z-index:91}.resizable-component>.resizable-t[data-v-3de5149f]{z-index:90;cursor:n-resize;width:100%;left:0}.resizable-component>.resizable-rt[data-v-3de5149f],.resizable-component>.resizable-t[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;top:-6px}.resizable-component>.resizable-rt[data-v-3de5149f]{cursor:ne-resize;width:12px;right:-6px;z-index:91}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/markdown/non_gfm_markdown.vue?vue&type=style&index=0&lang.scss"
+        },
+        "content": "/* This is to override a margin caused by bootstrap */\n.non-gfm-markdown-block p {\n  margin-bottom: 0;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/code_dropdown/code_dropdown.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": "/* Temporary override until we have\n   * widths available in GlDisclosureDropdown\n   * https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2501\n   */\n.code-dropdown .gl-new-dropdown-panel {\n  width: 100%;\n  max-width: 348px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/repository/components/code_dropdown/compact_code_dropdown.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": "/* Temporary override until we have\n   * widths available in GlDisclosureDropdown\n   * https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2501\n   */\n.code-dropdown .gl-new-dropdown-panel {\n  width: 100%;\n  max-width: 348px;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-608b7dee8259/group-for-variable-inheritance-m4vx06wf/upstream-variable-inheritance-660553d0f0823619": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/e2e-sandbox-d4762a3f68bb/e2e-test-2025-03-12-14-37-23-5247c208c17a314d": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-9aaadd6a54a8/e2e-test-2025-03-12-14-37-23-ff76cf009a647c03/project-with-merge-request-23f167f1c752e290": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-cdead6799b69/e2e-test-2025-03-12-14-37-23-ac0b9eb5f9815c4d/project-with-snippets-2abcbc6e552a8fdc": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-cdead6799b69/e2e-test-2025-03-12-14-37-23-ac0b9eb5f9815c4d/project-with-snippets-2abcbc6e552a8fdc#": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/input_copy_toggle_visibility/input_copy_toggle_visibility.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": ".input-copy-show-disc {\n  -webkit-text-security: disc;\n}\n/*\n  Bootstrap's invalid feedback displays based on a sibling selector which is incompatible with form-input-group.\n  So we must manually force the feedback to display when the input is invalid. See: https://github.com/bootstrap-vue/bootstrap-vue/issues/1251\n */\n.input-copy-toggle-visibility-is-invalid .invalid-feedback {\n  display: block;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css"
+        },
+        "content": ".resizable-component[data-v-3de5149f]{position:relative}.resizable-component>.resizable-r[data-v-3de5149f]{z-index:90;cursor:e-resize;top:0;height:100%}.resizable-component>.resizable-r[data-v-3de5149f],.resizable-component>.resizable-rb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;right:-6px}.resizable-component>.resizable-rb[data-v-3de5149f]{cursor:se-resize;height:12px;bottom:-6px;z-index:91}.resizable-component>.resizable-b[data-v-3de5149f]{z-index:90;cursor:s-resize;width:100%;left:0}.resizable-component>.resizable-b[data-v-3de5149f],.resizable-component>.resizable-lb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;bottom:-6px}.resizable-component>.resizable-lb[data-v-3de5149f]{cursor:sw-resize;width:12px;left:-6px;z-index:91}.resizable-component>.resizable-l[data-v-3de5149f]{z-index:90;cursor:w-resize;height:100%;top:0}.resizable-component>.resizable-l[data-v-3de5149f],.resizable-component>.resizable-lt[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;left:-6px}.resizable-component>.resizable-lt[data-v-3de5149f]{cursor:nw-resize;height:12px;top:-6px;z-index:91}.resizable-component>.resizable-t[data-v-3de5149f]{z-index:90;cursor:n-resize;width:100%;left:0}.resizable-component>.resizable-rt[data-v-3de5149f],.resizable-component>.resizable-t[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;top:-6px}.resizable-component>.resizable-rt[data-v-3de5149f]{cursor:ne-resize;width:12px;right:-6px;z-index:91}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/markdown/non_gfm_markdown.vue?vue&type=style&index=0&lang.scss"
+        },
+        "content": "/* This is to override a margin caused by bootstrap */\n.non-gfm-markdown-block p {\n  margin-bottom: 0;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/code_dropdown/code_dropdown.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": "/* Temporary override until we have\n   * widths available in GlDisclosureDropdown\n   * https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2501\n   */\n.code-dropdown .gl-new-dropdown-panel {\n  width: 100%;\n  max-width: 348px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/repository/components/code_dropdown/compact_code_dropdown.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": "/* Temporary override until we have\n   * widths available in GlDisclosureDropdown\n   * https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2501\n   */\n.code-dropdown .gl-new-dropdown-panel {\n  width: 100%;\n  max-width: 348px;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/e2e-sandbox-524a45fabada/e2e-test-2025-03-12-14-37-23-4e9206cb30c2464b": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/e2e-sandbox-632c7f303a69/e2e-test-2025-03-12-14-37-23-92080ba36532b10c": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/e2e-sandbox-f755a6f95fa7/e2e-test-2025-03-12-14-37-23-91298cf09447602d": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/groups/e2e-sandbox-967b488ce168/e2e-test-2025-03-12-14-37-23-2cbbb4688f47a42e": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-56d0f1cf7230/e2e-test-2025-03-12-14-37-23-e53228b88ce7ff56/packages-e73809a032d9fd70": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-03f4ed7344ea/e2e-test-2025-03-12-14-37-23-693806f5e2afee65/npm-group-publish-f1310288e92fd2fe": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-e1b822d31196/e2e-test-2025-03-12-14-37-23-69b611e36ba652c5/git-protocol-project-bd4feba23704b21d": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/dashboard/groups?filter=e2e-sandbox-78ef7dea3f38": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/vue_shared/components/input_copy_toggle_visibility/input_copy_toggle_visibility.vue?vue&type=style&index=0&lang.css"
+        },
+        "content": ".input-copy-show-disc {\n  -webkit-text-security: disc;\n}\n/*\n  Bootstrap's invalid feedback displays based on a sibling selector which is incompatible with form-input-group.\n  So we must manually force the feedback to display when the input is invalid. See: https://github.com/bootstrap-vue/bootstrap-vue/issues/1251\n */\n.input-copy-toggle-visibility-is-invalid .invalid-feedback {\n  display: block;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css"
+        },
+        "content": ".resizable-component[data-v-3de5149f]{position:relative}.resizable-component>.resizable-r[data-v-3de5149f]{z-index:90;cursor:e-resize;top:0;height:100%}.resizable-component>.resizable-r[data-v-3de5149f],.resizable-component>.resizable-rb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;right:-6px}.resizable-component>.resizable-rb[data-v-3de5149f]{cursor:se-resize;height:12px;bottom:-6px;z-index:91}.resizable-component>.resizable-b[data-v-3de5149f]{z-index:90;cursor:s-resize;width:100%;left:0}.resizable-component>.resizable-b[data-v-3de5149f],.resizable-component>.resizable-lb[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;bottom:-6px}.resizable-component>.resizable-lb[data-v-3de5149f]{cursor:sw-resize;width:12px;left:-6px;z-index:91}.resizable-component>.resizable-l[data-v-3de5149f]{z-index:90;cursor:w-resize;height:100%;top:0}.resizable-component>.resizable-l[data-v-3de5149f],.resizable-component>.resizable-lt[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;width:12px;left:-6px}.resizable-component>.resizable-lt[data-v-3de5149f]{cursor:nw-resize;height:12px;top:-6px;z-index:91}.resizable-component>.resizable-t[data-v-3de5149f]{z-index:90;cursor:n-resize;width:100%;left:0}.resizable-component>.resizable-rt[data-v-3de5149f],.resizable-component>.resizable-t[data-v-3de5149f]{display:block;position:absolute;touch-action:none;user-select:none;-moz-user-select:none;-webkit-user-select:none;height:12px;top:-6px}.resizable-component>.resizable-rt[data-v-3de5149f]{cursor:ne-resize;width:12px;right:-6px;z-index:91}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/e2e-sandbox-78ef7dea3f38": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/group.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/qa-sandbox-c1b55466259b/qa-test-2024-11-12-14-26-03-5d5a97c515799908/api-es-1fce6d4e9e0dd261-596c45dc2c123a18": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/project.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/tree.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/qa-sandbox-c1b55466259b/qa-test-2024-11-12-14-26-03-5d5a97c515799908/api-es-1fce6d4e9e0dd261-596c45dc2c123a18/edit": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects_edit.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/settings.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/projects.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  },
+  "http://127.0.0.1:3000/qa-sandbox-c1b55466259b/qa-test-2024-11-12-14-26-03-5d5a97c515799908/api-es-1fce6d4e9e0dd261-596c45dc2c123a18/activity": {
+    "stylesheets": [
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/commit_description.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/work_items.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.page_bundles/notes_shared.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: light)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.application_utilities_dark.scss",
+        "type": "text/css",
+        "media": "(prefers-color-scheme: dark)"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.tailwind.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.fonts.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.highlight/themes/white.scss",
+        "type": "text/css",
+        "media": "all"
+      },
+      {
+        "href": "http://127.0.0.1:3000/vite-dev/stylesheets/styles.performance_bar.scss",
+        "type": "text/css",
+        "media": "all"
+      }
+    ],
+    "inlineStyles": [
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/flyout_menu.vue?vue&type=style&index=0&scoped=7d884899&lang.css"
+        },
+        "content": "svg[data-v-7d884899] {\n  pointer-events: none;\n\n  position: fixed;\n  right: 0;\n}\nsvg polygon[data-v-7d884899],\nsvg rect[data-v-7d884899] {\n  pointer-events: auto;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/command_palette/fake_search_input.vue?vue&type=style&index=0&scoped=86d81e13&lang.css"
+        },
+        "content": ".fake-input[data-v-86d81e13] {\n  position: absolute;\n  top: 14px;\n  left: 39px;\n}"
+      },
+      {
+        "type": "text/css",
+        "attributes": {
+          "type": "text/css",
+          "data-vite-dev-id": "/Users/jamesrushford/Documents/gitlab-development-kit/gitlab/app/assets/javascripts/super_sidebar/components/global_search/components/global_search.vue?vue&type=style&index=0&scoped=865172d5&lang.css"
+        },
+        "content": ".input-box-wrapper[data-v-865172d5] {\n  position: relative;\n}\n.fake-input-wrapper[data-v-865172d5] {\n  position: absolute;\n}"
+      }
+    ]
+  }
+}

@@ -19546,6 +19546,21 @@ msgstr ""
 msgid "Debug"
 msgstr ""
 
+msgid "Debug|Component not found."
+msgstr ""
+
+msgid "Debug|Failed to load component:"
+msgstr ""
+
+msgid "Debug|Props"
+msgstr ""
+
+msgid "Debug|Provide"
+msgstr ""
+
+msgid "Debug|Reload Provide"
+msgstr ""
+
 msgid "Dec"
 msgstr ""
 
@@ -24670,6 +24685,105 @@ msgid "ExternalWikiService|URL of the external wiki."
 msgstr ""
 
 msgid "ExternalWikiService|https://example.com/xxx/wiki/..."
+msgstr ""
+
+msgid "FE-Test|Applied Styles"
+msgstr ""
+
+msgid "FE-Test|Available Components"
+msgstr ""
+
+msgid "FE-Test|Available URLs"
+msgstr ""
+
+msgid "FE-Test|Below are the stylesheets and inline styles currently applied to this component. Stylesheets are linked resources, and inline styles are applied directly to the page."
+msgstr ""
+
+msgid "FE-Test|By default, the first available URL is automatically selected."
+msgstr ""
+
+msgid "FE-Test|Clear Selection"
+msgstr ""
+
+msgid "FE-Test|Collapse"
+msgstr ""
+
+msgid "FE-Test|Component Path"
+msgstr ""
+
+msgid "FE-Test|Component Viewer"
+msgstr ""
+
+msgid "FE-Test|Component data not found."
+msgstr ""
+
+msgid "FE-Test|Component select"
+msgstr ""
+
+msgid "FE-Test|Enter the full or partial file path of your component."
+msgstr ""
+
+msgid "FE-Test|Expand"
+msgstr ""
+
+msgid "FE-Test|Failed to load mock data."
+msgstr ""
+
+msgid "FE-Test|Important Warnings"
+msgstr ""
+
+msgid "FE-Test|Inline Style"
+msgstr ""
+
+msgid "FE-Test|Inline Styles"
+msgstr ""
+
+msgid "FE-Test|Mock Props Editor"
+msgstr ""
+
+msgid "FE-Test|No URLs available for the selected component."
+msgstr ""
+
+msgid "FE-Test|No matching data found for the selected URL."
+msgstr ""
+
+msgid "FE-Test|Only works on some components. A fraction of the total components are available to render currently."
+msgstr ""
+
+msgid "FE-Test|Please select a component from the list to preview."
+msgstr ""
+
+msgid "FE-Test|Please select a file path."
+msgstr ""
+
+msgid "FE-Test|Rendered Component"
+msgstr ""
+
+msgid "FE-Test|Select a Component"
+msgstr ""
+
+msgid "FE-Test|Select a URL"
+msgstr ""
+
+msgid "FE-Test|Stylesheets"
+msgstr ""
+
+msgid "FE-Test|This page allows you to select and preview Vue components, edit their mock props, and see how they behave in real time."
+msgstr ""
+
+msgid "FE-Test|This section renders the selected component using the provided mock props. It’s useful for testing how the component behaves and looks with different inputs."
+msgstr ""
+
+msgid "FE-Test|Type to find a component (e.g., header.vue)"
+msgstr ""
+
+msgid "FE-Test|URL select"
+msgstr ""
+
+msgid "FE-Test|Use this section to edit the mock props passed to the component. This is especially useful for testing edge cases or verifying how the component handles dynamic inputs."
+msgstr ""
+
+msgid "FE-Test|Use this section to select a Vue component by its file path. The dropdown is searchable, making it easy to locate the component you need. This is particularly helpful when FE-Testging or iterating on specific components."
 msgstr ""
 
 msgid "Facebook"
