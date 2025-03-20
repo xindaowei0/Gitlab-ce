@@ -148,9 +148,6 @@ export default {
       const { sort: _, ...filters } = this.queryFilterValues;
       return Object.values(filters).some((value) => value.length > 0);
     },
-    isOnDoneTab() {
-      return this.currentTab === TABS_INDICES.done;
-    },
     isOnSnoozedTab() {
       return this.currentTab === TABS_INDICES.snoozed;
     },
