@@ -73,7 +73,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
 
     context 'when bulk_import does not have errors' do
       context 'with skipped rows' do
-        let(:skipped_count) { 25 }
+        let(:skipped_count) { 1 }
 
         it 'sends success email with skipped rows info' do
           is_expected.to have_subject("#{group.name} | Placeholder reassignments completed successfully")
@@ -82,7 +82,7 @@ RSpec.describe Emails::Imports, feature_category: :importers do
             "Items assigned to placeholder users were reassigned to users in #{group.name}"
           )
           is_expected.to have_content('689 placeholder users matched to users.')
-          is_expected.to have_content('25 placeholder users skipped.')
+          is_expected.to have_content('1 placeholder user skipped.')
           is_expected.not_to have_content('placeholder users not matched to users.')
           is_expected.to have_body_text(group_group_members_url(group, tab: 'placeholders'))
         end
