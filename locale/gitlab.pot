@@ -25154,7 +25154,7 @@ msgstr ""
 msgid "FeatureFlags|Delete feature flag"
 msgstr ""
 
-msgid "FeatureFlags|Description (optional)"
+msgid "FeatureFlags|Description"
 msgstr ""
 
 msgid "FeatureFlags|Edit Feature flag"
@@ -27035,12 +27035,6 @@ msgstr ""
 msgid "GitPod"
 msgstr ""
 
-msgid "GitSetup|Global"
-msgstr ""
-
-msgid "GitSetup|Local"
-msgstr ""
-
 msgid "Gitaly servers"
 msgstr ""
 
@@ -27249,6 +27243,9 @@ msgid "Given epic is already related to this epic."
 msgstr ""
 
 msgid "Given inputs not defined in the `spec` section of the included configuration file"
+msgstr ""
+
+msgid "Global"
 msgstr ""
 
 msgid "Global SAML group membership lock"
@@ -35783,9 +35780,6 @@ msgstr ""
 msgid "MemberRole|Added from %{role}"
 msgstr ""
 
-msgid "MemberRole|Admin role is assigned to one or more users. Remove role from all users, then delete role."
-msgstr ""
-
 msgid "MemberRole|Are you sure you want to delete this custom role?"
 msgstr ""
 
@@ -35931,6 +35925,9 @@ msgid "MemberRole|Role ID: %{id}"
 msgstr ""
 
 msgid "MemberRole|Role details"
+msgstr ""
+
+msgid "MemberRole|Role is assigned to one or more admins. Remove role from all admins, then delete role."
 msgstr ""
 
 msgid "MemberRole|Role is assigned to one or more group members. Remove role from all group members, then delete role."
@@ -63685,10 +63682,8 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMapping|%{count} placeholder user was kept as a placeholder."
-msgid_plural "UserMapping|%{count} placeholder users were kept as placeholders."
-msgstr[0] ""
-msgstr[1] ""
+msgid "UserMapping|%{count} placeholder users were kept as placeholders."
+msgstr ""
 
 msgid "UserMapping|%{reassign_to_name} (%{reassign_to_username}) has declined your request to reassign contributions from %{source_name} (%{source_username}) on %{source_hostname} to them in %{destination_group}. To reassign these contributions to another user, go to the \"Members\" page of %{destination_group}."
 msgstr ""
@@ -63942,13 +63937,7 @@ msgstr ""
 msgid "UserMapping|You can assign only active users with regular or auditor access. To assign users with administrator access, ask your GitLab administrator to enable the \"Allow contribution mapping to administrators\" setting."
 msgstr ""
 
-msgid "UserMapping|You can assign only users with linked SAML and SCIM identities. Ensure the user has signed into GitLab through your SAML SSO provider and has an active SCIM identity for this group."
-msgstr ""
-
 msgid "UserMapping|You can assign users with regular, auditor, or administrator access only."
-msgstr ""
-
-msgid "UserMapping|You cannot reassign user contributions of imports to a personal namespace."
 msgstr ""
 
 msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself in %{strong_open}%{destination_group}%{strong_close}. The reassignment is in progress."
