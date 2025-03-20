@@ -250,6 +250,29 @@ describe('WorkItemDueDates component', () => {
       });
     });
 
+    describe.each`
+      firstDayName  | firstDayOfWeek
+      ${'Saturday'} | ${6}
+      ${'Sunday'}   | ${0}
+      ${'Monday'}   | ${1}
+    `('with first day of week set to $firstDayName', ({ firstDayOfWeek }) => {
+      beforeEach(() => {
+        window.gon.first_day_of_week = firstDayOfWeek;
+
+        createComponent({
+          canUpdate: true,
+        });
+
+        findEditButton().vm.$emit('click');
+        return nextTick();
+      });
+
+      it(`sets date pickers correctly`, () => {
+        expect(findStartDatePicker().props('firstDay')).toBe(firstDayOfWeek);
+        expect(findDueDatePicker().props('firstDay')).toBe(firstDayOfWeek);
+      });
+    });
+
     describe('when updating date', () => {
       describe('when dates are changed', () => {
         let trackingSpy;

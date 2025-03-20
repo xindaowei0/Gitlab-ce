@@ -132,6 +132,9 @@ export default {
         },
       };
     },
+    firstDay() {
+      return gon.first_day_of_week;
+    },
   },
   watch: {
     dueDate: {
@@ -338,6 +341,7 @@ export default {
           :input-id="$options.startDateInputId"
           show-clear-button
           :target="null"
+          :first-day="firstDay"
           data-testid="start-date-picker"
           @clear="clearStartDatePicker"
           @close="handleStartDateInput"
@@ -359,6 +363,7 @@ export default {
           :min-date="localStartDate"
           show-clear-button
           :target="null"
+          :first-day="firstDay"
           data-testid="due-date-picker"
           @clear="clearDueDatePicker"
           @keydown.esc.native="stopEditing"
