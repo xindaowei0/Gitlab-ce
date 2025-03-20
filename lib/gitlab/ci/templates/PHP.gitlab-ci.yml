@@ -2,7 +2,7 @@
 # You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
 #
 # To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
+# https://docs.gitlab.com/ee/development/cicd/templates.html
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/PHP.gitlab-ci.yml
 
@@ -26,7 +26,7 @@ before_script:
   - curl -sS https://getcomposer.org/installer | php
   - php composer.phar install
 
-# Bring in any services we need https://docs.gitlab.com/ee/ci/services/
+# Bring in any services we need https://docs.gitlab.com/ee/ci/services/index.html
 # See http://docs.gitlab.com/ee/ci/services/README.html for examples.
 services:
   - mysql:5.7

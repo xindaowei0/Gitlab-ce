@@ -362,7 +362,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         get 'alert_management/:id', to: 'alert_management#details', as: 'alert_management_alert'
 
-        resources :work_items, only: [:show, :index], param: :iid do
+        resources :work_items, only: [:show], param: :iid do
           collection do
             post :import_csv
             post 'import_csv/authorize', to: 'work_items#authorize'
@@ -620,6 +620,10 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             end
           end
         end
+      end
+
+      scope :service_ping, controller: :service_ping do
+        post :web_ide_pipelines_count # rubocop:todo Cop/PutProjectRoutesUnderScope
       end
 
       resources :web_ide_terminals, path: :ide_terminals, only: [:create, :show], constraints: { id: /\d+/, format: :json } do # rubocop: disable Cop/PutProjectRoutesUnderScope

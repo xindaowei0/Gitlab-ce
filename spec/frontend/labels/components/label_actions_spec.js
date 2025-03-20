@@ -67,7 +67,9 @@ describe('LabelActions', () => {
     expect(deleteItem).toMatchObject({
       text: 'Delete',
       action: expect.any(Function),
-      variant: 'danger',
+      extraAttrs: {
+        class: '!gl-text-red-500',
+      },
     });
   });
 

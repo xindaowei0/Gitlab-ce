@@ -34,7 +34,11 @@ module TreeHelper
   def tree_edit_branch(project = @project, ref = @ref)
     return unless can_edit_tree?(project, ref)
 
-    patch_branch_name(ref)
+    if user_access(project).can_push_to_branch?(ref)
+      ref
+    else
+      patch_branch_name(ref)
+    end
   end
 
   # Generate a patch branch name that should look like:
@@ -160,7 +164,6 @@ module TreeHelper
       project_id: project.id,
       ref: ref,
       ref_type: @ref_type.to_s,
-      root_ref: repository.root_ref,
       breadcrumbs: breadcrumb_data_attributes,
       project_root_path: project_path(project),
       project_path: project.full_path,

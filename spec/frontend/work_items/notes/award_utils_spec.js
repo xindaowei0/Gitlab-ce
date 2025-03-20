@@ -25,7 +25,7 @@ describe('Work item note award utils', () => {
   const currentUserId = getIdFromGraphQLId(mockAwardEmojiThumbsDown.user.id);
 
   beforeEach(() => {
-    window.gon = { current_user_id: currentUserId, current_user_fullname: 'root' };
+    window.gon = { current_user_id: currentUserId };
   });
 
   describe('getMutation', () => {
@@ -70,30 +70,6 @@ describe('Work item note award utils', () => {
 
       const updateFn = optimisticAwardUpdate({ note, name, fullPath, workItemIid });
 
-      updateFn(apolloProvider.clients.defaultClient.cache);
-
-      const updatedResult = apolloProvider.clients.defaultClient.readQuery({
-        query: workItemNotesByIidQuery,
-        variables: { fullPath, iid: workItemIid },
-      });
-
-      const updatedWorkItem = getWorkItem(updatedResult);
-      const updatedNote = getFirstNote(updatedWorkItem);
-
-      expect(updatedNote.awardEmoji.nodes).toEqual([
-        mockAwardEmojiThumbsDown,
-        mockAwardEmojiThumbsUp,
-      ]);
-    });
-
-    it("doesn't add duplicate new emoji to cache", () => {
-      const note = firstNote;
-      const { name } = mockAwardEmojiThumbsUp;
-
-      const updateFn = optimisticAwardUpdate({ note, name, fullPath, workItemIid });
-
-      // call update twice to simulate two identical optimistic updates
-      updateFn(apolloProvider.clients.defaultClient.cache);
       updateFn(apolloProvider.clients.defaultClient.cache);
 
       const updatedResult = apolloProvider.clients.defaultClient.readQuery({

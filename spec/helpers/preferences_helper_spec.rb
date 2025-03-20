@@ -9,14 +9,6 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
     allow(helper).to receive(:current_user).and_return(user)
   end
 
-  describe '#dashboard_value' do
-    it 'returns dashboard of current user' do
-      allow(user).to receive(:dashboard).and_return('your_activity')
-
-      expect(helper.dashboard_value).to eq('your_activity')
-    end
-  end
-
   describe '#dashboard_choices' do
     before do
       allow(helper).to receive(:can?).and_return(false)
@@ -34,11 +26,10 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
       expect { helper.dashboard_choices }.to raise_error(KeyError)
     end
 
-    it 'returns expected options' do
+    it 'provides better option descriptions' do
       expect(helper.dashboard_choices).to match_array [
-        { text: "Your Contributed Projects (default)", value: 'projects' },
+        { text: "Your Projects (default)", value: 'projects' },
         { text: "Starred Projects", value: 'stars' },
-        { text: "Member Projects", value: 'member_projects' },
         { text: "Your Activity", value: 'your_activity' },
         { text: "Your Projects' Activity", value: 'project_activity' },
         { text: "Starred Projects' Activity", value: 'starred_project_activity' },
@@ -224,7 +215,7 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
       it 'returns no classes' do
         stub_user
 
-        expect(helper.custom_diff_color_classes).to be_empty
+        expect(helper.custom_diff_color_classes).to match_array([])
       end
     end
   end
@@ -268,13 +259,7 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
 
       context 'when Web IDE Extension Marketplace feature is enabled' do
         before do
-          allow(::WebIde::ExtensionMarketplace).to receive(:feature_enabled_from_application_settings?)
-            .with(user: user)
-            .and_return(true)
-
-          allow(::WebIde::ExtensionMarketplace).to receive(:feature_enabled?)
-            .with(user: user)
-            .and_return(true)
+          allow(::WebIde::ExtensionsMarketplace).to receive(:feature_enabled?).with(user: user).and_return(true)
         end
 
         it 'includes extension marketplace integration' do

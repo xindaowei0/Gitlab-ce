@@ -12,8 +12,7 @@ module ClickHouse
       Arel::Nodes::LessThan,
       Arel::Nodes::LessThanOrEqual,
       Arel::Nodes::GreaterThan,
-      Arel::Nodes::GreaterThanOrEqual,
-      Arel::Nodes::NamedFunction
+      Arel::Nodes::GreaterThanOrEqual
     ].freeze
 
     def initialize(table_name)

@@ -2,32 +2,24 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Kubernetes deployments (deprecated)
 ---
 
-{{< details >}}
+# Configure Kubernetes deployments (deprecated)
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-{{< /alert >}}
-
-If you are deploying to a [Kubernetes cluster](../../user/infrastructure/clusters/_index.md)
+If you are deploying to a [Kubernetes cluster](../../user/infrastructure/clusters/index.md)
 associated with your project, you can configure these deployments from your
 `.gitlab-ci.yml` file.
 
-{{< alert type="note" >}}
-
+NOTE:
 Kubernetes configuration isn't supported for Kubernetes clusters
 [managed by GitLab](../../user/project/clusters/gitlab_managed_clusters.md).
-
-{{< /alert >}}
 
 The following configuration options are supported:
 
@@ -59,7 +51,7 @@ job page, it's displayed above the job trace:
 ## Configure incremental rollouts
 
 Learn how to release production changes to only a portion of your Kubernetes pods with
-[incremental rollouts](incremental_rollouts.md).
+[incremental rollouts](../environments/incremental_rollouts.md).
 
 ## Related topics
 

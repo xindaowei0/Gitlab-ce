@@ -27,7 +27,6 @@ describe('ClustersMainViewComponent', () => {
   const defaultProvide = {
     certificateBasedClustersEnabled: true,
     displayClusterAgents: true,
-    isGroup: false,
   };
 
   const createWrapper = (extendedProvide = {}) => {
@@ -109,7 +108,7 @@ describe('ClustersMainViewComponent', () => {
           expect(findComponent().props('defaultBranchName')).toBe(defaultBranchName);
         });
 
-        it('passes kasDisabled param if received from the component to the modal', async () => {
+        it(`passes kasDisabled param if received from the component to the modal`, async () => {
           findComponent().vm.$emit('kasDisabled', true);
           await nextTick();
 
@@ -122,27 +121,6 @@ describe('ClustersMainViewComponent', () => {
             property: tabName,
           });
         });
-      });
-    });
-
-    describe('when an agent is registered from the config table', () => {
-      const modalSpy = jest.fn();
-
-      beforeEach(() => {
-        createWrapper({ displayClusterAgents: true });
-        findModal().vm.showModalForAgent = modalSpy;
-        findComponent().vm.$emit('registerAgent', 'new-agent-name');
-      });
-
-      it('calls showModalForAgent when registerAgent is received from the component', () => {
-        expect(modalSpy).toHaveBeenCalledWith('new-agent-name');
-      });
-
-      it('should not render a success alert', async () => {
-        findModal().vm.$emit('clusterAgentCreated', 'new-agent-name');
-        await nextTick();
-
-        expect(findAlert().exists()).toBe(false);
       });
     });
 
@@ -177,36 +155,7 @@ describe('ClustersMainViewComponent', () => {
       });
     });
 
-    describe('when on group level', () => {
-      beforeEach(() => {
-        createWrapper({ isGroup: true });
-      });
-
-      it('renders correct number of tabs', () => {
-        expect(findAllTabs()).toHaveLength(CLUSTERS_TABS.length);
-      });
-
-      describe('tabs', () => {
-        it.each`
-          tabTitle         | queryParamValue      | lineNumber
-          ${'All'}         | ${'all'}             | ${0}
-          ${'Agent'}       | ${AGENT}             | ${1}
-          ${'Certificate'} | ${CERTIFICATE_BASED} | ${2}
-        `(
-          'renders correct tab title and query param value',
-          ({ tabTitle, queryParamValue, lineNumber }) => {
-            expect(findGlTabAtIndex(lineNumber).attributes('title')).toBe(tabTitle);
-            expect(findGlTabAtIndex(lineNumber).props('queryParamValue')).toBe(queryParamValue);
-          },
-        );
-      });
-
-      it('does not render agent installation modal', () => {
-        expect(findModal().exists()).toBe(false);
-      });
-    });
-
-    describe('when on admin level', () => {
+    describe('when on group or admin level', () => {
       beforeEach(() => {
         createWrapper({ displayClusterAgents: false });
       });
