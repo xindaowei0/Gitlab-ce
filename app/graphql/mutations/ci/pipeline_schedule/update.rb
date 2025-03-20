@@ -51,7 +51,7 @@ module Mutations
           params = pipeline_schedule_attrs.merge(variables_attributes: transform_attributes_for(variables))
 
           if Feature.enabled?(:ci_inputs_for_pipelines, schedule.project)
-            params = params.merge(inputs_attributes: transform_attributes_for(inputs))
+            params = params.merge(inputs_attributes: transform_inputs(inputs, id))
           end
 
           service_response = ::Ci::PipelineSchedules::UpdateService
@@ -65,6 +65,19 @@ module Mutations
         end
 
         private
+
+        def transform_inputs(inputs, pipeline_schedule_id)
+          inputs.map do |input|
+            input.to_h.tap do |hash|
+              input_id = ::Ci::PipelineScheduleInput
+                .find_by(name: hash[:name], pipeline_schedule_id: GlobalID::Locator.locate(pipeline_schedule_id))
+                &.id
+
+              hash[:id] = input_id if input_id
+              hash[:_destroy] = hash.delete(:destroy)
+            end
+          end
+        end
 
         # This method transforms the GraphQL argument values into values that can be understood by ActiveRecord.
         def transform_attributes_for(nodes)
