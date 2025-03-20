@@ -9,7 +9,7 @@ input {
 }
 
 input[type='text'].danger {
-  background: $input-danger-bg !important;
+  @apply gl-bg-feedback-danger #{!important};
   border-color: $red-400;
   text-shadow: 0 1px 1px $white;
 }

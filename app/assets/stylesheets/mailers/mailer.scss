@@ -68,16 +68,16 @@ a {
   border-radius: $gl-border-radius-base;
   padding: $gl-btn-vert-padding $gl-btn-horz-padding;
   cursor: pointer;
-  background-color: $purple;
+  background-color: $gl-color-purple-600;
   color: $white;
 }
 
 .invite-btn-decline {
   border-radius: $gl-border-radius-base;
-  border: 1px solid $purple;
+  border: 1px solid $gl-color-purple-600;
   padding: $gl-btn-vert-padding $gl-btn-horz-padding;
   cursor: pointer;
-  color: $purple;
+  color: $gl-color-purple-600;
   margin-left: 4px;
 }
 

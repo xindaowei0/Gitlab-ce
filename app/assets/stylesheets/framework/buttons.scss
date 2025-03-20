@@ -6,7 +6,7 @@
 
   &:focus,
   &:active {
-    background-color: $btn-active-gray;
+    background-color: $gray-50;
   }
 }
 
@@ -107,10 +107,10 @@
   }
 
   .active {
-    box-shadow: $gl-btn-active-background;
+    box-shadow: $gl-color-alpha-dark-16;
 
     border: 1px solid $gray-100 !important;
-    background-color: $btn-active-gray-light !important;
+    background-color: $gray-50 !important;
   }
 }
 

@@ -89,13 +89,12 @@ input[type='file'] {
   display: inline-block;
 
   &.badge-gray {
-    background-color: $label-gray-bg;
-    @apply gl-text-default;
+    @apply gl-bg-strong gl-text-default;
     text-shadow: none;
   }
 
   &.badge-inverse {
-    background-color: $label-inverse-bg;
+    @apply gl-bg-neutral-800;
   }
 }
 
@@ -135,10 +134,6 @@ input[type='file'] {
         margin-bottom: 0;
       }
     }
-  }
-
-  .badge.badge-gray {
-    background-color: $well-expand-item;
   }
 }
 

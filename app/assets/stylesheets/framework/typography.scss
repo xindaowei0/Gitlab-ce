@@ -747,10 +747,6 @@ a:focus-visible {
  * Headers
  *
  */
-body {
-  -webkit-text-shadow: $body-text-shadow 0 0 1px;
-}
-
 .page-title {
   margin: $gl-spacing-scale-4 0;
   line-height: 1.3;

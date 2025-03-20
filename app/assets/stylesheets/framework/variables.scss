@@ -61,15 +61,6 @@ $gl-spacing-scale-48: 48 * $grid-size;
 $gl-spacing-scale-75: 75 * $grid-size;
 /* End gitlab-ui#1709 */
 
-// Color schema
-$purple: #6d49cb !default;
-$purple-light: #ede8fb !default;
-
-/*
- * UI elements
- */
-$well-expand-item: #e8f2f7 !default;
-
 /*
  * Text
  */
@@ -79,8 +70,6 @@ $gl-font-size-large: 16px;
 $gl-font-weight-normal: 400;
 $gl-font-weight-bold: 600;
 $gl-text-color-tertiary: $gray-400;
-$link-color: var(--gl-text-color-link) !default;
-$link-hover-color: var(--gl-text-color-link) !default;
 $gl-font-size-12: 12px;
 $gl-font-size-14: 14px;
 $gl-font-size-16: 16px;
@@ -174,7 +163,6 @@ $tanuki-yellow: #fca326;
  * State colors:
  */
 $green-500-focus: rgba($green-500, 0.4);
-$gl-btn-active-background: rgba(0, 0, 0, 0.16);
 
 /*
  * Commit Diff Colors
@@ -243,19 +231,12 @@ $sidebar-milestone-toggle-bottom-margin: 10px;
 /*
 * Buttons
 */
-$btn-active-gray: $gray-50;
-$btn-active-gray-light: $gray-50;
 $gl-btn-padding: 10px;
 $gl-btn-line-height: 16px;
 $gl-btn-vert-padding: 8px;
 $gl-btn-horz-padding: 12px;
 $gl-btn-small-font-size: 13px;
 $gl-btn-small-line-height: 18px;
-
-/*
-* Badges
-*/
-$badge-bg: rgba($black, 0.07);
 
 /*
  *  Award emoji
@@ -289,12 +270,6 @@ $builds-log-bg: #111;
 $job-line-number-width: 50px;
 
 /*
-* Commit Page
-*/
-$commit-max-width-marker-color: rgba(0, 0, 0, 0);
-$commit-message-text-area-bg: rgba(0, 0, 0, 0);
-
-/*
 * Files
 */
 $logs-li-color: #888;
@@ -304,7 +279,6 @@ $logs-p-color: #333;
 * Forms
 */
 $input-height: 32px;
-$input-danger-bg: #f2dede;
 $gl-field-focus-shadow: rgba(0, 0, 0, 0.075);
 $gl-field-focus-shadow-error: rgba($red-500, 0.6);
 $input-short-width: 200px;
@@ -317,8 +291,6 @@ $input-lg-width: 320px;
 */
 $label-font-size: 12px;
 $label-padding: 7px;
-$label-gray-bg: #f8fafc;
-$label-inverse-bg: #333;
 $label-border-radius: 100px;
 
 /*
@@ -327,16 +299,6 @@ $label-border-radius: 100px;
 $fade-in-duration: 200ms;
 $fade-mask-transition-duration: 0.1s;
 $fade-mask-transition-curve: ease-in-out;
-
-/*
-* Login
-*/
-$login-brand-holder-color: #888;
-
-/*
-* Typography
-*/
-$body-text-shadow: rgba(255, 255, 255, 0.01);
 
 /*
 Pipeline Graph
@@ -400,12 +362,6 @@ $mr-tabs-height: 48px;
 Board Swimlanes
 */
 $board-swimlanes-headers-height: 64px;
-
-/*
-Source Editor theme overrides
-*/
-$source-editor-hover-light-text-color: $gl-color-neutral-50;
-$source-editor-hover-dark-text-color: $gl-color-neutral-900;
 
 /**
  Bootstrap 4.2.0 introduced new icons for validating forms.

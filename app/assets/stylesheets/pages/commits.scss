@@ -16,7 +16,7 @@
 
   .max-width-marker {
     width: 72ch;
-    color: $commit-max-width-marker-color;
+    @apply gl-text-transparent;
     font-family: inherit;
     left: $left;
     height: 100%;
@@ -26,7 +26,7 @@
   }
 
   textarea {
-    background-color: $commit-message-text-area-bg;
+    @apply gl-bg-transparent;
     font-family: inherit;
     padding-left: $left;
     position: relative;

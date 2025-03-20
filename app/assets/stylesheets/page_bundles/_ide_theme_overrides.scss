@@ -40,7 +40,7 @@
 
   .badge.badge-pill {
     color: var(--ide-text-color, var(--gl-icon-color-subtle));
-    background-color: var(--ide-background, $badge-bg);
+    background-color: var(--ide-background, $gl-color-alpha-dark-8);
   }
 
   .nav-links li:not(.md-header-toolbar) a,
@@ -73,7 +73,7 @@
     background-color: var(--ide-background, $white);
 
     .badge.badge-pill {
-      background-color: var(--ide-dropdown-hover-background, $badge-bg);
+      background-color: var(--ide-dropdown-hover-background, $gl-color-alpha-dark-8);
     }
   }
 
