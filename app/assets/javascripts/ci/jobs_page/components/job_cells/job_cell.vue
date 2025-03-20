@@ -58,6 +58,9 @@ export default {
     canReadJob() {
       return this.job?.userPermissions?.readBuild;
     },
+    canReadCode() {
+      return this.job?.pipeline?.project?.userPermissions?.readCode;
+    },
     jobStuck() {
       return this.job?.stuck;
     },
@@ -82,7 +85,6 @@ export default {
           <span data-testid="job-name">{{ jobId }}: {{ job.name }}</span>
         </span>
       </gl-link>
-
       <span v-else data-testid="job-id-limited-access">{{ jobId }}: {{ job.name }}</span>
     </div>
 
@@ -103,21 +105,25 @@ export default {
           data-testid="fork-icon"
         />
         <gl-link
+          v-if="canReadCode"
           class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
           :href="job.refPath"
           data-testid="job-ref"
           >{{ job.refName }}</gl-link
         >
+        <span v-else class="gl-text-sm gl-text-subtle gl-font-monospace">{{ job.refName }}</span>
       </div>
       <span v-else>{{ __('none') }}</span>
       <div class="gl-ml-2 gl-flex gl-items-center gl-rounded-base gl-bg-strong gl-px-2">
         <gl-icon class="gl-mx-2" name="commit" :size="$options.iconSize" variant="subtle" />
         <gl-link
+          v-if="canReadCode"
           class="gl-text-sm gl-text-subtle gl-font-monospace hover:gl-text-subtle"
           :href="job.commitPath"
           data-testid="job-sha"
           >{{ job.shortSha }}</gl-link
         >
+        <span v-else class="gl-text-sm gl-text-subtle gl-font-monospace">{{ job.shortSha }}</span>
       </div>
     </div>
 

@@ -63,6 +63,10 @@ module Ci
       enable :read_pipeline_variable
     end
 
+    rule { can?(:read_pipeline) }.policy do
+      enable :read_pipeline_metadata
+    end
+
     rule { project_allows_read_dependency }.policy do
       enable :read_dependency
     end

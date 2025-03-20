@@ -26,7 +26,7 @@ module Types
         description: 'Name of the job.'
       field :needs, BuildNeedType.connection_type, null: true,
         description: 'References to builds that must complete before the jobs run.'
-      field :pipeline, Types::Ci::PipelineType, null: true,
+      field :pipeline, Types::Ci::PipelineInterface, null: true,
         description: 'Pipeline the job belongs to.'
 
       field :runner, Types::Ci::RunnerType, null: true, description: 'Runner assigned to execute the job.'
@@ -119,7 +119,7 @@ module Types
       field :web_path, GraphQL::Types::String, null: true,
         description: 'Web path of the job.'
 
-      field :project, Types::ProjectType, null: true, description: 'Project that the job belongs to.'
+      field :project, Types::Projects::ProjectInterface, null: true, description: 'Project that the job belongs to.'
 
       field :can_play_job, GraphQL::Types::Boolean,
         null: false, resolver_method: :can_play_job?,

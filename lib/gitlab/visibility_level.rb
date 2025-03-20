@@ -32,7 +32,7 @@ module Gitlab
       def levels_for_user(user = nil)
         return [PUBLIC] unless user
 
-        if user.can_read_all_resources?
+        if user.can_read_all_resources? || Gitlab::Auth::CurrentUserMode.new(user).admin_mode?
           [PRIVATE, INTERNAL, PUBLIC]
         elsif user.external?
           [PUBLIC]

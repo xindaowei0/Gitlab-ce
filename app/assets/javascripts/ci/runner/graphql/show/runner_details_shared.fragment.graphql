@@ -37,6 +37,9 @@ fragment RunnerDetailsShared on CiRunner {
       name
       fullName
       webUrl
+      userPermissions {
+        readGroup
+      }
     }
   }
 }

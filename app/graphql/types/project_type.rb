@@ -4,17 +4,10 @@ module Types
   class ProjectType < BaseObject
     graphql_name 'Project'
 
-    connection_type_class Types::CountableConnectionType
-
     authorize :read_project
 
-    expose_permissions Types::PermissionTypes::Project
-
     implements Types::TodoableInterface
-
-    field :id, GraphQL::Types::ID,
-      null: false,
-      description: 'ID of the project.'
+    implements Types::Projects::ProjectInterface
 
     field :ci_config_path_or_default, GraphQL::Types::String,
       null: false,
@@ -51,10 +44,6 @@ module Types
         description: 'Ref where to create the pipeline.'
     end
 
-    field :full_path, GraphQL::Types::ID,
-      null: false,
-      description: 'Full path of the project.'
-
     field :path, GraphQL::Types::String,
       null: false,
       description: 'Path of the project.'
@@ -72,18 +61,6 @@ module Types
       null: true,
       calls_gitaly: true,
       description: 'SAST CI configuration for the project.'
-
-    field :name, GraphQL::Types::String,
-      null: false,
-      description: 'Name of the project (without namespace).'
-
-    field :name_with_namespace, GraphQL::Types::String,
-      null: false,
-      description: 'Full name of the project with its namespace.'
-
-    field :description, GraphQL::Types::String,
-      null: true,
-      description: 'Short description of the project.'
 
     field :tag_list, GraphQL::Types::String,
       null: true,
@@ -103,10 +80,6 @@ module Types
     field :ssh_url_to_repo, GraphQL::Types::String,
       null: true,
       description: 'URL to connect to the project via SSH.'
-
-    field :web_url, GraphQL::Types::String,
-      null: true,
-      description: 'Web URL of the project.'
 
     field :forks_count, GraphQL::Types::Int,
       null: false,
@@ -161,11 +134,6 @@ module Types
     field :service_desk_address, GraphQL::Types::String,
       null: true,
       description: 'E-mail address of the Service Desk.'
-
-    field :avatar_url, GraphQL::Types::String,
-      null: true,
-      calls_gitaly: true,
-      description: 'URL to avatar image file of the project.'
 
     field :jobs_enabled, GraphQL::Types::Boolean,
       null: true,

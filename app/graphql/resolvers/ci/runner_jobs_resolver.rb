@@ -18,7 +18,8 @@ module Resolvers
       alias_method :runner, :object
 
       def resolve_with_lookahead(statuses: nil)
-        context[:job_field_authorization] = :read_build # Instruct JobType to perform field-level authorization
+        # Instruct JobType to perform field-level authorization
+        context[:job_field_authorization] = :read_build unless current_user.can?(:read_admin_cicd)
 
         jobs = ::Ci::JobsFinder.new(current_user: current_user, runner: runner, params: { scope: statuses }).execute
 

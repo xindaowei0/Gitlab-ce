@@ -5,11 +5,15 @@ require 'spec_helper'
 RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projects do
   include GraphqlHelpers
 
-  specify { expect(described_class).to expose_permissions_using(Types::PermissionTypes::Group) }
-
   specify { expect(described_class.graphql_name).to eq('Group') }
 
+  specify { expect(described_class).to expose_permissions_using(Types::PermissionTypes::Group) }
+
   specify { expect(described_class).to require_graphql_authorizations(:read_group) }
+
+  it 'implements the Types::Namespaces::GroupInterface' do
+    expect(described_class.interfaces).to include(Types::Namespaces::GroupInterface)
+  end
 
   it 'has the expected fields' do
     expected_fields = %w[

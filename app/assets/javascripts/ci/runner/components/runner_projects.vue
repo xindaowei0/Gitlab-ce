@@ -126,7 +126,7 @@ export default {
         v-for="(project, i) in projects.items"
         :key="project.id"
         :class="{ 'gl-border-t-1 gl-border-t-default gl-border-t-solid': i !== 0 }"
-        :href="project.webUrl"
+        :href="project.userPermissions.readProject ? project.webUrl : undefined"
         :name="project.name"
         :full-name="project.nameWithNamespace"
         :avatar-url="project.avatarUrl"

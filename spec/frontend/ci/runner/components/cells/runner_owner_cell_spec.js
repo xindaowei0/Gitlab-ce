@@ -43,20 +43,25 @@ describe('RunnerOwnerCell', () => {
     const mockFullName = 'Group 1 / Group 2';
     const mockWebUrl = '/group-1/group-2';
 
+    const buildRunnerData = (userPermissions) => {
+      return {
+        runnerType: GROUP_TYPE,
+        groups: {
+          nodes: [
+            {
+              name: mockName,
+              fullName: mockFullName,
+              webUrl: mockWebUrl,
+              userPermissions,
+            },
+          ],
+        },
+      };
+    };
+
     beforeEach(() => {
       createComponent({
-        runner: {
-          runnerType: GROUP_TYPE,
-          groups: {
-            nodes: [
-              {
-                name: mockName,
-                fullName: mockFullName,
-                webUrl: mockWebUrl,
-              },
-            ],
-          },
-        },
+        runner: buildRunnerData({ readGroup: true }),
       });
     });
 
@@ -65,6 +70,17 @@ describe('RunnerOwnerCell', () => {
       expect(wrapper.text()).toBe(mockName);
       expect(getLinkTooltip()).toBe(mockFullName);
     });
+
+    describe('When user does not have readGroup permission', () => {
+      beforeEach(() => {
+        createComponent({ runner: buildRunnerData({ readGroup: false }) });
+      });
+
+      it('Does not display the group as a link', () => {
+        expect(findLink().exists()).toBe(false);
+        expect(wrapper.text()).toBe(mockName);
+      });
+    });
   });
 
   describe('When its a project runner', () => {
@@ -72,23 +88,37 @@ describe('RunnerOwnerCell', () => {
     const mockNameWithNamespace = 'Group 1 / Project 1';
     const mockWebUrl = '/group-1/project-1';
 
-    beforeEach(() => {
-      createComponent({
-        runner: {
-          runnerType: PROJECT_TYPE,
-          ownerProject: {
-            name: mockName,
-            nameWithNamespace: mockNameWithNamespace,
-            webUrl: mockWebUrl,
-          },
+    const buildRunnerData = (projectUserPermissions = { readProject: true }) => {
+      return {
+        runnerType: PROJECT_TYPE,
+        ownerProject: {
+          name: mockName,
+          nameWithNamespace: mockNameWithNamespace,
+          webUrl: mockWebUrl,
+          userPermissions: projectUserPermissions,
         },
-      });
+      };
+    };
+
+    beforeEach(() => {
+      createComponent({ runner: buildRunnerData() });
     });
 
     it('Displays a project link', () => {
       expect(findLink().attributes('href')).toBe(mockWebUrl);
       expect(wrapper.text()).toBe(mockName);
       expect(getLinkTooltip()).toBe(mockNameWithNamespace);
+    });
+
+    describe('When user does not have readProject permission', () => {
+      beforeEach(() => {
+        createComponent({ runner: buildRunnerData({ readProject: false }) });
+      });
+
+      it('Does not display the project as a link', () => {
+        expect(findLink().exists()).toBe(false);
+        expect(wrapper.text()).toBe(mockName);
+      });
     });
   });
 

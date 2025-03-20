@@ -1,4 +1,5 @@
 <script>
+import { get as getPropValueByPath } from 'lodash';
 import { GlTableLite } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -34,19 +35,22 @@ export default {
       return getIdFromGraphQLId(job.id);
     },
     jobPath(job) {
-      return job.detailedStatus?.detailsPath;
+      const canReadBuild = getPropValueByPath(job, 'userPermissions.readBuild', true);
+      return canReadBuild ? job.detailedStatus?.detailsPath : undefined;
     },
     projectName(job) {
       return job.project?.name;
     },
     projectWebUrl(job) {
-      return job.project?.webUrl;
+      const canReadProject = getPropValueByPath(job, 'project.userPermissions.readProject', true);
+      return canReadProject ? job.project?.webUrl : undefined;
     },
     commitShortSha(job) {
       return job.shortSha;
     },
     commitPath(job) {
-      return job.commitPath;
+      const canReadCode = getPropValueByPath(job, 'project.userPermissions.readCode', true);
+      return canReadCode ? job.commitPath : undefined;
     },
     duration(job) {
       const { duration } = job;
@@ -80,7 +84,12 @@ export default {
     fixed
   >
     <template #cell(status)="{ item = {} }">
-      <ci-icon v-if="item.detailedStatus" :status="item.detailedStatus" show-status-text />
+      <ci-icon
+        v-if="item.detailedStatus"
+        :status="item.detailedStatus"
+        show-status-text
+        :use-link="!!jobPath(item)"
+      />
     </template>
 
     <template #cell(job)="{ item = {} }">

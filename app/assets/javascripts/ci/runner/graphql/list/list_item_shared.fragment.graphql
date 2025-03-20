@@ -32,6 +32,9 @@ fragment ListItemShared on CiRunner {
       name
       fullName
       webUrl
+      userPermissions {
+        readGroup
+      }
     }
   }
   ownerProject {
@@ -39,5 +42,8 @@ fragment ListItemShared on CiRunner {
     name
     nameWithNamespace
     webUrl
+    userPermissions {
+      readProject
+    }
   }
 }

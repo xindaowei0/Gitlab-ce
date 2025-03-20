@@ -55,6 +55,7 @@ export default {
       :status="job.detailedStatus"
       show-status-text
       :aria-describedby="statusDescriptionId"
+      :use-link="job.userPermissions?.readBuild"
     />
     <div class="gl-ml-1 gl-mt-2 gl-text-sm gl-text-subtle">
       <div v-if="duration" data-testid="job-duration">

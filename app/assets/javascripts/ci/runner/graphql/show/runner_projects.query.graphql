@@ -30,6 +30,9 @@ query getRunnerProjects(
         name
         nameWithNamespace
         webUrl
+        userPermissions {
+          readProject
+        }
       }
       pageInfo {
         ...PageInfo

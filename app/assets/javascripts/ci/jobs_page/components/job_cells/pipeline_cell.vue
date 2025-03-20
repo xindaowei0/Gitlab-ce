@@ -18,21 +18,27 @@ export default {
     },
   },
   computed: {
+    pipeline() {
+      return this.job.pipeline;
+    },
     pipelineId() {
-      const id = getIdFromGraphQLId(this.job.pipeline.id);
+      const id = getIdFromGraphQLId(this.pipeline?.id);
       return `#${id}`;
     },
     pipelinePath() {
-      return this.job.pipeline?.path;
+      return this.pipeline?.path;
+    },
+    canReadPipeline() {
+      return this.pipeline?.userPermissions?.readPipeline;
     },
     pipelineUserAvatar() {
-      return this.job.pipeline?.user?.avatarUrl;
+      return this.pipeline?.user?.avatarUrl;
     },
     userPath() {
-      return this.job.pipeline?.user?.webPath;
+      return this.pipeline?.user?.webPath;
     },
     showAvatar() {
-      return this.job.pipeline?.user;
+      return this.pipeline?.user;
     },
   },
 };
@@ -41,9 +47,15 @@ export default {
 <template>
   <div>
     <div class="-gl-mx-3 -gl-mt-3 gl-p-3">
-      <gl-link class="gl-truncate" :href="pipelinePath" data-testid="pipeline-id">
+      <gl-link
+        v-if="canReadPipeline"
+        class="gl-truncate"
+        :href="pipelinePath"
+        data-testid="pipeline-id"
+      >
         {{ pipelineId }}
       </gl-link>
+      <span v-else>{{ pipelineId }}</span>
 
       <span class="gl-text-subtle">
         <span>{{ __('created by') }}</span>

@@ -12,17 +12,26 @@ export default {
     },
   },
   computed: {
+    project() {
+      return this.job.pipeline?.project;
+    },
     projectName() {
-      return this.job.pipeline?.project?.fullPath;
+      return this.project?.fullPath;
     },
     projectUrl() {
-      return this.job.pipeline?.project?.webUrl;
+      return this.project?.webUrl;
+    },
+    canReadProject() {
+      return this.project?.userPermissions?.readProject;
     },
   },
 };
 </script>
 <template>
   <div class="gl-truncate">
-    <gl-link :href="projectUrl" data-testid="job-project-link">{{ projectName }}</gl-link>
+    <gl-link v-if="canReadProject" :href="projectUrl" data-testid="job-project-link">{{
+      projectName
+    }}</gl-link>
+    <span v-else>{{ projectName }}</span>
   </div>
 </template>

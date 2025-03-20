@@ -5,15 +5,12 @@ module Types
     class PipelineType < BaseObject
       graphql_name 'Pipeline'
 
+      implements Types::Ci::PipelineInterface
+
       connection_type_class Types::CountableConnectionType
 
       authorize :read_pipeline
       present_using ::Ci::PipelinePresenter
-
-      expose_permissions Types::PermissionTypes::Ci::Pipeline
-
-      field :id, GraphQL::Types::ID, null: false,
-        description: 'ID of the pipeline.'
 
       field :iid, GraphQL::Types::String, null: false,
         description: 'Internal ID of the pipeline.'
@@ -80,11 +77,6 @@ module Types
         extras: [:lookahead],
         resolver: Resolvers::Ci::PipelineStagesResolver
 
-      field :user,
-        type: 'Types::UserType',
-        null: true,
-        description: 'Pipeline user.'
-
       field :retryable, GraphQL::Types::Boolean,
         description: 'Specifies if a pipeline\'s jobs can be retried.',
         method: :retryable?,
@@ -136,18 +128,12 @@ module Types
         description: 'Pipeline that triggered the pipeline.',
         method: :triggered_by_pipeline
 
-      field :path, GraphQL::Types::String, null: true,
-        description: "Relative path to the pipeline's page."
-
       field :commit, Types::Repositories::CommitType, null: true,
         description: "Git commit of the pipeline.",
         calls_gitaly: true
 
       field :commit_path, GraphQL::Types::String, null: true,
         description: 'Path to the commit that triggered the pipeline.'
-
-      field :project, Types::ProjectType, null: true,
-        description: 'Project the pipeline belongs to.'
 
       field :active, GraphQL::Types::Boolean, null: false, method: :active?,
         description: 'Indicates if the pipeline is active.'
@@ -237,10 +223,6 @@ module Types
 
       def commit_path
         ::Gitlab::Routing.url_helpers.project_commit_path(object.project, object.sha)
-      end
-
-      def path
-        ::Gitlab::Routing.url_helpers.project_pipeline_path(object.project, object)
       end
 
       def warning_messages

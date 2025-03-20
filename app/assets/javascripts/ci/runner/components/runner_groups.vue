@@ -26,7 +26,7 @@ export default {
       <runner-assigned-item
         v-for="group in groups"
         :key="group.id"
-        :href="group.webUrl"
+        :href="group.userPermissions.readGroup ? group.webUrl : undefined"
         :name="group.name"
         :full-name="group.fullName"
         :avatar-url="group.avatarUrl"

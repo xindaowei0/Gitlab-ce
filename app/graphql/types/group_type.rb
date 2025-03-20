@@ -4,24 +4,14 @@ module Types
   class GroupType < NamespaceType
     graphql_name 'Group'
 
+    implements Namespaces::GroupInterface
+
     authorize :read_group
-
-    expose_permissions Types::PermissionTypes::Group
-
-    field :web_url,
-      type: GraphQL::Types::String,
-      null: false,
-      description: 'Web URL of the group.'
 
     field :organization_edit_path, GraphQL::Types::String,
       null: true,
       description: 'Path for editing group at the organization level.',
       experiment: { milestone: '17.1' }
-
-    field :avatar_url,
-      type: GraphQL::Types::String,
-      null: true,
-      description: 'Avatar URL of the group.'
 
     field :created_at, Types::TimeType,
       null: true,

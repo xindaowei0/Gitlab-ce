@@ -60,12 +60,19 @@ query getAllJobs(
           id
           fullPath
           webUrl
+          userPermissions {
+            readProject
+            readCode
+          }
         }
         path
         user {
           id
           webPath
           avatarUrl
+        }
+        userPermissions {
+          readPipeline
         }
       }
       stage {

@@ -189,6 +189,32 @@ describe('RunnerProjects', () => {
     });
   });
 
+  describe('When user has no readProject ability on assigned project', () => {
+    const project = { ...mockProjects[0], userPermissions: { readProject: false } };
+
+    beforeEach(async () => {
+      const runnerProjectsResponse = runnerProjectsData;
+      runnerProjectsResponse.data.runner.projects.nodes = [project];
+
+      mockRunnerProjectsQuery.mockResolvedValueOnce(runnerProjectsResponse);
+
+      createComponent();
+      await waitForPromises();
+    });
+
+    it('renders RunnerAssignedItem with undefined href prop', () => {
+      const item = findRunnerAssignedItems().at(0);
+      const { name, nameWithNamespace, avatarUrl } = project;
+
+      expect(item.props()).toMatchObject({
+        href: undefined,
+        name,
+        fullName: nameWithNamespace,
+        avatarUrl,
+      });
+    });
+  });
+
   describe('When loading', () => {
     it('shows loading indicator and no other content', () => {
       createComponent();

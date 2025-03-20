@@ -15,6 +15,10 @@ query getRunnerJobs($id: CiRunnerID!, $first: Int, $last: Int, $before: String, 
           id
           name
           webUrl
+          userPermissions {
+            readProject
+            readCode
+          }
         }
         shortSha
         commitPath
@@ -22,6 +26,9 @@ query getRunnerJobs($id: CiRunnerID!, $first: Int, $last: Int, $before: String, 
         duration
         queuedDuration
         tags
+        userPermissions {
+          readBuild
+        }
       }
       pageInfo {
         ...PageInfo
