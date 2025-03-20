@@ -40,13 +40,13 @@ module WorkItems
         end
 
         def handle_children
+          # We only support moving child items for the issue work item type for now
+          return move_children if work_item.work_item_type.issue?
+
           # Relink child items to the new work item first. This will be used for any work item type other than issue.
-          # For issue work item type we will relink child items, but then also actually move the child items(tasks) to
+          # For issue work item type we actually move the child items(tasks) to
           # the destination namespace. This is to keep feature parity with existing move functionality on issue.
           relink_children_to_target_work_item
-
-          # We only support moving child items for the issue work item type for now
-          move_children if work_item.work_item_type.issue?
         end
 
         def relink_children_to_target_work_item

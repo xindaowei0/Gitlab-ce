@@ -10,19 +10,22 @@ module WorkItems
 
         private
 
-        def clone_system_notes(current_user, new_work_item, work_item)
+        def clone_system_notes(current_user, new_work_item, original_work_item)
+          new_work_item.system_note_timestamp = Time.current
+          original_work_item.system_note_timestamp = Time.current
+
           SystemNoteService.noteable_cloned(
             new_work_item,
-            new_work_item.project,
-            work_item,
+            new_work_item.resource_parent,
+            original_work_item,
             current_user,
             direction: :from,
             created_at: new_work_item.created_at
           )
 
           SystemNoteService.noteable_cloned(
-            work_item,
-            work_item.project,
+            original_work_item,
+            original_work_item.resource_parent,
             new_work_item,
             current_user,
             direction: :to

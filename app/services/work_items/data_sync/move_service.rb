@@ -14,6 +14,9 @@ module WorkItems
         private
 
         def move_system_notes(current_user, new_work_item, original_work_item)
+          new_work_item.system_note_timestamp = Time.current
+          original_work_item.system_note_timestamp = Time.current
+
           SystemNoteService.noteable_moved(
             new_work_item,
             new_work_item.project,
