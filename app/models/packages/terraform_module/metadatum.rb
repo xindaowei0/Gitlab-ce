@@ -15,6 +15,9 @@ module Packages
 
       attribute :fields, default: -> { {} }
 
+      ignore_columns %i[semver_major_convert_to_bigint semver_minor_convert_to_bigint semver_patch_convert_to_bigint],
+        remove_with: '18.1', remove_after: '2025-05-20'
+
       validates :package, :project, presence: true
       validates :fields, json_schema: { filename: 'terraform_module_metadata', detail_errors: true },
         if: -> { fields.present? }
