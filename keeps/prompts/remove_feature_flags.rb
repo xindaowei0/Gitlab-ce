@@ -16,6 +16,12 @@ module Keeps
           prompt_ruby(feature_flag, file, flag_enabled)
         elsif file.end_with?('.md')
           prompt_markdown(feature_flag, file)
+        elsif file.end_with?('_spec.js')
+          prompt_js_spec(feature_flag, file)
+        elsif file.end_with?('.js')
+          prompt_js(feature_flag, file)
+        elsif file.end_with?('.vue')
+          prompt_vue(feature_flag, file)
         else
           logger.puts("Unexpected file extension in #{file} referencing feature flag #{feature_flag.name}. Skipping.")
         end
@@ -27,20 +33,26 @@ module Keeps
         @milestones_helper ||= ::Keeps::Helpers::Milestones.new
       end
 
-      def prompt_shared(feature_flag, file, flag_enabled)
+      def prompt_shared_backend
+        <<~MARKDOWN
+          Once you are done with the changes make sure to run rubocop as well and reformat the code also remove any dead code and unreachable code that you see after the refactoring.
+        MARKDOWN
+      end
+
+      def prompt_shared(feature_flag, file, flag_enabled, backend = true)
         if flag_enabled
           <<~MARKDOWN
           Your job is to remove old feature flags from code. The feature flag has already been enabled and any references to it should be removed and any dead code paths that are only used when the feature flag is disabled should also be removed.
           The feature flag is called `#{feature_flag.name}`.
           The code below is in a file named `#{file}` and the code may contain references to the feature flag. It's possible this code does not contain explicit reference the feature flag. In that case make no changes.
-          Once you are done with the changes make sure to run rubocop as well and reformat the code also remove any dead code and unreachable code that you see after the refactoring.
+          #{prompt_shared_backend if backend}
           MARKDOWN
         else
           <<~MARKDOWN
           Your job is to remove old feature flags from code. The feature flag has been disabled and any references to it should be removed and any dead code paths that are only used when the feature flag is enabled should also be removed.
           The feature flag is called `#{feature_flag.name}`.
           The code below is in a file named `#{file}` and the code may contain references to the feature flag. It's possible this code does not contain explicit reference the feature flag. In that case make no changes.
-          Once you are done with the changes make sure to run rubocop as well and reformat the code also remove any dead code and unreachable code that you see after the refactoring.
+          #{prompt_shared_backend if backend}
           MARKDOWN
         end
       end
@@ -52,6 +64,40 @@ module Keeps
         Feature flags are checked using `Feature.enabled?(:#{feature_flag.name})` and stubbed in tests using `stub_feature_flag(#{feature_flag.name}: false)`. If you see code that does not use the feature flag you should return the code unchanged exactly as it was.
 
         #{ruby_feature_flag_instructions(feature_flag, flag_enabled)}
+        MARKDOWN
+      end
+
+      def prompt_vue(feature_flag, file, flag_enabled)
+        camel_case_flag = feature_flag.name.split('_').map(&:capitalize).join.to_s
+
+        <<~MARKDOWN
+        #{prompt_shared(feature_flag, file, flag_enabled)}
+
+        Vue feature flags are using vue mixin `glFeatureFlagMixin()` and the method `this.glFeatures.#{camel_case_flag}`. If you see code that does not use the feature flag you should return the code unchanged exactly as it was.
+        If you find `this.glFeatures.#{camel_case_flag}` feature flag remove it. Code that is being gated by this flag, tread the code inside as if the flag is always enabled. If there is no any other flag in the file also remove the mixin. The import of the mixin as well as the mixin instantiation `mixins: [glFeatureFlagMixin()]`.
+        MARKDOWN
+      end
+
+      def prompt_js(feature_flag, file, flag_enabled)
+        camel_case_flag = feature_flag.name.split('_').map(&:capitalize).join.to_s
+
+        <<~MARKDOWN
+        #{prompt_shared(feature_flag, file, flag_enabled)}
+
+        JS feature flags are pulled inside global object `window.gon.#{camel_case_flag}` or sometimes express just like `gon.#{camel_case_flag}`. If you see code that does not use the feature flag you should return the code unchanged exactly as it was.
+        If there is no any other flag in the file also remove the mixin. The import of the mixin as well as the mixin instantiation `mixins: [glFeatureFlagMixin()]`.
+        If you find `document.gon.#{camel_case_flag}` feature flag remove it. Code that is being gated by this flag, tread the code inside as if the flag is always enabled.
+        MARKDOWN
+      end
+
+      def prompt_js_spec(feature_flag, file, flag_enabled)
+        camel_case_flag = feature_flag.name.split('_').map(&:capitalize).join.to_s
+
+        <<~MARKDOWN
+        #{prompt_shared(feature_flag, file, flag_enabled)}
+
+        In our jest tests the feature flags are mocked using this `gon.features = { #{camel_case_flag}: ` or `provide: { glFeatures: {  #{camel_case_flag}:`.
+        If you find any of these flags please modify or remove all tests that are testing the components as if the flag is disabled. All tests are by default running with the flag enabled.
         MARKDOWN
       end
 

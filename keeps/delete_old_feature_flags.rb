@@ -332,12 +332,23 @@ module Keeps
     end
 
     def files_mentioning_feature_flag(feature_flag_name)
-      files = Gitlab::Housekeeper::Shell.execute(
+      files = []
+      files += Gitlab::Housekeeper::Shell.execute(
         'git',
         'grep',
         '--name-only',
         '-i',
         "feature.*#{feature_flag_name}",
+        '--',
+        *(GREP_IGNORE.map { |path| ":^#{path}" })
+      )
+
+      files += Gitlab::Housekeeper::Shell.execute(
+        'git',
+        'grep',
+        '--name-only',
+        '-i',
+        "push_frontend_feature_flag.*#{feature_flag_name}",
         '--',
         *(GREP_IGNORE.map { |path| ":^#{path}" })
       )
