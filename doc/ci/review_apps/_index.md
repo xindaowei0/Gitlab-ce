@@ -12,92 +12,261 @@ title: Review apps
 
 {{< /details >}}
 
-Review apps are a collaboration tool that provide an environment to showcase product changes.
+Review apps are temporary testing environments that are created automatically for each branch or merge request.
+They allow you to preview and validate changes without having to set up a local development environment.
 
-{{< alert type="note" >}}
-
-If you have a Kubernetes cluster, you can automate this feature in your applications
-by using [Auto DevOps](../../topics/autodevops/_index.md).
-
-{{< /alert >}}
-
-Review apps:
-
-- Provide an automatic live preview of changes made in a feature branch by spinning up a dynamic environment for your merge requests.
-- Allow designers and product managers to see your changes without needing to check out your branch and run your changes in a sandbox environment.
-- Are fully integrated with the [GitLab DevOps LifeCycle](https://about.gitlab.com/stages-devops-lifecycle/).
-- Allow you to deploy your changes wherever you want.
-
-![Master and topic branches leading from review apps to production](img/continuous-delivery-review-apps_v11_4.svg)
-
-In the previous example:
-
-- A review app is built every time a commit is pushed to `topic branch`.
-- The reviewer fails two reviews before passing the third review.
-- After the review passes, `topic branch` is merged into the default branch, where it's deployed to staging.
-- After its approval in staging, the changes that were merged into the default branch are deployed to production.
-
-## How review apps work
-
-A review app is a mapping of a branch with an [environment](../environments/_index.md).
-Access to the review app is made available as a link on the [merge request](../../user/project/merge_requests/_index.md) relevant to the branch.
-
-The following is an example of a merge request with an environment set dynamically.
+Review apps are built on [dynamic environments](../environments/_index.md#create-a-dynamic-environment),
+which let you create a unique environment for each branch or merge request.
 
 ![Merged result pipeline status with link to review app](img/review_apps_preview_in_mr_v16_0.png)
 
-In this example, a branch was:
+With review apps, you can:
 
-- Successfully built.
-- Deployed under a dynamic environment that can be reached by selecting **View app**.
+- Preview changes in a real environment without setting up locally.
+- Share working versions of features through a URL.
+- Test changes in an environment similar to production.
+- Get feedback early in the development cycle.
 
-After adding review apps to your workflow, you follow the branched Git flow. That is:
+{{< alert type="note" >}}
 
-1. Push a branch and let the runner deploy the review app based on the `script` definition of the dynamic environment job.
-1. Wait for the runner to build and deploy your web application.
-1. To view the changes live, select the link in the merge request related to the branch.
+If you have a Kubernetes cluster, you can set up review apps automatically using [Auto DevOps](../../topics/autodevops/_index.md).
 
-## Configuring review apps
+{{< /alert >}}
 
-Review apps are built on [dynamic environments](../environments/_index.md#create-a-dynamic-environment), which allow you to dynamically create a new environment for each branch.
+## Review app workflow
 
-The process of configuring review apps is as follows:
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+flowchart TD
+    accTitle: Continuous delivery workflow with review apps
+    accDescr: Diagram showing the continuous delivery pipeline with review apps, from topic branch through review, merge, staging, to production.
 
-1. Set up the infrastructure to host and deploy the review apps (check the [examples](#review-apps-examples) below).
-1. [Install](https://docs.gitlab.com/runner/install/) and [configure](https://docs.gitlab.com/runner/commands/) a runner to do deployment.
-1. Set up a job in `.gitlab-ci.yml` that uses the [predefined CI/CD variable](../variables/_index.md) `${CI_COMMIT_REF_SLUG}`
-   to create dynamic environments and restrict it to run only on branches.
-   Alternatively, you can get a YAML template for this job by [enabling review apps](#enable-review-apps-button) for your project.
-1. Optionally, set a job that [manually stops](../environments/_index.md#stopping-an-environment) the review apps.
+    subgraph Branches
+        TopicBranch[Topic branch]
+        DefaultBranch[Default branch]
+    end
 
-### Enable review apps button
+    subgraph ReviewProcess
+        Commit[Commit to topic branch]
+        ReviewApp[Review app]
+        Review[Code review]
+        Feedback[Review feedback]
+        Approval[MR approved]
+    end
 
-When configuring review apps for a project, you add a new job to the `.gitlab-ci.yml` file,
-as mentioned above. To facilitate this, and if you are using Kubernetes, you can select
-**Enable review apps** and GitLab prompts you with a template code block that
-you can copy and paste into `.gitlab-ci.yml` as a starting point.
+    subgraph Deployment
+        Merge[Merge to default branch]
+        Staging[Staging]
+        StagingApproval[Staging approval]
+        Production[Production]
+    end
+
+    TopicBranch -->|Push commit| Commit
+    Commit -->|Builds| ReviewApp
+    ReviewApp --> Review
+    Review -->|Requested changes| Feedback
+    Feedback -->|Fixes & new commit| ReviewApp
+    Review -->|Approved| Approval
+    Approval --> Merge
+    DefaultBranch -->|Receives| Merge
+    Merge -->|Auto-deploy| Staging
+    Staging --> StagingApproval
+    StagingApproval -->|Approved| Production
+
+    classDef branchNode fill:#e1e1e1,stroke:#666,stroke-width:1px
+    classDef processNode fill:#f9f9f9,stroke:#666,stroke-width:1px
+    classDef deployNode fill:#f5f5f5,stroke:#666,stroke-width:1px
+    classDef feedbackNode fill:#fff0dd,stroke:#f90,stroke-width:1px
+    classDef approvalNode fill:#dfd,stroke:#6a6,stroke-width:1px
+    classDef prodNode fill:#d5f5ff,stroke:#0095cd,stroke-width:1px
+
+    class TopicBranch,DefaultBranch branchNode
+    class Commit,ReviewApp,Review processNode
+    class Merge,Staging,StagingApproval deployNode
+    class Feedback feedbackNode
+    class Approval approvalNode
+    class Production prodNode
+```
+
+## Configure review apps
+
+Configure review apps when you want to provide a preview environment of your application for each branch or merge request.
 
 Prerequisites:
 
-- You need at least the Developer role for the project.
+- You must have at least the Developer role for the project.
+- You must have a GitLab Runner [installed](https://docs.gitlab.com/runner/install/) and [configured for deployment](https://docs.gitlab.com/runner/configuration/advanced-configuration/#the-runners-section).
+- You must set up the infrastructure to host and deploy the review apps.
 
-To use the review apps template:
+To configure review apps in your project:
 
-1. On the left sidebar, select **Search or go to** and
-   find the project you want to create a review app job for.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Build > Pipeline editor**.
+1. In your `.gitlab-ci.yml` file, add a job that creates a [dynamic environment](../environments/_index.md#create-a-dynamic-environment) using the [`${CI_COMMIT_REF_SLUG}`](../variables/predefined_variables.md#predefined-variables) predefined variable:
+
+   ```yaml
+   review_app:
+     stage: deploy
+     script:
+       - echo "Deploy to review app environment"
+       # Add your deployment commands here
+     environment:
+       name: review/${CI_COMMIT_REF_SLUG}
+       url: https://${CI_COMMIT_REF_SLUG}.example.com
+       on_stop: stop_review_app
+     rules:
+       - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+   ```
+
+1. Optional. Add a job to [manually stop](#manual-stop) the review app when it's no longer needed.
+1. Enter a commit message and select **Commit changes**.
+
+### Use the review apps template
+
+GitLab provides a built-in template that's configured for merge request pipelines by default.
+
+To use and customize this template:
+
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Operate > Environments**.
 1. Select **Enable review apps**.
-1. Follow the instructions in the dialog.
-   You can edit the provided `.gitlab-ci.yml` template as needed.
+1. From the **Enable Review Apps** dialog that appears, copy the YAML template:
 
-## Review apps auto-stop
+     ```yaml
+     deploy_review:
+       stage: deploy
+       script:
+         - echo "Add script here that deploys the code to your infrastructure"
+       environment:
+         name: review/${CI_COMMIT_REF_NAME}
+         url: https://${CI_ENVIRONMENT_SLUG}.example.com
+       rules:
+         - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+     ```
 
-See how to [configure review apps environments to expire and auto-stop](../environments/_index.md#stop-an-environment-after-a-certain-time-period)
-after a given period of time.
+1. Select **Build > Pipeline editor**.
+1. Paste the template into your `.gitlab-ci.yml` file.
+1. Customize the template based on your deployment needs:
 
-## Review apps examples
+   - Modify the deployment script and environment URL to work with your infrastructure.
+   - Adjust the rules section if you want to trigger review apps for branches even without merge requests.
 
-The following are example projects that demonstrate review app configuration:
+   For example, to deploy a Node.js application to Heroku:
+
+   ```yaml
+   deploy_review:
+     stage: deploy
+     image: ruby:latest
+     script:
+       - apt-get update -qy
+       - apt-get install -y ruby-dev
+       - gem install dpl
+       - dpl --provider=heroku --app=$HEROKU_APP_NAME --api-key=$HEROKU_API_KEY
+     environment:
+       name: review/${CI_COMMIT_REF_NAME}
+       url: https://$HEROKU_APP_NAME.herokuapp.com
+       on_stop: stop_review_app
+     rules:
+       - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+   ```
+
+1. Enter a commit message and select **Commit changes**.
+
+### Configure stopping review apps
+
+You can configure your review apps to be stopped either manually or automatically to conserve resources.
+
+#### Manual stop
+
+To configure manual stopping for review apps:
+
+1. In your deployment job, add the `on_stop` parameter that references a stop job:
+
+   ```yaml
+   deploy_review:
+     stage: deploy
+     script:
+       - echo "Deploy to review app environment"
+     environment:
+       name: review/${CI_COMMIT_REF_NAME}
+       url: https://${CI_ENVIRONMENT_SLUG}.example.com
+       on_stop: stop_review_app   # References the job name defined below
+     resource_group: review-apps
+     rules:
+       - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+   ```
+
+1. Define a stop job in your `.gitlab-ci.yml` file that contains your cleanup commands:
+
+   ```yaml
+   stop_review_app:
+     stage: deploy
+     script:
+       - echo "Stop review app"
+       # Add your cleanup commands here
+     environment:
+       name: review/${CI_COMMIT_REF_NAME}
+       action: stop
+     resource_group: review-apps
+     rules:
+       - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+         when: manual
+   ```
+
+With this configuration, you can:
+
+- Run the stop job from the pipeline view.
+- Stop the environment from the **Environments** page.
+
+For more information, see [Stop an environment by using the UI](../environments/_index.md#stop-an-environment-by-using-the-ui).
+
+#### Automatic stop
+
+To configure automatic stopping after a certain period:
+
+1. Configure the [deployment job and stop job](#manual-stop) as shown in the manual stopping section.
+1. Add the `auto_stop_in` parameter to the deployment job's environment configuration:
+
+   ```yaml
+   review_app:
+     script: deploy-review-app
+     environment:
+       name: review/$CI_COMMIT_REF_SLUG
+       on_stop: stop_review_app
+       auto_stop_in: 1 week  # Automatically stops after one week
+     resource_group: review-apps
+     rules:
+       - if: $CI_MERGE_REQUEST_ID
+
+   stop_review_app:
+     script: stop-review-app
+     environment:
+       name: review/$CI_COMMIT_REF_SLUG
+       action: stop
+     resource_group: review-apps
+     rules:
+       - if: $CI_MERGE_REQUEST_ID
+         when: manual
+   ```
+
+With this configuration:
+
+- Each commit on a merge request triggers the `review_app` job that deploys the latest change and resets the expiry period.
+- If the environment is inactive for more than a week, GitLab automatically triggers the `stop_review_app` job to stop the environment.
+
+For more information, see [Stop an environment after a certain time period](../environments/_index.md#stop-an-environment-after-a-certain-time-period).
+
+### Access a review app
+
+To deploy and access a review app:
+
+1. Go to your merge request.
+1. Optional. If the review app job is manual, select **Run** ({{< icon name="play" >}}) to trigger the deployment.
+1. When the pipeline finishes, select **View app** to open the review app in your browser.
+
+## Example implementations
+
+These projects demonstrate different review app implementations:
 
 | Project                                                                                 | Configuration file |
 | --------------------------------------------------------------------------------------- | ------------------ |
@@ -110,34 +279,55 @@ The following are example projects that demonstrate review app configuration:
 
 Other examples of review apps:
 
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+- <i class="fa-youtube-play" aria-hidden="true"></i>
   [Cloud Native Development with GitLab](https://www.youtube.com/watch?v=jfIyQEwrocw).
 - [Review apps for Android](https://about.gitlab.com/blog/2020/05/06/how-to-create-review-apps-for-android-with-gitlab-fastlane-and-appetize-dot-io/).
 
-## Route Maps
+## Route maps
 
-Route Maps allows you to go directly from source files
-to public pages on the [environment](../environments/_index.md) defined for
-review apps.
+Route maps let you navigate directly from source files to their corresponding public pages on the [review app environment](../environments/_index.md).
+This feature makes it easier to preview specific changes in your merge requests.
 
-Once set up, the review app link in the merge request
-widget can take you directly to the pages changed, making it easier
-and faster to preview proposed modifications.
+When configured, route maps enhance the review app experience by adding:
 
-Configuring Route Maps involves telling GitLab how the paths of files
-in your repository map to paths of pages on your website using a Route Map.
-When you configure Route Maps, **View on** buttons are displayed.
-Select these buttons to go to the pages changed directly from merge requests.
+- Direct links to changed pages from the merge request widget.
+- **View** buttons in file diffs and the file browser.
 
-To set up a route map, add a file inside the repository at `.gitlab/route-map.yml`,
-which contains a YAML array that maps `source` paths (in the repository) to `public`
-paths (on the website).
+### Configure route maps
 
-### Route Maps example
+To set up route maps:
 
-The following is an example of a route map for [Middleman](https://middlemanapp.com),
-a static site generator (SSG) used to build the [GitLab website](https://about.gitlab.com),
-deployed from its [project on GitLab.com](https://gitlab.com/gitlab-com/www-gitlab-com):
+1. Create a file in your repository at `.gitlab/route-map.yml`.
+1. Define mappings between source paths (in your repository) and public paths (on your website).
+
+The route map is a YAML array where each entry maps a `source` path to a `public` path.
+
+#### Route map syntax
+
+Each mapping in the route map follows this format:
+
+```yaml
+- source: 'path/to/source/file'  # Source file in repository
+  public: 'path/to/public/page'  # Public page on the website
+```
+
+You can use two types of mapping:
+
+- **Exact match**: Uses string literals enclosed in single quotes
+- **Pattern match**: Uses regular expressions enclosed in forward slashes
+
+For pattern matching with regular expressions:
+
+- The regex must match the entire source path (`^` and `$` anchors are implied).
+- You can use capture groups `()` that can be referenced in the `public` path.
+- Reference capture groups using `\N` expressions in order of occurrence (`\1`, `\2`, etc.).
+- Escape slashes (`/`) as `\/` and periods (`.`) as `\.`.
+
+GitLab evaluates mappings in order of definition. The first `source` expression that matches determines the `public` path.
+
+### Example route map
+
+The following example shows a route map for [Middleman](https://middlemanapp.com), a static site generator used for the [GitLab website](https://about.gitlab.com):
 
 ```yaml
 # Team data
@@ -157,38 +347,24 @@ deployed from its [project on GitLab.com](https://gitlab.com/gitlab-com/www-gitl
   public: '\1'  # images/blogimages/around-the-world-in-6-releases-cover.png
 ```
 
-Mappings are defined as entries in the root YAML array, and are identified by a `-` prefix. Within an entry, there is a hash map with two keys:
+In this example:
 
-- `source`
-  - A string, starting and ending with `'`, for an exact match.
-  - A regular expression, starting and ending with `/`, for a pattern match:
-    - The regular expression needs to match the entire source path - `^` and `$` anchors are implied.
-    - Can include capture groups denoted by `()` that can be referred to in the `public` path.
-    - Slashes (`/`) can, but don't have to, be escaped as `\/`.
-    - Literal periods (`.`) should be escaped as `\.`.
-- `public`, a string starting and ending with `'`.
-  - Can include `\N` expressions to refer to capture groups in the `source` regular expression in order of their occurrence, starting with `\1`.
+- The mappings are evaluated in order.
+- The third mapping ensures that `source/index.html.haml` matches `/source\/(.+?\.html).*/` instead of the catch-all `/source\/(.*)/`.
+- This produces a public path of `index.html` instead of `index.html.haml`.
 
-The public path for a source path is determined by finding the first
-`source` expression that matches it, and returning the corresponding
-`public` path, replacing the `\N` expressions with the values of the
-`()` capture groups if appropriate.
+### View mapped pages
 
-In the example above, the fact that mappings are evaluated in order
-of their definition is used to ensure that `source/index.html.haml`
-matches `/source\/(.+?\.html).*/` instead of `/source\/(.*)/`,
-and results in a public path of `index.html`, instead of
-`index.html.haml`.
+After you configure route maps, you can access the mapped pages.
 
-After you have the route mapping set up, it takes effect in the following locations:
+To view the mapped pages:
 
 - In the merge request widget:
-  - The **View app** button takes you to the environment URL set in the `.gitlab-ci.yml` file.
-  - The list shows the first 5 matched items from the route map, but you can filter them if more
-    than 5 are available.
 
-    ![Merge request widget with matched items and filter bar](img/view_on_mr_widget_v11_5.png)
+  - Select **View app** to go to the environment URL set in the `.gitlab-ci.yml` file.
+    The list shows up to 5 matched items from the route map (with filtering if more are available).
 
-- In the diff for a comparison or commit, by selecting **View** ({{< icon name="external-link" >}}) next to the file.
+  ![Merge request widget with route maps showing matched items and filter bar](img/mr_widget_route_maps_v17_11.png)
 
-- In the blob file view, by selecting **View** ({{< icon name="external-link" >}}) next to the file.
+- In file diffs, select **View** ({{< icon name="external-link" >}}) next to the file.
+- In the file browser, select **View** ({{< icon name="external-link" >}}) next to the file.
