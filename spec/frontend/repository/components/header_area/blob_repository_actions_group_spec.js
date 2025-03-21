@@ -1,11 +1,14 @@
 import { nextTick } from 'vue';
 import { GlDisclosureDropdownGroup } from '@gitlab/ui';
-import PermalinkDropdownItem from '~/repository/components/header_area/permalink_dropdown_item.vue';
+import BlobRepositoryActionsGroup from '~/repository/components/header_area/blob_repository_actions_group.vue';
+import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
+import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { Mousetrap } from '~/lib/mousetrap';
 import { lineState } from '~/blob/state';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { blobControlsDataMock } from 'ee_else_ce_jest/repository/mock_data';
 
 jest.mock('~/behaviors/shortcuts/shortcuts_toggle');
 jest.mock('~/blob/state');
@@ -13,18 +16,21 @@ jest.mock('~/blob/state');
 const relativePermalinkPath =
   'flightjs/Flight/-/blob/46ca9ebd5a43ec240ee8d64e2bb829169dff744e/bower.json';
 
-describe('PermalinkDropdownItem', () => {
+describe('BlobRepositoryActionsGroup', () => {
   let wrapper;
 
   const $toast = {
     show: jest.fn(),
   };
 
-  const createComponent = (props = {}) => {
-    wrapper = shallowMountExtended(PermalinkDropdownItem, {
+  const createComponent = (provided = {}) => {
+    wrapper = shallowMountExtended(BlobRepositoryActionsGroup, {
       propsData: {
         permalinkPath: relativePermalinkPath,
-        ...props,
+      },
+      provide: {
+        blobInfo: blobControlsDataMock.repository.blobs.nodes[0],
+        ...provided,
       },
       stubs: {
         GlDisclosureDropdownGroup,
@@ -34,8 +40,10 @@ describe('PermalinkDropdownItem', () => {
   };
 
   const findDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
-
+  const findFindFileDropdownItem = () => wrapper.findByTestId('find');
+  const findBlameDropdownItem = () => wrapper.findByTestId('blame-dropdown-item');
   const findPermalinkLinkDropdown = () => wrapper.findByTestId('permalink');
+  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   beforeEach(() => {
     lineState.currentLineNumber = null;
@@ -44,7 +52,49 @@ describe('PermalinkDropdownItem', () => {
 
   it('renders correctly', () => {
     expect(findDropdownGroup().exists()).toBe(true);
+    expect(findFindFileDropdownItem().exists()).toBe(true);
+    expect(findBlameDropdownItem().exists()).toBe(true);
     expect(findPermalinkLinkDropdown().exists()).toBe(true);
+  });
+
+  describe('Find file dropdown item', () => {
+    it('renders only on mobile layout', () => {
+      expect(findFindFileDropdownItem().classes()).toContain('sm:gl-hidden');
+    });
+
+    it('triggers a `focusSearchFile` shortcut when the findFile button is clicked', () => {
+      jest.spyOn(Shortcuts, 'focusSearchFile').mockResolvedValue();
+      findFindFileDropdownItem().vm.$emit('action');
+
+      expect(Shortcuts.focusSearchFile).toHaveBeenCalled();
+    });
+
+    it('emits a tracking event when the Find file button is clicked', () => {
+      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+      jest.spyOn(Shortcuts, 'focusSearchFile').mockResolvedValue();
+
+      findFindFileDropdownItem().vm.$emit('action');
+
+      expect(trackEventSpy).toHaveBeenCalledWith('click_find_file_button_on_repository_pages');
+    });
+  });
+
+  describe('Blame dropdown item', () => {
+    it('renders only on mobile layout', () => {
+      expect(findBlameDropdownItem().classes()).toContain('sm:gl-hidden');
+    });
+
+    it('does not render for lfs files', () => {
+      createComponent({
+        blobInfo: {
+          ...blobControlsDataMock.repository.blobs.nodes[0],
+          storedExternally: true,
+          externalStorage: 'lfs',
+        },
+      });
+
+      expect(findBlameDropdownItem().exists()).toBe(false);
+    });
   });
 
   describe('updatedPermalinkPath', () => {
@@ -100,13 +150,15 @@ describe('PermalinkDropdownItem', () => {
   it('displays the shortcut key when shortcuts are not disabled', () => {
     shouldDisableShortcuts.mockReturnValue(false);
     createComponent();
-    expect(wrapper.find('kbd').exists()).toBe(true);
-    expect(wrapper.find('kbd').text()).toBe(keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0]);
+    expect(findPermalinkLinkDropdown().find('kbd').exists()).toBe(true);
+    expect(findPermalinkLinkDropdown().find('kbd').text()).toBe(
+      keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0],
+    );
   });
 
   it('does not display the shortcut key when shortcuts are disabled', () => {
     shouldDisableShortcuts.mockReturnValue(true);
     createComponent();
-    expect(wrapper.find('kbd').exists()).toBe(false);
+    expect(findPermalinkLinkDropdown().find('kbd').exists()).toBe(false);
   });
 });
