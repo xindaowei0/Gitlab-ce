@@ -1,0 +1,105 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Updates the component mapping file for GitLab frontend Vue components.
+#
+# Usage:
+#   tooling/bin/update_component_mapping
+#
+require 'pathname'
+require 'fileutils'
+
+module Tooling
+  class UpdateComponentMapping
+    PROJECT_ROOT = File.expand_path('../../', __dir__)
+    COMPONENT_MAPPING_PATH = File.expand_path(
+      '../../app/assets/javascripts/pages/development/frontend_components/mapping/component_mapping.js', __dir__)
+
+    def self.run
+      new.run
+    end
+
+    def run
+      puts "Scanning for Vue components..."
+      component_mapping = {}
+
+      find_vue_components.each do |file_path|
+        component_name = get_component_name(file_path)
+        relative_path = get_relative_path(file_path)
+
+        component_mapping[component_name] = "() => import('#{relative_path}')"
+      end
+
+      write_mapping_file(component_mapping)
+      puts "Updated component_mapping.js with #{component_mapping.size} components."
+    end
+
+    private
+
+    def find_vue_components
+      app_vue_files = Dir.glob(File.join(PROJECT_ROOT, 'app', '**', '*.vue'), File::FNM_DOTMATCH)
+      ee_vue_files = Dir.glob(File.join(PROJECT_ROOT, 'ee', '**', '*.vue'), File::FNM_DOTMATCH)
+
+      (app_vue_files + ee_vue_files).reject { |path| path.include?('node_modules') }
+    end
+
+    def get_component_name(file_path)
+      Pathname.new(file_path)
+        .relative_path_from(Pathname.new(PROJECT_ROOT))
+        .to_s
+        .sub(/\.vue$/, '')
+        .gsub('/', '__')
+    end
+
+    def get_relative_path(file_path)
+      target_dir = File.dirname(COMPONENT_MAPPING_PATH)
+
+      begin
+        relative = Pathname.new(file_path).relative_path_from(Pathname.new(target_dir)).to_s
+        relative.start_with?('.') ? relative : "./#{relative}"
+      rescue ArgumentError
+        abs_path = File.expand_path(file_path)
+        rel_path = abs_path.sub(%r{^#{Regexp.escape(PROJECT_ROOT)}/}o, '')
+        "./#{rel_path}"
+      end
+    end
+
+    def write_mapping_file(component_mapping)
+      mapping_content = "export default {\n"
+
+      if component_mapping.any?
+        mapping_content += component_mapping
+          .sort_by { |key, _| key }
+          .map { |key, value| "  #{key}: #{value}" }
+          .join(",\n")
+      end
+
+      mapping_content += "\n};\n"
+
+      FileUtils.mkdir_p(File.dirname(COMPONENT_MAPPING_PATH))
+      File.write(COMPONENT_MAPPING_PATH, mapping_content)
+
+      run_prettier_on_file(COMPONENT_MAPPING_PATH)
+    end
+
+    def run_prettier_on_file(file_path)
+      puts "Running Prettier on component mapping file..."
+      prettier_cmd = "yarn prettier --write #{file_path}"
+
+      system(prettier_cmd)
+
+      if $?.success?
+        puts "Prettier formatting complete"
+      else
+        puts "Warning: Prettier formatting failed with exit code #{$?.exitstatus}"
+      end
+    end
+  end
+end
+
+begin
+  Tooling::UpdateComponentMapping.run
+rescue StandardError => e
+  puts "Error: #{e.message}"
+  exit 1
+end
