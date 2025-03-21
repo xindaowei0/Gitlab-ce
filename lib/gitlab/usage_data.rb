@@ -34,6 +34,16 @@ module Gitlab
     ].freeze
 
     MIGRATED_INTEGRATIONS = %w[
+      confluence
+      custom_issue_tracker
+      datadog
+      diffblue_cover
+      discord
+      drone_ci
+      emails_on_push
+      ewm
+      external_wiki
+      git_guardian
       pivotaltracker
     ].freeze
 
