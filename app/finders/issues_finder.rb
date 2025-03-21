@@ -47,6 +47,17 @@ class IssuesFinder < IssuableFinder
 
   private
 
+  # rubocop: disable CodeReuse/ActiveRecord -- CTE usage
+  def init_collection
+    return super unless Feature.enabled?(:banned_users_cte, current_user)
+
+    return klass.all if params.user_can_see_all_issuables?
+
+    cte = Gitlab::SQL::CTE.new(klass.table_name, klass.without_hidden)
+    klass.with(cte.to_arel).from(klass.table_name)
+  end
+  # rubocop: enable CodeReuse/ActiveRecord
+
   def filter_items(items)
     issues = by_service_desk(items) # Call before super because we remove params
     issues = super(issues)
