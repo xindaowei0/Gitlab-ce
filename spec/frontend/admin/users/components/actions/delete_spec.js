@@ -1,4 +1,4 @@
-import { GlLoadingIcon, GlDisclosureDropdownItem } from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { mount } from '@vue/test-utils';
@@ -39,13 +39,6 @@ describe('Delete', () => {
     wrapper = mount(Delete, { propsData: defaultPropsData, apolloProvider: createMockApollo([]) });
   };
 
-  describe('rendering', () => {
-    it('renders a danger variant dropdown item', () => {
-      createComponent();
-      expect(wrapper.findComponent(GlDisclosureDropdownItem).props('variant')).toBe('danger');
-    });
-  });
-
   describe('when action is clicked', () => {
     describe('when API request is loading', () => {
       beforeEach(() => {
@@ -54,7 +47,7 @@ describe('Delete', () => {
         createComponent();
       });
 
-      it('displays loading icon, disables button, and removes danger variant', async () => {
+      it('displays loading icon and disables button', async () => {
         await wrapper.find('button').trigger('click');
 
         expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
@@ -62,7 +55,6 @@ describe('Delete', () => {
         // eslint-disable-next-line jest/no-restricted-matchers
         expect(wrapper.attributes('disabled')).toBeTruthy();
         expect(wrapper.attributes('aria-busy')).toBe('true');
-        expect(wrapper.findComponent(GlDisclosureDropdownItem).props('variant')).toBe(null);
       });
     });
 

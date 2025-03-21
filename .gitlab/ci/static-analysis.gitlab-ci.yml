@@ -164,25 +164,6 @@ rubocop-docs:
   script:
     - bundle exec rubocop --only Gitlab/DocumentationLinks/Link
 
-rubocop:docs-site:
-  extends:
-    - .static-analysis-base
-    - .rubocop-job-cache
-    - .docs:rules:rubocop-docs-site
-  allow_failure: true
-  script:
-    - apt-get update && apt-get -y install hugo
-    - bundle exec rake rubocop:docs
-    - cd rubocop/docs-hugo
-    - hugo --minify
-    - cd ../../
-  artifacts:
-    name: rubocop-docs-site
-    expire_in: 31d
-    when: always
-    paths:
-      - rubocop/docs-hugo/public
-
 rails-next-dependency-check:
   stage: lint
   needs: []
@@ -232,7 +213,7 @@ semgrep-appsec-custom-rules:
   stage: lint
   extends:
     - .semgrep-appsec-custom-rules:rules
-  image: returntocorp/semgrep:1.99.0
+  image: returntocorp/semgrep
   needs: []
   script:
     - git fetch origin master
