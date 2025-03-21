@@ -96,12 +96,12 @@ RSpec.describe Issuable::CommonSystemNotesService, feature_category: :team_plann
         let(:issuable) { create(:merge_request, title: "merge request") }
 
         it_behaves_like 'system note creation',
-          { title: "Draft: merge request" },
+          { title: "DRAFT: merge request" },
           'marked this merge request as **draft**'
 
         context 'and changing title' do
           before do
-            issuable.update_attribute(:title, "Draft: changed title")
+            issuable.update_attribute(:title, "DRAFT: changed title")
           end
 
           it_behaves_like 'draft notes creation', 'draft'
@@ -109,7 +109,7 @@ RSpec.describe Issuable::CommonSystemNotesService, feature_category: :team_plann
       end
 
       context 'and removing Draft note' do
-        let(:issuable) { create(:merge_request, title: "Draft: merge request") }
+        let(:issuable) { create(:merge_request, title: "DRAFT: merge request") }
 
         it_behaves_like 'system note creation', { title: "merge request" }, 'marked this merge request as **ready**'
 

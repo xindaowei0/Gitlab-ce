@@ -183,10 +183,10 @@ RSpec.describe MergeRequests::CreateFromIssueService, feature_category: :code_re
         expect(result[:merge_request].milestone_id).to eq(milestone_id)
       end
 
-      it 'sets the merge request title to: "Draft: Resolves "$issue-title"' do
+      it 'sets the merge request title to: "DRAFT: Resolves "$issue-title"' do
         result = service.execute
 
-        expect(result[:merge_request].title).to eq("Draft: Resolve \"#{issue.title}\"")
+        expect(result[:merge_request].title).to eq("DRAFT: Resolve \"#{issue.title}\"")
       end
     end
 
@@ -213,10 +213,10 @@ RSpec.describe MergeRequests::CreateFromIssueService, feature_category: :code_re
 
         it_behaves_like 'a service that creates a merge request from an issue'
 
-        it 'sets the merge request title to: "Draft: $issue-branch-name' do
+        it 'sets the merge request title to: "DRAFT: $issue-branch-name' do
           result = service.execute
 
-          expect(result[:merge_request].title).to eq("Draft: #{issue.to_branch_name.titleize.humanize}")
+          expect(result[:merge_request].title).to eq("DRAFT: #{issue.to_branch_name.titleize.humanize}")
         end
       end
     end
