@@ -50,19 +50,20 @@ Use this endpoint to start a new group or project migration. Specify:
 POST /bulk_imports
 ```
 
-| Attribute                         | Type   | Required | Description |
-| --------------------------------- | ------ | -------- | ----------- |
-| `configuration`                   | Hash   | yes      | The source GitLab instance configuration. |
-| `configuration[url]`              | String | yes      | Source GitLab instance URL. |
-| `configuration[access_token]`     | String | yes      | Access token to the source GitLab instance. |
-| `entities`                        | Array  | yes      | List of entities to import. |
-| `entities[source_type]`           | String | yes      | Source entity type. Valid values are `group_entity` and `project_entity` (GitLab 15.11 and later). |
-| `entities[source_full_path]`      | String | yes      | Source full path of the entity to import. For example, `gitlab-org/gitlab`. |
-| `entities[destination_slug]`      | String | yes      | Destination slug for the entity. GitLab uses the slug as the URL path to the entity. The name of the imported entity is copied from the name of the source entity and not the slug. |
-| `entities[destination_name]`      | String | no       | Deprecated: Use `destination_slug` instead. Destination slug for the entity. |
-| `entities[destination_namespace]` | String | yes      | Full path of the destination group [namespace](../user/namespace/_index.md) for the entity. Must be an existing group in the destination instance. |
-| `entities[migrate_projects]`      | Boolean | no      | Also import all nested projects of the group (if `source_type` is `group_entity`). Defaults to `true`. |
-| `entities[migrate_memberships]`   | Boolean | no      | Import user memberships. Defaults to `true`. |
+| Attribute                                | Type   | Required | Description                                                                                                                                                                         |
+|------------------------------------------| ------ | -------- |-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `configuration`                          | Hash   | yes      | The source GitLab instance configuration.                                                                                                                                           |
+| `configuration[url]`                     | String | yes      | Source GitLab instance URL.                                                                                                                                                         |
+| `configuration[access_token]`            | String | yes      | Access token to the source GitLab instance.                                                                                                                                         |
+| `entities`                               | Array  | yes      | List of entities to import.                                                                                                                                                         |
+| `entities[source_type]`                  | String | yes      | Source entity type. Valid values are `group_entity` and `project_entity` (GitLab 15.11 and later).                                                                                  |
+| `entities[source_full_path]`             | String | yes      | Source full path of the entity to import. For example, `gitlab-org/gitlab`.                                                                                                         |
+| `entities[destination_slug]`             | String | yes      | Destination slug for the entity. GitLab uses the slug as the URL path to the entity. The name of the imported entity is copied from the name of the source entity and not the slug. |
+| `entities[destination_name]`             | String | no       | Deprecated: Use `destination_slug` instead. Destination slug for the entity.                                                                                                        |
+| `entities[destination_namespace]`        | String | yes      | Full path of the destination group [namespace](../user/namespace/_index.md) for the entity. Must be an existing group in the destination instance.                                  |
+| `entities[migrate_projects]`             | Boolean | no      | Also import all nested projects of the group (if `source_type` is `group_entity`). Defaults to `true`.                                                                              |
+| `entities[migrate_memberships]`          | Boolean | no      | Import user memberships. Defaults to `true`.                                                                                                                                        |
+| `entities[migrate_banned_contributions]` | Boolean | no      | Import banned user contributions. Defaults to `false`.                                                                                                                              |
 
 ```shell
 curl --request POST \
@@ -192,6 +193,7 @@ curl --request GET \
         "failures": [],
         "migrate_projects": true,
         "migrate_memberships": true,
+        "migrate_banned_contributions": true,
         "has_failures": false,
         "stats": {
             "labels": {

@@ -9,8 +9,10 @@ module BulkImports
 
           user = find_user(data&.dig('user', 'public_email'))
           access_level = data&.dig('access_level', 'integer_value')
+          user_state = data&.dig('user', 'state')
 
           return unless data
+          return if skip_banned_user?(user_state, context)
           return unless user
           return unless valid_access_level?(access_level)
 
@@ -53,6 +55,13 @@ module BulkImports
           return if source_username == user.username
 
           mapper.cache_source_username(source_username, user.username)
+        end
+
+        def skip_banned_user?(user_state, context)
+          return if context.entity.migrate_banned_contributions
+          return unless user_state == 'banned'
+
+          true
         end
       end
     end

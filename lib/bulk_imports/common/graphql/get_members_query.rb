@@ -31,6 +31,7 @@ module BulkImports
                     public_email: publicEmail
                     username: username
                     name: name
+                    state: state
                   }
                 }
               }

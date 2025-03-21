@@ -1128,8 +1128,10 @@ methods:
     - :squash_option
     - :merge_commit_template
     - :squash_commit_template
+    - :created_and_owned_by_banned_user?
   notes:
     - :type
+    - :hidden?
   commit_notes:
     - :type
   labels:
@@ -1145,6 +1147,7 @@ methods:
     - :source_branch_sha
     - :target_branch_sha
     - :state
+    - :hidden?
   events:
     - :action
   push_event_payload:
@@ -1155,6 +1158,7 @@ methods:
     - :list_type
   issues:
     - :state
+    - :hidden?
   note_diff_file:
     - :diff_export
 

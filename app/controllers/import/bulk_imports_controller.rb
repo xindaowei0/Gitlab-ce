@@ -154,6 +154,7 @@ class Import::BulkImportsController < ApplicationController
       destination_namespace
       migrate_projects
       migrate_memberships
+      migrate_banned_contributions
     ]
   end
 

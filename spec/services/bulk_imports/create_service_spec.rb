@@ -11,6 +11,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
   let(:destination_group) { create(:group, path: 'destination1') }
   let(:migrate_projects) { true }
   let(:migrate_memberships) { true }
+  let(:migrate_banned_contributions) { false }
   let_it_be(:parent_group) { create(:group, path: 'parent-group') }
   # note: destination_name and destination_slug are currently interchangable so we need to test for both possibilities
   let(:params) do
@@ -21,7 +22,8 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         destination_slug: 'destination-group-1',
         destination_namespace: 'parent-group',
         migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_memberships: migrate_memberships,
+        migrate_banned_contributions: migrate_banned_contributions
       },
       {
         source_type: 'group_entity',
@@ -29,7 +31,8 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         destination_name: 'destination-group-2',
         destination_namespace: 'parent-group',
         migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_memberships: migrate_memberships,
+        migrate_banned_contributions: migrate_banned_contributions
       },
       {
         source_type: 'project_entity',
@@ -37,7 +40,8 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         destination_slug: 'destination-project-1',
         destination_namespace: 'parent-group',
         migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_memberships: migrate_memberships,
+        migrate_banned_contributions: migrate_banned_contributions
       }
     ]
   end

@@ -25,7 +25,8 @@ RSpec.describe API::Entities::BulkImports::Entity, feature_category: :importers 
       :migrate_projects,
       :migrate_memberships,
       :has_failures,
-      :stats
+      :stats,
+      :migrate_banned_contributions
     )
   end
 end

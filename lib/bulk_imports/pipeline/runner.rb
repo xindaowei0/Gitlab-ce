@@ -6,9 +6,11 @@ module BulkImports
       extend ActiveSupport::Concern
 
       MarkedAsFailedError = Class.new(StandardError)
+      MarkedAsSkippedError = Class.new(StandardError)
 
       def run
         raise MarkedAsFailedError if context.entity.failed?
+        raise MarkedAsSkippedError if context.entity.skipped?
 
         info(message: 'Pipeline started')
 
@@ -62,6 +64,8 @@ module BulkImports
         info(message: 'Pipeline finished')
       rescue MarkedAsFailedError
         skip!('Skipping pipeline due to failed entity')
+      rescue MarkedAsSkippedError
+        skip!('Skipping pipeline due to skipped entity')
       end
 
       def on_finish; end
@@ -70,11 +74,19 @@ module BulkImports
 
       def run_pipeline_step(step, class_name = nil, entry = nil)
         raise MarkedAsFailedError if context.entity.failed?
+        raise MarkedAsSkippedError if context.entity.skipped?
 
         yield
       rescue MarkedAsFailedError
         skip!(
           'Skipping pipeline due to failed entity',
+          pipeline_step: step,
+          step_class: class_name,
+          importer: 'gitlab_migration'
+        )
+      rescue MarkedAsSkippedError
+        skip!(
+          'Skipping pipeline due to skipped entity',
           pipeline_step: step,
           step_class: class_name,
           importer: 'gitlab_migration'

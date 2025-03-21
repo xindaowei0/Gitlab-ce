@@ -27,6 +27,7 @@ module API
         expose :migrate_memberships, documentation: { type: 'boolean', example: true }
         expose :has_failures, documentation: { type: 'boolean', example: false }
         expose :checksums, as: :stats, documentation: { type: 'object' }
+        expose :migrate_banned_contributions, documentation: { type: 'boolean', example: false }
       end
     end
   end

@@ -7,7 +7,7 @@ RSpec.describe BulkImports::Groups::Transformers::SubgroupToEntityTransformer do
     it "transforms subgroups data in entity params" do
       parent = create(:group)
       parent_entity = instance_double(BulkImports::Entity, group: parent, id: 1,
-        migrate_projects: false, migrate_memberships: false)
+        migrate_projects: false, migrate_memberships: false, migrate_banned_contributions: true)
       context = instance_double(BulkImports::Pipeline::Context, entity: parent_entity)
       subgroup_data = {
         "path" => "sub-group",
@@ -22,7 +22,8 @@ RSpec.describe BulkImports::Groups::Transformers::SubgroupToEntityTransformer do
         organization_id: parent.organization_id,
         parent_id: 1,
         migrate_projects: false,
-        migrate_memberships: false
+        migrate_memberships: false,
+        migrate_banned_contributions: true
       )
     end
   end

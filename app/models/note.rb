@@ -727,6 +727,10 @@ class Note < ApplicationRecord
     { namespace_id: namespace_id }
   end
 
+  def hidden?
+    author&.banned?
+  end
+
   private
 
   def trigger_note_subscription?

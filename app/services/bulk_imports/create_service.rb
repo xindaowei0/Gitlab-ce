@@ -108,7 +108,10 @@ module BulkImports
             destination_slug: entity_params[:destination_slug] || entity_params[:destination_name],
             destination_namespace: entity_params[:destination_namespace],
             migrate_projects: Gitlab::Utils.to_boolean(entity_params[:migrate_projects], default: true),
-            migrate_memberships: Gitlab::Utils.to_boolean(entity_params[:migrate_memberships], default: true)
+            migrate_memberships: Gitlab::Utils.to_boolean(entity_params[:migrate_memberships], default: true),
+            migrate_banned_contributions: Gitlab::Utils.to_boolean(
+              entity_params[:migrate_banned_contributions], default: false
+            )
           )
         end
         bulk_import

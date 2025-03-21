@@ -90,6 +90,10 @@ module API
             type: Boolean,
             default: true,
             desc: 'The option to migrate memberships or not'
+          optional :migrate_banned_contributions,
+            type: Boolean,
+            default: false,
+            desc: 'The option to migrate banned contributions'
 
           mutually_exclusive :destination_slug, :destination_name
           at_least_one_of :destination_slug, :destination_name

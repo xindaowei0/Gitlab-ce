@@ -13,7 +13,8 @@ module BulkImports
             organization_id: context.entity.group.organization_id,
             parent_id: context.entity.id,
             migrate_projects: context.entity.migrate_projects,
-            migrate_memberships: context.entity.migrate_memberships
+            migrate_memberships: context.entity.migrate_memberships,
+            migrate_banned_contributions: context.entity.migrate_banned_contributions
           }
         end
       end

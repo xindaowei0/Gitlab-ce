@@ -74,6 +74,7 @@ class BulkImports::Entity < ApplicationRecord
     state :timeout, value: 3
     state :failed, value: -1
     state :canceled, value: -2
+    state :skipped, value: -3
 
     event :start do
       transition created: :started
@@ -95,6 +96,10 @@ class BulkImports::Entity < ApplicationRecord
 
     event :cancel do
       transition any => :canceled
+    end
+
+    event :skip do
+      transition any => :skipped
     end
 
     # rubocop:disable Style/SymbolProc
