@@ -182,6 +182,11 @@ InitializerConnections.raise_if_new_database_connection do
         draw :phone_verification
         draw :arkose
 
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/292690
+        scope '/push_from_secondary/:geo_node_id' do
+          draw :git_http
+        end
+
         scope '/from_secondary/:geo_node_id' do
           draw :git_http
         end
@@ -271,7 +276,6 @@ InitializerConnections.raise_if_new_database_connection do
           get :cluster_status, format: :json
           delete :clear_cache
           post :migrate
-          put :update_migration
         end
       end
     end

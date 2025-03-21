@@ -2,7 +2,6 @@ import { GlAlert, GlEmptyState, GlIntersectionObserver } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -136,7 +135,6 @@ describe('WorkItemDetail component', () => {
     wrapper.findComponent(WorkItemCreateBranchMergeRequestSplitButton);
   const findDesignDropzone = () => wrapper.findComponent(DesignDropzone);
   const findWorkItemDetailInfo = () => wrapper.findByTestId('info-alert');
-  const findShowSidebarButton = () => wrapper.findByTestId('work-item-show-sidebar-button');
 
   const mockDragEvent = ({ types = ['Files'], files = [], items = [] }) => {
     return { dataTransfer: { types, files, items } };
@@ -159,7 +157,6 @@ describe('WorkItemDetail component', () => {
     workspacePermissionsHandler = workspacePermissionsAllowedHandler,
     uploadDesignMutationHandler = uploadSuccessDesignMutationHandler,
     hasLinkedItemsEpicsFeature = true,
-    showSidebar = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -184,7 +181,6 @@ describe('WorkItemDetail component', () => {
         return {
           updateInProgress,
           error,
-          showSidebar,
         };
       },
       provide: {
@@ -1233,110 +1229,6 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(findWorkItemDetailInfo().text()).toBe('Resolved all discussions.');
-    });
-  });
-
-  describe('shows sidebar based on view options', () => {
-    it('when sidebar is shown based on view options', async () => {
-      createComponent({ showSidebar: true });
-      await waitForPromises();
-      expect(findShowSidebarButton().exists()).toBe(false);
-      expect(findRightSidebar().classes()).not.toContain('md:gl-hidden');
-    });
-    it('when sidebar is hidden based on view options', async () => {
-      createComponent({ showSidebar: false });
-      await waitForPromises();
-      expect(findShowSidebarButton().exists()).toBe(true);
-      expect(findRightSidebar().classes()).toContain('md:gl-hidden');
-    });
-    it('when show sidebar button is used', async () => {
-      createComponent({ showSidebar: false });
-      await waitForPromises();
-      findShowSidebarButton().vm.$emit('click');
-      expect(findRightSidebar().isVisible()).toBe(true);
-    });
-  });
-
-  describe('tracking', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    describe('sidebar visibility tracking', () => {
-      it('tracks when sidebar is toggled', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-        findWorkItemActions().vm.$emit('toggleSidebar');
-        await nextTick();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'change_work_item_sidebar_visibility',
-          {
-            label: 'false',
-          },
-          undefined,
-        );
-
-        findWorkItemActions().vm.$emit('toggleSidebar');
-        await nextTick();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'change_work_item_sidebar_visibility',
-          {
-            label: 'true',
-          },
-          undefined,
-        );
-      });
-
-      it('tracks when show sidebar button is clicked', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-        createComponent({ showSidebar: false });
-        await waitForPromises();
-
-        findShowSidebarButton().vm.$emit('click');
-        await nextTick();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'change_work_item_sidebar_visibility',
-          {
-            label: 'true',
-          },
-          undefined,
-        );
-      });
-    });
-
-    describe('description truncation tracking', () => {
-      it('tracks when truncation setting is toggled', async () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-        findWorkItemActions().vm.$emit('toggleTruncationEnabled');
-        await nextTick();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'change_work_item_description_truncation',
-          {
-            label: 'false',
-          },
-          undefined,
-        );
-
-        findWorkItemActions().vm.$emit('toggleTruncationEnabled');
-        await nextTick();
-
-        expect(trackEventSpy).toHaveBeenCalledWith(
-          'change_work_item_description_truncation',
-          {
-            label: 'true',
-          },
-          undefined,
-        );
-      });
     });
   });
 });

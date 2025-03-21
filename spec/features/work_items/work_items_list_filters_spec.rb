@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe 'Work items list filters', :js, feature_category: :team_planning do
+  include WorkItemFeedbackHelpers
   include FilteredSearchHelpers
 
   let_it_be(:user1) { create(:user) }
@@ -47,6 +48,8 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
     before do
       sign_in(user1)
       visit group_work_items_path(group)
+
+      close_work_item_feedback_popover_if_present
     end
 
     describe 'assignee' do
@@ -252,7 +255,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
     describe 'search within' do
       it 'filters', :aggregate_failures do
-        select_tokens 'Search within', 'Titles'
+        select_tokens 'Search Within', 'Titles'
         send_keys 'eee', :enter, :enter
 
         expect(page).to have_css('.issue', count: 1)
@@ -260,7 +263,7 @@ RSpec.describe 'Work items list filters', :js, feature_category: :team_planning 
 
         click_button 'Clear'
 
-        select_tokens 'Search within', 'Descriptions'
+        select_tokens 'Search Within', 'Descriptions'
         send_keys 'aaa', :enter, :enter
 
         expect(page).to have_css('.issue', count: 1)

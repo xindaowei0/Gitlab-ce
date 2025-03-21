@@ -24,7 +24,6 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
 
   before do
     stub_feature_flags(vscode_web_ide: false)
-    stub_feature_flags(blob_overflow_menu: false)
 
     sign_in(user)
   end
@@ -99,7 +98,6 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
       wait_for_requests
 
       expect(page).to have_content('*.rbca')
-      expect(page).to have_content('New commit message')
     end
 
     it 'displays a flash message with a link when an edited file was committed' do

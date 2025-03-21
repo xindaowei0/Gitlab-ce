@@ -89,11 +89,8 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:use_new_navigation).to(:user_preference) }
     it { is_expected.to delegate_method(:use_new_navigation=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_status).to(:user_preference) }
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_status=).to(:user_preference).with_arguments(:args) }
-
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_url).to(:user_preference) }
-    it { is_expected.to delegate_method(:extensions_marketplace_opt_in_url=).to(:user_preference).with_arguments(:args) }
+    it { is_expected.to delegate_method(:extensions_marketplace_enabled).to(:user_preference) }
+    it { is_expected.to delegate_method(:extensions_marketplace_enabled=).to(:user_preference).with_arguments(:args) }
 
     it { is_expected.to delegate_method(:pinned_nav_items).to(:user_preference) }
     it { is_expected.to delegate_method(:pinned_nav_items=).to(:user_preference).with_arguments(:args) }
@@ -116,9 +113,6 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to delegate_method(:use_work_items_view).to(:user_preference) }
     it { is_expected.to delegate_method(:use_work_items_view=).to(:user_preference).with_arguments(:args) }
-
-    it { is_expected.to delegate_method(:merge_request_dashboard_list_type).to(:user_preference) }
-    it { is_expected.to delegate_method(:merge_request_dashboard_list_type=).to(:user_preference).with_arguments(:args) }
 
     it { is_expected.to delegate_method(:text_editor).to(:user_preference) }
     it { is_expected.to delegate_method(:text_editor=).to(:user_preference).with_arguments(:args) }
@@ -3135,9 +3129,11 @@ RSpec.describe User, feature_category: :user_profile do
 
           expect { user.ban }
             .to change { todo_users.map(&:todos_pending_count).uniq }.from([1]).to([0])
+                .and not_change { todo_users.map(&:todos_done_count) }
 
           expect { user.unban }
           .to change { todo_users.map(&:todos_pending_count).uniq }.from([0]).to([1])
+              .and not_change { todo_users.map(&:todos_done_count) }
         end
       end
 
@@ -4220,22 +4216,6 @@ RSpec.describe User, feature_category: :user_profile do
         confirmed_email.email,
         original_email
       )
-    end
-
-    it 'does not perform a database query for confirmed emails if the emails are loaded' do
-      user.emails.reload
-
-      expect(user.emails).to be_loaded
-
-      recorder = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-        expect(user.verified_emails).to contain_exactly(
-          user.email,
-          user.private_commit_email,
-          confirmed_email.email
-        )
-      end
-
-      expect(recorder.count).to be_zero
     end
   end
 
@@ -6072,20 +6052,6 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.can_admin_all_resources?).to be_truthy
         end
       end
-    end
-  end
-
-  describe '#can_access_admin_area?' do
-    it 'returns false for regular user' do
-      user = build_stubbed(:user)
-
-      expect(user.can_access_admin_area?).to be_falsy
-    end
-
-    it 'returns true for admin user' do
-      user = build_stubbed(:user, :admin)
-
-      expect(user.can_access_admin_area?).to be_truthy
     end
   end
 

@@ -1,27 +1,31 @@
 import { GlSearchBoxByType, GlInfiniteScroll } from '@gitlab/ui';
+import { mount } from '@vue/test-utils';
 import { head } from 'lodash';
 import { nextTick } from 'vue';
 import mockProjects from 'test_fixtures_static/projects.json';
 import { trimText } from 'helpers/text_helper';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectListItem from '~/vue_shared/components/project_selector/project_list_item.vue';
 import ProjectSelector from '~/vue_shared/components/project_selector/project_selector.vue';
 
 describe('ProjectSelector component', () => {
   let wrapper;
+  let vm;
   const allProjects = mockProjects;
   const searchResults = allProjects.slice(0, 5);
   let selected = [];
   selected = selected.concat(allProjects.slice(0, 3)).concat(allProjects.slice(5, 8));
 
-  const findSearchInput = () => wrapper.findComponent(GlSearchBoxByType);
-  const findLegendText = () => wrapper.findByTestId('legend-text').text();
+  const findSearchInput = () => wrapper.findComponent(GlSearchBoxByType).find('input');
+  const findLegendText = () => wrapper.find('[data-testid="legend-text"]').text();
   const search = (query) => {
-    findSearchInput().vm.$emit('input', query);
+    const searchInput = findSearchInput();
+
+    searchInput.setValue(query);
+    searchInput.trigger('input');
   };
 
   beforeEach(() => {
-    wrapper = shallowMountExtended(ProjectSelector, {
+    wrapper = mount(ProjectSelector, {
       propsData: {
         projectSearchResults: searchResults,
         selectedProjects: selected,
@@ -33,6 +37,12 @@ describe('ProjectSelector component', () => {
       },
       attachTo: document.body,
     });
+
+    ({ vm } = wrapper);
+  });
+
+  afterEach(() => {
+    vm.$destroy();
   });
 
   it('renders the search results', () => {
@@ -40,24 +50,31 @@ describe('ProjectSelector component', () => {
   });
 
   it(`triggers a search when the search input value changes`, () => {
+    jest.spyOn(vm, '$emit').mockImplementation(() => {});
     const query = 'my test query!';
     search(query);
 
-    expect(wrapper.emitted('searched')).toEqual([[query]]);
+    expect(vm.$emit).toHaveBeenCalledWith('searched', query);
   });
 
   it(`includes a placeholder in the search box`, () => {
-    expect(findSearchInput().attributes('placeholder')).toBe('Search your projects');
+    const searchInput = findSearchInput();
+
+    expect(searchInput.attributes('placeholder')).toBe('Search your projects');
   });
 
   it(`triggers a "bottomReached" event when user has scrolled to the bottom of the list`, () => {
+    jest.spyOn(vm, '$emit').mockImplementation(() => {});
     wrapper.findComponent(GlInfiniteScroll).vm.$emit('bottomReached');
-    expect(wrapper.emitted('bottomReached')).toHaveLength(1);
+
+    expect(vm.$emit).toHaveBeenCalledWith('bottomReached');
   });
 
   it(`triggers a "projectClicked" event when a project is clicked`, () => {
+    jest.spyOn(vm, '$emit').mockImplementation(() => {});
     wrapper.findComponent(ProjectListItem).vm.$emit('click', head(searchResults));
-    expect(wrapper.emitted('projectClicked')).toEqual([[head(searchResults)]]);
+
+    expect(vm.$emit).toHaveBeenCalledWith('projectClicked', head(searchResults));
   });
 
   it(`shows a "no results" message if showNoResultsMessage === true`, async () => {

@@ -57,7 +57,7 @@ export default {
       { key: 'storage', label: __('Total'), sortable: this.sortableFields.storage },
       { key: 'repository', label: __('Repository') },
       { key: 'snippets', label: __('Snippets') },
-      { key: 'buildArtifacts', label: __('Job artifacts') },
+      { key: 'buildArtifacts', label: __('Jobs') },
       { key: 'lfsObjects', label: __('LFS') },
       { key: 'packages', label: __('Packages') },
       { key: 'wiki', label: __('Wiki') },
@@ -132,7 +132,7 @@ export default {
         /><storage-type-warning v-if="field.key == 'containerRegistry'">
           {{
             s__(
-              'UsageQuotas|Container registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
+              'UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
             )
           }}
           <gl-link :href="$options.containerRegistryDocsLink" target="_blank">
