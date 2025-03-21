@@ -325,12 +325,8 @@ export default {
 
           <log :search-results="searchResults" />
 
-          <nav
-            v-if="displayStickyFooter"
-            class="rca-bar-component gl-fixed gl-left-0 gl-flex gl-w-full gl-items-center"
-            data-testid="rca-bar-component"
-          >
-            <div class="rca-bar-content gl-flex gl-w-full" data-testid="rca-bar-content">
+          <nav v-if="displayStickyFooter" class="rca-bar-component" data-testid="rca-bar-component">
+            <div class="gl-flex gl-w-full" data-testid="rca-bar-content">
               <root-cause-analysis-button
                 :job-id="job.id"
                 :job-status-group="job.status.group"
