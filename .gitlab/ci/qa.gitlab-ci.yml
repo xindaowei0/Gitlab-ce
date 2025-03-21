@@ -42,6 +42,8 @@
     include:
       - artifact: $DYNAMIC_PIPELINE_YML
         job: e2e-test-pipeline-generate
+        inputs:
+          gitlab-project-pipeline: "true"
 
 .omnibus-trigger-base:
   variables:

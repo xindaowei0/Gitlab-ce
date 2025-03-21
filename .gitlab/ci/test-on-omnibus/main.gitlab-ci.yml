@@ -1,3 +1,11 @@
+spec:
+  inputs:
+    gitlab-project-pipeline:
+      type: string
+      default: "false"
+      options: ["true", "false"]
+---
+
 include:
   - local: .gitlab/ci/qa-common/rules.gitlab-ci.yml
   - local: .gitlab/ci/qa-common/variables.gitlab-ci.yml
@@ -6,11 +14,11 @@ include:
   # where include is not supporting variables in dynamically generated pipelines: https://gitlab.com/gitlab-org/gitlab/-/issues/378717
   - local: .gitlab/ci/test-on-omnibus/internal.gitlab-ci.yml
     rules:
-      - if: '$GITLAB_PROJECT_PIPELINE'
+      - if: '"$[[ inputs.gitlab-project-pipeline ]]" == "true"'
   # External e2e test job definitions are required for project including omnibus tests directly without access to gitlab repo code
   - local: .gitlab/ci/test-on-omnibus/external.gitlab-ci.yml
     rules:
-      - if: '$GITLAB_PROJECT_PIPELINE'
+      - if: '"$[[ inputs.gitlab-project-pipeline ]]" == "true"'
         when: never
       - when: always
 
