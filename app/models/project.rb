@@ -3302,6 +3302,10 @@ class Project < ApplicationRecord
     creator.banned? && team.max_member_access(creator.id) == Gitlab::Access::OWNER
   end
 
+  def work_item_move_and_clone_flag_enabled?
+    Feature.enabled?(:work_item_move_and_clone, self) || group&.work_item_move_and_clone_flag_enabled?
+  end
+
   def work_items_feature_flag_enabled?
     group&.work_items_feature_flag_enabled? || Feature.enabled?(:work_items, self)
   end
