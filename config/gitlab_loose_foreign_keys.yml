@@ -330,10 +330,6 @@ fork_networks:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-geo_node_namespace_links:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 group_security_exclusions:
   - table: namespaces
     column: group_id
@@ -526,10 +522,6 @@ project_security_exclusions:
     column: project_id
     on_delete: async_delete
 project_security_statistics:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-project_states:
   - table: projects
     column: project_id
     on_delete: async_delete

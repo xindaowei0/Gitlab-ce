@@ -11,6 +11,7 @@ RSpec.describe 'cross-database foreign keys' do
   # should be added as a comment along with the name of the column.
   let!(:allowed_cross_database_foreign_keys) do
     [
+      'geo_node_namespace_links.namespace_id',
       'zoekt_indices.zoekt_enabled_namespace_id',
       'zoekt_repositories.project_id',
       'zoekt_replicas.zoekt_enabled_namespace_id',
@@ -33,6 +34,7 @@ RSpec.describe 'cross-database foreign keys' do
       'pages_deployment_states.project_id',
       'pool_repositories.source_project_id',
       'project_repositories.project_id',
+      'project_states.project_id',
       'projects.pool_repository_id',
       'snippet_repositories.snippet_id',
       'snippet_repositories.snippet_organization_id',
