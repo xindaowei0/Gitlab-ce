@@ -34,7 +34,17 @@ module Gitlab
     ].freeze
 
     MIGRATED_INTEGRATIONS = %w[
+      mattermost
+      mattermost_slash_commands
+      microsoft_teams
+      packagist
+      phorge
+      pipelines_email
       pivotaltracker
+      prometheus
+      pumble
+      pushover
+      redmine
     ].freeze
 
     class << self
