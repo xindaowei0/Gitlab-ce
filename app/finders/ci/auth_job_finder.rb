@@ -12,7 +12,10 @@ module Ci
 
     def execute!(allow_canceling: false)
       find_job_by_token.tap do |job|
-        next unless job
+        unless job
+          ::Gitlab::Ci::Pipeline::Metrics.job_token_authentication_failures_counter.increment(same_group: same_group)
+          next
+        end
 
         validate_job!(job, allow_canceling)
 
@@ -78,6 +81,10 @@ module Ci
         job_project_id: job.project_id,
         message: "successful job token auth"
       }.merge(Gitlab::ApplicationContext.current))
+    end
+
+    def same_group
+      false
     end
   end
 end

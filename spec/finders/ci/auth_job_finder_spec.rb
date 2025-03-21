@@ -88,6 +88,14 @@ RSpec.describe Ci::AuthJobFinder, feature_category: :continuous_integration do
       let(:token) { 'missing' }
 
       it { is_expected.to be_nil }
+
+      it 'increment the corresponding prometheus metric' do
+        expect(Gitlab::Ci::Pipeline::Metrics.job_token_authentication_failures_counter)
+        .to receive(:increment)
+        .with(same_group: false)
+
+        execute
+      end
     end
   end
 
