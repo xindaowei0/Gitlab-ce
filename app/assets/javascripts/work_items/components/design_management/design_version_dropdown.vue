@@ -43,7 +43,7 @@ export default {
     },
     dropdownText() {
       if (this.isLatestVersion) {
-        return __('Latest version');
+        return __('Showing latest version');
       }
       // allVersions is sorted in reverse chronological order (the latest first)
       const currentVersionNumber = this.allVersions.length - this.currentVersionIdx;

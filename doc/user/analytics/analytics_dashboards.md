@@ -8,7 +8,7 @@ title: Analytics dashboards
 {{< details >}}
 
 - Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
 
 {{< /details >}}
 
@@ -118,6 +118,13 @@ To view a list of dashboards (both built-in and custom) for a project:
 1. From the list of available dashboards, select the dashboard you want to view.
 
 ## View group dashboards
+
+{{< details >}}
+
+- Tier: Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
 
 {{< history >}}
 

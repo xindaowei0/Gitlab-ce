@@ -2956,6 +2956,7 @@ class Project < ApplicationRecord
     return {} unless !forked? && git_objects_poolable?
 
     {
+      repository_storage: repository_storage,
       pool_repository: pool_repository || create_new_pool_repository
     }
   end
@@ -3483,12 +3484,6 @@ class Project < ApplicationRecord
       container_registry_protection_tag_rules.for_actions_and_access([action], access_level).exists?
     end
   end
-
-  def job_token_policies_enabled?
-    Feature.enabled?(:add_policies_to_ci_job_token, self) ||
-      namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
-  end
-  strong_memoize_attr :job_token_policies_enabled?
 
   private
 

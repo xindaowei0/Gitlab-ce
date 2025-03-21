@@ -1,12 +1,7 @@
-query getPipelineAnalytics(
-  $fullPath: ID!
-  $fromTime: Time!
-  $toTime: Time!
-  $source: CiPipelineSources
-) {
+query getPipelineAnalytics($fullPath: ID!, $fromTime: Time!, $toTime: Time!) {
   project(fullPath: $fullPath) {
     id
-    pipelineAnalytics(fromTime: $fromTime, toTime: $toTime, source: $source) {
+    pipelineAnalytics(fromTime: $fromTime, toTime: $toTime) {
       aggregate {
         count
         successCount: count(status: SUCCESS)
