@@ -34,6 +34,16 @@ module Gitlab
     ].freeze
 
     MIGRATED_INTEGRATIONS = %w[
+      github
+      gitlab_slack_application
+      google_play
+      hangouts_chat
+      harbor
+      irker
+      jenkins
+      jira
+      jira_cloud_app
+      matrix
       pivotaltracker
     ].freeze
 
