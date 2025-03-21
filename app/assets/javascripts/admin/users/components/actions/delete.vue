@@ -78,18 +78,13 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-item
-    :disabled="loading"
-    :aria-busy="loading"
-    :variant="loading ? null : 'danger'"
-    @action="onClick"
-  >
+  <gl-disclosure-dropdown-item :disabled="loading" :aria-busy="loading" @action="onClick">
     <template #list-item>
       <div v-if="loading" class="gl-flex gl-items-center">
         <gl-loading-icon class="gl-mr-3" />
         {{ $options.i18n.loading }}
       </div>
-      <span v-else>
+      <span v-else class="gl-text-red-500">
         <slot></slot>
       </span>
     </template>

@@ -10,6 +10,7 @@ import {
   GlSprintf,
   GlIcon,
 } from '@gitlab/ui';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair } from '~/lib/utils/common_utils';
@@ -54,6 +55,9 @@ import {
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEM_TYPE_VALUE_INCIDENT,
   WORK_ITEM_TYPE_VALUE_EPIC,
+  WIDGET_TYPE_CUSTOM_FIELDS,
+  CUSTOM_FIELDS_TYPE_NUMBER,
+  CUSTOM_FIELDS_TYPE_TEXT,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -97,7 +101,10 @@ export default {
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
+    WorkItemCustomFields: () =>
+      import('ee_component/work_items/components/work_item_custom_fields.vue'),
   },
+  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'groupPath'],
   i18n: {
     suggestionTitle: s__('WorkItem|Similar items'),
@@ -481,6 +488,11 @@ export default {
       const isTitleFilled = Boolean(this.workItemTitle.trim());
       const isDescriptionFilled = Boolean(this.workItemDescription.trim());
       const defaultColorValue = DEFAULT_EPIC_COLORS;
+      const isCustomFieldsFilled = Boolean(
+        this.workItemCustomFields?.find(
+          (field) => field.value != null || field.selectedOptions?.length > 0,
+        ),
+      );
 
       return (
         isTitleFilled ||
@@ -494,11 +506,18 @@ export default {
         Boolean(this.workItemStartDateFixed) ||
         Boolean(this.workItemDueDateIsFixed) ||
         Boolean(this.workItemStartDateIsFixed) ||
-        Boolean(this.workItemIterationId)
+        Boolean(this.workItemIterationId) ||
+        (this.glFeatures.customFieldsFeature && isCustomFieldsFilled)
       );
     },
     shouldDatesRollup() {
       return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
+    },
+    workItemCustomFields() {
+      return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
+    },
+    showWorkItemCustomFields() {
+      return this.glFeatures.customFieldsFeature && this.workItemCustomFields;
     },
   },
   watch: {
@@ -694,6 +713,32 @@ export default {
         workItemCreateInput.hierarchyWidget = {
           parentId: this.workItemParent?.id ?? this.parentId,
         };
+      }
+
+      if (this.isWidgetSupported(WIDGET_TYPE_CUSTOM_FIELDS)) {
+        const customFieldsMutationInput = this.workItemCustomFields?.map((field) => {
+          if (field.customField.fieldType === CUSTOM_FIELDS_TYPE_NUMBER) {
+            return {
+              customFieldId: field.customField.id,
+              numberValue: field.value,
+            };
+          }
+
+          if (field.customField.fieldType === CUSTOM_FIELDS_TYPE_TEXT) {
+            return {
+              customFieldId: field.customField.id,
+              textValue: field.value,
+            };
+          }
+
+          const selectedOptionsIds = field.selectedOptions?.map(({ id }) => id);
+          return {
+            customFieldId: field.customField.id,
+            selectedOptionIds: selectedOptionsIds,
+          };
+        });
+
+        workItemCreateInput.customFieldsWidget = customFieldsMutationInput;
       }
 
       try {
@@ -973,6 +1018,17 @@ export default {
               class="work-item-attributes-item"
               :work-item="workItem"
               :full-path="fullPath"
+              :can-update="canUpdate"
+              @error="$emit('error', $event)"
+            />
+            <work-item-custom-fields
+              v-if="showWorkItemCustomFields"
+              :is-create-flow="true"
+              :work-item-id="workItemId"
+              :work-item-type="selectedWorkItemTypeName"
+              :custom-fields="workItemCustomFields"
+              :full-path="fullPath"
+              :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />

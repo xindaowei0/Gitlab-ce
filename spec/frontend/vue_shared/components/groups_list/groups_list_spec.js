@@ -36,15 +36,17 @@ describe('GroupsList', () => {
     );
   });
 
-  describe('when `GroupsListItem` emits `refetch` event', () => {
+  describe('when `GroupsListItem` emits `delete` event', () => {
+    const [firstGroup] = defaultPropsData.items;
+
     beforeEach(() => {
       createComponent();
 
-      wrapper.findComponent(GroupsListItem).vm.$emit('refetch');
+      wrapper.findComponent(GroupsListItem).vm.$emit('delete', firstGroup);
     });
 
-    it('emits `refetch` event', () => {
-      expect(wrapper.emitted('refetch')).toEqual([[]]);
+    it('emits `delete` event', () => {
+      expect(wrapper.emitted('delete')).toEqual([[firstGroup]]);
     });
   });
 });

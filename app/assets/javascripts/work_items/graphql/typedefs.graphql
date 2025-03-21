@@ -82,6 +82,26 @@ type LocalWorkItemPayload {
   errors: [String!]
 }
 
+input LocalCustomFieldInputNumber {
+  id: IssuablesCustomFieldID!
+  value: Float
+}
+
+input LocalCustomFieldInputText {
+  id: IssuablesCustomFieldID!
+  value: String
+}
+
+input LocalCustomFieldInputSelect {
+  id: IssuablesCustomFieldID!
+  selectedOptions: [CustomFieldSelectOption]
+}
+
+union CustomFieldInput =
+  | LocalCustomFieldInputNumber
+  | LocalCustomFieldInputText
+  | LocalCustomFieldInputSelect
+
 input LocalUpdateNewWorkItemInput {
   fullPath: String!
   workItemType: String!
@@ -97,6 +117,7 @@ input LocalUpdateNewWorkItemInput {
   rolledUpDates: [LocalRolledUpDatesInput]
   crmContacts: [LocalCrmContactsInput]
   weight: Int
+  customField: CustomFieldInput
 }
 
 extend type Mutation {
