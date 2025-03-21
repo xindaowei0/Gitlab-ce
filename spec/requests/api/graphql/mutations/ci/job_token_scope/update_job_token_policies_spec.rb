@@ -111,15 +111,13 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
           end
         end
 
-        context 'when job token policies are disabled' do
+        context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
           before do
-            allow_next_found_instance_of(Project) do |project|
-              allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-            end
+            stub_feature_flags(add_policies_to_ci_job_token: false)
           end
 
           it_behaves_like 'a mutation that returns top-level errors',
-            errors: ['job token policies are disabled.']
+            errors: ["`add_policies_to_ci_job_token` feature flag is disabled."]
         end
       end
     end
@@ -192,15 +190,13 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
           end
         end
 
-        context 'when job token policies are disabled' do
+        context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
           before do
-            allow_next_found_instance_of(Project) do |project|
-              allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-            end
+            stub_feature_flags(add_policies_to_ci_job_token: false)
           end
 
           it_behaves_like 'a mutation that returns top-level errors',
-            errors: ['job token policies are disabled.']
+            errors: ["`add_policies_to_ci_job_token` feature flag is disabled."]
         end
       end
     end
