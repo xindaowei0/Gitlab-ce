@@ -1,0 +1,8 @@
+---
+migration_job_name: ClearStaleAdherenceRecords
+description: # Please capture what ClearStaleAdherenceRecords does
+feature_category: compliance_management
+introduced_by_url: # URL of the MR (or issue/commit) that introduced the migration
+milestone: '17.11'
+queued_migration_version: 20250321141733
+finalized_by: # version of the migration that finalized this BBM
