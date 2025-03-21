@@ -62,12 +62,11 @@ build-gdk-image:
 # changing the code in release-tools.
 build-assets-image:
   extends:
-    - .base-image-build
+    - .base-image-build-buildx
     - .build-images:rules:build-assets-image
   stage: build-images
   needs: ["compile-production-assets"]
   script:
-    - skopeo login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - run_timed_command "scripts/build_assets_image"
   artifacts:
     expire_in: 7 days
