@@ -184,6 +184,7 @@ class Project < ApplicationRecord
   alias_attribute :title, :name
 
   # Relations
+  belongs_to :deleting_user, foreign_key: 'marked_for_deletion_by_user_id', class_name: 'User'
   belongs_to :pool_repository
   belongs_to :creator, class_name: 'User'
   belongs_to :organization, class_name: 'Organizations::Organization'
@@ -644,6 +645,8 @@ class Project < ApplicationRecord
   validate :path_availability, if: :path_changed?
 
   # Scopes
+  scope :aimed_for_deletion, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
+  scope :with_deleting_user, -> { includes(:deleting_user) }
   scope :pending_delete, -> { where(pending_delete: true) }
   scope :without_deleted, -> { where(pending_delete: false) }
   scope :not_hidden, -> { where(hidden: false) }

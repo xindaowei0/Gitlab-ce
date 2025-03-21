@@ -38,6 +38,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:variables).class_name('Ci::GroupVariable') }
     it { is_expected.to have_many(:uploads) }
     it { is_expected.to have_one(:chat_team) }
+    it { is_expected.to have_one(:deletion_schedule) }
     it { is_expected.to have_many(:custom_attributes).class_name('GroupCustomAttribute') }
     it { is_expected.to have_many(:badges).class_name('GroupBadge') }
     it { is_expected.to have_many(:cluster_groups).class_name('Clusters::Group') }
@@ -1296,6 +1297,57 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
+    describe '.aimed_for_deletion' do
+      let!(:date) { 10.days.ago }
+
+      subject(:relation) { described_class.aimed_for_deletion(date) }
+
+      it 'only includes groups that are marked for deletion on or before the specified date' do
+        group_not_marked_for_deletion = create(:group)
+
+        group_marked_for_deletion_after_specified_date = create(
+          :group_with_deletion_schedule,
+          marked_for_deletion_on: date + 2.days
+        )
+
+        group_marked_for_deletion_before_specified_date = create(
+          :group_with_deletion_schedule,
+          marked_for_deletion_on: date - 2.days
+        )
+
+        group_marked_for_deletion_on_specified_date = create(
+          :group_with_deletion_schedule,
+          marked_for_deletion_on: date
+        )
+
+        expect(relation).to include(
+          group_marked_for_deletion_before_specified_date,
+          group_marked_for_deletion_on_specified_date
+        )
+        expect(relation).not_to include(
+          group_marked_for_deletion_after_specified_date,
+          group_not_marked_for_deletion
+        )
+      end
+    end
+
+    describe '.by_marked_for_deletion_on' do
+      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule, marked_for_deletion_on: Date.parse('2024-01-01')) }
+      let_it_be(:group_not_marked_for_deletion) { create(:group) }
+
+      context 'when marked_for_deletion_on is present' do
+        it 'returns groups marked for deletion on the specified date' do
+          expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(group_marked_for_deletion)
+        end
+      end
+
+      context 'when marked_for_deletion_on is not present' do
+        it 'does not return any groups marked for deletion' do
+          expect(described_class.by_marked_for_deletion_on(nil)).to be_empty
+        end
+      end
+    end
+
     describe '.with_project_creation_levels' do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
       let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
@@ -1715,6 +1767,107 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     it 'returns groups with a matching path regardless of the casing' do
       expect(described_class.search(group.path.upcase)).to eq([group])
+    end
+  end
+
+  describe '#self_or_ancestor_marked_for_deletion' do
+    context 'the group has been marked for deletion' do
+      before do
+        create(:group_deletion_schedule, group: group, marked_for_deletion_on: 1.day.ago)
+      end
+
+      it 'returns the group' do
+        expect(group.self_or_ancestor_marked_for_deletion).to eq(group)
+      end
+    end
+
+    context 'the parent group has been marked for deletion' do
+      let(:parent_group) { create(:group_with_deletion_schedule, marked_for_deletion_on: 1.day.ago) }
+      let(:group) { create(:group, parent: parent_group) }
+
+      it 'returns the parent group' do
+        expect(group.self_or_ancestor_marked_for_deletion).to eq(parent_group)
+      end
+    end
+
+    context 'no group has been marked for deletion' do
+      let(:parent_group) { create(:group) }
+      let(:group) { create(:group, parent: parent_group) }
+
+      it 'returns nil' do
+        expect(group.self_or_ancestor_marked_for_deletion).to be_nil
+      end
+    end
+
+    context 'ordering' do
+      let(:group_a) { create(:group_with_deletion_schedule, marked_for_deletion_on: 1.day.ago) }
+      let(:subgroup_a) { create(:group_with_deletion_schedule, marked_for_deletion_on: 1.day.ago, parent: group_a) }
+      let(:group) { create(:group, parent: subgroup_a) }
+
+      it 'returns the first group that is marked for deletion, up its ancestry chain' do
+        expect(group.self_or_ancestor_marked_for_deletion).to eq(subgroup_a)
+      end
+    end
+  end
+
+  describe '#marked_for_deletion?' do
+    subject { group.marked_for_deletion? }
+
+    context 'when the group is marked for delayed deletion' do
+      before do
+        create(:group_deletion_schedule, group: group, marked_for_deletion_on: 1.day.ago)
+      end
+
+      it { is_expected.to be_truthy }
+    end
+
+    context 'when the group is not marked for delayed deletion' do
+      it { is_expected.to be_falsey }
+    end
+  end
+
+  describe '#adjourned_deletion?' do
+    subject { group.adjourned_deletion? }
+
+    shared_examples_for 'returns false' do
+      it { is_expected.to be_falsey }
+    end
+
+    shared_examples_for 'returns true' do
+      it { is_expected.to be_truthy }
+    end
+
+    context 'delayed deletion feature is available' do
+      where(:adjourned_period, :delayed_group_deletion, :expected) do
+        0 | true  | false
+        0 | false | false
+        1 | true  | true
+        1 | false | true
+      end
+
+      with_them do
+        before do
+          stub_application_setting(deletion_adjourned_period: adjourned_period)
+          stub_application_setting(delayed_group_deletion: delayed_group_deletion)
+        end
+
+        it { is_expected.to expected ? be_truthy : be_falsey }
+      end
+    end
+  end
+
+  describe '#permanent_deletion_date' do
+    let(:group) { create(:group) }
+    let(:date) { 2.days.from_now }
+
+    before do
+      stub_application_setting(deletion_adjourned_period: 5)
+    end
+
+    it 'returns the sum of the date passed as argument and the deletion_adjourned_period set in application setting' do
+      expected_date = date + 5.days
+
+      expect(group.permanent_deletion_date(date)).to eq(expected_date)
     end
   end
 

@@ -134,6 +134,19 @@ class Group < Namespace
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
 
+  has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
+  delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
+
+  scope :aimed_for_deletion, ->(date) { joins(:deletion_schedule).where('group_deletion_schedules.marked_for_deletion_on <= ?', date) }
+  scope :not_aimed_for_deletion, -> { where.missing(:deletion_schedule) }
+  scope :with_deletion_schedule, -> { preload(deletion_schedule: :deleting_user) }
+  scope :with_deletion_schedule_only, -> { preload(:deletion_schedule) }
+
+  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
+    joins(:deletion_schedule)
+      .where(group_deletion_schedules: { marked_for_deletion_on: marked_for_deletion_on })
+  end
+
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
 
   # debian_distributions and associated component_files must be destroyed by ruby code in order to properly remove carrierwave uploads
@@ -403,7 +416,7 @@ class Group < Namespace
     end
 
     def with_api_scopes
-      preload(:namespace_settings, :group_feature, :parent)
+      preload(:namespace_settings, :group_feature, :parent, :deletion_schedule)
     end
 
     # Handle project creation permissions based on application setting and group setting. The `default_project_creation`
@@ -893,7 +906,19 @@ class Group < Namespace
   end
 
   def adjourned_deletion?
-    false
+    ::Gitlab::CurrentSettings.deletion_adjourned_period > 0
+  end
+
+  def marked_for_deletion?
+    marked_for_deletion_on.present?
+  end
+
+  def self_or_ancestor_marked_for_deletion
+    self_and_ancestors(hierarchy_order: :asc).joins(:deletion_schedule).first
+  end
+
+  def permanent_deletion_date(date)
+    ::Gitlab::CurrentSettings.deletion_adjourned_period.days.since(date)
   end
 
   def execute_hooks(data, hooks_scope)
