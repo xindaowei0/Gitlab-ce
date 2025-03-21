@@ -10732,6 +10732,9 @@ msgstr ""
 msgid "Branches|You're about to permanently delete the protected branch %{branchName}."
 msgstr ""
 
+msgid "Branches|default"
+msgstr ""
+
 msgid "Branches|diverged from upstream"
 msgstr ""
 
@@ -42827,6 +42830,9 @@ msgstr ""
 msgid "Pipeline triggers"
 msgstr ""
 
+msgid "PipelineCharts|All branches"
+msgstr ""
+
 msgid "PipelineCharts|An error has occurred when retrieving the analytics data"
 msgstr ""
 
@@ -43157,10 +43163,16 @@ msgstr ""
 msgid "PipelineSource|API"
 msgstr ""
 
-msgid "PipelineSource|Any"
+msgid "PipelineSource|Any source"
 msgstr ""
 
 msgid "PipelineSource|Chat"
+msgstr ""
+
+msgid "PipelineSource|Container Registry Push"
+msgstr ""
+
+msgid "PipelineSource|Duo Workflow"
 msgstr ""
 
 msgid "PipelineSource|External"
@@ -43169,13 +43181,13 @@ msgstr ""
 msgid "PipelineSource|External Pull Request"
 msgstr ""
 
-msgid "PipelineSource|External event"
+msgid "PipelineSource|External Pull Request Event"
 msgstr ""
 
 msgid "PipelineSource|Merge Request"
 msgstr ""
 
-msgid "PipelineSource|Merge request"
+msgid "PipelineSource|Merge Request Event"
 msgstr ""
 
 msgid "PipelineSource|On-Demand DAST Scan"
@@ -43190,10 +43202,16 @@ msgstr ""
 msgid "PipelineSource|Pipeline"
 msgstr ""
 
+msgid "PipelineSource|Pipeline Execution Policy Schedule"
+msgstr ""
+
 msgid "PipelineSource|Push"
 msgstr ""
 
 msgid "PipelineSource|Schedule"
+msgstr ""
+
+msgid "PipelineSource|Security Orchestration Policy"
 msgstr ""
 
 msgid "PipelineSource|Trigger"
