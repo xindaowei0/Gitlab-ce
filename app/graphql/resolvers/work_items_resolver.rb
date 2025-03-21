@@ -21,13 +21,28 @@ module Resolvers
     def resolve_with_lookahead(**args)
       return WorkItem.none if resource_parent.nil?
 
-      Gitlab::Graphql::Loaders::IssuableLoader.new(
-        resource_parent,
-        finder(prepare_finder_params(args))
-      ).batching_find_all { |q| apply_lookahead(q) }
+      finder = choose_finder(args)
+
+      Gitlab::Graphql::Loaders::IssuableLoader
+        .new(resource_parent, finder)
+        .batching_find_all { |q| apply_lookahead(q) }
     end
 
     private
+
+    def choose_finder(args)
+      glql_finder = glql_finder(args)
+
+      return glql_finder if glql_finder.use_elasticsearch_finder?
+
+      # The original finder is being overwritten here
+      # app/graphql/resolvers/namespaces/work_items_resolver.rb:32
+      finder(prepare_finder_params(args))
+    end
+
+    def glql_finder(args)
+      ::WorkItems::Glql::WorkItemsFinder.new(current_user, args.merge(group_id: resource_parent))
+    end
 
     def finder(args)
       ::WorkItems::WorkItemsFinder.new(current_user, args)

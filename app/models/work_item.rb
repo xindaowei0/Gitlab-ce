@@ -45,6 +45,10 @@ class WorkItem < Issue
     joins("INNER JOIN (#{date_filtered_issue_ids.to_sql}) AS filtered_dates ON issues.id = filtered_dates.issue_id")
   end
 
+  scope :from_es_results, ->(results) do
+    where(id: results.map(&:id)).order(id: :desc)
+  end
+
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
       find_by!(namespace: namespace, iid: iid)
