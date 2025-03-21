@@ -93,6 +93,10 @@ class ProjectCiCdSetting < ApplicationRecord
     self[:pipeline_variables_minimum_override_role]
   end
 
+  def restrict_user_defined_variables
+    self[:restrict_user_defined_variables] && self[:pipeline_variables_minimum_override_role] != 'developer'
+  end
+
   private
 
   def set_pipeline_variables_secure_defaults
