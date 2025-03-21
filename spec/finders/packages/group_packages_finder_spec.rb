@@ -46,6 +46,40 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
 
       it { is_expected.to match_array([package1, package2]) }
 
+      context 'when repository feature is disabled' do
+        let_it_be(:project_with_disabled_repo) { create(:project, namespace: group) }
+        let_it_be(:package_in_disabled_repo) { create(:maven_package, project: project_with_disabled_repo, name: 'disabled-repo-package') }
+        
+        before do
+          project_with_disabled_repo.project_feature.update!(
+            repository_access_level: ProjectFeature::DISABLED
+          )
+        end
+        
+        it 'includes packages from projects with disabled repository feature' do
+          expect(subject).to include(package_in_disabled_repo)
+        end
+        
+        it 'returns all packages from the group regardless of repository feature status' do
+          expect(subject).to include(package1, package2, package_in_disabled_repo)
+        end
+        
+        context 'with specific package types' do
+          package_types.each do |type|
+            let_it_be("disabled_repo_#{type}_package") do
+              create("#{type}_package", project: project_with_disabled_repo, name: "disabled-repo-#{type}")
+            end
+            
+            it "includes #{type} packages from projects with disabled repository feature" do
+              params = { package_type: type }
+              result = described_class.new(user, group, params).execute
+              
+              expect(result).to include(send("disabled_repo_#{type}_package"))
+            end
+          end
+        end
+      end
+
       context 'subgroup has packages' do
         let_it_be_with_reload(:subgroup) { create(:group, parent: group) }
         let_it_be_with_reload(:subproject) { create(:project, namespace: subgroup, builds_access_level: ProjectFeature::PRIVATE, merge_requests_access_level: ProjectFeature::PRIVATE) }

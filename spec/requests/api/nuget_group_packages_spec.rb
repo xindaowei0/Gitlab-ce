@@ -82,6 +82,38 @@ RSpec.describe API::NugetGroupPackages, feature_category: :package_registry do
         let(:json_schema) { 'public_api/v4/packages/nuget/search' }
         let(:not_found_response) { :ok }
       end
+      
+      # New test for the repository disabled issue
+      context 'with disabled repository feature' do
+        let_it_be(:project_with_repo) { create(:project, namespace: target) }
+        let_it_be(:project_without_repo) { create(:project, namespace: target) }
+        let_it_be(:package_with_repo) { create(:nuget_package, :with_metadatum, project: project_with_repo, name: 'RepoEnabled.Package') }
+        let_it_be(:package_without_repo) { create(:nuget_package, :with_metadatum, project: project_without_repo, name: 'RepoDisabled.Package') }
+        let(:query_parameters) { { q: 'Package', take: 50, skip: 0, prerelease: true } }
+        
+        before do
+          # Disable repository feature for one project
+          project_without_repo.project_feature.update!(
+            repository_access_level: ProjectFeature::DISABLED
+          )
+          
+          # Add user to the group with developer permissions
+          target.add_developer(user)
+        end
+        
+        it 'returns packages from projects with disabled repository feature' do
+          get api(url, user)
+          
+          expect(response).to have_gitlab_http_status(:ok)
+          
+          # Parse XML response
+          feed = Nokogiri::XML.parse(response.body)
+          package_ids = feed.xpath('//a:entry/a:title', 'a' => 'http://www.w3.org/2005/Atom').map(&:text)
+          
+          expect(package_ids).to include('RepoEnabled.Package')
+          expect(package_ids).to include('RepoDisabled.Package')
+        end
+      end
     end
   end
 

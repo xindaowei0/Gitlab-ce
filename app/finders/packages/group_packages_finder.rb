@@ -46,12 +46,11 @@ module Packages
       # access to packages is ruled by:
       # - project is public or the current user has access to it with at least the reporter level
       # - project has a public package registry if the within_public_package_registry param is true
-      # - the repository feature is available to the current_user
+      # - packages are now decoupled from repository feature
       projects = if current_user.is_a?(DeployToken)
                    current_user.accessible_projects
                  else
                    visible_projects
-                     .with_feature_available_for_user(:repository, current_user)
                      .in_namespace(groups)
                  end
 
