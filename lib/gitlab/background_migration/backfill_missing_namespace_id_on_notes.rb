@@ -27,9 +27,9 @@ module Gitlab
             coalesce(
             (case
               when exists (select 1 from projects where id = notes.project_id) then (select namespace_id from projects where id = notes.project_id)
-              when noteable_type  = 'AlertManagement::Alert' then (select namespace_id from projects where id = (select project_id from alert_management_alerts where noteable_id = notes.id limit 1) limit 1)
-              when noteable_type  = 'MergeRequest' then (select namespace_id from projects where id = (select project_id from merge_requests where noteable_id = notes.id limit 1) limit 1)
-              when noteable_type  = 'Vulnerability' then (select namespace_id from projects where id = (select project_id from vulnerabilities where noteable_id = notes.id limit 1) limit 1)
+              when noteable_type  = 'AlertManagement::Alert' then (select namespace_id from projects where id = (select project_id from alert_management_alerts where noteable_id = alert_management_alerts.id limit 1) limit 1)
+              when noteable_type  = 'MergeRequest' then (select namespace_id from projects where id = (select project_id from merge_requests where noteable_id = merge_requests.id limit 1) limit 1)
+              when noteable_type  = 'Vulnerability' then (select namespace_id from projects where id = (select project_id from vulnerabilities where noteable_id = vulnerabilities.id limit 1) limit 1)
               -- These 2 need to pull namespace_id from the noteable
               when noteable_type  = 'DesignManagement::Design' then (select namespace_id from design_management_designs where id = notes.noteable_id limit 1)
               when noteable_type  = 'Issue' then (select namespace_id from issues where id = notes.noteable_id limit 1)
