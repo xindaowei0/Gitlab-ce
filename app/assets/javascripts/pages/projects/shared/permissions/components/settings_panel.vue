@@ -358,6 +358,7 @@ export default {
       extendedPratExpiryWebhooksExecute: false,
       cveIdRequestEnabled: true,
       duoFeaturesEnabled: false,
+      autoReviewEnabled: false,
       sppRepositoryPipelineAccess: false,
       featureAccessLevelEveryone,
       featureAccessLevelMembers,
@@ -493,6 +494,11 @@ export default {
     },
   },
   watch: {
+    duoFeaturesEnabled(isEnabled) {
+      if (this.amazonQAvailable) {
+        this.autoReviewEnabled = isEnabled;
+      }
+    },
     visibilityLevel(value, oldValue) {
       if (value === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
         if (
@@ -1100,6 +1106,23 @@ export default {
           name="project[project_setting_attributes][duo_features_enabled]"
           data-testid="duo_features_enabled_toggle"
         />
+        <div class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7">
+          <project-setting-row
+            label="Enable auto review"
+            class="gl-mt-5"
+            help-text="When a merge request is created, automatically starts an Amazon Q review"
+          >
+            <gl-toggle
+              v-model="autoReviewEnabled"
+              class="gl-mt-2"
+              :disabled="duoFeaturesLocked || !duoFeaturesEnabled"
+              label="Auto review"
+              label-position="hidden"
+              name="project[project_setting_attributes][auto_review_enabled]"
+              data-testid="auto_review_enabled"
+            />
+          </project-setting-row>
+        </div>
       </project-setting-row>
 
       <project-setting-row v-if="canDisableEmails" ref="email-settings">

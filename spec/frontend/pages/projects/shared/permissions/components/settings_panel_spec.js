@@ -918,6 +918,66 @@ describe('Settings Panel', () => {
       });
     });
 
+    describe('Auto review settings', () => {
+      it('shows auto review toggle within Duo settings', () => {
+        wrapper = mountComponent({ amazonQAvailable: true });
+
+        const autoReviewToggle = wrapper.findByTestId('auto_review_enabled');
+        expect(autoReviewToggle.exists()).toBe(true);
+      });
+
+      it('disables auto review toggle when Duo features are locked', () => {
+        wrapper = mountComponent({
+          amazonQAvailable: true,
+          duoFeaturesLocked: true,
+        });
+
+        const autoReviewToggle = wrapper.findByTestId('auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(true);
+      });
+
+      it('disables auto review toggle when Duo features are not enabled', () => {
+        wrapper = mountComponent({
+          amazonQAvailable: true,
+          currentSettings: { duoFeaturesEnabled: false },
+        });
+
+        const autoReviewToggle = wrapper.findByTestId('auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(true);
+      });
+
+      it('enables auto review toggle when Amazon Q and Duo features are enabled', () => {
+        wrapper = mountComponent({
+          amazonQAvailable: true,
+          currentSettings: { duoFeaturesEnabled: true },
+        });
+
+        const autoReviewToggle = wrapper.findByTestId('auto_review_enabled');
+        expect(autoReviewToggle.props('disabled')).toBe(false);
+      });
+
+      it('updates the hidden input value when toggled', async () => {
+        wrapper = mountComponent(
+          {
+            amazonQAvailable: true,
+            currentSettings: {
+              duoFeaturesEnabled: true,
+              autoReviewEnabled: true,
+            },
+          },
+          mountExtended,
+        );
+
+        const autoReviewToggle = wrapper.findByTestId('auto_review_enabled');
+        await autoReviewToggle.vm.$emit('change', false);
+
+        const hiddenInput = wrapper.find(
+          'input[name="project[project_setting_attributes][auto_review_enabled]"]',
+        );
+        expect(hiddenInput.attributes('value')).toBe('false');
+      });
+    });
+
     describe('when areDuoSettingsLocked is false', () => {
       it('does not show CascadingLockIcon', () => {
         wrapper = mountComponent({ duoFeaturesLocked: false });
