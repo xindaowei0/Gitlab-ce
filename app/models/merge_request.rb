@@ -510,6 +510,13 @@ class MergeRequest < ApplicationRecord
     )
   end
 
+  scope :author_or_assignee, ->(user, assigned_review_states = nil) do
+    scope = authored(user).or(assigned_to(user))
+    scope = scope.review_states(assigned_review_states) if assigned_review_states
+
+    scope
+  end
+
   scope :without_hidden, -> {
     if Feature.enabled?(:hide_merge_requests_from_banned_users)
       where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
