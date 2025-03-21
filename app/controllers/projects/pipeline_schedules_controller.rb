@@ -99,9 +99,15 @@ class Projects::PipelineSchedulesController < Projects::ApplicationController
   end
 
   def schedule_params
-    params.require(:schedule)
-      .permit(:description, :cron, :cron_timezone, :ref, :active,
-        variables_attributes: [:id, :variable_type, :key, :secret_value, :_destroy])
+    params_hash = params.require(:schedule)
+      .permit(:description, :ref, :cron, :cron_timezone, :active,
+        variables_attributes: [:id, :key, :secret_value, :variable_type, :_destroy])
+
+    if Feature.enabled?(:ci_inputs_for_pipelines, @project)
+      params_hash = params_hash.permit(*params_hash.keys, inputs_attributes: [:id, :name, :value, :_destroy])
+    end
+
+    params_hash
   end
 
   def new_schedule
