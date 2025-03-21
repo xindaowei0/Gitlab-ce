@@ -217,6 +217,11 @@ export default {
       required: false,
       default: false,
     },
+    amazonQAutoReviewEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     duoFeaturesLocked: {
       type: Boolean,
       required: false,
@@ -1098,6 +1103,15 @@ export default {
           :label="duoEnabledSetting.label"
           label-position="hidden"
           name="project[project_setting_attributes][duo_features_enabled]"
+          data-testid="duo_features_enabled_toggle"
+        />
+        <gl-toggle
+          v-model="amazonQAutoReviewEnabled"
+          class="gl-mt-2"
+          :disabled="duoFeaturesLocked"
+          :label="duoEnabledSetting.label"
+          label-position="hidden"
+          name="project[auto_review_enabled]"
           data-testid="duo_features_enabled_toggle"
         />
       </project-setting-row>
