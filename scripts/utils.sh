@@ -104,7 +104,7 @@ function bundle_install_script() {
   echo "${BUNDLE_WITHOUT}"
   bundle config
 
-  run_timed_command "bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}"
+  bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}
 
   if [[ $(bundle info pg) ]]; then
     # Bundler will complain about replacing gems in world-writeable directories, so lock down access.
@@ -113,7 +113,7 @@ function bundle_install_script() {
     # When we test multiple versions of PG in the same pipeline, we have a single `setup-test-env`
     # job but the `pg` gem needs to be rebuilt since it includes extensions (https://guides.rubygems.org/gems-with-extensions).
     # Uncomment the following line if multiple versions of PG are tested in the same pipeline.
-    run_timed_command "bundle pristine pg"
+    bundle pristine pg
   fi
 
   section_end "bundle-install"
@@ -221,20 +221,20 @@ function setup_db() {
 }
 
 function install_gitlab_gem() {
-  run_timed_command "gem install httparty --no-document --version 0.20.0"
-  run_timed_command "gem install gitlab --no-document --version 4.19.0"
+  gem install httparty --no-document --version 0.20.0
+  gem install gitlab --no-document --version 4.19.0
 }
 
 function install_tff_gem() {
-  run_timed_command "gem install test_file_finder --no-document --version 0.3.1"
+  gem install test_file_finder --no-document --version 0.3.1
 }
 
 function install_activesupport_gem() {
-  run_timed_command "gem install activesupport --no-document --version 7.0.8.4"
+  gem install activesupport --no-document --version 7.0.8.4
 }
 
 function install_junit_merge_gem() {
-  run_timed_command "gem install junit_merge --no-document --version 0.1.2"
+  gem install junit_merge --no-document --version 0.1.2
 }
 
 function select_existing_files() {
@@ -279,42 +279,12 @@ function fail_on_warnings() {
   return $ret
 }
 
-function run_timed_command() {
-  local cmd="${1}"
-  local metric_name="${2:-no}"
-  local timed_metric_file
-  local start=$(date +%s)
-
-  echosuccess "\$ ${cmd}"
-  eval "${cmd}"
-
-  local ret=$?
-  local end=$(date +%s)
-  local runtime=$((end-start))
-
-  if [[ $ret -eq 0 ]]; then
-    echosuccess "==> '${cmd}' succeeded in ${runtime} seconds."
-
-    if [[ "${metric_name}" != "no" ]]; then
-      timed_metric_file=$(timed_metric_file $metric_name)
-      echo "# TYPE ${metric_name} gauge" > "${timed_metric_file}"
-      echo "# UNIT ${metric_name} seconds" >> "${timed_metric_file}"
-      echo "${metric_name} ${runtime}" >> "${timed_metric_file}"
-    fi
-
-    return 0
-  else
-    echoerr "==> '${cmd}' failed (${ret}) in ${runtime} seconds."
-    return $ret
-  fi
-}
-
 function run_timed_command_with_metric() {
   local cmd="${1}"
   local metric_name="${2}"
   local metrics_file=${METRICS_FILE:-metrics.txt}
 
-  run_timed_command "${cmd}" "${metric_name}"
+  ${cmd}" "${metric_name}
 
   local ret=$?
 
