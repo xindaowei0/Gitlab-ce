@@ -85,6 +85,9 @@ export const typePolicies = {
   OrganizationUserConnection: {
     merge: true,
   },
+  RepositoryBlob: {
+    keyFields: ['id', 'path']
+  }
 };
 
 export const stripWhitespaceFromQuery = (url, path) => {
