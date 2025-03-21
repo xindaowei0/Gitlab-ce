@@ -346,7 +346,17 @@ module API
           authorize! :cancel_pipeline, pipeline
 
           # TODO: inconsistent behavior: when pipeline is not cancelable we should return an error
-          ::Ci::CancelPipelineService.new(pipeline: pipeline, current_user: current_user).execute
+          response = ::Ci::CancelPipelineService.new(pipeline: pipeline, current_user: current_user).execute
+
+          # TODO: remove this logging when not cancelable error implemented
+          if response.error && response.reason == :pipeline_not_cancelable
+            Gitlab::AppJsonLogger.info(
+              class: self.class.to_s,
+              event: 'pipeline_not_cancelable',
+              pipeline_id: pipeline.id,
+              **Gitlab::ApplicationContext.current
+            )
+          end
 
           status 200
           present pipeline.reset, with: Entities::Ci::Pipeline
