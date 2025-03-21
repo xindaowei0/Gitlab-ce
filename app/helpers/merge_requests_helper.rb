@@ -485,7 +485,7 @@ module MergeRequestsHelper
               {
                 id: 'returned_to_you',
                 title: _('Returned to you'),
-                helpContent: _('Reviewers left feedback, or requested changes from you, on these merge requests.'),
+                helpContent: _('Changes requested or feedback received on your assigned merge requests.'),
                 query: 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[REVIEWED REQUESTED_CHANGES]
@@ -494,7 +494,7 @@ module MergeRequestsHelper
               {
                 id: 'reviews_requested',
                 title: _('Review requested'),
-                helpContent: _('These merge requests need a review from you.'),
+                helpContent: _('Merge requests that need a review from you.'),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewStates: %w[UNAPPROVED UNREVIEWED REVIEW_STARTED]
@@ -503,7 +503,7 @@ module MergeRequestsHelper
               {
                 id: 'assigned_to_you',
                 title: _('Assigned to you'),
-                helpContent: _("You're assigned to these merge requests, but they don't have reviewers yet."),
+                helpContent: _("Your assigned merge requests that need reviewers."),
                 query: 'assignedMergeRequests',
                 variables: {
                   reviewerWildcardId: 'NONE'
@@ -516,8 +516,8 @@ module MergeRequestsHelper
                 title: _('Waiting for assignee'),
                 hideCount: true,
                 helpContent: _(
-                  'Your assigned merge requests that are waiting for approvals, ' \
-                    'and reviews you have requested changes for.'
+                  'Reviews you have requested changes for.' \
+                    '(excluded from active count)'
                 ),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
@@ -529,8 +529,8 @@ module MergeRequestsHelper
                 title: _('Waiting for approvals'),
                 hideCount: true,
                 helpContent: _(
-                  'Your assigned merge requests that are waiting for approvals, ' \
-                    'and reviews you have requested changes for.'
+                  'Your assigned merge requests that are waiting for approvals.' \
+                    '(excluded from active count)'
                 ),
                 query: 'assignedMergeRequests',
                 variables: {
@@ -544,7 +544,10 @@ module MergeRequestsHelper
                 id: 'approved_by_you',
                 title: _('Approved by you'),
                 hideCount: true,
-                helpContent: _("You've reviewed and approved these merge requests."),
+                helpContent: _(
+                  'Reviews you have approved.' \
+                    '(excluded from active count)'
+                ),
                 query: 'reviewRequestedMergeRequests',
                 variables: {
                   reviewState: 'APPROVED'
@@ -554,7 +557,10 @@ module MergeRequestsHelper
                 id: 'approved_by_others',
                 title: _('Approved by others'),
                 hideCount: true,
-                helpContent: _('Includes all merge requests you are assigned to and a reviewer has approved.'),
+                helpContent: _(
+                  'Your assigned merge requests and a reviewer has approved.' \
+                    '(excluded from active count)'
+                ),
                 query: 'assignedMergeRequests',
                 variables: {
                   reviewState: 'APPROVED',
