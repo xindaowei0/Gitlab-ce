@@ -516,8 +516,9 @@ POST /projects/:id/pipelines/:pipeline_id/cancel
 
 {{< alert type="note" >}}
 
-This endpoint returns a success response `200` regardless of the pipeline's state.
-For more information, see [issue 414963](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
+This endpoint returns a success response `200` when the cancelation is successful.
+
+As of Gitlab 18.0 if the pipeline is not cancelable, a `422 Unprocessable Entity` error when a pipeline cannot be canceled.
 
 {{< /alert >}}
 

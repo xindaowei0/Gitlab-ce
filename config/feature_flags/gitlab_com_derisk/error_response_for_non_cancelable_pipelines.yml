@@ -1,0 +1,9 @@
+---
+name: error_response_for_non_cancelable_pipelines
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/414963
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185419
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/526256
+milestone: '17.11'
+group: group::pipeline execution
+type: gitlab_com_derisk
+default_enabled: false

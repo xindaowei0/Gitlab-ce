@@ -1349,42 +1349,91 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       create(:ci_empty_pipeline, project: project, sha: project.commit.id, ref: project.default_branch)
     end
 
-    let_it_be(:job) { create(:ci_build, :running, pipeline: pipeline) }
+    let_it_be_with_reload(:job) { create(:ci_build, :running, pipeline: pipeline) }
 
-    context 'authorized user', :aggregate_failures do
-      context 'when supports canceling is true' do
-        include_context 'when canceling support'
+    shared_examples 'cancel_pipeline_api_endpoint' do
+      context 'authorized user', :aggregate_failures do
+        context 'when supports canceling is true' do
+          include_context 'when canceling support'
 
-        it 'cancels builds', :sidekiq_inline do
-          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+          it 'cancels builds', :sidekiq_inline do
+            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['status']).to eq('canceling')
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['status']).to eq('canceling')
+          end
+        end
+
+        context 'when cancel_gracefully is not supported by the runner' do
+          it 'cancels builds', :sidekiq_inline do
+            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['status']).to eq('canceled')
+          end
         end
       end
 
-      context 'when cancel_gracefully is not supported by the runner' do
-        it 'cancels builds', :sidekiq_inline do
-          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+      context 'user without proper access rights' do
+        let_it_be(:reporter) { create(:user) }
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['status']).to eq('canceled')
+        before do
+          project.add_reporter(reporter)
+        end
+
+        it 'rejects the action', :aggregate_failures do
+          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", reporter)
+
+          expect(response).to have_gitlab_http_status(:forbidden)
+          expect(pipeline.reload.status).to eq('pending')
+        end
+      end
+
+      context 'when pipeline does not exist' do
+        let(:pipeline_id) { pipeline.id + 1 }
+
+        it 'response with 404' do
+          post api("/projects/#{project.id}/pipelines/#{pipeline_id}/cancel", user)
+
+          expect(response).to have_gitlab_http_status(:not_found)
         end
       end
     end
 
-    context 'user without proper access rights' do
-      let_it_be(:reporter) { create(:user) }
+    it_behaves_like 'cancel_pipeline_api_endpoint'
 
+    context 'when pipeline is not cancelable', :sidekiq_inline do
       before do
-        project.add_reporter(reporter)
+        job.success!
       end
 
-      it 'rejects the action', :aggregate_failures do
-        post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", reporter)
+      it 'responds with error' do
+        post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
 
-        expect(response).to have_gitlab_http_status(:forbidden)
-        expect(pipeline.reload.status).to eq('pending')
+        expect(response).to have_gitlab_http_status(:unprocessable_entity)
+        expect(json_response['message']).to eq('Pipeline is not cancelable - pipeline_not_cancelable')
+        expect(pipeline.reload.status).to eq('success')
+      end
+    end
+
+    context 'when error_response_for_non_cancelable_pipelines is disabled' do
+      before do
+        stub_feature_flags(error_response_for_non_cancelable_pipelines: false)
+      end
+
+      it_behaves_like 'cancel_pipeline_api_endpoint'
+
+      context 'when pipeline is not cancelable', :sidekiq_inline do
+        before do
+          job.success!
+        end
+
+        it 'responds with success' do
+          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(json_response['status']).to eq('success')
+        end
       end
     end
   end

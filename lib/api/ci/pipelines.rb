@@ -336,7 +336,8 @@ module API
           failure [
             { code: 401, message: 'Unauthorized' },
             { code: 403, message: 'Forbidden' },
-            { code: 404, message: 'Not found' }
+            { code: 404, message: 'Not found' },
+            { code: 422, message: 'Unprocessable entity' }
           ]
         end
         params do
@@ -345,11 +346,19 @@ module API
         post ':id/pipelines/:pipeline_id/cancel', urgency: :low, feature_category: :continuous_integration do
           authorize! :cancel_pipeline, pipeline
 
-          # TODO: inconsistent behavior: when pipeline is not cancelable we should return an error
-          ::Ci::CancelPipelineService.new(pipeline: pipeline, current_user: current_user).execute
+          response = ::Ci::CancelPipelineService.new(pipeline: pipeline, current_user: current_user).execute
 
-          status 200
-          present pipeline.reset, with: Entities::Ci::Pipeline
+          if Feature.enabled?(:error_response_for_non_cancelable_pipelines, user_project)
+            if response.error? && response.reason == :pipeline_not_cancelable
+              render_api_error_with_reason!(:unprocessable_entity, response.message, response.reason)
+            elsif response.success?
+              status 200
+              present pipeline.reset, with: Entities::Ci::Pipeline
+            end
+          else
+            status 200
+            present pipeline.reset, with: Entities::Ci::Pipeline
+          end
         end
       end
 
