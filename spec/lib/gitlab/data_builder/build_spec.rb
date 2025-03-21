@@ -26,6 +26,9 @@ RSpec.describe Gitlab::DataBuilder::Build, feature_category: :integrations do
     it { expect(data[:build_created_at]).to eq(ci_build.created_at) }
     it { expect(data[:build_started_at]).to eq(ci_build.started_at) }
     it { expect(data[:build_finished_at]).to eq(ci_build.finished_at) }
+    it { expect(data[:build_created_at_iso]).to eq(ci_build.created_at.iso8601) }
+    it { expect(data[:build_started_at_iso]).to eq(ci_build.started_at&.iso8601) }
+    it { expect(data[:build_finished_at_iso]).to eq(ci_build.finished_at&.iso8601) }
     it { expect(data[:build_duration]).to eq(ci_build.duration) }
     it { expect(data[:build_queued_duration]).to eq(ci_build.queued_duration) }
     it { expect(data[:build_allow_failure]).to eq(false) }
@@ -128,5 +131,9 @@ RSpec.describe Gitlab::DataBuilder::Build, feature_category: :integrations do
         it { expect(source_pipeline_attrs[:project][:id]).not_to eq pipeline.project.id }
       end
     end
+
+    it { expect(data[:commit][:finished_at]).to eq(ci_build.pipeline.finished_at) }
+    it { expect(data[:commit][:started_at_iso]).to eq(ci_build.pipeline.started_at&.iso8601) }
+    it { expect(data[:commit][:finished_at_iso]).to eq(ci_build.pipeline.finished_at&.iso8601) }
   end
 end
