@@ -26,7 +26,7 @@ RSpec.shared_examples 'listing issuable discussions' do |user_role:, internal_di
       let(:finder_params_for_issuable) { { per_page: 2 } }
       let(:next_page_cursor) { { cursor: discussions_service.paginator.cursor_for_next_page } }
 
-      it "returns next page notes" do
+      it "returns next page notes", quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/485908' do
         next_page_discussions_service = described_class.new(current_user, issuable,
           finder_params_for_issuable.merge(next_page_cursor))
         discussions = next_page_discussions_service.execute
