@@ -64,7 +64,7 @@ module Gitlab
     def slugify(str, allow_dots: false)
       pattern = allow_dots ? /[^a-z0-9.]/ : /[^a-z0-9]/
       str.downcase
-        .gsub(pattern, '-')[0..62]
+         .gsub(pattern, '-')[0..62]
         .gsub(/(\A[-.]+|[-.]+\z)/, '')
     end
 
@@ -219,8 +219,8 @@ module Gitlab
     #
     def multiple_key_invert(hash)
       hash.flat_map { |k, v| Array.wrap(v).zip([k].cycle) }
-        .group_by(&:first)
-        .transform_values { |kvs| kvs.map(&:last) }
+          .group_by(&:first)
+          .transform_values { |kvs| kvs.map(&:last) }
     end
 
     # This sort is stable (see https://en.wikipedia.org/wiki/Sorting_algorithm#Stability)
@@ -300,11 +300,11 @@ module Gitlab
     # @return [Symbol, nil]
     def to_rails_log_level(input, fallback = nil)
       case input.to_s.downcase
-      when 'debug',   '0' then :debug
-      when 'info',    '1' then :info
-      when 'warn',    '2' then :warn
-      when 'error',   '3' then :error
-      when 'fatal',   '4' then :fatal
+      when 'debug', '0' then :debug
+      when 'info', '1' then :info
+      when 'warn', '2' then :warn
+      when 'error', '3' then :error
+      when 'fatal', '4' then :fatal
       when 'unknown', '5' then :unknown
       else
         return :info unless fallback
@@ -314,11 +314,30 @@ module Gitlab
       end
     end
 
-    # Use this method to recursively sort a hash on its keys
+    # @param [Hash] hash
+    # @return [Hash]
+    #
+    # Use this method to recursively sort a hash on its keys.
     def deep_sort_hash(hash)
-      hash.keys.sort.each_with_object({}) do |key, sorted_hash|
+      hash.keys.sort_by(&:to_s).each_with_object({}) do |key, sorted_hash|
         value = hash[key]
         sorted_hash[key] = value.is_a?(Hash) ? deep_sort_hash(value) : value
+      end
+    end
+
+    # @param [Array, Hash] item - An array or a hash
+    # @return [Array, Hash]
+    #
+    # Use this method to recursively sort the nested hashes of an array or hash on the keys of the nested hashes.
+    # The order of nested arrays is preserved, and non-Array/non-Hash items are returned as-is without recursion.
+    def deep_sort_collection(item)
+      case item
+      when Hash
+        deep_sort_hash(item)
+      when Array
+        item.map { |item| deep_sort_collection(item) }
+      else
+        item
       end
     end
   end

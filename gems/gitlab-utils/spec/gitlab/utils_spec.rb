@@ -48,16 +48,16 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
   describe '.slugify' do
     where(:original, :allow_dots, :expected) do
-      'TEST'                     | false | 'test'
+      'TEST' | false | 'test'
       'project_with_underscores' | false | 'project-with-underscores'
-      'namespace/project'        | false | 'namespace-project'
-      ('a' * 70)                 | false | ('a' * 63)
-      'test_trailing_'           | false | 'test-trailing'
-      '17.9'                     | false | '17-9'
-      '..17.9..'                 | true  | '17.9'
-      '-.-.17.9-.-.'             | true  | '17.9'
-      '17..9'                    | true  | '17..9'
-      '17.9'                     | nil   | '17-9'
+      'namespace/project' | false | 'namespace-project'
+      ('a' * 70) | false | ('a' * 63)
+      'test_trailing_' | false | 'test-trailing'
+      '17.9' | false | '17-9'
+      '..17.9..' | true | '17.9'
+      '-.-.17.9-.-.' | true | '17.9'
+      '17..9' | true | '17..9'
+      '17.9' | nil | '17-9'
     end
 
     with_them do
@@ -69,9 +69,9 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
   describe '.ms_to_round_sec' do
     where(:original, :expected) do
-      1999.8999     | 1.9999
-      12384         | 12.384
-      333           | 0.333
+      1999.8999 | 1.9999
+      12384 | 12.384
+      333 | 0.333
       1333.33333333 | 1.333333
     end
 
@@ -90,9 +90,9 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
   describe '.remove_line_breaks' do
     where(:original, :expected) do
-      "foo\nbar\nbaz"     | "foobarbaz"
+      "foo\nbar\nbaz" | "foobarbaz"
       "foo\r\nbar\r\nbaz" | "foobarbaz"
-      "foobar"            | "foobar"
+      "foobar" | "foobar"
     end
 
     with_them do
@@ -202,14 +202,14 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
   describe '.append_path' do
     where(:host, :path, :result) do
-      'http://test/'  | '/foo/bar'  |  'http://test/foo/bar'
-      'http://test/'  | '//foo/bar' |  'http://test/foo/bar'
-      'http://test//' | '/foo/bar'  |  'http://test/foo/bar'
-      'http://test'   | 'foo/bar'   |  'http://test/foo/bar'
-      'http://test//' | ''          |  'http://test/'
-      'http://test//' | nil         |  'http://test/'
-      ''              | '/foo/bar'  |  '/foo/bar'
-      nil             | '/foo/bar'  |  '/foo/bar'
+      'http://test/' | '/foo/bar' | 'http://test/foo/bar'
+      'http://test/' | '//foo/bar' | 'http://test/foo/bar'
+      'http://test//' | '/foo/bar' | 'http://test/foo/bar'
+      'http://test' | 'foo/bar' | 'http://test/foo/bar'
+      'http://test//' | '' | 'http://test/'
+      'http://test//' | nil | 'http://test/'
+      '' | '/foo/bar' | '/foo/bar'
+      nil | '/foo/bar' | '/foo/bar'
     end
 
     with_them do
@@ -221,12 +221,12 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
   describe '.remove_leading_slashes' do
     where(:str, :result) do
-      '/foo/bar'  |  'foo/bar'
-      '//foo/bar' |  'foo/bar'
-      '/foo/bar/' |  'foo/bar/'
-      'foo/bar'   |  'foo/bar'
-      ''          |  ''
-      nil         |  ''
+      '/foo/bar' | 'foo/bar'
+      '//foo/bar' | 'foo/bar'
+      '/foo/bar/' | 'foo/bar/'
+      'foo/bar' | 'foo/bar'
+      '' | ''
+      nil | ''
     end
 
     with_them do
@@ -376,10 +376,10 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
     subject { described_class.add_url_parameters(url, params) }
 
     where(:url, :params, :expected_url) do
-      nil                          | nil                | ''
-      nil                          | { b: 3, a: 2 }     | '?a=2&b=3'
-      'https://gitlab.com'         | nil                | 'https://gitlab.com'
-      'https://gitlab.com'         | { b: 3, a: 2 }     | 'https://gitlab.com?a=2&b=3'
+      nil | nil | ''
+      nil | { b: 3, a: 2 } | '?a=2&b=3'
+      'https://gitlab.com' | nil | 'https://gitlab.com'
+      'https://gitlab.com' | { b: 3, a: 2 } | 'https://gitlab.com?a=2&b=3'
       'https://gitlab.com?a=1#foo' | { b: 3, 'a' => 2 } | 'https://gitlab.com?a=2&b=3#foo'
       'https://gitlab.com?a=1#foo' | [[:b, 3], [:a, 2]] | 'https://gitlab.com?a=2&b=3#foo'
     end
@@ -465,22 +465,22 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
   describe '.valid_brackets?' do
     where(:input, :allow_nested, :valid) do
-      'no brackets'              | true  | true
-      'no brackets'              | false | true
-      'user[avatar]'             | true  | true
-      'user[avatar]'             | false | true
-      'user[avatar][friends]'    | true  | true
-      'user[avatar][friends]'    | false | true
-      'user[avatar[image[url]]]' | true  | true
+      'no brackets' | true | true
+      'no brackets' | false | true
+      'user[avatar]' | true | true
+      'user[avatar]' | false | true
+      'user[avatar][friends]' | true | true
+      'user[avatar][friends]' | false | true
+      'user[avatar[image[url]]]' | true | true
       'user[avatar[image[url]]]' | false | false
-      'user[avatar[]friends]'    | true  | true
-      'user[avatar[]friends]'    | false | false
-      'user[avatar]]'            | true  | false
-      'user[avatar]]'            | false | false
-      'user][avatar]]'           | true  | false
-      'user][avatar]]'           | false | false
-      'user[avatar'              | true  | false
-      'user[avatar'              | false | false
+      'user[avatar[]friends]' | true | true
+      'user[avatar[]friends]' | false | false
+      'user[avatar]]' | true | false
+      'user[avatar]]' | false | false
+      'user][avatar]]' | true | false
+      'user][avatar]]' | false | false
+      'user[avatar' | true | false
+      'user[avatar' | false | false
     end
 
     with_them do
@@ -540,42 +540,42 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
   describe '.to_rails_log_level' do
     context 'with valid user input' do
       where(:input, :expected_level) do
-        ::Logger::DEBUG   | :debug
-        ::Logger::INFO    | :info
-        ::Logger::WARN    | :warn
-        ::Logger::ERROR   | :error
-        ::Logger::FATAL   | :fatal
+        ::Logger::DEBUG | :debug
+        ::Logger::INFO | :info
+        ::Logger::WARN | :warn
+        ::Logger::ERROR | :error
+        ::Logger::FATAL | :fatal
         ::Logger::UNKNOWN | :unknown
-        0                 | :debug
-        1                 | :info
-        2                 | :warn
-        3                 | :error
-        4                 | :fatal
-        5                 | :unknown
-        '0'               | :debug
-        '1'               | :info
-        '2'               | :warn
-        '3'               | :error
-        '4'               | :fatal
-        '5'               | :unknown
-        'debug'           | :debug
-        'info'            | :info
-        'warn'            | :warn
-        'error'           | :error
-        'fatal'           | :fatal
-        'unknown'         | :unknown
-        'DEBUG'           | :debug
-        'INFO'            | :info
-        'WARN'            | :warn
-        'ERROR'           | :error
-        'FATAL'           | :fatal
-        'UNKNOWN'         | :unknown
-        :debug            | :debug
-        :info             | :info
-        :warn             | :warn
-        :error            | :error
-        :fatal            | :fatal
-        :unknown          | :unknown
+        0 | :debug
+        1 | :info
+        2 | :warn
+        3 | :error
+        4 | :fatal
+        5 | :unknown
+        '0' | :debug
+        '1' | :info
+        '2' | :warn
+        '3' | :error
+        '4' | :fatal
+        '5' | :unknown
+        'debug' | :debug
+        'info' | :info
+        'warn' | :warn
+        'error' | :error
+        'fatal' | :fatal
+        'unknown' | :unknown
+        'DEBUG' | :debug
+        'INFO' | :info
+        'WARN' | :warn
+        'ERROR' | :error
+        'FATAL' | :fatal
+        'UNKNOWN' | :unknown
+        :debug | :debug
+        :info | :info
+        :warn | :warn
+        :error | :error
+        :fatal | :fatal
+        :unknown | :unknown
       end
 
       with_them do
@@ -592,10 +592,10 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
     context 'with invalid user input' do
       context 'without a fallback' do
         where(:input, :fallback, :expected_level) do
-          6     | nil | :info
+          6 | nil | :info
           'foo' | nil | :info
-          ''    | nil | :info
-          nil   | nil | :info
+          '' | nil | :info
+          nil | nil | :info
         end
 
         with_them do
@@ -607,17 +607,17 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
       context 'with a valid fallback' do
         where(:input, :fallback, :expected_level) do
-          6     | :debug          | :debug
-          'foo' | :debug          | :debug
-          ''    | :debug          | :debug
-          nil   | :debug          | :debug
-          6     | :info           | :info
-          'foo' | :info           | :info
-          ''    | :info           | :info
-          nil   | :info           | :info
-          6     | ::Logger::DEBUG | :debug
-          'foo' | 'warn'          | :warn
-          ''    | 'ERROR'         | :error
+          6 | :debug | :debug
+          'foo' | :debug | :debug
+          '' | :debug | :debug
+          nil | :debug | :debug
+          6 | :info | :info
+          'foo' | :info | :info
+          '' | :info | :info
+          nil | :info | :info
+          6 | ::Logger::DEBUG | :debug
+          'foo' | 'warn' | :warn
+          '' | 'ERROR' | :error
         end
 
         with_them do
@@ -629,10 +629,10 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
 
       context 'with an invalid fallback' do
         where(:input, :fallback, :expected_level) do
-          6     | 6     | :info
+          6 | 6 | :info
           'foo' | 'foo' | :info
-          ''    | ''    | :info
-          nil   | nil   | :info
+          '' | '' | :info
+          nil | nil | :info
         end
 
         with_them do
@@ -650,32 +650,118 @@ RSpec.describe Gitlab::Utils, feature_category: :shared do
         z: "record-z",
         e: { y: "nested-record-y", a: "nested-record-a", b: "nested-record-b" },
         c: {
-          m: {
-            p: "doubly-nested-record-p",
-            o: "doubly-nested-record-o"
-          },
-          k: {
-            v: "doubly-nested-record-v",
-            u: "doubly-nested-record-u"
-          }
+          m: { p: "doubly-nested-record-p", o: "doubly-nested-record-o" },
+          k: { v: "doubly-nested-record-v", u: "doubly-nested-record-u" }
         }
       }
       expect(JSON.generate(described_class.deep_sort_hash(hash))).to eq(JSON.generate({
         c: {
-          k: {
-            u: "doubly-nested-record-u",
-            v: "doubly-nested-record-v"
-          },
-          m: {
-            o: "doubly-nested-record-o",
-            p: "doubly-nested-record-p"
-          }
+          k: { u: "doubly-nested-record-u", v: "doubly-nested-record-v" },
+          m: { o: "doubly-nested-record-o", p: "doubly-nested-record-p" }
 
         },
-        e: { a: "nested-record-a", b: "nested-record-b",
-             y: "nested-record-y" },
+        e: { a: "nested-record-a", b: "nested-record-b", y: "nested-record-y" },
         z: "record-z"
       }))
+    end
+
+    context 'with mixed string and symbol keys' do
+      it 'recursively sorts a hash' do
+        hash = {
+          z: "record-z",
+          'e' => { y: "nested-record-y", 'a' => "nested-record-a", 'b' => "nested-record-b" },
+          c: {
+            'm' => { p: "doubly-nested-record-p", 'o' => "doubly-nested-record-o" },
+            k: { 'v' => "doubly-nested-record-v", u: "doubly-nested-record-u" }
+          }
+        }
+        expect(hash).to eq({
+          c: {
+            k: { u: "doubly-nested-record-u", 'v' => "doubly-nested-record-v" },
+            'm' => { 'o' => "doubly-nested-record-o", p: "doubly-nested-record-p" }
+          },
+          'e' => { 'a' => "nested-record-a", 'b' => "nested-record-b", y: "nested-record-y" },
+          z: "record-z"
+        })
+      end
+    end
+  end
+
+  describe '.deep_sort_collection' do
+    it 'recursively sorts a hash with nested hashes/arrays and mixed string/symbol keys' do
+      collection = {
+        z: "record-z",
+        'e' => [
+          {
+            y: "nested-record-y",
+            'b' => "nested-record-b",
+            c: [{ 'z' => "this should remain the first element in the c: array", a: "a" }]
+          },
+          "This non-Array/non-Hash object should remain the second element in the 'e' array",
+          { 'a' => "this should remain the third element in the 'e' array" }
+        ],
+        c: {
+          'm' => { p: "doubly-nested-record-p", 'o' => "doubly-nested-record-o" },
+          k: { 'v' => "doubly-nested-record-v", u: "doubly-nested-record-u" }
+        }
+      }
+      expect(described_class.deep_sort_collection(collection)).to eq({
+        c: {
+          k: { u: "doubly-nested-record-u", 'v' => "doubly-nested-record-v" },
+          'm' => { 'o' => "doubly-nested-record-o", p: "doubly-nested-record-p" }
+        },
+        'e' => [
+          {
+            'b' => "nested-record-b",
+            c: [{ 'z' => "this should remain the first element in the c: array", a: "a" }],
+            y: "nested-record-y"
+          },
+          "This non-Array/non-Hash object should remain the second element in the 'e' array",
+          { 'a' => "this should remain the third element in the 'e' array" }
+        ],
+        z: "record-z"
+      })
+    end
+
+    it 'recursively sorts an array with nested hashes/arrays and mixed string/symbol keys' do
+      collection = [
+        {
+          z: "record-z",
+          'e' => [
+            {
+              y: "nested-record-y",
+              'b' => "nested-record-b",
+              c: [{ 'z' => "this should remain the first element in the c: array", a: "a" }]
+            },
+            "This non-Array/non-Hash object should remain the second element in the 'e' array",
+            { 'a' => "this should remain the third element in the 'e' array" }
+          ],
+          c: {
+            'm' => { p: "doubly-nested-record-p", 'o' => "doubly-nested-record-o" },
+            k: { 'v' => "doubly-nested-record-v", u: "doubly-nested-record-u" }
+          }
+        },
+        { "bb" => "bb", aa: "aa" }
+      ]
+      expect(described_class.deep_sort_collection(collection)).to eq([
+        {
+          c: {
+            k: { u: "doubly-nested-record-u", 'v' => "doubly-nested-record-v" },
+            'm' => { 'o' => "doubly-nested-record-o", p: "doubly-nested-record-p" }
+          },
+          'e' => [
+            {
+              'b' => "nested-record-b",
+              c: [{ 'z' => "this should remain the first element in the c: array", a: "a" }],
+              y: "nested-record-y"
+            },
+            "This non-Array/non-Hash object should remain the second element in the 'e' array",
+            { 'a' => "this should remain the third element in the 'e' array" }
+          ],
+          z: "record-z"
+        },
+        { aa: "aa", "bb" => "bb" }
+      ])
     end
   end
 end
