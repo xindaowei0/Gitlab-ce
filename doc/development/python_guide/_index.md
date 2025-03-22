@@ -34,7 +34,7 @@ large codebases.
 
 ## Creating a new Python application
 
-[Scaffolding libraries and pipelines for a new codebase](create_project.md)
+Scaffolding libraries and pipelines for a new codebase.
 
 ## Conventions Style Guidelines
 

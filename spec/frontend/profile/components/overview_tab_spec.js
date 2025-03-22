@@ -86,7 +86,7 @@ describe('OverviewTab', () => {
         wrapper
           .findByTestId('personal-projects-section')
           .findComponent(ProjectsList)
-          .props('items'),
+          .props('projects'),
       ).toMatchObject(defaultPropsData.personalProjects);
     });
   });

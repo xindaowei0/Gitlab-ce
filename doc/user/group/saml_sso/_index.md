@@ -262,7 +262,7 @@ After you set up your identity provider to work with GitLab, you must configure 
    1. The role to assign to
       [users who are not members of a mapped SAML group](group_sync.md#automatic-member-removal)
       when SAML Group Links is configured for the group.
-1. For groups on GitLab Self-Managed instances: in the **Default membership role** field,
+1. For groups on self-managed instances: in the **Default membership role** field,
    select the role to assign to new users.
    The default role is **Guest**. That role becomes the starting role of all users
    added to the group:
@@ -641,7 +641,7 @@ identity provider:
    configurations for information on the terms they use.
 1. Check the [SAML SSO for GitLab Self-Managed documentation](../../../integration/saml.md).
    The GitLab Self-Managed SAML configuration file supports more options
-   than the GitLab.com file. You can find information on the GitLab Self-Managed instance
+   than the GitLab.com file. You can find information on the self-managed instance
    file in the:
    - External [OmniAuth SAML documentation](https://github.com/omniauth/omniauth-saml/).
    - [`ruby-saml` library](https://github.com/onelogin/ruby-saml).

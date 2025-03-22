@@ -86,7 +86,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   scope :by_project_id, ->(project_id) do
-    where(project_id: project_id)
+    joins(:merge_request).where(merge_requests: { target_project_id: project_id })
   end
 
   scope :recent, ->(limit = 100) { order(id: :desc).limit(limit) }
@@ -353,7 +353,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def first_commit
-    if Feature.enabled?(:more_commits_from_gitaly, project)
+    if Feature.enabled?(:optimized_commit_storage, project)
       commits(load_from_gitaly: true).last
     else
       commits.last
@@ -361,7 +361,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def last_commit
-    if Feature.enabled?(:more_commits_from_gitaly, project)
+    if Feature.enabled?(:optimized_commit_storage, project)
       commits(load_from_gitaly: true).first
     else
       commits.first
