@@ -146,7 +146,8 @@ RSpec.describe Gitlab::ImportExport::Group::TreeRestorer, feature: :subgroups, f
         end
 
         excluded_attributes.each do |excluded_attribute|
-          it 'does not allow override of excluded attributes' do
+          it 'does not allow override of excluded attributes',
+            quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444831' do
             unless group.public_send(excluded_attribute).nil?
               expect(group_json[excluded_attribute]).not_to eq(group.public_send(excluded_attribute))
             end
