@@ -2848,7 +2848,6 @@ Gitlab/BoundedContexts:
     - 'ee/app/models/geo_node_namespace_link.rb'
     - 'ee/app/models/geo_node_status.rb'
     - 'ee/app/models/gitlab_subscription.rb'
-    - 'ee/app/models/group_deletion_schedule.rb'
     - 'ee/app/models/group_merge_request_approval_setting.rb'
     - 'ee/app/models/group_wiki.rb'
     - 'ee/app/models/group_wiki_repository.rb'

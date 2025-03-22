@@ -63,7 +63,6 @@ Rails/InverseOf:
     - 'ee/app/models/geo/event_log.rb'
     - 'ee/app/models/geo/job_artifact_registry.rb'
     - 'ee/app/models/geo/upload_registry.rb'
-    - 'ee/app/models/group_deletion_schedule.rb'
     - 'ee/app/models/incident_management/escalation_rule.rb'
     - 'ee/app/models/incident_management/oncall_participant.rb'
     - 'ee/app/models/insight.rb'
