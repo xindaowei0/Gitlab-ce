@@ -2,7 +2,7 @@ query getPipelineAnalytics(
   $fullPath: ID!
   $fromTime: Time!
   $toTime: Time!
-  $source: CiPipelineSources
+  $source: CiPipelineCiSources
 ) {
   project(fullPath: $fullPath) {
     id
