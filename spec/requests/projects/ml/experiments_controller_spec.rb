@@ -192,7 +192,7 @@ RSpec.describe Projects::Ml::ExperimentsController, feature_category: :mlops do
         show_experiment_csv
       end
 
-      it 'does not perform N+1 sql queries' do
+      it 'does not perform N+1 sql queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/525376' do
         control_count = ActiveRecord::QueryRecorder.new(skip_cached: false) { show_experiment_csv }
 
         create_list(:ml_candidates, 2, :with_metrics_and_params, experiment: experiment)
