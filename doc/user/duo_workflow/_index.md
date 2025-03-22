@@ -9,14 +9,14 @@ title: GitLab Duo Workflow
 
 - Tier: Ultimate
 - Offering: GitLab.com
-- Status: Private beta
+- Status: Experiment
 - LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 
 {{< /details >}}
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is a [private beta](../../policy/development_stages_support.md).
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/development_stages_support.md).
 
 {{< /history >}}
 
@@ -30,7 +30,7 @@ This feature is available for internal GitLab team members for testing, but not 
 
 {{< alert type="warning" >}}
 
-This feature is [a private beta](../../policy/development_stages_support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
+This feature is considered [experimental](../../policy/development_stages_support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
 
 {{< /alert >}}
 
@@ -47,9 +47,6 @@ Workflow:
 - Understands the context of your project structure, codebase, and history.
   You can also add your own context, such as relevant GitLab issues or merge requests.
 
-For a click-through demo, see [GitLab Duo Workflow](https://gitlab.navattic.com/duo-workflow).
-<!-- Demo published on 2025-03-18 -->
-
 ## Prerequisites
 
 Before you can use Workflow, you must:
@@ -61,50 +58,20 @@ Before you can use Workflow, you must:
   - The project is on GitLab.com.
   - You have at least the Developer role.
   - The project belongs to a [group namespace](../namespace/_index.md) with an Ultimate subscription.
-  - [Beta and experimental features must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
+  - [Experimental features must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
   - [GitLab Duo must be turned on](../gitlab_duo/_index.md).
   - The repository you want to work with should be small or medium-sized.
     Workflow can be slow or fail for large repositories.
-- [Successfully connect to your repository](#connect-to-your-repository).
 
-{{< alert type="note" >}}
-
-Though not recommended, you can [set up Workflow in a Docker container](docker_set_up.md).
-You do not need to use Docker to run Workflow.
-
-{{< /alert >}}
-
-## Connect to your repository
-
-To use Workflow in VS Code, ensure your repository is properly connected.
-
-1. In VS Code, on the top menu, select **Terminal > New Terminal**.
-1. Clone your repository: `git clone <repository>`.
-1. Change to the directory where your repository was cloned and check out your branch: `git checkout <branch_name>`.
-1. Ensure your project is selected:
-   1. On the left sidebar, select **GitLab Workflow** ({{< icon name="tanuki" >}}).
-   1. Select the project name. If you have multiple projects, select the one you want to work with.
-1. In the terminal, ensure your repository is configured with a remote: `git remote -v`. The results should look similar to:
-
-   ```plaintext
-   origin  git@gitlab.com:gitlab-org/gitlab.git (fetch)
-   origin  git@gitlab.com:gitlab-org/gitlab.git (push)
-   ```
-
-   If no remote is defined, or you have multiple remotes:
-
-   1. On the left sidebar, select **Source Control** ({{< icon name="branch" >}}).
-   1. On the **Source Control** label, right-click and select **Repositories**.
-   1. Next to your repository, select the ellipsis ({{< icon name=ellipsis_h >}}), then **Remote > Add Remote**.
-   1. Select **Add remote from GitLab**.
-   1. Choose a remote.
-
-Now you can use Workflow to help solve your coding tasks.
+To isolate GitLab Duo Workflow in a Docker container, you must complete the [Docker setup](docker_set_up.md). This is not the preferred method to run Workflow.
 
 ## Use Workflow in VS Code
 
 To use Workflow in VS Code:
 
+1. In VS Code, open the Git repository folder for your GitLab project.
+1. Check out the branch for the code you would like to change.
+   - If you do not check out a GitLab project and branch, Workflow will not work.
 1. Open the command palette:
    - On macOS: <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
    - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>P</kbd>.
@@ -176,6 +143,6 @@ On your GitLab Self-Managed instance, you can view these events on the
 
 ## Give feedback
 
-Workflow is a private beta and your feedback is crucial to improve it for you and others.
+Workflow is an experiment and your feedback is crucial to improve it for you and others.
 To report issues or suggest improvements,
 [complete this survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_9GmCPTV7oH9KNuu).
