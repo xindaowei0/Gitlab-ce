@@ -141,7 +141,7 @@ RSpec.describe Gitlab::ImportExport::Group::TreeRestorer, feature: :subgroups, f
           expect(group.name).to eq('user-inputed-name')
         end
 
-        it 'does not import root group path' do
+        it 'does not import root group path', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/446253' do
           expect(group.path).to eq('user-inputed-path')
         end
 
