@@ -9,6 +9,7 @@ module ContainerRegistry
     attr_accessor :media_type
 
     delegate :registry, :client, to: :repository
+    delegate :project, to: :repository, private: true
 
     def initialize(repository, name, from_api: false)
       @repository = repository
@@ -158,6 +159,12 @@ module ContainerRegistry
 
       repository.project.container_registry_protection_tag_rules.each do |rule|
         next unless Gitlab::UntrustedRegexp.new(rule.tag_name_pattern).match?(name)
+
+        if rule.immutable?
+          return rule if Feature.enabled?(:container_registry_immutable_tags, project)
+
+          next
+        end
 
         set_highest_protection_rule_access_level(result, rule)
       end

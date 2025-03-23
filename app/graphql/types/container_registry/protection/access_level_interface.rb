@@ -25,6 +25,13 @@ module Types
             'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. ' \
             'If the value is `nil`, no minimum access level is enforced. ' \
             'Users with the Developer role or higher can push tags by default.'
+
+        field :immutable,
+          GraphQL::Types::Boolean,
+          null: false,
+          method: :immutable?,
+          experiment: { milestone: '17.11' },
+          description: 'Returns true when tag rule is for tag immutability. Otherwise, false.'
       end
     end
   end
