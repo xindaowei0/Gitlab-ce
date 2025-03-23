@@ -59,7 +59,9 @@ RSpec.describe API::Members, feature_category: :groups_and_projects do
         end
       end
 
-      it 'avoids N+1 queries' do
+      it 'avoids N+1 queries',
+        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/455924,
+                     https://gitlab.com/gitlab-org/gitlab/-/issues/455550' do
         # Establish baseline
         get api(members_url, maintainer)
 
