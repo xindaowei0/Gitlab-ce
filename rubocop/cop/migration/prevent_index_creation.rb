@@ -16,11 +16,17 @@ module RuboCop
 
         # NOTE: These tables are not large, or over_limit, but are forbidden for other reasons.
         FORBIDDEN_TABLES = %i[
+          ci_builds
           namespaces
+          projects
           users
+          merge_requests
           project_statistics
+          issues
           issue_search_data
           packages_packages
+          sbom_occurrences
+          deployments
         ].freeze
 
         MSG = "Adding new index to certain tables is forbidden. See " \
