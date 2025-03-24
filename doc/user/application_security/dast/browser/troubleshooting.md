@@ -157,6 +157,25 @@ The modules that can be configured for logging are as follows:
 | `WEBGW`    | Used to log messages sent to the target application when running active checks.                   |
 | `SCOPE`    | Used to log messages related to [scope management](configuration/customize_settings.md#managing-scope). |
 
+### SECURE_LOG_LEVEL
+
+As a simpler alternative to configuring log modules with `DAST_LOG_FILE_CONFIG`, you can set `SECURE_LOG_LEVEL` to any of the [supported log levels](#log-levels), which will become the default log level in the log file for all modules. In addition, setting `SECURE_LOG_LEVEL` to `debug` or `trace` will enable the [auth report](configuration/authentication.md#configure-the-authentication-report), and setting `SECURE_LOG_LEVEL` to `trace` will enable [DevTools logging](#chromium-devtools-logging). For example:
+
+```yaml
+include:
+  - template: DAST.gitlab-ci.yml
+
+dast:
+  variables:
+    SECURE_LOG_LEVEL: "trace"
+    # is equivalent to:
+    # DAST_LOG_FILE_CONFIG: "loglevel:trace"
+    # DAST_LOG_DEVTOOLS_CONFIG: "Default:messageAndBody,truncate:2000" 
+    # DAST_AUTH_REPORT: "true"
+```
+
+Settings from `DAST_LOG_FILE_CONFIG`, `DAST_LOG_DEVTOOLS_CONFIG`, `DAST_AUTH_REPORT` will override the settings from `SECURE_LOG_LEVEL`.
+
 ### Example - log crawled paths
 
 Set the log module `CRAWL` to `DEBUG` to log navigation paths found during the crawl phase of the scan. This is useful for understanding
