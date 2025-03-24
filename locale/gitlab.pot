@@ -19862,6 +19862,9 @@ msgid_plural "Delete %d rows"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Delete runner"
+msgstr ""
+
 msgid "Delete selected"
 msgstr ""
 
@@ -48903,9 +48906,6 @@ msgid "Remove reference"
 msgstr ""
 
 msgid "Remove reviewer"
-msgstr ""
-
-msgid "Remove runner"
 msgstr ""
 
 msgid "Remove search filter"
