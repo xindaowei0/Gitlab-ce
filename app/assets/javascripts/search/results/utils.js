@@ -38,7 +38,7 @@ export const markSearchTerm = (str = '', highlights = []) => {
   const chars = str.split('');
   [...highlights].reverse().forEach((currentHighlight) => {
     const [start, end] = currentHighlight;
-    chars.splice(end + 1, 0, HIGHLIGHT_MARK);
+    chars.splice(end, 0, HIGHLIGHT_MARK);
     chars.splice(start, 0, HIGHLIGHT_MARK);
   });
 
@@ -66,161 +66,12 @@ export const highlightSearchTerm = (highlightedString) => {
   if (!highlightedString || highlightedString.length === 0) {
     return '';
   }
-
   const pattern = new RegExp(`${HIGHLIGHT_MARK_REGEX}(.+?)${HIGHLIGHT_MARK_REGEX}`, 'g');
   return highlightedString.replace(pattern, `${HIGHLIGHT_HTML_START}$1${HIGHLIGHT_HTML_END}`);
 };
 
 /**
- * Sorts highlights by starting position
- * @param {Array} highlights - Highlight positions
- * @returns {Array} - Sorted highlights
- */
-const sortHighlights = (highlights) => {
-  return [...highlights].sort((a, b) => a[0] - b[0]);
-};
-
-/**
- * Checks if highlights are close enough to be in the same cluster
- * @param {Array} prevHighlight - Previous highlight [start, end]
- * @param {Array} currentHighlight - Current highlight [start, end]
- * @param {number} maxGap - Maximum gap between highlights
- * @returns {boolean} - True if highlights are close
- */
-const areHighlightsClose = (prevHighlight, currentHighlight, maxGap) => {
-  return currentHighlight[0] - prevHighlight[1] <= maxGap;
-};
-
-/**
- * Groups highlights into clusters based on proximity
- * @param {Array} highlights - Array of highlight positions
- * @param {number} maxGap - Maximum gap between highlights
- * @returns {Array} - Array of highlight clusters
- */
-const findHighlightClusters = (highlights, maxGap = MAX_GAP) => {
-  if (!highlights?.length) {
-    return [];
-  }
-
-  const sortedHighlights = sortHighlights(highlights);
-  const clusters = [];
-  let currentCluster = [sortedHighlights[0]];
-
-  for (let i = 1; i < sortedHighlights.length; i += 1) {
-    const prevHighlight = currentCluster[currentCluster.length - 1];
-    const currentHighlight = sortedHighlights[i];
-
-    if (areHighlightsClose(prevHighlight, currentHighlight, maxGap)) {
-      currentCluster.push(currentHighlight);
-    } else {
-      clusters.push(currentCluster);
-      currentCluster = [currentHighlight];
-    }
-  }
-
-  clusters.push(currentCluster);
-  return clusters;
-};
-
-/**
- * Calculates the total highlighted text length in a cluster
- * @param {Array} highlights - Array of highlight positions
- * @returns {number} - Total highlighted length
- */
-const getTotalHighlightLength = (highlights) => {
-  return highlights.reduce((sum, [start, end]) => sum + (end - start), 0);
-};
-
-/**
- * Compares two clusters to find the better one
- * @param {Array} best - Current best cluster
- * @param {Array} current - Cluster to compare
- * @returns {Array} - Better cluster
- */
-const compareClusters = (best, current) => {
-  if (current.length > best.length) {
-    return current;
-  }
-  if (current.length === best.length) {
-    const currentTotal = getTotalHighlightLength(current);
-    const bestTotal = getTotalHighlightLength(best);
-    return currentTotal > bestTotal ? current : best;
-  }
-  return best;
-};
-
-/**
- * Finds the best cluster of highlights
- * @param {Array} clusters - Array of highlight clusters
- * @returns {Array} - Best cluster
- */
-const findBestCluster = (clusters) => {
-  return clusters.reduce(compareClusters, clusters[0]);
-};
-
-/**
- * Calculates the center position of a highlight cluster
- * @param {Array} cluster - Cluster of highlights
- * @returns {number} - Center position
- */
-const calculateClusterCenter = (cluster) => {
-  return cluster.reduce((sum, [start, end]) => sum + (start + end) / 2, 0) / cluster.length;
-};
-
-/**
- * Adjusts truncation boundaries to not break highlights
- * @param {number} startPos - Initial start position
- * @param {number} endPos - Initial end position
- * @param {Array} highlights - Array of highlight positions
- * @returns {Object} - Adjusted boundaries
- */
-const adjustBoundariesForHighlights = (startPos, endPos, highlights) => {
-  let adjustedStart = startPos;
-  let adjustedEnd = endPos;
-
-  highlights.forEach(([start, end]) => {
-    if (adjustedStart > start && adjustedStart < end) {
-      adjustedStart = start;
-    }
-    if (adjustedEnd > start && adjustedEnd < end) {
-      adjustedEnd = end;
-    }
-  });
-
-  return { adjustedStart, adjustedEnd };
-};
-
-/**
- * Determines the optimal starting position for truncation based on highlights
- * @param {string} text - The full text
- * @param {Array} highlights - Array of highlight positions
- * @returns {Object} - Initial start and end positions
- */
-const initialPosForHighlights = (text, highlights) => {
-  const clusters = findHighlightClusters(highlights);
-  const bestCluster = findBestCluster(clusters);
-  const clusterCenter = calculateClusterCenter(bestCluster);
-
-  const halfLength = Math.floor(MAXIMUM_LINE_LENGTH / 2);
-  let initialStartPos;
-  let initialEndPos;
-
-  if (clusterCenter > text.length - halfLength) {
-    initialEndPos = text.length;
-    initialStartPos = Math.max(0, text.length - MAXIMUM_LINE_LENGTH);
-  } else if (clusterCenter < halfLength) {
-    initialStartPos = 0;
-    initialEndPos = Math.min(text.length, MAXIMUM_LINE_LENGTH);
-  } else {
-    initialStartPos = Math.max(0, Math.floor(clusterCenter - halfLength));
-    initialEndPos = Math.min(text.length, Math.floor(clusterCenter + halfLength));
-  }
-
-  return { initialStartPos, initialEndPos };
-};
-
-/**
- * Determines the optimal text region to keep based on highlights
+ * Determines the optimal text region to keep based on highlights, strictly enforcing max length
  * @param {string} text - Original text
  * @param {Array} highlights - Array of highlight positions
  * @returns {Object} - Boundaries and flags for truncation
@@ -235,11 +86,8 @@ const determineOptimalTextRegion = (text, highlights) => {
     };
   }
 
-  const hasHighlightsNearEnd = highlights?.some(([, end]) => {
-    return end >= text.length - MAXIMUM_LINE_LENGTH;
-  });
-
-  if (!hasHighlightsNearEnd && (!highlights || highlights.length <= 2)) {
+  // If no highlights, show beginning of text
+  if (!highlights || highlights.length === 0) {
     return {
       startPos: 0,
       endPos: MAXIMUM_LINE_LENGTH,
@@ -248,23 +96,84 @@ const determineOptimalTextRegion = (text, highlights) => {
     };
   }
 
-  const { initialStartPos, initialEndPos } = initialPosForHighlights(text, highlights);
-  const { adjustedStart, adjustedEnd } = adjustBoundariesForHighlights(
-    initialStartPos,
-    initialEndPos,
-    highlights,
-  );
+  // Find the first cluster of short highlights
+  const sortedHighlights = [...highlights].sort((a, b) => a[0] - b[0]);
+
+  // First, try to find a cluster of highlights that's shorter than the maximum length
+  const clusters = [];
+  let currentCluster = [sortedHighlights[0]];
+
+  for (let i = 1; i < sortedHighlights.length; i += 1) {
+    const prevHighlight = currentCluster[currentCluster.length - 1];
+    const currentHighlight = sortedHighlights[i];
+
+    // If highlights are close enough and don't exceed max length, add to current cluster
+    if (
+      currentHighlight[0] - prevHighlight[1] <= MAX_GAP &&
+      currentHighlight[1] - currentCluster[0][0] <= MAXIMUM_LINE_LENGTH
+    ) {
+      currentCluster.push(currentHighlight);
+    } else {
+      // Otherwise start a new cluster
+      clusters.push([...currentCluster]);
+      currentCluster = [currentHighlight];
+    }
+  }
+
+  // Add the last cluster
+  if (currentCluster.length > 0) {
+    clusters.push(currentCluster);
+  }
+
+  // If we found any clusters, use the first one that fits in maximum length
+  for (const cluster of clusters) {
+    const clusterStart = cluster[0][0];
+    const clusterEnd = cluster[cluster.length - 1][1];
+
+    // If cluster fits in our window, use it
+    if (clusterEnd - clusterStart <= MAXIMUM_LINE_LENGTH) {
+      // If there's room for context, add some
+      const remainingSpace = MAXIMUM_LINE_LENGTH - (clusterEnd - clusterStart);
+      const contextBefore = Math.min(remainingSpace / 2, clusterStart);
+
+      return {
+        startPos: Math.max(0, clusterStart - contextBefore),
+        endPos: Math.min(text.length, clusterStart - contextBefore + MAXIMUM_LINE_LENGTH),
+        addLeadingEllipsis: clusterStart - contextBefore > 0,
+        addTrailingEllipsis: clusterStart - contextBefore + MAXIMUM_LINE_LENGTH < text.length,
+      };
+    }
+  }
+
+  // If no suitable cluster found, just use the first highlight
+  const firstHighlight = sortedHighlights[0];
+  const [start, end] = firstHighlight;
+  const highlightLength = end - start;
+
+  // If the highlight itself is longer than our maximum length, just show the beginning
+  if (highlightLength >= MAXIMUM_LINE_LENGTH) {
+    return {
+      startPos: start,
+      endPos: start + MAXIMUM_LINE_LENGTH,
+      addLeadingEllipsis: start > 0,
+      addTrailingEllipsis: true,
+    };
+  }
+
+  // If it's a shorter highlight, center around it
+  const remainingSpace = MAXIMUM_LINE_LENGTH - highlightLength;
+  const contextBefore = Math.min(remainingSpace / 2, start);
 
   return {
-    startPos: adjustedStart,
-    endPos: adjustedEnd,
-    addLeadingEllipsis: adjustedStart > 0,
-    addTrailingEllipsis: adjustedEnd < text.length,
+    startPos: Math.max(0, start - contextBefore),
+    endPos: Math.min(text.length, start - contextBefore + MAXIMUM_LINE_LENGTH),
+    addLeadingEllipsis: start - contextBefore > 0,
+    addTrailingEllipsis: start - contextBefore + MAXIMUM_LINE_LENGTH < text.length,
   };
 };
 
 /**
- *  * Truncates HTML content while preserving HTML structure using DOMParser
+ * Truncates HTML content while preserving HTML structure using DOMParser
  * @param {string} html - HTML content to truncate
  * @param {string} originalText - Original text before highlighting
  * @param {Array} highlights - Array of highlight positions
@@ -278,80 +187,46 @@ export const truncateHtml = (html, originalText, highlights) => {
     highlights,
   );
 
+  // We need to adjust highlight positions to account for truncation
+  const truncatedHighlights = [];
+  for (const [start, end] of highlights) {
+    if (end > startPos && start < endPos) {
+      const adjustedStart = Math.max(0, start - startPos);
+      const adjustedEnd = Math.min(endPos - startPos, end - startPos);
+      truncatedHighlights.push([adjustedStart, adjustedEnd]);
+    }
+  }
+
+  let truncatedText = originalText.substring(startPos, endPos);
+  if (addLeadingEllipsis) {
+    truncatedText = ELLIPSIS + truncatedText;
+    for (let i = 0; i < truncatedHighlights.length; i += 1) {
+      truncatedHighlights[i] = [truncatedHighlights[i][0] + 1, truncatedHighlights[i][1] + 1];
+    }
+  }
+  if (addTrailingEllipsis) {
+    truncatedText += ELLIPSIS;
+  }
+
+  const markedText = markSearchTerm(truncatedText, truncatedHighlights);
+  const highlightedText = highlightSearchTerm(markedText);
+
   const parser = new DOMParser();
   const doc = parser.parseFromString(`<div>${html}</div>`, 'text/html');
   const container = doc.body.firstChild;
 
-  const textNodes = [];
-  function collectTextNodes(node) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      textNodes.push(node);
-    } else {
-      Array.from(node.childNodes).forEach((child) => collectTextNodes(child));
-    }
-  }
-  collectTextNodes(container);
-
-  let textLength = 0;
-  let hasStartedTruncating = false;
-  let hasFinishedTruncating = false;
-
-  for (let i = 0; i < textNodes.length; i += 1) {
-    const node = textNodes[i];
-    const text = node.textContent;
-
-    if (!hasStartedTruncating && textLength < startPos) {
-      if (textLength + text.length > startPos) {
-        const offset = startPos - textLength;
-        node.textContent = (addLeadingEllipsis ? ELLIPSIS : '') + text.substring(offset);
-        hasStartedTruncating = true;
-      } else {
-        node.textContent = '';
-      }
-      textLength += text.length;
-      // eslint-disable-next-line no-continue
-      continue;
-    }
-
-    hasStartedTruncating = true;
-
-    if (textLength + text.length > endPos) {
-      const remainingLength = endPos - textLength;
-      node.textContent = text.substring(0, remainingLength) + (addTrailingEllipsis ? ELLIPSIS : '');
-      hasFinishedTruncating = true;
-
-      for (let j = i + 1; j < textNodes.length; j += 1) {
-        textNodes[j].textContent = '';
-      }
-      break;
-    }
-
-    textLength += text.length;
+  let rootElement = container.firstChild;
+  while (rootElement && rootElement.nodeType !== Node.ELEMENT_NODE) {
+    rootElement = rootElement.nextSibling;
   }
 
-  if (!hasFinishedTruncating && addTrailingEllipsis) {
-    if (textNodes.length > 0) {
-      const lastNode = textNodes[textNodes.length - 1];
-      lastNode.textContent += ELLIPSIS;
-    }
+  let wrappedHighlightedText = highlightedText;
+  if (rootElement) {
+    const tagName = rootElement.tagName.toLowerCase();
+    const classNames = rootElement.className;
+    wrappedHighlightedText = `<${tagName}${classNames ? ` class="${classNames}"` : ''}>${highlightedText}</${tagName}>`;
   }
-
-  function removeEmptyNodes(node) {
-    const childNodes = Array.from(node.childNodes);
-
-    for (const child of childNodes) {
-      if (child.nodeType === Node.ELEMENT_NODE) {
-        removeEmptyNodes(child);
-
-        if (!child.textContent.trim() && !child.querySelector('img, svg, canvas')) {
-          child.parentNode.removeChild(child);
-        }
-      }
-    }
-  }
-  removeEmptyNodes(container);
-
-  return container.innerHTML;
+  return wrappedHighlightedText;
 };
 
 /**
@@ -370,16 +245,15 @@ export const initLineHighlight = async (linesData) => {
   const originalText = line.text;
   const highlights = line.highlights || [];
 
-  const cleanedLine = cleanLineAndMark(line);
-
   if (isUnsupportedLanguage(language)) {
+    const cleanedLine = cleanLineAndMark(line);
     const highlightedSearchTerm = highlightSearchTerm(cleanedLine);
     return truncateHtml(highlightedSearchTerm, originalText, highlights);
   }
 
+  const cleanedLine = cleanLineAndMark(line);
   const resultData = await highlight(null, cleanedLine, language);
-
-  const withHighlightedSearchTerm = highlightSearchTerm(resultData[0].highlightedContent);
-
+  const highlightedCode = resultData[0].highlightedContent;
+  const withHighlightedSearchTerm = highlightSearchTerm(highlightedCode);
   return truncateHtml(withHighlightedSearchTerm, originalText, highlights);
 };
