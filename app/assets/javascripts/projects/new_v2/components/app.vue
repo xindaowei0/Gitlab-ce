@@ -33,13 +33,13 @@ export default {
     SafeHtml,
   },
   inject: {
-    rootPath: {
-      default: '/',
-    },
     projectsUrl: {
       default: null,
     },
     userNamespaceId: {
+      default: null,
+    },
+    userNamespaceFullPath: {
       default: null,
     },
     isCiCdAvailable: {
@@ -61,7 +61,7 @@ export default {
       default: null,
     },
     namespaceId: {
-      default: null,
+      default: '',
     },
     trackLabel: {
       default: null,
@@ -75,20 +75,23 @@ export default {
   },
   data() {
     return {
-      selectedNamespace:
-        this.namespaceId && this.canSelectNamespace ? this.namespaceId : this.userNamespaceId,
+      namespace: {
+        id: this.namespaceId && this.canSelectNamespace ? this.namespaceId : this.userNamespaceId,
+        visibility: this.visibilityLevel,
+        fullPath:
+          this.namespaceFullPath && this.canSelectNamespace
+            ? this.namespaceFullPath
+            : this.userNamespaceFullPath,
+        isPersonal: this.namespaceId === '',
+      },
       selectedProjectType: OPTIONS.blank.value,
       currentStep: 1,
-      rootUrl: this.rootPath,
     };
   },
 
   computed: {
-    isPersonalProject() {
-      return this.selectedNamespace === this.userNamespaceId;
-    },
     canChooseOption() {
-      if (!this.isPersonalProject) return true;
+      if (!this.namespace.isPersonal) return true;
       return this.canCreateProject && this.userProjectLimit > 0;
     },
     errorMessage() {
@@ -131,11 +134,18 @@ export default {
   },
 
   methods: {
-    choosePersonalNamespace() {
-      this.selectedNamespace = this.userNamespaceId;
-    },
-    chooseGroupNamespace() {
-      this.selectedNamespace = null;
+    onSelectNamespaceType(isPersonal) {
+      if (isPersonal) {
+        this.namespace.id = this.userNamespaceId;
+        this.namespace.visibility = this.visibilityLevel;
+        this.namespace.fullPath = this.userNamespaceFullPath;
+        this.namespace.isPersonal = true;
+      } else {
+        this.namespace.id = this.namespaceId || null;
+        this.namespace.visibility = this.namespaceId !== null ? this.visibilityLevel : null;
+        this.namespace.fullPath = this.namespaceFullPath;
+        this.namespace.isPersonal = false;
+      }
     },
     selectProjectType(value) {
       this.selectedProjectType = value;
@@ -145,6 +155,8 @@ export default {
       setLocationHash();
     },
     onNext() {
+      if (this.namespace.id === null) return;
+
       this.currentStep += 1;
       setLocationHash(this.selectedProjectType);
     },
@@ -156,6 +168,10 @@ export default {
       } else {
         this.currentStep = 1;
       }
+    },
+    onSelectNamespace(newNamespace) {
+      this.namespace.id = newNamespace.id;
+      this.namespace.fullPath = newNamespace.fullPath;
     },
   },
 };
@@ -178,10 +194,10 @@ export default {
               category="primary"
               variant="default"
               size="medium"
-              :selected="isPersonalProject"
+              :selected="namespace.isPersonal"
               class="gl-w-full"
               data-testid="personal-namespace-button"
-              @click="choosePersonalNamespace"
+              @click="onSelectNamespaceType(true)"
             >
               {{ s__('ProjectsNew|A personal project') }}
             </gl-button>
@@ -189,24 +205,31 @@ export default {
               category="primary"
               variant="default"
               size="medium"
-              :selected="!isPersonalProject"
+              :selected="!namespace.isPersonal"
               class="gl-w-full"
               data-testid="group-namespace-button"
-              @click="chooseGroupNamespace"
+              @click="onSelectNamespaceType(false)"
             >
               {{ s__('ProjectsNew|A project within a group') }}
             </gl-button>
           </gl-button-group>
         </gl-form-group>
 
-        <gl-form-group v-if="!isPersonalProject" :label="s__('ProjectsNew|Choose a group')">
+        <gl-form-group
+          v-if="!namespace.isPersonal"
+          :label="s__('ProjectsNew|Choose a group')"
+          :invalid-feedback="
+            s__('ProjectsNew|Pick a group or namespace where you want to create this project.')
+          "
+          :state="namespace.id !== null"
+        >
           <new-project-destination-select
-            :namespace-full-path="namespaceFullPath"
-            :namespace-id="namespaceId"
+            :namespace-full-path="namespace.fullPath"
+            :namespace-id="namespace.id"
             :track-label="trackLabel"
-            :root-url="rootUrl"
             :groups-only="true"
             data-testid="group-selector"
+            @onSelectNamespace="onSelectNamespace"
           />
         </gl-form-group>
 
@@ -242,7 +265,7 @@ export default {
       </template>
       <template #footer>
         <div v-if="newProjectGuidelines" v-safe-html="newProjectGuidelines" class="gl-mb-6"></div>
-        <command-line v-if="isPersonalProject" />
+        <command-line v-if="namespace.isPersonal" />
       </template>
     </multi-step-form-template>
 
@@ -251,7 +274,7 @@ export default {
       v-if="currentStep === 2"
       :key="selectedProjectOption.key"
       :option="selectedProjectOption"
-      :namespace-id="selectedNamespace"
+      :namespace="namespace"
       data-testid="new-project-step2"
       @back="onBack"
       @next="onNext"
