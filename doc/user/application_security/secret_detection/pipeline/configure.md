@@ -91,15 +91,20 @@ the template inclusion and specify any additional keys under it.
 In the following example _extract_ of a `.gitlab-ci.yml` file:
 
 - The `Jobs/Secret-Detection` CI template is [included](../../../../ci/yaml/_index.md#include).
-- In the `secret_detection` job, the CI/CD variable `SECRET_DETECTION_HISTORIC_SCAN` is set to
-  `true`. Because the template is evaluated before the pipeline configuration, the last mention of
-  the variable takes precedence, so an historic scan is performed.
+- In the `secret_detection` job:
+  - A previous jobname is defined as [a dependency](../../../../ci/yaml/_index.md#dependencies),
+    because its artifacts _might_ contain secrets which the `secret_detection` should flag.
+  - The CI/CD variable `SECRET_DETECTION_HISTORIC_SCAN` is set to
+    `true`. Because the template is evaluated before the pipeline configuration, the last mention of
+    the variable takes precedence, so a historic scan is performed.
 
 ```yaml
 include:
   - template: Jobs/Secret-Detection.gitlab-ci.yml
 
 secret_detection:
+  dependencies:
+    - <a_job_with_artifacts_to_be_scanned>
   variables:
     SECRET_DETECTION_HISTORIC_SCAN: "true"
 ```
