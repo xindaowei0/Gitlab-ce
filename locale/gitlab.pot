@@ -66588,6 +66588,9 @@ msgstr ""
 msgid "WorkItemCustomFields|Select one or more"
 msgstr ""
 
+msgid "WorkItemCustomFields|There was a problem fetching custom field options."
+msgstr ""
+
 msgid "WorkItemCustomField|Add option"
 msgstr ""
 
