@@ -752,7 +752,7 @@ class Namespace < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { namespace_id: id }
+    { organization_id: organization_id }
   end
 
   def pipeline_variables_default_role

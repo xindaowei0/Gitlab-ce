@@ -2,23 +2,9 @@ import Vue from 'vue';
 import store from '~/mr_notes/stores';
 import { pinia } from '~/pinia/instance';
 import { DiffFile } from '~/rapid_diffs/diff_file';
-import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
 import FileBrowser from './file_browser.vue';
 
-const initToggle = () => {
-  const el = document.querySelector('[data-file-browser-toggle]');
-
-  // eslint-disable-next-line no-new
-  new Vue({
-    el,
-    pinia,
-    render(h) {
-      return h(FileBrowserToggle);
-    },
-  });
-};
-
-const initBrowserComponent = async () => {
+export function initFileBrowser() {
   const el = document.querySelector('[data-file-browser]');
   // eslint-disable-next-line no-new
   new Vue({
@@ -35,9 +21,4 @@ const initBrowserComponent = async () => {
       });
     },
   });
-};
-
-export async function initFileBrowser() {
-  initToggle();
-  initBrowserComponent();
 }

@@ -73,6 +73,7 @@ export default {
       pageInfo: {},
       todos: [],
       currentTab: TABS_INDICES.pending,
+      refreshPendingCount: null,
       queryFilterValues: {
         groupId: [],
         projectId: [],
@@ -116,7 +117,6 @@ export default {
         this.needsRefresh = false;
       },
     },
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties -- The query is not tied to an internal state property
     refreshPendingCount: {
       query: getPendingTodosCount,
       variables() {
@@ -147,6 +147,9 @@ export default {
       // Ignore sort value. It is always present and not really a filter.
       const { sort: _, ...filters } = this.queryFilterValues;
       return Object.values(filters).some((value) => value.length > 0);
+    },
+    isOnDoneTab() {
+      return this.currentTab === TABS_INDICES.done;
     },
     isOnSnoozedTab() {
       return this.currentTab === TABS_INDICES.snoozed;
@@ -401,12 +404,7 @@ export default {
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <div
-          v-show="showSelectAll"
-          data-testid="todos-bulk-bar-container"
-          class="todos-bulk-bar gl-border-b gl-z-2 gl-flex gl-items-baseline gl-gap-2 gl-bg-default gl-px-5 gl-py-3"
-          :class="{ 'is-sticky': selectedIds.length }"
-        >
+        <div v-show="showSelectAll" class="gl-flex gl-items-baseline gl-gap-2 gl-px-5 gl-py-3">
           <gl-form-checkbox
             v-model="selectAllChecked"
             data-testid="todos-select-all"

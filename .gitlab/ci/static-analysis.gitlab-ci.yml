@@ -172,7 +172,7 @@ rubocop:docs-site:
   allow_failure: true
   script:
     - apt-get update && apt-get -y install hugo
-    - bundle exec rake rubocop:docs
+    - rake rubocop:docs
     - cd rubocop/docs-hugo
     - hugo --minify
     - cd ../../

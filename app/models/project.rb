@@ -2956,6 +2956,7 @@ class Project < ApplicationRecord
     return {} unless !forked? && git_objects_poolable?
 
     {
+      repository_storage: repository_storage,
       pool_repository: pool_repository || create_new_pool_repository
     }
   end
@@ -3469,7 +3470,7 @@ class Project < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { project_id: id }
+    { namespace_id: namespace_id }
   end
 
   def pages_url_builder(options = nil)
