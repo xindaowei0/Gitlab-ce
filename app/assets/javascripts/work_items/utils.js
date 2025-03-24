@@ -125,6 +125,14 @@ const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemType
 };
 
 export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => ({
+  ...gl.GfmAutoComplete?.dataSources,
+  contacts: autocompleteSourcesPath({
+    autocompleteType: 'contacts',
+    fullPath,
+    iid,
+    isGroup,
+    workItemTypeId,
+  }),
   labels: autocompleteSourcesPath({
     autocompleteType: 'labels',
     fullPath,

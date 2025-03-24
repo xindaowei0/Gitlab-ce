@@ -57,6 +57,8 @@ describe('autocompleteDataSources', () => {
     ).toEqual({
       commands:
         '/foobar/project/group/-/autocomplete_sources/commands?type=WorkItem&work_item_type_id=2',
+      contacts:
+        '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=2',
       labels:
         '/foobar/project/group/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=2',
       members:
@@ -76,6 +78,7 @@ describe('autocompleteDataSources', () => {
   it('returns correct data sources', () => {
     expect(autocompleteDataSources({ fullPath: 'project/group', iid: '2' })).toEqual({
       commands: '/foobar/project/group/-/autocomplete_sources/commands?type=WorkItem&type_id=2',
+      contacts: '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&type_id=2',
       labels: '/foobar/project/group/-/autocomplete_sources/labels?type=WorkItem&type_id=2',
       members: '/foobar/project/group/-/autocomplete_sources/members?type=WorkItem&type_id=2',
       issues: '/foobar/project/group/-/autocomplete_sources/issues?type=WorkItem&type_id=2',
@@ -98,6 +101,8 @@ describe('autocompleteDataSources', () => {
     ).toEqual({
       commands:
         '/foobar/groups/group/-/autocomplete_sources/commands?type=WorkItem&work_item_type_id=2',
+      contacts:
+        '/foobar/groups/group/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=2',
       labels:
         '/foobar/groups/group/-/autocomplete_sources/labels?type=WorkItem&work_item_type_id=2',
       members:
@@ -123,6 +128,7 @@ describe('autocompleteDataSources', () => {
       }),
     ).toEqual({
       commands: '/foobar/groups/group/-/autocomplete_sources/commands?type=WorkItem&type_id=2',
+      contacts: '/foobar/groups/group/-/autocomplete_sources/contacts?type=WorkItem&type_id=2',
       labels: '/foobar/groups/group/-/autocomplete_sources/labels?type=WorkItem&type_id=2',
       members: '/foobar/groups/group/-/autocomplete_sources/members?type=WorkItem&type_id=2',
       issues: '/foobar/groups/group/-/autocomplete_sources/issues?type=WorkItem&type_id=2',
