@@ -199,7 +199,7 @@ describe('TodosApp', () => {
 
     createComponent();
 
-    expect(findPendingTodosCount().text()).toBe(`${previousCount}`);
+    expect(findPendingTodosCount().text()).toBe('-');
 
     await waitForPromises();
 
