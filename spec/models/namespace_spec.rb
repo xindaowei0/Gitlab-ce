@@ -2617,9 +2617,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe '#uploads_sharding_key' do
     it 'returns organization_id' do
-      namespace = build_stubbed(:namespace)
+      organization = build_stubbed(:organization)
+      namespace = build_stubbed(:namespace, organization: organization)
 
-      expect(namespace.uploads_sharding_key).to eq(namespace_id: namespace.id)
+      expect(namespace.uploads_sharding_key).to eq(organization_id: organization.id)
     end
   end
 end
