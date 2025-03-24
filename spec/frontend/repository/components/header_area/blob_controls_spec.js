@@ -266,6 +266,14 @@ describe('Blob controls component', () => {
 
       expect(findBlameButton().exists()).toBe(true);
     });
+
+    it('calls trackEvent method when clicked on blame button', () => {
+      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+
+      findBlameButton().vm.$emit('click');
+
+      expect(trackEventSpy).toHaveBeenCalledWith('click_blame_control_on_blob_page');
+    });
   });
 
   it('renders a permalink button with the correct href', () => {

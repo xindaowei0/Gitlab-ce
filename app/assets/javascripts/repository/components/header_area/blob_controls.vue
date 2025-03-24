@@ -21,7 +21,7 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
-import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
+import { FIND_FILE_BUTTON_CLICK, BLAME_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import {
   showSingleFileEditorForkSuggestion,
@@ -34,6 +34,8 @@ import { getRefType } from '~/repository/utils/ref_type';
 import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
 import OverflowMenu from 'ee_else_ce/repository/components/header_area/blob_overflow_menu.vue';
 import { TEXT_FILE_TYPE, EMPTY_FILE, DEFAULT_BLOB_INFO } from '../../constants';
+
+const trackingMixin = InternalEvents.mixin();
 
 export default {
   i18n: {
@@ -53,7 +55,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [getRefMixin, glFeatureFlagMixin()],
+  mixins: [getRefMixin, glFeatureFlagMixin(), trackingMixin],
   apollo: {
     project: {
       query: blobControlsQuery,
@@ -252,6 +254,9 @@ export default {
       InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
     },
+    handleBlameClick() {
+      InternalEvents.trackEvent(BLAME_BUTTON_CLICK);
+    },
     onCopy() {
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
     },
@@ -280,6 +285,7 @@ export default {
       :href="blobInfo.blamePath"
       :class="$options.buttonClassList"
       class="js-blob-blame-link"
+      @click="handleBlameClick"
     >
       {{ $options.i18n.blame }}
     </gl-button>

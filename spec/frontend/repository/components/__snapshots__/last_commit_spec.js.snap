@@ -49,6 +49,7 @@ exports[`Repository last commit component renders commit widget 1`] = `
         buttontextclasses=""
         category="secondary"
         class="!gl-ml-0"
+        data-event-tracking="click_history_control_on_blob_page"
         data-testid="last-commit-history"
         href="/history"
         icon=""

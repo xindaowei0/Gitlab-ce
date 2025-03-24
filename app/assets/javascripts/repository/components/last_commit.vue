@@ -1,5 +1,7 @@
 <script>
 import { GlTooltipDirective, GlButton, GlButtonGroup, GlLoadingIcon } from '@gitlab/ui';
+import { InternalEvents } from '~/tracking';
+import { HISTORY_BUTTON_CLICK } from '~/tracking/constants';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import pathLastCommitQuery from 'shared_queries/repository/path_last_commit.query.graphql';
 import { sprintf, s__ } from '~/locale';
@@ -14,7 +16,9 @@ import { FORK_UPDATED_EVENT } from '../constants';
 import CommitInfo from './commit_info.vue';
 import CollapsibleCommitInfo from './collapsible_commit_info.vue';
 
+const trackingMixin = InternalEvents.mixin();
 export default {
+  HISTORY_BUTTON_CLICK,
   components: {
     CommitInfo,
     CollapsibleCommitInfo,
@@ -29,7 +33,7 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [getRefMixin],
+  mixins: [getRefMixin, trackingMixin],
   apollo: {
     projectPath: {
       query: projectPathQuery,
@@ -145,6 +149,7 @@ export default {
           data-testid="last-commit-history"
           :href="historyUrl"
           class="!gl-ml-0"
+          :data-event-tracking="$options.HISTORY_BUTTON_CLICK"
         >
           {{ __('History') }}
         </gl-button>
