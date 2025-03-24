@@ -6,7 +6,7 @@ RSpec.describe Gitlab::DataBuilder::Build, feature_category: :integrations do
   let_it_be(:runner) { create(:ci_runner, :instance, :tagged_only) }
   let_it_be(:user) { create(:user, :public_email) }
   let_it_be(:pipeline) { create(:ci_pipeline, name: 'Build pipeline') }
-  let_it_be(:ci_build) { create(:ci_build, :running, pipeline: pipeline, runner: runner, user: user) }
+  let_it_be(:ci_build) { create(:ci_build, :running, :artifacts, pipeline: pipeline, runner: runner, user: user) }
 
   describe '.build' do
     around do |example|
@@ -65,7 +65,14 @@ RSpec.describe Gitlab::DataBuilder::Build, feature_category: :integrations do
         described_class.build(b) # Don't use ci_build variable here since it has all associations loaded into memory
       end
 
-      expect(control.count).to eq(16)
+      expect(control.count).to eq(17)
+    end
+
+    it 'includes artifacts_file attribute' do
+      expect(data[:artifacts_file]).to eq({
+        filename: ci_build.artifacts_file&.filename,
+        size: ci_build.artifacts_size
+      })
     end
 
     context 'commit author_url' do

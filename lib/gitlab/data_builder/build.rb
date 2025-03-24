@@ -10,8 +10,6 @@ module Gitlab
         commit = build.pipeline
         user = build.user
 
-        author_url = build_author_url(build.commit, commit)
-
         attrs = {
           object_kind: 'build',
 
@@ -34,6 +32,10 @@ module Gitlab
           build_queued_duration: build.queued_duration,
           build_allow_failure: build.allow_failure,
           build_failure_reason: build.failure_reason,
+          artifacts_file: {
+            filename: build.artifacts_file&.filename,
+            size: build.artifacts_size
+          },
           pipeline_id: commit.id,
           runner: build_runner(build.runner),
 
@@ -51,7 +53,7 @@ module Gitlab
             message: commit.git_commit_message,
             author_name: commit.git_author_name,
             author_email: commit.git_author_email,
-            author_url: author_url,
+            author_url: build_author_url(build.commit, commit),
             status: commit.status,
             duration: commit.duration,
             started_at: commit.started_at,
