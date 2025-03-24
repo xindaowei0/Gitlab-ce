@@ -21,7 +21,7 @@ title: Container registry metadata database
 
 The metadata database enables many new registry features, including
 online garbage collection, and increases the efficiency of many registry operations.
-The work on the GitLab Self-Managed release of the registry metadata database feature
+The work on the self-managed release of the registry metadata database feature
 is tracked in [epic 5521](https://gitlab.com/groups/gitlab-org/-/epics/5521).
 
 By default, the container registry uses object storage to persist metadata
@@ -592,30 +592,6 @@ Use separate database instances on each site because:
 1. This replication cannot be selectively disabled for the registry database.
 1. The container registry requires write access to its database at both sites.
 1. Homogeneous setups ensure the greatest parity between Geo sites.
-
-## Revert to object storage metadata
-
-You can revert your registry to use object storage metadata after completing a migration.
-
-{{< alert type="warning" >}}
-
-When you revert to object storage metadata, any container images, tags, or repositories
-added or deleted between the migration completion and this revert operation are not available.
-
-{{< /alert >}}
-
-To revert to object storage metadata:
-
-1. Restore a [backup](../backup_restore/backup_gitlab.md#container-registry) taken before the migration.
-1. Add the following configuration to your `/etc/gitlab/gitlab.rb` file:
-
-   ```ruby
-   registry['database'] = {
-     'enabled' => false,
-   }
-   ```
-
-1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
 ## Troubleshooting
 
