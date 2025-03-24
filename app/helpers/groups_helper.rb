@@ -289,6 +289,10 @@ module GroupsHelper
     MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
   end
 
+  def permanent_deletion_date_formatted(group, date)
+    group.permanent_deletion_date(date).strftime('%F')
+  end
+
   private
 
   def group_title_link(group, hidable: false, show_avatar: false)

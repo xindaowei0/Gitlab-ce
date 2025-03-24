@@ -180,17 +180,33 @@ class GroupsController < Groups::ApplicationController
   end
 
   def destroy
-    Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
+    result = Groups::MarkForDeletionService.new(group, current_user).execute
 
-    respond_to do |format|
-      format.html do
-        flash[:toast] = message
-        redirect_to root_path, status: :found
+    if result[:status] == :success
+      respond_to do |format|
+        format.html do
+          redirect_to group_path(group), status: :found
+        end
+
+        format.json do
+          render json: {
+            message: format(
+              _("'%{group_name}' has been scheduled for deletion and will be deleted on %{date}."),
+              group_name: group.name,
+              date: permanent_deletion_date_formatted(group, group.marked_for_deletion_on)
+            )
+          }
+        end
       end
+    else
+      respond_to do |format|
+        format.html do
+          redirect_to edit_group_path(group), status: :found, alert: result[:message]
+        end
 
-      format.json do
-        render json: { message: message }
+        format.json do
+          render json: { message: result[:message] }, status: :unprocessable_entity
+        end
       end
     end
   end
