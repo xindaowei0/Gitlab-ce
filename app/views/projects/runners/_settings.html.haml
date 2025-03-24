@@ -1,8 +1,46 @@
 = render 'shared/runners/runner_description'
 
-.row
-  .col-sm-6
-    = render 'projects/runners/project_runners'
-  .col-sm-6
-    = render 'projects/runners/shared_runners'
-    = render 'projects/runners/group_runners'
+-# rubocop:disable Style/BlockDelimiters, Layout/MultilineBlockLayout, Layout/BlockEndNewline
+
+#js-vue-project-runner-settings{ data: {
+  can_create_runner: can?(current_user, :create_runner, @project).to_s,
+
+  allow_registration_token: @project.namespace.allow_runner_registration_token?.to_s,
+  registration_token: @project.runners_token,
+  project_id: @project.id,
+  new_project_runner_path: new_project_runner_path(@project),
+  xproject_runners: @project_runners.to_json,
+  project_runners: @project_runners.map { |runner| {
+    id: runner.id,
+    shortSha: runner.short_sha,
+    description: runner.description,
+    status: runner.status.upcase,
+    locked: runner.locked,
+    createdAt: runner.created_at,
+    updatedAt: runner.updated_at,
+    contactedAt: runner.contacted_at,
+    paused: !runner.active,
+    tagList: runner.tag_list,
+    runnerType: runner.runner_type.upcase,
+    runnerBelongsToOneProject: runner.belongs_to_one_project?.to_s,
+    projectRunnerProjectPath: project_runner_project_path(@project, @project.runner_projects.find_by_runner_id(runner)),
+    editUrl: edit_project_runner_path(@project, runner),
+    pauseUrl: pause_project_runner_path(@project, runner),
+    resumeUrl: resume_project_runner_path(@project, runner),
+    deleteUrl: project_runner_path(@project, runner),
+    userPermissions: {
+      updateRunner: @project_runners.include?(runner) ? true : false,
+      deleteRunner: @project_runners.include?(runner) ? true : false,
+    },
+  } }.to_json,
+  assignable_runners: @assignable_runners.to_json,
+  group_runners: @group_runners.to_json,
+  instance_runners: @shared_runners.to_json,
+  instance_runners_count: @shared_runners_count,
+ } }
+
+-# rubocop:enable Style/BlockDelimiters, Layout/MultilineBlockLayout, Layout/BlockEndNewline
+
+= render 'projects/runners/project_runners'
+= render 'projects/runners/group_runners'
+= render 'projects/runners/shared_runners'

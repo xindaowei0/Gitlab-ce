@@ -1,7 +1,7 @@
 <script>
 import { GlFormCheckbox, GlTableLite, GlTooltipDirective, GlSkeletonLoader } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { s__ } from '~/locale';
+import { __, s__ } from '~/locale';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import checkedRunnerIdsQuery from '../graphql/list/checked_runner_ids.query.graphql';
 import { tableField } from '../utils';
@@ -11,13 +11,6 @@ import RunnerConfigurationPopover from './runner_configuration_popover.vue';
 import RunnerSummaryCell from './cells/runner_summary_cell.vue';
 import RunnerStatusCell from './cells/runner_status_cell.vue';
 import RunnerOwnerCell from './cells/runner_owner_cell.vue';
-
-const defaultFields = [
-  tableField({ key: 'status', label: s__('Runners|Status'), thClasses: ['gl-w-3/20'] }),
-  tableField({ key: 'summary', label: s__('Runners|Runner configuration') }),
-  tableField({ key: 'owner', label: s__('Runners|Owner'), thClasses: ['gl-w-4/20'] }),
-  tableField({ key: 'actions', label: '', thClasses: ['gl-w-3/20'] }),
-];
 
 export default {
   components: {
@@ -59,6 +52,11 @@ export default {
       type: Array,
       required: true,
     },
+    noOwner: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   emits: ['deleted'],
   data() {
@@ -74,17 +72,40 @@ export default {
       };
     },
     fields() {
-      const fields = defaultFields;
+      const fields = [];
 
       if (this.checkable) {
         const checkboxField = tableField({
           key: 'checkbox',
-          label: s__('Runners|Checkbox'),
+          label: __('Select'),
           thClasses: ['gl-w-9'],
           tdClass: ['gl-text-center'],
         });
-        return [checkboxField, ...fields];
+        fields.push(checkboxField);
       }
+
+      fields.push(
+        tableField({ key: 'status', label: s__('Runners|Status'), thClasses: ['gl-w-3/20'] }),
+      );
+      fields.push(tableField({ key: 'summary', label: s__('Runners|Runner configuration') }));
+
+      if (!this.noOwner) {
+        const ownerField = tableField({
+          key: 'owner',
+          label: s__('Runners|Owner'),
+          thClasses: ['gl-w-4/20'],
+        });
+        fields.push(ownerField);
+      }
+
+      fields.push(
+        tableField({
+          key: 'actions',
+          label: __('Actions'),
+          thClasses: ['md:gl-invisible', 'gl-w-3/20'],
+        }),
+      );
+
       return fields;
     },
   },
@@ -136,6 +157,7 @@ export default {
       <template #cell(checkbox)="{ item }">
         <gl-form-checkbox
           v-if="canDelete(item)"
+          class="!gl-text-left"
           :checked="isChecked(item)"
           @change="onCheckboxChange(item, $event)"
         />
@@ -166,7 +188,7 @@ export default {
         </runner-summary-cell>
       </template>
 
-      <template #head(owner)="{ label }">
+      <template v-if="!noOwner" #head(owner)="{ label }">
         {{ label }}
         <help-popover>
           {{
@@ -177,7 +199,7 @@ export default {
         </help-popover>
       </template>
 
-      <template #cell(owner)="{ item }">
+      <template v-if="!noOwner" #cell(owner)="{ item }">
         <runner-owner-cell :runner="item" />
       </template>
 

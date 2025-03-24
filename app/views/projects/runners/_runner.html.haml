@@ -1,4 +1,5 @@
 %li{ id: dom_id(runner) }
+  %pre= runner.short_sha
   .gl-flex.gl-justify-between
     %div
       = runner_status_icon(runner, size: 16)
