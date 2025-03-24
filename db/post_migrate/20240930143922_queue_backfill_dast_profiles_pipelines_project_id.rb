@@ -10,32 +10,12 @@ class QueueBackfillDastProfilesPipelinesProjectId < Gitlab::Database::Migration[
   SUB_BATCH_SIZE = 100
 
   def up
-    queue_batched_background_migration(
-      MIGRATION,
-      :dast_profiles_pipelines,
-      :ci_pipeline_id,
-      :project_id,
-      :dast_profiles,
-      :project_id,
-      :dast_profile_id,
-      job_interval: DELAY_INTERVAL,
-      batch_class_name: 'LooseIndexScanBatchingStrategy',
-      batch_size: BATCH_SIZE,
-      sub_batch_size: SUB_BATCH_SIZE
-    )
+    # no-op because there was a bug in the original migration, which has been
+    # fixed by https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185587
   end
 
   def down
-    delete_batched_background_migration(
-      MIGRATION,
-      :dast_profiles_pipelines,
-      :ci_pipeline_id,
-      [
-        :project_id,
-        :dast_profiles,
-        :project_id,
-        :dast_profile_id
-      ]
-    )
+    # no-op because there was a bug in the original migration, which has been
+    # fixed by https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185587
   end
 end

@@ -8,13 +8,8 @@ class FinalizeBackfillDastProfilesPipelinesProjectId < Gitlab::Database::Migrati
   restrict_gitlab_migration gitlab_schema: :gitlab_sec
 
   def up
-    ensure_batched_background_migration_is_finished(
-      job_class_name: 'BackfillDastProfilesPipelinesProjectId',
-      table_name: :dast_profiles_pipelines,
-      column_name: :ci_pipeline_id,
-      job_arguments: [:project_id, :dast_profiles, :project_id, :dast_profile_id],
-      finalize: true
-    )
+    # no-op because there was a bug in the original migration, which has been
+    # fixed by https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185587
   end
 
   def down; end

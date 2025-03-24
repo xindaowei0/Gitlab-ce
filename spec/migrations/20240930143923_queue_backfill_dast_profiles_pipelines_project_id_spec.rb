@@ -8,26 +8,8 @@ RSpec.describe QueueBackfillDastProfilesPipelinesProjectId, migration: :gitlab_s
 
   it 'schedules a new batched migration' do
     reversible_migration do |migration|
-      migration.before -> {
-        expect(batched_migration).not_to have_scheduled_batched_migration
-      }
-
-      migration.after -> {
-        expect(batched_migration).to have_scheduled_batched_migration(
-          table_name: :dast_profiles_pipelines,
-          column_name: :ci_pipeline_id,
-          interval: described_class::DELAY_INTERVAL,
-          batch_size: described_class::BATCH_SIZE,
-          sub_batch_size: described_class::SUB_BATCH_SIZE,
-          gitlab_schema: :gitlab_sec,
-          job_arguments: [
-            :project_id,
-            :dast_profiles,
-            :project_id,
-            :dast_profile_id
-          ]
-        )
-      }
+      migration.before -> { expect(batched_migration).not_to have_scheduled_batched_migration }
+      migration.after -> { expect(batched_migration).not_to have_scheduled_batched_migration }
     end
   end
 end
