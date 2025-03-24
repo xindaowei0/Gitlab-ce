@@ -1,8 +1,12 @@
+import * as packageJSON from '@gitlab/web-ide/package.json';
 import { getBaseConfig } from '~/ide/lib/gitlab_web_ide/get_base_config';
+import { isMultiDomainEnabled } from '~/ide/lib/gitlab_web_ide/is_multi_domain_enabled';
 import { TEST_HOST } from 'helpers/test_constants';
 
 const TEST_GITLAB_WEB_IDE_PUBLIC_PATH = 'test/gitlab-web-ide/public/path';
 const TEST_RELATIVE_URL_ROOT = '/gl_rel_root';
+
+jest.mock('~/ide/lib/gitlab_web_ide/is_multi_domain_enabled');
 
 describe('~/ide/lib/gitlab_web_ide/get_base_config', () => {
   beforeEach(() => {
@@ -34,6 +38,30 @@ describe('~/ide/lib/gitlab_web_ide/get_base_config', () => {
       extensionsHostBaseUrl:
         'https://{{uuid}}.cdn.web-ide.gitlab-static.net/web-ide-vscode/{{quality}}/{{commit}}',
       gitlabUrl: `${TEST_HOST}${TEST_RELATIVE_URL_ROOT}`,
+    });
+  });
+
+  describe('with multi-domain enabled', () => {
+    beforeEach(() => {
+      window.gon.current_username = 'foobar';
+      isMultiDomainEnabled.mockReturnValue(true);
+    });
+
+    it('returns workbenchBaseUrl with external domain and base64 encoded subdomain', () => {
+      const subdomain = btoa(`${window.location.origin}-${window.gon.current_username}`).replace(
+        /\W+/gi,
+        '',
+      );
+
+      expect(getBaseConfig().workbenchBaseUrl).toBe(
+        `https://workbench-${subdomain}.cdn.web-ide.gitlab-static.net/gitlab-web-ide-vscode-workbench-${packageJSON.version}`,
+      );
+    });
+
+    it('returns extensionsHostBaseUrl with external domain and placeholder uuid subdomain', () => {
+      expect(getBaseConfig().extensionsHostBaseUrl).toBe(
+        `https://{{uuid}}.cdn.web-ide.gitlab-static.net/gitlab-web-ide-vscode-workbench-${packageJSON.version}/vscode`,
+      );
     });
   });
 });
