@@ -43,10 +43,12 @@ module Keeps
         next unless connection
         next unless Gitlab::Database.db_config_name(connection) == Gitlab::Database.db_config_name(active_connection)
 
-        table_size = Gitlab::Database::PostgresTableSize.by_table_name(entry.table_name)
-        next unless table_size
+        with_shared_connection(connection) do
+          table_size = Gitlab::Database::PostgresTableSize.by_table_name(entry.table_name)
+          next unless table_size
 
-        table_sizes[table_size.table_name] = table_size.size_classification
+          table_sizes[table_size.table_name] = table_size.size_classification
+        end
       end
 
       table_sizes
@@ -63,6 +65,7 @@ module Keeps
       database_entries.each do |entry|
         next unless entry.table_size != table_sizes[entry.table_name]
         next if table_sizes[entry.table_name].nil?
+        next if entry.gitlab_schema == 'gitlab_internal'
 
         tables_to_update[entry.table_name] = table_sizes[entry.table_name]
       end
@@ -163,6 +166,10 @@ module Keeps
 
     def change_identifiers
       [self.class.name.demodulize, Date.current.iso8601, SecureRandom.alphanumeric]
+    end
+
+    def with_shared_connection(connection, &block)
+      Gitlab::Database::SharedModel.using_connection(connection, &block)
     end
 
     def reviewer(role)
