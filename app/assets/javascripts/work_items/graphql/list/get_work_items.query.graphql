@@ -64,6 +64,7 @@ query getWorkItems(
         ...PageInfo
       }
       nodes {
+        iid
         id
         author {
           id
@@ -131,6 +132,7 @@ query getWorkItems(
       }
       nodes {
         id
+        iid
         author {
           id
           avatarUrl
