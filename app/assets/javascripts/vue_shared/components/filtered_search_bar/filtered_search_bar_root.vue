@@ -155,13 +155,14 @@ export default {
           // Only include non-string history items (discard items from legacy search)
           if (typeof item !== 'string') {
             const sanitizedItem = uniqueTokens(item);
-            const itemString = JSON.stringify(sanitizedItem);
+            const uniqueString = `${sanitizedItem[0]?.type}${sanitizedItem[0]?.value.operator}${sanitizedItem[0]?.value.data}`;
+            // const itemString = JSON.stringify(sanitizedItem);
             // Only include items which aren't already part of history
-            if (!knownItems.includes(itemString)) {
+            if (!knownItems.includes(uniqueString)) {
               historyItems.push(sanitizedItem);
               // We're storing string for comparision as doing direct object compare
               // won't work due to object reference not being the same.
-              knownItems.push(itemString);
+              knownItems.push(uniqueString);
             }
           }
           return historyItems;
