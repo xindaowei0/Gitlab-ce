@@ -3,7 +3,7 @@ import { clamp } from 'lodash';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
-const PER_PAGE = 20;
+const PER_PAGE = 1;
 
 export default {
   apollo: {
@@ -138,6 +138,8 @@ export default {
       }
     },
     async loadMore() {
+      this.loading = true;
+
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
           ...this.variables,
