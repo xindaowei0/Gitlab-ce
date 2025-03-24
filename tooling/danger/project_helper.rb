@@ -149,7 +149,7 @@ module Tooling
         %r{\A\.rubocop_todo/.*\.yml\z} => :backend,
         %r{\Afile_hooks/} => :backend,
 
-        %r{\A((ee|jh)/)?qa/} => :qa,
+        %r{\A((ee|jh)/)?(qa|e2e)/} => :qa,
 
         %r{\Aworkhorse/.*} => :workhorse,
 

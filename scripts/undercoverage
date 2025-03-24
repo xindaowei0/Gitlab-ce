@@ -36,7 +36,7 @@ end.compact
 exclude_file_globs.concat extension_globs
 
 # These have own specs
-exclude_file_globs.concat %w[qa/* gems/* vendor/*]
+exclude_file_globs.concat %w[e2e/* qa/* gems/* vendor/*]
 
 result = if File.exist?(coverage_file_path)
            Undercover::CLI.run(%W[-c #{compare_base} --exclude-files #{exclude_file_globs.join(',')}])

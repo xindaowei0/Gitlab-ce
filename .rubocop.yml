@@ -35,6 +35,7 @@ AllCops:
   Exclude:
     - 'gems/**/*'
     - 'qa/gems/**/*'
+    - 'e2e/gems/**/*'
     - 'vendor/**/*'
     - 'node_modules/**/*'
     - 'db/fixtures/**/*'
@@ -168,6 +169,7 @@ Style/SignalException:
 RSpec/SpecFilePathFormat:
   Exclude:
     - 'qa/**/*'
+    - 'e2e/**/*'
     - 'spec/frontend/fixtures/*'
     - 'ee/spec/frontend/fixtures/*'
     - 'spec/requests/api/v3/*'
@@ -178,6 +180,7 @@ RSpec/SpecFilePathFormat:
 RSpec/SpecFilePathSuffix:
   Exclude:
     - 'qa/**/*'
+    - 'e2e/**/*'
     - 'spec/frontend/fixtures/*'
     - 'ee/spec/frontend/fixtures/*'
     - 'spec/requests/api/v3/*'
@@ -221,6 +224,12 @@ Naming/FileName:
     - 'qa/qa/ee/factories/**/*'
     - 'qa/qa/specs/**/*'
     - 'qa/tasks/**/*.rake'
+    - 'e2e/bin/*'
+    - 'e2e/spec/**/*'
+    - 'e2e/framework/factories/**/*'
+    - 'e2e/framework/ee/factories/**/*'
+    - 'e2e/framework/spec/**/*'
+    - 'e2e/tasks/**/*.rake'
     - '**/*.ru'
 
   IgnoreExecutableScripts: true
@@ -233,6 +242,7 @@ Naming/FileName:
     - IO
     - HMAC
     - QA
+    - E2E
     - ENV
     - STL
     - PDF
@@ -428,6 +438,7 @@ Gitlab/ConstGetInheritFalse:
   Enabled: true
   Exclude:
     - 'qa/bin/*'
+    - 'e2e/bin/*'
 
 Gitlab/ChangeTimezone:
   Enabled: true
@@ -444,6 +455,7 @@ Gitlab/Json:
   Enabled: true
   Exclude:
     - 'qa/**/*'
+    - 'e2e/**/*'
     - 'scripts/**/*'
     - 'lib/quality/**/*'
     - 'tooling/danger/**/*'
@@ -469,6 +481,7 @@ Gitlab/DocumentationLinks/HardcodedUrl:
     - haml_lint/**/*
     - keeps/**/*
     - qa/**/*
+    - e2e/**/*
     - rubocop/**/*
     - scripts/**/*
     - spec/**/*
@@ -485,6 +498,7 @@ GitlabSecurity/PublicSend:
     - 'features/**/*'
     - 'lib/**/*.rake'
     - 'qa/**/*'
+    - 'e2e/**/*'
     - 'spec/**/*'
     - 'ee/db/**/*'
     - 'ee/lib/**/*.rake'
@@ -684,6 +698,7 @@ RSpec/FeatureCategory:
   Enabled: true
   Exclude:
     - 'qa/**/*.rb'
+    - 'e2e/**/*.rb'
     - 'gems/**/*.rb'
 
 RSpec/FactoryBot/AvoidCreate:
@@ -1036,6 +1051,7 @@ Cop/UserAdmin:
     - 'spec/**/*.rb'
     - 'ee/spec/**/*.rb'
     - 'qa/**/*.rb'
+    - 'e2e/**/*.rb'
 
 Style/InlineDisableAnnotation:
   Enabled: true
@@ -1074,6 +1090,7 @@ QA/FeatureFlags:
   Enabled: true
   Include:
     - 'qa/qa/specs/features/**/*.rb'
+    - 'e2e/spec/features/**/*.rb'
 
 Performance/ActiveRecordSubtransactions:
   Exclude:
@@ -1111,7 +1128,7 @@ Gemspec/AvoidExecutingGit:
 
 Lint/BinaryOperatorWithIdenticalOperands:
   Exclude:
-    - '{,ee/,qa/,jh/}spec/**/*_{spec,shared_examples,shared_context}.rb'
+    - '{,ee/,qa/,e2e/,jh/}**/spec/**/*_{spec,shared_examples,shared_context}.rb'
 
 Cop/SidekiqRedisCall:
   Enabled: true
@@ -1229,6 +1246,7 @@ Database/AvoidUsingPluckWithoutLimit:
     - 'spec/**/*.rb'
     - 'ee/spec/**/*.rb'
     - 'qa/qa/specs/**/*.rb'
+    - 'e2e/spec/**/*.rb'
 
 Style/SymbolProc:
   AllowedMethods:
@@ -1267,6 +1285,7 @@ Rails/StrongParams:
 QA/FabricateUsage:
   Include:
     - 'qa/qa/specs/**/*_spec.rb'
+    - 'e2e/spec/**/*_spec.rb'
 
 Gitlab/NoFindInWorkers:
   Enabled: true

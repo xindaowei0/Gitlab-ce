@@ -14,6 +14,7 @@
 
 ## Allows automated updates to E2E test knapsack reports
 /qa/knapsack/**/*.json @project_278964_bot_bd38289efeb650826d995b5f830ca9cb @gl-dx
+/e2e/knapsack/**/*.json @project_278964_bot_bd38289efeb650826d995b5f830ca9cb @gl-dx
 
 ## Files that are excluded from required approval
 ## These rules override the * rule above, so that changes to docs and templates
@@ -151,6 +152,7 @@ Dangerfile
 
 ^[End-to-end] @gl-dx
 /qa/
+/e2e/
 
 ^[LDAP] @dblessing @mkozono
 /ee/lib/ee/gitlab/auth/ldap/
@@ -1848,6 +1850,7 @@ ee/app/workers/ai/repository_xray/
 /ee/spec/controllers/remote_development/
 /ee/spec/services/remote_development/
 /qa/qa/specs/features/**/remote_development/ @gitlab-org/maintainers/workspaces/backend @gl-dx/maintainers
+/e2e/spec/features/**/remote_development/ @gitlab-org/maintainers/workspaces/backend @gl-dx/maintainers
 
 ^[Create::IDE - Remote Development Frontend] @gitlab-org/maintainers/workspaces/frontend
 /app/assets/javascripts/ide/components/shared/tokened_input.vue
@@ -1894,6 +1897,7 @@ ee/app/workers/ai/repository_xray/
 /jh/**/*.rb
 /jh/**/*.rake
 /jh/qa/ @jihulab/maintainers/quality
+/jh/e2e/ @jihulab/maintainers/quality
 
 [JH Technical Writer] @jihulab/maintainers/technical-writer
 /jh/doc/
@@ -1902,6 +1906,7 @@ ee/app/workers/ai/repository_xray/
 /doc/**/geo/ @gitlab-org/geo-team/geo-backend
 /ee/**/geo/ @gitlab-org/geo-team/geo-backend
 /qa/**/geo/ @gitlab-org/geo-team/geo-backend
+/e2e/**/geo/ @gitlab-org/geo-team/geo-backend
 geo_* @gitlab-org/geo-team/geo-backend
 
 ^[Geo Frontend]

@@ -41,7 +41,7 @@ module Tooling
       def filter_changed_lines(files, pattern)
         files_with_lines = {}
         files.each do |file|
-          next if file.start_with?('spec/', 'ee/spec/', 'qa/',
+          next if file.start_with?('spec/', 'ee/spec/', 'qa/', 'e2e/',
             'app/views/admin', 'ee/app/views/admin',
             'app/views/profiles', 'ee/app/views/profiles')
 

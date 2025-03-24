@@ -233,6 +233,9 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
       Dir.glob('qa/{,**/}.*') +
       Dir.glob('qa/.{,**/}*') +
       Dir.glob('qa/**/.gitlab-ci.yml') +
+      Dir.glob('e2e/{,**/}.*') +
+      Dir.glob('e2e/.{,**/}*') +
+      Dir.glob('e2e/**/.gitlab-ci.yml') +
       Dir.glob('shared/**/*') +
       Dir.glob('workhorse/.*')
     ).freeze

@@ -4,6 +4,7 @@ include:
 exclude:
 - "**/spec/**/*"
 - qa/qa/specs/features/**/*
+- e2e/spec/features/**/*
 - vendor/**/*
 - ".bundle/**/*"
 require:

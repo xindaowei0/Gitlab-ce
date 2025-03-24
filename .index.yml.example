@@ -4,5 +4,6 @@ included_patterns:
 excluded_patterns:
   - "**/spec/**/*"
   - qa/qa/specs/features/**/*
+  - e2e/spec/features/**/*
   - vendor/**/*
   - ".bundle/**/*"

@@ -37,6 +37,7 @@ CodeReuse/ActiveRecord:
     - lib/gitlab/usage/metrics/instrumentations/**/*.rb
     - lib/system_check/**/*.rb
     - qa/**/*.rb
+    - e2e/**/*.rb
     - rubocop/**/*.rb
     - ee/app/models/**/*.rb
     - ee/spec/**/*.rb

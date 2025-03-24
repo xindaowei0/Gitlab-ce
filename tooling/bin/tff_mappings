@@ -27,6 +27,7 @@ module Tooling
       locale/
       public/ app/assets/ ee/app/assets/
       qa/
+      e2e/
       spec/components/previews/ ee/spec/components/previews/
       spec/contracts/ ee/spec/contracts/
       spec/factories/ ee/spec/factories/
