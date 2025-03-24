@@ -65,7 +65,16 @@ Similarly, you can clone a project's wiki to back it up. All files
 [uploaded after August 22, 2020](../project/wiki/_index.md#create-a-new-wiki-page)
 are included when cloning.
 
-## CI/CD
+## Email confirmation
+
+GitLab.com has the:
+
+- [`email_confirmation_setting`](../../administration/settings/sign_up_restrictions.md#confirm-user-email)
+  setting set to **Hard**.
+- [`unconfirmed_users_delete_after_days`](../../administration/moderate_users.md#automatically-delete-unconfirmed-users)
+  setting set to three days.
+
+## GitLab CI/CD
 
 Below are the current settings regarding [GitLab CI/CD](../../ci/_index.md).
 Any settings or feature limits not listed here are using the defaults listed in
@@ -88,7 +97,7 @@ the related documentation.
 | Limit of dotenv variables                                                        | Free tier: `50`<br>Premium tier: `100`<br>Ultimate tier: `150`                                             | See [Limit dotenv variables](../../administration/instance_limits.md#limit-dotenv-variables). |
 | Maximum downstream pipeline trigger rate (for a given project, user, and commit) | `350` each minute                                                                                           | See [Maximum downstream pipeline trigger rate](../../administration/settings/continuous_integration.md#maximum-downstream-pipeline-trigger-rate). |
 
-## Container registry
+## GitLab container registry
 
 | Setting                                | GitLab.com                       | Default (self-managed) |
 |:---------------------------------------|:---------------------------------|------------------------|
@@ -107,50 +116,6 @@ GitLab.com is fronted by Cloudflare.
 For incoming connections to GitLab.com, you must allow CIDR blocks of Cloudflare
 ([IPv4](https://www.cloudflare.com/ips-v4/) and [IPv6](https://www.cloudflare.com/ips-v6/)).
 
-## Email
-
-Email configuration settings, IP addressees, and aliases.
-
-### Confirmation settings
-
-GitLab.com uses these email confirmation settings:
-
-- [`email_confirmation_setting`](../../administration/settings/sign_up_restrictions.md#confirm-user-email)
-  is set to **Hard**.
-- [`unconfirmed_users_delete_after_days`](../../administration/moderate_users.md#automatically-delete-unconfirmed-users)
-  is set to three days.
-
-### IP addresses
-
-GitLab.com uses [Mailgun](https://www.mailgun.com/) to send emails from the `mg.gitlab.com` domain,
-and has its own dedicated IP addresses:
-
-- `23.253.183.236`
-- `69.72.35.190`
-- `69.72.44.107`
-- `159.135.226.146`
-- `161.38.202.219`
-- `192.237.158.143`
-- `192.237.159.239`
-- `198.61.254.136`
-- `198.61.254.160`
-- `209.61.151.122`
-
-The IP addresses for `mg.gitlab.com` are subject to change at any time.
-
-### Service Desk alias
-
-GitLab.com has a mailbox configured for Service Desk with the email address:
-`contact-project+%{key}@incoming.gitlab.com`. To use this mailbox, configure the
-[custom suffix](../project/service_desk/configure.md#configure-a-suffix-for-service-desk-alias-email) in project
-settings.
-
-## Gitaly RPC concurrency limits on GitLab.com
-
-Per-repository Gitaly RPC concurrency and queuing limits are configured for different types of Git operations such as `git clone`. When these limits are exceeded, a `fatal: remote error: GitLab is currently unable to handle this request due to load` message is returned to the client.
-
-For administrator documentation, see [limit RPC concurrency](../../administration/gitaly/concurrency_limiting.md#limit-rpc-concurrency).
-
 ## GitLab Pages
 
 Some settings for [GitLab Pages](../project/pages/_index.md) differ from the
@@ -166,9 +131,9 @@ Some settings for [GitLab Pages](../project/pages/_index.md) differ from the
 | Number of custom domains for each GitLab Pages website | 150                    |
 
 The maximum size of your Pages site depends on the maximum artifact size,
-which is part of [GitLab CI/CD](#cicd).
+which is part of [GitLab CI/CD](#gitlab-cicd).
 
-[Rate limits](#rate-limits-on-gitlabcom) also exist for GitLab Pages.
+[Rate limits](#gitlabcom-specific-rate-limits) also exist for GitLab Pages.
 
 ## GitLab.com at scale
 
@@ -176,12 +141,6 @@ In addition to the GitLab Enterprise Edition Linux package install, GitLab.com u
 the following applications and settings to achieve scale. All settings are
 publicly available, as [Kubernetes configuration](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com)
 or [Chef cookbooks](https://gitlab.com/gitlab-cookbooks).
-
-### Consul
-
-Service discovery:
-
-- [`gitlab-cookbooks` / `gitlab_consul` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab_consul)
 
 ### Elastic cluster
 
@@ -196,11 +155,29 @@ We use Fluentd to unify our GitLab logs:
 
 - [`gitlab-cookbooks` / `gitlab_fluentd` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab_fluentd)
 
+### Prometheus
+
+Prometheus complete our monitoring stack:
+
+- [`gitlab-cookbooks` / `gitlab-prometheus` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-prometheus)
+
 ### Grafana
 
 For the visualization of monitoring data:
 
 - [`gitlab-cookbooks` / `gitlab-grafana` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-grafana)
+
+### Sentry
+
+Open source error tracking:
+
+- [`gitlab-cookbooks` / `gitlab-sentry` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-sentry)
+
+### Consul
+
+Service discovery:
+
+- [`gitlab-cookbooks` / `gitlab_consul` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab_consul)
 
 ### HAProxy
 
@@ -208,17 +185,188 @@ High Performance TCP/HTTP Load Balancer:
 
 - [`gitlab-cookbooks` / `gitlab-haproxy` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-haproxy)
 
-### Prometheus
+## GitLab.com logging
 
-Prometheus complete our monitoring stack:
+We use [Fluentd](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#fluentd)
+to parse our logs. Fluentd sends our logs to
+[Stackdriver Logging](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#stackdriver)
+and [Cloud Pub/Sub](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#cloud-pubsub).
+Stackdriver is used for storing logs long-term in Google Cold Storage (GCS).
+Cloud Pub/Sub is used to forward logs to an [Elastic cluster](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#elastic) using [`pubsubbeat`](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#pubsubbeat-vms).
 
-- [`gitlab-cookbooks` / `gitlab-prometheus` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-prometheus)
+You can view more information in our runbooks such as:
 
-### Sentry
+- A [detailed list of what we're logging](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#what-are-we-logging)
+- Our [current log retention policies](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#retention)
+- A [diagram of our logging infrastructure](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#logging-infrastructure-overview)
 
-Open source error tracking:
+### Job logs
 
-- [`gitlab-cookbooks` / `gitlab-sentry` · GitLab](https://gitlab.com/gitlab-cookbooks/gitlab-sentry)
+By default, GitLab does not expire job logs. Job logs are retained indefinitely,
+and can't be configured on GitLab.com to expire. You can erase job logs
+[manually with the Jobs API](../../api/jobs.md#erase-a-job) or by
+[deleting a pipeline](../../ci/pipelines/_index.md#delete-a-pipeline)
+
+## GitLab.com-specific Gitaly RPC concurrency limits
+
+Per-repository Gitaly RPC concurrency and queuing limits are configured for different types of Git operations such as `git clone`. When these limits are exceeded, a `fatal: remote error: GitLab is currently unable to handle this request due to load` message is returned to the client.
+
+For administrator documentation, see [limit RPC concurrency](../../administration/gitaly/concurrency_limiting.md#limit-rpc-concurrency).
+
+## GitLab.com-specific rate limits
+
+{{< alert type="note" >}}
+
+See [Rate limits](../../security/rate_limits.md) for administrator
+documentation.
+
+{{< /alert >}}
+
+When a request is rate limited, GitLab responds with a `429` status
+code. The client should wait before attempting the request again. There
+are also informational headers with this response detailed in
+[rate limiting responses](#rate-limiting-responses).
+
+The following table describes the rate limits for GitLab.com:
+
+| Rate limit                                                       | Setting                       |
+|:-----------------------------------------------------------------|:------------------------------|
+| Protected paths for an IP address                                | 10 requests each minute        |
+| Raw endpoint traffic for a project, commit, or file path         | 300 requests each minute       |
+| Unauthenticated traffic from an IP address                       | 500 requests each minute       |
+| Authenticated API traffic for a user                             | 2,000 requests each minute     |
+| Authenticated non-API HTTP traffic for a user                    | 1,000 requests each minute     |
+| All traffic from an IP address                                   | 2,000 requests each minute     |
+| Issue creation                                                   | 200 requests each minute       |
+| Note creation on issues and merge requests                       | 60 requests each minute        |
+| Advanced, project, or group search API for an IP address         | 10 requests each minute        |
+| GitLab Pages requests for an IP address                          | 1,000 requests every 50 seconds |
+| GitLab Pages requests for a GitLab Pages domain                  | 5,000 requests every 10 seconds |
+| GitLab Pages TLS connections for an IP address                   | 1,000 requests every 50 seconds |
+| GitLab Pages TLS connections for a GitLab Pages domain           | 400 requests every 10 seconds   |
+| Pipeline creation requests for a project, user, or commit        | 25 requests each minute        |
+| Alert integration endpoint requests for a project                | 3,600 requests every hour       |
+| GitLab Duo `aiAction`  requests                                  | 160 requests every 8 hours      |
+| [Pull mirroring](../project/repository/mirror/pull.md) intervals | 5 minutes                     |
+| API requests from a user to `/api/v4/users/:id`                  | 300 requests every 10 minutes   |
+| GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests each minute |
+| GitLab repository files | 500 requests each minute |
+| User followers requests (`/api/v4/users/:id/followers`)            | 100 requests each minute       |
+| User following requests (`/api/v4/users/:id/following`)            | 100 requests each minute       |
+| User status requests (`/api/v4/users/:user_id/status`)             | 240 requests each minute       |
+| User SSH keys requests (`/api/v4/users/:user_id/keys`)             | 120 requests each minute       |
+| Single SSH key requests (`/api/v4/users/:id/keys/:key_id`)         | 120 requests each minute       |
+| User GPG keys requests (`/api/v4/users/:id/gpg_keys`)              | 120 requests each minute       |
+| Single GPG key requests (`/api/v4/users/:id/gpg_keys/:key_id`)     | 120 requests each minute       |
+| User projects requests (`/api/v4/users/:user_id/projects`)         | 300 requests each minute       |
+| User contributed projects requests (`/api/v4/users/:user_id/contributed_projects`) | 100 requests each minute |
+| User starred projects requests (`/api/v4/users/:user_id/starred_projects`) | 100 requests each minute      |
+| Projects list requests (`/api/v4/projects`)                        | 2,000 requests every 10 minutes |
+| Group projects requests (`/api/v4/groups/:id/projects`)            | 600 requests each minute       |
+| Single project requests (`/api/v4/projects/:id`)                   | 400 requests each minute       |
+| Groups list requests (`/api/v4/groups`)                            | 200 requests each minute       |
+| Single group requests (`/api/v4/groups/:id`)                       | 400 requests each minute       |
+
+More details are available on the rate limits for
+[protected paths](#protected-paths-throttle) and
+[raw endpoints](../../administration/settings/rate_limits_on_raw_endpoints.md).
+
+GitLab can rate-limit requests at several layers. The rate limits listed here
+are configured in the application. These limits are the most
+restrictive for each IP address. For more information about the rate limits
+for GitLab.com, see
+[the documentation in the handbook](https://handbook.gitlab.com/handbook/engineering/infrastructure/rate-limiting).
+
+### Rate limiting responses
+
+For information on rate limiting responses, see:
+
+- [List of headers on responses to blocked requests](../../administration/settings/user_and_ip_rate_limits.md#response-headers).
+- [Customizable response text](../../administration/settings/user_and_ip_rate_limits.md#use-a-custom-rate-limit-response).
+
+### Protected paths throttle
+
+If the same IP address sends more than 10 POST requests in a minute to protected paths, GitLab.com returns a `429` HTTP status code.
+
+See the source below for which paths are protected. This includes user creation,
+user confirmation, user sign in, and password reset.
+
+[User and IP rate limits](../../administration/settings/user_and_ip_rate_limits.md#response-headers)
+includes a list of the headers responded to blocked requests.
+
+See [Protected Paths](../../administration/settings/protected_paths.md) for more details.
+
+### IP blocks
+
+IP blocks can occur when GitLab.com receives unusual traffic from a single
+IP address that the system views as potentially malicious. This can be based on
+rate limit settings. After the unusual traffic ceases, the IP address is
+automatically released depending on the type of block, as described in a
+following section.
+
+If you receive a `403 Forbidden` error for all requests to GitLab.com,
+check for any automated processes that may be triggering a block. For
+assistance, contact [GitLab Support](https://support.gitlab.com)
+with details, such as the affected IP address.
+
+#### Git and container registry failed authentication ban
+
+GitLab.com responds with HTTP status code `403` for 15 minutes, if 300 failed
+authentication requests were received in a 1-minute period from a single IP address.
+
+This applies only to Git requests and container registry (`/jwt/auth`) requests
+(combined).
+
+This limit:
+
+- Is reset by requests that authenticate successfully. For example, 299
+  failed authentication requests followed by 1 successful request, followed by
+  299 more failed authentication requests would not trigger a ban.
+- Does not apply to JWT requests authenticated by `gitlab-ci-token`.
+
+No response headers are provided.
+
+`git` requests over `https` always send an unauthenticated request first, which for private repositories results in a `401` error.
+`git` then attempts an authenticated request with a username, password, or access token (if available).
+These requests might lead to a temporary IP block if too many requests are sent simultaneously.
+To resolve this issue, use [SSH keys to communicate with GitLab](../ssh.md).
+
+### Pagination response headers
+
+For performance reasons, if a query returns more than 10,000 records, [GitLab excludes some headers](../../api/rest/_index.md#pagination-response-headers).
+
+### Visibility settings
+
+Projects, groups, and snippets have the
+[Internal visibility](../public_access.md#internal-projects-and-groups)
+setting [disabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/12388).
+
+### SSH maximum number of connections
+
+GitLab.com defines the maximum number of concurrent, unauthenticated SSH
+connections by using the [MaxStartups setting](https://man.openbsd.org/sshd_config.5#MaxStartups).
+If more than the maximum number of allowed connections occur concurrently, they
+are dropped and users get
+[an `ssh_exchange_identification` error](../../topics/git/troubleshooting_git.md#ssh_exchange_identification-error).
+
+### Group and project import by uploading export files
+
+To help avoid abuse, the following are rate limited:
+
+- Project and group imports.
+- Group and project exports that use files.
+- Export downloads.
+
+For more information, see:
+
+- [Project import/export rate limits](../project/settings/import_export.md#rate-limits).
+- [Group import/export rate limits](../project/settings/import_export.md#rate-limits-1).
+
+### Non-configurable limits
+
+See [non-configurable limits](../../security/rate_limits.md#non-configurable-limits)
+for information on rate limits that are not configurable, and therefore also
+used on GitLab.com.
 
 ## GitLab-hosted runners
 
@@ -274,27 +422,30 @@ You can configure any IP-based firewall by looking up
 [IP address ranges or CIDR blocks for GCP](https://cloud.google.com/compute/docs/faq#find_ip_range).
 macOS runners are hosted on AWS in the `us-east-1` region, with runner managers hosted on Google Cloud. To configure IP-based firewall, you must allow both [AWS IP address ranges](https://docs.aws.amazon.com/vpc/latest/userguide/aws-ip-ranges.html) and [Google Cloud](https://cloud.google.com/compute/docs/faq#find_ip_range).
 
-## Logs on GitLab.com
+## Mail configuration
 
-We use [Fluentd](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#fluentd)
-to parse our logs. Fluentd sends our logs to
-[Stackdriver Logging](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#stackdriver)
-and [Cloud Pub/Sub](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#cloud-pubsub).
-Stackdriver is used for storing logs long-term in Google Cold Storage (GCS).
-Cloud Pub/Sub is used to forward logs to an [Elastic cluster](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#elastic) using [`pubsubbeat`](https://gitlab.com/gitlab-com/runbooks/tree/master/logging/doc#pubsubbeat-vms).
+GitLab.com sends emails from the `mg.gitlab.com` domain by using [Mailgun](https://www.mailgun.com/),
+and has its own dedicated IP addresses:
 
-You can view more information in our runbooks such as:
+- `23.253.183.236`
+- `69.72.35.190`
+- `69.72.44.107`
+- `159.135.226.146`
+- `161.38.202.219`
+- `192.237.158.143`
+- `192.237.159.239`
+- `198.61.254.136`
+- `198.61.254.160`
+- `209.61.151.122`
 
-- A [detailed list of what we're logging](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#what-are-we-logging)
-- Our [current log retention policies](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#retention)
-- A [diagram of our logging infrastructure](https://gitlab.com/gitlab-com/runbooks/-/tree/master/docs/logging#logging-infrastructure-overview)
+The IP addresses for `mg.gitlab.com` are subject to change at any time.
 
-### Job logs
+### Service Desk alias email address
 
-By default, GitLab does not expire job logs. Job logs are retained indefinitely,
-and can't be configured on GitLab.com to expire. You can erase job logs
-[manually with the Jobs API](../../api/jobs.md#erase-a-job) or by
-[deleting a pipeline](../../ci/pipelines/_index.md#delete-a-pipeline)
+On GitLab.com, there's a mailbox configured for Service Desk with the email address:
+`contact-project+%{key}@incoming.gitlab.com`. To use this mailbox, configure the
+[custom suffix](../project/service_desk/configure.md#configure-a-suffix-for-service-desk-alias-email) in project
+settings.
 
 ## Maximum number of reviewers and assignees
 
@@ -403,161 +554,6 @@ varies by format:
 
 GitLab.com uses the default of 60 seconds for [Puma request timeouts](../../administration/operations/puma.md#change-the-worker-timeout).
 
-## Rate limits on GitLab.com
-
-{{< alert type="note" >}}
-
-See [Rate limits](../../security/rate_limits.md) for administrator
-documentation.
-
-{{< /alert >}}
-
-When a request is rate limited, GitLab responds with a `429` status
-code. The client should wait before attempting the request again. There
-are also informational headers with this response detailed in
-[rate limiting responses](#rate-limiting-responses).
-
-The following table describes the rate limits for GitLab.com:
-
-| Rate limit                                                       | Setting                       |
-|:-----------------------------------------------------------------|:------------------------------|
-| Protected paths for an IP address                                | 10 requests each minute        |
-| Raw endpoint traffic for a project, commit, or file path         | 300 requests each minute       |
-| Unauthenticated traffic from an IP address                       | 500 requests each minute       |
-| Authenticated API traffic for a user                             | 2,000 requests each minute     |
-| Authenticated non-API HTTP traffic for a user                    | 1,000 requests each minute     |
-| All traffic from an IP address                                   | 2,000 requests each minute     |
-| Issue creation                                                   | 200 requests each minute       |
-| Note creation on issues and merge requests                       | 60 requests each minute        |
-| Advanced, project, or group search API for an IP address         | 10 requests each minute        |
-| GitLab Pages requests for an IP address                          | 1,000 requests every 50 seconds |
-| GitLab Pages requests for a GitLab Pages domain                  | 5,000 requests every 10 seconds |
-| GitLab Pages TLS connections for an IP address                   | 1,000 requests every 50 seconds |
-| GitLab Pages TLS connections for a GitLab Pages domain           | 400 requests every 10 seconds   |
-| Pipeline creation requests for a project, user, or commit        | 25 requests each minute        |
-| Alert integration endpoint requests for a project                | 3,600 requests every hour       |
-| GitLab Duo `aiAction`  requests                                  | 160 requests every 8 hours      |
-| [Pull mirroring](../project/repository/mirror/pull.md) intervals | 5 minutes                     |
-| API requests from a user to `/api/v4/users/:id`                  | 300 requests every 10 minutes   |
-| GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests each minute |
-| GitLab repository files | 500 requests each minute |
-| User followers requests (`/api/v4/users/:id/followers`)            | 100 requests each minute       |
-| User following requests (`/api/v4/users/:id/following`)            | 100 requests each minute       |
-| User status requests (`/api/v4/users/:user_id/status`)             | 240 requests each minute       |
-| User SSH keys requests (`/api/v4/users/:user_id/keys`)             | 120 requests each minute       |
-| Single SSH key requests (`/api/v4/users/:id/keys/:key_id`)         | 120 requests each minute       |
-| User GPG keys requests (`/api/v4/users/:id/gpg_keys`)              | 120 requests each minute       |
-| Single GPG key requests (`/api/v4/users/:id/gpg_keys/:key_id`)     | 120 requests each minute       |
-| User projects requests (`/api/v4/users/:user_id/projects`)         | 300 requests each minute       |
-| User contributed projects requests (`/api/v4/users/:user_id/contributed_projects`) | 100 requests each minute |
-| User starred projects requests (`/api/v4/users/:user_id/starred_projects`) | 100 requests each minute      |
-| Projects list requests (`/api/v4/projects`)                        | 2,000 requests every 10 minutes |
-| Group projects requests (`/api/v4/groups/:id/projects`)            | 600 requests each minute       |
-| Single project requests (`/api/v4/projects/:id`)                   | 400 requests each minute       |
-| Groups list requests (`/api/v4/groups`)                            | 200 requests each minute       |
-| Single group requests (`/api/v4/groups/:id`)                       | 400 requests each minute       |
-
-More details are available on the rate limits for
-[protected paths](#protected-paths-throttle) and
-[raw endpoints](../../administration/settings/rate_limits_on_raw_endpoints.md).
-
-GitLab can rate-limit requests at several layers. The rate limits listed here
-are configured in the application. These limits are the most
-restrictive for each IP address. For more information about the rate limits
-for GitLab.com, see
-[the documentation in the handbook](https://handbook.gitlab.com/handbook/engineering/infrastructure/rate-limiting).
-
-### Group and project import by uploading export files
-
-To help avoid abuse, the following are rate limited:
-
-- Project and group imports.
-- Group and project exports that use files.
-- Export downloads.
-
-For more information, see:
-
-- [Project import/export rate limits](../project/settings/import_export.md#rate-limits).
-- [Group import/export rate limits](../project/settings/import_export.md#rate-limits-1).
-
-### IP blocks
-
-IP blocks can occur when GitLab.com receives unusual traffic from a single
-IP address that the system views as potentially malicious. This can be based on
-rate limit settings. After the unusual traffic ceases, the IP address is
-automatically released depending on the type of block, as described in a
-following section.
-
-If you receive a `403 Forbidden` error for all requests to GitLab.com,
-check for any automated processes that may be triggering a block. For
-assistance, contact [GitLab Support](https://support.gitlab.com)
-with details, such as the affected IP address.
-
-#### Git and container registry failed authentication ban
-
-GitLab.com responds with HTTP status code `403` for 15 minutes, if 300 failed
-authentication requests were received in a 1-minute period from a single IP address.
-
-This applies only to Git requests and container registry (`/jwt/auth`) requests
-(combined).
-
-This limit:
-
-- Is reset by requests that authenticate successfully. For example, 299
-  failed authentication requests followed by 1 successful request, followed by
-  299 more failed authentication requests would not trigger a ban.
-- Does not apply to JWT requests authenticated by `gitlab-ci-token`.
-
-No response headers are provided.
-
-`git` requests over `https` always send an unauthenticated request first, which for private repositories results in a `401` error.
-`git` then attempts an authenticated request with a username, password, or access token (if available).
-These requests might lead to a temporary IP block if too many requests are sent simultaneously.
-To resolve this issue, use [SSH keys to communicate with GitLab](../ssh.md).
-
-### Non-configurable limits
-
-See [non-configurable limits](../../security/rate_limits.md#non-configurable-limits)
-for information on rate limits that are not configurable, and therefore also
-used on GitLab.com.
-
-### Pagination response headers
-
-For performance reasons, if a query returns more than 10,000 records, [GitLab excludes some headers](../../api/rest/_index.md#pagination-response-headers).
-
-### Protected paths throttle
-
-If the same IP address sends more than 10 POST requests in a minute to protected paths, GitLab.com returns a `429` HTTP status code.
-
-See the source below for which paths are protected. This includes user creation,
-user confirmation, user sign in, and password reset.
-
-[User and IP rate limits](../../administration/settings/user_and_ip_rate_limits.md#response-headers)
-includes a list of the headers responded to blocked requests.
-
-See [Protected Paths](../../administration/settings/protected_paths.md) for more details.
-
-### Rate limiting responses
-
-For information on rate limiting responses, see:
-
-- [List of headers on responses to blocked requests](../../administration/settings/user_and_ip_rate_limits.md#response-headers).
-- [Customizable response text](../../administration/settings/user_and_ip_rate_limits.md#use-a-custom-rate-limit-response).
-
-### SSH maximum number of connections
-
-GitLab.com defines the maximum number of concurrent, unauthenticated SSH
-connections by using the [MaxStartups setting](https://man.openbsd.org/sshd_config.5#MaxStartups).
-If more than the maximum number of allowed connections occur concurrently, they
-are dropped and users get
-[an `ssh_exchange_identification` error](../../topics/git/troubleshooting_git.md#ssh_exchange_identification-error).
-
-### Visibility settings
-
-Projects, groups, and snippets have the
-[Internal visibility](../public_access.md#internal-projects-and-groups)
-setting [disabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/12388).
-
 ## Sidekiq
 
 GitLab.com runs [Sidekiq](https://sidekiq.org) as an [external process](../../administration/sidekiq/_index.md)
@@ -649,7 +645,7 @@ The limit varies depending on your plan and the number of seats in your subscrip
 | Timeout                                                             | 10 seconds             |
 | [Parallel Pages deployments](../project/pages/parallel_deployments.md#limits) | 100 extra deployments (Premium tier), 500 extra deployments (Ultimate tier) |
 
-For GitLab Self-Managed instance limits, see:
+For self-managed instance limits, see:
 
 - [Webhook rate limit](../../administration/instance_limits.md#webhook-rate-limit).
 - [Number of webhooks](../../administration/instance_limits.md#number-of-webhooks).

@@ -1,5 +1,4 @@
 <script>
-import { clamp } from 'lodash';
 import { QUERIES } from '../constants';
 import eventHub from '../event_hub';
 
@@ -126,11 +125,7 @@ export default {
       }
 
       this.$apollo.queries.mergeRequests.refetch({
-        perPage: clamp(
-          Math.ceil(this.mergeRequests.nodes.length / PER_PAGE) * PER_PAGE,
-          PER_PAGE,
-          100,
-        ),
+        perPage: Math.min(100, Math.ceil(this.mergeRequests.nodes.length / PER_PAGE) * PER_PAGE),
       });
 
       if (!this.hideCount) {

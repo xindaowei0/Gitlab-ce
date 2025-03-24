@@ -247,8 +247,6 @@
   - 1
 - - compliance_management_chain_of_custody_report
   - 1
-- - compliance_management_compliance_framework_project_requirement_statuses_export_mailer
-  - 1
 - - compliance_management_framework_export_mailer
   - 1
 - - compliance_management_merge_requests_compliance_violations
@@ -551,8 +549,6 @@
   - 2
 - - mailers
   - 2
-- - members_delete_pending_members
-  - 1
 - - members_destroyer_clean_up_group_protected_branch_rules
   - 1
 - - members_expiring_email_notification
@@ -902,8 +898,6 @@
 - - security_scan_execution_policies_rule_schedule
   - 1
 - - security_scan_result_policies_add_approvers_to_rules
-  - 1
-- - security_scan_result_policies_cleanup_merge_request_violations
   - 1
 - - security_scan_result_policies_delete_scan_result_policy_reads
   - 1
