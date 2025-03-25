@@ -10,6 +10,7 @@ import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_DESIGNS,
+  WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_HIERARCHY,
   WIDGET_TYPE_LABELS,
@@ -60,6 +61,9 @@ export const findStartAndDueDateWidget = (workItem) =>
 
 export const findAwardEmojiWidget = (workItem) =>
   workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
+
+export const findErrorTrackingWidget = (workItem) =>
+  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_ERROR_TRACKING);
 
 export const findHierarchyWidgetChildren = (workItem) =>
   findHierarchyWidgets(workItem?.widgets)?.children?.nodes || [];
