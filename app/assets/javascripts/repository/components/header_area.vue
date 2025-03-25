@@ -68,11 +68,11 @@ export default {
     'isReadmeView',
     'isFork',
     'needsToFork',
-    'isGitpodEnabledForUser',
+    'gitpodEnabled',
     'isBlob',
     'showEditButton',
     'showWebIdeButton',
-    'isGitpodEnabledForInstance',
+    'showGitpodButton',
     'showPipelineEditorUrl',
     'webIdeUrl',
     'editUrl',
@@ -87,13 +87,7 @@ export default {
     'downloadLinks',
     'downloadArtifacts',
     'isBinary',
-    'rootRef',
   ],
-  provide() {
-    return {
-      currentRef: this.currentRef,
-    };
-  },
   props: {
     projectPath: {
       type: String,
@@ -285,11 +279,11 @@ export default {
           :project-path="projectPath"
           :is-fork="isFork"
           :needs-to-fork="needsToFork"
-          :is-gitpod-enabled-for-user="isGitpodEnabledForUser"
+          :gitpod-enabled="gitpodEnabled"
           :is-blob="isBlob"
           :show-edit-button="showEditButton"
           :show-web-ide-button="showWebIdeButton"
-          :is-gitpod-enabled-for-instance="isGitpodEnabledForInstance"
+          :show-gitpod-button="showGitpodButton"
           :show-pipeline-editor-url="showPipelineEditorUrl"
           :web-ide-url="webIDEUrl"
           :edit-url="editUrl"
@@ -329,12 +323,8 @@ export default {
               :http-url="httpUrl"
               :kerberos-url="kerberosUrl"
               :xcode-url="xcodeUrl"
-              :web-ide-url="webIDEUrl"
-              :gitpod-url="gitpodUrl"
               :current-path="currentPath"
               :directory-download-links="downloadLinks"
-              :show-web-ide-button="showWebIdeButton"
-              :show-gitpod-button="isGitpodEnabledForInstance"
             />
             <repository-overflow-menu v-if="comparePath" />
           </div>
@@ -370,12 +360,7 @@ export default {
       </div>
 
       <!-- Blob controls -->
-      <blob-controls
-        :project-path="projectPath"
-        :project-id-as-number="projectIdAsNumber"
-        :ref-type="getRefType"
-        :is-binary="isBinary"
-      />
+      <blob-controls :project-path="projectPath" :ref-type="getRefType" :is-binary="isBinary" />
     </div>
   </section>
 </template>

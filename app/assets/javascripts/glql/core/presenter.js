@@ -19,7 +19,6 @@ const presentersByObjectType = {
   MergeRequest: IssuablePresenter,
   Issue: IssuablePresenter,
   Epic: IssuablePresenter,
-  WorkItem: IssuablePresenter,
   Milestone: MilestonePresenter,
   MergeRequestAuthor: UserPresenter,
   MergeRequestReviewer: UserPresenter,
@@ -39,6 +38,7 @@ const presentersByFieldName = {
 const presentersByDisplayType = {
   list: ListPresenter,
   orderedList: ListPresenter,
+
   table: TablePresenter,
 };
 
@@ -114,7 +114,7 @@ export default class Presenter {
   }
 }
 
-export const present = (data, config, props) => {
+export const present = (data, config, ...props) => {
   const presenter = new Presenter().init({ data, config, ...props });
   return presenter.component;
 };

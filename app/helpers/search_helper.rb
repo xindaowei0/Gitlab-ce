@@ -162,6 +162,11 @@ module SearchHelper
     params[:repository_ref].to_s.presence || project.default_branch
   end
 
+  # Overridden in EE
+  def search_blob_title(_project, path)
+    path
+  end
+
   def search_service
     @search_service ||= ::SearchService.new(current_user, params)
   end
@@ -427,7 +432,7 @@ module SearchHelper
       return []
     end
 
-    search_using_search_service(current_user, 'users', term, limit, { autocomplete: true }).map do |user|
+    search_using_search_service(current_user, 'users', term, limit).map do |user|
       {
         category: "Users",
         id: user.id,

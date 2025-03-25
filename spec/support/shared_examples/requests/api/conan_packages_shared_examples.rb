@@ -22,7 +22,7 @@ RSpec.shared_examples 'conan ping endpoint' do
   end
 end
 
-RSpec.shared_examples 'conan search endpoint' do |scope: :project|
+RSpec.shared_examples 'conan search endpoint' do
   using RSpec::Parameterized::TableSyntax
 
   subject { json_response['results'] }
@@ -43,14 +43,10 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
       it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
-    context 'when using a * wildcard' do
+    context 'returns packages using a * wildcard' do
       let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-      if scope == :project
-        it { is_expected.to contain_exactly(package.conan_recipe) }
-      else
-        it { is_expected.to be_blank }
-      end
+      it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
     context 'does not return non-matching packages' do
@@ -91,29 +87,25 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
   context 'with a private project' do
     let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-    before do
-      project.update!(visibility: 'private')
+    where(:role, :packages_visible) do
+      :maintainer | true
+      :developer  | true
+      :reporter   | true
+      :guest      | true
+      :anonymous  | false
     end
 
-    context 'with anonymous access' do
+    with_them do
       before do
+        project.update!(visibility: 'private')
         project.team.truncate
         user.project_authorizations.delete_all
+        project.add_member(user, role) unless role == :anonymous
 
         get api(url), params: params, headers: headers
       end
 
-      it { is_expected.to be_blank }
-    end
-
-    context 'with a guest role' do
-      before do
-        project.add_guest(user)
-
-        get api(url), params: params, headers: headers
-      end
-
-      if scope == :project
+      if params[:packages_visible]
         it { is_expected.to contain_exactly(package.conan_recipe) }
       else
         it { is_expected.to be_blank }
@@ -797,7 +789,7 @@ RSpec.shared_examples 'recipe file download endpoint' do
   it_behaves_like 'an internal project with packages'
   it_behaves_like 'a private project with packages'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
+  it_behaves_like 'package not found download'
 end
 
 RSpec.shared_examples 'package file download endpoint' do
@@ -806,7 +798,7 @@ RSpec.shared_examples 'package file download endpoint' do
   it_behaves_like 'an internal project with packages'
   it_behaves_like 'a private project with packages'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
+  it_behaves_like 'package not found download'
 
   context 'tracking the conan_package.tgz download' do
     let(:package_file) { package.package_files.find_by(file_name: ::Packages::Conan::FileMetadatum::PACKAGE_BINARY) }
@@ -906,13 +898,13 @@ RSpec.shared_examples 'protected package main example' do
   end
 end
 
-RSpec.shared_examples 'workhorse recipe file upload endpoint' do |recipe_revision: false|
+RSpec.shared_examples 'workhorse recipe file upload endpoint' do
   let(:file_name) { 'conanfile.py' }
   let(:params) { { file: temp_file(file_name) } }
 
   subject(:request) do
     workhorse_finalize(
-      api(url),
+      url,
       method: :put,
       file_key: :file,
       params: params,
@@ -930,8 +922,6 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do |recipe_revisio
   it_behaves_like 'handling empty values for username and channel'
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
-
-  it { expect { request }.to change { Packages::Conan::RecipeRevision.count }.by(1) } if recipe_revision
 end
 
 RSpec.shared_examples 'workhorse package file upload endpoint' do
@@ -940,7 +930,7 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do
 
   subject(:request) do
     workhorse_finalize(
-      api(url),
+      url,
       method: :put,
       file_key: :file,
       params: params,
@@ -1027,7 +1017,6 @@ RSpec.shared_examples 'uploads a package file' do
 
         package_file = project.packages.last.package_files.reload.last
         expect(package_file.file_name).to eq(params[:file].original_filename)
-        expect(package_file.conan_file_metadatum.recipe_revision_value).to eq(recipe_revision)
       end
 
       context 'with existing package' do
@@ -1209,7 +1198,7 @@ RSpec.shared_examples 'accept get request on private project with access to pack
   it_behaves_like 'returning response status', :ok
 end
 
-RSpec.shared_examples 'package not found' do
+RSpec.shared_examples 'package not found download' do
   context 'when package does not exist' do
     let(:recipe_path) { "missing/0.1.0/#{project.full_path.tr('/', '+')}/stable" }
 

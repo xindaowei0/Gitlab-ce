@@ -1,9 +1,7 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
-import { generateDescriptionAction } from 'ee_else_ce/ai/editor_actions/generate_description';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { __, s__ } from '~/locale';
@@ -45,13 +43,6 @@ export default {
     WorkItemDescriptionTemplateListbox,
   },
   mixins: [Tracking.mixin(), glFeatureFlagMixin()],
-  provide: {
-    editorAiActions() {
-      return window.gon?.licensed_features?.generateDescription
-        ? [generateDescriptionAction()]
-        : [];
-    },
-  },
   inject: ['isGroup'],
   props: {
     description: {
@@ -108,22 +99,12 @@ export default {
       required: false,
       default: false,
     },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    truncationEnabled: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
     return {
       workItem: {},
-      wasEdited: false,
+      disableTruncation: false,
       isEditing: this.editMode,
       isSubmitting: false,
       isSubmittingWithKeydown: false,
@@ -192,23 +173,17 @@ export default {
       return this.workItemDescription?.lastEditedBy?.webPath;
     },
     isGroupWorkItem() {
-      return this.workItemNamespaceId.includes(TYPENAME_GROUP);
+      return this.workItemNamespaceId.includes('Group');
     },
     workItemNamespaceId() {
       return this.workItem?.namespace?.id || '';
     },
     markdownPreviewPath() {
-      const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
       const {
         fullPath,
         workItem: { iid },
       } = this;
-
-      return markdownPreviewPath({
-        fullPath,
-        iid,
-        isGroup: this.isGroupWorkItem || isNewWorkItemInGroup,
-      });
+      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -230,6 +205,9 @@ export default {
     showEditedAt() {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
+    canShowDescriptionTemplateSelector() {
+      return this.glFeatures.workItemDescriptionTemplates;
+    },
     descriptionTemplateContent() {
       return this.descriptionTemplate || '';
     },
@@ -240,23 +218,6 @@ export default {
     },
     isNewWorkItemRoute() {
       return this.$route?.name === ROUTES.new;
-    },
-    restrictedToolBarItems() {
-      if (this.hideFullscreenMarkdownButton) {
-        return ['full-screen'];
-      }
-      return [];
-    },
-    uploadsPath() {
-      return this.isGroupWorkItem
-        ? `/groups/${this.fullPath}/-/uploads`
-        : `/${this.fullPath}/uploads`;
-    },
-    enableTruncation() {
-      /* truncationEnabled uses the local storage based setting,
-         wasEdited is a localized override for when user actions on this work item
-         should result in a full description shown. */
-      return this.truncationEnabled && !this.wasEdited;
     },
   },
   watch: {
@@ -333,10 +294,7 @@ export default {
       result() {
         const isDirty = this.descriptionText !== this.workItemDescription?.description;
         const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
-        const hasContent = this.descriptionText.trim() !== '';
-        if (this.descriptionTemplate === this.descriptionText) {
-          return;
-        }
+        const hasContent = this.descriptionText !== '';
         if (!isUnchangedTemplate && (isDirty || hasContent)) {
           this.showTemplateApplyWarning = true;
         } else {
@@ -357,7 +315,7 @@ export default {
     },
     async startEditing() {
       this.isEditing = true;
-      this.wasEdited = true;
+      this.disableTruncation = true;
 
       this.descriptionText = this.createFlow
         ? this.workItemDescription?.description
@@ -415,7 +373,7 @@ export default {
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
-      this.wasEdited = true;
+      this.disableTruncation = true;
       this.descriptionText = newText;
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
@@ -477,8 +435,10 @@ export default {
         :class="formGroupClass"
         :label="__('Description')"
         label-for="work-item-description"
+        :label-sr-only="!canShowDescriptionTemplateSelector"
       >
         <work-item-description-template-listbox
+          v-if="canShowDescriptionTemplateSelector"
           :full-path="fullPath"
           :template="selectedTemplate"
           @selectTemplate="handleSelectTemplate"
@@ -519,12 +479,10 @@ export default {
           :form-field-props="formFieldProps"
           :quick-actions-docs-path="$options.quickActionsDocsPath"
           :autocomplete-data-sources="autocompleteDataSources"
-          :restricted-tool-bar-items="restrictedToolBarItems"
-          :uploads-path="uploadsPath"
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
-          class="gl-mt-3"
+          :class="{ 'gl-mt-3': canShowDescriptionTemplateSelector }"
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"
@@ -593,7 +551,7 @@ export default {
       :work-item-id="workItemId"
       :work-item-type="workItemType"
       :can-edit="canEdit"
-      :enable-truncation="enableTruncation"
+      :disable-truncation="disableTruncation"
       :is-group="isGroup"
       :is-updating="isSubmitting"
       :without-heading-anchors="withoutHeadingAnchors"

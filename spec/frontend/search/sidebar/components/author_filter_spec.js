@@ -93,8 +93,9 @@ describe('Author filter', () => {
         );
       });
 
-      it('displays the correct placeholder text', () => {
+      it('displays the correct placeholder text and icon', () => {
         expect(findFilterDropdown().props('searchText')).toBe('Administrator');
+        expect(findFilterDropdown().props('icon')).toBe('user');
       });
     },
   );

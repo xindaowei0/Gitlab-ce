@@ -12,17 +12,11 @@ title: Webhook events
 
 {{< /details >}}
 
-Connect GitLab to your external applications and automate your workflow with webhooks.
-When specific events occur in GitLab, webhooks send HTTP POST requests with detailed
-information to your configured endpoints.
-Build automated processes that react to code changes, deployments, comments,
-and other activities without manual intervention.
-
 This page lists the events that are triggered for [project webhooks](webhooks.md) and [group webhooks](webhooks.md#group-webhooks).
 
 For a list of events triggered for system webhooks, see [system webhooks](../../../administration/system_hooks.md).
 
-## Events triggered for both project and group webhooks
+**Events triggered for both project and group webhooks:**
 
 Event type                                   | Trigger
 ---------------------------------------------|-----------------------------------------------------------------------------
@@ -45,7 +39,7 @@ Event type                                   | Trigger
 
 1. Comment events triggered when the comment is edited [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127169) in GitLab 16.11.
 
-## Events triggered for group webhooks only
+**Events triggered for group webhooks only:**
 
 Event type                                   | Trigger
 ---------------------------------------------|-----------------------------------------------------------------------------
@@ -225,7 +219,7 @@ Payload example:
 {{< history >}}
 
 - `type` attribute in `object_attributes` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467415) in GitLab 17.2.
-- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. [The new look for epics](../../group/epics/epic_work_items.md) must be enabled.
+- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. Your administrator must have [enabled the new look for epics](../../group/epics/epic_work_items.md).
 
 {{< /history >}}
 
@@ -2285,17 +2279,13 @@ Payload example:
 - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/439379) in GitLab 16.11.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454642) in GitLab 16.11. Feature flag `access_token_webhooks` removed.
 - `full_path` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/465421) in GitLab 17.4.
-- 60 and 30 day notifications [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173792) in GitLab 17.7.
 
 {{< /history >}}
 
-Access token expiry events trigger before an [access tokens](../../../security/tokens/_index.md) expires.
-These events trigger:
+Two access token expiration events are generated:
 
-- One day before the token expires
-- Seven days before the token expires
-- 30 days before the token expires, if the feature is enabled.
-- 60 days before the token expires, if the feature is enabled.
+- Seven days before a [project or group access token](../../../security/tokens/_index.md) expires.
+- One day before the token expires.
 
 The available values for `event_name` in the payload are:
 

@@ -184,7 +184,6 @@ This rule enforces the defined actions whenever the pipeline runs for a selected
 - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/451890) the `scan_execution_pipeline_worker` feature flag on GitLab.com in GitLab 17.5.
 - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/451890) `scan_execution_pipeline_worker` removed in GitLab 17.6.
 - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/463802) `scan_execution_pipeline_concurrency_control` removed in GitLab 17.9.
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178892) a new application setting `security_policy_scheduled_scans_max_concurrency` in GitLab 17.11
 
 {{< /history >}}
 
@@ -232,7 +231,7 @@ uses [cron syntax](../../../topics/cron/_index.md), but with some restrictions:
 Consider the following when choosing a value for the `cadence` field:
 
 - Timing is based on UTC for GitLab SaaS and on the GitLab host's system time for GitLab
-  Self-Managed. When testing new policies, it may appear pipelines are not running properly when in
+  self-managed. When testing new policies, it may appear pipelines are not running properly when in
   fact they are scheduled in your server's time zone.
 - A scheduled pipeline starts around the time mentioned in the policy, when the resources become
   available to create it. In other words, the pipeline may not begin precisely at the timing
@@ -380,16 +379,16 @@ scan.
   [files supported by SAST)](../sast/_index.md#supported-languages-and-frameworks).
 - Secret detection:
   - Only rules with the default ruleset are supported.
-    [Replacing](../secret_detection/pipeline/configure.md#replace-the-default-ruleset) or [extending](../secret_detection/pipeline/configure.md#extend-the-default-ruleset)
-    the default ruleset is not supported. Instead, you can configure a
-    [remote configuration file](../secret_detection/pipeline/configure.md#with-a-remote-ruleset) to override
-    or disable a rule from the default ruleset using the `SECRET_DETECTION_RULESET_GIT_REFERENCE` variable.
+    [Custom rulesets](../secret_detection/pipeline/_index.md#customize-analyzer-rulesets) are not
+    supported. Instead, you can configure a
+    [remote configuration file](../secret_detection/pipeline/_index.md#with-a-remote-ruleset) and set
+    the `SECRET_DETECTION_RULESET_GIT_REFERENCE` variable.
   - For `scheduled` scan execution policies, secret detection by default runs first in `historic`
     mode (`SECRET_DETECTION_HISTORIC_SCAN` = `true`). All subsequent scheduled scans run in default
     mode with `SECRET_DETECTION_LOG_OPTIONS` set to the commit range between last run and current
     SHA. You can override this behavior by specifying CI/CD variables in the scan
     execution policy. For more information, see
-    [Full history pipeline secret detection](../secret_detection/pipeline/_index.md#historic-scan).
+    [Full history pipeline secret detection](../secret_detection/pipeline/_index.md#full-history-pipeline-secret-detection).
   - For `triggered` scan execution policies, secret detection works just like regular scan
     [configured manually in the `.gitlab-ci.yml`](../secret_detection/pipeline/_index.md#edit-the-gitlab-ciyml-file-manually).
 - Container scanning: A scan that is configured for the `pipeline` rule type ignores the agent
@@ -421,13 +420,6 @@ The following settings are supported by the `scan_settings` parameter:
 | `ignore_default_before_after_script` | `boolean` | false | `true`, `false` | `false` | Specifies whether to exclude any default `before_script` and `after_script` definitions in the pipeline configuration from the scan job. |
 
 ## CI/CD variables
-
-{{< alert type="warning" >}}
-
-Don't store sensitive information or credentials in variables because they are stored as part of the plaintext policy configuration
-in a Git repository.
-
-{{< /alert >}}
 
 Variables defined in a scan execution policy follow the standard [CI/CD variable precedence](../../../ci/variables/_index.md#cicd-variable-precedence).
 

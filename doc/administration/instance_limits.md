@@ -193,27 +193,6 @@ Search requests that exceed the search rate limit per minute return the followin
 This endpoint has been requested too many times. Try again later.
 ```
 
-### Autocomplete users rate limit
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368926) in GitLab 17.10 [with a flag](feature_flags.md) named `autocomplete_users_rate_limit`. Disabled by default.
-
-{{< /history >}}
-
-This setting limits autocomplete users requests as follows:
-
-| Limit                | Default (requests per minute) |
-|----------------------|-------------------------------|
-| Authenticated user   | 300                           |
-| Unauthenticated user | 100                           |
-
-Autocomplete requests that exceed the autocomplete rate limit per minute return the following error:
-
-```plaintext
-This endpoint has been requested too many times. Try again later.
-```
-
 ### Pipeline creation rate limit
 
 {{< history >}}
@@ -465,7 +444,7 @@ If a new pipeline would cause the total number of jobs to exceed the limit, the 
 fails with a `job_activity_limit_exceeded` error.
 
 - On GitLab.com, a limit is
-  [defined for each subscription tier](../user/gitlab_com/_index.md#cicd),
+  [defined for each subscription tier](../user/gitlab_com/_index.md#gitlab-cicd),
   and this limit affects all projects with that tier.
 - On GitLab Self-Managed, [Premium or Ultimate](https://about.gitlab.com/pricing/) subscriptions,
   this limit is defined under a `default` plan that affects all
@@ -516,25 +495,6 @@ Plan.default.actual_limits.update!(ci_pipeline_deployments: 500)
 
 Set the limit to `0` to disable it.
 
-### Limit pipeline hierarchy size
-
-A [pipeline hierarchy](../ci/pipelines/downstream_pipelines.md) can
-contain up to 1000 downstream pipelines by default. This limit is checked when creating new
-downstream pipelines. If a new downstream pipeline would cause the hierarchy to exceed this
-limit, the pipeline creation fails.
-
-Set the limit to `0` to disable it. Defaults to `1000` on GitLab Self-Managed.
-
-To set this limit to `2000` on your instance, run the following command in the GitLab Rails console:
-
-```ruby
-Plan.default.actual_limits.update!(pipeline_hierarchy_size: 2000)
-```
-
-You can also set this limit by using the GitLab UI in the [Admin area](../administration/settings/continuous_integration.md#set-cicd-limits).
-
-This limit is enabled on GitLab.com and cannot be changed.
-
 ### Number of CI/CD subscriptions to a project
 
 The total number of subscriptions can be limited per project. This limit is
@@ -544,7 +504,7 @@ If a new subscription would cause the total number of subscription to exceed the
 limit, the subscription is considered invalid.
 
 - On GitLab.com, a limit is
-  [defined for each subscription tier](../user/gitlab_com/_index.md#cicd),
+  [defined for each subscription tier](../user/gitlab_com/_index.md#gitlab-cicd),
   and this limit affects all projects with that tier.
 - On GitLab Self-Managed [Premium or Ultimate](https://about.gitlab.com/pricing/),
   this limit is defined under a `default` plan that
@@ -576,7 +536,7 @@ To set this limit to `100` on a GitLab Self-Managed instance, run the following 
 Plan.default.actual_limits.update!(pipeline_triggers: 100)
 ```
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
 
 ### Number of pipeline schedules
 
@@ -586,7 +546,7 @@ would cause the total number of pipeline schedules to exceed the limit, the
 pipeline schedule is not created.
 
 On GitLab.com, the limit is
-[defined for each subscription tier](../user/gitlab_com/_index.md#cicd),
+[defined for each subscription tier](../user/gitlab_com/_index.md#gitlab-cicd),
 and this limit affects all projects with that tier.
 
 On GitLab Self-Managed [Premium or Ultimate](https://about.gitlab.com/pricing/),
@@ -600,7 +560,7 @@ To set this limit for a GitLab Self-Managed instance, run the following in the
 Plan.default.actual_limits.update!(ci_pipeline_schedules: 100)
 ```
 
-### Limit the number of pipelines created by a pipeline schedule each day
+### Limit the number of pipelines created by a pipeline schedule per day
 
 You can limit the number of pipelines that pipeline schedules can trigger per day.
 
@@ -622,7 +582,7 @@ To set this limit to `1440` on a GitLab Self-Managed instance, run the following
 Plan.default.actual_limits.update!(ci_daily_pipeline_schedule_triggers: 1440)
 ```
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
 
 ### Limit the number of schedule rules defined for security policy project
 
@@ -646,7 +606,7 @@ To set this limit for a GitLab Self-Managed instance, run the following in the
 Plan.default.actual_limits.update!(security_policy_scan_execution_schedules: 100)
 ```
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
 
 ### CI/CD variable limits
 
@@ -771,7 +731,7 @@ To set a limit on your instance, use the
 When using [parallel Pages deployments](../user/project/pages/_index.md#parallel-deployments), the total number
 of parallel Pages deployments permitted for a top-level namespace is 1000.
 
-### Number of registered runners for each scope
+### Number of registered runners per scope
 
 {{< history >}}
 
@@ -831,8 +791,6 @@ Plan.default.actual_limits.update!(dast_profile_schedules: 50)
 ```
 
 ### Maximum size of the CI artifacts archive
-
-This setting is used to restrict YAML sizes for [dynamic child pipelines](../ci/pipelines/downstream_pipelines.md#dynamic-child-pipelines).
 
 The default maximum size of the CI artifacts archive is 5 megabytes.
 
@@ -903,7 +861,7 @@ Plan.default.actual_limits.update!(dotenv_variables: 100)
 You can also set this limit by using the [GitLab UI](settings/continuous_integration.md#set-cicd-limits) or the
 [Plan limits API](../api/plan_limits.md).
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
 
 ### Limit dotenv file size
 
@@ -1039,27 +997,6 @@ An upper and lower limit applies to each of these:
 The lower limits result in additional diffs being collapsed. The higher limits
 prevent any more changes from rendering. For more information about these limits,
 [read the development documentation](../development/merge_request_concepts/diffs/_index.md#diff-limits).
-
-### Diff version limit
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/521970) in GitLab 17.10 [with a flag](feature_flags.md) named `merge_requests_diffs_limit`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/521970) in GitLab 17.10.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
-
-GitLab limits each merge request to 1000 [diff versions](../user/project/merge_requests/versions.md).
-Merge requests that reach this limit cannot be updated further. Instead,
-close the affected merge request and create a new merge request.
 
 ### Merge request reports size limit
 

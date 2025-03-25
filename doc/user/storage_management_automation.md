@@ -28,7 +28,7 @@ be used in production. You can use the examples to design and test your own scri
 
 ## API requirements
 
-To automate storage management, your GitLab.com SaaS or GitLab Self-Managed instance must have access to the [GitLab REST API](../api/api_resources.md).
+To automate storage management, your GitLab.com SaaS or self-managed instance must have access to the [GitLab REST API](../api/api_resources.md).
 
 ### API authentication scope
 
@@ -505,7 +505,7 @@ When the collection loops remove the object locks, the script deletes the job ar
             # age = calculate_age(job.created_at)
 
             for a in artifacts:
-                # Analysis collection code removed for readability
+                # ... removed analysis collection code for readability
 
                 # Advanced filtering: match job artifacts age and size against thresholds
                 if (float(age) > float(threshold_age)) or (float(a['size']) > float(threshold_size)):

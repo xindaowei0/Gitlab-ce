@@ -56,7 +56,7 @@ A user is not counted as a billable user if:
 - They are [deactivated](../../administration/moderate_users.md#deactivate-a-user) or
   [blocked](../../administration/moderate_users.md#block-a-user).
 - They are [pending approval](../../administration/moderate_users.md#users-pending-approval).
-- They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) on GitLab Self-Managed Ultimate subscriptions.
+- They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) on self-managed Ultimate subscriptions.
 - They have only the [Guest role on an Ultimate subscription](#free-guest-users).
 - They do not have project or group memberships on an Ultimate subscription.
 - The account is a GitLab-created account:
@@ -431,8 +431,6 @@ you want to either:
 
 - [Renew for fewer seats](#renew-for-fewer-seats).
 - Increase or decrease the quantities of products being renewed.
-- Remove add-on products no longer needed for the renewed subscription term.
-- Upgrade the subscription tier.
 
 Before your subscription renewal date, you should review your account.
 
@@ -469,7 +467,8 @@ If you want to renew with fewer seats, you can do either of the following:
 
 - [Manually renew your subscription](#renew-subscription-manually).
 - [Cancel your subscription](#enable-or-disable-automatic-subscription-renewal)
-  and contact the [Sales team](https://customers.gitlab.com/contact_us) to specify how many seats you need in your subscription going forward.
+  and contact the [Sales team](https://customers.gitlab.com/contact_us) to specify how many seats you need in your subscription
+  going forward.
 
 ### Renew subscription manually
 
@@ -506,8 +505,7 @@ To manually renew your subscription:
 
    In the **Users over license** text box, enter the number of
    [users over subscription](#users-over-subscription) for the user overage incurred.
-1. Optional. If renewing add-on products, review and update the desired quantity. You can also remove products.
-1. Optional. If upgrading the subscription tier, select the desired option.
+1. Optional. If renewing additional products, review and update the desired quantity.
 1. Review your renewal details and select **Renew subscription** to complete the
    payment process.
 1. On the [Subscriptions & purchases](https://customers.gitlab.com/subscriptions)
@@ -515,7 +513,7 @@ To manually renew your subscription:
    a copy of the renewal term activation code.
 1. [Add the activation code](../../administration/license.md) to your instance.
 
-To add products to your subscription, please [contact the sales team](https://customers.gitlab.com/contact_us).
+To add or remove products from your subscription, or to upgrade your subscription tier, please [contact the sales team](https://customers.gitlab.com/contact_us).
 
 ### Automatic subscription renewal
 
@@ -629,4 +627,4 @@ After your license has expired:
 
 ## Storage
 
-The amount of storage and transfer for GitLab Self-Managed instances has no application limits. Administrators are responsible for the underlying infrastructure costs and can set [repository size limits](../../administration/settings/account_and_limit_settings.md#repository-size-limit).
+The amount of storage and transfer for self-managed instances has no application limits. Administrators are responsible for the underlying infrastructure costs and can set [repository size limits](../../administration/settings/account_and_limit_settings.md#repository-size-limit).

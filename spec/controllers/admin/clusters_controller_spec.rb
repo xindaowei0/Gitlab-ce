@@ -174,23 +174,6 @@ RSpec.describe Admin::ClustersController, feature_category: :deployment_manageme
     end
   end
 
-  describe 'PUT update_migration' do
-    let(:cluster) { create(:cluster, :instance) }
-    let(:redirect_path) { admin_cluster_path(cluster, tab: 'migrate') }
-
-    def go
-      put :update_migration, params: params.merge(id: cluster)
-    end
-
-    include_examples 'cluster update migration', :admin, :admin
-
-    describe 'security' do
-      it { expect { go }.to be_allowed_for(:admin) }
-      it { expect { go }.to be_denied_for(:user) }
-      it { expect { go }.to be_denied_for(:external) }
-    end
-  end
-
   describe 'DELETE clear cluster cache' do
     let(:cluster) { create(:cluster, :instance) }
     let!(:kubernetes_namespace) do
@@ -229,10 +212,7 @@ RSpec.describe Admin::ClustersController, feature_category: :deployment_manageme
     def go
       post :migrate,
         params: {
-          cluster_migration: {
-            configuration_project_id: configuration_project.id,
-            agent_name: 'new-agent'
-          },
+          configuration_project_id: configuration_project.id,
           id: cluster
         }
     end
@@ -246,7 +226,6 @@ RSpec.describe Admin::ClustersController, feature_category: :deployment_manageme
         Clusters::Migration::CreateService,
         an_object_having_attributes(class: cluster.class, id: cluster.id),
         current_user: admin,
-        agent_name: 'new-agent',
         configuration_project_id: configuration_project.id.to_s
       ) do |service|
         expect(service).to receive(:execute).and_call_original

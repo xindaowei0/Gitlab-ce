@@ -388,12 +388,9 @@ export const PROJECT_FILES_GO_BACK = {
   defaultKeys: ['esc'],
 };
 
-const { blobOverflowMenu } = gon.features ?? {};
 export const PROJECT_FILES_GO_TO_PERMALINK = {
   id: 'projectFiles.goToFilePermalink',
-  description: blobOverflowMenu
-    ? __('Copy file permalink')
-    : __('Go to file permalink (while viewing a file)'),
+  description: __('Go to file permalink (while viewing a file)'),
   defaultKeys: ['y'],
 };
 
@@ -544,13 +541,6 @@ export const SIDEBAR_CLOSE_WIDGET = {
   id: 'sidebar.closeWidget',
   description: __('Close sidebar widget'),
   defaultKeys: ['esc'],
-};
-
-export const WORK_ITEM_TOGGLE_SIDEBAR = {
-  id: 'workitems.toggleSidebar',
-  description: __('Show or hide sidebar'),
-  defaultKeys: ['mod+/'], // eslint-disable-line @gitlab/require-i18n-strings
-  customizable: false,
 };
 
 /**

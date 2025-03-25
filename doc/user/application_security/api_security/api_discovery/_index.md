@@ -179,15 +179,12 @@ Use `~"Category:API Security"` [label](../../../../development/labels/_index.md)
 
 When experiencing a behavior not working as expected, consider providing contextual information:
 
-- GitLab version if using a GitLab Self-Managed instance.
+- GitLab version if using a self-managed instance.
 - `.gitlab-ci.yml` job definition.
 - Full job console output.
 - Framework in use with version (for example Spring Boot v2.3.2).
 - Language runtime with version (for example OpenJDK v17.0.1).
 <!-- - Scanner log file is available as a job artifact named `gl-api-discovery.log`. -->
 
-{{< alert type="warning" >}}
-
+WARNING:
 **Sanitize data attached to a support issue**. Remove sensitive information, including: credentials, passwords, tokens, keys, and secrets.
-
-{{< /alert >}}

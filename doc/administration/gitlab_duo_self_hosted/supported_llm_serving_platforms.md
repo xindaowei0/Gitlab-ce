@@ -8,7 +8,7 @@ title: GitLab Duo Self-Hosted supported platforms
 
 {{< details >}}
 
-- Tier: Ultimate with GitLab Duo Enterprise - [Start a GitLab Duo Enterprise trial on a paid Ultimate subscription](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
@@ -66,7 +66,7 @@ Example response:
       "created": 1739421415,
       "owned_by": "vllm",
       "root": "mistralai/Mixtral-8x22B-Instruct-v0.1",
-      // Additional fields removed for readability
+      // ... other fields ...
     }
   ]
 }
@@ -78,7 +78,7 @@ For more information on:
 
 - vLLM supported models, see the [vLLM Supported Models documentation](https://docs.vllm.ai/en/latest/models/supported_models.html).
 - Available options when using vLLM to run a model, see the [vLLM documentation on engine arguments](https://docs.vllm.ai/en/stable/usage/engine_args.html).
-- The hardware needed for the models, see the [Supported models and Hardware requirements documentation](supported_models_and_hardware_requirements.md).
+- The hardware needed for the models, see the [Supported models and Hardware requirements documentation](../gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md).
 
 Examples:
 
@@ -127,26 +127,6 @@ Examples:
      --load_format safetensors \
      --tokenizer <path-to-model>/Mixtral-8x7B-Instruct-v0.1
    ```
-
-#### Disable request logging to reduce latency
-
-When running vLLM in production, you can significantly reduce latency by using the `--disable-log-requests` flag to disable request logging.
-
-{{< alert type="note" >}}
-
-Use this flag only when you do not need detailed request logging.
-
-{{< /alert >}}
-
-Disabling request logging minimizes the overhead introduced by verbose logs, especially under high load, and can help improve performance levels.
-
-```shell
-vllm serve <path-to-model>/<model-version> \
---served_model_name <choose-a-name-for-the-model>  \
---disable-log-requests
-```
-
-This change has been observed to notably improve response times in internal benchmarks.
 
 ## For cloud-hosted model deployments
 

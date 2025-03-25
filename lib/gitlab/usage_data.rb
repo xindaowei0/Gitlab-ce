@@ -33,29 +33,6 @@ module Gitlab
       recorded_at
     ].freeze
 
-    MIGRATED_INTEGRATIONS = %w[
-      amazon_q
-      apple_app_store
-      asana
-      assembla
-      bamboo
-      beyond_identity
-      bugzilla
-      buildkite
-      campfire
-      clickup
-      pivotaltracker
-      slack
-      slack_slash_commands
-      squash_tm
-      teamcity
-      telegram
-      unify_circuit
-      webex_teams
-      youtrack
-      zentao
-    ].freeze
-
     class << self
       include Gitlab::Utils::UsageData
       include Gitlab::Utils::StrongMemoize
@@ -241,8 +218,6 @@ module Gitlab
       def integrations_usage
         # rubocop: disable UsageData/LargeTable:
         available_integrations.each_with_object({}) do |name, response|
-          next if MIGRATED_INTEGRATIONS.include?(name)
-
           type = Integration.integration_name_to_type(name)
 
           response[:"projects_#{name}_active"] = count(Integration.active.where.not(project: nil).where(type: type))
@@ -250,9 +225,25 @@ module Gitlab
           response[:"instances_#{name}_active"] = count(Integration.active.where(instance: true, type: type))
           response[:"projects_inheriting_#{name}_active"] = count(Integration.active.where.not(project: nil).where.not(inherit_from_id: nil).where(type: type))
           response[:"groups_inheriting_#{name}_active"] = count(Integration.active.where.not(group: nil).where.not(inherit_from_id: nil).where(type: type))
-        end
+        end.merge(jira_import_usage)
+        # rubocop: enable UsageData/LargeTable:
+      end
+      # rubocop: enable CodeReuse/ActiveRecord
+
+      def jira_import_usage
+        # rubocop: disable UsageData/LargeTable
+        finished_jira_imports = JiraImportState.finished
+
+        {
+          jira_imports_total_imported_count: count(finished_jira_imports),
+          jira_imports_projects_count: distinct_count(finished_jira_imports, :project_id),
+          jira_imports_total_imported_issues_count: add_metric('JiraImportsTotalImportedIssuesCountMetric')
+        }
+        # rubocop: enable UsageData/LargeTable
       end
 
+      # rubocop: disable CodeReuse/ActiveRecord
+      # rubocop: disable UsageData/LargeTable
       def successful_deployments_with_cluster(scope)
         scope
           .joins(cluster: :deployments)

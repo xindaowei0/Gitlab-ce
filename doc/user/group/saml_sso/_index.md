@@ -262,11 +262,11 @@ After you set up your identity provider to work with GitLab, you must configure 
    1. The role to assign to
       [users who are not members of a mapped SAML group](group_sync.md#automatic-member-removal)
       when SAML Group Links is configured for the group.
-1. For groups on GitLab Self-Managed instances: in the **Default membership role** field,
+1. For groups on self-managed instances: in the **Default membership role** field,
    select the role to assign to new users.
    The default role is **Guest**. That role becomes the starting role of all users
    added to the group:
-   - In GitLab 16.7 and later, group Owners can set a [custom role](../../custom_roles/_index.md)
+   - In GitLab 16.7 and later, group Owners can set a [custom role](../../custom_roles.md)
    - In GitLab 16.6 and earlier, group Owners can set a default membership role other than **Guest**.
      as the default membership role.
 1. Select the **Enable SAML authentication for this group** checkbox.
@@ -351,7 +351,7 @@ are then redirected to sign in through the identity provider.
 GitLab.com uses the SAML **NameID** to identify users. The **NameID** is:
 
 - A required field in the SAML response.
-- Case-insensitive.
+- Case sensitive.
 
 The **NameID** must:
 
@@ -628,7 +628,7 @@ For example:
 - [SAML SSO for GitLab Self-Managed](../../../integration/saml.md)
 - [Glossary](../../../integration/saml.md#glossary)
 - [Blog post: The ultimate guide to enabling SAML and SSO on GitLab.com](https://about.gitlab.com/blog/2023/09/14/the-ultimate-guide-to-enabling-saml/)
-- [Authentication comparison between SaaS and GitLab Self-Managed](../../../administration/auth/_index.md#gitlabcom-compared-to-gitlab-self-managed)
+- [Authentication comparison between SaaS and self-managed](../../../administration/auth/_index.md#gitlabcom-compared-to-gitlab-self-managed)
 - [Passwords for users created through integrated authentication](../../../security/passwords_for_integrated_authentication_methods.md)
 - [SAML Group Sync](group_sync.md)
 
@@ -641,7 +641,7 @@ identity provider:
    configurations for information on the terms they use.
 1. Check the [SAML SSO for GitLab Self-Managed documentation](../../../integration/saml.md).
    The GitLab Self-Managed SAML configuration file supports more options
-   than the GitLab.com file. You can find information on the GitLab Self-Managed instance
+   than the GitLab.com file. You can find information on the self-managed instance
    file in the:
    - External [OmniAuth SAML documentation](https://github.com/omniauth/omniauth-saml/).
    - [`ruby-saml` library](https://github.com/onelogin/ruby-saml).

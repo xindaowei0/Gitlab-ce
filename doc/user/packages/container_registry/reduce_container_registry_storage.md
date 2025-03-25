@@ -26,6 +26,7 @@ to automatically manage your container registry usage.
 {{< details >}}
 
 - Tier: Free, Premium, Ultimate
+- Offering: GitLab.com
 
 {{< /details >}}
 
@@ -35,65 +36,12 @@ to automatically manage your container registry usage.
 
 {{< /history >}}
 
-View storage usage data for your container registry repositories.
-
-### For a project
-
-Prerequisites:
-
-- For GitLab Self-Managed instances, an administrator must [enable the container registry metadata database](../../../administration/packages/container_registry_metadata_database.md).
-- You must have at least the Maintainer role for the project or the Owner role for the namespace.
-
-To view storage usage for a project:
+To view the storage usage for the container registry:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Do one of the following:
-   - To view total storage usage, select **Settings > Usage Quotas**.
-    Under **Namespace entities**, select **Container Registry** to view individual repositories.
-   - To view storage usage by repository directly, select **Deploy > Container Registry**.
+1. Select **Settings > Usage Quotas**.
 
-You can also use:
-
-- The [Projects API](../../../api/projects.md#get-a-single-project) to get total container registry storage for a project.
-- The [Registry API](../../../api/container_registry.md#get-details-of-a-single-repository) to get size data for a specific repository.
-
-### For a group
-
-Prerequisites:
-
-- For GitLab Self-Managed instances, an administrator must [enable the container registry metadata database](../../../administration/packages/container_registry_metadata_database.md).
-- You must have the Owner role for the group.
-
-To view storage usage for a group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage quotas**.
-1. Select the **Storage** tab.
-
-You can also use the [Groups API](../../../api/groups.md#list-all-groups) to get total container registry storage for all projects in a group.
-
-### Storage data updates
-
-After the metadata database is enabled:
-
-- For new container images, size data is available immediately after you push.
-- For existing container images, size data is calculated in the background and can take up to 24 hours.
-
-Storage data updates occur:
-
-- Immediately when you push or delete container images.
-- In real-time when you:
-  - View the repository image tags in the UI.
-  - Use the Container registry API to [get details of a single repository](../../../api/container_registry.md#get-details-of-a-single-repository).
-- When you push or delete tags in a project's container repository.
-- Every 5 minutes for groups.
-
-{{< alert type="note" >}}
-
-For GitLab Self-Managed instances, storage data becomes available after an administrator enables the metadata database.
-On GitLab.com, the metadata database is enabled by default.
-
-{{< /alert >}}
+For self-managed instances, you must [upgrade your container registry to use a metadata database](../../../administration/packages/container_registry_metadata_database.md).
 
 ## How container registry usage is calculated
 
@@ -110,7 +58,7 @@ An image layer is only counted once if:
 - You share the image layer across different repositories.
 
 Only layers that are referenced by tagged images are accounted for. Untagged images and any layers
-referenced exclusively by them are subject to [online garbage collection](delete_container_registry_images.md#garbage-collection).
+referenced exclusively by them are subject to [online garbage collection](../container_registry/delete_container_registry_images.md#garbage-collection).
 Untagged image layers are automatically deleted after 24 hours if they remain unreferenced during that period.
 
 Image layers are stored on the storage backend in the original (usually compressed) format. This
@@ -132,7 +80,7 @@ in the namespace. Untagged image layers are not ignored. As a result,
 the displayed usage size might not change significantly after deleting tags. Instead,
 the size value only changes when:
 
-- An automated [garbage collection process](delete_container_registry_images.md#garbage-collection)
+- An automated [garbage collection process](../container_registry/delete_container_registry_images.md#garbage-collection)
   runs and deletes untagged image layers. After a user deletes a tag, a garbage collection run
   is scheduled to start 24 hours later. During that run, images that were previously tagged
   are analyzed and their layers deleted if not referenced by any other tagged image.
@@ -268,7 +216,7 @@ To create a cleanup policy in the UI:
 
    {{< alert type="note" >}}
 
-   Both keep and remove regex patterns are automatically surrounded with `\A` and `\Z` anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.
+Both keep and remove regex patterns are automatically surrounded with `\A` and `\Z` anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.
 
    {{< /alert >}}
 
@@ -349,7 +297,7 @@ You can use the following application settings to prevent server resource starva
   during execution of policies. Cached timestamps are stored in [Redis](../../../development/architecture.md#redis).
   Enabled by default.
 
-For GitLab Self-Managed instances, those settings can be updated in the [Rails console](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
+For self-managed instances, those settings can be updated in the [Rails console](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
 ```ruby
 ApplicationSetting.last.update(container_registry_expiration_policies_worker_capacity: 3)
@@ -420,19 +368,7 @@ Here are some other options you can use to reduce the container registry storage
 - Use the API to [delete the entire container registry repository containing all the tags](../../../api/container_registry.md#delete-registry-repository).
 - Use the API to [delete registry repository tags in bulk](../../../api/container_registry.md#delete-registry-repository-tags-in-bulk).
 
-## Troubleshooting
-
-### Storage size is not available
-
-If you cannot see container registry storage size information:
-
-1. Ask an administrator to verify the [metadata database is properly configured](../../../administration/packages/container_registry_metadata_database.md).
-1. Verify the registry storage backend is correctly configured and accessible.
-1. Check registry logs for storage-related errors:
-
-   ```shell
-   sudo gitlab-ctl tail registry
-   ```
+## Troubleshooting cleanup policies
 
 ### `Something went wrong while updating the cleanup policy.`
 
@@ -520,7 +456,7 @@ the tags. To create the list and delete the tags:
    sed -i .bak '/_v3$/d' list_o_tags.out
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
