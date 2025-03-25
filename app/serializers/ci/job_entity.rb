@@ -8,21 +8,20 @@ module Ci
     expose :name
 
     expose :started?, as: :started
-    expose :started_at, if: ->(job) { job.started? }
+    expose :started_at, if: -> (job) { job.started? }
     expose :complete?, as: :complete
     expose :archived?, as: :archived
-    expose :source, if: ->(job, options) { job.is_a?(Ci::Build) && options[:enable_source] }
 
     # bridge jobs don't have build details pages
     expose :build_path, if: ->(job) { !job.is_a?(Ci::Bridge) } do |job|
       job_path(job)
     end
 
-    expose :retry_path, if: ->(*) { retryable? } do |job|
+    expose :retry_path, if: -> (*) { retryable? } do |job|
       path_to(:retry_namespace_project_job, job)
     end
 
-    expose :cancel_path, if: ->(*) { cancelable? } do |job|
+    expose :cancel_path, if: -> (*) { cancelable? } do |job|
       path_to(
         :cancel_namespace_project_job,
         job,
@@ -30,32 +29,24 @@ module Ci
       )
     end
 
-    expose :force_cancel_path, if: ->(*) { force_cancelable? } do |job|
-      path_to(
-        :cancel_namespace_project_job,
-        job,
-        { continue: { to: job_path(job) }, force: true }
-      )
-    end
-
-    expose :play_path, if: ->(*) { playable? } do |job|
+    expose :play_path, if: -> (*) { playable? } do |job|
       path_to(:play_namespace_project_job, job)
     end
 
-    expose :unschedule_path, if: ->(*) { scheduled? } do |job|
+    expose :unschedule_path, if: -> (*) { scheduled? } do |job|
       path_to(:unschedule_namespace_project_job, job)
     end
 
     expose :playable?, as: :playable
     expose :scheduled?, as: :scheduled
-    expose :scheduled_at, if: ->(*) { scheduled? }
+    expose :scheduled_at, if: -> (*) { scheduled? }
     expose :created_at
     expose :queued_at
     expose :queued_duration
     expose :updated_at
     expose :detailed_status, as: :status, with: DetailedStatusEntity
-    expose :callout_message, if: ->(*) { failed? && !job.script_failure? }
-    expose :recoverable, if: ->(*) { failed? }
+    expose :callout_message, if: -> (*) { failed? && !job.script_failure? }
+    expose :recoverable, if: -> (*) { failed? }
 
     private
 
@@ -63,16 +54,6 @@ module Ci
 
     def cancelable?
       job.cancelable? && can?(request.current_user, :cancel_build, job)
-    end
-
-    def authorized_to_force_cancel?
-      can?(request.current_user, :cancel_build, job) && can?(request.current_user, :maintainer_access, job)
-    end
-
-    def force_cancelable?
-      return false unless Feature.enabled?(:force_cancel_build, request.current_user)
-
-      job.force_cancelable? && authorized_to_force_cancel?
     end
 
     def retryable?
@@ -92,9 +73,7 @@ module Ci
     end
 
     def path_to(route, job, params = {})
-      # rubocop:disable GitlabSecurity/PublicSend -- needs send
-      send("#{route}_path", job.project.namespace, job.project, job, params)
-      # rubocop:enable GitlabSecurity/PublicSend
+      send("#{route}_path", job.project.namespace, job.project, job, params) # rubocop:disable GitlabSecurity/PublicSend
     end
 
     def job_path(job)

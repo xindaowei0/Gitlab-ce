@@ -11,8 +11,6 @@ export default {
      *   label: string;
      *   value: number;
      *   formattedValue: number | string;
-     *   color: string;
-     *   hideLabel: boolean,
      * }[]
      */
     sections: {
@@ -29,9 +27,10 @@ export default {
     computedSections() {
       return this.sections.map((section, index) => {
         const percentage = section.value / this.sectionsCombinedValue;
+
         return {
           ...section,
-          backgroundColor: section.color ?? colorFromDefaultPalette(index),
+          backgroundColor: colorFromDefaultPalette(index),
           cssPercentage: `${roundOffFloat(percentage * 100, 4)}%`,
           srLabelPercentage: formatNumber(percentage, {
             style: 'percent',
@@ -40,16 +39,13 @@ export default {
         };
       });
     },
-    sectionLabels() {
-      return this.computedSections.filter((s) => !s.hideLabel);
-    },
   },
 };
 </script>
 
 <template>
   <div>
-    <div class="gl-flex gl-w-full gl-overflow-hidden gl-rounded-pill">
+    <div class="gl-display-flex gl-rounded-pill gl-overflow-hidden gl-w-full">
       <div
         v-for="{ id, label, backgroundColor, cssPercentage, srLabelPercentage } in computedSections"
         :key="id"
@@ -64,23 +60,23 @@ export default {
       </div>
     </div>
     <div class="gl-mt-5">
-      <div class="-gl-mx-3 -gl-my-3 gl-flex gl-flex-wrap gl-items-center">
+      <div class="gl-display-flex gl-align-items-center gl-flex-wrap gl-my-n3 gl-mx-n3">
         <div
-          v-for="{ id, label, backgroundColor, formattedValue } in sectionLabels"
+          v-for="{ id, label, backgroundColor, formattedValue } in computedSections"
           :key="id"
-          class="gl-flex gl-items-center gl-p-3"
+          class="gl-display-flex gl-align-items-center gl-p-3"
           :data-testid="`percentage-bar-legend-section-${id}`"
         >
           <div
-            class="gl-mr-2 gl-inline-block gl-h-2 gl-w-5"
+            class="gl-h-2 gl-w-5 gl-mr-2 gl-display-inline-block"
             :style="{ backgroundColor }"
             data-testid="legend-section-color"
           ></div>
-          <p class="gl-m-0 gl-text-sm">
-            <span class="gl-mr-2 gl-font-bold">
+          <p class="gl-m-0 gl-font-sm">
+            <span class="gl-mr-2 gl-font-weight-bold">
               {{ label }}
             </span>
-            <span class="gl-text-subtle">
+            <span class="gl-text-gray-500">
               {{ formattedValue }}
             </span>
           </p>

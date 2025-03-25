@@ -4,14 +4,13 @@ allow_cross_joins:
   - gitlab_shared
   - gitlab_main
   - gitlab_main_cell
-  - gitlab_main_cell_local
 allow_cross_transactions:
   - gitlab_internal
   - gitlab_shared
   - gitlab_main
   - gitlab_main_cell
-  - gitlab_main_cell_local
 allow_cross_foreign_keys:
+  # temporarily allow FKs between clusterwide till all tables
+  # are moved to either _clusterwide or _cell
   - gitlab_main
-  - gitlab_main_cell
-require_sharding_key: false
+cell_local: false

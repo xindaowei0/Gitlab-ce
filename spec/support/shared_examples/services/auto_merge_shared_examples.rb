@@ -2,7 +2,7 @@
 
 RSpec.shared_context 'for auto_merge strategy context' do
   let_it_be(:user) { create(:user) }
-  let_it_be(:project) { create(:project, :repository, maintainers: user) }
+  let_it_be(:project) { create(:project, :repository) }
 
   let(:mr_merge_if_green_enabled) do
     create(:merge_request,
@@ -16,6 +16,10 @@ RSpec.shared_context 'for auto_merge strategy context' do
   let(:pipeline) { create(:ci_pipeline, ref: mr_merge_if_green_enabled.source_branch, project: project) }
 
   let(:service) { described_class.new(project, user, commit_message: 'Awesome message') }
+
+  before_all do
+    project.add_maintainer(user)
+  end
 
   before do
     allow(MergeWorker).to receive(:with_status).and_return(MergeWorker)
@@ -157,7 +161,7 @@ RSpec.shared_examples 'auto_merge service #cancel' do
   it "resets all the pipeline succeeds params" do
     expect(mr_merge_if_green_enabled.merge_when_pipeline_succeeds).to be_falsey
     expect(mr_merge_if_green_enabled.merge_params).to eq({})
-    expect(mr_merge_if_green_enabled.merge_user).to be_nil
+    expect(mr_merge_if_green_enabled.merge_user).to be nil
   end
 
   it 'posts a system note' do

@@ -522,7 +522,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
           expect(model).to receive(:execute).with(/REFERENCES users \(id\)/)
 
           model.add_concurrent_foreign_key(:projects, :users,
-            column: :user_id)
+                                           column: :user_id)
         end
 
         it 'references the custom taget column when provided' do
@@ -536,8 +536,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
           expect(model).to receive(:execute).with(/REFERENCES users \(id_convert_to_bigint\)/)
 
           model.add_concurrent_foreign_key(:projects, :users,
-            column: :user_id,
-            target_column: :id_convert_to_bigint)
+                                           column: :user_id,
+                                           target_column: :id_convert_to_bigint)
         end
       end
 
@@ -554,8 +554,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).to receive(:execute).with(/ON DELETE SET NULL/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id,
-              on_delete: :nullify)
+                                             column: :user_id,
+                                             on_delete: :nullify)
           end
         end
 
@@ -571,8 +571,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).to receive(:execute).with(/ON DELETE CASCADE/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id,
-              on_delete: :cascade)
+                                             column: :user_id,
+                                             on_delete: :cascade)
           end
         end
 
@@ -588,8 +588,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).not_to receive(:execute).with(/ON DELETE/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id,
-              on_delete: nil)
+                                             column: :user_id,
+                                             on_delete: nil)
           end
         end
       end
@@ -607,8 +607,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).to receive(:execute).with(/ON UPDATE SET NULL/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id,
-              on_update: :nullify)
+                                             column: :user_id,
+                                             on_update: :nullify)
           end
         end
 
@@ -624,8 +624,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).to receive(:execute).with(/ON UPDATE CASCADE/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id,
-              on_update: :cascade)
+                                             column: :user_id,
+                                             on_update: :cascade)
           end
         end
 
@@ -641,8 +641,8 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).not_to receive(:execute).with(/ON UPDATE/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id,
-              on_update: nil)
+                                             column: :user_id,
+                                             on_update: nil)
           end
         end
 
@@ -658,7 +658,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
             expect(model).not_to receive(:execute).with(/ON UPDATE/)
 
             model.add_concurrent_foreign_key(:projects, :users,
-              column: :user_id)
+                                             column: :user_id)
           end
         end
       end
@@ -679,11 +679,11 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
         it 'does not create a foreign key if it exists already' do
           name = model.concurrent_foreign_key_name(:projects, :user_id)
           expect(model).to receive(:foreign_key_exists?).with(:projects, :users,
-            column: :user_id,
-            on_update: nil,
-            on_delete: :cascade,
-            name: name,
-            primary_key: :id).and_return(true)
+                                                              column: :user_id,
+                                                              on_update: nil,
+                                                              on_delete: :cascade,
+                                                              name: name,
+                                                              primary_key: :id).and_return(true)
 
           expect(model).not_to receive(:execute).with(/ADD CONSTRAINT/)
           expect(model).to receive(:execute).with(/VALIDATE CONSTRAINT/)
@@ -711,11 +711,11 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
           context 'when the supplied key name is the same as the existing foreign key name' do
             it 'does not create a new foreign key' do
               expect(model).to receive(:foreign_key_exists?).with(:projects, :users,
-                name: :foo,
-                primary_key: :id,
-                on_update: nil,
-                on_delete: :cascade,
-                column: :user_id).and_return(true)
+                                                                  name: :foo,
+                                                                  primary_key: :id,
+                                                                  on_update: nil,
+                                                                  on_delete: :cascade,
+                                                                  column: :user_id).and_return(true)
 
               expect(model).not_to receive(:execute).with(/ADD CONSTRAINT/)
               expect(model).to receive(:execute).with(/VALIDATE CONSTRAINT/)
@@ -756,28 +756,6 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
         context 'when validate is not supplied' do
           it_behaves_like 'performs validation', {}
-        end
-
-        context "when a ForeignKeyViolation occurs" do
-          let(:source) { 'projects' }
-          let(:constraint_name) { 'fk_projects_users_id' }
-          let(:options) { { column: :user_id, name: constraint_name } }
-
-          it "drops the constraint and raises an error", :aggregate_failures do
-            expect(model).to receive(:disable_statement_timeout).and_call_original
-            expect(model).to receive(:statement_timeout_disabled?).and_return(false)
-            expect(model).to receive(:execute).with(
-              "ALTER TABLE projects ADD CONSTRAINT fk_projects_users_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE NOT VALID;"
-            )
-            expect(model).to receive(:execute).with(/SET statement_timeout TO/).ordered
-            expect(model).to receive(:execute).with(/ALTER TABLE .* VALIDATE CONSTRAINT/).and_raise(PG::ForeignKeyViolation.new("foreign key violation")).ordered
-            expect(model).to receive(:execute).with(/RESET statement_timeout/).ordered
-            expect(model).to receive(:execute).with(/ALTER TABLE #{source} DROP CONSTRAINT #{constraint_name}/).ordered
-
-            expect do
-              model.add_concurrent_foreign_key(source, :users, **options)
-            end.to raise_error %r{Migration failed intentionally due to ForeignKeyViolation}
-          end
         end
       end
 
@@ -977,7 +955,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
   describe '#concurrent_foreign_key_name' do
     it 'returns the name for a foreign key' do
       name = model.concurrent_foreign_key_name(:this_is_a_very_long_table_name,
-        :with_a_very_long_column_name)
+                                               :with_a_very_long_column_name)
 
       expect(name).to be_an_instance_of(String)
       expect(name.length).to eq(13)
@@ -1303,12 +1281,12 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'outside a transaction' do
       let(:old_column) do
         double(:column,
-          type: :integer,
-          limit: 8,
-          default: 0,
-          null: false,
-          precision: 5,
-          scale: 1)
+               type: :integer,
+               limit: 8,
+               default: 0,
+               null: false,
+               precision: 5,
+               scale: 1)
       end
 
       let(:trigger_name) { model.rename_trigger_name(:users, :old, :new) }
@@ -1332,9 +1310,9 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
           expect(model).to receive(:add_column)
             .with(:users, :new, :integer,
-              limit: old_column.limit,
-              precision: old_column.precision,
-              scale: old_column.scale)
+                 limit: old_column.limit,
+                 precision: old_column.precision,
+                 scale: old_column.scale)
 
           expect(model).to receive(:change_column_default)
             .with(:users, :new, old_column.default)
@@ -1403,12 +1381,12 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
         context 'when default is false' do
           let(:old_column) do
             double(:column,
-              type: :boolean,
-              limit: nil,
-              default: false,
-              null: false,
-              precision: nil,
-              scale: nil)
+                 type: :boolean,
+                 limit: nil,
+                 default: false,
+                 null: false,
+                 precision: nil,
+                 scale: nil)
           end
 
           it 'copies the default to the new column' do
@@ -1508,12 +1486,12 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'outside a transaction' do
       let(:new_column) do
         double(:column,
-          type: :integer,
-          limit: 8,
-          default: 0,
-          null: false,
-          precision: 5,
-          scale: 1)
+              type: :integer,
+              limit: 8,
+              default: 0,
+              null: false,
+              precision: 5,
+              scale: 1)
       end
 
       let(:trigger_name) { model.rename_trigger_name(:users, :old, :new) }
@@ -1533,9 +1511,9 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
         expect(model).to receive(:add_column)
           .with(:users, :old, :integer,
-            limit: new_column.limit,
-            precision: new_column.precision,
-            scale: new_column.scale)
+              limit: new_column.limit,
+              precision: new_column.precision,
+              scale: new_column.scale)
 
         expect(model).to receive(:change_column_default)
           .with(:users, :old, new_column.default)
@@ -1573,12 +1551,12 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
       context 'when default is false' do
         let(:new_column) do
           double(:column,
-            type: :boolean,
-            limit: nil,
-            default: false,
-            null: false,
-            precision: nil,
-            scale: nil)
+               type: :boolean,
+               limit: nil,
+               default: false,
+               null: false,
+               precision: nil,
+               scale: nil)
         end
 
         it 'copies the default to the old column' do
@@ -1784,14 +1762,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
     it do
       expect(Gitlab::Database::Triggers::AssignDesiredShardingKey).to receive(:new)
-        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table, parent_table_primary_key: :project_id,
+        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
           parent_sharding_key: :parent_project_id, foreign_key: :foreign_key, connection: connection,
           trigger_name: 'trigger_name').and_return(trigger)
 
       expect(trigger).to receive(:create)
 
-      model.install_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
-        parent_table_primary_key: :project_id, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
+      model.install_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id,
+        parent_table: :parent_table, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
         trigger_name: 'trigger_name')
     end
   end
@@ -1802,14 +1780,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
     it do
       expect(Gitlab::Database::Triggers::AssignDesiredShardingKey).to receive(:new)
-        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table, parent_table_primary_key: :project_id,
+        .with(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
           parent_sharding_key: :parent_project_id, foreign_key: :foreign_key, connection: connection,
           trigger_name: 'trigger_name').and_return(trigger)
 
       expect(trigger).to receive(:drop)
 
-      model.remove_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id, parent_table: :parent_table,
-        parent_table_primary_key: :project_id, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
+      model.remove_sharding_key_assignment_trigger(table: :test_table, sharding_key: :project_id,
+        parent_table: :parent_table, parent_sharding_key: :parent_project_id, foreign_key: :foreign_key,
         trigger_name: 'trigger_name')
     end
   end
@@ -1840,27 +1818,27 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'when index name is too long' do
       it 'does not fail' do
         index = double(:index,
-          columns: %w[uuid],
-          name: 'index_vuln_findings_on_uuid_including_vuln_id_1',
-          using: nil,
-          where: nil,
-          opclasses: {},
-          unique: true,
-          lengths: [],
-          orders: [])
+                       columns: %w[uuid],
+                       name: 'index_vuln_findings_on_uuid_including_vuln_id_1',
+                       using: nil,
+                       where: nil,
+                       opclasses: {},
+                       unique: true,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:vulnerability_occurrences, 'uuid')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:vulnerability_occurrences,
-            %w[tmp_undo_cleanup_column_8cbf300838],
-            {
-             unique: true,
-             name: 'idx_copy_191a1af1a0',
-             length: [],
-             order: []
-            })
+               %w[tmp_undo_cleanup_column_8cbf300838],
+              {
+               unique: true,
+               name: 'idx_copy_191a1af1a0',
+               length: [],
+               order: []
+              })
 
         model.copy_indexes(:vulnerability_occurrences, :uuid, :tmp_undo_cleanup_column_8cbf300838)
       end
@@ -1869,27 +1847,27 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using a regular index using a single column' do
       it 'copies the index' do
         index = double(:index,
-          columns: %w[project_id],
-          name: 'index_on_issues_project_id',
-          using: nil,
-          where: nil,
-          opclasses: {},
-          unique: false,
-          lengths: [],
-          orders: [])
+                       columns: %w[project_id],
+                       name: 'index_on_issues_project_id',
+                       using: nil,
+                       where: nil,
+                       opclasses: {},
+                       unique: false,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id',
-             length: [],
-             order: []
-            })
+               %w[gl_project_id],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id',
+               length: [],
+               order: []
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -1898,27 +1876,27 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using a regular index with multiple columns' do
       it 'copies the index' do
         index = double(:index,
-          columns: %w[project_id foobar],
-          name: 'index_on_issues_project_id_foobar',
-          using: nil,
-          where: nil,
-          opclasses: {},
-          unique: false,
-          lengths: [],
-          orders: [])
+                       columns: %w[project_id foobar],
+                       name: 'index_on_issues_project_id_foobar',
+                       using: nil,
+                       where: nil,
+                       opclasses: {},
+                       unique: false,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id foobar],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id_foobar',
-             length: [],
-             order: []
-            })
+               %w[gl_project_id foobar],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id_foobar',
+               length: [],
+               order: []
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -1927,28 +1905,28 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using an index with a WHERE clause' do
       it 'copies the index' do
         index = double(:index,
-          columns: %w[project_id],
-          name: 'index_on_issues_project_id',
-          using: nil,
-          where: 'foo',
-          opclasses: {},
-          unique: false,
-          lengths: [],
-          orders: [])
+                       columns: %w[project_id],
+                       name: 'index_on_issues_project_id',
+                       using: nil,
+                       where: 'foo',
+                       opclasses: {},
+                       unique: false,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id',
-             length: [],
-             order: [],
-             where: 'foo'
-            })
+               %w[gl_project_id],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id',
+               length: [],
+               order: [],
+               where: 'foo'
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -1957,28 +1935,28 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using an index with a USING clause' do
       it 'copies the index' do
         index = double(:index,
-          columns: %w[project_id],
-          name: 'index_on_issues_project_id',
-          where: nil,
-          using: 'foo',
-          opclasses: {},
-          unique: false,
-          lengths: [],
-          orders: [])
+                       columns: %w[project_id],
+                       name: 'index_on_issues_project_id',
+                       where: nil,
+                       using: 'foo',
+                       opclasses: {},
+                       unique: false,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id',
-             length: [],
-             order: [],
-             using: 'foo'
-            })
+               %w[gl_project_id],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id',
+               length: [],
+               order: [],
+               using: 'foo'
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -1987,28 +1965,28 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using an index with custom operator classes' do
       it 'copies the index' do
         index = double(:index,
-          columns: %w[project_id],
-          name: 'index_on_issues_project_id',
-          using: nil,
-          where: nil,
-          opclasses: { 'project_id' => 'bar' },
-          unique: false,
-          lengths: [],
-          orders: [])
+                       columns: %w[project_id],
+                       name: 'index_on_issues_project_id',
+                       using: nil,
+                       where: nil,
+                       opclasses: { 'project_id' => 'bar' },
+                       unique: false,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id',
-             length: [],
-             order: [],
-             opclass: { 'gl_project_id' => 'bar' }
-            })
+               %w[gl_project_id],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id',
+               length: [],
+               order: [],
+               opclass: { 'gl_project_id' => 'bar' }
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -2017,31 +1995,31 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using an index with multiple columns and custom operator classes' do
       it 'copies the index' do
         index = double(:index,
-          {
-            columns: %w[project_id foobar],
-            name: 'index_on_issues_project_id_foobar',
-            using: :gin,
-            where: nil,
-            opclasses: { 'project_id' => 'bar', 'foobar' => :gin_trgm_ops },
-            unique: false,
-            lengths: [],
-            orders: []
-          })
+                       {
+                         columns: %w[project_id foobar],
+                         name: 'index_on_issues_project_id_foobar',
+                         using: :gin,
+                         where: nil,
+                         opclasses: { 'project_id' => 'bar', 'foobar' => :gin_trgm_ops },
+                         unique: false,
+                         lengths: [],
+                         orders: []
+                       })
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id foobar],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id_foobar',
-             length: [],
-             order: [],
-             opclass: { 'gl_project_id' => 'bar', 'foobar' => :gin_trgm_ops },
-             using: :gin
-            })
+               %w[gl_project_id foobar],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id_foobar',
+               length: [],
+               order: [],
+               opclass: { 'gl_project_id' => 'bar', 'foobar' => :gin_trgm_ops },
+               using: :gin
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -2050,31 +2028,31 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     context 'using an index with multiple columns and a custom operator class on the non affected column' do
       it 'copies the index' do
         index = double(:index,
-          {
-            columns: %w[project_id foobar],
-            name: 'index_on_issues_project_id_foobar',
-            using: :gin,
-            where: nil,
-            opclasses: { 'foobar' => :gin_trgm_ops },
-            unique: false,
-            lengths: [],
-            orders: []
-          })
+                       {
+                         columns: %w[project_id foobar],
+                         name: 'index_on_issues_project_id_foobar',
+                         using: :gin,
+                         where: nil,
+                         opclasses: { 'foobar' => :gin_trgm_ops },
+                         unique: false,
+                         lengths: [],
+                         orders: []
+                       })
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
 
         expect(model).to receive(:add_concurrent_index)
           .with(:issues,
-            %w[gl_project_id foobar],
-            {
-             unique: false,
-             name: 'index_on_issues_gl_project_id_foobar',
-             length: [],
-             order: [],
-             opclass: { 'foobar' => :gin_trgm_ops },
-             using: :gin
-            })
+               %w[gl_project_id foobar],
+              {
+               unique: false,
+               name: 'index_on_issues_gl_project_id_foobar',
+               length: [],
+               order: [],
+               opclass: { 'foobar' => :gin_trgm_ops },
+               using: :gin
+              })
 
         model.copy_indexes(:issues, :project_id, :gl_project_id)
       end
@@ -2083,14 +2061,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
     describe 'using an index of which the name does not contain the source column' do
       it 'raises RuntimeError' do
         index = double(:index,
-          columns: %w[project_id],
-          name: 'index_foobar_index',
-          using: nil,
-          where: nil,
-          opclasses: {},
-          unique: false,
-          lengths: [],
-          orders: [])
+                       columns: %w[project_id],
+                       name: 'index_foobar_index',
+                       using: nil,
+                       where: nil,
+                       opclasses: {},
+                       unique: false,
+                       lengths: [],
+                       orders: [])
 
         allow(model).to receive(:indexes_for).with(:issues, 'project_id')
           .and_return([index])
@@ -2104,9 +2082,9 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
   describe '#copy_foreign_keys' do
     it 'copies foreign keys from one column to another' do
       fk = double(:fk,
-        from_table: 'issues',
-        to_table: 'projects',
-        on_delete: :cascade)
+                  from_table: 'issues',
+                  to_table: 'projects',
+                  on_delete: :cascade)
 
       allow(model).to receive(:foreign_keys_for).with(:issues, :project_id)
         .and_return([fk])
@@ -2180,6 +2158,461 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
     it 'returns the name of the temporary column used to convert to uuid' do
       expect(model.convert_to_type_column(:uuid, :string, :uuid)).to eq('uuid_convert_string_to_uuid')
+    end
+  end
+
+  describe '#create_temporary_columns_and_triggers' do
+    let(:table) { :_test_table }
+    let(:column) { :id }
+    let(:mappings) do
+      {
+        id: {
+          from_type: :int,
+          to_type: :bigint
+        }
+      }
+    end
+
+    let(:old_bigint_column_naming) { false }
+
+    subject do
+      model.create_temporary_columns_and_triggers(
+        table,
+        mappings,
+        old_bigint_column_naming: old_bigint_column_naming
+      )
+    end
+
+    before do
+      model.create_table table, id: false do |t|
+        t.integer :id, primary_key: true
+        t.integer :non_nullable_column, null: false
+        t.integer :nullable_column
+        t.timestamps
+      end
+    end
+
+    context 'when no mappings are provided' do
+      let(:mappings) { nil }
+
+      it 'raises an error' do
+        expect { subject }.to raise_error("No mappings for column conversion provided")
+      end
+    end
+
+    context 'when any of the mappings does not have the required keys' do
+      let(:mappings) do
+        {
+          id: {
+            from_type: :int
+          }
+        }
+      end
+
+      it 'raises an error' do
+        expect { subject }.to raise_error("Some mappings don't have required keys provided")
+      end
+    end
+
+    context 'when the target table does not exist' do
+      it 'raises an error' do
+        expect { model.create_temporary_columns_and_triggers(:non_existent_table, mappings) }.to raise_error("Table non_existent_table does not exist")
+      end
+    end
+
+    context 'when the column to migrate does not exist' do
+      let(:missing_column) { :test }
+      let(:mappings) do
+        {
+          missing_column => {
+            from_type: :int,
+            to_type: :bigint
+          }
+        }
+      end
+
+      it 'raises an error' do
+        expect { subject }.to raise_error("Column #{missing_column} does not exist on #{table}")
+      end
+    end
+
+    context 'when old_bigint_column_naming is true' do
+      let(:old_bigint_column_naming) { true }
+
+      it 'calls convert_to_bigint_column' do
+        expect(model).to receive(:convert_to_bigint_column).with(:id).and_return("id_convert_to_bigint")
+
+        subject
+      end
+    end
+
+    context 'when old_bigint_column_naming is false' do
+      it 'calls convert_to_type_column' do
+        expect(model).to receive(:convert_to_type_column).with(:id, :int, :bigint).and_return("id_convert_to_bigint")
+
+        subject
+      end
+    end
+  end
+
+  describe '#initialize_conversion_of_integer_to_bigint' do
+    let(:table) { :_test_table }
+    let(:column) { :id }
+    let(:tmp_column) { model.convert_to_bigint_column(column) }
+
+    before do
+      model.create_table table, id: false do |t|
+        t.integer :id, primary_key: true
+        t.integer :non_nullable_column, null: false
+        t.integer :nullable_column
+        t.timestamps
+      end
+    end
+
+    context 'when the target table does not exist' do
+      it 'raises an error' do
+        expect { model.initialize_conversion_of_integer_to_bigint(:this_table_is_not_real, column) }
+          .to raise_error('Table this_table_is_not_real does not exist')
+      end
+    end
+
+    context 'when the primary key does not exist' do
+      it 'raises an error' do
+        expect { model.initialize_conversion_of_integer_to_bigint(table, column, primary_key: :foobar) }
+          .to raise_error("Column foobar does not exist on #{table}")
+      end
+    end
+
+    context 'when the column to migrate does not exist' do
+      it 'raises an error' do
+        expect { model.initialize_conversion_of_integer_to_bigint(table, :this_column_is_not_real) }
+          .to raise_error(ArgumentError, "Column this_column_is_not_real does not exist on #{table}")
+      end
+    end
+
+    context 'when the column to convert is the primary key' do
+      it 'creates a not-null bigint column and installs triggers' do
+        expect(model).to receive(:add_column).with(table, tmp_column, :bigint, default: 0, null: false)
+
+        expect(model).to receive(:install_rename_triggers).with(table, [column], [tmp_column])
+
+        model.initialize_conversion_of_integer_to_bigint(table, column)
+      end
+    end
+
+    context 'when the column to convert is not the primary key, but non-nullable' do
+      let(:column) { :non_nullable_column }
+
+      it 'creates a not-null bigint column and installs triggers' do
+        expect(model).to receive(:add_column).with(table, tmp_column, :bigint, default: 0, null: false)
+
+        expect(model).to receive(:install_rename_triggers).with(table, [column], [tmp_column])
+
+        model.initialize_conversion_of_integer_to_bigint(table, column)
+      end
+    end
+
+    context 'when the column to convert is not the primary key, but nullable' do
+      let(:column)  { :nullable_column }
+
+      it 'creates a nullable bigint column and installs triggers' do
+        expect(model).to receive(:add_column).with(table, tmp_column, :bigint, default: nil)
+
+        expect(model).to receive(:install_rename_triggers).with(table, [column], [tmp_column])
+
+        model.initialize_conversion_of_integer_to_bigint(table, column)
+      end
+    end
+
+    context 'when multiple columns are given' do
+      it 'creates the correct columns and installs the trigger' do
+        columns_to_convert = %i[id non_nullable_column nullable_column]
+        temporary_columns = columns_to_convert.map { |column| model.convert_to_bigint_column(column) }
+
+        expect(model).to receive(:add_column).with(table, temporary_columns[0], :bigint, default: 0, null: false)
+        expect(model).to receive(:add_column).with(table, temporary_columns[1], :bigint, default: 0, null: false)
+        expect(model).to receive(:add_column).with(table, temporary_columns[2], :bigint, default: nil)
+
+        expect(model).to receive(:install_rename_triggers).with(table, columns_to_convert, temporary_columns)
+
+        model.initialize_conversion_of_integer_to_bigint(table, columns_to_convert)
+      end
+    end
+  end
+
+  describe '#restore_conversion_of_integer_to_bigint' do
+    let(:table) { :_test_table }
+    let(:column) { :id }
+    let(:tmp_column) { model.convert_to_bigint_column(column) }
+
+    before do
+      model.create_table table, id: false do |t|
+        t.bigint :id, primary_key: true
+        t.bigint :build_id, null: false
+        t.timestamps
+      end
+    end
+
+    context 'when the target table does not exist' do
+      it 'raises an error' do
+        expect { model.restore_conversion_of_integer_to_bigint(:this_table_is_not_real, column) }
+          .to raise_error('Table this_table_is_not_real does not exist')
+      end
+    end
+
+    context 'when the column to migrate does not exist' do
+      it 'raises an error' do
+        expect { model.restore_conversion_of_integer_to_bigint(table, :this_column_is_not_real) }
+          .to raise_error(ArgumentError, "Column this_column_is_not_real does not exist on #{table}")
+      end
+    end
+
+    context 'when a single column is given' do
+      let(:column_to_convert) { 'id' }
+      let(:temporary_column) { model.convert_to_bigint_column(column_to_convert) }
+
+      it 'creates the correct columns and installs the trigger' do
+        expect(model).to receive(:add_column).with(table, temporary_column, :int, default: 0, null: false)
+
+        expect(model).to receive(:install_rename_triggers).with(table, [column_to_convert], [temporary_column])
+
+        model.restore_conversion_of_integer_to_bigint(table, column_to_convert)
+      end
+    end
+
+    context 'when multiple columns are given' do
+      let(:columns_to_convert) { %i[id build_id] }
+      let(:temporary_columns) { columns_to_convert.map { |column| model.convert_to_bigint_column(column) } }
+
+      it 'creates the correct columns and installs the trigger' do
+        expect(model).to receive(:add_column).with(table, temporary_columns[0], :int, default: 0, null: false)
+        expect(model).to receive(:add_column).with(table, temporary_columns[1], :int, default: 0, null: false)
+
+        expect(model).to receive(:install_rename_triggers).with(table, columns_to_convert, temporary_columns)
+
+        model.restore_conversion_of_integer_to_bigint(table, columns_to_convert)
+      end
+    end
+  end
+
+  describe '#revert_initialize_conversion_of_integer_to_bigint' do
+    let(:setup_table) { true }
+    let(:table) { :_test_table }
+
+    before do
+      model.create_table table, id: false do |t|
+        t.integer :id, primary_key: true
+        t.integer :other_id
+      end
+
+      model.initialize_conversion_of_integer_to_bigint(table, columns) if setup_table
+    end
+
+    context 'when column and trigger do not exist' do
+      let(:setup_table) { false }
+      let(:columns) { :id }
+
+      it 'does not raise an error' do
+        expect do
+          model.revert_initialize_conversion_of_integer_to_bigint(table, columns)
+        end.not_to raise_error
+      end
+    end
+
+    context 'when single column is given' do
+      let(:columns) { :id }
+
+      it 'removes column, trigger, and function' do
+        temporary_column = model.convert_to_bigint_column(columns)
+        trigger_name = model.rename_trigger_name(table, :id, temporary_column)
+
+        model.revert_initialize_conversion_of_integer_to_bigint(table, columns)
+
+        expect(model.column_exists?(table, temporary_column)).to eq(false)
+        expect_trigger_not_to_exist(table, trigger_name)
+        expect_function_not_to_exist(trigger_name)
+      end
+    end
+
+    context 'when multiple columns are given' do
+      let(:columns) { [:id, :other_id] }
+
+      it 'removes column, trigger, and function' do
+        temporary_columns = columns.map { |column| model.convert_to_bigint_column(column) }
+        trigger_name = model.rename_trigger_name(table, columns, temporary_columns)
+
+        model.revert_initialize_conversion_of_integer_to_bigint(table, columns)
+
+        temporary_columns.each do |column|
+          expect(model.column_exists?(table, column)).to eq(false)
+        end
+        expect_trigger_not_to_exist(table, trigger_name)
+        expect_function_not_to_exist(trigger_name)
+      end
+    end
+  end
+
+  describe '#backfill_conversion_of_integer_to_bigint' do
+    let(:table) { :_test_backfill_table }
+    let(:column) { :id }
+    let(:tmp_column) { model.convert_to_bigint_column(column) }
+
+    before do
+      model.create_table table, id: false do |t|
+        t.integer :id, primary_key: true
+        t.text :message, null: false
+        t.integer :other_id
+        t.timestamps
+      end
+
+      allow(model).to receive(:transaction_open?).and_return(false)
+    end
+
+    context 'when the target table does not exist' do
+      it 'raises an error' do
+        expect { model.backfill_conversion_of_integer_to_bigint(:this_table_is_not_real, column) }
+          .to raise_error('Table this_table_is_not_real does not exist')
+      end
+    end
+
+    context 'when the primary key does not exist' do
+      it 'raises an error' do
+        expect { model.backfill_conversion_of_integer_to_bigint(table, column, primary_key: :foobar) }
+          .to raise_error("Column foobar does not exist on #{table}")
+      end
+    end
+
+    context 'when the column to convert does not exist' do
+      let(:column) { :foobar }
+
+      it 'raises an error' do
+        expect { model.backfill_conversion_of_integer_to_bigint(table, column) }
+          .to raise_error(ArgumentError, "Column #{column} does not exist on #{table}")
+      end
+    end
+
+    context 'when the temporary column does not exist' do
+      it 'raises an error' do
+        expect { model.backfill_conversion_of_integer_to_bigint(table, column) }
+          .to raise_error(ArgumentError, "Column #{tmp_column} does not exist on #{table}")
+      end
+    end
+
+    context 'when the conversion is properly initialized' do
+      let(:model_class) do
+        Class.new(ActiveRecord::Base) do
+          self.table_name = :_test_backfill_table
+        end
+      end
+
+      let(:migration_relation) { Gitlab::Database::BackgroundMigration::BatchedMigration.with_status(:active) }
+
+      before do
+        model.initialize_conversion_of_integer_to_bigint(table, columns)
+
+        model_class.create!(message: 'hello')
+        model_class.create!(message: 'so long')
+      end
+
+      context 'when a single column is being converted' do
+        let(:columns) { column }
+
+        it 'creates the batched migration tracking record' do
+          last_record = model_class.create!(message: 'goodbye')
+
+          expect do
+            model.backfill_conversion_of_integer_to_bigint(table, column, batch_size: 2, sub_batch_size: 1)
+          end.to change { migration_relation.count }.by(1)
+
+          expect(migration_relation.last).to have_attributes(
+            job_class_name: 'CopyColumnUsingBackgroundMigrationJob',
+            table_name: table.to_s,
+            column_name: column.to_s,
+            min_value: 1,
+            max_value: last_record.id,
+            interval: 120,
+            batch_size: 2,
+            sub_batch_size: 1,
+            job_arguments: [[column.to_s], [model.convert_to_bigint_column(column)]]
+          )
+        end
+      end
+
+      context 'when multiple columns are being converted' do
+        let(:other_column) { :other_id }
+        let(:other_tmp_column) { model.convert_to_bigint_column(other_column) }
+        let(:columns) { [column, other_column] }
+
+        it 'creates the batched migration tracking record' do
+          last_record = model_class.create!(message: 'goodbye', other_id: 50)
+
+          expect do
+            model.backfill_conversion_of_integer_to_bigint(table, columns, batch_size: 2, sub_batch_size: 1)
+          end.to change { migration_relation.count }.by(1)
+
+          expect(migration_relation.last).to have_attributes(
+            job_class_name: 'CopyColumnUsingBackgroundMigrationJob',
+            table_name: table.to_s,
+            column_name: column.to_s,
+            min_value: 1,
+            max_value: last_record.id,
+            interval: 120,
+            batch_size: 2,
+            sub_batch_size: 1,
+            job_arguments: [[column.to_s, other_column.to_s], [tmp_column, other_tmp_column]]
+          )
+        end
+      end
+    end
+  end
+
+  describe '#revert_backfill_conversion_of_integer_to_bigint' do
+    let(:table) { :_test_backfill_table }
+    let(:primary_key) { :id }
+
+    before do
+      model.create_table table, id: false do |t|
+        t.integer primary_key, primary_key: true
+        t.text :message, null: false
+        t.integer :other_id
+        t.timestamps
+      end
+
+      allow(model).to receive(:transaction_open?).and_return(false)
+
+      model.initialize_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
+      model.backfill_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
+    end
+
+    context 'when a single column is being converted' do
+      let(:columns) { :id }
+
+      it 'deletes the batched migration tracking record' do
+        expect do
+          model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+      end
+    end
+
+    context 'when a multiple columns are being converted' do
+      let(:columns) { [:id, :other_id] }
+
+      it 'deletes the batched migration tracking record' do
+        expect do
+          model.revert_backfill_conversion_of_integer_to_bigint(table, columns)
+        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+      end
+    end
+
+    context 'when primary key column has custom name' do
+      let(:primary_key) { :other_pk }
+      let(:columns) { :other_id }
+
+      it 'deletes the batched migration tracking record' do
+        expect do
+          model.revert_backfill_conversion_of_integer_to_bigint(table, columns, primary_key: primary_key)
+        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
+      end
     end
   end
 
@@ -2313,35 +2746,14 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
       end
     end
 
-    let_it_be(:organizations)  { table(:organizations) }
-    let_it_be(:namespaces)     { table(:namespaces) }
-    let_it_be(:projects)       { table(:projects) }
-    let_it_be(:issues)         { table(:issues) }
-
-    let_it_be(:organization) { organizations.create!(name: 'organization', path: 'organization') }
+    let(:namespaces)     { table(:namespaces) }
+    let(:projects)       { table(:projects) }
+    let(:issues)         { table(:issues) }
 
     def setup
-      namespace = namespaces.create!(
-        name: 'foo',
-        path: 'foo',
-        type: Namespaces::UserNamespace.sti_name,
-        organization_id: organization.id
-      )
-
-      project_namespace = namespaces.create!(
-        name: 'project-foo',
-        path: 'project-foo',
-        type: 'Project',
-        organization_id: organization.id,
-        parent_id: namespace.id,
-        visibility_level: 20
-      )
-
-      projects.create!(
-        namespace_id: namespace.id,
-        project_namespace_id: project_namespace.id,
-        organization_id: organization.id
-      )
+      namespace = namespaces.create!(name: 'foo', path: 'foo', type: Namespaces::UserNamespace.sti_name)
+      project_namespace = namespaces.create!(name: 'project-foo', path: 'project-foo', type: 'Project', parent_id: namespace.id, visibility_level: 20)
+      projects.create!(namespace_id: namespace.id, project_namespace_id: project_namespace.id)
     end
 
     it 'generates iids properly for models created after the migration' do
@@ -2427,7 +2839,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
   describe '#add_primary_key_using_index' do
     it "executes the statement to add the primary key" do
-      expect(model).to receive(:execute).with(/ALTER TABLE "_test_table" ADD CONSTRAINT "old_name" PRIMARY KEY USING INDEX "new_name"/)
+      expect(model).to receive(:execute).with /ALTER TABLE "_test_table" ADD CONSTRAINT "old_name" PRIMARY KEY USING INDEX "new_name"/
 
       model.add_primary_key_using_index(:_test_table, :old_name, :new_name)
     end
@@ -2478,7 +2890,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
 
   describe '#drop_sequence' do
     it "executes the statement to drop the sequence" do
-      expect(model).to receive(:execute).with(/ALTER TABLE "_test_table" ALTER COLUMN "test_column" DROP DEFAULT;\nDROP SEQUENCE IF EXISTS "_test_table_id_seq"/)
+      expect(model).to receive(:execute).with /ALTER TABLE "_test_table" ALTER COLUMN "test_column" DROP DEFAULT;\nDROP SEQUENCE IF EXISTS "_test_table_id_seq"/
 
       model.drop_sequence(:_test_table, :test_column, :_test_table_id_seq)
     end
@@ -2489,6 +2901,52 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
       expect(model).to receive(:execute).with "CREATE SEQUENCE \"_test_table_id_seq\" START 1;\nALTER TABLE \"_test_table\" ALTER COLUMN \"test_column\" SET DEFAULT nextval(\'_test_table_id_seq\')\n"
 
       model.add_sequence(:_test_table, :test_column, :_test_table_id_seq, 1)
+    end
+  end
+
+  describe "#partition?" do
+    subject { model.partition?(table_name) }
+
+    let(:table_name) { 'ci_builds_metadata' }
+
+    context "when a partition table exist" do
+      context 'when the view postgres_partitions exists' do
+        it 'calls the view', :aggregate_failures do
+          expect(Gitlab::Database::PostgresPartition).to receive(:partition_exists?).with(table_name).and_call_original
+          expect(subject).to be_truthy
+        end
+      end
+
+      context 'when the view postgres_partitions does not exist' do
+        before do
+          allow(model).to receive(:view_exists?).and_return(false)
+        end
+
+        it 'does not call the view', :aggregate_failures do
+          expect(Gitlab::Database::PostgresPartition).to receive(:legacy_partition_exists?).with(table_name).and_call_original
+          expect(subject).to be_truthy
+        end
+      end
+    end
+
+    context "when a partition table does not exist" do
+      let(:table_name) { 'partition_does_not_exist' }
+
+      it { is_expected.to be_falsey }
+    end
+  end
+
+  describe "#table_partitioned?" do
+    subject { model.table_partitioned?(table_name) }
+
+    let(:table_name) { 'p_ci_builds_metadata' }
+
+    it { is_expected.to be_truthy }
+
+    context 'with a non-partitioned table' do
+      let(:table_name) { 'users' }
+
+      it { is_expected.to be_falsey }
     end
   end
 
@@ -2532,773 +2990,18 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
   end
 
   describe '#lock_tables' do
-    subject(:recorder) do
-      ActiveRecord::QueryRecorder.new { statement }
+    let(:lock_statement) do
+      /LOCK TABLE ci_builds, ci_pipelines IN ACCESS EXCLUSIVE MODE/
     end
 
-    let(:statement) { model.lock_tables(:ci_builds, :ci_pipelines) }
+    subject(:recorder) do
+      ActiveRecord::QueryRecorder.new do
+        model.lock_tables(:ci_builds, :ci_pipelines)
+      end
+    end
 
     it 'locks the tables' do
-      expect(recorder.log).to include(/LOCK TABLE "ci_builds", "ci_pipelines" IN ACCESS EXCLUSIVE MODE/)
-    end
-
-    context 'when only is provided' do
-      let(:statement) { model.lock_tables(:p_ci_builds, only: true) }
-
-      it 'locks the tables' do
-        expect(recorder.log).to include(/LOCK TABLE ONLY "p_ci_builds" IN ACCESS EXCLUSIVE MODE/)
-      end
-    end
-
-    context 'when nowait is provided' do
-      let(:statement) { model.lock_tables(:p_ci_builds, nowait: true) }
-
-      it 'locks the tables' do
-        expect(recorder.log).to include(/LOCK TABLE "p_ci_builds" IN ACCESS EXCLUSIVE MODE NOWAIT/)
-      end
-    end
-  end
-
-  describe '#column_is_nullable?' do
-    # This is defined as a private method of this module, and normally would not warrant
-    # dedicated test coverage. But that being said, it has no test coverage at all (it's
-    # only stubbed in the ConstraintsHelpers spec) so I'm adding testing here until we
-    # figure out how to test it properly through the public methods that use it.
-
-    context 'when a plain table name is passed' do
-      subject { model.send(:column_is_nullable?, 'table_name', 'column_name') }
-
-      it 'defaults to querying for the table defined in the current_schema' do
-        expect(model.connection).to receive(:select_value)
-          .with(/c\.table_schema = 'public'\s+AND c.table_name = 'table_name'\s+AND c.column_name = 'column_name'/)
-
-        subject
-      end
-    end
-
-    context 'when a table name is passed with a schema prefix' do
-      subject { model.send(:column_is_nullable?, 'schema_prefix.table_name', 'column_name') }
-
-      it 'correctly parses out the schema prefix and uses it instead of current_schema' do
-        expect(model.connection).to receive(:select_value)
-          .with(/c\.table_schema = 'schema_prefix'\s+AND c.table_name = 'table_name'\s+AND c.column_name = 'column_name'/)
-
-        subject
-      end
-    end
-  end
-
-  describe 'bigint conversion helpers' do
-    include MigrationsHelpers
-    include Database::TriggerHelpers
-
-    let(:migration_class) do
-      Class.new(Gitlab::Database::Migration[2.2]) do
-        milestone '17.4'
-        restrict_gitlab_migration gitlab_schema: :gitlab_main
-
-        def type_from_path(_)
-          :regular
-        end
-      end
-    end
-
-    describe 'complete bigint conversion migration process' do
-      let(:context) { migration_class.new }
-      let(:table_name) { :_test_table }
-      let(:model) { table(table_name) }
-      let(:column_names) { [:id, :namespace_id, :traversal_ids, :parent_id] }
-      let(:create_table) do
-        migration_class.new.create_table table_name, id: false do |t|
-          t.integer :id, primary_key: true
-          t.integer :namespace_id, null: false
-          t.integer :traversal_ids, null: false, array: true, default: []
-          t.integer :parent_id
-        end
-      end
-
-      before do
-        allow_next_instance_of(migration_class) do |instance|
-          allow(instance).to receive_messages(
-            puts: nil,
-            transaction_open?: false
-          )
-          allow(instance.connection).to receive_messages(
-            puts: nil,
-            transaction_open?: false
-          )
-        end
-        # to prevent it from writing to the actual file
-        stub_const(
-          'Gitlab::Database::Migrations::Conversions::BigintConverter::YAML_FILE_PATH',
-          'tmp/integer_ids_not_yet_initialized_to_bigint.yml'
-        )
-      end
-
-      it 'correctly converts the integer columns to bigint' do
-        create_table
-        first_record = model.create!(namespace_id: 11, traversal_ids: [11], parent_id: nil)
-        second_record = model.create!(namespace_id: 22, traversal_ids: [22], parent_id: 111)
-
-        expect do
-          migration_class.new.initialize_conversion_of_integer_to_bigint(table_name, column_names)
-        end.to change { all_column_names }.to(
-          include(
-            *%w[id_convert_to_bigint namespace_id_convert_to_bigint traversal_ids_convert_to_bigint
-              parent_id_convert_to_bigint]
-          )
-        )
-
-        expect(context.column_for(table_name, :id_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: false,
-            default: '0',
-            array: false
-          )
-        expect(context.column_for(table_name, :namespace_id_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: false,
-            default: '0',
-            array: false
-          )
-        expect(context.column_for(table_name, :traversal_ids_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: false,
-            default: '{}',
-            array: true
-          )
-        expect(context.column_for(table_name, :parent_id_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: true,
-            default: nil,
-            array: false
-          )
-
-        model.reset_column_information
-
-        expect(first_record.reload)
-          .to have_attributes(
-            id_convert_to_bigint: 0,
-            namespace_id_convert_to_bigint: 0,
-            traversal_ids_convert_to_bigint: [],
-            parent_id_convert_to_bigint: nil
-          )
-        expect(second_record.reload)
-          .to have_attributes(
-            id_convert_to_bigint: 0,
-            namespace_id_convert_to_bigint: 0,
-            traversal_ids_convert_to_bigint: [],
-            parent_id_convert_to_bigint: nil
-          )
-
-        expect do
-          migration_class.new.backfill_conversion_of_integer_to_bigint(table_name, column_names)
-        end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(1)
-
-        batched_migration = Gitlab::Database::BackgroundMigration::BatchedMigration.first
-        expect(batched_migration)
-          .to have_attributes(
-            batch_class_name: 'PrimaryKeyBatchingStrategy',
-            job_class_name: 'CopyColumnUsingBackgroundMigrationJob',
-            table_name: table_name.to_s,
-            column_name: 'id',
-            job_arguments: [
-              %w[
-                id namespace_id traversal_ids parent_id
-              ], %w[
-                id_convert_to_bigint namespace_id_convert_to_bigint
-                traversal_ids_convert_to_bigint parent_id_convert_to_bigint
-              ]
-            ],
-            batch_size: 20_000,
-            sub_batch_size: 1000,
-            pause_ms: 100,
-            interval: 2.minutes
-          )
-
-        expect do
-          migration_class.new.ensure_backfill_conversion_of_integer_to_bigint_is_finished(table_name, column_names)
-        end.to change { batched_migration.reload.finalized? }.to(true)
-
-        expect(first_record.reload)
-          .to have_attributes(
-            id_convert_to_bigint: 1,
-            namespace_id_convert_to_bigint: 11,
-            traversal_ids_convert_to_bigint: [11],
-            parent_id_convert_to_bigint: nil
-          )
-        expect(second_record.reload)
-          .to have_attributes(
-            id_convert_to_bigint: 2,
-            namespace_id_convert_to_bigint: 22,
-            traversal_ids_convert_to_bigint: [22],
-            parent_id_convert_to_bigint: 111
-          )
-
-        # Swap columns
-        db_migration = migration_class.new.extend(Gitlab::Database::MigrationHelpers::Swapping)
-        db_migration.add_index(table_name, :id_convert_to_bigint, name: :idx, unique: true)
-        db_migration.swap_primary_key(table_name, :_test_table_pkey, :idx)
-        db_migration.swap_columns(table_name, :id, :id_convert_to_bigint)
-        db_migration.swap_columns_default(table_name, :id, :id_convert_to_bigint)
-        db_migration.swap_columns(table_name, :namespace_id, :namespace_id_convert_to_bigint)
-        db_migration.swap_columns_default(table_name, :namespace_id, :namespace_id_convert_to_bigint)
-        db_migration.swap_columns(table_name, :traversal_ids, :traversal_ids_convert_to_bigint)
-        db_migration.swap_columns_default(table_name, :traversal_ids, :traversal_ids_convert_to_bigint)
-        db_migration.swap_columns(table_name, :parent_id, :parent_id_convert_to_bigint)
-        db_migration.swap_columns_default(table_name, :parent_id, :parent_id_convert_to_bigint)
-
-        expect do
-          migration_class.new.cleanup_conversion_of_integer_to_bigint(table_name, column_names)
-        end.to change { all_column_names }.to(
-          not_include(
-            *%w[
-              id_convert_to_bigint namespace_id_convert_to_bigint
-              traversal_ids_convert_to_bigint parent_id_convert_to_bigint
-            ]
-          )
-        )
-
-        expect(context.column_for(table_name, :id))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: false,
-            default: nil,
-            array: false
-          )
-        expect(context.column_for(table_name, :namespace_id))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: false,
-            default: nil,
-            array: false
-          )
-        expect(context.column_for(table_name, :traversal_ids))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: false,
-            default: '{}',
-            array: true
-          )
-        expect(context.column_for(table_name, :parent_id))
-          .to have_attributes(
-            sql_type: 'bigint',
-            null: true,
-            default: nil,
-            array: false
-          )
-
-        model.reset_column_information
-
-        expect(first_record.reload)
-          .to have_attributes(
-            id: 1,
-            namespace_id: 11,
-            traversal_ids: [11],
-            parent_id: nil
-          )
-        expect(second_record.reload)
-          .to have_attributes(
-            id: 2,
-            namespace_id: 22,
-            traversal_ids: [22],
-            parent_id: 111
-          )
-
-        expect do
-          migration_class.new.restore_conversion_of_integer_to_bigint(table_name, column_names)
-        end.to change { all_column_names }.to(
-          include(
-            *%w[
-              id_convert_to_bigint namespace_id_convert_to_bigint
-              traversal_ids_convert_to_bigint parent_id_convert_to_bigint
-            ]
-          )
-        )
-
-        expect(context.column_for(table_name, :id_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'integer',
-            null: false,
-            default: '0',
-            array: false
-          )
-        expect(context.column_for(table_name, :namespace_id_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'integer',
-            null: false,
-            default: '0',
-            array: false
-          )
-        expect(context.column_for(table_name, :traversal_ids_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'integer',
-            null: false,
-            default: '{}',
-            array: true
-          )
-        expect(context.column_for(table_name, :parent_id_convert_to_bigint))
-          .to have_attributes(
-            sql_type: 'integer',
-            null: true,
-            default: nil,
-            array: false
-          )
-      end
-
-      context 'when all of them are bigint' do
-        let(:create_table) do
-          migration_class.new.create_table table_name, id: false do |t|
-            t.bigint :id, primary_key: true
-            t.bigint :namespace_id, null: false
-            t.bigint :traversal_ids, null: false, array: true, default: []
-            t.bigint :parent_id
-          end
-        end
-
-        it 'executes the migrations with doing nothing' do
-          create_table
-          model.create!(namespace_id: 11, traversal_ids: [11], parent_id: nil)
-          model.create!(namespace_id: 22, traversal_ids: [22], parent_id: 111)
-
-          expect do
-            migration_class.new.initialize_conversion_of_integer_to_bigint(table_name, column_names)
-          end.not_to change { all_column_names }
-
-          expect do
-            migration_class.new.backfill_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(1)
-
-          expect do
-            migration_class.new.ensure_backfill_conversion_of_integer_to_bigint_is_finished(table_name, column_names)
-          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.first.human_status_name }.to('finalized')
-
-          expect do
-            migration_class.new.revert_backfill_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(-1)
-
-          expect do
-            migration_class.new.cleanup_conversion_of_integer_to_bigint(table_name, column_names)
-          end.not_to change { all_column_names }
-        end
-      end
-
-      context 'when there are both integer and bigint columns' do
-        let(:create_table) do
-          migration_class.new.create_table table_name, id: false do |t|
-            t.bigint :id, primary_key: true
-            t.integer :namespace_id, null: false
-            t.integer :traversal_ids, null: false, array: true, default: []
-            t.bigint :parent_id
-          end
-        end
-
-        it 'correctly converts the integer columns to bigint' do
-          create_table
-          first_record = model.create!(namespace_id: 11, traversal_ids: [11], parent_id: nil)
-          second_record = model.create!(namespace_id: 22, traversal_ids: [22], parent_id: 111)
-
-          expect do
-            migration_class.new.initialize_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { all_column_names }.to(
-            include(
-              *%w[namespace_id_convert_to_bigint traversal_ids_convert_to_bigint]
-            )
-          )
-
-          expect(context.column_for(table_name, :namespace_id_convert_to_bigint))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: '0',
-              array: false
-            )
-          expect(context.column_for(table_name, :traversal_ids_convert_to_bigint))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: '{}',
-              array: true
-            )
-
-          model.reset_column_information
-
-          expect(first_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 0,
-              traversal_ids_convert_to_bigint: []
-            )
-          expect(second_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 0,
-              traversal_ids_convert_to_bigint: []
-            )
-
-          expect do
-            migration_class.new.backfill_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(1)
-
-          batched_migration = Gitlab::Database::BackgroundMigration::BatchedMigration.first
-          expect(batched_migration)
-            .to have_attributes(
-              batch_class_name: 'PrimaryKeyBatchingStrategy',
-              job_class_name: 'CopyColumnUsingBackgroundMigrationJob',
-              table_name: table_name.to_s,
-              column_name: 'id',
-              job_arguments: [
-                %w[
-                  id namespace_id traversal_ids parent_id
-                ], %w[
-                  id_convert_to_bigint namespace_id_convert_to_bigint
-                  traversal_ids_convert_to_bigint parent_id_convert_to_bigint
-                ]
-              ],
-              batch_size: 20_000,
-              sub_batch_size: 1000,
-              pause_ms: 100,
-              interval: 2.minutes
-            )
-
-          expect do
-            migration_class.new.ensure_backfill_conversion_of_integer_to_bigint_is_finished(table_name, column_names)
-          end.to change { batched_migration.reload.finalized? }.to(true)
-
-          expect(first_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 11,
-              traversal_ids_convert_to_bigint: [11]
-            )
-          expect(second_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 22,
-              traversal_ids_convert_to_bigint: [22]
-            )
-
-          # Swap columns
-          db_migration = migration_class.new.extend(Gitlab::Database::MigrationHelpers::Swapping)
-          db_migration.swap_columns(table_name, :namespace_id, :namespace_id_convert_to_bigint)
-          db_migration.swap_columns_default(table_name, :namespace_id, :namespace_id_convert_to_bigint)
-          db_migration.swap_columns(table_name, :traversal_ids, :traversal_ids_convert_to_bigint)
-          db_migration.swap_columns_default(table_name, :traversal_ids, :traversal_ids_convert_to_bigint)
-
-          expect do
-            migration_class.new.cleanup_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { all_column_names }.to(
-            not_include(
-              *%w[namespace_id_convert_to_bigint traversal_ids_convert_to_bigint]
-            )
-          )
-
-          expect(context.column_for(table_name, :id))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: nil,
-              array: false
-            )
-          expect(context.column_for(table_name, :namespace_id))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: nil,
-              array: false
-            )
-          expect(context.column_for(table_name, :traversal_ids))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: '{}',
-              array: true
-            )
-          expect(context.column_for(table_name, :parent_id))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: true,
-              default: nil,
-              array: false
-            )
-
-          model.reset_column_information
-
-          expect(first_record.reload)
-            .to have_attributes(
-              namespace_id: 11,
-              traversal_ids: [11]
-            )
-          expect(second_record.reload)
-            .to have_attributes(
-              namespace_id: 22,
-              traversal_ids: [22]
-            )
-        end
-      end
-
-      context <<~DESCRIPTION do
-        when the initialization and backfill have started
-        for columns which are integer on gitlab.com but bigint on self-managed instance
-        before this change is introduce
-      DESCRIPTION
-        let(:create_table) do
-          migration_class.new.create_table table_name, id: false do |t|
-            t.bigint :id, primary_key: true
-            t.integer :namespace_id, null: false
-            t.integer :traversal_ids, null: false, array: true, default: []
-            t.integer :parent_id
-            t.integer :duration
-          end
-        end
-
-        let(:column_names) { [:namespace_id, :traversal_ids, :parent_id, :duration] }
-
-        it 'correctly converts the integer columns to bigint' do
-          create_table
-          first_record = model.create!(namespace_id: 11, traversal_ids: [11], parent_id: nil, duration: 888)
-          second_record = model.create!(namespace_id: 22, traversal_ids: [22], parent_id: 111, duration: 999)
-
-          expect do
-            migration_class.new.initialize_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { all_column_names }.to(
-            include(
-              *%w[
-                namespace_id_convert_to_bigint traversal_ids_convert_to_bigint
-                parent_id_convert_to_bigint duration_convert_to_bigint
-              ]
-            )
-          )
-
-          expect(context.column_for(table_name, :namespace_id_convert_to_bigint))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: '0',
-              array: false
-            )
-          expect(context.column_for(table_name, :traversal_ids_convert_to_bigint))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: '{}',
-              array: true
-            )
-          expect(context.column_for(table_name, :parent_id_convert_to_bigint))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: true,
-              default: nil,
-              array: false
-            )
-          expect(context.column_for(table_name, :duration_convert_to_bigint))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: true,
-              default: nil,
-              array: false
-            )
-
-          model.reset_column_information
-
-          expect(first_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 0,
-              traversal_ids_convert_to_bigint: [],
-              parent_id_convert_to_bigint: nil,
-              duration_convert_to_bigint: nil
-            )
-          expect(second_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 0,
-              traversal_ids_convert_to_bigint: [],
-              parent_id_convert_to_bigint: nil,
-              duration_convert_to_bigint: nil
-            )
-
-          expect do
-            migration_class.new.backfill_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { Gitlab::Database::BackgroundMigration::BatchedMigration.count }.by(1)
-
-          batched_migration = Gitlab::Database::BackgroundMigration::BatchedMigration.first
-          expect(batched_migration)
-            .to have_attributes(
-              batch_class_name: 'PrimaryKeyBatchingStrategy',
-              job_class_name: 'CopyColumnUsingBackgroundMigrationJob',
-              table_name: table_name.to_s,
-              column_name: 'id',
-              job_arguments: [
-                %w[
-                  namespace_id traversal_ids parent_id duration
-                ], %w[
-                  namespace_id_convert_to_bigint traversal_ids_convert_to_bigint
-                  parent_id_convert_to_bigint duration_convert_to_bigint
-                ]
-              ],
-              batch_size: 20_000,
-              sub_batch_size: 1000,
-              pause_ms: 100,
-              interval: 2.minutes
-            )
-
-          db_migration = migration_class.new.extend(Gitlab::Database::MigrationHelpers::Swapping)
-          # Change the integer columns to bigint for self-managed
-          db_migration.change_column(table_name, :namespace_id, :bigint, null: false)
-          db_migration.change_column(table_name, :traversal_ids, :bigint, null: false, array: true, default: [])
-          db_migration.change_column(table_name, :parent_id, :bigint)
-
-          expect do
-            migration_class.new.ensure_backfill_conversion_of_integer_to_bigint_is_finished(table_name, column_names)
-          end.to change { batched_migration.reload.finalized? }.to(true)
-
-          expect(first_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 11,
-              traversal_ids_convert_to_bigint: [11],
-              parent_id_convert_to_bigint: nil,
-              duration_convert_to_bigint: 888
-            )
-          expect(second_record.reload)
-            .to have_attributes(
-              namespace_id_convert_to_bigint: 22,
-              traversal_ids_convert_to_bigint: [22],
-              parent_id_convert_to_bigint: 111,
-              duration_convert_to_bigint: 999
-            )
-
-          # Swap columns
-          db_migration.swap_columns(table_name, :duration, :duration_convert_to_bigint)
-          db_migration.swap_columns_default(table_name, :duration, :duration_convert_to_bigint)
-
-          expect do
-            migration_class.new.cleanup_conversion_of_integer_to_bigint(table_name, column_names)
-          end.to change { all_column_names }.to(
-            not_include(
-              *%w[
-                namespace_id_convert_to_bigint traversal_ids_convert_to_bigint
-                parent_id_convert_to_bigint duration_convert_to_bigint
-              ]
-            )
-          )
-
-          expect(context.column_for(table_name, :id))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: nil,
-              array: false
-            )
-          expect(context.column_for(table_name, :namespace_id))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: nil,
-              array: false
-            )
-          expect(context.column_for(table_name, :traversal_ids))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: false,
-              default: '{}',
-              array: true
-            )
-          expect(context.column_for(table_name, :parent_id))
-            .to have_attributes(
-              sql_type: 'bigint',
-              null: true,
-              default: nil,
-              array: false
-            )
-
-          model.reset_column_information
-
-          expect(first_record.reload)
-            .to have_attributes(
-              namespace_id: 11,
-              traversal_ids: [11],
-              parent_id: nil,
-              duration: 888
-            )
-          expect(second_record.reload)
-            .to have_attributes(
-              namespace_id: 22,
-              traversal_ids: [22],
-              parent_id: 111,
-              duration: 999
-            )
-        end
-      end
-    end
-
-    describe '#initialize_conversion_of_integer_to_bigint' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:init)
-        end
-        migration_class.new.initialize_conversion_of_integer_to_bigint('a_table', %w[column1 column2])
-      end
-    end
-
-    describe '#restore_conversion_of_integer_to_bigint' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:restore_cleanup)
-        end
-        migration_class.new.restore_conversion_of_integer_to_bigint('a_table', %w[column1 column2])
-      end
-    end
-
-    describe '#revert_initialize_conversion_of_integer_to_bigint' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:revert_init)
-        end
-        migration_class.new.revert_initialize_conversion_of_integer_to_bigint('a_table', %w[column1 column2])
-      end
-    end
-
-    describe '#cleanup_conversion_of_integer_to_bigint' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:cleanup)
-        end
-        migration_class.new.cleanup_conversion_of_integer_to_bigint('a_table', %w[column1 column2])
-      end
-    end
-
-    describe '#backfill_conversion_of_integer_to_bigint' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:backfill).with(
-            batch_size: 20000, job_interval: 2.minutes, pause_ms: 100, primary_key: :id, sub_batch_size: 1000
-          )
-        end
-        migration_class.new.backfill_conversion_of_integer_to_bigint('a_table', %w[column1 column2])
-      end
-    end
-
-    describe '#ensure_backfill_conversion_of_integer_to_bigint_is_finished' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:ensure_backfill).with(primary_key: :id)
-        end
-        migration_class.new.ensure_backfill_conversion_of_integer_to_bigint_is_finished('a_table', %w[column1 column2])
-      end
-    end
-
-    describe '#revert_backfill_conversion_of_integer_to_bigint' do
-      it 'calls the converter' do
-        expect_next_instance_of(Gitlab::Database::Migrations::Conversions::BigintConverter) do |instance|
-          expect(instance).to receive(:revert_backfill).with(primary_key: :id)
-        end
-        migration_class.new.revert_backfill_conversion_of_integer_to_bigint('a_table', %w[column1 column2])
-      end
-    end
-
-    private
-
-    def all_column_names
-      context.columns(table_name).map(&:name)
+      expect(recorder.log).to include(lock_statement)
     end
   end
 end

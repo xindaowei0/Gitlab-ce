@@ -9,15 +9,13 @@ module MergeRequests
       def execute
         if merge_request.can_be_merged?
           success
-        elsif merge_request.cannot_be_merged?
-          failure
         else
-          checking
+          failure
         end
       end
 
       def skip?
-        params[:skip_conflict_check].present?
+        false
       end
 
       def cacheable?

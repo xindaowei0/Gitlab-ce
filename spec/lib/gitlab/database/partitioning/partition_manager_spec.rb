@@ -6,7 +6,6 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
   include ActiveSupport::Testing::TimeHelpers
   include Database::PartitioningHelpers
   include ExclusiveLeaseHelpers
-  include Gitlab::Database::MigrationHelpers::LooseForeignKeyHelpers
   using RSpec::Parameterized::TableSyntax
 
   let(:partitioned_table_name) { :_test_gitlab_main_my_model_example_table }
@@ -86,7 +85,7 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
         expect(connection).not_to receive(:execute).with("LOCK TABLE \"#{table}\" IN ACCESS EXCLUSIVE MODE")
         expect(Gitlab::AppLogger).to receive(:warn).with(
           {
-            message: 'Skipping syncing partitions',
+            message: 'Skipping synching partitions',
             table_name: table,
             connection_name: 'main'
           }
@@ -123,29 +122,6 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
       end
     end
 
-    context 'when partitioned table has a loose foreign key trigger' do
-      before do
-        my_model.table_name = partitioned_table_name
-        create_partitioned_table(connection, partitioned_table_name)
-
-        track_record_deletions(my_model.table_name)
-      end
-
-      it 'attaches LFK trigger on the newly created partitions' do
-        expect(trigger_exists?(my_model.table_name, record_deletion_trigger_name(my_model.table_name))).to eq(true)
-
-        expect { sync_partitions }.to change {
-          find_partitions(my_model.table_name, schema: Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA).size
-        }.from(0)
-
-        partitions = find_partitions(my_model.table_name, schema: Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA)
-        partitions.each do |partition|
-          partition_name = partition.first
-          expect(trigger_exists?(partition_name, record_deletion_trigger_name(partition_name), Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA)).to eq(true)
-        end
-      end
-    end
-
     context 'when multiple databases are configured' do
       before do
         skip_if_shared_database(:ci)
@@ -155,6 +131,8 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
         create_partitioned_table(connection, partitioned_table_name)
 
         stub_feature_flags(automatic_lock_writes_on_partition_tables: ff_enabled)
+
+        sync_partitions
       end
 
       where(:gitlab_schema, :database, :expectation) do
@@ -352,32 +330,13 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
         expect { subject }.not_to change { find_partitions(my_model.table_name).size }
       end
     end
-
-    context 'when scheduling partition drops for large partitions' do
-      before do
-        stub_const("#{described_class}::MAX_PARTITION_SIZE", 1.byte)
-
-        connection.execute(<<~SQL)
-          INSERT INTO #{partitioned_table_name} (created_at) VALUES ('2021-04-15');
-        SQL
-      end
-
-      it 'schedules large partitions for weekend drops' do
-        next_saturday = Date.parse('2021-07-03')
-
-        expect(Postgresql::DetachedPartition).to receive(:create!)
-          .with(table_name: "#{partitioned_table_name}_202104", drop_after: next_saturday)
-
-        subject
-      end
-    end
   end
 
   describe 'analyze partitioned table' do
     let(:analyze) { true }
     let(:analyze_table) { partitioned_table_name }
     let(:analyze_partition) { "#{partitioned_table_name}_1" }
-    let(:analyze_regex) { /ANALYZE \(SKIP_LOCKED\) "#{analyze_table}"/ }
+    let(:analyze_regex) { /ANALYZE "#{analyze_table}"/ }
     let(:analyze_interval) { 1.week }
     let(:connection) { my_model.connection }
     let(:create_partition) { true }
@@ -395,13 +354,6 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
     end
 
     shared_examples_for 'run only once analyze within interval' do
-      before do
-        allow_next_instance_of(described_class) do |instance|
-          # Checking of LFK trigger affects the analyze tests
-          allow(instance).to receive(:parent_table_has_loose_foreign_key?).and_return(false)
-        end
-      end
-
       specify do
         control = ActiveRecord::QueryRecorder.new { described_class.new(my_model, connection: connection).sync_partitions(analyze: analyze) }
         expect(control.occurrences).to include(analyze_regex)
@@ -477,7 +429,7 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
 
   describe 'strategies that support analyze_interval' do
     [
-      ::Gitlab::Database::Partitioning::Time::MonthlyStrategy,
+      ::Gitlab::Database::Partitioning::MonthlyStrategy,
       ::Gitlab::Database::Partitioning::SlidingListStrategy,
       ::Gitlab::Database::Partitioning::CiSlidingListStrategy
     ].each do |klass|
@@ -513,7 +465,7 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
 
     it 'creates partitions for the future then drops the oldest one after a month' do
       # 1 month for the current month, 1 month for the old month that we're retaining data for, headroom
-      expected_num_partitions = (Gitlab::Database::Partitioning::Time::MonthlyStrategy::HEADROOM + 2.months) / 1.month
+      expected_num_partitions = (Gitlab::Database::Partitioning::MonthlyStrategy::HEADROOM + 2.months) / 1.month
       expect { described_class.new(my_model).sync_partitions }.to change { num_partitions(my_model) }.from(0).to(expected_num_partitions)
 
       travel 1.month
@@ -538,10 +490,5 @@ RSpec.describe Gitlab::Database::Partitioning::PartitionManager, feature_categor
       (id serial not null, created_at timestamptz not null, primary key (id, created_at))
       PARTITION BY RANGE (created_at);
     SQL
-  end
-
-  # Needed by track_record_deletions
-  def execute(sql)
-    connection.execute(sql)
   end
 end

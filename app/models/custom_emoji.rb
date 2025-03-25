@@ -24,19 +24,18 @@ class CustomEmoji < ApplicationRecord
 
     format: { with: /\A#{NAME_REGEXP}\z/o }
 
-  scope :by_name, ->(names) { where(name: names) }
-  scope :for_namespaces, ->(namespace_ids) do
+  scope :by_name, -> (names) { where(name: names) }
+  scope :for_namespaces, -> (namespace_ids) do
     order = Gitlab::Pagination::Keyset::Order.build([
       Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
         attribute_name: 'name',
         order_expression: CustomEmoji.arel_table[:name].asc,
-        nullable: :not_nullable
+        nullable: :not_nullable,
+        distinct: true
       ),
       Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
         attribute_name: 'current_namespace',
-        order_expression: Arel::Nodes::Case.new.when(
-          CustomEmoji.arel_table[:namespace_id].eq(namespace_ids.first)
-        ).then(0).else(1).asc,
+        order_expression: Arel.sql("CASE WHEN namespace_id = #{namespace_ids.first} THEN 0 ELSE 1 END").asc,
         nullable: :not_nullable,
         add_to_projections: true
       )
@@ -46,7 +45,7 @@ class CustomEmoji < ApplicationRecord
       .order(order)
   end
 
-  scope :for_resource, ->(resource) do
+  scope :for_resource, -> (resource) do
     return none if resource.nil?
     return none unless resource.is_a?(Group)
 

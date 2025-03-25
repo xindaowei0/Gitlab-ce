@@ -3,12 +3,12 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
-  let_it_be_with_refind(:project) { create(:project, :repository) }
+  let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { create(:user) }
 
   let(:sha) { nil }
   let(:verify_project_sha) { nil }
-  let(:ref) { project&.default_branch }
+  let(:ref) { project.default_branch }
   let(:kwargs) do
     {
       project: project,
@@ -18,7 +18,7 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
     }.compact
   end
 
-  let(:lint) { described_class.new(project: project, **kwargs) }
+  let(:lint) { described_class.new(**kwargs) }
 
   describe '#validate' do
     subject { lint.validate(content, dry_run: dry_run, ref: ref) }
@@ -144,7 +144,7 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
 
         it 'returns a result with errors' do
           expect(subject).not_to be_valid
-          expect(subject.errors).to include(/jobs build config should implement the script:, run:, or trigger: keyword/)
+          expect(subject.errors).to include(/jobs build config should implement a script: or a trigger: keyword/)
         end
       end
 
@@ -226,101 +226,6 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
       end
     end
 
-    context 'when a pipeline ref variable is used in an `include`' do
-      let(:dry_run) { false }
-
-      let(:content) do
-        <<~YAML
-          include:
-            - project: "#{project.full_path}"
-              ref: ${CI_COMMIT_REF_NAME}
-              file: '.gitlab-ci-include.yml'
-
-          show-parent-variable:
-            stage : .pre
-            script:
-              - echo I am running a variable ${CI_COMMIT_REF_NAME}
-        YAML
-      end
-
-      let(:included_content) do
-        <<~YAML
-          another_job:
-            script: echo
-        YAML
-      end
-
-      before do
-        project.add_developer(user)
-
-        project.repository.create_file(
-          project.creator,
-          '.gitlab-ci-include.yml',
-          included_content,
-          message: 'Add .gitlab-ci-include.yml',
-          branch_name: 'master'
-        )
-      end
-
-      after do
-        project.repository.delete_file(
-          project.creator,
-          '.gitlab-ci-include.yml',
-          message: 'Remove .gitlab-ci-include.yml',
-          branch_name: 'master'
-        )
-      end
-
-      it 'passes the ref name to YamlProcessor' do
-        expect(Gitlab::Ci::YamlProcessor)
-          .to receive(:new)
-          .with(content, a_hash_including(ref: project.default_branch))
-          .and_call_original
-
-        expect(subject.includes).to contain_exactly(
-          {
-            type: :file,
-            location: '.gitlab-ci-include.yml',
-            blob: "http://localhost/#{project.full_path}/-/blob/#{project.commit.sha}/.gitlab-ci-include.yml",
-            raw: "http://localhost/#{project.full_path}/-/raw/#{project.commit.sha}/.gitlab-ci-include.yml",
-            extra: { project: project.full_path, ref: project.default_branch },
-            context_project: project.full_path,
-            context_sha: project.commit.sha
-          }
-        )
-      end
-
-      context 'when the ref is a tag' do
-        before do
-          project.repository.add_tag(project.creator, 'test', project.commit.id)
-          allow(project.repository).to receive(:branch_names_contains).and_return([])
-        end
-
-        after do
-          project.repository.rm_tag(project.creator, 'test')
-        end
-
-        it 'passes the ref name to YamlProcessor' do
-          expect(Gitlab::Ci::YamlProcessor)
-            .to receive(:new)
-            .with(content, a_hash_including(ref: 'test'))
-            .and_call_original
-
-          expect(subject.includes).to contain_exactly(
-            {
-              type: :file,
-              location: '.gitlab-ci-include.yml',
-              blob: "http://localhost/#{project.full_path}/-/blob/#{project.commit.sha}/.gitlab-ci-include.yml",
-              raw: "http://localhost/#{project.full_path}/-/raw/#{project.commit.sha}/.gitlab-ci-include.yml",
-              extra: { project: project.full_path, ref: 'test' },
-              context_project: project.full_path,
-              context_sha: project.commit.sha
-            }
-          )
-        end
-      end
-    end
-
     context 'when user has permissions to write the ref' do
       before do
         project.add_developer(user)
@@ -369,72 +274,6 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
         end
 
         it_behaves_like 'when sha is not provided'
-
-        context 'when the content contains protected variables' do
-          let(:content) do
-            <<~HEREDOC
-            include:
-              - 'https://test.example.com/${SECRET_TOKEN}.yml'
-
-            rubocop:
-              script:
-                - bundle exec rubocop
-            HEREDOC
-          end
-
-          before do
-            create(:ci_variable, key: 'SECRET_TOKEN', value: 'secret!!!!!', project: project, protected: true)
-
-            project.add_maintainer(user)
-
-            stub_request(:get, "https://test.example.com/secret!!!!!.yml")
-          end
-
-          context 'when the ref is a protected branch' do
-            before do
-              create(:protected_branch, project: project, name: 'master')
-            end
-
-            it 'expands the protected variables' do
-              expect(subject).not_to be_valid
-              expect(subject.errors).to include(
-                'Included file `https://test.example.com/secret!!!!!.yml` is empty or does not exist!'
-              )
-            end
-          end
-
-          context 'when the ref is a protected tag' do
-            let(:sha) do
-              project.repository.create_file(
-                project.creator,
-                'test.yml',
-                '',
-                message: 'Created test.yml',
-                branch_name: 'new-branch'
-              )
-            end
-
-            before do
-              project.repository.add_tag(project.creator, '6.6.6', sha)
-              project.repository.rm_branch(project.creator, 'new-branch')
-
-              create(:protected_tag, project: project, name: '6.6.6')
-            end
-
-            after do
-              project.repository.rm_tag(project.creator, '6.6.6')
-            end
-
-            # We don't mark pipelines as `tag` during static validation, so we never expand protected variables for
-            # tags even if the tag is protected.
-            it 'does not expand protected variables' do
-              expect(subject).not_to be_valid
-              expect(subject.errors).to include(
-                'Included file `https://test.example.com/.yml` does not have YAML extension!'
-              )
-            end
-          end
-        end
 
         context 'when sha is provided' do
           let(:sha) { project.commit.sha }
@@ -528,9 +367,7 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
         include_context 'advanced validations' do
           it 'runs advanced logical validations' do
             expect(subject).not_to be_valid
-            expect(subject.errors.first).to include(
-              "'test' job needs 'build' job, but 'build' does not exist in the pipeline"
-            )
+            expect(subject.errors).to eq(["'test' job needs 'build' job, but 'build' is not in any previous stage"])
           end
         end
 
@@ -545,17 +382,6 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
     end
 
     context 'when user does not have permissions to write the ref' do
-      let(:content) do
-        <<~HEREDOC
-        include:
-          - 'https://test.example.com/${SECRET_TOKEN}.yml'
-
-        rubocop:
-          script:
-            - bundle exec rubocop
-        HEREDOC
-      end
-
       before do
         project.add_reporter(user)
       end
@@ -563,55 +389,7 @@ RSpec.describe Gitlab::Ci::Lint, feature_category: :pipeline_composition do
       context 'when using default static mode' do
         let(:dry_run) { false }
 
-        before do
-          create(:ci_variable, key: 'SECRET_TOKEN', value: 'secret!!!!!', project: project, protected: true)
-        end
-
-        context 'when the ref is a protected branch' do
-          before do
-            sha = project.repository.commit.sha
-            ref = Gitlab::Ci::RefFinder.new(project).find_by_sha(sha)
-
-            create(:protected_branch, project: project, name: ref)
-          end
-
-          it 'does not expand protected variables' do
-            expect(subject).not_to be_valid
-            expect(subject.errors).to include(
-              'Included file `https://test.example.com/.yml` does not have YAML extension!'
-            )
-          end
-        end
-
-        context 'when the ref is a protected tag' do
-          let(:sha) do
-            project.repository.create_file(
-              project.creator,
-              'test.yml',
-              '',
-              message: 'Created test.yml',
-              branch_name: 'new-branch'
-            )
-          end
-
-          before do
-            project.repository.add_tag(project.creator, '6.6.6', sha)
-            project.repository.rm_branch(project.creator, 'new-branch')
-
-            create(:protected_tag, project: project, name: '6.6.6')
-          end
-
-          after do
-            project.repository.rm_tag(project.creator, '6.6.6')
-          end
-
-          it 'does not expand protected variables' do
-            expect(subject).not_to be_valid
-            expect(subject.errors).to include(
-              'Included file `https://test.example.com/.yml` does not have YAML extension!'
-            )
-          end
-        end
+        it_behaves_like 'content is valid'
       end
 
       context 'when using dry run mode' do

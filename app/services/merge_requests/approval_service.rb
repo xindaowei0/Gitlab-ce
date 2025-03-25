@@ -13,7 +13,7 @@ module MergeRequests
 
       return success unless save_approval(approval)
 
-      update_reviewer_state(merge_request, current_user, 'approved')
+      update_reviewer_state(merge_request, current_user, :approved)
 
       reset_approvals_cache(merge_request)
 
@@ -29,8 +29,7 @@ module MergeRequests
       # Workers can subscribe to the `MergeRequests::ApprovedEvent`.
       Gitlab::EventStore.publish(
         MergeRequests::ApprovedEvent.new(
-          data: { current_user_id: current_user.id, merge_request_id: merge_request.id,
-                  approved_at: approval.created_at.iso8601 }
+          data: { current_user_id: current_user.id, merge_request_id: merge_request.id }
         )
       )
 

@@ -14,7 +14,7 @@ module Gitlab
 
           importer.execute
 
-          ImportPullRequestsWorker.perform_async(project.id)
+          ImportUsersWorker.perform_async(project.id)
         end
 
         def importer_class

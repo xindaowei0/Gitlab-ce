@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['ContainerProtectionRepositoryRule'], feature_category: :container_registry do
-  specify { expect(described_class.graphql_name).to eq('ContainerProtectionRepositoryRule') }
+RSpec.describe GitlabSchema.types['ContainerRegistryProtectionRule'], feature_category: :container_registry do
+  specify { expect(described_class.graphql_name).to eq('ContainerRegistryProtectionRule') }
 
   specify { expect(described_class.description).to be_present }
 
@@ -21,15 +21,15 @@ RSpec.describe GitlabSchema.types['ContainerProtectionRepositoryRule'], feature_
     it { is_expected.to have_non_null_graphql_type(GraphQL::Types::String) }
   end
 
-  describe 'minimum_access_level_for_push' do
-    subject { described_class.fields['minimumAccessLevelForPush'] }
+  describe 'push_protected_up_to_access_level' do
+    subject { described_class.fields['pushProtectedUpToAccessLevel'] }
 
-    it { is_expected.to have_nullable_graphql_type(Types::ContainerRegistry::Protection::RuleAccessLevelEnum) }
+    it { is_expected.to have_non_null_graphql_type(Types::ContainerRegistry::Protection::RuleAccessLevelEnum) }
   end
 
-  describe 'minimum_access_level_for_delete' do
-    subject { described_class.fields['minimumAccessLevelForDelete'] }
+  describe 'delete_protected_up_to_access_level' do
+    subject { described_class.fields['deleteProtectedUpToAccessLevel'] }
 
-    it { is_expected.to have_nullable_graphql_type(Types::ContainerRegistry::Protection::RuleAccessLevelEnum) }
+    it { is_expected.to have_non_null_graphql_type(Types::ContainerRegistry::Protection::RuleAccessLevelEnum) }
   end
 end

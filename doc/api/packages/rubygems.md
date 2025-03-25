@@ -2,36 +2,28 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Ruby gems API
 ---
 
-{{< details >}}
+# Ruby gems API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-{{< /details >}}
+This is the API documentation for [Ruby gems](../../user/packages/rubygems_registry/index.md).
 
-This is the API documentation for [Ruby gems](../../user/packages/rubygems_registry/_index.md).
-
-{{< alert type="warning" >}}
-
+WARNING:
 This API is used by the [Ruby gems and Bundler package manager clients](https://maven.apache.org/)
 and is generally not meant for manual consumption. This API is under development and is not ready
 for production use due to limited functionality.
 
-{{< /alert >}}
-
 For instructions on how to upload and install gems from the GitLab
-package registry, see the [Ruby gems registry documentation](../../user/packages/rubygems_registry/_index.md).
+package registry, see the [Ruby gems registry documentation](../../user/packages/rubygems_registry/index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 These endpoints do not adhere to the standard API authentication methods.
-See the [Ruby gems registry documentation](../../user/packages/rubygems_registry/_index.md)
+See the [Ruby gems registry documentation](../../user/packages/rubygems_registry/index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
-
-{{< /alert >}}
 
 ## Enable the Ruby gems API
 
@@ -59,6 +51,8 @@ Feature.disable(:rubygem_packages, Project.find(2))
 
 ## Download a gem file
 
+> - Introduced in GitLab 13.10.
+
 Download a gem:
 
 ```plaintext
@@ -84,6 +78,8 @@ This writes the downloaded file to `my_gem-1.0.0.gem` in the current directory.
 
 ## Fetch a list of dependencies
 
+> - Introduced in GitLab 13.10.
+
 Fetch a list of dependencies for a list of gems:
 
 ```plaintext
@@ -99,10 +95,10 @@ GET projects/:id/packages/rubygems/api/v1/dependencies
 curl --header "Authorization:<personal_access_token>" "https://gitlab.example.com/api/v4/projects/1/packages/rubygems/api/v1/dependencies?gems=my_gem,foo"
 ```
 
-This endpoint returns a marshalled array of hashes for all versions of the requested gems. Because the
+This endpoint returns a marshalled array of hashes for all versions of the requested gems. Since the
 response is marshalled, you can store it in a file. If Ruby is installed, you can use the following
 Ruby command to read the response. For this to work, you must
-[set your credentials in `~/.gem/credentials`](../../user/packages/rubygems_registry/_index.md#authenticate-to-the-package-registry):
+[set your credentials in `~/.gem/credentials`](../../user/packages/rubygems_registry/index.md#authenticate-with-a-personal-access-token-or-deploy-token):
 
 ```shell
 $ ruby -ropen-uri -rpp -e \
@@ -136,6 +132,8 @@ $ ruby -ropen-uri -rpp -e \
 This writes the downloaded file to `mypkg-1.0-SNAPSHOT.jar` in the current directory.
 
 ## Upload a gem
+
+> - Introduced in GitLab 13.11.
 
 Upload a gem:
 

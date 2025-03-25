@@ -3,20 +3,10 @@
 module GitlabBackupHelpers
   FakeContext = Struct.new(:gitlab_version, :backup_basedir, :env, keyword_init: true)
 
-  # Specs basepath
-  # @return [Pathname]
   def spec_path
     Pathname.new(__dir__).join('..').expand_path
   end
 
-  # Fixtures basepath
-  # @return [Pathname]
-  def fixtures_path
-    spec_path.join('fixtures')
-  end
-
-  # Temporary folder basepath inside project
-  # @return [Pathname]
   def temp_path
     spec_path.join('..', 'tmp').expand_path
   end
@@ -31,19 +21,6 @@ module GitlabBackupHelpers
       backup_basedir: temp_path.join('backups'),
       env: ActiveSupport::EnvironmentInquirer.new('test')
     )
-  end
-
-  def build_test_context
-    TestContext.new.tap do |context|
-      # config/database.yml
-      db = context.gitlab_original_basepath.join('config/database.yml')
-      test_db = context.gitlab_basepath.join('config/database.yml')
-      FileUtils.mkdir_p(File.dirname(test_db))
-      FileUtils.copy(db, test_db)
-
-      # Mocked Rakefile and Gemfile
-      FileUtils.cp_r(fixtures_path.join('gitlab_fake').glob('*'), context.gitlab_basepath)
-    end
   end
 end
 

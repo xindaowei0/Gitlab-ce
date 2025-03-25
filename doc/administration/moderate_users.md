@@ -1,34 +1,29 @@
 ---
-stage: Fulfillment
-group: Provision
+stage: Govern
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Moderate users
 ---
 
-{{< details >}}
+# Moderate users (administration)
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+This is the administration documentation. For information about moderating users at the group level, see the [group-level documentation](../user/group/moderate_users.md).
 
-If you are an instance administrator, you have several options to moderate and control user access.
-
-{{< alert type="note" >}}
-
-This topic is specifically related to user moderation in GitLab Self-Managed. For information related to groups, see the [group documentation](../user/group/moderate_users.md).
-
-{{< /alert >}}
+GitLab administrators can moderate user access by approving, blocking, banning, or deactivating
+users.
 
 ## Users pending approval
 
 A user in _pending approval_ state requires action by an administrator. A user sign up can be in a
 pending approval state because an administrator has enabled any of the following options:
 
-- [Require administrator approval for new sign-ups](settings/sign_up_restrictions.md#require-administrator-approval-for-new-sign-ups) setting.
-- [User cap](settings/sign_up_restrictions.md#user-cap).
+- [Require administrator approval for new sign-ups](../administration/settings/sign_up_restrictions.md#require-administrator-approval-for-new-sign-ups) setting.
+- [User cap](../administration/settings/sign_up_restrictions.md#user-cap).
 - [Block auto-created users (OmniAuth)](../integration/omniauth.md#configure-common-settings)
-- [Block auto-created users (LDAP)](auth/ldap/_index.md#basic-configuration-settings)
+- [Block auto-created users (LDAP)](../administration/auth/ldap/index.md#basic-configuration-settings)
 
 When a user registers for an account while this setting is enabled:
 
@@ -41,65 +36,40 @@ A user pending approval:
 - Cannot sign in.
 - Cannot access Git repositories or the GitLab API.
 - Does not receive any notifications from GitLab.
-- Does not consume a [seat](../subscriptions/self_managed/_index.md#billable-users).
+- Does not consume a [seat](../subscriptions/self_managed/index.md#billable-users).
 
 An administrator must [approve their sign up](#approve-or-reject-a-user-sign-up) to allow them to
 sign in.
 
 ### View user sign ups pending approval
 
-{{< history >}}
-
-- Filter users by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238183) in GitLab 17.0.
-
-{{< /history >}}
-
 To view user sign ups pending approval:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box, filter by **State=Pending approval**, and press <kbd>Enter</kbd>.
+1. Select the **Pending approval** tab.
 
 ### Approve or reject a user sign up
 
-{{< history >}}
-
-- Filter users by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238183) in GitLab 17.0.
-
-{{< /history >}}
-
-A user sign up pending approval can be approved or rejected from the **Admin** area.
+A user sign up pending approval can be approved or rejected from the Admin Area.
 
 To approve or reject a user sign up:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box, filter by **State=Pending approval** and press <kbd>Enter</kbd>.
-1. For the user sign up you want to approve or reject, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Approve** or **Reject**.
+1. Select the **Pending approval** tab.
+1. For the user sign up you want to approve or reject, select the vertical ellipsis (**{ellipsis_v}**), then **Approve** or **Reject**.
 
 Approving a user:
 
 - Activates their account.
 - Changes the user's state to active.
-- Consumes a subscription [seat](../subscriptions/self_managed/_index.md#billable-users).
+- Consumes a subscription [seat](../subscriptions/self_managed/index.md#billable-users).
 
 Rejecting a user:
 
 - Prevents the user from signing in or accessing instance information.
 - Deletes the user.
-
-## View users pending role promotion
-
-If [administrator approval for role promotions](settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
-
-To view users pending role promotion:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Overview > Users**.
-1. Select **Role Promotions**.
-
-A list of users with the highest role requested is displayed.
-You can **Approve** or **Reject** the requests.
 
 ## Block and unblock users
 
@@ -108,10 +78,9 @@ You should block a user when you don't want them to access the instance, but you
 
 A blocked user:
 
-- Cannot sign in or access any repositories.
-  - Any associated data remains in these repositories.
-- Cannot use [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
-- Does not occupy a [seat](../subscriptions/self_managed/_index.md#billable-users).
+- Cannot sign in or access any repositories. The blocked user's data remains in those repositories.
+- Cannot use slash commands. For more information, see [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
+- Does not occupy a seat. For more information, see [billable users](../subscriptions/self_managed/index.md#billable-users).
 
 ### Block a user
 
@@ -123,64 +92,57 @@ You can block a user's access to the instance.
 
 To block a user:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. For the user you want to block, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Block**.
+1. For the user you want to block, select the vertical ellipsis (**{ellipsis_v}**), then **Block**.
 
 The user receives an email notification that their account has been blocked. After this email, they no longer receive notifications.
 
-To report abuse from other users, see [report abuse](../user/report_abuse.md). For more information on abuse reports in the **Admin** area, see [resolving abuse reports](review_abuse_reports.md#resolving-abuse-reports).
+To report abuse from other users, see [report abuse](../user/report_abuse.md). For more information on abuse reports in the Admin Area, see [resolving abuse reports](../administration/review_abuse_reports.md#resolving-abuse-reports).
 
 ### Unblock a user
 
-{{< history >}}
+A blocked user can be unblocked from the Admin Area. To do this:
 
-- Filter users by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238183) in GitLab 17.0.
-
-{{< /history >}}
-
-A blocked user can be unblocked from the **Admin** area. To do this:
-
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box, filter by **State=Blocked** and press <kbd>Enter</kbd>.
-1. For the user you want to unblock, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Unblock**.
+1. Select the **Blocked** tab.
+1. For the user you want to unblock, select the vertical ellipsis (**{ellipsis_v}**), then **Unblock**.
 
 The user's state is set to active and they consume a
-[seat](../subscriptions/self_managed/_index.md#billable-users).
+[seat](../subscriptions/self_managed/index.md#billable-users).
 
-{{< alert type="note" >}}
-
-Users can also be unblocked using the [GitLab API](../api/user_moderation.md#unblock-access-to-a-user).
-
-{{< /alert >}}
+NOTE:
+Users can also be unblocked using the [GitLab API](../api/users.md#unblock-user).
 
 The unblock option may be unavailable for LDAP users. To enable the unblock option,
 the LDAP identity first needs to be deleted:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box, filter by **State=Blocked** and press <kbd>Enter</kbd>.
+1. Select the **Blocked** tab.
 1. Select a user.
 1. Select the **Identities** tab.
 1. Find the LDAP provider and select **Delete**.
 
-## Deactivate and reactivate users
+## Activate and deactivate users
 
-GitLab administrators can deactivate and reactivate users.
-You should deactivate a user if they have no recent activity, and you do not want them to occupy a seat on the instance.
+GitLab administrators can deactivate and activate users.
+You should deactivate a user if they have no recent activity, and you don't want them to occupy a seat on the instance.
 
 A deactivated user:
 
 - Can sign in to GitLab.
-  - If a deactivated user signs in, they are automatically reactivated.
+  - If a deactivated user signs in, they are automatically activated.
 - Cannot access repositories or the API.
 - Cannot use slash commands. For more information, see [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
-- Does not occupy a seat. For more information, see [billable users](../subscriptions/self_managed/_index.md#billable-users).
+- Does not occupy a seat. For more information, see [billable users](../subscriptions/self_managed/index.md#billable-users).
 
 When you deactivate a user, their projects, groups, and history remain.
 
 ### Deactivate a user
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/22257) in GitLab 12.4.
 
 Prerequisites:
 
@@ -188,27 +150,22 @@ Prerequisites:
 
 To deactivate a user:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. For the user you want to deactivate, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) and then **Deactivate**.
+1. For the user you want to deactivate, select the vertical ellipsis (**{ellipsis_v}**) and then **Deactivate**.
 1. On the dialog, select **Deactivate**.
 
 The user receives an email notification that their account has been deactivated. After this email, they no longer receive notifications.
-For more information, see [user deactivation emails](settings/email.md#user-deactivation-emails).
+For more information, see [user deactivation emails](../administration/settings/email.md#user-deactivation-emails).
 
-To deactivate users with the GitLab API, see [deactivate user](../api/user_moderation.md#deactivate-a-user). For information about permanent user restrictions, see [block and unblock users](#block-and-unblock-users).
-
-To remove a user from a GitLab.com subscription, see
-[Remove users from your subscription](../subscriptions/gitlab_com/_index.md#remove-users-from-subscription).
+To deactivate users with the GitLab API, see [deactivate user](../api/users.md#deactivate-user). For information about permanent user restrictions, see [block and unblock users](#block-and-unblock-users).
 
 ### Automatically deactivate dormant users
 
-{{< history >}}
-
-- Customizable time period [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/336747) in GitLab 15.4
-- The lower limit for inactive period set to 90 days [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/100793) in GitLab 15.5
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/320875) in GitLab 14.0.
+> - Exclusion of GitLab generate bots [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/340346) in GitLab 14.5
+> - Customizable time period [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/336747) in GitLab 15.4
+> - The lower limit for inactive period set to 90 days [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/100793) in GitLab 15.5
 
 Administrators can enable automatic deactivation of users who either:
 
@@ -217,38 +174,28 @@ Administrators can enable automatic deactivation of users who either:
 
 To do this:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand the **Account and limit** section.
 1. Under **Dormant users**, check **Deactivate dormant users after a period of inactivity**.
 1. Under **Days of inactivity before deactivation**, enter the number of days before deactivation. Minimum value is 90 days.
 1. Select **Save changes**.
 
-When this feature is enabled, GitLab runs a daily job to deactivate the dormant users.
+When this feature is enabled, GitLab runs a job once a day to deactivate the dormant users.
 
 A maximum of 100,000 users can be deactivated per day.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab generated bots are excluded from the automatic deactivation of dormant users.
-
-{{< /alert >}}
 
 ### Automatically delete unconfirmed users
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352514) in GitLab 16.1 [with a flag](feature_flags.md) named `delete_unconfirmed_users_setting`. Disabled by default.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124982) in GitLab 16.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352514) in GitLab 16.1 [with a flag](../administration/feature_flags.md) named `delete_unconfirmed_users_setting`. Disabled by default.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124982) in GitLab 16.2.
 
 Prerequisites:
 
@@ -273,123 +220,93 @@ This job only runs when the `email_confirmation_setting` is set to `soft` or `ha
 
 A maximum of 240,000 users can be deleted per day.
 
-### Reactivate a user
+### Activate a user
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/22257) in GitLab 12.4.
 
-- Filter users by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238183) in GitLab 17.0.
-
-{{< /history >}}
-
-You can reactivate a deactivated user from the **Admin** area.
+A deactivated user can be activated from the Admin Area.
 
 To do this:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box, filter by **State=Deactivated** and press <kbd>Enter</kbd>.
-1. For the user you want to reactivate, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Activate**.
+1. Select the **Deactivated** tab.
+1. For the user you want to activate, select the vertical ellipsis (**{ellipsis_v}**), then **Activate**.
 
 The user's state is set to active and they consume a
-[seat](../subscriptions/self_managed/_index.md#billable-users).
+[seat](../subscriptions/self_managed/index.md#billable-users).
 
-{{< alert type="note" >}}
-
-A deactivated user can also reactivate their account themselves by logging back in through the UI.
-Users can also be reactivated using the [GitLab API](../api/user_moderation.md#reactivate-a-user).
-
-{{< /alert >}}
+NOTE:
+A deactivated user can also activate their account themselves by logging back in via the UI.
+Users can also be activated using the [GitLab API](../api/users.md#activate-user).
 
 ## Ban and unban users
 
-{{< history >}}
-
-- Hiding merge requests of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107836) in GitLab 15.8 [with a flag](feature_flags.md) named `hide_merge_requests_from_banned_users`. Disabled by default.
-- Hiding comments of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112973) in GitLab 15.11 [with a flag](feature_flags.md) named `hidden_notes`. Disabled by default.
-- Hiding projects of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121488) in GitLab 16.2 [with a flag](feature_flags.md) named `hide_projects_of_banned_users`. Disabled by default.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327353) in GitLab 14.2 [with a flag](../administration/feature_flags.md) named `ban_user_feature_flag`. Disabled by default.
+> - Ban and unban users [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/327353) in GitLab 14.8. Feature flag `ban_user_feature_flag` removed.
+> - Hiding merge requests of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107836) in GitLab 15.8 [with a flag](../administration/feature_flags.md) named `hide_merge_requests_from_banned_users`. Disabled by default.
+> - Hiding comments of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112973) in GitLab 15.11 [with a flag](../administration/feature_flags.md) named `hidden_notes`. Disabled by default.
+> - Hiding projects of banned users [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121488) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `hide_projects_of_banned_users`. Disabled by default.
 
 GitLab administrators can ban and unban users.
 You should ban a user when you want to block them and hide their activity from the instance.
 
 A banned user:
 
-- Cannot sign in or access any repositories.
-  - Any associated projects, issues, merge requests, or comments are hidden.
-- Cannot use [slash commands](../user/project/integrations/gitlab_slack_application.md#slash-commands).
-- Does not occupy a [seat](../subscriptions/self_managed/_index.md#billable-users).
+- Is blocked from the instance. The banned user's projects, issues, merge requests, and comments are hidden.
+- Does not occupy a [seat](../subscriptions/self_managed/index.md#billable-users).
 
 ### Ban a user
 
 To block a user and hide their contributions, administrators can ban the user.
 
-To ban a user:
+Users can be banned using the Admin Area. To do this:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. Next to the member you want to ban, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. From the dropdown list, select **Ban member**.
+1. For the user you want to ban, select the vertical ellipsis (**{ellipsis_v}**), then **Ban user**.
 
 ### Unban a user
 
-{{< history >}}
+A banned user can be unbanned using the Admin Area. To do this:
 
-- Filter users by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238183) in GitLab 17.0.
-
-{{< /history >}}
-
-To unban a user:
-
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box , filter by **State=Banned** and press <kbd>Enter</kbd>.
-1. Next to the member you want to ban, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. From the dropdown list, select **Unban member**.
+1. Select the **Banned** tab.
+1. For the user you want to unban, select the vertical ellipsis (**{ellipsis_v}**), then **Unban user**.
 
 The user's state is set to active and they consume a
-[seat](../subscriptions/self_managed/_index.md#billable-users).
+[seat](../subscriptions/self_managed/index.md#billable-users).
 
 ## Delete a user
 
-Use the **Admin** area to delete users.
+Use the Admin Area to delete users.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. For the user you want to delete, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Delete user**.
+1. For the user you want to delete, select the vertical ellipsis (**{ellipsis_v}**), then **Delete user**.
 1. Type the username.
 1. Select **Delete user**.
 
-{{< alert type="note" >}}
-
+NOTE:
 You can only delete a user if there are inherited or direct owners of a group. You cannot delete a user if they are the only group owner.
-
-{{< /alert >}}
 
 You can also delete a user and their contributions, such as merge requests, issues, and groups of which they are the only group owner.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. For the user you want to delete, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), then **Delete user and contributions**.
+1. For the user you want to delete, select the vertical ellipsis (**{ellipsis_v}**), then **Delete user and contributions**.
 1. Type the username.
 1. Select **Delete user and contributions**.
 
-{{< alert type="note" >}}
-
+NOTE:
 Before 15.1, additionally groups of which deleted user were the only owner among direct members were deleted.
-
-{{< /alert >}}
 
 ## Trust and untrust users
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132402) in GitLab 16.5.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132402) in GitLab 16.5.
-- Filter users by state [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238183) in GitLab 17.0.
-
-{{< /history >}}
-
-You can trust and untrust users from the **Admin** area.
+You can trust and untrust users from the Admin Area.
 
 By default, a user is not trusted and is blocked from creating issues, notes, and snippets considered to be spam. When you trust a user, they can create issues, notes, and snippets without being blocked.
 
@@ -397,11 +314,11 @@ Prerequisites:
 
 - You must be an administrator.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Trust a user" >}}
+:::TabTitle Trust a user
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
 1. Select a user.
 1. From the **User administration** dropdown list, select **Trust user**.
@@ -409,36 +326,29 @@ Prerequisites:
 
 The user is trusted.
 
-{{< /tab >}}
+:::TabTitle Untrust a user
 
-{{< tab title="Untrust a user" >}}
-
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
-1. In the search box, filter by **State=Trusted** and press <kbd>Enter</kbd>.
+1. Select the **Trusted** tab.
 1. Select a user.
 1. From the **User administration** dropdown list, select **Untrust user**.
 1. On the confirmation dialog, select **Untrust user**.
 
 The user is untrusted.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Troubleshooting
 
-When moderating users, you may need to perform bulk actions on them based on certain conditions. The following rails console scripts show some examples of this. You may [start a rails console session](operations/rails_console.md#starting-a-rails-console-session) and use scripts similar to the following:
+When moderating users, you may need to perform bulk actions on them based on certain conditions. The following rails console scripts show some examples of this. You may [start a rails console session](../administration/operations/rails_console.md#starting-a-rails-console-session) and use scripts similar to the following:
 
 ### Deactivate users that have no recent activity
 
 Administrators can deactivate users that have no recent activity.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 days_inactive = 90
@@ -454,11 +364,8 @@ end
 
 Administrators can block users that have no recent activity.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 days_inactive = 90
@@ -474,11 +381,8 @@ end
 
 Administrators can block or delete users that have no projects or groups.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 users = User.where('id NOT IN (select distinct(user_id) from project_authorizations)')

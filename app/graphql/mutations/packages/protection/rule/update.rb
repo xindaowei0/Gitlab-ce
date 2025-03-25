@@ -7,7 +7,8 @@ module Mutations
         class Update < ::Mutations::BaseMutation
           graphql_name 'UpdatePackagesProtectionRule'
           description 'Updates a package protection rule to restrict access to project packages. ' \
-            'You can prevent users without certain permissions from altering packages.'
+                      'You can prevent users without certain permissions from altering packages. ' \
+                      'Available only when feature flag `packages_protected_packages` is enabled.'
 
           authorize :admin_package
 
@@ -20,24 +21,22 @@ module Mutations
             GraphQL::Types::String,
             required: false,
             validates: { allow_blank: false },
-            description: copy_field_description(Types::Packages::Protection::RuleType, :package_name_pattern)
+            description:
+            'Package name protected by the protection rule. For example, `@my-scope/my-package-*`. ' \
+            'Wildcard character `*` allowed.'
 
           argument :package_type,
             Types::Packages::Protection::RulePackageTypeEnum,
             required: false,
             validates: { allow_blank: false },
-            description: copy_field_description(Types::Packages::Protection::RuleType, :package_type)
+            description: 'Package type protected by the protection rule. For example, `NPM`.'
 
-          argument :minimum_access_level_for_delete,
-            Types::Packages::Protection::RuleAccessLevelForDeleteEnum,
-            required: false,
-            experiment: { milestone: '17.10' },
-            description: copy_field_description(Types::Packages::Protection::RuleType, :minimum_access_level_for_delete)
-
-          argument :minimum_access_level_for_push,
+          argument :push_protected_up_to_access_level,
             Types::Packages::Protection::RuleAccessLevelEnum,
             required: false,
-            description: copy_field_description(Types::Packages::Protection::RuleType, :minimum_access_level_for_push)
+            validates: { allow_blank: false },
+            description:
+              'Maximum GitLab access level unable to push a package. For example, `DEVELOPER`, `MAINTAINER`, `OWNER`.'
 
           field :package_protection_rule,
             Types::Packages::Protection::RuleType,
@@ -47,8 +46,9 @@ module Mutations
           def resolve(id:, **kwargs)
             package_protection_rule = authorized_find!(id: id)
 
-            kwargs.except!(:minimum_access_level_for_delete) if Feature.disabled?(:packages_protected_packages_delete,
-              package_protection_rule.project)
+            if Feature.disabled?(:packages_protected_packages, package_protection_rule.project)
+              raise_resource_not_available_error!("'packages_protected_packages' feature flag is disabled")
+            end
 
             response = ::Packages::Protection::UpdateRuleService.new(package_protection_rule,
               current_user: current_user, params: kwargs).execute

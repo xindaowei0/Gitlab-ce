@@ -2,7 +2,6 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { createAlert } from '~/alert';
 import { TYPENAME_COMMIT_STATUS } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -21,11 +20,6 @@ export default {
     newIssue: __('New issue'),
     retryJobLabel: s__('Job|Retry'),
     runAgainJobButtonLabel: s__('Job|Run again'),
-    forceCancelJobButtonLabel: s__('Job|Force cancel'),
-    forceCancelJobButtonTooltip: s__('Job|Force cancel a job stuck in `canceling` state'),
-    forceCancelJobConfirmText: s__(
-      'Job|Are you sure you want to force cancel this job? This will immediately mark the job as canceled, even if the runner is unresponsive.',
-    ),
   },
   forwardDeploymentFailureModalId,
   directives: {
@@ -35,7 +29,6 @@ export default {
     GlButton,
     JobSidebarRetryButton,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath'],
   apollo: {
     job: {
@@ -83,9 +76,6 @@ export default {
     canShowJobRetryButton() {
       return this.restJob.retry_path && !this.$apollo.queries.job.loading;
     },
-    jobConfirmationMessage() {
-      return this.restJob.status.action.confirmation_message;
-    },
     isManualJob() {
       return this.job?.manualJob;
     },
@@ -98,8 +88,7 @@ export default {
           this.restJob.new_issue_path ||
           this.restJob.terminal_path ||
           this.restJob.retry_path ||
-          this.restJob.cancel_path ||
-          this.restJob.force_cancel_path,
+          this.restJob.cancel_path,
       );
     },
   },
@@ -110,9 +99,9 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mr-2 gl-py-5 lg:gl-mb-4 lg:gl-mr-4 lg:gl-py-6">
-    <div class="gl-flex gl-justify-end gl-gap-3">
-      <div class="gl-flex gl-gap-3">
+  <div class="gl-py-3!">
+    <div class="gl-display-flex gl-justify-content-space-between gl-gap-3">
+      <div class="gl-display-flex gl-gap-3">
         <template v-if="jobHasPath">
           <gl-button
             v-if="restJob.erase_path"
@@ -150,12 +139,11 @@ export default {
           <job-sidebar-retry-button
             v-if="canShowJobRetryButton"
             v-gl-tooltip.bottom
-            :retry-button-title="buttonTitle"
+            :title="buttonTitle"
+            :aria-label="buttonTitle"
             :is-manual-job="isManualJob"
             :category="retryButtonCategory"
             :href="restJob.retry_path"
-            :confirmation-message="jobConfirmationMessage"
-            :job-name="restJob.name"
             :modal-id="$options.forwardDeploymentFailureModalId"
             variant="confirm"
             data-testid="retry-button"
@@ -173,27 +161,12 @@ export default {
             data-testid="cancel-button"
             rel="nofollow"
           />
-          <gl-button
-            v-if="restJob.force_cancel_path && glFeatures.forceCancelBuild"
-            v-gl-tooltip.bottom
-            :title="$options.i18n.forceCancelJobButtonTooltip"
-            :aria-label="$options.i18n.forceCancelJobButtonTooltip"
-            :href="restJob.force_cancel_path"
-            :data-confirm="$options.i18n.forceCancelJobConfirmText"
-            data-confirm-btn-variant="danger"
-            variant="danger"
-            data-method="post"
-            data-testid="force-cancel-button"
-            rel="nofollow"
-          >
-            {{ $options.i18n.forceCancelJobButtonLabel }}
-          </gl-button>
         </template>
       </div>
       <gl-button
         :aria-label="$options.i18n.toggleSidebar"
         category="secondary"
-        class="lg:gl-hidden"
+        class="gl-lg-display-none"
         icon="chevron-double-lg-right"
         @click="toggleSidebar"
       />

@@ -16,7 +16,7 @@ RSpec.describe Issues::CloneService, feature_category: :team_planning do
   let_it_be(:new_project) { create(:project, namespace: sub_group_2) }
 
   let_it_be(:old_issue, reload: true) do
-    create(:issue, title: title, description: description, project: old_project, author: author, imported_from: :gitlab_migration)
+    create(:issue, title: title, description: description, project: old_project, author: author)
   end
 
   let(:with_notes) { false }
@@ -51,27 +51,6 @@ RSpec.describe Issues::CloneService, feature_category: :team_planning do
         end
       end
 
-      # We will use this service in order to clone WorkItem to a new project. As WorkItem inherits from Issue, there
-      # should not be any problem with passing a WorkItem instead of an Issue to this service.
-      # Adding a small test case to cover this.
-      context "when we pass a work_item" do
-        include_context 'user can clone issue'
-
-        subject(:clone) { clone_service.execute(original_work_item, new_project) }
-
-        context "work item is of issue type" do
-          let_it_be_with_reload(:original_work_item) { create(:work_item, :issue, project: old_project, author: author) }
-
-          it { expect { clone }.to change { new_project.issues.count }.by(1) }
-        end
-
-        context "work item is of task type" do
-          let_it_be_with_reload(:original_work_item) { create(:work_item, :task, project: old_project, author: author) }
-
-          it { expect { clone }.to raise_error(described_class::CloneError) }
-        end
-      end
-
       context 'generic issue' do
         let!(:new_issue) { clone_service.execute(old_issue, new_project, with_notes: with_notes) }
 
@@ -87,11 +66,6 @@ RSpec.describe Issues::CloneService, feature_category: :team_planning do
 
         it 'copies issue description' do
           expect(new_issue.description).to eq description
-        end
-
-        it 'restores imported_from to none' do
-          expect(old_issue.reload.imported_from).to eq 'gitlab_migration'
-          expect(new_issue.imported_from).to eq 'none'
         end
 
         it 'adds system note to old issue at the end' do
@@ -157,16 +131,6 @@ RSpec.describe Issues::CloneService, feature_category: :team_planning do
 
             expect(new_issue.notes.count).to eq(old_issue.notes.count)
           end
-        end
-      end
-
-      context 'sends notifications to participants' do
-        it 'notifies participants' do
-          expect_next_instance_of(NotificationService) do |notification|
-            expect(notification).to receive_message_chain(:async, :issue_cloned)
-          end
-
-          clone_service.execute(old_issue, new_project)
         end
       end
 

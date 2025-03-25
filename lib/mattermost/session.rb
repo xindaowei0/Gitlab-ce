@@ -28,7 +28,8 @@ module Mattermost
     LEASE_TIMEOUT = 60
 
     Request = Struct.new(:parameters, keyword_init: true) do
-      def method_missing(method_name, *args, &block); end
+      def method_missing(method_name, *args, &block)
+      end
     end
 
     attr_accessor :current_resource_owner, :token, :base_uri
@@ -72,8 +73,7 @@ module Mattermost
     end
 
     def params
-      { organization_id: Organizations::Organization::DEFAULT_ORGANIZATION_ID }
-        .merge(Rack::Utils.parse_query(oauth_uri.query).symbolize_keys)
+      Rack::Utils.parse_query(oauth_uri.query).symbolize_keys
     end
 
     def get(path, options = {})

@@ -113,6 +113,7 @@ tree:
       - :create_access_levels
     - :project_feature
     - :custom_attributes
+    - :prometheus_metrics
     - :project_badges
     - :ci_cd_settings
     - :error_tracking_setting
@@ -121,7 +122,6 @@ tree:
         - label:
           - :priorities
     - :service_desk_setting
-    - :user_contributions
   group_members:
     - :user
 
@@ -146,10 +146,6 @@ included_attributes:
     - :id
     - :public_email
     - :username
-  user_contributions:
-    - :public_email
-    - :username
-    - :name
   author:
     - :name
   approvals:
@@ -324,6 +320,17 @@ included_attributes:
     - :infrastructure_access_level
     - :model_experiments_access_level
     - :model_registry_access_level
+  prometheus_metrics:
+    - :created_at
+    - :updated_at
+    - :project_id
+    - :y_label
+    - :unit
+    - :legend
+    - :title
+    - :query
+    - :group
+    - :dashboard_path
   service_desk_setting:
     - :project_id
     - :issue_template_key
@@ -445,7 +452,6 @@ included_attributes:
     - :b_mode
     - :too_large
     - :binary
-    - :encoded_file_path
   metrics:
     - :created_at
     - :updated_at
@@ -550,6 +556,7 @@ included_attributes:
     - :name
     - :options
     - :allow_failure
+    - :stage
     - :stage_idx
     - :tag
     - :ref
@@ -750,8 +757,6 @@ included_attributes:
     - :security_and_compliance_enabled
     - :allow_merge_on_skipped_pipeline
     - :squash_option
-    - :merge_commit_template
-    - :squash_commit_template
   resource_milestone_events:
     - :user_id
     - :action
@@ -839,7 +844,7 @@ excluded_attributes:
     - :max_artifacts_size
     - :marked_for_deletion_at
     - :marked_for_deletion_by_user_id
-    - :compliance_framework_settings
+    - :compliance_framework_setting
     - :show_default_award_emojis
     - :warn_about_potentially_unwanted_characters
     - :enforce_auth_checks_on_uploads
@@ -859,6 +864,9 @@ excluded_attributes:
     - :jid
     - :last_update_at
     - :last_successful_update_at
+  prometheus_metrics:
+    - :common
+    - :identifier
   snippets:
     - :expired_at
     - :secret
@@ -1021,7 +1029,6 @@ excluded_attributes:
     - :pipeline_schedule_id
     - :merge_request_id
     - :external_pull_request_id
-    - :trigger_id
     - :ci_ref_id
     - :locked
   pipeline_metadata:
@@ -1057,12 +1064,9 @@ excluded_attributes:
     - :start_date_sourcing_epic_id
     - :due_date_sourcing_epic_id
     - :issue_id
-    - :work_item_parent_link_id
   epic_issue:
     - :epic_id
     - :issue_id
-    - :namespace_id
-    - :work_item_parent_link_id
   system_note_metadata:
     - :description_version_id
     - :note_id
@@ -1126,8 +1130,6 @@ methods:
   project:
     - :allow_merge_on_skipped_pipeline
     - :squash_option
-    - :merge_commit_template
-    - :squash_commit_template
   notes:
     - :type
   commit_notes:
@@ -1213,7 +1215,6 @@ ee:
             - :iterations_cadence
       - protected_branches:
         - :unprotect_access_levels
-        - :squash_option
       - protected_environments:
         - :deploy_access_levels
       - :security_setting
@@ -1225,21 +1226,14 @@ ee:
       - approval_rules:
         - :approval_project_rules_protected_branches
         - :approval_project_rules_users
-      - vulnerabilities:
-        - vulnerability_finding:
-          - :scanner
-          - :primary_identifier
-          - :identifiers
-          - :initial_finding_pipeline
-          - :latest_finding_pipeline
-        - vulnerability_read:
-          - :scanner
 
   included_attributes:
     issuable_sla:
       - :issue
       - :due_at
     push_rule:
+      - :force_push_regex
+      - :delete_branch_regex
       - :commit_message_regex
       - :author_email_regex
       - :file_name_regex
@@ -1309,58 +1303,6 @@ ee:
       - :protected_branch
     approval_project_rules_users:
       - :user_id
-    vulnerabilities:
-      - :project_id
-      - :author_id
-      - :title
-      - :description
-      - :severity
-      - :report_type
-      - :findings
-    findings:
-      - :project_fingerprint
-      - :project_id
-      - :location_fingerprint
-      - :primary_identifier_fingerprint
-      - :name
-      - :report_type
-      - :severity
-      - :detection_method
-      - :metadata_version
-      - :raw_metadata
-    scanner:
-      - :project_id
-      - :name
-      - :vendor
-      - :external_id
-    identifiers: &identifiers_definition
-      - :project_id
-      - :external_type
-      - :external_id
-      - :fingerprint
-      - :name
-      - :url
-    primary_identifier: *identifiers_definition
-    vulnerability_finding:
-      - :uuid
-      - :project_fingerprint
-      - :project_id
-      - :location_fingerprint
-      - :name
-      - :report_type
-      - :severity
-      - :detection_method
-      - :metadata_version
-      - :raw_metadata
-    initial_finding_pipeline:
-      - :iid
-    latest_finding_pipeline:
-      - :iid
-    vulnerability_read:
-      - :project_id
-    squash_option:
-      - :squash_option
-      - :project_id
   excluded_attributes:
     project:
       - :vulnerability_hooks_integrations

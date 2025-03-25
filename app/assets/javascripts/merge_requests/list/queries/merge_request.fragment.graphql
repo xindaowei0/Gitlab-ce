@@ -8,17 +8,10 @@ fragment MergeRequestFragment on MergeRequest {
   state
   title
   updatedAt
-  mergedAt
   upvotes
-  resolvedDiscussionsCount @include(if: $isSignedIn)
-  resolvableDiscussionsCount @include(if: $isSignedIn)
+  userDiscussionsCount @include(if: $isSignedIn)
   webUrl
   assignees @skip(if: $hideUsers) {
-    nodes {
-      ...User
-    }
-  }
-  reviewers @skip(if: $hideUsers) {
     nodes {
       ...User
     }
@@ -50,15 +43,4 @@ fragment MergeRequestFragment on MergeRequest {
       detailsPath
     }
   }
-  conflicts
-  commitCount
-  sourceBranchExists
-  targetBranchExists
-  targetBranch
-  targetBranchPath
-  taskCompletionStatus {
-    completedCount
-    count
-  }
-  hidden
 }

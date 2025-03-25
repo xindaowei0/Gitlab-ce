@@ -22,20 +22,6 @@ module Ci
       can?(:read_dependency, @subject.project)
     end
 
-    condition(:project_allows_read_build) do
-      can?(:read_build, @subject.project)
-    end
-
-    condition(:archived, scope: :subject) do
-      @subject.archived?
-    end
-
-    # Allow reading builds for external pipelines regardless of whether CI/CD is disabled
-    overrides :read_build
-    rule { project_allows_read_build | (external_pipeline & can?(:reporter_access)) }.policy do
-      enable :read_build
-    end
-
     # Disallow users without permissions from accessing internal pipelines
     rule { ~can?(:read_build) & ~external_pipeline }.policy do
       prevent :read_pipeline
@@ -46,13 +32,13 @@ module Ci
       prevent :cancel_pipeline
     end
 
-    rule { archived }.policy do
-      prevent :update_pipeline
-    end
-
     rule { can?(:public_access) & branch_allows_collaboration }.policy do
       enable :update_pipeline
       enable :cancel_pipeline
+    end
+
+    rule { can?(:owner_access) }.policy do
+      enable :destroy_pipeline
     end
 
     rule { can?(:admin_pipeline) }.policy do
@@ -78,5 +64,3 @@ module Ci
     end
   end
 end
-
-Ci::PipelinePolicy.prepend_mod_with('Ci::PipelinePolicy')

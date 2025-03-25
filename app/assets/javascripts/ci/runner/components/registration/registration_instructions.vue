@@ -6,9 +6,6 @@ import { createAlert } from '~/alert';
 import { s__, sprintf } from '~/locale';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_CI_RUNNER } from '~/graphql_shared/constants';
-import RunnerPlatformsRadioGroup from '~/ci/runner/components/runner_platforms_radio_group.vue';
-import RunnerGoogleCloudOption from '~/ci/runner/components/runner_google_cloud_option.vue';
-
 import runnerForRegistrationQuery from '../../graphql/register/runner_for_registration.query.graphql';
 import {
   STATUS_ONLINE,
@@ -17,12 +14,10 @@ import {
   RUNNER_REGISTRATION_POLLING_INTERVAL_MS,
   I18N_FETCH_ERROR,
   GOOGLE_CLOUD_PLATFORM,
-  GOOGLE_KUBERNETES_ENGINE,
 } from '../../constants';
 import { captureException } from '../../sentry_utils';
 
 import GoogleCloudRegistrationInstructions from './google_cloud_registration_instructions.vue';
-import GkeRegistrationInstructions from './gke_registration_instructions.vue';
 import PlatformsDrawer from './platforms_drawer.vue';
 import CliCommand from './cli_command.vue';
 import { commandPrompt, registerCommand, runCommand } from './utils';
@@ -37,10 +32,7 @@ export default {
     ClipboardButton,
     CliCommand,
     GoogleCloudRegistrationInstructions,
-    GkeRegistrationInstructions,
     PlatformsDrawer,
-    RunnerPlatformsRadioGroup,
-    RunnerGoogleCloudOption,
   },
   mixins: [glFeatureFlagsMixin()],
   props: {
@@ -147,17 +139,9 @@ export default {
       return this.runner?.status === STATUS_ONLINE;
     },
     showGoogleCloudRegistration() {
-      return this.platform === GOOGLE_CLOUD_PLATFORM;
-    },
-    showGKERegistration() {
-      return this.platform === GOOGLE_KUBERNETES_ENGINE;
-    },
-  },
-  watch: {
-    isRunnerOnline(newVal, oldVal) {
-      if (!oldVal && newVal) {
-        this.$emit('runnerRegistered');
-      }
+      return (
+        this.glFeatures?.googleCloudSupportFeatureFlag && this.platform === GOOGLE_CLOUD_PLATFORM
+      );
     },
   },
   created() {
@@ -193,31 +177,12 @@ export default {
   <div class="gl-mt-5">
     <h1 class="gl-heading-1">{{ heading }}</h1>
 
-    <h2 class="gl-heading-2">
-      {{ s__('Runners|Platform') }}
-    </h2>
-    <runner-platforms-radio-group :value="platform" @input="onSelectPlatform">
-      <template #cloud-options>
-        <runner-google-cloud-option :checked="platform" @input="onSelectPlatform" />
-      </template>
-    </runner-platforms-radio-group>
-    <hr aria-hidden="true" />
-
-    <template v-if="showGoogleCloudRegistration || showGKERegistration">
-      <template v-if="showGoogleCloudRegistration">
-        <google-cloud-registration-instructions
-          :token="token"
-          :group-path="groupPath"
-          :project-path="projectPath"
-        />
-      </template>
-      <template v-if="showGKERegistration">
-        <gke-registration-instructions
-          :token="token"
-          :group-path="groupPath"
-          :project-path="projectPath"
-        />
-      </template>
+    <template v-if="showGoogleCloudRegistration">
+      <google-cloud-registration-instructions
+        :token="token"
+        :group-path="groupPath"
+        :project-path="projectPath"
+      />
     </template>
     <template v-else>
       <p>
@@ -229,9 +194,7 @@ export default {
           "
         >
           <template #link="{ content }">
-            <gl-link data-testid="how-to-install-btn" @click="onToggleDrawer()">{{
-              content
-            }}</gl-link>
+            <gl-link @click="onToggleDrawer()">{{ content }}</gl-link>
           </template>
         </gl-sprintf>
       </p>
@@ -249,7 +212,7 @@ export default {
         <template v-else>
           <cli-command :prompt="commandPrompt" :command="registerCommand" />
           <p>
-            <gl-icon name="information-o" variant="info" />
+            <gl-icon name="information-o" class="gl-text-blue-600!" />
             <gl-sprintf :message="tokenMessage">
               <template #token>
                 <code data-testid="runner-token">{{ token }}</code>
@@ -258,10 +221,11 @@ export default {
                   :title="__('Copy')"
                   size="small"
                   category="tertiary"
+                  class="gl-border-none!"
                 />
               </template>
               <template #bold="{ content }"
-                ><span class="gl-font-bold">{{ content }}</span></template
+                ><span class="gl-font-weight-bold">{{ content }}</span></template
               >
               <template #code="{ content }"
                 ><code>{{ content }}</code></template
@@ -309,7 +273,12 @@ export default {
         </p>
       </section>
 
-      <platforms-drawer :platform="platform" :open="isDrawerOpen" @close="onToggleDrawer(false)" />
+      <platforms-drawer
+        :platform="platform"
+        :open="isDrawerOpen"
+        @selectPlatform="onSelectPlatform"
+        @close="onToggleDrawer(false)"
+      />
     </template>
 
     <section v-if="isRunnerOnline" class="gl-mt-6">
@@ -322,7 +291,7 @@ export default {
       <p class="gl-pl-6">
         <gl-sprintf :message="s__('Runners|To view the runner, go to %{runnerListName}.')">
           <template #runnerListName>
-            <span class="gl-font-bold"><slot name="runner-list-name"></slot></span>
+            <span class="gl-font-weight-bold"><slot name="runner-list-name"></slot></span>
           </template>
         </gl-sprintf>
       </p>

@@ -51,9 +51,6 @@ export default {
     requestReview(data) {
       this.$emit('request-review', data);
     },
-    removeReviewer(data) {
-      this.$emit('remove-reviewer', data);
-    },
   },
 };
 </script>
@@ -63,31 +60,30 @@ export default {
     <div class="value hide-collapsed">
       <span
         v-if="hasNoUsers"
-        class="no-value gl-flex gl-text-base gl-leading-normal !gl-text-subtle"
+        class="no-value gl-display-flex gl-font-base gl-line-height-normal"
         data-testid="no-value"
       >
         {{ __('None') }}
         <template v-if="editable">
           -
           <gl-button
-            class="gl-ml-2 !gl-text-inherit hover:!gl-text-link"
+            category="tertiary"
             variant="link"
+            class="gl-ml-2"
             data-testid="assign-yourself"
             @click="assignSelf"
           >
-            {{ __('assign yourself') }}
+            <span class="gl-text-gray-500 gl-hover-text-blue-800">{{ __('assign yourself') }}</span>
           </gl-button>
         </template>
       </span>
 
       <uncollapsed-reviewer-list
         v-else
-        :can-rerequest="editable"
         :users="sortedReviewers"
         :root-path="rootPath"
         :issuable-type="issuableType"
         @request-review="requestReview"
-        @remove-reviewer="removeReviewer"
       />
     </div>
   </div>

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
-	_ "net/http/pprof" // nolint:gosec
+	_ "net/http/pprof"
 	"os"
 	"os/signal"
 	"syscall"
@@ -51,7 +51,7 @@ func main() {
 	}
 	if err != nil {
 		if _, alreadyPrinted := err.(alreadyPrintedError); !alreadyPrinted {
-			_, _ = fmt.Fprintln(os.Stderr, err)
+			fmt.Fprintln(os.Stderr, err)
 		}
 		os.Exit(2)
 	}
@@ -76,8 +76,8 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	cfg.Version = Version
 	fset := flag.NewFlagSet(arg0, flag.ContinueOnError)
 	fset.Usage = func() {
-		_, _ = fmt.Fprintf(fset.Output(), "Usage of %s:\n", arg0)
-		_, _ = fmt.Fprintf(fset.Output(), "\n  %s [OPTIONS]\n\nOptions:\n", arg0)
+		fmt.Fprintf(fset.Output(), "Usage of %s:\n", arg0)
+		fmt.Fprintf(fset.Output(), "\n  %s [OPTIONS]\n\nOptions:\n", arg0)
 		fset.PrintDefaults()
 	}
 
@@ -117,7 +117,7 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	}
 	if fset.NArg() > 0 {
 		err := alreadyPrintedError{fmt.Errorf("unexpected arguments: %v", fset.Args())}
-		_, _ = fmt.Fprintln(fset.Output(), err)
+		fmt.Fprintln(fset.Output(), err)
 		fset.Usage()
 		return nil, nil, err
 	}
@@ -152,7 +152,6 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	}
 
 	cfg.Redis = cfgFromFile.Redis
-	cfg.Sentinel = cfgFromFile.Sentinel
 	cfg.ObjectStorageCredentials = cfgFromFile.ObjectStorageCredentials
 	cfg.ImageResizerConfig = cfgFromFile.ImageResizerConfig
 	cfg.AltDocumentRoot = cfgFromFile.AltDocumentRoot
@@ -164,38 +163,13 @@ func buildConfig(arg0 string, args []string) (*bootConfig, *config.Config, error
 	return boot, cfg, nil
 }
 
-func initializePprof(listenerAddress string, errors chan error) (*http.Server, error) {
-	if listenerAddress != "" {
-		return nil, nil
-	}
-
-	l, err := net.Listen("tcp", listenerAddress)
-	if err != nil {
-		return nil, fmt.Errorf("pprofListenAddr: %v", err)
-	}
-
-	server := &http.Server{
-		Addr:         listenerAddress,
-		Handler:      nil,
-		ReadTimeout:  10 * time.Second,
-		WriteTimeout: 10 * time.Second,
-		IdleTimeout:  10 * time.Second,
-	}
-
-	go func() {
-		errors <- server.Serve(l)
-	}()
-
-	return server, nil
-}
-
 // run() lets us use normal Go error handling; there is no log.Fatal in run().
 func run(boot bootConfig, cfg config.Config) error {
 	closer, err := startLogging(boot.logFile, boot.logFormat)
 	if err != nil {
 		return err
 	}
-	defer closer.Close() //nolint:errcheck
+	defer closer.Close()
 
 	tracing.Initialize(tracing.WithServiceName("gitlab-workhorse"))
 	log.WithField("version", Version).WithField("build_time", BuildTime).Print("Starting")
@@ -203,7 +177,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	// Good housekeeping for Unix sockets: unlink before binding
 	if boot.listenNetwork == "unix" {
-		if err = os.Remove(boot.listenAddr); err != nil && !os.IsNotExist(err) {
+		if err := os.Remove(boot.listenAddr); err != nil && !os.IsNotExist(err) {
 			return err
 		}
 	}
@@ -214,26 +188,27 @@ func run(boot bootConfig, cfg config.Config) error {
 	// requests can only reach the profiler if we start a listener. So by
 	// having no profiler HTTP listener by default, the profiler is
 	// effectively disabled by default.
-	_, err = initializePprof(boot.pprofListenAddr, finalErrors)
-	if err != nil {
-		return err
-	}
+	if boot.pprofListenAddr != "" {
+		l, err := net.Listen("tcp", boot.pprofListenAddr)
+		if err != nil {
+			return fmt.Errorf("pprofListenAddr: %v", err)
+		}
 
-	var l net.Listener
+		go func() { finalErrors <- http.Serve(l, nil) }()
+	}
 
 	monitoringOpts := []monitoring.Option{monitoring.WithBuildInformation(Version, BuildTime)}
 	if cfg.MetricsListener != nil {
-		l, err = newListener("metrics", *cfg.MetricsListener)
+		l, err := newListener("metrics", *cfg.MetricsListener)
 		if err != nil {
 			return err
 		}
 		monitoringOpts = append(monitoringOpts, monitoring.WithListener(l))
 	}
-
 	go func() {
 		// Unlike http.Serve, which always returns a non-nil error,
 		// monitoring.Start may return nil in which case we should not shut down.
-		if err = monitoring.Start(monitoringOpts...); err != nil {
+		if err := monitoring.Start(monitoringOpts...); err != nil {
 			finalErrors <- err
 		}
 	}()
@@ -242,7 +217,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	log.Info("Using redis/go-redis")
 
-	rdb, err := redis.Configure(&cfg)
+	rdb, err := redis.Configure(cfg.Redis)
 	if err != nil {
 		log.WithError(err).Error("unable to configure redis client")
 	}
@@ -254,7 +229,7 @@ func run(boot bootConfig, cfg config.Config) error {
 
 	watchKeyFn := redisKeyWatcher.WatchKey
 
-	if err = cfg.RegisterGoCloudURLOpeners(); err != nil {
+	if err := cfg.RegisterGoCloudURLOpeners(); err != nil {
 		return fmt.Errorf("register cloud credentials: %v", err)
 	}
 
@@ -262,7 +237,7 @@ func run(boot bootConfig, cfg config.Config) error {
 	if err != nil {
 		return fmt.Errorf("configure access logger: %v", err)
 	}
-	defer accessCloser.Close() //nolint:errcheck
+	defer accessCloser.Close()
 
 	gitaly.InitializeSidechannelRegistry(accessLogger)
 
@@ -287,7 +262,6 @@ func run(boot bootConfig, cfg config.Config) error {
 	syscall.Umask(oldUmask)
 
 	srv := &http.Server{Handler: up}
-
 	for _, l := range listeners {
 		go func(l net.Listener) { finalErrors <- srv.Serve(l) }(l)
 	}

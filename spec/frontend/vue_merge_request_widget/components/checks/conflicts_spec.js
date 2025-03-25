@@ -18,22 +18,21 @@ function factory({
   shouldBeRebased = false,
   sourceBranchProtected = false,
   mr = {},
-  project = {
-    id: 1,
-    mergeRequest: {
-      id: 1,
-      shouldBeRebased,
-      sourceBranchProtected,
-      userPermissions: { canMerge, pushToSourceBranch },
-    },
-  },
 } = {}) {
   apolloProvider = createMockApollo([
     [
       conflictsStateQuery,
       jest.fn().mockResolvedValue({
         data: {
-          project,
+          project: {
+            id: 1,
+            mergeRequest: {
+              id: 1,
+              shouldBeRebased,
+              sourceBranchProtected,
+              userPermissions: { canMerge, pushToSourceBranch },
+            },
+          },
         },
       }),
     ],
@@ -57,14 +56,6 @@ describe('Merge request merge checks conflicts component', () => {
     factory();
 
     expect(wrapper.text()).toEqual('Merge conflicts must be resolved.');
-  });
-
-  it('does not render action buttons when project is null', async () => {
-    factory({ status: 'FAILED', project: null });
-
-    await waitForPromises();
-
-    expect(wrapper.findAllByTestId('extension-actions-button')).toHaveLength(0);
   });
 
   it.each`
@@ -92,16 +83,13 @@ describe('Merge request merge checks conflicts component', () => {
 
       await waitForPromises();
 
-      const { length } = wrapper.findAllByTestId('extension-actions-button');
+      expect(wrapper.findAllByTestId('extension-actions-button').length).toBe(
+        rendersConflictButton ? 2 : 1,
+      );
 
-      expect(length).toBe(rendersConflictButton ? 2 : 1);
-
-      expect(
-        wrapper
-          .findAllByTestId('extension-actions-button')
-          .at(length - 1)
-          .text(),
-      ).toBe(rendersConflictButton ? 'Resolve conflicts' : 'Resolve locally');
+      expect(wrapper.findAllByTestId('extension-actions-button').at(-1).text()).toBe(
+        rendersConflictButton ? 'Resolve conflicts' : 'Resolve locally',
+      );
     },
   );
 });

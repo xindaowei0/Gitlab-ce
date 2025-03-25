@@ -2,29 +2,24 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Rich text editor
 ---
 
-{{< details >}}
+# Rich text editor
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371931) for editing issue descriptions in GitLab 15.5 [with a flag](../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382636) for [discussions](discussions/_index.md), and creating and editing issues and merge requests in GitLab 15.11 with the same flag.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407507) for epics in GitLab 16.1 with the same flag.
-- Feature flag `content_editor_on_issues` enabled by default in GitLab 16.2.
-- Feature flag `content_editor_on_issues` removed in GitLab 16.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/5643) for [wikis](project/wiki/index.md#rich-text-editor) in GitLab 14.0.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371931) for editing issue descriptions in GitLab 15.5 [with a flag](../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382636) for [discussions](discussions/index.md), and creating and editing issues and merge requests in GitLab 15.11 with the same flag.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407507) for epics in GitLab 16.1 with the same flag.
+> - Feature flag `content_editor_on_issues` enabled by default in GitLab 16.2.
+> - Feature flag `content_editor_on_issues` removed in GitLab 16.5.
 
 Rich text editor is available in:
 
-- [Wikis](project/wiki/_index.md)
+- [Wikis](project/wiki/index.md)
 - Issues
 - Epics
 - Merge requests
@@ -72,11 +67,11 @@ Supported input rules:
 
 | Input rule syntax                                         | Content inserted     |
 | --------------------------------------------------------- | -------------------- |
-| `# Heading 1` through `###### Heading 6`                  | Headings 1 through 6 |
+| `# Heading 1` <br>... <br> `###### Heading 6`             | Headings 1 through 6 |
 | `**bold**` or `__bold__`                                  | Bold text            |
 | `_italics_` or `*italics*`                                | Italicized text      |
 | `~~strike~~`                                              | Strikethrough        |
-| `[link](https://example.com)`                             | Hyperlink            |
+| `[link](url)`                                             | Hyperlink            |
 | `code`                                                    | Inline code          |
 | <code>&#96;&#96;&#96;rb</code> + <kbd>Enter</kbd> <br> <code>&#96;&#96;&#96;js</code> + <kbd>Enter</kbd> | Code block           |
 | `* List item`, or<br> `- List item`, or<br> `+ List item` | Unordered list       |
@@ -92,18 +87,18 @@ list items, diagrams (or even another table!) in table cells.
 
 To insert a table:
 
-1. Select **Insert table** {{< icon name="table" >}}.
+1. Select **Insert table** **{table}**.
 1. From the dropdown list, select the dimensions of the new table.
 
-![A table size selector with 3 rows and 3 columns.](img/rich_text_editor_02_v16_2.png)
+![Alt text](img/rich_text_editor_02_v16_2.png)
 
 ### Edit a table
 
 Inside a table cell, you can use a menu to insert or delete rows or columns.
 
-To open the menu: In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}}.
+To open the menu: In the upper-right corner of a cell, select the chevron **{chevron-down}**.
 
-![An active chevron menu showing table actions.](img/rich_text_editor_03_v16_2.png)
+![Alt text](img/rich_text_editor_03_v16_2.png)
 
 ### Operations on multiple cells
 
@@ -112,9 +107,9 @@ Select multiple cells and merge or split them.
 To merge selected cells into one:
 
 1. Select multiple cells - select one and drag your cursor.
-1. In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}} **> Merge N cells**.
+1. In the upper-right corner of a cell, select the chevron **{chevron-down}** **> Merge N cells**.
 
-To split merged cells: In the upper-right corner of a cell, select the chevron {{< icon name="chevron-down" >}} **> Split cell**.
+To split merged cells: In the upper-right corner of a cell, select the chevron **{chevron-down}** **> Split cell**.
 
 ## Insert diagrams
 
@@ -123,13 +118,12 @@ preview them live as you type the diagram code.
 
 To insert a diagram:
 
-1. On the top bar of a text box, select {{< icon name="plus" >}} **More options** and then **Mermaid diagram** or **PlantUML diagram**.
+1. On the top bar of a text box, select **{plus}** **More options** and then **Mermaid diagram** or **PlantUML diagram**.
 1. Enter the code for your diagram. The diagram preview appears in the text box.
 
 ![Mermaid diagrams in rich text editor](img/rich_text_editor_04_v16_2.png)
 
 ## Related topics
 
-- [Set the default text editor](profile/preferences.md#set-the-default-text-editor)
 - [Keyboard shortcuts](shortcuts.md#rich-text-editor) for rich text editor
 - [GitLab Flavored Markdown](markdown.md)

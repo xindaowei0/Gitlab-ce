@@ -1,23 +1,23 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Group relations export API
 ---
 
-{{< details >}}
+# Group relations export API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/59978) in GitLab 13.12.
 
 The group relations export API partially exports a group's structure as separate files for each
 top-level
 relation (for example, milestones, boards, and labels).
 
-The group relations export API is primarily used in [group migration by direct transfer](../user/group/import/_index.md)
-and your GitLab instance must meet [certain prerequisites](../user/group/import/direct_transfer_migrations.md#prerequisites).
+The group relations export API is primarily used in [group migration by direct transfer](../user/group/import/index.md)
+and your GitLab instance must meet [certain prerequisites](../user/group/import/index.md#prerequisites).
 
 This API can't be used with the [group import and export API](group_import_export.md).
 
@@ -31,7 +31,7 @@ POST /groups/:id/export_relations
 
 | Attribute | Type           | Required | Description                                      |
 |-----------|----------------|----------|--------------------------------------------------|
-| `id`      | integer/string | yes      | ID of the group. |
+| `id`      | integer/string | yes      | ID of the group owned by the authenticated user. |
 | `batched` | boolean        | no       | Whether to export in batches.                    |
 
 ```shell
@@ -54,7 +54,7 @@ GET /groups/:id/export_relations/status
 
 | Attribute  | Type           | Required | Description                                      |
 |------------|----------------|----------|--------------------------------------------------|
-| `id`       | integer/string | yes      | ID of the group. |
+| `id`       | integer/string | yes      | ID of the group owned by the authenticated user. |
 | `relation` | string         | no       | Name of the project top-level relation to view.  |
 
 ```shell
@@ -108,7 +108,7 @@ GET /groups/:id/export_relations/download
 
 | Attribute      | Type           | Required | Description                                       |
 |----------------|----------------|----------|---------------------------------------------------|
-| `id`           | integer/string | yes      | ID of the group.  |
+| `id`           | integer/string | yes      | ID of the group owned by the authenticated user.  |
 | `relation`     | string         | yes      | Name of the group top-level relation to download. |
 | `batched`      | boolean        | no       | Whether the export is batched.                    |
 | `batch_number` | integer        | no       | Number of export batch to download.               |

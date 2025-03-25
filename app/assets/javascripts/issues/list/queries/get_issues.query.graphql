@@ -12,7 +12,6 @@ query getIssues(
   $state: IssuableState
   $in: [IssuableSearchableField!]
   $assigneeId: String
-  $assigneeWildcardId: AssigneeWildcardId
   $assigneeUsernames: [String!]
   $authorUsername: String
   $confidential: Boolean
@@ -35,7 +34,6 @@ query getIssues(
   $createdBefore: Time
   $closedAfter: Time
   $closedBefore: Time
-  $subscribed: SubscriptionStatus
 ) {
   group(fullPath: $fullPath) @skip(if: $isProject) @persist {
     id
@@ -47,7 +45,6 @@ query getIssues(
       state: $state
       in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -68,7 +65,6 @@ query getIssues(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       __persist
       pageInfo {
@@ -90,7 +86,6 @@ query getIssues(
       state: $state
       in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -113,7 +108,6 @@ query getIssues(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       __persist
       pageInfo {

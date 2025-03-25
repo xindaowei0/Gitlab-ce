@@ -15,10 +15,6 @@ class ProjectPolicy < BasePolicy
   desc "User has guest access"
   condition(:guest) { team_member? }
 
-  # This is not a linear condition (some policies available for planner might not be available for higher access levels)
-  desc "User has planner access"
-  condition(:planner) { team_access_level == Gitlab::Access::PLANNER }
-
   desc "User has reporter access"
   condition(:reporter) { team_access_level >= Gitlab::Access::REPORTER }
 
@@ -53,11 +49,6 @@ class ProjectPolicy < BasePolicy
     project.internal? && !user.external?
   end
 
-  desc "User owns the project's organization"
-  condition(:organization_owner) { owns_organization?(@subject.organization) }
-
-  rule { admin | organization_owner }.enable :read_all_organization_resources
-
   desc "User is a member of the group"
   condition(:group_member, scope: :subject) { project_group_member? }
 
@@ -69,9 +60,6 @@ class ProjectPolicy < BasePolicy
 
   desc "Project is archived"
   condition(:archived, scope: :subject, score: 0) { project.archived? }
-
-  desc "Project user pipeline variables minimum override role"
-  condition(:project_pipeline_override_role_owner) { project.ci_pipeline_variables_minimum_override_role == 'owner' }
 
   desc "Project is in the process of being deleted"
   condition(:pending_delete) { project.pending_delete? }
@@ -85,8 +73,8 @@ class ProjectPolicy < BasePolicy
   condition(:container_registry_disabled) do
     if user.is_a?(DeployToken)
       (!user.read_registry? && !user.write_registry?) ||
-        user.revoked? ||
-        !project.container_registry_enabled?
+      user.revoked? ||
+      !project.container_registry_enabled?
     else
       !access_allowed_to?(:container_registry)
     end
@@ -144,13 +132,8 @@ class ProjectPolicy < BasePolicy
   end
 
   desc "If user is authenticated via CI job token then the target project should be in scope"
-  condition(:project_allowed_for_job_token_by_scope) do
-    !@user&.from_ci_job_token? || @user.ci_job_token_scope.accessible?(project)
-  end
-
-  desc "Public, internal or project in the scope allowed via CI job token"
   condition(:project_allowed_for_job_token) do
-    public_project? || internal_access? || project_allowed_for_job_token_by_scope?
+    !@user&.from_ci_job_token? || @user.ci_job_token_scope.accessible?(project)
   end
 
   desc "If the user is via CI job token and project container registry visibility allows access"
@@ -203,16 +186,16 @@ class ProjectPolicy < BasePolicy
   end
 
   with_scope :subject
-  condition(:service_desk_enabled) { ::ServiceDesk.enabled?(@subject) }
+  condition(:service_desk_enabled) { @subject.service_desk_enabled? }
 
   with_scope :subject
   condition(:model_experiments_enabled) do
-    @subject.feature_available?(:model_experiments, @user)
+    Feature.enabled?(:ml_experiment_tracking, @subject) && @subject.feature_available?(:model_experiments, @user)
   end
 
   with_scope :subject
   condition(:model_registry_enabled) do
-    @subject.feature_available?(:model_registry, @user)
+    Feature.enabled?(:model_registry, @subject) && @subject.feature_available?(:model_registry, @user)
   end
 
   with_scope :subject
@@ -250,20 +233,11 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:user_defined_variables_allowed) do
-    @subject.override_pipeline_variables_allowed?(team_access_level)
+    !@subject.restrict_user_defined_variables?
   end
 
-  condition(:push_repository_for_job_token_allowed) do
-    if ::Feature.enabled?(:allow_push_repository_for_job_token, @subject)
-      @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
-    else
-      false
-    end
-  end
-
-  condition(:packages_disabled, scope: :subject) { !@subject.packages_enabled }
-
-  condition(:runner_registration_token_enabled, scope: :subject) { @subject.namespace.allow_runner_registration_token? }
+  with_scope :subject
+  condition(:packages_disabled) { !@subject.packages_enabled }
 
   features = %w[
     merge_requests
@@ -313,35 +287,22 @@ class ProjectPolicy < BasePolicy
     Feature.enabled?(:hide_projects_of_banned_users) && @subject.created_and_owned_by_banned_user?
   end
 
-  desc "User has either planner or reporter access"
-  condition(:planner_or_reporter_access) do
-    can?(:reporter_access) || can?(:planner_access)
-  end
-
-  condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
-    Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
-  end
-
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
-  rule { guest | admin | organization_owner }.enable :read_project_for_iids
+  rule { guest | admin }.enable :read_project_for_iids
 
   rule { admin }.enable :update_max_artifacts_size
   rule { admin }.enable :read_storage_disk_path
   rule { can?(:read_all_resources) }.enable :read_confidential_issues
 
   rule { guest }.enable :guest_access
-  rule { planner }.enable :planner_access
   rule { reporter }.enable :reporter_access
   rule { developer }.enable :developer_access
   rule { maintainer }.enable :maintainer_access
-  rule { owner | admin | organization_owner }.enable :owner_access
-
-  rule { project_pipeline_override_role_owner & ~can?(:owner_access) }.prevent :change_restrict_user_defined_variables
+  rule { owner | admin }.enable :owner_access
 
   rule { can?(:owner_access) }.policy do
     enable :guest_access
-    enable :planner_access
     enable :reporter_access
     enable :developer_access
     enable :maintainer_access
@@ -366,8 +327,6 @@ class ProjectPolicy < BasePolicy
     enable :manage_owners
 
     enable :add_catalog_resource
-
-    enable :destroy_pipeline
   end
 
   rule { can?(:guest_access) }.policy do
@@ -377,6 +336,7 @@ class ProjectPolicy < BasePolicy
     enable :read_wiki
     enable :read_issue
     enable :read_label
+    enable :read_planning_hierarchy
     enable :read_milestone
     enable :read_snippet
     enable :read_project_member
@@ -391,30 +351,6 @@ class ProjectPolicy < BasePolicy
     enable :read_release
     enable :read_analytics
     enable :read_insights
-    enable :read_upload
-  end
-
-  rule { can?(:planner_access) }.policy do
-    enable :guest_access
-    enable :admin_issue_board
-    enable :admin_issue_board_list
-    enable :update_issue
-    enable :reopen_issue
-    enable :admin_issue
-    enable :admin_work_item
-    enable :destroy_issue
-    enable :read_confidential_issues
-    enable :create_design
-    enable :update_design
-    enable :move_design
-    enable :destroy_design
-    enable :admin_label
-    enable :admin_milestone
-    enable :download_wiki_code
-    enable :create_wiki
-    enable :admin_wiki
-    enable :read_merge_request
-    enable :export_work_items
   end
 
   rule { can?(:reporter_access) & can?(:create_issue) }.enable :create_incident
@@ -442,10 +378,10 @@ class ProjectPolicy < BasePolicy
     enable :update_issue
     enable :reopen_issue
     enable :admin_issue
-    enable :admin_work_item
     enable :admin_label
     enable :admin_milestone
     enable :admin_issue_board_list
+    enable :admin_issue_link
     enable :read_commit_status
     enable :read_build
     enable :read_container_image
@@ -458,6 +394,7 @@ class ProjectPolicy < BasePolicy
     enable :read_merge_request
     enable :read_sentry_issue
     enable :read_prometheus
+    enable :read_metrics_dashboard_annotation
     enable :metrics_dashboard
     enable :read_confidential_issues
     enable :read_package
@@ -535,15 +472,20 @@ class ProjectPolicy < BasePolicy
     enable :read_deployment
   end
 
+  rule { ~anonymous & can?(:metrics_dashboard) }.policy do
+    enable :create_metrics_user_starred_dashboard
+    enable :read_metrics_user_starred_dashboard
+  end
+
   rule { packages_disabled }.policy do
     prevent(*create_read_update_admin_destroy(:package))
   end
 
-  rule { owner | admin | organization_owner | guest | group_member | group_requester }.prevent :request_access
+  rule { owner | admin | guest | group_member | group_requester }.prevent :request_access
   rule { ~request_access_enabled }.prevent :request_access
 
-  rule { (can?(:planner_access) | can?(:developer_access)) & can?(:create_issue) }.enable :import_issues
-  rule { planner_or_reporter_access & can?(:create_work_item) }.enable :import_work_items
+  rule { can?(:developer_access) & can?(:create_issue) }.enable :import_issues
+  rule { can?(:reporter_access) & can?(:create_work_item) }.enable :import_work_items
 
   rule { can?(:developer_access) }.policy do
     enable :create_package
@@ -565,7 +507,6 @@ class ProjectPolicy < BasePolicy
     enable :create_container_image
     enable :update_container_image
     enable :destroy_container_image
-    enable :destroy_container_image_tag
     enable :create_environment
     enable :update_environment
     enable :destroy_environment
@@ -577,7 +518,7 @@ class ProjectPolicy < BasePolicy
     enable :create_release
     enable :update_release
     enable :destroy_release
-    enable :publish_catalog_version
+    enable :admin_metrics_dashboard_annotation
     enable :read_alert_management_alert
     enable :update_alert_management_alert
     enable :read_terraform_state
@@ -612,7 +553,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_note
     enable :admin_wiki
     enable :admin_project
-    enable :admin_integrations
     enable :admin_commit_status
     enable :admin_build
     enable :admin_container_image
@@ -636,6 +576,7 @@ class ProjectPolicy < BasePolicy
     enable :read_deploy_token
     enable :create_deploy_token
     enable :destroy_deploy_token
+    enable :read_prometheus_alerts
     enable :admin_terraform_state
     enable :create_freeze_period
     enable :read_freeze_period
@@ -650,32 +591,15 @@ class ProjectPolicy < BasePolicy
     enable :admin_project_google_cloud
     enable :admin_project_aws
     enable :admin_secure_files
-    enable :admin_upload
+    enable :read_upload
     enable :destroy_upload
     enable :admin_incident_management_timeline_event_tag
     enable :stop_environment
     enable :read_import_error
     enable :admin_cicd_variables
-    enable :admin_push_rules
-    enable :admin_runner
-    enable :manage_deploy_tokens
-    enable :manage_merge_request_settings
-    enable :manage_protected_tags
-    enable :change_restrict_user_defined_variables
-    enable :create_protected_branch
-    enable :admin_protected_branch
-    enable :admin_protected_environments
-  end
-
-  rule { can?(:manage_protected_tags) }.policy do
-    enable :read_protected_tags
-    enable :create_protected_tags
-    enable :update_protected_tags
-    enable :destroy_protected_tags
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
-  rule { can?(:admin_runner) }.enable :read_runner
 
   rule { public_project & metrics_dashboard_allowed }.policy do
     enable :metrics_dashboard
@@ -708,20 +632,13 @@ class ProjectPolicy < BasePolicy
     prevent(*create_read_update_admin_destroy(:issue_board_list))
   end
 
-  rule { merge_requests_disabled | repository_disabled }.policy do
+  rule { merge_requests_disabled | repository_disabled | ~can?(:download_code) }.policy do
     prevent :create_merge_request_in
     prevent :create_merge_request_from
     prevent(*create_read_update_admin_destroy(:merge_request))
   end
 
-  rule { ~can?(:download_code) }.policy do
-    prevent :create_merge_request_in
-  end
-
-  rule { pages_disabled }.policy do
-    prevent :read_pages_content
-    prevent(*create_read_update_admin_destroy(:pages))
-  end
+  rule { pages_disabled }.prevent :read_pages_content
 
   rule { issues_disabled & merge_requests_disabled }.policy do
     prevent(*create_read_update_admin_destroy(:label))
@@ -770,7 +687,6 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { repository_disabled }.policy do
-    prevent :build_push_code
     prevent :push_code
     prevent :download_code
     prevent :build_download_code
@@ -785,7 +701,6 @@ class ProjectPolicy < BasePolicy
 
   rule { container_registry_disabled }.policy do
     prevent(*create_read_update_admin_destroy(:container_image))
-    prevent :destroy_container_image_tag
   end
 
   rule { anonymous & ~public_project }.prevent_all
@@ -796,25 +711,17 @@ class ProjectPolicy < BasePolicy
   end
 
   # If the project is private
-  rule { ~project_allowed_for_job_token }.prevent_all
+  rule { ~public_project & ~internal_access & ~project_allowed_for_job_token }.prevent_all
 
   # If this project is public or internal we want to prevent all aside from a few public policies
-  rule { public_or_internal & ~project_allowed_for_job_token_by_scope }.policy do
+  rule { public_or_internal & ~project_allowed_for_job_token }.policy do
     prevent :guest_access
-    prevent :planner_access
     prevent :public_access
+    prevent :public_user_access
     prevent :reporter_access
     prevent :developer_access
     prevent :maintainer_access
     prevent :owner_access
-  end
-
-  rule { public_project & ~project_allowed_for_job_token_by_scope }.policy do
-    prevent :public_user_access
-  end
-
-  rule { can?(:developer_access) & push_repository_for_job_token_allowed }.policy do
-    enable :build_push_code
   end
 
   rule { public_or_internal & job_token_container_registry }.policy do
@@ -846,6 +753,7 @@ class ProjectPolicy < BasePolicy
     enable :read_issue_board_list
     enable :read_wiki
     enable :read_label
+    enable :read_planning_hierarchy
     enable :read_milestone
     enable :read_snippet
     enable :read_project_member
@@ -863,7 +771,6 @@ class ProjectPolicy < BasePolicy
     enable :read_pages_content
     enable :read_analytics
     enable :read_insights
-    enable :read_upload
 
     # NOTE: may be overridden by IssuePolicy
     enable :read_issue
@@ -909,7 +816,6 @@ class ProjectPolicy < BasePolicy
     # `:read_project_for_iids` is not prevented by this condition, as it is
     # used for cross-project reference checks.
     prevent :guest_access
-    prevent :planner_access
     prevent :public_access
     prevent :public_user_access
     prevent :reporter_access
@@ -1015,8 +921,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:admin_project) }.policy do
     enable :read_usage_quotas
     enable :view_edit_page
-    enable :read_web_hook
-    enable :admin_web_hook
   end
 
   rule { can?(:project_bot_access) }.policy do
@@ -1024,7 +928,7 @@ class ProjectPolicy < BasePolicy
     prevent :manage_resource_access_tokens
   end
 
-  rule { user_defined_variables_allowed }.policy do
+  rule { user_defined_variables_allowed | can?(:maintainer_access) }.policy do
     enable :set_pipeline_variables
   end
 
@@ -1036,21 +940,15 @@ class ProjectPolicy < BasePolicy
     enable :access_security_and_compliance
   end
 
-  rule { ~admin & ~organization_owner & ~project_runner_registration_allowed }.policy do
+  rule { ~admin & ~project_runner_registration_allowed }.policy do
     prevent :register_project_runners
     prevent :create_runner
-  end
-
-  rule { ~runner_registration_token_enabled }.policy do
-    prevent :register_project_runners
-    prevent :update_runners_registration_token
   end
 
   rule { can?(:admin_project_member) }.policy do
     enable :import_project_members_from_another_project
     # ability to read, approve or reject member access requests of other users
     enable :admin_member_access_request
-    enable :read_member_access_request
   end
 
   rule { registry_enabled & can?(:admin_container_image) }.policy do
@@ -1070,37 +968,29 @@ class ProjectPolicy < BasePolicy
   end
 
   # Should be matched with GroupPolicy#read_internal_note
-  rule { admin | planner_or_reporter_access }.enable :read_internal_note
+  rule { admin | can?(:reporter_access) }.enable :read_internal_note
 
   rule { can?(:developer_access) & namespace_catalog_available }.policy do
     enable :read_namespace_catalog
   end
 
-  rule { public_project & model_registry_enabled }.policy do
+  rule { model_registry_enabled }.policy do
     enable :read_model_registry
   end
 
-  rule { ~public_project & guest & model_registry_enabled }.policy do
-    enable :read_model_registry
-  end
-
-  rule { developer & model_registry_enabled }.policy do
+  rule { can?(:reporter_access) & model_registry_enabled }.policy do
     enable :write_model_registry
   end
 
-  rule { public_project & model_experiments_enabled }.policy do
+  rule { model_experiments_enabled }.policy do
     enable :read_model_experiments
   end
 
-  rule { ~public_project & guest & model_experiments_enabled }.policy do
-    enable :read_model_experiments
-  end
-
-  rule { developer & model_experiments_enabled }.policy do
+  rule { can?(:reporter_access) & model_experiments_enabled }.policy do
     enable :write_model_experiments
   end
 
-  rule { ~admin & ~organization_owner & created_and_owned_by_banned_user }.policy do
+  rule { ~admin & created_and_owned_by_banned_user }.policy do
     prevent :read_project
   end
 
@@ -1110,13 +1000,11 @@ class ProjectPolicy < BasePolicy
     enable :read_ci_pipeline_schedules_plan_limit
   end
 
-  # TODO: Remove this rule and move :read_package permission from
-  # can?(:reporter_access) to can?(:guest_access)
-  # with the rollout of the FF allow_guest_plus_roles_to_pull_packages
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/512210
-  rule { can?(:guest_access) & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
-
   private
+
+  def user_is_user?
+    user.is_a?(User)
+  end
 
   def team_member?
     return false if @user.nil?
@@ -1165,7 +1053,7 @@ class ProjectPolicy < BasePolicy
     return -1 if @user.nil?
     return -1 unless user_is_user?
 
-    @team_access_level ||= lookup_access_level!
+    lookup_access_level!
   end
 
   def lookup_access_level!
@@ -1183,9 +1071,7 @@ class ProjectPolicy < BasePolicy
     when ProjectFeature::DISABLED
       false
     when ProjectFeature::PRIVATE
-      can?(:read_all_resources) ||
-        can?(:read_all_organization_resources) ||
-        team_access_level >= ProjectFeature.required_minimum_access_level(feature)
+      can?(:read_all_resources) || team_access_level >= ProjectFeature.required_minimum_access_level(feature)
     else
       true
     end

@@ -2,9 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe API::ImportBitbucketServer, :with_current_organization, feature_category: :importers do
+RSpec.describe API::ImportBitbucketServer, feature_category: :importers do
   let(:base_uri) { "https://test:7990" }
-  let(:user) { create(:user, organizations: [current_organization]) }
+  let(:user) { create(:user) }
   let(:token) { "asdasd12345" }
   let(:secret) { "sekrettt" }
   let(:project_key) { 'TES' }
@@ -42,7 +42,7 @@ RSpec.describe API::ImportBitbucketServer, :with_current_organization, feature_c
 
         post api("/import/bitbucket_server", user), params: {
           bitbucket_server_url: base_uri,
-          bitbucket_server_username: user.username,
+          bitbucket_server_username: user,
           personal_access_token: token,
           bitbucket_server_project: project_key,
           bitbucket_server_repo: repo_slug

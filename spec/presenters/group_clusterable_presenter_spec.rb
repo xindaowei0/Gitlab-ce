@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GroupClusterablePresenter, feature_category: :environment_management do
+RSpec.describe GroupClusterablePresenter do
   include Gitlab::Routing.url_helpers
 
   let(:presenter) { described_class.new(group) }
@@ -61,27 +61,21 @@ RSpec.describe GroupClusterablePresenter, feature_category: :environment_managem
     it { is_expected.to eq(clear_cache_group_cluster_path(group, cluster)) }
   end
 
-  describe '#create_cluster_migration_path' do
-    subject { presenter.create_cluster_migration_path(cluster) }
-
-    it { is_expected.to eq(migrate_group_cluster_path(group, cluster)) }
-  end
-
-  describe '#update_cluster_migration_path' do
-    subject { presenter.update_cluster_migration_path(cluster) }
-
-    it { is_expected.to eq(update_migration_group_cluster_path(group, cluster)) }
-  end
-
   describe '#cluster_path' do
     subject { presenter.cluster_path(cluster) }
 
     it { is_expected.to eq(group_cluster_path(group, cluster)) }
   end
 
+  describe '#metrics_dashboard_path' do
+    subject { presenter.metrics_dashboard_path(cluster) }
+
+    it { is_expected.to eq(metrics_dashboard_group_cluster_path(group, cluster)) }
+  end
+
   describe '#learn_more_link' do
     subject { presenter.learn_more_link }
 
-    it { is_expected.to include('user/group/clusters/_index') }
+    it { is_expected.to include('user/group/clusters/index') }
   end
 end

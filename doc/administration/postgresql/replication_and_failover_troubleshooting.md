@@ -1,16 +1,14 @@
 ---
-stage: Data Access
-group: Database Operations
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting PostgreSQL replication and failover for Linux package installations
 ---
 
-{{< details >}}
+# Troubleshooting PostgreSQL replication and failover for Linux package installations
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 When working with PostgreSQL replication and failover, you might encounter the following issues.
 
@@ -52,11 +50,11 @@ postgresql['trust_auth_cidr_addresses'] = %w(123.123.123.123/32 <other_cidrs>)
 
 [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-## PgBouncer nodes don't fail over after Patroni switchover
+## PgBouncer errors `Error running command: GitlabCtl::Errors::ExecutionError` and `ERROR: database gitlabhq_production is not paused`
 
 Due to a [known issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8166) that
 affects versions of GitLab prior to 16.5.0, the automatic failover of PgBouncer nodes does not
-happen after a [Patroni switchover](replication_and_failover.md#manual-failover-procedure-for-patroni). In this
+happen after a [Patroni switchover](../../administration/postgresql/replication_and_failover.md#manual-failover-procedure-for-patroni). In this
 example, GitLab failed to detect a paused database, then attempted to `RESUME` a
 not-paused database:
 
@@ -66,7 +64,7 @@ ERROR -- : STDERR: Error running command: GitlabCtl::Errors::ExecutionError
 ERROR -- : STDERR: ERROR: ERROR:  database gitlabhq_production is not paused
 ```
 
-To ensure a [Patroni switchover](replication_and_failover.md#manual-failover-procedure-for-patroni) succeeds,
+To ensure a [Patroni switchover](../../administration/postgresql/replication_and_failover.md#manual-failover-procedure-for-patroni) succeeds,
 you must manually restart the PgBouncer service on all PgBouncer nodes with this command:
 
 ```shell
@@ -77,7 +75,7 @@ gitlab-ctl restart pgbouncer
 
 If a replica cannot start or rejoin the cluster, or when it lags behind and cannot catch up, it might be necessary to reinitialize the replica:
 
-1. [Check the replication status](replication_and_failover.md#check-replication-status) to confirm which server
+1. [Check the replication status](../../administration/postgresql/replication_and_failover.md#check-replication-status) to confirm which server
    needs to be reinitialized. For example:
 
    ```plaintext
@@ -109,11 +107,8 @@ If a replica cannot start or rejoin the cluster, or when it lags behind and cann
 
 ## Reset the Patroni state in Consul
 
-{{< alert type="warning" >}}
-
+WARNING:
 Resetting the Patroni state in Consul is a potentially destructive process. Make sure that you have a healthy database backup first.
-
-{{< /alert >}}
 
 As a last resort you can reset the Patroni state in Consul completely.
 
@@ -196,15 +191,14 @@ To fix the problem, ensure the loopback interface is included in the CIDR addres
    ```
 
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
-1. Check that [all the replicas are synchronized](replication_and_failover.md#check-replication-status)
+1. Check that [all the replicas are synchronized](../../administration/postgresql/replication_and_failover.md#check-replication-status)
 
-## Error: requested start point is ahead of the Write Ahead Log (WAL) flush position
+## Errors in Patroni logs: the requested start point is ahead of the Write Ahead Log (WAL) flush position
 
-This error in Patroni logs indicates that the database is not replicating:
+This error indicates that the database is not replicating:
 
 ```plaintext
-FATAL:  could not receive data from WAL stream:
-ERROR:  requested starting point 0/5000000 is ahead of the WAL flush position of this server 0/4000388
+FATAL:  could not receive data from WAL stream: ERROR:  requested starting point 0/5000000 is ahead of the WAL flush position of this server 0/4000388
 ```
 
 This example error is from a replica that was initially misconfigured, and had never replicated.
@@ -229,6 +223,17 @@ If the stack trace ends with `CFUNCTYPE(c_int)(lambda: None)`, this code trigger
 if the Linux server has been hardened for security.
 
 The code causes Python to write temporary executable files, and if it cannot find a file system in which to do this. For example, if `noexec` is set on the `/tmp` file system, it fails with `MemoryError` ([read more in the issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/6184)).
+
+Workarounds:
+
+- Remove `noexec` from the mount options for filesystems like `/tmp` and `/var/tmp`.
+- If set to enforcing, SELinux may also prevent these operations. Verify the issue is fixed by setting
+  SELinux to permissive.
+
+Patroni first shipped in the Linux package for GitLab 13.1, along with a build of Python 3.7.
+The code which causes this was removed in Python 3.8: this fix shipped in
+[the Linux package for GitLab 14.3](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/5547)
+and later, removing the need for a workaround.
 
 ## Errors running `gitlab-ctl`
 
@@ -357,7 +362,7 @@ An example set of symptoms is as follows:
 
 **Important**: This workaround applies when the Patroni cluster is in the following state:
 
-- The [leader has been successfully upgraded to the new major version](replication_and_failover.md#upgrading-postgresql-major-version-in-a-patroni-cluster).
+- The [leader has been successfully upgraded to the new major version](../../administration/postgresql/replication_and_failover.md#upgrading-postgresql-major-version-in-a-patroni-cluster).
 - The step to upgrade PostgreSQL on replicas is failing.
 
 This workaround completes the PostgreSQL upgrade on a Patroni replica

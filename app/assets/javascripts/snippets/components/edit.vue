@@ -4,13 +4,14 @@ import { GlButton, GlLoadingIcon, GlFormInput, GlFormGroup } from '@gitlab/ui';
 
 import eventHub from '~/blob/components/eventhub';
 import { createAlert } from '~/alert';
-import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
+import { redirectTo, joinPaths } from '~/lib/utils/url_utility'; // eslint-disable-line import/no-deprecated
 import { __, sprintf } from '~/locale';
 import {
   SNIPPET_MARK_EDIT_APP_START,
   SNIPPET_MEASURE_BLOBS_CONTENT,
 } from '~/performance/constants';
 import { performanceMarkAndMeasure } from '~/performance/utils';
+import FormFooterActions from '~/vue_shared/components/form/form_footer_actions.vue';
 
 import { SNIPPET_CREATE_MUTATION_ERROR, SNIPPET_UPDATE_MUTATION_ERROR } from '../constants';
 import { getSnippetMixin } from '../mixins/snippets';
@@ -19,7 +20,6 @@ import UpdateSnippetMutation from '../mutations/update_snippet.mutation.graphql'
 import { markBlobPerformance } from '../utils/blob';
 import { getErrorMessage } from '../utils/error';
 
-import FormFooterActions from './form_footer_actions.vue';
 import SnippetBlobActionsEdit from './snippet_blob_actions_edit.vue';
 import SnippetDescriptionEdit from './snippet_description_edit.vue';
 import SnippetVisibilityEdit from './snippet_visibility_edit.vue';
@@ -193,7 +193,7 @@ export default {
           if (errors?.length) {
             this.alertAPIFailure(errors[0]);
           } else {
-            visitUrl(baseObj.snippet.webUrl);
+            redirectTo(baseObj.snippet.webUrl); // eslint-disable-line import/no-deprecated
           }
         })
         .catch((e) => {

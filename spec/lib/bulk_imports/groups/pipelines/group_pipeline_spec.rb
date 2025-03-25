@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe BulkImports::Groups::Pipelines::GroupPipeline, feature_category: :importers do
-  describe '#run', :clean_gitlab_redis_shared_state do
+  describe '#run', :clean_gitlab_redis_cache do
     let_it_be(:user) { create(:user) }
     let_it_be(:parent) { create(:group) }
     let_it_be(:bulk_import) { create(:bulk_import, user: user) }
@@ -66,7 +66,7 @@ RSpec.describe BulkImports::Groups::Pipelines::GroupPipeline, feature_category: 
       expect(imported_group.mentions_disabled?).to eq(group_data['mentions_disabled'])
     end
 
-    it 'skips duplicates on pipeline rerun', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/509519' do
+    it 'skips duplicates on pipeline rerun' do
       expect { subject.run }.to change { Group.count }.by(1)
       expect { subject.run }.not_to change { Group.count }
     end

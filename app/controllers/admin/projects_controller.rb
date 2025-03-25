@@ -43,7 +43,7 @@ class Admin::ProjectsController < Admin::ApplicationController
 
   def destroy
     ::Projects::DestroyService.new(@project, current_user, {}).async_execute
-    flash[:toast] = format(_("Project '%{project_name}' is being deleted."), project_name: @project.full_name)
+    flash[:notice] = format(_("Project '%{project_name}' is in the process of being deleted."), project_name: @project.full_name)
 
     redirect_to admin_projects_path, status: :found
   rescue Projects::DestroyService::DestroyError => e
@@ -72,8 +72,7 @@ class Admin::ProjectsController < Admin::ApplicationController
         Ci::Runners::ResetRegistrationTokenService.new(@project, current_user).execute
       end
 
-      redirect_to [:admin, @project],
-        notice: format(_("Project '%{project_name}' was successfully updated."), project_name: @project.name)
+      redirect_to [:admin, @project], notice: format(_("Project '%{project_name}' was successfully updated."), project_name: @project.name)
     else
       render "edit"
     end

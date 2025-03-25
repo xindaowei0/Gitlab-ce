@@ -4,19 +4,11 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
   include Gitlab::GonHelper
   include InitializesCurrentUserMode
   include Gitlab::Utils::StrongMemoize
-  include RequestPayloadLogger
-
-  alias_method :auth_user, :current_user
-
-  prepend_before_action :set_current_organization
 
   before_action :add_gon_variables
   before_action :verify_confirmed_email!, :verify_admin_allowed!
-  # rubocop: disable Rails/LexicallyScopedActionFilter -- :create is defined in Doorkeeper::AuthorizationsController
-  after_action :audit_oauth_authorization, only: [:create]
-  # rubocop: enable Rails/LexicallyScopedActionFilter
 
-  layout 'minimal'
+  layout 'profile'
 
   # Overridden from Doorkeeper::AuthorizationsController to
   # include the call to session.delete
@@ -40,26 +32,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
 
   private
 
-  def audit_oauth_authorization
-    return unless performed? && (response.successful? || response.redirect?) && pre_auth&.client
-
-    application = pre_auth.client.application
-
-    Gitlab::Audit::Auditor.audit(
-      name: 'user_authorized_oauth_application',
-      author: current_user,
-      scope: current_user,
-      target: application,
-      message: 'User authorized an OAuth application.',
-      additional_details: {
-        application_name: application.name,
-        application_id: application.id,
-        scopes: application.scopes.to_a
-      },
-      ip_address: request.remote_ip
-    )
-  end
-
   # Chrome blocks redirections if the form-action CSP directive is present
   # and the redirect location's scheme isn't allow-listed
   # https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/form-action
@@ -77,8 +49,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
   def pre_auth_params
     # Cannot be achieved with a before_action hook, due to the execution order.
     downgrade_scopes! if action_name == 'new'
-
-    params[:organization_id] = ::Current.organization_id
 
     super
   end
@@ -112,9 +82,8 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
   end
 
   def doorkeeper_application
-    ::Doorkeeper::OAuth::Client.find(params['client_id'].to_s)&.application
+    strong_memoize(:doorkeeper_application) { ::Doorkeeper::OAuth::Client.find(params['client_id'])&.application }
   end
-  strong_memoize_attr :doorkeeper_application
 
   def application_has_read_user_scope?
     doorkeeper_application&.includes_scope?(Gitlab::Auth::READ_USER_SCOPE)
@@ -147,10 +116,4 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
       *::Gitlab::Auth::REGISTRY_SCOPES
     ) && !doorkeeper_application&.trusted?
   end
-
-  def set_current_organization
-    ::Current.organization = Gitlab::Current::Organization.new(user: current_user).organization
-  end
 end
-
-Oauth::AuthorizationsController.prepend_mod

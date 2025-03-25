@@ -1,7 +1,6 @@
-@import '../white_base';
-
 .code.white {
-  @include white-base;
+  @import '../white_base';
+
   @include conflict-colors('white');
 
   // Highlight.js theme overrides (https://gitlab.com/gitlab-org/gitlab/-/issues/365167)
@@ -20,6 +19,4 @@
 :root {
   --default-diff-color-deletion: #eb919b;
   --default-diff-color-addition: #a0f5b4;
-  --diff-addition-color: #{$line-number-new};
-  --diff-deletion-color: #{$line-number-old};
 }

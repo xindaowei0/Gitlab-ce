@@ -9,6 +9,24 @@ RSpec.describe Namespaces::Traversal::Cached, feature_category: :database do
     let_it_be_with_refind(:group) { create(:group, parent: old_parent) }
     let_it_be_with_refind(:subgroup) { create(:group, parent: group) }
 
+    context 'when the namespace_descendants_cache_expiration feature flag is off' do
+      let!(:cache) { create(:namespace_descendants, namespace: group) }
+
+      before do
+        stub_feature_flags(namespace_descendants_cache_expiration: false)
+      end
+
+      it 'does not invalidate the cache' do
+        expect { group.update!(parent: new_parent) }.not_to change { cache.reload.outdated_at }
+      end
+
+      context 'when the group is deleted' do
+        it 'invalidates the cache' do
+          expect { group.destroy! }.not_to change { cache.reload.outdated_at }
+        end
+      end
+    end
+
     context 'when no cached records are present' do
       it 'does nothing' do
         group.parent = new_parent
@@ -67,7 +85,6 @@ RSpec.describe Namespaces::Traversal::Cached, feature_category: :database do
 
     context 'when group is destroyed' do
       it 'invalidates the cache' do
-        subgroup.destroy!
         cache = create(:namespace_descendants, namespace: group)
 
         expect { group.destroy! }.to change { cache.reload.outdated_at }.from(nil)
@@ -78,7 +95,6 @@ RSpec.describe Namespaces::Traversal::Cached, feature_category: :database do
           old_parent_cache = create(:namespace_descendants, namespace: old_parent)
           new_parent_cache = create(:namespace_descendants, namespace: new_parent)
 
-          subgroup.destroy!
           group.destroy!
 
           expect(old_parent_cache.reload.outdated_at).not_to be_nil
@@ -129,16 +145,6 @@ RSpec.describe Namespaces::Traversal::Cached, feature_category: :database do
 
         it 'returns the values from the uncached self_and_descendant_ids query' do
           expect(ids.sort).to eq([group.id, subgroup.id, subsubgroup.id])
-        end
-      end
-
-      context 'when the scope is specified' do
-        it 'returns uncached values that match the scope' do
-          ids = group.self_and_descendant_ids(skope: Namespace).pluck(:id)
-
-          expect(ids).to contain_exactly(
-            group.id, subgroup.id, subsubgroup.id, project1.project_namespace.id, project2.project_namespace.id
-          )
         end
       end
     end

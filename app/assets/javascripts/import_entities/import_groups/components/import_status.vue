@@ -8,16 +8,27 @@ export default {
     GlLink,
   },
 
+  inject: {
+    detailsPath: {
+      default: undefined,
+    },
+  },
+
   props: {
+    id: {
+      type: Number,
+      required: false,
+      default: null,
+    },
+    entityId: {
+      type: Number,
+      required: false,
+      default: null,
+    },
     hasFailures: {
       type: Boolean,
       required: false,
       default: false,
-    },
-    failuresHref: {
-      type: String,
-      required: false,
-      default: '',
     },
     status: {
       type: String,
@@ -37,23 +48,32 @@ export default {
 
       return STATUS_ICON_MAP[this.status];
     },
+
+    showDetails() {
+      return Boolean(this.detailsPathWithId) && this.hasFailures;
+    },
+
+    detailsPathWithId() {
+      if (!this.id || !this.entityId || !this.detailsPath) {
+        return null;
+      }
+
+      return this.detailsPath
+        .replace(':id', encodeURIComponent(this.id))
+        .replace(':entity_id', encodeURIComponent(this.entityId));
+    },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-col gl-items-start gl-gap-2">
-    <gl-badge
-      :icon="mappedStatus.icon"
-      icon-optically-aligned
-      :variant="mappedStatus.variant"
-      class="gl-pr-3"
-    >
+  <div>
+    <gl-badge :icon="mappedStatus.icon" :variant="mappedStatus.variant" size="md" icon-size="sm">
       {{ mappedStatus.text }}
     </gl-badge>
 
-    <div v-if="failuresHref">
-      <gl-link :href="failuresHref">{{ s__('Import|Show errors') }} &gt;</gl-link>
+    <div v-if="showDetails" class="gl-mt-2">
+      <gl-link :href="detailsPathWithId">{{ s__('Import|See failures') }}</gl-link>
     </div>
   </div>
 </template>

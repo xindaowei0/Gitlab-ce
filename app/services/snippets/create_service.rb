@@ -2,10 +2,6 @@
 
 module Snippets
   class CreateService < Snippets::BaseService
-    include Gitlab::InternalEventsTracking
-
-    FAILED_TO_CREATE_ERROR = :failed_to_create_error
-
     def initialize(project:, current_user: nil, params: {}, perform_spam_check: true)
       super(project: project, current_user: current_user, params: params)
       @perform_spam_check = perform_spam_check
@@ -28,13 +24,13 @@ module Snippets
 
       if save_and_commit
         UserAgentDetailService.new(spammable: @snippet, perform_spam_check: perform_spam_check).create
-        track_internal_event('create_snippet', project: project, user: current_user)
+        Gitlab::UsageDataCounters::SnippetCounter.count(:create)
 
         move_temporary_files
 
         ServiceResponse.success(payload: { snippet: @snippet })
       else
-        snippet_error_response(@snippet, FAILED_TO_CREATE_ERROR)
+        snippet_error_response(@snippet, 400)
       end
     end
 
@@ -42,24 +38,12 @@ module Snippets
 
     attr_reader :snippet, :perform_spam_check
 
-    # If the snippet is a "project snippet", specifically set it to nil to override the default database value of 1.
-    # We only want organization_id on the PersonalSnippet subclass.
-    #
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/460827
     def build_from_params
       if project
-        project.snippets.build(
-          create_params.merge(organization_id: nil)
-        )
+        project.snippets.build(create_params)
       else
-        PersonalSnippet.new(
-          create_params.merge(organization_id: organization_id)
-        )
+        PersonalSnippet.new(create_params)
       end
-    end
-
-    def organization_id
-      params[:organization_id].presence || Organizations::Organization::DEFAULT_ORGANIZATION_ID
     end
 
     # If the snippet_actions param is present
@@ -125,12 +109,6 @@ module Snippets
 
     def restricted_files_actions
       :create
-    end
-
-    def commit_attrs(snippet, msg)
-      return super if Feature.enabled?(:commit_files_target_sha, snippet.project)
-
-      super.merge(skip_target_sha: true)
     end
   end
 end

@@ -34,12 +34,12 @@ RSpec.describe Sidebars::Projects::Menus::DeploymentsMenu, feature_category: :na
     subject { described_class.new(context).renderable_items.index { |e| e.item_id == item_id } }
 
     shared_examples 'access rights checks' do
-      it { is_expected.not_to be_nil }
+      specify { is_expected.not_to be_nil }
 
       describe 'when the user does not have access' do
         let(:user) { nil }
 
-        it { is_expected.to be_nil }
+        specify { is_expected.to be_nil }
       end
 
       describe 'when the feature is disabled' do
@@ -86,8 +86,6 @@ RSpec.describe Sidebars::Projects::Menus::DeploymentsMenu, feature_category: :na
 
           it { is_expected.to be_nil }
         end
-
-        it_behaves_like 'access rights checks'
       end
 
       describe 'when pages are not enabled' do

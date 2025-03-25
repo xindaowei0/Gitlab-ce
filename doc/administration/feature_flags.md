@@ -2,18 +2,16 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: 'GitLab administrator: enable and disable GitLab features deployed behind feature flags'
-title: Enable and disable GitLab features deployed behind feature flags
+description: "GitLab administrator: enable and disable GitLab features deployed behind feature flags"
 ---
 
-{{< details >}}
+# Enable and disable GitLab features deployed behind feature flags
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-GitLab adopted [feature flags strategies](../development/feature_flags/_index.md)
+GitLab adopted [feature flags strategies](../development/feature_flags/index.md)
 to deploy features in an early stage of development so that they can be
 incrementally rolled out.
 
@@ -49,11 +47,8 @@ GitLab, the feature flag status may change.
 
 Before enabling a disabled feature flag in a production GitLab environment, it is crucial to understand the potential risks involved.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Data corruption, stability degradation, performance degradation, and security issues may occur if you enable a feature that's disabled by default.
-
-{{< /alert >}}
 
 Features that are disabled by default may change or be removed without notice in a future version of GitLab.
 
@@ -134,12 +129,6 @@ For example, to enable the `:example_feature` feature flag for project `1234`:
 
 ```ruby
 Feature.enable(:example_feature, Project.find(1234))
-```
-
-Some feature flags can be enabled or disabled on a per user basis. For example, to enable the `:example_feature` flag for user `sidney_jones`:
-
-```ruby
-Feature.enable(:example_feature, User.find_by_username("sidney_jones"))
 ```
 
 `Feature.enable` and `Feature.disable` always return `true`, even if the application doesn't use the flag:

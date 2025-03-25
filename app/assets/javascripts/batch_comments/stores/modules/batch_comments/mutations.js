@@ -41,6 +41,7 @@ export default {
   },
   [types.RECEIVE_PUBLISH_REVIEW_SUCCESS](state) {
     state.isPublishing = false;
+    state.drafts = [];
   },
   [types.RECEIVE_PUBLISH_REVIEW_ERROR](state) {
     state.isPublishing = false;
@@ -69,10 +70,5 @@ export default {
   },
   [types.SET_REVIEW_BAR_RENDERED](state) {
     state.reviewBarRendered = true;
-  },
-  [types.SET_DRAFT_EDITING](state, { draftId, isEditing }) {
-    const draftIndex = state.drafts.findIndex((draft) => draft.id === draftId);
-    const draft = state.drafts[draftIndex];
-    state.drafts.splice(draftIndex, 1, { ...draft, isEditing });
   },
 };

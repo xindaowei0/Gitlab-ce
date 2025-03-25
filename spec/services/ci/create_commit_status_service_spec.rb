@@ -18,11 +18,11 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
   let(:params) { { state: 'pending' } }
   let(:job) { response.payload[:job] }
 
-  context 'when pipeline for sha does not exists' do
-    %w[pending running success failed canceled skipped].each do |status|
-      context "for #{status}" do
-        let(:params) { { state: status } }
+  %w[pending running success failed canceled].each do |status|
+    context "for #{status}" do
+      let(:params) { { state: status } }
 
+      context 'when pipeline for sha does not exists' do
         it 'creates commit status and sets pipeline iid' do
           expect(response).to be_success
           expect(job.sha).to eq(commit.id)
@@ -41,43 +41,12 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
     end
   end
 
-  context 'when pipeline for sha already exists' do
-    let_it_be(:pipeline) { create(:ci_pipeline, project: project, sha: commit.id, created_at: 1.day.ago) }
-
-    %w[pending running success failed canceled skipped].each do |status|
-      context "for #{status}" do
-        let(:params) { { state: status } }
-
-        it 'creates commit status on the pipeline' do
-          expect(response).to be_success
-          expect(job.sha).to eq(commit.id)
-          expect(job.status).to eq(status)
-          expect(job.name).to eq('default')
-          expect(job.ref).not_to be_empty
-          expect(job.pipeline_id).to eq(pipeline.id)
-        end
-
-        context 'when the pipeline is archived' do
-          before do
-            stub_application_setting(archive_builds_in_seconds: 3600)
-          end
-
-          it 'returns an error' do
-            expect(response).to be_error
-            expect(response.http_status).to eq(:forbidden)
-            expect(response.message).to eq('403 Forbidden')
-          end
-        end
-      end
-    end
-  end
-
   context 'when status transitions from pending' do
     before do
       execute_service(state: 'pending')
     end
 
-    %w[running success failed canceled skipped].each do |status|
+    %w[running success failed canceled].each do |status|
       context "for #{status}" do
         let(:params) { { state: status } }
 
@@ -278,18 +247,13 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
         end
       end
 
-      let(:ref) { 'master' }
       let(:params) do
         {
           sha: sha,
           pipeline_id: other_pipeline.id,
           state: 'success',
-          ref: ref
+          ref: 'master'
         }
-      end
-
-      before do
-        stub_const("#{described_class}::DEFAULT_LIMIT_PIPELINES", 3)
       end
 
       it 'update the correct pipeline', :sidekiq_might_not_need_inline do
@@ -300,73 +264,6 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
         expect(first_pipeline.reload.status).to eq('created')
         expect(other_pipeline.reload.status).to eq('success')
-      end
-
-      it 'create a status on an old pipeline', :sidekiq_might_not_need_inline do
-        # 3 pipelines more are created to validate that it is possible to set a status on the 4th.
-        (0..2).each do |_|
-          project.ci_pipelines.build(source: :push, sha: commit.id, ref: 'master', status: 'created').tap do |p|
-            p.ensure_project_iid!
-            p.save!
-          end
-        end
-
-        expect { response }
-          .to not_change { ::Ci::Pipeline.count }.from(5)
-          .and change { ::Ci::Stage.count }.by(1)
-          .and change { ::CommitStatus.count }.by(1)
-
-        expect(first_pipeline.reload.status).to eq('created')
-        expect(other_pipeline.reload.status).to eq('success')
-      end
-
-      context 'when pipeline_id and sha do not match' do
-        let(:other_commit) { create(:commit) }
-        let(:sha) { other_commit.id }
-
-        it 'returns a service error' do
-          expect { response }
-            .to not_change { ::Ci::Pipeline.count }.from(2)
-            .and not_change { ::Ci::Stage.count }.from(0)
-            .and not_change { ::CommitStatus.count }.from(0)
-
-          expect(response).to be_error
-          expect(response.http_status).to eq(:not_found)
-          expect(response.message).to eq("404 Pipeline for pipeline_id, sha and ref Not Found")
-        end
-
-        context 'when an missing pipeline_id is provided' do
-          let(:sha) { commit.id }
-          let(:other_pipeline) do
-            Struct.new(:id).new('FakeID')
-          end
-
-          it 'returns a service error' do
-            expect { response }
-              .to not_change { ::Ci::Pipeline.count }.from(1)
-              .and not_change { ::Ci::Stage.count }.from(0)
-              .and not_change { ::CommitStatus.count }.from(0)
-
-            expect(response).to be_error
-            expect(response.http_status).to eq(:not_found)
-            expect(response.message).to eq("404 Pipeline for pipeline_id, sha and ref Not Found")
-          end
-        end
-      end
-
-      context 'when sha and pipeline_id match but ref does not' do
-        let(:ref) { 'FakeRef' }
-
-        it 'returns a service error' do
-          expect { response }
-            .to not_change { ::Ci::Pipeline.count }.from(2)
-            .and not_change { ::Ci::Stage.count }.from(0)
-            .and not_change { ::CommitStatus.count }.from(0)
-
-          expect(response).to be_error
-          expect(response.http_status).to eq(:not_found)
-          expect(response.message).to eq("404 Pipeline for pipeline_id, sha and ref Not Found")
-        end
       end
     end
   end
@@ -534,14 +431,14 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
     end
   end
 
-  context 'with partitions' do
+  context 'with partitions', :ci_partitionable do
     include Ci::PartitioningHelpers
 
-    let(:current_partition_id) { ci_testing_partition_id }
+    let(:current_partition_id) { ci_testing_partition_id_for_check_constraints }
     let(:params) { { state: 'running' } }
 
     before do
-      stub_current_partition_id(ci_testing_partition_id)
+      stub_current_partition_id(ci_testing_partition_id_for_check_constraints)
     end
 
     it 'creates records in the current partition' do

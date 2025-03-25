@@ -6,17 +6,11 @@ module Issues
     include IncidentManagement::UsageData
     include IssueTypeHelpers
 
-    EpicAssignmentError = Class.new(::ArgumentError)
-
-    override :available_callbacks
-    def available_callbacks
-      super + [
-        ::WorkItems::Callbacks::StartAndDueDate
-      ]
-    end
-
     def hook_data(issue, action, old_associations: {})
-      issue.to_hook_data(current_user, old_associations: old_associations, action: action)
+      hook_data = issue.to_hook_data(current_user, old_associations: old_associations)
+      hook_data[:object_attributes][:action] = action
+
+      hook_data
     end
 
     def reopen_service
@@ -161,7 +155,7 @@ module Issues
       return unless timestamp_params.any?
 
       timestamp_params.each do |param|
-        params.delete(param) unless current_user.can?(:"set_issue_#{param}", container)
+        params.delete(param) unless current_user.can?(:"set_issue_#{param}", project)
       end
     end
   end

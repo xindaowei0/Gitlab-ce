@@ -2,7 +2,7 @@
 
 require 'sidekiq/api'
 
-Sidekiq::Worker.extend ActiveSupport::Concern
+Sidekiq::Worker.extend ActiveSupport::Concern # rubocop:disable Cop/SidekiqApiUsage
 
 module ApplicationWorker
   extend ActiveSupport::Concern
@@ -48,7 +48,7 @@ module ApplicationWorker
       # Prefix keys with class name to avoid conflicts in Elasticsearch types.
       # Also prefix with "extra." so that we know to log these new fields.
       @done_log_extra_metadata.transform_keys do |k|
-        "#{LOGGING_EXTRA_KEY}.#{self.class.name.gsub('::', '_').underscore}.#{k}"
+        "#{LOGGING_EXTRA_KEY}.#{self.class.name.gsub("::", "_").underscore}.#{k}"
       end
     end
   end
@@ -71,14 +71,6 @@ module ApplicationWorker
       set(deferred: true, deferred_count: count, deferred_by: by)
     end
 
-    def rescheduled_once
-      set(rescheduled_once: true)
-    end
-
-    def concurrency_limit_resume(buffered_at)
-      set(concurrency_limit_resume: true, concurrency_limit_buffered_at: buffered_at)
-    end
-
     def generated_queue_name
       Gitlab::SidekiqConfig::WorkerRouter.queue_name_from_worker_name(self)
     end
@@ -86,7 +78,7 @@ module ApplicationWorker
     def validate_worker_attributes!
       # Since the delayed data_consistency will use sidekiq built in retry mechanism, it is required that this mechanism
       # is not disabled.
-      if retry_disabled? && get_data_consistency_per_database.value?(:delayed)
+      if retry_disabled? && get_data_consistency == :delayed
         raise ArgumentError, "Retry support cannot be disabled if data_consistency is set to :delayed"
       end
     end
@@ -104,17 +96,15 @@ module ApplicationWorker
     end
 
     override :data_consistency
-    def data_consistency(default, overrides: nil, feature_flag: nil)
+    def data_consistency(data_consistency, feature_flag: nil)
       super
 
       validate_worker_attributes!
     end
 
-    # Only override perform_at and perform_in since perform_async calls Setter.new(..).perform_async
-    # which is handled in the Gitlab::Patch::SidekiqJobSetter.
-    %i[perform_at perform_in].each do |name|
+    %i[perform_async perform_at perform_in].each do |name|
       define_method(name) do |*args|
-        Gitlab::SidekiqSharding::Router.route(self) do
+        route_sidekiq_job do
           super(*args)
         end
       end
@@ -125,7 +115,7 @@ module ApplicationWorker
       sidekiq_options queue: queue_name # rubocop:disable Cop/SidekiqOptionsQueue
 
       store_name = ::Gitlab::SidekiqConfig::WorkerRouter.global.store(self)
-      sidekiq_options store: store_name
+      sidekiq_options store: store_name # rubocop:disable Cop/SidekiqOptionsQueue
     end
 
     def queue_namespace(new_namespace = nil)
@@ -204,23 +194,31 @@ module ApplicationWorker
         schedule_at = bulk_schedule_at
       end
 
-      Gitlab::SidekiqSharding::Router.route(self) do
+      route_sidekiq_job do
         in_safe_limit_batches(args_list, schedule_at) do |args_batch, schedule_at_for_batch|
           Sidekiq::Client.push_bulk('class' => self, 'args' => args_batch, 'at' => schedule_at_for_batch)
         end
       end
     end
 
-    def with_ip_address_state
-      set(ip_address_state: ::Gitlab::IpAddressState.current)
-    end
-
     private
 
     def do_push_bulk(args_list)
-      Gitlab::SidekiqSharding::Router.route(self) do
+      route_sidekiq_job do
         in_safe_limit_batches(args_list) do |args_batch, _|
           Sidekiq::Client.push_bulk('class' => self, 'args' => args_batch)
+        end
+      end
+    end
+
+    def route_sidekiq_job
+      return yield unless Gitlab::SidekiqSharding::Router.enabled?
+
+      redis_name, shard_redis_pool = Gitlab::SidekiqSharding::Router.get_shard_instance(get_sidekiq_options['store'])
+
+      Gitlab::ApplicationContext.with_context(sidekiq_destination_shard_redis: redis_name) do
+        Sidekiq::Client.via(shard_redis_pool) do
+          yield
         end
       end
     end

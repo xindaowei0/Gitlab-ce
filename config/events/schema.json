@@ -3,10 +3,13 @@
   "required": [
     "description",
     "action",
+    "product_section",
+    "product_stage",
     "product_group",
     "introduced_by_url",
     "milestone",
-    "tiers"
+    "tiers",
+    "distributions"
   ],
   "additionalProperties": false,
   "properties": {
@@ -24,6 +27,24 @@
       "type": "string",
       "pattern": "^[a-z0-9_]+$"
     },
+    "label_description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "property_description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "value_description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "extra_properties": {
       "type": [
         "object",
@@ -40,79 +61,38 @@
         "enum": [
           "project",
           "user",
-          "namespace",
-          "feature_enabled_by_namespace_ids"
+          "namespace"
         ]
       }
     },
     "additional_properties": {
-      "anyOf": [
-        {
-          "description": "Only base additional properties are provided",
+      "type": "object",
+      "properties": {
+        "label": {
           "type": "object",
           "properties": {
-            "label": {
-              "$ref": "#additional_prop"
-            },
-            "property": {
-              "$ref": "#additional_prop"
-            },
-            "value": {
-              "$ref": "#additional_prop"
-            }
-          },
-          "additionalProperties": {
-            "type": "null",
-            "x-error": "Either property/label or value must be used before defining other additional_properties"
-          }
-        },
-        {
-          "description": "All string-type base additional properties are provided, allowing custom properties",
-          "type": "object",
-          "properties": {
-            "label": {
-              "$ref": "#additional_prop"
-            },
-            "property": {
-              "$ref": "#additional_prop"
-            },
-            "value": {
-              "$ref": "#additional_prop"
+            "description": {
+              "type": "string"
             }
           },
           "required": [
-            "property",
-            "label"
+            "description"
           ],
-          "additionalProperties": {
-            "$ref": "#additional_prop"
-          }
+          "additionalProperties": false
         },
-        {
-          "description": "All numeric-type base additional properties are provided, allowing custom properties",
+        "property": {
           "type": "object",
           "properties": {
-            "label": {
-              "$ref": "#additional_prop"
-            },
-            "property": {
-              "$ref": "#additional_prop"
-            },
-            "value": {
-              "$ref": "#additional_prop"
+            "description": {
+              "type": "string"
             }
           },
           "required": [
-            "value"
+            "description"
           ],
-          "additionalProperties": {
-            "$ref": "#additional_prop"
-          }
-        }
-      ],
-      "$defs": {
-        "additional_prop": {
-          "$anchor": "additional_prop",
+          "additionalProperties": false
+        },
+        "value": {
           "type": "object",
           "properties": {
             "description": {
@@ -124,7 +104,8 @@
           ],
           "additionalProperties": false
         }
-      }
+      },
+      "additionalProperties": false
     },
     "iglu_schema_url": {
       "type": [
@@ -132,15 +113,17 @@
         "null"
       ]
     },
-    "product_group": {
-      "$ref": "../metrics/schema/product_groups.json"
+    "product_section": {
+      "type": "string"
     },
-    "product_categories": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "format": "known_product_category"
-      }
+    "product_stage": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "product_group": {
+      "type": "string"
     },
     "introduced_by_url": {
       "type": [
@@ -154,7 +137,17 @@
         "string",
         "null"
       ],
-      "pattern": "^<?[0-9]+\\.[0-9]+$"
+      "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "distributions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ee",
+          "ce"
+        ]
+      }
     },
     "tiers": {
       "type": "array",
@@ -165,12 +158,6 @@
           "premium",
           "ultimate"
         ]
-      }
-    },
-    "extra_tracking_classes": {
-      "type": "array",
-      "items": {
-        "type": "string"
       }
     }
   }

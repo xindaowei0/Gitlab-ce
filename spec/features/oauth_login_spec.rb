@@ -15,8 +15,8 @@ RSpec.describe 'OAuth Login', :allow_forgery_protection, feature_category: :syst
     stub_omniauth_provider(provider)
   end
 
-  providers = [:github, :bitbucket, :gitlab, :google_oauth2,
-               :auth0, :salesforce, :alicloud]
+  providers = [:github, :twitter, :bitbucket, :gitlab, :google_oauth2,
+               :facebook, :auth0, :salesforce, :dingtalk, :alicloud]
 
   around do |example|
     with_omniauth_full_host { example.run }
@@ -151,7 +151,6 @@ RSpec.describe 'OAuth Login', :allow_forgery_protection, feature_category: :syst
     before do
       sign_in(user)
 
-      create(:organization, :default)
       create(:oauth_access_token, application: application, resource_owner_id: user.id, scopes: 'api')
     end
 

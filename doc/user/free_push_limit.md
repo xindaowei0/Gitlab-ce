@@ -2,19 +2,17 @@
 stage: Growth
 group: Acquisition
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Free push limit
 ---
 
-{{< details >}}
+# Free push limit
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 A 100 MiB per-file limit applies when pushing new files to any project in the Free tier.
 
-If a new file that is 100 MiB or larger is pushed to a project in the Free tier, an error is displayed. For example:
+If a new file that is 100 MiB or large is pushed to a project in the Free tier, an error is displayed. For example:
 
 ```shell
 Enumerating objects: 3, done.
@@ -40,10 +38,14 @@ The error lists the unique IDs for files rather than their filename. To look up 
 tree -r | grep <id>
 ```
 
-Because Git is not designed to handle large non-text-based data well, you should use [Git LFS](../topics/git/lfs/_index.md) for these files.
+Because Git is not designed to handle large non-text-based data well, you should use [Git LFS](../topics/git/lfs/index.md) for these files.
 Git LFS is designed to work with Git to track large files.
 
 ## Feedback
 
 If you have any feedback to share about this limit, do so in
 [issue 428188](https://gitlab.com/gitlab-org/gitlab/-/issues/428188).
+
+## Related topics
+
+- [GitLab SaaS Free tier frequently asked questions](https://about.gitlab.com/pricing/faq-efficient-free-tier/).

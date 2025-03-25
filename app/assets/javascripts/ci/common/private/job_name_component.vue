@@ -29,15 +29,15 @@ export default {
 };
 </script>
 <template>
-  <span class="gl-flex gl-items-center">
+  <span class="gl-max-w-full gl-display-flex gl-align-items-center gl-flex-grow-1">
     <ci-icon
       :size="iconSize"
       :status="status"
       :show-tooltip="false"
       :use-link="false"
-      class="gl-leading-0"
+      class="gl-line-height-0"
     />
-    <span class="gl-line-clamp-2 gl-pl-3 gl-wrap-anywhere" :title="name">
+    <span class="gl-text-truncate mw-70p gl-pl-3 gl-display-inline-block">
       {{ name }}
     </span>
   </span>

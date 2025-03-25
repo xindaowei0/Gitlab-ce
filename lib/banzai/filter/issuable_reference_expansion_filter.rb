@@ -8,7 +8,6 @@ module Banzai
     #
     # This filter supports cross-project references.
     class IssuableReferenceExpansionFilter < HTML::Pipeline::Filter
-      prepend Concerns::PipelineTimingCheck
       include Gitlab::Utils::StrongMemoize
 
       NUMBER_OF_SUMMARY_ASSIGNEES = 2
@@ -135,5 +134,3 @@ module Banzai
     end
   end
 end
-
-Banzai::Filter::IssuableReferenceExpansionFilter.prepend_mod

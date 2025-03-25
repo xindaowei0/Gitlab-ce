@@ -2,17 +2,17 @@
 stage: Growth
 group: Acquisition
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Experiments API (GitLab team only)
 ---
 
-{{< details >}}
+# Experiments API (GitLab team only)
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/262725) in GitLab 13.5.
 
-This API is for listing A/B experiments [defined in GitLab](../development/experiment_guide/_index.md).
+This API is for listing A/B experiments [defined in GitLab](../development/experiment_guide/index.md).
 
 The user must be a [GitLab team member](https://gitlab.com/groups/gitlab-com/-/group_members) to access the API.
 

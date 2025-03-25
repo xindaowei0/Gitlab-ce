@@ -30,9 +30,9 @@ module Ci
     validates :id_tokens, json_schema: { filename: 'build_metadata_id_tokens' }
     validates :secrets, json_schema: { filename: 'build_metadata_secrets' }
 
-    attribute :config_options, ::Gitlab::Database::Type::SymbolizedJsonb.new
-    attribute :config_variables, ::Gitlab::Database::Type::SymbolizedJsonb.new
-    attribute :runtime_runner_features, ::Gitlab::Database::Type::SymbolizedJsonb.new
+    attribute :config_options, :sym_jsonb
+    attribute :config_variables, :sym_jsonb
+    attribute :runtime_runner_features, :sym_jsonb
 
     chronic_duration_attr_reader :timeout_human_readable, :timeout
 
@@ -45,11 +45,15 @@ module Ci
     scope :with_exposed_artifacts, -> { where(has_exposed_artifacts: true) }
 
     enum timeout_source: {
-      unknown_timeout_source: 1,
-      project_timeout_source: 2,
-      runner_timeout_source: 3,
-      job_timeout_source: 4
+        unknown_timeout_source: 1,
+        project_timeout_source: 2,
+        runner_timeout_source: 3,
+        job_timeout_source: 4
     }
+
+    def self.use_partition_id_filter?
+      Ci::Pipeline.use_partition_id_filter?
+    end
 
     def update_timeout_state
       timeout = timeout_with_highest_precedence

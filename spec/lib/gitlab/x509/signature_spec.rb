@@ -75,20 +75,6 @@ RSpec.describe Gitlab::X509::Signature, feature_category: :source_code_managemen
           expect(signature.verification_status).to eq(:verified)
         end
       end
-
-      context 'when subjectAltName is missing' do
-        before do
-          allow_any_instance_of(described_class).to receive(:get_certificate_extension)
-            .with('subjectAltName')
-            .and_return(nil)
-        end
-
-        it 'returns nil' do
-          expect(signature.x509_certificate).to be_nil
-          expect(signature.verified_signature).to be_truthy
-          expect(signature.verification_status).to eq(:unverified)
-        end
-      end
     end
 
     context "if the email matches but isn't confirmed" do
@@ -402,7 +388,7 @@ RSpec.describe Gitlab::X509::Signature, feature_category: :source_code_managemen
             user.confirm
           end
 
-          it 'returns a verified signature if email does match', :aggregate_failures do
+          it 'returns a verified signature if email does match', :ggregate_failures do
             expect(signature.x509_certificate).to have_attributes(certificate_attributes)
             expect(signature.x509_certificate.x509_issuer).to have_attributes(issuer_attributes)
             expect(signature.verified_signature).to be_truthy

@@ -2,28 +2,16 @@ import {
   CoreV1Api,
   Configuration,
   WatchApi,
-  webSocketWatchManager,
   EVENT_DATA,
   EVENT_TIMEOUT,
   EVENT_ERROR,
 } from '@gitlab/cluster-client';
 import { connectionStatus } from '~/environments/graphql/resolvers/kubernetes/constants';
 import { updateConnectionStatus } from '~/environments/graphql/resolvers/kubernetes/k8s_connection_status';
-import { s__ } from '~/locale';
 
 export const handleClusterError = async (err) => {
   if (!err.response) {
     throw err;
-  }
-
-  const contentType = err.response.headers.get('Content-Type');
-
-  if (contentType !== 'application/json') {
-    throw new Error(
-      s__(
-        'KubernetesDashboard|There was a problem fetching cluster information. Refresh the page and try again.',
-      ),
-    );
   }
 
   const errorData = await err.response.json();
@@ -45,110 +33,68 @@ export const mapWorkloadItem = (item) => {
   return { status, spec, metadata, __typename: 'LocalWorkloadItem' };
 };
 
-export const mapEventItem = ({
-  lastTimestamp = '',
-  eventTime = '',
-  message,
-  reason,
-  source,
-  type,
-}) => ({ lastTimestamp, eventTime, message, reason, source, type });
-
-export const subscribeToSocket = async ({ watchId, watchParams, configuration, cacheParams }) => {
-  const { updateQueryCache, updateConnectionStatusFn } = cacheParams;
-
-  try {
-    const watcher = await webSocketWatchManager.initConnection({
-      message: { watchId, watchParams },
-      configuration,
-    });
-
-    const handleConnectionStatus = (status) => {
-      if (updateConnectionStatusFn) {
-        updateConnectionStatusFn(status);
-      }
-    };
-
-    watcher.on(EVENT_DATA, watchId, (data) => {
-      updateQueryCache(data);
-      handleConnectionStatus(connectionStatus.connected);
-    });
-
-    watcher.on(EVENT_ERROR, watchId, () => {
-      handleConnectionStatus(connectionStatus.disconnected);
-    });
-  } catch (err) {
-    throw new Error(s__('KubernetesDashboard|Failed to establish WebSocket connection'));
-  }
-};
-
-export const watchWorkloadItems = async ({
+export const watchWorkloadItems = ({
   client,
   query,
   configuration,
   namespace,
   watchPath,
   queryField,
-  watchParams,
 }) => {
   const config = new Configuration(configuration);
   const watcherApi = new WatchApi(config);
 
-  const updateStatus = (status) =>
-    updateConnectionStatus(client, {
-      configuration,
-      namespace,
-      resourceType: queryField,
-      status,
-    });
+  updateConnectionStatus(client, {
+    configuration,
+    namespace,
+    resourceType: queryField,
+    status: connectionStatus.connecting,
+  });
 
-  const updateQueryCache = (data) => {
-    const result = data.map(mapWorkloadItem);
-    client.writeQuery({
-      query,
-      variables: { configuration, namespace },
-      data: { [queryField]: result },
-    });
-  };
-
-  const watchFunction = async () => {
-    try {
-      const watcher = await watcherApi.subscribeToStream(watchPath, { watch: true });
+  watcherApi
+    .subscribeToStream(watchPath, { watch: true })
+    .then((watcher) => {
+      let result = [];
 
       watcher.on(EVENT_DATA, (data) => {
-        updateQueryCache(data);
-        updateStatus(connectionStatus.connected);
+        result = data.map(mapWorkloadItem);
+        client.writeQuery({
+          query,
+          variables: { configuration, namespace },
+          data: { [queryField]: result },
+        });
+        updateConnectionStatus(client, {
+          configuration,
+          namespace,
+          resourceType: queryField,
+          status: connectionStatus.connected,
+        });
       });
 
       watcher.on(EVENT_TIMEOUT, () => {
-        updateStatus(connectionStatus.disconnected);
+        result = [];
+
+        updateConnectionStatus(client, {
+          configuration,
+          namespace,
+          resourceType: queryField,
+          status: connectionStatus.disconnected,
+        });
       });
 
       watcher.on(EVENT_ERROR, () => {
-        updateStatus(connectionStatus.disconnected);
+        result = [];
+        updateConnectionStatus(client, {
+          configuration,
+          namespace,
+          resourceType: queryField,
+          status: connectionStatus.disconnected,
+        });
       });
-    } catch (err) {
-      await handleClusterError(err);
-    }
-  };
-
-  updateStatus(connectionStatus.connecting);
-
-  if (gon?.features?.useWebsocketForK8sWatch && watchParams) {
-    const watchId = namespace ? `${queryField}-n-${namespace}` : `${queryField}-all-namespaces`;
-    const cacheParams = {
-      updateQueryCache,
-      updateConnectionStatusFn: updateStatus,
-    };
-
-    try {
-      await subscribeToSocket({ watchId, watchParams, configuration, cacheParams });
-    } catch {
-      await watchFunction();
-    }
-  } else {
-    await watchFunction();
-  }
+    })
+    .catch((err) => {
+      handleClusterError(err);
+    });
 };
 
 export const getK8sPods = ({
@@ -156,6 +102,7 @@ export const getK8sPods = ({
   query,
   configuration,
   namespace = '',
+  enableWatch = false,
   mapFn = mapWorkloadItem,
   queryField = 'k8sPods',
 }) => {
@@ -168,22 +115,17 @@ export const getK8sPods = ({
 
   return podsApi
     .then((res) => {
-      const watchPath = buildWatchPath({ resource: 'pods', namespace });
-      const watchParams = {
-        version: 'v1',
-        resource: 'pods',
-        namespace,
-      };
-
-      watchWorkloadItems({
-        client,
-        query,
-        configuration,
-        namespace,
-        watchPath,
-        queryField,
-        watchParams,
-      });
+      if (enableWatch) {
+        const watchPath = buildWatchPath({ resource: 'pods', namespace });
+        watchWorkloadItems({
+          client,
+          query,
+          configuration,
+          namespace,
+          watchPath,
+          queryField,
+        });
+      }
 
       const data = res?.items || [];
       return data.map(mapFn);

@@ -13,80 +13,6 @@ export const createNewMenuGroups = [
         href: '/groups/new?parent_id=22#create-group-pane',
       },
       {
-        text: 'New work item',
-        component: 'create_new_group_work_item_modal',
-      },
-      {
-        text: 'Invite members',
-        component: 'invite_members',
-      },
-    ],
-  },
-  {
-    name: 'GitLab',
-    items: [
-      {
-        text: 'New project/repository',
-        href: '/projects/new',
-      },
-      {
-        text: 'New group',
-        href: '/groups/new',
-      },
-      {
-        text: 'New snippet',
-        href: '/-/snippets/new',
-      },
-    ],
-  },
-];
-
-export const createNewMenuProjects = [
-  {
-    name: 'This project',
-    items: [
-      {
-        text: 'New work item',
-        component: 'create_new_work_item_modal',
-      },
-      {
-        text: 'Invite members',
-        component: 'invite_members',
-      },
-    ],
-  },
-  {
-    name: 'GitLab',
-    items: [
-      {
-        text: 'New project/repository',
-        href: '/projects/new',
-      },
-      {
-        text: 'New group',
-        href: '/groups/new',
-      },
-      {
-        text: 'New snippet',
-        href: '/-/snippets/new',
-      },
-    ],
-  },
-];
-
-export const createNewMenuGroupsLegacy = [
-  {
-    name: 'This group',
-    items: [
-      {
-        text: 'New project/repository',
-        href: '/projects/new?namespace_id=22',
-      },
-      {
-        text: 'New subgroup',
-        href: '/groups/new?parent_id=22#create-group-pane',
-      },
-      {
         text: 'New epic',
         href: '/groups/gitlab-org/-/epics/new',
       },
@@ -275,8 +201,8 @@ export const frecentGroupsMock = [
     id: 'gid://gitlab/Group/1',
     name: 'Frecent group 1',
     namespace: 'Frecent Namespace 1',
+    webUrl: '/frecent-namespace-1/frecent-group-1',
     avatarUrl: '/uploads/-/avatar1.png',
-    fullPath: 'frecent-namespace-1/frecent-group-1',
   },
 ];
 
@@ -285,8 +211,8 @@ export const frecentProjectsMock = [
     id: 'gid://gitlab/Project/1',
     name: 'Frecent project 1',
     namespace: 'Frecent Namespace 1 / Frecent project 1',
+    webUrl: '/frecent-namespace-1/frecent-project-1',
     avatarUrl: '/uploads/-/avatar1.png',
-    fullPath: 'frecent-namespace-1/frecent-project-1',
   },
 ];
 
@@ -318,22 +244,3 @@ export const sortedFrequentItems = [
   { id: 1, frequency: 12, lastAccessedOn: 1491400843391 },
   { id: 4, frequency: 8, lastAccessedOn: 1497979281815 },
 ];
-
-export const sidebarDataCountResponse = ({
-  openIssuesCount = null,
-  openMergeRequestsCount = null,
-}) => {
-  return {
-    data: {
-      namespace: {
-        id: 'gid://gitlab/Project/11',
-        sidebar: {
-          openIssuesCount,
-          openMergeRequestsCount,
-          __typename: 'NamespaceSidebar',
-        },
-        __typename: 'Namespace',
-      },
-    },
-  };
-};

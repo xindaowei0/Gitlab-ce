@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class ProjectFeatureUsage < ApplicationRecord
+  include IgnorableColumns
   ignore_column :jira_dvcs_cloud_last_sync_at, remove_with: '16.9', remove_after: '2024-01-21'
 
   self.primary_key = :project_id
@@ -11,7 +12,7 @@ class ProjectFeatureUsage < ApplicationRecord
   belongs_to :project
   validates :project, presence: true
 
-  scope :with_jira_dvcs_integration_enabled, ->(cloud: true) do
+  scope :with_jira_dvcs_integration_enabled, -> (cloud: true) do
     where.not(jira_dvcs_integration_field(cloud: cloud) => nil)
   end
 

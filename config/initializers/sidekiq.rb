@@ -5,8 +5,15 @@ module SidekiqLogArguments
   end
 end
 
-# initialise migrated_shards on start-up to catch any malformed SIDEKIQ_MIGRATED_SHARD lists.
-Gitlab::SidekiqSharding::Router.migrated_shards
+def load_cron_jobs!
+  Sidekiq::Cron::Job.load_from_hash! Gitlab::SidekiqConfig.cron_jobs
+
+  Gitlab.ee do
+    Gitlab::Mirror.configure_cron_job!
+
+    Gitlab::Geo.configure_cron_jobs!
+  end
+end
 
 # Custom Queues configuration
 #
@@ -15,6 +22,7 @@ Gitlab::SidekiqSharding::Router.migrated_shards
 # can't be referred to.
 #
 # We do not need the custom command builder since Sidekiq will handle the typing of Redis arguments.
+queues_config_hash = Gitlab::Redis::Queues.params.except(:command_builder)
 queue_instance = ENV.fetch('SIDEKIQ_SHARD_NAME', Gitlab::Redis::Queues::SIDEKIQ_MAIN_SHARD_INSTANCE_NAME)
 queues_config_hash = Gitlab::Redis::Queues.instances[queue_instance].params.except(:command_builder)
 
@@ -22,12 +30,10 @@ enable_json_logs = Gitlab.config.sidekiq.log_format != 'text'
 
 # Sidekiq's `strict_args!` raises an exception by default in 7.0
 # https://github.com/sidekiq/sidekiq/blob/31bceff64e10d501323bc06ac0552652a47c082e/docs/7.0-Upgrade.md?plain=1#L59
-# We set :warn in development/test to pick out workers that try to serialise complex args
-strict_args_mode = Gitlab.dev_or_test_env? ? :warn : false
-Sidekiq.strict_args!(strict_args_mode)
+Sidekiq.strict_args!(false)
 
 # Perform version check before configuring server with the custome scheduled job enqueue class
-unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.3.9')
+unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.1.6')
   raise 'New version of Sidekiq detected, please either update the version for this check ' \
         'and update Gitlab::SidekiqSharding::ScheduledEnq is compatible.'
 end
@@ -106,8 +112,7 @@ Sidekiq.configure_server do |config|
 
   config[:cron_poll_interval] = Gitlab.config.cron_jobs.poll_interval
   config[:cron_poll_interval] = 0 if queue_instance != Gitlab::Redis::Queues::SIDEKIQ_MAIN_SHARD_INSTANCE_NAME
-
-  Gitlab::SidekiqConfig::CronJobInitializer.execute
+  load_cron_jobs!
 
   # Avoid autoload issue such as 'Mail::Parsers::AddressStruct'
   # https://github.com/mikel/mail/issues/912#issuecomment-214850355
@@ -128,14 +133,6 @@ Sidekiq.configure_client do |config|
   config.client_middleware(&Gitlab::SidekiqMiddleware.client_configurator)
 end
 
-Gitlab::Application.configure do |config|
-  config.middleware.use(Gitlab::Middleware::SidekiqShardAwarenessValidation)
-end
-
 Sidekiq::Scheduled::Poller.prepend Gitlab::Patch::SidekiqPoller
 Sidekiq::Cron::Poller.prepend Gitlab::Patch::SidekiqPoller
 Sidekiq::Cron::Poller.prepend Gitlab::Patch::SidekiqCronPoller
-
-Sidekiq::Client.prepend Gitlab::SidekiqSharding::Validator::Client
-Sidekiq::RedisClientAdapter::CompatMethods.prepend Gitlab::SidekiqSharding::Validator
-Sidekiq::Job::Setter.prepend Gitlab::Patch::SidekiqJobSetter

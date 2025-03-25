@@ -7,11 +7,8 @@ import {
   TOKEN_TYPE_STATUS,
   TOKEN_TITLE_JOBS_RUNNER_TYPE,
   TOKEN_TYPE_JOBS_RUNNER_TYPE,
-  TOKEN_TITLE_JOBS_SOURCE,
-  TOKEN_TYPE_JOBS_SOURCE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import JobSourceToken from './tokens/job_source_token.vue';
 import JobStatusToken from './tokens/job_status_token.vue';
 import JobRunnerTypeToken from './tokens/job_runner_type_token.vue';
 
@@ -40,17 +37,6 @@ export default {
         },
       ];
 
-      if (this.glFeatures.populateAndUseBuildSourceTable) {
-        tokens.push({
-          type: TOKEN_TYPE_JOBS_SOURCE,
-          title: TOKEN_TITLE_JOBS_SOURCE,
-          icon: 'trigger-source',
-          unique: true,
-          token: JobSourceToken,
-          operators: OPERATORS_IS,
-        });
-      }
-
       if (this.glFeatures.adminJobsFilterRunnerType) {
         tokens.push({
           type: TOKEN_TYPE_JOBS_RUNNER_TYPE,
@@ -75,18 +61,6 @@ export default {
                   value: { data: queryStringValue, operator: OPERATOR_IS },
                 },
               ];
-            case 'sources':
-              if (!this.glFeatures.populateAndUseBuildSourceTable) {
-                return acc;
-              }
-
-              return [
-                ...acc,
-                {
-                  type: TOKEN_TYPE_JOBS_SOURCE,
-                  value: { data: queryStringValue, operator: OPERATOR_IS },
-                },
-              ];
             case 'runnerTypes':
               if (!this.glFeatures.adminJobsFilterRunnerType) {
                 return acc;
@@ -97,18 +71,6 @@ export default {
                 {
                   type: TOKEN_TYPE_JOBS_RUNNER_TYPE,
                   value: { data: queryStringValue, operator: OPERATOR_IS },
-                },
-              ];
-            case 'name':
-              if (!this.glFeatures.feSearchBuildByName) {
-                return acc;
-              }
-
-              return [
-                ...acc,
-                {
-                  type: 'filtered-search-term',
-                  value: { data: queryStringValue },
                 },
               ];
             default:
@@ -129,16 +91,6 @@ export default {
 
 <template>
   <gl-filtered-search
-    v-if="glFeatures.feSearchBuildByName"
-    :placeholder="s__('Jobs|Search or filter jobs...')"
-    :available-tokens="tokens"
-    :value="filteredSearchValue"
-    :search-text-option-label="__('Search for this text')"
-    terms-as-tokens
-    @submit="onSubmit"
-  />
-  <gl-filtered-search
-    v-else
     :placeholder="s__('Jobs|Filter jobs')"
     :available-tokens="tokens"
     :value="filteredSearchValue"

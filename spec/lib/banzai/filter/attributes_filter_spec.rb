@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::AttributesFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::AttributesFilter, feature_category: :team_planning do
   using RSpec::Parameterized::TableSyntax
   include FilterSpecHelper
 
@@ -77,6 +77,4 @@ RSpec.describe Banzai::Filter::AttributesFilter, feature_category: :markdown do
       end
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

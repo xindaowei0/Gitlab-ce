@@ -2,21 +2,16 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Git server hooks
 ---
 
-{{< details >}}
+# Git server hooks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/372991) from server hooks to Git server hooks in GitLab 15.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/196051) in GitLab 12.8 replacing Custom Hooks.
+> - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/372991) from server hooks to Git server hooks in GitLab 15.6.
 
 Git server hooks (not to be confused with [system hooks](system_hooks.md) or [file hooks](file_hooks.md)) run custom logic
 on the GitLab server. You can use them to run Git-related tasks such as:
@@ -36,29 +31,24 @@ GitLab administrators configure server hooks using the `gitaly` command, which a
 If you don't have access to the `gitaly` command, alternatives to server hooks include:
 
 - [Webhooks](../user/project/integrations/webhooks.md).
-- [GitLab CI/CD](../ci/_index.md).
+- [GitLab CI/CD](../ci/index.md).
 - [Push rules](../user/project/repository/push_rules.md), for a user-configurable Git hook interface.
 
-[Geo](geo/_index.md) doesn't replicate server hooks to secondary nodes.
+[Geo](geo/index.md) doesn't replicate server hooks to secondary nodes.
 
 ## Set server hooks for a repository
 
-{{< history >}}
+::Tabs
 
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4629) in GitLab 15.11, `hooks set` command replaces direct file system access. Existing Git hooks don't need migrating for the `hooks set` command.
+:::TabTitle GitLab 15.11 and later
 
-{{< /history >}}
-
-{{< tabs >}}
-
-{{< tab title="GitLab 15.11 and later" >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4629) in GitLab 15.11, `hooks set` command replaces direct file system access. Existing Git hooks don't need migrating for the `hooks set` command.
 
 Prerequisites:
 
 - The [storage name](gitaly/configure_gitaly.md#gitlab-requires-a-default-repository-storage), path to the Gitaly configuration file
   (default is `/var/opt/gitlab/gitaly/config.toml` on Linux package instances), and the
   [repository relative path](repository_storage_paths.md#from-project-name-to-hashed-path) for the repository.
-- Any language runtimes and utilities that are required by the hooks must be installed on each of the servers that run Gitaly.
 
 To set server hooks for a repository:
 
@@ -77,22 +67,20 @@ To set server hooks for a repository:
       in a `custom_hooks` directory that is at the root of the tarball.
    1. Create the custom hooks archive with the tar command. For example, `tar -cf custom_hooks.tar custom_hooks`.
 1. Run the `hooks set` subcommand with required options to set the Git hooks for the repository. For example,
-   `cat custom_hooks.tar | sudo -u git -- /opt/gitlab/embedded/bin/gitaly hooks set --storage <storage> --repository <relative path> --config <config path>`.
+   `cat custom_hooks.tar | sudo /opt/gitlab/embedded/bin/gitaly hooks set --storage <storage> --repository <relative path> --config <config path>`.
 
    - A path to a valid Gitaly configuration for the node is required to connect to the node and provided to the `--config` flag.
-   - Custom hooks tarball must be passed via `stdin`. For example, `cat custom_hooks.tar | sudo -u git -- /opt/gitlab/embedded/bin/gitaly hooks set --storage <storage> --repository <relative path> --config <config path>`.
+   - Custom hooks tarball must be passed via `stdin`. For example, `cat custom_hooks.tar | sudo /opt/gitlab/embedded/bin/gitaly hooks set --storage <storage> --repository <relative path> --config <config path>`.
 1. If you are using Gitaly Cluster, you must run `hooks set` subcommand on all Gitaly nodes. For more information, see
    [Server hooks on a Gitaly Cluster](#server-hooks-on-a-gitaly-cluster).
 
 If you implemented the server hook code correctly, it should execute when the Git hook is next triggered.
 
-{{< /tab >}}
-
-{{< tab title="GitLab 15.10 and earlier" >}}
+:::TabTitle GitLab 15.10 and earlier
 
 To create server hooks for a repository:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Go to **Overview > Projects** and select the project you want to add a server hook to.
 1. On the page that appears, locate the value of **Relative path**. This path is where server
    hooks must be located.
@@ -119,13 +107,11 @@ To create server hooks for a repository:
 
 If the server hook code is properly implemented, it should execute when the Git hook is next triggered.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Server hooks on a Gitaly Cluster
 
-If you use [Gitaly Cluster](gitaly/_index.md), an individual repository may be replicated to multiple Gitaly storages in Praefect.
+If you use [Gitaly Cluster](gitaly/index.md), an individual repository may be replicated to multiple Gitaly storages in Praefect.
 Consequentially, the hook scripts must be copied to every Gitaly node that has a replica of the repository.
 To accomplish this, follow the same steps for setting custom repository hooks for the applicable version and repeat for each storage.
 
@@ -134,16 +120,16 @@ The location to copy the scripts to depends on where repositories are stored:
 - In GitLab 15.2 and earlier, Gitaly Cluster uses the [hashed storage path](repository_storage_paths.md#hashed-storage)
   reported by the GitLab application.
 - In GitLab 15.3 and later, new repositories are created using
-  [Praefect-generated replica paths](gitaly/_index.md#praefect-generated-replica-paths),
+  [Praefect-generated replica paths](gitaly/index.md#praefect-generated-replica-paths-gitlab-150-and-later),
   which are not the hashed storage path. The replica path can be identified by
-  [querying the Praefect repository metadata](gitaly/troubleshooting_gitaly_cluster.md#view-repository-metadata)
+  [querying the Praefect repository metadata](../administration/gitaly/troubleshooting_gitaly_cluster.md#view-repository-metadata)
   using `-relative-path` to specify the expected GitLab hashed storage path.
 
 ## Create global server hooks for all repositories
 
 To create a Git hook that applies to all repositories, set a global server hook. Global server hooks also apply to:
 
-- [Project and group wiki](../user/project/wiki/_index.md) repositories. Their storage directory names are in the format
+- [Project and group wiki](../user/project/wiki/index.md) repositories. Their storage directory names are in the format
   `<id>.wiki.git`.
 - [Design management](../user/project/issues/design_management.md) repositories under a project. Their storage directory
   names are in the format `<id>.design.git`.
@@ -159,9 +145,11 @@ For Linux package installations, the directory is set in `gitlab.rb` under `gita
 
 For self-compiled installations:
 
-- The directory is set in `gitaly/config.toml` under the `[hooks]` section. However,
-  GitLab honors the `custom_hooks_dir` value in `gitlab-shell/config.yml` if the value in `gitaly/config.toml` is blank
-  or non-existent.
+- The directory is set in a configuration file. The location of the configuration file depends on the GitLab version:
+  - For GitLab 13.1 and later, the directory is set in `gitaly/config.toml` under the `[hooks]` section. However,
+    GitLab honors the `custom_hooks_dir` value in `gitlab-shell/config.yml` if the value in `gitaly/config.toml` is blank
+    or non-existent.
+  - For GitLab 13.0 and earlier, the directory set in `gitlab-shell/config.yml`.
 - The default directory is `/home/git/gitlab-shell/hooks`.
 
 ### Create the global server hook
@@ -181,15 +169,11 @@ subdirectories.
 
 ## Remove server hooks for a repository
 
-{{< history >}}
+::Tabs
 
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4629) in GitLab 15.11, `hooks set` command replaces direct file system access.
+:::TabTitle GitLab 15.11 and later
 
-{{< /history >}}
-
-{{< tabs >}}
-
-{{< tab title="GitLab 15.11 and later" >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4629) in GitLab 15.11, `hooks set` command replaces direct file system access.
 
 Prerequisites:
 
@@ -198,21 +182,17 @@ Prerequisites:
 To remove server hooks, pass an empty tarball to `hook set` to indicate that the repository should contain no hooks. For example:
 
 ```shell
-cat empty_hooks.tar | sudo -u git -- /opt/gitlab/embedded/bin/gitaly hooks set --storage <storage> --repository <relative path> --config <config path>
+cat empty_hooks.tar | sudo /opt/gitlab/embedded/bin/gitaly hooks set --storage <storage> --repository <relative path> --config <config path>
 ```
 
-{{< /tab >}}
-
-{{< tab title="GitLab 15.10 and earlier" >}}
+:::TabTitle GitLab 15.10 and earlier
 
 To remove server hooks:
 
 1. Go to the location of the repository on disk.
 1. Delete the server hooks in the `custom_hooks` directory.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Chained server hooks
 
@@ -237,8 +217,8 @@ The following GitLab environment variables are supported for all server hooks:
 | Environment variable | Description                                                                                                                                                |
 |:---------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `GL_ID`              | GitLab identifier of user or SSH key that initiated the push. For example, `user-2234` or `key-4`.                                                         |
-| `GL_PROJECT_PATH`    | GitLab project path.                                                                                                               |
-| `GL_PROTOCOL`        | Protocol used for this change. One of: `http` (Git `push` using HTTP), `ssh` (Git `push` using SSH), or `web` (all other actions). |
+| `GL_PROJECT_PATH`    | (GitLab 13.2 and later) GitLab project path.                                                                                                               |
+| `GL_PROTOCOL`        | (GitLab 13.2 and later) Protocol used for this change. One of: `http` (Git `push` using HTTP), `ssh` (Git `push` using SSH), or `web` (all other actions). |
 | `GL_REPOSITORY`      | `project-<id>` where `id` is the ID of the project.                                                                                                        |
 | `GL_USERNAME`        | GitLab username of the user that initiated the push.                                                                                                       |
 
@@ -248,8 +228,8 @@ The following Git environment variables are supported for `pre-receive` and `pos
 |:-----------------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `GIT_ALTERNATE_OBJECT_DIRECTORIES` | Alternate object directories in the quarantine environment. See [Git `receive-pack` documentation](https://git-scm.com/docs/git-receive-pack#_quarantine_environment). |
 | `GIT_OBJECT_DIRECTORY`             | GitLab project path in the quarantine environment. See [Git `receive-pack` documentation](https://git-scm.com/docs/git-receive-pack#_quarantine_environment).          |
-| `GIT_PUSH_OPTION_COUNT`            | Number of [push options](../topics/git/commit.md#push-options). See [Git `pre-receive` documentation](https://git-scm.com/docs/githooks#pre-receive).                                                          |
-| `GIT_PUSH_OPTION_<i>`              | Value of [push options](../topics/git/commit.md#push-options) where `i` is from `0` to `GIT_PUSH_OPTION_COUNT - 1`. See [Git `pre-receive` documentation](https://git-scm.com/docs/githooks#pre-receive).      |
+| `GIT_PUSH_OPTION_COUNT`            | Number of [push options](../user/project/push_options.md). See [Git `pre-receive` documentation](https://git-scm.com/docs/githooks#pre-receive).                                                          |
+| `GIT_PUSH_OPTION_<i>`              | Value of [push options](../user/project/push_options.md) where `i` is from `0` to `GIT_PUSH_OPTION_COUNT - 1`. See [Git `pre-receive` documentation](https://git-scm.com/docs/githooks#pre-receive).      |
 
 ## Custom error messages
 

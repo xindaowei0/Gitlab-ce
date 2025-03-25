@@ -3,15 +3,21 @@
  *
  */
 .file-holder {
-  @apply gl-border gl-rounded-base;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-default;
 
   &.file-holder-top-border {
-    @apply gl-border gl-border-section;
+    border-top: 1px solid $border-color;
 
     .file-title {
       // Prevents the top border getting clipped by the background
-      @apply gl-rounded-t-base;
+      border-top-left-radius: $border-radius-default;
+      border-top-right-radius: $border-radius-default;
     }
+  }
+
+  &.file-holder-no-border {
+    border: 0;
   }
 
   &.readme-holder {
@@ -20,11 +26,22 @@
 
   .file-title {
     position: relative;
-    @apply gl-bg-subtle gl-border-b gl-border-b-section;
+    background-color: var(--gray-10, $gray-10);
+    border-bottom: 1px solid  var(--border-color, $border-color);
     margin: 0;
     text-align: left;
     padding: 10px $gl-padding;
     word-wrap: break-word;
+
+    &.file-title-clear {
+      padding-left: 0;
+      padding-right: 0;
+      background-color: transparent;
+
+      .file-actions {
+        right: 0;
+      }
+    }
 
     .file-actions {
       .btn:not(.btn-icon) {
@@ -35,13 +52,19 @@
     }
 
     a:not(.btn) {
-      @apply gl-text-default;
+      color: $gl-text-color;
+    }
+
+    .left-options {
+      margin-top: -3px;
     }
   }
 
   .file-blame-legend {
+    background-color: $gray-light;
     text-align: right;
     padding: 8px $gl-padding;
+    border-bottom: 1px solid $border-color;
 
     @include media-breakpoint-down(xs) {
       text-align: left;
@@ -62,44 +85,16 @@
       padding: 0 2px;
     }
 
-    .legend-box-0 {
-      background-color: $gl-color-data-blue-900;
+    @for $i from 0 through 5 {
+      .legend-box-#{$i} {
+        background-color: mix($blame-cyan, $blame-blue, $i / 5 * 100%);
+      }
     }
 
-    .legend-box-1 {
-      background-color: $gl-color-data-blue-800;
-    }
-
-    .legend-box-2 {
-      background-color: $gl-color-data-blue-700;
-    }
-
-    .legend-box-3 {
-      background-color: $gl-color-data-blue-600;
-    }
-
-    .legend-box-4 {
-      background-color: $gl-color-data-blue-500;
-    }
-
-    .legend-box-5 {
-      background-color: $gl-color-data-blue-400;
-    }
-
-    .legend-box-6 {
-      background-color: $gl-color-data-blue-300;
-    }
-
-    .legend-box-7 {
-      background-color: $gl-color-data-blue-200;
-    }
-
-    .legend-box-8 {
-      background-color: $gl-color-data-blue-100;
-    }
-
-    .legend-box-9 {
-      background-color: $gl-color-data-blue-50;
+    @for $i from 1 through 4 {
+      .legend-box-#{$i + 5} {
+        background-color: mix($blame-gray, $blame-cyan, $i / 4 * 100%);
+      }
     }
   }
 
@@ -107,7 +102,7 @@
     &.image_file,
     &.audio,
     &.video {
-      @apply gl-bg-strong;
+      background: $gray-darker;
       text-align: center;
       padding: 30px;
 
@@ -127,21 +122,22 @@
     }
 
     &.blob-no-preview {
-      @apply gl-bg-strong;
+      background: $gray-darker;
       text-shadow: 0 1px 2px $white;
       padding: 100px 0;
     }
 
     &.logs {
-      @apply gl-bg-strong;
+      background: $gray-darker;
       max-height: 700px;
       overflow-y: auto;
 
       ol {
         margin-left: 40px;
         padding: 10px 0;
+        border-left: 1px solid $border-color;
         margin-bottom: 0;
-        @apply gl-bg-default gl-border-l gl-border-l-section;
+        background: $white;
 
         li {
           color: $logs-li-color;
@@ -170,6 +166,10 @@
       .preview {
         padding: $gl-padding;
       }
+    }
+
+    .content-visibility-auto {
+      content-visibility: auto;
     }
   }
 }
@@ -200,13 +200,25 @@ span.idiff {
 
   .new-file {
     a {
-      @apply gl-text-success;
+      color: $green-600;
+    }
+  }
+
+  .renamed-file {
+    a {
+      color: $orange-500;
     }
   }
 
   .deleted-file {
     a {
-      @apply gl-text-danger;
+      color: $red-500;
+    }
+  }
+
+  .edit-file {
+    a {
+      color: $gl-text-color;
     }
   }
 
@@ -214,7 +226,7 @@ span.idiff {
     text-decoration: none;
 
     .new-file {
-      @apply gl-text-success;
+      color: $green-600;
     }
 
     .deleted-file {
@@ -230,11 +242,12 @@ span.idiff {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    @apply gl-bg-subtle gl-border-b;
+    background-color: $gray-light;
+    border-bottom: 1px solid $border-color;
     padding: $gl-padding-8 $gl-padding;
     margin: 0;
     min-height: px-to-rem($file-header-height);
-    border-radius: $gl-border-radius-base-inner $gl-border-radius-base-inner 0 0;
+    border-radius: ($border-radius-default - 1px) ($border-radius-default - 1px) 0 0;
 
     @include media-breakpoint-up(md) {
       flex-wrap: nowrap;
@@ -246,8 +259,13 @@ span.idiff {
   }
 
   a {
-    @apply gl-text-default;
+    color: $gl-text-color;
   }
+}
+
+.file-validation {
+  // we use $gray-light variable instead of utility class, because it's value is dynamic per color theme
+  background-color: $gray-light;
 }
 
 .blob-content-holder .file-actions {
@@ -268,7 +286,8 @@ span.idiff {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  @apply gl-bg-subtle gl-border-b gl-border-b-section;
+  background-color: $gray-light;
+  border-bottom: 1px solid $border-color;
   padding: 5px $gl-padding;
 }
 
@@ -277,8 +296,10 @@ span.idiff {
 }
 
 .preview-container {
+  overflow: auto;
+
   .file-container {
-    @apply gl-bg-strong;
+    background-color: $gray-darker;
     display: flex;
     height: 100%;
     align-items: center;
@@ -295,11 +316,24 @@ span.idiff {
         max-width: 90%;
         max-height: 70vh;
       }
+
+      .is-zoomable {
+        cursor: pointer;
+        cursor: zoom-in;
+
+        &.is-zoomed {
+          cursor: pointer;
+          cursor: zoom-out;
+          max-width: none;
+          max-height: none;
+          margin-right: $gl-padding;
+        }
+      }
     }
 
     .file-info {
       font-size: $label-font-size;
-      @apply gl-text-subtle;
+      color: $diff-image-info-color;
     }
   }
 
@@ -313,7 +347,7 @@ span.idiff {
     padding-bottom: $gl-padding;
 
     .discussion-reply-holder {
-      @apply gl-border-b gl-border-b-subtle dark:gl-border-b-section;
+      border-bottom: 1px solid $gray-50;
       border-radius: 0;
     }
   }
@@ -338,7 +372,7 @@ span.idiff {
 
 .code-navigation-line:hover {
   .code-navigation {
-    border-bottom: 1px $gray-200 dashed;
+    border-bottom: 1px $gray-darkest dashed;
 
     &:hover {
       border-bottom-color: $gray-950;
@@ -455,7 +489,7 @@ span.idiff {
     // The virtual scroller has a flat HTML structure so instead of the ::before
     // element stretching over multiple rows we instead create a repeating background image
     // for the line
-    background: repeating-linear-gradient(to right, var(--gl-border-color-default), var(--gl-border-color-default) 1px, transparent 1px, transparent 14px);
+    background: repeating-linear-gradient(to right, var(--gray-100, $gray-100), var(--gray-100, $gray-100) 1px, transparent 1px, transparent 14px);
     background-size: calc(var(--level) * 14px) 100%;
     background-repeat: no-repeat;
     background-position: 14px;
@@ -476,7 +510,7 @@ span.idiff {
 
   .tr {
     display: flex;
-    @apply gl-border-b;
+    border-bottom: 1px solid $gray-darker;
 
     &.last-row {
       border-bottom: 0;
@@ -486,7 +520,7 @@ span.idiff {
   .blame-commit {
     width: 400px;
     flex: none;
-    background: $gray-10;
+    background: $gray-light;
     border-left: 3px solid;
 
     .commit-row-title {
@@ -507,44 +541,16 @@ span.idiff {
     height: 100%;
   }
 
-  .blame-commit-age-0 {
-    border-left-color: $gl-color-data-blue-900;
+  @for $i from 0 through 5 {
+    .blame-commit-age-#{$i} {
+      border-left-color: mix($blame-cyan, $blame-blue, $i / 5 * 100%);
+    }
   }
 
-  .blame-commit-age-1 {
-    border-left-color: $gl-color-data-blue-800;
-  }
-
-  .blame-commit-age-2 {
-    border-left-color: $gl-color-data-blue-700;
-  }
-
-  .blame-commit-age-3 {
-    border-left-color: $gl-color-data-blue-600;
-  }
-
-  .blame-commit-age-4 {
-    border-left-color: $gl-color-data-blue-500;
-  }
-
-  .blame-commit-age-5 {
-    border-left-color: $gl-color-data-blue-400;
-  }
-
-  .blame-commit-age-6 {
-    border-left-color: $gl-color-data-blue-300;
-  }
-
-  .blame-commit-age-7 {
-    border-left-color: $gl-color-data-blue-200;
-  }
-
-  .blame-commit-age-8 {
-    border-left-color: $gl-color-data-blue-100;
-  }
-
-  .blame-commit-age-9 {
-    border-left-color: $gl-color-data-blue-50;
+  @for $i from 1 through 4 {
+    .blame-commit-age-#{$i + 5} {
+      border-left-color: mix($blame-gray, $blame-cyan, $i / 4 * 100%);
+    }
   }
 
   .doc-versions {
@@ -558,7 +564,7 @@ span.idiff {
 
 .blame.file-content .td.line-numbers {
   float: none;
-  @apply gl-border-l;
+  border-left: 1px solid $gray-100;
   border-radius: 0;
 
   .file-line-num {
@@ -568,11 +574,11 @@ span.idiff {
 
 .code {
   padding: 0;
-  @apply gl-rounded-t-none gl-rounded-b-base;
+  border-radius: 0 0 $border-radius-default $border-radius-default;
 }
 
 .blame-stream-container {
-  @apply gl-border-t gl-border-t-section;
+  border-top: 1px solid $border-color;
 }
 
 .blame-stream-loading {

@@ -3,8 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe 'User closes/reopens a merge request', :js, feature_category: :code_review_workflow do
-  let(:project) { create(:project, :repository) }
-  let(:user) { create(:user) }
+  let_it_be(:project) { create(:project, :repository) }
+  let_it_be(:user) { create(:user) }
 
   before do
     project.add_developer(user)
@@ -18,7 +18,7 @@ RSpec.describe 'User closes/reopens a merge request', :js, feature_category: :co
       visit merge_request_path(open_merge_request)
     end
 
-    context 'when clicking the top `Close merge request` button' do
+    context 'when clicking the top `Close merge request` button', :aggregate_failures do
       it 'closes the merge request' do
         expect(page).to have_css('.gl-badge', text: 'Open')
 
@@ -31,7 +31,7 @@ RSpec.describe 'User closes/reopens a merge request', :js, feature_category: :co
       end
     end
 
-    context 'when clicking the bottom `Close merge request` button' do
+    context 'when clicking the bottom `Close merge request` button', :aggregate_failures do
       it 'closes the merge request' do
         expect(page).to have_css('.gl-badge', text: 'Open')
 
@@ -51,8 +51,8 @@ RSpec.describe 'User closes/reopens a merge request', :js, feature_category: :co
       visit merge_request_path(closed_merge_request)
     end
 
-    context 'when clicking the top `Reopen merge request` button' do
-      it 'reopens the merge request', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444681' do
+    context 'when clicking the top `Reopen merge request` button', :aggregate_failures do
+      it 'reopens the merge request' do
         expect(page).to have_css('.gl-badge', text: 'Closed')
 
         within '.detail-page-header' do
@@ -64,7 +64,7 @@ RSpec.describe 'User closes/reopens a merge request', :js, feature_category: :co
       end
     end
 
-    context 'when clicking the bottom `Reopen merge request` button' do
+    context 'when clicking the bottom `Reopen merge request` button', :aggregate_failures do
       it 'reopens the merge request' do
         expect(page).to have_css('.gl-badge', text: 'Closed')
 

@@ -28,8 +28,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
       # Begin of the /-/ scope.
       # Use this scope for all new project routes.
       scope '-' do
-        post :preview_markdown
-
         get 'archive/*id', format: true, constraints: { format: Gitlab::PathRegex.archive_formats_regex, id: /.+?/ }, to: 'repositories#archive', as: 'archive'
 
         namespace :security do
@@ -70,7 +68,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             post :erase
             get :trace, defaults: { format: 'json' }
             get :raw
-            get :viewer
             get :terminal
             get :proxy
             get :test_report_summary
@@ -118,7 +115,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             put :reset_registration_token
             post :create_deploy_token, path: 'deploy_token/create', to: 'repository#create_deploy_token'
             get :runner_setup_scripts, format: :json
-            get :export_job_token_authorizations, defaults: { format: :csv }
           end
 
           resource :operations, only: [:show, :update] do
@@ -156,11 +152,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           resources :access_tokens, only: [:index, :create] do
             member do
               put :revoke
-              put :rotate
-            end
-
-            collection do
-              get :inactive, format: :json
             end
           end
 
@@ -260,7 +251,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         resource :mattermost, only: [:new, :create]
         resource :variables, only: [:show, :update]
-        resources :triggers, only: [:index, :create, :update, :destroy]
+        resources :triggers, only: [:index, :create, :edit, :update, :destroy]
 
         resource :mirror, only: [:show, :update] do
           member do
@@ -333,7 +324,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             post :stop
             post :cancel_auto_stop
             get :terminal
-            get '/k8s(/*vueroute)', to: 'environments#k8s', as: :k8s_subroute
 
             # This route is also defined in gitlab-workhorse. Make sure to update accordingly.
             get '/terminal.ws/authorize', to: 'environments#terminal_websocket_authorize', format: false
@@ -362,14 +352,10 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         get 'alert_management/:id', to: 'alert_management#details', as: 'alert_management_alert'
 
-        resources :work_items, only: [:show, :index], param: :iid do
+        resources :work_items, only: [:show], param: :iid do
           collection do
             post :import_csv
             post 'import_csv/authorize', to: 'work_items#authorize'
-          end
-
-          member do
-            get '/designs(/*vueroute)', to: 'work_items#show', as: :designs, format: false
           end
         end
 
@@ -404,9 +390,9 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         end
 
         namespace :design_management do
-          namespace :designs, path: 'designs/:design_id(/:sha)', constraints: ->(params) { params[:sha].nil? || Gitlab::Git.commit_id?(params[:sha]) } do
+          namespace :designs, path: 'designs/:design_id(/:sha)', constraints: -> (params) { params[:sha].nil? || Gitlab::Git.commit_id?(params[:sha]) } do
             resource :raw_image, only: :show
-            resources :resized_image, only: :show, constraints: ->(params) { ::DesignManagement::DESIGN_IMAGE_SIZES.include?(params[:id]) }
+            resources :resized_image, only: :show, constraints: -> (params) { ::DesignManagement::DESIGN_IMAGE_SIZES.include?(params[:id]) }
           end
         end
 
@@ -465,6 +451,8 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           end
         end
 
+        get :planning_hierarchy
+
         resources :badges, only: [] do
           collection do
             constraints format: /svg/ do
@@ -483,16 +471,10 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         namespace :ml do
           resources :experiments, only: [:index, :show, :destroy], controller: 'experiments', param: :iid
-          resources :candidates, only: [:show, :destroy], controller: 'candidates', param: :iid do
-            member do
-              get :promote
-            end
+          resources :candidates, only: [:show, :destroy], controller: 'candidates', param: :iid
+          resources :models, only: [:index, :show, :destroy, :new], controller: 'models', param: :model_id do
+            resources :versions, only: [:show], controller: 'model_versions', param: :model_version_id
           end
-          resources :models, only: [:index, :show, :edit, :destroy, :new], controller: 'models', param: :model_id do
-            resources :versions, only: [:new], controller: 'model_versions'
-            resources :versions, only: [:show, :edit], controller: 'model_versions', param: :model_version_id
-          end
-          post :preview_markdown
         end
 
         namespace :service_desk do
@@ -538,8 +520,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         defaults: { format: 'json' },
         constraints: { template_type: %r{issue|merge_request}, format: 'json' }
 
-      resource :pages, only: [:new, :show, :update, :destroy, :regenerate_unique_domain] do # rubocop: disable Cop/PutProjectRoutesUnderScope
-        post :regenerate_unique_domain # rubocop:todo Cop/PutProjectRoutesUnderScope
+      resource :pages, only: [:new, :show, :update, :destroy] do # rubocop: disable Cop/PutProjectRoutesUnderScope
         resources :domains, except: :index, controller: 'pages_domains', constraints: { id: %r{[^/]+} } do # rubocop: disable Cop/PutProjectRoutesUnderScope
           member do
             post :verify # rubocop:todo Cop/PutProjectRoutesUnderScope
@@ -622,6 +603,10 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         end
       end
 
+      scope :service_ping, controller: :service_ping do
+        post :web_ide_pipelines_count # rubocop:todo Cop/PutProjectRoutesUnderScope
+      end
+
       resources :web_ide_terminals, path: :ide_terminals, only: [:create, :show], constraints: { id: /\d+/, format: :json } do # rubocop: disable Cop/PutProjectRoutesUnderScope
         member do
           post :cancel # rubocop:todo Cop/PutProjectRoutesUnderScope
@@ -677,6 +662,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         post :unarchive
         post :housekeeping
         post :toggle_star
+        post :preview_markdown
         post :export
         post :remove_export
         post :generate_new_export

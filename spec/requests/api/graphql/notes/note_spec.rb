@@ -7,7 +7,7 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
 
   let_it_be(:current_user) { create(:user) }
   let_it_be(:reporter_user) { create(:user) }
-  let_it_be(:project) { create(:project, :private, reporters: reporter_user) }
+  let_it_be(:project) { create(:project, :private) }
   let_it_be(:issue) { create(:issue, project: project) }
   let_it_be(:note) { create(:note, noteable: issue, project: project) }
   let_it_be(:system_note) { create(:note, :system, noteable: issue, project: project) }
@@ -20,6 +20,10 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
     graphql_query_for('note', note_params, note_fields)
   end
 
+  before_all do
+    project.add_reporter(reporter_user)
+  end
+
   it_behaves_like 'a working graphql query' do
     before do
       post_graphql(query, current_user: current_user)
@@ -30,7 +34,7 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
     it 'returns nil' do
       post_graphql(query, current_user: current_user)
 
-      expect(note_data).to be_nil
+      expect(note_data).to be nil
     end
 
     context 'when it is a system note' do
@@ -39,7 +43,7 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
       it 'returns nil' do
         post_graphql(query, current_user: current_user)
 
-        expect(note_data).to be_nil
+        expect(note_data).to be nil
       end
     end
   end
@@ -108,7 +112,7 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
       it 'returns nil' do
         post_graphql(query, current_user: current_user)
 
-        expect(note_data).to be_nil
+        expect(note_data).to be nil
       end
     end
 
@@ -118,7 +122,7 @@ RSpec.describe 'Query.note(id)', feature_category: :team_planning do
       it 'returns nil' do
         post_graphql(query, current_user: current_user)
 
-        expect(note_data).to be_nil
+        expect(note_data).to be nil
       end
 
       context 'and user can read confidential notes' do

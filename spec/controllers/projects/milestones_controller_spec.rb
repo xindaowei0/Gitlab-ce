@@ -221,7 +221,7 @@ RSpec.describe Projects::MilestonesController, feature_category: :team_planning 
           }
       end
 
-      it "responds :no_content (204) without content body and updates milestone successfully" do
+      it "responds :no_content (204) without content body and updates milestone sucessfully" do
         subject
 
         expect(response).to have_gitlab_http_status(:no_content)
@@ -254,7 +254,7 @@ RSpec.describe Projects::MilestonesController, feature_category: :team_planning 
         expect(response).to have_gitlab_http_status(:conflict)
         expect(json_response).to include "errors" => [
           format(
-            _("Someone edited this %{model_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."),
+            _("Someone edited this %{model_name} at the same time you did. Please refresh your browser and make sure your changes will not unintentionally remove theirs."), # rubocop:disable Layout/LineLength
             model_name: _('milestone')
           )
         ]

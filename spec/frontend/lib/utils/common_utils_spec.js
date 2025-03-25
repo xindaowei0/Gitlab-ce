@@ -255,35 +255,25 @@ describe('common_utils', () => {
   });
 
   describe('scrollToElement*', () => {
-    let parentElem;
     let elem;
     const windowHeight = 550;
     const elemTop = 100;
-    const parentId = 'parent_scroll_test';
     const id = 'scroll_test';
 
     beforeEach(() => {
-      parentElem = document.createElement('div');
-      parentElem.id = parentId;
       elem = document.createElement('div');
       elem.id = id;
-      parentElem.appendChild(elem);
-      document.body.appendChild(parentElem);
-
+      document.body.appendChild(elem);
       window.innerHeight = windowHeight;
       window.mrTabs = { currentAction: 'show' };
-
       jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
-      jest.spyOn(parentElem, 'scrollTo').mockImplementation(() => {});
       jest.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: elemTop });
     });
 
     afterEach(() => {
       window.scrollTo.mockRestore();
-      parentElem.scrollTo.mockRestore();
       Element.prototype.getBoundingClientRect.mockRestore();
       elem.remove();
-      parentElem.remove();
     });
 
     describe('scrollToElement with HTMLElement', () => {
@@ -303,14 +293,6 @@ describe('common_utils', () => {
           top: elemTop + offset,
         });
       });
-
-      it('scrolls to element within a parent', () => {
-        commonUtils.scrollToElement(elem, { parent: parentElem });
-        expect(parentElem.scrollTo).toHaveBeenCalledWith({
-          behavior: 'smooth',
-          top: elemTop,
-        });
-      });
     });
 
     describe('scrollToElement with Selector', () => {
@@ -328,14 +310,6 @@ describe('common_utils', () => {
         expect(window.scrollTo).toHaveBeenCalledWith({
           behavior: 'smooth',
           top: elemTop + offset,
-        });
-      });
-
-      it('scrolls to element within a parent', () => {
-        commonUtils.scrollToElement(`#${id}`, { parent: `#${parentId}` });
-        expect(parentElem.scrollTo).toHaveBeenCalledWith({
-          behavior: 'smooth',
-          top: elemTop,
         });
       });
     });
@@ -499,46 +473,6 @@ describe('common_utils', () => {
     });
   });
 
-  describe('isMetaKey', () => {
-    it('should identify ctrlKey click on Windows/Linux', () => {
-      const e = {
-        metaKey: false,
-        ctrlKey: true,
-      };
-
-      expect(commonUtils.isMetaKey(e)).toBe(true);
-    });
-
-    it('should identify metaKey click on macOS', () => {
-      const e = {
-        metaKey: true,
-        ctrlKey: false,
-      };
-
-      expect(commonUtils.isMetaKey(e)).toBe(true);
-    });
-
-    it('should not identify shiftKey click as meta key', () => {
-      const e = {
-        metaKey: false,
-        ctrlKey: false,
-        shiftKey: true,
-      };
-
-      expect(commonUtils.isMetaKey(e)).toBe(false);
-    });
-
-    it('should not identify altKey click as meta key', () => {
-      const e = {
-        metaKey: false,
-        ctrlKey: false,
-        altKey: true,
-      };
-
-      expect(commonUtils.isMetaKey(e)).toBe(false);
-    });
-  });
-
   describe('isMetaClick', () => {
     it('should identify meta click on Windows/Linux', () => {
       const e = {
@@ -568,46 +502,6 @@ describe('common_utils', () => {
       };
 
       expect(commonUtils.isMetaClick(e)).toBe(true);
-    });
-  });
-
-  describe('isMetaEnterKeyPair', () => {
-    it('should identify meta + enter click on Windows/Linux', () => {
-      const e = {
-        metaKey: false,
-        ctrlKey: true,
-        key: 'Enter',
-      };
-
-      expect(commonUtils.isMetaEnterKeyPair(e)).toBe(true);
-    });
-
-    it('should identify meta + enter click on macOS', () => {
-      const e = {
-        metaKey: true,
-        ctrlKey: false,
-        key: 'Enter',
-      };
-
-      expect(commonUtils.isMetaEnterKeyPair(e)).toBe(true);
-    });
-
-    it('should not return true if meta click without enter on Windows/Linux', () => {
-      const e = {
-        metaKey: false,
-        ctrlKey: true,
-      };
-
-      expect(commonUtils.isMetaEnterKeyPair(e)).toBe(false);
-    });
-
-    it('should not return true if meta click without enter on macOS', () => {
-      const e = {
-        metaKey: true,
-        ctrlKey: false,
-      };
-
-      expect(commonUtils.isMetaEnterKeyPair(e)).toBe(false);
     });
   });
 
@@ -1257,16 +1151,12 @@ describe('common_utils', () => {
   });
 
   describe('isScopedLabel', () => {
-    it('returns true when `::` is present in label title', () => {
+    it('returns true when `::` is present in title', () => {
       expect(commonUtils.isScopedLabel({ title: 'foo::bar' })).toBe(true);
     });
 
-    it('returns true when `::` is present in label name', () => {
-      expect(commonUtils.isScopedLabel({ name: 'foo::bar' })).toBe(true);
-    });
-
     it('returns false when `::` is not present', () => {
-      expect(commonUtils.isScopedLabel({ title: 'foobar', name: 'foobar' })).toBe(false);
+      expect(commonUtils.isScopedLabel({ title: 'foobar' })).toBe(false);
     });
   });
 

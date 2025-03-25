@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 require 'spec_helper'
 
 RSpec.describe Packages::Nuget::PackageFinder, feature_category: :package_registry do
@@ -23,10 +22,7 @@ RSpec.describe Packages::Nuget::PackageFinder, feature_category: :package_regist
 
     shared_examples 'calling with_nuget_version_or_normalized_version scope' do |with_normalized:|
       it 'calls with_nuget_version_or_normalized_version scope with the correct arguments' do
-        expect(::Packages::Nuget::Package)
-          .to receive(:with_nuget_version_or_normalized_version)
-          .with(package_version, with_normalized: with_normalized)
-          .and_call_original
+        expect(::Packages::Package).to receive(:with_nuget_version_or_normalized_version).with(package_version, with_normalized: with_normalized).and_call_original
 
         subject
       end
@@ -161,19 +157,6 @@ RSpec.describe Packages::Nuget::PackageFinder, feature_category: :package_regist
       let(:package_name) { nil }
 
       it { is_expected.to be_empty }
-    end
-
-    context 'with public package registry in private group' do
-      let(:target) { group }
-
-      before_all do
-        [subgroup, group, project].each do |entity|
-          entity.reload.update!(visibility_level: Gitlab::VisibilityLevel.const_get(:PRIVATE, false))
-        end
-        project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PUBLIC)
-      end
-
-      it { is_expected.to match_array([package1, package2]) }
     end
   end
 end

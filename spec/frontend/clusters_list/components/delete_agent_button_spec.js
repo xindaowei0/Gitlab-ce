@@ -11,12 +11,11 @@ import DeleteAgentButton from '~/clusters_list/components/delete_agent_button.vu
 import { DELETE_AGENT_BUTTON } from '~/clusters_list/constants';
 import { stubComponent } from 'helpers/stub_component';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import { mockDeleteResponse, mockErrorDeleteResponse } from '../mocks/apollo';
-import { clusterAgentsResponse } from './mock_data';
+import { getAgentResponse, mockDeleteResponse, mockErrorDeleteResponse } from '../mocks/apollo';
 
 Vue.use(VueApollo);
 
-const fullPath = 'path/to/project';
+const projectPath = 'path/to/project';
 const defaultBranchName = 'default';
 const agent = {
   id: 'agent-id',
@@ -52,11 +51,10 @@ describe('DeleteAgentButton', () => {
     apolloProvider.clients.defaultClient.cache.writeQuery({
       query: getAgentsQuery,
       variables: {
-        fullPath,
+        projectPath,
         defaultBranchName,
-        isGroup: false,
       },
-      data: clusterAgentsResponse.data,
+      data: getAgentResponse.data,
     });
   };
 
@@ -66,9 +64,8 @@ describe('DeleteAgentButton', () => {
   } = {}) => {
     apolloProvider = createMockApolloProvider({ mutationResponse });
     const defaultProvide = {
-      fullPath,
+      projectPath,
       canAdminCluster: true,
-      isGroup: false,
     };
     const propsData = {
       defaultBranchName,
@@ -120,11 +117,13 @@ describe('DeleteAgentButton', () => {
 
   describe('delete agent action', () => {
     it('displays a delete button', () => {
-      expect(findDeleteBtn().text()).toBe(DELETE_AGENT_BUTTON.deleteButton);
+      expect(findDeleteBtn().attributes('aria-label')).toBe(DELETE_AGENT_BUTTON.deleteButton);
     });
 
-    it("doesn't show a tooltip for the enabled button", () => {
-      expect(getTooltipText(findDeleteAgentButtonTooltip().element)).toBe('');
+    it('shows a tooltip for the button', () => {
+      expect(getTooltipText(findDeleteAgentButtonTooltip().element)).toBe(
+        DELETE_AGENT_BUTTON.deleteButton,
+      );
     });
 
     describe('when clicking the delete button', () => {

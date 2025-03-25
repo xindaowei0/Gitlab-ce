@@ -8,22 +8,14 @@ import { createAlert } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
 import { isLoggedIn, handleLocationHash } from '~/lib/utils/common_utils';
 import { __ } from '~/locale';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { visitUrl, getLocationHash } from '~/lib/utils/url_utility';
+import { redirectTo, getLocationHash } from '~/lib/utils/url_utility'; // eslint-disable-line import/no-deprecated
 import CodeIntelligence from '~/code_navigation/components/app.vue';
 import LineHighlighter from '~/blob/line_highlighter';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
+import projectInfoQuery from '../queries/project_info.query.graphql';
 import getRefMixin from '../mixins/get_ref';
-import { getRefType } from '../utils/ref_type';
-import {
-  DEFAULT_BLOB_INFO,
-  TEXT_FILE_TYPE,
-  LFS_STORAGE,
-  LEGACY_FILE_TYPES,
-  EMPTY_FILE,
-} from '../constants';
+import { DEFAULT_BLOB_INFO, TEXT_FILE_TYPE, LFS_STORAGE, LEGACY_FILE_TYPES } from '../constants';
 import BlobButtonGroup from './blob_button_group.vue';
 import ForkSuggestion from './fork_suggestion.vue';
 import { loadViewer } from './blob_viewers';
@@ -39,7 +31,7 @@ export default {
     CodeIntelligence,
     AiGenie: () => import('ee_component/ai/components/ai_genie.vue'),
   },
-  mixins: [getRefMixin, highlightMixin, glFeatureFlagMixin()],
+  mixins: [getRefMixin, highlightMixin],
   inject: {
     originalBranch: {
       default: '',
@@ -47,7 +39,6 @@ export default {
     explainCodeAvailable: { default: false },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     projectInfo: {
       query: projectInfoQuery,
       variables() {
@@ -68,9 +59,9 @@ export default {
       variables() {
         const queryVariables = {
           projectPath: this.projectPath,
-          filePath: [this.path],
+          filePath: this.path,
           ref: this.currentRef,
-          refType: getRefType(this.refType),
+          refType: this.refType?.toUpperCase() || null,
           shouldFetchRawText: true,
         };
 
@@ -86,7 +77,6 @@ export default {
         const urlHash = getLocationHash(); // If there is a code line hash in the URL we render with the simple viewer
         const useSimpleViewer = usePlain || urlHash?.startsWith('L') || !this.hasRichViewer;
 
-        if (this.isUnsupportedLanguage(this.blobInfo.language) && this.isTooLarge) return;
         this.initHighlightWorker(this.blobInfo, this.isUsingLfs);
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER); // By default, if present, use the rich viewer to render
       },
@@ -141,11 +131,7 @@ export default {
       return this.$apollo.queries.project.loading;
     },
     isBinaryFileType() {
-      return (
-        this.isBinary ||
-        (this.blobInfo.simpleViewer?.fileType !== TEXT_FILE_TYPE &&
-          this.blobInfo.simpleViewer?.fileType !== EMPTY_FILE)
-      );
+      return this.isBinary || this.blobInfo.simpleViewer?.fileType !== TEXT_FILE_TYPE;
     },
     currentRef() {
       return this.originalBranch || this.ref;
@@ -160,22 +146,9 @@ export default {
     hasRenderError() {
       return Boolean(this.viewer.renderError);
     },
-    isTooLarge() {
-      const isSimpleViewer = this.activeViewerType === SIMPLE_BLOB_VIEWER;
-      const { tooLarge, renderError } = this.viewer || {};
-      const isTooLarge = tooLarge || renderError === 'collapsed' || renderError === 'too_large';
-
-      if (isSimpleViewer)
-        return this.isUnsupportedLanguage(this.blobInfo.language)
-          ? isTooLarge // If the languages is not supported by HLJS then check if the backend indicated the file is too large
-          : this.blobInfo.size >= this.$options.HLJS_MAX_SIZE; // For languages supported by HLJS, check the file size against the threshold
-
-      return isTooLarge; // If the backend indicates the rich viewer is too large, return true
-    },
     blobViewer() {
       const { fileType } = this.viewer;
-      const { isTooLarge } = this;
-      return this.shouldLoadLegacyViewer ? null : loadViewer(fileType, this.isUsingLfs, isTooLarge);
+      return this.shouldLoadLegacyViewer ? null : loadViewer(fileType, this.isUsingLfs);
     },
     shouldLoadLegacyViewer() {
       return LEGACY_FILE_TYPES.includes(this.blobInfo.fileType) || this.useFallback;
@@ -201,22 +174,13 @@ export default {
 
       return pathLock ? pathLock.user : null;
     },
-    canFork() {
-      const { createMergeRequestIn, forkProject } = this.userPermissions;
-
-      return this.isLoggedIn && !this.isUsingLfs && createMergeRequestIn && forkProject;
-    },
-    showSingleFileEditorForkSuggestion() {
-      const { canModifyBlob } = this.blobInfo;
-      return this.canFork && !canModifyBlob;
-    },
-    showWebIdeForkSuggestion() {
-      const { canModifyBlobWithWebIde } = this.blobInfo;
-
-      return this.canFork && !canModifyBlobWithWebIde;
-    },
     showForkSuggestion() {
-      return this.showSingleFileEditorForkSuggestion || this.showWebIdeForkSuggestion;
+      const { createMergeRequestIn, forkProject } = this.userPermissions;
+      const { canModifyBlob } = this.blobInfo;
+
+      return (
+        this.isLoggedIn && !this.isUsingLfs && !canModifyBlob && createMergeRequestIn && forkProject
+      );
     },
     forkPath() {
       const forkPaths = {
@@ -229,16 +193,6 @@ export default {
     },
     isUsingLfs() {
       return this.blobInfo.storedExternally && this.blobInfo.externalStorage === LFS_STORAGE;
-    },
-    shouldRenderAiGenie() {
-      return this.explainCodeAvailable && this.activeViewerType === 'simple' && !this.isTooLarge;
-    },
-    shouldHideViewerSwitcher() {
-      return (
-        this.isBinaryFileType ||
-        this.isUsingLfs ||
-        this.blobInfo.simpleViewer?.fileType === EMPTY_FILE
-      );
     },
   },
   watch: {
@@ -311,24 +265,14 @@ export default {
       if (this.$route?.query?.plain === plain) return;
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, plain } });
     },
-    isIdeTarget(target) {
-      return target === 'ide';
-    },
-    forkSuggestionForSelectedEditor(target) {
-      return this.isIdeTarget(target)
-        ? this.showWebIdeForkSuggestion
-        : this.showSingleFileEditorForkSuggestion;
-    },
     editBlob(target) {
-      const { ideEditPath, editBlobPath } = this.blobInfo;
-      const isIdeTarget = this.isIdeTarget(target);
-      const showForkSuggestionForSelectedEditor = this.forkSuggestionForSelectedEditor(target);
-
-      if (showForkSuggestionForSelectedEditor) {
+      if (this.showForkSuggestion) {
         this.setForkTarget(target);
-      } else {
-        visitUrl(isIdeTarget ? ideEditPath : editBlobPath);
+        return;
       }
+
+      const { ideEditPath, editBlobPath } = this.blobInfo;
+      redirectTo(target === 'ide' ? ideEditPath : editBlobPath); // eslint-disable-line import/no-deprecated
     },
     setForkTarget(target) {
       this.forkTarget = target;
@@ -360,17 +304,15 @@ export default {
     <gl-loading-icon v-if="isLoading" size="sm" />
     <div v-if="blobInfo && !isLoading" id="fileHolder" class="file-holder">
       <blob-header
-        is-blob-page
         :blob="blobInfo"
-        :hide-viewer-switcher="shouldHideViewerSwitcher"
+        :hide-viewer-switcher="isBinaryFileType || isUsingLfs"
         :is-binary="isBinaryFileType"
         :active-viewer-type="viewer.type"
         :has-render-error="hasRenderError"
         :show-path="false"
         :override-copy="true"
-        :show-fork-suggestion="showSingleFileEditorForkSuggestion"
-        :show-web-ide-fork-suggestion="showWebIdeForkSuggestion"
-        :show-blame-toggle="glFeatures.inlineBlame"
+        :show-fork-suggestion="showForkSuggestion"
+        :show-blame-toggle="true"
         :project-path="projectPath"
         :project-id="projectId"
         @viewer-changed="handleViewerChanged"
@@ -381,7 +323,7 @@ export default {
       >
         <template #actions>
           <blob-button-group
-            v-if="isLoggedIn && !blobInfo.archived && !glFeatures.blobOverflowMenu"
+            v-if="isLoggedIn && !blobInfo.archived"
             :path="path"
             :name="blobInfo.name"
             :replace-path="blobInfo.replacePath"
@@ -392,7 +334,7 @@ export default {
             :project-path="projectPath"
             :is-locked="Boolean(pathLockedByUser)"
             :can-lock="canLock"
-            :show-fork-suggestion="showSingleFileEditorForkSuggestion"
+            :show-fork-suggestion="showForkSuggestion"
             :is-using-lfs="isUsingLfs"
             @fork="setForkTarget('view')"
           />
@@ -411,7 +353,7 @@ export default {
         :content="legacySimpleViewer"
         :is-raw-content="true"
         :active-viewer="viewer"
-        :show-blame="showBlame && glFeatures.inlineBlame"
+        :show-blame="showBlame"
         :current-ref="currentRef"
         :loading="isLoadingLegacyViewer"
         :project-path="projectPath"
@@ -422,7 +364,7 @@ export default {
         v-else
         :blob="blobInfo"
         :chunks="chunks"
-        :show-blame="showBlame && glFeatures.inlineBlame"
+        :show-blame="showBlame"
         :project-path="projectPath"
         :current-ref="currentRef"
         class="blob-viewer"
@@ -437,7 +379,7 @@ export default {
       />
     </div>
     <ai-genie
-      v-if="shouldRenderAiGenie"
+      v-if="explainCodeAvailable"
       container-selector=".file-content"
       :file-path="path"
       class="gl-ml-7"

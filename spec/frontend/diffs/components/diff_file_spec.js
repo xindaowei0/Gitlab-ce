@@ -12,8 +12,6 @@ import { createAlert } from '~/alert';
 import DiffContentComponent from 'jh_else_ce/diffs/components/diff_content.vue';
 import DiffFileComponent from '~/diffs/components/diff_file.vue';
 import DiffFileHeaderComponent from '~/diffs/components/diff_file_header.vue';
-import DiffFileDiscussionExpansion from '~/diffs/components/diff_file_discussion_expansion.vue';
-import DiffFileDrafts from '~/batch_comments/components/diff_file_drafts.vue';
 
 import {
   EVT_DISCUSSIONS_ASSIGNED,
@@ -26,20 +24,18 @@ import eventHub from '~/diffs/event_hub';
 
 import { diffViewerModes, diffViewerErrors } from '~/ide/constants';
 import axios from '~/lib/utils/axios_utils';
-import { clearDraft } from '~/lib/utils/autosave';
 import { scrollToElement, isElementStuck } from '~/lib/utils/common_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import createNotesStore from '~/notes/stores/modules';
 import diffsModule from '~/diffs/store/modules';
 import { SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED } from '~/diffs/i18n';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
-import notesEventHub from '~/notes/event_hub';
+import { SET_PINNED_FILE_HASH } from '~/diffs/store/mutation_types';
 import { getDiffFileMock } from '../mock_data/diff_file';
 import diffFileMockDataUnreadable from '../mock_data/diff_file_unreadable';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
 jest.mock('~/lib/utils/common_utils');
-jest.mock('~/lib/utils/autosave');
 jest.mock('~/alert');
 jest.mock('~/notes/mixins/diff_line_note_form', () => ({
   methods: {
@@ -75,7 +71,7 @@ function changeViewer(store, index, { automaticallyCollapsed, manuallyCollapsed,
   });
 }
 
-function forceHasDiff({ store, index = 0, inlineLines, parallelLines, expandable }) {
+function forceHasDiff({ store, index = 0, inlineLines, parallelLines, readableText }) {
   const file = store.state.diffs.diffFiles[index];
 
   Object.assign(file, {
@@ -83,10 +79,7 @@ function forceHasDiff({ store, index = 0, inlineLines, parallelLines, expandable
     parallel_diff_lines: parallelLines,
     blob: {
       ...file.blob,
-    },
-    viewer: {
-      ...file.viewer,
-      expandable,
+      readable_text: readableText,
     },
   });
 }
@@ -118,11 +111,9 @@ const makeFileManuallyCollapsed = (store, index = 0) =>
 const changeViewerType = (store, newType, index = 0) =>
   changeViewer(store, index, { name: diffViewerModes[newType] });
 
-// eslint-disable-next-line max-params
 const triggerSaveNote = (wrapper, note, parent, error) =>
   findNoteForm(wrapper).vm.$emit('handleFormUpdate', note, parent, error);
 
-// eslint-disable-next-line max-params
 const triggerSaveDraftNote = (wrapper, note, parent, error) =>
   findNoteForm(wrapper).vm.$emit('handleFormUpdateAddToReview', note, false, parent, error);
 
@@ -130,7 +121,6 @@ describe('DiffFile', () => {
   let wrapper;
   let store;
   let axiosMock;
-  let toggleFileDiscussionMock;
 
   function createComponent({
     file = getReadableFile(),
@@ -138,15 +128,10 @@ describe('DiffFile', () => {
     last = false,
     options = {},
     props = {},
-    getters = {},
   } = {}) {
-    toggleFileDiscussionMock = jest.fn();
-
     const diffs = diffsModule();
-    const notes = createNotesStore();
     diffs.actions = {
       ...diffs.actions,
-      toggleFileDiscussion: toggleFileDiscussionMock,
       prefetchFileNeighbors: prefetchFileNeighborsMock,
       saveDiffDiscussion: saveDiffDiscussionMock,
     };
@@ -155,16 +140,10 @@ describe('DiffFile', () => {
       ...diffs.getters,
       diffCompareDropdownTargetVersions: () => [],
       diffCompareDropdownSourceVersions: () => [],
-      ...getters.diffs,
-    };
-    notes.getters = {
-      ...notes.getters,
-      isLoggedIn: () => false,
-      ...getters.notes,
     };
 
     store = new Vuex.Store({
-      ...notes,
+      ...createNotesStore(),
       modules: { diffs },
     });
 
@@ -227,8 +206,8 @@ describe('DiffFile', () => {
     describe('during mount', () => {
       it.each`
         first    | last     | events                                                                 | file
-        ${false} | ${false} | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], expandable: true }}
-        ${true}  | ${true}  | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], expandable: true }}
+        ${false} | ${false} | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], readableText: true }}
+        ${true}  | ${true}  | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], readableText: true }}
         ${true}  | ${false} | ${[EVT_PERF_MARK_FIRST_DIFF_FILE_SHOWN]}                               | ${false}
         ${false} | ${true}  | ${[EVT_PERF_MARK_DIFF_FILES_END]}                                      | ${false}
         ${true}  | ${true}  | ${[EVT_PERF_MARK_FIRST_DIFF_FILE_SHOWN, EVT_PERF_MARK_DIFF_FILES_END]} | ${false}
@@ -273,7 +252,7 @@ describe('DiffFile', () => {
 
     describe('after loading the diff', () => {
       it('indicates that it loaded the file', async () => {
-        forceHasDiff({ store, inlineLines: [], parallelLines: [], expandable: true });
+        forceHasDiff({ store, inlineLines: [], parallelLines: [], readableText: true });
         createComponent({
           file: store.state.diffs.diffFiles[0],
           first: true,
@@ -297,48 +276,6 @@ describe('DiffFile', () => {
         expect(eventHub.$emit).toHaveBeenCalledWith(EVT_PERF_MARK_FIRST_DIFF_FILE_SHOWN);
         expect(eventHub.$emit).toHaveBeenCalledWith(EVT_PERF_MARK_DIFF_FILES_END);
         expect(eventHub.$emit).toHaveBeenCalledWith(EVT_DISCUSSIONS_ASSIGNED);
-      });
-    });
-
-    describe('loadCollapsedDiff', () => {
-      it('subscribes to loadCollapsedDiff events', () => {
-        const [file] = store.state.diffs.diffFiles;
-        const spyOn = jest.spyOn(notesEventHub, '$on');
-        createComponent({ file });
-        expect(spyOn).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${file.file_hash}`,
-          expect.any(Function),
-        );
-      });
-
-      it('resubscribes to loadCollapsedDiff events when diff file changes', async () => {
-        const [file] = store.state.diffs.diffFiles;
-        const newFile = getReadableFile();
-        newFile.file_hash = 'foo';
-        const spyOn = jest.spyOn(notesEventHub, '$on');
-        const spyOff = jest.spyOn(notesEventHub, '$off');
-        createComponent({ file });
-        wrapper.setProps({ file: newFile });
-        await nextTick();
-        expect(spyOff).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${file.file_hash}`,
-          expect.any(Function),
-        );
-        expect(spyOn).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${newFile.file_hash}`,
-          expect.any(Function),
-        );
-      });
-
-      it('unsubscribes to loadCollapsedDiff events when destroyed', () => {
-        const [file] = store.state.diffs.diffFiles;
-        const spyOff = jest.spyOn(notesEventHub, '$off');
-        createComponent({ file });
-        wrapper.destroy();
-        expect(spyOff).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${file.file_hash}`,
-          expect.any(Function),
-        );
       });
     });
   });
@@ -557,12 +494,12 @@ describe('DiffFile', () => {
       });
 
       describe('fetch collapsed diff', () => {
-        const prepFile = async (inlineLines, parallelLines, expandable) => {
+        const prepFile = async (inlineLines, parallelLines, readableText) => {
           forceHasDiff({
             store,
             inlineLines,
             parallelLines,
-            expandable,
+            readableText,
           });
 
           await nextTick();
@@ -577,28 +514,28 @@ describe('DiffFile', () => {
         });
 
         it.each`
-          inlineLines | parallelLines | expandable
+          inlineLines | parallelLines | readableText
           ${[1]}      | ${[1]}        | ${true}
           ${[]}       | ${[1]}        | ${true}
           ${[1]}      | ${[]}         | ${true}
           ${[1]}      | ${[1]}        | ${false}
           ${[]}       | ${[]}         | ${false}
         `(
-          'does not make a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, expandable: $expandable }',
-          async ({ inlineLines, parallelLines, expandable }) => {
-            await prepFile(inlineLines, parallelLines, expandable);
+          'does not make a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, readableText: $readableText }',
+          async ({ inlineLines, parallelLines, readableText }) => {
+            await prepFile(inlineLines, parallelLines, readableText);
 
             expect(wrapper.vm.requestDiff).not.toHaveBeenCalled();
           },
         );
 
         it.each`
-          inlineLines | parallelLines | expandable
+          inlineLines | parallelLines | readableText
           ${[]}       | ${[]}         | ${true}
         `(
-          'makes a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, expandable: $expandable }',
-          async ({ inlineLines, parallelLines, expandable }) => {
-            await prepFile(inlineLines, parallelLines, expandable);
+          'makes a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, readableText: $readableText }',
+          async ({ inlineLines, parallelLines, readableText }) => {
+            await prepFile(inlineLines, parallelLines, readableText);
 
             expect(wrapper.vm.requestDiff).toHaveBeenCalled();
           },
@@ -750,9 +687,9 @@ describe('DiffFile', () => {
     );
 
     it.each`
-      discussions                                                               | exists   | existsText
-      ${[]}                                                                     | ${false} | ${'does not'}
-      ${[{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }]} | ${true}  | ${'does'}
+      discussions                                         | exists   | existsText
+      ${[]}                                               | ${false} | ${'does not'}
+      ${[{ id: 1, position: { position_type: 'file' } }]} | ${true}  | ${'does'}
     `('discussions $existsText exist for $discussions', ({ discussions, exists }) => {
       const file = {
         ...getReadableFile(),
@@ -764,68 +701,6 @@ describe('DiffFile', () => {
       });
 
       expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(exists);
-    });
-
-    it('hides discussions when expandedOnDiff is false', () => {
-      const file = {
-        ...getReadableFile(),
-        discussions: [{ id: 1, position: { position_type: 'file' }, expandedOnDiff: false }],
-      };
-
-      createComponent({
-        file,
-      });
-
-      expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(false);
-    });
-
-    it('shows diff file drafts', () => {
-      const file = {
-        ...getReadableFile(),
-        discussions: [{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }],
-      };
-
-      createComponent({
-        file,
-        options: {
-          data: () => ({
-            noteableData: {
-              id: '1',
-              noteable_type: 'file',
-              noteableType: 'file',
-              diff_head_sha: '123abc',
-            },
-          }),
-        },
-        getters: {
-          notes: {
-            isLoggedIn: () => true,
-          },
-        },
-      });
-
-      expect(wrapper.findComponent(DiffFileDrafts).exists()).toEqual(true);
-      expect(wrapper.findComponent(DiffFileDrafts).props('autosaveKey')).toEqual(
-        'Autosave|Note/File/1/123abc/file/',
-      );
-    });
-
-    it('calls toggleFileDiscussion when toggle is emited on expansion component', () => {
-      const file = {
-        ...getReadableFile(),
-        discussions: [
-          { id: 1, position: { position_type: 'file' }, expandedOnDiff: false },
-          { id: 2, position: { position_type: 'file' }, expandedOnDiff: false },
-        ],
-      };
-
-      createComponent({
-        file,
-      });
-
-      wrapper.findComponent(DiffFileDiscussionExpansion).vm.$emit('toggle');
-
-      expect(toggleFileDiscussionMock).toHaveBeenCalledTimes(2);
     });
 
     describe('when note-form emits `handleFormUpdate`', () => {
@@ -919,79 +794,12 @@ describe('DiffFile', () => {
     });
   });
 
-  describe('comments on file', () => {
-    let commentForm;
-    let file;
-
-    beforeEach(() => {
-      file = {
-        ...getReadableFile(),
-        id: 'file_id',
-        hasCommentForm: true,
-      };
-
-      createComponent({
-        file,
-        options: { provide: { glFeatures: { commentOnFiles: true } } },
-      });
-
-      commentForm = findNoteForm(wrapper);
-    });
-
-    it('assigns an empty string as the autosave key to the note form', () => {
-      expect(commentForm.props('autosaveKey')).toBe('');
-    });
-
-    it('clears the autosave value when the note-form emits `cancelForm`', async () => {
-      commentForm.vm.$emit('cancelForm');
-
+  describe('pinned file', () => {
+    it('passes down pinned prop', async () => {
+      createComponent();
+      store.commit(`diffs/${SET_PINNED_FILE_HASH}`, getReadableFile().file_hash);
       await nextTick();
-
-      expect(clearDraft).toHaveBeenCalled();
-    });
-
-    describe('when the user is logged in', () => {
-      beforeEach(() => {
-        createComponent({
-          file,
-          options: {
-            provide: { glFeatures: { commentOnFiles: true } },
-            data: () => ({
-              noteableData: {
-                id: '1',
-                noteable_type: 'file',
-                noteableType: 'file',
-                diff_head_sha: '123abc',
-              },
-            }),
-          },
-          getters: {
-            notes: {
-              isLoggedIn: () => true,
-            },
-          },
-        });
-
-        commentForm = findNoteForm(wrapper);
-      });
-
-      it('assigns the correct value as the autosave key to the note form', () => {
-        expect(commentForm.props('autosaveKey')).toBe('Autosave|Note/File/1/123abc/file/file_id');
-      });
-
-      it('clears the autosaved value with the correct key', async () => {
-        commentForm.vm.$emit('cancelForm');
-
-        await nextTick();
-
-        expect(clearDraft).toHaveBeenCalledWith('Autosave|Note/File/1/123abc/file/file_id');
-      });
-
-      it('passes autosaveKey prop to diff content', () => {
-        expect(wrapper.findComponent(DiffContentComponent).props('autosaveKey')).toBe(
-          'Autosave|Note/File/1/123abc/file/file_id',
-        );
-      });
+      expect(wrapper.findComponent(DiffFileHeaderComponent).props('pinned')).toBe(true);
     });
   });
 });

@@ -27,7 +27,7 @@ describe('IntegrationStatus', () => {
 
   describe('icon', () => {
     const icon = 'status-success';
-    const iconClass = 'gl-text-success';
+    const iconClass = 'gl-text-green-500';
     it.each`
       props                  | iconName         | iconClassName
       ${{ icon, iconClass }} | ${icon}          | ${iconClass}
@@ -84,6 +84,7 @@ describe('IntegrationStatus', () => {
       expect(findBadge().props()).toMatchObject({
         icon: 'license',
         variant: 'tier',
+        size: 'md',
       });
       expect(findBadge().text()).toBe(wrapper.vm.$options.i18n.premiumTitle);
     });

@@ -1,6 +1,5 @@
 export const triggers = [
   {
-    id: 1,
     hasTokenExposed: true,
     token: '0000',
     description: 'My trigger',
@@ -10,38 +9,22 @@ export const triggers = [
       path: '/user1',
     },
     lastUsed: null,
-    expiresAt: null,
     canAccessProject: true,
+    editProjectTriggerPath: '/triggers/1/edit',
     projectTriggerPath: '/trigger/1',
   },
   {
-    id: 2,
     hasTokenExposed: false,
     token: '1111',
-    description: "Another user's trigger",
+    description: "Anothe user's trigger",
     owner: {
       name: 'Someone else',
       username: 'user2',
       path: '/user2',
     },
     lastUsed: '2020-09-10T08:26:47.410Z',
-    expiresAt: '2024-04-10T08:26:47.410Z',
     canAccessProject: false,
-    projectTriggerPath: '/trigger/2',
+    editProjectTriggerPath: '/triggers/1/edit',
+    projectTriggerPath: '/trigger/1',
   },
 ];
-
-export const mockPipelineTriggerMutationResponse = ({
-  errors = [],
-  description = 'My trigger',
-} = {}) => ({
-  data: {
-    pipelineTriggerUpdate: {
-      pipelineTrigger: {
-        id: 'gid://gitlab/Ci::Trigger/1',
-        description,
-      },
-      errors,
-    },
-  },
-});

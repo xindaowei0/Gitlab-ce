@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Sidekiq Compatibility across Updates
 ---
+
+# Sidekiq Compatibility across Updates
 
 The arguments for a Sidekiq job are stored in a queue while it is
 scheduled for execution. During a online update, this could lead to
@@ -27,7 +28,7 @@ others - particularly [latency-sensitive jobs](worker_attributes.md#latency-sens
 this will result in a poor user experience.
 
 This only applies to new worker classes when they are first introduced.
-As we recommend [using feature flags](../feature_flags/_index.md) as a general
+As we recommend [using feature flags](../feature_flags/index.md) as a general
 development process, it's best to control the entire change (including
 scheduling of the new Sidekiq worker) with a feature flag.
 
@@ -124,9 +125,9 @@ uses a parameter hash.
 
 ## Removing worker classes
 
-To remove a worker class, follow these steps over three minor releases:
+To remove a worker class, follow these steps over two minor releases:
 
-### In the minor release M
+### In the first minor release
 
 1. Remove any code that enqueues the jobs.
 
@@ -157,32 +158,28 @@ To remove a worker class, follow these steps over three minor releases:
 
    By implementing this no-op, you can avoid unnecessary cycles once any deprecated jobs that are still enqueued eventually get processed.
 
-### In the M+1 release
+### In a subsequent, separate minor release
 
-Add a migration (not a post-deployment migration) that uses `sidekiq_remove_jobs`:
+1. Delete the worker class file and follow the guidance in our [Sidekiq queues documentation](../sidekiq/index.md#sidekiq-queues) around running Rake tasks to regenerate/update related files.
+1. Add a migration (not a post-deployment migration) that uses `sidekiq_remove_jobs`:
 
    ```ruby
    class RemoveMyDeprecatedWorkersJobInstances < Gitlab::Database::Migration[2.1]
-     # Always use `disable_ddl_transaction!` while using the `sidekiq_remove_jobs` method,
-     # as we had multiple production incidents due to `idle-in-transaction` timeout.
-     disable_ddl_transaction!
-
      DEPRECATED_JOB_CLASSES = %w[
        MyDeprecatedWorkerOne
        MyDeprecatedWorkerTwo
      ]
-
+     # Always use `disable_ddl_transaction!` while using the `sidekiq_remove_jobs` method, as we had multiple production incidents due to `idle-in-transaction` timeout.
+     disable_ddl_transaction!
      def up
-       Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
-         # If the job has been scheduled via `sidekiq-cron`, we must also remove
-         # it from the scheduled worker set using the key used to define the cron
-         # schedule in config/initializers/1_settings.rb.
-         job_to_remove = Sidekiq::Cron::Job.find('my_deprecated_worker')
-         # The job may be removed entirely:
-         job_to_remove.destroy if job_to_remove
-         # The job may be disabled:
-         job_to_remove.disable! if job_to_remove
-       end
+       # If the job has been scheduled via `sidekiq-cron`, we must also remove
+       # it from the scheduled worker set using the key used to define the cron
+       # schedule in config/initializers/1_settings.rb.
+       job_to_remove = Sidekiq::Cron::Job.find('my_deprecated_worker')
+       # The job may be removed entirely:
+       job_to_remove.destroy if job_to_remove
+       # The job may be disabled:
+       job_to_remove.disable! if job_to_remove
 
        # Removes scheduled instances from Sidekiq queues
        sidekiq_remove_jobs(job_klasses: DEPRECATED_JOB_CLASSES)
@@ -193,10 +190,6 @@ Add a migration (not a post-deployment migration) that uses `sidekiq_remove_jobs
      end
    end
    ```
-
-### In the M+2 release
-
-Delete the worker class file and follow the guidance in our [Sidekiq queues documentation](_index.md#sidekiq-queues) around running Rake tasks to regenerate/update related files.
 
 ## Renaming queues
 
@@ -230,12 +223,12 @@ schedule these jobs have stopped running. See also [other examples](../database/
 
 We should treat this similar to adding a new worker. That means we only start scheduling the newly-named worker after the Sidekiq deployment finishes.
 
-To ensure backward and forward compatibility between consecutive versions
+   To ensure backward and forward compatibility between consecutive versions
 of the application, follow these steps over three minor releases:
 
-1. Create the newly named worker, and have the old worker call the new worker's `#perform` method. Introduce a feature flag to control when we start scheduling the new worker. (Release M)
+1. Create the newly named worker, and have the old worker call the new worker's `#perform` method. Inroduce a feature flag to control when we start scheduling the new worker. (Release M)
 
-   Any old worker jobs that are still in the queue will delegate to the new worker. When this version is deployed, it is no longer relevant which version of the job is scheduled or which Sidekiq handles it, an old-Sidekiq will use the old worker's full implementation, a new-Sidekiq will delegate to the new worker.
+    Any old worker jobs that are still in the queue will delegate to the new worker. When this version is deployed, it is no longer relevant which version of the job is scheduled or which Sidekiq handles it, an old-Sidekiq will use the old worker's full implementation, a new-Sidekiq will delegate to the new worker.
 
 1. Enable the feature flag for GitLab.com, and after that prepare an MR to enable it by default. (Release M+1)
 1. Remove the old worker class and the feature flag. (Release M+2)

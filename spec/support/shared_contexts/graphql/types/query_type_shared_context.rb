@@ -18,7 +18,6 @@ RSpec.shared_context 'with FOSS query type fields' do
       :gitpod_enabled,
       :group,
       :groups,
-      :integration_exclusions,
       :issue,
       :issues,
       :jobs,
@@ -45,14 +44,11 @@ RSpec.shared_context 'with FOSS query type fields' do
       :usage_trends_measurements,
       :user,
       :users,
-      :wiki_page,
       :work_item,
-      :work_item_description_template_content,
       :work_items_by_reference,
       :audit_event_definitions,
       :abuse_report,
-      :abuse_report_labels,
-      :feature_flag_enabled
+      :abuse_report_labels
     ]
   end
 end

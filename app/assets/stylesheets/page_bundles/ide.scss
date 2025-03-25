@@ -25,6 +25,11 @@ $ide-commit-header-height: 48px;
   padding-top: 1rem;
 }
 
+.project-refs-form,
+.project-refs-target-form {
+  display: inline-block;
+}
+
 .commit-message {
   @include str-truncated(250px);
 }
@@ -33,7 +38,7 @@ $ide-commit-header-height: 48px;
   position: relative;
   margin-top: 0;
   padding-bottom: $ide-statusbar-height;
-  color: var(--ide-text-color, var(--gl-text-color-default));
+  color: var(--ide-text-color, $gl-text-color);
   min-height: 0; // firefox fix
 
   &.is-collapsed {
@@ -60,19 +65,24 @@ $ide-commit-header-height: 48px;
   padding: 10px;
 }
 
+.multi-file-table-col-commit-message {
+  white-space: nowrap;
+  width: 50%;
+}
+
 .multi-file-edit-pane {
   display: flex;
   flex-direction: column;
   flex: 1;
-  border-left: 1px solid var(--ide-border-color, var(--gl-border-color-default));
-  border-right: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+  border-left: 1px solid var(--ide-border-color, $border-color);
+  border-right: 1px solid var(--ide-border-color, $border-color);
   overflow: hidden;
 }
 
 .multi-file-tabs {
   display: flex;
-  background-color: var(--ide-background, $gray-10);
-  box-shadow: inset 0 -1px var(--ide-border-color, var(--gl-border-color-default));
+  background-color: var(--ide-background, $gray-light);
+  box-shadow: inset 0 -1px var(--ide-border-color, $border-color);
 
   > ul {
     display: flex;
@@ -83,11 +93,10 @@ $ide-commit-header-height: 48px;
     display: flex;
     align-items: center;
     padding: $grid-size $gl-padding;
-    background-color: var(--ide-background-hover, $gray-50);
-    border-right: 1px solid var(--ide-border-color, var(--gl-border-color-default));
-    border-bottom: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+    background-color: var(--ide-background-hover, $gray-normal);
+    border-right: 1px solid var(--ide-border-color, $border-color);
+    border-bottom: 1px solid var(--ide-border-color, $border-color);
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     &.active,
     .gl-tab-nav-item-active {
       background-color: var(--ide-highlight-background, $white);
@@ -107,12 +116,10 @@ $ide-commit-header-height: 48px;
     }
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-tab-content {
     padding: 0;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-tabs-nav {
     border-width: 0;
 
@@ -128,14 +135,13 @@ $ide-commit-header-height: 48px;
         box-shadow: none !important;
         font-weight: normal !important;
 
-        background-color: var(--ide-background-hover, $gray-50);
-        border-right: 1px solid var(--ide-border-color, var(--gl-border-color-default));
-        border-bottom: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+        background-color: var(--ide-background-hover, $gray-normal);
+        border-right: 1px solid var(--ide-border-color, $border-color);
+        border-bottom: 1px solid var(--ide-border-color, $border-color);
 
-        // stylelint-disable-next-line gitlab/no-gl-class
         &.gl-tab-nav-item-active {
           background-color: var(--ide-highlight-background, $white);
-          border-color: var(--ide-border-color, var(--gl-border-color-default));
+          border-color: var(--ide-border-color, $border-color);
           border-bottom-color: transparent;
         }
 
@@ -162,12 +168,19 @@ $ide-commit-header-height: 48px;
   margin-left: $grid-size;
   background: none;
   border: 0;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   color: var(--ide-text-color, $gray-900);
 
   svg {
     position: relative;
     top: -2px;
+  }
+
+  .ide-file-changed-icon {
+    display: block;
+    position: relative;
+    top: 1px;
+    right: -2px;
   }
 
   &:not([disabled]):hover {
@@ -210,7 +223,7 @@ $ide-commit-header-height: 48px;
   }
 
   .file-container {
-    background-color: var(--ide-empty-state-background, $gray-50);
+    background-color: var(--ide-empty-state-background, $gray-darker);
     display: flex;
     height: 100%;
     align-items: center;
@@ -226,14 +239,28 @@ $ide-commit-header-height: 48px;
 
     .file-info {
       font-size: $label-font-size;
-      color: var(--ide-text-color, var(--gl-text-color-subtle));
+      color: var(--ide-text-color, $diff-image-info-color);
     }
   }
 }
 
+.ide-mode-tabs {
+  border-bottom: 1px solid var(--ide-border-color, $border-color);
+
+  li a {
+    padding: $gl-padding-8 $gl-padding;
+    line-height: $gl-btn-line-height;
+  }
+}
+
+.ide-btn-group {
+  padding: $gl-padding-4 $gl-vert-padding;
+  line-height: 24px;
+}
+
 .ide-status-bar {
-  color: var(--ide-text-color, var(--gl-text-color-default));
-  border-top: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+  color: var(--ide-text-color, $gl-text-color);
+  border-top: 1px solid var(--ide-border-color, $border-color);
   padding: 2px $gl-padding-8 0;
   background-color: var(--ide-footer-background, $white);
   display: flex;
@@ -267,6 +294,30 @@ $ide-commit-header-height: 48px;
     padding-left: $gl-padding;
   }
 }
+// Not great, but this is to deal with our current output
+.multi-file-preview-holder {
+  height: 100%;
+  overflow: scroll;
+
+  .file-content.code {
+    display: flex;
+
+    i {
+      margin-left: -10px;
+    }
+  }
+
+  .line-numbers {
+    min-width: 50px;
+  }
+
+  .file-content,
+  .line-numbers,
+  .blob-content,
+  .code {
+    min-height: 100%;
+  }
+}
 
 .file-content.blob-no-preview {
   a {
@@ -279,7 +330,7 @@ $ide-commit-header-height: 48px;
   display: flex;
   position: relative;
   padding: 0;
-  background-color: var(--ide-background, $gray-10);
+  background-color: var(--ide-background, $gray-light);
 
   .context-header {
     width: auto;
@@ -307,8 +358,8 @@ $ide-commit-header-height: 48px;
     flex: 1;
     flex-direction: column;
     background-color: var(--ide-highlight-background, $white);
-    border-left: 1px solid var(--ide-border-color, var(--gl-border-color-default));
-    border-top: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+    border-left: 1px solid var(--ide-border-color, $border-color);
+    border-top: 1px solid var(--ide-border-color, $border-color);
     border-top-left-radius: $border-radius-small;
     min-height: 0; // firefox fix
   }
@@ -333,7 +384,7 @@ $ide-commit-header-height: 48px;
 
 .multi-file-commit-panel-header {
   height: $ide-commit-header-height;
-  border-bottom: 1px solid var(--ide-border-color-alt, var(--gl-border-color-default));
+  border-bottom: 1px solid var(--ide-border-color-alt, $border-color);
   padding: 12px 0;
 }
 
@@ -343,9 +394,28 @@ $ide-commit-header-height: 48px;
   padding: $grid-size 0;
   min-height: 60px;
 
-  &.form-text {
+  &.form-text.text-muted {
     margin-left: 0;
     right: 0;
+  }
+}
+
+.multi-file-commit-list-collapsed {
+  display: flex;
+  flex-direction: column;
+  padding: $gl-padding 0;
+
+  svg {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    color: var(--ide-text-color-secondary, $gray-500);
+  }
+
+  .file-status-icon {
+    width: 10px;
+    height: 10px;
+    margin-left: 3px;
   }
 }
 
@@ -355,7 +425,7 @@ $ide-commit-header-height: 48px;
   margin-left: -$grid-size;
   margin-right: -$grid-size;
   padding: $grid-size / 2 $grid-size;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   text-align: left;
   cursor: pointer;
   height: $ide-commit-row-height;
@@ -395,7 +465,7 @@ $ide-commit-header-height: 48px;
 .multi-file-commit-form {
   position: relative;
   background-color: var(--ide-highlight-background, $white);
-  border-left: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+  border-left: 1px solid var(--ide-border-color, $border-color);
   transition: all 0.3s ease;
 
   > form,
@@ -403,7 +473,7 @@ $ide-commit-header-height: 48px;
     padding: $gl-padding 0;
     margin-left: $gl-padding;
     margin-right: $gl-padding;
-    border-top: 1px solid var(--ide-border-color-alt, var(--gl-border-color-default));
+    border-top: 1px solid var(--ide-border-color-alt, $border-color);
   }
 
   .btn {
@@ -474,8 +544,15 @@ $ide-commit-header-height: 48px;
   margin-right: $gl-padding;
 
   &.is-first {
-    border-bottom: 1px solid var(--ide-border-color-alt, var(--gl-border-color-default));
+    border-bottom: 1px solid var(--ide-border-color-alt, $border-color);
   }
+}
+
+.ide-staged-action-btn {
+  width: $ide-commit-row-height;
+  height: $ide-commit-row-height;
+  color: inherit;
+  background-color: var(--ide-background, $gray-50);
 }
 
 .ide-commit-options {
@@ -485,10 +562,9 @@ $ide-commit-header-height: 48px;
     }
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-form-radio,
   .gl-form-checkbox {
-    color: var(--ide-text-color, var(--gl-text-color-default));
+    color: var(--ide-text-color, $gl-text-color);
   }
 }
 
@@ -500,7 +576,7 @@ $ide-commit-header-height: 48px;
   height: 60px;
   width: 100%;
   padding: 0 $gl-padding;
-  color: var(--ide-text-color-secondary, var(--gl-text-color-subtle));
+  color: var(--ide-text-color-secondary, $gl-text-color-secondary);
   background-color: transparent;
   border: 0;
   border-top: 1px solid transparent;
@@ -513,12 +589,12 @@ $ide-commit-header-height: 48px;
   }
 
   &:hover {
-    color: var(--ide-text-color, var(--gl-text-color-default));
+    color: var(--ide-text-color, $gl-text-color);
     background-color: var(--ide-background-hover, $gray-50);
   }
 
   &:focus {
-    color: var(--ide-text-color, var(--gl-text-color-default));
+    color: var(--ide-text-color, $gl-text-color);
     background-color: var(--ide-background-hover, $gray-100);
   }
 
@@ -527,8 +603,8 @@ $ide-commit-header-height: 48px;
     width: calc(100% + 1px);
     padding-right: $gl-padding + 1px;
     background-color: var(--ide-highlight-background, $white);
-    border-top-color: var(--ide-border-color, var(--gl-border-color-default));
-    border-bottom-color: var(--ide-border-color, var(--gl-border-color-default));
+    border-top-color: var(--ide-border-color, $border-color);
+    border-bottom-color: var(--ide-border-color, $border-color);
 
     &::after {
       content: '';
@@ -568,13 +644,12 @@ $ide-commit-header-height: 48px;
     height: 100%;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .nav-links,
   .gl-tabs-nav {
     height: 30px;
   }
 
-  .form-text {
+  .form-text.text-muted {
     margin-top: 2px;
     color: var(--ide-link-color, $blue-500);
     cursor: pointer;
@@ -639,10 +714,10 @@ $ide-commit-header-height: 48px;
   padding: 12px 0;
   margin-left: $ide-tree-padding;
   margin-right: $ide-tree-padding;
-  border-bottom: 1px solid var(--ide-border-color-alt, var(--gl-border-color-default));
+  border-bottom: 1px solid var(--ide-border-color-alt, $border-color);
 
   svg {
-    color: var(--ide-text-color-secondary, var(--gl-icon-color-subtle));
+    color: var(--ide-text-color-secondary, $gray-500);
 
     &:focus,
     &:hover {
@@ -655,7 +730,7 @@ $ide-commit-header-height: 48px;
   }
 
   button {
-    color: var(--ide-text-color, var(--gl-text-color-default));
+    color: var(--ide-text-color, $gl-text-color);
   }
 }
 
@@ -680,7 +755,7 @@ $ide-commit-header-height: 48px;
 
       &,
       &:hover {
-        color: var(--ide-text-color-secondary, var(--gl-icon-color-subtle));
+        color: var(--ide-text-color-secondary, $gray-500);
       }
     }
   }
@@ -690,6 +765,16 @@ $ide-commit-header-height: 48px;
   overflow: auto;
   padding-left: $ide-tree-padding;
   padding-right: $ide-tree-padding;
+}
+
+.ide-sidebar-branch-title {
+  font-weight: $gl-font-weight-normal;
+
+  svg {
+    position: relative;
+    top: 3px;
+    margin-top: -1px;
+  }
 }
 
 .commit-form-compact {
@@ -702,8 +787,6 @@ $ide-commit-header-height: 48px;
   }
 }
 
-// These are composite classes for use with Vue Transition
-// https://vuejs.org/guide/built-ins/transition
 .commit-form-slide-up-enter-active,
 .commit-form-slide-up-leave-active {
   position: absolute;
@@ -744,7 +827,7 @@ $ide-commit-header-height: 48px;
 }
 
 .ide-review-sub-header {
-  color: var(--ide-text-color-secondary, var(--gl-text-color-subtle));
+  color: var(--ide-text-color-secondary, $gl-text-color-secondary);
 }
 
 .ide-tree-changes {
@@ -794,7 +877,11 @@ $ide-commit-header-height: 48px;
   .sidebar-context-title {
     white-space: nowrap;
     display: block;
-    color: var(--ide-text-color, var(--gl-text-color-default));
+    color: var(--ide-text-color, $gl-text-color);
+
+    &.text-secondary {
+      font-weight: normal;
+    }
   }
 }
 
@@ -815,6 +902,22 @@ $ide-commit-header-height: 48px;
   min-width: 60px;
 }
 
+.ide-right-sidebar {
+  .multi-file-commit-panel-inner {
+    padding: $grid-size 0;
+    background-color: var(--ide-highlight-background, $white);
+    border-right: 1px solid var(--ide-border-color, $border-color);
+  }
+
+  .ide-right-sidebar-jobs-detail {
+    padding-bottom: 0;
+  }
+
+  .ide-right-sidebar-terminal {
+    padding: 0;
+  }
+}
+
 .ide-pipeline {
   @include ide-trace-view();
 
@@ -822,7 +925,6 @@ $ide-commit-header-height: 48px;
     --svg-status-bg: var(--ide-background, #{$white});
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-empty-state {
     p {
       margin: $grid-size 0;
@@ -836,9 +938,8 @@ $ide-commit-header-height: 48px;
     }
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-tab-content {
-    color: var(--ide-text-color, var(--gl-text-color-default));
+    color: var(--ide-text-color, $gl-text-color);
   }
 }
 
@@ -853,7 +954,7 @@ $ide-commit-header-height: 48px;
   padding: 16px;
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+    border-bottom: 1px solid var(--ide-border-color, $border-color);
   }
 
   .ci-status-icon {
@@ -879,7 +980,6 @@ $ide-commit-header-height: 48px;
 }
 
 .ide-nav-form {
-  // stylelint-disable-next-line gitlab/no-gl-class
   .nav-links li,
   .gl-tabs-nav li {
     width: 50%;
@@ -891,13 +991,11 @@ $ide-commit-header-height: 48px;
       font-size: 14px;
       line-height: 30px;
 
-      // stylelint-disable-next-line gitlab/no-gl-class
       &:not(.active),
       &:not(.gl-tab-nav-item-active) {
-        background-color: var(--ide-dropdown-background, $gray-10);
+        background-color: var(--ide-dropdown-background, $gray-light);
       }
 
-      // stylelint-disable-next-line gitlab/no-gl-class
       &.gl-tab-nav-item-active {
         font-weight: bold;
       }
@@ -947,12 +1045,23 @@ $ide-commit-header-height: 48px;
 .ide-merge-request-project-path {
   font-size: 12px;
   line-height: 16px;
-  color: var(--ide-text-color-secondary, var(--gl-text-color-subtle));
+  color: var(--ide-text-color-secondary, $gl-text-color-secondary);
+}
+
+.ide-merge-request-info {
+  .detail-page-header {
+    line-height: initial;
+    min-height: 38px;
+  }
+
+  .issuable-details {
+    overflow: auto;
+  }
 }
 
 .ide-entry-dropdown-toggle {
   padding: $gl-padding-4;
-  color: var(--ide-text-color, var(--gl-text-color-default));
+  color: var(--ide-text-color, $gl-text-color);
   background-color: var(--ide-background, $gray-50);
 
   &:hover {
@@ -982,8 +1091,8 @@ $ide-commit-header-height: 48px;
 
 .ide-file-templates {
   padding: $grid-size $gl-padding;
-  background-color: var(--ide-background, $gray-10);
-  border-bottom: 1px solid var(--ide-border-color, var(--gl-border-color-default));
+  background-color: var(--ide-background, $gray-light);
+  border-bottom: 1px solid var(--ide-border-color, $border-color);
 
   .dropdown {
     min-width: 180px;
@@ -998,7 +1107,7 @@ $ide-commit-header-height: 48px;
   height: 65px;
   padding: 8px 16px;
   background-color: var(--ide-background, $gray-10);
-  box-shadow: inset 0 -1px var(--ide-border-color, var(--gl-border-color-default));
+  box-shadow: inset 0 -1px var(--ide-border-color, $border-color);
 }
 
 .ide-commit-list-changed-icon {
@@ -1009,7 +1118,7 @@ $ide-commit-header-height: 48px;
 .ide-file-icon-holder {
   display: flex;
   align-items: center;
-  color: var(--ide-text-color-secondary, var(--gl-text-color-subtle));
+  color: var(--ide-text-color-secondary, $gray-500);
 }
 
 .file-row:active {
@@ -1029,7 +1138,7 @@ $ide-commit-header-height: 48px;
   }
 
   .folder-icon {
-    fill: var(--ide-text-color-secondary, var(--gl-icon-color-subtle));
+    fill: var(--ide-text-color-secondary, $gl-text-color-secondary);
   }
 }
 
@@ -1038,7 +1147,7 @@ $ide-commit-header-height: 48px;
 
   .terminal-wrapper {
     background: $black;
-    @apply gl-text-disabled;
+    color: $gray-darkest;
     overflow: hidden;
   }
 

@@ -62,7 +62,9 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
       perform
     end
 
-    shared_examples_for 'excluded from rate limits' do
+    context 'with child pipelines' do
+      let(:source) { 'parent_pipeline' }
+
       it 'does not break the chain' do
         perform
 
@@ -80,20 +82,6 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
 
         perform
       end
-    end
-
-    context 'with child pipelines' do
-      let(:source) { 'parent_pipeline' }
-
-      it_behaves_like 'excluded from rate limits'
-    end
-
-    context 'with creating_policy_pipeline? is true', feature_category: :security_policy_management do
-      before do
-        allow(command).to receive_message_chain(:pipeline_policy_context, :creating_policy_pipeline?).and_return(true)
-      end
-
-      it_behaves_like 'excluded from rate limits'
     end
 
     context 'when saving incompleted pipelines' do

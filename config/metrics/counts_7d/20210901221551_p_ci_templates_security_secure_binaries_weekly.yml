@@ -1,6 +1,8 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_security_secure_binaries_weekly
 description: ''
+product_section: ''
+product_stage: ''
 product_group: static_analysis
 value_type: number
 status: active
@@ -10,7 +12,10 @@ time_frame: 7d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

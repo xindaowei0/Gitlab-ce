@@ -2,10 +2,19 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: GitHub importer developer documentation
 ---
 
-The GitHub importer is a parallel importer that uses Sidekiq.
+# GitHub importer developer documentation
+
+The GitHub importer offers two different types of importers:
+
+- A sequential importer. Used by the `import:github` Rake task.
+- A parallel importer. Used by everything else.
+
+The difference between these two importers is:
+
+- The sequential importer does all the work in a single thread, so it's more suited for debugging purposes or Rake tasks.
+- The parallel importer uses Sidekiq.
 
 ## Prerequisites
 
@@ -83,11 +92,8 @@ This worker imports all pull requests. For every pull request a job for the
 This worker imports only direct repository collaborators who are not outside collaborators.
 For every collaborator, we schedule a job for the `Gitlab::GithubImport::ImportCollaboratorWorker` worker.
 
-{{< alert type="note" >}}
-
+NOTE:
 This stage is optional (controlled by `Gitlab::GithubImport::Settings`) and is selected by default.
-
-{{< /alert >}}
 
 ### 6. Stage::ImportIssuesAndDiffNotesWorker
 
@@ -139,11 +145,8 @@ Each job:
 1. Downloads the attachment.
 1. Replaces the old link with a newly-generated link to GitLab.
 
-{{< alert type="note" >}}
-
+NOTE:
 It's an optional stage that could consume significant extra import time (controlled by `Gitlab::GithubImport::Settings`).
-
-{{< /alert >}}
 
 ### 9. Stage::ImportProtectedBranchesWorker
 
@@ -351,6 +354,11 @@ The code for this resides in:
 - `lib/gitlab/cache/import/caching.rb`
 
 ## Logs
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/48512/diffs) in GitLab 13.7.
+> - Number of imported objects [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/64256) in GitLab 14.1.
+> - `Gitlab::GithubImport::Logger` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/65968) in GitLab 14.2.
+> - `import_source` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/67726) to `import_type` in GitLab 14.2.
 
 The import progress can be checked in the `logs/importer.log` file. Each relevant import is logged
 with `"import_type": "github"` and the `"project_id"`.

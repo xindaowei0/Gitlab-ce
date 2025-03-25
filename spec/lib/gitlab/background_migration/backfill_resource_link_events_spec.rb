@@ -2,7 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_category: :team_planning do
+RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, schema: 20230616082958, feature_category: :team_planning do
+  include MigrationHelpers::WorkItemTypesHelper
+
   let(:users) { table(:users) }
   let(:namespaces) { table(:namespaces) }
   let(:notes) { table(:notes) }
@@ -10,13 +12,12 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_
   let(:resource_link_events) { table(:resource_link_events) }
   let(:projects) { table(:projects) }
   let(:issues) { table(:issues) }
-  let(:work_item_issue_type_id) { table(:work_item_types).find_by(name: 'Issue').id }
-  let(:work_item_task_type_id) { table(:work_item_types).find_by(name: 'Task').id }
+  let(:work_item_issue_type_id) { table(:work_item_types).find_by(namespace_id: nil, name: 'Issue').id }
+  let(:work_item_task_type_id) { table(:work_item_types).find_by(namespace_id: nil, name: 'Task').id }
 
-  # rubocop:disable Layout/LineLength -- existing file
-  let!(:organization) { table(:organizations).create!(name: 'organization', path: 'organization') }
-  let!(:namespace) { namespaces.create!(name: "namespace", path: "namespace", organization_id: organization.id) }
-  let!(:project) { projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id, organization_id: organization.id) }
+  # rubocop:disable Layout/LineLength
+  let!(:namespace) { namespaces.create!(name: "namespace", path: "namespace") }
+  let!(:project) { projects.create!(namespace_id: namespace.id, project_namespace_id: namespace.id) }
   let!(:issue) { issues.create!(iid: 100, project_id: project.id, namespace_id: project.project_namespace_id, work_item_type_id: work_item_issue_type_id) }
   let!(:work_item) { issues.create!(iid: 200, project_id: project.id, namespace_id: project.project_namespace_id, work_item_type_id: work_item_task_type_id) }
   let!(:user) { users.create!(name: 'user', projects_limit: 10) }
@@ -24,8 +25,8 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillResourceLinkEvents, feature_
   # Given a system note generated for a child work item, "Added #100 as parent issue",
   # the migration searches for the parent issue with iid #100 using the child work item's project scope.
   # Creating antoher issue that has the identical iid under another project ensures the migration is picking up the correct issue.
-  let!(:other_namespace) { namespaces.create!(name: "other_namespace", path: "other_namespace", organization_id: organization.id) }
-  let!(:other_project) { projects.create!(namespace_id: other_namespace.id, project_namespace_id: other_namespace.id, organization_id: organization.id) }
+  let!(:other_namespace) { namespaces.create!(name: "other_namespace", path: "other_namespace") }
+  let!(:other_project) { projects.create!(namespace_id: other_namespace.id, project_namespace_id: other_namespace.id) }
   let!(:other_issue) { issues.create!(iid: issue.iid, project_id: other_project.id, namespace_id: other_project.project_namespace_id, work_item_type_id: work_item_issue_type_id) }
   let!(:other_work_item) { issues.create!(iid: 200, project_id: other_project.id, namespace_id: other_project.project_namespace_id, work_item_type_id: work_item_task_type_id) }
   # rubocop:enable Layout/LineLength

@@ -7,7 +7,7 @@ RSpec.describe "Converts a work item to a new type", feature_category: :team_pla
 
   let_it_be(:project) { create(:project) }
   let_it_be(:developer) { create(:user, developer_of: project) }
-  let_it_be(:new_type) { create(:work_item_type, :incident) }
+  let_it_be(:new_type) { create(:work_item_type, :incident, :default) }
   let_it_be(:work_item, refind: true) do
     create(:work_item, :task, project: project, milestone: create(:milestone, project: project))
   end
@@ -45,8 +45,6 @@ RSpec.describe "Converts a work item to a new type", feature_category: :team_pla
     end
 
     it 'converts the work item', :aggregate_failures do
-      expect(new_type.to_gid.model_id.to_i).to eq(new_type.id)
-
       expect do
         post_graphql_mutation(mutation, current_user: current_user)
       end.to change { work_item.reload.work_item_type }.to(new_type)
@@ -54,32 +52,36 @@ RSpec.describe "Converts a work item to a new type", feature_category: :team_pla
       expect(response).to have_gitlab_http_status(:success)
       expect(work_item.reload.work_item_type.base_type).to eq('incident')
       expect(mutation_response['workItem']).to include('id' => work_item.to_global_id.to_s)
-      expect(GlobalID.new(mutation_response.dig('workItem', 'workItemType', 'id')).model_id.to_i).to eq(
-        new_type.id
-      )
+      expect(work_item.reload.milestone).to be_nil
     end
 
-    context 'when an old ID is used' do
-      let(:work_item_type_id) { ::Gitlab::GlobalId.build(new_type, id: new_type.old_id).to_s }
+    it_behaves_like 'has spam protection' do
+      let(:mutation_class) { ::Mutations::WorkItems::Convert }
+    end
+  end
 
-      it 'converts the work item' do
-        expect(new_type.old_id).not_to eq(new_type.id)
+  context 'when converting epic work item' do
+    let_it_be(:new_type) { create(:work_item_type, :issue, :default) }
+    let(:current_user) { developer }
+    let_it_be(:group) { create(:group, developers: developer) }
 
+    before do
+      allow(Ability).to receive(:allowed?).and_call_original
+      allow(Ability).to receive(:allowed?).with(current_user, :create_issue, work_item).and_return(true)
+    end
+
+    context 'when epic work item does not have a synced epic' do
+      let_it_be(:work_item) { create(:work_item, :epic, namespace: group) }
+
+      it 'converts the work item type', :aggregate_failures do
         expect do
           post_graphql_mutation(mutation, current_user: current_user)
         end.to change { work_item.reload.work_item_type }.to(new_type)
 
         expect(response).to have_gitlab_http_status(:success)
-        expect(work_item.reload.work_item_type.base_type).to eq('incident')
+        expect(work_item.reload.work_item_type.base_type).to eq('issue')
         expect(mutation_response['workItem']).to include('id' => work_item.to_global_id.to_s)
-        expect(GlobalID.new(mutation_response.dig('workItem', 'workItemType', 'id')).model_id.to_i).to eq(
-          new_type.id
-        )
       end
-    end
-
-    it_behaves_like 'has spam protection' do
-      let(:mutation_class) { ::Mutations::WorkItems::Convert }
     end
   end
 end

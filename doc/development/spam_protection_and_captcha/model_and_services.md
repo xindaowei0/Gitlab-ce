@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
+stage: Govern
+group: Anti-Abuse
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Model and services spam protection and CAPTCHA support
 ---
+
+# Model and services spam protection and CAPTCHA support
 
 Before adding any spam or CAPTCHA support to the REST API, GraphQL API, or Web UI, you must
 first add the necessary support to:
@@ -56,7 +57,7 @@ To do this:
 
 The `SpammableActions::AkismetMarkAsSpamAction` module adds support for a `#mark_as_spam` action
 to a controller. This controller allows administrators to manage spam for the associated
-`Spammable` model in the [**Spam log** section](../../integration/akismet.md) of the **Admin** area.
+`Spammable` model in the [Spam Log section](../../integration/akismet.md) of the Admin Area page.
 
 1. Include the `SpammableActions::AkismetMarkAsSpamAction` module in the controller.
 
@@ -75,12 +76,9 @@ to a controller. This controller allows administrators to manage spam for the as
    end
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 There may be other changes needed to controllers, depending on how the feature is
 implemented. See [Web UI](web_ui.md) for more details.
-
-{{< /alert >}}
 
 ## Add a call to `check_for_spam` to the execute method of services
 

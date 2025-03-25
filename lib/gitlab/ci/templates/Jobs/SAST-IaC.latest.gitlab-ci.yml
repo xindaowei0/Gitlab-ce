@@ -1,7 +1,7 @@
 # Read more about this feature here: https://docs.gitlab.com/ee/user/application_security/iac_scanning/
 #
-# Configure SAST with CI/CD variables (https://docs.gitlab.com/ee/ci/variables/).
-# List of available variables: https://docs.gitlab.com/ee/user/application_security/iac_scanning/
+# Configure SAST with CI/CD variables (https://docs.gitlab.com/ee/ci/variables/index.html).
+# List of available variables: https://docs.gitlab.com/ee/user/application_security/iac_scanning/index.html
 
 variables:
   # Setting this variable will affect all Security templates
@@ -14,7 +14,6 @@ variables:
 iac-sast:
   stage: test
   artifacts:
-    access: 'developer'
     reports:
       sast: gl-sast-report.json
   rules:
@@ -24,7 +23,6 @@ iac-sast:
   variables:
     SEARCH_MAX_DEPTH: 4
   allow_failure: true
-  cache: []
   script:
     - /analyzer run
 
@@ -33,7 +31,7 @@ kics-iac-sast:
   image:
     name: "$SAST_ANALYZER_IMAGE"
   variables:
-    SAST_ANALYZER_IMAGE_TAG: 5
+    SAST_ANALYZER_IMAGE_TAG: 4
     SAST_ANALYZER_IMAGE: "$SECURE_ANALYZERS_PREFIX/kics:$SAST_ANALYZER_IMAGE_TAG$SAST_IMAGE_SUFFIX"
   rules:
     - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'

@@ -2,12 +2,12 @@
 
 RSpec.shared_context 'package details setup' do
   let_it_be(:project) { create(:project) }
-  let_it_be(:package) { create(:generic_package, project: project) }
+  let_it_be(:package) { create(:package, project: project) }
 
   let(:package_global_id) { global_id_of(package) }
 
   let(:depth) { 3 }
-  let(:excluded) { %w[metadata apiFuzzingCiConfiguration pipeline packageFiles mergeTrains] }
+  let(:excluded) { %w[metadata apiFuzzingCiConfiguration pipeline packageFiles] }
   let(:package_files) { all_graphql_fields_for('PackageFile') }
   let(:dependency_links) { all_graphql_fields_for('PackageDependencyLink') }
   let(:pipelines) { all_graphql_fields_for('Pipeline', max_depth: 1) }

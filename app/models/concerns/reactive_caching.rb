@@ -26,7 +26,7 @@ module ReactiveCaching
     class_attribute :reactive_cache_worker_finder
 
     # defaults
-    self.reactive_cache_key = ->(record) { [model_name.singular, record.id] }
+    self.reactive_cache_key = -> (record) { [model_name.singular, record.id] }
     self.reactive_cache_lease_timeout = 2.minutes
     self.reactive_cache_refresh_interval = 1.minute
     self.reactive_cache_lifetime = 10.minutes
@@ -39,7 +39,8 @@ module ReactiveCaching
       raise NotImplementedError
     end
 
-    def reactive_cache_updated(*args); end
+    def reactive_cache_updated(*args)
+    end
 
     def with_reactive_cache(*args, &blk)
       unless within_reactive_cache_lifetime?(*args)
@@ -118,7 +119,7 @@ module ReactiveCaching
     def refresh_reactive_cache!(*args)
       clear_reactive_cache!(*args)
       keep_alive_reactive_cache!(*args)
-      worker_class.perform_async(self.class.name, id, *args)
+      worker_class.perform_async(self.class, id, *args)
     end
 
     def keep_alive_reactive_cache!(...)
@@ -151,7 +152,7 @@ module ReactiveCaching
     def enqueuing_update(*args)
       yield
 
-      worker_class.perform_in(self.class.reactive_cache_refresh_interval, self.class.name, id, *args)
+      worker_class.perform_in(self.class.reactive_cache_refresh_interval, self.class, id, *args)
     end
 
     def worker_class

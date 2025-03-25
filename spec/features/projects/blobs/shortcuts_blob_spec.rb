@@ -18,26 +18,8 @@ RSpec.describe 'Blob shortcuts', :js, feature_category: :groups_and_projects do
     end
 
     describe 'pressing "y"' do
-      before do
-        stub_feature_flags(blob_overflow_menu: false)
-      end
-
       it 'redirects to permalink with commit sha' do
         visit_blob
-        wait_for_requests
-
-        find('body').native.send_key('y')
-
-        expect(page).to have_current_path(get_absolute_url(project_blob_path(project, tree_join(sha, path))), url: true)
-      end
-
-      it 'redirects to permalink of a currently viewed file' do
-        visit project_path(project)
-        wait_for_requests
-        click_link 'VERSION'
-        wait_for_requests
-        page.driver.go_back
-        click_link path
         wait_for_requests
 
         find('body').native.send_key('y')

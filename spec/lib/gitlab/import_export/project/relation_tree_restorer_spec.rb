@@ -9,7 +9,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::ImportExport::Project::RelationTreeRestorer, :clean_gitlab_redis_shared_state, feature_category: :importers do
+RSpec.describe Gitlab::ImportExport::Project::RelationTreeRestorer, feature_category: :importers do
   let_it_be(:importable, reload: true) do
     create(:project, :builds_enabled, :issues_disabled, name: 'project', path: 'project')
   end
@@ -51,22 +51,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationTreeRestorer, :clean_gitla
         expect(project.project_badges.count).to eq(2)
         expect(project.snippets.count).to eq(1)
         expect(project.commit_notes.count).to eq(3)
-      end
-
-      it 'assigns the correct import source' do
-        expect(subject).to eq(true)
-
-        project = Project.find_by_path('project')
-
-        issues = project.issues
-        snippets = project.snippets
-        merge_requests = project.merge_requests
-        notes = project.notes
-
-        expect(issues.map).to all(have_attributes(imported_from: 'gitlab_project'))
-        expect(snippets.map).to all(have_attributes(imported_from: 'gitlab_project'))
-        expect(merge_requests.map).to all(have_attributes(imported_from: 'gitlab_project'))
-        expect(notes.map).to all(have_attributes(imported_from: 'gitlab_project'))
       end
     end
   end
@@ -150,55 +134,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationTreeRestorer, :clean_gitla
           expect(relation_tree_restorer).to receive(:save_relation_object).once
 
           restore_relations
-        end
-      end
-    end
-
-    describe 'progress tracking' do
-      let(:relation_key) { 'issues' }
-      let(:skip_on_duplicate_iid) { true }
-
-      before do
-        allow(relation_reader)
-          .to receive(:consume_relation)
-          .with(importable_name, 'issues')
-          .and_return([[build(:issue, iid: 123, title: 'Issue', author_id: user.id), 0]])
-      end
-
-      it 'tracks processed entry' do
-        expect(relation_tree_restorer).to receive(:process_relation_item!).once
-
-        restore_relations
-        restore_relations
-
-        expect(
-          relation_tree_restorer.processed_entry?(
-            scope: {
-              'project_id' => importable.id,
-              'relation_key' => 'issues'
-            },
-            data: 0
-          )
-        ).to be(true)
-      end
-
-      context 'when extra tracking scope is provided' do
-        it 'tracks processed entry' do
-          expect(relation_tree_restorer).to receive(:process_relation_item!).once
-
-          relation_tree_restorer.restore_single_relation(relation_key, extra_track_scope: { tracker_id: 1 })
-          relation_tree_restorer.restore_single_relation(relation_key, extra_track_scope: { tracker_id: 1 })
-
-          expect(
-            relation_tree_restorer.processed_entry?(
-              scope: {
-                'project_id' => importable.id,
-                'relation_key' => 'issues',
-                'tracker_id' => 1
-              },
-              data: 0
-            )
-          ).to be(true)
         end
       end
     end

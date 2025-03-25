@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'GFM autocomplete', :js, feature_category: :text_editors do
+RSpec.describe 'GFM autocomplete', :js, feature_category: :team_planning do
   include Features::AutocompleteHelpers
 
   let_it_be(:user) { create(:user, name: '💃speciąl someone💃', username: 'someone.special') }
@@ -179,7 +179,7 @@ RSpec.describe 'GFM autocomplete', :js, feature_category: :text_editors do
       end
     end
 
-    context 'autocomplete user mentions' do
+    shared_examples 'autocomplete user mentions' do
       it 'does not wrap with quotes for assignee values' do
         fill_in 'Comment', with: "@#{user.username}"
 
@@ -246,6 +246,8 @@ RSpec.describe 'GFM autocomplete', :js, feature_category: :text_editors do
       end
     end
 
+    it_behaves_like 'autocomplete user mentions'
+
     context 'autocomplete wiki pages' do
       let_it_be(:wiki_page1) { create(:wiki_page, project: project, title: 'Home') }
       let_it_be(:wiki_page2) { create(:wiki_page, project: project, title: 'How to use GitLab') }
@@ -262,6 +264,14 @@ RSpec.describe 'GFM autocomplete', :js, feature_category: :text_editors do
 
         expect(find_field('Comment').value).to have_text('[[How to use GitLab|How-to-use-GitLab]]')
       end
+    end
+
+    context 'when mention_autocomplete_backend_filtering is disabled' do
+      before do
+        stub_feature_flags(mention_autocomplete_backend_filtering: false)
+      end
+
+      it_behaves_like 'autocomplete user mentions'
     end
 
     context 'if a selected value has special characters' do
@@ -300,7 +310,7 @@ RSpec.describe 'GFM autocomplete', :js, feature_category: :text_editors do
       end
 
       it 'allows spaces when autocompleting multi-word labels' do
-        fill_in 'Comment', with: '~accepting merge'
+        fill_in 'Comment', with: '~Accepting merge'
 
         wait_for_requests
 
@@ -347,43 +357,17 @@ RSpec.describe 'GFM autocomplete', :js, feature_category: :text_editors do
       it 'suggests objects correctly' do
         fill_in 'Comment', with: object.class.reference_prefix
 
-        find_autocomplete_menu.find('li', text: object.title).click
+        find_autocomplete_menu.find('li').click
 
         expect(find_field('Comment').value).to have_text(expected_body)
       end
     end
 
     context 'issues' do
-      let_it_be(:issue_99) { create(:issue, project: project, title: 'gitlab issue', iid: 99) }
-      let_it_be(:issue_990) { create(:issue, project: project, title: 'other issue', iid: 990) }
+      let(:object) { issue }
+      let(:expected_body) { object.to_reference }
 
-      it_behaves_like 'autocomplete suggestions' do
-        let(:object) { issue }
-        let(:expected_body) { object.to_reference }
-      end
-
-      shared_examples 'searching issue autocomplete' do
-        it 'supports matching by iid' do
-          fill_in 'Comment', with: '#99'
-
-          page.within(find_autocomplete_menu) do
-            expect(page).to have_selector('li', count: 2)
-            expect(page).to have_selector('li', text: 'gitlab issue')
-            expect(page).to have_selector('li', text: 'other issue')
-          end
-        end
-
-        it 'supports matching by title' do
-          fill_in 'Comment', with: '#gitlab'
-
-          page.within(find_autocomplete_menu) do
-            expect(page).to have_selector('li', count: 1)
-            expect(page).to have_selector('li', text: 'gitlab issue')
-          end
-        end
-      end
-
-      it_behaves_like 'searching issue autocomplete'
+      it_behaves_like 'autocomplete suggestions'
     end
 
     context 'merge requests' do

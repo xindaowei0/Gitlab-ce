@@ -1,29 +1,15 @@
 <script>
 import { isEmpty } from 'lodash';
-import {
-  GlAlert,
-  GlButton,
-  GlTooltipDirective,
-  GlEmptyState,
-  GlIntersectionObserver,
-} from '@gitlab/ui';
-import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg';
-import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
+import { GlAlert, GlButton, GlTooltipDirective, GlEmptyState } from '@gitlab/ui';
+import noAccessSvg from '@gitlab/svgs/dist/illustrations/analytics/no-access.svg?raw';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__, __ } from '~/locale';
-import { InternalEvents } from '~/tracking';
-import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
+import { s__ } from '~/locale';
+import { getParameterByName, updateHistory, setUrlParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import { sanitize } from '~/lib/dompurify';
-import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import { keysFor, ISSUABLE_EDIT_DESCRIPTION } from '~/behaviors/shortcuts/keybindings';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -33,153 +19,75 @@ import {
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_LINKED_ITEMS,
-  WIDGET_TYPE_DESIGNS,
-  WORK_ITEM_REFERENCE_CHAR,
-  WORK_ITEM_TYPE_VALUE_EPIC,
-  WIDGET_TYPE_WEIGHT,
-  WIDGET_TYPE_DEVELOPMENT,
-  STATE_OPEN,
-  WIDGET_TYPE_ERROR_TRACKING,
-  WIDGET_TYPE_ITERATION,
-  WIDGET_TYPE_MILESTONE,
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  LINKED_ITEMS_ANCHOR,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
-import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
+import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
-import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
-import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
-import { findHierarchyWidgetDefinition } from '../utils';
-import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
-
-import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
-import uploadDesignMutation from './design_management/graphql/upload_design.mutation.graphql';
-import { designUploadOptimisticResponse } from './design_management/utils';
-import { updateStoreAfterUploadDesign } from './design_management/cache_updates';
-import {
-  MAXIMUM_FILE_UPLOAD_LIMIT,
-  MAXIMUM_FILE_UPLOAD_LIMIT_REACHED,
-  designUploadSkippedWarning,
-  UPLOAD_DESIGN_ERROR_MESSAGE,
-  ALERT_VARIANTS,
-  VALID_DESIGN_FILE_MIMETYPE,
-} from './design_management/constants';
+import { findHierarchyWidgetChildren } from '../utils';
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
 import WorkItemActions from './work_item_actions.vue';
-import TodosToggle from './shared/todos_toggle.vue';
+import WorkItemTodos from './work_item_todos.vue';
 import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
+import WorkItemTitle from './work_item_title.vue';
 import WorkItemAttributesWrapper from './work_item_attributes_wrapper.vue';
 import WorkItemCreatedUpdated from './work_item_created_updated.vue';
 import WorkItemDescription from './work_item_description.vue';
 import WorkItemNotes from './work_item_notes.vue';
+import WorkItemDetailModal from './work_item_detail_modal.vue';
 import WorkItemAwardEmoji from './work_item_award_emoji.vue';
 import WorkItemRelationships from './work_item_relationships/work_item_relationships.vue';
-import WorkItemErrorTracking from './work_item_error_tracking.vue';
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
-import WorkItemTitle from './work_item_title.vue';
+import WorkItemTitleWithEdit from './work_item_title_with_edit.vue';
 import WorkItemLoading from './work_item_loading.vue';
-import WorkItemAbuseModal from './work_item_abuse_modal.vue';
-import WorkItemDrawer from './work_item_drawer.vue';
-import DesignWidget from './design_management/design_management_widget.vue';
-import DesignUploadButton from './design_management/upload_button.vue';
-import WorkItemDevelopment from './work_item_development/work_item_development.vue';
-import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development/work_item_create_branch_merge_request_split_button.vue';
-
-const defaultWorkspacePermissions = {
-  createDesign: false,
-  moveDesign: false,
-};
-
-const trackingMixin = InternalEvents.mixin();
 
 export default {
-  name: 'WorkItemDetail',
   i18n,
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   isLoggedIn: isLoggedIn(),
-  VALID_DESIGN_FILE_MIMETYPE,
-  SHOW_SIDEBAR_STORAGE_KEY: 'work_item_show_sidebar',
-  ENABLE_TRUNCATION_STORAGE_KEY: 'work_item_truncate_descriptions',
   components: {
-    DesignDropzone,
-    DesignWidget,
-    DesignUploadButton,
     GlAlert,
     GlButton,
     GlEmptyState,
-    GlIntersectionObserver,
-    LocalStorageSync,
     WorkItemActions,
-    TodosToggle,
+    WorkItemTodos,
     WorkItemNotificationsWidget,
     WorkItemCreatedUpdated,
     WorkItemDescription,
     WorkItemAwardEmoji,
+    WorkItemTitle,
     WorkItemAttributesWrapper,
     WorkItemTree,
     WorkItemNotes,
+    WorkItemDetailModal,
+    AbuseCategorySelector,
     WorkItemRelationships,
-    WorkItemErrorTracking,
     WorkItemStickyHeader,
     WorkItemAncestors,
-    WorkItemTitle,
+    WorkItemTitleWithEdit,
     WorkItemLoading,
-    WorkItemAbuseModal,
-    WorkItemDrawer,
-    WorkItemDevelopment,
-    WorkItemCreateBranchMergeRequestSplitButton,
   },
-  mixins: [glFeatureFlagMixin(), trackingMixin],
-  inject: [
-    'fullPath',
-    'reportAbusePath',
-    'groupPath',
-    'hasSubepicsFeature',
-    'hasLinkedItemsEpicsFeature',
-  ],
+  mixins: [glFeatureFlagMixin()],
+  inject: ['fullPath', 'isGroup', 'reportAbusePath'],
   props: {
     isModal: {
       type: Boolean,
       required: false,
       default: false,
     },
-    workItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
     workItemIid: {
       type: String,
       required: false,
       default: null,
-    },
-    modalWorkItemFullPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    modalIsGroup: {
-      type: Boolean,
-      required: false,
-      default: null,
-    },
-    isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
   },
   data() {
@@ -188,57 +96,32 @@ export default {
       updateError: undefined,
       workItem: {},
       updateInProgress: false,
+      modalWorkItemId: undefined,
       modalWorkItemIid: getParameterByName('work_item_iid'),
-      modalWorkItemNamespaceFullPath: '',
-      isReportModalOpen: false,
+      isReportDrawerOpen: false,
       reportedUrl: '',
       reportedUserId: 0,
       isStickyHeaderShowing: false,
       editMode: false,
       draftData: {},
-      filesToBeSaved: [],
-      allowedChildTypes: [],
-      designUploadError: null,
-      designUploadErrorVariant: ALERT_VARIANTS.danger,
-      workspacePermissions: defaultWorkspacePermissions,
-      activeChildItem: null,
-      isEmptyStateVisible: false,
-      dragCounter: 0,
-      isDesignUploadButtonInViewport: false,
-      isDragDataValid: false,
-      isAddingNotes: false,
-      info: getParameterByName('resolves_discussion'),
-      showSidebar: true,
-      truncationEnabled: true,
     };
   },
   apollo: {
     workItem: {
       query() {
-        if (this.workItemId) {
-          return workItemByIdQuery;
-        }
-        return workItemByIidQuery;
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
       },
       variables() {
-        if (this.workItemId) {
-          return {
-            id: this.workItemId,
-          };
-        }
         return {
-          fullPath: this.workItemFullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },
       skip() {
-        return !this.workItemIid && !this.workItemId;
+        return !this.workItemIid;
       },
       update(data) {
-        if (this.workItemId) {
-          return data.workItem ?? {};
-        }
-        return data.workspace.workItem ?? {};
+        return data.workspace.workItems.nodes[0] ?? {};
       },
       error() {
         this.setEmptyState();
@@ -248,17 +131,16 @@ export default {
         if (!res.data) {
           return;
         }
-        this.activeChildItem = null;
         this.$emit('work-item-updated', this.workItem);
         if (isEmpty(this.workItem)) {
           this.setEmptyState();
         }
-        if (!(this.isModal || this.isDrawer) && this.workItem.namespace) {
+        if (!this.isModal && this.workItem.namespace) {
           const path = this.workItem.namespace.fullPath
             ? ` · ${this.workItem.namespace.fullPath}`
             : '';
 
-          document.title = `${this.workItem.title} (${WORK_ITEM_REFERENCE_CHAR}${this.workItem.iid}) · ${this.workItem?.workItemType?.name}${path}`;
+          document.title = `${this.workItem.title} · ${this.workItem?.workItemType?.name}${path}`;
         }
       },
       subscribeToMore: {
@@ -273,133 +155,58 @@ export default {
         },
       },
     },
-    allowedChildTypes: {
-      query: getAllowedWorkItemChildTypes,
-      variables() {
-        return {
-          id: this.workItem.id,
-        };
-      },
-      skip() {
-        return !this.workItem?.id;
-      },
-      update(data) {
-        return findHierarchyWidgetDefinition(data.workItem)?.allowedChildTypes?.nodes || [];
-      },
-    },
-    workspacePermissions: {
-      query: workspacePermissionsQuery,
-      variables() {
-        return {
-          fullPath: this.workItemFullPath,
-        };
-      },
-      skip() {
-        return this.isGroupWorkItem || this.workItemLoading;
-      },
-      update(data) {
-        return data.workspace?.userPermissions ?? defaultWorkspacePermissions;
-      },
-    },
   },
   computed: {
-    workItemFullPath() {
-      return this.modalWorkItemFullPath || this.fullPath;
-    },
-    workItemProjectId() {
-      return this.workItem?.project?.id;
-    },
     workItemLoading() {
       return isEmpty(this.workItem) && this.$apollo.queries.workItem.loading;
     },
     workItemType() {
       return this.workItem.workItemType?.name;
     },
-    workItemAuthorId() {
-      return getIdFromGraphQLId(this.workItem.author?.id);
+    workItemTypeId() {
+      return this.workItem.workItemType?.id;
     },
     canUpdate() {
       return this.workItem.userPermissions?.updateWorkItem;
     },
-    canUpdateChildren() {
-      return this.workItem.userPermissions?.adminParentLink;
-    },
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canMove() {
-      return this.workItem.userPermissions?.moveWorkItem;
-    },
-    canReportSpam() {
-      return this.workItem.userPermissions?.reportSpam;
-    },
-    canUpdateMetadata() {
+    canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
     },
-    canAdminWorkItemLink() {
-      return this.workItem.userPermissions?.adminWorkItemLink;
-    },
     canAssignUnassignUser() {
-      return this.workItemAssignees && this.canUpdateMetadata;
-    },
-    canSummarizeComments() {
-      return this.workItem.userPermissions?.summarizeComments;
+      return this.workItemAssignees && this.canSetWorkItemMetadata;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
     },
-    workItemsAlphaEnabled() {
-      return this.glFeatures.workItemsAlpha;
+    workItemsMvc2Enabled() {
+      return this.glFeatures.workItemsMvc2;
     },
     newTodoAndNotificationsEnabled() {
       return this.glFeatures.notificationsTodosButtons;
     },
     parentWorkItem() {
-      return this.findWidget(WIDGET_TYPE_HIERARCHY)?.parent;
-    },
-    parentWorkItemId() {
-      return this.parentWorkItem?.id;
-    },
-    hasParent() {
-      const { workItemType, parentWorkItem, hasSubepicsFeature } = this;
-
-      if (workItemType === WORK_ITEM_TYPE_VALUE_EPIC) {
-        return Boolean(hasSubepicsFeature && parentWorkItem);
-      }
-
-      return Boolean(parentWorkItem);
-    },
-    shouldShowAncestors() {
-      // Checks whether current work item has parent
-      // or it is in hierarchy but there is no permission to view the parent
-      return this.hasParent || this.workItemHierarchy?.hasParent;
+      return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
     parentWorkItemConfidentiality() {
       return this.parentWorkItem?.confidential;
     },
-    parentWorkItemType() {
-      return this.parentWorkItem?.workItemType?.name;
-    },
     workItemIconName() {
       return this.workItem.workItemType?.iconName;
     },
+    noAccessSvgPath() {
+      return `data:image/svg+xml;utf8,${encodeURIComponent(noAccessSvg)}`;
+    },
     hasDescriptionWidget() {
-      return this.findWidget(WIDGET_TYPE_DESCRIPTION);
-    },
-    hasDesignWidget() {
-      return this.findWidget(WIDGET_TYPE_DESIGNS) && this.$router;
-    },
-    showUploadDesign() {
-      return this.hasDesignWidget && this.workspacePermissions.createDesign;
-    },
-    canReorderDesign() {
-      return this.hasDesignWidget && this.workspacePermissions.moveDesign;
+      return this.isWidgetPresent(WIDGET_TYPE_DESCRIPTION);
     },
     workItemNotificationsSubscribed() {
-      return Boolean(this.findWidget(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
+      return Boolean(this.isWidgetPresent(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
     },
     workItemCurrentUserTodos() {
-      return this.findWidget(WIDGET_TYPE_CURRENT_USER_TODOS);
+      return this.isWidgetPresent(WIDGET_TYPE_CURRENT_USER_TODOS);
     },
     showWorkItemCurrentUserTodos() {
       return Boolean(this.$options.isLoggedIn && this.workItemCurrentUserTodos);
@@ -408,184 +215,78 @@ export default {
       return this.workItemCurrentUserTodos?.currentUserTodos?.nodes;
     },
     workItemAssignees() {
-      return this.findWidget(WIDGET_TYPE_ASSIGNEES);
+      return this.isWidgetPresent(WIDGET_TYPE_ASSIGNEES);
     },
     workItemAwardEmoji() {
-      return this.findWidget(WIDGET_TYPE_AWARD_EMOJI);
-    },
-    workItemErrorTrackingIdentifier() {
-      return this.findWidget(WIDGET_TYPE_ERROR_TRACKING)?.identifier;
+      return this.isWidgetPresent(WIDGET_TYPE_AWARD_EMOJI);
     },
     workItemHierarchy() {
-      return this.findWidget(WIDGET_TYPE_HIERARCHY);
+      return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY);
     },
     workItemNotes() {
-      return this.findWidget(WIDGET_TYPE_NOTES);
+      return this.isWidgetPresent(WIDGET_TYPE_NOTES);
     },
-    workItemWeight() {
-      return this.findWidget(WIDGET_TYPE_WEIGHT);
-    },
-    workItemDevelopment() {
-      return this.findWidget(WIDGET_TYPE_DEVELOPMENT);
-    },
-    workItemIteration() {
-      return this.findWidget(WIDGET_TYPE_ITERATION)?.iteration;
-    },
-    workItemMilestone() {
-      return this.findWidget(WIDGET_TYPE_MILESTONE)?.milestone;
+    children() {
+      return this.workItem ? findHierarchyWidgetChildren(this.workItem) : [];
     },
     workItemBodyClass() {
       return {
         'gl-pt-5': !this.updateError && !this.isModal,
       };
     },
-    flashNoticeMessage() {
-      const numberOfDiscussionsResolved = getParameterByName('resolves_discussion');
-      return numberOfDiscussionsResolved === 'all'
-        ? __('Resolved all discussions.')
-        : __('Resolved 1 discussion.');
-    },
     showIntersectionObserver() {
-      return !this.isModal && !this.editMode && !this.isDrawer;
+      return !this.isModal && this.workItemsBetaEnabled && !this.editMode;
+    },
+    hasLinkedWorkItems() {
+      return this.glFeatures.linkedWorkItems;
     },
     workItemLinkedItems() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-        ? this.findWidget(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpicsFeature
-        : this.findWidget(WIDGET_TYPE_LINKED_ITEMS);
+      return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
     showWorkItemTree() {
-      return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
+      return [WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC].includes(
+        this.workItemType,
+      );
+    },
+    showWorkItemLinkedItems() {
+      return this.hasLinkedWorkItems && this.workItemLinkedItems;
     },
     titleClassHeader() {
       return {
-        'sm:!gl-hidden gl-mt-3': this.shouldShowAncestors,
-        'sm:!gl-block': !this.shouldShowAncestors,
-        'gl-w-full': !this.shouldShowAncestors && !this.editMode,
-        'editable-wi-title': this.editMode && !this.shouldShowAncestors,
+        'gl-sm-display-none! gl-mt-3': this.parentWorkItem,
+        'gl-sm-display-block!': !this.parentWorkItem,
+        'gl-w-full': !this.parentWorkItem && !this.editMode,
+        'editable-wi-title': this.editMode && !this.parentWorkItem,
       };
     },
     titleClassComponent() {
       return {
-        'sm:!gl-block': !this.shouldShowAncestors,
-        'gl-hidden sm:!gl-block gl-mt-3': this.shouldShowAncestors,
-        'editable-wi-title': this.workItemsAlphaEnabled,
+        'gl-sm-display-block!': !this.parentWorkItem,
+        'gl-display-none gl-sm-display-block! gl-mt-3': this.parentWorkItem,
+        'editable-wi-title': this.workItemsMvc2Enabled,
       };
     },
     shouldShowEditButton() {
-      return !this.editMode && this.canUpdate;
+      return this.workItemsBetaEnabled && !this.editMode && this.canUpdate;
     },
-    editShortcutKey() {
-      return shouldDisableShortcuts() ? null : keysFor(ISSUABLE_EDIT_DESCRIPTION)[0];
-    },
-    editTooltip() {
-      const description = __('Edit title and description');
-      const key = this.editShortcutKey;
-      return shouldDisableShortcuts()
-        ? description
-        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
-    modalCloseButtonClass() {
-      return {
-        'sm:gl-hidden': !this.error,
-        'gl-flex': true,
-      };
-    },
-    workItemPresent() {
-      return !isEmpty(this.workItem);
-    },
-    isGroupWorkItem() {
-      return Boolean(this.modalIsGroup ?? this.workItem.namespace?.id.includes(TYPENAME_GROUP));
-    },
-    isSaving() {
-      return this.filesToBeSaved.length > 0;
-    },
-    designCollectionQueryBody() {
-      return {
-        query: getWorkItemDesignListQuery,
-        variables: { id: this.workItem.id, atVersion: null },
-      };
-    },
-    iid() {
-      return this.workItemIid || this.workItem.iid;
-    },
-    widgets() {
-      return this.workItem.widgets;
-    },
-    isItemSelected() {
-      return !isEmpty(this.activeChildItem);
-    },
-    activeChildItemType() {
-      return this.activeChildItem?.workItemType?.name;
-    },
-    activeChildItemId() {
-      return this.activeChildItem?.id;
-    },
-    workItemIsOpen() {
-      return this.workItem?.state === STATE_OPEN;
-    },
-    showCreateBranchMergeRequestSplitButton() {
-      return this.workItemDevelopment && this.workItemIsOpen;
-    },
-    namespaceFullName() {
-      return this.workItem?.namespace?.fullName || '';
-    },
-    contextualViewEnabled() {
-      return gon.current_user_use_work_items_view || this.workItemsAlphaEnabled;
-    },
-    hasChildren() {
-      return this.workItemHierarchy?.hasChildren;
-    },
-    isModalOrDrawer() {
-      return this.isModal || this.isDrawer;
-    },
-    workItemActionProps() {
-      return {
-        fullPath: this.workItemFullPath,
-        workItemId: this.workItem.id,
-        hideSubscribe: this.newTodoAndNotificationsEnabled,
-        subscribedToNotifications: this.workItemNotificationsSubscribed,
-        workItemType: this.workItemType,
-        workItemIid: this.iid,
-        projectId: this.workItemProjectId,
-        canDelete: this.canDelete,
-        canReportSpam: this.canReportSpam,
-        canUpdate: this.canUpdate,
-        canUpdateMetadata: this.canUpdateMetadata,
-        canMove: this.canMove,
-        isConfidential: this.workItem.confidential,
-        isDiscussionLocked: this.isDiscussionLocked,
-        isParentConfidential: this.parentWorkItemConfidentiality,
-        workItemReference: this.workItem.reference,
-        workItemWebUrl: this.workItem.webUrl,
-        workItemCreateNoteEmail: this.workItem.createNoteEmail,
-        isModal: this.isModalOrDrawer,
-        workItemState: this.workItem.state,
-        hasChildren: this.hasChildren,
-        hasParent: this.shouldShowAncestors,
-        parentId: this.parentWorkItemId,
-        workItemAuthorId: this.workItemAuthorId,
-        canCreateRelatedItem: this.workItemLinkedItems !== undefined,
-        isGroup: this.isGroupWorkItem,
-        widgets: this.widgets,
-        allowedChildTypes: this.allowedChildTypes,
-        namespaceFullName: this.namespaceFullName,
-        showSidebar: this.showSidebar,
-        truncationEnabled: this.truncationEnabled,
-      };
+    workItemsBetaEnabled() {
+      return this.glFeatures.workItemsBeta;
     },
   },
   mounted() {
-    addShortcutsExtension(ShortcutsWorkItems);
+    if (this.modalWorkItemIid) {
+      this.openInModal({
+        event: undefined,
+        modalWorkItem: { iid: this.modalWorkItemIid },
+      });
+    }
   },
   methods: {
-    handleWorkItemCreated() {
-      this.$apollo.queries.workItem.refetch();
-    },
     enableEditMode() {
       this.editMode = true;
     },
-    findWidget(type) {
-      return this.widgets?.find((widget) => widget.type === type);
+    isWidgetPresent(type) {
+      return this.workItem.widgets?.find((widget) => widget.type === type);
     },
     toggleConfidentiality(confidentialStatus) {
       this.updateInProgress = true;
@@ -626,51 +327,59 @@ export default {
       this.error = this.$options.i18n.fetchError;
       document.title = s__('404|Not found');
     },
-    openContextualView({ event, modalWorkItem }) {
-      if (
-        !this.contextualViewEnabled ||
-        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT ||
-        this.isDrawer
-      ) {
+    updateHasNotes() {
+      this.$emit('has-notes');
+    },
+    updateUrl(modalWorkItem) {
+      updateHistory({
+        url: setUrlParams({ work_item_iid: modalWorkItem?.iid }),
+        replace: true,
+      });
+    },
+    openInModal({ event, modalWorkItem, context }) {
+      if (!this.workItemsMvc2Enabled || context === LINKED_ITEMS_ANCHOR) {
         return;
       }
+
       if (event) {
         event.preventDefault();
+
+        this.updateUrl(modalWorkItem);
       }
 
       if (this.isModal) {
         this.$emit('update-modal', event, modalWorkItem);
         return;
       }
-
-      if (this.activeChildItem && this.activeChildItem.iid === modalWorkItem.iid) {
-        this.activeChildItem = null;
-      } else {
-        this.activeChildItem = modalWorkItem;
-      }
+      this.modalWorkItemId = modalWorkItem.id;
+      this.modalWorkItemIid = modalWorkItem.iid;
+      this.$refs.modal.show();
     },
-    openReportAbuseModal(reply) {
+    openReportAbuseDrawer(reply) {
       if (this.isModal) {
         this.$emit('openReportAbuse', reply);
       } else {
-        this.toggleReportAbuseModal(true, reply);
+        this.toggleReportAbuseDrawer(true, reply);
       }
     },
-    toggleReportAbuseModal(isOpen, workItem = this.workItem) {
-      this.isReportModalOpen = isOpen;
-      this.reportedUrl = workItem.webUrl || workItem.url || {};
-      this.reportedUserId = workItem.author ? getIdFromGraphQLId(workItem.author.id) : 0;
+    toggleReportAbuseDrawer(isOpen, reply = {}) {
+      this.isReportDrawerOpen = isOpen;
+      this.reportedUrl = reply.url || {};
+      this.reportedUserId = reply.author ? getIdFromGraphQLId(reply.author.id) : 0;
     },
     hideStickyHeader() {
       this.isStickyHeaderShowing = false;
     },
     showStickyHeader() {
-      this.isStickyHeaderShowing = true;
+      // only if scrolled under the work item's title
+      if (this.$refs?.title?.$el.offsetTop < window.pageYOffset) {
+        this.isStickyHeaderShowing = true;
+      }
     },
     updateDraft(type, value) {
       this.draftData[type] = value;
     },
-    async updateWorkItem({ clearDraft } = {}) {
+    async updateWorkItem() {
       this.updateInProgress = true;
       try {
         const {
@@ -695,10 +404,6 @@ export default {
           throw new Error(this.updateError);
         }
 
-        if (clearDraft) {
-          clearDraft();
-        }
-
         this.editMode = false;
       } catch (error) {
         Sentry.captureException(error);
@@ -710,234 +415,25 @@ export default {
       this.draftData = {};
       this.editMode = false;
     },
-    isValidDesignUpload(files) {
-      if (!this.workspacePermissions.createDesign) return false;
-
-      if (files.length > MAXIMUM_FILE_UPLOAD_LIMIT) {
-        this.designUploadError = MAXIMUM_FILE_UPLOAD_LIMIT_REACHED;
-
-        return false;
-      }
-      return true;
-    },
-    onUploadDesign(files) {
-      // Redirect to latest version before uploading to avoid cache reading errors
-      if (this.$route?.query?.version) {
-        this.$router.push({
-          path: this.$route.path,
-          query: {},
-        });
-      }
-
-      // convert to Array so that we have Array methods (.map, .some, etc.)
-      this.filesToBeSaved = Array.from(files);
-      if (!this.isValidDesignUpload(this.filesToBeSaved)) return null;
-
-      const mutationPayload = {
-        optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
-        variables: {
-          files: this.filesToBeSaved,
-          projectPath: this.workItemFullPath,
-          iid: this.iid,
-        },
-        context: {
-          hasUpload: true,
-        },
-        mutation: uploadDesignMutation,
-        update: this.afterUploadDesign,
-      };
-
-      this.designUploadErrorVariant = ALERT_VARIANTS.danger;
-      return this.$apollo
-        .mutate(mutationPayload)
-        .then((res) => this.onUploadDesignDone(res))
-        .catch((error) => this.onUploadDesignError(error));
-    },
-    afterUploadDesign(store, { data: { designManagementUpload } }) {
-      updateStoreAfterUploadDesign(store, designManagementUpload, this.designCollectionQueryBody);
-    },
-    resetFilesToBeSaved() {
-      this.filesToBeSaved = [];
-    },
-    onUploadDesignDone(res) {
-      // display any warnings, if necessary
-      const skippedFiles = res?.data?.designManagementUpload?.skippedDesigns || [];
-      const skippedWarningMessage = designUploadSkippedWarning(this.filesToBeSaved, skippedFiles);
-      if (skippedWarningMessage) {
-        this.designUploadError = skippedWarningMessage;
-        this.designUploadErrorVariant = ALERT_VARIANTS.info;
-      }
-
-      // reset state
-      this.resetFilesToBeSaved();
-    },
-    onUploadDesignError(error) {
-      Sentry.captureException(error);
-      this.resetFilesToBeSaved();
-      this.designUploadError = UPLOAD_DESIGN_ERROR_MESSAGE;
-    },
-    updateWorkItemCurrentTodosWidgetCache({ cache, todos }) {
-      updateWorkItemCurrentTodosWidget({
-        cache,
-        todos,
-        fullPath: this.workItemFullPath,
-        iid: this.iid,
-      });
-    },
-    async deleteChildItem({ id }) {
-      this.activeChildItem = null;
-      await this.$nextTick();
-
-      const { cache } = this.$apollo.provider.clients.defaultClient;
-      cache.evict({
-        id: cache.identify({
-          __typename: 'WorkItem',
-          id,
-        }),
-      });
-      cache.gc();
-    },
-    workItemTypeChanged() {
-      this.$apollo.queries.workItem.refetch();
-      this.$emit('workItemTypeChanged', this.workItem);
-    },
-    isValidDragDataType({ dataTransfer }) {
-      this.isDragDataValid = Array.from(dataTransfer.items).some((item) =>
-        this.$options.VALID_DESIGN_FILE_MIMETYPE.mimetype.includes(item.type),
-      );
-    },
-    onDragEnter(event) {
-      this.dragCounter += 1;
-      this.isValidDragDataType(event);
-    },
-    onDragOver(event) {
-      this.isValidDragDataType(event);
-      if (this.isDesignUploadButtonInViewport) this.isEmptyStateVisible = true;
-    },
-    onDragLeave(event) {
-      const emptyStateDesignDropzone =
-        this.$refs.emptyStateDesignDropzone?.$el || this.$refs.emptyStateDesignDropzone;
-      if (!emptyStateDesignDropzone.contains(event.relatedTarget)) {
-        this.dragCounter -= 1;
-      }
-
-      if (this.dragCounter === 0) {
-        this.isEmptyStateVisible = false; // Hide dropzone
-      }
-    },
-    onDragLeaveMain(event) {
-      // Check if the drag is leaving the main container entirely
-      const mainContainerRef = this.$refs.workItemDetail;
-      if (!mainContainerRef.contains(event.relatedTarget)) {
-        this.dragCounter = 0;
-        this.isEmptyStateVisible = false; // Hide dropzone
-      }
-    },
-    onDrop() {
-      this.dragCounter = 0; // Reset drag state
-      this.isEmptyStateVisible = false; // Hide dropzone after drop
-    },
-    dismissInfo() {
-      this.info = undefined;
-      updateHistory({ url: removeParams(['resolves_discussion']) });
-    },
-    handleToggleSidebar() {
-      this.showSidebar = !this.showSidebar;
-      this.trackEvent('change_work_item_sidebar_visibility', {
-        label: this.showSidebar.toString(), // New sidebar visibility
-      });
-    },
-    handleTruncationEnabled() {
-      this.truncationEnabled = !this.truncationEnabled;
-      this.trackEvent('change_work_item_description_truncation', {
-        label: this.truncationEnabled.toString(), // New user truncation setting
-      });
-    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
-  noAccessSvg,
 };
 </script>
 
 <template>
-  <div
-    ref="workItemDetail"
-    @dragstart.prevent.stop
-    @dragend.prevent.stop
-    @dragenter.prevent.stop="onDragEnter"
-    @dragover.prevent.stop="onDragOver"
-    @dragleave.prevent.stop="onDragLeaveMain"
-    @drop.prevent.stop="onDrop"
-  >
-    <work-item-sticky-header
-      v-if="showIntersectionObserver"
-      :current-user-todos="currentUserTodos"
-      :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
-      :parent-work-item-confidentiality="parentWorkItemConfidentiality"
-      :update-in-progress="updateInProgress"
-      :full-path="workItemFullPath"
-      :is-modal="isModal"
-      :work-item="workItem"
-      :is-sticky-header-showing="isStickyHeaderShowing"
-      :work-item-notifications-subscribed="workItemNotificationsSubscribed"
-      :work-item-author-id="workItemAuthorId"
-      :is-group="isGroupWorkItem"
-      :allowed-child-types="allowedChildTypes"
-      :parent-id="parentWorkItemId"
-      :namespace-full-name="namespaceFullName"
-      :has-children="hasChildren"
-      :show-sidebar="showSidebar"
-      :truncation-enabled="truncationEnabled"
-      @hideStickyHeader="hideStickyHeader"
-      @showStickyHeader="showStickyHeader"
-      @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-      @toggleWorkItemConfidentiality="toggleConfidentiality"
-      @error="updateError = $event"
-      @promotedToObjective="$emit('promotedToObjective', iid)"
-      @workItemTypeChanged="workItemTypeChanged"
-      @toggleEditMode="enableEditMode"
-      @workItemStateUpdated="$emit('workItemStateUpdated')"
-      @toggleReportAbuseModal="toggleReportAbuseModal"
-      @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
-    >
-      <template #actions>
-        <work-item-actions
-          v-if="workItemPresent"
-          v-bind="workItemActionProps"
-          @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-          @toggleWorkItemConfidentiality="toggleConfidentiality"
-          @error="updateError = $event"
-          @promotedToObjective="$emit('promotedToObjective', iid)"
-          @workItemStateUpdated="$emit('workItemStateUpdated')"
-          @workItemTypeChanged="workItemTypeChanged"
-          @toggleReportAbuseModal="toggleReportAbuseModal"
-          @workItemCreated="handleWorkItemCreated"
-          @toggleSidebar="handleToggleSidebar"
-          @toggleTruncationEnabled="handleTruncationEnabled"
-        />
-      </template>
-    </work-item-sticky-header>
-    <section class="work-item-view">
-      <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
-        s__('WorkItem|Edit work item')
-      }}</component>
-      <gl-alert
-        v-if="info"
-        class="gl-mb-3"
-        variant="info"
-        data-testid="info-alert"
-        @dismiss="dismissInfo"
-      >
-        {{ flashNoticeMessage }}
+  <section>
+    <section v-if="updateError" class="flash-container flash-container-page sticky">
+      <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
+        {{ updateError }}
       </gl-alert>
-      <section v-if="updateError" class="flash-container flash-container-page sticky">
-        <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
-          {{ updateError }}
-        </gl-alert>
-      </section>
-      <section :class="workItemBodyClass">
-        <div :class="modalCloseButtonClass">
+    </section>
+    <section :class="workItemBodyClass">
+      <div v-if="workItemLoading">
+        <work-item-loading :two-column-view="workItemsBetaEnabled" />
+      </div>
+      <template v-else>
+        <div class="gl-sm-display-none! gl-display-flex">
           <gl-button
             v-if="isModal"
             class="gl-ml-auto"
@@ -948,317 +444,251 @@ export default {
             @click="$emit('close')"
           />
         </div>
-        <work-item-loading v-if="workItemLoading" />
-        <gl-empty-state
-          v-else-if="error"
-          :title="s__('WorkItem|Work item not found')"
-          :description="error"
-          :svg-path="$options.noAccessSvg"
-        />
-        <div v-else data-testid="detail-wrapper">
-          <div class="gl-block gl-flex-row gl-items-start gl-gap-3 sm:!gl-flex">
-            <work-item-ancestors v-if="shouldShowAncestors" :work-item="workItem" class="gl-mb-1" />
-            <div v-if="!error" :class="titleClassHeader" data-testid="work-item-type">
-              <work-item-title
-                v-if="workItem.title"
-                ref="title"
-                :is-editing="editMode"
-                :is-modal="isModalOrDrawer"
-                :title="workItem.title"
-                @updateWorkItem="updateWorkItem"
-                @updateDraft="updateDraft('title', $event)"
-                @error="updateError = $event"
-              />
-            </div>
-            <div class="gl-ml-auto gl-mt-1 gl-flex gl-gap-3 gl-self-start">
-              <gl-button
-                v-if="shouldShowEditButton"
-                v-gl-tooltip.bottom.html
-                :title="editTooltip"
-                category="secondary"
-                data-testid="work-item-edit-form-button"
-                class="shortcut-edit-wi-description"
-                @click="enableEditMode"
-              >
-                {{ __('Edit') }}
-              </gl-button>
-              <todos-toggle
-                v-if="showWorkItemCurrentUserTodos"
-                :item-id="workItem.id"
-                :current-user-todos="currentUserTodos"
-                todos-button-type="secondary"
-                @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
-                @error="updateError = $event"
-              />
-              <work-item-notifications-widget
-                v-if="newTodoAndNotificationsEnabled"
-                :full-path="workItemFullPath"
-                :work-item-id="workItem.id"
-                :subscribed-to-notifications="workItemNotificationsSubscribed"
-                :can-update="canUpdate"
-                @error="updateError = $event"
-              />
-              <work-item-actions
-                v-if="workItemPresent"
-                v-bind="workItemActionProps"
-                @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
-                @toggleWorkItemConfidentiality="toggleConfidentiality"
-                @error="updateError = $event"
-                @promotedToObjective="$emit('promotedToObjective', iid)"
-                @workItemStateUpdated="$emit('workItemStateUpdated')"
-                @workItemTypeChanged="workItemTypeChanged"
-                @toggleReportAbuseModal="toggleReportAbuseModal"
-                @workItemCreated="handleWorkItemCreated"
-                @toggleSidebar="handleToggleSidebar"
-                @toggleTruncationEnabled="handleTruncationEnabled"
-              />
-            </div>
-            <gl-button
-              v-if="isModal"
-              class="gl-hidden sm:!gl-block"
-              category="tertiary"
-              data-testid="work-item-close"
-              icon="close"
-              :aria-label="__('Close')"
-              @click="$emit('close')"
-            />
-          </div>
-          <div :class="{ 'gl-mt-3': !editMode }">
-            <work-item-title
-              v-if="workItem.title && shouldShowAncestors"
+        <div
+          class="gl-display-block gl-sm-display-flex! gl-align-items-flex-start gl-flex-direction-row gl-gap-3 gl-pt-3"
+        >
+          <work-item-ancestors v-if="parentWorkItem" :work-item="workItem" class="gl-mb-1" />
+          <div
+            v-if="!error && !workItemLoading"
+            :class="titleClassHeader"
+            data-testid="work-item-type"
+          >
+            <work-item-title-with-edit
+              v-if="workItem.title && workItemsBetaEnabled"
               ref="title"
               :is-editing="editMode"
-              :is-modal="isModalOrDrawer"
-              :class="titleClassComponent"
               :title="workItem.title"
-              @error="updateError = $event"
               @updateWorkItem="updateWorkItem"
               @updateDraft="updateDraft('title', $event)"
             />
-            <div class="gl-flex gl-items-center gl-gap-3">
-              <work-item-created-updated
-                v-if="!editMode"
-                :full-path="workItemFullPath"
-                :work-item-iid="iid"
-                :update-in-progress="updateInProgress"
-                class="gl-grow"
-              />
-              <div v-if="!showSidebar" class="work-item-container-xs-hidden gl-hidden md:gl-block">
-                <gl-button
-                  size="small"
-                  category="secondary"
-                  data-testid="work-item-show-sidebar-button"
-                  icon="sidebar-right"
-                  @click="handleToggleSidebar"
-                >
-                  {{ s__('WorkItem|Show sidebar') }}
-                </gl-button>
-              </div>
-            </div>
-          </div>
-          <div
-            data-testid="work-item-overview"
-            class="work-item-overview"
-            :class="{ 'sidebar-hidden': !showSidebar }"
-          >
-            <section>
-              <local-storage-sync
-                v-model="truncationEnabled"
-                :storage-key="$options.ENABLE_TRUNCATION_STORAGE_KEY"
-              />
-              <work-item-description
-                v-if="hasDescriptionWidget"
-                :edit-mode="editMode"
-                :full-path="workItemFullPath"
-                :work-item-id="workItem.id"
-                :work-item-iid="workItem.iid"
-                :update-in-progress="updateInProgress"
-                :without-heading-anchors="isDrawer"
-                :hide-fullscreen-markdown-button="isDrawer"
-                :truncation-enabled="truncationEnabled"
-                @updateWorkItem="updateWorkItem"
-                @updateDraft="updateDraft('description', $event)"
-                @cancelEditing="cancelEditing"
-                @error="updateError = $event"
-              />
-              <div class="gl-mt-3 gl-flex gl-flex-wrap gl-justify-between gl-gap-y-3">
-                <work-item-award-emoji
-                  v-if="workItemAwardEmoji"
-                  :work-item-id="workItem.id"
-                  :work-item-fullpath="workItemFullPath"
-                  :award-emoji="workItemAwardEmoji.awardEmoji"
-                  :work-item-iid="iid"
-                  @error="updateError = $event"
-                  @emoji-updated="$emit('work-item-emoji-updated', $event)"
-                />
-                <div class="gl-mt-2 gl-flex gl-flex-wrap gl-gap-3 gl-gap-y-3">
-                  <gl-intersection-observer
-                    v-if="showUploadDesign"
-                    @appear="isDesignUploadButtonInViewport = true"
-                    @disappear="isDesignUploadButtonInViewport = false"
-                  >
-                    <design-upload-button
-                      v-if="showUploadDesign"
-                      :is-saving="isSaving"
-                      data-testid="design-upload-button"
-                      @upload="onUploadDesign"
-                      @error="onUploadDesignError"
-                    />
-                  </gl-intersection-observer>
-                  <work-item-create-branch-merge-request-split-button
-                    v-if="showCreateBranchMergeRequestSplitButton"
-                    :work-item-id="workItem.id"
-                    :work-item-iid="iid"
-                    :work-item-full-path="workItemFullPath"
-                    :work-item-type="workItem.workItemType.name"
-                    :is-confidential-work-item="workItem.confidential"
-                    :project-id="workItemProjectId"
-                  />
-                </div>
-              </div>
-            </section>
-            <local-storage-sync
-              v-model="showSidebar"
-              :storage-key="$options.SHOW_SIDEBAR_STORAGE_KEY"
-            />
-            <aside
-              data-testid="work-item-overview-right-sidebar"
-              class="work-item-overview-right-sidebar"
-              :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
-            >
-              <work-item-attributes-wrapper
-                :class="{ 'gl-top-11': isDrawer }"
-                :full-path="workItemFullPath"
-                :work-item="workItem"
-                :group-path="groupPath"
-                :is-group="isGroupWorkItem"
-                @error="updateError = $event"
-                @attributesUpdated="$emit('attributesUpdated', $event)"
-              />
-            </aside>
-
-            <work-item-error-tracking
-              v-if="workItemErrorTrackingIdentifier"
-              :full-path="workItemFullPath"
-              :identifier="workItemErrorTrackingIdentifier"
-            />
-
-            <design-widget
-              v-if="hasDesignWidget"
-              :class="{ 'gl-mt-0': isDrawer }"
+            <work-item-title
+              v-else-if="workItem.title"
+              ref="title"
               :work-item-id="workItem.id"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              :work-item-web-url="workItem.webUrl"
-              :is-group="isGroupWorkItem"
-              :upload-error="designUploadError"
-              :upload-error-variant="designUploadErrorVariant"
-              :is-saving="isSaving"
-              :can-reorder-design="canReorderDesign"
-              @upload="onUploadDesign"
-              @dismissError="designUploadError = null"
-            >
-              <template #empty-state>
-                <design-dropzone
-                  v-if="isEmptyStateVisible && !isSaving && isDragDataValid && !isAddingNotes"
-                  ref="emptyStateDesignDropzone"
-                  class="gl-relative gl-mt-5"
-                  show-upload-design-overlay
-                  validate-design-upload-on-dragover
-                  hide-upload-text-on-dragging
-                  :accept-design-formats="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
-                  @change="onUploadDesign"
-                >
-                  <template #upload-text>
-                    {{ s__('DesignManagement|Drag images here to add designs.') }}
-                  </template>
-                </design-dropzone>
-              </template>
-            </design-widget>
-
-            <work-item-tree
-              v-if="showWorkItemTree"
-              :full-path="workItemFullPath"
-              :is-group="isGroupWorkItem"
+              :work-item-title="workItem.title"
               :work-item-type="workItemType"
-              :parent-work-item-type="workItem.workItemType.name"
-              :work-item-id="workItem.id"
-              :work-item-iid="iid"
-              :parent-iteration="workItemIteration"
-              :parent-milestone="workItemMilestone"
-              :active-child-item-id="activeChildItemId"
               :can-update="canUpdate"
-              :can-update-children="canUpdateChildren"
-              :confidential="workItem.confidential"
-              :allowed-child-types="allowedChildTypes"
-              :is-drawer="isDrawer"
-              @show-modal="openContextualView"
-              @addChild="$emit('addChild')"
+              @error="updateError = $event"
             />
-            <work-item-relationships
-              v-if="workItemLinkedItems"
-              :is-group="isGroupWorkItem"
+          </div>
+          <div class="gl-display-flex gl-align-self-start gl-ml-auto gl-gap-3">
+            <gl-button
+              v-if="shouldShowEditButton"
+              category="secondary"
+              data-testid="work-item-edit-form-button"
+              @click="enableEditMode"
+            >
+              {{ __('Edit') }}
+            </gl-button>
+            <work-item-todos
+              v-if="showWorkItemCurrentUserTodos"
               :work-item-id="workItem.id"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              :work-item-type="workItem.workItemType.name"
-              :can-admin-work-item-link="canAdminWorkItemLink"
-              :active-child-item-id="activeChildItemId"
-              @showModal="openContextualView"
+              :work-item-iid="workItemIid"
+              :work-item-fullpath="fullPath"
+              :current-user-todos="currentUserTodos"
+              @error="updateError = $event"
             />
-
-            <work-item-development
-              v-if="workItemDevelopment"
+            <work-item-notifications-widget
+              v-if="newTodoAndNotificationsEnabled"
+              :full-path="fullPath"
+              :work-item-id="workItem.id"
+              :subscribed-to-notifications="workItemNotificationsSubscribed"
+              :can-update="canUpdate"
+              @error="updateError = $event"
+            />
+            <work-item-actions
+              :full-path="fullPath"
+              :work-item-id="workItem.id"
+              :hide-subscribe="newTodoAndNotificationsEnabled"
+              :subscribed-to-notifications="workItemNotificationsSubscribed"
+              :work-item-type="workItemType"
+              :work-item-type-id="workItemTypeId"
+              :work-item-iid="workItemIid"
+              :can-delete="canDelete"
+              :can-update="canUpdate"
+              :is-confidential="workItem.confidential"
+              :is-discussion-locked="isDiscussionLocked"
+              :is-parent-confidential="parentWorkItemConfidentiality"
+              :work-item-reference="workItem.reference"
+              :work-item-create-note-email="workItem.createNoteEmail"
               :is-modal="isModal"
-              :work-item-id="workItem.id"
-              :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
+              :work-item-state="workItem.state"
+              @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
+              @toggleWorkItemConfidentiality="toggleConfidentiality"
+              @error="updateError = $event"
+              @promotedToObjective="$emit('promotedToObjective', workItemIid)"
             />
-            <work-item-notes
-              v-if="workItemNotes"
-              :full-path="workItemFullPath"
+          </div>
+          <gl-button
+            v-if="isModal"
+            class="gl-display-none gl-sm-display-block!"
+            category="tertiary"
+            data-testid="work-item-close"
+            icon="close"
+            :aria-label="__('Close')"
+            @click="$emit('close')"
+          />
+        </div>
+        <div>
+          <work-item-title-with-edit
+            v-if="workItem.title && workItemsBetaEnabled && parentWorkItem"
+            ref="title"
+            :is-editing="editMode"
+            :class="titleClassComponent"
+            :title="workItem.title"
+            @updateWorkItem="updateWorkItem"
+            @updateDraft="updateDraft('title', $event)"
+          />
+          <work-item-title
+            v-else-if="workItem.title && parentWorkItem"
+            ref="title"
+            :class="titleClassComponent"
+            :work-item-id="workItem.id"
+            :work-item-title="workItem.title"
+            :work-item-type="workItemType"
+            :can-update="canUpdate"
+            :use-h1="!isModal"
+            @error="updateError = $event"
+          />
+          <work-item-created-updated
+            v-if="!editMode"
+            :full-path="fullPath"
+            :work-item-iid="workItemIid"
+            :update-in-progress="updateInProgress"
+          />
+        </div>
+        <work-item-sticky-header
+          v-if="showIntersectionObserver"
+          :current-user-todos="currentUserTodos"
+          :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
+          :parent-work-item-confidentiality="parentWorkItemConfidentiality"
+          :update-in-progress="updateInProgress"
+          :full-path="fullPath"
+          :is-modal="isModal"
+          :work-item="workItem"
+          :is-sticky-header-showing="isStickyHeaderShowing"
+          :work-item-notifications-subscribed="workItemNotificationsSubscribed"
+          @hideStickyHeader="hideStickyHeader"
+          @showStickyHeader="showStickyHeader"
+          @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
+          @toggleWorkItemConfidentiality="toggleConfidentiality"
+          @error="updateError = $event"
+          @promotedToObjective="$emit('promotedToObjective', workItemIid)"
+        />
+        <div
+          data-testid="work-item-overview"
+          :class="{ 'work-item-overview': workItemsBetaEnabled }"
+        >
+          <section>
+            <work-item-attributes-wrapper
+              v-if="!workItemsBetaEnabled"
+              :class="{ 'gl-md-display-none!': workItemsBetaEnabled }"
+              class="gl-border-b"
+              :full-path="fullPath"
+              :work-item="workItem"
+              @error="updateError = $event"
+            />
+            <work-item-description
+              v-if="hasDescriptionWidget"
+              :class="workItemsBetaEnabled ? '' : 'gl-pt-5'"
+              :disable-inline-editing="workItemsBetaEnabled"
+              :edit-mode="editMode"
+              :full-path="fullPath"
               :work-item-id="workItem.id"
               :work-item-iid="workItem.iid"
-              :work-item-type="workItemType"
-              :is-modal="isModal"
-              :is-drawer="isDrawer"
-              :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
-              :can-set-work-item-metadata="canAssignUnassignUser"
-              :can-summarize-comments="canSummarizeComments"
-              :report-abuse-path="reportAbusePath"
-              :is-discussion-locked="isDiscussionLocked"
-              :is-work-item-confidential="workItem.confidential"
-              :new-comment-template-paths="newCommentTemplatePaths"
-              class="gl-pt-5"
-              :use-h2="!isModalOrDrawer"
-              :small-header-style="isModal"
-              :parent-id="parentWorkItemId"
-              :hide-fullscreen-markdown-button="isDrawer"
+              :update-in-progress="updateInProgress"
+              @updateWorkItem="updateWorkItem"
+              @updateDraft="updateDraft('description', $event)"
+              @cancelEditing="cancelEditing"
               @error="updateError = $event"
-              @openReportAbuse="openReportAbuseModal"
-              @startEditing="isAddingNotes = true"
-              @stopEditing="isAddingNotes = false"
             />
-          </div>
+            <work-item-award-emoji
+              v-if="workItemAwardEmoji"
+              :work-item-id="workItem.id"
+              :work-item-fullpath="fullPath"
+              :award-emoji="workItemAwardEmoji.awardEmoji"
+              :work-item-iid="workItemIid"
+              @error="updateError = $event"
+              @emoji-updated="$emit('work-item-emoji-updated', $event)"
+            />
+          </section>
+          <aside
+            v-if="workItemsBetaEnabled"
+            data-testid="work-item-overview-right-sidebar"
+            class="work-item-overview-right-sidebar"
+            :class="{ 'is-modal': isModal }"
+          >
+            <work-item-attributes-wrapper
+              :full-path="fullPath"
+              :work-item="workItem"
+              @error="updateError = $event"
+            />
+          </aside>
+
+          <work-item-tree
+            v-if="showWorkItemTree"
+            :full-path="fullPath"
+            :work-item-type="workItemType"
+            :parent-work-item-type="workItem.workItemType.name"
+            :work-item-id="workItem.id"
+            :work-item-iid="workItemIid"
+            :children="children"
+            :can-update="canUpdate"
+            :confidential="workItem.confidential"
+            @show-modal="openInModal"
+            @addChild="$emit('addChild')"
+          />
+          <work-item-relationships
+            v-if="showWorkItemLinkedItems"
+            :work-item-id="workItem.id"
+            :work-item-iid="workItemIid"
+            :work-item-full-path="fullPath"
+            :work-item-type="workItem.workItemType.name"
+            @showModal="openInModal"
+          />
+          <work-item-notes
+            v-if="workItemNotes"
+            :full-path="fullPath"
+            :work-item-id="workItem.id"
+            :work-item-iid="workItem.iid"
+            :work-item-type="workItemType"
+            :is-modal="isModal"
+            :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
+            :can-set-work-item-metadata="canAssignUnassignUser"
+            :report-abuse-path="reportAbusePath"
+            :is-discussion-locked="isDiscussionLocked"
+            :is-work-item-confidential="workItem.confidential"
+            class="gl-pt-5"
+            :use-h2="!isModal"
+            @error="updateError = $event"
+            @has-notes="updateHasNotes"
+            @openReportAbuse="openReportAbuseDrawer"
+          />
+          <gl-empty-state
+            v-if="error"
+            :title="$options.i18n.fetchErrorTitle"
+            :description="error"
+            :svg-path="noAccessSvgPath"
+            :svg-height="null"
+          />
         </div>
-      </section>
+      </template>
+      <work-item-detail-modal
+        v-if="!isModal"
+        ref="modal"
+        :work-item-id="modalWorkItemId"
+        :work-item-iid="modalWorkItemIid"
+        :show="true"
+        @close="updateUrl"
+        @openReportAbuse="toggleReportAbuseDrawer(true, $event)"
+      />
+      <abuse-category-selector
+        v-if="isReportDrawerOpen"
+        :reported-user-id="reportedUserId"
+        :reported-from-url="reportedUrl"
+        :show-drawer="true"
+        @close-drawer="toggleReportAbuseDrawer(false)"
+      />
     </section>
-    <work-item-drawer
-      v-if="contextualViewEnabled && !isDrawer"
-      :active-item="activeChildItem"
-      :open="isItemSelected"
-      :issuable-type="activeChildItemType"
-      :new-comment-template-paths="newCommentTemplatePaths"
-      click-outside-exclude-selector=".issuable-list"
-      @close="activeChildItem = null"
-      @workItemDeleted="deleteChildItem"
-    />
-    <work-item-abuse-modal
-      v-if="isReportModalOpen"
-      :show-modal="isReportModalOpen"
-      :reported-user-id="reportedUserId"
-      :reported-from-url="reportedUrl"
-      @close-modal="toggleReportAbuseModal(false)"
-    />
-  </div>
+  </section>
 </template>

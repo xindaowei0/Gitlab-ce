@@ -31,21 +31,15 @@ static-analysis:
     - .static-analysis:rules:static-analysis
   parallel: 2
   script:
-    - |
-      function static_analysis() {
-        yarn_install_script
-        fail_on_warnings scripts/static-analysis
-      }
-
-      run_with_custom_exit_code static_analysis
-
+    - yarn_install_script
+    - fail_on_warnings scripts/static-analysis
 
 static-verification-with-database:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache
     - .static-analysis:rules:static-verification-with-database
-    - .use-pg16
+    - .use-pg14
   script:
     - bundle exec rake lint:static_verification_with_database
   variables:
@@ -77,35 +71,9 @@ eslint:
   needs: ['generate-apollo-graphql-schema']
   variables:
     USE_BUNDLE_INSTALL: "false"
-    ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
   script:
-    - |
-      function eslint_script() {
-        yarn_install_script
-        run_timed_command "yarn run lint:eslint:all --format gitlab"
-      }
-
-      run_with_custom_exit_code eslint_script
-
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
-
-eslint-docs:
-  extends:
-    - .static-analysis-base
-    - .yarn-cache
-    - .frontend:rules:default-frontend-jobs-with-docs-changes
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  script:
-    - |
-      function eslint_docs_script() {
-        yarn_install_script
-        run_timed_command "scripts/frontend/lint_docs_links.mjs"
-      }
-
-      run_with_custom_exit_code eslint_docs_script
+    - yarn_install_script
+    - run_timed_command "yarn run lint:eslint:all"
 
 haml-lint:
   extends:
@@ -140,7 +108,7 @@ rubocop:
   script:
     - |
       # For non-merge request, or when RUN_ALL_RUBOCOP is 'true', run all RuboCop rules
-      if [ -z "${CI_MERGE_REQUEST_IID:-$FIND_CHANGES_MERGE_REQUEST_IID}" ] || [ "${RUN_ALL_RUBOCOP}" == "true" ]; then
+      if [ -z "${CI_MERGE_REQUEST_IID}" ] || [ "${RUN_ALL_RUBOCOP}" == "true" ]; then
         # Silence cop offenses for rules with "grace period".
         # We won't notify Slack if offenses were silenced to avoid frequent messages.
         # Job `update-static-analysis-cache` takes care of Slack notifications every 2 hours.
@@ -156,52 +124,31 @@ rubocop:
         fi
       fi
 
-rubocop-docs:
+qa:metadata-lint:
   extends:
     - .static-analysis-base
-    - .rubocop-job-cache
-    - .docs:rules:docs-lint
+    - .static-analysis:rules:qa:metadata-lint
+  before_script:
+    - !reference [.default-before_script, before_script]
+    - cd qa/
+    - bundle_install_script
   script:
-    - bundle exec rubocop --only Gitlab/DocumentationLinks/Link
-
-rubocop:docs-site:
-  extends:
-    - .static-analysis-base
-    - .rubocop-job-cache
-    - .docs:rules:rubocop-docs-site
-  allow_failure: true
-  script:
-    - apt-get update && apt-get -y install hugo
-    - bundle exec rake rubocop:docs
-    - cd rubocop/docs-hugo
-    - hugo --minify
-    - cd ../../
+    - run_timed_command "bundle exec bin/qa Test::Instance::All http://localhost:3000 --test-metadata-only"
+    - cd ..
+    - run_timed_command "./scripts/qa/testcases-check qa/tmp/test-metadata.json"
+    - run_timed_command "./scripts/qa/quarantine-types-check qa/tmp/test-metadata.json"
+  variables:
+    USE_BUNDLE_INSTALL: "false"
+    SETUP_DB: "false"
+    QA_EXPORT_TEST_METRICS: "false"
+    # Disable warnings in browserslist which can break on backports
+    # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
+    BROWSERSLIST_IGNORE_OLD_DATA: "true"
   artifacts:
-    name: rubocop-docs-site
     expire_in: 31d
     when: always
     paths:
-      - rubocop/docs-hugo/public
-
-rails-next-dependency-check:
-  stage: lint
-  needs: []
-  extends:
-    - .ruby-cache
-    - .rails:rules:rails-next-dependency-check
-  variables:
-    BUNDLE_GEMFILE: Gemfile.next
-  script:
-    - bundle install
-    - cp Gemfile.lock Gemfile.next.lock
-    - bundle lock
-    - bundle install
-  after_script:
-    - |
-      if [ "$CI_JOB_STATUS" == "failed" ]; then
-        echo "Gemfile.next.lock contains outdated dependencies, please run the following command and push the changes:"
-        echo "bundle exec rake bundler:gemfile:sync"
-      fi
+      - qa/tmp/
 
 feature-flags-usage:
   extends:
@@ -218,39 +165,27 @@ feature-flags-usage:
     paths:
       - tmp/feature_flags/
 
-ensure-application-settings-have-definition-file:
-  image: ruby:${RUBY_VERSION}-alpine
-  extends:
-    - .static-analysis-base
-    - .static-analysis:rules:ensure-application-settings-have-definition-file
-  variables:
-    USE_BUNDLE_INSTALL: "false"
-  script:
-    - run_timed_command "scripts/cells/ci-ensure-application-settings-have-definition-file.rb"
-
 semgrep-appsec-custom-rules:
   stage: lint
   extends:
     - .semgrep-appsec-custom-rules:rules
-  image: returntocorp/semgrep:1.99.0
+  image: returntocorp/semgrep
   needs: []
   script:
+    # Required to avoid a timeout https://github.com/returntocorp/semgrep/issues/5395
     - git fetch origin master
     - git clone $CUSTOM_RULES_REPOSITORY "${CI_BUILDS_DIR}/sast-custom-rules"
     # Include/exclude list isn't ideal https://github.com/returntocorp/semgrep/issues/5399
     - |
-      rm "${CI_BUILDS_DIR}/sast-custom-rules/.gitlab-ci.yml" # semgrep fails when there are yaml files that are not rules
-      semgrep ci --metrics off --config "${CI_BUILDS_DIR}/sast-custom-rules" \
+      semgrep ci --gitlab-sast --metrics off --config "${CI_BUILDS_DIR}/sast-custom-rules" \
         --include app --include lib --include workhorse \
-        --exclude '*_test.go' --exclude spec --exclude qa --exclude tooling --json --verbose > gl-sast-report.json || true
-
+        --exclude '*_test.go' --exclude spec --exclude qa --exclude tooling > gl-sast-report.json || true
   variables:
-    CUSTOM_RULES_REPOSITORY: https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules.git
+    CUSTOM_RULES_REPOSITORY: https://gitlab.com/gitlab-com/gl-security/appsec/sast-custom-rules.git
   artifacts:
     expire_in: 30 days
     paths:
       - gl-sast-report.json
-    access: 'developer'
 
 audit-event-types-verify:
   variables:
@@ -278,26 +213,13 @@ custom-roles-verify:
   script:
     - bundle exec rake gitlab:custom_roles:check_docs
 
-ci-job-token-policies-verify:
-  variables:
-    SETUP_DB: "false"
-  extends:
-    - .default-retry
-    - .ruby-cache
-    - .default-before_script
-    - .ci-job-token-policies:rules:ci-job-token-policies-verify
-  stage: lint
-  needs: []
-  script:
-    - bundle exec rake ci:job_tokens:check_policies
-
 templates-shellcheck:
   extends:
     - .ci-templates:rules:shellcheck
     - .default-before_script
     - .default-retry
     - .ruby-cache
-    - .use-pg17
+    - .use-pg16
   stage: lint
   needs:
     - setup-test-env
@@ -310,14 +232,23 @@ ping-appsec-for-sast-findings:
   extends:
     - .ping-appsec-for-sast-findings:rules
   variables:
-    # Project Access Token bot ID for /gitlab-com/gl-security/product-security/appsec/sast-custom-rules
-    BOT_USER_ID: 19650678
+    # Project Access Token bot ID for /gitlab-com/gl-security/appsec/sast-custom-rules
+    BOT_USER_ID: 14406065
   needs:
     - semgrep-appsec-custom-rules
   script:
-    - apk update
-    - apk add ruby
-    - ruby scripts/semgrep_result_processor.rb
+    - apk add jq curl
+    - scripts/process_custom_semgrep_results.sh
+
+trigger-depsaster:
+  extends: .static-analysis:rules:trigger-depsaster
+  stage: lint
+  variables:
+    MERGE_REQUEST_PROJECT_ID: $CI_MERGE_REQUEST_PROJECT_ID
+    MERGE_REQUEST_IID: $CI_MERGE_REQUEST_IID
+  trigger:
+    project: "gitlab-com/gl-security/appsec/tooling/depsaster"
+  allow_failure: true
 
 ping-appsec-for-dependency-review:
   stage: lint
@@ -327,7 +258,7 @@ ping-appsec-for-dependency-review:
     DISABLE_MENTIONS: "false"
     DISABLE_SCORING: "true"
     DISABLE_COMMENTING: "false"
-    DEPENDENCY_REVIEW_BOT_CI_REG: "${CI_REGISTRY}/gitlab-com/gl-security/product-security/appsec/tooling/depscore/master"
+    DEPENDENCY_REVIEW_BOT_CI_REG: "${CI_REGISTRY}/gitlab-com/gl-security/appsec/tooling/depscore/master"
   extends: [".ping-appsec-for-dependency-review:rules", ".use-docker-in-docker"]
   before_script:
     - apk add jq curl

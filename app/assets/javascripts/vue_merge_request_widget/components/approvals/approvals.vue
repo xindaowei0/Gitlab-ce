@@ -6,7 +6,7 @@ import { STATUS_MERGED } from '~/issues/constants';
 import { BV_SHOW_MODAL } from '~/lib/utils/constants';
 import { HTTP_STATUS_UNAUTHORIZED } from '~/lib/utils/http_status';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { s__, __, n__, sprintf } from '~/locale';
+import { s__, __, sprintf } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import approvalsMixin from '../../mixins/approvals';
 import StateContainer from '../state_container.vue';
@@ -66,23 +66,14 @@ export default {
       required: false,
       default: false,
     },
-    actionButtons: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
       hasApprovalAuthError: false,
       isApproving: false,
-      userPermissions: {},
     };
   },
   computed: {
-    isLoading() {
-      return this.$apollo.queries.approvals.loading || !this.approvals;
-    },
     isBasic() {
       return this.mr.approvalsWidgetType === 'base';
     },
@@ -165,30 +156,24 @@ export default {
 
       return null;
     },
-    pluralizedFailedRuleText() {
-      return sprintf(
-        n__(
-          "mrWidget|%{dangerStart}1 rule can't be approved%{dangerEnd}",
-          "mrWidget|%{dangerStart}%{count} rules can't be approved%{dangerEnd}",
-          this.invalidFailedRules.length,
-        ),
-        { count: this.invalidFailedRules.length },
-      );
-    },
     pluralizedApprovedRuleText() {
-      return sprintf(
-        n__(
-          'mrWidget|1 invalid rule has been approved automatically',
-          'mrWidget|%{count} invalid rules have been approved automatically',
-          this.invalidApprovedRules.length,
-        ),
-        { count: this.invalidApprovedRules.length },
-      );
+      return this.invalidApprovedRules.length > 1
+        ? this.$options.i18n.invalidRulesPlural
+        : this.$options.i18n.invalidRuleSingular;
+    },
+    pluralizedFailedRuleText() {
+      return this.invalidFailedRules.length > 1
+        ? this.$options.i18n.invalidFailedRulesPlural
+        : this.$options.i18n.invalidFailedRuleSingular;
     },
     pluralizedRuleText() {
       return [
-        this.hasInvalidFailedRules ? this.pluralizedFailedRuleText : null,
-        this.hasInvalidApprovedRules ? this.pluralizedApprovedRuleText : null,
+        this.hasInvalidFailedRules
+          ? sprintf(this.pluralizedFailedRuleText, { rules: this.invalidFailedRules.length })
+          : null,
+        this.hasInvalidApprovedRules
+          ? sprintf(this.pluralizedApprovedRuleText, { rules: this.invalidApprovedRules.length })
+          : null,
       ]
         .filter((text) => Boolean(text))
         .join(', ')
@@ -265,14 +250,22 @@ export default {
   FETCH_LOADING,
   linkToInvalidRules: INVALID_RULES_DOCS_PATH,
   i18n: {
+    invalidRuleSingular: s__('mrWidget|%{rules} invalid rule has been approved automatically'),
+    invalidRulesPlural: s__('mrWidget|%{rules} invalid rules have been approved automatically'),
+    invalidFailedRuleSingular: s__(
+      "mrWidget|%{dangerStart}%{rules} rule can't be approved%{dangerEnd}",
+    ),
+    invalidFailedRulesPlural: s__(
+      "mrWidget|%{dangerStart}%{rules} rules can't be approved%{dangerEnd}",
+    ),
     learnMore: __('Learn more.'),
   },
 };
 </script>
 <template>
-  <div v-if="approvals" class="js-mr-approvals mr-section-container">
+  <div v-if="approvals" class="js-mr-approvals mr-section-container mr-widget-workflow">
     <state-container
-      :is-loading="isLoading"
+      :is-loading="$apollo.queries.approvals.loading"
       :mr="mr"
       status="approval"
       is-collapsible
@@ -280,15 +273,12 @@ export default {
       :collapsed="collapsed"
       :expand-details-tooltip="__('Expand eligible approvers')"
       :collapse-details-tooltip="__('Collapse eligible approvers')"
-      :actions="actionButtons"
       @toggle="() => $emit('toggle')"
     >
-      <template v-if="isLoading">{{ $options.FETCH_LOADING }}</template>
+      <template v-if="$apollo.queries.approvals.loading">{{ $options.FETCH_LOADING }}</template>
       <template v-else>
-        <div class="gl-flex gl-flex-col">
-          <div
-            class="gl-flex gl-flex-col gl-flex-wrap gl-items-baseline gl-gap-3 sm:gl-flex-row sm:gl-items-center"
-          >
+        <div class="gl-display-flex gl-flex-direction-column">
+          <div class="gl-display-flex gl-flex-direction-column gl-sm-flex-direction-row gl-gap-3">
             <div v-if="requireSamlAuthToApprove && showApprove">
               <gl-form
                 ref="form"
@@ -333,10 +323,10 @@ export default {
               :multiple-approval-rules-available="mr.multipleApprovalRulesAvailable"
             />
           </div>
-          <div v-if="hasInvalidRules" class="gl-mt-2 gl-text-subtle" data-testid="invalid-rules">
+          <div v-if="hasInvalidRules" class="gl-text-secondary gl-mt-2" data-testid="invalid-rules">
             <gl-sprintf :message="pluralizedRuleText">
               <template #danger="{ content }">
-                <span class="gl-font-bold gl-text-danger">{{ content }}</span>
+                <span class="gl-font-weight-bold text-danger">{{ content }}</span>
               </template>
             </gl-sprintf>
           </div>

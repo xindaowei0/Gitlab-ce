@@ -15,7 +15,6 @@ import { createAlert } from '~/alert';
 import { followUser, unfollowUser } from '~/rest_api';
 import { isUserBusy } from '~/set_status_modal/utils';
 import Tracking from '~/tracking';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import {
   I18N_ERROR_FOLLOW,
   I18N_ERROR_UNFOLLOW,
@@ -45,7 +44,6 @@ export default {
     GlSprintf,
     GlButton,
     GlAvatarLabeled,
-    HelpIcon,
   },
   directives: {
     SafeHtml,
@@ -207,9 +205,9 @@ export default {
     data-testid="user-popover"
   >
     <template v-if="userCannotMerge" #title>
-      <div class="gl-flex gl-items-center gl-pb-3" data-testid="cannot-merge">
-        <gl-icon name="warning-solid" class="gl-mr-2" variant="warning" />
-        <span class="gl-font-normal">{{ __('Cannot merge') }}</span>
+      <div class="gl-pb-3 gl-display-flex gl-align-items-center" data-testid="cannot-merge">
+        <gl-icon name="warning-solid" class="gl-mr-2 gl-text-orange-400" />
+        <span class="gl-font-weight-normal">{{ __('Cannot merge') }}</span>
       </div>
     </template>
     <div class="gl-mb-3">
@@ -234,7 +232,7 @@ export default {
         <template v-else>
           <gl-button
             v-if="shouldRenderToggleFollowButton"
-            class="gl-mt-3 gl-self-start"
+            class="gl-mt-3 gl-align-self-start"
             :variant="toggleFollowButtonVariant"
             :loading="toggleFollowLoading"
             size="small"
@@ -247,17 +245,17 @@ export default {
         <template #meta>
           <span
             v-if="hasPronouns"
-            class="gl-p-1 gl-text-sm gl-font-normal gl-text-subtle"
+            class="gl-text-gray-500 gl-font-sm gl-font-weight-normal gl-p-1"
             data-testid="user-popover-pronouns"
             >({{ user.pronouns }})</span
           >
-          <gl-badge v-if="isBusy" variant="warning" class="gl-ml-1">
+          <gl-badge v-if="isBusy" size="sm" variant="warning" class="gl-ml-1">
             {{ $options.I18N_USER_BUSY }}
           </gl-badge>
         </template>
       </gl-avatar-labeled>
     </div>
-    <div class="gl-mt-2 gl-w-full gl-break-anywhere">
+    <div class="gl-mt-2 gl-w-full gl-word-break-word">
       <template v-if="userIsLoading">
         <gl-skeleton-loader
           :lines="$options.maxSkeletonLines"
@@ -268,29 +266,29 @@ export default {
       </template>
       <template v-else>
         <template v-if="!isBlocked">
-          <div class="gl-text-subtle">
-            <div v-if="user.email" class="gl-mb-2 gl-flex">
-              <gl-icon name="mail" class="gl-shrink-0" />
+          <div class="gl-text-gray-500">
+            <div v-if="user.email" class="gl-display-flex gl-mb-2">
+              <gl-icon name="mail" class="gl-flex-shrink-0" />
               <span ref="email" class="gl-ml-2">{{ user.email }}</span>
             </div>
-            <div v-if="user.bio" class="gl-mb-2 gl-flex">
-              <gl-icon name="profile" class="gl-shrink-0" />
+            <div v-if="user.bio" class="gl-display-flex gl-mb-2">
+              <gl-icon name="profile" class="gl-flex-shrink-0" />
               <span ref="bio" class="gl-ml-2">{{ user.bio }}</span>
             </div>
-            <div v-if="user.workInformation" class="gl-mb-2 gl-flex">
-              <gl-icon name="work" class="gl-shrink-0" />
+            <div v-if="user.workInformation" class="gl-display-flex gl-mb-2">
+              <gl-icon name="work" class="gl-flex-shrink-0" />
               <span ref="workInformation" class="gl-ml-2">{{ user.workInformation }}</span>
             </div>
-            <div v-if="user.location" class="gl-mb-2 gl-flex">
-              <gl-icon name="location" class="gl-shrink-0" />
+            <div v-if="user.location" class="gl-display-flex gl-mb-2">
+              <gl-icon name="location" class="gl-flex-shrink-0" />
               <span class="gl-ml-2">{{ user.location }}</span>
             </div>
             <div
               v-if="user.localTime && !user.bot"
-              class="gl-mb-2 gl-flex"
+              class="gl-display-flex gl-mb-2"
               data-testid="user-popover-local-time"
             >
-              <gl-icon name="clock" class="gl-shrink-0" />
+              <gl-icon name="clock" class="gl-flex-shrink-0" />
               <span class="gl-ml-2">{{ user.localTime }}</span>
             </div>
           </div>
@@ -298,7 +296,7 @@ export default {
             <span v-safe-html:[$options.safeHtmlConfig]="statusHtml"></span>
           </div>
           <div v-if="user.bot && user.websiteUrl" class="gl-text-blue-500">
-            <help-icon />
+            <gl-icon name="question-o" />
             <gl-link data-testid="user-popover-bot-docs-link" :href="user.websiteUrl">
               <gl-sprintf :message="$options.I18N_USER_LEARN">
                 <template #name>{{ user.name }}</template>

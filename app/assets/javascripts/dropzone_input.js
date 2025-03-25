@@ -2,11 +2,10 @@ import Dropzone from 'dropzone';
 import $ from 'jquery';
 import { escape } from 'lodash';
 import './behaviors/preview_markdown';
-import { spriteIcon, insertText } from '~/lib/utils/common_utils';
+import { spriteIcon } from '~/lib/utils/common_utils';
 import { getFilename } from '~/lib/utils/file_upload';
 import { truncate } from '~/lib/utils/text_utility';
 import { n__, __ } from '~/locale';
-import { getRetinaDimensions } from '~/lib/utils/image_utils';
 import PasteMarkdownTable from './behaviors/markdown/paste_markdown_table';
 import axios from './lib/utils/axios_utils';
 import csrf from './lib/utils/csrf';
@@ -210,9 +209,16 @@ export default function dropzoneInput(form, config = { parallelUploads: 2 }) {
       formattedText += '\n\n';
     }
     const textarea = child.get(0);
-    insertText(textarea, formattedText);
+    const caretStart = textarea.selectionStart;
+    const caretEnd = textarea.selectionEnd;
+    const textEnd = $(child).val().length;
+    const beforeSelection = $(child).val().substring(0, caretStart);
+    const afterSelection = $(child).val().substring(caretEnd, textEnd);
+    $(child).val(beforeSelection + formattedText + afterSelection);
+    textarea.setSelectionRange(caretStart + formattedText.length, caretEnd + formattedText.length);
+    textarea.style.height = `${textarea.scrollHeight}px`;
     formTextarea.get(0).dispatchEvent(new Event('input'));
-    formTextarea.trigger('input');
+    return formTextarea.trigger('input');
   };
 
   addFileToForm = (path) => {
@@ -231,14 +237,14 @@ export default function dropzoneInput(form, config = { parallelUploads: 2 }) {
   const insertToTextArea = (filename, url) => {
     const $child = $(child);
     const textarea = $child.get(0);
+    const caretStart = textarea.selectionStart;
+    const caretEnd = textarea.selectionEnd;
     const formattedText = `{{${filename}}}`;
-
-    const replaceStart = textarea.value.indexOf(formattedText);
-    if (replaceStart !== -1) {
-      const replaceEnd = replaceStart + formattedText.length;
-      textarea.setSelectionRange(replaceStart, replaceEnd);
-    }
-    insertText(textarea, url);
+    $child.val((index, val) => val.replace(formattedText, url));
+    textarea.setSelectionRange(
+      caretStart - formattedText.length + url.length,
+      caretEnd - formattedText.length + url.length,
+    );
     $child.trigger('change');
   };
 
@@ -250,14 +256,9 @@ export default function dropzoneInput(form, config = { parallelUploads: 2 }) {
 
     axios
       .post(uploadsPath, formData)
-      .then(async ({ data }) => {
-        let md = data.link.markdown;
+      .then(({ data }) => {
+        const md = data.link.markdown;
 
-        const { width, height } = (await getRetinaDimensions(item)) || {};
-        if (width && height) {
-          // eslint-disable-next-line @gitlab/require-i18n-strings
-          md += `{width=${width} height=${height}}`;
-        }
         insertToTextArea(filename, md);
         closeSpinner();
       })

@@ -1,17 +1,14 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Build, automate, and customize changelogs in your GitLab project.
-title: Changelogs
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
 
-{{< details >}}
+# Changelogs
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Changelogs are generated based on commit titles and Git trailers. To be included
 in a changelog, a commit must contain a specific Git trailer. Changelogs are generated
@@ -43,7 +40,7 @@ of these sections can be changed. The section names derive from the values of th
 Git trailer used to include or exclude commits.
 
 Commits for changelogs can be retrieved when operating on a mirror. GitLab itself
-uses this feature, because patch releases can include changes from both public
+uses this feature, because security releases can include changes from both public
 projects and private security mirrors.
 
 ## Add a trailer to a Git commit
@@ -74,15 +71,11 @@ in the API documentation.
 
 ### From the GitLab CLI
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/cli/-/merge_requests/1222) in `glab` version 1.30.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/cli/-/merge_requests/1222) in `glab` version 1.30.0.
 
 Prerequisites:
 
-- You have installed and configured the [GitLab CLI](../../editor_extensions/gitlab_cli/_index.md),
+- You have installed and configured the [GitLab CLI](../../editor_extensions/gitlab_cli/index.md),
   version 1.30.0 or later.
 - Your repository's tag naming schema matches
   [the expected tag naming format](#customize-the-tag-format-when-extracting-versions).
@@ -117,11 +110,9 @@ for definitions and usage.
 
 ## Customize the changelog output
 
-To customize the changelog output, edit the changelog configuration file, and commit these changes to your project's Git repository. The default location for this configuration is `.gitlab/changelog_config.yml`.
-
-For performance and security reasons, parsing the changelog configuration is limited to `2` seconds.
-If parsing the configuration results in timeout errors, consider reducing the size of the configuration.
-The file supports these variables:
+To customize the changelog output, edit the changelog configuration file, and commit these changes to your project's Git repository.
+The default location for this configuration is `.gitlab/changelog_config.yml`. The file supports
+these variables:
 
 - `date_format`: The date format, in `strftime` format, used in the title of the newly added changelog data.
 - `template`: A custom template to use when generating the changelog data.
@@ -143,12 +134,6 @@ The file supports these variables:
 
 ### Custom templates
 
-{{< history >}}
-
-- Default template [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806) from using `commit.reference` and `merge_request.reference` to `commit.web_url` and `merge_request.web_url` in GitLab 17.1.
-
-{{< /history >}}
-
 Category sections are generated using a template. The default template:
 
 ```plaintext
@@ -157,9 +142,9 @@ Category sections are generated using a template. The default template:
 ### {{ title }} ({% if single_change %}1 change{% else %}{{ count }} changes{% end %})
 
 {% each entries %}
-- [{{ title }}]({{ commit.web_url }})\
+- [{{ title }}]({{ commit.reference }})\
 {% if author.credit %} by {{ author.reference }}{% end %}\
-{% if merge_request %} ([merge request]({{ merge_request.web_url }})){% end %}
+{% if merge_request %} ([merge request]({{ merge_request.reference }})){% end %}
 
 {% end %}
 
@@ -247,7 +232,7 @@ template: |
   ### {{ title }}
 
   {% each entries %}
-  - [{{ title }}]({{ commit.web_url }})\
+  - [{{ title }}]({{ commit.reference }})\
   {% if author.credit %} by {{ author.reference }}{% end %}
 
   {% end %}
@@ -262,12 +247,6 @@ When specifying the template you should use `template: |` and not
 `template: >`, as the latter doesn't preserve newlines in the template.
 
 ### Template data
-
-{{< history >}}
-
-- `commit.web_url` and `merge_request.web_url` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806) in GitLab 17.1.
-
-{{< /history >}}
 
 At the top level, the following variable is available:
 
@@ -292,8 +271,6 @@ In an entry, the following variables are available (here `foo.bar` means that
 - `author.reference`: a reference to the commit author (for example, `@alice`).
 - `commit.reference`: a reference to the commit, for example,
   `gitlab-org/gitlab@0a4cdd86ab31748ba6dac0f69a8653f206e5cfc7`.
-- `commit.web_url`: a URL to the commit, for example,
-  `https://gitlab.com/gitlab-org/gitlab/-/commit/0a4cdd86ab31748ba6dac0f69a8653f206e5cfc7`.
 - `commit.trailers`: an object containing all the Git trailers that were present
   in the commit body.
 
@@ -318,8 +295,6 @@ In an entry, the following variables are available (here `foo.bar` means that
 
 - `merge_request.reference`: a reference to the merge request that first
   introduced the change (for example, `gitlab-org/gitlab!50063`).
-- `merge_request.web_url`: a URL to the merge request that first introduced
-  the change (for example, `https://gitlab.com/gitlab-org/gitlab/-/merge_requests/50063`).
 - `title`: the title of the changelog entry (this is the commit title).
 
 The `author` and `merge_request` objects might not be present if the data
@@ -382,10 +357,7 @@ reverted in that range. In this example, commit C reverts commit B. Because
 commit C has no other trailer, only commit A is added to the changelog:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph LR
-    accTitle: Flowchart of 3 commits
-    accDescr: Shows the flow of 3 commits, where commit C reverts commit B, but it contains no trailer
     A[Commit A<br>Changelog: changed] --> B[Commit B<br>Changelog: changed]
     B --> C[Commit C<br>Reverts commit B]
 ```
@@ -394,10 +366,7 @@ However, if the revert commit (commit C) _also_ contains a changelog trailer,
 both commits A and C are included in the changelog:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph LR
-    accTitle: Flowchart of 3 commits
-    accDescr: Shows the flow of 3 commits, where commit C reverts commit B, but both commits A and C contain trailers
     A[Commit A<br><br>Changelog: changed] --> B[Commit B<br><br>Changelog: changed]
     B --> C[Commit C<br>Reverts commit B<br>Changelog: changed]
 ```

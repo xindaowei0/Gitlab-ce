@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-require 'rainbow'
+require 'rainbow/ext/string'
 require 'gitlab/utils/all'
-require 'digest'
 
 # rubocop:disable Rails/Output
 module Gitlab
@@ -27,7 +26,7 @@ module Gitlab
     def ask_to_continue
       return if Gitlab::Utils.to_boolean(ENV['GITLAB_ASSUME_YES'])
 
-      answer = prompt(Rainbow("Do you want to continue (yes/no)? ").blue, %w[yes no])
+      answer = prompt("Do you want to continue (yes/no)? ".color(:blue), %w[yes no])
       raise Gitlab::TaskAbortedByUserError unless answer == "yes"
     end
 
@@ -63,7 +62,7 @@ module Gitlab
       begin
         print(message)
         answer = $stdin.gets.chomp
-      end while choices.present? && choices.exclude?(answer)
+      end while choices.present? && !choices.include?(answer)
       answer
     end
 
@@ -142,74 +141,16 @@ module Gitlab
       strong_memoize(:warned_user_not_gitlab) do
         current_user = run_command(%w[whoami]).chomp
 
-        puts Rainbow(" Warning ").color(:black).background(:yellow)
-        puts "  You are running as user #{Rainbow(current_user).magenta}, we hope you know what you are doing."
+        puts " Warning ".color(:black).background(:yellow)
+        puts "  You are running as user #{current_user.color(:magenta)}, we hope you know what you are doing."
         puts "  Things may work\/fail for the wrong reasons."
-        puts "  For correct results you should run this as user #{Rainbow(gitlab_user).magenta}."
+        puts "  For correct results you should run this as user #{gitlab_user.color(:magenta)}."
         puts ""
       end
     end
 
     def user_home
       Rails.env.test? ? Rails.root.join('tmp/tests') : Gitlab.config.gitlab.user_home
-    end
-
-    def download_package_file_version(
-      version:, repo:, package_name:, package_file:, package_checksums_sha256:,
-      target_path:)
-      project_path = repo
-        .delete_prefix('https://gitlab.com/')
-        .delete_suffix('.git')
-
-      uri = URI(
-        format('https://gitlab.com/api/v4/projects/%{path}/packages/generic/%{name}/%{version}/%{file}',
-          path: CGI.escape(project_path),
-          name: CGI.escape(package_name),
-          version: CGI.escape(version),
-          file: CGI.escape(package_file)
-        ))
-
-      success = true
-
-      Tempfile.create(package_file, binmode: true) do |file|
-        Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
-          request = Net::HTTP::Get.new uri
-
-          http.request(request) do |response|
-            if response.code == '302'
-              # Allow redirects
-            elsif response.code == '200'
-              response.read_body do |fragment|
-                file.write(fragment)
-              end
-            else
-              warn "HTTP Code: #{response.code} for #{uri}"
-              success = false
-              break
-            end
-          end
-
-          file.close
-
-          if success
-            expected = package_checksums_sha256[package_file]
-            actual = Digest::SHA256.file(file.path).hexdigest
-
-            unless expected == actual
-              raise <<~MESSAGE
-                ERROR: Checksum mismatch for `#{package_file}`:
-                  Expected: #{expected.inspect}
-                    Actual: #{actual.inspect}
-              MESSAGE
-            end
-
-            FileUtils.mkdir_p(File.dirname(target_path))
-            FileUtils.mv(file, target_path)
-          end
-        end
-      end
-
-      success
     end
 
     def checkout_or_clone_version(version:, repo:, target_dir:, clone_opts: [])

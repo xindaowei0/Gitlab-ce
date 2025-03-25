@@ -1,9 +1,10 @@
 ---
-stage: Tenant Scale
-group: Cells Infrastructure
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Loose foreign keys
 ---
+
+# Loose foreign keys
 
 ## Problem statement
 
@@ -15,7 +16,8 @@ Most of our database tables have foreign keys.
 With the ongoing database [decomposition work](https://gitlab.com/groups/gitlab-org/-/epics/6168),
 linked records might be present on two different database servers. Ensuring data consistency
 between two databases is not possible with standard PostgreSQL foreign keys. PostgreSQL
-does not support foreign keys operating across multiple database servers.
+does not support foreign keys operating within a single database server, defining
+a link between two database tables in two different database servers over the network.
 
 Example:
 
@@ -45,11 +47,8 @@ we can:
 1. For each record in the table, delete the associated `ci_pipelines` records
    using the `project_id` column.
 
-{{< alert type="note" >}}
-
+NOTE:
 For this procedure to work, we must register which tables to clean up asynchronously.
-
-{{< /alert >}}
 
 ## The `scripts/decomposition/generate-loose-foreign-key`
 
@@ -58,11 +57,8 @@ decomposition effort. It presents existing keys and allows chosen foreign keys t
 converted into loose foreign keys. This ensures consistency between foreign key and loose foreign
 key definitions, and ensures that they are properly tested.
 
-{{< alert type="warning" >}}
-
+WARNING:
 We strongly advise you to use the automation script for swapping any foreign key to a loose foreign key.
-
-{{< /alert >}}
 
 The tool ensures that all aspects of swapping a foreign key are covered. This includes:
 
@@ -220,7 +216,8 @@ end
 
 ### Remove the foreign key
 
-If there is an existing foreign key, then it can be removed from the database. This foreign key describes the link between the `projects` and `ci_pipelines` tables:
+If there is an existing foreign key, then it can be removed from the database. As of GitLab 14.5,
+the following foreign key describes the link between the `projects` and `ci_pipelines` tables:
 
 ```sql
 ALTER TABLE ONLY ci_pipelines
@@ -382,7 +379,7 @@ end
 ```
 
 This endpoint still works when the parent `Project` model is deleted. This can be considered a
-data leak which should not happen under typical circumstances:
+a data leak which should not happen under typical circumstances:
 
 ```ruby
 def show
@@ -392,12 +389,9 @@ def show
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This example is unlikely in GitLab, because we usually look up the parent models to perform
 permission checks.
-
-{{< /alert >}}
 
 ## A note on `dependent: :destroy` and `dependent: :nullify`
 
@@ -411,31 +405,6 @@ For non-trivial objects that need to clean up data outside the
 database (for example, object storage) where you might wish to use `dependent: :destroy`,
 see alternatives in
 [Avoid `dependent: :nullify` and `dependent: :destroy` across databases](multiple_databases.md#avoid-dependent-nullify-and-dependent-destroy-across-databases).
-
-## Update target column to a value
-
-A loose foreign key might be used to update a target column to a value when an
-entry in parent table is deleted.
-
-It's important to add an index (if it doesn't exist yet) on
-(`column`, `target_column`) to avoid any performance issues.
-Any index starting with these two columns will work.
-
-The configuration requires additional information:
-
-- Column to be updated (`target_column`)
-- Value to be set in the target column (`target_value`)
-
-Example definition:
-
-```yaml
-packages:
-  - table: projects
-    column: project_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 4
-```
 
 ## Risks of loose foreign keys and possible mitigations
 
@@ -792,7 +761,7 @@ We have Prometheus metrics in place to monitor the deleted record cleanup:
 - `loose_foreign_key_rescheduled_deleted_records`: Number of deleted records that had to be
   rescheduled at a later time after 3 cleanup attempts.
 
-Example PromQL query:
+Example Thanos query:
 
 ```plaintext
 loose_foreign_key_rescheduled_deleted_records{env="gprd", table="ci_runners"}
@@ -832,7 +801,7 @@ Steps to diagnose the problem:
 
 - Check which records are accumulating.
 - Try to get an estimate of the number of remaining records.
-- Looking into the worker performance stats (Kibana or Grafana).
+- Looking into the worker performance stats (Kibana or Thanos).
 
 Possible solutions:
 
@@ -852,11 +821,8 @@ When the cleanup is done, the older partitions are automatically detached by the
 
 ### PartitionManager bug
 
-{{< alert type="note" >}}
-
+NOTE:
 This issue happened in the past on Staging and it has been mitigated.
-
-{{< /alert >}}
 
 When adding a new partition, the default value of the `partition` column is also updated. This is
 a schema change that is executed in the same transaction as the new partition creation. It's highly

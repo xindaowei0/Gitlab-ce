@@ -7,36 +7,32 @@ module Resolvers
     alias_method :target, :object
 
     argument :action, [Types::TodoActionEnum],
-      required: false,
-      description: 'Action to be filtered.'
+             required: false,
+             description: 'Action to be filtered.'
 
     argument :author_id, [GraphQL::Types::ID],
-      required: false,
-      description: 'ID of an author.'
+             required: false,
+             description: 'ID of an author.'
 
     argument :project_id, [GraphQL::Types::ID],
-      required: false,
-      description: 'ID of a project.'
+             required: false,
+             description: 'ID of a project.'
 
     argument :group_id, [GraphQL::Types::ID],
-      required: false,
-      description: 'ID of a group.'
+             required: false,
+             description: 'ID of a group.'
 
     argument :state, [Types::TodoStateEnum],
-      required: false,
-      description: 'State of the todo.'
-
-    argument :is_snoozed, GraphQL::Types::Boolean,
-      required: false,
-      description: 'Whether the to-do item is snoozed.'
+             required: false,
+             description: 'State of the todo.'
 
     argument :type, [Types::TodoTargetEnum],
-      required: false,
-      description: 'Type of the todo.'
+             required: false,
+             description: 'Type of the todo.'
 
     argument :sort, Types::TodoSortEnum,
-      required: false,
-      description: 'Sort todos by given criteria.'
+             required: false,
+             description: 'Sort todos by given criteria.'
 
     before_connection_authorization do |nodes, current_user|
       Preloaders::UserMaxAccessLevelInProjectsPreloader.new(
@@ -57,7 +53,6 @@ module Resolvers
     def todo_finder_params(args)
       {
         state: args[:state],
-        is_snoozed: args[:is_snoozed],
         type: args[:type],
         group_id: args[:group_id],
         author_id: args[:author_id],

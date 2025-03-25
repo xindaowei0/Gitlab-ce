@@ -5,9 +5,9 @@ module Ci
     class CreatePipelineWorker # rubocop:disable Scalability/IdempotentWorker
       include ApplicationWorker
 
-      data_consistency :sticky
+      data_consistency :always
       queue_namespace :pipeline_creation
-      feature_category :pipeline_composition
+      feature_category :continuous_integration
       urgency :high
       worker_resource_boundary :cpu
 

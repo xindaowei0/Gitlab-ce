@@ -2,25 +2,22 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: The most common merge request flows in GitLab use forks, protected branches, or both.
-title: Merge request workflows
 ---
 
-{{< details >}}
+# Merge request workflows
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+There are two main ways to have a merge request flow with GitLab:
 
-GitLab merge requests commonly follow one of these flows:
-
-- Working with [protected branches](../repository/branches/protected.md) in a single repository.
-- Working with forks of an authoritative project.
+1. Working with [protected branches](../protected_branches.md) in a single repository.
+1. Working with forks of an authoritative project.
 
 ## Protected branch flow
 
-With the protected branch flow, everybody works in the same GitLab project, instead of forks.
+With the protected branch flow everybody works within the same GitLab project.
 
 The project maintainers get the Maintainer role and the regular developers
 get the Developer role.
@@ -49,19 +46,19 @@ To set up a protected branch flow:
 1. If your team has multiple branches, and you would like to manage who can merge changes and who
    explicitly has the option to push or force push, consider making those branches protected:
 
-   - [Manage and Protect Branches](../repository/branches/_index.md#manage-and-protect-branches)
-   - [Protected Branches](../repository/branches/protected.md)
+   - [Manage and Protect Branches](../repository/branches/index.md#manage-and-protect-branches)
+   - [Protected Branches](../protected_branches.md)
 
 1. Each change to the code comes through as a commit.
    You can specify the format and security measures such as requiring SSH key signing for changes
-   coming into your codebase with push rules:
+   coming into your code base with push rules:
 
-   - [Push rules](../repository/push_rules.md)
+   - [Push Rules](../repository/push_rules.md)
 
 1. To ensure that the code is reviewed and checked by the right people in your team, use:
 
-   - [Code Owners](../codeowners/_index.md)
-   - [Merge request approval rules](approvals/rules.md)
+   - [Code Owners](../codeowners/index.md)
+   - [Merge Request approval rules](approvals/rules.md)
 
 Also available in the Ultimate tier:
 

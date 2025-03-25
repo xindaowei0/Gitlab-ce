@@ -1,9 +1,10 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Enabling the analyzer
 ---
+
+# Enabling the analyzer
 
 Prerequisites:
 
@@ -17,15 +18,15 @@ Prerequisites:
   - HTTP Archive (HAR) of API requests to test
   - Postman Collection v2.0 or v2.1
 
-  {{< alert type="warning" >}}
-
+  WARNING:
   **Never** run fuzz testing against a production server. Not only can it perform *any* function that
   the API can, it may also trigger bugs in the API. This includes actions like modifying and deleting
   data. Only run fuzzing against a test server.
 
-  {{< /alert >}}
+To enable Web API fuzzing:
 
-To enable Web API fuzzing use the Web API fuzzing configuration form.
+- Include the API fuzzing template in your `.gitlab-ci.yml` file.
+- From GitLab 13.10 and later, use the Web API fuzzing configuration form.
 
 - For manual configuration instructions, see the respective section, depending on the API type:
   - [OpenAPI Specification](#openapi-specification)
@@ -34,9 +35,12 @@ To enable Web API fuzzing use the Web API fuzzing configuration form.
   - [Postman Collection](#postman-collection)
 - Otherwise, see [Web API fuzzing configuration form](#web-api-fuzzing-configuration-form).
 
-API fuzzing configuration files must be in your repository's `.gitlab` directory.
+In GitLab 14.0 and later, API fuzzing configuration files must be in your repository's
+`.gitlab` directory instead of your repository's root.
 
 ## Web API fuzzing configuration form
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/299234) in GitLab 13.10.
 
 The API fuzzing configuration form helps you create or modify your project's API fuzzing
 configuration. The form lets you choose values for the most common API fuzzing options and builds
@@ -55,7 +59,7 @@ To generate an API Fuzzing configuration snippet:
 1. Do one of the following:
    1. To copy the snippet to your clipboard, select **Copy code only**.
    1. To add the snippet to your project's `.gitlab-ci.yml` file, select
-      **Copy code and open `.gitlab-ci.yml` file**. The pipeline editor opens.
+      **Copy code and open `.gitlab-ci.yml` file**. The Pipeline Editor opens.
       1. Paste the snippet into the `.gitlab-ci.yml` file.
       1. Select the **Lint** tab to confirm the edited `.gitlab-ci.yml` file is valid.
       1. Select the **Edit** tab, then select **Commit changes**.
@@ -63,6 +67,12 @@ To generate an API Fuzzing configuration snippet:
 When the snippet is committed to the `.gitlab-ci.yml` file, pipelines include an API Fuzzing job.
 
 ## OpenAPI Specification
+
+> - Support for OpenAPI Specification v3.0 was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/228652) in GitLab 13.9.
+> - Support for OpenAPI Specification using YAML format was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330583) in GitLab 14.0.
+> - Support for OpenAPI Specification v3.1 was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327268) in GitLab 14.2.
+> - Support to generate media type `application/xml` was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327268) in GitLab 14.8.
+> - Support to select media types was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/333304) in GitLab 14.10.
 
 The [OpenAPI Specification](https://www.openapis.org/) (formerly the Swagger Specification) is an API description format for REST APIs.
 This section shows you how to configure API fuzzing using an OpenAPI Specification to provide information about the target API to test.
@@ -81,7 +91,8 @@ the body generation is limited to these body types:
 A media type (formerly known as MIME type) is an identifier for file formats and format contents transmitted. A OpenAPI document lets you specify that a given operation can accept different media types, hence a given request can send data using different file content. As for example, a `PUT /user` operation to update user data could accept data in either XML (media type `application/xml`) or JSON (media type `application/json`) format.
 OpenAPI 2.x lets you specify the accepted media types globally or per operation, and OpenAPI 3.x lets you specify the accepted media types per operation. API Fuzzing checks the listed media types and tries to produce sample data for each supported media type.
 
-- The default behavior is to select one of the supported media types to use. The first supported media type is chosen from the list. This behavior is configurable.
+- In [GitLab 14.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/333304), the default behavior is to select one of the supported media types to use. The first supported media type is chosen from the list. This behavior is configurable.
+- In GitLab 14.9 and earlier, the default behavior is to perform testing using all supported media types. This means if two media types are listed (for example, `application/json` and `application/xml`), tests are performed using JSON, and then the same tests using XML.
 
 Testing the same operation (for example, `POST /user`) using different media types (for example, `application/json` and `application/xml`) is not always desirable.
 For example, if the target application executes the same code regardless of the request content type, it takes longer to finish the test session, and it may report duplicate vulnerabilities related to the request body depending on the target app.
@@ -100,7 +111,7 @@ To configure API fuzzing in GitLab with an OpenAPI Specification:
 
 1. Add the `fuzz` stage to your `.gitlab-ci.yml` file.
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
    in your `.gitlab-ci.yml` file.
 
@@ -131,7 +142,7 @@ Example `.gitlab-ci.yml` file using an OpenAPI Specification:
      - fuzz
 
    include:
-     - template: Security/API-Fuzzing.gitlab-ci.yml
+     - template: API-Fuzzing.gitlab-ci.yml
 
    variables:
      FUZZAPI_PROFILE: Quick-10
@@ -156,12 +167,9 @@ uses them to perform testing.
 
 For more details, including how to create a HAR file, see [HTTP Archive format](../create_har_files.md).
 
-{{< alert type="warning" >}}
-
+WARNING:
 HAR files may contain sensitive information such as authentication tokens, API keys, and session
 cookies. We recommend that you review the HAR file contents before adding them to a repository.
-
-{{< /alert >}}
 
 ### Configure Web API fuzzing with a HAR file
 
@@ -169,7 +177,7 @@ To configure API fuzzing to use a HAR file:
 
 1. Add the `fuzz` stage to your `.gitlab-ci.yml` file.
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
    in your `.gitlab-ci.yml` file.
 
@@ -182,7 +190,8 @@ To configure API fuzzing to use a HAR file:
    ```
 
 1. Provide the location of the HAR specification. You can provide the specification as a file
-   or URL. Specify the location by adding the `FUZZAPI_HAR` variable.
+   or URL. URL support was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/285020)
+   in GitLab 13.10 and later. Specify the location by adding the `FUZZAPI_HAR` variable.
 
 1. The target API instance's base URL is also required. Provide it by using the `FUZZAPI_TARGET_URL`
    variable or an `environment_url.txt` file.
@@ -200,7 +209,7 @@ Example `.gitlab-ci.yml` file using a HAR file:
      - fuzz
 
    include:
-     - template: Security/API-Fuzzing.gitlab-ci.yml
+     - template: API-Fuzzing.gitlab-ci.yml
 
    variables:
      FUZZAPI_PROFILE: Quick-10
@@ -218,11 +227,7 @@ For details of API fuzzing configuration options, see [Available CI/CD variables
 
 ## GraphQL Schema
 
-{{< history >}}
-
-- Support for GraphQL Schema was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352780) in GitLab 15.4.
-
-{{< /history >}}
+> - Support for GraphQL Schema was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/352780) in GitLab 15.4.
 
 GraphQL is a query language for your API and an alternative to REST APIs.
 API Fuzzing supports testing GraphQL endpoints multiple ways:
@@ -239,15 +244,12 @@ Introspection is enabled by default to allow tools like GraphiQL to work.
 
 The GraphQL support in API Fuzzing is able to query a GraphQL endpoint for the schema.
 
-{{< alert type="note" >}}
-
+NOTE:
 The GraphQL endpoint must support introspection queries for this method to work correctly.
-
-{{< /alert >}}
 
 To configure API Fuzzing to use an GraphQL endpoint URL that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. Provide the GraphQL endpoint path, for example `/api/graphql`. Specify the path by adding the `FUZZAPI_GRAPHQL` variable.
@@ -265,7 +267,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 apifuzzer_fuzz:
   variables:
@@ -285,7 +287,7 @@ API Fuzzing can use a GraphQL schema file to understand and test a GraphQL endpo
 
 To configure API Fuzzing to use a GraphQl schema file that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. Provide the GraphQL endpoint path, for example `/api/graphql`. Specify the path by adding the `FUZZAPI_GRAPHQL` variable.
@@ -306,7 +308,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 apifuzzer_fuzz:
   variables:
@@ -322,7 +324,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 apifuzzer_fuzz:
   variables:
@@ -341,7 +343,7 @@ This example is a minimal configuration for API Fuzzing. From here you can:
 
 The [Postman API Client](https://www.postman.com/product/api-client/) is a popular tool that
 developers and testers use to call various types of APIs. The API definitions
-[can be exported as a Postman Collection file](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-collections)
+[can be exported as a Postman Collection file](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-postman-data)
 for use with API Fuzzing. When exporting, make sure to select a supported version of Postman
 Collection: v2.0 or v2.1.
 
@@ -349,13 +351,10 @@ When used with the GitLab API fuzzer, Postman Collections must contain definitio
 test with valid data. The API fuzzer extracts all the API definitions and uses them to perform
 testing.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Postman Collection files may contain sensitive information such as authentication tokens, API keys,
 and session cookies. We recommend that you review the Postman Collection file contents before adding
 them to a repository.
-
-{{< /alert >}}
 
 ### Configure Web API fuzzing with a Postman Collection file
 
@@ -363,7 +362,7 @@ To configure API fuzzing to use a Postman Collection file:
 
 1. Add the `fuzz` stage to your `.gitlab-ci.yml` file.
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
    in your `.gitlab-ci.yml` file.
 
@@ -376,7 +375,8 @@ To configure API fuzzing to use a Postman Collection file:
    ```
 
 1. Provide the location of the Postman Collection specification. You can provide the specification
-   as a file or URL. Specify the location by adding the `FUZZAPI_POSTMAN_COLLECTION`
+   as a file or URL. URL support was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/285020)
+   in GitLab 13.10 and later. Specify the location by adding the `FUZZAPI_POSTMAN_COLLECTION`
    variable.
 
 1. Provide the target API instance's base URL. Use either the `FUZZAPI_TARGET_URL` variable or an
@@ -395,7 +395,7 @@ Example `.gitlab-ci.yml` file using a Postman Collection file:
      - fuzz
 
    include:
-     - template: Security/API-Fuzzing.gitlab-ci.yml
+     - template: API-Fuzzing.gitlab-ci.yml
 
    variables:
      FUZZAPI_PROFILE: Quick-10
@@ -413,36 +413,32 @@ For details of API fuzzing configuration options, see [Available CI/CD variables
 
 ### Postman variables
 
-{{< history >}}
-
-- Support for Postman Environment file format was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356312) in GitLab 15.1.
-- Support for multiple variable files was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356312) in GitLab 15.1.
-- Support for Postman variable scopes: Global and Environment was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356312) in GitLab 15.1.
-
-{{< /history >}}
+> - Support for Postman Environment file format was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356312) in GitLab 15.1.
+> - Support for multiple variable files was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356312) in GitLab 15.1.
+> - Support for Postman variable scopes: Global and Environment was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356312) in GitLab 15.1.
 
 #### Variables in Postman Client
 
 Postman allows the developer to define placeholders that can be used in different parts of the
-requests. These placeholders are called variables, as explained in [using variables](https://learning.postman.com/docs/sending-requests/variables/variables/).
+requests. These placeholders are called variables, as explained in [using variables](https://learning.postman.com/docs/sending-requests/variables/).
 You can use variables to store and reuse values in your requests and scripts. For example, you can
 edit the collection to add variables to the document:
 
-![Edit collection variable tab View](../img/api_fuzzing_postman_collection_edit_variable_v13_9.png)
+![Edit collection variable tab View](../img/api_fuzzing_postman_collection_edit_variable.png)
 
 Or alternatively, you can add variables in an environment:
 
-![Edit environment variables View](../img/api_fuzzing_postman_environment_edit_variable_v13_9.png)
+![Edit environment variables View](../img/api_fuzzing_postman_environment_edit_variable.png)
 
 You can then use the variables in sections such as URL, headers, and others:
 
-![Edit request using variables View](../img/api_fuzzing_postman_request_edit_v13_9.png)
+![Edit request using variables View](../img/api_fuzzing_postman_request_edit.png)
 
 Postman has grown from a basic client tool with a nice UX experience to a more complex ecosystem that allows testing APIs with scripts, creating complex collections that trigger secondary requests, and setting variables along the way. Not every feature in the Postman ecosystem is supported. For example, scripts are not supported. The main focus of the Postman support is to ingest Postman Collection definitions that are used by the Postman Client and their related variables defined in the workspace, environments, and the collections themselves.
 
 Postman allows creating variables in different scopes. Each scope has a different level of visibility in the Postman tools. For example, you can create a variable in a _global environment_ scope that is seen by every operation definition and workspace. You can also create a variable in a specific _environment_ scope that is only visible and used when that specific environment is selected for use. Some scopes are not always available, for example in the Postman ecosystem you can create requests in the Postman Client, these requests do not have a _local_ scope, but test scripts do.
 
-Variable scopes in Postman can be a daunting topic and not everyone is familiar with it. We strongly recommend that you read [Variable Scopes](https://learning.postman.com/docs/sending-requests/variables/variables/#variable-scopes) from Postman documentation before moving forward.
+Variable scopes in Postman can be a daunting topic and not everyone is familiar with it. We strongly recommend that you read [Variable Scopes](https://learning.postman.com/docs/sending-requests/variables/#variable-scopes) from Postman documentation before moving forward.
 
 As mentioned above, there are different variable scopes, and each of them has a purpose and can be used to provide more flexibility to your Postman document. There is an important note on how values for variables are computed, as per Postman documentation:
 
@@ -459,7 +455,7 @@ The following is a summary of the variable scopes supported by the Postman Clien
   - Override values defined in the environment or collection
   - Defining variables from scripts
   - Define a single row of data from the unsupported _data scope_
-- **Data scope** is a group of variables in which their name and values come from JSON or CSV files. A Postman collection runner like [Newman](https://learning.postman.com/docs/collections/using-newman-cli/command-line-integration-with-newman/) or [Postman Collection Runner](https://learning.postman.com/docs/collections/running-collections/intro-to-collection-runs/) executes the requests in a collection as many times as entries have the JSON or CSV file. A good use case for these variables is to automate tests using scripts in Postman.
+- **Data scope** is a group of variables in which their name and values come from JSON or CSV files. A Postman collection runner like [Newman](https://learning.postman.com/docs/running-collections/using-newman-cli/command-line-integration-with-newman/) or [Postman Collection Runner](https://learning.postman.com/docs/running-collections/intro-to-collection-runs/) executes the requests in a collection as many times as entries have the JSON or CSV file. A good use case for these variables is to automate tests using scripts in Postman.
   API Fuzzing does **not** support reading data from a CSV or JSON file.
 - **Local scope** are variables that are defined in Postman scripts. API Fuzzing does **not** support Postman scripts and by extension, variables defined in scripts. You can still provide values for the script-defined variables by defining them in one of the supported scopes, or our custom JSON format.
 
@@ -476,9 +472,9 @@ Not all scopes are supported by API Fuzzing and variables defined in scripts are
 
 For more details on how to define variables and export variables in different scopes, see:
 
-- [Defining collection variables](https://learning.postman.com/docs/sending-requests/variables/variables/#defining-collection-variables)
-- [Defining environment variables](https://learning.postman.com/docs/sending-requests/variables/variables/#defining-environment-variables)
-- [Defining global variables](https://learning.postman.com/docs/sending-requests/variables/variables/#defining-global-variables)
+- [Defining collection variables](https://learning.postman.com/docs/sending-requests/variables/#defining-collection-variables)
+- [Defining environment variables](https://learning.postman.com/docs/sending-requests/variables/#defining-environment-variables)
+- [Defining global variables](https://learning.postman.com/docs/sending-requests/variables/#defining-global-variables)
 
 #### Exporting from Postman Client
 
@@ -489,9 +485,9 @@ To get the declaration for _environment_ scoped variables, you have to export a 
 
 For more details on exporting variables in different supported scopes, see:
 
-- [Exporting collections](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-collections)
-- [Exporting environments](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-environments)
-- [Downloading global environments](https://learning.postman.com/docs/sending-requests/variables/variables/#downloading-global-environments)
+- [Exporting collections](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-collections)
+- [Exporting environments](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-environments)
+- [Downloading global environments](https://learning.postman.com/docs/sending-requests/variables/#downloading-global-environments)
 
 #### API Fuzzing Scope, custom JSON file format
 
@@ -521,14 +517,14 @@ The following table provides a quick reference for mapping scope files/URLs to A
 | Data               | Not supported   |
 | Local              | Not supported   |
 
-The Postman Collection document automatically includes any _collection_ scoped variables. The Postman Collection is provided with the configuration variable `FUZZAPI_POSTMAN_COLLECTION`. This variable can be set to a single [exported Postman collection](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-collections).
+The Postman Collection document automatically includes any _collection_ scoped variables. The Postman Collection is provided with the configuration variable `FUZZAPI_POSTMAN_COLLECTION`. This variable can be set to a single [exported Postman collection](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-collections).
 
 Variables from other scopes are provided through the `FUZZAPI_POSTMAN_COLLECTION_VARIABLES` configuration variable. The configuration variable supports a comma (`,`) delimited file list in [GitLab 15.1 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/356312). GitLab 15.0 and earlier, supports only one single file. The order of the files provided is not important as the files provide the needed scope information.
 
 The configuration variable `FUZZAPI_POSTMAN_COLLECTION_VARIABLES` can be set to:
 
-- [Exported Global environment](https://learning.postman.com/docs/sending-requests/variables/variables/#downloading-global-environments)
-- [Exported environments](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-environments)
+- [Exported Global environment](https://learning.postman.com/docs/sending-requests/variables/#downloading-global-environments)
+- [Exported environments](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-environments)
 - [API Fuzzing Custom JSON format](#api-fuzzing-scope-custom-json-file-format)
 
 #### Undefined Postman variables
@@ -545,7 +541,7 @@ For example, if a request definition in the Postman Collection references the va
 
 #### Dynamic Postman variables
 
-In addition to variables that a user can define at various scope levels, Postman has a set of pre-defined variables called _dynamic_ variables. The [_dynamic_ variables](https://learning.postman.com/docs/tests-and-scripts/write-scripts/variables-list/) are already defined and their name is prefixed with a dollar sign (`$`), for instance, `$guid`. _Dynamic_ variables can be used like any other variable, and in the Postman Client, they produce random values during the request/collection run.
+In addition to variables that a user can define at various scope levels, Postman has a set of pre-defined variables called _dynamic_ variables. The [_dynamic_ variables](https://learning.postman.com/docs/writing-scripts/script-references/variables-list/) are already defined and their name is prefixed with a dollar sign (`$`), for instance, `$guid`. _Dynamic_ variables can be used like any other variable, and in the Postman Client, they produce random values during the request/collection run.
 
 An important difference between API Fuzzing and Postman is that API Fuzzing returns the same value for each usage of the same dynamic variables. This differs from the Postman Client behavior which returns a random value on each use of the same dynamic variable. In other words, API Fuzzing uses static values for dynamic variables while Postman uses random values.
 
@@ -674,7 +670,7 @@ The supported dynamic variables during the scanning process are:
 
 #### Example: Global Scope
 
-In this example, [the _global_ scope is exported](https://learning.postman.com/docs/sending-requests/variables/variables/#downloading-global-environments) from the Postman Client as `global-scope.json` and provided to API Fuzzing through the `FUZZAPI_POSTMAN_COLLECTION_VARIABLES` configuration variable.
+In this example, [the _global_ scope is exported](https://learning.postman.com/docs/sending-requests/variables/#downloading-global-environments) from the Postman Client as `global-scope.json` and provided to API Fuzzing through the `FUZZAPI_POSTMAN_COLLECTION_VARIABLES` configuration variable.
 
 Here is an example of using `FUZZAPI_POSTMAN_COLLECTION_VARIABLES`:
 
@@ -683,7 +679,7 @@ stages:
      - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick-10
@@ -694,7 +690,7 @@ variables:
 
 #### Example: Environment Scope
 
-In this example, [the _environment_ scope is exported](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-environments) from the Postman Client as `environment-scope.json` and provided to API Fuzzing through the `FUZZAPI_POSTMAN_COLLECTION_VARIABLES` configuration variable.
+In this example, [the _environment_ scope is exported](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-environments) from the Postman Client as `environment-scope.json` and provided to API Fuzzing through the `FUZZAPI_POSTMAN_COLLECTION_VARIABLES` configuration variable.
 
 Here is an example of using `FUZZAPI_POSTMAN_COLLECTION_VARIABLES`:
 
@@ -703,7 +699,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -723,7 +719,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -743,7 +739,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -766,8 +762,8 @@ values. For example:
 
 In this example, a _global_ scope, _environment_ scope, and _collection_ scope are configured. The first step is to export our various scopes.
 
-- [Export the _global_ scope](https://learning.postman.com/docs/sending-requests/variables/variables/#downloading-global-environments) as `global-scope.json`
-- [Export the _environment_ scope](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-environments) as `environment-scope.json`
+- [Export the _global_ scope](https://learning.postman.com/docs/sending-requests/variables/#downloading-global-environments) as `global-scope.json`
+- [Export the _environment_ scope](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-environments) as `environment-scope.json`
 - Export the Postman Collection which includes the _collection_ scope as `postman-collection.json`
 
 The Postman Collection is provided using the `FUZZAPI_POSTMAN_COLLECTION` variable, while the other scopes are provided using the `FUZZAPI_POSTMAN_COLLECTION_VARIABLES`. API Fuzzing can identify which scope the provided files match using data provided in each file.
@@ -777,7 +773,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -809,7 +805,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -824,8 +820,8 @@ When using exported scopes, it's often the case that the value of a variable mus
 
 In this example, a _global_ scope, _environment_ scope, _collection_ scope, and _API Fuzzing_ scope are configured. The first step is to export and create our various scopes.
 
-- [Export the _global_ scope](https://learning.postman.com/docs/sending-requests/variables/variables/#downloading-global-environments) as `global-scope.json`
-- [Export the _environment_ scope](https://learning.postman.com/docs/getting-started/importing-and-exporting/exporting-data/#export-environments) as `environment-scope.json`
+- [Export the _global_ scope](https://learning.postman.com/docs/sending-requests/variables/#downloading-global-environments) as `global-scope.json`
+- [Export the _environment_ scope](https://learning.postman.com/docs/getting-started/importing-and-exporting-data/#exporting-environments) as `environment-scope.json`
 - Export the Postman Collection which includes the _collection_ scope as `postman-collection.json`
 
 The API Fuzzing scope is used by creating a file `api-fuzzing-scope.json` using our [custom JSON file format](#api-fuzzing-scope-custom-json-file-format). This JSON is an object with key-value pairs for properties. The keys are the variables' names, and the values are the variables'
@@ -844,7 +840,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -860,8 +856,8 @@ When configured correctly, a CI/CD pipeline contains a `fuzz` stage and an `apif
 typical operation, the job always succeeds even if faults are identified during fuzz testing.
 
 Faults are displayed on the **Security** pipeline tab with the suite name. When testing against the
-repositories default branch, the fuzzing faults are also shown on the Security and compliance's
-vulnerability report.
+repositories default branch, the fuzzing faults are also shown on the Security and Compliance's
+Vulnerability Report page.
 
 To prevent an excessive number of reported faults, the API fuzzing scanner limits the number of
 faults it reports.
@@ -879,6 +875,8 @@ for information about configuration changes you can make to limit the number of 
 reported.
 
 ### View details of an API Fuzzing vulnerability
+
+> - Introduced in GitLab 13.7.
 
 Faults detected by API Fuzzing occur in the live web application, and require manual investigation
 to determine if they are vulnerabilities. Fuzzing faults are included as vulnerabilities with a
@@ -917,13 +915,13 @@ Follow these steps to view details of a fuzzing fault:
 
 Fuzzing faults show up as vulnerabilities with a severity of Unknown. The Security Dashboard is a
 good place to get an overview of all the security vulnerabilities in your groups, projects and
-pipelines. For more information, see the [Security Dashboard documentation](../../security_dashboard/_index.md).
+pipelines. For more information, see the [Security Dashboard documentation](../../security_dashboard/index.md).
 
 ### Interacting with the vulnerabilities
 
 Fuzzing faults show up as vulnerabilities with a severity of Unknown.
 Once a fault is found, you can interact with it. Read more on how to
-[address the vulnerabilities](../../vulnerabilities/_index.md).
+[address the vulnerabilities](../../vulnerabilities/index.md).
 
 ## Handling False Positives
 

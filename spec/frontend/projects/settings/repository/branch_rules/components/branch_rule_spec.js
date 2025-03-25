@@ -1,47 +1,30 @@
-import Vue from 'vue';
-import VueApollo from 'vue-apollo';
-import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import createMockApollo from 'helpers/mock_apollo_helper';
-import BranchRule from '~/projects/settings/repository/branch_rules/components/branch_rule.vue';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
-import squashOptionQuery from '~/projects/settings/branch_rules/queries/squash_option.query.graphql';
+import BranchRule, {
+  i18n,
+} from '~/projects/settings/repository/branch_rules/components/branch_rule.vue';
+import { sprintf, n__ } from '~/locale';
 import {
   branchRuleProvideMock,
   branchRulePropsMock,
   branchRuleWithoutDetailsPropsMock,
-  squashOptionMockResponse,
 } from '../mock_data';
-
-Vue.use(VueApollo);
 
 describe('Branch rule', () => {
   let wrapper;
-  const squashOptionMockRequestHandler = jest.fn().mockResolvedValue(squashOptionMockResponse);
 
-  const createComponent = async (props = {}, features = { branchRuleSquashSettings: false }) => {
-    const fakeApollo = createMockApollo([[squashOptionQuery, squashOptionMockRequestHandler]]);
-
+  const createComponent = (props = {}) => {
     wrapper = shallowMountExtended(BranchRule, {
-      apolloProvider: fakeApollo,
-      provide: {
-        ...branchRuleProvideMock,
-        glFeatures: features,
-      },
-      stubs: {
-        ProtectedBadge,
-      },
+      provide: branchRuleProvideMock,
       propsData: { ...branchRulePropsMock, ...props },
     });
-    await waitForPromises();
   };
 
-  const findDefaultBadge = () => wrapper.findByText('default');
-  const findProtectedBadge = () => wrapper.findByText('protected');
+  const findDefaultBadge = () => wrapper.findByText(i18n.defaultLabel);
+  const findProtectedBadge = () => wrapper.findByText(i18n.protectedLabel);
   const findBranchName = () => wrapper.findByText(branchRulePropsMock.name);
   const findProtectionDetailsList = () => wrapper.findByRole('list');
   const findProtectionDetailsListItems = () => wrapper.findAllByRole('listitem');
-  const findDetailsButton = () => wrapper.findByText('View details');
+  const findDetailsButton = () => wrapper.findByText(i18n.detailsButtonLabel);
 
   beforeEach(() => createComponent());
 
@@ -73,14 +56,18 @@ describe('Branch rule', () => {
 
   it('renders the protection details list items', () => {
     expect(findProtectionDetailsListItems()).toHaveLength(wrapper.vm.approvalDetails.length);
-    expect(findProtectionDetailsListItems().at(0).text()).toBe('Allowed to force push');
+    expect(findProtectionDetailsListItems().at(0).text()).toBe(i18n.allowForcePush);
     expect(findProtectionDetailsListItems().at(1).text()).toBe(wrapper.vm.pushAccessLevelsText);
-    expect(findProtectionDetailsListItems().at(1).text()).toContain('Maintainers');
   });
 
   it('renders branches count for wildcards', () => {
     createComponent({ name: 'test-*' });
-    expect(findProtectionDetailsListItems().at(0).text()).toBe('1 matching branch');
+    expect(findProtectionDetailsListItems().at(0).text()).toMatchInterpolatedText(
+      sprintf(i18n.matchingBranches, {
+        total: branchRulePropsMock.matchingBranchesCount,
+        subject: n__('branch', 'branches', branchRulePropsMock.matchingBranchesCount),
+      }),
+    );
   });
 
   it('renders a detail button with the correct href', () => {
@@ -89,16 +76,5 @@ describe('Branch rule', () => {
     expect(findDetailsButton().attributes('href')).toBe(
       `${branchRuleProvideMock.branchRulesPath}?branch=${encodedBranchName}`,
     );
-  });
-
-  describe('squash settings', () => {
-    it('renders squash settings when branchRuleSquashSettings is true', async () => {
-      const branchRuleProps = {
-        ...branchRulePropsMock,
-      };
-
-      await createComponent(branchRuleProps, { branchRuleSquashSettings: true });
-      expect(findProtectionDetailsListItems().at(2).text()).toBe('Squash commits: Encourage');
-    });
   });
 });

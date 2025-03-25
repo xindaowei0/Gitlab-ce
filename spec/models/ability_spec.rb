@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ability, feature_category: :system_access do
+RSpec.describe Ability do
   describe '#policy_for' do
     subject(:policy) { described_class.policy_for(user, subject, **options) }
 
@@ -284,7 +284,7 @@ RSpec.describe Ability, feature_category: :system_access do
         end
 
         subject(:readable_merge_requests) do
-          read_cross_project_filter = ->(merge_requests) do
+          read_cross_project_filter = -> (merge_requests) do
             merge_requests.select { |mr| mr.source_project == project }
           end
           described_class.merge_requests_readable_by_user(
@@ -390,7 +390,7 @@ RSpec.describe Ability, feature_category: :system_access do
       it 'excludes issues from other projects whithout checking separatly when passing a scope' do
         expect(described_class).not_to receive(:allowed?).with(user, :read_issue, other_project_issue)
 
-        filters = { read_cross_project: ->(issues) { issues.where(project: project) } }
+        filters = { read_cross_project: -> (issues) { issues.where(project: project) } }
         result = described_class.issues_readable_by_user(Issue.all, user, filters: filters)
 
         expect(result).to contain_exactly(issue)
@@ -443,7 +443,7 @@ RSpec.describe Ability, feature_category: :system_access do
         end
 
         subject(:readable_feature_flags) do
-          read_cross_project_filter = ->(feature_flags) do
+          read_cross_project_filter = -> (feature_flags) do
             feature_flags.select { |flag| flag.project == project }
           end
           described_class.feature_flags_readable_by_user(
@@ -472,80 +472,6 @@ RSpec.describe Ability, feature_category: :system_access do
         expect(subject).not_to be_allowed(:create_wiki)
         expect(subject).not_to be_allowed(:update_wiki)
         expect(subject).not_to be_allowed(:admin_wiki)
-      end
-    end
-  end
-
-  describe '.allowed?' do
-    let_it_be(:group) { create(:group, :private) }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:delegated_user) { create(:user) }
-
-    let(:request_store_key) { format(::Gitlab::Auth::Identity::COMPOSITE_IDENTITY_KEY_FORMAT, user.id) }
-
-    subject { described_class.allowed?(user, :read_group, group) }
-
-    context 'with composite identity', :request_store do
-      before do
-        ::Gitlab::SafeRequestStore[request_store_key] = delegated_user
-        allow(user).to receive(:composite_identity_enforced).and_return(true)
-      end
-
-      context 'when both users are members' do
-        before_all do
-          group.add_developer(delegated_user)
-          group.add_developer(user)
-        end
-
-        it 'returns true' do
-          expect(subject).to be_truthy
-        end
-
-        context 'when delegating user is not set in RequestStore' do
-          before do
-            ::Gitlab::SafeRequestStore.delete(request_store_key)
-          end
-
-          it 'returns false' do
-            expect(subject).to be_falsey
-          end
-        end
-      end
-
-      context 'when only delegating user is a member' do
-        before_all do
-          group.add_developer(user)
-        end
-
-        it 'returns false' do
-          expect(subject).to be_falsey
-        end
-
-        context 'with unenforced composite identity' do
-          before do
-            allow(user).to receive(:composite_identity_enforced).and_return(false)
-          end
-
-          it 'returns true' do
-            expect(subject).to be_truthy
-          end
-        end
-      end
-
-      context 'when only delegated user is a member' do
-        before_all do
-          group.add_developer(delegated_user)
-        end
-
-        it 'returns false' do
-          expect(subject).to be_falsey
-        end
-      end
-
-      context 'when neither user is a member' do
-        it 'returns false' do
-          expect(subject).to be_falsey
-        end
       end
     end
   end

@@ -7,12 +7,12 @@ import {
   GlSprintf,
   GlLink,
   GlFormInputGroup,
+  GlIcon,
 } from '@gitlab/ui';
 import { TYPE_ISSUE } from '~/issues/constants';
 import axios from '~/lib/utils/axios_utils';
 import { sprintf, __ } from '~/locale';
 import ModalCopyButton from '~/vue_shared/components/modal_copy_button.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 
 export default {
   i18n: {
@@ -25,7 +25,7 @@ export default {
     GlSprintf,
     GlLink,
     GlFormInputGroup,
-    HelpIcon,
+    GlIcon,
     ModalCopyButton,
   },
   directives: {
@@ -50,6 +50,23 @@ export default {
     },
     resetPath: {
       default: '',
+    },
+  },
+  props: {
+    buttonClass: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    variant: {
+      type: String,
+      required: false,
+      default: 'link',
+    },
+    text: {
+      type: String,
+      required: false,
+      default: __('Email a new %{name} to this project'),
     },
   },
   data() {
@@ -90,8 +107,8 @@ export default {
 
 <template>
   <div>
-    <gl-button v-gl-modal="$options.modalId" variant="link"
-      ><gl-sprintf :message="__('Email a new %{name} to this project')"
+    <gl-button v-gl-modal="$options.modalId" :class="buttonClass" :variant="variant"
+      ><gl-sprintf :message="text"
         ><template #name>{{ issuableName }}</template></gl-sprintf
       ></gl-button
     >
@@ -150,7 +167,7 @@ export default {
         >
           <template #helpIcon>
             <gl-link :href="emailsHelpPagePath" target="_blank">
-              <help-icon />
+              <gl-icon class="gl-text-blue-600" name="question-o" />
             </gl-link>
           </template>
           <template #resetLink="{ content }">

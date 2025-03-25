@@ -10,6 +10,14 @@ module WebHooks
 
       before_action :hook_logs, only: :edit
       feature_category :webhooks
+
+      before_action only: %i[edit update] do
+        push_frontend_feature_flag(:custom_webhook_headers, hook.parent, type: :beta)
+      end
+
+      before_action only: :index do
+        push_frontend_feature_flag(:custom_webhook_headers, @project || @group, type: :beta)
+      end
     end
 
     def index
@@ -18,13 +26,14 @@ module WebHooks
     end
 
     def create
-      result = WebHooks::CreateService.new(current_user).execute(hook_params, relation)
+      self.hook = relation.new(hook_params)
+      hook.save
 
-      if result.success?
-        flash[:notice] = _('Webhook created')
+      if hook.valid?
+        flash[:notice] = _('Webhook was created')
       else
         self.hooks = relation.select(&:persisted?)
-        flash[:alert] = result.message
+        flash[:alert] = hook.errors.full_messages.to_sentence.html_safe
       end
 
       redirect_to action: :index
@@ -32,7 +41,7 @@ module WebHooks
 
     def update
       if hook.update(hook_params)
-        flash[:notice] = _('Webhook updated')
+        flash[:notice] = _('Webhook was updated')
         redirect_to action: :edit
       else
         render 'edit'
@@ -79,14 +88,14 @@ module WebHooks
       result = WebHooks::DestroyService.new(current_user).execute(hook)
 
       if result[:status] == :success
-        flash[:notice] = result[:async] ? _('Webhook scheduled for deletion') : _('Webhook deleted')
+        flash[:notice] = result[:async] ? _('Webhook was scheduled for deletion') : _('Webhook was deleted')
       else
         flash[:alert] = result[:message]
       end
     end
 
     def hook_logs
-      @hook_logs ||= hook.web_hook_logs.recent.page(pagination_params[:page]).without_count
+      @hook_logs ||= hook.web_hook_logs.recent.page(params[:page]).without_count
     end
 
     def hook_value_from_param_or_db(key, value)

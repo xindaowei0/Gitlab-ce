@@ -285,7 +285,7 @@ RSpec.describe ProjectPresenter do
 
     describe '#storage_anchor_data' do
       it 'does not return storage data for non-admin users' do
-        expect(presenter.storage_anchor_data).to be_nil
+        expect(presenter.storage_anchor_data).to be(nil)
       end
 
       it 'returns storage data with usage quotas link for admin users' do
@@ -305,7 +305,7 @@ RSpec.describe ProjectPresenter do
 
         context 'when user cannot collaborate' do
           it 'returns no value' do
-            expect(presenter.gitlab_ci_anchor_data).to be_nil
+            expect(presenter.gitlab_ci_anchor_data).to be(nil)
           end
         end
 
@@ -412,24 +412,6 @@ RSpec.describe ProjectPresenter do
         end
 
         it { expect(presenter.terraform_states_anchor_data).to match(expected_result) }
-      end
-
-      context 'terraform warning icon' do
-        let(:label) { presenter.terraform_states_anchor_data.label }
-        let(:title) do
-          Regexp.quote(s_('Terraform|Support for periods (`.`) in Terraform state names might break existing states.'))
-        end
-
-        let(:expected) do
-          %r{<span title="#{title}" class=".+" data-toggle="tooltip"><svg .+ data-testid="error-icon">.+</svg></span>}
-        end
-
-        it 'is present' do
-          allow(project.terraform_states).to receive(:exists?).and_return(true)
-          allow(presenter).to receive(:can?).with(user, :read_terraform_state, project).and_return(true)
-
-          expect(label).to match(expected)
-        end
       end
     end
 
@@ -674,7 +656,6 @@ RSpec.describe ProjectPresenter do
             label: a_string_including('Upload file'),
             data: {
               "can_push_code" => "true",
-              "can_push_to_branch" => "true",
               "original_branch" => "master",
               "path" => "/#{project.full_path}/-/create/master",
               "project_path" => project.full_path,
@@ -752,7 +733,7 @@ RSpec.describe ProjectPresenter do
           label: a_string_ending_with('GitLab Pages'),
           link: Gitlab::Pages::UrlBuilder
           .new(project)
-          .pages_url,
+          .pages_url(with_unique_domain: true),
           class_modifier: 'btn-default'
         )
       end

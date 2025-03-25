@@ -54,15 +54,7 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
 
     before do
       service_double = double
-
-      if expected_service_class == ::Projects::ContainerRepository::Gitlab::DeleteTagsService
-        expect(expected_service_class).to receive(:new).with(
-          { current_user: user, container_repository: repository, tag_names: tags }
-        ).and_return(service_double)
-      elsif expected_service_class == ::Projects::ContainerRepository::ThirdParty::DeleteTagsService
-        expect(expected_service_class).to receive(:new).with(repository, tags).and_return(service_double)
-      end
-
+      expect(expected_service_class).to receive(:new).with(repository, tags).and_return(service_double)
       expect(excluded_service_class).not_to receive(:new)
       expect(service_double).to receive(:execute).and_return(service_response)
     end
@@ -161,6 +153,42 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
         it_behaves_like 'calling the correct delete tags service', ::Projects::ContainerRepository::ThirdParty::DeleteTagsService
 
         it_behaves_like 'handling invalid params'
+      end
+
+      context 'when the repository is importing' do
+        where(:migration_state, :called_by_policy, :error_expected) do
+          'default'         | false | false
+          'default'         | true  | false
+          'pre_importing'   | false | false
+          'pre_importing'   | true  | true
+          'pre_import_done' | false | false
+          'pre_import_done' | true  | true
+          'importing'       | false | true
+          'importing'       | true  | true
+          'import_done'     | false | false
+          'import_done'     | true  | false
+          'import_aborted'  | false | false
+          'import_aborted'  | true  | false
+          'import_skipped'  | false | false
+          'import_skipped'  | true  | false
+        end
+
+        with_them do
+          let(:params) { { tags: tags, container_expiration_policy: called_by_policy ? true : nil } }
+
+          before do
+            repository.update_columns(migration_state: migration_state, migration_import_started_at: Time.zone.now, migration_pre_import_started_at: Time.zone.now, migration_pre_import_done_at: Time.zone.now)
+          end
+
+          it 'returns an error response if expected' do
+            if error_expected
+              expect(subject).to include(status: :error, message: 'repository importing')
+            else
+              expect(service).to receive(:delete_tags).and_return(status: :success)
+              expect(subject).not_to include(status: :error)
+            end
+          end
+        end
       end
     end
 

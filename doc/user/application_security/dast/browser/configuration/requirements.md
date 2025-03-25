@@ -1,12 +1,13 @@
 ---
-type: reference, howto
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Requirements
+type: reference, howto
 ---
 
-- [GitLab Runner](../../../../../ci/runners/_index.md) available, with the
+# Requirements
+
+- [GitLab Runner](../../../../../ci/runners/index.md) available, with the
   [`docker` executor](https://docs.gitlab.com/runner/executors/docker.html) on Linux/amd64.
 - Target application deployed. For more details, read [Deployment options](#application-deployment-options).
 - `dast` stage added to the CI/CD pipeline definition. This should be added after the deploy step, for example:
@@ -18,14 +19,6 @@ title: Requirements
     - deploy
     - dast
   ```
-
-- A network connection between the runner and your target application.
-
-  How you connect depends on your DAST configuration:
-  - If `DAST_TARGET_URL` and `DAST_AUTH_URL` specify port numbers, use those ports.
-  - If ports are not specified, use the standard port numbers for HTTP and HTTPS.
-
-  You might need to open both an HTTP and HTTPS port. For example, if the target URL uses HTTP, but the application links to resources using HTTPS. Always test your connection when you configure a scan.
 
 ## Recommendations
 
@@ -49,19 +42,19 @@ Depending on the complexity of the target application, there are a few options a
 the DAST template. A set of example applications have been provided with their configurations in the
 [DAST demonstrations](https://gitlab.com/gitlab-org/security-products/demos/dast/) project.
 
-### Review apps
+### Review Apps
 
-Review apps are the most involved method of deploying your DAST target application. To assist in the process,
+Review Apps are the most involved method of deploying your DAST target application. To assist in the process,
 we created a Review App deployment using Google Kubernetes Engine (GKE). This example can be found in our
-[Review apps - GKE](https://gitlab.com/gitlab-org/security-products/demos/dast/review-app-gke) project, along with detailed
+[Review Apps - GKE](https://gitlab.com/gitlab-org/security-products/demos/dast/review-app-gke) project, along with detailed
 instructions in the [README.md](https://gitlab.com/gitlab-org/security-products/demos/dast/review-app-gke/-/blob/master/README.md)
-on how to configure review apps for DAST.
+on how to configure Review Apps for DAST.
 
 ### Docker Services
 
 If your application uses Docker containers you have another option for deploying and scanning with DAST.
 After your Docker build job completes and your image is added to your container registry, you can use the image as a
-[service](../../../../../ci/services/_index.md).
+[service](../../../../../ci/services/index.md).
 
 By using service definitions in your `.gitlab-ci.yml`, you can scan services with the DAST analyzer.
 
@@ -95,8 +88,8 @@ dast:
       alias: yourapp
 
 variables:
-  DAST_TARGET_URL: https://yourapp
-  DAST_FULL_SCAN: "true" # do a full scan
+  DAST_WEBSITE: https://yourapp
+  DAST_FULL_SCAN_ENABLED: "true" # do a full scan
   DAST_BROWSER_SCAN: "true" # use the browser-based GitLab DAST crawler
 ```
 

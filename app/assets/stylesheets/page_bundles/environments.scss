@@ -1,5 +1,68 @@
 @import 'page_bundles/mixins_and_variables_and_functions';
 
+.environments-container {
+  .ci-table {
+    .commit-title {
+      margin: 0;
+    }
+
+    .external-url,
+    .dropdown-new {
+      color: var(--gray-500, $gray-500);
+    }
+
+    .build-link,
+    .ref-name {
+      color: var(--gray-900, $gray-900);
+    }
+
+    .folder-icon {
+      margin-right: 3px;
+      color: var(--gray-500, $gray-500);
+      display: inline-block;
+      vertical-align: text-top;
+    }
+
+    .folder-name {
+      cursor: pointer;
+      color: var(--gray-500, $gray-500);
+      display: inline-block;
+    }
+
+    .icon-container {
+      width: 20px;
+      text-align: center;
+    }
+
+    .no-btn {
+      border: 0;
+      background: none;
+      outline: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .environment-child-row {
+      padding-left: 20px;
+    }
+  }
+}
+
+.gl-responsive-table-row {
+  .branch-commit {
+    max-width: 100%;
+  }
+}
+
+.folder-row {
+  border-left: 0;
+  border-right: 0;
+
+  @media (min-width: map-get($grid-breakpoints, md)-1) {
+    border-top: 0;
+  }
+}
+
 .x-axis path,
 .y-axis path,
 .label-x-axis-line,
@@ -23,6 +86,47 @@
   line {
     stroke: var(--gray-300, $gray-300);
     stroke-width: 1;
+  }
+}
+
+.metric-area {
+  opacity: 0.25;
+}
+
+.rect-text-metric {
+  fill: var(--white, $white);
+  stroke-width: 1;
+  stroke: var(--gray-600, $gray-600);
+}
+
+.rect-axis-text {
+  fill: var(--white, $white);
+}
+
+.text-metric {
+  font-size: 12px;
+}
+
+.selected-metric-line {
+  stroke: var(--gray-900, $gray-900);
+  stroke-width: 1;
+}
+
+.deployment-line {
+  stroke: var(--white, $white);
+  stroke-width: 1;
+}
+
+.divider-line {
+  stroke-width: 1;
+  stroke: var(--gray-600, $gray-600);
+}
+
+.environments-actions {
+  .external-url,
+  .monitoring-url,
+  .terminal-button {
+    width: 38px;
   }
 }
 
@@ -69,6 +173,16 @@
       margin-left: 10px;
     }
 
+    &.deploy-board-error-message {
+      justify-content: center;
+    }
+
+    .deploy-board-empty-state-svg {
+      order: 1;
+      width: 90px;
+      margin: auto 0 auto 20px;
+    }
+
     .deploy-board-empty-state-text {
       order: 2;
       flex-wrap: wrap;
@@ -86,28 +200,21 @@
     color: var(--gray-900, $gray-900);
     font-size: $gl-font-size-small;
     font-weight: $gl-font-weight-bold;
-    line-height: 1;
+    line-height: $gl-line-height-14;
   }
 }
 
-/**
-* Kubernetes Tree view
-**/
+.deploy-board-icon {
+  display: none;
 
-.kubernetes-tree-view {
-  .connector {
-    width: calc(100% + #{$gl-spacing-scale-6});
-    height: calc(100% + #{$gl-spacing-scale-4});
+  @include media-breakpoint-up(md) {
+    float: left;
+    display: block;
+  }
 
-    &::after {
-      content: '';
-      left: calc(50% + #{$gl-spacing-scale-2});
-      top: -4.5px;
-      position: absolute;
-      border-style: solid;
-      border-color: transparent;
-      border-width: $gl-spacing-scale-2 $gl-spacing-scale-3;
-      border-left-color: var(--gray-200, $gray-200);
-    }
+  i {
+    cursor: pointer;
+    color: var(--gray-200, $gray-200);
+    padding-right: 10px;
   }
 }

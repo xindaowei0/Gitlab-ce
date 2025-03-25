@@ -1,4 +1,4 @@
-import { GlEmptyState, GlLoadingIcon, GlAlert, GlFormCheckbox } from '@gitlab/ui';
+import { GlEmptyState, GlLoadingIcon, GlAlert } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 
 import VueApollo, { ApolloMutation } from 'vue-apollo';
@@ -19,7 +19,6 @@ import uploadDesignMutation from '~/design_management/graphql/mutations/upload_d
 import Index, { i18n } from '~/design_management/pages/index.vue';
 import createRouter from '~/design_management/router';
 import { DESIGNS_ROUTE_NAME } from '~/design_management/router/constants';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import * as utils from '~/design_management/utils/design_management_utils';
 import {
   EXISTING_DESIGN_DROP_MANY_FILES_MESSAGE,
@@ -103,7 +102,7 @@ describe('Design management index page', () => {
   let moveDesignHandler;
   let permissionsQueryHandler;
 
-  const findDesignCheckboxes = () => wrapper.findAllComponents(GlFormCheckbox);
+  const findDesignCheckboxes = () => wrapper.findAll('.design-checkbox');
   const findSelectAllButton = () => wrapper.findByTestId('select-all-designs-button');
   const findToolbar = () => wrapper.findByTestId('design-selector-toolbar');
   const findDesignCollectionIsCopying = () => wrapper.findByTestId('design-collection-is-copying');
@@ -166,13 +165,7 @@ describe('Design management index page', () => {
       },
       mocks: { $apollo },
       router,
-      stubs: {
-        CrudComponent,
-        DesignDestroyer,
-        ApolloMutation,
-        VueDraggable,
-        ...stubs,
-      },
+      stubs: { DesignDestroyer, ApolloMutation, VueDraggable, ...stubs },
       attachTo: document.body,
       provide: {
         projectPath: 'project-path',
@@ -239,7 +232,7 @@ describe('Design management index page', () => {
     it('has correct classes applied to dropzone wrapper', () => {
       createComponent({ designs: mockDesigns, allVersions: [mockVersion] });
       expect(findDropzoneWrapper().classes()).toEqual([
-        'gl-flex-col',
+        'gl-flex-direction-column',
         'col-md-6',
         'col-lg-3',
         'gl-mt-5',
@@ -546,10 +539,10 @@ describe('Design management index page', () => {
     });
 
     it('adds two designs to selected designs when their checkboxes are checked', async () => {
-      findDesignCheckboxes().at(0).vm.$emit('change');
+      findDesignCheckboxes().at(0).trigger('click');
 
       await nextTick();
-      findDesignCheckboxes().at(1).vm.$emit('change');
+      findDesignCheckboxes().at(1).trigger('click');
 
       await nextTick();
       expect(findDeleteButton().exists()).toBe(true);
@@ -571,7 +564,7 @@ describe('Design management index page', () => {
     });
 
     it('removes all designs from selected designs when at least one design was selected', async () => {
-      findDesignCheckboxes().at(0).vm.$emit('change');
+      findDesignCheckboxes().at(0).trigger('click');
       await nextTick();
 
       findSelectAllButton().vm.$emit('click');

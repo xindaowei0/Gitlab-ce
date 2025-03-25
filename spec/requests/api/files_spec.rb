@@ -29,7 +29,7 @@ RSpec.describe API::Files, feature_category: :source_code_management do
   let_it_be(:inherited_reporter) { create(:user, reporter_of: group) }
   let_it_be(:inherited_developer) { create(:user, developer_of: group) }
 
-  let_it_be_with_reload(:project) { create(:project, :repository, namespace: user.namespace, developers: user) }
+  let_it_be_with_reload(:project) { create(:project, :repository, namespace: user.namespace) }
   let_it_be_with_reload(:public_project) { create(:project, :public, :repository) }
   let_it_be_with_reload(:private_project) { create(:project, :private, :repository, group: group) }
   let_it_be_with_reload(:public_project_private_repo) { create(:project, :public, :repository, :repository_private, group: group) }
@@ -63,6 +63,10 @@ RSpec.describe API::Files, feature_category: :source_code_management do
   shared_context 'with author parameters' do
     let(:author_email) { 'user@example.org' }
     let(:author_name) { 'John Doe' }
+  end
+
+  before do
+    project.add_developer(user)
   end
 
   def route(file_path = nil)
@@ -100,22 +104,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
 
       if response.body.present?
         expect(json_response['error']).to eq(invalid_file_message)
-      end
-    end
-  end
-
-  shared_examples 'ai_workflows scope' do
-    subject(:file_action) { nil }
-
-    let(:expected_status) { nil }
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      it 'is successful' do
-        file_action
-
-        expect(response).to have_gitlab_http_status(expected_status)
       end
     end
   end
@@ -242,12 +230,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
           let(:request) { head api(route(file_path), guest), params: params }
         end
       end
-
-      it_behaves_like 'ai_workflows scope' do
-        subject(:file_action) { head api(route(file_path), oauth_access_token: oauth_token), params: params }
-
-        let(:expected_status) { :ok }
-      end
     end
   end
 
@@ -270,10 +252,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
 
     shared_examples_for 'repository files' do
       it 'returns 400 for invalid file path' do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
         get api(route(invalid_file_path), api_user, **options), params: params
 
         expect(response).to have_gitlab_http_status(:bad_request)
@@ -450,7 +428,9 @@ RSpec.describe API::Files, feature_category: :source_code_management do
           end
         end
       end
+    end
 
+    context 'when authenticated' do
       context 'and user is an inherited member from the group' do
         context 'when project is public with private repository' do
           let(:project) { public_project_private_repo }
@@ -495,12 +475,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
             end
           end
         end
-      end
-
-      it_behaves_like 'ai_workflows scope' do
-        subject(:file_action) { get api(route(file_path), oauth_access_token: oauth_token), params: params }
-
-        let(:expected_status) { :ok }
       end
     end
   end
@@ -562,10 +536,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
       end
 
       it 'returns 400 when file path is invalid' do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
         get api(route(invalid_file_path) + '/blame', current_user), params: params
 
         expect(response).to have_gitlab_http_status(:bad_request)
@@ -737,12 +707,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
           let(:request) { get api(route(file_path) + '/blame', guest), params: params }
         end
       end
-
-      it_behaves_like 'ai_workflows scope' do
-        subject(:file_action) { get api(route(file_path) + '/blame', oauth_access_token: oauth_token), params: params }
-
-        let(:expected_status) { :ok }
-      end
     end
 
     context 'when PATs are used' do
@@ -837,10 +801,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
   describe 'GET /projects/:id/repository/files/:file_path/raw' do
     shared_examples_for 'repository raw files' do
       it 'returns 400 when file path is invalid' do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
         get api(route(invalid_file_path) + '/raw', current_user), params: params
 
         expect(response).to have_gitlab_http_status(:bad_request)
@@ -1001,15 +961,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
           let(:request) { get api(route(file_path), guest), params: params }
         end
       end
-
-      it_behaves_like 'ai_workflows scope' do
-        subject(:file_action) do
-          url = route(file_path) + '/raw'
-          get api(url, oauth_access_token: oauth_token), params: params
-        end
-
-        let(:expected_status) { :ok }
-      end
     end
 
     context 'when PATs are used' do
@@ -1063,10 +1014,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
       context 'when project is private' do
         context 'and user is a developer' do
           it 'returns 400 when file path is invalid' do
-            # TODO: remove spec once the feature flag is removed
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-            stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
             post api(route(invalid_file_path), user), params: params
 
             expect(response).to have_gitlab_http_status(:bad_request)
@@ -1251,18 +1198,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
       end
     end
 
-    context 'when base64 encoding with a nil content' do
-      let(:params) { super().merge(content: nil, encoding: 'base64') }
-
-      it 'updates a file with an empty content' do
-        put api(route(file_path), user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        updated_blob = project.repository.blob_at('master', CGI.unescape(file_path))
-        expect(updated_blob.data).to be_empty
-      end
-    end
-
     context 'when updating an existing file with stale last commit id' do
       let(:params_with_stale_id) { params.merge(last_commit_id: last_commit_for_path.parent_id) }
 
@@ -1288,10 +1223,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
       let(:params_with_correct_id) { params.merge(last_commit_id: last_commit_for_path.id) }
 
       it 'returns a 400 bad request' do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
         put api(route(invalid_file_path), user), params: params_with_correct_id
 
         expect(response).to have_gitlab_http_status(:bad_request)
@@ -1409,10 +1340,6 @@ RSpec.describe API::Files, feature_category: :source_code_management do
       end
 
       it 'returns 400 when file path is invalid' do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-
         delete api(route(invalid_file_path), user), params: params
 
         expect(response).to have_gitlab_http_status(:bad_request)

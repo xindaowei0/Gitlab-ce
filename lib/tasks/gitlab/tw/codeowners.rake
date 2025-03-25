@@ -18,106 +18,99 @@ namespace :tw do
       end
     end
 
-    # For groups without an assigned TW, comment out the line.
     CODE_OWNER_RULES = [
       # CodeOwnerRule.new('Activation', ''),
       # CodeOwnerRule.new('Acquisition', ''),
       CodeOwnerRule.new('AI Framework', '@sselhorn'),
+      CodeOwnerRule.new('AI Model Validation', '@sselhorn'),
       # CodeOwnerRule.new('Analytics Instrumentation', ''),
-      CodeOwnerRule.new('Authentication', '@idurham'),
-      CodeOwnerRule.new('Authorization', '@idurham'),
-      CodeOwnerRule.new('Cells Infrastructure', '@emily.sahlani'),
+      CodeOwnerRule.new('Anti-Abuse', '@phillipwells'),
+      CodeOwnerRule.new('Authentication', '@jglassman1'),
+      CodeOwnerRule.new('Authorization', '@jglassman1'),
+      # CodeOwnerRule.new('Billing and Subscription Management', ''),
       CodeOwnerRule.new('Cloud Connector', '@jglassman1'),
       CodeOwnerRule.new('Code Creation', '@jglassman1'),
       CodeOwnerRule.new('Code Review', '@aqualls'),
       CodeOwnerRule.new('Compliance', '@eread'),
       CodeOwnerRule.new('Composition Analysis', '@rdickenson'),
-      CodeOwnerRule.new('Container Registry', '@lyspin'),
+      CodeOwnerRule.new('Container Registry', '@marcel.amirault'),
       CodeOwnerRule.new('Contributor Experience', '@eread'),
-      CodeOwnerRule.new('Custom Models', '@jglassman1'),
-      # CodeOwnerRule.new('Database Frameworks', ''),
-      # CodeOwnerRule.new('Database Operations', ''),
-      # CodeOwnerRule.new('DataOps', ''),
+      CodeOwnerRule.new('Custom Models', '@sselhorn'),
+      # CodeOwnerRule.new('Database', ''),
+      CodeOwnerRule.new('DataOps', '@sselhorn'),
       # CodeOwnerRule.new('Delivery', ''),
-      # CodeOwnerRule.new('Durability', ''),
       CodeOwnerRule.new('Distribution', '@axil'),
       CodeOwnerRule.new('Distribution (Charts)', '@axil'),
       CodeOwnerRule.new('Distribution (Omnibus)', '@eread'),
-      CodeOwnerRule.new('Duo Chat', '@jglassman1'),
-      CodeOwnerRule.new('Duo Workflow', '@sselhorn'),
-      CodeOwnerRule.new('Dynamic Analysis', '@phillipwells'),
+      CodeOwnerRule.new('Duo Chat', '@sselhorn'),
+      CodeOwnerRule.new('Dynamic Analysis', '@rdickenson'),
       CodeOwnerRule.new('Editor Extensions', '@aqualls'),
-      CodeOwnerRule.new('Environment Automation', '@emily.sahlani'),
-      CodeOwnerRule.new('Environments', '@z_painter'),
+      CodeOwnerRule.new('Environments', '@phillipwells'),
+      CodeOwnerRule.new('Foundations', '@sselhorn'),
       # CodeOwnerRule.new('Fulfillment Platform', ''),
       CodeOwnerRule.new('Fuzz Testing', '@rdickenson'),
       CodeOwnerRule.new('Geo', '@axil'),
       CodeOwnerRule.new('Gitaly', '@eread'),
+      CodeOwnerRule.new('GitLab Dedicated', '@lyspin'),
       CodeOwnerRule.new('Global Search', '@ashrafkhamis'),
-      CodeOwnerRule.new('Remote Development', '@brendan777'),
-      CodeOwnerRule.new('Import and Integrate', '@ashrafkhamis'),
-      CodeOwnerRule.new('Knowledge', '@msedlakjakubowski'),
-      # CodeOwnerRule.new('MLOps', ''),
-      # CodeOwnerRule.new('Mobile Devops', ''),
+      CodeOwnerRule.new('IDE', '@ashrafkhamis'),
+      CodeOwnerRule.new('Import and Integrate', '@eread @ashrafkhamis'),
+      CodeOwnerRule.new('Infrastructure', '@sselhorn'),
+      # CodeOwnerRule.new('Knowledge', ''),
+      CodeOwnerRule.new('MLOps', '@sselhorn'),
+      # CodeOwnerRule.new('Observability', ''),
       CodeOwnerRule.new('Optimize', '@lciutacu'),
-      CodeOwnerRule.new('Organizations', '@emily.sahlani'),
       CodeOwnerRule.new('Organization', '@lciutacu'),
-      CodeOwnerRule.new('Package Registry', '@z_painter'),
-      CodeOwnerRule.new('Personal Productivity', '@sselhorn'),
-      CodeOwnerRule.new('Pipeline Authoring', '@marcel.amirault'),
-      CodeOwnerRule.new('Pipeline Execution', '@lyspin'),
+      CodeOwnerRule.new('Package Registry', '@phillipwells'),
+      CodeOwnerRule.new('Pipeline Authoring', '@marcel.amirault @lyspin'),
+      CodeOwnerRule.new('Pipeline Execution', '@marcel.amirault @lyspin'),
       CodeOwnerRule.new('Pipeline Security', '@marcel.amirault'),
-      CodeOwnerRule.new('Platform Insights', '@lciutacu'),
+      CodeOwnerRule.new('Product Analytics', '@lciutacu'),
       CodeOwnerRule.new('Product Planning', '@msedlakjakubowski'),
       CodeOwnerRule.new('Project Management', '@msedlakjakubowski'),
-      CodeOwnerRule.new('Provision', '@lciutacu'),
+      CodeOwnerRule.new('Provision', '@fneill'),
       CodeOwnerRule.new('Redirect', 'Redirect'),
       # CodeOwnerRule.new('Respond', ''),
-      CodeOwnerRule.new('Runner', '@rsarangadharan'),
-      CodeOwnerRule.new('Hosted Runners', '@rsarangadharan'),
-      # CodeOwnerRule.new('Security Infrastructure', ''),
-      CodeOwnerRule.new('Security Policies', '@rlehmann1'),
-      CodeOwnerRule.new('Secret Detection', '@phillipwells'),
-      CodeOwnerRule.new('Security Insights', '@rlehmann1'),
-      CodeOwnerRule.new('Solutions Architecture', '@jfullam @Darwinjs @sbrightwell'),
-      CodeOwnerRule.new('Source Code', '@brendan777'),
+      CodeOwnerRule.new('Runner', '@fneill'),
+      CodeOwnerRule.new('Hosted Runners', '@fneill'),
+      CodeOwnerRule.new('Security Policies', '@rdickenson'),
+      CodeOwnerRule.new('Solutions Architecture', '@jfullam @brianwald @Darwinjs'),
+      CodeOwnerRule.new('Source Code', '@msedlakjakubowski'),
       CodeOwnerRule.new('Static Analysis', '@rdickenson'),
       # CodeOwnerRule.new('Subscription Management', ''),
-      CodeOwnerRule.new('Switchboard', '@emily.sahlani'),
+      CodeOwnerRule.new('Tenant Scale', '@lciutacu'),
       CodeOwnerRule.new('Testing', '@eread'),
+      CodeOwnerRule.new('Threat Insights', '@rdickenson'),
       CodeOwnerRule.new('Tutorials', '@kpaizee'),
-      CodeOwnerRule.new('US Public Sector Services', '@emily.sahlani'),
-      CodeOwnerRule.new('Utilization', '@lciutacu')
+      # CodeOwnerRule.new('US Public Sector Services', ''),
+      CodeOwnerRule.new('Utilization', '@fneill')
       # CodeOwnerRule.new('Vulnerability Research', '')
     ].freeze
 
     CONTRIBUTOR_DOCS_PATH = '/doc/development/'
     CONTRIBUTOR_DOCS_CODE_OWNER_RULES = [
-      CodeOwnerRule.new('AI Framework', '@gitlab-org/ai-powered'),
       CodeOwnerRule.new('Analytics Instrumentation',
         '@gitlab-org/analytics-section/product-analytics/engineers/frontend ' \
         '@gitlab-org/analytics-section/analytics-instrumentation/engineers'),
-      CodeOwnerRule.new('Authentication', '@gitlab-org/software-supply-chain-security/authentication/approvers'),
-      CodeOwnerRule.new('Authorization', '@gitlab-org/software-supply-chain-security/authorization/approvers'),
+      CodeOwnerRule.new('Authentication', '@gitlab-org/govern/authentication/approvers'),
+      CodeOwnerRule.new('Authorization', '@gitlab-org/govern/authorization/approvers'),
       CodeOwnerRule.new('Compliance',
         '@gitlab-org/govern/security-policies-frontend @gitlab-org/govern/threat-insights-frontend-team ' \
         '@gitlab-org/govern/threat-insights-backend-team'),
       CodeOwnerRule.new('Composition Analysis',
         '@gitlab-org/secure/composition-analysis-be @gitlab-org/secure/static-analysis'),
       CodeOwnerRule.new('Distribution', '@gitlab-org/distribution'),
-      CodeOwnerRule.new('Documentation Guidelines', '@fneill @sselhorn'),
-      CodeOwnerRule.new('Duo Workflow', '@gitlab-org/ai-powered'),
-      CodeOwnerRule.new('Engineering Productivity', '@gl-dx/eng-prod'),
-      CodeOwnerRule.new('Personal Productivity', '@gitlab-org/foundations/engineering'),
+      CodeOwnerRule.new('Documentation Guidelines', '@sselhorn'),
+      CodeOwnerRule.new('Engineering Productivity', '@gl-quality/eng-prod'),
+      CodeOwnerRule.new('Foundations', '@gitlab-org/manage/foundations/engineering'),
       CodeOwnerRule.new('Gitaly', '@proglottis @toon'),
       CodeOwnerRule.new('Global Search', '@gitlab-org/search-team/migration-maintainers'),
-      CodeOwnerRule.new('Remote Development',
+      CodeOwnerRule.new('IDE',
         '@gitlab-org/maintainers/remote-development/backend @gitlab-org/maintainers/remote-development/frontend'),
       CodeOwnerRule.new('Pipeline Authoring', '@gitlab-org/maintainers/cicd-verify'),
       CodeOwnerRule.new('Pipeline Execution', '@gitlab-org/maintainers/cicd-verify'),
-      CodeOwnerRule.new('Platform Insights', '@gitlab-org/analytics-section/product-analytics/engineers/frontend'),
-      CodeOwnerRule.new('Organizations', '@abdwdd @alexpooley'),
-      CodeOwnerRule.new('Cells Infrastructure', '@OmarQunsulGitlab @bmarjanovic'),
+      CodeOwnerRule.new('Product Analytics', '@gitlab-org/analytics-section/product-analytics/engineers/frontend'),
+      CodeOwnerRule.new('Tenant Scale', '@abdwdd @alexpooley @manojmj'),
       CodeOwnerRule.new('Threat Insights', '@gitlab-org/govern/threat-insights-frontend-team')
     ].freeze
 
@@ -196,14 +189,14 @@ namespace :tw do
     File.write(codeowners_path, new_codeowners_content)
 
     if current_codeowners_content == new_codeowners_content
-      puts Rainbow("~ CODEOWNERS already up to date").yellow
+      puts "~ CODEOWNERS already up to date".color(:yellow)
     else
-      puts Rainbow("✓ CODEOWNERS updated").green
+      puts "✓ CODEOWNERS updated".color(:green)
     end
 
     if errors.present?
       puts ""
-      puts Rainbow("✘ Files with missing metadata found:").red
+      puts "✘ Files with missing metadata found:".color(:red)
       errors.map { |file| puts file }
     end
   end

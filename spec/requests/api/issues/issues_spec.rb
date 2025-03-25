@@ -8,14 +8,12 @@ RSpec.describe API::Issues, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
   let_it_be(:project, reload: true) { create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, reporters: user) }
   let_it_be(:private_mrs_project) do
-    create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, merge_requests_access_level: ProjectFeature::PRIVATE, reporters: user)
+    create(:project, :public, :repository, creator_id: user.id, namespace: user.namespace, merge_requests_access_level: ProjectFeature::PRIVATE)
   end
 
   let_it_be(:user2) { create(:user) }
   let_it_be(:non_member) { create(:user) }
-  let_it_be(:guest) { create(:user, guest_of: [project, private_mrs_project]) }
-  let_it_be(:planner) { create(:user, planner_of: [project]) }
-  let_it_be(:owner) { create(:user, owner_of: [project]) }
+  let_it_be(:guest)       { create(:user, guest_of: project) }
   let_it_be(:author)      { create(:author) }
   let_it_be(:assignee)    { create(:assignee) }
   let_it_be(:admin) { create(:user, :admin) }
@@ -73,6 +71,11 @@ RSpec.describe API::Issues, feature_category: :team_planning do
 
   let(:no_milestone_title) { 'None' }
   let(:any_milestone_title) { 'Any' }
+
+  before_all do
+    private_mrs_project.add_reporter(user)
+    private_mrs_project.add_guest(guest)
+  end
 
   before do
     stub_licensed_features(multiple_issue_assignees: false, issue_weights: false)
@@ -380,7 +383,7 @@ RSpec.describe API::Issues, feature_category: :team_planning do
       it 'returns issues reacted by the authenticated user' do
         issue2 = create(:issue, project: project, author: user, assignees: [user])
         create(:award_emoji, awardable: issue2, user: user2, name: 'star')
-        create(:award_emoji, awardable: issue, user: user2, name: AwardEmoji::THUMBS_UP)
+        create(:award_emoji, awardable: issue, user: user2, name: 'thumbsup')
 
         get api('/issues', user2), params: { my_reaction_emoji: 'Any', scope: 'all' }
 
@@ -584,7 +587,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
             create(:label_link, label: label_b, target: issue)
             create(:label_link, label: label_c, target: issue)
           end
-
           it 'tests N+1' do
             control = ActiveRecord::QueryRecorder.new do
               get api('/issues', user), params: { labels: [label.title, label_b.title, label_c.title] }
@@ -1097,32 +1099,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         let(:target_issue) { issue }
       end
     end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:get_issues) { get api('/issues', oauth_access_token: oauth_token) }
-
-      it 'is successful' do
-        get_issues
-
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
-  end
-
-  describe 'GET /projects/:id/issues' do
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:get_project_issues) { get api("/projects/#{project.id}/issues", oauth_access_token: oauth_token) }
-
-      it 'is successful' do
-        get_project_issues
-
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
   end
 
   describe 'GET /projects/:id/issues/:issue_iid' do
@@ -1200,41 +1176,9 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         expect(json_response['message']).to eq('some error')
       end
     end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:create_issue) { post api("/projects/#{project.id}/issues", oauth_access_token: oauth_token), params: { title: 'new issue' } }
-
-      it 'is successful' do
-        create_issue
-
-        expect(response).to have_gitlab_http_status(:created)
-      end
-    end
   end
 
   describe 'PUT /projects/:id/issues/:issue_iid' do
-    context 'when user has insufficient permissions' do
-      let(:params) { { title: 'new title' } }
-
-      it 'returns forbidden status for guest' do
-        put api("/projects/#{project.id}/issues/#{issue.iid}", guest), params: params
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-
-      context 'when issue_type is incident' do
-        let_it_be(:incident) { create(:issue, :incident, project: project) }
-
-        it 'returns forbidden status for planner' do
-          put api("/projects/#{project.id}/issues/#{incident.iid}", planner), params: params
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-    end
-
     it_behaves_like 'issuable update endpoint' do
       let(:entity) { issue }
     end
@@ -1279,18 +1223,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
         expect(issue.reload.work_item_type.incident?).to be(true)
       end
     end
-
-    context 'when authenticated with a token that has the ai_workflows scope' do
-      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-      subject(:update_issue) { put api("/projects/#{project.id}/issues/#{issue.iid}", oauth_access_token: oauth_token), params: { title: 'updated issue' } }
-
-      it 'is successful' do
-        update_issue
-
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
   end
 
   describe 'DELETE /projects/:id/issues/:issue_iid' do
@@ -1307,6 +1239,9 @@ RSpec.describe API::Issues, feature_category: :team_planning do
     end
 
     context 'when the user is project owner' do
+      let(:owner)     { create(:user) }
+      let(:project)   { create(:project, namespace: owner.namespace) }
+
       it 'deletes the issue if an admin requests it' do
         delete api("/projects/#{project.id}/issues/#{issue_for_deletion.iid}", owner)
 
@@ -1330,25 +1265,6 @@ RSpec.describe API::Issues, feature_category: :team_planning do
       delete api("/projects/#{project.id}/issues/#{issue_for_deletion.id}", user)
 
       expect(response).to have_gitlab_http_status(:not_found)
-    end
-
-    context 'when issue type is incident' do
-      let_it_be(:incident) { create(:issue, :incident, author: author, assignees: [assignee], project: project) }
-
-      where(:current_user) { [ref(:planner), ref(:author), ref(:assignee)] }
-
-      with_them do
-        it 'rejects user from deleting an incident' do
-          delete api("/projects/#{project.id}/issues/#{incident.iid}", current_user)
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
-
-      it 'allows an owner to delete an incident' do
-        delete api("/projects/#{project.id}/issues/#{incident.iid}", owner)
-
-        expect(response).to have_gitlab_http_status(:no_content)
-      end
     end
   end
 

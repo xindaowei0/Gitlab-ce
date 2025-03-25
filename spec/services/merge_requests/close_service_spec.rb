@@ -58,7 +58,7 @@ RSpec.describe MergeRequests::CloseService, feature_category: :code_review_workf
       end
 
       context 'when auto merge is enabled' do
-        let(:merge_request) { create(:merge_request, :merge_when_checks_pass) }
+        let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
 
         it 'cancels the auto merge' do
           expect(@merge_request).not_to be_auto_merge_enabled
@@ -100,14 +100,6 @@ RSpec.describe MergeRequests::CloseService, feature_category: :code_review_workf
       expect_next_instance_of(::Environments::StopService) do |service|
         expect(service).to receive(:execute_for_merge_request_pipeline).with(merge_request)
       end
-
-      execute
-    end
-
-    it 'triggers deletion of related Pages deployments' do
-      expect(Pages::DeactivateMrDeploymentsWorker)
-        .to receive(:perform_async)
-          .with(merge_request.id)
 
       execute
     end

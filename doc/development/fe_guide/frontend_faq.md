@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Frontend FAQ
 ---
+
+# Frontend FAQ
 
 ## Rules of Frontend FAQ
 
@@ -56,7 +57,7 @@ bound on mounting and destroyed when the button is, mitigating the above
 issue. It also has bindings to a particular container or modal ID
 available, to work with the focus trap created by our GlModal.
 
-### 3. A `gitlab-ui` component not conforming to Pajamas Design System
+### 3. A `gitlab-ui` component not conforming to [Pajamas Design System](https://design.gitlab.com/)
 
 Some [Pajamas Design System](https://design.gitlab.com/) components implemented in
 `gitlab-ui` do not conform with the design system specs. This is because they lack some
@@ -83,9 +84,9 @@ follow up issue and attach it to the component implementation epic found in the
 
 A Submit button inside of a form attaches an `onSubmit` event listener on the form element. [This code](https://gitlab.com/gitlab-org/gitlab/-/blob/794c247a910e2759ce9b401356432a38a4535d49/app/assets/javascripts/main.js#L225) adds a `disabled` class selector to the submit button when the form is submitted. To avoid this behavior, add the class `js-no-auto-disable` to the button.
 
-### 5. Should one use a full URL or a full path when referencing backend endpoints?
+### 5. Should one use a full URL (for example `gon.gitlab_url`) or a full path (for example `gon.relative_url_root`) when referencing backend endpoints?
 
-It's preferred to use a **full path** like `gon.relative_url_root` over a **full URL** (like `gon.gitlab_url`). This is because the URL uses the hostname configured with
+It's preferred to use a **full path** over a **full URL**. This is because the URL uses the hostname configured with
 GitLab which may not match the request. This causes [cross-origin resource sharing issues like this Web IDE example](https://gitlab.com/gitlab-org/gitlab/-/issues/36810).
 
 Example:
@@ -105,7 +106,7 @@ When referencing Backend rails paths, avoid using `*_url`, and use `*_path` inst
 
 Example:
 
-```ruby
+```haml
 -# Bad :(
 #js-foo{ data: { foo_url: some_rails_foo_url } }
 
@@ -171,6 +172,8 @@ To return to the standard development mode:
 
 ### 8. Babel polyfills
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28837) in GitLab 12.8.
+
 GitLab has enabled the Babel `preset-env` option
 [`useBuiltIns: 'usage'`](https://babeljs.io/docs/babel-preset-env#usebuiltins-usage).
 This adds the appropriate `core-js` polyfills once for each JavaScript feature
@@ -189,7 +192,7 @@ To see what polyfills are being used:
 1. Select the [`compile-production-assets`](https://gitlab.com/gitlab-org/gitlab/-/jobs/641770154) job.
 1. In the right-hand sidebar, scroll to **Job Artifacts**, and select **Browse**.
 1. Select the **webpack-report** folder to open it, and select **index.html**.
-1. In the upper-left corner of the page, select the right arrow ({{< icon name="chevron-lg-right" >}})
+1. In the upper-left corner of the page, select the right arrow (**{chevron-lg-right}**)
    to display the explorer.
 1. In the **Search modules** field, enter `gitlab/node_modules/core-js` to see
    which polyfills are being loaded and where:
@@ -202,7 +205,7 @@ See [dark mode docs](dark_mode.md)
 
 ### 10. How to render GitLab-flavored Markdown?
 
-If you need to render [GitLab-flavored Markdown](../gitlab_flavored_markdown/_index.md), then there are two things that you require:
+If you need to render [GitLab-flavored Markdown](../gitlab_flavored_markdown/index.md), then there are two things that you require:
 
 - Pass the GLFM content with the `v-safe-html` directive to a `div` HTML element inside your Vue component
 - Add the `md` class to the root div, which will apply the appropriate CSS styling

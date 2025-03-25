@@ -46,7 +46,7 @@ RSpec.describe 'Packages', feature_category: :package_registry do
 
       context 'deleting a package' do
         let_it_be(:project) { create(:project) }
-        let_it_be(:package) { create(:generic_package, project: project) }
+        let_it_be(:package) { create(:package, project: project) }
 
         it 'allows you to delete a package' do
           find_by_testid('delete-dropdown').click
@@ -61,13 +61,6 @@ RSpec.describe 'Packages', feature_category: :package_registry do
       it_behaves_like 'shared package sorting' do
         let_it_be(:package_one) { maven_package }
         let_it_be(:package_two) { npm_package }
-      end
-
-      context 'filtering' do
-        it_behaves_like 'shared package filtering' do
-          let_it_be(:package_one) { maven_package }
-          let_it_be(:package_two) { npm_package }
-        end
       end
     end
 

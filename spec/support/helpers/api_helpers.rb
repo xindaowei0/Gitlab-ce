@@ -31,13 +31,10 @@ module ApiHelpers
     elsif access_token
       query_string = "access_token=#{access_token.token}"
     elsif user
-
-      organization = Organizations::Organization.first || build(:organization)
-
       personal_access_token = if admin_mode && user.admin?
-                                create(:personal_access_token, :admin_mode, user: user, organization: organization)
+                                create(:personal_access_token, :admin_mode, user: user)
                               else
-                                create(:personal_access_token, user: user, organization: organization)
+                                create(:personal_access_token, user: user)
                               end
 
       query_string = "private_token=#{personal_access_token.token}"
@@ -67,7 +64,7 @@ module ApiHelpers
     expect(response).to have_gitlab_http_status(:ok)
     expect(response).to include_pagination_headers
     expect(json_response).to be_an Array
-    expect(json_response.map { |item| item['id'] }).to match_array(items.flatten)
+    expect(json_response.map { |item| item['id'] }).to eq(items.flatten)
   end
 
   def expect_response_contain_exactly(*items)
@@ -84,8 +81,6 @@ module ApiHelpers
   end
 
   def stub_last_activity_update
-    allow_next_instance_of(Users::ActivityService) do |service|
-      allow(service).to receive(:execute)
-    end
+    allow_any_instance_of(Users::ActivityService).to receive(:execute)
   end
 end

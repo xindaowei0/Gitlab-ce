@@ -174,7 +174,7 @@ module Resolvers
     end
 
     def self.authorized?(object, context)
-      authorization.ok?(object, context[:current_user], scope_validator: context[:scope_validator])
+      authorization.ok?(object, context[:current_user])
     end
   end
 end

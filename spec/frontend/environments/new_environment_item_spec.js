@@ -1,18 +1,13 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
-import { GlLink, GlSprintf } from '@gitlab/ui';
+import { GlCollapse, GlIcon } from '@gitlab/ui';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import waitForPromises from 'helpers/wait_for_promises';
-import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
+import { stubTransition } from 'helpers/stub_transition';
+import { getTimeago, localeDateFormat } from '~/lib/utils/datetime_utility';
+import { __, s__, sprintf } from '~/locale';
 import EnvironmentItem from '~/environments/components/new_environment_item.vue';
 import EnvironmentActions from '~/environments/components/environment_actions.vue';
-import Rollback from '~/environments/components/environment_rollback.vue';
-import ExternalUrl from '~/environments/components/environment_external_url.vue';
-import StopComponent from '~/environments/components/environment_stop.vue';
-import Pin from '~/environments/components/environment_pin.vue';
-import Terminal from '~/environments/components/environment_terminal_button.vue';
-import Delete from '~/environments/components/environment_delete.vue';
 import Deployment from '~/environments/components/deployment.vue';
 import DeployBoardWrapper from '~/environments/components/deploy_board_wrapper.vue';
 import { resolvedEnvironment, rolloutStatus } from './graphql/mock_data';
@@ -27,7 +22,7 @@ describe('~/environments/components/new_environment_item.vue', () => {
   };
 
   const createWrapper = ({ propsData = {}, provideData = {}, apolloProvider } = {}) =>
-    shallowMountExtended(EnvironmentItem, {
+    mountExtended(EnvironmentItem, {
       apolloProvider,
       propsData: { environment: resolvedEnvironment, ...propsData },
       provide: {
@@ -36,18 +31,24 @@ describe('~/environments/components/new_environment_item.vue', () => {
         projectPath: '/1',
         ...provideData,
       },
-      stubs: { GlSprintf, TimeAgoTooltip },
+      stubs: { transition: stubTransition() },
     });
 
   const findDeployment = () => wrapper.findComponent(Deployment);
   const findActions = () => wrapper.findComponent(EnvironmentActions);
-  const findNameLink = () => wrapper.findComponent(GlLink);
-  const findEmptyState = () => wrapper.findByTestId('deployments-empty-state');
+
+  const expandCollapsedSection = async () => {
+    const button = wrapper.findByRole('button', { name: __('Expand') });
+    await button.trigger('click');
+
+    return button;
+  };
 
   it('displays the name when not in a folder', () => {
     wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-    expect(findNameLink().text()).toBe(resolvedEnvironment.name);
+    const name = wrapper.findByRole('link', { name: resolvedEnvironment.name });
+    expect(name.exists()).toBe(true);
   });
 
   it('displays the name minus the folder prefix when in a folder', () => {
@@ -56,24 +57,30 @@ describe('~/environments/components/new_environment_item.vue', () => {
       apolloProvider: createApolloProvider(),
     });
 
-    expect(findNameLink().text()).toBe(resolvedEnvironment.nameWithoutType);
+    const name = wrapper.findByRole('link', { name: resolvedEnvironment.nameWithoutType });
+    expect(name.exists()).toBe(true);
   });
 
   it('truncates the name if it is very long', () => {
     const environment = {
       ...resolvedEnvironment,
-      name: 'this is a really long name that should be truncated because otherwise it would look strange in the UI',
+      name:
+        'this is a really long name that should be truncated because otherwise it would look strange in the UI',
     };
     wrapper = createWrapper({ propsData: { environment }, apolloProvider: createApolloProvider() });
 
-    expect(findNameLink().text()).toHaveLength(80);
+    const name = wrapper.findByRole('link', {
+      name: (text) => environment.name.startsWith(text.slice(0, -1)),
+    });
+    expect(name.exists()).toBe(true);
+    expect(name.text()).toHaveLength(80);
   });
 
   describe('tier', () => {
     it('displays the tier of the environment when defined in yaml', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-      const tier = wrapper.findByTitle('Deployment tier');
+      const tier = wrapper.findByTitle(s__('Environment|Deployment tier'));
 
       expect(tier.text()).toBe(resolvedEnvironment.lastDeployment.tierInYaml);
     });
@@ -91,19 +98,19 @@ describe('~/environments/components/new_environment_item.vue', () => {
         apolloProvider: createApolloProvider(),
       });
 
-      const tier = wrapper.findByTitle('Deployment tier');
+      const tier = wrapper.findByTitle(s__('Environment|Deployment tier'));
 
       expect(tier.exists()).toBe(false);
     });
   });
 
-  describe('external url', () => {
-    const findExternalUrl = () => wrapper.findComponent(ExternalUrl);
-
+  describe('url', () => {
     it('shows a link for the url if one is present', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-      expect(findExternalUrl().props('externalUrl')).toEqual(resolvedEnvironment.externalUrl);
+      const url = wrapper.findByRole('link', { name: s__('Environments|Open live environment') });
+
+      expect(url.attributes('href')).toEqual(resolvedEnvironment.externalUrl);
     });
 
     it('does not show a link for the url if one is missing', () => {
@@ -112,7 +119,9 @@ describe('~/environments/components/new_environment_item.vue', () => {
         apolloProvider: createApolloProvider(),
       });
 
-      expect(findExternalUrl().exists()).toBe(false);
+      const url = wrapper.findByRole('link', { name: s__('Environments|Open live environment') });
+
+      expect(url.exists()).toBe(false);
     });
   });
 
@@ -147,12 +156,12 @@ describe('~/environments/components/new_environment_item.vue', () => {
   });
 
   describe('stop', () => {
-    const findStopComponent = () => wrapper.findComponent(StopComponent);
-
     it('shows a button to stop the environment if the environment is available', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-      expect(findStopComponent().props('environment')).toBe(resolvedEnvironment);
+      const stop = wrapper.findByRole('button', { name: s__('Environments|Stop environment') });
+
+      expect(stop.exists()).toBe(true);
     });
 
     it('does not show a button to stop the environment if the environment is stopped', () => {
@@ -161,48 +170,38 @@ describe('~/environments/components/new_environment_item.vue', () => {
         apolloProvider: createApolloProvider(),
       });
 
-      expect(findStopComponent().exists()).toBe(false);
-    });
+      const stop = wrapper.findByRole('button', { name: s__('Environments|Stop environment') });
 
-    it('shows a button to stop the environment if the environment is in stopping state', () => {
-      wrapper = createWrapper({
-        propsData: { environment: { ...resolvedEnvironment, state: 'stopping' } },
-        apolloProvider: createApolloProvider(),
-      });
-
-      expect(findStopComponent().exists()).toBe(true);
+      expect(stop.exists()).toBe(false);
     });
   });
 
   describe('rollback', () => {
-    it('renders rollback component with the correct props when lastDeployment is available', async () => {
+    it('shows the option to rollback/re-deploy if available', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
-      await waitForPromises();
 
-      const rollback = wrapper.findComponent(Rollback);
-      expect(rollback.props()).toEqual({
-        environment: resolvedEnvironment,
-        isLastDeployment: true,
-        retryUrl: resolvedEnvironment.lastDeployment.deployable.retryPath,
+      const rollback = wrapper.findByRole('button', {
+        name: s__('Environments|Re-deploy to environment'),
       });
+
+      expect(rollback.exists()).toBe(true);
     });
 
-    it("doesn't render rollback component when lastDeployment is not available", async () => {
+    it('does not show the option to rollback/re-deploy if not available', () => {
       wrapper = createWrapper({
         propsData: { environment: { ...resolvedEnvironment, lastDeployment: null } },
         apolloProvider: createApolloProvider(),
       });
-      await waitForPromises();
 
-      const rollback = wrapper.findComponent(Rollback);
+      const rollback = wrapper.findByRole('button', {
+        name: s__('Environments|Re-deploy to environment'),
+      });
+
       expect(rollback.exists()).toBe(false);
     });
   });
 
   describe('pin', () => {
-    const findPin = () => wrapper.findComponent(Pin);
-    const findAutoStopTime = () => wrapper.findByTestId('auto-stop-time');
-
     describe('with autostop', () => {
       let environment;
 
@@ -220,11 +219,17 @@ describe('~/environments/components/new_environment_item.vue', () => {
       });
 
       it('shows the option to pin the environment if there is an autostop date', () => {
-        expect(findPin().props('autoStopUrl')).toBe(resolvedEnvironment.cancelAutoStopPath);
+        const pin = wrapper.findByRole('button', { name: __('Prevent auto-stopping') });
+
+        expect(pin.exists()).toBe(true);
       });
 
-      it('shows time when the environment auto stops', () => {
-        expect(findAutoStopTime().text()).toBe('Auto stop in 1 minute');
+      it('shows when the environment auto stops', () => {
+        const autoStop = wrapper.findByTitle(
+          localeDateFormat.asDateTimeFull.format(environment.autoStopAt),
+        );
+
+        expect(autoStop.text()).toBe('in 1 minute');
       });
     });
 
@@ -236,11 +241,19 @@ describe('~/environments/components/new_environment_item.vue', () => {
       it('does not show the option to pin the environment if there is no autostop date', () => {
         wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-        expect(findPin().exists()).toBe(false);
+        const pin = wrapper.findByRole('button', { name: __('Prevent auto-stopping') });
+
+        expect(pin.exists()).toBe(false);
       });
 
       it('does not show when the environment auto stops', () => {
-        expect(findAutoStopTime().exists()).toBe(false);
+        const autoStop = wrapper.findByText(
+          sprintf(s__('Environment|Auto stop %{time}'), {
+            time: getTimeago().format(resolvedEnvironment.autoStopAt),
+          }),
+        );
+
+        expect(autoStop.exists()).toBe(false);
       });
     });
 
@@ -263,61 +276,102 @@ describe('~/environments/components/new_environment_item.vue', () => {
       it('does not show the option to pin the environment if there is no autostop date', () => {
         wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-        expect(findPin().exists()).toBe(false);
+        const pin = wrapper.findByRole('button', { name: __('Prevent auto-stopping') });
+
+        expect(pin.exists()).toBe(false);
       });
 
       it('does not show when the environment auto stops', () => {
-        expect(findAutoStopTime().exists()).toBe(false);
+        const autoStop = wrapper.findByText(
+          sprintf(s__('Environment|Auto stop %{time}'), {
+            time: getTimeago().format(environment.autoStopAt),
+          }),
+        );
+
+        expect(autoStop.exists()).toBe(false);
       });
     });
   });
 
   describe('terminal', () => {
-    const findTerminal = () => wrapper.findComponent(Terminal);
-
     it('shows the link to the terminal if set up', () => {
       wrapper = createWrapper({
         propsData: { environment: { ...resolvedEnvironment, terminalPath: '/terminal' } },
         apolloProvider: createApolloProvider(),
       });
 
-      expect(findTerminal().props('terminalPath')).toEqual('/terminal');
+      const terminal = wrapper.findByRole('link', { name: __('Terminal') });
+
+      expect(terminal.exists()).toBe(true);
     });
 
     it('does not show the link to the terminal if not set up', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-      expect(findTerminal().exists()).toBe(false);
+      const terminal = wrapper.findByRole('link', { name: __('Terminal') });
+
+      expect(terminal.exists()).toBe(false);
     });
   });
 
   describe('delete', () => {
-    const findDelete = () => wrapper.findComponent(Delete);
-
     it('shows the button to delete the environment if possible', () => {
-      const deletableEnvironment = {
-        ...resolvedEnvironment,
-        canDelete: true,
-        deletePath: '/terminal',
-      };
-
       wrapper = createWrapper({
         propsData: {
-          environment: deletableEnvironment,
+          environment: { ...resolvedEnvironment, canDelete: true, deletePath: '/terminal' },
         },
         apolloProvider: createApolloProvider(),
       });
 
-      expect(findDelete().props('environment')).toEqual(deletableEnvironment);
+      const deleteTrigger = wrapper.findByRole('button', {
+        name: s__('Environments|Delete environment'),
+      });
+
+      expect(deleteTrigger.exists()).toBe(true);
     });
 
     it('does not show the button to delete the environment if not possible', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
 
-      expect(findDelete().exists()).toBe(false);
+      const deleteTrigger = wrapper.findByRole('button', {
+        name: s__('Environments|Delete environment'),
+      });
+
+      expect(deleteTrigger.exists()).toBe(false);
     });
   });
 
+  describe('collapse', () => {
+    let icon;
+    let collapse;
+    let environmentName;
+
+    beforeEach(() => {
+      wrapper = createWrapper({ apolloProvider: createApolloProvider() });
+      collapse = wrapper.findComponent(GlCollapse);
+      icon = wrapper.findComponent(GlIcon);
+      environmentName = wrapper.findByText(resolvedEnvironment.name);
+    });
+
+    it('is collapsed by default', () => {
+      expect(collapse.props('visible')).toBe(false);
+      expect(icon.props('name')).toBe('chevron-lg-right');
+      expect(environmentName.classes('gl-font-weight-bold')).toBe(false);
+    });
+
+    it('opens on click', async () => {
+      expect(findDeployment().isVisible()).toBe(false);
+
+      const button = await expandCollapsedSection();
+
+      expect(button.attributes('aria-label')).toBe(__('Collapse'));
+      expect(button.props('category')).toBe('secondary');
+      expect(collapse.props('visible')).toBe(true);
+      expect(icon.props('name')).toBe('chevron-lg-down');
+      expect(environmentName.classes('gl-font-weight-bold')).toBe(true);
+      expect(findDeployment().isVisible()).toBe(true);
+    });
+  });
   describe('last deployment', () => {
     it('should pass the last deployment to the deployment component when it exists', () => {
       wrapper = createWrapper({ apolloProvider: createApolloProvider() });
@@ -351,7 +405,7 @@ describe('~/environments/components/new_environment_item.vue', () => {
       });
 
       const deployment = findDeployment();
-      expect(deployment.props('deployment')).toMatchObject(upcomingDeployment);
+      expect(deployment.props('deployment')).toEqual(upcomingDeployment);
     });
     it('should not show the upcoming deployment when it is missing', () => {
       const environment = {
@@ -371,7 +425,7 @@ describe('~/environments/components/new_environment_item.vue', () => {
   });
 
   describe('empty state', () => {
-    it('should link to documentation', () => {
+    it('should link to documentation', async () => {
       const environment = {
         ...resolvedEnvironment,
         lastDeployment: null,
@@ -383,23 +437,38 @@ describe('~/environments/components/new_environment_item.vue', () => {
         apolloProvider: createApolloProvider(),
       });
 
-      expect(findEmptyState().text()).toBe(
-        'There are no deployments for this environment yet. Learn more about setting up deployments.',
+      await expandCollapsedSection();
+
+      const text = s__(
+        'Environments|There are no deployments for this environment yet. Learn more about setting up deployments.',
       );
-      expect(findEmptyState().findComponent(GlLink).attributes('href')).toBe('/help');
+
+      const emptyState = wrapper.findByText((_content, element) => element.textContent === text);
+
+      const link = extendedWrapper(emptyState).findByRole('link');
+
+      expect(link.attributes('href')).toBe('/help');
     });
 
-    it('should not show empty state when there are deployments', () => {
+    it('should not link to the documentation when there are deployments', async () => {
       wrapper = createWrapper({
         apolloProvider: createApolloProvider(),
       });
 
-      expect(findEmptyState().exists()).toBe(false);
+      await expandCollapsedSection();
+
+      const text = s__(
+        'Environments|There are no deployments for this environment yet. Learn more about setting up deployments.',
+      );
+
+      const emptyState = wrapper.findByText((_content, element) => element.textContent === text);
+
+      expect(emptyState.exists()).toBe(false);
     });
   });
 
   describe('deploy boards', () => {
-    it('should show a deploy board if the environment has a rollout status', () => {
+    it('should show a deploy board if the environment has a rollout status', async () => {
       const environment = {
         ...resolvedEnvironment,
         rolloutStatus,
@@ -410,15 +479,20 @@ describe('~/environments/components/new_environment_item.vue', () => {
         apolloProvider: createApolloProvider(),
       });
 
+      await expandCollapsedSection();
+
       const deployBoard = wrapper.findComponent(DeployBoardWrapper);
       expect(deployBoard.exists()).toBe(true);
       expect(deployBoard.props('rolloutStatus')).toBe(rolloutStatus);
     });
 
-    it('should not show a deploy board if the environment has no rollout status', () => {
+    it('should not show a deploy board if the environment has no rollout status', async () => {
       wrapper = createWrapper({
         apolloProvider: createApolloProvider(),
       });
+
+      await expandCollapsedSection();
+
       const deployBoard = wrapper.findComponent(DeployBoardWrapper);
       expect(deployBoard.exists()).toBe(false);
     });

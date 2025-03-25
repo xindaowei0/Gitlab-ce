@@ -2,9 +2,6 @@
 
 RSpec.shared_examples 'labels sidebar widget' do
   context 'editing labels' do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    let_it_be(:support_bot) { Users::Internal.support_bot }
     let_it_be(:development) { create(:group_label, group: group, name: 'Development') }
     let_it_be(:stretch)     { create(:label, project: project, name: 'Stretch') }
     let_it_be(:xss_label) { create(:label, project: project, title: '&lt;script&gt;alert("xss");&lt;&#x2F;script&gt;') }
@@ -101,7 +98,7 @@ RSpec.shared_examples 'labels sidebar widget' do
 
       it 'creates new label' do
         page.within(labels_widget) do
-          fill_in 'Label name', with: 'wontfix'
+          fill_in 'Name new label', with: 'wontfix'
           click_link 'Magenta-pink'
           click_button 'Create'
 
@@ -111,11 +108,14 @@ RSpec.shared_examples 'labels sidebar widget' do
 
       it 'shows error message if label title is taken' do
         page.within(labels_widget) do
-          fill_in 'Label name', with: development.title
-          click_link 'Magenta-pink'
-          click_button 'Create'
+          fill_in 'Name new label', with: development.title
+          page.find('.suggested-colors a', match: :first).click
+          page.find('button', text: 'Create').click
+          wait_for_requests
 
-          expect(page).to have_css '.gl-alert', text: 'Title'
+          page.within('.dropdown-input') do
+            expect(page.find('.gl-alert')).to have_content 'Title'
+          end
         end
       end
     end

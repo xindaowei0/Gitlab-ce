@@ -3,16 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::BackfillCatalogResourceVersionSemVer, feature_category: :pipeline_composition do
-  let(:organization) { table(:organizations).create!(name: 'organization', path: 'organization') }
-  let(:namespace) { table(:namespaces).create!(name: 'name', path: 'path', organization_id: organization.id) }
-  let(:project) do
-    table(:projects).create!(
-      namespace_id: namespace.id,
-      project_namespace_id: namespace.id,
-      organization_id: organization.id
-    )
-  end
-
+  let(:namespace) { table(:namespaces).create!(name: 'name', path: 'path') }
+  let(:project) { table(:projects).create!(namespace_id: namespace.id, project_namespace_id: namespace.id) }
   let(:resource) { table(:catalog_resources).create!(project_id: project.id) }
 
   let(:releases_table) { table(:releases) }
@@ -37,7 +29,7 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillCatalogResourceVersionSemVer
 
   before do
     tag_to_expected_semver.each_key do |tag|
-      releases_table.create!(project_id: project.id, tag: tag, released_at: Time.zone.now)
+      releases_table.create!(tag: tag, released_at: Time.zone.now)
     end
 
     releases_table.find_each do |release|

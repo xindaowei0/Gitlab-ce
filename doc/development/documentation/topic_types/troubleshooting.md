@@ -2,8 +2,9 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Troubleshooting topic type
 ---
+
+# Troubleshooting topic type
 
 Troubleshooting topics should be the final topics on a page.
 
@@ -21,7 +22,7 @@ This kind of content can be helpful to others, and the benefits outweigh the ris
 If you think you have an exception to this rule, contact the Technical Writing team.
 
 GitLab Support maintains their own
-[troubleshooting content](../../../administration/troubleshooting/_index.md).
+[troubleshooting content](../../../administration/troubleshooting/index.md).
 
 ## Format
 
@@ -45,10 +46,10 @@ For example, "Run debug tools" or "Verify syntax."
 
 ### Troubleshooting reference
 
-This topic includes the message. To be consistent, use **workaround** for temporary solutions and **resolution** and **resolve** for permanent solutions. For example:
+This topic includes the error message. To be consistent, use **workaround** for temporary solutions and **resolution** and **resolve** for permanent solutions. For example:
 
 ```markdown
-### The message or a description of it
+### The error message or a description of it
 
 You might get an error that states <error message>.
 
@@ -66,26 +67,11 @@ For more guidance on solution types, see [workaround](../../documentation/styleg
 
 For the title of a **Troubleshooting reference** topic:
 
-- Consider including at least a partial output message.
+- Consider including at least a partial error message.
   If the message is more than 70 characters, include the text that's most important, or describe the message instead.
-- State the type of message at the start of the title. This indicates the severity. For example, `Error:`, `Warning:`.
 - Do not use links in the title.
 
-If you do not put the full message in the title, include it in the body text. For example:
-
-````markdown
-## Error: `unexpected disconnect while reading sideband packet`
-
-Unstable networking conditions can cause Gitaly to fail when trying to fetch large repository
-data from the primary site. Those conditions can result in this error:
-
-```plaintext
-curl 18 transfer closed with outstanding read data remaining & fetch-pack:
-unexpected disconnect while reading sideband packet
-```
-
-To resolve this issue...
-````
+If you do not put the full error in the title, include it in the body text.
 
 ## Rails console write functions
 
@@ -93,16 +79,13 @@ If the troubleshooting suggestion includes a function that changes data on the G
 add the following warning:
 
 ```markdown
-{{</* alert type="warning" */>}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{</* /alert */>}}
 ```
 
 ## Troubleshooting page type
 
-When there are five troubleshooting topics or more on a page, create a separate Troubleshooting page.
+When there are five Troubleshooting topics or more on a page, create a separate Troubleshooting page type.
 
 Follow these conventions:
 

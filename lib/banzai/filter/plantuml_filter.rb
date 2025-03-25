@@ -8,22 +8,19 @@ module Banzai
     # HTML that replaces all `lang plantuml` tags with PlantUML img tags.
     #
     class PlantumlFilter < HTML::Pipeline::Filter
-      prepend Concerns::PipelineTimingCheck
-
       def call
         return doc unless settings.plantuml_enabled? && doc.at_xpath(lang_tag)
 
         Gitlab::Plantuml.configure
 
         doc.xpath(lang_tag).each do |node|
-          diagram_src = node.content.chomp
           img_tag = Nokogiri::HTML::DocumentFragment.parse(
-            Asciidoctor::PlantUml::Processor.plantuml_content(diagram_src, {})).css('img').first
+            Asciidoctor::PlantUml::Processor.plantuml_content(node.content, {})).css('img').first
 
           next if img_tag.nil?
 
           img_tag.set_attribute('data-diagram', 'plantuml')
-          img_tag.set_attribute('data-diagram-src', "data:text/plain;base64,#{Base64.strict_encode64(diagram_src)}")
+          img_tag.set_attribute('data-diagram-src', "data:text/plain;base64,#{Base64.strict_encode64(node.content)}")
 
           node.parent.replace(img_tag)
         end

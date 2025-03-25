@@ -188,6 +188,22 @@ describe('GfmAutoComplete', () => {
       mock.restore();
     });
 
+    describe('already loading data', () => {
+      beforeEach(() => {
+        const context = {
+          isLoadingData: { '[vulnerability:': true },
+          dataSources: {},
+          cachedData: {},
+        };
+        fetchData.call(context, {}, '[vulnerability:', '');
+      });
+
+      it('should not call either axios nor AjaxCache', () => {
+        expect(axios.get).not.toHaveBeenCalled();
+        expect(AjaxCache.retrieve).not.toHaveBeenCalled();
+      });
+    });
+
     describe('backend filtering', () => {
       describe('data is not in cache', () => {
         let context;
@@ -205,26 +221,6 @@ describe('GfmAutoComplete', () => {
 
           expect(axios.get).toHaveBeenCalledWith('vulnerabilities_autocomplete_url', {
             params: { search: 'query' },
-            signal: expect.any(AbortSignal),
-          });
-        });
-
-        it('should abort previous request and call axios again with another search query', () => {
-          const abortSpy = jest.spyOn(AbortController.prototype, 'abort');
-
-          fetchData.call(context, {}, '[vulnerability:', 'query');
-          fetchData.call(context, {}, '[vulnerability:', 'query2');
-
-          expect(axios.get).toHaveBeenCalledWith('vulnerabilities_autocomplete_url', {
-            params: { search: 'query' },
-            signal: expect.any(AbortSignal),
-          });
-
-          expect(abortSpy).toHaveBeenCalled();
-
-          expect(axios.get).toHaveBeenCalledWith('vulnerabilities_autocomplete_url', {
-            params: { search: 'query2' },
-            signal: expect.any(AbortSignal),
           });
         });
 
@@ -265,27 +261,27 @@ describe('GfmAutoComplete', () => {
       describe('data is not in cache', () => {
         beforeEach(() => {
           const context = {
-            isLoadingData: { '/': false },
-            dataSources: { commands: 'commands_autocomplete_url' },
+            isLoadingData: { '#': false },
+            dataSources: { issues: 'issues_autocomplete_url' },
             cachedData: {},
           };
-          fetchData.call(context, {}, '/', 'query');
+          fetchData.call(context, {}, '#', 'query');
         });
 
         it('should call AjaxCache', () => {
-          expect(AjaxCache.retrieve).toHaveBeenCalledWith('commands_autocomplete_url', true);
+          expect(AjaxCache.retrieve).toHaveBeenCalledWith('issues_autocomplete_url', true);
         });
       });
 
       describe('data is in cache', () => {
         beforeEach(() => {
           const context = {
-            isLoadingData: { '/': false },
-            dataSources: { issues: 'commands_autocomplete_url' },
-            cachedData: { '/': [{}] },
+            isLoadingData: { '#': false },
+            dataSources: { issues: 'issues_autocomplete_url' },
+            cachedData: { '#': [{}] },
             loadData: () => {},
           };
-          fetchData.call(context, {}, '/', 'query');
+          fetchData.call(context, {}, '#', 'query');
         });
 
         it('should not call AjaxCache', () => {
@@ -586,7 +582,8 @@ describe('GfmAutoComplete', () => {
             '<img src="./group.jpg" alt="my-group" class="avatar rect-avatar avatar-inline s24 gl-mr-2"/>',
           title: 'My Group',
           search: 'MyGroup my-group',
-          icon: '<svg class="s16 vertical-align-middle gl-ml-2"><use xlink:href="/icons.svg#notifications-off" /></svg>',
+          icon:
+            '<svg class="s16 vertical-align-middle gl-ml-2"><use xlink:href="/icons.svg#notifications-off" /></svg>',
         },
       ]);
     });
@@ -642,17 +639,6 @@ describe('GfmAutoComplete', () => {
           reference: 'grp/proj#5',
         }),
       ).toBe('<li><small>grp/proj#5</small> Some Issue</li>');
-    });
-
-    it('should include an svg image when iconName is provided', () => {
-      const expectedHtml = `<li><svg class="gl-fill-icon-subtle s16 gl-mr-2"><use xlink:href="/icons.svg#example-icon" /></svg><small>5</small> Some Issue</li>`;
-      expect(
-        GfmAutoComplete.Issues.templateFunction({
-          id: 5,
-          title: 'Some Issue',
-          iconName: 'example-icon',
-        }),
-      ).toBe(expectedHtml);
     });
 
     it('escapes title in the template as it is user input', () => {
@@ -978,7 +964,7 @@ describe('GfmAutoComplete', () => {
       'atwho-at': ':',
       emoji: {
         c: 'symbols',
-        d: 'AB button (blood type)',
+        d: 'negative squared ab',
         e: '🆎',
         name: 'ab',
         u: '6.0',
@@ -1168,51 +1154,6 @@ describe('GfmAutoComplete', () => {
             return { key: e, namespace: events[e][0].namespace };
           }),
       ).toStrictEqual([]);
-    });
-  });
-
-  describe('updateDataSources', () => {
-    const dataSources = {
-      labels: `${TEST_HOST}/autocomplete_sources/labels`,
-      members: `${TEST_HOST}/autocomplete_sources/members`,
-      commands: `${TEST_HOST}/autocomplete_sources/commands`,
-      issues: `${TEST_HOST}/autocomplete_sources/issues`,
-      mergeRequests: `${TEST_HOST}/autocomplete_sources/merge_requests`,
-      epics: `${TEST_HOST}/autocomplete_sources/epics`,
-    };
-
-    let autocomplete;
-    let $textarea;
-
-    beforeEach(() => {
-      setHTMLFixture('<textarea></textarea>');
-      autocomplete = new GfmAutoComplete(dataSources);
-      $textarea = $('textarea');
-      autocomplete.setup($textarea, {
-        labels: true,
-        members: true,
-        commands: true,
-        issues: true,
-        mergeRequests: true,
-        epics: true,
-      });
-    });
-
-    afterEach(() => {
-      autocomplete.destroy();
-      resetHTMLFixture();
-    });
-
-    it('should update dataSources correctly', () => {
-      const newDataSources = {
-        ...dataSources,
-        labels: `${TEST_HOST}/autocomplete_sources/labels?type=WorkItem&work_item_type_id=6`,
-        members: `${TEST_HOST}/autocomplete_sources/members?type=WorkItem&work_item_type_id=6`,
-      };
-
-      autocomplete.updateDataSources(newDataSources);
-
-      expect(autocomplete.dataSources).toEqual(newDataSources);
     });
   });
 });

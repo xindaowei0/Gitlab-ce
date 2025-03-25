@@ -85,7 +85,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-inline-block gl-align-bottom">
+  <div class="gl-display-inline-block gl-vertical-align-bottom">
     <local-storage-sync
       :value="sortFilterProp"
       :storage-key="storageKey"
@@ -94,9 +94,10 @@ export default {
     />
     <gl-collapsible-listbox
       :toggle-text="getDropdownSelectedText"
+      :disabled="loading"
       :items="items"
       :selected="sortFilterProp"
-      placement="bottom-end"
+      placement="right"
       size="small"
       @select="fetchFilteredDiscussions"
     />

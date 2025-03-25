@@ -5,7 +5,6 @@ module Gitlab
     module Json
       class StreamingSerializer
         include Gitlab::ImportExport::CommandLineUtil
-        include Gitlab::Utils::StrongMemoize
 
         BATCH_SIZE = 100
         SMALLER_BATCH_SIZE = 2
@@ -78,12 +77,7 @@ module Gitlab
         def serialize_many_relations(key, records, options)
           log_relation_export(key, records.size)
 
-          # Temporarily skip preloading associations for epics as that results in not preloading
-          # epic work item associations
-          #
-          # This should be removed once we change epics import to epic work items import.
-          # https://gitlab.com/gitlab-org/gitlab/-/issues/504684
-          key_preloads = preloads&.dig(key) unless [:epic, :epics].include?(key)
+          key_preloads = preloads&.dig(key)
 
           batch(records, key) do |batch|
             next if batch.empty?
@@ -105,16 +99,6 @@ module Gitlab
             json_writer.write_relation_array(@exportable_path, key, batch_enumerator)
 
             Gitlab::SafeRequestStore.clear!
-          rescue StandardError => e
-            # if any error occurs during the export of a batch, skip the batch instead of failing the whole export
-            logger.error(
-              message: 'Error exporting relation batch',
-              exception_message: e.message,
-              exception_class: e.class.to_s,
-              relation: key,
-              sql: e.respond_to?(:sql) ? e.sql : nil,
-              **log_base_data
-            )
           end
         end
 
@@ -192,8 +176,6 @@ module Gitlab
               items << exportable_json_record(record, options, key)
 
               increment_exported_objects_counter
-
-              after_read_callback(record)
             end
           end
 
@@ -204,8 +186,6 @@ module Gitlab
           log_relation_export(key)
 
           json = exportable_json_record(record, options, key)
-
-          after_read_callback(record)
 
           json_writer.write_relation(@exportable_path, key, json)
 
@@ -247,7 +227,8 @@ module Gitlab
                 order_expression: order_expression,
                 reversed_order_expression: reverse_order_expression,
                 order_direction: direction,
-                nullable: nulls_position
+                nullable: nulls_position,
+                distinct: false
               ),
               ::Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
                 attribute_name: klass.primary_key,
@@ -264,9 +245,7 @@ module Gitlab
         end
 
         def read_from_replica_if_available(&block)
-          ::Gitlab::Database::LoadBalancing::SessionMap
-            .with_sessions(Gitlab::Database::LoadBalancing.base_models)
-            .use_replicas_for_read_queries(&block)
+          ::Gitlab::Database::LoadBalancing::Session.current.use_replicas_for_read_queries(&block)
         end
 
         def before_read_callback(record)
@@ -274,10 +253,6 @@ module Gitlab
         end
 
         def after_read_callback(record)
-          if Feature.enabled?(:importer_user_mapping, current_user)
-            user_contributions_export_mapper.cache_user_contributions_on_record(record)
-          end
-
           remove_cached_external_diff(record)
         end
 
@@ -286,11 +261,6 @@ module Gitlab
 
           record.merge_request_diff&.remove_cached_external_diff
         end
-
-        def user_contributions_export_mapper
-          BulkImports::UserContributionsExportMapper.new(exportable)
-        end
-        strong_memoize_attr :user_contributions_export_mapper
 
         def log_base_data
           log = { importer: 'Import/Export' }

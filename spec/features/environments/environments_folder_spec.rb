@@ -101,18 +101,18 @@ RSpec.describe 'Environments Folder page', :js, feature_category: :environment_m
     end
 
     describe 'pagination' do
-      # rubocop:disable FactoryBot/ExcessiveCreateList -- need >20 items to test pagination
+      # rubocop:disable RSpec/FactoryBot/ExcessiveCreateList -- need >20 items to test pagination
       let!(:envs) { create_list(:environment, 25, :with_folders, project: project, folder: folder_name) }
 
-      # rubocop:enable FactoryBot/ExcessiveCreateList
+      # rubocop:enable RSpec/FactoryBot/ExcessiveCreateList
       it 'shows pagination' do
-        pagination = find('.gl-pagination')
+        pagination = find('.pagination')
 
         expect(pagination).to have_content('2')
       end
 
       it 'can navigate to the next page and updates the url' do
-        pagination = find('.gl-pagination')
+        pagination = find('.pagination')
         pagination.scroll_to(:bottom)
         within(pagination) do
           click_link 'Next'
@@ -122,6 +122,21 @@ RSpec.describe 'Environments Folder page', :js, feature_category: :environment_m
 
         expect(current_url).to include('page=2')
       end
+    end
+  end
+
+  describe 'legacy folders page' do
+    before do
+      stub_feature_flags(environments_folder_new_look: false)
+      sign_in(user)
+      visit folder_project_environments_path(project, folder_name)
+      wait_for_requests
+    end
+
+    it 'user opens folder view' do
+      expect(page).to have_content("Environments / #{folder_name}")
+      expect(page).not_to have_content('production')
+      envs.each { |env| expect(page).to have_content(get_env_name(env)) }
     end
   end
 end

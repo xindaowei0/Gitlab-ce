@@ -1,6 +1,8 @@
 ---
 key_path: usage_activity_by_stage_monthly.manage.user_auth_by_provider
 description: Number of unique user logins using two factor authentication for available providers
+product_section: sec
+product_stage: govern
 product_group: authentication
 value_type: object
 status: active
@@ -10,7 +12,10 @@ time_frame: 28d
 data_source: database
 data_category: operational
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

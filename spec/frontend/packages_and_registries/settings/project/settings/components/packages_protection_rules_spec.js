@@ -1,4 +1,4 @@
-import { GlDrawer, GlLoadingIcon, GlKeysetPagination, GlModal, GlTable } from '@gitlab/ui';
+import { GlLoadingIcon, GlKeysetPagination, GlModal } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
@@ -7,13 +7,15 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { getBinding } from 'helpers/vue_mock_directive';
 import PackagesProtectionRules from '~/packages_and_registries/settings/project/components/packages_protection_rules.vue';
 import PackagesProtectionRuleForm from '~/packages_and_registries/settings/project/components/packages_protection_rule_form.vue';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import SettingsBlock from '~/packages_and_registries/shared/components/settings_block.vue';
 import packagesProtectionRuleQuery from '~/packages_and_registries/settings/project/graphql/queries/get_packages_protection_rules.query.graphql';
 import deletePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_packages_protection_rule.mutation.graphql';
+import updatePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_packages_protection_rule.mutation.graphql';
 import {
   packagesProtectionRuleQueryPayload,
   packagesProtectionRulesData,
   deletePackagesProtectionRuleMutationPayload,
+  updatePackagesProtectionRuleMutationPayload,
 } from '../mock_data';
 
 Vue.use(VueApollo);
@@ -28,18 +30,14 @@ describe('Packages protection rules project settings', () => {
 
   const $toast = { show: jest.fn() };
 
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findDrawer = () => wrapper.findComponent(GlDrawer);
-  const findDrawerTitle = () => wrapper.findComponent(GlDrawer).find('h2');
-  const findEmptyText = () => wrapper.findByText('No packages are protected.');
+  const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
   const findTable = () =>
     extendedWrapper(wrapper.findByRole('table', { name: /protected packages/i }));
   const findTableBody = () => extendedWrapper(findTable().findAllByRole('rowgroup').at(1));
   const findTableRow = (i) => extendedWrapper(findTableBody().findAllByRole('row').at(i));
   const findTableRowButtonDelete = (i) =>
-    extendedWrapper(wrapper.findAllByTestId('delete-rule-btn').at(i));
+    findTableRow(i).findByRole('button', { name: /delete rule/i });
   const findTableLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findTableRowButtonEdit = (i) => findTableRow(i).findByRole('button', { name: /edit/i });
   const findProtectionRuleForm = () => wrapper.findComponent(PackagesProtectionRuleForm);
   const findAddProtectionRuleButton = () =>
     wrapper.findByRole('button', { name: /add protection rule/i });
@@ -49,6 +47,7 @@ describe('Packages protection rules project settings', () => {
   const mountComponent = (mountFn = mountExtended, provide = defaultProvidedValues, config) => {
     wrapper = mountFn(PackagesProtectionRules, {
       stubs: {
+        SettingsBlock,
         GlModal: true,
       },
       mocks: {
@@ -68,11 +67,15 @@ describe('Packages protection rules project settings', () => {
     deletePackagesProtectionRuleMutationResolver = jest
       .fn()
       .mockResolvedValue(deletePackagesProtectionRuleMutationPayload()),
+    updatePackagesProtectionRuleMutationResolver = jest
+      .fn()
+      .mockResolvedValue(updatePackagesProtectionRuleMutationPayload()),
     config = {},
   } = {}) => {
     const requestHandlers = [
       [packagesProtectionRuleQuery, packagesProtectionRuleQueryResolver],
       [deletePackagesProtectionRuleMutation, deletePackagesProtectionRuleMutationResolver],
+      [updatePackagesProtectionRuleMutation, updatePackagesProtectionRuleMutationResolver],
     ];
 
     fakeApollo = createMockApollo(requestHandlers);
@@ -83,42 +86,13 @@ describe('Packages protection rules project settings', () => {
     });
   };
 
-  it('renders the crud component with table', async () => {
+  it('renders the setting block with table', async () => {
     createComponent();
 
     await waitForPromises();
 
-    expect(findCrudComponent().props()).toMatchObject({
-      title: 'Protected packages',
-      toggleText: 'Add protection rule',
-    });
+    expect(findSettingsBlock().exists()).toBe(true);
     expect(findTable().exists()).toBe(true);
-  });
-
-  it('drawer is hidden', () => {
-    createComponent();
-
-    expect(findDrawer().props('open')).toBe(false);
-  });
-
-  it('hides table when no protection rules exist', async () => {
-    createComponent({
-      packagesProtectionRuleQueryResolver: jest.fn().mockResolvedValue(
-        packagesProtectionRuleQueryPayload({
-          nodes: [],
-          pageInfo: {
-            hasNextPage: false,
-            hasPreviousPage: false,
-            startCursor: null,
-            endCursor: null,
-          },
-        }),
-      ),
-    });
-    await waitForPromises();
-
-    expect(wrapper.findComponent(GlTable).exists()).toBe(false);
-    expect(findEmptyText().exists()).toBe(true);
   });
 
   describe('table "package protection rules"', () => {
@@ -138,11 +112,18 @@ describe('Packages protection rules project settings', () => {
       );
     });
 
-    it('shows loading icon', () => {
+    it('displays table in busy state and shows loading icon inside table', async () => {
       createComponent();
 
       expect(findTableLoadingIcon().exists()).toBe(true);
       expect(findTableLoadingIcon().attributes('aria-label')).toBe('Loading');
+
+      expect(findTable().attributes('aria-busy')).toBe('true');
+
+      await waitForPromises();
+
+      expect(findTableLoadingIcon().exists()).toBe(false);
+      expect(findTable().attributes('aria-busy')).toBe('false');
     });
 
     it('calls graphql api query', () => {
@@ -243,7 +224,6 @@ describe('Packages protection rules project settings', () => {
       describe('when button "Next" is clicked', () => {
         const packagesProtectionRuleQueryResolver = jest
           .fn()
-          .mockResolvedValue(packagesProtectionRuleQueryPayload())
           .mockResolvedValueOnce(packagesProtectionRuleQueryPayload())
           .mockResolvedValueOnce(
             packagesProtectionRuleQueryPayload({
@@ -278,15 +258,159 @@ describe('Packages protection rules project settings', () => {
             }),
           );
         });
+      });
+    });
 
-        it('displays table in busy state and shows loading icon inside table', async () => {
-          expect(findTable().exists()).toBe(true);
-          expect(findTable().attributes('aria-busy')).toBe('true');
+    describe('column "Push protected up to access level" with selectbox (combobox)', () => {
+      const findComboboxInTableRow = (i) =>
+        extendedWrapper(
+          findTableRow(i).findByRole('combobox', { name: /push protected up to access level/i }),
+        );
+
+      it('contains combobox with respective access level', async () => {
+        createComponent();
+
+        await waitForPromises();
+
+        expect(findComboboxInTableRow(0).isVisible()).toBe(true);
+        expect(findComboboxInTableRow(0).attributes('disabled')).toBeUndefined();
+        expect(findComboboxInTableRow(0).element.value).toBe(
+          packagesProtectionRulesData[0].pushProtectedUpToAccessLevel,
+        );
+      });
+
+      it('contains combobox with allowed access levels', async () => {
+        createComponent();
+
+        await waitForPromises();
+
+        ['Developer', 'Maintainer', 'Owner'].forEach((optionName) => {
+          const selectOption = findComboboxInTableRow(0).findByRole('option', { name: optionName });
+          expect(selectOption.exists()).toBe(true);
+        });
+      });
+
+      describe('when value changes', () => {
+        const accessLevelValueOwner = 'OWNER';
+        const accessLevelValueMaintainer = 'MAINTAINER';
+        const accessLevelValueDeveloper = 'DEVELOPER';
+
+        it('only changes the value of the selectbox in the same row', async () => {
+          createComponent();
 
           await waitForPromises();
 
-          expect(findTableLoadingIcon().exists()).toBe(false);
-          expect(findTable().attributes('aria-busy')).toBe('false');
+          expect(findComboboxInTableRow(0).props('value')).toBe(accessLevelValueMaintainer);
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+          expect(findComboboxInTableRow(0).props('value')).toBe(accessLevelValueOwner);
+
+          expect(findComboboxInTableRow(1).props('value')).toBe(accessLevelValueMaintainer);
+          await findComboboxInTableRow(1).setValue(accessLevelValueDeveloper);
+          expect(findComboboxInTableRow(1).props('value')).toBe(accessLevelValueDeveloper);
+
+          expect(findComboboxInTableRow(0).props('value')).toBe(accessLevelValueOwner);
+        });
+
+        it('sends graphql mutation', async () => {
+          const updatePackagesProtectionRuleMutationResolver = jest
+            .fn()
+            .mockResolvedValue(updatePackagesProtectionRuleMutationPayload());
+
+          createComponent({ updatePackagesProtectionRuleMutationResolver });
+
+          await waitForPromises();
+
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+
+          expect(updatePackagesProtectionRuleMutationResolver).toHaveBeenCalledTimes(1);
+          expect(updatePackagesProtectionRuleMutationResolver).toHaveBeenCalledWith({
+            input: {
+              id: packagesProtectionRulesData[0].id,
+              pushProtectedUpToAccessLevel: accessLevelValueOwner,
+            },
+          });
+        });
+
+        it('disables only the changed selectbox and keeps other selectboxes in other table rows active when graphql mutation is in progress', async () => {
+          createComponent();
+
+          await waitForPromises();
+
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+
+          expect(findComboboxInTableRow(0).props('disabled')).toBe(true);
+          expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
+
+          await waitForPromises();
+
+          expect(findComboboxInTableRow(0).props('disabled')).toBe(false);
+          expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
+        });
+
+        it('disables selectbox (and other interactive elements in table row) when graphql mutation is in progress', async () => {
+          createComponent();
+
+          await waitForPromises();
+
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+
+          expect(findComboboxInTableRow(0).props('disabled')).toBe(true);
+          expect(findTableRowButtonDelete(0).props('disabled')).toBe(true);
+
+          await waitForPromises();
+
+          expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
+          expect(findTableRowButtonDelete(1).props('disabled')).toBe(false);
+        });
+
+        it('handles erroneous graphql mutation', async () => {
+          const updatePackagesProtectionRuleMutationResolver = jest
+            .fn()
+            .mockRejectedValue(new Error('error'));
+
+          createComponent({ updatePackagesProtectionRuleMutationResolver });
+
+          await waitForPromises();
+
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+
+          await waitForPromises();
+
+          expect(findAlert().isVisible()).toBe(true);
+          expect(findAlert().text()).toBe('error');
+        });
+
+        it('handles graphql mutation with error response', async () => {
+          const serverErrorMessage = 'Server error message';
+          const updatePackagesProtectionRuleMutationResolver = jest.fn().mockResolvedValue(
+            updatePackagesProtectionRuleMutationPayload({
+              packageProtectionRule: null,
+              errors: [serverErrorMessage],
+            }),
+          );
+
+          createComponent({ updatePackagesProtectionRuleMutationResolver });
+
+          await waitForPromises();
+
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+
+          await waitForPromises();
+
+          expect(findAlert().isVisible()).toBe(true);
+          expect(findAlert().text()).toBe(serverErrorMessage);
+        });
+
+        it('shows a toast with success message', async () => {
+          createComponent();
+
+          await waitForPromises();
+
+          await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
+
+          await waitForPromises();
+
+          expect($toast.show).toHaveBeenCalledWith('Package protection rule updated.');
         });
       });
     });
@@ -302,19 +426,19 @@ describe('Packages protection rules project settings', () => {
         });
 
         describe('when button is clicked', () => {
-          it('renders the "delete container protection rule" confirmation modal', async () => {
+          it('binds modal "confirmation for delete action"', async () => {
             createComponent();
 
             await waitForPromises();
 
-            await findTableRowButtonDelete(0).trigger('click');
-
             const modalId = getBinding(findTableRowButtonDelete(0).element, 'gl-modal');
 
             expect(findModal().props('modal-id')).toBe(modalId);
-            expect(findModal().props('title')).toBe('Delete package protection rule?');
-            expect(findModal().text()).toContain(
-              'Users with at least the Developer role for this project will be able to publish, edit, and delete packages with this package name.',
+            expect(findModal().props('title')).toBe(
+              'Are you sure you want to delete the package protection rule?',
+            );
+            expect(findModal().text()).toBe(
+              'Users with at least the Developer role for this project will be able to publish, edit, and delete packages.',
             );
           });
         });
@@ -446,73 +570,74 @@ describe('Packages protection rules project settings', () => {
     });
   });
 
-  describe.each`
-    description                                       | beforeFn                                                | rule                              | title                     | toastMessage
-    ${'when `Add protection rule` button is clicked'} | ${() => findAddProtectionRuleButton().trigger('click')} | ${null}                           | ${'Add protection rule'}  | ${'Package protection rule created.'}
-    ${'when `Edit` button for a rule is clicked'}     | ${() => findTableRowButtonEdit(0).trigger('click')}     | ${packagesProtectionRulesData[0]} | ${'Edit protection rule'} | ${'Package protection rule updated.'}
-  `('$description', ({ beforeFn, title, rule, toastMessage }) => {
-    beforeEach(async () => {
+  describe('button "Add protection rule"', () => {
+    it('button exists', async () => {
       createComponent();
 
       await waitForPromises();
-      await beforeFn();
+
+      expect(findAddProtectionRuleButton().isVisible()).toBe(true);
     });
 
-    it('opens drawer', () => {
-      expect(findDrawer().props('open')).toBe(true);
+    it('does not initially render form "add package protection"', async () => {
+      createComponent();
+
+      await waitForPromises();
+
+      expect(findAddProtectionRuleButton().isVisible()).toBe(true);
+      expect(findProtectionRuleForm().exists()).toBe(false);
     });
 
-    it(`sets the appropriate drawer title: ${title}`, () => {
-      expect(findDrawerTitle().text()).toBe(title);
-    });
-
-    it('renders form', () => {
-      expect(findProtectionRuleForm().props()).toStrictEqual({
-        rule,
-      });
-    });
-
-    describe('when drawer emits `close` event', () => {
+    describe('when button is clicked', () => {
       beforeEach(async () => {
-        await findDrawer().vm.$emit('close');
-      });
-
-      it('closes drawer', () => {
-        expect(findDrawer().props('open')).toBe(false);
-      });
-    });
-
-    describe('when form emits `cancel` event', () => {
-      beforeEach(async () => {
-        await findProtectionRuleForm().vm.$emit('cancel');
-      });
-
-      it('closes drawer', () => {
-        expect(findDrawer().props('open')).toBe(false);
-      });
-    });
-
-    describe('when form emits `submit` event', () => {
-      it('refetches protection rules after successful graphql mutation', async () => {
-        const packagesProtectionRuleQueryResolver = jest
-          .fn()
-          .mockResolvedValue(packagesProtectionRuleQueryPayload());
-
-        createComponent({
-          packagesProtectionRuleQueryResolver,
-        });
+        createComponent();
 
         await waitForPromises();
 
-        expect(packagesProtectionRuleQueryResolver).toHaveBeenCalledTimes(1);
-
-        await beforeFn();
-        await findProtectionRuleForm().vm.$emit('submit');
-
-        expect(findDrawer().props('open')).toBe(false);
-        expect(packagesProtectionRuleQueryResolver).toHaveBeenCalledTimes(2);
-        expect($toast.show).toHaveBeenCalledWith(toastMessage);
+        await findAddProtectionRuleButton().trigger('click');
       });
+
+      it('renders form "add package protection"', () => {
+        expect(findProtectionRuleForm().isVisible()).toBe(true);
+      });
+
+      it('disables the button "add protection rule"', () => {
+        expect(findAddProtectionRuleButton().attributes('disabled')).toBeDefined();
+      });
+    });
+  });
+
+  describe('form "add protection rule"', () => {
+    let packagesProtectionRuleQueryResolver;
+
+    beforeEach(async () => {
+      packagesProtectionRuleQueryResolver = jest
+        .fn()
+        .mockResolvedValue(packagesProtectionRuleQueryPayload());
+
+      createComponent({ packagesProtectionRuleQueryResolver });
+
+      await waitForPromises();
+
+      await findAddProtectionRuleButton().trigger('click');
+    });
+
+    it('handles event "submit"', async () => {
+      await findProtectionRuleForm().vm.$emit('submit');
+
+      expect(packagesProtectionRuleQueryResolver).toHaveBeenCalledTimes(2);
+
+      expect(findProtectionRuleForm().exists()).toBe(false);
+      expect(findAddProtectionRuleButton().attributes('disabled')).not.toBeDefined();
+    });
+
+    it('handles event "cancel"', async () => {
+      await findProtectionRuleForm().vm.$emit('cancel');
+
+      expect(packagesProtectionRuleQueryResolver).toHaveBeenCalledTimes(1);
+
+      expect(findProtectionRuleForm().exists()).toBe(false);
+      expect(findAddProtectionRuleButton().attributes()).not.toHaveProperty('disabled');
     });
   });
 

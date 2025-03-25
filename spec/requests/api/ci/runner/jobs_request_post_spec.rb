@@ -7,12 +7,13 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include RedisHelpers
   include WorkhorseHelpers
 
+  let(:registration_token) { 'abcdefg123456' }
+
   before do
     stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
+    stub_application_setting(runners_registration_token: registration_token)
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
-    allow(Ci::Build).to receive(:find_by!).and_call_original
-    allow(Ci::Build).to receive(:find_by!).with(partition_id: instance_of(Integer), id: job.id).and_return(job)
   end
 
   describe '/api/v4/jobs' do
@@ -122,7 +123,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
       end
 
       context 'when valid token is provided' do
-        context 'when runner is paused' do
+        context 'when Runner is not active' do
           let(:runner) { create(:ci_runner, :inactive) }
           let(:update_value) { runner.ensure_runner_queue_value }
 
@@ -269,7 +270,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             expect(response).to have_gitlab_http_status(:created)
             expect(response.headers['Content-Type']).to eq('application/json')
             expect(response.headers).not_to have_key('X-GitLab-Last-Update')
-            expect(runner.reload.runner_managers.last.platform).to eq('darwin')
+            expect(runner.reload.platform).to eq('darwin')
             expect(json_response['id']).to eq(job.id)
             expect(json_response['token']).to eq(job.token)
             expect(json_response['job_info']).to include(expected_job_info)
@@ -305,18 +306,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
             expect(response).to have_gitlab_http_status(:created)
             expect(json_response['id']).to eq(job.id)
-          end
-
-          describe 'composite identity', :request_store, :sidekiq_inline do
-            it 'is propagated to downstream Sidekiq workers' do
-              expect(::Gitlab::Auth::Identity).to receive(:link_from_job).and_call_original
-              expect(::Gitlab::Auth::Identity).to receive(:sidekiq_restore!).at_least(:once).and_call_original
-              expect(::PipelineProcessWorker).to receive(:perform_async).and_call_original
-
-              request_job
-
-              expect(response).to have_gitlab_http_status(:created)
-            end
           end
 
           context 'when job is made for tag' do
@@ -429,7 +418,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
                 expect(response).to have_gitlab_http_status(:created)
                 expect(response.headers).not_to have_key('X-GitLab-Last-Update')
-                expect(json_response['steps']).to match_array(
+                expect(json_response['steps']).to eq(
                   [
                     {
                       "name" => "script",
@@ -440,42 +429,13 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                     },
                     {
                       "name" => "release",
-                      "script" => [a_string_including("glab -R $CI_PROJECT_PATH release create")],
+                      "script" =>
+                      ["release-cli create --name \"Release $CI_COMMIT_SHA\" --description \"Created using the release-cli $EXTRA_DESCRIPTION\" --tag-name \"release-$CI_COMMIT_SHA\" --ref \"$CI_COMMIT_SHA\" --assets-link \"{\\\"url\\\":\\\"https://example.com/assets/1\\\",\\\"name\\\":\\\"asset1\\\"}\""],
                       "timeout" => 3600,
                       "when" => "on_success",
                       "allow_failure" => false
                     }
                   ])
-              end
-
-              context 'when the FF ci_glab_for_release is disabled' do
-                before do
-                  stub_feature_flags(ci_glab_for_release: false)
-                end
-
-                it 'exposes release info' do
-                  request_job info: { features: { multi_build_steps: true } }
-
-                  expect(response).to have_gitlab_http_status(:created)
-                  expect(response.headers).not_to have_key('X-GitLab-Last-Update')
-                  expect(json_response['steps']).to match_array(
-                    [
-                      {
-                        "name" => "script",
-                        "script" => ["make changelog | tee release_changelog.txt"],
-                        "timeout" => 3600,
-                        "when" => "on_success",
-                        "allow_failure" => false
-                      },
-                      {
-                        "name" => "release",
-                        "script" => [a_string_including("release-cli create --name ")],
-                        "timeout" => 3600,
-                        "when" => "on_success",
-                        "allow_failure" => false
-                      }
-                    ])
-                end
               end
             end
 
@@ -515,118 +475,52 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             end
           end
 
-          context 'with run keyword' do
-            let(:execution_config) { create(:ci_builds_execution_configs, :with_step_and_script) }
+          it 'updates runner info' do
+            expect { request_job }.to change { runner.reload.contacted_at }
+          end
 
-            context 'when job has execution_config with run_steps' do
-              let(:job) do
-                create(
-                  :ci_build,
-                  :pending,
-                  :queued,
-                  pipeline: pipeline,
-                  name: 'spinach',
-                  stage: 'test',
-                  stage_idx: 0,
-                  execution_config: execution_config
-                )
-              end
+          %w[version revision platform architecture].each do |param|
+            context "when info parameter '#{param}' is present" do
+              let(:value) { "#{param}_value" }
 
-              it 'returns job with the run steps' do
-                request_job
+              it "updates provided Runner's parameter" do
+                request_job info: { param => value }
 
                 expect(response).to have_gitlab_http_status(:created)
-                expect(json_response['run']).to eq(execution_config.run_steps.to_json)
-              end
-
-              it 'returns nil for the steps' do
-                request_job
-
-                expect(response).to have_gitlab_http_status(:created)
-                expect(json_response['steps']).to be_nil
-              end
-            end
-
-            context 'when job does not have execution config' do
-              let(:job) do
-                create(
-                  :ci_build,
-                  :pending,
-                  :queued,
-                  pipeline: pipeline,
-                  name: 'spinach',
-                  stage: 'test',
-                  stage_idx: 0
-                )
-              end
-
-              let(:expected_steps) do
-                [
-                  {
-                    "name" => "script",
-                    "script" => ["ls -a"],
-                    "timeout" => 3600,
-                    "when" => "on_success",
-                    "allow_failure" => false
-                  }
-                ]
-              end
-
-              it 'returns nil for run steps' do
-                request_job
-
-                expect(response).to have_gitlab_http_status(:created)
-                expect(json_response['run']).to be_nil
+                expect(runner.reload.read_attribute(param.to_sym)).to eq(value)
               end
             end
           end
 
-          describe 'updates runner info' do
-            it { expect { request_job }.to change { runner.reload.contacted_at } }
+          it "sets the runner's config" do
+            request_job info: { 'config' => { 'gpus' => 'all', 'ignored' => 'hello' } }
 
-            %w[version revision platform architecture].each do |param|
-              context "when info parameter '#{param}' is present" do
-                let(:value) { "#{param}_value" }
+            expect(response).to have_gitlab_http_status(:created)
+            expect(runner.reload.config).to eq({ 'gpus' => 'all' })
+          end
 
-                it "updates provided Runner's parameter" do
-                  request_job info: { param => value }
+          it "sets the runner's ip_address" do
+            post api('/jobs/request'),
+              params: { token: runner.token },
+              headers: { 'User-Agent' => user_agent, 'X-Forwarded-For' => '123.222.123.222' }
 
-                  expect(response).to have_gitlab_http_status(:created)
-                  expect(job.runner_manager.reload.read_attribute(param.to_sym)).to eq(value)
-                end
-              end
-            end
+            expect(response).to have_gitlab_http_status(:created)
+            expect(runner.reload.ip_address).to eq('123.222.123.222')
+          end
 
-            it "sets the runner's config" do
-              request_job info: { 'config' => { 'gpus' => 'all', 'ignored' => 'hello' } }
+          it "handles multiple X-Forwarded-For addresses" do
+            post api('/jobs/request'),
+              params: { token: runner.token },
+              headers: { 'User-Agent' => user_agent, 'X-Forwarded-For' => '123.222.123.222, 127.0.0.1' }
 
-              expect(response).to have_gitlab_http_status(:created)
-              expect(job.runner_manager.reload.config).to eq({ 'gpus' => 'all' })
-            end
-
-            it "sets the runner's ip_address" do
-              post api('/jobs/request'),
-                params: { token: runner.token },
-                headers: { 'User-Agent' => user_agent, 'X-Forwarded-For' => '123.222.123.222' }
-
-              expect(response).to have_gitlab_http_status(:created)
-              expect(job.runner_manager.reload.ip_address).to eq('123.222.123.222')
-            end
-
-            it "handles multiple X-Forwarded-For addresses" do
-              post api('/jobs/request'),
-                params: { token: runner.token },
-                headers: { 'User-Agent' => user_agent, 'X-Forwarded-For' => '123.222.123.222, 127.0.0.1' }
-
-              expect(response).to have_gitlab_http_status(:created)
-              expect(job.runner_manager.reload.ip_address).to eq('123.222.123.222')
-            end
+            expect(response).to have_gitlab_http_status(:created)
+            expect(runner.reload.ip_address).to eq('123.222.123.222')
           end
 
           context 'when concurrently updating a job' do
             before do
               expect_any_instance_of(::Ci::Build).to receive(:run!)
-                .and_raise(ActiveRecord::StaleObjectError.new(nil, nil))
+                  .and_raise(ActiveRecord::StaleObjectError.new(nil, nil))
             end
 
             it 'returns a conflict' do
@@ -654,8 +548,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               expect(json_response['id']).to eq(test_job.id)
               expect(json_response['dependencies'].count).to eq(2)
               expect(json_response['dependencies']).to include(
-                { 'id' => job.id, 'name' => job.name, 'token' => instance_of(String) },
-                { 'id' => job2.id, 'name' => job2.name, 'token' => instance_of(String) })
+                { 'id' => job.id, 'name' => job.name, 'token' => test_job.token },
+                { 'id' => job2.id, 'name' => job2.name, 'token' => test_job.token })
             end
 
             describe 'preloading job_artifacts_archive' do
@@ -684,8 +578,8 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               expect(json_response['id']).to eq(test_job.id)
               expect(json_response['dependencies'].count).to eq(1)
               expect(json_response['dependencies']).to include(
-                { 'id' => job.id, 'name' => job.name, 'token' => instance_of(String),
-                  'artifacts_file' => { 'filename' => 'ci_build_artifacts.zip', 'size' => ci_artifact_fixture_size } })
+                { 'id' => job.id, 'name' => job.name, 'token' => test_job.token,
+                  'artifacts_file' => { 'filename' => 'ci_build_artifacts.zip', 'size' => 107464 } })
             end
           end
 
@@ -712,7 +606,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               expect(response).to have_gitlab_http_status(:created)
               expect(json_response['id']).to eq(test_job.id)
               expect(json_response['dependencies'].count).to eq(1)
-              expect(json_response['dependencies'][0]).to include('id' => job2.id, 'name' => job2.name, 'token' => instance_of(String))
+              expect(json_response['dependencies'][0]).to include('id' => job2.id, 'name' => job2.name, 'token' => test_job.token)
             end
           end
 
@@ -801,7 +695,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
               expect(response).to have_gitlab_http_status(:created)
               expect(response.headers['Content-Type']).to eq('application/json')
               expect(response.headers).not_to have_key('X-GitLab-Last-Update')
-              expect(runner.reload.runner_managers.last.platform).to eq('darwin')
+              expect(runner.reload.platform).to eq('darwin')
               expect(json_response['id']).to eq(job.id)
               expect(json_response['token']).to eq(job.token)
               expect(json_response['job_info']).to include(expected_job_info)
@@ -821,7 +715,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             end
 
             let(:trigger) { create(:ci_trigger, project: project) }
-            let(:pipeline) { create(:ci_pipeline, trigger: trigger, project: project, ref: 'master') }
             let!(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, builds: [job], trigger: trigger) }
 
             before do
@@ -1139,7 +1032,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                 request_job info: { features: { artifacts_exclude: true } }
 
                 expect(response).to have_gitlab_http_status(:created)
-                expect(json_response['artifacts'].first).to include('exclude' => ['cde'])
+                expect(json_response.dig('artifacts').first).to include('exclude' => ['cde'])
               end
             end
 
@@ -1156,7 +1049,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
             request_job
 
             expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['artifacts'].first).not_to have_key('exclude')
+            expect(json_response.dig('artifacts').first).not_to have_key('exclude')
           end
         end
 
@@ -1253,7 +1146,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         let(:service) { ::Ci::CreateWebIdeTerminalService.new(project, user, ref: 'master').execute }
         let(:pipeline) { service[:pipeline] }
         let(:build) { pipeline.builds.first }
-        let(:job) { build_stubbed(:ci_build) }
+        let(:job) { {} }
         let(:config_content) do
           'terminal: { image: ruby, services: [mysql], before_script: [ls], tags: [tag-1], variables: { KEY: value } }'
         end

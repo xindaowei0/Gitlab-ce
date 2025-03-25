@@ -1,89 +1,39 @@
 ---
-type: reference, howto
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Authentication
+type: reference, howto
 ---
 
-For complete coverage, the DAST analyzer must authenticate with the application being tested. This
-requires configuring the authentication credentials and authentication method in the DAST CI/CD job.
+# Authentication configuration
 
-DAST requires authentication to:
+WARNING:
+**DO NOT** use credentials that are valid for production systems, production servers, or any that
+contain production data.
 
-- Simulate real-world attacks and identify vulnerabilities that might be exploited by
-  attackers.
-- Test user-specific features and custom behavior that may only be visible after authentication.
+WARNING:
+**DO NOT** run an authenticated scan against a production server.
+Authenticated scans may perform **any** function that the authenticated user can,
+including modifying or deleting data, submitting forms, and following links.
+Only run an authenticated scan against non-production systems or servers.
 
-The DAST job authenticates itself to the application, most commonly by filling in and submitting a
-login form on a browser. After the form is submitted, the DAST job confirms that authentication was
-successful. If authentication was successful, the DAST job continues and also saves the credentials
-for reuse when crawling the target application. If not, the DAST job stops.
+Authentication logs a user in before a DAST scan so that the analyzer can test
+as much of the application as possible when searching for vulnerabilities.
 
-Authentication methods supported by DAST include:
+DAST uses a browser to authenticate the user so that the login form has the necessary JavaScript
+and styling required to submit the form. DAST finds the username and password fields and fills them with their respective values.
+The login form is submitted, and when the response returns, a series of checks verify if authentication was successful.
+DAST saves the credentials for reuse when crawling the target application.
 
-- Single-step login form
-- Multi-step login form
-- Authenticating to URLs outside the configured target URL
+If DAST fails to authenticate, the scan halts and the CI job fails.
 
-When choosing authentication credentials:
-
-- **DO NOT** use credentials that are valid for production systems, production servers, or used to access production data.
-- **DO NOT** run an authenticated scan against a production server. Authenticated scans may perform
-  **any** function that the authenticated user can, including modifying or deleting data, submitting
-  forms, and following links. Only run an authenticated scan against non-production systems or
-  servers.
-- Provide credentials that allow DAST to test the entire application.
-- Note the credentials' expiry date, if any, for future reference. For example, with a password
-  manager such as 1Password.
-
-The following diagram illustrates the usage of authentication variables at different stages of authentication:
-
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-sequenceDiagram
-    accTitle: Authentication variables
-    accDescr: A sequence diagram showing authentication variables at different stages of authentication.
-    participant DAST
-    participant Browser
-    participant Target
-
-    Note over DAST,Target: Initialization
-    DAST->>Browser: Initialize browser with proxy
-    DAST->>Browser: Navigate to DAST_AUTH_URL
-    Browser->>Target: Load initial page
-    Target-->>Browser: Return page content (may not contain login form)
-
-    Note over DAST,Target: Process before-login actions
-    DAST->>Browser: Click elements specified in DAST_AUTH_BEFORE_LOGIN_ACTIONS
-    Browser->>Target: Send click actions
-    Target-->>Browser: Render login form (modal/page)
-
-    Note over DAST,Target: Authentication
-    DAST->>Browser: Fill DAST_AUTH_USERNAME & DAST_AUTH_PASSWORD
-    DAST->>Browser: Click "submit"
-    Browser->>Target: Submit form
-    Target-->>Browser: Process authentication
-    Target-->>Browser: Set auth tokens
-
-    Note over DAST,Target: Process after-login actions (if specified)
-    DAST->>Browser: Execute DAST_AUTH_AFTER_LOGIN_ACTIONS
-    Browser->>Target: Actions after login but before login verification
-
-    Note over DAST,Target: Verification
-    DAST->>Browser: Check URL matches DAST_AUTH_SUCCESS_IF_AT_URL (if configured)
-    DAST->>Browser: Check element exists DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND (if configured)
-    DAST->>Browser: Check login form absent DAST_AUTH_SUCCESS_IF_NO_LOGIN_FORM (default is true)
-```
+Authentication supports single-step login forms, multi-step login forms, single sign-on, and authenticating to URLs outside of the configured target URL.
 
 ## Getting started
 
-{{< alert type="note" >}}
-
+NOTE:
 You should periodically confirming that the analyzer's authentication is still working, as this tends to break over
 time due to changes to the application.
-
-{{< /alert >}}
 
 To run a DAST authenticated scan:
 
@@ -96,7 +46,7 @@ To run a DAST authenticated scan:
 ### Prerequisites
 
 - You have the username and password of the user you would like to authenticate as during the scan.
-- You have checked the [known issues](#known-issues) to ensure DAST can authenticate to your application.
+- You have checked the [known limitations](#known-limitations) to ensure DAST can authenticate to your application.
 - You have satisfied the prerequisites if you're using [form authentication](#form-authentication).
 - You have thought about how you can [verify](#verifying-authentication-is-successful) whether or not authentication was successful.
 
@@ -108,13 +58,28 @@ To run a DAST authenticated scan:
 
 ### Available CI/CD variables
 
-For a list of DAST Authentication CI/CD variables, see [Authentication variables](variables.md#authentication).
-
-The DAST CI/CD variable table is generated by the Rake task `bundle exec rake gitlab:dast_variables:compile_docs`. It uses variable metadata defined in [`lib/gitlab/security/dast_variables.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/security/dast_variables.rb).
+| CI/CD variable                                 | Type                                      | Description                                                                                                                                                                                                                                                                                     |
+|:-----------------------------------------------|:------------------------------------------|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `DAST_AUTH_COOKIES`                            | string                                    | Set to a comma-separated list of cookie names to specify which cookies are used for authentication.                                                                                                                                                                                             |
+| `DAST_AUTH_REPORT`                             | boolean                                   | Set to `true` to generate a report detailing steps taken during the authentication process. You must also define `gl-dast-debug-auth-report.html` as a CI job artifact to be able to access the generated report. The report's content aids when debugging authentication failures.             |
+| `DAST_AUTH_TYPE`                               | string                                    | The authentication type to use. Example: `basic-digest`.                                                                                                                                                                                                                                        |
+| `DAST_AUTH_URL`                                | URL                                       | The URL of the page containing the login form on the target website. `DAST_USERNAME` and `DAST_PASSWORD` are submitted with the login form to create an authenticated scan. Example: `https://login.example.com`.                                                                               |
+| `DAST_AUTH_VERIFICATION_LOGIN_FORM`            | boolean                                   | Verifies successful authentication by checking for the absence of a login form after the login form has been submitted.                                                                                                                                                                         |
+| `DAST_AUTH_VERIFICATION_SELECTOR`              | [selector](#finding-an-elements-selector) | A selector describing an element whose presence is used to determine if authentication has succeeded after the login form is submitted. Example: `css:.user-photo`.                                                                                                                             |
+| `DAST_AUTH_VERIFICATION_URL`                   | URL                                       | A URL that is compared to the URL in the browser to determine if authentication has succeeded after the login form is submitted. Example: `"https://example.com/loggedin_page"`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/207335) in GitLab 13.8.                             |
+| `DAST_BROWSER_PATH_TO_LOGIN_FORM`              | [selector](#finding-an-elements-selector) | A comma-separated list of selectors representing elements to click on prior to entering the `DAST_USERNAME` and `DAST_PASSWORD` into the login form. Example: `"css:.navigation-menu,css:.login-menu-item"`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/326633) in GitLab 14.1. |
+| `DAST_EXCLUDE_URLS`                            | URLs                                      | The URLs to skip during the authenticated scan; comma-separated. Regular expression syntax can be used to match multiple URLs. For example, `.*` matches an arbitrary character sequence.                                                                                                       |
+| `DAST_FIRST_SUBMIT_FIELD`                      | [selector](#finding-an-elements-selector) | A selector describing the element that is clicked on to submit the username form of a multi-page login process. For example, `css:button[type='user-submit']`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/9894) in GitLab 12.4.                                                 |
+| `DAST_PASSWORD`                                | string                                    | The password to authenticate to in the website. Example: `P@55w0rd!`                                                                                                                                                                                                                            |
+| `DAST_PASSWORD_FIELD`                          | [selector](#finding-an-elements-selector) | A selector describing the element used to enter the password on the login form. Example: `id:password`                                                                                                                                                                                      |
+| `DAST_SUBMIT_FIELD`                            | [selector](#finding-an-elements-selector) | A selector describing the element clicked on to submit the login form for a single-page login form, or the password form for a multi-page login form. For example, `css:button[type='submit']`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/9894) in GitLab 12.4.                |
+| `DAST_USERNAME`                                | string                                    | The username to authenticate to in the website. Example: `admin`                                                                                                                                                                                                                                |
+| `DAST_USERNAME_FIELD`                          | [selector](#finding-an-elements-selector) | A selector describing the element used to enter the username on the login form. Example: `name:username`                                                                                                                                                                                    |
+| `DAST_AUTH_DISABLE_CLEAR_FIELDS`               | boolean                                   | Disables clearing of username and password fields before attempting manual login. Set to `false` by default.                                                                                                                                                                                    |
 
 ### Update the target website
 
-The target website, defined using the CI/CD variable `DAST_TARGET_URL`, is the URL DAST uses to begin crawling your application.
+The target website, defined using the CI/CD variable `DAST_WEBSITE`, is the URL DAST uses to begin crawling your application.
 
 For best crawl results on an authenticated scan, the target website should be a URL accessible only after the user is authenticated.
 Often, this is the URL of the page the user lands on after they're logged in.
@@ -127,7 +92,7 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com/dashboard/welcome"
+    DAST_WEBSITE: "https://example.com/dashboard/welcome"
     DAST_AUTH_URL: "https://example.com/login"
 ```
 
@@ -136,7 +101,7 @@ dast:
 To use an [HTTP authentication scheme](https://www.chromium.org/developers/design-documents/http-authentication/) such as Basic Authentication you can set the `DAST_AUTH_TYPE` value to `basic-digest`.
 Other schemes such as Negotiate or NTLM may work but aren't officially supported due to current lack of automated test coverage.
 
-Configuration requires the CI/CD variables `DAST_AUTH_TYPE`, `DAST_AUTH_URL`, `DAST_AUTH_USERNAME`, `DAST_AUTH_PASSWORD` to be defined for the DAST job. If you don't have a unique login URL, set `DAST_AUTH_URL` to the same URL as `DAST_TARGET_URL`.
+Configuration requires the CI/CD variables `DAST_AUTH_TYPE`, `DAST_AUTH_URL`, `DAST_USERNAME`, `DAST_PASSWORD` to be defined for the DAST job. If you don't have a unique login URL, set `DAST_AUTH_URL` to the same URL as `DAST_WEBSITE`.
 
 ```yaml
 include:
@@ -144,18 +109,18 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
+    DAST_WEBSITE: "https://example.com"
     DAST_AUTH_TYPE: "basic-digest"
     DAST_AUTH_URL: "https://example.com"
 ```
 
-Do **not** define `DAST_AUTH_USERNAME` and `DAST_AUTH_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
-See [Custom CI/CD variables](../../../../../ci/variables/_index.md#for-a-project) for more information.
+Do **not** define `DAST_USERNAME` and `DAST_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
+See [Custom CI/CD variables](../../../../../ci/variables/index.md#for-a-project) for more information.
 
 ### Configuration for a single-step login form
 
 A single-step login form has all login form elements on a single page.
-Configuration requires the CI/CD variables `DAST_AUTH_URL`, `DAST_AUTH_USERNAME`, `DAST_AUTH_USERNAME_FIELD`, `DAST_AUTH_PASSWORD`, `DAST_AUTH_PASSWORD_FIELD`, and `DAST_AUTH_SUBMIT_FIELD` to be defined for the DAST job.
+Configuration requires the CI/CD variables `DAST_AUTH_URL`, `DAST_USERNAME`, `DAST_USERNAME_FIELD`, `DAST_PASSWORD`, `DAST_PASSWORD_FIELD`, and `DAST_SUBMIT_FIELD` to be defined for the DAST job.
 
 You should set up the URL and selectors of fields in the job definition YAML, for example:
 
@@ -165,15 +130,15 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
+    DAST_WEBSITE: "https://example.com"
     DAST_AUTH_URL: "https://example.com/login"
-    DAST_AUTH_USERNAME_FIELD: "css:[name=username]"
-    DAST_AUTH_PASSWORD_FIELD: "css:[name=password]"
-    DAST_AUTH_SUBMIT_FIELD: "css:button[type=submit]"
+    DAST_USERNAME_FIELD: "css:[name=username]"
+    DAST_PASSWORD_FIELD: "css:[name=password]"
+    DAST_SUBMIT_FIELD: "css:button[type=submit]"
 ```
 
-Do **not** define `DAST_AUTH_USERNAME` and `DAST_AUTH_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
-See [Custom CI/CD variables](../../../../../ci/variables/_index.md#for-a-project) for more information.
+Do **not** define `DAST_USERNAME` and `DAST_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
+See [Custom CI/CD variables](../../../../../ci/variables/index.md#for-a-project) for more information.
 
 ### Configuration for a multi-step login form
 
@@ -183,12 +148,12 @@ If the username is valid, a second form on the subsequent page has the password 
 Configuration requires the CI/CD variables to be defined for the DAST job:
 
 - `DAST_AUTH_URL`
-- `DAST_AUTH_USERNAME`
-- `DAST_AUTH_USERNAME_FIELD`
-- `DAST_AUTH_FIRST_SUBMIT_FIELD`
-- `DAST_AUTH_PASSWORD`
-- `DAST_AUTH_PASSWORD_FIELD`
-- `DAST_AUTH_SUBMIT_FIELD`.
+- `DAST_USERNAME`
+- `DAST_USERNAME_FIELD`
+- `DAST_FIRST_SUBMIT_FIELD`
+- `DAST_PASSWORD`
+- `DAST_PASSWORD_FIELD`
+- `DAST_SUBMIT_FIELD`.
 
 You should set up the URL and selectors of fields in the job definition YAML, for example:
 
@@ -198,160 +163,29 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
+    DAST_WEBSITE: "https://example.com"
     DAST_AUTH_URL: "https://example.com/login"
-    DAST_AUTH_USERNAME_FIELD: "css:[name=username]"
-    DAST_AUTH_FIRST_SUBMIT_FIELD: "css:button[name=next]"
-    DAST_AUTH_PASSWORD_FIELD: "css:[name=password]"
-    DAST_AUTH_SUBMIT_FIELD: "css:button[type=submit]"
+    DAST_USERNAME_FIELD: "css:[name=username]"
+    DAST_FIRST_SUBMIT_FIELD: "css:button[name=next]"
+    DAST_PASSWORD_FIELD: "css:[name=password]"
+    DAST_SUBMIT_FIELD: "css:button[type=submit]"
 ```
 
-Do **not** define `DAST_AUTH_USERNAME` and `DAST_AUTH_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
-See [Custom CI/CD variables](../../../../../ci/variables/_index.md#for-a-project) for more information.
+Do **not** define `DAST_USERNAME` and `DAST_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
+See [Custom CI/CD variables](../../../../../ci/variables/index.md#for-a-project) for more information.
 
 ### Configuration for Single Sign-On (SSO)
 
-If a user can sign in to an application, then in most cases, DAST is also able to sign in.
+If a user can sign in to an application, then in most cases, DAST is also able to log in.
 Even when an application uses Single Sign-on. Applications using SSO solutions should configure DAST
 authentication using the [single-step](#configuration-for-a-single-step-login-form) or [multi-step](#configuration-for-a-multi-step-login-form) login form configuration guides.
 
-DAST supports authentication processes where a user is redirected to an external Identity Provider's site to sign in.
-Check the [known issues](#known-issues) of DAST authentication to determine if your SSO authentication process is supported.
-
-### Configuration for Windows integrated authentication (Kerberos)
-
-Windows integrated authentication (Kerberos) is a common authentication mechanism for line of business (LOB) applications hosted inside a Windows domain. It provides promptless authentication using the user's computer login.
-
-To configure this form of authentication perform the following steps:
-
-1. Collect the necessary information with assistance from your IT/operations team.
-1. Create or update the `dast` job definition in your `.gitlab-ci.yml` file.
-1. Populate the example `krb5.conf` file using the information collected.
-1. Set the necessary job variables.
-1. Set the necessary secret variables by using the project **Settings** page.
-1. Test and verify authentication is functioning.
-
-Collect the following information with assistance from your IT/Operations department:
-
-- Name of Windows domain or Kerberos Realm (must have a period in the name like `EXAMPLE.COM`)
-- Hostname for Windows/Kerberos domain controller
-- For Kerberos the auth server name. For Windows domains this is the domain controller.
-
-Create the `krb5.conf` file:
-
-```ini
-[libdefaults]
-  # Realm is another name for domain name
-  default_realm = EXAMPLE.COM
-  # These settings are not needed for Windows Domains
-  # they support other Kerberos implementations
-  kdc_timesync = 1
-  ccache_type = 4
-  forwardable = true
-  proxiable = true
-  rdns = false
-  fcc-mit-ticketflags = true
-[realms]
-  EXAMPLE.COM = {
-    # Domain controller or KDC
-    kdc = kdc.example.com
-    # Domain controller or admin server
-    admin_server = kdc.example.com
-  }
-[domain_realm]
-  # Mapping DNS domains to realms/Windows domain
-  # DNS domains provided by DAST_AUTH_NEGOTIATE_DELEGATION
-  # should also be represented here (but without the wildcard)
-  .example.com = EXAMPLE.COM
-  example.com = EXAMPLE.COM
-```
-
-This configuration makes use of the `DAST_AUTH_NEGOTIATE_DELEGATION` variable.
-This variable sets the following Chromium policies needed to allow integrated authentication:
-
-- [AuthServerAllowlist](https://chromeenterprise.google/policies/#AuthServerAllowlist)
-- [AuthNegotiateDelegateAllowlist](https://chromeenterprise.google/policies/#AuthNegotiateDelegateAllowlist)
-
-The settings for this variable are the DNS domains associated with your Windows domain or Kerberos realm.
-You should provide them:
-
-- In both lower case and also upper case.
-- With a wildcard pattern and just the domain name.
-
-For our example the Windows domain is `EXAMPLE.COM` and the DNS domain is `example.com`.
-This gives us a value of `*.example.com,example.com,*.EXAMPLE.COM,EXAMPLE.COM` for `DAST_AUTH_NEGOTIATE_DELEGATION`.
-
-Pull it all together into a job definition:
-
-```yaml
-# This job will extend the dast job defined in
-# the DAST template which must also be included.
-dast:
-  image:
-    name: "$SECURE_ANALYZERS_PREFIX/dast:$DAST_VERSION$DAST_IMAGE_SUFFIX"
-    docker:
-      user: root
-  variables:
-    DAST_TARGET_URL: https://target.example.com
-    DAST_AUTH_URL: https://target.example.com
-    DAST_AUTH_TYPE: basic-digest
-    DAST_AUTH_NEGOTIATE_DELEGATION: '*.example.com,example.com,*.EXAMPLE.COM,EXAMPLE.COM'
-    # Not shown -- DAST_AUTH_USERNAME, DAST_AUTH_PASSWORD set via Settings -> CI -> Variables
-  before_script:
-    - KRB5_CONF='
-[libdefaults]
-  default_realm = EXAMPLE.COM
-  kdc_timesync = 1
-  ccache_type = 4
-  forwardable = true
-  proxiable = true
-  rdns = false
-  fcc-mit-ticketflags = true
-[realms]
-  EXAMPLE.COM = {
-    kdc = ad1.example.com
-    admin_server = ad1.example.com
-  }
-[domain_realm]
-  .example.com = EXAMPLE.COM
-  example.com = EXAMPLE.COM
-'
-    - cat "$KRB5_CONF" > /etc/krb5.conf
-    - echo '$DAST_AUTH_PASSWORD' | kinit $DAST_AUTH_USERNAME
-    - klist
-```
-
-Expected output:
-
-The job console output contains the output from the `before` script. It will look similar to the following if authentication was successful. The job should fail if it was unsuccessful without running a scan.
-
-```plaintext
-Password for mike@EXAMPLE.COM:
-Ticket cache: FILE:/tmp/krb5cc_1000
-Default principal: mike@EXAMPLE.COM
-
-Valid starting       Expires              Service principal
-11/11/2024 21:50:50  11/12/2024 07:50:50  krbtgt/EXAMPLE.COM@EXAMPLE.COM
-        renew until 11/12/2024 21:50:50
-```
-
-The DAST scanner will also output the following, indicating success:
-
-```plaintext
-2024-11-08T17:03:09.226 INF AUTH  attempting to authenticate find_auth_fields="basic-digest"
-2024-11-08T17:03:09.226 INF AUTH  loading login page LoginURL="https://target.example.com"
-2024-11-08T17:03:10.619 INF AUTH  verifying if login attempt was successful true_when="HTTP status code < 400 and has authentication token and no login form found (auto-detected)"
-2024-11-08T17:03:10.619 INF AUTH  requirement is satisfied, HTTP login request returned status code 200 want="HTTP status code < 400" url="https://target.example.com/"
-2024-11-08T17:03:10.623 INF AUTH  requirement is satisfied, did not detect a login form want="no login form found (auto-detected)"
-2024-11-08T17:03:10.623 INF AUTH  authentication token cookies names=""
-2024-11-08T17:03:10.623 INF AUTH  authentication token storage events keys=""
-2024-11-08T17:03:10.623 INF AUTH  requirement is satisfied, basic authentication detected want="has authentication token"
-2024-11-08T17:03:11.230 INF AUTH  login attempt succeeded
-```
+DAST supports authentication processes where a user is redirected to an external Identity Provider's site to log in.
+Check the [known limitations](#known-limitations) of DAST authentication to determine if your SSO authentication process is supported.
 
 ### Clicking to go to the login form
 
-Define `DAST_AUTH_BEFORE_LOGIN_ACTIONS` to provide a path of elements to click on from the `DAST_AUTH_URL` so that DAST can access the
+Define `DAST_BROWSER_PATH_TO_LOGIN_FORM` to provide a path of elements to click on from the `DAST_AUTH_URL` so that DAST can access the
 login form. This method is suitable for applications that show the login form in a pop-up (modal) window or when the login form does not
 have a unique URL.
 
@@ -363,17 +197,17 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
+    DAST_WEBSITE: "https://example.com"
     DAST_AUTH_URL: "https://example.com/login"
-    DAST_AUTH_BEFORE_LOGIN_ACTIONS: "css:.navigation-menu,css:.login-menu-item"
+    DAST_BROWSER_PATH_TO_LOGIN_FORM: "css:.navigation-menu,css:.login-menu-item"
 ```
 
 ### Excluding logout URLs
 
 If DAST crawls the logout URL while running an authenticated scan, the user is logged out, resulting in the remainder of the scan being unauthenticated.
-It is therefore recommended to exclude logout URLs using the CI/CD variable `DAST_SCOPE_EXCLUDE_URLS`. DAST isn't accessing any excluded URLs, ensuring the user remains logged in.
+It is therefore recommended to exclude logout URLs using the CI/CD variable `DAST_EXCLUDE_URLS`. DAST isn't accessing any excluded URLs, ensuring the user remains logged in.
 
-Provided URLs can be either absolute URLs, or regular expressions of URL paths relative to the base path of the `DAST_TARGET_URL`. For example:
+Provided URLs can be either absolute URLs, or regular expressions of URL paths relative to the base path of the `DAST_WEBSITE`. For example:
 
 ```yaml
 include:
@@ -381,8 +215,8 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com/welcome/home"
-    DAST_SCOPE_EXCLUDE_URLS: "https://example.com/logout,/user/.*/logout"
+    DAST_WEBSITE: "https://example.com/welcome/home"
+    DAST_EXCLUDE_URLS: "https://example.com/logout,/user/.*/logout"
 ```
 
 ### Finding an element's selector
@@ -396,22 +230,23 @@ Selectors have the format `type`:`search string`. DAST searches for the selector
 | `id`          | `id:element`                       | Searches for an HTML element with the provided element ID.                                                                                                                                            |
 | `name`        | `name:element`                     | Searches for an HTML element with the provided element name.                                                                                                                                          |
 | `xpath`       | `xpath://input[@id="my-button"]/a` | Searches for a HTML element with the provided XPath. XPath searches are expected to be less performant than other searches.                                                                           |
+| None provided | `a.click-me`                       | Defaults to searching using a CSS selector. **{warning}** **[Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/383348)** in GitLab 15.8. Replaced by explicitly declaring the selector type.  |
 
 #### Find selectors with Google Chrome
 
 Chrome DevTools element selector tool is an effective way to find a selector.
 
 1. Open Chrome and go to the page where you would like to find a selector, for example, the login page for your site.
-1. Open the `Elements` tab in Chrome DevTools with the keyboard shortcut `Command + Shift + c` in macOS or `Ctrl + Shift + c` in Windows or Linux.
+1. Open the `Elements` tab in Chrome DevTools with the keyboard shortcut `Command + Shift + c` in macOS or `Ctrl + Shift + c` in Windows.
 1. Select the `Select an element in the page to select it` tool.
-   ![search-elements](../img/dast_auth_browser_scan_search_elements_v16_9.png)
+   ![search-elements](../img/dast_auth_browser_scan_search_elements.png)
 1. Select the field on your page that you would like to know the selector for.
 1. After the tool is active, highlight a field you wish to view the details of.
-   ![highlight](../img/dast_auth_browser_scan_highlight_v16_9.png)
+   ![highlight](../img/dast_auth_browser_scan_highlight.png)
 1. Once highlighted, you can see the element's details, including attributes that would make a good candidate for a selector.
 
 In this example, the `id="user_login"` appears to be a good candidate. You can use this as a selector as the DAST username field by setting
-`DAST_AUTH_USERNAME_FIELD: "id:user_login"`.
+`DAST_USERNAME_FIELD: "id:user_login"`.
 
 #### Choose the right selector
 
@@ -452,7 +287,7 @@ DAST tests for the absence of a login form if no verification checks are configu
 
 #### Verify based on the URL
 
-Define `DAST_AUTH_SUCCESS_IF_AT_URL` as the URL displayed in the browser tab after the login form is successfully submitted.
+Define `DAST_AUTH_VERIFICATION_URL` as the URL displayed in the browser tab after the login form is successfully submitted.
 
 DAST compares the verification URL to the URL in the browser after authentication.
 If they are not the same, authentication is unsuccessful.
@@ -465,13 +300,13 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
-    DAST_AUTH_SUCCESS_IF_AT_URL: "https://example.com/user/welcome"
+    DAST_WEBSITE: "https://example.com"
+    DAST_AUTH_VERIFICATION_URL: "https://example.com/user/welcome"
 ```
 
 #### Verify based on presence of an element
 
-Define `DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND` as a [selector](#finding-an-elements-selector) that finds one or many elements on the page
+Define `DAST_AUTH_VERIFICATION_SELECTOR` as a [selector](#finding-an-elements-selector) that finds one or many elements on the page
 displayed after the login form is successfully submitted. If no element is found, authentication is unsuccessful.
 Searching for the selector on the page displayed when login fails should return no elements.
 
@@ -483,13 +318,13 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
-    DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND: "css:.welcome-user"
+    DAST_WEBSITE: "https://example.com"
+    DAST_AUTH_VERIFICATION_SELECTOR: "css:.welcome-user"
 ```
 
 #### Verify based on absence of a login form
 
-Define `DAST_AUTH_SUCCESS_IF_NO_LOGIN_FORM` as `"true"` to indicate that DAST should search for the login form on the
+Define `DAST_AUTH_VERIFICATION_LOGIN_FORM` as `"true"` to indicate that DAST should search for the login form on the
 page displayed after the login form is successfully submitted. If a login form is still present after logging in, authentication is unsuccessful.
 
 For example:
@@ -500,8 +335,8 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
-    DAST_AUTH_SUCCESS_IF_NO_LOGIN_FORM: "true"
+    DAST_WEBSITE: "https://example.com"
+    DAST_AUTH_VERIFICATION_LOGIN_FORM: "true"
 ```
 
 ### Authentication tokens
@@ -516,7 +351,7 @@ by the authentication process.
 DAST considers cookies, local storage and session storage values set with sufficiently "random" values to be authentication tokens.
 For example, `sessionID=HVxzpS8GzMlPAc2e39uyIVzwACIuGe0H` would be viewed as an authentication token, while `ab_testing_group=A1` would not.
 
-The CI/CD variable `DAST_AUTH_COOKIE_NAMES` can be used to specify the names of authentication cookies and bypass the randomness check used by DAST.
+The CI/CD variable `DAST_AUTH_COOKIES` can be used to specify the names of authentication cookies and bypass the randomness check used by DAST.
 Not only can this make the authentication process more robust, but it can also increase vulnerability check accuracy for checks that
 inspect authentication tokens.
 
@@ -528,11 +363,11 @@ include:
 
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
-    DAST_AUTH_COOKIE_NAMES: "sessionID,refreshToken"
+    DAST_WEBSITE: "https://example.com"
+    DAST_AUTH_COOKIES: "sessionID,refreshToken"
 ```
 
-## Known issues
+## Known limitations
 
 - DAST cannot bypass a CAPTCHA if the authentication flow includes one. Turn these off in the testing environment for the application being scanned.
 - DAST cannot handle multi-factor authentication like one-time passwords (OTP) by using SMS, biometrics, or authenticator apps. Turn these off in the testing environment for the application being scanned.
@@ -568,25 +403,25 @@ Authentication failed because a home page should be displayed after login. Inste
 
 ### Configure the authentication report
 
-{{< alert type="warning" >}}
-
+WARNING:
 The authentication report can contain sensitive information such as the credentials used to perform the login.
-
-{{< /alert >}}
 
 An authentication report can be saved as a CI/CD job artifact to assist with understanding the cause of an authentication failure.
 
 The report contains steps performed during the login process, HTTP requests and responses, the Document Object Model (DOM) and screenshots.
 
-![dast-auth-report](../img/dast_auth_report_v16_9.jpg)
+![dast-auth-report](../img/dast_auth_report.jpg)
 
 An example configuration where the authentication debug report is exported may look like the following:
 
 ```yaml
 dast:
   variables:
-    DAST_TARGET_URL: "https://example.com"
+    DAST_WEBSITE: "https://example.com"
     DAST_AUTH_REPORT: "true"
+  artifacts:
+    paths: [gl-dast-debug-auth-report.html]
+    when: always
 ```
 
 ### Known problems
@@ -607,7 +442,7 @@ Suggested actions:
 - Check the target application authentication is deployed and running.
 - Check the `DAST_AUTH_URL` is correct.
 - Check the GitLab Runner can access the `DAST_AUTH_URL`.
-- Check the `DAST_AUTH_BEFORE_LOGIN_ACTIONS` is valid if used.
+- Check the `DAST_BROWSER_PATH_TO_LOGIN_FORM` is valid if used.
 
 #### Scan doesn't crawl authenticated pages
 
@@ -623,7 +458,7 @@ Suggested actions:
 
 - Generate the [authentication report](#configure-the-authentication-report) and look at the screenshot from the `Login submit` to verify that the login worked as expected.
 - Verify the logged authentication tokens are those used by your application.
-- If using cookies to store authentication tokens, set the names of the authentication token cookies using `DAST_AUTH_COOKIE_NAMES`.
+- If using cookies to store authentication tokens, set the names of the authentication token cookies using `DAST_AUTH_COOKIES`.
 
 #### Unable to find elements with selector
 
@@ -636,7 +471,7 @@ DAST failed to find the username, password, first submit button, or submit butto
 Suggested actions:
 
 - Generate the [authentication report](#configure-the-authentication-report) to use the screenshot from the `Login page` to verify that the page loaded correctly.
-- Load the login page in a browser and verify the [selectors](#finding-an-elements-selector) configured in `DAST_AUTH_USERNAME_FIELD`, `DAST_AUTH_PASSWORD_FIELD`, `DAST_AUTH_FIRST_SUBMIT_FIELD`, and `DAST_AUTH_SUBMIT_FIELD` are correct.
+- Load the login page in a browser and verify the [selectors](#finding-an-elements-selector) configured in `DAST_USERNAME_FIELD`, `DAST_PASSWORD_FIELD`, `DAST_FIRST_SUBMIT_FIELD`, and `DAST_SUBMIT_FIELD` are correct.
 
 #### Failed to authenticate user
 
@@ -672,12 +507,12 @@ Suggested actions:
 - Generate the [authentication report](#configure-the-authentication-report) and verify the `Request` for the `Login submit` is correct.
 - It's possible that the authentication report `Login submit` request and response are empty. This occurs when there is no request that would result
   in a full page reload, such as a request made when submitting a HTML form. This occurs when using websockets or AJAX to submit the login form.
-- If the page displayed following user authentication genuinely has elements matching the login form selectors, configure `DAST_AUTH_SUCCESS_IF_AT_URL`
-  or `DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND` to use an alternate method of verifying the login attempt.
+- If the page displayed following user authentication genuinely has elements matching the login form selectors, configure `DAST_AUTH_VERIFICATION_URL`
+  or `DAST_AUTH_VERIFICATION_SELECTOR` to use an alternate method of verifying the login attempt.
 
 #### Requirement unsatisfied, selector returned no results
 
-DAST cannot find an element matching the selector provided in `DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND` on the page displayed following user login.
+DAST cannot find an element matching the selector provided in `DAST_AUTH_VERIFICATION_SELECTOR` on the page displayed following user login.
 
 ```plaintext
 2022-12-07T06:39:33.239 INF AUTH  requirement is unsatisfied, searching DOM using selector returned no results want="has element css:[name=welcome]"
@@ -686,11 +521,11 @@ DAST cannot find an element matching the selector provided in `DAST_AUTH_SUCCESS
 Suggested actions:
 
 - Generate the [authentication report](#configure-the-authentication-report) and look at the screenshot from the `Login submit` to verify that the expected page is displayed.
-- Ensure the `DAST_AUTH_SUCCESS_IF_ELEMENT_FOUND` [selector](#finding-an-elements-selector) is correct.
+- Ensure the `DAST_AUTH_VERIFICATION_SELECTOR` [selector](#finding-an-elements-selector) is correct.
 
 #### Requirement unsatisfied, browser not at URL
 
-DAST detected that the page displayed following user login has a URL different to what was expected according to `DAST_AUTH_SUCCESS_IF_AT_URL`.
+DAST detected that the page displayed following user login has a URL different to what was expected according to `DAST_AUTH_VERIFICATION_URL`.
 
 ```plaintext
 2022-12-07T11:28:00.241 INF AUTH  requirement is unsatisfied, browser is not at URL browser_url="https://example.com/home" want="is at url https://example.com/user/dashboard"
@@ -699,7 +534,7 @@ DAST detected that the page displayed following user login has a URL different t
 Suggested actions:
 
 - Generate the [authentication report](#configure-the-authentication-report) and look at the screenshot from the `Login submit` to verify that the expected page is displayed.
-- Ensure the `DAST_AUTH_SUCCESS_IF_AT_URL` is correct.
+- Ensure the `DAST_AUTH_VERIFICATION_URL` is correct.
 
 #### Requirement unsatisfied, HTTP login request status code
 
@@ -728,4 +563,4 @@ Suggestion actions:
 
 - Generate the [authentication report](#configure-the-authentication-report) and look at the screenshot from the `Login submit` to verify that the login worked as expected.
 - Using the browser's developer tools, investigate the cookies and local/session storage objects created while logging in. Ensure there is an authentication token created with sufficiently random value.
-- If using cookies to store authentication tokens, set the names of the authentication token cookies using `DAST_AUTH_COOKIE_NAMES`.
+- If using cookies to store authentication tokens, set the names of the authentication token cookies using `DAST_AUTH_COOKIES`.

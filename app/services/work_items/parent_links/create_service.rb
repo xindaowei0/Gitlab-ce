@@ -9,15 +9,8 @@ module WorkItems
       def relate_issuables(work_item)
         link = set_parent(issuable, work_item)
 
-        # It's possible to force the relative_position. This is for example used when importing parent links from
-        # legacy epics.
-        if params[:relative_position]
-          link.relative_position = params[:relative_position]
-        else
-          link.move_to_start
-        end
-
-        create_notes_and_resource_event(work_item, link) if link.save
+        link.move_to_end
+        create_notes_and_resource_event(work_item, link) if link.changed? && link.save
 
         link
       end
@@ -37,13 +30,6 @@ module WorkItems
           action: ResourceLinkEvent.actions[:add],
           system_note_metadata_id: relate_child_note&.system_note_metadata&.id
         )
-      end
-
-      override :after_create_for
-      def after_create_for(link)
-        super
-
-        GraphqlTriggers.work_item_updated(link.work_item_parent)
       end
     end
   end

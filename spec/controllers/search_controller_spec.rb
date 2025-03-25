@@ -27,7 +27,7 @@ RSpec.describe SearchController, feature_category: :global_search do
     end
 
     shared_examples_for 'metadata is set' do |action|
-      it 'sets the metadata' do
+      it 'renders a 408 when a timeout occurs' do
         expect(controller).to receive(:append_info_to_payload).and_wrap_original do |method, payload|
           method.call(payload)
 
@@ -41,12 +41,12 @@ RSpec.describe SearchController, feature_category: :global_search do
           expect(payload[:metadata]['meta.search.project_ids']).to eq(%w[456 789])
           expect(payload[:metadata]['meta.search.type']).to eq('basic')
           expect(payload[:metadata]['meta.search.level']).to eq('global')
-          expect(payload[:metadata]['meta.search.filters.language']).to eq(['ruby'])
+          expect(payload[:metadata]['meta.search.filters.language']).to eq('ruby')
           expect(payload[:metadata]['meta.search.page']).to eq('2')
           expect(payload[:metadata][:global_search_duration_s]).to be_a_kind_of(Numeric)
         end
         params = {
-          scope: 'issues', search: 'hello world', group_id: '123', page: '2', project_id: '456', language: ['ruby'],
+          scope: 'issues', search: 'hello world', group_id: '123', page: '2', project_id: '456', language: 'ruby',
           project_ids: %w[456 789], confidential: true, include_archived: true, state: true, force_search_results: true
         }
         get action, params: params
@@ -62,40 +62,9 @@ RSpec.describe SearchController, feature_category: :global_search do
         end
       end
 
-      it_behaves_like 'internal event tracking' do
-        let(:params) { { search: 'foobar' } }
-        let(:event) { 'perform_search' }
-        let(:category) { described_class.to_s }
-        let(:namespace) { nil }
-        let(:project) { nil }
-
-        subject(:tracked_event) { get :show, params: params }
-      end
-
-      context 'for navbar search' do
-        let(:params) { { search: 'foobar', nav_source: 'navbar' } }
-        let(:category) { described_class.to_s }
-        let(:namespace) { nil }
-        let(:project) { nil }
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'perform_navbar_search' }
-
-          subject(:tracked_event) { get :show, params: params }
-        end
-      end
-
       it_behaves_like 'with external authorization service enabled', :show, { search: 'hello' }
       it_behaves_like 'support for active record query timeouts', :show, { search: 'hello' }, :search_objects, :html
       it_behaves_like 'metadata is set', :show
-
-      it 'verifies search type' do
-        expect_next_instance_of(SearchService) do |service|
-          expect(service).to receive(:search_type_errors).once
-        end
-
-        get :show, params: { search: 'hello', scope: 'blobs' }
-      end
 
       describe 'rate limit scope' do
         it 'uses current_user and search scope' do
@@ -175,8 +144,8 @@ RSpec.describe SearchController, feature_category: :global_search do
               term_limit = Gitlab::Search::Params::SEARCH_TERM_LIMIT
               term_char_limit = Gitlab::Search::AbuseDetection::ABUSIVE_TERM_SIZE
               {
-                chars_under_limit: ((('a' * (term_char_limit - 1)) + ' ') * (term_limit - 1))[0, char_limit],
-                chars_over_limit: ((('a' * (term_char_limit - 1)) + ' ') * (term_limit - 1))[0, char_limit + 1],
+                chars_under_limit: (('a' * (term_char_limit - 1) + ' ') * (term_limit - 1))[0, char_limit],
+                chars_over_limit: (('a' * (term_char_limit - 1) + ' ') * (term_limit - 1))[0, char_limit + 1],
                 terms_under_limit: ('abc ' * (term_limit - 1)),
                 terms_over_limit: ('abc ' * (term_limit + 1)),
                 term_length_over_limit: ('a' * (term_char_limit + 1)),
@@ -243,7 +212,7 @@ RSpec.describe SearchController, feature_category: :global_search do
             it 'succeeds but does NOT do anything' do
               get :show, params: { scope: 'projects', search: '*', repository_ref: '-1%20OR%203%2B640-640-1=0%2B0%2B0%2B1' }
               expect(response).to have_gitlab_http_status(:ok)
-              expect(assigns(:search_results)).to be_a ::Search::EmptySearchResults
+              expect(assigns(:search_results)).to be_a Gitlab::EmptySearchResults
             end
           end
         end
@@ -262,33 +231,36 @@ RSpec.describe SearchController, feature_category: :global_search do
               get :show, params: { scope: 'projects', search: '*' }
 
               expect(response).to redirect_to new_user_session_path
-              expect(flash[:alert]).to match(/You need to sign in or sign up before continuing/)
+              expect(flash[:alert]).to match(/You must be logged in/)
             end
           end
         end
 
-        context 'for tab feature flags' do
-          subject(:show) { get :show, params: { scope: scope, search: 'term' }, format: :html }
+        context 'tab feature flags' do
+          subject { get :show, params: { scope: scope, search: 'term' }, format: :html }
 
-          where(:admin_setting, :scope) do
-            :global_search_issues_enabled         | 'issues'
-            :global_search_merge_requests_enabled | 'merge_requests'
-            :global_search_users_enabled          | 'users'
+          where(:feature_flag, :scope) do
+            :global_search_code_tab           | 'blobs'
+            :global_search_issues_tab         | 'issues'
+            :global_search_merge_requests_tab | 'merge_requests'
+            :global_search_wiki_tab           | 'wiki_blobs'
+            :global_search_commits_tab        | 'commits'
+            :global_search_users_tab          | 'users'
           end
 
           with_them do
             it 'returns 200 if flag is enabled' do
-              stub_application_setting(admin_setting => true)
+              stub_feature_flags(feature_flag => true)
 
-              show
+              subject
 
               expect(response).to have_gitlab_http_status(:ok)
             end
 
             it 'redirects with alert if flag is disabled' do
-              stub_application_setting(admin_setting => false)
+              stub_feature_flags(feature_flag => false)
 
-              show
+              subject
 
               expect(response).to redirect_to search_path
               expect(controller).to set_flash[:alert].to(/Global Search is disabled for this scope/)
@@ -516,36 +488,6 @@ RSpec.describe SearchController, feature_category: :global_search do
         expect(json_response).to eq({ 'count' => '0' })
       end
 
-      describe 'database transaction' do
-        before do
-          allow_next_instance_of(SearchService) do |search_service|
-            allow(search_service).to receive(:search_type).and_return(search_type)
-          end
-        end
-
-        subject(:count) { get :count, params: { search: 'hello', scope: 'projects' } }
-
-        context 'for basic search' do
-          let(:search_type) { 'basic' }
-
-          it 'executes within transaction with short timeout' do
-            expect(ApplicationRecord).to receive(:with_fast_read_statement_timeout)
-
-            count
-          end
-        end
-
-        context 'for advacned search' do
-          let(:search_type) { 'advanced' }
-
-          it 'does not execute within transaction' do
-            expect(ApplicationRecord).not_to receive(:with_fast_read_statement_timeout)
-
-            count
-          end
-        end
-      end
-
       it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit do
         let(:current_user) { user }
 
@@ -577,7 +519,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       it 'returns an empty array when given abusive search term' do
         get :autocomplete, params: { term: ('hal' * 4000), scope: 'projects' }
         expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to be_empty
+        expect(json_response).to match_array([])
       end
 
       describe 'rate limit scope' do
@@ -688,7 +630,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           expect(payload[:metadata]['meta.search.project_ids']).to eq(%w[456 789])
           expect(payload[:metadata]['meta.search.type']).to eq('basic')
           expect(payload[:metadata]['meta.search.level']).to eq('global')
-          expect(payload[:metadata]['meta.search.filters.language']).to eq(['ruby'])
+          expect(payload[:metadata]['meta.search.filters.language']).to eq('ruby')
           expect(payload[:metadata]['meta.search.page']).to eq('2')
         end
 
@@ -703,7 +645,7 @@ RSpec.describe SearchController, feature_category: :global_search do
           include_archived: true,
           state: true,
           force_search_results: true,
-          language: ['ruby']
+          language: 'ruby'
         }
       end
 
@@ -739,7 +681,7 @@ RSpec.describe SearchController, feature_category: :global_search do
       end
 
       it 'returns EmptySearchResults' do
-        expect(::Search::EmptySearchResults).to receive(:new).and_call_original
+        expect(Gitlab::EmptySearchResults).to receive(:new).and_call_original
         make_abusive_request
         expect(response).to have_gitlab_http_status(:ok)
       end
@@ -747,43 +689,6 @@ RSpec.describe SearchController, feature_category: :global_search do
   end
 
   context 'unauthorized user' do
-    describe 'redirecting' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:restricted_visibility_levels, :allow_anonymous_searches, :block_anonymous_global_searches, :redirect) do
-        [Gitlab::VisibilityLevel::PUBLIC]   | true  | false | true
-        [Gitlab::VisibilityLevel::PRIVATE]  | true  | false | false
-        nil                                 | true  | false | false
-        nil                                 | false | false | true
-        nil                                 | true  | true  | true
-        nil                                 | false | true  | true
-      end
-
-      with_them do
-        before do
-          stub_application_setting(restricted_visibility_levels: restricted_visibility_levels)
-          stub_feature_flags(allow_anonymous_searches: allow_anonymous_searches)
-          stub_feature_flags(block_anonymous_global_searches: block_anonymous_global_searches)
-        end
-
-        it 'redirects to the sign in/sign up page when it should' do
-          get :show, params: { search: 'hello', scope: 'projects' }
-
-          if redirect
-            expect(response).to redirect_to(new_user_session_path)
-          else
-            expect(response).not_to redirect_to(new_user_session_path)
-          end
-        end
-
-        it 'does not redirect for the opensearch endpoint' do
-          get :opensearch
-
-          expect(response).not_to redirect_to(new_user_session_path)
-        end
-      end
-    end
-
     describe 'search rate limits' do
       using RSpec::Parameterized::TableSyntax
 
@@ -820,28 +725,6 @@ RSpec.describe SearchController, feature_category: :global_search do
         expect(response).to have_gitlab_http_status(:ok)
         expect(doc.css('OpenSearchDescription ShortName').text).to eq('GitLab')
         expect(doc.css('OpenSearchDescription *').map(&:name)).to eq(%w[ShortName Description InputEncoding Image Url SearchForm])
-      end
-    end
-  end
-
-  context 'when CE edition', unless: Gitlab.ee? do
-    describe '#multi_match?' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:search_type, :scope) do
-        'basic'    | 'blobs'
-        'advanced' | 'blobs'
-        'zoekt'    | 'blobs'
-        'basic'    | 'issues'
-        'advanced' | 'issues'
-        'zoekt'    | 'issues'
-      end
-
-      with_them do
-        it 'returns false' do
-          result = subject.send(:multi_match?, search_type: search_type, scope: scope)
-          expect(result).to be(false)
-        end
       end
     end
   end

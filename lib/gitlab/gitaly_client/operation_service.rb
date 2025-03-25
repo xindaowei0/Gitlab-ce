@@ -54,7 +54,7 @@ module Gitlab
           raise Gitlab::Git::PreReceiveError.new(fallback_message: access_check_error.error_message)
         when :custom_hook
           raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
+                                                 fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
         when :reference_exists
           raise Gitlab::Git::Repository::TagExistsError
         else
@@ -66,22 +66,15 @@ module Gitlab
         end
       end
 
-      def user_create_branch(branch_name, user, start_point, skip_ci: false)
+      def user_create_branch(branch_name, user, start_point)
         request = Gitaly::UserCreateBranchRequest.new(
           repository: @gitaly_repo,
           branch_name: encode_binary(branch_name),
           user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           start_point: encode_binary(start_point)
         )
-
-        params = { timeout: GitalyClient.long_timeout }
-
-        if skip_ci
-          params[:gitaly_context] = { 'skip-ci' => true }
-        end
-
         response = gitaly_client_call(@repository.storage, :operation_service,
-          :user_create_branch, request, **params)
+                                     :user_create_branch, request, timeout: GitalyClient.long_timeout)
 
         branch = response.branch
         return unless branch
@@ -94,7 +87,7 @@ module Gitlab
         case detailed_error.try(:error)
         when :custom_hook
           raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
+                                                 fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
         else
           if e.code == GRPC::Core::StatusCodes::FAILED_PRECONDITION
             raise Gitlab::Git::Repository::InvalidRef, e
@@ -114,32 +107,29 @@ module Gitlab
         )
 
         response = gitaly_client_call(@repository.storage, :operation_service,
-          :user_update_branch, request, timeout: GitalyClient.long_timeout)
+                                     :user_update_branch, request, timeout: GitalyClient.long_timeout)
 
         if pre_receive_error = response.pre_receive_error.presence
           raise Gitlab::Git::PreReceiveError, pre_receive_error
         end
       end
 
-      def user_delete_branch(branch_name, user, target_sha: nil)
+      def user_delete_branch(branch_name, user)
         request = Gitaly::UserDeleteBranchRequest.new(
           repository: @gitaly_repo,
           branch_name: encode_binary(branch_name),
-          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
-          expected_old_oid: target_sha
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly
         )
 
         gitaly_client_call(@repository.storage, :operation_service,
-          :user_delete_branch, request, timeout: GitalyClient.long_timeout)
-      rescue GRPC::InvalidArgument => ex
-        raise Gitlab::Git::CommandError, ex
+                           :user_delete_branch, request, timeout: GitalyClient.long_timeout)
       rescue GRPC::BadStatus => e
         detailed_error = GitalyClient.decode_detailed_error(e)
 
         case detailed_error.try(:error)
         when :custom_hook
           raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
+                                                 fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
         else
           raise
         end
@@ -159,7 +149,7 @@ module Gitlab
         )
 
         response = gitaly_client_call(@repository.storage, :operation_service,
-          :user_merge_to_ref, request, timeout: GitalyClient.long_timeout)
+                                     :user_merge_to_ref, request, timeout: GitalyClient.long_timeout)
 
         response.commit_id
       end
@@ -189,15 +179,12 @@ module Gitlab
         yield response_enum.next.commit_id
 
         request_enum.push(Gitaly::UserMergeBranchRequest.new(apply: true))
-        request_enum.close
 
         second_response = response_enum.next
 
         branch_update = second_response.branch_update
         return if branch_update.nil?
         raise Gitlab::Git::CommitError, 'failed to apply merge to branch' unless branch_update.commit_id.present?
-
-        consume_final_message(response_enum)
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(branch_update)
       rescue GRPC::BadStatus => e
@@ -210,7 +197,7 @@ module Gitlab
           raise Gitlab::Git::PreReceiveError.new(fallback_message: access_check_error.error_message)
         when :custom_hook
           raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
+                                                 fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
         when :reference_update
           # We simply ignore any reference update errors which are typically an
           # indicator of multiple RPC calls trying to update the same reference
@@ -244,31 +231,14 @@ module Gitlab
         end
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
-      rescue GRPC::BadStatus => e
-        detailed_error = GitalyClient.decode_detailed_error(e)
-
-        case detailed_error.try(:error)
-        when :custom_hook
-          raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
-        when :reference_update
-          # Historically UserFFBranch returned a successful response with a missing BranchUpdate if
-          # updating the reference failed. The RPC has been updated to return a bad status when the
-          # reference update fails. Match the previous behavior until call sites have been adapted.
-          nil
-        else
-          if e.code == GRPC::Core::StatusCodes::FAILED_PRECONDITION
-            raise Gitlab::Git::CommitError, e
-          end
-
-          raise
-        end
+      rescue GRPC::FailedPrecondition => e
+        raise Gitlab::Git::CommitError, e
       end
 
       # rubocop:disable Metrics/ParameterLists
       def user_cherry_pick(
         user:, commit:, branch_name:, message:,
-        start_branch_name:, start_repository:, author_name: nil, author_email: nil, dry_run: false, target_sha: nil)
+        start_branch_name:, start_repository:, author_name: nil, author_email: nil, dry_run: false)
 
         request = Gitaly::UserCherryPickRequest.new(
           repository: @gitaly_repo,
@@ -281,8 +251,7 @@ module Gitlab
           commit_author_name: encode_binary(author_name),
           commit_author_email: encode_binary(author_email),
           dry_run: dry_run,
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          expected_old_oid: target_sha
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
 
         response = gitaly_client_call(
@@ -291,13 +260,10 @@ module Gitlab
           :user_cherry_pick,
           request,
           remote_storage: start_repository.storage,
-          timeout: GitalyClient.long_timeout,
-          gitaly_context: { 'enable_secrets_check' => true }
+          timeout: GitalyClient.long_timeout
         )
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
-      rescue GRPC::InvalidArgument => ex
-        raise Gitlab::Git::CommandError, ex
       rescue GRPC::BadStatus => e
         detailed_error = GitalyClient.decode_detailed_error(e)
 
@@ -360,7 +326,7 @@ module Gitlab
           raise Gitlab::Git::Repository::CreateTreeError, 'EMPTY'
         when :custom_hook
           raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
+                                                 fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
         when :not_ancestor
           raise Gitlab::Git::CommitError, 'branch diverged'
         else
@@ -376,8 +342,7 @@ module Gitlab
           :user_rebase_confirmable,
           request_enum.each,
           timeout: GitalyClient.long_timeout,
-          remote_storage: remote_repository.storage,
-          gitaly_context: { 'enable_secrets_check' => true }
+          remote_storage: remote_repository.storage
         )
 
         # First request
@@ -404,10 +369,7 @@ module Gitlab
 
         # Second request confirms with gitaly to finalize the rebase
         request_enum.push(Gitaly::UserRebaseConfirmableRequest.new(apply: true))
-        request_enum.close
         response_enum.next
-
-        consume_final_message(response_enum)
 
         rebase_sha
       rescue GRPC::BadStatus => e
@@ -439,7 +401,7 @@ module Gitlab
         )
 
         response = gitaly_client_call(@repository.storage, :operation_service,
-          :user_rebase_to_ref, request, timeout: GitalyClient.long_timeout)
+                                     :user_rebase_to_ref, request, timeout: GitalyClient.long_timeout)
 
         response.commit_id
       end
@@ -516,12 +478,12 @@ module Gitlab
 
       # rubocop:disable Metrics/ParameterLists
       def user_commit_files(
-        user, branch_name, commit_message, actions, author_email, author_name, start_branch_name,
-        start_repository, force = false, start_sha = nil, sign = true, target_sha = nil)
+        user, branch_name, commit_message, actions, author_email, author_name,
+        start_branch_name, start_repository, force = false, start_sha = nil)
         req_enum = Enumerator.new do |y|
           header = user_commit_files_request_header(user, branch_name,
-            commit_message, actions, author_email, author_name, start_branch_name,
-            start_repository, force, start_sha, sign, target_sha)
+          commit_message, actions, author_email, author_name,
+          start_branch_name, start_repository, force, start_sha)
 
           y.yield Gitaly::UserCommitFilesRequest.new(header: header)
 
@@ -544,14 +506,8 @@ module Gitlab
         end
 
         response = gitaly_client_call(
-          @repository.storage,
-          :operation_service,
-          :user_commit_files,
-          req_enum,
-          timeout: GitalyClient.long_timeout,
-          remote_storage: start_repository&.storage,
-          gitaly_context: { 'enable_secrets_check' => true }
-        )
+          @repository.storage, :operation_service, :user_commit_files, req_enum,
+          timeout: GitalyClient.long_timeout, remote_storage: start_repository&.storage)
 
         if (pre_receive_error = response.pre_receive_error.presence)
           raise Gitlab::Git::PreReceiveError, pre_receive_error
@@ -572,24 +528,29 @@ module Gitlab
           raise Gitlab::Git::PreReceiveError.new(fallback_message: access_check_error.error_message)
         when :custom_hook
           raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
+                                                 fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
         when :index_update
           raise Gitlab::Git::Index::IndexError, index_error_message(detailed_error.index_update)
         else
-          handle_undetailed_bad_status_errors(e)
+          # Some invalid path errors are caught by Gitaly directly and returned
+          # as an :index_update error, while others are found by libgit2 and
+          # come as generic errors. We need to convert the latter as IndexErrors
+          # as well.
+          if e.to_status.details.start_with?('invalid path')
+            raise Gitlab::Git::Index::IndexError, e.to_status.details
+          end
 
           raise e
         end
       end
 
       # rubocop:enable Metrics/ParameterLists
-      def user_commit_patches(user, branch_name:, patches:, target_sha: nil)
+      def user_commit_patches(user, branch_name, patches)
         header = Gitaly::UserApplyPatchRequest::Header.new(
           repository: @gitaly_repo,
           user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           target_branch: encode_binary(branch_name),
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          expected_old_oid: target_sha
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
         reader = binary_io(patches)
 
@@ -603,33 +564,18 @@ module Gitlab
           end
         end
 
-        response = gitaly_client_call(
-          @repository.storage,
-          :operation_service,
-          :user_apply_patch,
-          chunks,
-          timeout: GitalyClient.long_timeout,
-          gitaly_context: { 'enable_secrets_check' => true }
-        )
+        response = gitaly_client_call(@repository.storage, :operation_service,
+                                     :user_apply_patch, chunks, timeout: GitalyClient.long_timeout)
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
       end
 
       private
 
-      # consume_final_message consumes the final message that contains the status from the response
-      # stream and raises an exception if it wasn't the last one.
-      def consume_final_message(response_enum)
-        response_enum.next
-      rescue StopIteration
-      else
-        raise 'expected response stream to finish'
-      end
-
       # rubocop:disable Metrics/ParameterLists
       def user_commit_files_request_header(
         user, branch_name, commit_message, actions, author_email, author_name,
-        start_branch_name, start_repository, force, start_sha, sign, target_sha)
+        start_branch_name, start_repository, force, start_sha)
 
         Gitaly::UserCommitFilesRequestHeader.new(
           repository: @gitaly_repo,
@@ -642,8 +588,6 @@ module Gitlab
           start_repository: start_repository&.gitaly_repository,
           force: force,
           start_sha: encode_binary(start_sha),
-          sign: sign,
-          expected_old_oid: target_sha,
           timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
       end
@@ -687,18 +631,6 @@ module Gitlab
           "A file with this name doesn't exist"
         else
           "Unknown error performing git operation"
-        end
-      end
-
-      def handle_undetailed_bad_status_errors(error)
-        # Some invalid path errors are caught by Gitaly directly and returned
-        # as an :index_update error, while others are found by libgit2 and
-        # come as generic errors. We need to convert the latter as IndexErrors
-        # as well.
-        if error.to_status.details.start_with?('invalid path')
-          raise Gitlab::Git::Index::IndexError, error.to_status.details
-        elsif error.is_a?(GRPC::InvalidArgument) && error.to_status.details.include?('expected old object ID')
-          raise Gitlab::Git::CommandError, error
         end
       end
     end

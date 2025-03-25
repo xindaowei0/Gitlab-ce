@@ -2,15 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Multi-node upgrades with downtime
 ---
 
-{{< details >}}
+# Multi-node upgrades with downtime
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 While you can upgrade a multi-node GitLab deployment [with zero downtime](zero_downtime.md),
 there are a number of constraints. In particular, you can upgrade to only one minor release
@@ -18,13 +16,11 @@ at a time, for example, from 14.6 to 14.7, then to 14.8, etc.
 
 If you want to upgrade to more than one minor release at a time (for example, from 14.6 to 14.9),
 you must take your GitLab instance offline, which implies downtime.
-Before starting this process, verify the version-specific upgrading instructions relevant to your [upgrade path](upgrade_paths.md):
+Before starting this process, verify the
+[version specific upgrading instructions](index.md#version-specific-upgrading-instructions)
+relevant to your [upgrade path](index.md#upgrade-paths).
 
-- [GitLab 17 changes](versions/gitlab_17_changes.md)
-- [GitLab 16 changes](versions/gitlab_16_changes.md)
-- [GitLab 15 changes](versions/gitlab_15_changes.md)
-
-For a single node installation, you must only [upgrade the GitLab package](package/_index.md).
+For a single node installation, you must only [upgrade the GitLab package](package/index.md).
 
 The process for upgrading a number of components of a multi-node GitLab
 installation is the same as for zero-downtime upgrades.
@@ -44,11 +40,11 @@ At a high level, the process is:
 ## Stop writes to the database
 
 Before upgrade, you need to stop writes to the database. The process is different
-depending on your [reference architecture](../administration/reference_architectures/_index.md).
+depending on your [reference architecture](../administration/reference_architectures/index.md).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package" >}}
+:::TabTitle Linux package
 
 Shut down Puma and Sidekiq on all servers running these processes:
 
@@ -57,11 +53,9 @@ sudo gitlab-ctl stop sidekiq
 sudo gitlab-ctl stop puma
 ```
 
-{{< /tab >}}
+:::TabTitle Cloud Native Hybrid
 
-{{< tab title="Cloud Native Hybrid" >}}
-
-For [Cloud Native Hybrid](../administration/reference_architectures/_index.md#cloud-native-hybrid) environments:
+For [Cloud Native Hybrid](../administration/reference_architectures/index.md#cloud-native-hybrid) environments:
 
 1. Note the current number of replicas for database clients for subsequent restart:
 
@@ -75,9 +69,7 @@ kubectl get deploy -n <namespace> -l release=<helm release name> -l 'app in (pro
 kubectl scale deploy -n <namespace> -l release=<helm release name> -l 'app in (prometheus,webservice,sidekiq)' --replicas=0
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Upgrade the Consul nodes
 
@@ -86,7 +78,7 @@ kubectl scale deploy -n <namespace> -l release=<helm release name> -l 'app in (p
 In summary:
 
 1. Check the Consul nodes are all healthy.
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version) on all your Consul servers.
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories) on all your Consul servers.
 1. Restart all GitLab services **one node at a time**:
 
    ```shell
@@ -117,7 +109,7 @@ through the AMI process, or upgrade the package itself:
   and a redeployment using AMIs issues the nodes with new hostnames. Even though
   the storage is the same, Gitaly Cluster does not work when the hostnames change.
 
-The Praefect nodes, however, can be upgraded by using an AMI redeployment process:
+The Praefect nodes, however, can be upgraded via an AMI redeployment process:
 
   1. The AMI redeployment process must include `gitlab-ctl reconfigure`.
      Set `praefect['auto_migrate'] = false` on the AMI so all nodes get this. This
@@ -131,16 +123,16 @@ The Praefect nodes, however, can be upgraded by using an AMI redeployment proces
 
 ## Upgrade the Gitaly nodes not part of Gitaly cluster
 
-For Gitaly servers which are not part of Gitaly cluster, [upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+For Gitaly servers which are not part of Gitaly cluster, [upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).
 
 If you have multiple Gitaly shards or have multiple load-balanced Gitaly nodes
 using NFS, it doesn't matter in which order you upgrade the Gitaly servers.
 
 ## Upgrade the PostgreSQL nodes
 
-For non-clustered PostgreSQL servers:
+For unclustered PostgreSQL servers:
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).
 
 1. The upgrade process does not restart PostgreSQL when the binaries are upgraded.
    Restart to load the new version:
@@ -170,7 +162,7 @@ Follow the following process:
    sudo gitlab-ctl patroni members
    ```
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version) on one of the replica nodes.
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories) on one of the replica nodes.
 
 1. Restart to load the new version:
 
@@ -195,29 +187,26 @@ Follow the following process:
 If you run PgBouncer on your Rails (application) nodes, then
 PgBouncer are upgraded as part of the application server upgrade.
 
-[Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version) on the PgBouncer nodes.
+[Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories) on the PgBouncer nodes.
 
 ## Upgrade the Redis node
 
-Upgrade a standalone Redis server by [upgrading the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+Upgrade a standalone Redis server by [upgrading the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).
 
 ## Upgrade Redis HA (using Sentinel)
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 Follow [the zero-downtime instructions](zero_downtime.md)
 for upgrading your Redis HA cluster.
 
 ## Upgrade the Rails components
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package" >}}
+:::TabTitle Linux package
 
 All the Puma and Sidekiq processes were previously shut down. On each node:
 
@@ -256,7 +245,7 @@ running all database migrations. On the deploy node:
    1. Update `gitlab.rb` on the deploy node. Change `gitlab_rails['db_host']`
       and `gitlab_rails['db_port']` to either:
 
-      - The host and port for your database server (non-clustered PostgreSQL).
+      - The host and port for your database server (unclustered PostgreSQL).
       - The host and port for your cluster leader if you're running Patroni.
 
    1. Apply the changes:
@@ -265,7 +254,7 @@ running all database migrations. On the deploy node:
       sudo gitlab-ctl reconfigure
       ```
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).
 
 1. If you modified `gitlab.rb` on the deploy node to bypass PgBouncer:
    1. Update `gitlab.rb` on the deploy node. Change `gitlab_rails['db_host']`
@@ -288,7 +277,7 @@ set to anything in `gitlab.rb` on these nodes.
 
 They can be upgraded in parallel:
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).
 
 1. Ensure all services are restarted:
 
@@ -296,9 +285,7 @@ They can be upgraded in parallel:
    sudo gitlab-ctl restart
    ```
 
-{{< /tab >}}
-
-{{< tab title="Cloud Native Hybrid" >}}
+:::TabTitle Cloud Native Hybrid
 
 Now that all stateful components are upgraded, you need to follow
 [GitLab chart upgrade steps](https://docs.gitlab.com/charts/installation/upgrade.html)
@@ -312,10 +299,8 @@ kubectl scale deploy -lapp=webservice,release=<helm release name> -n <namespace>
 kubectl scale deploy -lapp=prometheus,release=<helm release name> -n <namespace> --replicas=<value>
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Upgrade the Monitor node
 
-[Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+[Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version-using-the-official-repositories).

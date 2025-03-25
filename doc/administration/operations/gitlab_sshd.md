@@ -2,23 +2,16 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure `gitlab-sshd`, a lightweight alternative to OpenSSH, for your GitLab instance.
-title: '`gitlab-sshd`'
 ---
 
-{{< details >}}
+# `gitlab-sshd`
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/2540) for use with Cloud Native GitLab in GitLab 15.1.
-- [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5937) for use with Linux packages in GitLab 15.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/299109) in GitLab 14.5 as an Experiment for self-managed customers.
+> - Ready for production use with [Cloud Native GitLab in GitLab 15.1](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/2540) and [Linux packages in GitLab 15.9](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5937).
 
 `gitlab-sshd` is [a standalone SSH server](https://gitlab.com/gitlab-org/gitlab-shell/-/tree/main/internal/sshd)
 written in Go. It is provided as a part of the `gitlab-shell` package. It has a lower memory
@@ -40,17 +33,14 @@ If you are considering switching from OpenSSH to `gitlab-sshd`, consider these c
   on it, such as HAProxy. The PROXY protocol is not enabled by default, but [it can be enabled](#proxy-protocol-support).
 - `gitlab-sshd` does not support SSH certificates. For discussion about adding them,
   see [issue 655](https://gitlab.com/gitlab-org/gitlab-shell/-/issues/655).
-- `gitlab-sshd` does not support 2FA recovery code regeneration. Attempting to run `2fa_recovery_codes`
-  results in the following error: `remote: ERROR: Unknown command: 2fa_recovery_codes`.
-  See [the discussion](https://gitlab.com/gitlab-org/gitlab-shell/-/issues/766#note_1906707753) for more information.
 
 ## Enable `gitlab-sshd`
 
 To use `gitlab-sshd`:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 The following instructions enable `gitlab-sshd` on a different port than OpenSSH:
 
@@ -84,14 +74,12 @@ differ from the OpenSSH host keys. Consider disabling host key
 generation and copy the existing OpenSSH host keys into
 `/var/opt/gitlab/gitlab-sshd` if this is an issue.
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 The following instructions switch OpenSSH in favor of `gitlab-sshd`:
 
 1. Set the `gitlab-shell` charts `sshDaemon` option to
-   [`gitlab-sshd`](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/#installation-command-line-options).
+   [`gitlab-sshd`](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/index.html#installation-command-line-options).
    For example:
 
    ```yaml
@@ -109,9 +97,7 @@ By default, `gitlab-sshd` listens for:
 
 You can [configure different ports in the Helm chart](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/#configuration).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## PROXY protocol support
 
@@ -120,9 +106,9 @@ address of the proxy instead of the actual IP address of the client. `gitlab-ssh
 supports the [PROXY protocol](https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt) to
 obtain the real IP address.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 To enable the PROXY protocol:
 
@@ -134,20 +120,15 @@ To enable the PROXY protocol:
    gitlab_sshd['proxy_policy'] = "use"
    ```
 
-   For more information about the `gitlab_sshd['proxy_policy']` options, see the
-   [`go-proxyproto` library](https://github.com/pires/go-proxyproto/blob/4ba2eb817d7a57a4aafdbd3b82ef0410806b533d/policy.go#L20-L35).
-
 1. Save the file and reconfigure GitLab:
 
    ```shell
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
+:::TabTitle Helm chart (Kubernetes)
 
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-1. Set the [`gitlab.gitlab-shell.config` options](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/#installation-command-line-options). For example:
+1. Set the [`gitlab.gitlab-shell.config` options](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/index.html#installation-command-line-options). For example:
 
    ```yaml
    gitlab:
@@ -159,6 +140,4 @@ To enable the PROXY protocol:
 
 1. Perform a Helm upgrade.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

@@ -19,7 +19,6 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
   let(:project_keys) { %w[TEST1 TEST2] }
   let(:transition_id) { 'test27' }
   let(:server_info_results) { { 'deploymentType' => 'Cloud' } }
-  let(:client_info_results) { { 'accountType' => 'atlassian' } }
   let(:jira_integration) do
     described_class.new(
       project: project,
@@ -33,7 +32,6 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
 
   before do
     WebMock.stub_request(:get, /serverInfo/).to_return(body: server_info_results.to_json)
-    WebMock.stub_request(:get, /myself/).to_return(body: client_info_results.to_json)
   end
 
   it_behaves_like Integrations::HasAvatar
@@ -132,19 +130,6 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
     end
   end
 
-  describe 'callbacks' do
-    context 'before_save' do
-      context "when project_keys are changed" do
-        let(:project_keys) { [' GTL  ', 'JR ', '  GTL', ''] }
-
-        it "formats and removes duplicates from project_keys" do
-          jira_integration.save!
-          expect(jira_integration.project_keys).to contain_exactly('GTL', 'JR')
-        end
-      end
-    end
-  end
-
   describe '#options' do
     let(:options) do
       {
@@ -223,7 +208,7 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
     subject(:fields) { integration.fields }
 
     it 'returns custom fields' do
-      expect(fields.pluck(:name)).to eq(%w[url api_url jira_auth_type username password jira_issue_regex jira_issue_prefix jira_issue_transition_id issues_enabled project_keys])
+      expect(fields.pluck(:name)).to eq(%w[url api_url jira_auth_type username password jira_issue_regex jira_issue_prefix jira_issue_transition_id project_keys])
     end
   end
 
@@ -258,6 +243,21 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
 
       it 'includes SECTION_TYPE_JIRA_ISSUE_CREATION' do
         expect(sections).to include(described_class::SECTION_TYPE_JIRA_ISSUE_CREATION)
+      end
+
+      context 'when jira_multiple_project_keys feature is disabled' do
+        before do
+          stub_feature_flags(jira_multiple_project_keys: false)
+        end
+
+        it 'does not include SECTION_TYPE_JIRA_ISSUE_CREATION' do
+          expect(sections).not_to include(described_class::SECTION_TYPE_JIRA_ISSUE_CREATION)
+        end
+
+        it 'section SECTION_TYPE_JIRA_ISSUES title is "Issues"' do
+          jira_issues_section = integration.sections.find { |s| s[:type] == described_class::SECTION_TYPE_JIRA_ISSUES }
+          expect(jira_issues_section[:title]).to eq('Issues')
+        end
       end
     end
 
@@ -431,6 +431,16 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
       expect(integration.jira_tracker_data.deployment_cloud?).to be_truthy
       expect(integration.jira_tracker_data.project_key).to eq(project_key)
       expect(integration.jira_tracker_data.project_keys).to eq(project_keys)
+    end
+
+    context 'when the jira_multiple_project_keys feature is disabled' do
+      before do
+        stub_feature_flags(jira_multiple_project_keys: false)
+      end
+
+      it 'copies project_key into project_keys' do
+        expect(integration.jira_tracker_data.project_keys).to eq([project_key])
+      end
     end
 
     context 'when loading serverInfo' do
@@ -721,18 +731,8 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
 
       it { is_expected.to eq(nil) }
 
-      context 'when project_keys includes issue_key' do
-        let(:project_keys) { ['JIRA'] }
-
-        it 'calls the Jira API to get the issue' do
-          find_issue
-
-          expect(WebMock).to have_requested(:get, issue_url)
-        end
-      end
-
-      context 'when project_keys are empty' do
-        let(:project_keys) { [] }
+      context 'and project_key matches' do
+        let(:project_key) { 'JIRA' }
 
         it 'calls the Jira API to get the issue' do
           find_issue
@@ -1086,8 +1086,6 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
     shared_examples 'handles cross-references' do
       let(:resource_name) { jira_integration.send(:mentionable_name, resource) }
       let(:resource_url) { jira_integration.send(:build_entity_url, resource_name, resource.to_param) }
-      let(:resource_human_name) { resource.model_name.human }
-      let(:plural_resource_human_name) { resource_name.pluralize.humanize(capitalize: false) }
       let(:issue_url) { "#{url}/rest/api/2/issue/JIRA-123" }
       let(:comment_url) { "#{issue_url}/comment" }
       let(:remote_link_url) { "#{issue_url}/remotelink" }
@@ -1113,7 +1111,7 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
               relationship: 'mentioned on',
               object: {
                 url: resource_url,
-                title: "#{resource_human_name} - #{resource.title}",
+                title: "#{resource.model_name.human} - #{resource.title}",
                 icon: { title: 'GitLab', url16x16: favicon_path },
                 status: { resolved: false }
               }
@@ -1154,7 +1152,7 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
         end
 
         it 'does not create a comment or remote link' do
-          expect(subject).to eq("Events for #{plural_resource_human_name} are disabled.")
+          expect(subject).to eq("Events for #{resource_name.pluralize.humanize(capitalize: false)} are disabled.")
           expect(WebMock).not_to have_requested(:post, comment_url)
           expect(WebMock).not_to have_requested(:post, remote_link_url)
         end
@@ -1208,32 +1206,30 @@ RSpec.describe Integrations::Jira, feature_category: :integrations do
 
     context 'for snippets' do
       it_behaves_like 'handles cross-references' do
-        let(:resource) { build_stubbed(:project_snippet, project: project) }
-        let(:resource_human_name) { 'Snippet' }
-        let(:plural_resource_human_name) { 'project snippets' }
+        let(:resource) { build_stubbed(:snippet, project: project) }
         let(:comment_body) { /mentioned this issue in \[a snippet\|/ }
       end
     end
   end
 
   describe '#test' do
-    let(:test_results) { { 'accountType' => 'atlassian', "deploymentType" => "Cloud" } }
+    let(:server_info_results) { { 'url' => 'http://url', 'deploymentType' => 'Cloud' } }
 
-    def test_info
+    def server_info
       jira_integration.test(nil)
     end
 
     context 'when the test succeeds' do
       it 'gets Jira project with URL when API URL not set' do
-        expect(test_info).to eq(success: true, result: test_results)
-        expect(WebMock).to have_requested(:get, /jira.example.com/).times(2)
+        expect(server_info).to eq(success: true, result: server_info_results)
+        expect(WebMock).to have_requested(:get, /jira.example.com/)
       end
 
       it 'gets Jira project with API URL if set' do
         jira_integration.update!(api_url: 'http://jira.api.com')
 
-        expect(test_info).to eq(success: true, result: test_results)
-        expect(WebMock).to have_requested(:get, /jira.api.com/).times(2)
+        expect(server_info).to eq(success: true, result: server_info_results)
+        expect(WebMock).to have_requested(:get, /jira.api.com/)
       end
     end
 

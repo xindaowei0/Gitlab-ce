@@ -116,15 +116,11 @@ if (global.document) {
       install: jest.fn(),
     },
     Portal: {},
-    PortalTarget: {
-      template: '<div>PORTAL-TARGET</div>',
-    },
+    PortalTarget: {},
     MountingPortal: {
       template: '<h1>MOUNTING-PORTAL</h1>',
     },
-    Wormhole: {
-      hasTarget: jest.fn(),
-    },
+    Wormhole: {},
   }));
 
   VTU.config.global.renderStubDefaultSlot = true;
@@ -200,7 +196,7 @@ if (global.document) {
         const props = Object.fromEntries(
           Object.entries(this.$props)
             .filter(([prop]) => isPropertyValidOnDomNode(prop))
-            .map(([key, value]) => [key, typeof value === 'function' ? ['[Function]'] : value]),
+            .map(([key, value]) => [key, typeof value === 'function' ? '[Function]' : value]),
         );
 
         return Vue.h(`${stubTag || 'anonymous'}-stub`, props, slotContents);

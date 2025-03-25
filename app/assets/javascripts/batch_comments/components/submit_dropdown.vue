@@ -1,26 +1,15 @@
 <script>
-import {
-  GlDisclosureDropdown,
-  GlButton,
-  GlIcon,
-  GlForm,
-  GlFormRadioGroup,
-  GlLoadingIcon,
-} from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+import { GlDisclosureDropdown, GlButton, GlIcon, GlForm, GlFormRadioGroup } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters, mapState as mapVuexState } from 'vuex';
+import { mapGetters, mapActions, mapState } from 'vuex';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
-import MarkdownHeaderDivider from '~/vue_shared/components/markdown/header_divider.vue';
 import { scrollToElement } from '~/lib/utils/common_utils';
 import { fetchPolicies } from '~/lib/graphql';
-import { CLEAR_AUTOSAVE_ENTRY_EVENT, CONTENT_EDITOR_PASTE } from '~/vue_shared/constants';
+import { CLEAR_AUTOSAVE_ENTRY_EVENT } from '~/vue_shared/constants';
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
-import { updateText } from '~/lib/utils/text_markdown';
-import { useBatchComments } from '~/batch_comments/store';
 import userCanApproveQuery from '../queries/can_approve.query.graphql';
 
 export default {
@@ -46,9 +35,7 @@ export default {
     GlIcon,
     GlForm,
     GlFormRadioGroup,
-    GlLoadingIcon,
     MarkdownEditor,
-    MarkdownHeaderDivider,
     ApprovalPassword: () => import('ee_component/batch_comments/components/approval_password.vue'),
     SummarizeMyReview: () =>
       import('ee_component/batch_comments/components/summarize_my_review.vue'),
@@ -59,7 +46,6 @@ export default {
   data() {
     return {
       isSubmitting: false,
-      summarizeReviewLoading: false,
       dropdownVisible: false,
       noteData: {
         noteable_type: '',
@@ -80,14 +66,9 @@ export default {
     };
   },
   computed: {
-    ...mapVuexGetters([
-      'getNotesData',
-      'getNoteableData',
-      'noteableType',
-      'getCurrentUserLastNote',
-    ]),
-    ...mapState(useBatchComments, ['shouldAnimateReviewButton']),
-    ...mapVuexState('diffs', ['projectPath']),
+    ...mapGetters(['getNotesData', 'getNoteableData', 'noteableType', 'getCurrentUserLastNote']),
+    ...mapState('batchComments', ['shouldAnimateReviewButton']),
+    ...mapState('diffs', ['projectPath']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
@@ -145,20 +126,19 @@ export default {
     this.noteData.noteable_id = this.getNoteableData.id;
   },
   methods: {
-    ...mapActions(useBatchComments, ['publishReview', 'clearDrafts']),
+    ...mapActions('batchComments', ['publishReview']),
     repositionDropdown() {
       this.$refs.submitDropdown?.$refs.dropdown?.updatePopper();
     },
     async submitReview() {
       this.isSubmitting = true;
-      if (this.userLastNoteWatcher) this.userLastNoteWatcher();
 
       trackSavedUsingEditor(this.$refs.markdownEditor.isContentEditorActive, 'MergeRequest_review');
 
       try {
         const { note, reviewer_state: reviewerState } = this.noteData;
 
-        await this.publishReview({ ...this.noteData });
+        await this.publishReview(this.noteData);
 
         markdownEditorEventHub.$emit(CLEAR_AUTOSAVE_ENTRY_EVENT, this.autosaveKey);
 
@@ -166,54 +146,27 @@ export default {
         this.noteData.reviewer_state = 'reviewed';
         this.noteData.approval_password = '';
 
-        if (note) {
-          this.userLastNoteWatcher = this.$watch(
-            'getCurrentUserLastNote',
-            () => {
-              if (note) {
-                window.location.hash = `note_${this.getCurrentUserLastNote.id}`;
-              }
-
-              window.mrTabs?.tabShown('show');
-
-              setTimeout(() => {
-                scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`));
-
-                this.clearDrafts();
-              });
-
-              this.userLastNoteWatcher();
-            },
-            { deep: true },
-          );
-        } else {
-          if (reviewerState === 'approved') {
-            window.mrTabs?.tabShown('show');
+        if (window.mrTabs && (note || reviewerState === 'approved')) {
+          if (note) {
+            window.location.hash = `note_${this.getCurrentUserLastNote.id}`;
           }
 
-          this.clearDrafts();
+          window.mrTabs.tabShown('show');
+
+          setTimeout(() =>
+            scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`)),
+          );
         }
       } catch (e) {
         if (e.data?.message) {
           createAlert({ message: e.data.message, captureError: true });
         }
-
-        this.isSubmitting = false;
       }
+
+      this.isSubmitting = false;
     },
     updateNote(note) {
-      const textArea = this.$el.querySelector('textarea');
-
-      if (textArea) {
-        updateText({
-          textArea,
-          tag: note,
-          cursorOffset: 0,
-          wrap: false,
-        });
-      } else {
-        markdownEditorEventHub.$emit(CONTENT_EDITOR_PASTE, note);
-      }
+      this.noteData.note = note;
     },
     onBeforeClose({ originalEvent: { target }, preventDefault }) {
       if (
@@ -236,7 +189,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     ref="submitDropdown"
-    placement="bottom-end"
+    placement="right"
     class="submit-review-dropdown"
     :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
     data-testid="submit-review-dropdown"
@@ -257,10 +210,16 @@ export default {
         data-testid="submit-gl-form"
         @submit.prevent="submitReview"
       >
-        <div class="gl-mb-4 gl-flex gl-items-center">
+        <div class="gl-display-flex gl-mb-4 gl-align-items-center">
           <label for="review-note-body" class="gl-mb-0">
             {{ __('Summary comment (optional)') }}
           </label>
+          <summarize-my-review
+            v-if="canSummarize"
+            :id="getNoteableData.id"
+            class="gl-ml-auto"
+            @input="updateNote"
+          />
         </div>
         <div class="common-note-form gfm-form">
           <markdown-editor
@@ -281,22 +240,7 @@ export default {
             @input="$emit('input', $event)"
             @keydown.meta.enter="submitReview"
             @keydown.ctrl.enter="submitReview"
-          >
-            <template v-if="canSummarize" #header-buttons>
-              <markdown-header-divider class="gl-ml-2" />
-              <summarize-my-review
-                :id="getNoteableData.id"
-                v-model="summarizeReviewLoading"
-                @input="updateNote"
-              />
-            </template>
-            <template v-if="summarizeReviewLoading" #toolbar>
-              <div class="gl-ml-auto gl-mr-2 gl-inline-flex">
-                {{ __('Generating review summary') }}
-                <gl-loading-icon class="gl-ml-2 gl-mt-2" />
-              </div>
-            </template>
-          </markdown-editor>
+          />
         </div>
         <gl-form-radio-group
           v-model="noteData.reviewer_state"
@@ -311,7 +255,7 @@ export default {
           class="gl-mt-3"
           data-testid="approve_password"
         />
-        <div class="gl-mt-4 gl-flex gl-justify-start">
+        <div class="gl-display-flex gl-justify-content-start gl-mt-4">
           <gl-button
             :loading="isSubmitting"
             variant="confirm"

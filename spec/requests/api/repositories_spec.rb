@@ -10,7 +10,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
 
   let(:user) { create(:user) }
   let(:guest) { create(:user).tap { |u| create(:project_member, :guest, user: u, project: project) } }
-  let(:developer) { create(:user).tap { |u| create(:project_member, :developer, user: u, project: project) } }
   let!(:project) { create(:project, :repository, creator: user) }
   let!(:maintainer) { create(:project_member, :maintainer, user: user, project: project) }
 
@@ -41,9 +40,46 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       context 'when path does not exist' do
         let(:path) { 'bogus' }
 
-        it_behaves_like '404 response' do
-          let(:request) { get api("#{route}?path=#{path}", current_user) }
-          let(:message) { '404 invalid revision or path Not Found' }
+        context 'when handle_structured_gitaly_errors feature is disabled' do
+          before do
+            stub_feature_flags(handle_structured_gitaly_errors: false)
+          end
+
+          it 'returns an empty array' do
+            get api("#{route}?path=#{path}", current_user)
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(response).to include_pagination_headers
+            expect(json_response).to be_an(Array)
+            expect(json_response).to be_an_empty
+          end
+        end
+
+        context 'when handle_structured_gitaly_errors feature is enabled' do
+          before do
+            stub_feature_flags(handle_structured_gitaly_errors: true)
+          end
+
+          it_behaves_like '404 response' do
+            let(:request) { get api("#{route}?path=#{path}", current_user) }
+            let(:message) { '404 invalid revision or path Not Found' }
+          end
+        end
+      end
+
+      context 'when path is empty directory ' do
+        context 'when handle_structured_gitaly_errors feature is disabled' do
+          before do
+            stub_feature_flags(handle_structured_gitaly_errors: false)
+          end
+
+          it 'returns an empty array' do
+            get api(route, current_user)
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(response).to include_pagination_headers
+            expect(json_response).to be_an(Array)
+          end
         end
       end
 
@@ -296,27 +332,8 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     let(:project_id) { CGI.escape(project.full_path) }
     let(:route) { "/projects/#{project_id}/repository/archive" }
 
-    let(:storage_path) { Gitlab.config.gitlab.repository_downloads_path }
-    let(:format) { 'tar.gz' }
-    let(:path) { nil }
-    let(:metadata) { project.repository.archive_metadata(nil, storage_path, format, append_sha: nil, path: path) }
-
     before do
       allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(false)
-    end
-
-    def expected_archive_request(repository, metadata, path, include_lfs_blobs, exclude_paths = [])
-      Base64.encode64(
-        Gitaly::GetArchiveRequest.new(
-          repository: repository.gitaly_repository,
-          commit_id: metadata['CommitId'],
-          prefix: metadata['ArchivePrefix'],
-          format: Gitaly::GetArchiveRequest::Format::TAR_GZ,
-          path: path,
-          include_lfs_blobs: include_lfs_blobs,
-          exclude: exclude_paths
-        ).to_proto
-      )
     end
 
     shared_examples_for 'repository archive' do
@@ -329,7 +346,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
 
         expect(type).to eq('git-archive')
         expect(params['ArchivePath']).to match(/#{project.path}-[^.]+\.tar.gz/)
-        expect(params['GetArchiveRequest']).to eq(expected_archive_request(project.repository, metadata, path, true))
         expect(response.parsed_body).to be_empty
       end
 
@@ -359,34 +375,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         it_behaves_like '404 response' do
           let(:request) { get api("#{route}?sha=xxx", current_user) }
           let(:message) { '404 File Not Found' }
-        end
-      end
-
-      context 'when include_lfs_blobs is false' do
-        it 'returns the correct GetArchiveRequest' do
-          get api("#{route}?include_lfs_blobs=false", current_user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-
-          type, params = workhorse_send_data
-
-          expect(type).to eq('git-archive')
-          expect(params['ArchivePath']).to match(/#{project.path}-[^.]+\.tar.gz/)
-          expect(params['GetArchiveRequest']).to eq(expected_archive_request(project.repository, metadata, path, false))
-        end
-      end
-
-      context 'with exclude_paths present in params' do
-        it 'returns the correct GetArchiveRequest' do
-          get api("#{route}?exclude_paths=lib,test", current_user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-
-          type, params = workhorse_send_data
-
-          expect(type).to eq('git-archive')
-          expect(params['ArchivePath']).to match(/#{project.path}-[^.]+\.tar.gz/)
-          expect(params['GetArchiveRequest']).to eq(expected_archive_request(project.repository, metadata, path, true, %w[lib test]))
         end
       end
 
@@ -687,39 +675,9 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         expect(first_contributor['deletions']).to eq(0)
       end
 
-      context 'using ref' do
-        new_branch_name = 'feature-test'
-        let(:user) { create(:user, name: "johndoe", email: "johndoe@example.com") }
-
-        before do
-          project.repository.add_branch(user, new_branch_name, 'master')
-          project.repository.commit_files(
-            user,
-            branch_name: new_branch_name,
-            message: 'Message',
-            actions: [{ action: :create, file_path: 'a/new.file', content: 'This is a new file' }]
-          )
-        end
-
-        it 'returns valid data for the ref' do
-          get api(route, current_user), params: { ref: new_branch_name }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(response).to include_pagination_headers
-          expect(json_response).to be_an Array
-
-          first_contributor = json_response.first
-          expect(first_contributor['email']).to eq('johndoe@example.com')
-          expect(first_contributor['name']).to eq('johndoe')
-          expect(first_contributor['commits']).to eq(1)
-          expect(first_contributor['additions']).to eq(0)
-          expect(first_contributor['deletions']).to eq(0)
-        end
-      end
-
       context 'using sorting' do
         context 'by commits desc' do
-          it 'returns the repository contributors sorted by commits desc' do
+          it 'returns the repository contribuors sorted by commits desc' do
             get api(route, current_user), params: { order_by: 'commits', sort: 'desc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -729,7 +687,7 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
         end
 
         context 'by name desc' do
-          it 'returns the repository contributors sorted by name asc case insensitive' do
+          it 'returns the repository contribuors sorted by name asc case insensitive' do
             get api(route, current_user), params: { order_by: 'name', sort: 'asc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -778,101 +736,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
 
         expect(first_link_url).to include('order_by=commits')
         expect(first_link_url).to include('sort=asc')
-      end
-    end
-  end
-
-  describe 'GET :id/repository/health' do
-    before do
-      stub_feature_flags(project_repositories_health: true)
-    end
-
-    let(:params) { nil }
-
-    subject(:request) do
-      get(api("/projects/#{project.id}/repository/health", current_user), params: params)
-    end
-
-    shared_examples 'health' do
-      it 'returns 404 on first invocation' do
-        request
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-
-      it 'returns 404 on subsequent invocations if a report has not been generated' do
-        2.times do
-          request
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
-
-      describe 'when a new report is generated' do
-        let(:params) { { generate: true } }
-
-        it 'returns the health report' do
-          t_start = Time.current
-          request
-          t_end = Time.current
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(json_response['size']).to be_present
-          expect(json_response['objects']).to be_present
-          expect(json_response['references']).to be_present
-          expect(Time.parse(json_response['updated_at'])).to be_between(t_start, t_end)
-        end
-
-        context 'when rate limited' do
-          it 'returns api error' do
-            allow(Gitlab::ApplicationRateLimiter).to receive(:throttled_request?).and_return(true)
-
-            request
-
-            expect(response).to have_gitlab_http_status(:too_many_requests)
-          end
-        end
-      end
-    end
-
-    context 'when unauthenticated', 'and project is public' do
-      it_behaves_like '403 response' do
-        let(:project) { create(:project, :public, :repository) }
-        let(:current_user) { nil }
-      end
-    end
-
-    context 'when unauthenticated', 'and project is private' do
-      it_behaves_like '404 response' do
-        let(:current_user) { nil }
-        let(:message) { '404 Project Not Found' }
-      end
-    end
-
-    context 'when authenticated', 'as a maintainer' do
-      it_behaves_like 'health' do
-        let(:current_user) { user }
-      end
-    end
-
-    context 'when authenticated', 'as a developer' do
-      it_behaves_like '403 response' do
-        let(:current_user) { developer }
-      end
-    end
-
-    context 'when authenticated', 'as a guest' do
-      it_behaves_like '403 response' do
-        let(:current_user) { guest }
-      end
-    end
-
-    context 'when feature flag is disabled' do
-      before do
-        stub_feature_flags(project_repositories_health: false)
-      end
-
-      it_behaves_like '404 response' do
-        let(:current_user) { user }
       end
     end
   end
@@ -951,24 +814,11 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
   end
 
   describe 'GET /projects/:id/repository/changelog' do
-    it_behaves_like 'enforcing job token policies', :read_releases,
-      allow_public_access_for_enabled_project_features: :repository do
-      before do
-        allow(Repositories::ChangelogService).to receive(:new)
-          .and_return(instance_spy(Repositories::ChangelogService))
-      end
-
-      let(:request) do
-        get api("/projects/#{source_project.id}/repository/changelog"),
-          params: { version: '1.0.0', job_token: target_job.token }
-      end
-    end
-
     it 'generates the changelog for a version' do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
       release_notes = 'Release notes'
 
-      allow(::Repositories::ChangelogService)
+      allow(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -998,45 +848,10 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       expect(json_response['notes']).to eq(release_notes)
     end
 
-    it 'returns generated changelog when using JOB-TOKEN auth' do
-      spy = instance_spy(::Repositories::ChangelogService)
-      release_notes = 'Release notes'
-
-      allow(::Repositories::ChangelogService)
-        .to receive(:new)
-        .with(
-          project,
-          user,
-          version: '1.0.0',
-          from: 'foo',
-          to: 'bar',
-          date: DateTime.new(2020, 1, 1),
-          trailer: 'Foo'
-        )
-        .and_return(spy)
-
-      expect(spy).to receive(:execute).with(commit_to_changelog: false).and_return(release_notes)
-
-      job = create(:ci_build, :running, project: project, user: user)
-
-      get api("/projects/#{project.id}/repository/changelog"),
-        params: {
-          job_token: job.token,
-          version: '1.0.0',
-          from: 'foo',
-          to: 'bar',
-          date: '2020-01-01',
-          trailer: 'Foo'
-        }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['notes']).to eq(release_notes)
-    end
-
     it 'supports leaving out the from and to attribute' do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
 
-      allow(::Repositories::ChangelogService)
+      allow(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -1063,9 +878,9 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     end
 
     it 'supports specified config file path' do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
 
-      expect(::Repositories::ChangelogService)
+      expect(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -1096,19 +911,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       expect(response).to have_gitlab_http_status(:ok)
     end
 
-    it 'rate limits user when thresholds hit' do
-      allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(true)
-
-      get(
-        api("/projects/#{project.id}/repository/changelog", user),
-        params: {
-          version: '1.0.0'
-        }
-      )
-
-      expect(response).to have_gitlab_http_status(:too_many_requests)
-    end
-
     context 'when previous tag version does not exist' do
       it_behaves_like '422 response' do
         let(:request) { get api("/projects/#{project.id}/repository/changelog", user), params: { version: 'v0.0.0' } }
@@ -1119,9 +921,9 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
 
   describe 'POST /projects/:id/repository/changelog' do
     it 'generates the changelog for a version' do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
 
-      allow(::Repositories::ChangelogService)
+      allow(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -1157,9 +959,9 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     end
 
     it 'supports leaving out the from and to attribute' do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
 
-      allow(::Repositories::ChangelogService)
+      allow(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -1191,9 +993,9 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     end
 
     it 'produces an error when generating the changelog fails' do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
 
-      allow(::Repositories::ChangelogService)
+      allow(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -1232,9 +1034,9 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
     end
 
     it "support specified config file path" do
-      spy = instance_spy(::Repositories::ChangelogService)
+      spy = instance_spy(Repositories::ChangelogService)
 
-      expect(::Repositories::ChangelogService)
+      expect(Repositories::ChangelogService)
         .to receive(:new)
         .with(
           project,
@@ -1269,19 +1071,6 @@ RSpec.describe API::Repositories, feature_category: :source_code_management do
       )
 
       expect(response).to have_gitlab_http_status(:ok)
-    end
-
-    it 'rate limits user when thresholds hit' do
-      allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(true)
-
-      post(
-        api("/projects/#{project.id}/repository/changelog", user),
-        params: {
-          version: '1.0.0'
-        }
-      )
-
-      expect(response).to have_gitlab_http_status(:too_many_requests)
     end
   end
 end

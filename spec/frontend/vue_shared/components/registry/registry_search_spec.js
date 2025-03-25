@@ -1,7 +1,6 @@
 import { GlSorting, GlFilteredSearch } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
-import { markRaw } from '~/lib/utils/vue3compat/mark_raw';
 import component from '~/vue_shared/components/registry/registry_search.vue';
 
 describe('Registry Search', () => {
@@ -13,7 +12,7 @@ describe('Registry Search', () => {
   const defaultProps = {
     filters: [],
     sorting: { sort: 'asc', orderBy: 'name' },
-    tokens: [{ type: 'foo', token: markRaw({}) }],
+    tokens: [{ type: 'foo' }],
     sortableFields: [
       { label: 'name', orderBy: 'name' },
       { label: 'baz', orderBy: 'bar' },
@@ -21,9 +20,9 @@ describe('Registry Search', () => {
   };
 
   const defaultQueryChangedPayload = {
-    foo: null,
+    foo: '',
     orderBy: 'name',
-    search: null,
+    search: [],
     sort: 'asc',
     after: null,
     before: null,
@@ -48,9 +47,7 @@ describe('Registry Search', () => {
       expect(findFilteredSearch().props()).toMatchObject({
         value: [],
         placeholder: 'Filter results',
-        termsAsTokens: true,
-        searchTextOptionLabel: 'Search for this text',
-        availableTokens: defaultProps.tokens,
+        availableTokens: wrapper.vm.tokens,
       });
     });
 
@@ -78,6 +75,12 @@ describe('Registry Search', () => {
       expect(wrapper.emitted('filter:changed')).toEqual([[[]]]);
       expect(wrapper.emitted('filter:submit')).toEqual([[]]);
       expect(wrapper.emitted('query:changed')).toEqual([[defaultQueryChangedPayload]]);
+    });
+
+    it('binds tokens prop', () => {
+      mountComponent();
+
+      expect(findFilteredSearch().props('availableTokens')).toEqual(defaultProps.tokens);
     });
   });
 

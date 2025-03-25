@@ -10,12 +10,11 @@ module Types
         graphql_name 'WorkItemWidgetLabels'
         description 'Represents the labels widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
-        field :labels, ::Types::LabelType.connection_type,
+        field :labels, Types::LabelType.connection_type,
           null: true,
-          description: 'Labels assigned to the work item.',
-          resolver: Resolvers::BulkLabelsResolver
+          description: 'Labels assigned to the work item.'
 
         field :allows_scoped_labels, GraphQL::Types::Boolean,
           null: true,

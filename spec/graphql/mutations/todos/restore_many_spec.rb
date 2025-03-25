@@ -14,9 +14,9 @@ RSpec.describe Mutations::Todos::RestoreMany do
 
   let_it_be(:other_user_todo) { create(:todo, user: other_user, author: author, state: :done) }
 
-  let(:mutation) { described_class.new(object: nil, context: query_context, field: nil) }
+  let(:mutation) { described_class.new(object: nil, context: { current_user: current_user }, field: nil) }
 
-  describe '#process_todos' do
+  describe '#resolve' do
     it 'restores a single todo' do
       result = restore_mutation([todo1])
 
@@ -75,7 +75,7 @@ RSpec.describe Mutations::Todos::RestoreMany do
     end
 
     it 'fails if too many todos are requested for update' do
-      expect { restore_mutation([todo1] * 101) }.to raise_error(Gitlab::Graphql::Errors::ArgumentError)
+      expect { restore_mutation([todo1] * 51) }.to raise_error(Gitlab::Graphql::Errors::ArgumentError)
     end
   end
 

@@ -39,13 +39,12 @@ export function getLineClasses(line) {
   return [
     'gl-px-1 gl-rounded-small gl-border-solid gl-border-1 gl-border-white',
     {
-      'gl-bg-status-success gl-text-status-success': symbol === '+',
-      'gl-bg-status-danger gl-text-status-danger': symbol === '-',
+      'gl-bg-green-100 gl-text-green-800': symbol === '+',
+      'gl-bg-red-100 gl-text-red-800': symbol === '-',
     },
   ];
 }
 
-// eslint-disable-next-line max-params
 export function commentLineOptions(diffLines, startingLine, lineCode, side = 'left') {
   const preferredSide = side === 'left' ? 'old_line' : 'new_line';
   const fallbackSide = preferredSide === 'new_line' ? 'old_line' : 'new_line';

@@ -9,29 +9,27 @@ module API
     allow_access_with_scope :read_user, if: ->(request) { request.get? || request.head? }
 
     feature_category :user_profile,
-      %w[
-        /users/:id/custom_attributes
-        /users/:id/custom_attributes/:key
-        /users/:id/associations_count
-      ]
+                     %w[
+                       /users/:id/custom_attributes
+                       /users/:id/custom_attributes/:key
+                       /users/:id/associations_count
+                     ]
 
     urgency :medium,
-      %w[
-        /users/:id/custom_attributes
-        /users/:id/custom_attributes/:key
-      ]
+            %w[
+              /users/:id/custom_attributes
+              /users/:id/custom_attributes/:key
+            ]
 
     resource :users, requirements: { uid: /[0-9]*/, id: /[0-9]*/ } do
       include CustomAttributesEndpoints
 
       before do
         authenticate_non_get!
-        set_current_organization
       end
 
       helpers Helpers::UsersHelpers
       helpers Gitlab::Tracking::Helpers::WeakPasswordErrorEvent
-      helpers ::API::Helpers::PersonalAccessTokensHelpers
 
       helpers do
         def custom_order_by_or_sort?
@@ -85,9 +83,9 @@ module API
 
         params :sort_params do
           optional :order_by, type: String, values: %w[id name username created_at updated_at],
-            default: 'id', desc: 'Return users ordered by a field'
+                              default: 'id', desc: 'Return users ordered by a field'
           optional :sort, type: String, values: %w[asc desc], default: 'desc',
-            desc: 'Return users sorted in ascending and descending order'
+                          desc: 'Return users sorted in ascending and descending order'
         end
 
         # Grape doesn't make it easy to tell whether a user supplied a
@@ -96,36 +94,9 @@ module API
         # not provided.
         params :sort_params_no_defaults do
           optional :order_by, type: String, values: %w[id name username created_at updated_at],
-            desc: 'Return users ordered by a field'
+                              desc: 'Return users ordered by a field'
           optional :sort, type: String, values: %w[asc desc],
-            desc: 'Return users sorted in ascending and descending order'
-        end
-      end
-
-      desc 'Get support PIN for a user. Available only for admins.' do
-        detail 'This feature allows administrators to retrieve the support PIN for a specified user'
-        success Entities::UserSupportPin
-        is_array false
-      end
-      params do
-        requires :id, type: Integer, desc: 'The ID of the user'
-      end
-      get ":id/support_pin", feature_category: :user_management do
-        authenticated_as_admin!
-
-        user = User.find_by_id(params[:id])
-        not_found!('User') unless user
-
-        begin
-          result = ::Users::SupportPin::RetrieveService.new(user).execute
-        rescue StandardError
-          error!("Error retrieving Support PIN for user.", :unprocessable_entity)
-        end
-
-        if result
-          present result, with: Entities::UserSupportPin
-        else
-          not_found!('Support PIN not found or expired')
+                          desc: 'Return users sorted in ascending and descending order'
         end
       end
 
@@ -139,19 +110,16 @@ module API
         optional :provider, type: String, desc: 'The external provider'
         optional :search, type: String, desc: 'Search for a username'
         optional :active, type: Boolean, default: false, desc: 'Filters only active users'
-        optional :humans, type: Boolean, default: false, desc: 'Filters only human users'
         optional :external, type: Boolean, default: false, desc: 'Filters only external users'
+        optional :exclude_external, as: :non_external, type: Boolean, default: false, desc: 'Filters only non external users'
         optional :blocked, type: Boolean, default: false, desc: 'Filters only blocked users'
         optional :created_after, type: DateTime, desc: 'Return users created after the specified time'
         optional :created_before, type: DateTime, desc: 'Return users created before the specified time'
         optional :without_projects, type: Boolean, default: false, desc: 'Filters only users without projects'
+        optional :exclude_internal, as: :non_internal, type: Boolean, default: false, desc: 'Filters only non internal users'
         optional :without_project_bots, type: Boolean, default: false, desc: 'Filters users without project bots'
         optional :admins, type: Boolean, default: false, desc: 'Filters only admin users'
         optional :two_factor, type: String, desc: 'Filter users by Two-factor authentication.'
-        optional :exclude_active, as: :without_active, type: Boolean, default: false, desc: 'Filters only non active users'
-        optional :exclude_external, as: :non_external, type: Boolean, default: false, desc: 'Filters only non external users'
-        optional :exclude_humans, as: :without_humans, type: Boolean, default: false, desc: 'Filters only non human users'
-        optional :exclude_internal, as: :non_internal, type: Boolean, default: false, desc: 'Filters only non internal users'
         all_or_none_of :extern_uid, :provider
 
         use :sort_params_no_defaults
@@ -232,10 +200,6 @@ module API
         requires :user_id, type: String, desc: 'The ID or username of the user'
       end
       get ":user_id/status", requirements: API::USER_REQUIREMENTS, feature_category: :user_profile, urgency: :default do
-        if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_status)
-        end
-
         user = find_user(params[:user_id])
 
         not_found!('User') unless user && can?(current_user, :read_user, user)
@@ -296,12 +260,6 @@ module API
       get ':id/following', feature_category: :user_profile do
         forbidden!('Not authorized!') unless current_user
 
-        unless current_user.can_read_all_resources?
-          if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-            check_rate_limit_by_user_or_ip!(:user_following)
-          end
-        end
-
         user = find_user(params[:id])
         not_found!('User') unless user && can?(current_user, :read_user_profile, user)
 
@@ -317,12 +275,6 @@ module API
       end
       get ':id/followers', feature_category: :user_profile do
         forbidden!('Not authorized!') unless current_user
-
-        unless current_user.can_read_all_resources?
-          if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-            check_rate_limit_by_user_or_ip!(:user_followers)
-          end
-        end
 
         user = find_user(params[:id])
         not_found!('User') unless user && can?(current_user, :read_user_profile, user)
@@ -354,10 +306,9 @@ module API
           params[:private_profile] = Gitlab::CurrentSettings.user_defaults_to_private_profile
         end
 
-        response = ::Users::AuthorizedCreateService.new(current_user, params).execute
-        user = response.payload[:user]
+        user = ::Users::AuthorizedCreateService.new(current_user, params).execute
 
-        if response.success?
+        if user.persisted?
           present user, with: Entities::UserWithAdmin, current_user: current_user
         else
           conflict!('Email has already been taken') if User
@@ -506,7 +457,7 @@ module API
         requires :title, type: String, desc: 'The title of the new SSH key'
         optional :expires_at, type: DateTime, desc: 'The expiration date of the SSH key in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)'
         optional :usage_type, type: String, values: Key.usage_types.keys, default: 'auth_and_signing',
-          desc: 'Scope of usage for the SSH key'
+                              desc: 'Scope of usage for the SSH key'
       end
       # rubocop: disable CodeReuse/ActiveRecord
       post ":user_id/keys", feature_category: :system_access do
@@ -533,10 +484,6 @@ module API
         use :pagination
       end
       get ':user_id/keys', requirements: API::USER_REQUIREMENTS, feature_category: :system_access do
-        if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_ssh_keys)
-        end
-
         user = find_user(params[:user_id])
         not_found!('User') unless user && can?(current_user, :read_user, user)
 
@@ -552,10 +499,6 @@ module API
         requires :key_id, type: Integer, desc: 'The ID of the SSH key'
       end
       get ':id/keys/:key_id', requirements: API::USER_REQUIREMENTS, feature_category: :system_access do
-        if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_ssh_key)
-        end
-
         user = find_user(params[:id])
         not_found!('User') unless user && can?(current_user, :read_user, user)
 
@@ -624,10 +567,6 @@ module API
       end
       # rubocop: disable CodeReuse/ActiveRecord
       get ':id/gpg_keys', feature_category: :system_access do
-        if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_gpg_keys)
-        end
-
         user = User.find_by(id: params[:id])
         not_found!('User') unless user
 
@@ -645,10 +584,6 @@ module API
       end
       # rubocop: disable CodeReuse/ActiveRecord
       get ':id/gpg_keys/:key_id', feature_category: :system_access do
-        if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_gpg_key)
-        end
-
         user = User.find_by(id: params[:id])
         not_found!('User') unless user
 
@@ -1031,13 +966,11 @@ module API
           end
           params do
             requires :name, type: String, desc: 'The name of the impersonation token'
-            optional :description, type: String, desc: 'The description of the personal access token'
             optional :expires_at, type: Date, desc: 'The expiration date in the format YEAR-MONTH-DAY of the impersonation token'
             optional :scopes, type: Array[String], coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce, desc: 'The array of scopes of the impersonation token'
           end
           post feature_category: :system_access do
             impersonation_token = finder.build(declared_params(include_missing: false))
-            impersonation_token.organization = Current.organization
 
             if impersonation_token.save
               present impersonation_token, with: Entities::ImpersonationTokenWithToken
@@ -1086,13 +1019,14 @@ module API
             success Entities::PersonalAccessTokenWithToken
           end
           params do
-            use :create_personal_access_token_params
+            requires :name, type: String, desc: 'The name of the personal access token'
             requires :scopes, type: Array[String], coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce, values: ::Gitlab::Auth.all_available_scopes.map(&:to_s),
-              desc: 'The array of scopes of the personal access token'
+                              desc: 'The array of scopes of the personal access token'
+            optional :expires_at, type: Date, desc: 'The expiration date in the format YEAR-MONTH-DAY of the personal access token'
           end
           post feature_category: :system_access do
             response = ::PersonalAccessTokens::CreateService.new(
-              current_user: current_user, target_user: target_user, organization_id: Current.organization_id, params: declared_params(include_missing: false)
+              current_user: current_user, target_user: target_user, params: declared_params(include_missing: false)
             ).execute
 
             if response.success?
@@ -1108,10 +1042,7 @@ module API
     resource :user do
       before do
         authenticate!
-        set_current_organization
       end
-
-      helpers ::API::Helpers::PersonalAccessTokensHelpers
 
       # Enabling /user endpoint for the v3 version to allow oauth
       # authentication through this endpoint.
@@ -1186,7 +1117,7 @@ module API
         requires :title, type: String, desc: 'The title of the new SSH key'
         optional :expires_at, type: DateTime, desc: 'The expiration date of the SSH key in ISO 8601 format (YYYY-MM-DDTHH:MM:SSZ)'
         optional :usage_type, type: String, values: Key.usage_types.keys, default: 'auth_and_signing',
-          desc: 'Scope of usage for the SSH key'
+                              desc: 'Scope of usage for the SSH key'
       end
       post "keys", feature_category: :system_access do
         key = ::Keys::CreateService.new(current_user, declared_params(include_missing: false)).execute
@@ -1304,7 +1235,7 @@ module API
         present paginate(current_user.emails), with: Entities::Email
       end
 
-      desc "[DEPRECATED] Update a user's credit_card_validation" do
+      desc "Update a user's credit_card_validation" do
         success Entities::UserCreditCardValidations
       end
       params do
@@ -1317,11 +1248,8 @@ module API
         requires :credit_card_type, type: String, desc: 'The credit card network name'
 
         optional :zuora_payment_method_xid, type: String, desc: 'The Zuora payment method ID'
-        optional :stripe_setup_intent_xid, type: String, desc: 'The Stripe setup intent ID'
-        optional :stripe_payment_method_xid, type: String, desc: 'The Stripe payment method ID'
-        optional :stripe_card_fingerprint, type: String, desc: 'The Stripe credit card fingerprint'
       end
-      put ":user_id/credit_card_validation", urgency: :low, feature_category: :subscription_management do
+      put ":user_id/credit_card_validation", urgency: :low, feature_category: :purchase do
         authenticated_as_admin!
 
         user = find_user(params[:user_id])
@@ -1333,45 +1261,8 @@ module API
 
         if service.success?
           present user.credit_card_validation, with: Entities::UserCreditCardValidations
-        elsif service.reason == :rate_limited
-          render_api_error!(service.message, 400)
         else
-          bad_request!
-        end
-      end
-
-      desc 'Create a new Support PIN for the authenticated user' do
-        detail 'This feature creates a temporary Support PIN for the authenticated user'
-        success Entities::UserSupportPin
-      end
-      post "support_pin", feature_category: :user_profile do
-        authenticate!
-
-        result = ::Users::SupportPin::UpdateService.new(current_user).execute
-
-        if result[:status] == :success
-          present({ pin: result[:pin], expires_at: result[:expires_at] }, with: Entities::UserSupportPin)
-        else
-          error!(result[:message], :unprocessable_entity)
-        end
-      end
-
-      desc 'Get the current Support PIN for the authenticated user' do
-        detail 'This feature retrieves the temporary Support PIN for the authenticated user'
-        success Entities::UserSupportPin
-      end
-      get "support_pin", feature_category: :user_profile do
-        authenticate!
-
-        result = ::Users::SupportPin::RetrieveService.new(current_user).execute
-
-        if result
-          # Convert the Time object to ISO 8601 format
-          expires_at = result[:expires_at].iso8601
-
-          present({ pin: result[:pin], expires_at: expires_at }, with: Entities::UserSupportPin)
-        else
-          not_found!('Support PIN not found or expired')
+          render_api_error!('400 Bad Request', 400)
         end
       end
 
@@ -1392,13 +1283,13 @@ module API
 
         attrs = declared_params(include_missing: false)
 
-        bad_request! unless attrs
+        render_api_error!('400 Bad Request', 400) unless attrs
 
         service = ::UserPreferences::UpdateService.new(current_user, attrs).execute
         if service.success?
           present preferences, with: Entities::UserPreferences
         else
-          bad_request!
+          render_api_error!('400 Bad Request', 400)
         end
       end
 
@@ -1508,43 +1399,23 @@ module API
         present current_user.status || {}, with: Entities::UserStatus
       end
 
-      desc 'Set the avatar of the current user' do
-        success Entities::Avatar
-        detail 'This feature was introduced in GitLab 17.0.'
-      end
-      params do
-        requires :avatar, type: ::API::Validations::Types::WorkhorseFile, desc: 'The avatar file (generated by Multipart middleware)', documentation: { type: 'file' }
-      end
-      put "avatar", feature_category: :user_profile do
-        update_params = {
-          avatar: declared_params[:avatar],
-          user: current_user
-        }
-        result = ::Users::UpdateService.new(current_user, update_params).execute
-
-        if result[:status] == :success
-          present current_user, with: Entities::Avatar
-        else
-          render_api_error!(result[:message], result[:reason] || :bad_request)
-        end
-      end
-
       resource :personal_access_tokens do
         desc 'Create a personal access token with limited scopes for the currently authenticated user' do
           detail 'This feature was introduced in GitLab 16.5'
           success Entities::PersonalAccessTokenWithToken
         end
         params do
-          use :create_personal_access_token_params
+          requires :name, type: String, desc: 'The name of the personal access token'
           # NOTE: for security reasons only the k8s_proxy scope is allowed at the moment.
           # See details in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131923#note_1571272897
           # and in https://gitlab.com/gitlab-org/gitlab/-/issues/425171
           requires :scopes, type: Array[String], coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce, values: [::Gitlab::Auth::K8S_PROXY_SCOPE].map(&:to_s),
-            desc: 'The array of scopes of the personal access token'
+                   desc: 'The array of scopes of the personal access token'
+          optional :expires_at, type: Date, default: -> { 1.day.from_now.to_date }, desc: 'The expiration date in the format YEAR-MONTH-DAY of the personal access token'
         end
         post feature_category: :system_access do
           response = ::PersonalAccessTokens::CreateService.new(
-            current_user: current_user, target_user: current_user, params: declared_params(include_missing: false), organization_id: Current.organization_id
+            current_user: current_user, target_user: current_user, params: declared_params(include_missing: false)
           ).execute
 
           if response.success?

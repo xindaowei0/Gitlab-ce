@@ -1,7 +1,9 @@
 ---
 key_path: redis_hll_counters.error_tracking.error_tracking_total_unique_counts_monthly
 description: Total unique users accessing error tracking routes
-product_group: platform_insights
+product_section: ops
+product_stage: monitor
+product_group: respond
 value_type: number
 status: active
 milestone: "14.9"
@@ -15,7 +17,10 @@ events:
   unique: user.id
 - name: error_tracking_view_details
   unique: user.id
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

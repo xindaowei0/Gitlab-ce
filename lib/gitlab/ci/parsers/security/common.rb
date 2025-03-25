@@ -47,7 +47,7 @@ module Gitlab
           # PostgreSQL can not save texts with unicode null character
           # that's why we are escaping that character.
           def sanitize_json_data
-            return unless json_data.gsub!(/(?<!\\)(?:\\\\)*\\u0000/, '\\\\\u0000')
+            return unless json_data.gsub!('\u0000', '\\\\\u0000')
 
             report.add_warning('Parsing', 'Report artifact contained unicode null characters which are escaped during the ingestion.')
           end
@@ -93,7 +93,7 @@ module Gitlab
           end
 
           def scan_data
-            @scan_data ||= report_data['scan']
+            @scan_data ||= report_data.dig('scan')
           end
 
           def analyzer_data
@@ -168,15 +168,11 @@ module Gitlab
               end
             end
 
-            # vulnerability_signatures_dedup_by_type depends on vulnerability_finding_signatures_enabled
-            qualified_signature = @signatures_enabled && Feature.enabled?(:vulnerability_signatures_dedup_by_type, project)
-
             signature_algorithms.map do |algorithm, values|
               value = values.join('|')
               signature = ::Gitlab::Ci::Reports::Security::FindingSignature.new(
                 algorithm_type: algorithm,
-                signature_value: value,
-                qualified_signature: qualified_signature
+                signature_value: value
               )
 
               signature if signature.valid?
@@ -186,7 +182,7 @@ module Gitlab
           def create_scan
             return unless scan_data.is_a?(Hash)
 
-            report.add_scan(::Gitlab::Ci::Reports::Security::Scan.new(scan_data))
+            report.scan = ::Gitlab::Ci::Reports::Security::Scan.new(scan_data)
           end
 
           def set_report_version
@@ -197,9 +193,9 @@ module Gitlab
             return unless analyzer_data.is_a?(Hash)
 
             params = {
-              id: analyzer_data['id'],
-              name: analyzer_data['name'],
-              version: analyzer_data['version'],
+              id: analyzer_data.dig('id'),
+              name: analyzer_data.dig('name'),
+              version: analyzer_data.dig('version'),
               vendor: analyzer_data.dig('vendor', 'name')
             }
 
@@ -216,16 +212,16 @@ module Gitlab
                 external_id: scanner_data['id'],
                 name: scanner_data['name'],
                 vendor: scanner_data.dig('vendor', 'name'),
-                version: scanner_data['version'],
+                version: scanner_data.dig('version'),
                 primary_identifiers: create_scan_primary_identifiers))
           end
 
           # TODO: primary_identifiers should be initialized on the
           # scan itself but we do not currently parse scans through `MergeReportsService`
           def create_scan_primary_identifiers
-            return unless scan_data.is_a?(Hash) && scan_data['primary_identifiers']
+            return unless scan_data.is_a?(Hash) && scan_data.dig('primary_identifiers')
 
-            scan_data['primary_identifiers'].map do |identifier|
+            scan_data.dig('primary_identifiers').map do |identifier|
               ::Gitlab::Ci::Reports::Security::Identifier.new(
                 external_type: identifier['type'],
                 external_id: identifier['value'],

@@ -1,14 +1,8 @@
 <script>
 import { GlIcon, GlDisclosureDropdown, GlButton } from '@gitlab/ui';
-import { mapState, mapActions } from 'pinia';
 // eslint-disable-next-line no-restricted-imports
-import {
-  mapActions as mapVuexActions,
-  mapGetters as mapVuexGetters,
-  mapState as mapVuexState,
-} from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
-import { useBatchComments } from '~/batch_comments/store';
 import PreviewItem from './preview_item.vue';
 import DraftsCount from './drafts_count.vue';
 
@@ -21,9 +15,9 @@ export default {
     GlButton,
   },
   computed: {
-    ...mapVuexState('diffs', ['viewDiffsFileByFile']),
-    ...mapState(useBatchComments, ['draftsCount', 'sortedDrafts']),
-    ...mapVuexGetters(['getNoteableData']),
+    ...mapState('diffs', ['viewDiffsFileByFile']),
+    ...mapGetters('batchComments', ['draftsCount', 'sortedDrafts']),
+    ...mapGetters(['getNoteableData']),
     listItems() {
       const sortedDraftCount = this.sortedDrafts.length - 1;
       return this.sortedDrafts.map((item, index) => ({
@@ -37,8 +31,8 @@ export default {
     },
   },
   methods: {
-    ...mapVuexActions('diffs', ['goToFile']),
-    ...mapActions(useBatchComments, ['scrollToDraft']),
+    ...mapActions('diffs', ['goToFile']),
+    ...mapActions('batchComments', ['scrollToDraft']),
     isOnLatestDiff(draft) {
       return draft.position?.head_sha === this.getNoteableData.diff_head_sha;
     },
@@ -71,9 +65,9 @@ export default {
 
     <template #header>
       <div
-        class="gl-flex gl-min-h-8 gl-items-center gl-border-b-1 gl-border-b-dropdown !gl-p-4 gl-border-b-solid"
+        class="gl-display-flex gl-align-items-center gl-p-4! gl-min-h-8 gl-border-b-1 gl-border-b-solid gl-border-b-gray-200"
       >
-        <span class="gl-grow gl-pr-2 gl-text-sm gl-font-bold">
+        <span class="gl-flex-grow-1 gl-font-weight-bold gl-font-sm gl-pr-2">
           {{ n__('%d pending comment', '%d pending comments', draftsCount) }}
         </span>
       </div>

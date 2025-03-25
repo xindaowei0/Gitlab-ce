@@ -54,8 +54,8 @@ RSpec.describe Gitlab::ImportExport::Project::RelationSaver do
         expect(json.keys).not_to include('name')
       end
 
-      it 'successfully serializes without errors' do
-        result = relation_saver.save
+      it 'successfuly serializes without errors' do
+        result = relation_saver.save # rubocop:disable Rails/SaveBang
 
         expect(result).to eq(true)
         expect(shared.errors).to be_empty
@@ -80,8 +80,8 @@ RSpec.describe Gitlab::ImportExport::Project::RelationSaver do
         expect(ndjson.first.keys).not_to include('description_html')
       end
 
-      it 'successfully serializes without errors' do
-        result = relation_saver.save
+      it 'successfuly serializes without errors' do
+        result = relation_saver.save # rubocop:disable Rails/SaveBang
 
         expect(result).to eq(true)
         expect(shared.errors).to be_empty
@@ -92,7 +92,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationSaver do
       let(:relation) { 'unknown' }
 
       it 'returns false and register the error' do
-        result = relation_saver.save
+        result = relation_saver.save # rubocop:disable Rails/SaveBang
 
         expect(result).to eq(false)
         expect(shared.errors).to be_present
@@ -105,7 +105,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationSaver do
           allow(serializer).to receive(:serialize_root).and_raise('Error!')
         end
 
-        result = relation_saver.save
+        result = relation_saver.save # rubocop:disable Rails/SaveBang
 
         expect(result).to eq(false)
         expect(shared.errors).to include('Error!')

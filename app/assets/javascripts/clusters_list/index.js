@@ -21,8 +21,7 @@ export default () => {
   const {
     emptyStateImage,
     defaultBranchName,
-    fullPath,
-    isGroup,
+    projectPath,
     kasAddress,
     addClusterPath,
     newClusterDocsPath,
@@ -30,7 +29,7 @@ export default () => {
     clustersEmptyStateImage,
     canAddCluster,
     canAdminCluster,
-    kasInstallVersion,
+    kasVersion,
     displayClusterAgents,
     certificateBasedClustersEnabled,
   } = el.dataset;
@@ -40,8 +39,7 @@ export default () => {
     apolloProvider: new VueApollo({ defaultClient }),
     provide: {
       emptyStateImage,
-      fullPath,
-      isGroup: parseBoolean(isGroup),
+      projectPath,
       kasAddress,
       addClusterPath,
       newClusterDocsPath,
@@ -49,7 +47,7 @@ export default () => {
       clustersEmptyStateImage,
       canAddCluster: parseBoolean(canAddCluster),
       canAdminCluster: parseBoolean(canAdminCluster),
-      kasInstallVersion,
+      kasVersion,
       displayClusterAgents: parseBoolean(displayClusterAgents),
       certificateBasedClustersEnabled: parseBoolean(certificateBasedClustersEnabled),
     },

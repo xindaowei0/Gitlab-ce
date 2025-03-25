@@ -2,10 +2,8 @@
 
 class SearchController < ApplicationController
   include ControllerWithCrossProjectAccessCheck
-  include SafeFormatHelper
   include SearchHelper
   include ProductAnalyticsTracking
-  include Gitlab::InternalEventsTracking
   include SearchRateLimitable
 
   RESCUE_FROM_TIMEOUT_ACTIONS = [:count, :show, :autocomplete, :aggregations].freeze
@@ -29,9 +27,11 @@ class SearchController < ApplicationController
 
   around_action :allow_gitaly_ref_name_caching
 
-  skip_before_action :authenticate_user!, unless: :authenticate?
-
-  before_action :check_scope_global_search_enabled, except: :opensearch
+  before_action :block_all_anonymous_searches,
+    :block_anonymous_global_searches,
+    :check_scope_global_search_enabled,
+    except: :opensearch
+  skip_before_action :authenticate_user!
 
   requires_cross_project_access if: -> do
     search_term_present = params[:search].present? || params[:term].present?
@@ -41,10 +41,6 @@ class SearchController < ApplicationController
 
   before_action only: :show do
     update_scope_for_code_search
-  end
-
-  before_action only: :show do
-    push_frontend_feature_flag(:work_item_scope_frontend, current_user)
   end
 
   rescue_from ActiveRecord::QueryCanceled, with: :render_timeout
@@ -57,12 +53,9 @@ class SearchController < ApplicationController
   def show
     @project = search_service.project
     @group = search_service.group
-    @search_service_presenter = Gitlab::View::Presenter::Factory.new(
-      search_service,
-      current_user: current_user
-    ).fabricate!
+    @search_service_presenter = Gitlab::View::Presenter::Factory.new(search_service, current_user: current_user).fabricate!
 
-    return unless search_term_valid? && search_type_valid?
+    return unless search_term_valid?
 
     return if check_single_commit_result?
 
@@ -71,93 +64,15 @@ class SearchController < ApplicationController
 
     @search_level = @search_service_presenter.level
     @search_type = search_type
-    @scope = @search_service_presenter.scope
 
-    # separate following lines to method that is conditionally triggered when not zoekt multi-result search
-    haml_search_results unless multi_match?(scope: @scope, search_type: search_type)
-  end
-
-  def count
-    params.require([:search, :scope])
-
-    scope = search_service.scope
-
-    @search_level = search_service.level
-    @search_type = search_type
-
-    count = 0
     @global_search_duration_s = Benchmark.realtime do
-      count = if @search_type == 'basic'
-                ApplicationRecord.with_fast_read_statement_timeout do
-                  search_service.search_results.formatted_count(scope)
-                end
-              else
-                search_service.search_results.formatted_count(scope)
-              end
-
-      # Users switching tabs will keep fetching the same tab counts so it's a
-      # good idea to cache in their browser just for a short time. They can still
-      # clear cache if they are seeing an incorrect count but inaccurate count is
-      # not such a bad thing.
-      expires_in 1.minute
-
-      render json: { count: count }
-    end
-  end
-
-  def settings
-    return render(json: []) unless current_user
-
-    project_id, group_id = params.permit(:project_id, :group_id).values_at(:project_id, :group_id)
-
-    if project_id
-      render json: settings_for_project(project_id)
-    elsif group_id
-      render json: settings_for_group(group_id)
-    else
-      head :bad_request
-    end
-  end
-
-  def autocomplete
-    term = params.require(:term)
-
-    @project = search_service.project
-    @ref = params[:project_ref] if params[:project_ref].present?
-    @filter = params[:filter]
-    @scope = params[:scope]
-
-    # Cache the response on the frontend
-    expires_in 1.minute
-
-    render json: Gitlab::Json.dump(search_autocomplete_opts(term, filter: @filter, scope: @scope))
-  end
-
-  def opensearch; end
-
-  private
-
-  def authenticate?
-    return false if action_name == 'opensearch'
-    return true if public_visibility_restricted?
-    return true if search_service.global_search? && ::Feature.enabled?(:block_anonymous_global_searches, type: :ops)
-    return true if ::Feature.disabled?(:allow_anonymous_searches, type: :ops)
-
-    false
-  end
-
-  def multi_match?(search_type:, scope:) # rubocop: disable Lint/UnusedMethodArgument -- This is being overridden in EE
-    false
-  end
-
-  def haml_search_results
-    @global_search_duration_s = Benchmark.realtime do
+      @scope = @search_service_presenter.scope
       @search_results = @search_service_presenter.search_results
       @search_objects = @search_service_presenter.search_objects
       @search_highlight = @search_service_presenter.search_highlight
     end
 
-    return if @search_results.respond_to?(:failed?) && @search_results.failed?(@scope)
+    return if @search_results.respond_to?(:failed?) && @search_results.failed?
 
     Gitlab::Metrics::GlobalSearchSlis.record_apdex(
       elapsed: @global_search_duration_s,
@@ -180,13 +95,56 @@ class SearchController < ApplicationController
     end
   end
 
+  def count
+    params.require([:search, :scope])
+
+    scope = search_service.scope
+
+    @search_level = search_service.level
+    @search_type = search_type
+
+    count = 0
+    @global_search_duration_s = Benchmark.realtime do
+      ApplicationRecord.with_fast_read_statement_timeout do
+        count = search_service.search_results.formatted_count(scope)
+      end
+
+      # Users switching tabs will keep fetching the same tab counts so it's a
+      # good idea to cache in their browser just for a short time. They can still
+      # clear cache if they are seeing an incorrect count but inaccurate count is
+      # not such a bad thing.
+      expires_in 1.minute
+
+      render json: { count: count }
+    end
+  end
+
+  def autocomplete
+    term = params.require(:term)
+
+    @project = search_service.project
+    @ref = params[:project_ref] if params[:project_ref].present?
+    @filter = params[:filter]
+    @scope = params[:scope]
+
+    # Cache the response on the frontend
+    expires_in 1.minute
+
+    render json: Gitlab::Json.dump(search_autocomplete_opts(term, filter: @filter, scope: @scope))
+  end
+
+  def opensearch
+  end
+
+  private
+
   def update_scope_for_code_search
     return if params[:scope] == 'blobs'
     return unless params[:search].present?
 
-    return unless CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
-
-    redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
+    if CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
+      redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
+    end
   end
 
   # overridden in EE
@@ -210,17 +168,6 @@ class SearchController < ApplicationController
     true
   end
 
-  def search_type_valid?
-    search_type_errors = search_service.search_type_errors
-
-    if search_type_errors
-      flash[:alert] = search_type_errors
-      return false
-    end
-
-    true
-  end
-
   def check_single_commit_result?
     return false if params[:force_search_results]
     return false unless @project.present?
@@ -233,26 +180,18 @@ class SearchController < ApplicationController
     return false unless commit.present?
 
     link = search_path(safe_params.merge(force_search_results: true))
-    search_link = helpers.link_to('', link)
-
-    flash[:notice] = safe_format(
-      _(
-        "You have been redirected to the only result; " \
-          "see the %{a_start}search results%{a_end} instead."
-      ),
-      tag_pair(search_link, :a_start, :a_end)
-    )
+    flash[:notice] = ERB::Util.html_escape(_("You have been redirected to the only result; see the %{a_start}search results%{a_end} instead.")) % { a_start: "<a href=\"#{link}\"><u>".html_safe, a_end: '</u></a>'.html_safe }
     redirect_to project_commit_path(@project, commit)
 
     true
   end
 
   def increment_search_counters
-    track_internal_event('perform_search', user: current_user)
+    Gitlab::UsageDataCounters::SearchCounter.count(:all_searches)
 
     return if params[:nav_source] != 'navbar'
 
-    track_internal_event('perform_navbar_search', user: current_user)
+    Gitlab::UsageDataCounters::SearchCounter.count(:navbar_searches)
   end
 
   def append_info_to_payload(payload)
@@ -262,12 +201,10 @@ class SearchController < ApplicationController
     payload[:metadata] ||= {}
     payload[:metadata].merge!(payload_metadata)
 
-    return unless search_service.abuse_detected?
-
-    payload[:metadata]['abuse.confidence'] = Gitlab::Abuse.confidence(:certain)
-    payload[:metadata]['abuse.messages'] = search_service.abuse_messages
-  rescue ActiveRecord::QueryCanceled # rubocop:disable Database/RescueQueryCanceled -- Safetynet on timeout during instrumentation
-    payload
+    if search_service.abuse_detected?
+      payload[:metadata]['abuse.confidence'] = Gitlab::Abuse.confidence(:certain)
+      payload[:metadata]['abuse.messages'] = search_service.abuse_messages
+    end
   end
 
   def payload_metadata
@@ -276,15 +213,33 @@ class SearchController < ApplicationController
       metadata['meta.search.project_id'] = params[:project_id]
       metadata['meta.search.scope'] = params[:scope] || @scope
       metadata['meta.search.page'] = params[:page] || '1'
-      metadata['meta.search.filters.confidential'] = filter_params[:confidential]
-      metadata['meta.search.filters.state'] = filter_params[:state]
+      metadata['meta.search.filters.confidential'] = params[:confidential]
+      metadata['meta.search.filters.state'] = params[:state]
       metadata['meta.search.force_search_results'] = params[:force_search_results]
       metadata['meta.search.project_ids'] = params[:project_ids]
-      metadata['meta.search.filters.language'] = filter_params[:language]
+      metadata['meta.search.filters.language'] = params[:language]
       metadata['meta.search.type'] = @search_type if @search_type.present?
       metadata['meta.search.level'] = @search_level if @search_level.present?
       metadata[:global_search_duration_s] = @global_search_duration_s if @global_search_duration_s.present?
     end
+  end
+
+  def block_anonymous_global_searches
+    return unless search_service.global_search?
+    return if current_user
+    return unless ::Feature.enabled?(:block_anonymous_global_searches, type: :ops)
+
+    store_location_for(:user, request.fullpath)
+
+    redirect_to new_user_session_path, alert: _('You must be logged in to search across all of GitLab')
+  end
+
+  def block_all_anonymous_searches
+    return if current_user || ::Feature.enabled?(:allow_anonymous_searches, type: :ops)
+
+    store_location_for(:user, request.fullpath)
+
+    redirect_to new_user_session_path, alert: _('You must be logged in to search')
   end
 
   def check_scope_global_search_enabled
@@ -322,24 +277,6 @@ class SearchController < ApplicationController
 
   def search_type
     search_service.search_type
-  end
-
-  def filter_params
-    params.permit(:confidential, :state, language: [])
-  end
-
-  def settings_for_project(project_id)
-    project = Project.find_by(id: project_id) # rubocop: disable CodeReuse/ActiveRecord -- Using `find` would raise 404s
-    return [] unless project && current_user.can?(:admin_project, project)
-
-    Search::ProjectSettings.new(project).all
-  end
-
-  def settings_for_group(group_id)
-    group = Group.find_by(id: group_id) # rubocop: disable CodeReuse/ActiveRecord -- Using `find` would raise 404s
-    return [] unless group && current_user.can?(:admin_group, group)
-
-    Search::GroupSettings.new(group).all
   end
 end
 

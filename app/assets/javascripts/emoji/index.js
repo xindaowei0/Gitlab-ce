@@ -20,7 +20,7 @@ export const state = Vue.observable({
 export const FALLBACK_EMOJI_KEY = 'grey_question';
 
 // Keep the version in sync with `lib/gitlab/emoji.rb`
-export const EMOJI_VERSION = '4';
+export const EMOJI_VERSION = '3';
 
 const isLocalStorageAvailable = AccessorUtilities.canUseLocalStorage();
 
@@ -77,46 +77,32 @@ async function loadEmojiWithNames() {
 }
 
 export async function loadCustomEmojiWithNames() {
-  return new Promise((resolve) => {
-    const emojiData = { emojis: {}, names: [] };
+  const emojiData = { emojis: {}, names: [] };
 
-    if (document.body?.dataset?.groupFullPath) {
-      const client = createApolloClient();
-      const fetchEmojis = async (after = '') => {
-        const { data } = await client.query({
-          query: customEmojiQuery,
-          variables: {
-            groupPath: document.body.dataset.groupFullPath,
-            after,
-          },
-        });
-        const { pageInfo } = data?.group?.customEmoji || {};
+  if (document.body?.dataset?.groupFullPath) {
+    const client = createApolloClient();
+    const { data } = await client.query({
+      query: customEmojiQuery,
+      variables: {
+        groupPath: document.body.dataset.groupFullPath,
+      },
+    });
 
-        data?.group?.customEmoji?.nodes?.forEach((e) => {
-          // Map the custom emoji into the format of the normal emojis
-          emojiData.emojis[e.name] = {
-            c: 'custom',
-            d: e.name,
-            e: undefined,
-            name: e.name,
-            src: e.url,
-            u: 'custom',
-          };
-          emojiData.names.push(e.name);
-        });
-
-        if (pageInfo?.hasNextPage) {
-          return fetchEmojis(pageInfo.endCursor);
-        }
-
-        return resolve(emojiData);
+    data?.group?.customEmoji?.nodes?.forEach((e) => {
+      // Map the custom emoji into the format of the normal emojis
+      emojiData.emojis[e.name] = {
+        c: 'custom',
+        d: e.name,
+        e: undefined,
+        name: e.name,
+        src: e.url,
+        u: 'custom',
       };
+      emojiData.names.push(e.name);
+    });
+  }
 
-      fetchEmojis();
-    } else {
-      resolve(emojiData);
-    }
-  });
+  return emojiData;
 }
 
 async function prepareEmojiMap() {
@@ -331,9 +317,3 @@ export function glEmojiTag(inputName, options) {
     name,
   )}"></gl-emoji>`;
 }
-
-export const getEmojisForCategory = async (category) => {
-  await initEmojiMap.promise;
-
-  return Object.values(emojiMap).filter((e) => e.c === category);
-};

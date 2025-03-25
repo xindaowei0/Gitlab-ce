@@ -119,6 +119,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#can_set_diff_preview_in_email?' do
+    stub_feature_flags(diff_preview_in_email: true)
     let_it_be(:user) { create(:project_member, :maintainer, user: create(:user), project: project).user }
 
     it 'returns true for the project owner' do
@@ -247,7 +248,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   describe '#show_no_ssh_key_message?' do
     context 'user has no keys' do
       it 'returns true' do
-        expect(helper.show_no_ssh_key_message?(project)).to be_truthy
+        expect(helper.show_no_ssh_key_message?).to be_truthy
       end
     end
 
@@ -255,7 +256,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       it 'returns false' do
         create(:personal_key, user: user)
 
-        expect(helper.show_no_ssh_key_message?(project)).to be_falsey
+        expect(helper.show_no_ssh_key_message?).to be_falsey
       end
     end
   end
@@ -300,7 +301,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       it 'returns message prompting user to set password or set up a PAT' do
         stub_application_setting(password_authentication_enabled_for_git?: true)
 
-        expect(helper.no_password_message).to eq('Your account is authenticated with SSO or SAML. To push and pull over HTTP with Git using this account, you must <a href="/-/user_settings/password/edit">set a password</a> or <a href="/-/user_settings/personal_access_tokens">set up a personal access token</a> to use instead of a password.')
+        expect(helper.no_password_message).to eq('Your account is authenticated with SSO or SAML. To <a href="/help/topics/git/terminology#pull-and-push" target="_blank" rel="noopener noreferrer">push and pull</a> over HTTP with Git using this account, you must <a href="/-/user_settings/password/edit">set a password</a> or <a href="/-/user_settings/personal_access_tokens">set up a Personal Access Token</a> to use instead of a password. For more information, see <a href="/help/gitlab-basics/start-using-git#clone-with-https" target="_blank" rel="noopener noreferrer">Clone with HTTPS</a>.')
       end
     end
 
@@ -308,7 +309,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       it 'returns message prompting user to set up a PAT' do
         stub_application_setting(password_authentication_enabled_for_git?: false)
 
-        expect(helper.no_password_message).to eq('Your account is authenticated with SSO or SAML. To push and pull over HTTP with Git using this account, you must <a href="/-/user_settings/personal_access_tokens">set up a personal access token</a> to use instead of a password.')
+        expect(helper.no_password_message).to eq('Your account is authenticated with SSO or SAML. To <a href="/help/topics/git/terminology#pull-and-push" target="_blank" rel="noopener noreferrer">push and pull</a> over HTTP with Git using this account, you must <a href="/-/user_settings/personal_access_tokens">set up a Personal Access Token</a> to use instead of a password. For more information, see <a href="/help/gitlab-basics/start-using-git#clone-with-https" target="_blank" rel="noopener noreferrer">Clone with HTTPS</a>.')
       end
     end
   end
@@ -354,13 +355,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     describe 'using the default options' do
       it 'returns an HTML link to the user' do
-        link = helper.link_to_member(user)
+        link = helper.link_to_member(project, user)
 
         expect(link).to match(%r{/#{user.username}})
       end
 
       it 'HTML escapes the name of the user' do
-        link = helper.link_to_member(user)
+        link = helper.link_to_member(project, user)
 
         expect(link).to include(ERB::Util.html_escape(user.name))
         expect(link).not_to include(user.name)
@@ -369,7 +370,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when user is nil' do
       it 'returns "(deleted)"' do
-        link = helper.link_to_member(nil)
+        link = helper.link_to_member(project, nil)
 
         expect(link).to eq("(deleted)")
       end
@@ -433,10 +434,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     it 'returns false when there are no projects and there is no name' do
       expect(helper.show_projects?(Project.none, {})).to eq(false)
-    end
-
-    it 'returns true when there are no projects but archived param is "only"' do
-      expect(helper.show_projects?(Project.none, archived: 'only')).to eq(true)
     end
   end
 
@@ -875,92 +872,23 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
-  describe '#show_lfs_misconfiguration_banner?' do
-    before do
-      allow(project).to receive(:lfs_enabled?).and_return(true)
-      allow(project.repository).to receive(:has_gitattributes?).and_return(true)
-    end
+  describe '#project_title' do
+    subject { helper.project_title(project) }
 
-    subject { helper.show_lfs_misconfiguration_banner?(project) }
-
-    it { is_expected.to be_falsey }
-
-    context 'when the project contains an lfs_object' do
-      context 'which belongs to the project repository' do
-        before do
-          create(:lfs_objects_project, :project_repository_type, project: project)
-        end
-
-        it { is_expected.to be_falsey }
-
-        context 'when it does not have a .gitattributes file' do
-          before do
-            allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          end
-
-          it { is_expected.to be_truthy }
-
-          context 'when lfs is not enabled' do
-            before do
-              allow(project).to receive(:lfs_enabled?).and_return(false)
-            end
-
-            it { is_expected.to be_falsey }
-          end
-        end
-      end
-
-      context 'which belongs to the wiki repository' do
-        before do
-          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          create(:lfs_objects_project, :wiki_repository_type, project: project)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'which belongs to the design repository' do
-        before do
-          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          create(:lfs_objects_project, :design_repository_type, project: project)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-
-      context 'which does not have a repository_type' do
-        before do
-          allow(project.repository).to receive(:has_gitattributes?).and_return(false)
-          create(:lfs_objects_project, :null_repository_type, project: project)
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-  end
-
-  describe '#push_project_breadcrumbs' do
-    subject { helper.push_project_breadcrumbs(project) }
-
-    it 'enqueues the elements in the breadcrumb schema list in the correct order' do
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner)).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil).ordered
+    it 'enqueues the elements in the breadcrumb schema list' do
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner))
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project))
 
       subject
     end
 
     context 'with malicious owner name' do
-      let(:malicious_owner_name) { 'a<a class="fixed-top" href=/api/v4' }
-
       before do
-        allow_any_instance_of(User).to receive(:name).and_return(malicious_owner_name)
+        allow_any_instance_of(User).to receive(:name).and_return('a<a class="fixed-top" href=/api/v4')
       end
 
       it 'escapes the malicious owner name' do
-        expect(helper).not_to receive(:push_to_schema_breadcrumb).with(malicious_owner_name, user_path(project.owner))
-        expect(helper).to receive(:push_to_schema_breadcrumb).with('a', user_path(project.owner))
-
-        subject
+        expect(subject).not_to include('<a class="fixed-top" href="/api/v4"></a>')
       end
     end
   end
@@ -973,7 +901,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     it 'includes project_permissions_settings' do
-      settings = subject[:currentSettings]
+      settings = subject.dig(:currentSettings)
 
       expect(settings).to include(
         packagesEnabled: !!project.packages_enabled,
@@ -992,7 +920,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         containerRegistryEnabled: !!project.container_registry_enabled,
         lfsEnabled: !!project.lfs_enabled,
         emailsEnabled: project.emails_enabled?,
-        extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
         showDefaultAwardEmojis: project.show_default_award_emojis?,
         securityAndComplianceAccessLevel: project.security_and_compliance_access_level,
         containerRegistryAccessLevel: project.project_feature.container_registry_access_level,
@@ -1130,6 +1057,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       forks_count: 4,
       project_full_path: project_path,
       project_forks_url: project_forks_path,
+      can_create_fork: "true",
       can_fork_project: "true",
       can_read_code: "true",
       new_fork_url: project_new_fork_path
@@ -1140,12 +1068,14 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     subject { helper.fork_button_data_attributes(project) }
 
-    where(:has_user, :project_already_forked, :has_forkable_groups, :expected) do
-      false | false | false | nil
-      true  | false | false | data_attributes_without_user_fork_url
-      true  | false | true  | data_attributes_without_user_fork_url
-      true  | true  | false | data_attributes_with_user_fork_url
-      true  | true  | true  | data_attributes_without_user_fork_url
+    # The stubs for the forkable namespaces seem not to make sense (they're just numbers),
+    # but they're set up that way because we don't really care about what the array contains, only about its length
+    where(:has_user, :project_already_forked, :forkable_namespaces, :expected) do
+      false | false | []     | nil
+      true  | false | [0]    | data_attributes_without_user_fork_url
+      true  | false | [0, 1] | data_attributes_without_user_fork_url
+      true  | true  | [0]    | data_attributes_with_user_fork_url
+      true  | true  | [0, 1] | data_attributes_without_user_fork_url
     end
 
     with_them do
@@ -1155,9 +1085,10 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         allow(helper).to receive(:current_user).and_return(current_user)
         allow(user).to receive(:can?).and_call_original
         allow(user).to receive(:can?).with(:fork_project, project).and_return(true)
+        allow(user).to receive(:can?).with(:create_fork).and_return(true)
         allow(user).to receive(:can?).with(:create_projects, anything).and_return(true)
         allow(user).to receive(:already_forked?).with(project).and_return(project_already_forked)
-        allow(user).to receive(:has_forkable_groups?).and_return(has_forkable_groups)
+        allow(user).to receive(:forkable_namespaces).and_return(forkable_namespaces)
 
         allow(project).to receive(:forks_count).and_return(4)
         allow(project).to receive(:full_path).and_return(project_path)
@@ -1256,6 +1187,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   describe '#home_panel_data_attributes' do
     using RSpec::Parameterized::TableSyntax
 
+    before do
+      allow(helper).to receive(:groups_projects_more_actions_dropdown_data).and_return(nil)
+      allow(helper).to receive(:fork_button_data_attributes).and_return(nil)
+      allow(helper).to receive(:notification_data_attributes).and_return(nil)
+      allow(helper).to receive(:star_count_data_attributes).and_return({})
+    end
+
     where(:can_read_project, :is_empty_repo, :is_admin, :has_admin_path) do
       true  | true  | true  | true
       false | false | true  | true
@@ -1264,55 +1202,26 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     with_them do
-      before do
-        allow(helper).to receive(:groups_projects_more_actions_dropdown_data).and_return(nil)
-        allow(helper).to receive(:fork_button_data_attributes).and_return(nil)
-        allow(helper).to receive(:notification_data_attributes).and_return(nil)
-        allow(helper).to receive(:star_count_data_attributes).and_return({})
-        allow(helper).to receive(:can?).with(user, :read_project, project).and_return(can_read_project)
-        allow(project).to receive(:empty_repo?).and_return(is_empty_repo)
-        allow(user).to receive(:can_admin_all_resources?).and_return(is_admin)
+      context "returns default user project details" do
+        before do
+          allow(helper).to receive(:can?).with(user, :read_project, project).and_return(can_read_project)
+          allow(project).to receive(:empty_repo?).and_return(is_empty_repo)
+          allow(user).to receive(:can_admin_all_resources?).and_return(is_admin)
+        end
+
+        let(:expected) do
+          {
+            admin_path: (admin_project_path(project) if has_admin_path),
+            can_read_project: can_read_project.to_s,
+            is_project_empty: is_empty_repo.to_s,
+            project_id: project.id
+          }
+        end
+
+        subject { helper.home_panel_data_attributes }
+
+        it { is_expected.to eq(expected) }
       end
-
-      let(:expected) do
-        {
-          admin_path: (admin_project_path(project) if has_admin_path),
-          can_read_project: can_read_project.to_s,
-          cicd_catalog_path: nil,
-          is_project_archived: "false",
-          project_avatar: nil,
-          is_project_empty: is_empty_repo.to_s,
-          project_id: project.id,
-          project_name: project.name,
-          project_visibility_level: "private"
-        }
-      end
-
-      subject { helper.home_panel_data_attributes }
-
-      it { is_expected.to include(expected) }
-    end
-  end
-
-  describe '#visibility_level_name' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:banned_user, :feature_flag_enabled, :expected) do
-      true  | true  | 'banned'
-      false | false | 'private'
-      true  | false | 'private'
-      false | true  | 'private'
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(hide_projects_of_banned_users: feature_flag_enabled)
-        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(banned_user)
-      end
-
-      subject { visibility_level_name(project) }
-
-      it { is_expected.to eq(expected) }
     end
   end
 
@@ -1819,15 +1728,15 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       end
 
       it 'returns visibility level content_tag' do
-        expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
+        expected_result = "<span class=\"has-tooltip\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\">#{icon}</span>"
         expect(helper.visibility_level_content(project)).to eq(expected_result)
       end
 
       it 'returns visibility level content_tag with extra CSS classes' do
-        expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
+        expected_result = "<span class=\"has-tooltip extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\">#{icon}</span>"
 
         expect(helper).to receive(:visibility_level_icon)
-          .with(anything, options: { class: 'extra-icon-class', variant: nil })
+          .with(anything, options: { class: 'extra-icon-class' })
           .and_return(icon)
         result = helper.visibility_level_content(project, css_class: 'extra-class', icon_css_class: 'extra-icon-class')
         expect(result).to eq(expected_result)
@@ -1914,179 +1823,27 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#show_invalid_gpg_key_message?' do
-    subject { helper.show_invalid_gpg_key_message?(project) }
+    subject { helper.show_invalid_gpg_key_message? }
 
     it { is_expected.to be_falsey }
 
-    context 'when beyond identity is disabled for a project' do
-      let_it_be(:integration) { create(:beyond_identity_integration, active: false) }
+    context 'when external verification is required for gpg keys' do
+      let!(:integration) { create(:beyond_identity_integration) }
 
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-      end
+      context 'and user has a gpg key' do
+        let!(:gpg_key) { create :gpg_key, externally_verified: externally_verified, user: user }
 
-      it { is_expected.to be_falsey }
-    end
+        context 'and the gpg key is not verified' do
+          let(:externally_verified) { false }
 
-    context 'when a GPG key failed external validation and one GPC key is externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
+          it { is_expected.to be_truthy }
+        end
 
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-        create(:gpg_key, externally_verified: true, user: user)
-        create(:another_gpg_key, externally_verified: false, user: user)
-      end
+        context 'and the gpg key is verified' do
+          let(:externally_verified) { true }
 
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when there are no GPG keys externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-        create(:gpg_key, externally_verified: false, user: user)
-        create(:another_gpg_key, externally_verified: false, user: user)
-      end
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when GPG keys are missing' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-      end
-
-      it { is_expected.to be_truthy }
-    end
-  end
-
-  describe '#projects_filtered_search_and_sort_app_data' do
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.projects_filtered_search_and_sort_app_data)).to eq(
-        {
-          'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'paths_to_exclude_sort_on' => [starred_explore_projects_path, explore_root_path]
-        }
-      )
-    end
-  end
-
-  describe '#dashboard_projects_app_data' do
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
-        {
-          'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'empty_state_projects_svg_path' => helper.image_path('illustrations/empty-state/empty-projects-md.svg'),
-          'empty_state_search_svg_path' => helper.image_path('illustrations/empty-state/empty-search-md.svg')
-        }
-      )
-    end
-  end
-
-  describe '#show_dashboard_projects_welcome_page?' do
-    where(:request_path, :authorized_projects, :result) do
-      [
-        [:root_path, [], true],
-        [:root_dashboard_path, [], true],
-        [:dashboard_projects_path, [], true],
-        [:contributed_dashboard_projects_path, [], true],
-        [:root_path, [ref(:project)], false],
-        [:root_dashboard_path, [ref(:project)], false],
-        [:dashboard_projects_path, [ref(:project)], false],
-        [:contributed_dashboard_projects_path, [ref(:project)], false],
-        [:starred_dashboard_projects_path, [], false],
-        [:starred_dashboard_projects_path, [ref(:project)], false]
-      ]
-    end
-
-    with_them do
-      let(:request) { instance_double(ActionDispatch::Request, path: helper.send(request_path)) }
-      let(:collection) { Project.where(id: authorized_projects) }
-
-      before do
-        allow(helper).to receive(:request).and_return(request)
-        allow(user).to receive(:authorized_projects).and_return(collection)
-      end
-
-      it 'returns the correct boolean response' do
-        expect(helper.show_dashboard_projects_welcome_page?).to eq(result)
-      end
-    end
-  end
-
-  describe '#delete_immediately_message' do
-    subject { helper.delete_immediately_message(project) }
-
-    it 'returns correct message' do
-      expect(subject).to eq "This action will permanently delete this project, including all its resources."
-    end
-  end
-
-  describe '#project_delete_immediately_button_data' do
-    let(:base_button_data) do
-      {
-        form_path: project_path(project, permanently_delete: true),
-        confirm_phrase: project.path_with_namespace,
-        name_with_namespace: project.name_with_namespace,
-        is_fork: 'false',
-        issues_count: '0',
-        merge_requests_count: '0',
-        forks_count: '0',
-        stars_count: '0'
-      }
-    end
-
-    describe 'with default button text' do
-      subject { helper.project_delete_immediately_button_data(project) }
-
-      it 'returns expected hash' do
-        expect(subject).to match(base_button_data.merge(button_text: 'Delete project'))
-      end
-    end
-
-    describe 'with custom button text' do
-      subject { helper.project_delete_immediately_button_data(project, 'Delete project immediately') }
-
-      it 'returns expected hash' do
-        expect(subject).to match(base_button_data.merge(button_text: 'Delete project immediately'))
-      end
-    end
-  end
-
-  describe '#project_pages_domain_choices' do
-    subject { helper.project_pages_domain_choices }
-
-    let(:pages_url) { "http://pages.example.com" }
-    let(:blank_option) { [['Don’t enforce a primary domain', '']] }
-    let(:gitlab_default_option) { [[pages_url, pages_url]] }
-
-    before do
-      allow(helper).to receive(:build_pages_url).with(project).and_return(pages_url)
-    end
-
-    context 'when the project has no pages domains' do
-      it 'returns only the default options' do
-        expect(subject).to eq(options_for_select(blank_option + gitlab_default_option))
-      end
-    end
-
-    context 'when the project has pages domains' do
-      let!(:pages_domains) do
-        [
-          create(:pages_domain, project: project, domain: 'custom1.com'),
-          create(:pages_domain, project: project, domain: 'custom2.com')
-        ]
-      end
-
-      it 'returns default options and additional domain options' do
-        domain_options = pages_domains.map { |domain| [domain.url, domain.url] }
-
-        expect(subject).to eq(options_for_select(blank_option + domain_options + gitlab_default_option))
+          it { is_expected.to be_falsy }
+        end
       end
     end
   end

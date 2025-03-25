@@ -152,8 +152,8 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
 
     it 'sends an RPC request and returns the stats' do
       request = Gitaly::DiffStatsRequest.new(repository: repository_message,
-        left_commit_id: left_commit_id,
-        right_commit_id: right_commit_id)
+                                             left_commit_id: left_commit_id,
+                                             right_commit_id: right_commit_id)
 
       diff_stat_response = Gitaly::DiffStatsResponse.new(
         stats: [{ additions: 1, deletions: 2, path: 'test' }])
@@ -169,7 +169,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
 
   describe '#find_changed_paths' do
     let(:mapped_merge_commit_diff_mode) { described_class::MERGE_COMMIT_DIFF_MODES[merge_commit_diff_mode] }
-    let(:find_renames) { false }
     let(:commits) do
       %w[
         ade1c0b4b116209ed2a9958436b26f89085ec383
@@ -205,47 +204,47 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       let(:changed_paths) do
         [
           {
-            path: 'files/locked/foo.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/foo.lfs',
+            path: 'files/locked/foo.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
           },
           {
-            path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/foo.lfs',
+            path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644',
             old_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
             new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007"
           },
           {
-            path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/bar.lfs',
+            path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1"
           },
           {
-            path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/foo.lfs',
+            path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644',
             old_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
             new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007"
           },
           {
-            path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/bar.lfs',
+            path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1"
           },
           {
-            path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/bar.lfs',
+            path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644',
             old_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
             new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba"
           },
           {
-            path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/bar.lfs',
+            path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644',
             old_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
             new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba"
           },
           {
-            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
+            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           },
           {
-            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
+            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           }
@@ -261,32 +260,32 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       let(:changed_paths) do
         [
           {
-            path: 'files/locked/foo.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/foo.lfs',
+            path: 'files/locked/foo.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
           },
           {
-            path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/foo.lfs',
+            path: 'files/locked/foo.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644',
             old_blob_id: "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
             new_blob_id: "3eac02ca74e5b8e5df01dbdfdd7a9905c5e12007"
           },
           {
-            path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/bar.lfs',
+            path: 'files/locked/bar.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1"
           },
           {
-            path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644', old_path: 'files/locked/bar.lfs',
+            path: 'files/locked/bar.lfs', status: 'MODIFIED', old_mode: '100644', new_mode: '100644',
             old_blob_id: "ea6c0a2142103f2d9157c1a9d50cc708032ec4a1",
             new_blob_id: "9d8e9599c93013dee199bfdc13e8365c11652bba"
           },
           {
-            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
+            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           },
           {
-            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644', old_path: 'files/locked/baz.lfs',
+            path: 'files/locked/baz.lfs', status: 'ADDED', old_mode: '0', new_mode: '100644',
             old_blob_id: "0000000000000000000000000000000000000000",
             new_blob_id: "dd1a523861a19addf2cce888119a07560be334b9"
           }
@@ -305,8 +304,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
           .to have_received(:new).with(
             repository: repository_message,
             requests: requests,
-            merge_commit_diff_mode: mapped_merge_commit_diff_mode,
-            find_renames: find_renames
+            merge_commit_diff_mode: mapped_merge_commit_diff_mode
           )
       end
     end
@@ -351,64 +349,51 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       include_examples 'uses requests format'
     end
 
-    context 'when renamed file exists' do
-      let(:branch) { 'gitaly-rename-test' }
-      let(:treeish_objects) { [repository.commit(branch)] }
+    context 'when feature flag "merge_commit_diff_modes" is disabled' do
+      let(:mapped_merge_commit_diff_mode) { nil }
 
-      subject(:find_changed_paths) do
-        described_class
-          .new(repository)
-          .find_changed_paths(treeish_objects, find_renames: find_renames)
-          .as_json
+      before do
+        stub_feature_flags(merge_commit_diff_modes: false)
       end
 
-      context 'when find_renames is true' do
-        let(:find_renames) { true }
+      context 'when merge_commit_diff_mode is nil' do
+        let(:merge_commit_diff_mode) { nil }
 
-        it 'detects renamed file and includes old_path' do
-          expected_changed_paths = [
-            {
-              "new_blob_id" => "53855584db773c3df5b5f61f72974cb298822fbb",
-              "new_mode" => "100644",
-              "old_blob_id" => "53855584db773c3df5b5f61f72974cb298822fbb",
-              "old_mode" => "100644",
-              "old_path" => "CHANGELOG",
-              "path" => "CHANGELOG.md",
-              "status" => "RENAMED"
-            }
-          ]
+        include_examples 'includes paths different in any parent'
 
-          expect(find_changed_paths).to eq expected_changed_paths
-        end
+        include_examples 'uses requests format'
       end
 
-      context 'when find_renames is false' do
-        let(:find_renames) { false }
+      context 'when merge_commit_diff_mode is :unspecified' do
+        let(:merge_commit_diff_mode) { :unspecified }
 
-        it 'does not detect renamed file' do
-          expected_changed_paths = [
-            {
-              "new_blob_id" => "0000000000000000000000000000000000000000",
-              "new_mode" => "0",
-              "old_blob_id" => "53855584db773c3df5b5f61f72974cb298822fbb",
-              "old_mode" => "100644",
-              "old_path" => "CHANGELOG",
-              "path" => "CHANGELOG",
-              "status" => "DELETED"
-            },
-            {
-              "new_blob_id" => "53855584db773c3df5b5f61f72974cb298822fbb",
-              "new_mode" => "100644",
-              "old_blob_id" => "0000000000000000000000000000000000000000",
-              "old_mode" => "0",
-              "old_path" => "CHANGELOG.md",
-              "path" => "CHANGELOG.md",
-              "status" => "ADDED"
-            }
-          ]
+        include_examples 'includes paths different in any parent'
 
-          expect(find_changed_paths).to eq expected_changed_paths
-        end
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is :include_merges' do
+        let(:merge_commit_diff_mode) { :include_merges }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is invalid' do
+        let(:merge_commit_diff_mode) { 'invalid' }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is :all_parents' do
+        let(:merge_commit_diff_mode) { :all_parents }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
       end
     end
 
@@ -641,7 +626,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       expect_any_instance_of(Gitaly::CommitService::Stub)
         .to receive(:count_commits)
         .with(gitaly_request_with_path(storage_name, relative_path),
-          kind_of(Hash))
+              kind_of(Hash))
         .and_return([])
     end
 
@@ -731,14 +716,12 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
   describe '#list_commits' do
     let(:revisions) { 'master' }
     let(:reverse) { false }
-    let(:order) { :date }
     let(:author) { nil }
     let(:ignore_case) { nil }
     let(:commit_message_patterns) { nil }
     let(:before) { nil }
     let(:after) { nil }
     let(:pagination_params) { nil }
-    let(:skip) { '100' }
 
     shared_examples 'a ListCommits request' do
       before do
@@ -755,9 +738,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
             commit_message_patterns: commit_message_patterns,
             before: before,
             after: after,
-            pagination_params: pagination_params,
-            order: order,
-            skip: 100
+            pagination_params: pagination_params
           )
 
           expect(service).to receive(:list_commits).with(expected_request, kind_of(Hash)).and_return([])
@@ -1146,70 +1127,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       end
     end
 
-    context 'with ignore_revisions_blob' do
-      let(:ignore_revisions_blob) { "refs/heads/#{branch_name}:#{file_name}" }
-      let(:branch_name) { generate :branch }
-
-      subject(:blame) do
-        client.raw_blame(revision, path, range: range, ignore_revisions_blob: ignore_revisions_blob).split("\n")
-      end
-
-      shared_examples 'raises error with message' do |error_class, message|
-        it "raises #{error_class} with correct message" do
-          expect { blame }.to raise_error(error_class) do |error|
-            expect(error.message).to eq(message)
-          end
-        end
-      end
-
-      context 'when ignore file exists' do
-        before do
-          project.repository.create_file(
-            project.owner,
-            file_name,
-            file_content,
-            message: "add file",
-            branch_name: branch_name
-          )
-        end
-
-        context "with valid ignore file content" do
-          let(:file_name) { '.git-ignore-revs-file' }
-          let(:file_content) { '3685515c40444faf92774e72835e1f9c0e809672' }
-
-          it 'excludes the specified revision from blame' do
-            expect(blame).to include(*blame_headers[0..2], blame_headers[4])
-            expect(blame).not_to include(file_content)
-          end
-        end
-
-        context 'with invalid ignore file content' do
-          let(:file_name) { '.git-ignore-revs-invalid' }
-          let(:file_content) { 'invalid_content' }
-
-          include_examples 'raises error with message',
-            Gitlab::Git::Blame::IgnoreRevsFormatError,
-            'invalid object name'
-        end
-      end
-
-      context 'with invalid ignore revision' do
-        let(:ignore_revisions_blob) { "refs/heads/invalid" }
-
-        include_examples 'raises error with message',
-          Gitlab::Git::Blame::IgnoreRevsFileError,
-          'cannot resolve ignore-revs blob'
-      end
-
-      context 'when ignore_revision_blob is a directory' do
-        let(:ignore_revisions_blob) { "refs/heads/#{revision}:files" }
-
-        include_examples 'raises error with message',
-          Gitlab::Git::Blame::IgnoreRevsFileError,
-          'ignore revision is not a blob'
-      end
-    end
-
     context 'with a range' do
       let(:range) { '3,4' }
 
@@ -1267,14 +1184,12 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       [large_signed_text, *signed_by_user].each do |commit_id|
         expect(signatures[commit_id][:signature]).to be_present
         expect(signatures[commit_id][:signer]).to eq(:SIGNER_USER)
-        expect(signatures[commit_id][:author_email]).to be_present
       end
 
       signed_by_user.each do |commit_id|
         commit = project.commit(commit_id)
         expect(signatures[commit_id][:signed_text]).to include(commit.message)
         expect(signatures[commit_id][:signed_text]).to include(commit.description)
-        expect(signatures[commit_id][:author_email]).to eq(commit.author_email)
       end
 
       expect(signatures[large_signed_text][:signed_text].size).to eq(4971878)
@@ -1283,7 +1198,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
 
   describe '#get_patch_id' do
     it 'returns patch_id of given revisions' do
-      expect(client.get_patch_id('HEAD~', 'HEAD')).to eq('67cc1b19744f71ee68e5aa6aa0dbadf03a6ba912')
+      expect(client.get_patch_id('HEAD~', 'HEAD')).to eq('45435e5d7b339dd76d939508c7687701d0c17fff')
     end
 
     context 'when one of the param is invalid' do

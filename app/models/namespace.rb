@@ -18,17 +18,14 @@ class Namespace < ApplicationRecord
   include Ci::NamespaceSettings
   include Referable
   include CrossDatabaseIgnoredTables
+  include IgnorableColumns
   include UseSqlFunctionForPrimaryKeyLookups
-  include SafelyChangeColumnDefault
-  include Todoable
 
   ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
   cross_database_ignore_tables %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424277'
 
   ignore_column :emails_disabled, remove_with: '17.0', remove_after: '2024-04-24'
-
-  columns_changing_default :organization_id
 
   # Tells ActiveRecord not to store the full class name, in order to save some space
   # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/69794
@@ -41,21 +38,12 @@ class Namespace < ApplicationRecord
   NUMBER_OF_ANCESTORS_ALLOWED = 20
 
   SR_DISABLED_AND_UNOVERRIDABLE = 'disabled_and_unoverridable'
+  # DISABLED_WITH_OVERRIDE is deprecated in favour of DISABLED_AND_OVERRIDABLE.
+  SR_DISABLED_WITH_OVERRIDE = 'disabled_with_override'
   SR_DISABLED_AND_OVERRIDABLE = 'disabled_and_overridable'
   SR_ENABLED = 'enabled'
-  SHARED_RUNNERS_SETTINGS = [SR_DISABLED_AND_UNOVERRIDABLE, SR_DISABLED_AND_OVERRIDABLE, SR_ENABLED].freeze
+  SHARED_RUNNERS_SETTINGS = [SR_DISABLED_AND_UNOVERRIDABLE, SR_DISABLED_WITH_OVERRIDE, SR_DISABLED_AND_OVERRIDABLE, SR_ENABLED].freeze
   URL_MAX_LENGTH = 255
-  STATISTICS_COLUMNS = %i[
-    storage_size
-    repository_size
-    wiki_size
-    snippets_size
-    lfs_objects_size
-    build_artifacts_size
-    pipeline_artifacts_size
-    packages_size
-    uploads_size
-  ].freeze
 
   cache_markdown_field :description, pipeline: :description
 
@@ -79,6 +67,7 @@ class Namespace < ApplicationRecord
   has_many :runner_namespaces, inverse_of: :namespace, class_name: 'Ci::RunnerNamespace'
   has_many :runners, through: :runner_namespaces, source: :runner, class_name: 'Ci::Runner'
   has_many :pending_builds, class_name: 'Ci::PendingBuild'
+  has_one :onboarding_progress, class_name: 'Onboarding::Progress'
 
   # This should _not_ be `inverse_of: :namespace`, because that would also set
   # `user.namespace` when this user creates a group with themselves as `owner`.
@@ -112,15 +101,7 @@ class Namespace < ApplicationRecord
 
   has_many :jira_connect_subscriptions, class_name: 'JiraConnectSubscription', foreign_key: :namespace_id, inverse_of: :namespace
 
-  has_many :import_source_users, class_name: 'Import::SourceUser', foreign_key: :namespace_id, inverse_of: :namespace
-  has_one :namespace_import_user, class_name: 'Import::NamespaceImportUser', foreign_key: :namespace_id, inverse_of: :namespace
-  has_one :import_user, class_name: 'User', through: :namespace_import_user, foreign_key: :user_id
-
-  has_many :bot_user_details, class_name: 'UserDetail', foreign_key: 'bot_namespace_id', inverse_of: :bot_namespace
-  has_many :bot_users, through: :bot_user_details, source: :user
-
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
-  validates :organization, presence: true
   validates :name,
     presence: true,
     length: { maximum: 255 }
@@ -161,7 +142,6 @@ class Namespace < ApplicationRecord
   validate :nesting_level_allowed, unless: -> { project_namespace? }
   validate :changing_shared_runners_enabled_is_allowed, unless: -> { project_namespace? }
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
-  validate :parent_organization_match
 
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
@@ -187,20 +167,6 @@ class Namespace < ApplicationRecord
   delegate :math_rendering_limits_enabled?,
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
-  delegate :add_creator, :deleted_at, :deleted_at=,
-    to: :namespace_details
-  delegate :resource_access_token_notify_inherited,
-    :resource_access_token_notify_inherited=,
-    :lock_resource_access_token_notify_inherited,
-    :lock_resource_access_token_notify_inherited=,
-    :resource_access_token_notify_inherited?,
-    :resource_access_token_notify_inherited_locked?,
-    :resource_access_token_notify_inherited_locked_by_ancestor?,
-    :resource_access_token_notify_inherited_locked_by_application_setting?,
-    to: :namespace_settings
-  delegate :jwt_ci_cd_job_token_enabled?,
-    :job_token_policies_enabled?,
-    to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
   before_update :sync_share_with_group_lock_with_parent, if: :parent_changed?
@@ -214,39 +180,36 @@ class Namespace < ApplicationRecord
   after_sync_traversal_ids :schedule_sync_event_worker # custom callback defined in Namespaces::Traversal::Linear
 
   after_commit :expire_child_caches, on: :update, if: -> {
-    (Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
-      saved_change_to_name?) || saved_change_to_path? || saved_change_to_parent_id?
+    Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
+      saved_change_to_name? || saved_change_to_path? || saved_change_to_parent_id?
   }
 
-  scope :without_deleted, -> { joins(:namespace_details).where(namespace_details: { deleted_at: nil }) }
   scope :user_namespaces, -> { where(type: Namespaces::UserNamespace.sti_name) }
-  scope :group_namespaces, -> { where(type: Group.sti_name) }
-  scope :project_namespaces, -> { where(type: Namespaces::ProjectNamespace.sti_name) }
   scope :without_project_namespaces, -> { where(Namespace.arel_table[:type].not_eq(Namespaces::ProjectNamespace.sti_name)) }
   scope :sort_by_type, -> { order(arel_table[:type].asc.nulls_first) }
   scope :include_route, -> { includes(:route) }
-  scope :by_parent, ->(parent) { where(parent_id: parent) }
-  scope :by_root_id, ->(root_id) { where('traversal_ids[1] IN (?)', root_id) }
-  scope :by_not_in_root_id, ->(root_id) { where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
-  scope :filter_by_path, ->(query) { where('lower(path) = :query', query: query.downcase) }
-  scope :in_organization, ->(organization) { where(organization: organization) }
+  scope :by_parent, -> (parent) { where(parent_id: parent) }
+  scope :by_root_id, -> (root_id) { where('traversal_ids[1] IN (?)', root_id) }
+  scope :filter_by_path, -> (query) { where('lower(path) = :query', query: query.downcase) }
+  scope :in_organization, -> (organization) { where(organization: organization) }
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
   scope :ordered_by_name, -> { order(:name) }
-  scope :top_level, -> { by_parent(nil) }
-  scope :with_project_statistics, -> { includes(projects: :statistics) }
 
   scope :with_statistics, -> do
-    namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
-    subquery = Arel::Table.new(:statistics)
-    project_statistics = ProjectStatistics.arel_table
-
-    statistics = project_statistics
-      .project(namespace_statistic_columns)
-      .where(project_statistics[:namespace_id].eq(arel_table[:id]))
-      .lateral(subquery.name)
-
-    model.select(arel_table[Arel.star], subquery[Arel.star])
-         .from([arel.as(arel_table.name), statistics])
+    joins('LEFT JOIN project_statistics ps ON ps.namespace_id = namespaces.id')
+      .group('namespaces.id')
+      .select(
+        'namespaces.*',
+        'COALESCE(SUM(ps.storage_size), 0) AS storage_size',
+        'COALESCE(SUM(ps.repository_size), 0) AS repository_size',
+        'COALESCE(SUM(ps.wiki_size), 0) AS wiki_size',
+        'COALESCE(SUM(ps.snippets_size), 0) AS snippets_size',
+        'COALESCE(SUM(ps.lfs_objects_size), 0) AS lfs_objects_size',
+        'COALESCE(SUM(ps.build_artifacts_size), 0) AS build_artifacts_size',
+        'COALESCE(SUM(ps.pipeline_artifacts_size), 0) AS pipeline_artifacts_size',
+        'COALESCE(SUM(ps.packages_size), 0) AS packages_size',
+        'COALESCE(SUM(ps.uploads_size), 0) AS uploads_size'
+      )
   end
 
   scope :with_jira_installation, ->(installation_id) do
@@ -254,7 +217,7 @@ class Namespace < ApplicationRecord
     .where(jira_connect_subscriptions: { jira_connect_installation_id: installation_id })
   end
 
-  scope :sorted_by_similarity_and_parent_id_desc, ->(search) do
+  scope :sorted_by_similarity_and_parent_id_desc, -> (search) do
     order_expression = Gitlab::Database::SimilarityScore.build_expression(
       search: search,
       rules: [
@@ -293,10 +256,6 @@ class Namespace < ApplicationRecord
       find_by("lower(path) = :path OR lower(name) = :path", path: path.downcase)
     end
 
-    def find_top_level
-      top_level.take
-    end
-
     # Searches for namespaces matching the given query.
     #
     # This method uses ILIKE on PostgreSQL.
@@ -331,13 +290,8 @@ class Namespace < ApplicationRecord
     # https://gitlab.com/gitlab-org/gitlab/-/blob/5d34e3488faa3982d30d7207773991c1e0b6368a/app/assets/javascripts/gfm_auto_complete.js#L68 and
     # https://gitlab.com/gitlab-org/gitlab/-/blob/5d34e3488faa3982d30d7207773991c1e0b6368a/app/assets/javascripts/gfm_auto_complete.js#L1053
     def gfm_autocomplete_search(query)
-      namespaces_cte = Gitlab::SQL::CTE.new(table_name, without_order)
-
-      # This scope does not work with `ProjectNamespace` records because they don't have a corresponding `route` association.
-      # We do not chain the `without_project_namespaces` scope because it results in an expensive query plan in certain cases
-      unscoped
-        .with(namespaces_cte.to_arel)
-        .from(namespaces_cte.table)
+      without_project_namespaces
+        .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/420046")
         .joins(:route)
         .where(
           "REPLACE(routes.name, ' ', '') ILIKE :pattern OR routes.path ILIKE :pattern",
@@ -357,11 +311,15 @@ class Namespace < ApplicationRecord
     def clean_path(path, limited_to: Namespace.all)
       slug = Gitlab::Slug::Path.new(path).generate
       path = Namespaces::RandomizedSuffixPath.new(slug)
-      Gitlab::Utils::Uniquify.new.string(path) { |s| limited_to.find_by_path_or_name(s) || ProjectSetting.unique_domain_exists?(s) }
+      Gitlab::Utils::Uniquify.new.string(path) { |s| limited_to.find_by_path_or_name(s) }
     end
 
     def clean_name(value)
       value.scan(Gitlab::Regex.group_name_regex_chars).join(' ')
+    end
+
+    def top_most
+      by_parent(nil)
     end
 
     def reference_prefix
@@ -370,17 +328,6 @@ class Namespace < ApplicationRecord
 
     def reference_pattern
       User.reference_pattern
-    end
-
-    def sum_project_statistics_column(column)
-      sum = ProjectStatistics.arel_table[column].sum
-
-      coalesce = Arel::Nodes::NamedFunction.new('COALESCE', [sum, 0])
-      coalesce.as(column.to_s)
-    end
-
-    def username_reserved?(username)
-      without_project_namespaces.top_level.find_by_path_or_name(username).present?
     end
   end
 
@@ -405,8 +352,6 @@ class Namespace < ApplicationRecord
   end
 
   def default_branch_protection_settings
-    return Gitlab::CurrentSettings.default_branch_protection_defaults if user_namespace?
-
     settings = default_branch_protection_defaults
 
     return settings unless settings.blank?
@@ -500,10 +445,6 @@ class Namespace < ApplicationRecord
     !emails_enabled?
   end
 
-  def default_branch_protected?
-    Gitlab::Access::DefaultBranchProtection.new(default_branch_protection_settings).any?
-  end
-
   def emails_enabled?
     # If no namespace_settings, we can assume it has not changed from enabled
     return true unless namespace_settings
@@ -533,10 +474,8 @@ class Namespace < ApplicationRecord
     Project.where(namespace: namespace)
   end
 
-  def all_catalog_resources
-    Ci::Catalog::Resource.where(project: all_projects)
-  end
-
+  # Includes projects from this namespace and projects from all subgroups
+  # that belongs to this namespace, except the ones that are soft deleted
   def all_projects_except_soft_deleted
     all_projects.not_aimed_for_deletion
   end
@@ -573,7 +512,7 @@ class Namespace < ApplicationRecord
       path_before_last_save
     else
       previous_parent = Group.find_by(id: parent_id_before_last_save)
-      "#{previous_parent.full_path}/#{path_before_last_save}"
+      previous_parent.full_path + '/' + path_before_last_save
     end
   end
 
@@ -609,9 +548,11 @@ class Namespace < ApplicationRecord
 
   def container_repositories_size
     strong_memoize(:container_repositories_size) do
+      next unless Gitlab.com_except_jh?
       next unless root?
       next unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
       next 0 if all_container_repositories.empty?
+      next unless all_container_repositories.all_migrated?
 
       Rails.cache.fetch(container_repositories_size_cache_key, expires_in: 7.days) do
         ContainerRegistry::GitlabApiClient.deduplicated_size(full_path)
@@ -641,7 +582,7 @@ class Namespace < ApplicationRecord
     root? && actual_plan.paid?
   end
 
-  def linked_to_subscription?
+  def prevent_delete?
     paid?
   end
 
@@ -690,10 +631,10 @@ class Namespace < ApplicationRecord
     case other_setting
     when SR_ENABLED
       false
-    when SR_DISABLED_AND_OVERRIDABLE
+    when SR_DISABLED_WITH_OVERRIDE, SR_DISABLED_AND_OVERRIDABLE
       shared_runners_setting == SR_ENABLED
     when SR_DISABLED_AND_UNOVERRIDABLE
-      shared_runners_setting == SR_ENABLED || shared_runners_setting == SR_DISABLED_AND_OVERRIDABLE
+      shared_runners_setting == SR_ENABLED || shared_runners_setting == SR_DISABLED_AND_OVERRIDABLE || shared_runners_setting == SR_DISABLED_WITH_OVERRIDE
     else
       raise ArgumentError
     end
@@ -735,60 +676,15 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.allow_runner_registration_token?
   end
 
-  def pages_access_control_trie(namespaces = self_and_descendants)
-    strong_memoize_with(:pages_access_control_trie, namespaces) do
-      traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
-
-      Namespaces::Traversal::TrieNode.build(traversal_ids)
-    end
-  end
-
-  def pages_access_control_forced_by_self_or_ancestor?
-    pages_access_control_trie(self_and_ancestors)&.covered?(traversal_ids)
-  end
-
-  def pages_access_control_forced_by_ancestor?
-    pages_access_control_trie(ancestors)&.covered?(traversal_ids)
-  end
-
   def all_projects_with_pages
     all_projects.with_pages_deployed.includes(
       :route,
       :project_setting,
       :project_feature,
-      :active_pages_deployments,
-      :namespace
-    )
-  end
-
-  def web_url(only_path: nil)
-    Gitlab::UrlBuilder.build(self, only_path: only_path)
-  end
-
-  def deleted?
-    !!deleted_at
-  end
-
-  def uploads_sharding_key
-    { namespace_id: id }
-  end
-
-  def pipeline_variables_default_role
-    return namespace_settings.pipeline_variables_default_role if namespace_settings.present?
-
-    # We could have old namespaces that don't have an associated `namespace_settings` record.
-    # To avoid returning `nil` we return the database-level default.
-    NamespaceSetting.column_defaults['pipeline_variables_default_role']
+      :active_pages_deployments)
   end
 
   private
-
-  def parent_organization_match
-    return unless parent
-    return if parent.organization_id == organization_id
-
-    errors.add(:organization_id, _("must match the parent organization's ID"))
-  end
 
   def cross_namespace_reference?(from)
     return false if from == self
@@ -801,7 +697,7 @@ class Namespace < ApplicationRecord
     when Namespaces::ProjectNamespace
       from.parent_id != comparable_namespace_id
     when Namespace
-      is_a?(Group) ? from.id != id : parent != from
+      parent != from
     when User
       true
     end
@@ -848,18 +744,22 @@ class Namespace < ApplicationRecord
   end
 
   def refresh_access_of_projects_invited_groups
-    Project
-      .where(namespace_id: id)
-      .joins(:project_group_links)
-      .distinct
-      .find_each do |project|
-      AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
-    end
+    if Feature.enabled?(:specialized_worker_for_group_lock_update_auth_recalculation)
+      Project
+        .where(namespace_id: id)
+        .joins(:project_group_links)
+        .distinct
+        .find_each do |project|
+        AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(project.id)
+      end
 
-    # Until we compare the inconsistency rates of the new specialized worker and
-    # the old approach, we still run AuthorizedProjectsWorker
-    # but with some delay and lower urgency as a safety net.
-    enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::LOW_PRIORITY)
+      # Until we compare the inconsistency rates of the new specialized worker and
+      # the old approach, we still run AuthorizedProjectsWorker
+      # but with some delay and lower urgency as a safety net.
+      enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::LOW_PRIORITY)
+    else
+      enqueue_jobs_for_groups_requiring_authorizations_refresh(priority: UserProjectAccessChangedService::HIGH_PRIORITY)
+    end
   end
 
   def enqueue_jobs_for_groups_requiring_authorizations_refresh(priority:)

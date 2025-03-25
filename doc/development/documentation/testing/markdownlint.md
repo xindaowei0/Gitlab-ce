@@ -3,15 +3,16 @@ stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 description: Learn how to contribute to GitLab Documentation.
-title: markdownlint documentation tests
 ---
+
+# markdownlint documentation tests
 
 [markdownlint](https://github.com/DavidAnson/markdownlint) checks that Markdown syntax follows
 [certain rules](https://github.com/DavidAnson/markdownlint/blob/master/doc/Rules.md#rules), and is
 used by the `docs-lint` test.
 
-Our [Documentation Style Guide](../styleguide/_index.md#markdown) and
-[Markdown Guide](https://handbook.gitlab.com/docs/markdown-guide/) elaborate on which choices must
+Our [Documentation Style Guide](../styleguide/index.md#markdown) and
+[Markdown Guide](https://handbook.gitlab.com/handbook/markdown-guide/) elaborate on which choices must
 be made when selecting Markdown syntax for GitLab documentation. This tool helps catch deviations
 from those guidelines.
 
@@ -32,7 +33,7 @@ You can use markdownlint:
   - [`markdownlint-cli`](https://github.com/igorshubovych/markdownlint-cli#markdownlint-cli).
   - [`markdownlint-cli2`](https://github.com/DavidAnson/markdownlint-cli2#markdownlint-cli2).
 - [In a code editor](#configure-markdownlint-in-your-editor).
-- [In a `pre-push` hook](_index.md#configure-pre-push-hooks).
+- [In a `pre-push` hook](index.md#configure-pre-push-hooks).
 
 ## Install markdownlint
 
@@ -50,8 +51,9 @@ To install `markdownlint-cli2`, run:
 yarn global add markdownlint-cli2
 ```
 
-You should install the version of `markdownlint-cli` or `markdownlint-cli2` that matches the version used in the GitLab Docs project.
-You can find the correct version in the [`variables:` section](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/.gitlab-ci.yml?ref_type=heads#L16).
+You should install the version of `markdownlint-cli` or `markdownlint-cli2`
+[used (see `variables:` section)](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/.gitlab-ci.yml) when building
+the `image:docs-lint-markdown`.
 
 ## Configure markdownlint in your editor
 
@@ -80,24 +82,6 @@ To configure markdownlint in your editor, install one of the following as approp
   ;; Place this code in a file called `.dir-locals.el` at the root of the gitlab project.
   ((markdown-mode . ((flycheck-markdown-markdownlint-cli-config . ".markdownlint.yml"))))
   ```
-
-## Run `markdownlint-cli2` locally
-
-You can run `markdownlint-cli2` from anywhere in your repository. From the root of your repository,
-you don't need to specify the location of the configuration file. If you run it from elsewhere
-in your repository, you must specify the configuration file's location. In these commands,
-replace `doc/**/*.md` with the path to the Markdown files in your repository:
-
-```shell
-# From the root directory, you don't need to specify the configuration file
-$ markdownlint-cli2 'doc/**/*.md'
-
-# From elsewhere in the repository, specify the configuration file
-$ markdownlint-cli2 --config .markdownlint-cli2.yaml 'doc/**/*.md'
-```
-
-For a full list of command-line options, see [Command Line](https://github.com/DavidAnson/markdownlint-cli2?tab=readme-ov-file#command-line)
-in the `markdownlint-cli2` documentation.
 
 ## Disable markdownlint tests
 

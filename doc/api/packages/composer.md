@@ -2,35 +2,27 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Composer API
 ---
 
-{{< details >}}
+# Composer API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+This is the API documentation for [Composer Packages](../../user/packages/composer_repository/index.md).
 
-This is the API documentation for [Composer Packages](../../user/packages/composer_repository/_index.md).
-
-{{< alert type="warning" >}}
-
+WARNING:
 This API is used by the [Composer package manager client](https://getcomposer.org/)
 and is generally not meant for manual consumption.
 
-{{< /alert >}}
-
 For instructions on how to upload and install Composer packages from the GitLab
-package registry, see the [Composer package registry documentation](../../user/packages/composer_repository/_index.md).
+package registry, see the [Composer package registry documentation](../../user/packages/composer_repository/index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 These endpoints do not adhere to the standard API authentication methods.
-See the [Composer package registry documentation](../../user/packages/composer_repository/_index.md)
+See the [Composer Package Registry documentation](../../user/packages/composer_repository/index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
-
-{{< /alert >}}
 
 ## Base repository request
 
@@ -274,6 +266,8 @@ Example response:
 
 ## Download a package archive
 
+> - Authorization for this endpoint was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/331601) in GitLab 14.10.
+
 Download a Composer package. This URL is provided in the [v1](#v1-package-metadata)
 or [v2 package metadata](#v2-package-metadata)
 response. A `.zip` file extension must be in the request.
@@ -299,3 +293,6 @@ curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v
 ```
 
 This writes the downloaded file to `package.tar.gz` in the current directory.
+
+NOTE:
+This endpoint requires authorization in GitLab 14.10 and later. In GitLab 14.9 and earlier, it was publicly accessible.

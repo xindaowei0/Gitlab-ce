@@ -1,6 +1,8 @@
 ---
 key_path: uuid
 description: GitLab instance unique identifier
+product_section: analytics
+product_stage: analytics
 product_group: analytics_instrumentation
 value_type: string
 status: active
@@ -10,7 +12,10 @@ time_frame: none
 data_source: database
 data_category: standard
 instrumentation_class: UuidMetric
-tiers:
+distribution:
+- ee
+- ce
+tier:
 - free
 - premium
 - ultimate

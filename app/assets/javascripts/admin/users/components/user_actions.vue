@@ -61,6 +61,9 @@ export default {
     hasEditAction() {
       return this.userActions.includes('edit');
     },
+    hasEditActionOnly() {
+      return this.hasEditAction === true && this.hasDeleteActions === false;
+    },
     userPaths() {
       return generateUserPaths(this.paths, this.user.username);
     },
@@ -87,12 +90,15 @@ export default {
 </script>
 
 <template>
-  <div class="-gl-mx-2 -gl-my-2 gl-flex gl-justify-end" :data-testid="`user-actions-${user.id}`">
-    <div v-if="hasEditAction" class="gl-p-2">
+  <div
+    class="gl-display-flex gl-justify-content-end gl-my-n2 gl-mx-n2"
+    :data-testid="`user-actions-${user.id}`"
+  >
+    <div v-if="hasEditAction" class="gl-p-2" :class="{ 'gl-mr-3': hasEditActionOnly }">
       <gl-button
         v-if="showButtonLabels"
         v-bind="editButtonAttrs"
-        :aria-label="$options.i18n.editWithName(user.username)"
+        :class="{ 'gl-mr-7': hasEditActionOnly }"
         >{{ $options.i18n.edit }}</gl-button
       >
       <gl-button
@@ -100,7 +106,7 @@ export default {
         v-gl-tooltip="$options.i18n.edit"
         icon="pencil-square"
         v-bind="editButtonAttrs"
-        :aria-label="$options.i18n.editWithName(user.username)"
+        :aria-label="$options.i18n.edit"
       />
     </div>
 
@@ -113,7 +119,6 @@ export default {
         data-testid="user-actions-dropdown-toggle"
         :data-qa-username="user.username"
         no-caret
-        :auto-close="false"
       >
         <template v-for="action in dropdownSafeActions">
           <component
@@ -153,6 +158,5 @@ export default {
         </gl-disclosure-dropdown-group>
       </gl-disclosure-dropdown>
     </div>
-    <div v-else class="gl-w-8"></div>
   </div>
 </template>

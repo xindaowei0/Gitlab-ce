@@ -14,8 +14,6 @@ module API
           check_api_write! unless request.get? || request.head?
         end
 
-        CANDIDATE_STATES = ::Ml::Candidate.statuses.keys.map(&:upcase).freeze
-
         resource :runs do
           desc 'Creates a Run.' do
             success Entities::Ml::Mlflow::Run
@@ -95,9 +93,9 @@ module API
           params do
             requires :run_id, type: String, desc: 'UUID of the candidate.'
             optional :status, type: String,
-              values: CANDIDATE_STATES,
+              values: ::Ml::Candidate.statuses.keys.map(&:upcase),
               desc: "Status of the run. Accepts: " \
-                    "#{CANDIDATE_STATES}."
+                    "#{::Ml::Candidate.statuses.keys.map(&:upcase)}."
             optional :end_time, type: Integer, desc: 'Ending time of the run'
           end
           post 'update', urgency: :low do
@@ -191,23 +189,6 @@ module API
             candidate_repository.add_tags(candidate, params[:tags])
 
             {}
-          end
-
-          desc 'Delete a run.' do
-            summary 'Delete a run.'
-
-            detail 'https://mlflow.org/docs/2.16.0/rest-api.html#delete-run'
-          end
-          params do
-            requires :run_id, type: String, desc: 'UUID of the run.'
-          end
-          post 'delete', urgency: :low do
-            destroy = ::Ml::DestroyCandidateService.new(candidate, current_user).execute
-            if destroy.success?
-              present({})
-            else
-              render_api_error!(destroy.message.first, 400)
-            end
           end
         end
       end

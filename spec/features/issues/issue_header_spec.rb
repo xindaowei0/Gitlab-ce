@@ -10,7 +10,6 @@ RSpec.describe 'issue header', :js, feature_category: :team_planning do
   let_it_be(:closed_issue) { create(:issue, :closed, project: project) }
   let_it_be(:closed_locked_issue) { create(:issue, :closed, :locked, project: project) }
   let_it_be(:authored_issue) { create(:issue, project: project, author: user) }
-  let_it_be(:confidential_issue) { create(:issue, :confidential, project: project) }
 
   context 'when user has permission to update' do
     before do
@@ -28,7 +27,7 @@ RSpec.describe 'issue header', :js, feature_category: :team_planning do
 
       it 'shows the "New related issue", "Report abuse", and "Delete issue" items', :aggregate_failures do
         expect(page).to have_link 'New related issue'
-        expect(page).to have_button 'Report abuse'
+        expect(page).to have_button 'Report abuse to administrator'
         expect(page).to have_button 'Delete issue'
         expect(page).not_to have_link 'Submit as spam'
       end
@@ -72,33 +71,7 @@ RSpec.describe 'issue header', :js, feature_category: :team_planning do
       it 'does not show "Report abuse" button in dropdown' do
         click_button 'Issue actions'
 
-        expect(page).not_to have_button 'Report abuse'
-      end
-    end
-
-    context 'when the issue is not confidential' do
-      before do
-        visit project_issue_path(project, issue)
-        wait_for_requests
-      end
-
-      it 'shows "Turn on confidentiality" button in dropdown' do
-        click_button 'Issue actions'
-
-        expect(page).to have_button 'Turn on confidentiality'
-      end
-    end
-
-    context 'when the issue is confidential' do
-      before do
-        visit project_issue_path(project, confidential_issue)
-        wait_for_requests
-      end
-
-      it 'shows "Turn off confidentiality" button in dropdown' do
-        click_button 'Issue actions'
-
-        expect(page).to have_button 'Turn off confidentiality'
+        expect(page).not_to have_button 'Report abuse to administrator'
       end
     end
   end
@@ -143,10 +116,9 @@ RSpec.describe 'issue header', :js, feature_category: :team_planning do
 
       it 'only shows the "New related issue" and "Report abuse" items', :aggregate_failures do
         expect(page).to have_link 'New related issue'
-        expect(page).to have_button 'Report abuse'
+        expect(page).to have_button 'Report abuse to administrator'
         expect(page).not_to have_link 'Submit as spam'
         expect(page).not_to have_button 'Delete issue'
-        expect(page).not_to have_button 'Turn on confidentiality'
       end
     end
 
@@ -188,7 +160,7 @@ RSpec.describe 'issue header', :js, feature_category: :team_planning do
       it 'does not show "Report abuse" button in dropdown' do
         click_button 'Issue actions'
 
-        expect(page).not_to have_button 'Report abuse'
+        expect(page).not_to have_button 'Report abuse to administrator'
       end
     end
   end

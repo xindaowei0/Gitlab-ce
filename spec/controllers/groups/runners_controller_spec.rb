@@ -4,10 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
   let_it_be(:user) { create(:user) }
-  let_it_be(:namespace_settings) do
-    create(:namespace_settings, runner_registration_enabled: true, allow_runner_registration_token: true)
-  end
-
+  let_it_be(:namespace_settings) { create(:namespace_settings, runner_registration_enabled: true) }
   let_it_be(:group) { create(:group, namespace_settings: namespace_settings) }
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:runner) { create(:ci_runner, :group, groups: [group]) }
@@ -23,13 +20,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
   end
 
   describe '#index', :snowplow do
-    let(:allow_runner_registration_token) { false }
-
     subject(:execute_get_request) { get :index, params: { group_id: group } }
-
-    before do
-      stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    end
 
     shared_examples 'can access the page' do
       it 'renders index with 200 status code' do
@@ -67,15 +58,11 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
 
       include_examples 'can access the page'
 
-      context 'when runner registration is allowed' do
-        let(:allow_runner_registration_token) { true }
+      it 'does not expose runner creation and registration variables' do
+        execute_get_request
 
-        it 'does not expose runner creation and registration variables' do
-          execute_get_request
-
-          expect(assigns(:group_runner_registration_token)).to be_nil
-          expect(assigns(:group_new_runner_path)).to be_nil
-        end
+        expect(assigns(:group_runner_registration_token)).to be_nil
+        expect(assigns(:group_new_runner_path)).to be_nil
       end
     end
 
@@ -86,31 +73,21 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
 
       include_examples 'can access the page'
 
-      it 'does not expose runner registration variables' do
+      it 'exposes runner creation and registration variables' do
         execute_get_request
 
-        expect(assigns(:group_runner_registration_token)).to be_nil
+        expect(assigns(:group_runner_registration_token)).not_to be_nil
+        expect(assigns(:group_new_runner_path)).to eq(new_group_runner_path(group))
       end
 
-      context 'when runner registration is allowed' do
-        let(:allow_runner_registration_token) { true }
+      context 'when runner registration is disabled' do
+        let(:runner_registration_enabled) { false }
 
-        it 'exposes runner creation and registration variables' do
+        it 'does not expose runner creation and registration variables' do
           execute_get_request
 
-          expect(assigns(:group_runner_registration_token)).not_to be_nil
-          expect(assigns(:group_new_runner_path)).to eq(new_group_runner_path(group))
-        end
-
-        context 'when runner registration is disabled' do
-          let(:runner_registration_enabled) { false }
-
-          it 'does not expose runner creation and registration variables' do
-            execute_get_request
-
-            expect(assigns(:group_runner_registration_token)).to be_nil
-            expect(assigns(:group_new_runner_path)).to be_nil
-          end
+          expect(assigns(:group_runner_registration_token)).to be_nil
+          expect(assigns(:group_new_runner_path)).to be_nil
         end
       end
     end
@@ -151,12 +128,8 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
     end
   end
 
-  describe '#register', :freeze_time do
+  describe '#register' do
     subject(:register) { get :register, params: { group_id: group, id: new_runner } }
-
-    let(:new_runner) do
-      create(:ci_runner, :unregistered, *runner_traits, :group, groups: [group], registration_type: :authenticated_user)
-    end
 
     context 'when user is owner' do
       before_all do
@@ -164,7 +137,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
       end
 
       context 'when runner can be registered after creation' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
+        let_it_be(:new_runner) { create(:ci_runner, :group, groups: [group], registration_type: :authenticated_user) }
 
         it 'renders a :register template' do
           register
@@ -175,7 +148,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
       end
 
       context 'when runner cannot be registered after creation' do
-        let(:runner_traits) { [:created_after_registration_deadline] }
+        let_it_be(:new_runner) { runner }
 
         it 'returns :not_found' do
           register
@@ -191,7 +164,7 @@ RSpec.describe Groups::RunnersController, feature_category: :fleet_visibility do
       end
 
       context 'when runner can be registered after creation' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
+        let_it_be(:new_runner) { create(:ci_runner, :group, groups: [group], registration_type: :authenticated_user) }
 
         it 'returns :not_found' do
           register

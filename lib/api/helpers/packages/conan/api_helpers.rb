@@ -29,7 +29,7 @@ module API
               package,
               current_user,
               project,
-              conan_package_reference: declared(params)[:conan_package_reference],
+              conan_package_reference: params[:conan_package_reference],
               id: params[:id]
             )
 
@@ -39,11 +39,11 @@ module API
           end
 
           def present_package_download_urls
-            present_download_urls(::API::Entities::Packages::Conan::PackageManifest, &:package_urls)
+            present_download_urls(::API::Entities::ConanPackage::ConanPackageManifest, &:package_urls)
           end
 
           def present_recipe_download_urls
-            present_download_urls(::API::Entities::Packages::Conan::RecipeManifest, &:recipe_urls)
+            present_download_urls(::API::Entities::ConanPackage::ConanRecipeManifest, &:recipe_urls)
           end
 
           def recipe_upload_urls
@@ -68,8 +68,8 @@ module API
 
           def build_package_file_upload_url(file_name)
             options = url_options(file_name).merge(
-              conan_package_reference: declared(params)[:conan_package_reference],
-              package_revision: ::Packages::Conan::FileMetadatum::DEFAULT_REVISION
+              conan_package_reference: params[:conan_package_reference],
+              package_revision: ::Packages::Conan::FileMetadatum::DEFAULT_PACKAGE_REVISION
             )
 
             package_file_url(options)
@@ -86,7 +86,7 @@ module API
               package_username: params[:package_username],
               package_channel: params[:package_channel],
               file_name: file_name,
-              recipe_revision: ::Packages::Conan::FileMetadatum::DEFAULT_REVISION
+              recipe_revision: ::Packages::Conan::FileMetadatum::DEFAULT_RECIPE_REVISION
             }
           end
 
@@ -136,41 +136,36 @@ module API
           strong_memoize_attr :project
 
           def package
-            ::Packages::Conan::Package
-              .for_projects(project)
-              .with_name(params[:package_name])
-              .with_version(params[:package_version])
-              .with_conan_username(params[:package_username])
-              .with_conan_channel(params[:package_channel])
-              .order_created
-              .not_pending_destruction
-              .last
+            project.packages
+                .conan
+                .with_name(params[:package_name])
+                .with_version(params[:package_version])
+                .with_conan_username(params[:package_username])
+                .with_conan_channel(params[:package_channel])
+                .order_created
+                .not_pending_destruction
+                .last
           end
           strong_memoize_attr :package
 
           def token
-            if find_personal_access_token
-              ::Gitlab::ConanToken.from_personal_access_token(access_token_from_request, find_personal_access_token)
-            elsif deploy_token_from_request
-              ::Gitlab::ConanToken.from_deploy_token(deploy_token_from_request)
-            else
-              ::Gitlab::ConanToken.from_job(find_job_from_token)
-            end
+            token = nil
+            token = ::Gitlab::ConanToken.from_personal_access_token(find_personal_access_token.user_id, access_token_from_request) if find_personal_access_token
+            token = ::Gitlab::ConanToken.from_deploy_token(deploy_token_from_request) if deploy_token_from_request
+            token = ::Gitlab::ConanToken.from_job(find_job_from_token) if find_job_from_token
+            token
           end
           strong_memoize_attr :token
 
           def download_package_file(file_type)
             authorize_read_package!(project)
 
-            not_found!('Package') unless package
-
             package_file = ::Packages::Conan::PackageFileFinder
               .new(
                 package,
                 params[:file_name].to_s,
                 conan_file_type: file_type,
-                conan_package_reference: declared(params)[:conan_package_reference],
-                recipe_revision: params[:recipe_revision]
+                conan_package_reference: params[:conan_package_reference]
               ).execute!
 
             track_package_event('pull_package', :conan, category: 'API::ConanPackages', project: project, namespace: project.namespace) if params[:file_name] == ::Packages::Conan::FileMetadatum::PACKAGE_BINARY
@@ -179,20 +174,11 @@ module API
           end
 
           def find_or_create_package
-            return package if package
-
-            service_response = ::Packages::Conan::CreatePackageService.new(
+            package || ::Packages::Conan::CreatePackageService.new(
               project,
               current_user,
               params.merge(build: current_authenticated_job)
             ).execute
-
-            if service_response.error?
-              forbidden!(service_response.message) if service_response.cause.package_protected?
-              bad_request!(service_response.message)
-            end
-
-            service_response[:package]
           end
 
           def track_push_package_event
@@ -203,15 +189,10 @@ module API
 
           def file_names
             json_payload = Gitlab::Json.parse(request.body.read)
+
+            bad_request!(nil) unless json_payload.is_a?(Hash)
+
             json_payload.keys
-          rescue JSON::ParserError,
-            Encoding::UndefinedConversionError,
-            Encoding::InvalidByteSequenceError,
-            Encoding::CompatibilityError
-            nil
-          rescue StandardError => e
-            Gitlab::ErrorTracking.track_exception(e)
-            bad_request!(nil)
           end
 
           def create_package_file_with_type(file_type, current_package)
@@ -233,12 +214,7 @@ module API
 
             track_push_package_event unless params[:file].empty_size?
 
-            service_response = create_package_file_with_type(file_type, current_package)
-            return unless service_response
-
-            bad_request!(service_response.message) if service_response.error?
-
-            service_response[:package_file]
+            create_package_file_with_type(file_type, current_package)
           rescue ObjectStorage::RemoteStoreError => e
             Gitlab::ErrorTracking.track_exception(e, file_name: params[:file_name], project_id: project.id)
 
@@ -248,7 +224,7 @@ module API
           # We override this method from auth_finders because we need to
           # extract the token from the Conan JWT which is specific to the Conan API
           def find_personal_access_token
-            PersonalAccessToken.active.find_by_token(access_token_from_request)
+            PersonalAccessToken.find_by_token(access_token_from_request)
           end
           strong_memoize_attr :find_personal_access_token
 
@@ -285,7 +261,8 @@ module API
 
           # We need to override this one because it
           # looks into Bearer authorization header
-          def find_oauth_access_token; end
+          def find_oauth_access_token
+          end
 
           def find_personal_access_token_from_conan_jwt
             token = decode_oauth_token_from_jwt
@@ -329,10 +306,6 @@ module API
 
           def package_scope
             params[:id].present? ? :project : :instance
-          end
-
-          def search_project
-            project
           end
         end
       end

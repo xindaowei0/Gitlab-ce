@@ -61,76 +61,27 @@ RSpec.describe 'Profile account page', :js, feature_category: :user_profile do
       visit profile_account_path
 
       expect(page).not_to have_button('Delete account')
-      expect(page).to have_content("Your account is currently the sole owner in the following:")
-      expect(page).to have_link(group.name, href: group.web_url)
-    end
-
-    it 'does not show delete button when user owns an organization and feature flag ui_for_organizations is enabled' do
-      stub_feature_flags(ui_for_organizations: true)
-      organization = create(:organization)
-      create(:organization_owner, user: user, organization: organization)
-
-      visit profile_account_path
-
-      expect(page).not_to have_button('Delete account')
-      expect(page).to have_content("Your account is currently the sole owner in the following:")
-      expect(page).to have_link(organization.name, href: organization.web_url)
+      expect(page).to have_content("Your account is currently an owner in these groups: #{group.name}")
     end
   end
 
-  describe 'when I reset my feed token' do
-    context 'when resetting succeeds' do
-      it 'allows resetting of feed token' do
-        visit user_settings_personal_access_tokens_path
+  it 'allows resetting of feed token' do
+    visit user_settings_personal_access_tokens_path
 
-        previous_token = ''
+    previous_token = ''
 
-        within_testid('feed-token-container') do
-          previous_token = find_field('Feed token').value
+    within_testid('feed-token-container') do
+      previous_token = find_field('Feed token').value
 
-          click_link('reset this token')
-        end
-
-        accept_gl_confirm
-
-        expect(page).to have_content('Feed token was successfully reset')
-
-        within_testid('feed-token-container') do
-          click_button('Click to reveal')
-
-          expect(find_field('Feed token').value).not_to eq(previous_token)
-        end
-      end
+      click_link('reset this token')
     end
 
-    context 'when resetting fails' do
-      before do
-        allow_next_instance_of(Users::UpdateService) do |service|
-          allow(service).to receive(:execute).and_return({ status: :error })
-        end
-      end
+    accept_gl_confirm
 
-      it 'shows an error and the old feed token' do
-        visit user_settings_personal_access_tokens_path
+    within_testid('feed-token-container') do
+      click_button('Click to reveal')
 
-        previous_token = ''
-
-        within_testid('feed-token-container') do
-          previous_token = find_field('Feed token').value
-
-          click_link('reset this token')
-        end
-
-        accept_gl_confirm
-
-        expect(page).to have_content('Feed token could not be reset')
-
-        within_testid('feed-token-container') do
-          click_button('Click to reveal')
-
-          expect(find_field('Feed token').value).to eq(previous_token)
-        end
-      end
+      expect(find_field('Feed token').value).not_to eq(previous_token)
     end
   end
 

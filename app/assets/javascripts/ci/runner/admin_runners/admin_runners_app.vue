@@ -3,6 +3,7 @@ import { GlButton, GlLink } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { updateHistory } from '~/lib/utils/url_utility';
 import { fetchPolicies } from '~/lib/graphql';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { upgradeStatusTokenConfig } from 'ee_else_ce/ci/runner/components/search_tokens/upgrade_status_token_config';
 import {
   fromUrlQueryToSearch,
@@ -59,6 +60,7 @@ export default {
     RunnerDashboardLink: () =>
       import('ee_component/ci/runner/components/runner_dashboard_link.vue'),
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     newRunnerPath: {
       type: String,
@@ -73,10 +75,6 @@ export default {
       type: String,
       required: false,
       default: null,
-    },
-    canAdminRunners: {
-      type: Boolean,
-      required: true,
     },
   },
   data() {
@@ -176,6 +174,9 @@ export default {
       },
     },
   },
+  errorCaptured(error) {
+    this.reportToSentry(error);
+  },
   methods: {
     jobsUrl(runner) {
       const url = new URL(runner.adminUrl);
@@ -213,23 +214,30 @@ export default {
       <template #title>{{ s__('Runners|Runners') }}</template>
       <template #actions>
         <runner-dashboard-link />
-        <gl-button v-if="canAdminRunners" :href="newRunnerPath" variant="confirm">
+        <gl-button :href="newRunnerPath" variant="confirm">
           {{ s__('Runners|New instance runner') }}
         </gl-button>
         <registration-dropdown
-          v-if="canAdminRunners"
           :allow-registration-token="allowRegistrationToken"
           :registration-token="registrationToken"
           :type="$options.INSTANCE_TYPE"
+          placement="right"
         />
       </template>
     </runner-list-header>
 
-    <runner-type-tabs
-      v-model="search"
-      :count-scope="$options.INSTANCE_TYPE"
-      :count-variables="countVariables"
-    />
+    <div
+      class="gl-display-flex gl-align-items-center gl-flex-direction-column-reverse gl-md-flex-direction-row gl-mt-3 gl-md-mt-0"
+    >
+      <runner-type-tabs
+        v-model="search"
+        :count-scope="$options.INSTANCE_TYPE"
+        :count-variables="countVariables"
+        class="gl-w-full"
+        content-class="gl-display-none"
+        nav-class="gl-border-none!"
+      />
+    </div>
 
     <runner-filtered-search-bar
       v-model="search"
@@ -250,7 +258,7 @@ export default {
       <runner-list
         :runners="runners.items"
         :loading="runnersLoading"
-        :checkable="canAdminRunners"
+        :checkable="true"
         @deleted="onDeleted"
       >
         <template #runner-job-status-badge="{ runner }">

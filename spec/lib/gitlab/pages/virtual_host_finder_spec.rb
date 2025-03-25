@@ -30,18 +30,10 @@ RSpec.describe Gitlab::Pages::VirtualHostFinder, feature_category: :pages do
         create(:pages_deployment, project: project)
       end
 
-      it 'returns the virtual domain' do
+      it 'returns the virual domain when there are pages deployed for the project' do
         expect(virtual_domain).to be_an_instance_of(Pages::VirtualDomain)
         expect(virtual_domain.lookup_paths.length).to eq(1)
         expect(virtual_domain.lookup_paths.first.project_id).to eq(project.id)
-      end
-
-      context 'when the domain is disabled' do
-        let_it_be(:pages_domain) { create(:pages_domain, :disabled, project: project) }
-
-        it 'does not return the virtual domain' do
-          expect(virtual_domain).to be_nil
-        end
       end
     end
   end
@@ -123,10 +115,9 @@ RSpec.describe Gitlab::Pages::VirtualHostFinder, feature_category: :pages do
 
         context 'when a project path conflicts with a unique domain' do
           it 'prioritizes the unique domain project' do
-            group = build(:group, path: 'unique-domain')
-                      .tap { |g| g.save!(validate: false) }
+            group = create(:group, path: 'unique-domain')
             other_project = build(:project, path: 'unique-domain.example.com', group: group)
-                              .tap { |project| project.save!(validate: false) }
+              .tap { |project| project.save!(validate: false) }
 
             create(:pages_deployment, project: project)
             create(:pages_deployment, project: other_project)

@@ -7,6 +7,11 @@ module Gitlab
     DEFAULT_PAGE = 1
     DEFAULT_PER_PAGE = 20
 
+    SCOPE_ONLY_SORT = {
+      popularity_asc: %w[issues],
+      popularity_desc: %w[issues]
+    }.freeze
+
     attr_reader :current_user, :query, :order_by, :sort, :filters
 
     # Limit search results by passed projects
@@ -109,31 +114,24 @@ module Gitlab
     def users
       return User.none unless Ability.allowed?(current_user, :read_users_list)
 
-      params = { search: query, use_minimum_char_limit: false }
-
-      if current_user && filters[:autocomplete]
-        params[:group_member_source_ids] = current_user_authorized_group_ids
-        params[:project_member_source_ids] = current_user_authorized_project_ids
-      end
-
-      UsersFinder.new(current_user, params).execute
+      UsersFinder.new(current_user, { search: query, use_minimum_char_limit: false }).execute
     end
 
     # highlighting is only performed by Elasticsearch backed results
-    def highlight_map(*)
+    def highlight_map(_scope)
       {}
     end
 
     # aggregations are only performed by Elasticsearch backed results
-    def aggregations(*)
+    def aggregations(_scope)
       []
     end
 
-    def failed?(*)
+    def failed?
       false
     end
 
-    def error(*)
+    def error
       nil
     end
 
@@ -161,10 +159,7 @@ module Gitlab
       sort_by = ::Gitlab::Search::SortOptions.sort_and_direction(order_by, sort)
 
       # Reset sort to default if the chosen one is not supported by scope
-      if Gitlab::Search::SortOptions::SCOPE_ONLY_SORT[sort_by] &&
-          Gitlab::Search::SortOptions::SCOPE_ONLY_SORT[sort_by].exclude?(scope)
-        sort_by = nil
-      end
+      sort_by = nil if SCOPE_ONLY_SORT[sort_by] && SCOPE_ONLY_SORT[sort_by].exclude?(scope)
 
       case sort_by
       when :created_at_asc
@@ -188,7 +183,7 @@ module Gitlab
       scope = limit_projects
       scope = scope.non_archived unless filters[:include_archived]
 
-      scope.search(query, include_namespace: true, use_minimum_char_limit: false)
+      scope.search(query)
     end
 
     def issues(finder_params = {})
@@ -271,20 +266,6 @@ module Gitlab
 
         params[:confidential] = filters[:confidential] if [true, false].include?(filters[:confidential])
       end
-    end
-
-    def current_user_authorized_group_ids
-      GroupsFinder
-        .new(current_user, { all_available: false })
-        .execute
-        .pluck("#{Group.table_name}.#{Group.primary_key}") # rubocop: disable CodeReuse/ActiveRecord -- need to find ids
-    end
-
-    def current_user_authorized_project_ids
-      ProjectsFinder
-        .new(current_user: current_user, params: { non_public: true })
-        .execute
-        .pluck_primary_key
     end
 
     # rubocop: disable CodeReuse/ActiveRecord

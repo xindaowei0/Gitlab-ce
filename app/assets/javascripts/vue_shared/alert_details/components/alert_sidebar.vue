@@ -65,8 +65,8 @@ export default {
         :project-path="projectPath"
         :alert="alert"
         :sidebar-collapsed="sidebarStatus"
-        text-class="gl-text-subtle"
-        class="gl-w-7/10"
+        text-class="gl-text-gray-500"
+        class="gl-w-70p"
         @toggle-sidebar="$emit('toggle-sidebar')"
         @alert-error="$emit('alert-error', $event)"
       />

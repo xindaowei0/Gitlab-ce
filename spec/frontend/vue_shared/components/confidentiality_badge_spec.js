@@ -32,8 +32,8 @@ describe('ConfidentialityBadge', () => {
 
   it.each`
     workspaceType        | issuableType  | expectedTooltip
-    ${WORKSPACE_PROJECT} | ${TYPE_ISSUE} | ${'Only project members with at least the Planner role, the author, and assignees can view or be notified about this issue.'}
-    ${WORKSPACE_GROUP}   | ${TYPE_EPIC}  | ${'Only group members with at least the Planner role can view or be notified about this epic.'}
+    ${WORKSPACE_PROJECT} | ${TYPE_ISSUE} | ${'Only project members with at least the Reporter role, the author, and assignees can view or be notified about this issue.'}
+    ${WORKSPACE_GROUP}   | ${TYPE_EPIC}  | ${'Only group members with at least the Reporter role can view or be notified about this epic.'}
   `(
     'should render gl-badge with correct tooltip when workspaceType is $workspaceType and issuableType is $issuableType',
     ({ workspaceType, issuableType, expectedTooltip }) => {
@@ -51,19 +51,21 @@ describe('ConfidentialityBadge', () => {
     },
   );
 
-  describe('hideTextInSmallScreens', () => {
-    it('does not have `gl-sr-only` and `sm:gl-not-sr-only` when `hideTextInSmallScreens` is false', () => {
-      wrapper = createComponent({ hideTextInSmallScreens: false });
+  it('does not have `gl-sm-display-block` and `gl-display-none` when `hideTextInSmallScreens` is false', () => {
+    wrapper = createComponent({ hideTextInSmallScreens: false });
 
-      expect(findConfidentialityBadgeText().classes()).not.toContain('gl-sr-only');
-      expect(findConfidentialityBadgeText().classes()).not.toContain('sm:gl-not-sr-only');
-    });
+    expect(findConfidentialityBadgeText().classes()).not.toContain(
+      'gl-display-none',
+      'gl-sm-display-block',
+    );
+  });
 
-    it('has `gl-sr-only` and `sm:gl-not-sr-only` when `hideTextInSmallScreens` is true', () => {
-      wrapper = createComponent({ hideTextInSmallScreens: true });
+  it('has `gl-sm-display-block` and `gl-display-none` when `hideTextInSmallScreens` is true', () => {
+    wrapper = createComponent({ hideTextInSmallScreens: true });
 
-      expect(findConfidentialityBadgeText().classes()).toContain('gl-sr-only');
-      expect(findConfidentialityBadgeText().classes()).toContain('sm:gl-not-sr-only');
-    });
+    expect(findConfidentialityBadgeText().classes()).toContain(
+      'gl-display-none',
+      'gl-sm-display-block',
+    );
   });
 });

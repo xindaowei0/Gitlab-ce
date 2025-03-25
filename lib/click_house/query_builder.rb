@@ -12,8 +12,7 @@ module ClickHouse
       Arel::Nodes::LessThan,
       Arel::Nodes::LessThanOrEqual,
       Arel::Nodes::GreaterThan,
-      Arel::Nodes::GreaterThanOrEqual,
-      Arel::Nodes::NamedFunction
+      Arel::Nodes::GreaterThanOrEqual
     ].freeze
 
     def initialize(table_name)
@@ -87,14 +86,6 @@ module ClickHouse
 
       new_order = new_instance.table[field].public_send(direction.to_s.downcase) # rubocop:disable GitlabSecurity/PublicSend
       new_instance.manager.order(new_order)
-
-      new_instance
-    end
-
-    def group(*columns)
-      new_instance = deep_clone
-
-      new_instance.manager.group(*columns)
 
       new_instance
     end

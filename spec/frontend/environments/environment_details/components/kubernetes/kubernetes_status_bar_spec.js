@@ -1,5 +1,6 @@
-import { nextTick } from 'vue';
-import { GlLoadingIcon, GlPopover, GlSprintf, GlButton } from '@gitlab/ui';
+import Vue from 'vue';
+import VueApollo from 'vue-apollo';
+import { GlLoadingIcon, GlPopover, GlSprintf } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import KubernetesStatusBar from '~/environments/environment_details/components/kubernetes/kubernetes_status_bar.vue';
 import KubernetesConnectionStatus from '~/environments/environment_details/components/kubernetes/kubernetes_connection_status.vue';
@@ -10,14 +11,13 @@ import {
   CLUSTER_STATUS_UNHEALTHY_TEXT,
   SYNC_STATUS_BADGES,
 } from '~/environments/constants';
-import {
-  connectionStatus,
-  k8sResourceType,
-} from '~/environments/graphql/resolvers/kubernetes/constants';
-import { stubComponent } from 'helpers/stub_component';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
+import waitForPromises from 'helpers/wait_for_promises';
+import createMockApollo from 'helpers/mock_apollo_helper';
+import { k8sResourceType } from '~/environments/graphql/resolvers/kubernetes/constants';
 import { mockKasTunnelUrl } from '../../../mock_data';
 import { kubernetesNamespace } from '../../../graphql/mock_data';
+
+Vue.use(VueApollo);
 
 const configuration = {
   basePath: mockKasTunnelUrl.replace(/\/$/, ''),
@@ -28,8 +28,7 @@ const configuration = {
 };
 const environmentName = 'environment_name';
 const kustomizationResourcePath =
-  'kustomize.toolkit.fluxcd.io/v1/namespaces/my-namespace/kustomizations/app';
-const fluxNamespace = 'flux-namespace';
+  'kustomize.toolkit.fluxcd.io/v1beta1/namespaces/my-namespace/kustomizations/app';
 
 describe('~/environments/environment_details/components/kubernetes/kubernetes_status_bar.vue', () => {
   let wrapper;
@@ -37,22 +36,37 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findHealthBadge = () => wrapper.findByTestId('health-badge');
   const findSyncBadge = () => wrapper.findByTestId('sync-badge');
-  const findFluxPopoverText = () => wrapper.findByTestId('flux-popover-text');
   const findPopover = () => wrapper.findComponent(GlPopover);
-  const findDashboardConnectionStatus = () => wrapper.findByTestId('dashboard-status-badge');
-  const findFluxConnectionStatusBadge = () => wrapper.findByTestId('flux-status-badge');
-  const findFluxConnectionStatus = () => wrapper.findByTestId('flux-connection-status');
+  const findConnectionStatus = () => wrapper.findComponent(KubernetesConnectionStatus);
+
+  const fluxKustomizationStatusQuery = jest.fn().mockReturnValue([]);
+  const fluxHelmReleaseStatusQuery = jest.fn().mockReturnValue([]);
+
+  const createApolloProvider = () => {
+    const mockResolvers = {
+      Query: {
+        fluxKustomizationStatus: fluxKustomizationStatusQuery,
+        fluxHelmReleaseStatus: fluxHelmReleaseStatusQuery,
+      },
+    };
+
+    return createMockApollo([], mockResolvers);
+  };
 
   const createWrapper = ({
+    apolloProvider = createApolloProvider(),
     clusterHealthStatus = '',
     fluxResourcePath = '',
-    fluxResourceStatus = { conditions: [] },
-    fluxApiError = '',
     namespace = kubernetesNamespace,
     resourceType = k8sResourceType.k8sPods,
-    connectionStatusValue = connectionStatus.connected,
+    k8sWatchApi = false,
   } = {}) => {
     wrapper = shallowMountExtended(KubernetesStatusBar, {
+      provide: {
+        glFeatures: {
+          k8sWatchApi,
+        },
+      },
       propsData: {
         clusterHealthStatus,
         configuration,
@@ -60,86 +74,37 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
         fluxResourcePath,
         namespace,
         resourceType,
-        fluxResourceStatus,
-        fluxNamespace,
-        fluxApiError,
       },
-      stubs: {
-        GlSprintf,
-        KubernetesConnectionStatus: stubComponent(KubernetesConnectionStatus, {
-          template: `<div><slot  :connection-props="{ connectionStatus: '${connectionStatusValue}', reconnect: '' }"></slot></div>`,
-        }),
-      },
-
-      directives: {
-        GlResizeObserver: createMockDirective('gl-resize-observer'),
-      },
+      apolloProvider,
+      stubs: { GlSprintf },
     });
   };
 
   describe('connection status', () => {
-    describe('when fluxResourcePath is not provided', () => {
-      beforeEach(() => {
-        createWrapper();
-      });
-
-      it("doesn't render flux status component", () => {
-        expect(findFluxConnectionStatusBadge().exists()).toBe(false);
+    describe('when the k8sWatchApi feature flag is disabled', () => {
+      it('doesnt render connection status component', () => {
+        createWrapper({ k8sWatchApi: false });
+        expect(findConnectionStatus().exists()).toBe(false);
       });
     });
-
-    describe('when fluxResourcePath is provided', () => {
-      it('passes correct props to connection status component', () => {
-        createWrapper({ fluxResourcePath: kustomizationResourcePath });
-
-        const dashboardConnectionStatus = findDashboardConnectionStatus();
-        expect(dashboardConnectionStatus.props('configuration')).toBe(configuration);
-        expect(dashboardConnectionStatus.props('namespace')).toBe(kubernetesNamespace);
-        expect(dashboardConnectionStatus.props('resourceTypeParam')).toEqual({
-          resourceType: k8sResourceType.k8sPods,
-          connectionParams: null,
-        });
+    describe('when the k8sWatchApi feature flag is enabled', () => {
+      beforeEach(() => {
+        createWrapper({ k8sWatchApi: true });
       });
-
-      it('passes correct props to flux connection status component', () => {
-        createWrapper({ fluxResourcePath: kustomizationResourcePath });
-
-        const fluxConnectionStatus = findFluxConnectionStatus();
-        expect(fluxConnectionStatus.props('configuration')).toBe(configuration);
-        expect(fluxConnectionStatus.props('namespace')).toBe(fluxNamespace);
-        expect(fluxConnectionStatus.props('resourceTypeParam')).toEqual({
-          resourceType: k8sResourceType.fluxKustomizations,
-          connectionParams: {
-            fluxResourcePath: kustomizationResourcePath,
-          },
-        });
+      it('passes correct props to connection status component', () => {
+        const connectionStatus = findConnectionStatus();
+        expect(connectionStatus.props('configuration')).toBe(configuration);
+        expect(connectionStatus.props('namespace')).toBe(kubernetesNamespace);
+        expect(connectionStatus.props('resourceType')).toBe(k8sResourceType.k8sPods);
       });
 
       it('handles errors from connection status component', () => {
-        createWrapper({ fluxResourcePath: kustomizationResourcePath });
-
-        const dashboardConnectionStatus = findDashboardConnectionStatus();
+        const connectionStatus = findConnectionStatus();
         const connectionStatusError = new Error('connection status error');
-        dashboardConnectionStatus.vm.$emit('error', connectionStatusError);
+        connectionStatus.vm.$emit('error', connectionStatusError);
 
         expect(wrapper.emitted('error')).toEqual([[connectionStatusError]]);
       });
-
-      it.each([
-        [connectionStatus.connected, 'not shown', false],
-        [connectionStatus.connecting, 'shown', true],
-        [connectionStatus.disconnected, 'shown', true],
-      ])(
-        'when connectionStatus is %s flux connection status badge is %s',
-        (status, condition, exists) => {
-          createWrapper({
-            fluxResourcePath: kustomizationResourcePath,
-            connectionStatusValue: status,
-          });
-
-          expect(findFluxConnectionStatusBadge().exists()).toBe(exists);
-        },
-      );
     });
   });
 
@@ -155,7 +120,6 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
       [CLUSTER_HEALTH_ERROR, 'danger', 'status-alert', CLUSTER_STATUS_UNHEALTHY_TEXT],
     ])(
       'when clusterHealthStatus is %s shows health badge with variant %s, icon %s and text %s',
-      // eslint-disable-next-line max-params
       (status, variant, icon, text) => {
         createWrapper({ clusterHealthStatus: status });
 
@@ -172,125 +136,169 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_st
         createWrapper();
       });
 
-      it('renders sync status as Unavailable', () => {
-        expect(findSyncBadge().text()).toContain('Unavailable');
+      it("doesn't request Kustomizations and HelmReleases", () => {
+        expect(fluxKustomizationStatusQuery).not.toHaveBeenCalled();
+        expect(fluxHelmReleaseStatusQuery).not.toHaveBeenCalled();
       });
 
-      it('renders a non-clickable badge', () => {
-        expect(findSyncBadge().attributes('href')).toBeUndefined();
+      it('renders sync status as Unavailable', () => {
+        expect(findSyncBadge().text()).toBe('Unavailable');
       });
     });
 
-    describe('when flux status data is provided', () => {
-      const message = 'Message from Flux';
+    describe('when flux resource path is provided', () => {
+      let fluxResourcePath;
 
-      it.each`
-        status       | type             | reason           | statusText       | statusPopover
-        ${'True'}    | ${'Stalled'}     | ${''}            | ${'Stalled'}     | ${message}
-        ${'True'}    | ${'Reconciling'} | ${''}            | ${'Reconciling'} | ${'Flux sync reconciling'}
-        ${'Unknown'} | ${'Ready'}       | ${'Progressing'} | ${'Reconciling'} | ${message}
-        ${'True'}    | ${'Ready'}       | ${''}            | ${'Reconciled'}  | ${'Flux sync reconciled successfully'}
-        ${'False'}   | ${'Ready'}       | ${''}            | ${'Failed'}      | ${message}
-        ${'Unknown'} | ${'Ready'}       | ${''}            | ${'Unknown'}     | ${'Unable to detect state. How are states detected?'}
-      `(
-        'renders sync status as $statusText when status is $status, type is $type, and reason is $reason',
-        ({ status, type, reason, statusText, statusPopover }) => {
-          createWrapper({
-            fluxResourceStatus: {
-              conditions: [
-                {
-                  status,
-                  type,
-                  reason,
-                  message,
-                },
-              ],
+      describe('if the provided resource is a Kustomization', () => {
+        beforeEach(() => {
+          fluxResourcePath = kustomizationResourcePath;
+
+          createWrapper({ fluxResourcePath });
+        });
+
+        it('requests the Kustomization resource status', () => {
+          expect(fluxKustomizationStatusQuery).toHaveBeenCalledWith(
+            {},
+            expect.objectContaining({
+              configuration,
+              fluxResourcePath,
+            }),
+            expect.any(Object),
+            expect.any(Object),
+          );
+        });
+
+        it("doesn't request HelmRelease resource status", () => {
+          expect(fluxHelmReleaseStatusQuery).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('if the provided resource is a helmRelease', () => {
+        beforeEach(() => {
+          fluxResourcePath =
+            'helm.toolkit.fluxcd.io/v2beta1/namespaces/my-namespace/helmreleases/app';
+
+          createWrapper({ fluxResourcePath });
+        });
+
+        it('requests the HelmRelease resource status', () => {
+          expect(fluxHelmReleaseStatusQuery).toHaveBeenCalledWith(
+            {},
+            expect.objectContaining({
+              configuration,
+              fluxResourcePath,
+            }),
+            expect.any(Object),
+            expect.any(Object),
+          );
+        });
+
+        it("doesn't request Kustomization resource status", () => {
+          expect(fluxKustomizationStatusQuery).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('with Flux Kustomizations available', () => {
+        const createApolloProviderWithKustomizations = ({
+          result = { status: 'True', type: 'Ready', message: '' },
+        } = {}) => {
+          const mockResolvers = {
+            Query: {
+              fluxKustomizationStatus: jest.fn().mockReturnValue([result]),
+              fluxHelmReleaseStatus: fluxHelmReleaseStatusQuery,
             },
-          });
+          };
 
-          expect(findSyncBadge().text()).toContain(statusText);
-          expect(findPopover().text()).toBe(statusPopover);
-        },
-      );
-
-      it('renders a clickable badge', () => {
-        createWrapper({
-          fluxResourceStatus: { conditions: [{ status: 'True', type: 'Ready' }] },
-        });
-
-        expect(findSyncBadge().attributes('href')).toBe('#');
-      });
-
-      it('emits `show-flux-resource-details` event when badge is clicked', () => {
-        createWrapper({
-          fluxResourceStatus: { conditions: [{ status: 'True', type: 'Ready' }] },
-        });
-
-        findSyncBadge().trigger('click');
-        expect(wrapper.emitted('show-flux-resource-details')).toBeDefined();
-      });
-
-      describe('when the status message is too long', () => {
-        const setDimensions = ({ scrollHeight, offsetHeight }) => {
-          const content = findFluxPopoverText().element;
-
-          jest.spyOn(content, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
-          jest.spyOn(content, 'offsetHeight', 'get').mockReturnValue(offsetHeight);
-
-          // Mock trigger resize
-          getBinding(content, 'gl-resize-observer').value({ target: content });
+          return createMockApollo([], mockResolvers);
         };
 
-        const viewMoreButton = () => findPopover().findComponent(GlButton);
+        it("doesn't request HelmReleases when the Kustomizations were found", async () => {
+          createWrapper({
+            apolloProvider: createApolloProviderWithKustomizations(),
+          });
+          await waitForPromises();
+
+          expect(fluxHelmReleaseStatusQuery).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('when receives data from the Flux', () => {
+        const createApolloProviderWithKustomizations = (result) => {
+          const mockResolvers = {
+            Query: {
+              fluxKustomizationStatus: jest.fn().mockReturnValue([result]),
+              fluxHelmReleaseStatus: fluxHelmReleaseStatusQuery,
+            },
+          };
+
+          return createMockApollo([], mockResolvers);
+        };
+        const message = 'Message from Flux';
+
+        it.each`
+          status       | type             | reason           | statusText       | statusPopover
+          ${'True'}    | ${'Stalled'}     | ${''}            | ${'Stalled'}     | ${message}
+          ${'True'}    | ${'Reconciling'} | ${''}            | ${'Reconciling'} | ${'Flux sync reconciling'}
+          ${'Unknown'} | ${'Ready'}       | ${'Progressing'} | ${'Reconciling'} | ${message}
+          ${'True'}    | ${'Ready'}       | ${''}            | ${'Reconciled'}  | ${'Flux sync reconciled successfully'}
+          ${'False'}   | ${'Ready'}       | ${''}            | ${'Failed'}      | ${message}
+          ${'Unknown'} | ${'Ready'}       | ${''}            | ${'Unknown'}     | ${'Unable to detect state. How are states detected?'}
+        `(
+          'renders sync status as $statusText when status is $status, type is $type, and reason is $reason',
+          async ({ status, type, reason, statusText, statusPopover }) => {
+            createWrapper({
+              fluxResourcePath: kustomizationResourcePath,
+              apolloProvider: createApolloProviderWithKustomizations({
+                status,
+                type,
+                reason,
+                message,
+              }),
+            });
+            await waitForPromises();
+
+            expect(findSyncBadge().text()).toBe(statusText);
+            expect(findPopover().text()).toBe(statusPopover);
+          },
+        );
+      });
+
+      describe('when Flux API errored', () => {
+        const error = new Error('Error from the cluster_client API');
+        const createApolloProviderWithErrors = () => {
+          const mockResolvers = {
+            Query: {
+              fluxKustomizationStatus: jest.fn().mockRejectedValueOnce(error),
+              fluxHelmReleaseStatus: jest.fn().mockRejectedValueOnce(error),
+            },
+          };
+
+          return createMockApollo([], mockResolvers);
+        };
 
         beforeEach(async () => {
           createWrapper({
-            fluxResourceStatus: {
-              conditions: [
-                {
-                  status: 'False',
-                  type: 'Ready',
-                  message: 'This is a long error message',
-                },
-              ],
-            },
+            apolloProvider: createApolloProviderWithErrors(),
+            fluxResourcePath:
+              'kustomize.toolkit.fluxcd.io/v1beta1/namespaces/my-namespace/kustomizations/app',
           });
-
-          setDimensions({ scrollHeight: 20, offsetHeight: 10 });
-          await nextTick();
+          await waitForPromises();
         });
 
-        it('renders an error details button in the popover', () => {
-          expect(viewMoreButton().text()).toBe('View details.');
+        it('renders sync badge as unavailable', () => {
+          const badge = SYNC_STATUS_BADGES.unavailable;
+
+          expect(findSyncBadge().text()).toBe(badge.text);
+          expect(findSyncBadge().props()).toMatchObject({
+            icon: badge.icon,
+            variant: badge.variant,
+          });
         });
 
-        it('emits `show-flux-resource-details` event with the status section specified when popover link is clicked', () => {
-          viewMoreButton().vm.$emit('click');
-          expect(wrapper.emitted('show-flux-resource-details')).toEqual([['status']]);
+        it('renders popover with an API error message', () => {
+          expect(findPopover().text()).toBe(error.message);
+          expect(findPopover().props('title')).toBe('Flux sync status is unavailable');
         });
-      });
-    });
-
-    describe('when Flux API errored', () => {
-      const fluxApiError = 'Error from the cluster_client API';
-
-      beforeEach(() => {
-        createWrapper({ fluxApiError });
-      });
-
-      it('renders sync badge as unavailable', () => {
-        const badge = SYNC_STATUS_BADGES.unavailable;
-
-        expect(findSyncBadge().text()).toContain(badge.text);
-        expect(findSyncBadge().props()).toMatchObject({
-          icon: badge.icon,
-          variant: badge.variant,
-        });
-      });
-
-      it('renders popover with an API error message', () => {
-        expect(findPopover().text()).toBe(fluxApiError);
-        expect(findPopover().props('title')).toBe('Flux sync status is unavailable');
       });
     });
   });

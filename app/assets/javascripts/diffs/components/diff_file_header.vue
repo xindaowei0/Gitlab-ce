@@ -15,6 +15,7 @@ import { escape } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import { IdState } from 'vendor/vue-virtual-scroller';
 import { scrollToElement } from '~/lib/utils/common_utils';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { __, s__, sprintf } from '~/locale';
@@ -47,7 +48,7 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml,
   },
-  mixins: [glFeatureFlagsMixin()],
+  mixins: [IdState({ idProp: (vm) => vm.diffFile.file_hash }), glFeatureFlagsMixin()],
   i18n: {
     ...DIFF_FILE_HEADER,
     compareButtonLabel: __('Compare submodule commit revisions'),
@@ -97,6 +98,16 @@ export default {
       required: false,
       default: false,
     },
+    pinned: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+  },
+  idState() {
+    return {
+      moreActionsShown: false,
+    };
   },
   computed: {
     ...mapState('diffs', ['latestDiff']),
@@ -124,7 +135,7 @@ export default {
         const truncatedOldSha = escape(truncateSha(this.diffFile.submodule_compare.old_sha));
         const truncatedNewSha = escape(truncateSha(this.diffFile.submodule_compare.new_sha));
         return sprintf(
-          __('Compare %{oldCommitId}…%{newCommitId}'),
+          __('Compare %{oldCommitId}...%{newCommitId}'),
           {
             oldCommitId: `<span class="commit-sha">${truncatedOldSha}</span>`,
             newCommitId: `<span class="commit-sha">${truncatedNewSha}</span>`,
@@ -212,6 +223,7 @@ export default {
       'setFileCollapsedByUser',
       'setFileForcedOpen',
       'toggleFileCommentForm',
+      'unpinFile',
     ]),
     handleToggleFile() {
       this.setFileForcedOpen({
@@ -240,9 +252,10 @@ export default {
         }
       }
     },
+    setMoreActionsShown(val) {
+      this.idState.moreActionsShown = val;
+    },
     toggleReview(newReviewedStatus) {
-      // this is the easiest way to hide an already open tooltip that triggers on focus
-      document.activeElement.blur();
       const autoCollapsed =
         this.isCollapsed && collapsedType(this.diffFile) === DIFF_FILE_AUTOMATIC_COLLAPSE;
       const open = this.expanded;
@@ -273,14 +286,29 @@ export default {
 <template>
   <div
     ref="header"
-    class="js-file-title file-title file-title-flex-parent"
+    :class="{
+      'gl-z-dropdown-menu!': idState.moreActionsShown,
+    }"
+    class="js-file-title file-title file-title-flex-parent gl-border"
     data-testid="file-title-container"
     :data-qa-file-name="filePath"
     @click.self="handleToggleFile"
   >
     <div class="file-header-content">
       <gl-button
-        v-if="collapsible"
+        v-if="pinned"
+        v-gl-tooltip.hover.focus
+        :title="__('Unpin the file')"
+        :aria-label="__('Unpin the file')"
+        icon="thumbtack"
+        size="small"
+        class="btn-icon gl-mr-2"
+        category="tertiary"
+        data-testid="unpin-button"
+        @click="unpinFile"
+      />
+      <gl-button
+        v-else-if="collapsible"
         ref="collapseButton"
         class="gl-mr-2"
         category="tertiary"
@@ -291,7 +319,7 @@ export default {
       />
       <a
         :v-once="!viewDiffsFileByFile"
-        class="gl-mr-2 gl-break-all !gl-no-underline"
+        class="gl-mr-2 gl-text-decoration-none! gl-word-break-all"
         :href="titleLink"
         data-testid="file-title"
         @click="handleFileNameClick"
@@ -340,7 +368,7 @@ export default {
         v-if="isModeChanged"
         ref="fileMode"
         v-gl-tooltip.hover.focus
-        class="gl-mr-2 gl-text-subtle"
+        class="mr-1"
         :title="$options.i18n.fileModeTooltip"
       >
         {{ diffFile.a_mode }} → {{ diffFile.b_mode }}
@@ -353,7 +381,7 @@ export default {
 
     <div
       v-if="!diffFile.submodule && addMergeRequestButtons"
-      class="file-actions gl-ml-auto gl-flex gl-items-center gl-self-start"
+      class="file-actions d-flex gl-align-items-center gl-ml-auto gl-align-self-start"
     >
       <diff-stats
         :diff-file="diffFile"
@@ -364,7 +392,7 @@ export default {
         v-if="isReviewable && showLocalFileReviews"
         v-gl-tooltip.hover.focus.left
         data-testid="fileReviewCheckbox"
-        class="-gl-mb-3 gl-mr-5 gl-flex gl-items-center"
+        class="gl-mr-5 gl-mb-n3 gl-display-flex gl-align-items-center"
         :title="$options.i18n.fileReviewTooltip"
         :checked="reviewed"
         @change="toggleReview"
@@ -379,11 +407,11 @@ export default {
         icon="comment"
         category="tertiary"
         size="small"
-        class="btn-icon gl-mr-3"
+        class="gl-mr-3 btn-icon"
         data-testid="comment-files-button"
         @click="toggleFileCommentForm(diffFile.file_path)"
       />
-      <gl-button-group class="!gl-pt-0">
+      <gl-button-group class="gl-pt-0!">
         <gl-button
           v-if="diffFile.external_url"
           ref="externalLink"
@@ -403,9 +431,11 @@ export default {
           category="tertiary"
           right
           toggle-class="btn-icon js-diff-more-actions"
-          class="!gl-pt-0"
+          class="gl-pt-0!"
           data-testid="options-dropdown-button"
           lazy
+          @show="setMoreActionsShown(true)"
+          @hidden="setMoreActionsShown(false)"
         >
           <template #button-content>
             <gl-icon name="ellipsis_v" class="mr-0" />
@@ -478,12 +508,12 @@ export default {
 
     <div
       v-if="diffFile.submodule_compare"
-      class="file-actions gl-hidden gl-flex-wrap gl-items-center sm:gl-flex"
+      class="file-actions d-none d-sm-flex gl-align-items-center gl-flex-wrap"
     >
       <gl-button
         v-gl-tooltip.hover
         v-safe-html="submoduleDiffCompareLinkText"
-        class="submodule-compare gl-inline-block"
+        class="submodule-compare"
         :title="$options.i18n.compareButtonLabel"
         :aria-label="$options.i18n.compareButtonLabel"
         :href="diffFile.submodule_compare.url"

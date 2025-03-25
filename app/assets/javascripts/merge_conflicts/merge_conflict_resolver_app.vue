@@ -36,7 +36,7 @@ export default {
   i18n: {
     commitStatSummary: __('Showing %{conflict}'),
     resolveInfo: __(
-      'Resolve source branch %{source_branch_name} conflicts using interactive mode to select %{use_ours} or %{use_theirs}, or manually using %{edit_inline}.',
+      'You can resolve the merge conflict using either the Interactive mode, by choosing %{use_ours} or %{use_theirs} buttons, or by editing the files directly. Commit these changes into %{branch_name}.',
     ),
   },
   computed: {
@@ -76,28 +76,12 @@ export default {
 </script>
 <template>
   <div id="conflicts">
-    <div data-testid="resolve-info">
-      <gl-sprintf :message="$options.i18n.resolveInfo">
-        <template #source_branch_name>
-          <a class="ref-name" :href="sourceBranchPath">{{ conflictsData.sourceBranch }}</a>
-        </template>
-        <template #use_ours>
-          <strong>{{ s__('MergeConflict|Use ours') }}</strong>
-        </template>
-        <template #use_theirs>
-          <strong>{{ s__('MergeConflict|Use theirs') }}</strong>
-        </template>
-        <template #edit_inline>
-          <strong>{{ s__('MergeConflict|Edit inline') }}</strong>
-        </template>
-      </gl-sprintf>
-    </div>
     <gl-loading-icon v-if="isLoading" size="lg" data-testid="loading-spinner" />
     <div v-if="hasError" class="nothing-here-block">
       {{ conflictsData.errorMessage }}
     </div>
     <template v-if="!isLoading && !hasError">
-      <div class="gl-border-b-0 gl-py-5 gl-leading-32">
+      <div class="gl-border-b-0 gl-py-5 gl-line-height-32">
         <div v-if="fileTextTypePresent" class="gl-float-right">
           <gl-button-group>
             <gl-button :selected="!isParallel" @click="setViewType('inline')">
@@ -116,7 +100,7 @@ export default {
           <div data-testid="conflicts-count">
             <gl-sprintf :message="$options.i18n.commitStatSummary">
               <template #conflict>
-                <strong class="gl-text-danger">{{ getConflictsCountText }}</strong>
+                <strong class="cred">{{ getConflictsCountText }}</strong>
               </template>
               <template #sourceBranch>
                 <strong class="ref-name">{{ conflictsData.sourceBranch }}</strong>
@@ -139,7 +123,7 @@ export default {
             <div class="js-file-title file-title file-title-flex-parent cursor-default">
               <div class="file-header-content" data-testid="file-name">
                 <file-icon :file-name="file.filePath" :size="16" css-classes="gl-mr-2" />
-                <strong class="file-title-name gl-break-all">{{ file.filePath }}</strong>
+                <strong class="file-title-name">{{ file.filePath }}</strong>
                 <clipboard-button
                   :title="__('Copy file path')"
                   :text="file.filePath"
@@ -147,7 +131,7 @@ export default {
                   category="tertiary"
                 />
               </div>
-              <div class="file-actions gl-ml-auto gl-flex gl-items-center gl-self-start">
+              <div class="file-actions d-flex gl-align-items-center gl-ml-auto gl-align-self-start">
                 <gl-button-group v-if="file.type === 'text'" class="gl-mr-3">
                   <gl-button
                     :selected="file.resolveMode === 'interactive'"
@@ -173,10 +157,10 @@ export default {
                 </gl-button>
               </div>
             </div>
-            <div class="diff-content diff-wrap-lines gl-rounded-b-base">
+            <div class="diff-content diff-wrap-lines gl-rounded-bottom-base">
               <div
                 v-if="file.resolveMode === 'interactive' && file.type === 'text'"
-                class="file-content gl-rounded-b-base"
+                class="file-content gl-rounded-bottom-base"
               >
                 <parallel-conflict-lines v-if="isParallel" :file="file" />
                 <inline-conflict-lines v-else :file="file" />
@@ -191,6 +175,24 @@ export default {
       </div>
       <div class="resolve-conflicts-form gl-mt-6">
         <div class="form-group row">
+          <div class="col-md-4">
+            <h4 class="gl-mt-0">
+              {{ __('Resolve conflicts on source branch') }}
+            </h4>
+            <div class="gl-mb-5" data-testid="resolve-info">
+              <gl-sprintf :message="$options.i18n.resolveInfo">
+                <template #use_ours>
+                  <code>{{ s__('MergeConflict|Use ours') }}</code>
+                </template>
+                <template #use_theirs>
+                  <code>{{ s__('MergeConflict|Use theirs') }}</code>
+                </template>
+                <template #branch_name>
+                  <a class="ref-name" :href="sourceBranchPath">{{ conflictsData.sourceBranch }}</a>
+                </template>
+              </gl-sprintf>
+            </div>
+          </div>
           <div class="col-md-8">
             <label class="label-bold" for="commit-message">
               {{ __('Commit message') }}

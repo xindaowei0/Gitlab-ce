@@ -1,7 +1,9 @@
 ---
 key_path: counts_weekly.batched_background_migration_failed_jobs_metric
 description: Count the number of failed jobs per batched background migration
-product_group: database_frameworks
+product_section: enablement
+product_stage: data_stores
+product_group: database
 value_type: number
 status: removed
 milestone: "16.3"
@@ -11,7 +13,10 @@ data_source: database
 data_category: optional
 instrumentation_class: BatchedBackgroundMigrationFailedJobsMetric
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

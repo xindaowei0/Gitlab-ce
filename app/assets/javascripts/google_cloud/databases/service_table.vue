@@ -48,7 +48,7 @@ const i18n = {
   ),
 };
 
-const helpUrlSecrets = helpPagePath('ci/secrets/_index');
+const helpUrlSecrets = helpPagePath('ci/secrets/index');
 
 export default {
   components: { GlAlert, GlButton, GlLink, GlSprintf, GlTable },
@@ -171,7 +171,7 @@ export default {
 
 <template>
   <div class="gl-mx-3">
-    <h2 class="gl-text-size-h2">{{ $options.i18n.title }}</h2>
+    <h2 class="gl-font-size-h2">{{ $options.i18n.title }}</h2>
     <p>{{ $options.i18n.description }}</p>
 
     <gl-table :fields="$options.fields" :items="$options.items">

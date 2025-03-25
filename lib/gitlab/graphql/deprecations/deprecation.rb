@@ -5,11 +5,11 @@ module Gitlab
     module Deprecations
       class Deprecation
         REASON_RENAMED = :renamed
-        REASON_EXPERIMENT = :experiment
+        REASON_ALPHA = :alpha
 
         REASONS = {
           REASON_RENAMED => 'This was renamed.',
-          REASON_EXPERIMENT => '**Status**: Experiment.'
+          REASON_ALPHA => '**Status**: Experiment.'
         }.freeze
 
         include ActiveModel::Validations
@@ -17,20 +17,20 @@ module Gitlab
         validates :milestone, presence: true, format: { with: /\A\d+\.\d+\z/, message: 'must be milestone-ish' }
         validates :reason, presence: true
         validates :reason,
-          format: { with: /.*[^.]\z/, message: 'must not end with a period' },
-          if: :reason_is_string?
+                  format: { with: /.*[^.]\z/, message: 'must not end with a period' },
+                  if: :reason_is_string?
         validate :milestone_is_string
         validate :reason_known_or_string
 
-        def self.parse(experiment: nil, deprecated: nil)
-          options = experiment || deprecated
+        def self.parse(alpha: nil, deprecated: nil)
+          options = alpha || deprecated
           return unless options
 
-          if experiment
-            raise ArgumentError, '`experiment` and `deprecated` arguments cannot be passed at the same time' \
+          if alpha
+            raise ArgumentError, '`alpha` and `deprecated` arguments cannot be passed at the same time' \
               if deprecated
 
-            options[:reason] = REASON_EXPERIMENT
+            options[:reason] = :alpha
           end
 
           new(**options)
@@ -60,7 +60,7 @@ module Gitlab
 
           case context
           when :block
-            ['{{< details >}}', *parts, '{{< /details >}}'].join("\n")
+            ['DETAILS:', *parts].join("\n")
           when :inline
             parts.join(' ')
           end
@@ -95,8 +95,8 @@ module Gitlab
           ].compact.join(' ')
         end
 
-        def experiment?
-          reason == REASON_EXPERIMENT
+        def alpha?
+          reason == REASON_ALPHA
         end
 
         private
@@ -129,10 +129,10 @@ module Gitlab
         end
 
         # Returns 'Deprecated in GitLab <milestone>' for proper deprecations.
-        # Returns 'Introduced in GitLab <milestone>' for :experiment deprecations.
+        # Returns 'Introduced in GitLab <milestone>' for :alpha deprecations.
         # Formatted to markdown or plain format.
         def changed_in_milestone(format: :plain)
-          verb = if experiment?
+          verb = if alpha?
                    'Introduced'
                  else
                    'Deprecated'

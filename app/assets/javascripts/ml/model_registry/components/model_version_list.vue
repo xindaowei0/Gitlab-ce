@@ -1,34 +1,37 @@
 <script>
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__, sprintf } from '~/locale';
-import ModelVersionsTable from '~/ml/model_registry/components/model_versions_table.vue';
+import { makeLoadVersionsErrorMessage } from '~/ml/model_registry/translations';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { s__ } from '~/locale';
 import getModelVersionsQuery from '../graphql/queries/get_model_versions.query.graphql';
 import {
   GRAPHQL_PAGE_SIZE,
   LIST_KEY_CREATED_AT,
   LIST_KEY_VERSION,
+  MODEL_ENTITIES,
   SORT_KEY_CREATED_AT,
   SORT_KEY_ORDER,
 } from '../constants';
-import SearchableTable from './searchable_table.vue';
-import EmptyState from './model_list_empty_state.vue';
+import SearchableList from './searchable_list.vue';
+import EmptyState from './empty_state.vue';
+import ModelVersionRow from './model_version_row.vue';
 
 export default {
   components: {
     EmptyState,
-    SearchableTable,
+    ModelVersionRow,
+    SearchableList,
   },
-  inject: ['createModelVersionPath', 'latestVersion'],
   props: {
     modelId: {
-      type: String,
+      type: Number,
       required: true,
     },
   },
   data() {
     return {
       modelVersions: {},
-      errorMessage: '',
+      errorMessage: undefined,
       skipQueries: true,
       queryVariables: {},
     };
@@ -51,8 +54,8 @@ export default {
     },
   },
   computed: {
-    modelVersionsTableComponent() {
-      return ModelVersionsTable;
+    gid() {
+      return convertToGraphQLId('Ml::Model', this.modelId);
     },
     isLoading() {
       return this.$apollo.queries.modelVersions.loading;
@@ -63,14 +66,11 @@ export default {
     versions() {
       return this.modelVersions?.nodes ?? [];
     },
-    showSearch() {
-      return Boolean(this.latestVersion);
-    },
   },
   methods: {
     fetchPage(variables) {
       this.queryVariables = {
-        id: this.modelId,
+        id: this.gid,
         first: GRAPHQL_PAGE_SIZE,
         ...variables,
         version: variables.name,
@@ -78,57 +78,45 @@ export default {
         sort: variables.sort?.toUpperCase() || SORT_KEY_ORDER,
       };
 
-      this.errorMessage = '';
+      this.errorMessage = null;
       this.skipQueries = false;
 
       this.$apollo.queries.modelVersions.fetchMore({});
     },
     handleError(error) {
-      this.errorMessage = sprintf(
-        s__('MlModelRegistry|Failed to load model versions with error: %{message}'),
-        {
-          message: error.message,
-        },
-      );
-
+      this.errorMessage = makeLoadVersionsErrorMessage(error.message);
       Sentry.captureException(error);
     },
   },
+  modelVersionEntity: MODEL_ENTITIES.modelVersion,
   sortableFields: [
     {
       orderBy: LIST_KEY_VERSION,
-      label: s__('MlModelRegistry|Version'),
+      label: s__('MlExperimentTracking|Version'),
     },
     {
       orderBy: LIST_KEY_CREATED_AT,
-      label: s__('MlModelRegistry|Created'),
+      label: s__('MlExperimentTracking|Created at'),
     },
   ],
-  emptyState: {
-    title: s__('MlModelRegistry|Manage versions of your machine learning model'),
-    description: s__('MlModelRegistry|Use versions to track performance, parameters, and metadata'),
-    primaryText: s__('MlModelRegistry|Create model version'),
-  },
 };
 </script>
 <template>
-  <searchable-table
-    :show-search="showSearch"
+  <searchable-list
+    show-search
     :page-info="pageInfo"
     :items="versions"
-    :table="modelVersionsTableComponent"
     :error-message="errorMessage"
     :is-loading="isLoading"
     :sortable-fields="$options.sortableFields"
     @fetch-page="fetchPage"
   >
     <template #empty-state>
-      <empty-state
-        :title="$options.emptyState.title"
-        :description="$options.emptyState.description"
-        :primary-text="$options.emptyState.primaryText"
-        :primary-link="createModelVersionPath"
-      />
+      <empty-state :entity-type="$options.modelVersionEntity" />
     </template>
-  </searchable-table>
+
+    <template #item="{ item }">
+      <model-version-row :model-version="item" />
+    </template>
+  </searchable-list>
 </template>

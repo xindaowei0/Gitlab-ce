@@ -16,12 +16,11 @@ module Gitlab
 
             yield
 
-            # early return since not reschedulable. ensure block to handle cleanup.
-            return unless duplicate_job.reschedulable?
-
+            should_reschedule = duplicate_job.should_reschedule?
+            # Deleting before rescheduling to make sure we don't deduplicate again.
             duplicate_job.delete!
             job_deleted = true
-            duplicate_job.reschedule if duplicate_job.check_and_del_reschedule_signal
+            duplicate_job.reschedule if should_reschedule
           ensure
             duplicate_job.delete! unless job_deleted
           end

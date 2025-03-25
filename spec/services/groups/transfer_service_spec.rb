@@ -52,7 +52,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
         it 'allows transfer' do
           transfer_service.execute(new_group)
 
-          expect(transfer_service.error).to be_nil
+          expect(transfer_service.error).to be nil
           expect(group.parent).to eq(new_group)
         end
       end
@@ -61,7 +61,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
       context 'with a project within subgroup' do
         let_it_be(:root_group) { create(:group) }
-        let_it_be_with_reload(:group) { create(:group, parent: root_group) }
+        let_it_be(:group) { create(:group, parent: root_group) }
         let_it_be(:project) { create(:project, namespace: group) }
 
         before do
@@ -79,7 +79,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
         context 'with namespaced packages present' do
           let_it_be(:package) { create(:npm_package, project: project, name: "@#{project.root_namespace.path}/test") }
 
-          it 'does not allow transfer' do
+          it 'does not allow transfer', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444687' do
             transfer_service.execute(new_group)
 
             expect(transfer_service.error).to eq('Transfer failed: Group contains projects with NPM packages scoped to the current root level group.')
@@ -114,7 +114,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
         it 'allows transfer' do
           transfer_service.execute(nil)
 
-          expect(transfer_service.error).to be_nil
+          expect(transfer_service.error).to be nil
           expect(group.parent).to be_nil
         end
       end
@@ -362,31 +362,6 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
               expect(new_created_integration.webhook).to eq(new_parent_group_integration.webhook)
               expect(PropagateIntegrationWorker).to have_received(:perform_async).with(new_created_integration.id)
               expect(Integration.count).to eq(3)
-            end
-          end
-
-          context 'with instance specific integration' do
-            let_it_be(:instance_specific_integration) { create(:beyond_identity_integration) }
-            let_it_be(:group_instance_specific_integration) do
-              create(
-                :beyond_identity_integration,
-                group: group,
-                instance: false,
-                active: true,
-                inherit_from_id: instance_specific_integration.id
-              )
-            end
-
-            let_it_be(:parent_group_instance_specific_integration) do
-              create(:beyond_identity_integration, group: new_parent_group, instance: false, active: false)
-            end
-
-            it 'replaces inherited integrations', :aggregate_failures do
-              new_group_instance_specific_integration = Integration.find_by(group: group, type: instance_specific_integration.type)
-              expect(new_group_instance_specific_integration.inherit_from_id).to eq(parent_group_instance_specific_integration.id)
-              expect(new_group_instance_specific_integration.active).to be_falsey
-              expect(PropagateIntegrationWorker).to have_received(:perform_async).with(new_group_instance_specific_integration.id)
-              expect(Integration.count).to eq(5)
             end
           end
 
@@ -926,7 +901,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
         it 'does not transfer' do
           expect(subject).to be false
-          expect(transfer_service.error).to match(/Docker images in their container registry/)
+          expect(transfer_service.error).to match(/Docker images in their Container Registry/)
         end
       end
 
@@ -936,7 +911,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
         it 'does not transfer' do
           expect(subject).to be false
-          expect(transfer_service.error).to match(/Docker images in their container registry/)
+          expect(transfer_service.error).to match(/Docker images in their Container Registry/)
         end
       end
     end

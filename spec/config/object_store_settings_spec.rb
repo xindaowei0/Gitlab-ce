@@ -25,7 +25,6 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
           'artifacts' => { 'enabled' => true },
           'external_diffs' => { 'enabled' => false },
           'pages' => { 'enabled' => true },
-          'ci_secure_files' => { 'enabled' => true },
           'object_store' => {
             'enabled' => true,
             'connection' => connection,
@@ -55,8 +54,6 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
 
       shared_examples 'consolidated settings for objects accelerated by Workhorse' do
         it 'consolidates active object storage settings' do
-          expect(subject).to be_present
-
           described_class::WORKHORSE_ACCELERATED_TYPES.each do |object_type|
             # Use to_h to avoid https://gitlab.com/gitlab-org/gitlab/-/issues/286873
             section = subject.try(object_type).to_h
@@ -162,29 +159,6 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
         end
       end
 
-      context 'CI secure files' do
-        let(:ci_secure_files_connection) { { 'provider' => 'Google', 'google_application_default' => true } }
-
-        before do
-          config['ci_secure_files'] = {
-            'enabled' => true,
-            'object_store' => {
-              'enabled' => true,
-              'connection' => ci_secure_files_connection
-            }
-          }
-        end
-
-        it_behaves_like 'consolidated settings for objects accelerated by Workhorse'
-
-        it 'allows CI secure files to define its own connection' do
-          expect { subject }.not_to raise_error
-
-          expect(settings.ci_secure_files['object_store']['connection'].to_hash).to eq(ci_secure_files_connection)
-          expect(settings.ci_secure_files['object_store']['consolidated_settings']).to be_falsey
-        end
-      end
-
       context 'with Google CDN enabled' do
         let(:cdn_config) do
           {
@@ -217,13 +191,6 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
 
         expect { subject }.not_to raise_error
         expect(settings.pages['object_store']).to eq(nil)
-      end
-
-      it 'does not raise error if ci_secure_files config is missing' do
-        config['object_store']['objects'].delete('ci_secure_files')
-
-        expect { subject }.not_to raise_error
-        expect(settings.ci_secure_files['object_store']).to eq(nil)
       end
 
       context 'GitLab Pages' do
@@ -273,28 +240,6 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
         end
       end
 
-      context 'when object storage is disabled for ci_secure_files with no bucket' do
-        before do
-          config['ci_secure_files'] = {
-            'enabled' => true,
-            'object_store' => {}
-          }
-          config['object_store']['objects']['ci_secure_files'] = {
-            'enabled' => false
-          }
-        end
-
-        it 'does not enable consolidated settings for ci_secure_files' do
-          subject
-
-          expect(settings.ci_secure_files['enabled']).to be true
-          expect(settings.ci_secure_files['object_store']['remote_directory']).to be_nil
-          expect(settings.ci_secure_files['object_store']['bucket_prefix']).to be_nil
-          expect(settings.ci_secure_files['object_store']['enabled']).to be_falsey
-          expect(settings.ci_secure_files['object_store']['consolidated_settings']).to be_falsey
-        end
-      end
-
       context 'with legacy config' do
         let(:legacy_settings) do
           {
@@ -331,8 +276,8 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
 
       expect(settings['enabled']).to be false
       expect(settings['direct_upload']).to be true
-      expect(settings['remote_directory']).to be_nil
-      expect(settings['bucket_prefix']).to be_nil
+      expect(settings['remote_directory']).to be nil
+      expect(settings['bucket_prefix']).to be nil
     end
 
     it 'respects original values' do
@@ -346,7 +291,7 @@ RSpec.describe ObjectStoreSettings, feature_category: :shared do
       expect(settings['enabled']).to be true
       expect(settings['direct_upload']).to be true
       expect(settings['remote_directory']).to eq 'artifacts'
-      expect(settings['bucket_prefix']).to be_nil
+      expect(settings['bucket_prefix']).to be nil
     end
 
     it 'supports bucket prefixes' do

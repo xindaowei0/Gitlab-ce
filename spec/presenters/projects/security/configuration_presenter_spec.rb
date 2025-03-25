@@ -12,7 +12,6 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
 
   before do
     stub_licensed_features(licensed_scan_types.index_with { true })
-    stub_licensed_features(secret_push_protection: true)
   end
 
   describe '#to_html_data_attribute' do
@@ -30,13 +29,13 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
         )
       end
 
-      let!(:build_sast) { create(:ci_build, :sast, name: 'semgrep-sast', pipeline: pipeline) }
+      let!(:build_sast) { create(:ci_build, :sast, pipeline: pipeline) }
       let!(:build_dast) { create(:ci_build, :dast, pipeline: pipeline) }
       let!(:build_license_scanning) { create(:ci_build, :license_scanning, pipeline: pipeline) }
 
       it 'includes links to auto devops and secure product docs' do
-        expect(html_data[:auto_devops_help_page_path]).to eq(help_page_path('topics/autodevops/_index.md'))
-        expect(html_data[:help_page_path]).to eq(help_page_path('user/application_security/_index.md'))
+        expect(html_data[:auto_devops_help_page_path]).to eq(help_page_path('topics/autodevops/index'))
+        expect(html_data[:help_page_path]).to eq(help_page_path('user/application_security/index'))
       end
 
       it 'returns info that Auto DevOps is not enabled' do
@@ -95,7 +94,6 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
           :dast | true
           :dast_profiles | true
           :sast | true
-          :sast_advanced | false
           :sast_iac | false
           :container_scanning | false
           :cluster_image_scanning | false
@@ -133,7 +131,7 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
           { artifacts: { reports: { other_job: ['gl-other-report.json'], sast: ['gl-sast-report.json'] } } }
         end
 
-        let!(:complicated_job) { build_stubbed(:ci_build, name: 'semgrep-sast', options: artifacts) }
+        let!(:complicated_job) { build_stubbed(:ci_build, options: artifacts) }
 
         before do
           allow_next_instance_of(::Security::SecurityJobsFinder) do |finder|
@@ -230,7 +228,7 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
         )
       end
 
-      let!(:build_sast) { create(:ci_build, :sast, name: 'semgrep-sast', pipeline: pipeline, status: 'success') }
+      let!(:build_sast) { create(:ci_build, :sast, pipeline: pipeline, status: 'success') }
       let!(:build_dast) { create(:ci_build, :dast, pipeline: pipeline, status: 'success') }
       let!(:ci_build) { create(:ci_build, :secret_detection, pipeline: pipeline, status: 'pending') }
 
@@ -274,7 +272,7 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
       end
 
       it 'includes a link to CI pipeline docs' do
-        expect(html_data[:latest_pipeline_path]).to eq(help_page_path('ci/pipelines/_index.md'))
+        expect(html_data[:latest_pipeline_path]).to eq(help_page_path('ci/pipelines/index'))
       end
 
       context 'when gathering feature data' do
@@ -302,18 +300,6 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
             expect(feature['configured']).to eq(configured)
           end
         end
-      end
-    end
-
-    describe 'secret_push_protection' do
-      let_it_be(:project) { create(:project, :repository) }
-      let(:features) { Gitlab::Json.parse(html_data[:features]) }
-
-      it 'feature includes secret_push_protection' do
-        skip unless Gitlab.ee?
-
-        feature = features.find { |scan| scan["type"] == 'secret_push_protection' }
-        expect(feature).not_to be_nil
       end
     end
 

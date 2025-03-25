@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import { GlToast } from '@gitlab/ui';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
+import { apolloProvider } from '~/graphql_shared/issuable_client';
 import WorkItemLinks from './work_item_links.vue';
 
 Vue.use(GlToast);
@@ -15,18 +15,13 @@ export default function initWorkItemLinks() {
 
   const {
     fullPath,
-    registerPath,
-    signInPath,
-    wiCanAdminLabel,
-    wiGroupPath,
     wiHasIssueWeightsFeature,
     wiHasIterationsFeature,
     wiHasIssuableHealthStatusFeature,
-    wiIssuesListPath,
-    wiLabelsManagePath,
-    wiNewCommentTemplatePaths,
+    registerPath,
+    signInPath,
     wiReportAbusePath,
-    hasLinkedItemsEpicsFeature,
+    isGroup,
   } = workItemLinksRoot.dataset;
 
   return new Vue({
@@ -35,19 +30,13 @@ export default function initWorkItemLinks() {
     apolloProvider,
     provide: {
       fullPath,
-      registerPath,
-      signInPath,
-      // for work item modal
-      canAdminLabel: wiCanAdminLabel,
-      groupPath: wiGroupPath,
       hasIssueWeightsFeature: wiHasIssueWeightsFeature,
       hasIterationsFeature: wiHasIterationsFeature,
       hasIssuableHealthStatusFeature: wiHasIssuableHealthStatusFeature,
-      issuesListPath: wiIssuesListPath,
-      labelsManagePath: wiLabelsManagePath,
-      newCommentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
+      registerPath,
+      signInPath,
       reportAbusePath: wiReportAbusePath,
-      hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
+      isGroup: parseBoolean(isGroup),
     },
     render: (createElement) =>
       createElement(WorkItemLinks, {

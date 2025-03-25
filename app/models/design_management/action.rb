@@ -17,8 +17,8 @@ module DesignManagement
 
     # we assume sequential ordering.
     scope :ordered, -> { order(version_id: :asc) }
-    scope :by_design, ->(design) { where(design: design) }
-    scope :by_event, ->(event) { where(event: event) }
+    scope :by_design, -> (design) { where(design: design) }
+    scope :by_event, -> (event) { where(event: event) }
     scope :with_version, -> { preload(:version) }
 
     # For each design, only select the most recent action
@@ -42,10 +42,6 @@ module DesignManagement
       else
         raise ArgumentError, "Expected a DesignManagement::Version, got #{version}"
       end
-    end
-
-    def uploads_sharding_key
-      { namespace_id: design&.namespace_id }
     end
   end
 end

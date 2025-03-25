@@ -1,14 +1,10 @@
-import { s__ } from '~/locale';
+import { s__, sprintf } from '~/locale';
 
 export const COMMAND_HANDLE = '>';
 export const USER_HANDLE = '@';
 export const PROJECT_HANDLE = ':';
 export const ISSUE_HANDLE = '#';
 export const PATH_HANDLE = '~';
-
-export const COMMANDS_TOGGLE_KEYBINDING = 'mod+k';
-export const COMMANDS_SKIP_NEXT_KEYBINDING = ['ctrl+n', 'command+n', 'alt+mod+n'];
-export const COMMANDS_SKIP_PREV_KEYBINDING = ['ctrl+p', 'command+p', 'alt+mod+p'];
 
 export const TRACKING_ACTIVATE_COMMAND_PALETTE = 'activate_command_palette';
 export const TRACKING_CLICK_COMMAND_PALETTE_ITEM = 'click_command_palette_item';
@@ -21,6 +17,19 @@ export const TRACKING_HANDLE_LABEL_MAP = {
 };
 
 export const COMMON_HANDLES = [COMMAND_HANDLE, USER_HANDLE, PROJECT_HANDLE, PATH_HANDLE];
+export const SEARCH_OR_COMMAND_MODE_PLACEHOLDER = sprintf(
+  s__(
+    'CommandPalette|Type %{commandHandle} for command, %{userHandle} for user, %{projectHandle} for project, %{pathHandle} for project file, or perform generic search...',
+  ),
+  {
+    commandHandle: COMMAND_HANDLE,
+    userHandle: USER_HANDLE,
+    issueHandle: ISSUE_HANDLE,
+    projectHandle: PROJECT_HANDLE,
+    pathHandle: PATH_HANDLE,
+  },
+  false,
+);
 
 export const SEARCH_SCOPE_PLACEHOLDER = {
   [COMMAND_HANDLE]: s__('CommandPalette|command'),
@@ -31,32 +40,22 @@ export const SEARCH_SCOPE_PLACEHOLDER = {
 };
 
 export const SEARCH_SCOPE = {
-  [USER_HANDLE]: 'users',
-  [PROJECT_HANDLE]: 'projects',
-  [ISSUE_HANDLE]: 'issues',
+  [USER_HANDLE]: 'user',
+  [PROJECT_HANDLE]: 'project',
+  [ISSUE_HANDLE]: 'issue',
 };
 
 export const GLOBAL_COMMANDS_GROUP_TITLE = s__('CommandPalette|Global Commands');
 export const USERS_GROUP_TITLE = s__('GlobalSearch|Users');
 export const PAGES_GROUP_TITLE = s__('CommandPalette|Pages');
 export const PROJECTS_GROUP_TITLE = s__('GlobalSearch|Projects');
-export const GROUPS_GROUP_TITLE = s__('GlobalSearch|Groups');
-export const ISSUES_GROUP_TITLE = s__('GlobalSearch|Issues');
+export const ISSUE_GROUP_TITLE = s__('GlobalSearch|Recent issues');
 export const PATH_GROUP_TITLE = s__('CommandPalette|Project files');
-export const SETTINGS_GROUP_TITLE = s__('CommandPalette|Settings');
-
-export const MODAL_CLOSE_ESC = 'esc';
-export const MODAL_CLOSE_BACKGROUND = 'backdrop';
-export const MODAL_CLOSE_HEADERCLOSE = 'headerclose';
-
-export const SCOPE_SEARCH_ALL = 'scoped-in-all';
-export const SCOPE_SEARCH_GROUP = 'scoped-in-group';
-export const SCOPE_SEARCH_PROJECT = 'scoped-in-project';
 
 export const GROUP_TITLES = {
   [USER_HANDLE]: USERS_GROUP_TITLE,
   [PROJECT_HANDLE]: PROJECTS_GROUP_TITLE,
-  [ISSUE_HANDLE]: ISSUES_GROUP_TITLE,
+  [ISSUE_HANDLE]: ISSUE_GROUP_TITLE,
   [PATH_HANDLE]: PATH_GROUP_TITLE,
 };
 
@@ -64,6 +63,9 @@ export const MAX_ROWS = 20;
 
 export const OVERLAY_CHANGE_CONTEXT = s__('GlobalSearch|Change context %{kbdStart}↵%{kbdEnd}');
 export const OVERLAY_SEARCH = s__('GlobalSearch|Search %{kbdStart}↵%{kbdEnd}');
+export const OVERLAY_CREATE_IN_SHELL_UI = s__(
+  'GlobalSearch|Create in %{namespace} %{kbdStart}↵%{kbdEnd}',
+);
 
 export const OVERLAY_PROFILE = s__('GlobalSearch|Go to profile %{kbdStart}↵%{kbdEnd}');
 
@@ -72,6 +74,3 @@ export const OVERLAY_PROJECT = s__('GlobalSearch|Go to project %{kbdStart}↵%{k
 export const OVERLAY_FILE = s__('GlobalSearch|Go to file %{kbdStart}↵%{kbdEnd}');
 
 export const OVERLAY_GOTO = s__('GlobalSearch|Go to %{kbdStart}↵%{kbdEnd}');
-
-export const FREQUENTLY_VISITED_PROJECTS_HANDLE = 'FREQUENTLY_VISITED_PROJECTS_HANDLE';
-export const FREQUENTLY_VISITED_GROUPS_HANDLE = 'FREQUENTLY_VISITED_GROUPS_HANDLE';

@@ -1,14 +1,17 @@
 <script>
 import {
   GlBadge,
+  GlButton,
+  GlCollapse,
   GlDisclosureDropdown,
   GlLink,
   GlSprintf,
   GlTooltipDirective as GlTooltip,
 } from '@gitlab/ui';
-import { s__ } from '~/locale';
+import { __, s__ } from '~/locale';
 import { truncate } from '~/lib/utils/text_utility';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import isLastDeployment from '../graphql/queries/is_last_deployment.query.graphql';
 import ExternalUrl from './environment_external_url.vue';
 import Actions from './environment_actions.vue';
@@ -23,7 +26,9 @@ import DeployBoardWrapper from './deploy_board_wrapper.vue';
 export default {
   components: {
     GlDisclosureDropdown,
+    GlCollapse,
     GlBadge,
+    GlButton,
     GlLink,
     GlSprintf,
     Actions,
@@ -37,11 +42,14 @@ export default {
     TimeAgoTooltip,
     Delete,
     EnvironmentAlert: () => import('ee_component/environments/components/environment_alert.vue'),
+    EnvironmentApproval: () =>
+      import('ee_component/environments/components/environment_approval.vue'),
   },
   directives: {
     GlTooltip,
   },
-  inject: ['helpPagePath'],
+  mixins: [glFeatureFlagsMixin()],
+  inject: ['helpPagePath', 'projectPath'],
   props: {
     environment: {
       required: true,
@@ -54,7 +62,6 @@ export default {
     },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     isLastDeployment: {
       query: isLastDeployment,
       variables() {
@@ -63,36 +70,38 @@ export default {
     },
   },
   i18n: {
+    collapse: __('Collapse'),
+    expand: __('Expand'),
     emptyState: s__(
       'Environments|There are no deployments for this environment yet. %{linkStart}Learn more about setting up deployments.%{linkEnd}',
     ),
     autoStopIn: s__('Environment|Auto stop %{time}'),
     tierTooltip: s__('Environment|Deployment tier'),
-    name: s__('Environments|Name'),
-    deployments: s__('Environments|Deployments'),
-    actions: s__('Environments|Actions'),
+  },
+  data() {
+    return { visible: false };
   },
   computed: {
+    icon() {
+      return this.visible ? 'chevron-lg-down' : 'chevron-lg-right';
+    },
     externalUrl() {
       return this.environment.externalUrl;
     },
     name() {
       return this.inFolder ? this.environment.nameWithoutType : this.environment.name;
     },
-    deployments() {
-      return [this.upcomingDeployment, this.lastDeployment].filter(Boolean);
+    label() {
+      return this.visible ? this.$options.i18n.collapse : this.$options.i18n.expand;
     },
     lastDeployment() {
       return this.environment?.lastDeployment;
     },
     upcomingDeployment() {
-      if (!this.environment?.upcomingDeployment) {
-        return null;
-      }
-      return { ...this.environment?.upcomingDeployment, isUpcoming: true };
+      return this.environment?.upcomingDeployment;
     },
     hasDeployment() {
-      return Boolean(this.deployments.length);
+      return Boolean(this.environment?.upcomingDeployment || this.environment?.lastDeployment);
     },
     tier() {
       return this.lastDeployment?.tierInYaml;
@@ -109,9 +118,6 @@ export default {
       return combinedActions.map((action) => ({
         ...action,
       }));
-    },
-    isEnvironmentStopping() {
-      return this.environment?.state === 'stopping';
     },
     canStop() {
       return this.environment?.canStop;
@@ -137,6 +143,9 @@ export default {
 
       return now < autoStopDate;
     },
+    upcomingDeploymentIid() {
+      return this.environment.upcomingDeployment?.iid.toString() || '';
+    },
     autoStopPath() {
       return this.environment?.cancelAutoStopPath ?? '';
     },
@@ -153,73 +162,72 @@ export default {
       return this.environment?.rolloutStatus;
     },
   },
+  methods: {
+    toggleEnvironmentCollapse() {
+      this.visible = !this.visible;
+    },
+  },
+  deploymentClasses: [
+    'gl-border-gray-100',
+    'gl-border-t-solid',
+    'gl-border-1',
+    'gl-py-5',
+    'gl-md-pl-7',
+    'gl-bg-gray-10',
+  ],
+  deployBoardClasses: [
+    'gl-border-gray-100',
+    'gl-border-t-solid',
+    'gl-border-1',
+    'gl-py-4',
+    'gl-md-pl-7',
+    'gl-bg-gray-10',
+  ],
 };
 </script>
 <template>
-  <div
-    class="gl-border gl-mt-4 gl-flex gl-flex-col lg:gl-mt-0 lg:gl-flex-row lg:gl-border-x-0 lg:gl-border-t-0"
-  >
+  <div>
     <div
-      class="gl-border-b gl-flex gl-shrink-0 gl-items-baseline gl-p-4 lg:gl-w-1/5 lg:gl-border-b-0"
+      class="gl-px-3 gl-pt-3 gl-pb-5 gl-display-flex gl-justify-content-space-between gl-align-items-center"
     >
-      <strong class="gl-block gl-w-1/3 gl-flex-shrink-0 gl-pr-4 md:gl-w-1/4 lg:gl-hidden">{{
-        $options.i18n.name
-      }}</strong>
-      <gl-link v-gl-tooltip :href="environment.environmentPath" class="gl-truncate" :title="name">
-        {{ displayName }}
-      </gl-link>
-      <gl-badge
-        v-if="tier"
-        v-gl-tooltip
-        :title="$options.i18n.tierTooltip"
-        class="gl-ml-3 gl-font-monospace"
-        >{{ tier }}</gl-badge
+      <div
+        :class="{ 'gl-ml-7': inFolder }"
+        class="gl-min-w-0 gl-mr-4 gl-display-flex gl-align-items-center"
       >
-    </div>
-    <div
-      class="issuable-discussion gl-border-b gl-flex gl-shrink-0 gl-flex-wrap gl-py-4 lg:gl-w-3/5 lg:gl-flex-col lg:gl-border-b-0"
-    >
-      <template v-if="hasDeployment">
-        <strong class="gl-block gl-w-1/3 gl-flex-shrink-0 gl-px-4 md:gl-w-1/4 lg:gl-hidden">{{
-          $options.i18n.deployments
-        }}</strong>
-        <ul class="main-notes-list timeline gl-relative -gl-ml-4 gl-w-2/3 lg:gl-w-full">
-          <deployment
-            v-for="deployment of deployments"
-            :key="deployment.id"
-            :data-testid="
-              deployment.isUpcoming ? 'upcoming-deployment-content' : 'latest-deployment-content'
-            "
-            :deployment="deployment"
-            :latest="deployment.isLast"
-            class="[&:nth-child(2)]:gl-mt-4"
-          />
-        </ul>
-      </template>
-      <div v-else class="gl-px-4 gl-align-middle" data-testid="deployments-empty-state">
-        <gl-sprintf :message="$options.i18n.emptyState">
-          <template #link="{ content }">
-            <gl-link :href="helpPagePath">{{ content }}</gl-link>
-          </template>
-        </gl-sprintf>
-      </div>
-      <div v-if="rolloutStatus" class="gl-w-full">
-        <deploy-board-wrapper
-          :rollout-status="rolloutStatus"
-          :environment="environment"
-          class="gl-mt-4 gl-pl-2"
+        <gl-button
+          class="gl-mr-4 gl-min-w-fit-content"
+          :icon="icon"
+          :aria-label="label"
+          size="small"
+          category="secondary"
+          @click="toggleEnvironmentCollapse"
         />
+        <gl-link
+          v-gl-tooltip
+          :href="environment.environmentPath"
+          class="gl-text-blue-500 gl-text-truncate"
+          :class="{ 'gl-font-weight-bold': visible }"
+          :title="name"
+        >
+          {{ displayName }}
+        </gl-link>
+        <gl-badge
+          v-if="tier"
+          v-gl-tooltip
+          :title="$options.i18n.tierTooltip"
+          class="gl-ml-3 gl-font-monospace"
+          >{{ tier }}</gl-badge
+        >
       </div>
-      <div v-if="hasOpenedAlert" class="gl-w-full">
-        <environment-alert :environment="environment" class="gl-mt-4 gl-pl-3 gl-pt-3" />
-      </div>
-    </div>
-    <div class="gl-flex gl-flex-grow gl-items-baseline gl-p-4">
-      <strong class="gl-block gl-w-1/3 gl-flex-shrink-0 gl-pr-4 md:gl-w-1/4 lg:gl-hidden">{{
-        $options.i18n.actions
-      }}</strong>
-      <div class="gl-ml-auto">
-        <div class="btn-group" role="group">
+      <div class="gl-display-flex gl-align-items-center">
+        <p v-if="canShowAutoStopDate" class="gl-font-sm gl-text-gray-700 gl-mr-5 gl-mb-0">
+          <gl-sprintf :message="$options.i18n.autoStopIn">
+            <template #time>
+              <time-ago-tooltip :time="environment.autoStopAt" css-class="gl-font-weight-bold" />
+            </template>
+          </gl-sprintf>
+        </p>
+        <div class="btn-group table-action-buttons" role="group">
           <external-url
             v-if="externalUrl"
             :external-url="externalUrl"
@@ -232,13 +240,15 @@ export default {
             :actions="actions"
             data-track-action="click_dropdown"
             data-track-label="environment_actions"
+            graphql
           />
 
           <stop-component
-            v-if="canStop || isEnvironmentStopping"
+            v-if="canStop"
             :environment="environment"
             data-track-action="click_button"
             data-track-label="environment_stop"
+            graphql
           />
 
           <gl-disclosure-dropdown
@@ -247,8 +257,7 @@ export default {
             no-caret
             icon="ellipsis_v"
             category="secondary"
-            placement="bottom-end"
-            size="small"
+            placement="right"
             :toggle-text="__('More actions')"
           >
             <rollback
@@ -256,6 +265,7 @@ export default {
               :environment="environment"
               :is-last-deployment="isLastDeployment"
               :retry-url="retryPath"
+              graphql
               data-track-action="click_button"
               data-track-label="environment_rollback"
             />
@@ -263,6 +273,7 @@ export default {
             <pin
               v-if="canShowAutoStopDate"
               :auto-stop-url="autoStopPath"
+              graphql
               data-track-action="click_button"
               data-track-label="environment_pin"
             />
@@ -279,21 +290,62 @@ export default {
               :environment="environment"
               data-track-action="click_button"
               data-track-label="environment_delete"
+              graphql
             />
           </gl-disclosure-dropdown>
         </div>
-        <p
-          v-if="canShowAutoStopDate"
-          class="gl-mb-0 gl-mt-3 gl-text-sm gl-text-subtle"
-          data-testid="auto-stop-time"
-        >
-          <gl-sprintf :message="$options.i18n.autoStopIn">
-            <template #time>
-              <time-ago-tooltip :time="environment.autoStopAt" css-class="gl-font-bold" />
-            </template>
-          </gl-sprintf>
-        </p>
       </div>
     </div>
+    <gl-collapse :visible="visible">
+      <template v-if="hasDeployment">
+        <div v-if="lastDeployment" :class="$options.deploymentClasses">
+          <deployment
+            :deployment="lastDeployment"
+            :visible="visible"
+            :class="{ 'gl-ml-7': inFolder }"
+            latest
+            class="gl-pl-4"
+          />
+        </div>
+        <div
+          v-if="upcomingDeployment"
+          :class="$options.deploymentClasses"
+          data-testid="upcoming-deployment-content"
+        >
+          <deployment
+            :deployment="upcomingDeployment"
+            :visible="visible"
+            :class="{ 'gl-ml-7': inFolder }"
+            class="gl-pl-4"
+          >
+            <template #approval>
+              <environment-approval
+                :deployment-iid="upcomingDeploymentIid"
+                :environment="environment"
+                @change="$emit('change')"
+              />
+            </template>
+          </deployment>
+        </div>
+      </template>
+      <div v-else :class="$options.deploymentClasses">
+        <gl-sprintf :message="$options.i18n.emptyState">
+          <template #link="{ content }">
+            <gl-link :href="helpPagePath">{{ content }}</gl-link>
+          </template>
+        </gl-sprintf>
+      </div>
+      <div v-if="rolloutStatus" :class="$options.deployBoardClasses">
+        <deploy-board-wrapper
+          :rollout-status="rolloutStatus"
+          :environment="environment"
+          :class="{ 'gl-ml-7': inFolder }"
+          class="gl-pl-4"
+        />
+      </div>
+      <div v-if="hasOpenedAlert" class="gl-bg-gray-10 gl-md-px-7">
+        <environment-alert :environment="environment" class="gl-pl-4 gl-py-5" />
+      </div>
+    </gl-collapse>
   </div>
 </template>

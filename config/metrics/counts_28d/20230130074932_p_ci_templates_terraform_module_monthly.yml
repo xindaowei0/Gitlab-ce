@@ -1,9 +1,9 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_terraform_module_monthly
 description: Count of pipelines using the Terraform Module template
+product_section: ops
+product_stage: deploy
 product_group: environments
-product_categories:
-- infrastructure_as_code
 value_type: number
 status: active
 milestone: "15.9"
@@ -12,7 +12,10 @@ time_frame: 28d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -1,16 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Hardening Recommendations
 ---
 
-{{< details >}}
+# GitLab Hardening Recommendations
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 This documentation is for GitLab instances where the overall system can be "hardened"
 against common and even not-so-common attacks. It is not designed to completely
@@ -58,10 +56,6 @@ application (such as `gitlab.rb`) are documented separately. For more informatio
 
 You can adjust the underlying operating system to increase overall security. For more information, see the
 [operating system recommendations](hardening_operating_system_recommendations.md).
-
-## NIST 800-53 compliance
-
-You can configure GitLab Self-Managed to enforce compliance with the NIST 800-53 security standard. For more information, see [NIST 800-53 compliance](hardening_nist_800_53.md).
 
 <!-- ## Troubleshooting
 

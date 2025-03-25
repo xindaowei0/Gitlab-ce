@@ -23,6 +23,7 @@ CrystalballEnv.start!
 
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
+ENV["RSPEC_ALLOW_INVALID_URLS"] = 'true'
 
 require_relative '../config/environment'
 
@@ -50,6 +51,8 @@ if rspec_profiling_is_configured && (!ENV.key?('CI') || branch_can_be_profiled)
   require 'rspec_profiling/rspec'
 end
 
+# require rainbow gem String monkeypatch, so we can test SystemChecks
+require 'rainbow/ext/string'
 Rainbow.enabled = false
 
 # Enable zero monkey patching mode before loading any other RSpec code.
@@ -78,12 +81,7 @@ quality_level = Quality::TestLevel.new
 RSpec.configure do |config|
   config.use_transactional_fixtures = true
   config.use_instantiated_fixtures = false
-
-  if ::Gitlab.next_rails?
-    config.fixture_paths = [Rails.root]
-  else
-    config.fixture_path = Rails.root
-  end
+  config.fixture_path = Rails.root
 
   config.verbose_retry = true
   config.display_try_failure_messages = true
@@ -91,7 +89,7 @@ RSpec.configure do |config|
   config.infer_spec_type_from_file_location!
 
   # Add :full_backtrace tag to an example if full_backtrace output is desired
-  config.before(:each, :full_backtrace) do |example|
+  config.before(:each, full_backtrace: true) do |example|
     config.full_backtrace = true
   end
 
@@ -144,17 +142,10 @@ RSpec.configure do |config|
     # Admin controller specs get auto admin mode enabled since they are
     # protected by the 'EnforcesAdminAuthentication' concern
     metadata[:enable_admin_mode] = true if %r{(ee)?/spec/controllers/admin/}.match?(location)
-
-    # The worker specs get Sidekiq context
-    metadata[:with_sidekiq_context] = true if %r{(ee)?/spec/workers/}.match?(location)
   end
 
   config.define_derived_metadata(file_path: %r{(ee)?/spec/.+_docs\.rb\z}) do |metadata|
     metadata[:type] = :feature
-  end
-
-  config.define_derived_metadata(file_path: %r{spec/dot_gitlab_ci/ci_configuration_validation/}) do |metadata|
-    metadata[:ci_config_validation] = true
   end
 
   config.include LicenseHelpers
@@ -167,6 +158,7 @@ RSpec.configure do |config|
   config.include StubGitlabCalls
   config.include NextFoundInstanceOf
   config.include NextInstanceOf
+  config.include TestEnv
   config.include FileReadHelpers
   config.include Database::MultipleDatabasesHelpers
   config.include Database::WithoutCheckConstraint
@@ -180,14 +172,13 @@ RSpec.configure do |config|
   config.include WaitHelpers, type: :feature
   config.include WaitForRequests, type: :feature
   config.include Features::DomHelpers, type: :feature
-  config.include TestidHelpers, type: :feature
-  config.include TestidHelpers, type: :component
   config.include Features::HighlightContentHelper, type: :feature
   config.include EmailHelpers, :mailer, type: :mailer
   config.include Warden::Test::Helpers, type: :request
   config.include Gitlab::Routing, type: :routing
   config.include ApiHelpers, :api
   config.include CookieHelper, :js
+  config.include InputHelper, :js
   config.include SelectionHelper, :js
   config.include InspectRequests, :js
   config.include LiveDebugger, :js
@@ -195,13 +186,11 @@ RSpec.configure do |config|
   config.include RedisHelpers
   config.include Rails.application.routes.url_helpers, type: :routing
   config.include Rails.application.routes.url_helpers, type: :component
-  config.include Rails.application.routes.url_helpers, type: :presenter
   config.include PolicyHelpers, type: :policy
   config.include ExpectRequestWithStatus, type: :request
   config.include IdempotentWorkerHelper, type: :worker
   config.include RailsHelpers
   config.include SidekiqMiddleware
-  config.include SidekiqJSONMatcher
   config.include StubActionCableConnection, type: :channel
   config.include StubMemberAccessLevel
   config.include SnowplowHelpers
@@ -217,14 +206,12 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
-  config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
   include StubFeatureFlags
   include StubSnowplow
   include StubMember
-  include VersionCheckHelpers
 
   if ENV['CI'] || ENV['RETRIES']
     # Gradually stop using rspec-retry
@@ -300,7 +287,6 @@ RSpec.configure do |config|
       # These feature flag are by default disabled and used in disaster recovery mode
       stub_feature_flags(ci_queueing_disaster_recovery_disable_fair_scheduling: false)
       stub_feature_flags(ci_queueing_disaster_recovery_disable_quota: false)
-      stub_feature_flags(ci_queuing_disaster_recovery_disable_allowed_plans: false)
 
       # It's disabled in specs because we don't support certain features which
       # cause spec failures.
@@ -333,21 +319,15 @@ RSpec.configure do |config|
       # Keep-around refs should only be turned off for specific projects/repositories.
       stub_feature_flags(disable_keep_around_refs: false)
 
+      # The Vue version of the merge request list app is missing a lot of information
+      # disabling this for now whilst we work on it across multiple merge requests
+      stub_feature_flags(vue_merge_request_list: false)
+
+      # Work in progress reviewer sidebar that does not have most of the features yet
+      stub_feature_flags(reviewer_assign_drawer: false)
+
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
-
-      # Experimental merge request dashboard
-      stub_feature_flags(merge_request_dashboard: false)
-
-      # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
-      stub_feature_flags(allow_self_hosted_features_for_com: false)
-
-      # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
-      stub_feature_flags(cleanup_data_source_work_item_data: false)
-
-      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
-      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
-      stub_feature_flags(your_work_groups_vue: false)
     else
       unstub_all_feature_flags
     end
@@ -382,7 +362,7 @@ RSpec.configure do |config|
     # See also spec/support/helpers/admin_mode_helpers.rb
     if example.metadata[:enable_admin_mode] && !example.metadata[:do_not_mock_admin_mode]
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
-        current_user_mode.send(:user)&.can_access_admin_area?
+        current_user_mode.send(:user)&.admin?
       end
     end
 
@@ -400,23 +380,12 @@ RSpec.configure do |config|
     example.run if config.inclusion_filter[:quarantine] || !ENV['CI']
   end
 
-  config.around(:example, :ci_config_validation) do |example|
-    # Skip tests for ci config validation unless we explicitly focus on them or not in CI
-    example.run if config.inclusion_filter[:ci_config_validation] || !ENV['CI']
-  end
-
   config.around(:example, :request_store) do |example|
     ::Gitlab::SafeRequestStore.ensure_request_store { example.run }
   end
 
-  config.around do |example|
-    ::Gitlab::Ci::Config::FeatureFlags.ensure_correct_usage do
-      example.run
-    end
-  end
-
-  config.around(:example, :allow_unrouted_sidekiq_calls) do |example|
-    ::Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
+  config.around(:example, :yaml_processor_feature_flag_corectness) do |example|
+    ::Gitlab::Ci::YamlProcessor::FeatureFlags.ensure_correct_usage do
       example.run
     end
   end
@@ -450,15 +419,9 @@ RSpec.configure do |config|
         arguments_logger: false, # We're not logging the regular messages for inline jobs
         skip_jobs: false # We're not skipping jobs for inline tests
       ).call(chain)
-
+      chain.add DisableQueryLimit
       chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedRequestStore
 
-      example.run
-    end
-  end
-
-  config.around do |example|
-    Gitlab::SidekiqSharding::Validator.enabled do
       example.run
     end
   end
@@ -472,9 +435,6 @@ RSpec.configure do |config|
 
     # Re-enable query limiting in case it was disabled
     Gitlab::QueryLimiting.enable!
-
-    # Reset ActiveSupport::CurrentAttributes models
-    ActiveSupport::CurrentAttributes.reset_all
   end
 
   config.before(:example, :mailer) do
@@ -502,7 +462,7 @@ RSpec.configure do |config|
 
   # Ensures that any Javascript script that tries to make the external VersionCheck API call skips it and returns a response
   config.before(:each, :js) do
-    stub_version_check({ "severity" => "success" })
+    allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
   end
 
   [:migration, :delete].each do |spec_type|
@@ -519,8 +479,6 @@ RSpec.configure do |config|
     STRING
 
     config.around(:each, spec_type) do |example|
-      next example.run if example.metadata[:migration_with_transaction]
-
       self.class.use_transactional_tests = false
 
       if DbCleaner.all_connection_classes.any? { |klass| klass.connection.transaction_open? }
@@ -533,13 +491,6 @@ RSpec.configure do |config|
 
       self.class.use_transactional_tests = true
     end
-  end
-
-  config.before(:context) do
-    # Clear support bot user memoization because it's created
-    # a lot of times in our test suite and ids mighht not match any more.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.clear_memoization(:support_bot_id)
   end
 end
 
@@ -562,9 +513,6 @@ Rugged::Settings['search_path_global'] = Rails.root.join('tmp/tests').to_s
 
 # Initialize FactoryDefault to use create_default helper
 TestProf::FactoryDefault.init
-
-# Set the start of ID sequence for records initialized by `build_stubbed` to prevent conflicts
-FactoryBot::Strategy::Stub.next_id = 1_000_000_000
 
 # Exclude the Geo proxy API request from getting on_next_request Warden handlers,
 # necessary to prevent race conditions with feature tests not getting authenticated.
@@ -608,16 +556,6 @@ module UsersInternalAllowExclusiveLease
       else
         super
       end
-    end
-
-    # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
-    # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
-    # constraint violations when creating internal users. We're not seeding organizations before all specs for
-    # performance.
-    def create_unique_internal(scope, username, email_pattern, &creation_block)
-      Organizations::Organization.first || FactoryBot.create(:organization)
-
-      super
     end
   end
 end

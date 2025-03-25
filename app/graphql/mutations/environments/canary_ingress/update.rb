@@ -5,20 +5,19 @@ module Mutations
     module CanaryIngress
       class Update < ::Mutations::BaseMutation
         graphql_name 'EnvironmentsCanaryIngressUpdate'
-        description '**Deprecated** This endpoint is planned to be removed along with certificate-based clusters. ' \
-          '[See this epic](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) for more information.'
+        description '**Deprecated** This endpoint is planned to be removed along with certificate-based clusters. [See this epic](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) for more information.'
 
         authorize :update_environment
 
         argument :id,
-          ::Types::GlobalIDType[::Environment],
-          required: true,
-          description: 'Global ID of the environment to update.'
+                 ::Types::GlobalIDType[::Environment],
+                 required: true,
+                 description: 'Global ID of the environment to update.'
 
         argument :weight,
-          GraphQL::Types::Int,
-          required: true,
-          description: 'Weight of the Canary Ingress.'
+                 GraphQL::Types::Int,
+                 required: true,
+                 description: 'Weight of the Canary Ingress.'
 
         REMOVAL_ERR_MSG = 'This endpoint was deactivated as part of the certificate-based' \
           'kubernetes integration removal. See Epic:' \

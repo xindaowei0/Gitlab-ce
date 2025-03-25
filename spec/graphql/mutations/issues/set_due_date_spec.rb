@@ -2,14 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Issues::SetDueDate, feature_category: :api do
-  include GraphqlHelpers
-
+RSpec.describe Mutations::Issues::SetDueDate do
   let(:issue) { create(:issue, due_date: '2021-05-01') }
 
-  let_it_be(:current_user) { create(:user) }
+  let_it_be(:user) { create(:user) }
 
-  subject(:mutation) { described_class.new(object: nil, context: query_context, field: nil) }
+  subject(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
 
   specify { expect(described_class).to require_graphql_authorizations(:update_issue) }
 
@@ -23,7 +21,7 @@ RSpec.describe Mutations::Issues::SetDueDate, feature_category: :api do
 
     context 'when the user can update the issue' do
       before do
-        issue.project.add_developer(current_user)
+        issue.project.add_developer(user)
       end
 
       it 'returns the issue with updated due date', :aggregate_failures do
@@ -36,7 +34,7 @@ RSpec.describe Mutations::Issues::SetDueDate, feature_category: :api do
         let(:due_date) { nil }
 
         it 'updates due date to be nil' do
-          expect(mutated_issue.due_date).to be_nil
+          expect(mutated_issue.due_date).to be nil
         end
       end
 
@@ -44,7 +42,7 @@ RSpec.describe Mutations::Issues::SetDueDate, feature_category: :api do
         let(:due_date) { 'test' }
 
         it 'updates due date to be nil' do
-          expect(mutated_issue.due_date).to be_nil
+          expect(mutated_issue.due_date).to be nil
         end
       end
     end

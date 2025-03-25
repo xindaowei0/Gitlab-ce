@@ -2,22 +2,22 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Google Artifact Management
 ---
 
-{{< details >}}
+# Google Artifact Management
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
+**Status:** Beta
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141127) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named
+`google_cloud_support_feature_flag`. This feature is in [Beta](../../../policy/experiment-beta-support.md).
 
-{{< history >}}
+FLAG:
+On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141127) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../../policy/development_stages_support.md).
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
-
-{{< /history >}}
+This feature is in [Beta](../../../policy/experiment-beta-support.md).
 
 You can use the Google Artifact Management integration to
 configure and connect a [Google Artifact Registry](https://cloud.google.com/artifact-registry) repository to your GitLab project.
@@ -84,7 +84,7 @@ and populates the `GOOGLE_APPLICATION_CREDENTIALS` and `CLOUDSDK_AUTH_CREDENTIAL
 environment credentials. These environment credentials are automatically detected by client tools,
 like [gcloud CLI](https://cloud.google.com/sdk/gcloud) and [crane](https://github.com/google/go-containerregistry/blob/main/cmd/crane/README.md).
 
-To authenticate with the Google Artifact Registry, in the project's `.gitlab-ci.yml` file, use the [`identity`](../../../ci/yaml/_index.md#identity) keyword set to `google_cloud`.
+To authenticate with the Google Artifact Registry, in the project's `.gitlab-ci.yml` file, use the [`identity`](../../../ci/yaml/index.md#identity) keyword set to `google_cloud`.
 
 #### IAM policies
 
@@ -129,7 +129,7 @@ list-images:
 
 ```yaml
 list-images:
-  image:
+  image: 
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [""]
   identity: google_cloud
@@ -173,11 +173,11 @@ To use the `upload-artifact-registry` component, add the following to your `.git
 
 ```yaml
 include:
-  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@main
+  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@<VERSION>
     inputs:
       stage: deploy
-      source: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-      target: $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA
+      source: $CI_REGISTRY_IMAGE:v0.1.0
+      target: $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/app:v0.1.0
 ```
 
 For details, see [the component documentation](https://gitlab.com/explore/catalog/google-gitlab-components/artifact-registry).
@@ -211,7 +211,7 @@ copy-image:
 
 ```yaml
 copy-image:
-  image:
+  image: 
     name: gcr.io/go-containerregistry/crane:debug
     entrypoint: [""]
   identity: google_cloud

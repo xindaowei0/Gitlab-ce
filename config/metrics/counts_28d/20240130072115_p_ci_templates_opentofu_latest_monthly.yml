@@ -1,6 +1,8 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_opentofu_latest_monthly
 description: Count of pipelines that include the OpenTofu pipeline template from GitLab
+product_section: ops
+product_stage: deploy
 product_group: environments
 value_type: number
 status: active
@@ -10,7 +12,10 @@ time_frame: 28d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

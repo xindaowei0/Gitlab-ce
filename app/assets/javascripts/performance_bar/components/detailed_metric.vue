@@ -59,24 +59,17 @@ export default {
       return this.currentRequest.details[this.metric];
     },
     metricDetailsSummary() {
-      const summary = [];
+      const summary = {};
 
-      if (this.metricDetails.calls && !this.metricDetails.summaryOptions?.hideTotal) {
-        summary.push([__('Total'), this.metricDetails.calls]);
+      if (!this.metricDetails.summaryOptions?.hideTotal) {
+        summary[__('Total')] = this.metricDetails.calls;
       }
 
-      if (this.metricDetails.duration && !this.metricDetails.summaryOptions?.hideDuration) {
-        summary.push([s__('PerformanceBar|Total duration'), this.metricDetails.duration]);
+      if (!this.metricDetails.summaryOptions?.hideDuration) {
+        summary[s__('PerformanceBar|Total duration')] = this.metricDetails.duration;
       }
 
-      for (const entry of Object.entries(this.metricDetails.summary ?? {})) {
-        // Filter out entries which have no value
-        if (entry[1]) {
-          summary.push(entry);
-        }
-      }
-
-      return summary;
+      return { ...summary, ...(this.metricDetails.summary || {}) };
     },
     metricDetailsLabel() {
       if (this.metricDetails.duration && this.metricDetails.calls) {
@@ -147,36 +140,27 @@ export default {
   <div
     v-if="currentRequest.details && metricDetails"
     :id="`peek-view-${metric}`"
-    class="view gl-flex gl-items-baseline"
+    class="gl-display-flex gl-align-items-baseline view"
     data-testid="detailed-metric-content"
   >
     <gl-button
       v-gl-tooltip.viewport
       v-gl-modal="modalId"
-      class="gl-mr-2 !gl-text-neutral-0"
+      class="gl-mr-2"
       :title="header"
       variant="link"
     >
-      <span class="gl-text-sm gl-font-semibold" data-testid="performance-bar-details-label">
+      <span class="gl-font-sm gl-font-weight-semibold" data-testid="performance-bar-details-label">
         {{ metricDetailsLabel }}
       </span>
     </gl-button>
-    <gl-modal
-      :modal-id="modalId"
-      :title="header"
-      size="lg"
-      scrollable
-      :static="true"
-      hide-backdrop
-      hide-footer
-      no-focus-on-show
-    >
-      <div class="gl-flex gl-items-center gl-justify-between">
-        <div class="gl-flex gl-items-center gl-gap-8" data-testid="performance-bar-summary">
-          <div v-for="[name, value] in metricDetailsSummary" :key="name">
-            <div data-testid="performance-bar-summary-item">
+    <gl-modal :modal-id="modalId" :title="header" size="lg" footer-class="d-none" scrollable>
+      <div class="gl-display-flex gl-align-items-center gl-justify-content-space-between">
+        <div class="gl-display-flex gl-align-items-center" data-testid="performance-bar-summary">
+          <div v-for="(value, name) in metricDetailsSummary" :key="name" class="gl-pr-8">
+            <div v-if="value" data-testid="performance-bar-summary-item">
               <div>{{ name }}</div>
-              <div class="gl-text-size-h1 gl-font-semibold">{{ value }}</div>
+              <div class="gl-font-size-h1 gl-font-weight-semibold">{{ value }}</div>
             </div>
           </div>
         </div>
@@ -185,7 +169,7 @@ export default {
           v-model="sortOrder"
           :toggle-text="$options.sortOrderOptions[sortOrder].text"
           :items="Object.values($options.sortOrderOptions)"
-          placement="bottom-end"
+          placement="right"
           data-testid="performance-bar-sort-order"
         />
       </div>
@@ -203,13 +187,13 @@ export default {
                 <div
                   v-for="(key, keyIndex) in keys"
                   :key="key"
-                  class="gl-break-all"
-                  :class="{ 'mb-3 gl-font-semibold': keyIndex == 0 }"
+                  class="text-break-word"
+                  :class="{ 'mb-3 gl-font-weight-semibold': keyIndex == 0 }"
                 >
                   {{ item[key] }}
                   <gl-button
                     v-if="keyIndex == 0 && item.backtrace"
-                    class="button-ellipsis-horizontal gl-ml-3"
+                    class="gl-ml-3 button-ellipsis-horizontal"
                     data-testid="backtrace-expand-btn"
                     category="primary"
                     variant="default"

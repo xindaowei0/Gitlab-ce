@@ -33,11 +33,10 @@ module BulkImports
       'project_entity' => 'projects'
     }.freeze
 
-    attr_reader :current_user, :params, :credentials, :fallback_organization
+    attr_reader :current_user, :params, :credentials
 
-    def initialize(current_user, params, credentials, fallback_organization:)
+    def initialize(current_user, params, credentials)
       @current_user = current_user
-      @fallback_organization = fallback_organization
       @params = params
       @credentials = credentials
     end
@@ -51,15 +50,8 @@ module BulkImports
         self.class.name,
         'create',
         label: 'bulk_import_group',
-        extra: { source_equals_destination: bulk_import.source_equals_destination? }
+        extra: { source_equals_destination: source_equals_destination? }
       )
-
-      if Feature.enabled?(:importer_user_mapping, current_user) &&
-          Feature.enabled?(:bulk_import_importer_user_mapping, current_user)
-        ::Import::BulkImports::EphemeralData.new(bulk_import.id).enable_importer_user_mapping
-
-        Import::BulkImports::SourceUsersAttributesWorker.perform_async(bulk_import.id)
-      end
 
       BulkImportWorker.perform_async(bulk_import.id)
 
@@ -74,13 +66,10 @@ module BulkImports
 
     private
 
-    attr_accessor :source_entity_identifier
-
     def validate!
       client.validate_instance_version!
-      client.validate_import_scopes!
-      validate_source_full_path!
       validate_setting_enabled!
+      client.validate_import_scopes!
     end
 
     def create_bulk_import
@@ -102,53 +91,33 @@ module BulkImports
 
           BulkImports::Entity.create!(
             bulk_import: bulk_import,
-            organization: organization(entity_params[:destination_namespace]),
             source_type: entity_params[:source_type],
             source_full_path: entity_params[:source_full_path],
             destination_slug: entity_params[:destination_slug] || entity_params[:destination_name],
             destination_namespace: entity_params[:destination_namespace],
-            migrate_projects: Gitlab::Utils.to_boolean(entity_params[:migrate_projects], default: true),
-            migrate_memberships: Gitlab::Utils.to_boolean(entity_params[:migrate_memberships], default: true)
+            migrate_projects: Gitlab::Utils.to_boolean(entity_params[:migrate_projects], default: true)
           )
         end
         bulk_import
       end
     end
 
-    def validate_source_full_path!
-      gql_query = query_type(entity_type)
-
-      response = graphql_client.execute(
-        query: gql_query.to_s,
-        variables: { full_path: source_full_path }
-      )
-
-      self.source_entity_identifier = ::GlobalID.parse(response.dig(*gql_query.data_path, 'id'))&.model_id
-
-      raise BulkImports::Error.source_full_path_validation_failure(source_full_path) if source_entity_identifier.nil?
-    end
-
     def validate_setting_enabled!
+      source_full_path, source_type = Array.wrap(params)[0].values_at(:source_full_path, :source_type)
+      entity_type = ENTITY_TYPES_MAPPING.fetch(source_type)
+      if /^[0-9]+$/.match?(source_full_path)
+        query = query_type(entity_type)
+        response = graphql_client.execute(
+          graphql_client.parse(query.to_s),
+          { full_path: source_full_path }
+        ).original_hash
+
+        source_entity_identifier = ::GlobalID.parse(response.dig(*query.data_path, 'id')).model_id
+      else
+        source_entity_identifier = ERB::Util.url_encode(source_full_path)
+      end
+
       client.get("/#{entity_type}/#{source_entity_identifier}/export_relations/status")
-    rescue BulkImports::NetworkError => e
-      raise BulkImports::Error.not_authorized(source_full_path) if e.message.include?("URL is blocked")
-      raise BulkImports::Error.setting_not_enabled if e.response.code == 404
-      raise BulkImports::Error.not_authorized(source_full_path) if e.response.code == 403
-
-      raise e
-    end
-
-    def organization(namespace)
-      @organization ||= { '' => fallback_organization }
-      @organization[namespace] ||= Group.find_by_full_path(namespace)&.organization || fallback_organization
-    end
-
-    def entity_type
-      @entity_type ||= ENTITY_TYPES_MAPPING.fetch(Array.wrap(params)[0][:source_type])
-    end
-
-    def source_full_path
-      @source_full_path ||= Array.wrap(params)[0][:source_full_path]
     end
 
     def track_access_level(entity_params)
@@ -159,6 +128,10 @@ module BulkImports
         user: current_user,
         extra: { user_role: user_role(entity_params[:destination_namespace]), import_type: 'bulk_import_group' }
       )
+    end
+
+    def source_equals_destination?
+      credentials[:url].starts_with?(Settings.gitlab.base_url)
     end
 
     def validate_destination_namespace(entity_params)

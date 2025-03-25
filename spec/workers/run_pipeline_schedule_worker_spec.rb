@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe RunPipelineScheduleWorker, feature_category: :pipeline_composition do
+RSpec.describe RunPipelineScheduleWorker, feature_category: :continuous_integration do
   it 'has an until_executed deduplicate strategy' do
     expect(described_class.get_deduplicate_strategy).to eq(:until_executed)
   end
@@ -11,7 +11,7 @@ RSpec.describe RunPipelineScheduleWorker, feature_category: :pipeline_compositio
     let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, :repository, namespace: group) }
     let_it_be(:user) { create(:user) }
-    let_it_be(:pipeline_schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
+    let_it_be(:pipeline_schedule) { create(:ci_pipeline_schedule, :nightly, project: project ) }
 
     let(:worker) { described_class.new }
 
@@ -59,12 +59,9 @@ RSpec.describe RunPipelineScheduleWorker, feature_category: :pipeline_compositio
 
       context 'when pipeline can be created' do
         before do
-          expect(Ci::CreatePipelineService).to receive(:new)
-            .with(project, user, ref: pipeline_schedule.ref).and_return(create_pipeline_service)
+          expect(Ci::CreatePipelineService).to receive(:new).with(project, user, ref: pipeline_schedule.ref).and_return(create_pipeline_service)
 
-          expect(create_pipeline_service).to receive(:execute)
-            .with(:schedule, ignore_skip_ci: true, save_on_errors: true, schedule: pipeline_schedule, inputs: {})
-            .and_return(service_response)
+          expect(create_pipeline_service).to receive(:execute).with(:schedule, ignore_skip_ci: true, save_on_errors: true, schedule: pipeline_schedule).and_return(service_response)
         end
 
         context "when pipeline is persisted" do
@@ -79,9 +76,7 @@ RSpec.describe RunPipelineScheduleWorker, feature_category: :pipeline_compositio
           end
 
           it "does not change the next_run_at" do
-            expect do
-              worker.perform(pipeline_schedule.id, user.id)
-            end.not_to change { pipeline_schedule.reload.next_run_at }
+            expect { worker.perform(pipeline_schedule.id, user.id) }.not_to change { pipeline_schedule.reload.next_run_at }
           end
 
           context 'when scheduling option is given as true' do
@@ -96,9 +91,7 @@ RSpec.describe RunPipelineScheduleWorker, feature_category: :pipeline_compositio
             end
 
             it "changes the next_run_at" do
-              expect do
-                worker.perform(pipeline_schedule.id, user.id, scheduling: true)
-              end.to change { pipeline_schedule.reload.next_run_at }.by(1.day)
+              expect { worker.perform(pipeline_schedule.id, user.id, scheduling: true) }.to change { pipeline_schedule.reload.next_run_at }.by(1.day)
             end
           end
         end
@@ -112,40 +105,14 @@ RSpec.describe RunPipelineScheduleWorker, feature_category: :pipeline_compositio
         end
 
         it 'does not change the next_run_at' do
-          expect do
-            worker.perform(pipeline_schedule.id, user.id)
-          end.to not_change { pipeline_schedule.reload.next_run_at }
+          expect { worker.perform(pipeline_schedule.id, user.id) }.to not_change { pipeline_schedule.reload.next_run_at }
         end
 
         it 'creates a pipeline' do
-          expect(Ci::CreatePipelineService).to receive(:new)
-            .with(project, user, ref: pipeline_schedule.ref).and_return(create_pipeline_service)
-          expect(create_pipeline_service).to receive(:execute)
-            .with(:schedule, ignore_skip_ci: true, save_on_errors: true, schedule: pipeline_schedule, inputs: {})
-            .and_return(service_response)
+          expect(Ci::CreatePipelineService).to receive(:new).with(project, user, ref: pipeline_schedule.ref).and_return(create_pipeline_service)
+          expect(create_pipeline_service).to receive(:execute).with(:schedule, ignore_skip_ci: true, save_on_errors: true, schedule: pipeline_schedule).and_return(service_response)
 
           worker.perform(pipeline_schedule.id, user.id)
-        end
-      end
-
-      context 'when the schedule has inputs' do
-        let(:inputs) do
-          { 'input1' => 'value1', 'input2' => 'value2' }
-        end
-
-        before_all do
-          create(:ci_pipeline_schedule_input, pipeline_schedule: pipeline_schedule, name: 'input1', value: 'value1')
-          create(:ci_pipeline_schedule_input, pipeline_schedule: pipeline_schedule, name: 'input2', value: 'value2')
-        end
-
-        it "calls the create pipeline service with inputs" do
-          expect(Ci::CreatePipelineService).to receive(:new).with(project, user, ref: pipeline_schedule.ref)
-            .and_return(create_pipeline_service)
-          expect(create_pipeline_service).to receive(:execute)
-            .with(:schedule, ignore_skip_ci: true, save_on_errors: true, schedule: pipeline_schedule, inputs: inputs)
-            .and_return(service_response)
-
-          expect(worker.perform(pipeline_schedule.id, user.id)).to eq(service_response)
         end
       end
     end

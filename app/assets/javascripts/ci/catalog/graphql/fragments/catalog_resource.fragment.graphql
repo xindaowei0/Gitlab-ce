@@ -1,13 +1,10 @@
 fragment CatalogResourceFields on CiCatalogResource {
   id
   description
-  fullPath
   icon
-  last30DayUsageCount
   name
   starCount
   starrersPath
-  topics
   verificationLevel
   versions(first: 1) {
     nodes {
@@ -29,6 +26,5 @@ fragment CatalogResourceFields on CiCatalogResource {
       }
     }
   }
-  visibilityLevel
   webPath
 }

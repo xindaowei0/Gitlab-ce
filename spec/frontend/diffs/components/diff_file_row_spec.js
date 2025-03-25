@@ -54,17 +54,17 @@ describe('Diff File Row component', () => {
 
   it.each`
     fileType  | isViewed | expected
-    ${'blob'} | ${false} | ${'gl-font-bold'}
-    ${'blob'} | ${true}  | ${'gl-text-subtle'}
-    ${'tree'} | ${false} | ${'gl-text-subtle'}
-    ${'tree'} | ${true}  | ${'gl-text-subtle'}
+    ${'blob'} | ${false} | ${'gl-font-weight-bold'}
+    ${'blob'} | ${true}  | ${''}
+    ${'tree'} | ${false} | ${''}
+    ${'tree'} | ${true}  | ${''}
   `(
     'with (fileType="$fileType", isViewed=$isViewed), sets fileClasses="$expected"',
     ({ fileType, isViewed, expected }) => {
       createComponent({
         file: {
           type: fileType,
-          id: '#123456789',
+          fileHash: '#123456789',
         },
         level: 0,
         hideFileStats: false,

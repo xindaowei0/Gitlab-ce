@@ -15,7 +15,6 @@ module Users
 
     def noteable_owner
       return [] unless noteable && noteable.author.present?
-      return [] if noteable.author.placeholder? || noteable.author.import_user?
 
       [noteable.author].tap do |users|
         preload_status(users)
@@ -26,7 +25,6 @@ module Users
       return [] unless noteable
 
       users = noteable.participants(current_user)
-      users = users.reject { |user| user.placeholder? || user.import_user? }
       sorted(users)
     end
 
@@ -44,10 +42,6 @@ module Users
       users.uniq.to_a.compact.sort_by(&:username).tap do |users|
         preload_status(users)
       end
-    end
-
-    def relation_at_search_limit?(users_relation)
-      params[:search] && users_relation.size >= SEARCH_LIMIT
     end
 
     def groups

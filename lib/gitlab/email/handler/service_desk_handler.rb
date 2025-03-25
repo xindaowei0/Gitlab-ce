@@ -26,7 +26,7 @@ module Gitlab
         end
 
         def can_handle?
-          ::ServiceDesk.supported? && (project_id || can_handle_legacy_format? || service_desk_key)
+          Gitlab::ServiceDesk.supported? && (project_id || can_handle_legacy_format? || service_desk_key)
         end
 
         def execute
@@ -65,7 +65,7 @@ module Gitlab
           strong_memoize(:project) do
             project_record = super
             project_record ||= project_from_key if service_desk_key
-            project_record && ::ServiceDesk.enabled?(project_record) ? project_record : nil
+            project_record&.service_desk_enabled? ? project_record : nil
           end
         end
 
@@ -121,7 +121,7 @@ module Gitlab
             params: {
               title: mail.subject,
               description: message_including_template,
-              confidential: ticket_confidential?,
+              confidential: true,
               external_author: from_address,
               extra_params: {
                 cc: mail.cc
@@ -219,7 +219,7 @@ module Gitlab
         end
 
         def can_handle_legacy_format?
-          project_path && project_path.include?('/') && mail_key.exclude?('+')
+          project_path && project_path.include?('/') && !mail_key.include?('+')
         end
 
         def author
@@ -249,15 +249,13 @@ module Gitlab
         end
 
         def service_desk_addresses
-          ::ServiceDesk::Emails.new(project).all_addresses
+          [
+            project.service_desk_incoming_address,
+            project.service_desk_alias_address,
+            project.service_desk_custom_address
+          ].compact
         end
         strong_memoize_attr :service_desk_addresses
-
-        def ticket_confidential?
-          return true if service_desk_setting.nil?
-
-          service_desk_setting.tickets_confidential_by_default?
-        end
       end
     end
   end

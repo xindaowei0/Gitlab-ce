@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: HTML style guide
 ---
+
+# HTML style guide
 
 See also our [accessibility best practices](../accessibility/best_practices.md).
 
@@ -33,7 +34,7 @@ for a description on what each tag semantically means.
 <!-- good - prefer semantic classes used accurately -->
 <section class="...">
   <p>
-    Simply visit your <span class="gl-font-bold">Settings</span> to say hello to the world.
+    Simply visit your <span class="gl-font-weight-bold">Settings</span> to say hello to the world.
   </p>
   <footer class="...">...</footer>
 </section>

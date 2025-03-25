@@ -30,7 +30,7 @@ module Issues
       end
 
       unless issue.can_clone?(current_user, target_project)
-        raise CloneError, s_('CloneIssue|Cannot clone issue due to insufficient permissions.')
+        raise CloneError, s_('CloneIssue|Cannot clone issue due to insufficient permissions!')
       end
 
       if target_project.pending_delete?
@@ -63,9 +63,8 @@ module Issues
         assignee_ids: original_entity.assignee_ids
       }
 
-      new_params = original_entity.serializable_hash.symbolize_keys.except(:project_id, :author_id).merge(new_params)
+      new_params = original_entity.serializable_hash.symbolize_keys.merge(new_params)
       new_params = new_params.merge(rewritten_old_entity_attributes)
-      new_params.delete(:imported_from)
       new_params.delete(:created_at)
       new_params.delete(:updated_at)
 

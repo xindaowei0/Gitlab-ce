@@ -203,6 +203,66 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
       end
 
+      context 'filtering by group_id' do
+        let(:params) { { group_id: group.id } }
+
+        context 'when include_subgroup param not set' do
+          it 'returns all group items' do
+            expect(items).to contain_exactly(item1, item5)
+          end
+
+          context 'when projects outside the group are passed' do
+            let(:params) { { group_id: group.id, projects: [project2.id] } }
+
+            it 'returns no items' do
+              expect(items).to be_empty
+            end
+          end
+
+          context 'when projects of the group are passed' do
+            let(:params) { { group_id: group.id, projects: [project1.id] } }
+
+            it 'returns the item within the group and projects' do
+              expect(items).to contain_exactly(item1, item5)
+            end
+          end
+
+          context 'when projects of the group are passed as a subquery' do
+            let(:params) { { group_id: group.id, projects: Project.id_in(project1.id) } }
+
+            it 'returns the item within the group and projects' do
+              expect(items).to contain_exactly(item1, item5)
+            end
+          end
+
+          context 'when release_tag is passed as a parameter' do
+            let(:params) { { group_id: group.id, release_tag: 'dne-release-tag' } }
+
+            it 'ignores the release_tag parameter' do
+              expect(items).to contain_exactly(item1, item5)
+            end
+          end
+        end
+
+        context 'when include_subgroup param is true' do
+          before do
+            params[:include_subgroups] = true
+          end
+
+          it 'returns all group and subgroup items' do
+            expect(items).to contain_exactly(item1, item4, item5)
+          end
+
+          context 'when mixed projects are passed' do
+            let(:params) { { group_id: group.id, projects: [project2.id, project3.id] } }
+
+            it 'returns the item within the group and projects' do
+              expect(items).to contain_exactly(item4)
+            end
+          end
+        end
+      end
+
       context 'filtering by author' do
         context 'by author ID' do
           let(:params) { { author_id: user2.id } }
@@ -218,6 +278,16 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           it 'returns items created by any of the given users' do
             expect(items).to contain_exactly(item3, item6)
+          end
+
+          context 'when feature flag is disabled' do
+            before do
+              stub_feature_flags(or_issuable_queries: false)
+            end
+
+            it 'does not add any filter' do
+              expect(items).to contain_exactly(item1, item2, item3, item4, item5, item6)
+            end
           end
         end
 
@@ -241,40 +311,6 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
           it 'returns no results' do
             expect(items).to be_empty
           end
-        end
-      end
-
-      # Querying Service Desk issues uses `support-bot` `author_username`.
-      # This is a workaround that selects both legacy Service Desk issues and ticket work items
-      # until we migrated Service Desk issues to work items of type ticket.
-      # Will be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/505024
-      context 'when filtering by Service Desk issues/tickets' do
-        # Use items only for this context because it's temporary. This way we don't need to modify other examples.
-        let_it_be_with_reload(:service_desk_issue) do
-          create(
-            :issue, # legacy Service Desk issues are always of type issue
-            author: Users::Internal.support_bot,
-            external_author: 'user@example.com',
-            project: project2,
-            description: 'Service Desk issue'
-          )
-        end
-
-        let_it_be_with_reload(:ticket) do
-          create(
-            :work_item,
-            :ticket,
-            author: user2, # don't use support bot because this isn't a req for ticket WIT
-            project: project2,
-            description: 'Ticket'
-          )
-        end
-
-        let(:params) { { author_username: 'support-bot' } }
-
-        it 'returns Service Desk issues and work items of type ticket' do
-          # Use the ids here because work item finder and issue finder return different types of objects.
-          expect(items.map(&:id)).to contain_exactly(service_desk_issue.id, ticket.id)
         end
       end
 
@@ -525,6 +561,16 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           it 'returns items that have at least one of the given labels' do
             expect(items).to contain_exactly(item2, item3)
+          end
+
+          context 'when feature flag is disabled' do
+            before do
+              stub_feature_flags(or_issuable_queries: false)
+            end
+
+            it 'does not add any filter' do
+              expect(items).to contain_exactly(item1, item2, item3, item4, item5)
+            end
           end
         end
       end
@@ -779,14 +825,14 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
 
         context 'user searches by "thumbsup" reaction' do
-          let(:params) { { my_reaction_emoji: AwardEmoji::THUMBS_UP } }
+          let(:params) { { my_reaction_emoji: 'thumbsup' } }
 
           it 'returns items that the user thumbsup to' do
             expect(items).to contain_exactly(item1)
           end
 
           context 'using NOT' do
-            let(:params) { { not: { my_reaction_emoji: AwardEmoji::THUMBS_UP } } }
+            let(:params) { { not: { my_reaction_emoji: 'thumbsup' } } }
 
             it 'returns items that the user did not thumbsup to' do
               expect(items).to contain_exactly(item2, item3, item4, item5)
@@ -797,14 +843,14 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         context 'user2 searches by "thumbsup" reaction' do
           let(:search_user) { user2 }
 
-          let(:params) { { my_reaction_emoji: AwardEmoji::THUMBS_UP } }
+          let(:params) { { my_reaction_emoji: 'thumbsup' } }
 
           it 'returns items that the user2 thumbsup to' do
             expect(items).to contain_exactly(item2)
           end
 
           context 'using NOT' do
-            let(:params) { { not: { my_reaction_emoji: AwardEmoji::THUMBS_UP } } }
+            let(:params) { { not: { my_reaction_emoji: 'thumbsup' } } }
 
             it 'returns items that the user2 thumbsup to' do
               expect(items).to contain_exactly(item3)
@@ -813,14 +859,14 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
 
         context 'user searches by "thumbsdown" reaction' do
-          let(:params) { { my_reaction_emoji: AwardEmoji::THUMBS_DOWN } }
+          let(:params) { { my_reaction_emoji: 'thumbsdown' } }
 
           it 'returns items that the user thumbsdown to' do
             expect(items).to contain_exactly(item3)
           end
 
           context 'using NOT' do
-            let(:params) { { not: { my_reaction_emoji: AwardEmoji::THUMBS_DOWN } } }
+            let(:params) { { not: { my_reaction_emoji: 'thumbsdown' } } }
 
             it 'returns items that the user thumbsdown to' do
               expect(items).to contain_exactly(item1, item2, item4, item5)
@@ -851,39 +897,6 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           it 'returns only public items' do
             expect(items).to contain_exactly(item1, item2, item3, item4, item5)
-          end
-        end
-      end
-
-      context 'filtering by subscribed' do
-        let_it_be(:subscribed_item) { create(factory, project: project1) }
-        let_it_be(:unsubscribed_item) { create(factory, project: project1) }
-        let_it_be(:regular_item) { create(factory, project: project1) }
-        let_it_be(:subscription) { create(:subscription, subscribable: subscribed_item, user: user, subscribed: true) }
-        let_it_be(:unsubscription) do
-          create(:subscription, subscribable: unsubscribed_item, user: user, subscribed: false)
-        end
-
-        context 'no filtering' do
-          it 'returns all items' do
-            expect(items)
-              .to contain_exactly(item1, item2, item3, item4, item5, subscribed_item, unsubscribed_item, regular_item)
-          end
-        end
-
-        context 'user filters for subscribed items' do
-          let(:params) { { subscribed: :explicitly_subscribed } }
-
-          it 'returns only subscribed items' do
-            expect(items).to contain_exactly(subscribed_item)
-          end
-        end
-
-        context 'user filters out subscribed items' do
-          let(:params) { { subscribed: :explicitly_unsubscribed } }
-
-          it 'returns only unsubscribed items' do
-            expect(items).to contain_exactly(unsubscribed_item)
           end
         end
       end
@@ -960,13 +973,12 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
       end
 
       context 'crm filtering' do
-        let_it_be(:crm_group) { create(:group) }
-        let_it_be(:group) { create(:group) }
-        let_it_be(:crm_settings) { create(:crm_settings, group: group, source_group: crm_group) }
+        let_it_be(:root_group) { create(:group) }
+        let_it_be(:group) { create(:group, parent: root_group) }
         let_it_be(:project_crm) { create(:project, :public, group: group) }
-        let_it_be(:crm_organization) { create(:crm_organization, group: crm_group) }
-        let_it_be(:contact1) { create(:contact, group: crm_group, organization: crm_organization) }
-        let_it_be(:contact2) { create(:contact, group: crm_group, organization: crm_organization) }
+        let_it_be(:crm_organization) { create(:crm_organization, group: root_group) }
+        let_it_be(:contact1) { create(:contact, group: root_group, organization: crm_organization) }
+        let_it_be(:contact2) { create(:contact, group: root_group, organization: crm_organization) }
 
         let_it_be(:contact1_item1) { create(factory, project: project_crm) }
         let_it_be(:contact1_item2) { create(factory, project: project_crm) }
@@ -978,9 +990,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
 
         before do
-          create(:crm_settings, group: crm_group, enabled: true)
-
-          group.add_developer(user)
+          create(:crm_settings, group: root_group, enabled: true)
 
           create(:issue_customer_relations_contact, issue: contact1_item1, contact: contact1)
           create(:issue_customer_relations_contact, issue: contact1_item2, contact: contact1)
@@ -992,7 +1002,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           context 'when the user can read crm contacts' do
             it 'returns for that contact' do
-              crm_group.add_reporter(user)
+              root_group.add_reporter(user)
 
               expect(items).to contain_exactly(contact1_item1, contact1_item2)
             end
@@ -1010,7 +1020,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
 
           context 'when the user can read crm organization' do
             it 'returns for that crm organization' do
-              crm_group.add_reporter(user)
+              root_group.add_reporter(user)
 
               expect(items).to contain_exactly(contact1_item1, contact1_item2, contact2_item1)
             end
@@ -1345,36 +1355,6 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
           end
         end
       end
-
-      context 'when filtering items assigned to the current user' do
-        let_it_be(:assigned_user) { create(:user) }
-        let_it_be(:assigned_public_item) { create(factory, project: project, assignees: [assigned_user]) }
-        let_it_be(:assigned_confidential_item) do
-          create(factory, project: project, confidential: true, assignees: [assigned_user])
-        end
-
-        let(:params) { { assignee_id: assigned_user.id } }
-
-        subject { described_class.new(assigned_user, params).execute }
-
-        it 'returns items assigned to the user' do
-          expect(subject).to contain_exactly(assigned_public_item, assigned_confidential_item)
-        end
-
-        it 'does not filter by confidentiality' do
-          expect(items_model).not_to receive(:where).with(a_string_matching('confidential'), anything)
-
-          subject
-        end
-      end
-    end
-
-    context 'when both assignee_id and assignee_username are provided' do
-      let(:params) { { assignee_id: 'NONE', assignee_username: user.username } }
-
-      subject { described_class.new(user, params).execute }
-
-      it_behaves_like 'returns public, does not return hidden or confidential'
     end
   end
 
@@ -1389,7 +1369,7 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
       end
     end
 
-    context 'when the search optimization params are falsey' do
+    context 'when the force_cte param is falsey' do
       let(:params) { { search: '日本語' } }
 
       it 'returns false' do

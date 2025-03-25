@@ -1,5 +1,5 @@
 <script>
-import { GlSprintf, GlModal, GlLink } from '@gitlab/ui';
+import { GlSprintf, GlModal } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 import CliCommand from '~/ci/runner/components/registration/cli_command.vue';
@@ -9,7 +9,6 @@ export default {
     GlSprintf,
     GlModal,
     CliCommand,
-    GlLink,
   },
   model: {
     prop: 'visible',
@@ -62,11 +61,18 @@ export default {
       }}
     </p>
 
-    <h3 class="gl-heading-4">{{ s__('Runners|1. Configure your Google Cloud project') }}</h3>
+    <h3 class="gl-heading-4">{{ s__('Runners|Step 1: Configure your Google Cloud project') }}</h3>
     <p>
       {{
         s__(
-          `Runners|Run the following command to enable the required services and create a service account with the required permissions. Only do this once for each Google Cloud project. You might be prompted to sign in to Google.`,
+          `Runners|If you haven't already configured your Google Cloud project, this step enables the required services and creates a service account with the required permissions. `,
+        )
+      }}
+    </p>
+    <p>
+      {{
+        s__(
+          'Runners|Run the following on your command line. You might be prompted to sign in to Google.',
         )
       }}
     </p>
@@ -76,11 +82,11 @@ export default {
       modal-id="setup-instructions"
     />
 
-    <h3 class="gl-heading-4">{{ s__('Runners|2. Install and register GitLab Runner') }}</h3>
+    <h3 class="gl-heading-4">{{ s__('Runners|Step 2: Install and register GitLab Runner') }}</h3>
     <p>
       {{
         s__(
-          'Runners|Use Terraform to create the required infrastructure in Google Cloud, install GitLab Runner, and register it to this GitLab project.',
+          'Runners|This step creates the required infrastructure in Google Cloud, installs GitLab Runner, and registers it to this GitLab project. ',
         )
       }}
     </p>
@@ -88,19 +94,12 @@ export default {
       <gl-sprintf
         :message="
           s__(
-            'Runners|Create a %{codeStart}main.tf%{codeEnd} file with the following Terraform configuration. Save this file in the directory most suitable to your Terraform environment. If you don\'t have a directory, create a new project, and then follow the guidelines to %{linkStart}set up Terraform with GitLab%{linkEnd}.',
+            'Runners|Use a text editor to create a %{codeStart}main.tf%{codeEnd} file with the following Terraform configuration.',
           )
         "
       >
         <template #code="{ content }">
           <code>{{ content }}</code>
-        </template>
-        <template #link="{ content }">
-          <gl-link
-            href="https://docs.gitlab.com/ee/user/infrastructure/iac/terraform_state.html"
-            target="_blank"
-            >{{ content }}</gl-link
-          >
         </template>
       </gl-sprintf>
     </p>
@@ -113,7 +112,7 @@ export default {
     <p>
       {{
         s__(
-          'Runners|In the directory with that Terraform configuration file, run the following command to apply the configuration.',
+          'Runners|In the directory with that Terraform configuration file, run the following on your command line.',
         )
       }}
     </p>
@@ -126,7 +125,7 @@ export default {
     <p>
       {{
         s__(
-          'Runners|After GitLab Runner is installed and registered, an autoscaling fleet of runners can execute your CI/CD jobs in Google Cloud. Based on demand, a runner manager creates temporary runners.',
+          'Runners|After GitLab Runner is installed and registered, an autoscaling fleet of runners is available to execute your CI/CD jobs in Google Cloud.',
         )
       }}
     </p>

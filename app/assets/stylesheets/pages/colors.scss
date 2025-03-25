@@ -26,6 +26,10 @@
   color: var(--gray-900, $gray-900);
 }
 
+.danger-title {
+  color: var(--red-500, $red-500);
+}
+
 .suggest-colors {
   padding-top: 3px;
 
@@ -42,7 +46,7 @@
     &:focus:active {
       position: relative;
       z-index: 1;
-      @apply gl-focus;
+      @include gl-focus;
     }
   }
 
@@ -63,7 +67,7 @@
       &:nth-of-type(7) {
         border-top-right-radius: $gl-border-radius-base;
       }
-
+      
       &:nth-last-child(7) {
         border-bottom-left-radius: $gl-border-radius-base;
       }
@@ -72,5 +76,13 @@
         border-bottom-right-radius: $gl-border-radius-base;
       }
     }
+  }
+}
+
+.suggested-colors {
+  .color-palette {
+    width: 28px;
+    height: 28px;
+    border-radius: 2px;
   }
 }

@@ -47,7 +47,6 @@ describe('NotificationsDropdown', () => {
   const findDropdownItemAt = (index) =>
     findAllNotificationsDropdownItems().at(index).findComponent(GlDropdownItem);
   const findNotificationsModal = () => wrapper.findComponent(CustomNotificationsModal);
-  const tooltipTitlePrefix = 'Notification setting';
 
   const clickDropdownItemAt = async (index) => {
     const dropdownItem = findDropdownItemAt(index);
@@ -86,13 +85,13 @@ describe('NotificationsDropdown', () => {
         expect(findDropdown().props().text).toBe('Custom');
       });
 
-      it('shows the tooltip text when showLabel is false', () => {
+      it("doesn't show the button text when showLabel is false", () => {
         wrapper = createComponent({
           initialNotificationLevel: 'custom',
           showLabel: false,
         });
 
-        expect(findDropdown().props().text).toBe(`${tooltipTitlePrefix} - Custom`);
+        expect(findDropdown().props().text).toBe(null);
       });
 
       it('opens the modal when the user clicks the button', async () => {
@@ -128,16 +127,17 @@ describe('NotificationsDropdown', () => {
         expect(findDropdown().props('text')).toBe('Global');
       });
 
-      it('shows the tooltip text when showLabel is false', () => {
+      it("doesn't show the button text when showLabel is false", () => {
         wrapper = createComponent({
           showLabel: false,
         });
 
-        expect(findDropdown().props('text')).toBe(`${tooltipTitlePrefix} - Global`);
+        expect(findDropdown().props('text')).toBe(null);
       });
     });
 
     describe('button tooltip', () => {
+      const tooltipTitlePrefix = 'Notification setting';
       it.each`
         level              | title
         ${'global'}        | ${'Global'}
@@ -181,10 +181,10 @@ describe('NotificationsDropdown', () => {
         dropdownIndex | level              | title            | description
         ${0}          | ${'global'}        | ${'Global'}      | ${'Use your global notification setting'}
         ${1}          | ${'watch'}         | ${'Watch'}       | ${'You will receive notifications for any activity'}
-        ${2}          | ${'participating'} | ${'Participate'} | ${'You will only receive notifications for items you have participated in'}
+        ${2}          | ${'participating'} | ${'Participate'} | ${'You will only receive notifications for threads you have participated in'}
         ${3}          | ${'mention'}       | ${'On mention'}  | ${'You will receive notifications only for comments in which you were @mentioned'}
         ${4}          | ${'disabled'}      | ${'Disabled'}    | ${'You will not get any notifications via email'}
-        ${5}          | ${'custom'}        | ${'Custom'}      | ${'You will only receive notifications for items you have participated in and the events you choose'}
+        ${5}          | ${'custom'}        | ${'Custom'}      | ${'You will only receive notifications for the events you choose'}
       `('displays "$title" and "$description"', ({ dropdownIndex, title, description }) => {
         wrapper = createComponent();
 

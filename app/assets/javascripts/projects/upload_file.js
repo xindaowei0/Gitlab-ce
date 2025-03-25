@@ -8,8 +8,13 @@ export const initUploadFileTrigger = () => {
 
   if (!uploadFileTriggerEl) return false;
 
-  const { targetBranch, originalBranch, canPushCode, canPushToBranch, path, projectPath } =
-    uploadFileTriggerEl.dataset;
+  const {
+    targetBranch,
+    originalBranch,
+    canPushCode,
+    path,
+    projectPath,
+  } = uploadFileTriggerEl.dataset;
 
   return new Vue({
     el: uploadFileTriggerEl,
@@ -18,10 +23,8 @@ export const initUploadFileTrigger = () => {
       targetBranch,
       originalBranch,
       canPushCode: parseBoolean(canPushCode),
-      canPushToBranch: parseBoolean(canPushToBranch),
       path,
       projectPath,
-      emptyRepo: true,
     },
     render(h) {
       return h(UploadButton);

@@ -1,6 +1,7 @@
 import { GlLink, GlSearchBoxByClick } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import JobLogTopBar from '~/ci/job_details/components/job_log_top_bar.vue';
+import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import { backoffMockImplementation } from 'helpers/backoff_helper';
 import * as commonUtils from '~/lib/utils/common_utils';
 import { mockJobLog } from 'jest/ci/jobs_mock_data';
@@ -20,7 +21,6 @@ describe('JobLogTopBar', () => {
 
   const defaultProps = {
     rawPath: '/raw',
-    logViewerPath: '/viewer',
     size: 511952,
     isScrollTopDisabled: false,
     isScrollBottomDisabled: false,
@@ -55,6 +55,7 @@ describe('JobLogTopBar', () => {
   const findScrollTop = () => wrapper.find('[data-testid="job-top-bar-scroll-top"]');
   const findScrollBottom = () => wrapper.find('[data-testid="job-top-bar-scroll-bottom"]');
   const findJobLogSearch = () => wrapper.findComponent(GlSearchBoxByClick);
+  const findSearchHelp = () => wrapper.findComponent(HelpPopover);
   const findScrollFailure = () => wrapper.find('[data-testid="job-top-bar-scroll-to-failure"]');
   const findShowFullScreenButton = () =>
     wrapper.find('[data-testid="job-top-bar-enter-fullscreen"]');
@@ -71,21 +72,7 @@ describe('JobLogTopBar', () => {
         expect(findShowingLast().text()).toMatch('Showing last 499.95 KiB of log.');
       });
 
-      it('renders links', () => {
-        expect(findShowingLastLinks()).toHaveLength(2);
-        expect(findShowingLastLinks().at(0).attributes('href')).toBe('/raw');
-        expect(findShowingLastLinks().at(1).attributes('href')).toBe('/viewer');
-      });
-    });
-
-    describe('with isJobLogSizeVisible and log viewer is not available', () => {
-      beforeEach(() => {
-        createWrapper({
-          logViewerPath: null,
-        });
-      });
-
-      it('renders size information', () => {
+      it('renders link', () => {
         expect(findShowingLastLinks()).toHaveLength(1);
         expect(findShowingLastLinks().at(0).attributes('href')).toBe('/raw');
       });
@@ -308,6 +295,7 @@ describe('JobLogTopBar', () => {
 
     it('displays job log search', () => {
       expect(findJobLogSearch().exists()).toBe(true);
+      expect(findSearchHelp().exists()).toBe(true);
     });
 
     it('emits search results', () => {

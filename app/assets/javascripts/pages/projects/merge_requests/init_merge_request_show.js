@@ -16,7 +16,7 @@ import toast from '~/vue_shared/plugins/global_toast';
 import getStateQuery from './queries/get_state.query.graphql';
 import initCheckoutModal from './init_checkout_modal';
 
-export default function initMergeRequestShow(store, pinia) {
+export default function initMergeRequestShow(store) {
   new ZenMode(); // eslint-disable-line no-new
   initPipelineCountListener(document.querySelector('#commit-pipeline-table-view'));
   addShortcutsExtension(ShortcutsIssuable);
@@ -27,13 +27,12 @@ export default function initMergeRequestShow(store, pinia) {
   initCheckoutModal();
 
   const el = document.querySelector('.js-mr-header');
-  const { hidden, imported, iid, projectPath, state } = el.dataset;
+  const { hidden, iid, projectPath, state } = el.dataset;
 
   // eslint-disable-next-line no-new
   new Vue({
     el,
     name: 'MergeRequestHeaderRoot',
-    pinia,
     store,
     apolloProvider: new VueApollo({
       defaultClient: createDefaultClient(),
@@ -48,7 +47,6 @@ export default function initMergeRequestShow(store, pinia) {
       return createElement(MergeRequestHeader, {
         props: {
           initialState: state,
-          isImported: parseBoolean(imported),
         },
       });
     },

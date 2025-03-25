@@ -58,14 +58,14 @@ export default {
 <template>
   <div
     :class="{ full: isFullWidth }"
-    class="graph-side gl-relative gl-float-left gl-h-full gl-pt-2"
+    class="position-relative float-left pt-1 graph-side gl-h-full"
   >
     <div
       :style="style"
       :class="[roundedClass, positionSideClass]"
-      class="bar js-graph-bar gl-absolute"
+      class="position-absolute bar js-graph-bar"
     ></div>
-    <span :class="textAlignmentClass" class="count js-graph-count gl-block gl-px-1 gl-pt-1">
+    <span :class="textAlignmentClass" class="gl-display-block gl-pt-1 gl-px-1 count js-graph-count">
       {{ label }}
     </span>
   </div>

@@ -10,7 +10,7 @@ module Types
         graphql_name 'WorkItemWidgetAwardEmoji'
         description 'Represents the emoji reactions widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
         field :award_emoji,
           ::Types::AwardEmojis::AwardEmojiType.connection_type,
@@ -39,5 +39,3 @@ module Types
     end
   end
 end
-
-Types::WorkItems::Widgets::AwardEmojiType.prepend_mod

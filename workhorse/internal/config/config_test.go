@@ -17,14 +17,6 @@ azure_storage_account_name = "azuretester"
 azure_storage_access_key = "deadbeef"
 `
 
-const azureConfigWithManagedIdentity = `
-[object_storage]
-provider = "AzureRM"
-
-[object_storage.azurerm]
-azure_storage_account_name = "azuretester"
-`
-
 const googleConfigWithKeyLocation = `
 [object_storage]
 provider = "Google"
@@ -60,7 +52,7 @@ func TestLoadEmptyConfig(t *testing.T) {
 	require.NoError(t, err)
 
 	require.Empty(t, cfg.AltDocumentRoot)
-	require.Equal(t, uint64(250000), cfg.ImageResizerConfig.MaxFilesize)
+	require.Equal(t, cfg.ImageResizerConfig.MaxFilesize, uint64(250000))
 	require.GreaterOrEqual(t, cfg.ImageResizerConfig.MaxScalerProcs, uint32(2))
 
 	require.Equal(t, ObjectStorageCredentials{}, cfg.ObjectStorageCredentials)
@@ -102,21 +94,6 @@ func TestRegisterGoCloudAzureURLOpeners(t *testing.T) {
 		AzureCredentials: AzureCredentials{
 			AccountName: "azuretester",
 			AccountKey:  "deadbeef",
-		},
-	}
-
-	require.Equal(t, expected, cfg.ObjectStorageCredentials)
-	testRegisterGoCloudURLOpener(t, cfg, "azblob")
-}
-
-func TestRegisterGoCloudAzureURLOpenersWithManagedIdentity(t *testing.T) {
-	cfg, err := LoadConfig(azureConfigWithManagedIdentity)
-	require.NoError(t, err)
-
-	expected := ObjectStorageCredentials{
-		Provider: "AzureRM",
-		AzureCredentials: AzureCredentials{
-			AccountName: "azuretester",
 		},
 	}
 

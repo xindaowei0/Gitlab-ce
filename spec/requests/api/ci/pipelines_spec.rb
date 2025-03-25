@@ -9,7 +9,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
   # We need to reload as the shared example 'pipelines visibility table' is changing project
   let_it_be(:project, reload: true) do
-    create(:project, :repository, creator: user, maintainers: user)
+    create(:project, :repository, creator: user)
   end
 
   let_it_be(:pipeline) do
@@ -21,6 +21,10 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       user: user,
       name: 'Build pipeline'
     )
+  end
+
+  before do
+    project.add_maintainer(user)
   end
 
   describe 'GET /projects/:id/pipelines ' do
@@ -384,17 +388,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         expect(json_response).to be_an Array
       end
 
-      context 'with oauth token that has ai_workflows scope' do
-        let(:token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-        it "allows access", :skip_before_request do
-          get api("/projects/#{project.id}/pipelines/#{pipeline.id}/jobs", oauth_access_token: token), params: query
-          project.update!(public_builds: false)
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
-
       it 'returns correct values', :aggregate_failures do
         expect(json_response).not_to be_empty
         expect(json_response.first['commit']['id']).to eq project.commit.id
@@ -553,7 +546,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
   end
 
   describe 'GET /projects/:id/pipelines/:pipeline_id/bridges' do
-    let_it_be(:bridge) { create(:ci_bridge, pipeline: pipeline, user: pipeline.user) }
+    let_it_be(:bridge) { create(:ci_bridge, pipeline: pipeline) }
 
     let(:downstream_pipeline) { create(:ci_pipeline) }
 
@@ -677,7 +670,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         end
       end
 
-      it 'avoids N+1 queries', :use_sql_query_cache, :request_store do
+      it 'avoids N+1 queries' do
         control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
           get api("/projects/#{project.id}/pipelines/#{pipeline.id}/bridges", api_user), params: query
         end
@@ -686,7 +679,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect do
           get api("/projects/#{project.id}/pipelines/#{pipeline.id}/bridges", api_user), params: query
-        end.to issue_same_number_of_queries_as(control)
+        end.not_to exceed_all_query_limit(control)
       end
     end
 
@@ -731,7 +724,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
     end
 
     def create_bridge(pipeline, status = :created)
-      create(:ci_bridge, status: status, pipeline: pipeline, user: pipeline.user).tap do |bridge|
+      create(:ci_bridge, status: status, pipeline: pipeline).tap do |bridge|
         downstream_pipeline = create(:ci_pipeline)
         create(
           :ci_sources_pipeline,
@@ -775,10 +768,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         context 'variables given' do
           let(:variables) { [{ 'variable_type' => 'file', 'key' => 'UPLOAD_TO_S3', 'value' => 'true' }] }
 
-          before do
-            project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
-          end
-
           it 'creates and returns a new pipeline using the given variables', :aggregate_failures do
             expect do
               post api("/projects/#{project.id}/pipeline", user), params: { ref: project.default_branch, variables: variables }
@@ -798,7 +787,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           before do
             config = YAML.dump(test: { script: 'test', only: { variables: ['$STAGING'] } })
             stub_ci_pipeline_yaml_file(config)
-            project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
           end
 
           it 'creates and returns a new pipeline using the given variables', :aggregate_failures do
@@ -832,70 +820,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           expect(response).to have_gitlab_http_status(:bad_request)
           expect(json_response['message']['base'].first).to eq 'Reference not found'
           expect(json_response).not_to be_an Array
-        end
-      end
-
-      context 'with gitlab-ci.yml including inputs' do
-        let(:inputs) do
-          {
-            deploy_strategy: 'blue-green',
-            job_stage: 'deploy',
-            test_script: ['echo "test"'],
-            parallel_jobs: 3,
-            allow_failure: true,
-            test_rules: [
-              { if: '$CI_PIPELINE_SOURCE == "web"' }
-            ]
-          }
-        end
-
-        before do
-          stub_ci_pipeline_yaml_file(
-            File.read(Rails.root.join('spec/lib/gitlab/ci/config/yaml/fixtures/complex-included-ci.yml'))
-          )
-        end
-
-        shared_examples 'creating a succesful pipeline' do
-          it 'creates a pipeline using inputs' do
-            expect { post_request }.to change { Ci::Pipeline.count }.by(1)
-
-            expect(response).to have_gitlab_http_status(:created)
-
-            pipeline = Ci::Pipeline.find(json_response['id'])
-
-            expect(pipeline.builds.map { |b| "#{b.name} #{b.allow_failure}" }).to contain_exactly(
-              'my-job-build 1/3 false', 'my-job-build 2/3 false', 'my-job-build 3/3 false',
-              'my-job-test true', 'my-job-deploy false'
-            )
-          end
-        end
-
-        context 'when passing parameters as JSON' do
-          let(:headers) do
-            { 'Content-Type' => 'application/json' }
-          end
-
-          subject(:post_request) do
-            post api("/projects/#{project.id}/pipeline", user),
-              headers: headers,
-              params: { ref: project.default_branch, inputs: inputs }.to_json
-          end
-
-          it_behaves_like 'creating a succesful pipeline'
-        end
-
-        context 'when passing parameters as form data' do
-          let(:headers) do
-            { 'Content-Type' => 'application/x-www-form-urlencoded' }
-          end
-
-          subject(:post_request) do
-            post api("/projects/#{project.id}/pipeline", user),
-              headers: headers,
-              params: { ref: project.default_branch, inputs: inputs.transform_values(&:to_json) }
-          end
-
-          it_behaves_like 'creating a succesful pipeline'
         end
       end
 
@@ -953,22 +877,12 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
         expect(json_response['name']).to eq('Build pipeline')
       end
 
-      context 'with oauth token that has ai_workflows scope' do
-        let(:token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-
-        it "allows access", :skip_before_request do
-          get api("/projects/#{project.id}/pipelines/#{pipeline.id}", oauth_access_token: token)
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
-
       it 'returns 404 when it does not exist', :aggregate_failures do
         get api("/projects/#{project.id}/pipelines/#{non_existing_record_id}", user)
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Not found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
 
       context 'with coverage' do
@@ -990,7 +904,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Project Not Found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
 
@@ -1065,7 +979,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Project Not Found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
   end
@@ -1228,13 +1142,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       put api("/projects/#{project.id}/pipelines/#{pipeline.id}/metadata", current_user), params: { name: name }
     end
 
-    it_behaves_like 'enforcing job token policies', :admin_jobs do
-      let(:request) do
-        put api("/projects/#{source_project.id}/pipelines/#{pipeline.id}/metadata"),
-          params: { name: name, job_token: target_job.token }
-      end
-    end
-
     context 'authorized user' do
       let(:current_user) { create(:user) }
 
@@ -1322,7 +1229,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq '404 Project Not Found'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
 
@@ -1339,7 +1246,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
         expect(response).to have_gitlab_http_status(:forbidden)
         expect(json_response['message']).to eq 'hello world'
-        expect(json_response['id']).to be_nil
+        expect(json_response['id']).to be nil
       end
     end
   end
@@ -1361,14 +1268,18 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['status']).to eq('canceling')
         end
-      end
 
-      context 'when cancel_gracefully is not supported by the runner' do
-        it 'cancels builds', :sidekiq_inline do
-          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+        context 'when ci_canceling_status is disabled' do
+          before do
+            stub_feature_flags(ci_canceling_status: false)
+          end
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['status']).to eq('canceled')
+          it 'cancels builds', :sidekiq_inline do
+            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['status']).to eq('canceled')
+          end
         end
       end
     end
@@ -1425,34 +1336,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['test_suites'].first['suite_error']).to eq('JUnit XML parsing failed: 1:1: FATAL: Document is empty')
-        end
-      end
-
-      context 'caching', :use_clean_rails_redis_caching, :clean_gitlab_redis_shared_state do
-        context 'when the test report is not ready yet' do
-          it 'does not cache the endpoint' do
-            api("/projects/#{project.id}/pipelines/#{pipeline.id}/test_report", user)
-
-            expect(TestReportEntity).to receive(:represent)
-
-            get api("/projects/#{project.id}/pipelines/#{pipeline.id}/test_report", user)
-          end
-        end
-
-        context 'when the test report is ready' do
-          before do
-            allow_next_found_instance_of(Ci::Pipeline) do |pipeline|
-              allow(pipeline).to receive(:has_test_reports?).and_return(true)
-            end
-          end
-
-          it 'caches the test report' do
-            get api("/projects/#{project.id}/pipelines/#{pipeline.id}/test_report", user)
-
-            expect(TestReportEntity).not_to receive(:represent)
-
-            get api("/projects/#{project.id}/pipelines/#{pipeline.id}/test_report", user)
-          end
         end
       end
     end

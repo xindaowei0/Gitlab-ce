@@ -1,29 +1,24 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project relations export API
 ---
 
-{{< details >}}
+# Project relations export API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< history >}}
-
-- New application setting `bulk_import_enabled` introduced in GitLab 15.8. `bulk_import` feature flag removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/70330) in GitLab 14.4 behind the `bulk_import` [feature flag](../administration/feature_flags.md), disabled by default.
+> - New application setting `bulk_import_enabled` introduced in GitLab 15.8. `bulk_import` feature flag removed.
 
 The project relations export API partially exports a project's structure as separate files for each
 top-level
 relation (for example, milestones, issues, and labels).
 
 The project relations export API is primarily used in
-[group migration](../user/group/import/_index.md) can't
+[group migration](../user/group/import/index.md) can't
 be used with the
 [project import and export API](project_import_export.md).
 
@@ -37,7 +32,7 @@ POST /projects/:id/export_relations
 
 | Attribute | Type           | Required | Description                                        |
 |-----------|----------------|----------|----------------------------------------------------|
-| `id`      | integer/string | yes      | ID of the project.                                 |
+| `id`      | integer/string | yes      | ID of the project owned by the authenticated user. |
 | `batched` | boolean        | no       | Whether to export in batches.                      |
 
 ```shell
@@ -60,7 +55,7 @@ GET /projects/:id/export_relations/status
 
 | Attribute  | Type           | Required | Description                                        |
 |------------|----------------|----------|----------------------------------------------------|
-| `id`       | integer/string | yes      | ID of the project.                                 |
+| `id`       | integer/string | yes      | ID of the project owned by the authenticated user. |
 | `relation` | string         | no       | Name of the project top-level relation to view.    |
 
 ```shell
@@ -114,7 +109,7 @@ GET /projects/:id/export_relations/download
 
 | Attribute      | Type           | Required | Description                                         |
 |----------------|----------------|----------|-----------------------------------------------------|
-| `id`           | integer/string | yes      | ID of the project.                                  |
+| `id`           | integer/string | yes      | ID of the project owned by the authenticated user.  |
 | `relation`     | string         | yes      | Name of the project top-level relation to download. |
 | `batched`      | boolean        | no       | Whether the export is batched.                      |
 | `batch_number` | integer        | no       | Number of export batch to download.                 |

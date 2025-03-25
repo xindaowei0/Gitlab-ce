@@ -11,23 +11,12 @@ FactoryBot.define do
 
     owner { association(:user, strategy: :build, namespace: instance, username: path) }
 
-    after(:build) do |namespace, evaluator|
-      namespace.organization ||= evaluator.parent&.organization ||
-        # The ordering of Organizations by created_at does not match ordering by the id column.
-        # This is because Organization::DEFAULT_ORGANIZATION_ID is 1, but in the specs the default
-        # organization may get created after another organization.
-        Organizations::Organization.where(visibility_level: Gitlab::VisibilityLevel::PUBLIC).order(:created_at).first ||
-        # We create an organization next even though we are building here. We need to ensure
-        # that an organization exists so other entities can belong to the same organization
-        create(:organization)
-    end
-
     after(:create) do |namespace, evaluator|
       # simulating ::Namespaces::ProcessSyncEventsWorker because most tests don't run Sidekiq inline
       # Note: we need to get refreshed `traversal_ids` it is updated via SQL query
       #       in `Namespaces::Traversal::Linear#sync_traversal_ids` (see the NOTE in that method).
       #       We cannot use `.reload` because it cleans other on-the-fly attributes.
-      namespace.create_ci_namespace_mirror(traversal_ids: Namespace.find(namespace.id).traversal_ids) unless namespace.ci_namespace_mirror
+      namespace.create_ci_namespace_mirror!(traversal_ids: Namespace.find(namespace.id).traversal_ids) unless namespace.ci_namespace_mirror
     end
 
     trait :with_aggregation_schedule do
@@ -45,13 +34,6 @@ FactoryBot.define do
     trait :with_namespace_settings do
       after(:create) do |namespace|
         create(:namespace_settings, namespace: namespace)
-      end
-    end
-
-    trait :allow_runner_registration_token do
-      after(:create) do |namespace|
-        create(:namespace_settings, namespace: namespace) unless namespace.namespace_settings
-        namespace.namespace_settings.update!(allow_runner_registration_token: true)
       end
     end
 

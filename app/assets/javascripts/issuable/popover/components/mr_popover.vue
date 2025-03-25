@@ -1,5 +1,5 @@
 <script>
-import { GlIcon, GlBadge, GlPopover, GlSkeletonLoader } from '@gitlab/ui';
+import { GlBadge, GlPopover, GlSkeletonLoader } from '@gitlab/ui';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 import { __ } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -8,7 +8,6 @@ import query from '../queries/merge_request.query.graphql';
 
 export default {
   components: {
-    GlIcon,
     GlBadge,
     GlPopover,
     GlSkeletonLoader,
@@ -95,12 +94,12 @@ export default {
       <gl-skeleton-loader v-if="$apollo.queries.mergeRequest.loading" :height="15">
         <rect width="250" height="15" rx="4" />
       </gl-skeleton-loader>
-      <div v-else-if="showDetails" class="gl-flex gl-items-center gl-justify-between">
-        <div class="gl-inline-flex gl-items-center">
+      <div v-else-if="showDetails" class="d-flex gl-align-items-center justify-content-between">
+        <div class="d-inline-flex gl-align-items-center">
           <gl-badge class="gl-mr-2" :variant="badgeVariant">
             {{ stateHumanName }}
           </gl-badge>
-          <span class="gl-text-subtle">
+          <span class="gl-text-secondary">
             {{ __('Opened') }} <time v-text="formattedTime"></time
           ></span>
         </div>
@@ -108,9 +107,8 @@ export default {
       </div>
       <h5 v-if="!$apollo.queries.mergeRequest.loading" class="my-2">{{ title }}</h5>
       <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
-      <div class="gl-text-subtle">
-        <gl-icon name="merge-request" />
-        <span class="gl-text-subtle">{{ `${namespacePath}!${iid}` }}</span>
+      <div class="gl-text-secondary">
+        {{ `${namespacePath}!${iid}` }}
       </div>
       <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
     </div>

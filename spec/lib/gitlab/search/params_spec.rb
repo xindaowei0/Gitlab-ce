@@ -7,7 +7,7 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
 
   let(:search) { 'search' }
   let(:group_id) { 123 }
-  let(:params) { ActionController::Parameters.new(group_id: 123, search: search) }
+  let(:params) { { group_id: 123, search: search } }
   let(:detect_abuse) { true }
 
   describe 'detect_abuse conditional' do
@@ -107,52 +107,41 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
     end
   end
 
-  describe '#abusive?' do
+  describe 'abuse detection' do
     let(:abuse_detection) { instance_double(Gitlab::Search::AbuseDetection) }
 
-    context 'when detect_abuse is false' do
-      let(:detect_abuse) { false }
+    before do
+      allow(search_params).to receive(:abuse_detection).and_return abuse_detection
+      allow(abuse_detection).to receive(:errors).and_return abuse_errors
+    end
 
-      it 'is not considered as abusive' do
-        expect(abuse_detection).not_to receive(:errors)
-        expect(search_params).not_to be_abusive
+    context 'when there are abuse validation errors' do
+      let(:abuse_errors) { { foo: ['bar'] } }
+
+      it 'is considered abusive' do
+        expect(search_params).to be_abusive
       end
     end
 
-    context 'when detect_abuse is true' do
-      before do
-        allow(search_params).to receive(:abuse_detection).and_return abuse_detection
-        allow(abuse_detection).to receive(:errors).and_return abuse_errors
-      end
+    context 'when there are NOT any abuse validation errors' do
+      let(:abuse_errors) { {} }
 
-      context 'when there are abuse validation errors' do
-        let(:abuse_errors) { { foo: ['bar'] } }
+      context 'and there are other validation errors' do
+        it 'is NOT considered abusive' do
+          allow(search_params).to receive(:valid?) do
+            search_params.errors.add :project_id, 'validation error unrelated to abuse'
+            false
+          end
 
-        it 'is considered abusive' do
-          expect(search_params).to be_abusive
+          expect(search_params).not_to be_abusive
         end
       end
 
-      context 'when there are NOT any abuse validation errors' do
-        let(:abuse_errors) { {} }
+      context 'and there are NO other validation errors' do
+        it 'is NOT considered abusive' do
+          allow(search_params).to receive(:valid?).and_return(true)
 
-        context 'and there are other validation errors' do
-          it 'is NOT considered abusive' do
-            allow(search_params).to receive(:valid?) do
-              search_params.errors.add :project_id, 'validation error unrelated to abuse'
-              false
-            end
-
-            expect(search_params).not_to be_abusive
-          end
-        end
-
-        context 'and there are NO other validation errors' do
-          it 'is NOT considered abusive' do
-            allow(search_params).to receive(:valid?).and_return(true)
-
-            expect(search_params).not_to be_abusive
-          end
+          expect(search_params).not_to be_abusive
         end
       end
     end
@@ -183,7 +172,7 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
     end
 
     describe 'for confidential' do
-      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, confidential: input) }
+      let(:params) { { group_id: 123, search: search, confidential: input } }
 
       include_context 'with inputs'
 
@@ -195,7 +184,7 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
     end
 
     describe 'for include_archived' do
-      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, include_archived: input) }
+      let(:params) { { group_id: 123, search: search, include_archived: input } }
 
       include_context 'with inputs'
 
@@ -207,7 +196,7 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
     end
 
     describe 'for include_forked' do
-      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, include_forked: input) }
+      let(:params) { { group_id: 123, search: search, include_forked: input } }
 
       include_context 'with inputs'
 
@@ -215,33 +204,6 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
         it 'transforms param' do
           expect(search_params[:include_forked]).to eq(expected)
         end
-      end
-    end
-  end
-
-  describe 'converts not params' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:input, :expected_key, :expected_value) do
-      { not: { source_branch: 'good-bye' } }              | 'not_source_branch' | 'good-bye'
-      { not: { label_name: %w[hello-world labelName] } }  | 'not_label_name'    | %w[hello-world labelName]
-      { label_name: %w[hello-world labelName] }           | 'label_name'        | %w[hello-world labelName]
-      { source_branch: 'foo-bar' }                        | 'source_branch'     | 'foo-bar'
-    end
-
-    let(:params) { ActionController::Parameters.new(group_id: 123, search: search, **input) }
-
-    with_them do
-      it 'transforms param' do
-        expect(search_params[expected_key]).to eq(expected_value)
-      end
-    end
-
-    context 'when not param is not a hash' do
-      let(:params) { ActionController::Parameters.new(group_id: 123, search: search, not: 'test') }
-
-      it 'ignores the not param and removes it from params' do
-        expect(search_params['not']).to be_nil
       end
     end
   end

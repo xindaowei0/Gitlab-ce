@@ -1,31 +1,23 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Importing issues from CSV
 ---
 
-{{< details >}}
+# Importing issues from CSV
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Additionally [allowed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) for Planner role in GitLab 17.7.
-
-{{< /history >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can import issues to a project by uploading a CSV file with the following columns:
 
 | Name          | Required?              | Description                                      |
 |:--------------|:-----------------------|:-------------------------------------------------|
-| `title`       | {{< icon name="check-circle" >}} Yes | Issue title.                                     |
-| `description` | {{< icon name="check-circle" >}} Yes | Issue description.                               |
-| `due_date`    | {{< icon name="dotted-circle" >}} No | Issue due date in `YYYY-MM-DD` format. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/91317) in GitLab 15.2. |
-| `milestone`   | {{< icon name="dotted-circle" >}} No | Title of the issue milestone. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112204) in GitLab 16.7.         |
+| `title`       | **{check-circle}** Yes | Issue title.                                     |
+| `description` | **{check-circle}** Yes | Issue description.                               |
+| `due_date`    | **{dotted-circle}** No | Issue due date in `YYYY-MM-DD` format. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/91317) in GitLab 15.2. |
+| `milestone`   | **{dotted-circle}** No | Title of the issue milestone. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112204) in GitLab 16.7.         |
 
 Data in other columns is not imported.
 
@@ -36,7 +28,7 @@ Alternatively, you can [move an issue](managing_issues.md#move-an-issue). Moving
 
 The user uploading the CSV file is set as the author of the imported issues.
 
-You must have the Planner role or at least the Developer role for a project to import issues.
+You must have at least the Developer role for a project to import issues.
 
 ## Prepare for the import
 
@@ -48,9 +40,9 @@ You must have the Planner role or at least the Developer role for a project to i
 
 To import issues:
 
-1. Go to your project's **Issues** page.
+1. Go to your project's Issues list page.
 1. Open the import feature, depending if the project has issues:
-   - The project has existing issues: in the upper-right corner, next to **Bulk edit**, select **Actions** ({{< icon name="ellipsis_v" >}}) **> Import CSV**.
+   - The project has existing issues: in the upper-right corner, next to **Bulk edit**, select **Actions** (**{ellipsis_v}**) **> Import CSV**.
    - The project has no issues: in the middle of the page, select **Import CSV**.
 1. Select the file you want to import, and then select **Import issues**.
 
@@ -96,5 +88,5 @@ An issue with milestone,"My milestone is created",,v1.0
 
 The limit depends on how your GitLab instance is hosted:
 
-- GitLab Self-Managed: Set by the configuration value of `Max Attachment Size` for the GitLab instance.
+- Self-managed: Set by the configuration value of `Max Attachment Size` for the GitLab instance.
 - GitLab SaaS: On GitLab.com, it's set to 10 MB.

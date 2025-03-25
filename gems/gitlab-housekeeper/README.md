@@ -4,10 +4,6 @@ Check out [the original
 blueprint](https://docs.gitlab.com/ee/architecture/blueprints/gitlab_housekeeper/)
 for the motivation behind the `gitlab-housekeeper`.
 
-Also watch [this walkthrough video](https://youtu.be/KNJPVx8izAc) for an
-overview on how to create your first Keep as well as the philosophy behind
-`gitlab-housekeeper`.
-
 This is a gem which can be run locally or in CI to do static and dynamic
 analysis of the GitLab codebase and, using a list of predefined "keeps", it will
 automatically create merge requests for things that developers would have
@@ -59,7 +55,6 @@ mandatory, while others are optional.
 | `assignees`            | Array   | No       | Default is `[]`. Array of usernames to which the MR should be assigned upon creation                           | `change.assignees = ['gitlab-bot', 'gitlab-qa']`                                                  |
 | `reviewers`            | Array   | No       | Default is `[]`. Array of usernames to which the MR should be assigned for review upon creation                | `change.reviewers = ['gitlab-bot', 'gitlab-qa']`                                                  |
 | `changelog_type`       | String  | No       | Default is `other`. Used to set a changelog type in the commit message                                       | `change.changelog_type = 'fixed'`                                                                 |
-| `changelog_ee`         | Boolean | No       | Default is `false`. Setting to `true` adds the `EE:true` trailer in the commit message                       | `change.changelog_ee = true`                                                                 |
 | `push_options.ci_skip` | Boolean | No       | Default is `false`. Setting to `true` creates an MR without kicking off a new pipeline | `change.push_options.ci_skip = true ` |
 
 ### Example
@@ -90,7 +85,7 @@ module Keeps
         This MR makes a new file #{file_name}
         MARKDOWN
 
-        change.labels = %w[type::feature]
+        change.labels = %w(type::feature)
 
         change.changed_files = [file_name]
 
@@ -173,29 +168,3 @@ Some best practices to consider when using a once-off keep:
 1. Consider adding a link back to this MR in the description of your generated
    MRs. This allows reviewers to understand where this work comes from and can
    also help if they want to contribute improvements to an ongoing group of MRs.
-
-## Running Housekeeper automatically in CI
-
-GitLab Housekeeper is already being run in CI pipelines in different projects.
-Typically we have CI jobs which trigger a single keep with the desired
-settings. It is likely possible to expand our current CI pipelines to run new
-keeps periodically. Here are some places where it is being run today:
-
-1. In our [`engineering-productivity` team scheduled pipelines](https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/blob/edf362f52d81ecb8e4934c357cb567384af106a5/.gitlab-ci.yml#L68). This is the default place to add new keeps.
-1. In our [`database-testing` scheduled pipelines](https://gitlab.com/gitlab-org/database-team/gitlab-com-database-testing/-/blob/ebbd9a18547376d2a6e89cf95a6ce12c8d1f133d/db-testing.yml#L402). This is the place to add keeps which need to read from a production Postgres archive.
-
-## Using Housekeeper in other projects
-
-Right now we do not publish housekeeper to RubyGems. We have published it once
-to hold the name but it's not up to date.
-
-In order to use Housekeeper in another project you would need to add the
-following to your `Gemfile` and run `bundle install`:
-
-```
-gem 'gitlab-housekeeper', git: 'https://gitlab.com/gitlab-org/gitlab.git', branch: 'master', glob: 'gems/gitlab-housekeeper/*.gemspec'
-```
-
-After that you can just run `bundle exec gitlab-housekeeper`. Housekeeper
-defaults to loading all keeps in the `./keeps` directory so you would also
-create that directory in your project and put your keeps there.

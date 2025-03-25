@@ -1,48 +1,33 @@
 # frozen_string_literal: true
 
 module Users
-  class AutoBanService
-    Error = Class.new(StandardError)
-
+  class AutoBanService < BaseService
     def initialize(user:, reason:)
       @user = user
       @reason = reason
     end
 
     def execute
-      ban_user
-    end
-
-    def execute!
-      result = ban_user
-
-      raise Error, result[:message] if result[:status] == :error
+      if user.ban
+        record_custom_attribute
+        success
+      else
+        messages = user.errors.full_messages
+        error(messages.uniq.join('. '))
+      end
     end
 
     private
 
     attr_reader :user, :reason
 
-    def ban_user
-      result = ::Users::BanService.new(admin_bot).execute(user)
-
-      record_custom_attribute if result[:status] == :success
-
-      result
-    end
-
-    def admin_bot
-      Users::Internal.admin_bot
-    end
-
-    def ban_duplicate_users
-      AntiAbuse::BanDuplicateUsersWorker.perform_async(user.id)
-    end
-
     def record_custom_attribute
-      UserCustomAttribute.set_auto_banned_by(user: user, reason: reason)
+      custom_attribute = {
+        user_id: user.id,
+        key: UserCustomAttribute::AUTO_BANNED_BY,
+        value: reason
+      }
+      UserCustomAttribute.upsert_custom_attributes([custom_attribute])
     end
   end
 end
-
-Users::AutoBanService.prepend_mod

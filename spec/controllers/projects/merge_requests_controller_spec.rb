@@ -89,30 +89,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
       end
     end
 
-    context 'when the merge request has auto merge enabled' do
-      let(:merge_request) { create(:merge_request_with_diffs, :merge_when_checks_pass, target_project: project, source_project: merge_request_source_project, allow_collaboration: false) }
-
-      context 'when the merge request is mergeable' do
-        let(:pipeline) { create(:ci_pipeline, :success) }
-
-        before do
-          merge_request.update_attribute(:head_pipeline_id, pipeline.id)
-        end
-
-        it 'calls the auto merge process worker async' do
-          expect { go }.to publish_event(MergeRequests::MergeableEvent)
-            .with(merge_request_id: merge_request.id)
-        end
-      end
-
-      context 'when the merge request is not mergeable' do
-        it 'does not call the auto merge process worker' do
-          merge_request.update!(title: "Draft: #{merge_request.title}")
-          expect { go }.not_to publish_event(MergeRequests::MergeableEvent)
-        end
-      end
-    end
-
     describe 'as html' do
       it 'sets the endpoint_metadata_url' do
         go
@@ -269,14 +245,14 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
         end
       end
 
-      context 'when has linked file' do
+      context 'when has pinned file' do
         let(:file) { merge_request.merge_request_diff.diffs.diff_files.first }
         let(:file_hash) { file.file_hash }
 
-        it 'adds linked file url' do
-          go(file: file_hash)
+        it 'adds pinned file url' do
+          go(pin: file_hash)
 
-          expect(assigns['linked_file_url']).to eq(
+          expect(assigns['pinned_file_url']).to eq(
             diff_by_file_hash_namespace_project_merge_request_path(
               format: 'json',
               id: merge_request.iid,
@@ -387,10 +363,67 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
       }
     end
 
-    it 'renders merge requests index template' do
-      get_merge_requests
+    it_behaves_like "issuables list meta-data", :merge_request
 
-      expect(response).to render_template('projects/merge_requests/index')
+    it_behaves_like 'set sort order from user preference' do
+      let(:sorting_param) { 'updated_asc' }
+    end
+
+    context 'when page param' do
+      let(:last_page) { project.merge_requests.page.total_pages }
+      let!(:merge_request) { create(:merge_request_with_diffs, target_project: project, source_project: project) }
+
+      it 'redirects to last_page if page number is larger than number of pages' do
+        get_merge_requests(last_page + 1)
+
+        expect(response).to redirect_to(project_merge_requests_path(project, page: last_page, state: controller.params[:state], scope: controller.params[:scope]))
+      end
+
+      it 'redirects to specified page' do
+        get_merge_requests(last_page)
+
+        expect(assigns(:merge_requests).current_page).to eq(last_page)
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+
+      it 'does not redirect to external sites when provided a host field' do
+        external_host = "www.example.com"
+        get :index,
+          params: {
+            namespace_id: project.namespace.to_param,
+            project_id: project,
+            state: 'opened',
+            page: (last_page + 1).to_param,
+            host: external_host
+          }
+
+        expect(response).to redirect_to(project_merge_requests_path(project, page: last_page, state: controller.params[:state], scope: controller.params[:scope]))
+      end
+    end
+
+    context 'when filtering by opened state' do
+      context 'with opened merge requests' do
+        it 'lists those merge requests' do
+          expect(merge_request).to be_persisted
+
+          get_merge_requests
+
+          expect(assigns(:merge_requests)).to include(merge_request)
+        end
+      end
+
+      context 'with reopened merge requests' do
+        before do
+          merge_request.close!
+          merge_request.reopen!
+        end
+
+        it 'lists those merge requests' do
+          get_merge_requests
+
+          expect(assigns(:merge_requests)).to include(merge_request)
+        end
+      end
     end
   end
 
@@ -618,14 +651,84 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :code_review
           create(:ci_empty_pipeline, project: project, sha: merge_request.diff_head_sha, ref: merge_request.source_branch, head_pipeline_of: merge_request)
         end
 
-        def set_auto_merge
+        def merge_when_pipeline_succeeds
           post :merge, params: base_params.merge(sha: merge_request.diff_head_sha, merge_when_pipeline_succeeds: '1')
         end
 
-        it_behaves_like 'api merge with auto merge' do
-          let(:service_class) { AutoMerge::MergeWhenChecksPassService }
-          let(:status) { 'merge_when_checks_pass' }
-          let(:not_current_pipeline_status) { 'merge_when_checks_pass' }
+        it 'returns :merge_when_pipeline_succeeds' do
+          merge_when_pipeline_succeeds
+
+          expect(json_response).to eq('status' => 'merge_when_pipeline_succeeds')
+        end
+
+        it 'sets the MR to merge when the pipeline succeeds' do
+          service = double(:merge_when_pipeline_succeeds_service)
+          allow(service).to receive(:available_for?) { true }
+
+          expect(AutoMerge::MergeWhenPipelineSucceedsService)
+            .to receive(:new).with(project, anything, anything)
+            .and_return(service)
+          expect(service).to receive(:execute).with(merge_request)
+
+          merge_when_pipeline_succeeds
+        end
+
+        context 'for logging' do
+          let(:expected_params) { { merge_action_status: 'merge_when_pipeline_succeeds' } }
+          let(:subject_proc) { proc { subject } }
+
+          subject { merge_when_pipeline_succeeds }
+
+          it_behaves_like 'storing arguments in the application context'
+          it_behaves_like 'not executing any extra queries for the application context'
+        end
+
+        context 'when project.only_allow_merge_if_pipeline_succeeds? is true' do
+          before do
+            project.update_column(:only_allow_merge_if_pipeline_succeeds, true)
+          end
+
+          context 'and head pipeline is not the current one' do
+            before do
+              head_pipeline.update!(sha: 'not_current_sha')
+            end
+
+            it 'returns :failed' do
+              merge_when_pipeline_succeeds
+
+              expect(json_response).to eq('status' => 'failed')
+            end
+          end
+
+          it 'returns :merge_when_pipeline_succeeds' do
+            merge_when_pipeline_succeeds
+
+            expect(json_response).to eq('status' => 'merge_when_pipeline_succeeds')
+          end
+        end
+
+        context 'when auto merge has not been enabled yet' do
+          it 'calls AutoMergeService#execute' do
+            expect_next_instance_of(AutoMergeService) do |service|
+              expect(service).to receive(:execute).with(merge_request, 'merge_when_pipeline_succeeds')
+            end
+
+            merge_when_pipeline_succeeds
+          end
+        end
+
+        context 'when auto merge has already been enabled' do
+          before do
+            merge_request.update!(auto_merge_enabled: true, merge_user: user)
+          end
+
+          it 'calls AutoMergeService#update' do
+            expect_next_instance_of(AutoMergeService) do |service|
+              expect(service).to receive(:update).with(merge_request)
+            end
+
+            merge_when_pipeline_succeeds
+          end
         end
       end
 

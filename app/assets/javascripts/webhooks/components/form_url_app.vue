@@ -141,9 +141,7 @@ export default {
       return url.split(value).join(`{${key}}`);
     },
     onItemInput({ index, key, value }) {
-      const copy = [...this.items];
-      copy[index] = { key, value };
-      this.items = copy;
+      this.$set(this.items, index, { key, value });
     },
     addItem() {
       this.items.push({});
@@ -159,13 +157,15 @@ export default {
     radioMaskUrlText: s__('Webhooks|Mask portions of URL'),
     radioMaskUrlHelp: s__('Webhooks|Do not show sensitive data such as tokens in the UI.'),
     urlDescription: s__(
-      'Webhooks|The URL must be percent-encoded if it contains one or more special characters.',
+      'Webhooks|URL must be percent-encoded if it contains one or more special characters.',
     ),
     urlLabel: __('URL'),
     urlPlaceholder: 'http://example.com/trigger-ci.json',
     urlPreview: s__('Webhooks|URL preview'),
     valuePartOfUrl: s__('Webhooks|Must match part of URL'),
-    tokenWillBeCleared: s__('Webhooks|The secret token is cleared on save unless it is updated.'),
+    tokenWillBeCleared: s__(
+      'Webhooks|Secret token will be cleared on save unless token is updated.',
+    ),
   },
 };
 </script>
@@ -193,7 +193,7 @@ export default {
         v-if="urlHasChanged"
         variant="warning"
         :dismissible="false"
-        class="gl-form-input-xl gl-my-4"
+        class="gl-my-4 gl-form-input-xl"
       >
         {{ $options.i18n.tokenWillBeCleared }}
       </gl-alert>

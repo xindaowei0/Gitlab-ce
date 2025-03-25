@@ -1,16 +1,14 @@
 ---
 stage: Verify
-group: Pipeline Execution
+group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Job Artifacts API
 ---
 
-{{< details >}}
+# Job Artifacts API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Use the job artifacts API to download or delete job artifacts.
 
@@ -19,13 +17,9 @@ available in the Premium and Ultimate tier.
 
 ## Get job artifacts
 
-{{< history >}}
+> - The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
 
-- The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
-
-{{< /history >}}
-
-Get a zipped archive of a job's artifacts from a project.
+Get the job's artifacts zipped archive of a project.
 
 If you use cURL to download artifacts from GitLab.com, use the `--location` parameter
 as the request might redirect through a CDN.
@@ -36,7 +30,7 @@ GET /projects/:id/jobs/:job_id/artifacts
 
 | Attribute                     | Type           | Required | Description |
 |-------------------------------|----------------|----------|-------------|
-| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `job_id`                      | integer        | Yes      | ID of a job. |
 | `job_token`                   | string         | No       | To be used with [triggers](../ci/jobs/job_artifacts.md#with-a-cicd-job-token) for multi-project pipelines. It should be invoked only in a CI/CD job defined in the `.gitlab-ci.yml` file. The value is always `$CI_JOB_TOKEN`. The job associated with the `$CI_JOB_TOKEN` must be running when this token is used. Premium and Ultimate only. |
 
@@ -78,36 +72,24 @@ Possible response status codes:
 | Status | Description |
 |--------|-------------|
 | 200    | Serves the artifacts file. |
-| 404    | Build not found, no artifacts, or all artifacts are reports. |
+| 404    | Build not found or no artifacts. |
 
 ## Download the artifacts archive
 
-{{< history >}}
+> - The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
 
-- The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
-
-{{< /history >}}
-
-Download a zipped archive of a job's artifacts in the latest **successful**
-pipeline using the reference name. This endpoint is the same as
-[getting the job's artifacts](#get-job-artifacts), but uses the job's name instead of its ID.
-
-The latest successful pipeline is determined based on creation time.
-The start or end time of individual jobs does not affect which pipeline is the latest.
-
-For [parent and child pipelines](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines),
-artifacts are searched in hierarchical order from parent to child. If both parent and child pipelines
-have a job with the same name, the artifact from the parent pipeline is returned.
-
-Prerequisites:
-
-- You must have a completed pipeline with a `success` status.
-- If the pipeline includes manual jobs, they must either:
-  - Complete successfully.
-  - Have `allow_failure: true` set.
+Download the artifacts zipped archive from the latest **successful** pipeline for
+the given reference name and job, provided the job finished successfully. This
+is the same as [getting the job's artifacts](#get-job-artifacts), but by
+defining the job's name instead of its ID.
 
 If you use cURL to download artifacts from GitLab.com, use the `--location` parameter
 as the request might redirect through a CDN.
+
+NOTE:
+If a pipeline is [parent of other child pipelines](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines), artifacts
+are searched in hierarchical order from parent to child. For example, if both parent and
+child pipelines have a job with the same name, the artifact from the parent pipeline is returned.
 
 ```plaintext
 GET /projects/:id/jobs/artifacts/:ref_name/download?job=name
@@ -117,7 +99,7 @@ Parameters
 
 | Attribute                     | Type           | Required | Description |
 |-------------------------------|----------------|----------|-------------|
-| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `job`                         | string         | Yes      | The name of the job. |
 | `ref_name`                    | string         | Yes      | Branch or tag name in repository. HEAD or SHA references are not supported. |
 | `job_token`                   | string         | No       | To be used with [triggers](../ci/jobs/job_artifacts.md#with-a-cicd-job-token) for multi-project pipelines. It should be invoked only in a CI/CD job defined in the `.gitlab-ci.yml` file. The value is always `$CI_JOB_TOKEN`. The job associated with the `$CI_JOB_TOKEN` must be running when this token is used. Premium and Ultimate only. |
@@ -161,12 +143,13 @@ Possible response status codes:
 | Status | Description |
 |--------|-------------|
 | 200    | Serves the artifacts file. |
-| 404    | Build not found, no artifacts, or all artifacts are reports. |
+| 404    | Build not found or no artifacts. |
 
 ## Download a single artifact file by job ID
 
-Download a single file from a job's zipped artifacts using the job ID.
-The file is extracted from the archive and streamed to the client.
+Download a single artifact file from a job with a specified ID from inside
+the job's artifacts zipped archive. The file is extracted from the archive and
+streamed to the client.
 
 If you use cURL to download artifacts from GitLab.com, use the `--location` parameter
 as the request might redirect through a CDN.
@@ -180,7 +163,7 @@ Parameters
 | Attribute                     | Type           | Required | Description |
 |-------------------------------|----------------|----------|-------------|
 | `artifact_path`               | string         | Yes      | Path to a file inside the artifacts archive. |
-| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `job_id`                      | integer        | Yes      | The unique job identifier. |
 | `job_token`                   | string         | No       | To be used with [triggers](../ci/jobs/job_artifacts.md#with-a-cicd-job-token) for multi-project pipelines. It should be invoked only in a CI/CD job defined in the `.gitlab-ci.yml` file. The value is always `$CI_JOB_TOKEN`. The job associated with the `$CI_JOB_TOKEN` must be running when this token is used. Premium and Ultimate only. |
 
@@ -197,29 +180,22 @@ Possible response status codes:
 
 | Status | Description |
 |--------|-------------|
-| 200    | Sends a single artifact file. |
-| 400    | Invalid path provided. |
-| 404    | Build not found, no artifacts, or all artifacts are reports. |
+| 200    | Sends a single artifact file |
+| 400    | Invalid path provided |
+| 404    | Build not found or no file/artifacts |
 
 ## Download a single artifact file from specific tag or branch
 
-Download a single file from a job's artifacts in the latest **successful** pipeline
-using the reference name.
-The file is extracted from the archive and streamed to the client with the `plain/text` content type.
-
-For [parent and child pipelines](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines),
-artifacts are searched in hierarchical order from parent to child. If both parent and child pipelines
-have a job with the same name, the artifact from the parent pipeline is returned.
+Download a single artifact file for a specific job of the latest **successful** pipeline
+for the given reference name from inside the job's artifacts archive.
+The file is extracted from the archive and streamed to the client, with the `plain/text` content type.
 
 The artifact file provides more detail than what is available in the
-[CSV export](../user/application_security/vulnerability_report/_index.md#export-vulnerability-details).
+[CSV export](../user/application_security/vulnerability_report/index.md#export-vulnerability-details).
 
-Prerequisites:
-
-- You must have a completed pipeline with a `success` status.
-- If the pipeline includes manual jobs, they must either:
-  - Complete successfully.
-  - Have `allow_failure: true` set.
+Artifacts for [parent and child pipelines](../ci/pipelines/downstream_pipelines.md#parent-child-pipelines)
+are searched in hierarchical order from parent to child. For example, if both parent and child pipelines
+have a job with the same name, the artifact from the parent pipeline is returned.
 
 If you use cURL to download artifacts from GitLab.com, use the `--location` parameter
 as the request might redirect through a CDN.
@@ -233,7 +209,7 @@ Parameters:
 | Attribute                     | Type           | Required | Description |
 |-------------------------------|----------------|----------|-------------|
 | `artifact_path`               | string         | Yes      | Path to a file inside the artifacts archive. |
-| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`                          | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `job`                         | string         | Yes      | The name of the job. |
 | `ref_name`                    | string         | Yes      | Branch or tag name in repository. `HEAD` or `SHA` references are not supported. |
 | `job_token`                   | string         | No       | To be used with [triggers](../ci/jobs/job_artifacts.md#with-a-cicd-job-token) for multi-project pipelines. It should be invoked only in a CI/CD job defined in the `.gitlab-ci.yml` file. The value is always `$CI_JOB_TOKEN`. The job associated with the `$CI_JOB_TOKEN` must be running when this token is used. Premium and Ultimate only. |
@@ -251,9 +227,9 @@ Possible response status codes:
 
 | Status | Description |
 |--------|-------------|
-| 200    | Sends a single artifact file. |
-| 400    | Invalid path provided. |
-| 404    | Build not found, no artifacts, or all artifacts are reports. |
+| 200    | Sends a single artifact file |
+| 400    | Invalid path provided |
+| 404    | Build not found or no file/artifacts |
 
 ## Keep artifacts
 
@@ -267,7 +243,7 @@ Parameters
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user. |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 Example request:
@@ -316,7 +292,7 @@ Delete artifacts of a job.
 
 Prerequisites:
 
-- You must have at least the maintainer role for the project.
+- Must have at least the maintainer role in the project.
 
 ```plaintext
 DELETE /projects/:id/jobs/:job_id/artifacts
@@ -324,7 +300,7 @@ DELETE /projects/:id/jobs/:job_id/artifacts
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `job_id`  | integer        | Yes      | ID of a job. |
 
 Example request:
@@ -333,21 +309,21 @@ Example request:
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/jobs/1/artifacts"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 At least Maintainer role is required to delete artifacts.
-
-{{< /alert >}}
 
 If the artifacts were deleted successfully, a response with status `204 No Content` is returned.
 
-## Delete all job artifacts in a project
+## Delete project artifacts
 
-Delete all job artifacts eligible for deletion in a project. By default, artifacts from
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/223793) in GitLab 14.7 [with a flag](../administration/feature_flags.md) named `bulk_expire_project_artifacts`. Enabled by default on GitLab self-managed. Enabled on GitLab.com.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350609) in GitLab 14.10.
+
+Delete artifacts eligible for deletion in a project. By default, artifacts from
 [the most recent successful pipeline of each ref](../ci/jobs/job_artifacts.md#keep-artifacts-from-most-recent-successful-jobs)
 are not deleted.
 
-Requests to this endpoint set the expiry of all job artifacts that
+Requests to this endpoint set the expiry of all artifacts that
 can be deleted to the current time. The files are then deleted from the system as part
 of the regular cleanup of expired job artifacts. Job logs are never deleted.
 
@@ -364,7 +340,7 @@ DELETE /projects/:id/artifacts
 
 | Attribute | Type           | Required | Description |
 |-----------|----------------|----------|-------------|
-| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
+| `id`      | integer/string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 Example request:
 
@@ -373,13 +349,3 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 ```
 
 A response with status `202 Accepted` is returned.
-
-## Troubleshooting
-
-### Downloading `artifacts:reports` files
-
-You might get a `404 Not Found` error when trying to download reports using the job artifacts API.
-
-This issue occurs because [reports](../ci/yaml/_index.md#artifactsreports) are not downloadable by default.
-
-To make reports downloadable, add their filenames or `gl-*-report.json` to [`artifacts:paths`](../ci/yaml/_index.md#artifactspaths).

@@ -28,8 +28,7 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       shared_runners_setting timelogs organization_state_counts organizations
       contact_state_counts contacts work_item_types
       recent_issue_boards ci_variables releases environment_scopes work_items autocomplete_users
-      lock_math_rendering_limits_enabled math_rendering_limits_enabled created_at updated_at
-      organization_edit_path is_linked_to_subscription
+      lock_math_rendering_limits_enabled math_rendering_limits_enabled
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -57,13 +56,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       is_expected.to have_graphql_resolver(Resolvers::TimelogResolver)
       is_expected.to have_non_null_graphql_type(Types::TimelogType.connection_type)
     end
-  end
-
-  describe 'pipeline_analytics field' do
-    subject { described_class.fields['pipelineAnalytics'] }
-
-    it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::PipelineAnalyticsResolver) }
   end
 
   describe 'contact_state_counts field' do
@@ -95,9 +87,7 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
   end
 
   it_behaves_like 'a GraphQL type with labels' do
-    let(:labels_resolver_arguments) do
-      [:search_term, :includeAncestorGroups, :includeDescendantGroups, :onlyGroupLabels, :searchIn, :title]
-    end
+    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups, :includeDescendantGroups, :onlyGroupLabels] }
   end
 
   describe 'milestones' do
@@ -168,16 +158,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
 
         expect(result.dig('data', 'group', 'customEmoji', 'nodes').count).to eq(2)
       end
-    end
-
-    it 'avoids N+1 queries' do
-      control = ActiveRecord::QueryRecorder.new do
-        GitlabSchema.execute(query, context: { current_user: user })
-      end
-
-      create_list(:custom_emoji, 3, group: group)
-
-      expect { GitlabSchema.execute(query, context: { current_user: user }) }.not_to exceed_query_limit(control)
     end
   end
 
@@ -256,34 +236,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       end
 
       it { is_expected.to eq(false) }
-    end
-  end
-
-  describe 'organizationEditPath' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:organization) { create(:organization) }
-    let(:query) do
-      %(
-        query {
-          group(fullPath: "#{group.full_path}") {
-            organizationEditPath
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    subject(:organization_edit_path) { response.dig('data', 'group', 'organizationEditPath') }
-
-    context 'when group has an organization associated with it' do
-      let_it_be(:group) { create(:group, :public, organization: organization) }
-
-      it 'returns edit path scoped to organization' do
-        expect(organization_edit_path).to eq(
-          "/-/organizations/#{organization.path}/groups/#{group.full_path}/edit"
-        )
-      end
     end
   end
 end

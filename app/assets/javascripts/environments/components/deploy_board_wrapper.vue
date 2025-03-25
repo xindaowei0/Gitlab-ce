@@ -62,7 +62,7 @@ export default {
   <div>
     <div>
       <gl-button
-        class="gl-mr-4 gl-min-w-fit"
+        class="gl-mr-4 gl-min-w-fit-content"
         :icon="icon"
         :aria-label="label"
         size="small"
@@ -77,7 +77,8 @@ export default {
         :is-loading="isLoading"
         :is-empty="isEmpty"
         :environment="environment"
-        class="!gl-bg-inherit"
+        graphql
+        class="gl-reset-bg!"
         @changeCanaryWeight="changeCanaryWeight"
       />
     </gl-collapse>

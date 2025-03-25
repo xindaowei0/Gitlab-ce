@@ -2,17 +2,14 @@ import { GlFormCheckbox, GlSprintf, GlTruncate, GlBadge } from '@gitlab/ui';
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import { RouterLinkStub } from '@vue/test-utils';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import PackagesListRow from '~/packages_and_registries/package_registry/components/list/package_list_row.vue';
 import PackageTags from '~/packages_and_registries/shared/components/package_tags.vue';
-import PublishMessage from '~/packages_and_registries/shared/components/publish_message.vue';
 import PublishMethod from '~/packages_and_registries/package_registry/components/list/publish_method.vue';
-import {
-  PACKAGE_ERROR_STATUS,
-  PACKAGE_DEPRECATED_STATUS,
-} from '~/packages_and_registries/package_registry/constants';
+import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import { PACKAGE_ERROR_STATUS } from '~/packages_and_registries/package_registry/constants';
 
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
 import {
@@ -37,7 +34,6 @@ describe('packages_list_row', () => {
   const packageWithTags = { ...packageWithoutTags, tags: { nodes: packageTags() } };
 
   const findPackageTags = () => wrapper.findComponent(PackageTags);
-  const findDeprecatedBadge = () => wrapper.findComponent(GlBadge);
   const findDeleteDropdown = () => wrapper.findByTestId('delete-dropdown');
   const findDeleteButton = () => wrapper.findByTestId('action-delete');
   const findErrorMessage = () => wrapper.findByTestId('error-message');
@@ -46,11 +42,11 @@ describe('packages_list_row', () => {
   const findWarningIcon = () => wrapper.findByTestId('warning-icon');
   const findLeftSecondaryInfos = () => wrapper.findByTestId('left-secondary-infos');
   const findPackageVersion = () => findLeftSecondaryInfos().findComponent(GlTruncate);
-  const findPublishMessage = () => wrapper.findComponent(PublishMessage);
   const findPublishMethod = () => wrapper.findComponent(PublishMethod);
+  const findRightSecondary = () => wrapper.findByTestId('right-secondary');
   const findListItem = () => wrapper.findComponent(ListItem);
   const findBulkDeleteAction = () => wrapper.findComponent(GlFormCheckbox);
-  const findPackageName = () => wrapper.findByTestId('package-name');
+  const findPackageName = () => wrapper.findComponent(GlTruncate);
 
   const mountComponent = ({
     packageEntity = packageWithoutTags,
@@ -62,12 +58,16 @@ describe('packages_list_row', () => {
       stubs: {
         ListItem,
         GlSprintf,
+        TimeagoTooltip,
         RouterLink: RouterLinkStub,
         GlBadge,
       },
       propsData: {
         packageEntity,
         selected,
+      },
+      directives: {
+        GlTooltip: createMockDirective('gl-tooltip'),
       },
     });
   };
@@ -88,7 +88,9 @@ describe('packages_list_row', () => {
   it('lists the package name', () => {
     mountComponent();
 
-    expect(findPackageName().text()).toBe('@gitlab-org/package-15');
+    expect(findPackageName().props()).toMatchObject({
+      text: '@gitlab-org/package-15',
+    });
   });
 
   describe('tags', () => {
@@ -166,15 +168,9 @@ describe('packages_list_row', () => {
     });
 
     it('lists the package name', () => {
-      expect(findPackageName().text()).toBe('@gitlab-org/package-15');
-    });
-
-    it('does not show the publish method', () => {
-      expect(findPublishMethod().exists()).toBe(false);
-    });
-
-    it('does not show published message', () => {
-      expect(findPublishMessage().exists()).toBe(false);
+      expect(findPackageName().props()).toMatchObject({
+        text: '@gitlab-org/package-15',
+      });
     });
 
     it('does not have a link to navigate to the details page', () => {
@@ -271,12 +267,6 @@ describe('packages_list_row', () => {
   });
 
   describe('right info', () => {
-    const projectPageProps = {
-      projectName: '',
-      projectUrl: '',
-      publishDate: packageWithoutTags.createdAt,
-    };
-
     it('has publish method component', () => {
       mountComponent({
         packageEntity: { ...packageWithoutTags, pipelines: { nodes: packagePipelines() } },
@@ -285,124 +275,101 @@ describe('packages_list_row', () => {
       expect(findPublishMethod().props('pipeline')).toEqual(packagePipelines()[0]);
     });
 
-    it('if the package is published through CI sets author on PublishMessage component', () => {
+    it('if the package is published through CI show the author name', () => {
       mountComponent({
         packageEntity: { ...packageWithoutTags, pipelines: { nodes: packagePipelines() } },
       });
 
-      expect(findPublishMessage().props()).toStrictEqual({
-        author: 'Administrator',
-        ...projectPageProps,
-      });
+      expect(findRightSecondary().text()).toBe(`Published by Administrator, 1 month ago`);
     });
 
-    it('if the package is published manually then does not set author on PublishMessage component', () => {
+    it('if the package is published manually then dont show author name', () => {
       mountComponent({
         packageEntity: { ...packageWithoutTags },
       });
 
-      expect(findPublishMessage().props()).toStrictEqual({
-        author: '',
-        ...projectPageProps,
+      expect(findRightSecondary().text()).toBe(`Published 1 month ago`);
+    });
+  });
+
+  describe('right info for a group registry', () => {
+    it('if the package is published through CI show the project and author name', () => {
+      mountComponent({
+        provide: {
+          ...defaultProvide,
+          isGroupPage: true,
+        },
+        packageEntity: { ...packageWithoutTags, pipelines: { nodes: packagePipelines() } },
       });
+
+      expect(findRightSecondary().text()).toBe(
+        `Published to ${packageWithoutTags.project.name} by Administrator, 1 month ago`,
+      );
     });
 
-    describe('PublishMessage component for group page', () => {
-      const groupPageProps = {
-        projectName: packageWithoutTags.project.name,
-        projectUrl: packageWithoutTags.project.webUrl,
-        publishDate: packageWithoutTags.createdAt,
-      };
-
-      it('if the package is published through CI sets project name, url and author', () => {
-        mountComponent({
-          provide: {
-            ...defaultProvide,
-            isGroupPage: true,
-          },
-          packageEntity: { ...packageWithoutTags, pipelines: { nodes: packagePipelines() } },
-        });
-
-        expect(findPublishMessage().props()).toStrictEqual({
-          author: 'Administrator',
-          ...groupPageProps,
-        });
+    it('if the package is published manually dont show project and the author name', () => {
+      mountComponent({
+        provide: {
+          ...defaultProvide,
+          isGroupPage: true,
+        },
+        packageEntity: { ...packageWithoutTags },
       });
 
-      it('if the package is published manually passes show project name, url and does not set author', () => {
-        mountComponent({
-          provide: {
-            ...defaultProvide,
-            isGroupPage: true,
-          },
-          packageEntity: { ...packageWithoutTags },
-        });
-
-        expect(findPublishMessage().props()).toStrictEqual({
-          author: '',
-          ...groupPageProps,
-        });
-      });
+      expect(findRightSecondary().text()).toBe(
+        `Published to ${packageWithoutTags.project.name}, 1 month ago`,
+      );
     });
   });
 
   describe('badge "protected"', () => {
-    const mountComponentForBadgeProtected = ({ packageEntityProtectionRuleExists = true } = {}) =>
+    const mountComponentForBadgeProtected = ({
+      packageEntityPackageProtectionRuleExists = true,
+      glFeaturesPackagesProtectedPackages = true,
+    } = {}) =>
       mountComponent({
         packageEntity: {
           ...packageWithoutTags,
-          protectionRuleExists: packageEntityProtectionRuleExists,
+          packageProtectionRuleExists: packageEntityPackageProtectionRuleExists,
         },
         provide: {
           ...defaultProvide,
+          glFeatures: { packagesProtectedPackages: glFeaturesPackagesProtectedPackages },
         },
       });
 
-    const findProtectedBadge = () => wrapper.findComponent(ProtectedBadge);
+    const findBadgeProtected = () => wrapper.findComponent(GlBadge);
 
     describe('when package is protected', () => {
       it('shows badge', () => {
         mountComponentForBadgeProtected();
 
-        expect(findProtectedBadge().exists()).toBe(true);
-        expect(findProtectedBadge().props('tooltipText')).toMatch(
-          'A protection rule exists for this package.',
-        );
+        expect(findBadgeProtected().text()).toBe('protected');
+      });
+
+      it('binds tooltip directive', () => {
+        mountComponentForBadgeProtected();
+
+        const badgeProtectedTooltipBinding = getBinding(findBadgeProtected().element, 'gl-tooltip');
+        expect(badgeProtectedTooltipBinding.value).toMatchObject({
+          title: 'A protection rule exists for this package.',
+        });
       });
     });
 
     describe('when package is not protected', () => {
       it('does not show badge', () => {
-        mountComponentForBadgeProtected({ packageEntityProtectionRuleExists: false });
+        mountComponentForBadgeProtected({ packageEntityPackageProtectionRuleExists: false });
 
-        expect(findProtectedBadge().exists()).toBe(false);
+        expect(findBadgeProtected().exists()).toBe(false);
       });
     });
-  });
 
-  describe('deprecated badge', () => {
-    it('is not rendered by default', () => {
-      mountComponent();
+    describe('when feature flag ":packages_protected_packages" disabled', () => {
+      it('does not show badge', () => {
+        mountComponentForBadgeProtected({ glFeaturesPackagesProtectedPackages: false });
 
-      expect(findDeprecatedBadge().exists()).toBe(false);
-    });
-
-    describe('when package has deprecated status', () => {
-      beforeEach(() => {
-        mountComponent({
-          packageEntity: {
-            ...packageWithoutTags,
-            status: PACKAGE_DEPRECATED_STATUS,
-          },
-        });
-      });
-
-      it('renders GlBadge component', () => {
-        expect(findDeprecatedBadge().props('variant')).toBe('warning');
-      });
-
-      it('renders the text `deprecated`', () => {
-        expect(findDeprecatedBadge().text()).toBe('deprecated');
+        expect(findBadgeProtected().exists()).toBe(false);
       });
     });
   });

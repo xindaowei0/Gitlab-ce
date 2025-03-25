@@ -3,70 +3,48 @@
 module Packages
   module Conan
     class PackageFinder
-      include Gitlab::Utils::StrongMemoize
-      include ActiveRecord::Sanitization::ClassMethods
-
       MAX_PACKAGES_COUNT = 500
-      WILDCARD = '*'
-      SQL_WILDCARD = '%'
 
       def initialize(current_user, params, project: nil)
         @current_user = current_user
-        @name, @version, @username, _ = params[:query].to_s.split(%r{[@/]}).map { |q| sanitize_sql(q) }
+        @query = params[:query]
         @project = project
       end
 
       def execute
-        return ::Packages::Conan::Package.none unless name.present?
-        return ::Packages::Conan::Package.none if name == SQL_WILDCARD && version == SQL_WILDCARD
-        return ::Packages::Conan::Package.none unless project || project_from_path
+        return ::Packages::Package.none unless query
 
         packages
       end
 
       private
 
-      attr_reader :current_user, :name, :project, :version, :username
-
-      def sanitize_sql(query)
-        sanitize_sql_like(query).tr(WILDCARD, SQL_WILDCARD) unless query.nil?
-      end
+      attr_reader :current_user, :query, :project
 
       def packages
-        packages = base.installable.preload_conan_metadatum.with_name_like(name)
-        packages = by_version(packages) if version.present?
-        packages.limit_recent(MAX_PACKAGES_COUNT)
-      end
-
-      def by_version(packages)
-        if version.include?(SQL_WILDCARD)
-          packages.with_version_like(version)
-        else
-          packages.with_version(version)
-        end
+        base
+          .conan
+          .installable
+          .preload_conan_metadatum
+          .with_name_like(query)
+          .limit_recent(MAX_PACKAGES_COUNT)
       end
 
       def base
-        ::Packages::Conan::Package.for_projects(project || project_from_path)
+        project ? packages_of_project : packages_for_current_user
       end
 
-      def project_from_path
-        return unless full_path
-
-        project = Project.find_by_full_path(full_path)
-
-        return unless Ability.allowed?(current_user, :read_package, project.packages_policy_subject)
-
-        project
+      def packages_of_project
+        project.packages
       end
-      strong_memoize_attr :project_from_path
 
-      def full_path
-        return unless username
-
-        ::Packages::Conan::Metadatum.full_path_from(package_username: username)
+      def packages_for_current_user
+        Packages::Package.for_projects(projects_visible_to_current_user)
       end
-      strong_memoize_attr :full_path
+
+      def projects_visible_to_current_user
+        ::Project.public_or_visible_to_user(current_user, ::Gitlab::Access::REPORTER)
+      end
     end
   end
 end

@@ -1,20 +1,10 @@
 # frozen_string_literal: true
 
 class GraphqlController < ApplicationController
-  include Gitlab::Auth::AuthFinders
   extend ::Gitlab::Utils::Override
 
   # Unauthenticated users have access to the API for public data
   skip_before_action :authenticate_user!
-  # This is already handled by authorize_access_api!
-  skip_before_action :active_user_check
-  # CSRF protection is only necessary when the request is authenticated via a session cookie.
-  # Also, we allow anonymous users to access the API without a CSRF token so that it is easier for users
-  # to get started with our GraphQL API.
-  skip_before_action :verify_authenticity_token, if: -> {
-    current_user.nil? || sessionless_user? || !any_mutating_query?
-  }
-  skip_before_action :check_two_factor_requirement, if: -> { sessionless_user? }
 
   # Header can be passed by tests to disable SQL query limits.
   DISABLE_SQL_QUERY_LIMIT_HEADER = 'HTTP_X_GITLAB_DISABLE_SQL_QUERY_LIMIT'
@@ -26,11 +16,23 @@ class GraphqlController < ApplicationController
   CACHED_INTROSPECTION_QUERY_STRING = CachedIntrospectionQuery.query_string
   INTROSPECTION_QUERY_OPERATION_NAME = 'IntrospectionQuery'
 
+  # If a user is using their session to access GraphQL, we need to have session
+  # storage, since the admin-mode check is session wide.
+  # We can't enable this for anonymous users because that would cause users using
+  # enforced SSO from using an auth token to access the API.
+  skip_around_action :set_session_storage, unless: :current_user
+
+  # Allow missing CSRF tokens, this would mean that if a CSRF is invalid or missing,
+  # the user won't be authenticated but can proceed as an anonymous user.
+  #
+  # If a CSRF is valid, the user is authenticated. This makes it easier to play
+  # around in GraphiQL.
+  protect_from_forgery with: :null_session, only: :execute
+
   # must come first: current_user is set up here
-  prepend_before_action { authenticate_sessionless_user!(:graphql_api) }
+  before_action(only: [:execute]) { authenticate_sessionless_user!(:api) }
 
   before_action :authorize_access_api!
-  before_action(only: [:execute]) { check_dpop! }
   before_action :set_user_last_activity
   before_action :track_vs_code_usage
   before_action :track_jetbrains_usage
@@ -59,10 +61,10 @@ class GraphqlController < ApplicationController
   urgency :low, [:execute]
 
   def execute
-    result = if multiplex?
-               execute_multiplex
+    result = if introspection_query?
+               execute_introspection_query
              else
-               introspection_query? ? execute_introspection_query : execute_query
+               multiplex? ? execute_multiplex : execute_query
              end
 
     render json: result
@@ -78,25 +80,6 @@ class GraphqlController < ApplicationController
     else
       render_error("Internal server error")
     end
-  end
-
-  rescue_from Gitlab::Auth::DpopValidationError do |exception|
-    log_exception(exception)
-
-    render_error(exception.message, status: :unauthorized)
-  end
-
-  # ApplicationController has similar rescues but we declare these again here because the
-  # `rescue_from StandardError` above would prevent these from bubbling up to ApplicationController.
-  # These also return errors in a JSON format similar to GraphQL errors.
-  rescue_from ActionController::InvalidAuthenticityToken do |exception|
-    render_error(exception.message, status: :unprocessable_entity)
-  end
-
-  rescue_from RateLimitedService::RateLimitedError do |e|
-    e.log_request(request, current_user)
-
-    render_error(e.message, status: :too_many_requests)
   end
 
   rescue_from Gitlab::Auth::TooManyIps do |exception|
@@ -120,6 +103,10 @@ class GraphqlController < ApplicationController
     render_error(exception.message, status: :unprocessable_entity)
   end
 
+  rescue_from ::GraphQL::CoercionError do |exception|
+    render_error(exception.message, status: :unprocessable_entity)
+  end
+
   rescue_from ActiveRecord::QueryAborted do |exception|
     log_exception(exception)
 
@@ -134,31 +121,8 @@ class GraphqlController < ApplicationController
 
   private
 
-  def check_dpop!
-    return unless !!sessionless_user? # DPoP is only enforced on token-based authentication
-    return unless current_user && Feature.enabled?(:dpop_authentication, current_user)
-
-    token = extract_personal_access_token
-    return unless PersonalAccessToken.find_by_token(token.to_s) # The token is not PAT, exit early
-
-    # For authenticated requests we check if the user has DPoP enabled
-    ::Auth::DpopAuthenticationService.new(current_user: current_user,
-      personal_access_token_plaintext: token,
-      request: current_request).execute
-  end
-
-  def permitted_params
-    @permitted_params ||= multiplex? ? permitted_multiplex_params : permitted_standalone_query_params
-  end
-
-  def permitted_standalone_query_params
-    params.permit(:query, :operationName, :remove_deprecated, variables: {}).tap do |permitted_params|
-      permitted_params[:variables] = params[:variables]
-    end
-  end
-
   def permitted_multiplex_params
-    params.permit(:remove_deprecated, _json: [:query, :operationName, { variables: {} }])
+    params.permit(_json: [:query, :operationName, { variables: {} }])
   end
 
   def disallow_mutations_for_get
@@ -186,7 +150,7 @@ class GraphqlController < ApplicationController
     end
   end
 
-  def mutation?(query_string, operation_name = permitted_params[:operationName])
+  def mutation?(query_string, operation_name = params[:operationName])
     ::GraphQL::Query.new(GitlabSchema, query_string, operation_name: operation_name).mutation?
   end
 
@@ -194,16 +158,10 @@ class GraphqlController < ApplicationController
   def disable_query_limiting
     return unless Gitlab::QueryLimiting.enabled_for_env?
 
-    disable_reference = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
-    return unless disable_reference
+    disable_issue = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
+    return unless disable_issue
 
-    first, second = disable_reference.split(',')
-
-    if first.match?(/^\d+$/)
-      Gitlab::QueryLimiting.disable!(second, new_threshold: first&.to_i)
-    else
-      Gitlab::QueryLimiting.disable!(first)
-    end
+    Gitlab::QueryLimiting.disable!(disable_issue)
   end
 
   def set_user_last_activity
@@ -248,13 +206,14 @@ class GraphqlController < ApplicationController
   end
 
   def execute_query
-    variables = build_variables(permitted_params[:variables])
-    operation_name = permitted_params[:operationName]
+    variables = build_variables(params[:variables])
+    operation_name = params[:operationName]
+
     GitlabSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
   end
 
   def query
-    GraphQL::Language.escape_single_quoted_newlines(permitted_params.fetch(:query, ''))
+    params.fetch(:query, '')
   end
 
   def multiplex_param
@@ -281,7 +240,7 @@ class GraphqlController < ApplicationController
       is_sessionless_user: api_user,
       request: request,
       scope_validator: ::Gitlab::Auth::ScopeValidator.new(api_user, request_authenticator),
-      remove_deprecated: Gitlab::Utils.to_boolean(permitted_params[:remove_deprecated], default: false)
+      remove_deprecated: Gitlab::Utils.to_boolean(params[:remove_deprecated], default: false)
     }
   end
 
@@ -298,7 +257,7 @@ class GraphqlController < ApplicationController
   def authorize_access_api!
     if current_user.nil? &&
         request_authenticator.authentication_token_present?
-      return render_error('Invalid token', status: :unauthorized)
+      render_error('Invalid token', status: :unauthorized)
     end
 
     return if can?(current_user, :access_api)
@@ -334,8 +293,6 @@ class GraphqlController < ApplicationController
   end
 
   def execute_introspection_query
-    context[:introspection] = true
-
     if introspection_query_can_use_cache?
       # Context for caching: https://gitlab.com/gitlab-org/gitlab/-/issues/409448
       Rails.cache.fetch(
@@ -362,8 +319,8 @@ class GraphqlController < ApplicationController
   end
 
   def introspection_query?
-    if permitted_params.key?(:operationName)
-      permitted_params[:operationName] == INTROSPECTION_QUERY_OPERATION_NAME
+    if params.key?(:operationName)
+      params[:operationName] == INTROSPECTION_QUERY_OPERATION_NAME
     else
       # If we don't provide operationName param, we infer it from the query
       graphql_query_object.selected_operation_name == INTROSPECTION_QUERY_OPERATION_NAME
@@ -372,8 +329,6 @@ class GraphqlController < ApplicationController
 
   def graphql_query_object
     @graphql_query_object ||= GraphQL::Query.new(GitlabSchema, query: query,
-      variables: build_variables(permitted_params[:variables]))
+      variables: build_variables(params[:variables]))
   end
 end
-
-GraphqlController.prepend_mod_with('GraphqlController')

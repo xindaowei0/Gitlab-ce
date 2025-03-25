@@ -75,7 +75,7 @@ export default {
             :label="index + 1"
             :is-resolved="discussion.resolved"
             size="sm"
-            class="js-diff-notes-toggle -gl-translate-x-1/2"
+            class="js-diff-notes-toggle gl-translate-x-n50"
             @click="toggleVisibility(discussion)"
           />
         </template>
@@ -86,6 +86,7 @@ export default {
           :discussions-by-diff-order="true"
           :line="line"
           :help-page-path="helpPagePath"
+          :should-scroll-to-note="false"
         >
           <template v-if="renderAvatarBadge" #avatar-badge>
             <design-note-pin

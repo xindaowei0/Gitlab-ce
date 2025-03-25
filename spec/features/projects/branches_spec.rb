@@ -69,20 +69,6 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
 
           expect(page).to have_content(sorted_branches(repository, count: 6, sort_by: :updated_desc, state: 'active'))
         end
-
-        it 'sorts the branches by oldest updated', :js do
-          visit project_branches_filtered_path(project, state: 'active')
-
-          click_button 'Updated date'
-          within_testid 'branches-dropdown' do
-            first('span', text: 'Oldest updated').click
-          end
-
-          expect(page).to have_content(sorted_branches(repository, count: 6, sort_by: :updated_asc, state: 'active'))
-          expect(page).to have_current_path(
-            [project_branches_path(project, state: 'active'), 'sort=updated_asc'].join('&')
-          )
-        end
       end
 
       describe 'Stale branches page' do
@@ -90,20 +76,6 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
           visit project_branches_filtered_path(project, state: 'stale')
 
           expect(page).to have_content(sorted_branches(repository, count: 4, sort_by: :updated_asc, state: 'stale'))
-        end
-
-        it 'sorts the branches by oldest updated', :js do
-          visit project_branches_filtered_path(project, state: 'stale')
-
-          click_button 'Oldest updated'
-          within_testid 'branches-dropdown' do
-            first('span', text: 'Updated date').click
-          end
-
-          expect(page).to have_content(sorted_branches(repository, count: 4, sort_by: :updated_desc, state: 'stale'))
-          expect(page).to have_current_path(
-            [project_branches_path(project, state: 'stale'), 'sort=updated_desc'].join('&')
-          )
         end
       end
 
@@ -193,9 +165,6 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
         end
 
         expect(page).to have_content(sorted_branches(repository, count: 20, sort_by: :updated_asc))
-        expect(page).to have_current_path(
-          [project_branches_path(project, state: 'all'), 'sort=updated_asc'].join('&')
-        )
       end
 
       it 'avoids a N+1 query in branches index' do
@@ -297,49 +266,6 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
           expect(page).to have_content(
             _('Define rules for who can push, merge, and the required approvals for each branch.'))
         end
-      end
-    end
-  end
-
-  describe 'merge request badge', :js do
-    let_it_be(:project) { create(:project, :public, :repository) }
-    let_it_be(:merge_request) do
-      create(
-        :merge_request,
-        source_project: project,
-        target_project: project,
-        target_branch: 'master',
-        source_branch: 'feature'
-      )
-    end
-
-    before_all do
-      project.project_feature.update_column(:merge_requests_access_level, ProjectFeature::PRIVATE)
-    end
-
-    context 'when user has access to merge requests' do
-      before do
-        project.add_maintainer(user)
-
-        sign_in(user)
-
-        visit project_branches_path(project)
-      end
-
-      it 'shows merge request badge' do
-        expect(page).to have_selector('.gl-badge', text: merge_request.to_reference)
-      end
-    end
-
-    context 'when user does not have access to merge requests' do
-      before do
-        sign_in(user)
-
-        visit project_branches_path(project)
-      end
-
-      it 'shows merge request badge' do
-        expect(page).not_to have_selector('.gl-badge', text: merge_request.to_reference)
       end
     end
   end

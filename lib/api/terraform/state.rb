@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_dependency 'api/validations/validators/limit'
+
 module API
   module Terraform
     class State < ::API::Base
@@ -34,7 +36,7 @@ module API
           project: user_project,
           label: 'redis_hll_counters.terraform.p_terraform_state_api_unique_users_monthly',
           context: [Gitlab::Tracking::ServicePingContext.new(data_source: :redis_hll,
-            event: 'p_terraform_state_api_unique_users').to_context]
+                                                             event: 'p_terraform_state_api_unique_users').to_context]
         )
       end
 
@@ -69,7 +71,6 @@ module API
             tags %w[terraform_state]
           end
           route_setting :authentication, basic_auth_personal_access_token: true, job_token_allowed: :basic_auth
-          route_setting :authorization, job_token_policies: :read_terraform_state
           get do
             remote_state_handler.find_with_lock do |state|
               no_content! unless state.latest_file && state.latest_file.exists?
@@ -93,7 +94,6 @@ module API
             tags %w[terraform_state]
           end
           route_setting :authentication, basic_auth_personal_access_token: true, job_token_allowed: :basic_auth
-          route_setting :authorization, job_token_policies: :admin_terraform_state
           post do
             authorize! :admin_terraform_state, user_project
 
@@ -122,7 +122,6 @@ module API
             tags %w[terraform_state]
           end
           route_setting :authentication, basic_auth_personal_access_token: true, job_token_allowed: :basic_auth
-          route_setting :authorization, job_token_policies: :admin_terraform_state
           delete do
             authorize! :admin_terraform_state, user_project
 
@@ -146,7 +145,6 @@ module API
             tags %w[terraform_state]
           end
           route_setting :authentication, basic_auth_personal_access_token: true, job_token_allowed: :basic_auth
-          route_setting :authorization, job_token_policies: :admin_terraform_state
           params do
             requires :ID, type: String, limit: 255, desc: 'Terraform state lock ID'
             requires :Operation, type: String, desc: 'Terraform operation'
@@ -196,7 +194,6 @@ module API
             tags %w[terraform_state]
           end
           route_setting :authentication, basic_auth_personal_access_token: true, job_token_allowed: :basic_auth
-          route_setting :authorization, job_token_policies: :admin_terraform_state
           params do
             optional :ID, type: String, limit: 255, desc: 'Terraform state lock ID'
           end

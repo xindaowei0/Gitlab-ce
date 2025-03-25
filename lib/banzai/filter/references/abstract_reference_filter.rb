@@ -7,8 +7,6 @@ module Banzai
       # similar functionality in reference filtering.
       class AbstractReferenceFilter < ReferenceFilter
         include CrossProjectReference
-        prepend Concerns::TimeoutFilterHandler
-        prepend Concerns::PipelineTimingCheck
 
         def initialize(doc, context = nil, result = nil)
           super
@@ -38,12 +36,11 @@ module Banzai
         #
         # Returns a String replaced with the return of the block.
         def references_in(text, pattern = object_class.reference_pattern)
-          Gitlab::Utils::Gsub.gsub_with_limit(text, pattern, limit: Banzai::Filter::FILTER_ITEM_LIMIT) do |match_data|
-            if ident = identifier(match_data)
-              yield match_data[0], ident, match_data.named_captures['project'], match_data.named_captures['namespace'],
-                match_data
+          text.gsub(pattern) do |match|
+            if ident = identifier($~)
+              yield match, ident, $~[:project], $~[:namespace], $~
             else
-              match_data[0]
+              match
             end
           end
         end
@@ -121,7 +118,7 @@ module Banzai
         def call
           return doc unless project || group || user
 
-          reference_cache.load_reference_cache(nodes) if respond_to?(:parent_records) && nodes.present?
+          reference_cache.load_reference_cache(nodes) if respond_to?(:parent_records)
 
           ref_pattern = object_reference_pattern
           link_pattern = object_class.link_reference_pattern
@@ -157,7 +154,7 @@ module Banzai
                   next
                 end
 
-                if link_pattern_anchor.match?(link)
+                if link =~ link_pattern_anchor
                   replace_link_node_with_href(node, index, link) do
                     object_link_filter(link, link_pattern_anchor, link_content: inner_html, link_reference: true)
                   end
@@ -186,8 +183,6 @@ module Banzai
           references_in(text, pattern) do |match, id, project_ref, namespace_ref, matches|
             parent_path = if parent_type == :group
                             reference_cache.full_group_path(namespace_ref)
-                          elsif parent_type == :namespace
-                            reference_cache.full_namespace_path(matches)
                           else
                             reference_cache.full_project_path(namespace_ref, project_ref, matches)
                           end
@@ -228,7 +223,7 @@ module Banzai
 
               url.chomp!(matches[:format]) if matches.names.include?("format")
 
-              content = context[:link_text] || link_content || object_link_text(object, matches)
+              content = link_content || object_link_text(object, matches)
 
               link = %(<a href="#{url}" #{data}
                           title="#{escape_once(title)}"
@@ -246,21 +241,15 @@ module Banzai
         end
 
         def data_attributes_for(text, parent, object, link_content: false, link_reference: false)
-          parent_id = case parent
-                      when Group
-                        { group: parent.id, namespace: parent.id }
-                      when Project
-                        { project: parent.id }
-                      when Namespaces::ProjectNamespace
-                        { namespace: parent.id, project: parent.project.id }
-                      end
+          object_parent_type = parent.is_a?(Group) ? :group : :project
 
           {
             original: escape_html_entities(text),
             link: link_content,
             link_reference: link_reference,
+            object_parent_type => parent.id,
             object_sym => object.id
-          }.merge(parent_id)
+          }
         end
 
         def object_link_text_extras(object, matches)
@@ -286,7 +275,7 @@ module Banzai
           text = object.reference_link_text(parent)
 
           extras = object_link_text_extras(object, matches)
-          text += " (#{extras.join(', ')})" if extras.any?
+          text += " (#{extras.join(", ")})" if extras.any?
 
           text
         end

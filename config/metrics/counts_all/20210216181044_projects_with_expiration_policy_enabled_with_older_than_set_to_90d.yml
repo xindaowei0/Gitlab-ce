@@ -3,9 +3,9 @@ data_category: optional
 key_path: counts.projects_with_expiration_policy_enabled_with_older_than_set_to_90d
 description: A count of projects with the cleanup policy set delete tags older than
   90 days
+product_section: ops
+product_stage: package
 product_group: container_registry
-product_categories:
-- container_registry
 value_type: number
 status: active
 time_frame: all
@@ -14,10 +14,12 @@ instrumentation_class: DistinctCountProjectsWithExpirationPolicyMetric
 options:
   enabled: true
   older_than: 90d
-tiers:
+distribution:
+- ee
+- ce
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type: []
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

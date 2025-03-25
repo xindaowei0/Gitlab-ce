@@ -7,14 +7,13 @@ RSpec.describe Gitlab::Graphql::Authorize::AuthorizeResource do
     Class.new do
       include Gitlab::Graphql::Authorize::AuthorizeResource
 
-      attr_reader :user, :found_object, :scope_validator
+      attr_reader :user, :found_object
 
       authorize :read_the_thing
 
-      def initialize(user, found_object, scope_validator)
+      def initialize(user, found_object)
         @user = user
         @found_object = found_object
-        @scope_validator = scope_validator
       end
 
       def find_object
@@ -26,7 +25,7 @@ RSpec.describe Gitlab::Graphql::Authorize::AuthorizeResource do
       end
 
       def context
-        { current_user: user, scope_validator: scope_validator }
+        { current_user: user }
       end
 
       def self.authorization
@@ -36,10 +35,9 @@ RSpec.describe Gitlab::Graphql::Authorize::AuthorizeResource do
   end
 
   let(:user) { build(:user) }
-  let(:scope_validator) { instance_double(::Gitlab::Auth::ScopeValidator, valid_for?: true) }
   let(:project) { build(:project) }
 
-  subject(:loading_resource) { fake_class.new(user, project, scope_validator) }
+  subject(:loading_resource) { fake_class.new(user, project) }
 
   before do
     # don't allow anything by default
@@ -139,18 +137,6 @@ RSpec.describe Gitlab::Graphql::Authorize::AuthorizeResource do
       child = Class.new(parent)
 
       expect(child).to be_authorizes_object
-    end
-  end
-
-  describe '#authorized_resource?' do
-    let(:object) { :object }
-
-    it 'delegates to authorization' do
-      expect(fake_class.authorization).to be_kind_of(::Gitlab::Graphql::Authorize::ObjectAuthorization)
-      expect(fake_class.authorization).to receive(:ok?)
-        .with(object, user, scope_validator: scope_validator)
-
-      fake_class.new(user, :found_object, scope_validator).authorized_resource?(object)
     end
   end
 end

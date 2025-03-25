@@ -37,13 +37,10 @@ module Notes
       @interpret_service = QuickActions::InterpretService.new(
         container: note.resource_parent,
         current_user: current_user,
-        params: options.merge(discussion_id: note.discussion_id)
+        params: options
       )
 
-      # NOTE: old_note would be nil if the note hasn't changed or it is a new record
-      old_note, _ = note.note_change
-
-      interpret_service.execute_with_original_text(note.note, note.noteable, original_text: old_note)
+      interpret_service.execute(note.note, note.noteable)
     end
 
     # Applies updates extracted to note#noteable
@@ -57,15 +54,10 @@ module Notes
         update_params[:spend_time][:note_id] = note.id
       end
 
-      execute_triggers(note, update_params)
       execute_update_service(note, update_params)
     end
 
     private
-
-    def execute_triggers(note, params)
-      # This is overridden in EE
-    end
 
     def execute_update_service(note, params)
       service_response = noteable_update_service(note, params).execute(note.noteable)

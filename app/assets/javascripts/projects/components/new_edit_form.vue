@@ -115,13 +115,13 @@ export default {
 
       if (remainingCharacters >= 0) {
         return {
-          class: 'gl-text-subtle',
+          class: 'gl-text-gray-500',
           text: this.$options.i18n.charactersRemaining(remainingCharacters),
         };
       }
 
       return {
-        class: 'gl-text-danger',
+        class: 'gl-text-red-500',
         text: this.$options.i18n.charactersOverLimit(Math.abs(remainingCharacters)),
       };
     },
@@ -136,7 +136,7 @@ export default {
       :form-id="$options.formId"
       :fields="fields"
       :server-validations="serverValidations"
-      class="gl-flex gl-flex-wrap gl-gap-x-5"
+      class="gl-display-flex gl-column-gap-5 gl-flex-wrap"
       @submit="$emit('submit', formValues)"
       @input-field="$emit('input-field', $event)"
     >
@@ -168,7 +168,7 @@ export default {
         </div>
       </template>
     </gl-form-fields>
-    <div class="gl-flex gl-gap-3">
+    <div class="gl-display-flex gl-gap-3">
       <gl-button
         type="submit"
         variant="confirm"

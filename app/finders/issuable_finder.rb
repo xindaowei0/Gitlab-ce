@@ -21,7 +21,6 @@
 #     author_id: integer
 #     author_username: string
 #     assignee_id: integer or 'None' or 'Any'
-#     closed_by_id: integer
 #     assignee_username: string
 #     search: string
 #     in: 'title', 'description', or a string joining them with comma
@@ -62,19 +61,17 @@ class IssuableFinder
     def scalar_params
       @scalar_params ||= %i[
         assignee_id
-        closed_by_id
         assignee_username
         author_id
         author_username
         crm_contact_id
         crm_organization_id
-        in
         label_name
         milestone_title
         release_tag
         my_reaction_emoji
         search
-        subscribed
+        in
       ]
     end
 
@@ -124,6 +121,8 @@ class IssuableFinder
     items = filter_negated_items(items) if should_filter_negated_args?
 
     # This has to be last as we use a CTE as an optimization fence
+    # for counts by passing the force_cte param and passing the
+    # attempt_group_search_optimizations param
     # https://www.postgresql.org/docs/current/static/queries-with.html
     items = by_search(items)
 
@@ -138,7 +137,6 @@ class IssuableFinder
     items = by_closed_at(items)
     items = by_state(items)
     items = by_assignee(items)
-    items = by_closed_by(items)
     items = by_author(items)
     items = by_non_archived(items)
     items = by_iids(items)
@@ -147,7 +145,6 @@ class IssuableFinder
     items = by_label(items)
     items = by_my_reaction_emoji(items)
     items = by_crm_contact(items)
-    items = by_subscribed(items)
     by_crm_organization(items)
   end
 
@@ -177,7 +174,7 @@ class IssuableFinder
   #
   # rubocop: disable CodeReuse/ActiveRecord
   def count_by_state
-    count_params = params.merge(state: nil, sort: nil)
+    count_params = params.merge(state: nil, sort: nil, force_cte: true)
     finder = self.class.new(current_user, count_params)
 
     state_counts = finder
@@ -237,13 +234,16 @@ class IssuableFinder
 
         # These are "helper" params that modify the results, like :in and :search. They usually come in at the top-level
         # params, but if they do come in inside the `:not` params, the inner ones should take precedence.
-        not_helpers = params.slice(*NEGATABLE_PARAMS_HELPER_KEYS)
-                            .merge(params[:not].to_h.slice(*NEGATABLE_PARAMS_HELPER_KEYS))
+        not_helpers = params.slice(*NEGATABLE_PARAMS_HELPER_KEYS).merge(params[:not].to_h.slice(*NEGATABLE_PARAMS_HELPER_KEYS))
         not_helpers.each do |key, value|
           not_params[key] = value unless not_params[key].present?
         end
       end
     end
+  end
+
+  def force_cte?
+    !!params[:force_cte]
   end
 
   def init_collection
@@ -328,7 +328,7 @@ class IssuableFinder
   # rubocop: disable CodeReuse/ActiveRecord
   def by_search(items)
     return items unless search
-    return items if items.null_relation?
+    return items if items.is_a?(ActiveRecord::NullRelation)
 
     return filter_by_full_text_search(items) if use_full_text_search?
 
@@ -367,20 +367,14 @@ class IssuableFinder
   def sort(items)
     # Ensure we always have an explicit sort order (instead of inheriting
     # multiple orders when combining ActiveRecord::Relation objects).
-    if params[:sort]
-      items.sort_by_attribute(
-        params[:sort],
-        excluded_labels: label_filter.label_names_excluded_from_priority_sort
-      )
-    else
-      items.reorder(id: :desc)
-    end
+    params[:sort] ? items.sort_by_attribute(params[:sort], excluded_labels: label_filter.label_names_excluded_from_priority_sort) : items.reorder(id: :desc)
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
   def by_author(items)
     Issuables::AuthorFilter.new(
-      params: original_params
+      params: original_params,
+      or_filters_enabled: or_filters_enabled?
     ).filter(items)
   end
 
@@ -391,18 +385,11 @@ class IssuableFinder
   def assignee_filter
     strong_memoize(:assignee_filter) do
       Issuables::AssigneeFilter.new(
-        params: original_params
+        params: original_params,
+        or_filters_enabled: or_filters_enabled?
       )
     end
   end
-
-  # rubocop: disable CodeReuse/ActiveRecord
-  def by_closed_by(items)
-    return items if params[:closed_by_id].blank?
-
-    items.where(closed_by_id: params[:closed_by_id])
-  end
-  # rubocop: enable CodeReuse/ActiveRecord
 
   def by_label(items)
     label_filter.filter(items)
@@ -413,7 +400,8 @@ class IssuableFinder
       Issuables::LabelFilter.new(
         params: original_params,
         project: params.project,
-        group: params.group
+        group: params.group,
+        or_filters_enabled: or_filters_enabled?
       )
     end
   end
@@ -478,14 +466,14 @@ class IssuableFinder
     elsif params.filter_by_any_reaction?
       items.awarded(current_user)
     else
-      items.awarded(current_user, name: params[:my_reaction_emoji])
+      items.awarded(current_user, params[:my_reaction_emoji])
     end
   end
 
   def by_negated_my_reaction_emoji(items)
     return items unless not_params[:my_reaction_emoji] && current_user
 
-    items.not_awarded(current_user, name: not_params[:my_reaction_emoji])
+    items.not_awarded(current_user, not_params[:my_reaction_emoji])
   end
 
   def by_non_archived(items)
@@ -504,30 +492,29 @@ class IssuableFinder
     Issuables::CrmOrganizationFilter.new(params: original_params).filter(items)
   end
 
-  def by_subscribed(items)
-    return items unless current_user
-
-    case params[:subscribed]
-    when :explicitly_subscribed
-      items.explicitly_subscribed(current_user)
-    when :explicitly_unsubscribed
-      items.explicitly_unsubscribed(current_user)
-    else
-      items
+  def or_filters_enabled?
+    strong_memoize(:or_filters_enabled) do
+      Feature.enabled?(:or_issuable_queries, feature_flag_scope)
     end
   end
 
+  def feature_flag_scope
+    params.group || params.project
+  end
+
   def can_filter_by_crm_contact?
-    current_user&.can?(:read_crm_contact, crm_group)
+    current_user&.can?(:read_crm_contact, root_group)
   end
 
   def can_filter_by_crm_organization?
-    current_user&.can?(:read_crm_organization, crm_group)
+    current_user&.can?(:read_crm_organization, root_group)
   end
 
-  def crm_group
-    strong_memoize(:crm_group) do
-      params.group&.crm_group || params.project&.crm_group
+  def root_group
+    strong_memoize(:root_group) do
+      base_group = params.group || params.project&.group
+
+      base_group&.root_ancestor
     end
   end
 end

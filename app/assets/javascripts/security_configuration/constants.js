@@ -21,8 +21,6 @@ import configureSecretDetectionMutation from './graphql/configure_secret_detecti
 export const SAST_NAME = __('Static Application Security Testing (SAST)');
 export const SAST_SHORT_NAME = s__('ciReport|SAST');
 
-export const ADVANCED_SAST_NAME = s__('ciReport|Advanced SAST Scanning');
-
 export const SAST_IAC_NAME = __('Infrastructure as Code (IaC) Scanning');
 export const SAST_IAC_SHORT_NAME = s__('ciReport|SAST IaC');
 
@@ -30,15 +28,16 @@ export const DAST_NAME = __('Dynamic Application Security Testing (DAST)');
 export const DAST_SHORT_NAME = s__('ciReport|DAST');
 
 export const DAST_PROFILES_NAME = __('DAST profiles');
-export const DAST_HELP_PATH = helpPagePath('user/application_security/dast/_index');
+export const DAST_HELP_PATH = helpPagePath('user/application_security/dast/index');
+
+export const BAS_NAME = s__('SecurityConfiguration|Breach and Attack Simulation (BAS)');
+export const BAS_SHORT_NAME = s__('SecurityConfiguration|BAS');
 
 export const SECRET_DETECTION_NAME = __('Secret Detection');
 
 export const DEPENDENCY_SCANNING_NAME = __('Dependency Scanning');
 
 export const CONTAINER_SCANNING_NAME = __('Container Scanning');
-
-export const CONTAINER_SCANNING_FOR_REGISTRY_NAME = __('Container Scanning For Registry');
 
 export const COVERAGE_FUZZING_NAME = __('Coverage Fuzzing');
 
@@ -48,23 +47,17 @@ export const API_FUZZING_NAME = __('API Fuzzing');
 
 export const CLUSTER_IMAGE_SCANNING_NAME = s__('ciReport|Cluster Image Scanning');
 
-export const SECRET_PUSH_PROTECTION = 'secret_push_protection';
-
-export const SECRET_PUSH_PROTECTION_NAME = __('Secret push protection');
-
 export const SCANNER_NAMES_MAP = {
   SAST: SAST_SHORT_NAME,
-  SAST_ADVANCED: ADVANCED_SAST_NAME,
   SAST_IAC: SAST_IAC_NAME,
   DAST: DAST_SHORT_NAME,
   API_FUZZING: API_FUZZING_NAME,
   CONTAINER_SCANNING: CONTAINER_SCANNING_NAME,
-  CONTAINER_SCANNING_FOR_REGISTRY: CONTAINER_SCANNING_FOR_REGISTRY_NAME,
   COVERAGE_FUZZING: COVERAGE_FUZZING_NAME,
   SECRET_DETECTION: SECRET_DETECTION_NAME,
   DEPENDENCY_SCANNING: DEPENDENCY_SCANNING_NAME,
+  BREACH_AND_ATTACK_SIMULATION: BAS_NAME,
   CLUSTER_IMAGE_SCANNING: CLUSTER_IMAGE_SCANNING_NAME,
-  SECRET_PUSH_PROTECTION: SECRET_PUSH_PROTECTION_NAME,
   GENERIC: s__('ciReport|Manually added'),
 };
 

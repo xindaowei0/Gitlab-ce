@@ -41,15 +41,10 @@ module Ci
         .payload
 
       log_downstream_pipeline_creation(downstream_pipeline)
-      log_audit_event(downstream_pipeline)
       update_bridge_status!(@bridge, downstream_pipeline)
     rescue StandardError => e
       @bridge.reset.drop!(:data_integrity_failure)
       raise e
-    end
-
-    def log_audit_event(downstream_pipeline)
-      # defined in EE
     end
 
     private
@@ -69,10 +64,8 @@ module Ci
         end
       end
     rescue StateMachines::InvalidTransition => e
-      error = Ci::Bridge::InvalidTransitionError.new(e.message)
-      error.set_backtrace(caller)
       Gitlab::ErrorTracking.track_exception(
-        error,
+        Ci::Bridge::InvalidTransitionError.new(e.message),
         bridge_id: bridge.id,
         downstream_pipeline_id: pipeline.id)
       ServiceResponse.error(payload: pipeline, message: e.message)
@@ -126,7 +119,7 @@ module Ci
     def can_create_downstream_pipeline?(target_ref)
       can?(current_user, :update_pipeline, project) &&
         can?(current_user, :create_pipeline, downstream_project) &&
-        can_update_branch?(target_ref)
+          can_update_branch?(target_ref)
     end
 
     def can_update_branch?(target_ref)
@@ -177,5 +170,3 @@ module Ci
     end
   end
 end
-
-Ci::CreateDownstreamPipelineService.prepend_mod_with('Ci::CreateDownstreamPipelineService')

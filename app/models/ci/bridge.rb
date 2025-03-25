@@ -19,6 +19,7 @@ module Ci
     self.allow_legacy_sti_class = true
 
     belongs_to :project
+    belongs_to :trigger_request
 
     has_one :downstream_pipeline, through: :sourced_pipeline, source: :pipeline
 
@@ -36,6 +37,10 @@ module Ci
         end
       end
 
+      event :canceling do
+        transition CANCELABLE_STATUSES.map(&:to_sym) => :canceling
+      end
+
       event :pending do
         transition all => :pending
       end
@@ -51,26 +56,6 @@ module Ci
       event :actionize do
         transition created: :manual
       end
-
-      event :start_cancel do
-        transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual] => :canceling
-      end
-
-      event :finish_cancel do
-        transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual, :canceling] => :canceled
-      end
-
-      event :inherit_success do
-        transition all => :success
-      end
-
-      event :inherit_finish_cancel do
-        transition all => :canceled
-      end
-
-      event :inherit_failed do
-        transition all => :failed
-      end
     end
 
     def retryable?
@@ -82,7 +67,6 @@ module Ci
     def self.with_preloads
       preload(
         :metadata,
-        user: [:followers, :followees],
         downstream_pipeline: [project: [:route, { namespace: :route }]],
         project: [:namespace]
       )
@@ -90,19 +74,19 @@ module Ci
 
     def self.clone_accessors
       %i[pipeline project ref tag options name
-        allow_failure stage_idx
-        yaml_variables when environment description needs_attributes
-        scheduling_type ci_stage partition_id].freeze
+         allow_failure stage stage_idx
+         yaml_variables when environment description needs_attributes
+         scheduling_type ci_stage partition_id].freeze
     end
 
     def inherit_status_from_downstream!(pipeline)
       case pipeline.status
       when 'success'
-        inherit_success!
+        success!
       when 'canceled'
-        inherit_finish_cancel!
+        cancel!
       when 'failed', 'skipped'
-        inherit_failed!
+        drop!
       else
         false
       end
@@ -134,7 +118,7 @@ module Ci
         project = options&.dig(:trigger, :project)
         next unless project
 
-        scoped_variables.to_hash_variables.then do |all_variables|
+        scoped_variables.to_runner_variables.then do |all_variables|
           ::ExpandVariables.expand(project, all_variables)
         end
       end
@@ -201,7 +185,7 @@ module Ci
     def runner; end
 
     def tag_list
-      Gitlab::Ci::Tags::TagList.new
+      ActsAsTaggableOn::TagList.new
     end
 
     def artifacts?
@@ -235,7 +219,7 @@ module Ci
       branch = options&.dig(:trigger, :branch)
       return unless branch
 
-      scoped_variables.to_hash_variables.then do |all_variables|
+      scoped_variables.to_runner_variables.then do |all_variables|
         ::ExpandVariables.expand(branch, all_variables)
       end
     end
@@ -299,6 +283,12 @@ module Ci
       end
     end
 
+    def expand_file_refs?
+      strong_memoize(:expand_file_refs) do
+        !Feature.enabled?(:ci_prevent_file_var_expansion_downstream_pipeline, project)
+      end
+    end
+
     private
 
     def expose_protected_group_variables?
@@ -325,9 +315,8 @@ module Ci
         },
         execute_params: {
           ignore_skip_ci: true,
-          bridge: self,
-          inputs: options&.dig(:trigger, :inputs)
-        }.compact
+          bridge: self
+        }
       }
     end
 

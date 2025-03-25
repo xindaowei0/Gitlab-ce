@@ -6,8 +6,8 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
   include AdminModeHelper
 
   describe '#execute' do
+    let_it_be(:user) { create(:user) }
     let_it_be(:group) { create(:group, :public) }
-    let_it_be(:user) { create(:user, organizations: [group.organization]) }
 
     let_it_be(:private_project) do
       create(:project, :private, name: 'A', path: 'A')
@@ -242,8 +242,8 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
       end
 
       describe 'filter by topic_id' do
-        let_it_be(:topic1) { create(:topic, organization_id: public_project.organization_id) }
-        let_it_be(:topic2) { create(:topic, organization_id: public_project.organization_id) }
+        let_it_be(:topic1) { create(:topic) }
+        let_it_be(:topic2) { create(:topic) }
 
         before do
           public_project.reload
@@ -473,21 +473,13 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         it { is_expected.to match_array([project]) }
       end
 
-      describe 'filtering by programming language' do
+      describe 'filter by language' do
         let_it_be(:ruby) { create(:programming_language, name: 'Ruby') }
         let_it_be(:repository_language) { create(:repository_language, project: internal_project, programming_language: ruby) }
 
-        context 'when language ID is provided' do
-          let(:params) { { language: ruby.id } }
+        let(:params) { { language: ruby.id } }
 
-          it { is_expected.to match_array([internal_project]) }
-        end
-
-        context 'when language name is provided' do
-          let(:params) { { language_name: 'ruby' } }
-
-          it { is_expected.to match_array([internal_project]) }
-        end
+        it { is_expected.to match_array([internal_project]) }
       end
 
       describe 'filter by organization' do

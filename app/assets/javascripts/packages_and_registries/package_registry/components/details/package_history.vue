@@ -28,7 +28,7 @@ export default {
     createdByPipelineText: s__(
       'PackageRegistry|Built by pipeline %{link} triggered %{datetime} by %{author}',
     ),
-    publishText: s__('PackageRegistry|Published to the %{project} package registry %{datetime}'),
+    publishText: s__('PackageRegistry|Published to the %{project} Package Registry %{datetime}'),
     combinedUpdateText: s__(
       'PackageRegistry|Package updated by commit %{link} on branch %{branch}, built by pipeline %{pipeline}, and published to the registry %{datetime}',
     ),
@@ -130,7 +130,7 @@ export default {
 
 <template>
   <div class="issuable-discussion">
-    <h3 class="gl-text-lg" data-testid="title">{{ __('History') }}</h3>
+    <h3 class="gl-font-lg" data-testid="title">{{ __('History') }}</h3>
     <gl-alert
       v-if="fetchPackagePipelinesError"
       variant="danger"

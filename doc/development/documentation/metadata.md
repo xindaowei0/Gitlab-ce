@@ -1,9 +1,10 @@
 ---
+info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 stage: none
 group: unassigned
-info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Metadata
 ---
+
+# Metadata
 
 Each documentation Markdown page contains YAML front matter.
 All values in the metadata are treated as strings and are used for the
@@ -12,14 +13,13 @@ docs website only.
 ## Stage and group metadata
 
 Each page should have metadata related to the stage and group it
-belongs to, an information block, and the page title. For example:
+belongs to, as well as an information block. For example:
 
 ```yaml
 ---
 stage: Example Stage
 group: Example Group
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Example page title
 ---
 ```
 
@@ -31,7 +31,6 @@ To populate the metadata, include this information:
   that the majority of the page's content belongs to.
 - `info`: How to find the Technical Writer associated with the page's stage and
   group.
-- `title`: The page title that appears as the H1 (level one heading) at the top of the page.
 
 ### Exceptions
 
@@ -41,8 +40,7 @@ Documents in the `/development` directory get this metadata:
 ---
 stage: Example Stage
 group: Example Group
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Example page title
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 ```
 
@@ -53,17 +51,8 @@ Documents in the `/solutions` directory get this metadata:
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: Example page title
 ---
 ```
-
-## Title metadata
-
-The `title` metadata:
-
-- Generates the H1 (level one heading) at the top of the rendered page.
-- Can be used to generate automated page listings.
-- Replaces Markdown H1 headings (like `# Page title`).
 
 ## Description metadata
 
@@ -81,29 +70,12 @@ For other pages, descriptions are not actively maintained. However, if you want 
 use a short description of what the page is about.
 See the Google [Best practices for creating quality meta descriptions](https://developers.google.com/search/docs/appearance/snippet#meta-descriptions) for tips.
 
-## Avoid pages being added to global navigation
-
-If a specific page shouldn't be added to the global navigation (have an entry added to
-[`navigation.yaml`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/en-us/navigation.yaml), add
-the following to the page's metadata:
-
-```yaml
-ignore_in_report: true
-```
-
-When this metadata is set on a page:
-
-- The [`pages_not_in_nav.cjs`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/scripts/pages_not_in_nav.cjs)
-  script ignores the page when processing the documentation.
-- Technical writers doing the Technical Writing team's monthly tasks aren't prompted to add the page to the global
-  navigation.
-
 ## Additional metadata
 
 The following metadata is optional and is not actively maintained.
 
 - `feedback`: Set to `false` to not include the "Help & Feedback" footer.
-- `noindex`: Set to `true` to prevent the page from being indexed by search engines.
+- `noindex`: Set to `false` to prevent the page from being indexed by search engines.
 - `redirect_to`: Used to control redirects. For more information, see [Redirects in GitLab documentation](redirects.md).
 - `searchbar`: Set to `false` to not include the search bar in the page header.
 - `toc`: Set to `false` to not include the "On this page" navigation.
@@ -118,16 +90,12 @@ When a merge request contains documentation, the information in the `CODEOWNERS`
 - The list of users in the **Approvers** section.
 - The technical writer that the GitLab Bot pings for community contributions.
 
-You can use a Rake task to [update the `CODEOWNERS` file](#update-the-codeowners-file).
+You can use a Rake task to update the `CODEOWNERS` file.
 
 ### Update the `CODEOWNERS` file
 
 When groups or [TW assignments](https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments)
-change, you must update the `CODEOWNERS` file. To do this, you run the `codeowners.rake` Rake task.
-This task checks all files in the `doc` directory, reads the metadata, and uses the information in
-the `codeowners.rake` file to populate the `CODEOWNERS` file.
-
-To update the `CODEOWNERS` file:
+change, you must update the `CODEOWNERS` file:
 
 1. Update the [stage and group metadata](#stage-and-group-metadata) for any affected doc pages, if necessary. If there are many changes, you can do this step in a separate MR.
 1. Update the [`codeowners.rake`](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/tasks/gitlab/tw/codeowners.rake) file with the changes.

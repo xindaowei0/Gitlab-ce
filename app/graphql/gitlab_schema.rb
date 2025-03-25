@@ -1,17 +1,21 @@
 # frozen_string_literal: true
 
 class GitlabSchema < GraphQL::Schema
+  # Currently an IntrospectionQuery has a complexity of 179.
+  # These values will evolve over time.
   DEFAULT_MAX_COMPLEXITY = 200
   AUTHENTICATED_MAX_COMPLEXITY = 250
   ADMIN_MAX_COMPLEXITY = 300
-  # Current GraphiQL introspection query has complexity of 217.
-  # As we cache this specific query we allow it to have a higher complexity.
-  INTROSPECTION_MAX_COMPLEXITY = 217
 
   DEFAULT_MAX_DEPTH = 15
   AUTHENTICATED_MAX_DEPTH = 20
 
-  trace_with Gitlab::Graphql::Tracers::InstrumentationTracer
+  # Tracers (order is important)
+  use Gitlab::Graphql::Tracers::ApplicationContextTracer
+  use Gitlab::Graphql::Tracers::MetricsTracer
+  use Gitlab::Graphql::Tracers::LoggerTracer
+
+  use Gitlab::Graphql::Tracers::TimerTracer
 
   use Gitlab::Graphql::Subscriptions::ActionCableWithLoadBalancing
   use BatchLoader::GraphQL
@@ -44,19 +48,19 @@ class GitlabSchema < GraphQL::Schema
       super(queries, **kwargs)
     end
 
-    def get_type(type_name, *other_args)
+    def get_type(type_name, context = GraphQL::Query::NullContext)
       type_name = Gitlab::GlobalId::Deprecations.apply_to_graphql_name(type_name)
       type_name = Gitlab::Graphql::TypeNameDeprecations.apply_to_graphql_name(type_name)
 
-      super(type_name, *other_args)
+      super(type_name, context)
     end
 
     def id_from_object(object, _type = nil, _ctx = nil)
       unless object.respond_to?(:to_global_id)
         # This is an error in our schema and needs to be solved. So raise a
         # more meaningful error message
-        raise "#{object} does not implement `to_global_id`. " \
-          "Include `GlobalID::Identification` into `#{object.class}"
+        raise "#{object} does not implement `to_global_id`. "\
+              "Include `GlobalID::Identification` into `#{object.class}"
       end
 
       object.to_global_id
@@ -97,12 +101,7 @@ class GitlabSchema < GraphQL::Schema
       elsif gid.model_class.respond_to?(:lazy_find)
         gid.model_class.lazy_find(gid.model_id)
       else
-        begin
-          gid.find
-        # other if conditions return nil when the record is not found
-        rescue ActiveRecord::RecordNotFound
-          nil
-        end
+        gid.find
       end
     end
 
@@ -162,14 +161,11 @@ class GitlabSchema < GraphQL::Schema
 
     def max_query_complexity(ctx)
       current_user = ctx&.fetch(:current_user, nil)
-      introspection = ctx&.fetch(:introspection, false)
 
       if current_user&.admin
         ADMIN_MAX_COMPLEXITY
       elsif current_user
         AUTHENTICATED_MAX_COMPLEXITY
-      elsif introspection
-        INTROSPECTION_MAX_COMPLEXITY
       else
         DEFAULT_MAX_COMPLEXITY
       end
@@ -194,4 +190,4 @@ class GitlabSchema < GraphQL::Schema
   end
 end
 
-GitlabSchema.prepend_mod_with('GitlabSchema')
+GitlabSchema.prepend_mod_with('GitlabSchema') # rubocop: disable Cop/InjectEnterpriseEditionModule

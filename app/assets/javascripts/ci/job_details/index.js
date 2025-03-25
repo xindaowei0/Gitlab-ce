@@ -32,9 +32,6 @@ export const initJobDetails = () => {
     aiRootCauseAnalysisAvailable,
     testReportSummaryUrl,
     pipelineTestReportUrl,
-    logViewerPath,
-    duoFeaturesEnabled,
-    userRole,
   } = el.dataset;
 
   const fullScreenAPIAvailable = document.fullscreenEnabled;
@@ -57,9 +54,7 @@ export const initJobDetails = () => {
       projectPath,
       retryOutdatedJobDocsUrl,
       aiRootCauseAnalysisAvailable: parseBoolean(aiRootCauseAnalysisAvailable),
-      duoFeaturesEnabled: parseBoolean(duoFeaturesEnabled),
       pipelineTestReportUrl,
-      userRole,
     },
     render(h) {
       return h(JobApp, {
@@ -68,7 +63,6 @@ export const initJobDetails = () => {
           deploymentHelpUrl,
           runnerSettingsUrl,
           subscriptionsMoreMinutesUrl,
-          logViewerPath,
         },
       });
     },

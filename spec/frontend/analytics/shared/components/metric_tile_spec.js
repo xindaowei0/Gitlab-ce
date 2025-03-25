@@ -2,7 +2,7 @@ import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { shallowMount } from '@vue/test-utils';
 import MetricTile from '~/analytics/shared/components/metric_tile.vue';
 import MetricPopover from '~/analytics/shared/components/metric_popover.vue';
-import { visitUrl } from '~/lib/utils/url_utility';
+import { redirectTo } from '~/lib/utils/url_utility'; // eslint-disable-line import/no-deprecated
 
 jest.mock('~/lib/utils/url_utility');
 
@@ -33,7 +33,7 @@ describe('MetricTile', () => {
         wrapper = createComponent({ metric });
 
         findSingleStat().vm.$emit('click');
-        expect(visitUrl).toHaveBeenCalledWith('foo/bar');
+        expect(redirectTo).toHaveBeenCalledWith('foo/bar'); // eslint-disable-line import/no-deprecated
       });
 
       it("when the metric doesn't have links, it won't the user on click", () => {
@@ -41,7 +41,7 @@ describe('MetricTile', () => {
         wrapper = createComponent({ metric });
 
         findSingleStat().vm.$emit('click');
-        expect(visitUrl).not.toHaveBeenCalled();
+        expect(redirectTo).not.toHaveBeenCalled(); // eslint-disable-line import/no-deprecated
       });
     });
 
@@ -59,16 +59,6 @@ describe('MetricTile', () => {
 
         expect(findSingleStat().props('animationDecimalPlaces')).toBe(1);
       });
-
-      it.each([10.53, 10.53324])(
-        'will round to a maximum of 2 decimal place for a float value given %s',
-        (value) => {
-          const metric = { identifier: 'deploys', label: 'Deploys', value };
-          wrapper = createComponent({ metric });
-
-          expect(findSingleStat().props('animationDecimalPlaces')).toBe(2);
-        },
-      );
 
       it('will render using delimiters', () => {
         const metric = { identifier: 'deploys', value: '10000', label: 'Deploys' };

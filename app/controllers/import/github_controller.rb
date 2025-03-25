@@ -154,9 +154,10 @@ class Import::GithubController < Import::BaseController
 
   override :provider_url
   def provider_url
-    oauth_config&.dig('url').presence || 'https://github.com'
+    strong_memoize(:provider_url) do
+      oauth_config&.dig('url').presence || 'https://github.com'
+    end
   end
-  strong_memoize_attr :provider_url
 
   private
 
@@ -165,7 +166,7 @@ class Import::GithubController < Import::BaseController
   end
 
   def authorize_owner_access!
-    render_404 unless current_user.can?(:owner_access, project)
+    return render_404 unless current_user.can?(:owner_access, project)
   end
 
   def import_params
@@ -238,21 +239,21 @@ class Import::GithubController < Import::BaseController
   def provider_unauthorized
     session[access_token_key] = nil
     redirect_to new_import_url,
-      alert: "Wrong credentials"
+      alert: "Access denied to your #{Gitlab::ImportSources.title(provider_name.to_s)} account."
   end
 
   def provider_rate_limit(exception)
     reset_time = Time.zone.at(exception.response_headers['x-ratelimit-reset'].to_i)
     session[access_token_key] = nil
     redirect_to new_import_url,
-      alert: safe_format(_("GitHub API rate limit exceeded. Try again after %{reset_time}"), reset_time: reset_time)
+      alert: _("GitHub API rate limit exceeded. Try again after %{reset_time}") % { reset_time: reset_time }
   end
 
   def provider_forbidden
     session[access_token_key] = nil
     docs_link = helpers.link_to(
       '',
-      help_page_url('user/project/import/github.md', anchor: 'use-a-github-personal-access-token'),
+      help_page_url('user/project/import/github', anchor: 'use-a-github-personal-access-token'),
       target: '_blank',
       rel: 'noopener noreferrer'
     )
@@ -260,7 +261,7 @@ class Import::GithubController < Import::BaseController
     alert_message = safe_format(
       s_(
         "GithubImport|Your GitHub personal access token does not have the required scope to import. " \
-          "%{link_start}Learn More%{link_end}."
+        "%{link_start}Learn More%{link_end}."
       ),
       tag_pair_docs_link
     )

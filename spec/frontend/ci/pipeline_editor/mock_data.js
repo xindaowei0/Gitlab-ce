@@ -124,8 +124,10 @@ const mockJobFields = {
 export const mockIncludesWithBlob = {
   location: 'test-include.yml',
   type: 'local',
-  blob: 'http://gdk.test:3000/root/upstream/-/blob/dd54f00bb3645f8ddce7665d2ffb3864540399cb/test-include.yml',
-  raw: 'http://gdk.test:3000/root/upstream/-/raw/dd54f00bb3645f8ddce7665d2ffb3864540399cb/test-include.yml',
+  blob:
+    'http://gdk.test:3000/root/upstream/-/blob/dd54f00bb3645f8ddce7665d2ffb3864540399cb/test-include.yml',
+  raw:
+    'http://gdk.test:3000/root/upstream/-/raw/dd54f00bb3645f8ddce7665d2ffb3864540399cb/test-include.yml',
   __typename: 'CiConfigInclude',
 };
 
@@ -133,7 +135,8 @@ export const mockDefaultIncludes = {
   location: 'npm.gitlab-ci.yml',
   type: 'template',
   blob: null,
-  raw: 'https://gitlab.com/gitlab-org/gitlab/-/raw/master/lib/gitlab/ci/templates/npm.gitlab-ci.yml',
+  raw:
+    'https://gitlab.com/gitlab-org/gitlab/-/raw/master/lib/gitlab/ci/templates/npm.gitlab-ci.yml',
   __typename: 'CiConfigInclude',
 };
 
@@ -143,8 +146,10 @@ export const mockIncludes = [
   {
     location: 'a_really_really_long_name_for_includes_file.yml',
     type: 'local',
-    blob: 'http://gdk.test:3000/root/upstream/-/blob/dd54f00bb3645f8ddce7665d2ffb3864540399cb/a_really_really_long_name_for_includes_file.yml',
-    raw: 'http://gdk.test:3000/root/upstream/-/raw/dd54f00bb3645f8ddce7665d2ffb3864540399cb/a_really_really_long_name_for_includes_file.yml',
+    blob:
+      'http://gdk.test:3000/root/upstream/-/blob/dd54f00bb3645f8ddce7665d2ffb3864540399cb/a_really_really_long_name_for_includes_file.yml',
+    raw:
+      'http://gdk.test:3000/root/upstream/-/raw/dd54f00bb3645f8ddce7665d2ffb3864540399cb/a_really_really_long_name_for_includes_file.yml',
     __typename: 'CiConfigInclude',
   },
 ];
@@ -312,8 +317,8 @@ export const generateMockProjectBranches = (prefix = '') => ({
   },
 });
 
-export const mockTotalBranchResults =
-  generateMockProjectBranches().data.project.repository.branchNames.length;
+export const mockTotalBranchResults = generateMockProjectBranches().data.project.repository
+  .branchNames.length;
 
 export const mockSearchBranches = {
   data: {
@@ -341,6 +346,169 @@ export const mockEmptySearchBranches = {
 
 export const mockBranchPaginationLimit = 10;
 export const mockTotalBranches = 20; // must be greater than mockBranchPaginationLimit to test pagination
+
+export const mockProjectPipeline = ({ hasStages = true } = {}) => {
+  const stages = hasStages
+    ? {
+        edges: [
+          {
+            node: {
+              id: 'gid://gitlab/Ci::Stage/605',
+              name: 'prepare',
+              status: 'success',
+              detailedStatus: {
+                detailsPath: '/root/sample-ci-project/-/pipelines/268#prepare',
+                group: 'success',
+                hasDetails: true,
+                icon: 'status_success',
+                id: 'success-605-605',
+                label: 'passed',
+                text: 'passed',
+                tooltip: 'passed',
+              },
+            },
+          },
+        ],
+      }
+    : null;
+
+  return {
+    id: '1',
+    pipeline: {
+      id: 'gid://gitlab/Ci::Pipeline/118',
+      iid: '28',
+      shortSha: mockCommitSha,
+      status: 'SUCCESS',
+      commit: {
+        id: 'commit-1',
+        title: 'Update .gitlabe-ci.yml',
+        webPath: '/-/commit/aabbccdd',
+      },
+      detailedStatus: {
+        id: 'status-1',
+        detailsPath: '/root/sample-ci-project/-/pipelines/118',
+        group: 'success',
+        icon: 'status_success',
+        text: 'passed',
+      },
+      stages,
+    },
+  };
+};
+
+export const mockLinkedPipelines = ({ hasDownstream = true, hasUpstream = true } = {}) => {
+  let upstream = null;
+  let downstream = {
+    nodes: [],
+    __typename: 'PipelineConnection',
+  };
+
+  if (hasDownstream) {
+    downstream = {
+      nodes: [
+        {
+          id: 'gid://gitlab/Ci::Pipeline/612',
+          path: '/root/job-log-sections/-/pipelines/612',
+          project: {
+            id: 'gid://gitlab/Project/21',
+            name: 'job-log-sections',
+            __typename: 'Project',
+          },
+          detailedStatus: {
+            id: 'success-612-612',
+            group: 'success',
+            icon: 'status_success',
+            label: 'passed',
+            __typename: 'DetailedStatus',
+          },
+          sourceJob: {
+            id: 'gid://gitlab/Ci::Bridge/532',
+            retried: false,
+          },
+          __typename: 'Pipeline',
+        },
+        {
+          id: 'gid://gitlab/Ci::Pipeline/611',
+          path: '/root/job-log-sections/-/pipelines/611',
+          project: {
+            id: 'gid://gitlab/Project/21',
+            name: 'job-log-sections',
+            __typename: 'Project',
+          },
+          detailedStatus: {
+            id: 'success-611-611',
+            group: 'success',
+            icon: 'status_success',
+            label: 'passed',
+            __typename: 'DetailedStatus',
+          },
+          sourceJob: {
+            id: 'gid://gitlab/Ci::Bridge/531',
+            retried: true,
+          },
+          __typename: 'Pipeline',
+        },
+        {
+          id: 'gid://gitlab/Ci::Pipeline/609',
+          path: '/root/job-log-sections/-/pipelines/609',
+          project: {
+            id: 'gid://gitlab/Project/21',
+            name: 'job-log-sections',
+            __typename: 'Project',
+          },
+          detailedStatus: {
+            id: 'success-609-609',
+            group: 'success',
+            icon: 'status_success',
+            label: 'passed',
+            __typename: 'DetailedStatus',
+          },
+          sourceJob: {
+            id: 'gid://gitlab/Ci::Bridge/530',
+            retried: true,
+          },
+          __typename: 'Pipeline',
+        },
+      ],
+      __typename: 'PipelineConnection',
+    };
+  }
+
+  if (hasUpstream) {
+    upstream = {
+      id: 'gid://gitlab/Ci::Pipeline/610',
+      path: '/root/trigger-downstream/-/pipelines/610',
+      project: {
+        id: 'gid://gitlab/Project/21',
+        name: 'trigger-downstream',
+        __typename: 'Project',
+      },
+      detailedStatus: {
+        id: 'success-610-610',
+        group: 'success',
+        icon: 'status_success',
+        label: 'passed',
+        __typename: 'DetailedStatus',
+      },
+      __typename: 'Pipeline',
+    };
+  }
+
+  return {
+    data: {
+      project: {
+        id: 'gid://gitlab/Project/21',
+        pipeline: {
+          id: 'gid://gitlab/Ci::Pipeline/790',
+          path: '/root/ci-project/-/pipelines/790',
+          downstream,
+          upstream,
+        },
+        __typename: 'Project',
+      },
+    },
+  };
+};
 
 export const mockLintResponse = {
   valid: true,
@@ -429,7 +597,7 @@ export const mockJobs = [
 ];
 
 export const mockErrors = [
-  '"job_1 job: chosen stage test does not exist; available stages are .pre, build, test, deploy, .post"',
+  '"job_1 job: chosen stage does not exist; available stages are .pre, build, test, deploy, .post"',
 ];
 
 export const mockWarnings = [

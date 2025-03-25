@@ -5,10 +5,10 @@ module DependencyProxy
     include ApplicationWorker
     include CronjobQueue # rubocop:disable Scalability/CronWorkerContext
 
-    data_consistency :sticky
+    data_consistency :always
     idempotent!
 
-    feature_category :virtual_registry
+    feature_category :dependency_proxy
 
     def perform
       enqueue_blob_cleanup_job if DependencyProxy::Blob.pending_destruction.any?
@@ -26,5 +26,3 @@ module DependencyProxy
     end
   end
 end
-
-DependencyProxy::CleanupDependencyProxyWorker.prepend_mod

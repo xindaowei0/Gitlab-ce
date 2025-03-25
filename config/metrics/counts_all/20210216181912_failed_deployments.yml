@@ -2,9 +2,9 @@
 data_category: optional
 key_path: counts.failed_deployments
 description: Total failed deployments
+product_section: ops
+product_stage: deploy
 product_group: environments
-product_categories:
-- continuous_delivery
 value_type: number
 status: active
 time_frame: all
@@ -12,10 +12,12 @@ data_source: database
 instrumentation_class: CountDeploymentsMetric
 options:
   type: failed
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type: []
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

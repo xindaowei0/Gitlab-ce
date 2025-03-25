@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://about.gitlab.com/handbook/engineering/ux/technical-writing/#assignments
-title: Workhorse handlers
 ---
+
+# Workhorse handlers
 
 Long HTTP requests are hard to handle efficiently in Rails.
 The requests are either memory-inefficient (file uploads) or impossible at all due to shorter timeouts
@@ -15,7 +16,6 @@ changing or handles them itself by performing additional logic.
 ## Injectors
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
     participant Client
     participant Workhorse
@@ -30,7 +30,6 @@ sequenceDiagram
 ### Example: Send a Git blob
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
     participant Client
     participant Workhorse
@@ -59,7 +58,6 @@ sequenceDiagram
 #### Example: Send a file
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
     participant Client
     participant Workhorse
@@ -77,7 +75,6 @@ sequenceDiagram
 ## Pre-authorized requests
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
     participant Client
     participant Workhorse
@@ -101,12 +98,11 @@ sequenceDiagram
 
 ## Git over HTTP(S)
 
-Workhorse accelerates Git over HTTP(S) by handling [Git HTTP protocol](https://www.git-scm.com/docs/http-protocol) requests. For example, Git push/pull may require serving large amounts of data. To avoid transferring it through GitLab Rails, Workhorse only performs authorization checks against GitLab Rails, then performs a Gitaly gRPC request directly, and streams the data from Gitaly to the Git client.
+Workhorse accelerates Git over HTTP(S) by handling [Git HTTP protocol](https://www.git-scm.com/docs/http-protocol) requests. For example, Git push/pull may require serving large amounts of data and in order to avoid transferring it through GitLab Rails, Workhorse only performs authorization checks against GitLab Rails, then performs Gitaly gRPC request directly and streams the data from Gitaly to the Git client.
 
 ### Git pull
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
 participant Git on client
 participant Workhorse
@@ -133,7 +129,6 @@ Workhorse-->>-Git on client: send response
 ### Git push
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
 participant Git on client
 participant Workhorse

@@ -1,6 +1,8 @@
 ---
 key_path: counts_monthly.promoted_issues
 description: Count of issues promoted to epics
+product_section: analytics
+product_stage: analytics
 product_group: analytics_instrumentation
 value_type: number
 status: removed
@@ -12,7 +14,10 @@ time_frame: 28d
 data_source: database
 data_category: optional
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

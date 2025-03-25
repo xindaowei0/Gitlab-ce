@@ -222,13 +222,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       expect(ApplicationSetting.current.default_branch_name).to eq("example_branch_name")
     end
 
-    it "updates default_branch_protection_defaults" do
-      put :update, params: { application_setting: { default_branch_protection_defaults: ::Gitlab::Access::BranchProtection.protected_against_developer_pushes.deep_stringify_keys } }
-
-      expect(response).to redirect_to(general_admin_application_settings_path)
-      expect(ApplicationSetting.current.default_branch_protection_defaults).to eq(::Gitlab::Access::BranchProtection.protected_against_developer_pushes.deep_stringify_keys)
-    end
-
     it 'updates valid_runner_registrars setting' do
       put :update, params: { application_setting: { valid_runner_registrars: ['project', ''] } }
 
@@ -276,7 +269,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
       it_behaves_like 'updates boolean attribute', :admin_mode
       it_behaves_like 'updates boolean attribute', :require_admin_approval_after_user_signup
       it_behaves_like 'updates boolean attribute', :remember_me_enabled
-      it_behaves_like 'updates boolean attribute', :require_personal_access_token_expiry
     end
 
     context "personal access token prefix settings" do
@@ -314,41 +306,6 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
 
       context "with invalid characters prefix" do
         include_examples("rejects prefix setting", "a_préfixñ:")
-      end
-    end
-
-    context 'instance wide token prefix' do
-      let(:application_settings) { ApplicationSetting.current }
-
-      context 'with valid prefix' do
-        let(:prefix) { 'instance-prefix-' }
-
-        it 'updates instance_token_prefix setting' do
-          put :update, params: { application_setting: { instance_token_prefix: prefix } }
-
-          expect(response).to redirect_to(general_admin_application_settings_path)
-          expect(application_settings.reload.instance_token_prefix).to eq(prefix)
-        end
-      end
-
-      context 'with invalid prefix' do
-        where(:prefix) do
-          %w[
-            è
-            this-prefix-is-longer-than-20-characters
-            @
-            :
-          ]
-        end
-
-        with_them do
-          it 'rejects prefix', :aggregate_failures do
-            put :update, params: { application_setting: { instance_token_prefix: prefix } }
-
-            expect(response).not_to redirect_to(general_admin_application_settings_path)
-            expect(application_settings.reload.personal_access_token_prefix).not_to eq(prefix)
-          end
-        end
       end
     end
 
@@ -480,7 +437,7 @@ RSpec.describe Admin::ApplicationSettingsController, :do_not_mock_admin_mode_set
     end
   end
 
-  describe 'PUT #reset_error_tracking_access_token', feature_category: :observability do
+  describe 'PUT #reset_error_tracking_access_token', feature_category: :error_tracking do
     before do
       sign_in(admin)
     end

@@ -21,7 +21,13 @@ RSpec.describe AutoMerge::MergeWhenPipelineSucceedsService, feature_category: :c
       mr_merge_if_green_enabled.update_head_pipeline
     end
 
-    it { is_expected.to be_falsey }
+    it { is_expected.to be_truthy }
+
+    it 'memoizes the result' do
+      expect(mr_merge_if_green_enabled).to receive(:can_be_merged_by?).once.and_call_original
+
+      2.times { is_expected.to be_truthy }
+    end
 
     context 'when the head pipeline succeeded' do
       let(:pipeline_status) { :success }

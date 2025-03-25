@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'active_support'
-require 'active_support/core_ext'
 require 'active_support/core_ext/string'
 require 'gitlab/housekeeper/logger'
 require 'gitlab/housekeeper/keep'
@@ -10,25 +8,17 @@ require 'gitlab/housekeeper/gitlab_client'
 require 'gitlab/housekeeper/git'
 require 'gitlab/housekeeper/change'
 require 'gitlab/housekeeper/substitutor'
-require 'gitlab/housekeeper/filter_identifiers'
 require 'awesome_print'
 require 'digest'
 
 module Gitlab
   module Housekeeper
     class Runner
-      def initialize(
-        max_mrs: 1,
-        dry_run: false,
-        keeps: nil,
-        filter_identifiers: [],
-        push_when_approved: false,
-        target_branch: 'master')
+      def initialize(max_mrs: 1, dry_run: false, keeps: nil, filter_identifiers: [], target_branch: 'master')
         @max_mrs = max_mrs
         @dry_run = dry_run
         @logger = Logger.new($stdout)
         @target_branch = target_branch
-        @push_when_approved = push_when_approved
         require_keeps
 
         @keeps = if keeps
@@ -37,7 +27,7 @@ module Gitlab
                    all_keeps
                  end
 
-        @filter_identifiers = ::Gitlab::Housekeeper::FilterIdentifiers.new(filter_identifiers)
+        @filter_identifiers = filter_identifiers
       end
 
       def run
@@ -46,7 +36,7 @@ module Gitlab
         git.with_clean_state do
           @keeps.each do |keep_class|
             @logger.puts "Running keep #{keep_class}"
-            keep = keep_class.new(logger: @logger, filter_identifiers: @filter_identifiers)
+            keep = keep_class.new(logger: @logger)
             keep.each_change do |change|
               unless change.valid?
                 @logger.warn "Ignoring invalid change from: #{keep_class}"
@@ -58,7 +48,7 @@ module Gitlab
               branch_name = git.create_branch(change)
               add_standard_change_data(change)
 
-              if change.aborted? || !@filter_identifiers.matches_filters?(change.identifiers)
+              unless change.matches_filters?(@filter_identifiers)
                 # At this point the keep has already run and edited files so we need to
                 # restore the local working copy. We could simply checkout all
                 # changed_files but this is very risky as it could mean losing work that
@@ -68,12 +58,7 @@ module Gitlab
                   git.create_commit(change)
                 end
 
-                if change.aborted?
-                  @logger.puts "Skipping change as it is marked aborted."
-                else
-                  @logger.puts "Skipping change: #{change.identifiers} due to not matching filter."
-                end
-
+                @logger.puts "Skipping change: #{change.identifiers} due to not matching filter."
                 @logger.puts "Modified files have been committed to branch #{branch_name.yellowish}," \
                              "but will not be pushed."
                 @logger.puts
@@ -83,9 +68,9 @@ module Gitlab
 
               # If no merge request exists yet, create an empty one to allow keeps to use the web URL.
               unless @dry_run
-                merge_request = get_existing_merge_request(branch_name) || create(change, branch_name)
+                merge_reqeust = get_existing_merge_request(branch_name) || create(change, branch_name)
 
-                change.mr_web_url = merge_request['web_url']
+                change.mr_web_url = merge_reqeust['web_url']
               end
 
               git.in_branch(branch_name) do
@@ -137,8 +122,7 @@ module Gitlab
       end
 
       def print_change_details(change, branch_name)
-        base_message = "Merge request URL: #{change.mr_web_url || '(known after create)'}, on branch #{branch_name}. " \
-                       "Squash commits enabled."
+        base_message = "Merge request URL: #{change.mr_web_url || '(known after create)'}, on branch #{branch_name}."
         base_message << " CI skipped." if change.push_options.ci_skip
 
         @logger.puts base_message.yellowish
@@ -174,7 +158,7 @@ module Gitlab
           target_project_id: housekeeper_target_project_id
         )
 
-        git.push(branch_name, change.push_options) if self.class.should_push_code?(change, @push_when_approved)
+        git.push(branch_name, change.push_options) if change.update_required?(:code)
 
         gitlab_client.create_or_update_merge_request(
           change: change,
@@ -192,14 +176,6 @@ module Gitlab
           target_branch: @target_branch,
           target_project_id: housekeeper_target_project_id
         )
-      end
-
-      # We do not want to push code if the MR already has approvals as it will reset the approvals. Also we do not push
-      # if someone else has added commits already.
-      def self.should_push_code?(change, push_when_approved)
-        return false if change.already_approved? && !push_when_approved
-
-        change.update_required?(:code)
       end
 
       def housekeeper_fork_project_id

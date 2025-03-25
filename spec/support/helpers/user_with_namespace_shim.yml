@@ -1,4 +1,5 @@
 ---
+- ee/spec/components/namespaces/storage/user_pre_enforcement_alert_component_spec.rb
 - ee/spec/controllers/admin/users_controller_spec.rb
 - ee/spec/controllers/autocomplete_controller_spec.rb
 - ee/spec/controllers/ee/profiles/preferences_controller_spec.rb
@@ -100,7 +101,6 @@
 - ee/spec/features/remote_development/workspaces_dropdown_group_spec.rb
 - ee/spec/features/search/elastic/global_search_spec.rb
 - ee/spec/features/search/elastic/project_search_spec.rb
-- ee/spec/features/search/elastic/project_search_redactions_work_item_spec.rb
 - ee/spec/features/search/elastic/snippet_search_spec.rb
 - ee/spec/features/security/dashboard_access_spec.rb
 - ee/spec/features/security/profile_access_spec.rb
@@ -111,6 +111,8 @@
 - ee/spec/features/security/project/snippet/internal_access_spec.rb
 - ee/spec/features/security/project/snippet/public_access_spec.rb
 - ee/spec/features/subscriptions/subscription_flow_for_existing_user_with_eligible_group_spec.rb
+- ee/spec/features/subscriptions_spec.rb
+- ee/spec/features/trials/show_trial_banner_spec.rb
 - ee/spec/features/user_sees_marketing_header_spec.rb
 - ee/spec/features/user_settings/password_spec.rb
 - ee/spec/features/users/login_spec.rb
@@ -120,6 +122,7 @@
 - ee/spec/finders/security/approval_groups_finder_spec.rb
 - ee/spec/frontend/fixtures/search.rb
 - ee/spec/graphql/ee/resolvers/board_lists_resolver_spec.rb
+- ee/spec/graphql/mutations/namespaces/increase_storage_temporarily_spec.rb
 - ee/spec/graphql/mutations/security_policy/assign_security_policy_project_spec.rb
 - ee/spec/graphql/mutations/security_policy/commit_scan_execution_policy_spec.rb
 - ee/spec/graphql/mutations/security_policy/create_security_policy_project_spec.rb
@@ -129,6 +132,7 @@
 - ee/spec/helpers/subscriptions_helper_spec.rb
 - ee/spec/lib/ee/api/entities/user_with_admin_spec.rb
 - ee/spec/lib/ee/gitlab/background_migration/migrate_approver_to_approval_rules_spec.rb
+- ee/spec/lib/ee/gitlab/background_migration/migrate_vulnerabilities_feedback_to_vulnerabilities_state_transition_spec.rb
 - ee/spec/lib/ee/gitlab/ci/pipeline/chain/validate/external_spec.rb
 - ee/spec/lib/ee/gitlab/import_export/project/tree_restorer_spec.rb
 - ee/spec/lib/ee/gitlab/issuable_metadata_spec.rb
@@ -138,7 +142,7 @@
 - ee/spec/lib/gitlab/geo_spec.rb
 - ee/spec/lib/gitlab/graphql/aggregations/security_orchestration_policies/lazy_dast_profile_aggregate_spec.rb
 - ee/spec/lib/gitlab/llm/stage_check_spec.rb
-- ee/spec/lib/gitlab/llm/chain/tools/embeddings_completion_spec.rb
+- ee/spec/lib/gitlab/llm/tanuki_bot_spec.rb
 - ee/spec/lib/gitlab/search/zoekt/client_spec.rb
 - ee/spec/lib/gitlab/subscription_portal/clients/graphql_spec.rb
 - ee/spec/lib/sidebars/groups/menus/analytics_menu_spec.rb
@@ -168,8 +172,10 @@
 - ee/spec/models/ee/pages_domain_spec.rb
 - ee/spec/models/ee/project_member_spec.rb
 - ee/spec/models/ee/project_spec.rb
+- ee/spec/models/ee/project_wiki_spec.rb
 - ee/spec/models/elastic/migration_record_spec.rb
 - ee/spec/models/epic_spec.rb
+- ee/spec/models/factories_spec.rb
 - ee/spec/models/gitlab_subscription_spec.rb
 - ee/spec/models/iteration_spec.rb
 - ee/spec/models/member_spec.rb
@@ -229,7 +235,7 @@
 - ee/spec/requests/projects/logs_controller_spec.rb
 - ee/spec/requests/projects/security/policies_controller_spec.rb
 - ee/spec/requests/projects/tracing_controller_spec.rb
-- ee/spec/requests/gitlab_subscriptions/hand_raise_leads_spec.rb
+- ee/spec/requests/subscriptions/hand_raise_leads_spec.rb
 - ee/spec/requests/trial_registrations_controller_spec.rb
 - ee/spec/requests/users_controller_spec.rb
 - ee/spec/serializers/clusters/environment_serializer_spec.rb
@@ -247,6 +253,7 @@
 - ee/spec/services/ee/projects/remove_paid_features_service_spec.rb
 - ee/spec/services/ee/users/destroy_service_spec.rb
 - ee/spec/services/ee/users/migrate_records_to_ghost_user_service_spec.rb
+- ee/spec/services/epic_issues/create_service_spec.rb
 - ee/spec/services/epics/create_service_spec.rb
 - ee/spec/services/epics/issue_promote_service_spec.rb
 - ee/spec/services/epics/transfer_service_spec.rb
@@ -325,6 +332,7 @@
 - spec/features/calendar_spec.rb
 - spec/features/canonical_link_spec.rb
 - spec/features/commits_spec.rb
+- spec/features/contextual_sidebar_spec.rb
 - spec/features/dashboard/datetime_on_tooltips_spec.rb
 - spec/features/dashboard/issuables_counter_spec.rb
 - spec/features/dashboard/issues_filter_spec.rb
@@ -426,6 +434,7 @@
 - spec/features/merge_request/user_views_open_merge_request_spec.rb
 - spec/features/merge_requests/user_sees_empty_state_spec.rb
 - spec/features/monitor_sidebar_link_spec.rb
+- spec/features/nav/new_nav_for_everyone_callout_spec.rb
 - spec/features/nav/new_nav_invite_members_spec.rb
 - spec/features/nav/pinned_nav_items_spec.rb
 - spec/features/oauth_provider_authorize_spec.rb
@@ -558,6 +567,7 @@
 - spec/features/projects/user_uses_shortcuts_spec.rb
 - spec/features/projects/wiki/user_views_wiki_empty_spec.rb
 - spec/features/projects/wikis_spec.rb
+- spec/features/projects/work_items/work_item_spec.rb
 - spec/features/projects_spec.rb
 - spec/features/reportable_note/merge_request_spec.rb
 - spec/features/search/user_searches_for_code_spec.rb
@@ -598,7 +608,6 @@
 - spec/features/users/user_browses_projects_on_user_page_spec.rb
 - spec/features/webauthn_spec.rb
 - spec/features/whats_new_spec.rb
-- spec/features/work_items/work_item_detail_spec.rb
 - spec/finders/admin/projects_finder_spec.rb
 - spec/finders/autocomplete/move_to_project_finder_spec.rb
 - spec/finders/autocomplete/routes_finder_spec.rb
@@ -647,6 +656,8 @@
 - spec/lib/feature_spec.rb
 - spec/lib/generators/gitlab/partitioning/foreign_keys_generator_spec.rb
 - spec/lib/gitlab/analytics/usage_trends/workers_argument_builder_spec.rb
+- spec/lib/gitlab/background_migration/backfill_environment_tiers_spec.rb
+- spec/lib/gitlab/background_migration/backfill_root_storage_statistics_fork_storage_sizes_spec.rb
 - spec/lib/gitlab/background_migration/backfill_user_details_fields_spec.rb
 - spec/lib/gitlab/background_migration/job_coordinator_spec.rb
 - spec/lib/gitlab/checks/container_moved_spec.rb
@@ -691,6 +702,7 @@
 - spec/lib/gitlab/relative_positioning/mover_spec.rb
 - spec/lib/gitlab/sample_data_template_spec.rb
 - spec/lib/gitlab/themes_spec.rb
+- spec/lib/gitlab/utils/username_and_email_generator_spec.rb
 - spec/mailers/emails/service_desk_spec.rb
 - spec/mailers/notify_spec.rb
 - spec/migrations/20221002234454_finalize_group_member_namespace_id_migration_spec.rb
@@ -755,6 +767,7 @@
 - spec/migrations/add_namespaces_emails_enabled_column_data_spec.rb
 - spec/migrations/add_okr_hierarchy_restrictions_spec.rb
 - spec/migrations/add_projects_emails_enabled_column_data_spec.rb
+- spec/migrations/cleanup_bigint_conversion_for_merge_request_metrics_for_self_hosts_spec.rb
 - spec/migrations/cleanup_vulnerability_state_transitions_with_same_from_state_to_state_spec.rb
 - spec/migrations/delete_migrate_shared_vulnerability_scanners_spec.rb
 - spec/migrations/ensure_commit_user_mentions_note_id_bigint_backfill_is_finished_for_gitlab_dot_com_spec.rb
@@ -865,6 +878,8 @@
 - spec/requests/api/maven_packages_spec.rb
 - spec/requests/api/merge_request_approvals_spec.rb
 - spec/requests/api/merge_requests_spec.rb
+- spec/requests/api/metrics/dashboard/annotations_spec.rb
+- spec/requests/api/metrics/user_starred_dashboards_spec.rb
 - spec/requests/api/namespaces_spec.rb
 - spec/requests/api/notes_spec.rb
 - spec/requests/api/project_events_spec.rb

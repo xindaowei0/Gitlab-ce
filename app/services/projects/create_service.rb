@@ -6,7 +6,6 @@ module Projects
 
     ImportSourceDisabledError = Class.new(StandardError)
     INTERNAL_IMPORT_SOURCES = %w[gitlab_custom_project_template gitlab_project_migration].freeze
-    README_FILE = 'README.md'
 
     def initialize(user, params)
       @current_user = user
@@ -19,7 +18,6 @@ module Projects
       @default_branch = @params.delete(:default_branch)
       @readme_template = @params.delete(:readme_template)
       @repository_object_format = @params.delete(:repository_object_format)
-      @import_export_upload = @params.delete(:import_export_upload)
 
       build_topics
     end
@@ -35,16 +33,7 @@ module Projects
         return ::Projects::CreateFromTemplateService.new(current_user, params).execute
       end
 
-      @project = Project.new.tap do |p|
-        # Explicitly build an association for ci_cd_settings
-        # See: https://gitlab.com/gitlab-org/gitlab/-/issues/421050
-        p.build_ci_cd_settings
-        p.assign_attributes(params.merge(creator: current_user))
-      end
-
-      if @import_export_upload
-        @import_export_upload.project = project
-      end
+      @project = Project.new(params.merge(creator: current_user))
 
       validate_import_source_enabled!
 
@@ -62,8 +51,9 @@ module Projects
 
       set_project_name_from_path
 
-      @project.namespace_id = (params[:namespace_id] || current_user.namespace_id).to_i
-      @project.organization_id = (params[:organization_id] || @project.namespace.organization_id).to_i
+      # get namespace id
+      namespace_id = params[:namespace_id] || current_user.namespace_id
+      @project.namespace_id = namespace_id.to_i
 
       @project.check_personal_projects_limit
       return @project if @project.errors.any?
@@ -75,7 +65,7 @@ module Projects
       @relations_block&.call(@project)
       yield(@project) if block_given?
 
-      validate_classification_label_param!(@project, :external_authorization_classification_label)
+      validate_classification_label(@project, :external_authorization_classification_label)
 
       # If the block added errors, don't try to save the project
       return @project if @project.errors.any?
@@ -92,7 +82,7 @@ module Projects
 
       @project
     rescue ActiveRecord::RecordInvalid => e
-      message = "Unable to save #{e.inspect}: #{e.record.errors.full_messages.join(', ')}"
+      message = "Unable to save #{e.inspect}: #{e.record.errors.full_messages.join(", ")}"
       fail(error: message)
     rescue ImportSourceDisabledError => e
       @project.errors.add(:import_source_disabled, e.message) if @project
@@ -112,7 +102,6 @@ module Projects
 
     def validate_import_permissions
       return unless @project.import?
-      return if @project.gitlab_project_import?
       return if current_user.can?(:import_projects, parent_namespace)
 
       @project.errors.add(:user, 'is not allowed to import projects')
@@ -136,7 +125,7 @@ module Projects
       yield if block_given?
 
       event_service.create_project(@project, current_user)
-      execute_hooks
+      system_hook_service.execute_hooks_for(@project, :create)
 
       setup_authorizations
 
@@ -178,13 +167,9 @@ module Projects
         # compare the inconsistency rates of both approaches, we still run
         # AuthorizedProjectsWorker but with some delay and lower urgency as a
         # safety net.
-        if Feature.enabled?(:project_authorizations_update_in_background, @project.group.root_ancestor)
-          AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker.perform_async(@project.group.id)
-        else
-          @project.group.refresh_members_authorized_projects(
-            priority: UserProjectAccessChangedService::LOW_PRIORITY
-          )
-        end
+        @project.group.refresh_members_authorized_projects(
+          priority: UserProjectAccessChangedService::LOW_PRIORITY
+        )
       else
         owner_user = @project.namespace.owner
         owner_member = @project.add_owner(owner_user, current_user: current_user)
@@ -212,7 +197,7 @@ module Projects
       commit_attrs = {
         branch_name: default_branch,
         commit_message: 'Initial commit',
-        file_path: README_FILE,
+        file_path: 'README.md',
         file_content: readme_content
       }
 
@@ -221,10 +206,6 @@ module Projects
 
     def create_sast_commit
       ::Security::CiConfiguration::SastCreateService.new(@project, current_user, { initialize_with_sast: true }, commit_on_default: true).execute
-    end
-
-    def execute_hooks
-      system_hook_service.execute_hooks_for(@project, :create)
     end
 
     def repository_object_format
@@ -258,9 +239,8 @@ module Projects
           Namespaces::ProjectNamespace.create_from_project!(@project) if @project.valid?
 
           if @project.saved?
-            Integration.create_from_default_integrations(@project, :project_id)
+            Integration.create_from_active_default_integrations(@project, :project_id)
 
-            @import_export_upload.save if @import_export_upload
             @project.create_labels unless @project.gitlab_project_import?
 
             next if @project.import?
@@ -328,7 +308,7 @@ module Projects
       return if INTERNAL_IMPORT_SOURCES.include?(import_type)
 
       # Skip validation when creating project from a built in template
-      return if @import_export_upload.present? && import_type == 'gitlab_project'
+      return if @params[:import_export_upload].present? && import_type == 'gitlab_project'
 
       unless ::Gitlab::CurrentSettings.import_sources&.include?(import_type)
         raise ImportSourceDisabledError, "#{import_type} import source is disabled"

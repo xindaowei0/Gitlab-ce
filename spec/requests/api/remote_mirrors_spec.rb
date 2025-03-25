@@ -164,19 +164,6 @@ RSpec.describe API::RemoteMirrors, feature_category: :source_code_management do
         expect(json_response['error']).to eq('auth_method does not have a valid value')
       end
     end
-
-    context 'when only_protected_branches is not set' do
-      let(:params) { { url: 'https://foo:bar@test.com', enabled: true, only_protected_branches: nil } }
-
-      it 'returns an error' do
-        project.add_maintainer(user)
-
-        post api(route, user), params: params
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']['only_protected_branches']).to match_array(["can't be blank"])
-      end
-    end
   end
 
   describe 'PUT /projects/:id/remote_mirrors/:mirror_id' do
@@ -203,32 +190,6 @@ RSpec.describe API::RemoteMirrors, feature_category: :source_code_management do
       expect(json_response['only_protected_branches']).to eq(true)
       expect(json_response['keep_divergent_refs']).to eq(true)
     end
-
-    context 'when auth method is invalid' do
-      let(:params) { { enabled: true, auth_method: 'invalid' } }
-
-      it 'returns an error' do
-        project.add_maintainer(user)
-
-        put api(route, user), params: params
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']['auth_method']).to match_array(['is not included in the list'])
-      end
-    end
-
-    context 'when only_protected_branches is not set' do
-      let(:params) { { enabled: true, only_protected_branches: nil } }
-
-      it 'returns an error' do
-        project.add_maintainer(user)
-
-        put api(route, user), params: params
-
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']['only_protected_branches']).to match_array(["can't be blank"])
-      end
-    end
   end
 
   describe 'DELETE /projects/:id/remote_mirrors/:mirror_id' do
@@ -252,59 +213,21 @@ RSpec.describe API::RemoteMirrors, feature_category: :source_code_management do
         expect(response).to have_gitlab_http_status(:not_found)
       end
 
-      it 'returns bad request if the destroy service fails' do
-        expect_next_instance_of(RemoteMirrors::DestroyService) do |service|
-          expect(service).to receive(:execute).and_return(ServiceResponse.error(message: 'error'))
+      it 'returns bad request if the update service fails' do
+        expect_next_instance_of(Projects::UpdateService) do |service|
+          expect(service).to receive(:execute).and_return(status: :error, message: 'message')
         end
 
         expect { delete api(route[mirror.id], user) }.not_to change { project.remote_mirrors.count }
 
         expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response).to eq({ 'message' => 'error' })
+        expect(json_response).to eq({ 'message' => 'message' })
       end
 
       it 'deletes a remote mirror' do
         expect { delete api(route[mirror.id], user) }.to change { project.remote_mirrors.count }.from(1).to(0)
 
         expect(response).to have_gitlab_http_status(:no_content)
-      end
-    end
-  end
-
-  describe 'GET /projects/:id/remote_mirrors/:mirror_id/public_key' do
-    let(:route) { "/projects/#{project.id}/remote_mirrors/#{mirror.id}/public_key" }
-    let(:mirror) { project.remote_mirrors.first }
-
-    it 'requires `admin_remote_mirror` permission' do
-      get api(route, developer)
-
-      expect(response).to have_gitlab_http_status(:unauthorized)
-    end
-
-    context 'when auth_method is not ssh_public_key' do
-      it 'returns 404 Not Found' do
-        project.add_maintainer(user)
-
-        get api(route, user)
-
-        expect(mirror.auth_method).not_to eq('ssh_public_key')
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-
-    context 'when auth_method is ssh_public_key' do
-      let(:mirror) do
-        project.remote_mirrors.create!(url: 'ssh://foo.com', enabled: true, auth_method: 'ssh_public_key')
-      end
-
-      it 'returns the remote mirror public key' do
-        project.add_maintainer(user)
-
-        get api(route, user)
-
-        expect(mirror.auth_method).to eq('ssh_public_key')
-        expect(response).to have_gitlab_http_status(:success)
-        expect(json_response['public_key']).to eq(mirror.ssh_public_key)
       end
     end
   end

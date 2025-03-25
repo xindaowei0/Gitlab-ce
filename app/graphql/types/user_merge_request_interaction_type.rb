@@ -13,34 +13,34 @@ module Types
     authorize :read_merge_request
 
     field :can_merge,
-      type: ::GraphQL::Types::Boolean,
-      null: false,
-      calls_gitaly: true,
-      method: :can_merge?,
-      description: 'Whether the user can merge the merge request.'
+          type: ::GraphQL::Types::Boolean,
+          null: false,
+          calls_gitaly: true,
+          method: :can_merge?,
+          description: 'Whether this user can merge this merge request.'
 
     field :can_update,
-      type: ::GraphQL::Types::Boolean,
-      null: false,
-      method: :can_update?,
-      description: 'Whether the user can update the merge request.'
+          type: ::GraphQL::Types::Boolean,
+          null: false,
+          method: :can_update?,
+          description: 'Whether this user can update this merge request.'
 
     field :review_state,
-      ::Types::MergeRequestReviewStateEnum,
-      null: true,
-      description: 'State of the review by the user.'
+          ::Types::MergeRequestReviewStateEnum,
+          null: true,
+          description: 'State of the review by this user.'
 
     field :reviewed,
-      type: ::GraphQL::Types::Boolean,
-      null: false,
-      method: :reviewed?,
-      description: 'Whether the user has provided a review for the merge request.'
+          type: ::GraphQL::Types::Boolean,
+          null: false,
+          method: :reviewed?,
+          description: 'Whether this user has provided a review for this merge request.'
 
     field :approved,
-      type: ::GraphQL::Types::Boolean,
-      null: false,
-      method: :approved?,
-      description: 'Whether the user has approved the merge request.'
+          type: ::GraphQL::Types::Boolean,
+          null: false,
+          method: :approved?,
+          description: 'Whether this user has approved this merge request.'
   end
 end
 

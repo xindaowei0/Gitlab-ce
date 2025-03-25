@@ -1,9 +1,9 @@
 ---
 key_path: redis_hll_counters.kubernetes_agent.agent_users_using_ci_tunnel_weekly
 description: WAU of the Agent for Kubernetes CI/CD Tunnel
+product_section: ops
+product_stage: configure
 product_group: environments
-product_categories:
-- deployment_management
 value_type: number
 status: active
 milestone: "15.3"
@@ -15,7 +15,10 @@ performance_indicator_type: []
 events:
   - name: agent_users_using_ci_tunnel
     unique: user.id
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate

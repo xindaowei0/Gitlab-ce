@@ -2,15 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Snippets API
 ---
 
-{{< details >}}
+# Snippets API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Snippets API operates on [snippets](../user/snippets.md). Related APIs exist for
 [project snippets](project_snippets.md) and
@@ -49,8 +47,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets"
 ```
 
 Example response:
@@ -63,8 +60,6 @@ Example response:
         "file_name": "mclaughlin.rb",
         "description": null,
         "visibility": "internal",
-        "imported": false,
-        "imported_from": "none",
         "author": {
             "id": 22,
             "name": "User 0",
@@ -85,8 +80,6 @@ Example response:
         "file_name": "ondrickaemard.rb",
         "description": null,
         "visibility": "internal",
-        "imported": false,
-        "imported_from": "none",
         "author": {
             "id": 22,
             "name": "User 0",
@@ -121,8 +114,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/1"
 ```
 
 Example response:
@@ -134,8 +126,6 @@ Example response:
   "file_name": "add.rb",
   "description": "Ruby test snippet",
   "visibility": "private",
-  "imported": false,
-  "imported_from": "none",
   "author": {
     "id": 1,
     "username": "john_smith",
@@ -170,8 +160,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/1/raw"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/1/raw"
 ```
 
 Example response:
@@ -199,8 +188,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/1/files/main/snippet%2Erb/raw"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/1/files/main/snippet%2Erb/raw"
 ```
 
 Example response:
@@ -213,11 +201,8 @@ Hello World snippet
 
 Create a new snippet.
 
-{{< alert type="note" >}}
-
+NOTE:
 The user must have permission to create new snippets.
-
-{{< /alert >}}
 
 ```plaintext
 POST /snippets
@@ -269,8 +254,6 @@ Example response:
   "title": "This is a snippet",
   "description": "Hello World snippet",
   "visibility": "internal",
-  "imported": false,
-  "imported_from": "none",
   "author": {
     "id": 1,
     "username": "john_smith",
@@ -301,11 +284,8 @@ Example response:
 
 Update an existing snippet.
 
-{{< alert type="note" >}}
-
+NOTE:
 The user must have permission to change an existing snippet.
-
-{{< /alert >}}
 
 ```plaintext
 PUT /snippets/:id
@@ -359,8 +339,6 @@ Example response:
   "title": "test",
   "description": "description of snippet",
   "visibility": "internal",
-  "imported": false,
-  "imported_from": "none",
   "author": {
     "id": 1,
     "username": "john_smith",
@@ -404,9 +382,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/1"
 ```
 
 The following are possible return codes:
@@ -436,8 +412,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/public?per_page=2&page=1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/public?per_page=2&page=1"
 ```
 
 Example response:
@@ -486,11 +461,7 @@ Example response:
 
 ## List all snippets
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419640) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419640) in GitLab 16.3.
 
 List all snippets the current user has access to.
 Users with the Administrator or Auditor access levels can see all snippets
@@ -513,8 +484,7 @@ Parameters:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/all?per_page=2&page=1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/all?per_page=2&page=1"
 ```
 
 Example response:
@@ -526,8 +496,6 @@ Example response:
     "title": "Internal Project Snippet",
     "description": null,
     "visibility": "internal",
-    "imported": false,
-    "imported_from": "none",
     "author": {
       "id": 17,
       "username": "tim_kreiger",
@@ -550,8 +518,6 @@ Example response:
     "title": "Private Personal Snippet",
     "description": null,
     "visibility": "private",
-    "imported": false,
-    "imported_from": "none",
     "author": {
       "id": 1,
       "username": "root",
@@ -574,8 +540,6 @@ Example response:
     "title": "Public Personal Snippet",
     "description": null,
     "visibility": "public",
-    "imported": false,
-    "imported_from": "none",
     "author": {
       "id": 17,
       "username": "tim_kreiger",
@@ -598,11 +562,8 @@ Example response:
 
 ## Get user agent details
 
-{{< alert type="note" >}}
-
+NOTE:
 Available only for administrators.
-
-{{< /alert >}}
 
 ```plaintext
 GET /snippets/:id/user_agent_detail
@@ -615,8 +576,7 @@ GET /snippets/:id/user_agent_detail
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/snippets/1/user_agent_detail"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/snippets/1/user_agent_detail"
 ```
 
 Example response:

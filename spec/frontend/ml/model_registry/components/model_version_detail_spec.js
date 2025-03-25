@@ -1,59 +1,66 @@
+import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ModelVersionDetail from '~/ml/model_registry/components/model_version_detail.vue';
-import { modelVersionWithCandidate } from '../graphql_mock_data';
+import PackageFiles from '~/packages_and_registries/package_registry/components/details/package_files.vue';
+import CandidateDetail from '~/ml/model_registry/components/candidate_detail.vue';
+import createMockApollo from 'helpers/mock_apollo_helper';
+import { makeModelVersion, MODEL_VERSION } from '../mock_data';
 
 Vue.use(VueApollo);
 
-const makeGraphqlModelVersion = (overrides = {}) => {
-  return { ...modelVersionWithCandidate, ...overrides };
-};
-
 let wrapper;
-const createWrapper = (modelVersion = modelVersionWithCandidate, props = {}, provide = {}) => {
-  wrapper = shallowMountExtended(ModelVersionDetail, {
-    propsData: {
-      modelVersion,
-      ...props,
-    },
-    provide: {
-      projectPath: 'path/to/project',
-      canWriteModelRegistry: true,
-      importPath: 'path/to/import',
-      maxAllowedFileSize: 99999,
-      ...provide,
-    },
-  });
+const createWrapper = (modelVersion = MODEL_VERSION) => {
+  const apolloProvider = createMockApollo([]);
+  wrapper = shallowMount(ModelVersionDetail, { apolloProvider, propsData: { modelVersion } });
 };
 
-const findDescription = () => wrapper.findByTestId('description');
-const findEmptyDescriptionState = () => wrapper.findByTestId('emptyDescriptionState');
+const findPackageFiles = () => wrapper.findComponent(PackageFiles);
+const findCandidateDetail = () => wrapper.findComponent(CandidateDetail);
 
 describe('ml/model_registry/components/model_version_detail.vue', () => {
   describe('base behaviour', () => {
     beforeEach(() => createWrapper());
 
     it('shows the description', () => {
-      expect(findDescription().props('issuable')).toMatchObject({
-        descriptionHtml: 'A model version description',
-        titleHtml: undefined,
+      expect(wrapper.text()).toContain(MODEL_VERSION.description);
+    });
+
+    it('shows the candidate', () => {
+      expect(findCandidateDetail().props('candidate')).toBe(MODEL_VERSION.candidate);
+    });
+
+    it('shows the mlflow label string', () => {
+      expect(wrapper.text()).toContain('MLflow run ID');
+    });
+
+    it('shows the mlflow id', () => {
+      expect(wrapper.text()).toContain(MODEL_VERSION.candidate.info.eid);
+    });
+
+    it('renders files', () => {
+      expect(findPackageFiles().props()).toEqual({
+        packageId: 'gid://gitlab/Packages::Package/12',
+        projectPath: MODEL_VERSION.projectPath,
+        packageType: 'ml_model',
+        canDelete: false,
       });
-      expect(findEmptyDescriptionState().exists()).toBe(false);
+    });
+  });
+
+  describe('if package does not exist', () => {
+    beforeEach(() => createWrapper(makeModelVersion({ packageId: 0 })));
+
+    it('does not render files', () => {
+      expect(findPackageFiles().exists()).toBe(false);
     });
   });
 
   describe('if model version does not have description', () => {
-    beforeEach(() =>
-      createWrapper(makeGraphqlModelVersion({ description: null, descriptionHtml: null })),
-    );
+    beforeEach(() => createWrapper(makeModelVersion({ description: null })));
 
     it('renders no description provided label', () => {
-      expect(findDescription().exists()).toBe(false);
-      expect(findEmptyDescriptionState().exists()).toBe(true);
-      expect(findEmptyDescriptionState().text()).toContain(
-        'No description available. To add a description, click "Edit model version" above.',
-      );
+      expect(wrapper.text()).toContain('No description provided');
     });
   });
 });

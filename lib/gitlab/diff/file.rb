@@ -71,7 +71,9 @@ module Gitlab
       end
 
       def line_code(line)
-        line.legacy_id(file_path)
+        return if line.meta?
+
+        Gitlab::Git.diff_line_code(file_path, line.new_pos, line.old_pos)
       end
 
       def line_for_line_code(code)
@@ -177,65 +179,6 @@ module Gitlab
           Gitlab::Diff::Parser.new.parse(raw_diff.each_line, diff_file: self).to_a
       end
 
-      def diff_lines_by_hunk
-        [].tap do |a|
-          lines = { added: [], removed: [] }
-
-          diff_lines.each do |line|
-            lines[:added] << line if line.added? && !line.meta?
-            lines[:removed] << line if line.removed? && !line.meta?
-
-            next unless line.type == 'match'
-
-            # If diff hunk is first line on diff file, skip it and continue iterating
-            # without resetting lines.
-            next if lines[:added].empty? && lines[:removed].empty?
-
-            a << lines
-
-            # Reset lines since we'll be creating a new hunk when a new diff
-            # hunk is seen.
-            lines = { added: [], removed: [] }
-          end
-
-          a << lines
-        end
-      end
-
-      def diff_hunks
-        [].tap do |hunks|
-          lines_text = []
-          hunk = {}
-
-          diff_lines.each do |line|
-            if line.type == 'match'
-              unless lines_text.empty?
-                # Ending previous hunk
-                hunk[:text] = lines_text.join("\n")
-                hunks << hunk
-
-                # Starting a new hunk
-                lines_text = []
-                hunk = {}
-              end
-            elsif !line.meta?
-              # Add new line
-              hunk[:last_removed_line_pos] = line.old_pos if line.removed?
-              hunk[:last_added_line_pos] = line.new_pos if line.added?
-              lines_text << line.text
-            end
-          end
-
-          # Handle the last diff_line
-          hunk[:text] = lines_text.join("\n")
-          hunks << hunk
-        end
-      end
-
-      def viewer_hunks
-        ViewerHunk.init_from_diff_lines(diff_lines_with_match_tail)
-      end
-
       # Changes diff_lines according to the given position. That is,
       # it checks whether the position requires blob lines into the diff
       # in order to be presented.
@@ -291,7 +234,6 @@ module Gitlab
       def file_hash
         Digest::SHA1.hexdigest(file_path)
       end
-      strong_memoize_attr :file_hash
 
       def added_lines
         strong_memoize(:added_lines) do
@@ -338,8 +280,7 @@ module Gitlab
       end
 
       def content_changed?
-        return blobs_changed? if diff_refs && new_blob
-
+        return blobs_changed? if diff_refs
         return false if new_file? || deleted_file? || renamed_file?
 
         text? && diff_lines.any?
@@ -349,13 +290,17 @@ module Gitlab
         old_blob && new_blob && old_blob.binary? != new_blob.binary?
       end
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def size
         valid_blobs.sum(&:size)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def raw_size
         valid_blobs.sum(&:raw_size)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
       def empty?
         valid_blobs.map(&:empty?).all?
@@ -398,28 +343,22 @@ module Gitlab
       # This adds the bottom match line to the array if needed. It contains
       # the data to load more context lines.
       def diff_lines_for_serializer
-        lines = diff_lines_with_match_tail
-        return if lines.empty?
+        strong_memoize(:diff_lines_for_serializer) do
+          lines = highlighted_diff_lines
 
-        lines
-      end
+          next if lines.empty?
+          next if blob.nil?
 
-      def diff_lines_with_match_tail
-        lines = highlighted_diff_lines
+          last_line = lines.last
 
-        return [] if lines.empty?
-        return [] if blob.nil?
+          if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
+            match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
+            lines.push(match_line)
+          end
 
-        last_line = lines.last
-
-        if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
-          match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
-          lines.push(match_line)
+          lines
         end
-
-        lines
       end
-      strong_memoize_attr(:diff_lines_with_match_tail)
 
       def fully_expanded?
         return true if binary?
@@ -444,18 +383,6 @@ module Gitlab
       def add_blobs_to_batch_loader
         new_blob_lazy
         old_blob_lazy
-      end
-
-      def ai_reviewable?
-        diffable? && !deleted_file?
-      end
-
-      def modified_file?
-        new_file? || deleted_file? || content_changed?
-      end
-
-      def diffable_text?
-        !too_large? && diffable? && text?
       end
 
       private
@@ -485,6 +412,10 @@ module Gitlab
           line_count -= 1 if line_count > 0 && blob.lines.last.blank?
           line_count
         end
+      end
+
+      def modified_file?
+        new_file? || deleted_file? || content_changed?
       end
 
       # We can't use Object#try because Blob doesn't inherit from Object, but

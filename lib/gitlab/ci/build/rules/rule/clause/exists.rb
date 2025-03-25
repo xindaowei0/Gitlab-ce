@@ -8,50 +8,61 @@ module Gitlab
 
         # The maximum number of patterned glob comparisons that will be
         # performed before the rule assumes that it has a match
-        MAX_PATTERN_COMPARISONS = 50_000
+        MAX_PATTERN_COMPARISONS = 10_000
 
         WILDCARD_NESTED_PATTERN = "**/*"
 
         def initialize(clause)
-          @globs = Array(clause[:paths])
-          @project_path = clause[:project]
-          @ref = clause[:ref]
+          # Remove this variable when FF `ci_support_rules_exists_paths_and_project` is removed
+          @clause = clause
+
+          if complex_exists_enabled?
+            @globs = Array(clause[:paths])
+            @project_path = clause[:project]
+            @ref = clause[:ref]
+          else
+            @globs = Array(clause)
+          end
+
+          @top_level_only = @globs.all?(&method(:top_level_glob?))
         end
 
         def satisfied_by?(_pipeline, context)
-          # Return early to avoid redundant Gitaly calls
-          return false unless @globs.any?
+          if complex_exists_enabled? && @project_path
+            # Return early to avoid redundant Gitaly calls
+            return false unless @globs.any?
 
-          context = change_context(context) if @project_path
+            context = change_context(context)
+          end
 
-          expanded_globs = expand_globs(context)
-          top_level_only = expanded_globs.all?(&method(:top_level_glob?))
-
-          paths = worktree_paths(context, top_level_only)
-          exact_globs, extension_globs, pattern_globs = separate_globs(expanded_globs)
+          paths = worktree_paths(context)
+          exact_globs, extension_globs, pattern_globs = separate_globs(context)
 
           exact_matches?(paths, exact_globs) ||
             matches_extension?(paths, extension_globs) ||
-            pattern_matches?(paths, pattern_globs, context)
+            pattern_matches?(paths, pattern_globs)
         end
 
         private
 
-        def separate_globs(expanded_globs)
+        def separate_globs(context)
+          expanded_globs = expand_globs(context)
+
           grouped = expanded_globs.group_by { |glob| glob_type(glob) }
           grouped.values_at(:exact, :extension, :pattern).map { |globs| Array(globs) }
         end
 
         def expand_globs(context)
           @globs.map do |glob|
-            expand_value_nested(glob, context)
+            # TODO: Replace w/ `expand_value(glob, context)` when FF `ci_support_rules_exists_paths_and_project` removed
+            ExpandVariables.expand_existing(glob, -> { context.variables_hash })
           end
         end
 
-        def worktree_paths(context, top_level_only)
+        def worktree_paths(context)
           return [] unless context.project
 
-          if top_level_only
+          if @top_level_only
             context.top_level_worktree_paths
           else
             context.all_worktree_paths
@@ -84,26 +95,13 @@ module Gitlab
           end
         end
 
-        def pattern_matches?(paths, pattern_globs, context)
-          comparisons = paths.size * pattern_globs.size
-
-          if comparisons > MAX_PATTERN_COMPARISONS
-            Gitlab::AppJsonLogger.info(
-              class: self.class.name,
-              message: 'rules:exists pattern comparisons limit exceeded',
-              project_id: context.project&.id,
-              paths_size: paths.size,
-              globs_size: pattern_globs.size,
-              comparisons: comparisons
-            )
-            return true
-          end
+        def pattern_matches?(paths, pattern_globs)
+          comparisons = 0
 
           pattern_globs.any? do |glob|
-            Gitlab::SafeRequestStore.fetch("ci_rules_exists_pattern_matches_#{context.project&.id}_#{glob}") do
-              paths.any? do |path|
-                pattern_match?(glob, path)
-              end
+            paths.any? do |path|
+              comparisons += 1
+              comparisons > MAX_PATTERN_COMPARISONS || pattern_match?(glob, path)
             end
           end
         end
@@ -114,19 +112,19 @@ module Gitlab
 
         # matches glob patterns that only match files in the top level directory
         def top_level_glob?(glob)
-          glob.exclude?('/') && glob.exclude?('**')
+          !glob.include?('/') && !glob.include?('**')
         end
 
         # matches glob patterns that have no metacharacters for File#fnmatch?
         def exact_glob?(glob)
-          glob.exclude?('*') && glob.exclude?('?') && glob.exclude?('[') && glob.exclude?('{')
+          !glob.include?('*') && !glob.include?('?') && !glob.include?('[') && !glob.include?('{')
         end
 
         # matches glob patterns like **/*.js or **/*.so.1 to optimize with path.end_with?('.js')
         def extension_glob?(glob)
           without_nested = without_wildcard_nested_pattern(glob)
 
-          without_nested.start_with?('.') && without_nested.exclude?('/') && exact_glob?(without_nested)
+          without_nested.start_with?('.') && !without_nested.include?('/') && exact_glob?(without_nested)
         end
 
         def without_wildcard_nested_pattern(glob)
@@ -151,12 +149,18 @@ module Gitlab
         end
 
         def find_context_project(user, context)
-          full_path = expand_value_nested(@project_path, context)
+          full_path = expand_value(@project_path, context)
           project = Project.find_by_full_path(full_path)
 
-          unless project && Ability.allowed?(user, :read_code, project)
+          unless project
             raise Rules::Rule::Clause::ParseError,
-              "rules:exists:project `#{mask_context_variables_from(context, full_path)}` not found or access denied"
+              "rules:exists:project `#{mask_context_variables_from(context, full_path)}` is not a valid project path"
+          end
+
+          unless Ability.allowed?(user, :read_code, project)
+            raise Rules::Rule::Clause::ParseError,
+              "rules:exists:project access denied to project " \
+              "`#{mask_context_variables_from(context, project.full_path)}`"
           end
 
           project
@@ -165,7 +169,7 @@ module Gitlab
         def find_context_sha(project, context)
           return project.commit&.sha unless @ref
 
-          ref = expand_value_nested(@ref, context)
+          ref = expand_value(@ref, context)
           commit = project.commit(ref)
 
           unless commit
@@ -187,8 +191,17 @@ module Gitlab
           end
         end
 
-        def expand_value_nested(value, context)
-          ExpandVariables.expand_existing(value, -> { context.variables_hash_expanded })
+        def expand_value(value, context)
+          ExpandVariables.expand_existing(value, -> { context.variables_hash })
+        end
+
+        def complex_exists_enabled?
+          # We do not need to check the FF `ci_support_rules_exists_paths_and_project` here.
+          # Instead, we can simply check if the value is a Hash because it can only be a Hash
+          # if the FF was on when `Entry::Rules::Rule::Exists` was composed. The entry is
+          # always composed before we reach this point. This also ensures we have the correct
+          # value type before processing, which is safer.
+          @clause.is_a?(Hash)
         end
       end
     end

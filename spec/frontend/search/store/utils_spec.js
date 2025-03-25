@@ -1,11 +1,5 @@
-// rspec spec/frontend/fixtures/search_navigation.rb to generate these files
-import subItemActive from 'test_fixtures/search_navigation/sub_item_active.json';
-import noActiveItems from 'test_fixtures/search_navigation/no_active_items.json';
-import partialNavigationActive from 'test_fixtures/search_navigation/partial_navigation_active.json';
-import rootLevelActive from 'test_fixtures/search_navigation/root_level_active.json';
-
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
-import { MAX_FREQUENCY, SIDEBAR_PARAMS, LS_REGEX_HANDLE } from '~/search/store/constants';
+import { MAX_FREQUENCY, SIDEBAR_PARAMS } from '~/search/store/constants';
 import {
   loadDataFromLS,
   setFrequentItemToLS,
@@ -15,14 +9,8 @@ import {
   getAggregationsUrl,
   prepareSearchAggregations,
   addCountOverLimit,
-  injectRegexSearch,
-  scopeCrawler,
-  skipBlobESCount,
-  buildDocumentTitle,
 } from '~/search/store/utils';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
-import { TEST_HOST } from 'helpers/test_constants';
-
 import {
   MOCK_LS_KEY,
   MOCK_GROUPS,
@@ -313,182 +301,6 @@ describe('Global Search Store Utils', () => {
 
     it('should return empty string if count is not provided', () => {
       expect(addCountOverLimit()).toEqual('');
-    });
-  });
-
-  describe('injectRegexSearch', () => {
-    describe.each`
-      urlIn                                                            | urlOut
-      ${`${TEST_HOST}/search?search=test&group_id=123`}                | ${'/search?search=test&group_id=123'}
-      ${'/search?search=test&group_id=123'}                            | ${'/search?search=test&group_id=123'}
-      ${`${TEST_HOST}/search?search=test&project_id=123`}              | ${'/search?search=test&project_id=123'}
-      ${'/search?search=test&project_id=123'}                          | ${'/search?search=test&project_id=123'}
-      ${`${TEST_HOST}/search?search=test&project_id=123&group_id=123`} | ${'/search?search=test&project_id=123&group_id=123'}
-      ${'/search?search=test&project_id=123&group_id=123'}             | ${'/search?search=test&project_id=123&group_id=123'}
-    `('modifies urls and links', ({ urlIn, urlOut }) => {
-      it(`should add regex=true to ${urlIn}`, () => {
-        localStorage.setItem(LS_REGEX_HANDLE, JSON.stringify(true));
-        expect(injectRegexSearch(urlIn)).toEqual(`${urlOut}&regex=true`);
-      });
-
-      it(`should NOT add regex=true to ${urlIn}`, () => {
-        localStorage.setItem(LS_REGEX_HANDLE, JSON.stringify(false));
-        expect(injectRegexSearch(urlIn)).toEqual(urlOut);
-      });
-    });
-
-    describe.each`
-      urlIn                                | urlOut
-      ${'/search?search=test'}             | ${'/search?search=test'}
-      ${`${TEST_HOST}/search?search=test`} | ${'/search?search=test'}
-      ${'/'}                               | ${'/'}
-    `('does not modify urls and links', ({ urlIn, urlOut }) => {
-      it('should return link with regex equals true', () => {
-        localStorage.setItem(LS_REGEX_HANDLE, JSON.stringify(true));
-        expect(injectRegexSearch(urlIn)).toEqual(urlOut);
-      });
-    });
-
-    describe.each`
-      urlIn                                                           | urlOut
-      ${'/search?search=test&group_id=123&regex=true'}                | ${'/search?search=test&group_id=123&regex=true'}
-      ${'/search?search=test&project_id=123&regex=true'}              | ${'/search?search=test&project_id=123&regex=true'}
-      ${'/search?search=test&project_id=123&group_id=123&regex=true'} | ${'/search?search=test&project_id=123&group_id=123&regex=true'}
-    `('does not double params', ({ urlIn, urlOut }) => {
-      it(`should not add additional regex=true to ${urlIn} if enabled`, () => {
-        localStorage.setItem(LS_REGEX_HANDLE, JSON.stringify(true));
-        expect(injectRegexSearch(urlIn)).toEqual(`${urlOut}`);
-      });
-
-      it(`should NOT remove regex=true from ${urlIn} if disabled`, () => {
-        localStorage.setItem(LS_REGEX_HANDLE, JSON.stringify(false));
-        expect(injectRegexSearch(urlIn)).toEqual(urlOut);
-      });
-    });
-  });
-
-  describe('scopeCrawler', () => {
-    it('returns the correct scope when active item is at root level', () => {
-      const result = scopeCrawler(rootLevelActive);
-      expect(result).toBe('merge_requests');
-    });
-
-    it('returns the correct parent scope when active item is in sub_items', () => {
-      const result = scopeCrawler(subItemActive);
-      expect(result).toBe('issues');
-    });
-
-    it('returns null when no items are active', () => {
-      const result = scopeCrawler(noActiveItems);
-      expect(result).toBeNull();
-    });
-
-    it('returns parentScope if provided and active item is found', () => {
-      const parentScope = 'customScope';
-      const result = scopeCrawler(partialNavigationActive, parentScope);
-      expect(result).toBe(parentScope);
-    });
-  });
-  describe('skipBlobESCount', () => {
-    const SCOPE_BLOB = 'blobs';
-
-    let state;
-
-    beforeEach(() => {
-      state = {
-        query: {},
-        zoektAvailable: false,
-      };
-
-      window.gon = {
-        features: {
-          zoektMultimatchFrontend: false,
-        },
-      };
-    });
-
-    it('returns true when no group_id or project_id is present', () => {
-      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(true);
-    });
-
-    it('returns true when zoektMultimatchFrontend feature flag is off', () => {
-      state.query.group_id = '1';
-      state.zoektAvailable = true;
-
-      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(true);
-    });
-
-    it('returns true when zoekt is not available', () => {
-      state.query.group_id = '1';
-      window.gon.features.zoektMultimatchFrontend = true;
-
-      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(true);
-    });
-
-    it('returns true when scope is not blob', () => {
-      state.query.group_id = '1';
-      state.zoektAvailable = true;
-      window.gon.features.zoektMultimatchFrontend = true;
-
-      expect(skipBlobESCount(state, 'not_blob')).toBe(true);
-    });
-
-    it('returns false when all conditions are met', () => {
-      state.query.group_id = '1';
-      state.zoektAvailable = true;
-      window.gon.features.zoektMultimatchFrontend = true;
-
-      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(false);
-    });
-
-    it('returns false when using project_id instead of group_id', () => {
-      state.query.project_id = '1';
-      state.zoektAvailable = true;
-      window.gon.features.zoektMultimatchFrontend = true;
-
-      expect(skipBlobESCount(state, SCOPE_BLOB)).toBe(false);
-    });
-  });
-
-  describe('buildDocumentTitle', () => {
-    const SEARCH_WINDOW_TITLE = `Search`; // Make sure this matches your actual constant
-    let originalTitle;
-
-    beforeEach(() => {
-      originalTitle = document.title;
-    });
-
-    afterEach(() => {
-      document.title = originalTitle;
-    });
-
-    it('returns original title when document title does not include search title', () => {
-      document.title = 'GitLab';
-      expect(buildDocumentTitle('test')).toBe('test');
-    });
-
-    it('prepends new title when document title starts with search title', () => {
-      document.title = `${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
-    });
-
-    it('prepends new title when document title starts with dot and search title', () => {
-      document.title = ` · ${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
-    });
-
-    it('replaces title before search title with new title', () => {
-      document.title = `Issues · ${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
-    });
-
-    it('handles complex titles correctly', () => {
-      document.title = `Something · With · Dots · ${SEARCH_WINDOW_TITLE} · GitLab`;
-      const result = buildDocumentTitle('test');
-      expect(result).toBe(`test · ${SEARCH_WINDOW_TITLE} · GitLab`);
     });
   });
 });

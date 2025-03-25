@@ -141,9 +141,9 @@ module Gitlab
           run_label_command(labels: find_labels(labels_param), command: :relabel, updates_key: :label_ids)
         end
 
-        desc { _('Add a to-do item') }
-        explanation { _('Adds a to-do item.') }
-        execution_message { _('Added a to-do item.') }
+        desc { _('Add a to do') }
+        explanation { _('Adds a to do.') }
+        execution_message { _('Added a to do.') }
         types ::Issuable
         condition do
           quick_action_target.persisted? &&
@@ -153,9 +153,9 @@ module Gitlab
           @updates[:todo_event] = 'add'
         end
 
-        desc { _('Mark to-do item as done') }
-        explanation { _('Marks to-do item as done.') }
-        execution_message { _('Marked to-do item as done.') }
+        desc { _('Mark to do as done') }
+        explanation { _('Marks to do as done.') }
+        execution_message { _('Marked to do as done.') }
         types ::Issuable
         condition do
           quick_action_target.persisted? &&
@@ -166,8 +166,12 @@ module Gitlab
         end
 
         desc { _('Subscribe') }
-        explanation { _('Subscribes to notifications.') }
-        execution_message { _('Subscribed to notifications.') }
+        explanation do
+          _('Subscribes to this %{quick_action_target}.') % { quick_action_target: target_issuable_name }
+        end
+        execution_message do
+          _('Subscribed to this %{quick_action_target}.') % { quick_action_target: target_issuable_name }
+        end
         types ::Issuable
         condition do
           quick_action_target.persisted? &&
@@ -178,8 +182,12 @@ module Gitlab
         end
 
         desc { _('Unsubscribe') }
-        explanation { _('Unsubscribes from notifications.') }
-        execution_message { _('Unsubscribed from notifications.') }
+        explanation do
+          _('Unsubscribes from this %{quick_action_target}.') % { quick_action_target: target_issuable_name }
+        end
+        execution_message do
+          _('Unsubscribed from this %{quick_action_target}.') % { quick_action_target: target_issuable_name }
+        end
         types ::Issuable
         condition do
           quick_action_target.persisted? &&
@@ -211,16 +219,18 @@ module Gitlab
           end
         end
 
-        desc { _("Add %{shrug}") % { shrug: SHRUG } }
+        desc { _("Append the comment with %{shrug}") % { shrug: SHRUG } }
+        params '<Comment>'
         types ::Issuable
-        substitution :shrug do
-          SHRUG
+        substitution :shrug do |comment|
+          "#{comment} #{SHRUG}"
         end
 
-        desc { _("Add %{tableflip}") % { tableflip: TABLEFLIP } }
+        desc { _("Append the comment with %{tableflip}") % { tableflip: TABLEFLIP } }
+        params '<Comment>'
         types ::Issuable
-        substitution :tableflip do
-          TABLEFLIP
+        substitution :tableflip do |comment|
+          "#{comment} #{TABLEFLIP}"
         end
 
         desc { _('Set severity') }
@@ -249,7 +259,7 @@ module Gitlab
           end
         end
 
-        desc { _("Turn on confidentiality") }
+        desc { _("Make %{type} confidential") % { type: target_issuable_name } }
         explanation { _("Makes this %{type} confidential.") % { type: target_issuable_name } }
         types ::Issuable
         condition { quick_action_target.supports_confidentiality? && can_make_confidential? }
@@ -310,11 +320,7 @@ module Gitlab
         end
 
         def target_issuable_name
-          if quick_action_target.to_ability_name == "work_item"
-            _('item')
-          else
-            quick_action_target.to_ability_name.humanize(capitalize: false)
-          end
+          quick_action_target.to_ability_name.humanize(capitalize: false)
         end
 
         def can_make_confidential?
@@ -327,7 +333,7 @@ module Gitlab
         end
 
         def confidential_execution_message
-          confidential_error_message.presence || (_("Made this %{type} confidential.") % { type: target_issuable_name })
+          confidential_error_message.presence || _("Made this %{type} confidential.") % { type: target_issuable_name }
         end
 
         def confidential_error_message

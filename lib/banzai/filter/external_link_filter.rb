@@ -2,11 +2,8 @@
 
 module Banzai
   module Filter
-    # HTML Filter to modify the attributes of external links.
-    # This is considered a sanitization filter.
+    # HTML Filter to modify the attributes of external links
     class ExternalLinkFilter < HTML::Pipeline::Filter
-      prepend Concerns::TimeoutFilterHandler
-
       SCHEMES      = ['http', 'https', nil].freeze
       RTLO         = "\u202E"
       ENCODED_RTLO = '%E2%80%AE'
@@ -37,17 +34,6 @@ module Banzai
       end
 
       private
-
-      def render_timeout
-        SANITIZATION_RENDER_TIMEOUT
-      end
-
-      # Since this filter does a level of sanitization, we can not return
-      # partial un-sanitized results.
-      # It's ok to allow any following filters to run since this is safe HTML.
-      def returned_timeout_value
-        HTML::Pipeline.parse(Banzai::Filter::SanitizeLinkFilter::TIMEOUT_MARKDOWN_MESSAGE)
-      end
 
       # if this is a link to a proxied image, then `src` is already the correct
       # proxied url, so work with the `data-canonical-src`

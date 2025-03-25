@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the GitLab agent for Kubernetes
 ---
+
+# Troubleshooting the GitLab agent for Kubernetes
 
 When you are using the GitLab agent for Kubernetes, you might experience issues you need to troubleshoot.
 
@@ -42,6 +43,24 @@ and your agent pod. To fix this issue, make sure the `kas-address` is accurate.
 This error occurs when the `kas-address` doesn't include a trailing slash. To fix this issue, make sure that the
 `wss` or `ws` URL ends with a trailing slash, like `wss://GitLab.host.tld:443/-/kubernetes-agent/`
 or `ws://GitLab.host.tld:80/-/kubernetes-agent/`.
+
+## ValidationError(Deployment.metadata)
+
+```json
+{
+  "level": "info",
+  "time": "2020-10-30T08:56:54.329Z",
+  "msg": "Synced",
+  "project_id": "root/kas-manifest001",
+  "resource_key": "apps/Deployment/kas-test001/nginx-deployment",
+  "sync_result": "error validating data: [ValidationError(Deployment.metadata): unknown field \"replicas\" in io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta, ValidationError(Deployment.metadata): unknown field \"selector\" in io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta, ValidationError(Deployment.metadata): unknown field \"template\" in io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta]"
+}
+```
+
+This error occurs when a manifest file is malformed and Kubernetes can't
+create the specified objects. Make sure that your manifest files are valid.
+
+For additional troubleshooting, try to use the manifest files to create objects in Kubernetes directly.
 
 ## Error while dialing failed to WebSocket dial: failed to send handshake request
 
@@ -88,14 +107,13 @@ This error occurs when your GitLab instance is using a certificate signed by an 
 certificate authority that is unknown to the agent.
 
 To fix this issue, you can present the CA certificate file to the agent
-by [customizing the Helm installation](install/_index.md#customize-the-helm-installation).
-Add `--set-file config.kasCaCert=my-custom-ca.pem` to the `helm install` command. The file should be a valid PEM or DER-encoded certificate.
+by [customizing the Helm installation](install/index.md#customize-the-helm-installation).
+Add `--set-file config.caCert=my-custom-ca.pem` to the `helm install` command. The file should be a valid PEM or DER-encoded certificate.
 
-When you deploy `agentk` with a set `config.kasCaCert` value, the certificate is added to `configmap` and the certificate file is mounted in `/etc/ssl/certs`.
-
-For example, with the command `kubectl get configmap -lapp=gitlab-agent -o yaml`:
+When you deploy `agentk` with a set `config.caCert` value, the certificate is added to `configmap` and the certificate file is mounted in `/etc/ssl/certs`.
 
 ```yaml
+$ kubectl get configmap -lapp=gitlab-agent -o yaml
 apiVersion: v1
 items:
 - apiVersion: v1
@@ -123,13 +141,13 @@ items:
 kind: List
 ```
 
-You might see a similar error in the [agent server (KAS) logs](../../../administration/logs/_index.md#gitlab-agent-server) of your GitLab application server:
+You might see a similar error in the [agent server (KAS) logs](../../../administration/logs/index.md#gitlab-agent-server) of your GitLab application server:
 
 ```json
 {"level":"error","time":"2023-03-07T20:19:48.151Z","msg":"AgentInfo()","grpc_service":"gitlab.agent.agent_configuration.rpc.AgentConfiguration","grpc_method":"GetConfiguration","error":"Get \"https://gitlab.example.com/api/v4/internal/kubernetes/agent_info\": x509: certificate signed by unknown authority"}
 ```
 
-To fix it, [install the public certificate of your internal CA](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates) in the `/etc/gitlab/trusted-certs` directory.
+To fix it, [install your internal CA's public certificate](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates) in the `/etc/gitlab/trusted-certs` directory.
 
 Alternatively, you can configure the agent server (KAS) to read the certificate from a custom directory.
 Add the following configuration to `/etc/gitlab/gitlab.rb`:
@@ -154,16 +172,20 @@ To apply the changes:
    gitlab-ctl restart gitlab-kas
    ```
 
-## Error: `Failed to register agent pod`
+## Project not found
 
-The agent pod logs might display the error message `Failed to register agent pod. Please make sure the agent version matches the server version`.
+```json
+{
+  "level ":"error ",
+  "time ":"2022-01-05T15:18:11.331Z",
+  "msg ":"GetObjectsToSynchronize.Recv failed ",
+  "mod_name ":"gitops ",
+  "error ":"rpc error: code = NotFound desc = project not found ",
+}
+```
 
-To resolve this issue, ensure that the agent version matches the GitLab version.
-
-If the versions match and the error persists:
-
-1. Make sure `gitlab-kas` is running with `gitlab-ctl status gitlab-kas`.
-1. Check the `gitlab-kas` [logs](../../../administration/logs/_index.md#gitlab-agent-server) to make sure the agent is functioning properly.
+This error occurs when the project where you keep your manifests is not public. To fix it, make sure your project is public or your manifest files
+are stored in the repository where the agent is configured.
 
 ## Failed to perform vulnerability scan on workload: jobs.batch already exists
 
@@ -187,6 +209,27 @@ kubectl delete jobs -l app.kubernetes.io/managed-by=starboard -n gitlab-agent
 
 [We're working on making the cleanup of these jobs more robust.](https://gitlab.com/gitlab-org/gitlab/-/issues/362016)
 
+## Inventory policy prevented actuation (strategy: Apply, status: Empty, policy: MustMatch)
+
+```json
+{
+  "error":"inventory policy prevented actuation (strategy: Apply, status: Empty, policy: MustMatch)",
+  "group":"networking.k8s.io",
+  "kind":"Deployment",
+  "name":"resource-name",
+  "namespace":"namespace",
+  "status":"Skipped",
+  "timestamp":"2022-10-29T15:34:21Z",
+  "type":"apply"
+}
+```
+
+This error occurs when the GitLab agent tries to update an object and the object doesn't have the required annotations. To fix this error, you can:
+
+- Add the required annotations manually.
+- Delete the object and let the agent recreate it.
+- Change your [`inventory_policy`](../../infrastructure/clusters/deploy/inventory_object.md#inventory_policy-options) setting.
+
 ## Parse error during installation
 
 When you install the agent, you might encounter an error that states:
@@ -195,7 +238,7 @@ When you install the agent, you might encounter an error that states:
 Error: parse error at (gitlab-agent/templates/observability-secret.yaml:1): unclosed action
 ```
 
-This error is typically caused by an incompatible version of Helm. To resolve the issue, ensure that you are using a version of Helm [compatible with your version of Kubernetes](_index.md#supported-kubernetes-versions-for-gitlab-features).
+This error is typically caused by an incompatible version of Helm. To resolve the issue, ensure that you are using a version of Helm [compatible with your version of Kubernetes](index.md#supported-kubernetes-versions-for-gitlab-features).
 
 ## `GitLab Agent Server: Unauthorized` error on Dashboard for Kubernetes
 
@@ -208,10 +251,10 @@ might be caused by one of the following:
 - There are multiple [`_gitlab_kas` cookies](../../../administration/clusters/kas.md#kubernetes-api-proxy-cookie)
   in the browser and sent to KAS. The most likely cause is multiple GitLab instances hosted
   on the same site.
-
+  
   For example, `gitlab.com` set a `_gitlab_kas` cookie targeted for `kas.gitlab.com`,
   but the cookie is also sent to `kas.staging.gitlab.com`, which causes the error on `staging.gitlab.com`.
-
+  
   To temporarily resolve, delete the `_gitlab_kas` cookie for `gitlab.com` from the browser cookie store.
   [Issue 418998](https://gitlab.com/gitlab-org/gitlab/-/issues/418998) proposes a fix for this known issue.
 - GitLab and KAS run on different sites. For example, GitLab on `gitlab.example.com` and KAS on `kas.example.com`.

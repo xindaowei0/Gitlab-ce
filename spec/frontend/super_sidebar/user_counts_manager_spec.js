@@ -5,7 +5,6 @@ import {
   createUserCountsManager,
   userCounts,
   destroyUserCountsManager,
-  setGlobalTodoCount,
 } from '~/super_sidebar/user_counts_manager';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 
@@ -26,7 +25,7 @@ const userCountUpdate = {
   review_requested_merge_requests: 101112,
 };
 
-describe('User Count Manager', () => {
+describe('User Merge Requests', () => {
   let channelMock;
   let newBroadcastChannelMock;
 
@@ -109,11 +108,6 @@ describe('User Count Manager', () => {
         'userCounts:fetch',
         expect.any(Function),
       );
-      expect(document.removeEventListener).toHaveBeenCalledWith(
-        'todo:toggle',
-        expect.any(Function),
-      );
-      expect(document.addEventListener).toHaveBeenCalledWith('todo:toggle', expect.any(Function));
     });
   });
 
@@ -152,59 +146,6 @@ describe('User Count Manager', () => {
     });
   });
 
-  describe('Event listener todo:toggle', () => {
-    beforeEach(() => {
-      createUserCountsManager();
-      userCounts.todos = 10;
-    });
-
-    describe('with total count', () => {
-      it.each([
-        { count: 123, expected: 123 },
-        { count: -500, expected: 0 },
-        { count: 0, expected: 0 },
-        { count: NaN, expected: 10 },
-        { count: '99+', expected: 10 },
-      ])(`with count: $count results in $expected`, ({ count, expected }) => {
-        expect(userCounts.todos).toBe(10);
-
-        document.dispatchEvent(new CustomEvent('todo:toggle', { detail: { count } }));
-
-        expect(userCounts.todos).toBe(expected);
-      });
-    });
-
-    describe('with diff on count', () => {
-      it.each([
-        { delta: 5, expected: 15 },
-        { delta: -5, expected: 5 },
-        { delta: 0, expected: 10 },
-        { delta: -100, expected: 0 },
-        { delta: NaN, expected: 10 },
-        { delta: '99+', expected: 10 },
-      ])(`with count: $diff results in $expected`, ({ delta, expected }) => {
-        expect(userCounts.todos).toBe(10);
-
-        document.dispatchEvent(new CustomEvent('todo:toggle', { detail: { delta } }));
-
-        expect(userCounts.todos).toBe(expected);
-      });
-    });
-
-    it('updates count over delta if both are defined', () => {
-      expect(userCounts.todos).toBe(10);
-
-      const detail = {
-        count: 20,
-        delta: -5,
-      };
-
-      document.dispatchEvent(new CustomEvent('todo:toggle', { detail }));
-
-      expect(userCounts.todos).toBe(detail.count);
-    });
-  });
-
   describe('destroyUserCountsManager', () => {
     it('unregisters event handler', () => {
       expect(document.removeEventListener).not.toHaveBeenCalledWith();
@@ -235,42 +176,6 @@ describe('User Count Manager', () => {
         destroyUserCountsManager();
 
         expect(channelMock.close).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('setGlobalTodoCount', () => {
-    beforeEach(() => {
-      createUserCountsManager();
-      channelMock.postMessage.mockClear();
-    });
-
-    describe('when called with invalid values', () => {
-      it.each([undefined, null, '435', -12, Number.MAX_SAFE_INTEGER + 1])(
-        `does nothing for %s`,
-        (value) => {
-          expect(userCounts.todos).toBe(userCountDefaults.todos);
-
-          setGlobalTodoCount(value);
-
-          expect(userCounts.todos).toBe(userCountDefaults.todos);
-          expect(userCounts.todos).not.toBe(value);
-          expect(channelMock.postMessage).not.toHaveBeenCalled();
-        },
-      );
-    });
-
-    describe('when called with valid values', () => {
-      it.each([0, 3, 12023])(`does update the todos value and broadcast for %s`, (value) => {
-        expect(userCounts.todos).not.toBe(value);
-
-        setGlobalTodoCount(value);
-
-        expect(userCounts.todos).toBe(value);
-        expect(channelMock.postMessage).toHaveBeenCalledWith({
-          last_update: Date.now(),
-          todos: value,
-        });
       });
     });
   });

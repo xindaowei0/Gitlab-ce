@@ -7,29 +7,27 @@ module QA
       let(:job_name) { "test-job-#{pull_policies.join('-')}" }
       let(:project) { create(:project, name: 'pipeline-with-image-pull-policy') }
       let!(:runner) do
-        create(:project_runner,
-          project: project,
-          name: runner_name,
-          tags: [runner_name],
-          executor: :docker)
+        Resource::ProjectRunner.fabricate! do |runner|
+          runner.project = project
+          runner.name = runner_name
+          runner.tags = [runner_name]
+          runner.executor = :docker
+        end
       end
 
       before do
-        Flow::Login.sign_in
         update_runner_policy(allowed_policies)
         add_ci_file
-
-        project.visit_latest_pipeline
+        Flow::Login.sign_in
+        project.visit!
+        Flow::Pipeline.visit_latest_pipeline
       end
 
       after do
         runner.remove_via_api!
       end
 
-      context 'when policy is allowed', quarantine: {
-        type: :flaky,
-        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/504929'
-      } do
+      context 'when policy is allowed' do
         let(:allowed_policies) { %w[if-not-present always never] }
 
         where do
@@ -62,8 +60,8 @@ module QA
         end
 
         with_them do
-          it 'applies pull policy in job correctly', testcase: params[:testcase] do
-            project.visit_job(job_name)
+          it 'applies pull policy in job correctly', :smoke, testcase: params[:testcase] do
+            visit_job
 
             if pull_image
               expect(job_log).to have_content(message),
@@ -87,13 +85,9 @@ module QA
 
         it(
           'fails job with policy not allowed message', :smoke,
-          testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/368853',
-          quarantine: {
-            type: :flaky,
-            issue: "https://gitlab.com/gitlab-org/gitlab/-/issues/462232"
-          }
+          testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/368853'
         ) do
-          project.visit_job(job_name)
+          visit_job
 
           expect(job_log).to include(text1, text2),
             "Expected to find contents #{text1} and #{text2} in #{job_log}, but didn't."
@@ -140,9 +134,14 @@ module QA
             YAML
           }
         ])
+      end
 
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
+      def visit_job
+        Page::Project::Pipeline::Show.perform do |show|
+          Support::Waiter.wait_until(max_duration: 90) { show.completed? }
+
+          show.click_job(job_name)
+        end
       end
 
       def job_log

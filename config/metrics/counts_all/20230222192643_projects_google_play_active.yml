@@ -1,9 +1,9 @@
 ---
 key_path: counts.projects_google_play_active
 description: Count of projects with active integrations for Google Play
+product_section: dev
+product_stage: manage
 product_group: import_and_integrate
-product_categories:
-- integrations
 value_type: number
 status: active
 milestone: "15.10"
@@ -12,7 +12,10 @@ time_frame: all
 data_source: database
 data_category: optional
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

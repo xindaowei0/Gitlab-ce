@@ -38,11 +38,11 @@ RSpec.describe Resolvers::Users::ParticipantsResolver do
       create(:note, :confidential, noteable: issue, in_reply_to: internal_note, project: project, author: internal_reply_author)
     end
 
-    let_it_be(:issue_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: issue).user }
-    let_it_be(:public_note_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: public_note).user }
-    let_it_be(:internal_note_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: internal_note).user }
-    let_it_be(:public_reply_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: public_reply).user }
-    let_it_be(:internal_reply_emoji_author) { create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: internal_reply).user }
+    let_it_be(:issue_emoji_author) { create(:award_emoji, name: 'thumbsup', awardable: issue).user }
+    let_it_be(:public_note_emoji_author) { create(:award_emoji, name: 'thumbsup', awardable: public_note).user }
+    let_it_be(:internal_note_emoji_author) { create(:award_emoji, name: 'thumbsup', awardable: internal_note).user }
+    let_it_be(:public_reply_emoji_author) { create(:award_emoji, name: 'thumbsup', awardable: public_reply).user }
+    let_it_be(:internal_reply_emoji_author) { create(:award_emoji, name: 'thumbsup', awardable: internal_reply).user }
 
     subject(:resolved_items) do
       resolve(described_class, args: {}, ctx: { current_user: current_user }, obj: issue)&.items
@@ -131,16 +131,15 @@ RSpec.describe Resolvers::Users::ParticipantsResolver do
 
           create(:award_emoji, :upvote, awardable: issue)
           internal_note = create(:note, :confidential, project: project, noteable: issue, author: create(:user))
-          create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: internal_note)
+          create(:award_emoji, name: 'thumbsup', awardable: internal_note)
           public_note = create(:note, project: project, noteable: issue, author: create(:user))
-          create(:award_emoji, name: AwardEmoji::THUMBS_UP, awardable: public_note)
+          create(:award_emoji, name: 'thumbsup', awardable: public_note)
 
           # 1 extra query per source (3 emojis + 2 notes) to fetch participables collection
           # 2 extra queries to load work item widgets collection
-          # 1 extra query for root_ancestor in custom_fields_feature feature flag check
           # 1 extra query to load the project creator to check if they are banned
           # 1 extra query to load the invited groups to see if the user is banned from any of them
-          expect { query.call }.not_to exceed_query_limit(control_count).with_threshold(10)
+          expect { query.call }.not_to exceed_query_limit(control_count).with_threshold(9)
         end
 
         it 'does not execute N+1 for system note metadata relation' do

@@ -1,6 +1,8 @@
 ---
 key_path: <%= args.second %>
 description:
+product_section:
+product_stage:
 product_group:
 value_type: <%= value_type %>
 status: active
@@ -11,5 +13,7 @@ data_source:
 data_category: optional
 instrumentation_class: <%= class_name %>
 performance_indicator_type: []
+distribution:
+<%= distribution %>
 tier:
 <%= tier %>

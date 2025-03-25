@@ -33,7 +33,7 @@ module Gitlab
           end
 
           def create_note(issue_event, note_body, user_id)
-            created_note = Note.create!(
+            Note.create!(
               importing: true,
               system: true,
               noteable_type: issuable_type(issue_event),
@@ -42,15 +42,8 @@ module Gitlab
               author_id: user_id,
               note: note_body,
               system_note_metadata: SystemNoteMetadata.new(action: 'cross_reference'),
-              created_at: issue_event.created_at,
-              imported_from: imported_from
+              created_at: issue_event.created_at
             )
-
-            return created_note unless mapper.user_mapping_enabled?
-
-            push_with_record(created_note, :author_id, issue_event[:actor]&.id, mapper.user_mapper)
-
-            created_note
           end
 
           def mentioned_in_type(issue_event)

@@ -1,67 +1,111 @@
-import { GlCollapsibleListbox } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import SettingsDropdown from '~/diffs/components/settings_dropdown.vue';
+import { mount } from '@vue/test-utils';
 
-const defaultProps = {
-  diffViewType: 'inline',
-};
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
+
+import SettingsDropdown from '~/diffs/components/settings_dropdown.vue';
+import { PARALLEL_DIFF_VIEW_TYPE, INLINE_DIFF_VIEW_TYPE } from '~/diffs/constants';
+import eventHub from '~/diffs/event_hub';
+import store from '~/mr_notes/stores';
+
+jest.mock('~/mr_notes/stores', () => jest.requireActual('helpers/mocks/mr_notes/stores'));
 
 describe('Diff settings dropdown component', () => {
-  let wrapper;
+  const createComponent = () =>
+    extendedWrapper(
+      mount(SettingsDropdown, {
+        mocks: {
+          $store: store,
+        },
+      }),
+    );
 
-  const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
-  const findWhitespaceCheckbox = () => wrapper.findByTestId('show-whitespace');
-  const findFileByFileCheckbox = () => wrapper.findByTestId('file-by-file');
+  function getFileByFileCheckbox(vueWrapper) {
+    return vueWrapper.findByTestId('file-by-file');
+  }
 
-  const createComponent = (propsData) => {
-    wrapper = shallowMountExtended(SettingsDropdown, {
-      propsData: {
-        ...defaultProps,
-        ...propsData,
-      },
-    });
-  };
+  beforeEach(() => {
+    store.reset();
+
+    store.getters['diffs/isInlineView'] = false;
+    store.getters['diffs/isParallelView'] = false;
+  });
 
   describe('compare changes', () => {
     it('sets inline button as selected', () => {
-      createComponent();
-      expect(findDropdown().props('selected')).toBe('inline');
+      store.state.diffs = { diffViewType: INLINE_DIFF_VIEW_TYPE };
+      store.getters['diffs/isInlineView'] = true;
+
+      const wrapper = createComponent();
+
+      expect(wrapper.find('.js-inline-diff-button').classes('selected')).toBe(true);
+      expect(wrapper.find('.js-parallel-diff-button').classes('selected')).toBe(false);
     });
 
     it('sets parallel button as selected', () => {
-      createComponent({ diffViewType: 'parallel' });
-      expect(findDropdown().props('selected')).toBe('parallel');
+      store.state.diffs = { diffViewType: PARALLEL_DIFF_VIEW_TYPE };
+      store.getters['diffs/isParallelView'] = true;
+
+      const wrapper = createComponent();
+
+      expect(wrapper.find('.js-inline-diff-button').classes('selected')).toBe(false);
+      expect(wrapper.find('.js-parallel-diff-button').classes('selected')).toBe(true);
     });
 
-    it('emits updateDiffViewType event', () => {
-      createComponent();
-      findDropdown().vm.$emit('select', 'inline');
-      expect(wrapper.emitted('updateDiffViewType')).toEqual([['inline']]);
+    it('calls setInlineDiffViewType when clicking inline button', () => {
+      const wrapper = createComponent();
+
+      wrapper.find('.js-inline-diff-button').trigger('click');
+
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/setInlineDiffViewType', expect.anything());
+    });
+
+    it('calls setParallelDiffViewType when clicking parallel button', () => {
+      const wrapper = createComponent();
+
+      wrapper.find('.js-parallel-diff-button').trigger('click');
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        'diffs/setParallelDiffViewType',
+        expect.anything(),
+      );
     });
   });
 
   describe('whitespace toggle', () => {
     it('does not set as checked when showWhitespace is false', () => {
-      createComponent({ showWhitespace: false });
-      // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/3033
-      // GlFormCheckbox is missing checked prop and doesn't inherit attrs
-      // We can only check against its internal state unfortunately
-      expect(findWhitespaceCheckbox().vm.$attrs.checked).toBe(false);
+      store.state.diffs = { showWhitespace: false };
+
+      const wrapper = createComponent();
+
+      expect(wrapper.findByTestId('show-whitespace').element.checked).toBe(false);
     });
 
     it('sets as checked when showWhitespace is true', () => {
-      createComponent({ showWhitespace: true });
-      expect(findWhitespaceCheckbox().vm.$attrs.checked).toBe(true);
+      store.state.diffs = { showWhitespace: true };
+
+      const wrapper = createComponent();
+
+      expect(wrapper.findByTestId('show-whitespace').element.checked).toBe(true);
     });
 
-    it('emits toggleWhitespace event', () => {
-      createComponent();
-      findWhitespaceCheckbox().vm.$emit('input', false);
-      expect(wrapper.emitted('toggleWhitespace')).toEqual([[false]]);
+    it('calls setShowWhitespace on change', async () => {
+      const wrapper = createComponent();
+      const checkbox = wrapper.findByTestId('show-whitespace');
+      const { checked } = checkbox.element;
+
+      await checkbox.setChecked(false);
+
+      expect(store.dispatch).toHaveBeenCalledWith('diffs/setShowWhitespace', {
+        showWhitespace: !checked,
+      });
     });
   });
 
   describe('file-by-file toggle', () => {
+    beforeEach(() => {
+      jest.spyOn(eventHub, '$emit');
+    });
+
     it.each`
       fileByFile | checked
       ${true}    | ${true}
@@ -69,21 +113,29 @@ describe('Diff settings dropdown component', () => {
     `(
       'sets the checkbox to { checked: $checked } if the fileByFile setting is $fileByFile',
       ({ fileByFile, checked }) => {
-        createComponent({ viewDiffsFileByFile: fileByFile });
-        expect(findFileByFileCheckbox().vm.$attrs.checked).toBe(checked);
+        store.state.diffs = { viewDiffsFileByFile: fileByFile };
+
+        const wrapper = createComponent();
+
+        expect(getFileByFileCheckbox(wrapper).element.checked).toBe(checked);
       },
     );
 
     it.each`
-      viewDiffsFileByFile | eventValue
-      ${true}             | ${false}
-      ${false}            | ${true}
+      start    | setting
+      ${true}  | ${false}
+      ${false} | ${true}
     `(
-      'emits toggleFileByFile event with $setting value when viewDiffsFileByFile is $viewDiffsFileByFile',
-      ({ viewDiffsFileByFile, eventValue }) => {
-        createComponent({ viewDiffsFileByFile });
-        findFileByFileCheckbox().vm.$emit('input', eventValue);
-        expect(wrapper.emitted('toggleFileByFile')).toEqual([[eventValue]]);
+      'when the file by file setting starts as $start, toggling the checkbox should call setFileByFile with $setting',
+      async ({ start, setting }) => {
+        store.state.diffs = { viewDiffsFileByFile: start };
+
+        const wrapper = createComponent();
+        await getFileByFileCheckbox(wrapper).setChecked(setting);
+
+        expect(store.dispatch).toHaveBeenCalledWith('diffs/setFileByFile', {
+          fileByFile: setting,
+        });
       },
     );
   });

@@ -1,6 +1,8 @@
 ---
 key_path: counts.groups_inheriting_phorge_active
 description: Count of active groups inheriting integrations for Phorge
+product_section: dev
+product_stage: manage
 product_group: import_and_integrate
 value_type: number
 status: active
@@ -10,7 +12,10 @@ time_frame: all
 data_source: database
 data_category: optional
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

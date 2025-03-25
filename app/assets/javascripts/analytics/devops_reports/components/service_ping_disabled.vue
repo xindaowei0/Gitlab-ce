@@ -20,7 +20,7 @@ export default {
       default: '',
     },
   },
-  docsLink: helpPagePath('development/internal_analytics/service_ping/_index'),
+  docsLink: helpPagePath('development/service_ping/index.md'),
 };
 </script>
 <template>

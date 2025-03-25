@@ -26,7 +26,7 @@ RSpec.shared_context 'project navbar structure' do
       {
         nav_item: _('Plan'),
         nav_sub_items: [
-          s_('WorkItem|Work items'),
+          _('Issues'),
           _('Issue boards'),
           _('Milestones'),
           _('Wiki')
@@ -61,8 +61,7 @@ RSpec.shared_context 'project navbar structure' do
         nav_item: _('Deploy'),
         nav_sub_items: [
           _('Releases'),
-          s_('FeatureFlags|Feature flags'),
-          _('Model registry')
+          s_('FeatureFlags|Feature flags')
         ]
       },
       {
@@ -92,7 +91,7 @@ RSpec.shared_context 'project navbar structure' do
           _('General'),
           _('Integrations'),
           _('Webhooks'),
-          _('Access tokens'),
+          _('Access Tokens'),
           _('Repository'),
           _('Merge requests'),
           _('CI/CD'),
@@ -102,25 +101,6 @@ RSpec.shared_context 'project navbar structure' do
         ]
       }
     ].compact
-  end
-
-  # Projects belonging to a group have
-  # different menu elements
-  let(:group_owned_structure) do
-    structure.last[:nav_sub_items] = [
-      _('General'),
-      _('Integrations'),
-      _('Webhooks'),
-      _('Access tokens'),
-      _('Repository'),
-      _('Merge requests'),
-      _('CI/CD'),
-      _('Packages and registries'),
-      _('Monitor'),
-      _('Analytics'),
-      s_('UsageQuota|Usage Quotas')
-    ]
-    structure
   end
 end
 
@@ -139,7 +119,7 @@ RSpec.shared_context 'group navbar structure' do
         _('General'),
         _('Integrations'),
         _('Webhooks'),
-        _('Access tokens'),
+        _('Access Tokens'),
         _('Projects'),
         _('Repository'),
         _('CI/CD'),
@@ -166,7 +146,7 @@ RSpec.shared_context 'group navbar structure' do
   end
 
   let(:plan_nav_items) do
-    [s_("WorkItem|Work items"), _("Issue board"), _("Milestones"), (_('Iterations') if Gitlab.ee?)]
+    [_("Issues"), _("Issue board"), _("Milestones"), (_('Iterations') if Gitlab.ee?)]
   end
 
   let(:customer_relations_nav_item) do
@@ -247,10 +227,6 @@ RSpec.shared_context 'dashboard navbar structure' do
       },
       {
         nav_item: _("Activity"),
-        nav_sub_items: []
-      },
-      {
-        nav_item: _("Import history"),
         nav_sub_items: []
       }
     ]

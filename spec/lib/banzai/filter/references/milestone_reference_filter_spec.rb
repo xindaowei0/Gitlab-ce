@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   let_it_be(:parent_group) { create(:group, :public) }
@@ -18,8 +18,8 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
   shared_examples 'reference parsing' do
     %w[pre code a style].each do |elem|
       it "ignores valid references contained inside '#{elem}' element" do
-        act = "<#{elem}>milestone #{reference}</#{elem}>"
-        expect(reference_filter(act).to_html).to include act
+        exp = act = "<#{elem}>milestone #{reference}</#{elem}>"
+        expect(reference_filter(act).to_html).to eq exp
       end
     end
 
@@ -33,13 +33,8 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
       doc = reference_filter("Milestone #{reference}")
       link = doc.css('a').first
 
-      if milestone.project.present?
-        expect(link).to have_attribute('data-project')
-        expect(link.attr('data-project')).to eq project.id.to_s
-      elsif milestone.group.present?
-        expect(link).to have_attribute('data-group')
-        expect(link.attr('data-group')).to eq milestone.group.id.to_s
-      end
+      expect(link).to have_attribute('data-project')
+      expect(link.attr('data-project')).to eq project.id.to_s
     end
 
     it 'includes a data-milestone attribute' do
@@ -72,9 +67,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     end
 
     it 'ignores invalid milestone IIDs' do
-      act = "Milestone #{invalidate_reference(reference)}"
+      exp = act = "Milestone #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -103,9 +98,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     end
 
     it 'ignores invalid milestone names' do
-      act = "Milestone #{Milestone.reference_prefix}#{milestone.name.reverse}"
+      exp = act = "Milestone #{Milestone.reference_prefix}#{milestone.name.reverse}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -129,9 +124,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     end
 
     it 'ignores invalid milestone names' do
-      act = %(Milestone #{Milestone.reference_prefix}"#{milestone.name.reverse}")
+      exp = act = %(Milestone #{Milestone.reference_prefix}"#{milestone.name.reverse}")
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -158,13 +153,8 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
       doc = reference_filter("Milestone #{link_reference}")
       link = doc.css('a').first
 
-      if milestone.project.present?
-        expect(link).to have_attribute('data-project')
-        expect(link.attr('data-project')).to eq project.id.to_s
-      elsif milestone.group.present?
-        expect(link).to have_attribute('data-group')
-        expect(link.attr('data-group')).to eq milestone.group.id.to_s
-      end
+      expect(link).to have_attribute('data-project')
+      expect(link.attr('data-project')).to eq project.id.to_s
     end
 
     it 'includes a data-milestone attribute' do
@@ -329,7 +319,7 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     it 'ignores invalid milestone names and escapes entities' do
       act = %(Milestone %"&lt;non valid&gt;")
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq act
     end
   end
 
@@ -437,9 +427,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
       end
 
       it 'ignores internal references' do
-        act = "See %#{milestone.iid}"
+        exp = act = "See %#{milestone.iid}"
 
-        expect(reference_filter(act, context).to_html).to include act
+        expect(reference_filter(act, context).to_html).to eq exp
       end
 
       it_behaves_like 'absolute references' do
@@ -478,9 +468,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
       end
 
       it 'ignores internal references' do
-        act = "See %#{group_milestone.iid}"
+        exp = act = "See %#{group_milestone.iid}"
 
-        expect(reference_filter(act, context).to_html).to include act
+        expect(reference_filter(act, context).to_html).to eq exp
       end
     end
 

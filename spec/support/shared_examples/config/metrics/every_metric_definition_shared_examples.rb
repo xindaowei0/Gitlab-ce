@@ -9,10 +9,12 @@ RSpec.shared_examples 'every metric definition' do
       testing_total_unique_counts
       user_auth_by_provider
       counts.groups_google_cloud_platform_artifact_registry_active
+      counts.groups_google_cloud_platform_workload_identity_federation_active
       counts.groups_inheriting_google_cloud_platform_artifact_registry_active
       counts.groups_inheriting_google_cloud_platform_workload_identity_federation_active
       counts.instances_google_cloud_platform_artifact_registry_active
       counts.instances_google_cloud_platform_workload_identity_federation_active
+      counts.projects_google_cloud_platform_workload_identity_federation_active
       counts.projects_inheriting_google_cloud_platform_artifact_registry_active
       counts.projects_inheriting_google_cloud_platform_workload_identity_federation_active
     ].freeze
@@ -53,7 +55,7 @@ RSpec.shared_examples 'every metric definition' do
   let(:metric_files_with_schema) do
     Gitlab::Usage::MetricDefinition
       .definitions
-      .select { |_, v| v.value_json_schema }
+      .select { |_, v| v.respond_to?(:value_json_schema) }
   end
 
   let(:expected_metric_files_key_paths) { metric_files_key_paths }
@@ -116,7 +118,6 @@ RSpec.shared_examples 'every metric definition' do
     let(:parent_metric_classes) do
       [
         Gitlab::Usage::Metrics::Instrumentations::BaseMetric,
-        Gitlab::Usage::Metrics::Instrumentations::BaseIntegrationsMetric,
         Gitlab::Usage::Metrics::Instrumentations::GenericMetric,
         Gitlab::Usage::Metrics::Instrumentations::DatabaseMetric,
         Gitlab::Usage::Metrics::Instrumentations::RedisMetric,
@@ -128,19 +129,21 @@ RSpec.shared_examples 'every metric definition' do
     end
 
     let(:ignored_classes) do
-      Gitlab::Usage::Metrics::Instrumentations::UniqueUsersAllImportsMetric::IMPORTS_METRICS
+      Gitlab::Usage::Metrics::Instrumentations::IssuesCreatedFromAlertsMetric::ISSUES_FROM_ALERTS_METRICS +
+        Gitlab::Usage::Metrics::Instrumentations::UniqueUsersAllImportsMetric::IMPORTS_METRICS
     end
 
     def assert_uses_all_nested_classes(parent_module)
       parent_module.constants(false).each do |const_name|
-        next if const_name == :TotalSumMetric # TODO: Remove when first metric is implemented
-
         constant = parent_module.const_get(const_name, false)
         next if parent_metric_classes.include?(constant) ||
           ignored_classes.include?(constant)
 
         case constant
         when Class
+          # This check can be removed when AggregatedMetric is removed
+          next if constant == Gitlab::Usage::Metrics::Instrumentations::AggregatedMetric
+
           metric_class_instance = instance_double(constant)
           expect(constant).to receive(:new).at_least(:once).and_return(metric_class_instance)
           allow(metric_class_instance).to receive(:available?).and_return(true)

@@ -16,11 +16,11 @@ module QA
         MSG
 
         def initialize(name)
-          @image = "#{QA::Runtime::Env.container_registry_host}/#{QA::Runtime::Env.runner_container_namespace}/#{QA::Runtime::Env.runner_container_image}"
+          @image = "#{QA::Runtime::Env.container_registry_host}/#{QA::Runtime::Env.runner_container_namespace}/#{QA::Runtime::Env.runner_container_image}" # rubocop:disable Layout/LineLength
           @name = name || "qa-runner-#{SecureRandom.hex(4)}"
           @run_untagged = true
           @executor = :shell
-          @executor_image = "#{QA::Runtime::Env.container_registry_host}/#{QA::Runtime::Env.runner_container_namespace}/#{QA::Runtime::Env.gitlab_qa_build_image}"
+          @executor_image = "#{QA::Runtime::Env.container_registry_host}/#{QA::Runtime::Env.runner_container_namespace}/#{QA::Runtime::Env.gitlab_qa_build_image}" # rubocop:disable Layout/LineLength
           super()
         end
 
@@ -52,14 +52,6 @@ module QA
           shell("docker exec #{@name} sh -c '#{prove_airgap}'") if network == 'airgapped'
         end
 
-        def run_unregister_command!
-          cmd = <<~CMD.tr("\n", ' ')
-            docker exec --detach #{@name} sh -c "#{unregister_command}"
-          CMD
-
-          shell(cmd, mask_secrets: [runner_auth_token])
-        end
-
         def tags=(tags)
           @tags = tags
           @run_untagged = false
@@ -78,22 +70,17 @@ module QA
           args << '--non-interactive'
           args << "--name #{@name}"
           args << "--url #{@address}"
+          args << "--registration-token #{@token}"
 
-          if @token.starts_with?('glrt-')
-            args << "--token #{@token}"
-          else
-            args << "--registration-token #{@token}"
+          args << if run_untagged
+                    raise format(CONFLICTING_VARIABLES_MESSAGE, :tags=, :run_untagged, run_untagged) if @tags&.any?
 
-            args << if run_untagged
-                      raise format(CONFLICTING_VARIABLES_MESSAGE, :tags=, :run_untagged, run_untagged) if @tags&.any?
+                    '--run-untagged=true'
+                  else
+                    raise 'You must specify tags to run!' unless @tags&.any?
 
-                      '--run-untagged=true'
-                    else
-                      raise 'You must specify tags to run!' unless @tags&.any?
-
-                      "--tag-list #{@tags.join(',')}"
-                    end
-          end
+                    "--tag-list #{@tags.join(',')}"
+                  end
 
           args << "--executor #{@executor}"
 
@@ -111,15 +98,6 @@ module QA
               #{args.join(' ')} &&
             gitlab-runner run
           CMD
-        end
-
-        def runner_auth_token
-          runner_list = shell("docker exec #{@name} sh -c 'gitlab-runner list'")
-          runner_list.match(/Token\e\[0;m=([^ ]+)/)&.[](1)
-        end
-
-        def unregister_command
-          "gitlab-runner unregister --url #{@address} --token #{runner_auth_token}"
         end
 
         # Ping Cloudflare DNS, should fail

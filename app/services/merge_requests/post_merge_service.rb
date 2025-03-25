@@ -33,7 +33,6 @@ module MergeRequests
       cleanup_environments(merge_request)
       cleanup_refs(merge_request)
       deactivate_pages_deployments(merge_request)
-      cancel_auto_merges_targeting_source_branch(merge_request)
 
       execute_hooks(merge_request, 'merge')
     end
@@ -53,35 +52,22 @@ module MergeRequests
     def close_issues(merge_request)
       return unless merge_request.target_branch == project.default_branch
 
-      if merge_request.target_project.has_external_issue_tracker?
-        merge_request.closes_issues(current_user).each do |issue|
-          close_issue(issue, merge_request)
-        end
-      else
-        merge_request.merge_requests_closing_issues.preload_issue.find_each(batch_size: 100) do |closing_issue| # rubocop:disable CodeReuse/ActiveRecord -- Would require exact redefinition of the method
-          close_issue(closing_issue.issue, merge_request, !closing_issue.from_mr_description)
-        end
-      end
-    end
+      closed_issues = merge_request.visible_closing_issues_for(current_user)
 
-    def close_issue(issue, merge_request, skip_authorization = false)
-      # We are intentionally only closing Issues asynchronously (excluding ExternalIssues)
-      # as the worker only supports finding an Issue. We are also only experiencing
-      # SQL timeouts when closing an Issue.
-      if issue.is_a?(Issue)
-        # Doing this check here only to save a scheduled worker. The worker will also do this policy check.
-        return if !skip_authorization && !current_user.can?(:update_issue, issue)
-        return unless issue.autoclose_by_merged_closing_merge_request?
-
-        MergeRequests::CloseIssueWorker.perform_async(
-          project.id,
-          current_user.id,
-          issue.id,
-          merge_request.id,
-          { skip_authorization: skip_authorization }
-        )
-      else
-        Issues::CloseService.new(container: project, current_user: current_user).execute(issue, commit: merge_request)
+      closed_issues.each do |issue|
+        # We are intentionally only closing Issues asynchronously (excluding ExternalIssues)
+        # as the worker only supports finding an Issue. We are also only experiencing
+        # SQL timeouts when closing an Issue.
+        if issue.is_a?(Issue)
+          MergeRequests::CloseIssueWorker.perform_async(
+            project.id,
+            current_user.id,
+            issue.id,
+            merge_request.id
+          )
+        else
+          Issues::CloseService.new(container: project, current_user: current_user).execute(issue, commit: merge_request)
+        end
       end
     end
 
@@ -100,19 +86,6 @@ module MergeRequests
         merge_event = create_merge_event(merge_request, current_user)
         merge_request_metrics_service(merge_request).merge(merge_event)
       end
-    end
-
-    def cancel_auto_merges_targeting_source_branch(merge_request)
-      return unless params[:delete_source_branch]
-
-      merge_request.source_project
-        .merge_requests
-        .by_target_branch(merge_request.source_branch)
-        .with_auto_merge_enabled.each do |targetting_merge_request|
-          if targetting_merge_request.auto_merge_strategy == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
-            abort_auto_merge_with_todo(targetting_merge_request, "target branch was merged in !#{merge_request.iid}")
-          end
-        end
     end
   end
 end

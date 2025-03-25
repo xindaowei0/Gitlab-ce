@@ -77,16 +77,12 @@ RSpec.describe Banzai::Filter::References::DesignReferenceFilter, feature_catego
     end
   end
 
-  %w[pre style].each do |elem|
-    context "wrapped in a block <#{elem}/>" do
+  %w[pre code a style].each do |elem|
+    context "wrapped in a <#{elem}/>" do
       let(:input_text) { "<#{elem}>Design #{url_for_design(design)}</#{elem}>" }
 
       it_behaves_like 'a no-op filter'
     end
-  end
-
-  it_behaves_like 'a no-op filter' do
-    let(:input_text) { "`Design #{url_for_design(design)}`" }
   end
 
   describe '.identifier' do
@@ -131,7 +127,7 @@ RSpec.describe Banzai::Filter::References::DesignReferenceFilter, feature_catego
   describe '#data_attributes_for' do
     let(:subject) { filter_instance.data_attributes_for(input_text, project, design) }
 
-    it 'includes expected attributes' do
+    specify do
       is_expected.to include(
         issue: design.issue_id,
         original: input_text,

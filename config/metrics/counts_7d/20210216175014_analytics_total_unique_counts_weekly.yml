@@ -2,6 +2,8 @@
 data_category: optional
 key_path: redis_hll_counters.analytics.analytics_total_unique_counts_weekly
 description: The number of unique users who visited any analytics feature by week
+product_section: dev
+product_stage: manage
 product_group: optimize
 value_type: number
 status: active
@@ -49,10 +51,12 @@ events:
   unique: user.id
 - name: i_analytics_cohorts
   unique: user.id
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate
 performance_indicator_type: []
 milestone: '<13.9'
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

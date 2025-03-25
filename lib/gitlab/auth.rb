@@ -7,30 +7,16 @@ module Gitlab
     # Scopes used for GitLab internal API (Kubernetes cluster access)
     K8S_PROXY_SCOPE = :k8s_proxy
 
-    # Scopes used for token allowed to rotate themselves
-    SELF_ROTATE_SCOPE = :self_rotate
-
     # Scopes used for GitLab API access
     API_SCOPE = :api
     READ_API_SCOPE = :read_api
     READ_USER_SCOPE = :read_user
     CREATE_RUNNER_SCOPE = :create_runner
-    MANAGE_RUNNER_SCOPE = :manage_runner
-    API_SCOPES = [
-      API_SCOPE, READ_API_SCOPE,
-      READ_USER_SCOPE,
-      CREATE_RUNNER_SCOPE, MANAGE_RUNNER_SCOPE,
-      K8S_PROXY_SCOPE,
-      SELF_ROTATE_SCOPE
-    ].freeze
+    API_SCOPES = [API_SCOPE, READ_API_SCOPE, READ_USER_SCOPE, CREATE_RUNNER_SCOPE, K8S_PROXY_SCOPE].freeze
 
     # Scopes for Duo
     AI_FEATURES = :ai_features
     AI_FEATURES_SCOPES = [AI_FEATURES].freeze
-    AI_WORKFLOW = :ai_workflows
-    AI_WORKFLOW_SCOPES = [AI_WORKFLOW].freeze
-    DYNAMIC_USER = :"user:*"
-    DYNAMIC_SCOPES = [DYNAMIC_USER].freeze
 
     PROFILE_SCOPE = :profile
     EMAIL_SCOPE = :email
@@ -50,13 +36,6 @@ module Gitlab
     WRITE_REGISTRY_SCOPE = :write_registry
     REGISTRY_SCOPES = [READ_REGISTRY_SCOPE, WRITE_REGISTRY_SCOPE].freeze
 
-    # Scopes used for Virtual Registry access
-    READ_VIRTUAL_REGISTRY_SCOPE = :read_virtual_registry
-    WRITE_VIRTUAL_REGISTRY_SCOPE = :write_virtual_registry
-    VIRTUAL_REGISTRY_SCOPES = [
-      READ_VIRTUAL_REGISTRY_SCOPE, WRITE_VIRTUAL_REGISTRY_SCOPE
-    ].freeze
-
     # Scopes used for GitLab Observability access which is outside of the GitLab app itself.
     # Hence the lack of ability mapping in `abilities_for_scopes`.
     READ_OBSERVABILITY_SCOPE = :read_observability
@@ -70,8 +49,6 @@ module Gitlab
     SUDO_SCOPE = :sudo
     ADMIN_MODE_SCOPE = :admin_mode
     ADMIN_SCOPES = [SUDO_SCOPE, ADMIN_MODE_SCOPE, READ_SERVICE_PING_SCOPE].freeze
-
-    Q_SCOPES = [API_SCOPE, REPOSITORY_SCOPES].flatten.freeze
 
     # Default scopes for OAuth applications that don't define their own
     DEFAULT_SCOPES = [API_SCOPE].freeze
@@ -98,8 +75,8 @@ module Gitlab
         result =
           service_request_check(login, password, project) ||
           build_access_token_check(login, password) ||
-          lfs_token_check(login, password, project, request) ||
-          oauth_access_token_check(password) ||
+          lfs_token_check(login, password, project) ||
+          oauth_access_token_check(login, password) ||
           personal_access_token_check(password, project) ||
           deploy_token_check(login, password, project) ||
           user_with_password_for_git(login, password) ||
@@ -189,7 +166,7 @@ module Gitlab
             env: :blocklist,
             remote_ip: request.ip,
             request_method: request.request_method,
-            path: request.filtered_path,
+            path: request.fullpath,
             login: login
           )
         end
@@ -239,14 +216,11 @@ module Gitlab
         Gitlab::Auth::Result.new(user, nil, :gitlab_or_ldap, full_authentication_abilities)
       end
 
-      def oauth_access_token_check(password)
-        if password.present?
-          token = OauthAccessToken.by_token(password)
+      def oauth_access_token_check(login, password)
+        if login == "oauth2" && password.present?
+          token = Doorkeeper::AccessToken.by_token(password)
 
           if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
-            return if identity && !identity.valid?
-
             user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
@@ -298,15 +272,11 @@ module Gitlab
         abilities_by_scope = {
           api: full_authentication_abilities,
           read_api: read_only_authentication_abilities,
-          read_registry: %i[read_container_image],
-          write_registry: %i[create_container_image],
-          read_virtual_registry: %i[read_dependency_proxy],
-          write_virtual_registry: %i[write_dependency_proxy],
-          read_repository: %i[download_code],
-          write_repository: %i[download_code push_code],
-          create_runner: %i[create_instance_runner create_runner],
-          manage_runner: %i[assign_runner update_runner delete_runner],
-          ai_workflows: %i[push_code download_code]
+          read_registry: [:read_container_image],
+          write_registry: [:create_container_image],
+          read_repository: [:download_code],
+          write_repository: [:download_code, :push_code],
+          create_runner: [:create_instance_runner, :create_runner]
         }
 
         scopes.flat_map do |scope|
@@ -334,9 +304,8 @@ module Gitlab
         end
       end
 
-      def lfs_token_check(login, encoded_token, project, request)
+      def lfs_token_check(login, encoded_token, project)
         return unless login
-        return unless git_lfs_request?(request)
 
         deploy_key_matches = login.match(/\Alfs\+deploy-key-(\d+)\z/)
 
@@ -349,7 +318,7 @@ module Gitlab
 
         return unless actor
 
-        token_handler = Gitlab::LfsToken.new(actor, project)
+        token_handler = Gitlab::LfsToken.new(actor)
 
         authentication_abilities =
           if token_handler.user?
@@ -390,7 +359,6 @@ module Gitlab
         [
           :read_project,
           :build_download_code,
-          :build_push_code,
           :build_read_container_image,
           :build_create_container_image,
           :build_destroy_container_image
@@ -439,7 +407,7 @@ module Gitlab
 
       # Other available scopes
       def optional_scopes
-        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES + AI_WORKFLOW_SCOPES + DYNAMIC_SCOPES - DEFAULT_SCOPES
+        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES - DEFAULT_SCOPES
       end
 
       def registry_scopes
@@ -448,21 +416,11 @@ module Gitlab
         REGISTRY_SCOPES
       end
 
-      def virtual_registry_scopes
-        return [] unless Gitlab.config.dependency_proxy.enabled
-
-        VIRTUAL_REGISTRY_SCOPES
-      end
-
       def resource_bot_scopes
         non_admin_available_scopes - [READ_USER_SCOPE]
       end
 
       private
-
-      def git_lfs_request?(request)
-        Gitlab::PathRegex.repository_git_lfs_route_regex.match?(request.path)
-      end
 
       def available_scopes_for_resource(resource)
         case resource
@@ -482,12 +440,7 @@ module Gitlab
       end
 
       def unavailable_scopes_for_resource(resource)
-        unavailable_ai_features_scopes +
-          unavailable_observability_scopes_for_resource(resource)
-      end
-
-      def unavailable_ai_features_scopes
-        AI_WORKFLOW_SCOPES
+        unavailable_observability_scopes_for_resource(resource)
       end
 
       def unavailable_observability_scopes_for_resource(resource)
@@ -498,12 +451,11 @@ module Gitlab
       end
 
       def non_admin_available_scopes
-        API_SCOPES + REPOSITORY_SCOPES + registry_scopes + virtual_registry_scopes + OBSERVABILITY_SCOPES + AI_FEATURES_SCOPES
+        API_SCOPES + REPOSITORY_SCOPES + registry_scopes + OBSERVABILITY_SCOPES + AI_FEATURES_SCOPES
       end
 
       def find_build_by_token(token)
-        ::Gitlab::Database::LoadBalancing::SessionMap
-          .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).use_primary do
+        ::Gitlab::Database::LoadBalancing::Session.current.use_primary do
           ::Ci::AuthJobFinder.new(token: token).execute
         end
       end
@@ -517,5 +469,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::Auth.prepend_mod_with('Gitlab::Auth')

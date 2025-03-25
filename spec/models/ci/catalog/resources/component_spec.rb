@@ -9,7 +9,6 @@ RSpec.describe Ci::Catalog::Resources::Component, type: :model, feature_category
   it { is_expected.to belong_to(:project) }
   it { is_expected.to belong_to(:version).class_name('Ci::Catalog::Resources::Version') }
   it { is_expected.to have_many(:usages).class_name('Ci::Catalog::Resources::Components::Usage') }
-  it { is_expected.to have_many(:last_usages).class_name('Ci::Catalog::Resources::Components::LastUsage') }
 
   it_behaves_like 'a BulkInsertSafe model', described_class do
     let_it_be(:project) { create(:project, :readme, description: 'project description') }
@@ -70,7 +69,7 @@ RSpec.describe Ci::Catalog::Resources::Component, type: :model, feature_category
       let(:component) { create(:ci_catalog_resource_component) }
 
       it 'generates the correct include path' do
-        expected_path = "$CI_SERVER_FQDN/" \
+        expected_path = "#{Gitlab.config.gitlab_ci.server_fqdn}/" \
                         "#{component.project.full_path}/" \
                         "#{component.name}@" \
                         "#{component.version.name}"

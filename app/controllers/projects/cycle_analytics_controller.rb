@@ -35,15 +35,12 @@ class Projects::CycleAnalyticsController < Projects::ApplicationController
   end
 
   def show
-    @cycle_analytics = Analytics::CycleAnalytics::ProjectLevel.new(
-      project: @project,
-      options: options(cycle_analytics_project_params)
-    )
+    @cycle_analytics = Analytics::CycleAnalytics::ProjectLevel.new(project: @project, options: options(cycle_analytics_project_params))
     @request_params ||= ::Gitlab::Analytics::CycleAnalytics::RequestParams.new(all_cycle_analytics_params)
 
     respond_to do |format|
       format.html do
-        Gitlab::InternalEvents.track_event('view_cycle_analytics', project: @project, user: current_user)
+        Gitlab::UsageDataCounters::CycleAnalyticsCounter.count(:views)
 
         render :show
       end

@@ -2,8 +2,7 @@
 
 # Accessible as Project#external_issue_tracker
 module Integrations
-  class Jira < Integration
-    include Base::IssueTracker
+  class Jira < BaseIssueTracker
     include Gitlab::Routing
     include ApplicationHelper
     include SafeFormatHelper
@@ -26,8 +25,7 @@ module Integrations
       server_info: "/rest/api/2/serverInfo",
       transition_issue: "/rest/api/2/issue/%s/transitions",
       issue_comments: "/rest/api/2/issue/%s/comment",
-      link_remote_issue: "/rest/api/2/issue/%s/remotelink",
-      client_info: "/rest/api/2/myself"
+      link_remote_issue: "/rest/api/2/issue/%s/remotelink"
     }.freeze
 
     SECTION_TYPE_JIRA_TRIGGER = 'jira_trigger'
@@ -63,7 +61,10 @@ module Integrations
     # We should use username/password for Jira Server and email/api_token for Jira Cloud,
     # for more information check: https://gitlab.com/gitlab-org/gitlab-foss/issues/49936.
 
-    before_save :format_project_keys, if: :project_keys_changed?
+    before_save :copy_project_key_to_project_keys,
+      if: -> {
+        Feature.disabled?(:jira_multiple_project_keys, group || project&.group)
+      }
     after_commit :update_deployment_type, on: [:create, :update], if: :update_deployment_type?
 
     enum comment_detail: {
@@ -78,10 +79,6 @@ module Integrations
       required: true,
       title: -> { s_('JiraService|Web URL') },
       help: -> { s_('JiraService|Base URL of the Jira instance') },
-      description: -> {
-        s_('JiraIntegration|The URL to the Jira project which is being linked to this GitLab project ' \
-            '(for example, `https://jira.example.com`).')
-      },
       placeholder: 'https://jira.example.com',
       exposes_secrets: true
 
@@ -89,14 +86,11 @@ module Integrations
       section: SECTION_TYPE_CONNECTION,
       title: -> { s_('JiraService|Jira API URL') },
       help: -> { s_('JiraService|If different from the Web URL') },
-      exposes_secrets: true,
-      description: -> do
-        s_('JiraIntegration|The base URL to the Jira instance API. Web URL value is used if not set (for example, ' \
-        '`https://jira-api.example.com`).')
-      end
+      exposes_secrets: true
 
     field :jira_auth_type,
-      type: :number,
+      type: :select,
+      required: true,
       section: SECTION_TYPE_CONNECTION,
       title: -> { s_('JiraService|Authentication type') },
       choices: -> {
@@ -104,21 +98,13 @@ module Integrations
           [s_('JiraService|Basic'), AUTH_TYPE_BASIC],
           [s_('JiraService|Jira personal access token (Jira Data Center and Jira Server only)'), AUTH_TYPE_PAT]
         ]
-      },
-      description: -> do
-        s_('JiraIntegration|The authentication method to use with Jira. Use `0` for Basic Authentication, ' \
-        'and `1` for Jira personal access token. Defaults to `0`.')
-      end
+      }
 
     field :username,
       section: SECTION_TYPE_CONNECTION,
       required: false,
       title: -> { s_('JiraService|Email or username') },
-      help: -> { s_('JiraService|Email for Jira Cloud or username for Jira Data Center and Jira Server') },
-      description: -> {
-        s_('JiraIntegration|The email or username to use with Jira. Use an email for Jira Cloud, and a username ' \
-        'for Jira Data Center and Jira Server. Required when using Basic Authentication (`jira_auth_type` is `0`).')
-      }
+      help: -> { s_('JiraService|Email for Jira Cloud or username for Jira Data Center and Jira Server') }
 
     field :password,
       section: SECTION_TYPE_CONNECTION,
@@ -127,19 +113,12 @@ module Integrations
       non_empty_password_title: -> { s_('JiraService|New API token or password') },
       non_empty_password_help: -> { s_('JiraService|Leave blank to use your current configuration') },
       help: -> { s_('JiraService|API token for Jira Cloud or password for Jira Data Center and Jira Server') },
-      description: -> {
-        s_('JiraIntegration|The Jira API token, password, or personal access token to use with Jira. When using ' \
-        'Basic Authentication (`jira_auth_type` is `0`), use an API token for Jira Cloud, and a password for ' \
-        'Jira Data Center or Jira Server. For a Jira personal access token ' \
-        '(`jira_auth_type` is `1`), use the personal access token.')
-      },
       is_secret: true
 
     field :jira_issue_regex,
       section: SECTION_TYPE_CONFIGURATION,
       required: false,
       title: -> { s_('JiraService|Jira issue regex') },
-      description: -> { s_('JiraIntegration|Regular expression to match Jira issue keys.') },
       help: -> do
         format(ERB::Util.html_escape(
           s_("JiraService|Use regular expression to match Jira issue keys. The regular expression must follow the " \
@@ -154,40 +133,22 @@ module Integrations
       section: SECTION_TYPE_CONFIGURATION,
       required: false,
       title: -> { s_('JiraService|Jira issue prefix') },
-      help: -> { s_('JiraService|Use a prefix to match Jira issue keys.') },
-      description: -> { s_('JiraIntegration|Prefix to match Jira issue keys.') }
+      help: -> { s_('JiraService|Use a prefix to match Jira issue keys.') }
 
-    field :jira_issue_transition_id,
-      api_only: true,
-      description: -> {
-        s_('JiraIntegration|The ID of one or more transitions for ' \
-        '[custom issue transitions](../integration/jira/issues.md#custom-issue-transitions).' \
-        'Ignored when `jira_issue_transition_automatic` is enabled. Defaults to a blank string,' \
-        'which disables custom transitions.')
-      }
-
-    field :issues_enabled,
-      required: false,
-      api_only: true,
-      description: -> { s_('JiraIntegration|Enable viewing Jira issues in GitLab.') }
+    field :jira_issue_transition_id, api_only: true
 
     field :project_keys,
       required: false,
-      type: :string_array,
-      api_only: true,
-      description: -> {
-        s_('JiraIntegration|Keys of Jira projects. When `issues_enabled` is `true`, this setting specifies ' \
-        'which Jira projects to view issues from in GitLab.')
-      }
+      api_only: true
 
     # TODO: we can probably just delegate as part of
     # https://gitlab.com/gitlab-org/gitlab/issues/29404
     # These fields are API only, so no field definition is required.
     data_field :jira_issue_transition_automatic
     data_field :project_key
+    data_field :issues_enabled
     data_field :vulnerabilities_enabled
     data_field :vulnerabilities_issuetype
-    data_field :customize_jira_issue_enabled
 
     # When these are false GitLab does not create cross reference
     # comments on Jira except when an issue gets transitioned.
@@ -252,7 +213,7 @@ module Integrations
     end
 
     def self.title
-      'Jira issues'
+      'Jira'
     end
 
     def self.description
@@ -261,7 +222,7 @@ module Integrations
 
     def self.help
       jira_doc_link_start = format('<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe,
-        url: Gitlab::Routing.url_helpers.help_page_path('integration/jira/_index.md'))
+        url: Gitlab::Routing.url_helpers.help_page_path('integration/jira/index'))
       format(
         s_("JiraService|You must configure Jira before enabling this integration. " \
            "%{jira_doc_link_start}Learn more.%{link_end}"),
@@ -295,20 +256,28 @@ module Integrations
 
       # Currently, Jira issues are only configurable at the project and group levels.
       unless instance_level?
+        issues_title = if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
+                         s_('JiraService|Jira issues (optional)')
+                       else
+                         _('Issues')
+                       end
+
         sections.push({
           type: SECTION_TYPE_JIRA_ISSUES,
-          title: s_('JiraService|Jira issues (optional)'),
+          title: issues_title,
           description: jira_issues_section_description,
           plan: 'premium'
         })
 
-        sections.push({
-          type: SECTION_TYPE_JIRA_ISSUE_CREATION,
-          title: s_('JiraService|Jira issues for vulnerabilities (optional)'),
-          description: s_('JiraService|Create Jira issues from GitLab to track any action taken ' \
-                          'to resolve or mitigate vulnerabilities.'),
-          plan: 'ultimate'
-        })
+        if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
+          sections.push({
+            type: SECTION_TYPE_JIRA_ISSUE_CREATION,
+            title: s_('JiraService|Jira issues for vulnerabilities (optional)'),
+            description: s_('JiraService|Create Jira issues from GitLab to track any action taken ' \
+                            'to resolve or mitigate vulnerabilities.'),
+            plan: 'ultimate'
+          })
+        end
       end
 
       sections
@@ -358,7 +327,7 @@ module Integrations
     end
 
     def find_issue(issue_key, rendered_fields: false, transitions: false, restrict_project_key: false)
-      return if restrict_project_key && !issue_key_allowed?(issue_key)
+      return if restrict_project_key && parse_project_from_issue_key(issue_key) != project_key
 
       expands = []
       expands << 'renderedFields' if rendered_fields
@@ -437,10 +406,10 @@ module Integrations
     end
 
     def test(_)
-      result = {}.merge!(server_info, client_info) if server_info && client_info
-
-      success = server_info.present? && client_info.present?
+      result = server_info
+      success = result.present?
       result = @error&.message unless success
+
       { success: success, result: result }
     end
 
@@ -482,18 +451,9 @@ module Integrations
       issue_key.gsub(Gitlab::Regex.jira_issue_key_project_key_extraction_regex, '')
     end
 
-    def issue_key_allowed?(issue_key)
-      project_keys.blank? || project_keys.include?(parse_project_from_issue_key(issue_key))
-    end
-
     def branch_name(commit)
       commit.first_ref_by_oid(project.repository)
     end
-
-    def client_info
-      client_url.present? ? jira_request(API_ENDPOINTS[:client_info]) { client.User.myself.attrs } : nil
-    end
-    strong_memoize_attr :client_info
 
     def server_info
       client_url.present? ? jira_request(API_ENDPOINTS[:server_info]) { client.ServerInfo.all.attrs } : nil
@@ -761,8 +721,8 @@ module Integrations
       end
     end
 
-    def format_project_keys
-      data_fields.project_keys = project_keys.compact_blank.map(&:strip).uniq
+    def copy_project_key_to_project_keys
+      data_fields.project_keys = [project_key]
     end
 
     def jira_cloud?

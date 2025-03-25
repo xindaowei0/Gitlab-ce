@@ -48,8 +48,8 @@ module API
 
     params do
       requires :id, types: [String, Integer],
-        desc: 'The ID or URL-encoded path of the project',
-        documentation: { example: 1 }
+                    desc: 'The ID or URL-encoded path of the project',
+                    documentation: { example: 1 }
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       helpers do
@@ -96,6 +96,10 @@ module API
             params
           ]
         end
+
+        def rescue_not_found?
+          Feature.disabled?(:handle_structured_gitaly_errors)
+        end
       end
 
       desc 'Get a project repository tree' do
@@ -103,8 +107,8 @@ module API
       end
       params do
         optional :ref, type: String,
-          desc: 'The name of a repository branch or tag, if not given the default branch is used',
-          documentation: { example: 'main' }
+                       desc: 'The name of a repository branch or tag, if not given the default branch is used',
+                       documentation: { example: 'main' }
         optional :path, type: String, desc: 'The path of the tree', documentation: { example: 'files/html' }
         optional :recursive, type: Boolean, default: false, desc: 'Used to get a recursive tree'
 
@@ -113,8 +117,8 @@ module API
 
         given pagination: ->(value) { value == 'keyset' } do
           optional :page_token, type: String,
-            desc: 'Record from which to start the keyset pagination',
-            documentation: { example: 'a1e8f8d745cc87e3a9248358d9352bb7f9a0aeba' }
+                                desc: 'Record from which to start the keyset pagination',
+                                documentation: { example: 'a1e8f8d745cc87e3a9248358d9352bb7f9a0aeba' }
         end
 
         given pagination: ->(value) { value == 'none' } do
@@ -124,7 +128,7 @@ module API
         end
       end
       get ':id/repository/tree', urgency: :low do
-        tree_finder = ::Repositories::TreeFinder.new(user_project, declared_params(include_missing: false).merge(rescue_not_found: false))
+        tree_finder = ::Repositories::TreeFinder.new(user_project, declared_params(include_missing: false).merge(rescue_not_found: rescue_not_found?))
 
         not_found!("Tree") unless tree_finder.commit_exists?
 
@@ -139,7 +143,7 @@ module API
       desc 'Get raw blob contents from the repository'
       params do
         requires :sha, type: String,
-          desc: 'The commit hash', documentation: { example: '7d70e02340bac451f281cecf0a980907974bd8be' }
+                       desc: 'The commit hash', documentation: { example: '7d70e02340bac451f281cecf0a980907974bd8be' }
       end
       get ':id/repository/blobs/:sha/raw' do
         # Load metadata enough to ask Workhorse to load the whole blob
@@ -153,7 +157,7 @@ module API
       desc 'Get a blob from the repository'
       params do
         requires :sha, type: String,
-          desc: 'The commit hash', documentation: { example: '7d70e02340bac451f281cecf0a980907974bd8be' }
+                       desc: 'The commit hash', documentation: { example: '7d70e02340bac451f281cecf0a980907974bd8be' }
       end
       get ':id/repository/blobs/:sha' do
         assign_blob_vars!(limit: -1)
@@ -169,17 +173,11 @@ module API
       desc 'Get an archive of the repository'
       params do
         optional :sha, type: String,
-          desc: 'The commit sha of the archive to be downloaded',
-          documentation: { example: '7d70e02340bac451f281cecf0a980907974bd8be' }
+                       desc: 'The commit sha of the archive to be downloaded',
+                       documentation: { example: '7d70e02340bac451f281cecf0a980907974bd8be' }
         optional :format, type: String, desc: 'The archive format', documentation: { example: 'tar.gz' }
         optional :path, type: String,
-          desc: 'Subfolder of the repository to be downloaded', documentation: { example: 'files/archives' }
-        optional :include_lfs_blobs, type: Boolean, default: true,
-          desc: 'Used to exclude LFS objects from archive'
-        optional :exclude_paths, type: Array[String],
-          coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce,
-          default: [],
-          desc: 'Comma-separated list of paths to exclude from the archive'
+                        desc: 'Subfolder of the repository to be downloaded', documentation: { example: 'files/archives' }
       end
       get ':id/repository/archive', requirements: { format: Gitlab::PathRegex.archive_formats_regex } do
         check_archive_rate_limit!(current_user, user_project) do
@@ -188,7 +186,7 @@ module API
 
         not_acceptable! if Gitlab::HotlinkingDetector.intercept_hotlinking?(request)
 
-        send_git_archive user_project.repository, ref: params[:sha], format: params[:format], append_sha: true, path: params[:path], include_lfs_blobs: params[:include_lfs_blobs], exclude_paths: params[:exclude_paths]
+        send_git_archive user_project.repository, ref: params[:sha], format: params[:format], append_sha: true, path: params[:path]
       rescue StandardError
         not_found!('File')
       end
@@ -198,11 +196,11 @@ module API
       end
       params do
         requires :from, type: String,
-          desc: 'The commit, branch name, or tag name to start comparison',
-          documentation: { example: 'main' }
+                        desc: 'The commit, branch name, or tag name to start comparison',
+                        documentation: { example: 'main' }
         requires :to, type: String,
-          desc: 'The commit, branch name, or tag name to stop comparison',
-          documentation: { example: 'feature' }
+                      desc: 'The commit, branch name, or tag name to stop comparison',
+                      documentation: { example: 'feature' }
         optional :from_project_id, type: Integer, desc: 'The project to compare from', documentation: { example: 1 }
         optional :straight, type: Boolean, desc: 'Comparison method, `true` for direct comparison between `from` and `to` (`from`..`to`), `false` to compare using merge base (`from`...`to`)', default: false
         use :with_unidiff
@@ -231,48 +229,16 @@ module API
         end
       end
 
-      desc 'Get repository health' do
-        success Entities::RepositoryHealth
-      end
-      params do
-        optional :generate, type: Boolean, default: false, desc: 'Triggers a new health report to be generated'
-      end
-      get ':id/repository/health', urgency: :low do
-        unless Feature.enabled?(:project_repositories_health, user_project)
-          not_found!
-        end
-
-        authorize! :admin_project, user_project
-
-        generate = params[:generate] || false
-        if generate
-          check_rate_limit!(:project_repositories_health, scope: [user_project]) do
-            render_api_error!({ error: 'Repository health has been requested too many times. Try again later.' }, 429)
-          end
-        end
-
-        health = user_project.repository.health(generate)
-
-        if health.nil?
-          not_found!
-        end
-
-        present health, with: Entities::RepositoryHealth
-      end
-
       desc 'Get repository contributors' do
         success Entities::Contributor
       end
       params do
         use :pagination
-        optional :ref, type: String,
-          desc: 'The name of a repository branch or tag, if not given the default branch is used',
-          documentation: { example: 'main' }
         optional :order_by, type: String, values: %w[email name commits], default: 'commits', desc: 'Return contributors ordered by `name` or `email` or `commits`'
         optional :sort, type: String, values: %w[asc desc], default: 'asc', desc: 'Sort by asc (ascending) or desc (descending)'
       end
       get ':id/repository/contributors' do
-        contributors = ::Kaminari.paginate_array(user_project.repository.contributors(ref: params[:ref], order_by: params[:order_by], sort: params[:sort]))
+        contributors = ::Kaminari.paginate_array(user_project.repository.contributors(order_by: params[:order_by], sort: params[:sort]))
         present paginate(contributors), with: Entities::Contributor
       rescue StandardError
         not_found!
@@ -283,9 +249,9 @@ module API
       end
       params do
         requires :refs, type: Array[String],
-          coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce,
-          desc: 'The refs to find the common ancestor of, multiple refs can be passed',
-          documentation: { example: 'main' }
+                        coerce_with: ::API::Validations::Types::CommaSeparatedToArray.coerce,
+                        desc: 'The refs to find the common ancestor of, multiple refs can be passed',
+                        documentation: { example: 'main' }
       end
       get ':id/repository/merge_base' do
         refs = params[:refs]
@@ -321,14 +287,7 @@ module API
           documentation: { example: '.gitlab/changelog_config.yml' },
           desc: "The file path to the configuration file as stored in the project's Git repository. Defaults to '.gitlab/changelog_config.yml'"
       end
-      route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_releases,
-        allow_public_access_for_enabled_project_features: :repository
       get ':id/repository/changelog' do
-        check_rate_limit!(:project_repositories_changelog, scope: [current_user, user_project]) do
-          render_api_error!({ error: 'This changelog has been requested too many times. Try again later.' }, 429)
-        end
-
         service = ::Repositories::ChangelogService.new(
           user_project,
           current_user,
@@ -370,10 +329,6 @@ module API
           documentation: { example: 'Initial commit' }
       end
       post ':id/repository/changelog' do
-        check_rate_limit!(:project_repositories_changelog, scope: [current_user, user_project]) do
-          render_api_error!({ error: 'This changelog has been requested too many times. Try again later.' }, 429)
-        end
-
         branch = params[:branch] || user_project.default_branch_or_main
         access = Gitlab::UserAccess.new(current_user, container: user_project)
 

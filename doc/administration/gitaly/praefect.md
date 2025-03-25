@@ -2,20 +2,18 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Gitaly Cluster
 ---
 
-{{< details >}}
+# Configure Gitaly Cluster
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 Configure Gitaly Cluster using either:
 
 - Gitaly Cluster configuration instructions available as part of
-  [reference architectures](../reference_architectures/_index.md) for installations of up to:
+  [reference architectures](../reference_architectures/index.md) for installations of up to:
   - [60 RPS or 3,000 users](../reference_architectures/3k_users.md#configure-gitaly-cluster).
   - [100 RPS or 5,000 users](../reference_architectures/5k_users.md#configure-gitaly-cluster).
   - [200 RPS or 10,000 users](../reference_architectures/10k_users.md#configure-gitaly-cluster).
@@ -23,29 +21,23 @@ Configure Gitaly Cluster using either:
   - [1000 RPS or 50,000 users](../reference_architectures/50k_users.md#configure-gitaly-cluster).
 - The custom configuration instructions that follow on this page.
 
-Smaller GitLab installations may need only [Gitaly itself](_index.md).
+Smaller GitLab installations may need only [Gitaly itself](index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 Gitaly Cluster is not yet supported in Kubernetes, Amazon ECS, or similar container environments. For more information, see
 [epic 6127](https://gitlab.com/groups/gitlab-org/-/epics/6127).
-
-{{< /alert >}}
 
 ## Requirements
 
 The minimum recommended configuration for a Gitaly Cluster requires:
 
 - 1 load balancer
-- 1 PostgreSQL server (a [supported version](../../install/requirements.md#postgresql))
+- 1 PostgreSQL server (PostgreSQL 11 or newer)
 - 3 Praefect nodes
 - 3 Gitaly nodes (1 primary, 2 secondary)
 
-{{< alert type="note" >}}
-
-[Disk requirements](_index.md#disk-requirements) apply to Gitaly nodes.
-
-{{< /alert >}}
+NOTE:
+[Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.
 
 You should configure an odd number of Gitaly nodes so that transactions have a tie-breaker in case one of the
 Gitaly nodes fails in a mutating RPC call.
@@ -53,12 +45,9 @@ Gitaly nodes fails in a mutating RPC call.
 See the [design document](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/design_ha.md)
 for implementation details.
 
-{{< alert type="note" >}}
-
+NOTE:
 If not set in GitLab, feature flags are read as false from the console and Praefect uses their
 default value. The default value depends on the GitLab version.
-
-{{< /alert >}}
 
 ### Network latency and connectivity
 
@@ -66,7 +55,7 @@ Network latency for Gitaly Cluster should ideally be measurable in single-digit 
 important for:
 
 - Gitaly node health checks. Nodes must be able to respond within 1 second.
-- Reference transactions that enforce [strong consistency](_index.md#strong-consistency). Lower latencies mean Gitaly
+- Reference transactions that enforce [strong consistency](index.md#strong-consistency). Lower latencies mean Gitaly
   nodes can agree on changes faster.
 
 Achieving acceptable latency between Gitaly nodes:
@@ -76,9 +65,9 @@ Achieving acceptable latency between Gitaly nodes:
   are designed for this type of synchronization. Latency of less than 2 ms should be sufficient for Gitaly Cluster.
 
 If you can't provide low network latencies for replication (for example, between distant locations), consider Geo. For
-more information, see [Comparison to Geo](_index.md#comparison-to-geo).
+more information, see [Comparison to Geo](index.md#comparison-to-geo).
 
-Gitaly Cluster [components](_index.md#components) communicate with each other over many routes. Your firewall rules must
+Gitaly Cluster [components](index.md#components) communicate with each other over many routes. Your firewall rules must
 allow the following for Gitaly Cluster to function properly:
 
 | From                   | To                     | Default port | TLS port |
@@ -92,13 +81,10 @@ allow the following for Gitaly Cluster to function properly:
 | Gitaly                 | Praefect               | `2305`       | `3305`   |
 | Gitaly                 | Gitaly                 | `8075`       | `9999`   |
 
-{{< alert type="note" >}}
-
+NOTE:
 Gitaly does not directly connect to Praefect. However, requests from Gitaly to the Praefect
 load balancer may still be blocked unless firewalls on the Praefect nodes allow traffic from
 the Gitaly nodes.
-
-{{< /alert >}}
 
 ### Praefect database storage
 
@@ -130,7 +116,7 @@ Before beginning, you should already have a working GitLab instance.
 
 Provision a PostgreSQL server. You should use the PostgreSQL that is shipped
 with the Linux package and use it to configure the PostgreSQL database. You can use an
-external PostgreSQL server but you must set it up [manually](#manual-database-setup).
+external PostgreSQL server (version 11 or newer) but you must set it up [manually](#manual-database-setup).
 
 Prepare all your new nodes by [installing GitLab](https://about.gitlab.com/install/). You need:
 
@@ -180,11 +166,8 @@ with secure tokens as you complete the setup process.
 
 We note in the instructions below where these secrets are required.
 
-{{< alert type="note" >}}
-
+NOTE:
 Linux package installations can use `gitlab-secrets.json` for `GITLAB_SHELL_SECRET_TOKEN`.
-
-{{< /alert >}}
 
 ### Customize time server setting
 
@@ -196,14 +179,11 @@ following to `gitlab.rb` on each node:
 
 ### PostgreSQL
 
-{{< alert type="note" >}}
-
+NOTE:
 Do not store the GitLab application database and the Praefect
-database on the same PostgreSQL server if using [Geo](../geo/_index.md).
+database on the same PostgreSQL server if using [Geo](../geo/index.md).
 The replication state is internal to each instance of GitLab and should
 not be replicated.
-
-{{< /alert >}}
 
 These instructions help set up a single PostgreSQL database, which creates a single point of failure. To avoid this, you can configure your own clustered
 PostgreSQL. Support for PostgreSQL replication and failover using the Linux package is proposed in [epic 7814](https://gitlab.com/groups/gitlab-org/-/epics/7814).
@@ -213,10 +193,10 @@ Clustered database support for other databases (for example, Praefect and Geo da
 The following options are available:
 
 - For non-Geo installations, either:
-  - Use one of the documented [PostgreSQL setups](../postgresql/_index.md).
+  - Use one of the documented [PostgreSQL setups](../postgresql/index.md).
   - Use your own third-party database setup. This requires [manual setup](#manual-database-setup).
 - For Geo instances, either:
-  - Set up a separate [PostgreSQL instance](https://www.postgresql.org/docs/16/high-availability.html).
+  - Set up a separate [PostgreSQL instance](https://www.postgresql.org/docs/11/high-availability.html).
   - Use a cloud-managed PostgreSQL service. AWS
     [Relational Database Service](https://aws.amazon.com/rds/) is recommended.
 
@@ -237,7 +217,7 @@ fail as the database it's trying to use would either:
 To complete this section you need:
 
 - One Praefect node
-- One PostgreSQL node
+- One PostgreSQL node (version 11 or newer)
   - A PostgreSQL user with permissions to manage the database server
 
 In this section, we configure the PostgreSQL database. This can be used for both external
@@ -315,7 +295,7 @@ If you see Praefect database errors after configuring PostgreSQL, see
 
 #### Reads distribution caching
 
-Praefect performance can be improved by additionally configuring the `session_pooled`
+Praefect performance can be improved by additionally configuring the `database_direct`
 settings:
 
 ```ruby
@@ -343,7 +323,7 @@ praefect['configuration'] = {
 ```
 
 When configured, this connection is automatically used for the
-[SQL LISTEN](https://www.postgresql.org/docs/16/sql-listen.html) feature and
+[SQL LISTEN](https://www.postgresql.org/docs/11/sql-listen.html) feature and
 allows Praefect to receive notifications from PostgreSQL for cache invalidation.
 
 Verify this feature is working by looking for the following log entry in the Praefect
@@ -382,7 +362,7 @@ praefect['configuration'] = {
 ```
 
 Praefect requires an additional connection to the PostgreSQL that supports the
-[LISTEN](https://www.postgresql.org/docs/16/sql-listen.html) feature. With PgBouncer
+[LISTEN](https://www.postgresql.org/docs/11/sql-listen.html) feature. With PgBouncer
 this feature is only available with `session` pool mode (`pool_mode = session`).
 It is not supported in `transaction` pool mode (`pool_mode = transaction`).
 
@@ -475,14 +455,11 @@ praefect['configuration'] = {
 
 With this configuration, Praefect uses PgBouncer for both connection types.
 
-{{< alert type="note" >}}
-
+NOTE:
 Linux package installations handle the authentication requirements (using `auth_query`), but if you are preparing
 your databases manually and configuring an external PgBouncer, you must include `praefect` user and
 its password in the file used by PgBouncer. For example, `userlist.txt` if the [`auth_file`](https://www.pgbouncer.org/config.html#auth_file)
 configuration option is set. For more details, consult the PgBouncer documentation.
-
-{{< /alert >}}
 
 #### Configure Praefect to connect directly to PostgreSQL
 
@@ -518,6 +495,8 @@ praefect['configuration'] = {
 
 ### Praefect
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/2634) in GitLab 13.4, Praefect nodes can no longer be designated as `primary`.
+
 If there are multiple Praefect nodes:
 
 1. Designate one node as the deploy node, and configure it using the following steps.
@@ -525,12 +504,9 @@ If there are multiple Praefect nodes:
 
 To complete this section you need a [configured PostgreSQL server](#postgresql), including:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Praefect should be run on a dedicated node. Do not run Praefect on the
 application server, or a Gitaly node.
-
-{{< /alert >}}
 
 On the **Praefect** node:
 
@@ -553,6 +529,7 @@ Updates to example must be made at:
    gitlab_workhorse['enable'] = false
    prometheus['enable'] = false
    alertmanager['enable'] = false
+   grafana['enable'] = false
    gitlab_exporter['enable'] = false
    gitlab_kas['enable'] = false
 
@@ -627,8 +604,8 @@ Updates to example must be made at:
    }
    ```
 
-   By default, Praefect uses opportunistic TLS to connect to PostgreSQL. This means that Praefect attempts to connect to PostgreSQL using `sslmode` set to
-   `prefer`. You can override this by uncommenting the following line:
+   By default, Praefect refuses to make an unencrypted connection to
+   PostgreSQL. You can override this by uncommenting the following line:
 
    ```ruby
    praefect['configuration'] = {
@@ -648,14 +625,11 @@ Updates to example must be made at:
    so we use `default` here as well. This cluster has three Gitaly nodes `gitaly-1`,
    `gitaly-2`, and `gitaly-3`, which are intended to be replicas of each other.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    If you have data on an already existing storage called
    `default`, you should configure the virtual storage with another name and
-   [migrate the data to the Gitaly Cluster storage](_index.md#migrate-to-gitaly-cluster)
+   [migrate the data to the Gitaly Cluster storage](index.md#migrate-to-gitaly-cluster)
    afterwards.
-
-   {{< /alert >}}
 
    Replace `PRAEFECT_INTERNAL_TOKEN` with a strong secret, which is used by
    Praefect when communicating with Gitaly nodes in the cluster. This token is
@@ -666,16 +640,13 @@ Updates to example must be made at:
    More Gitaly nodes can be added to the cluster to increase the number of
    replicas. More clusters can also be added for very large GitLab instances.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    When adding additional Gitaly nodes to a virtual storage, all storage names
    in that virtual storage must be unique. Additionally, all Gitaly node
    addresses referenced in the Praefect configuration must be unique.
 
-   {{< /alert >}}
-
    ```ruby
-   # Name of storage hash must match storage name in gitlab_rails['repositories_storages'] on GitLab
+   # Name of storage hash must match storage name in git_data_dirs on GitLab
    # server ('default') and in gitaly['configuration'][:storage][INDEX][:name] on Gitaly nodes ('gitaly-1')
    praefect['configuration'] = {
       # ...
@@ -747,7 +718,7 @@ Updates to example must be made at:
 1. Verify that Praefect can reach PostgreSQL:
 
    ```shell
-   sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml sql-ping
+   sudo -u git /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml sql-ping
    ```
 
    If the check fails, make sure you have followed the steps correctly. If you
@@ -766,7 +737,7 @@ for secure connections, you must:
 
 Additionally the certificate, or its certificate authority, must be installed on all Gitaly servers
 and on all Praefect clients that communicate with it following the procedure described in
-[GitLab custom certificate configuration](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates) (and repeated below).
+[GitLab custom certificate configuration](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates) (and repeated below).
 
 Note the following:
 
@@ -777,7 +748,7 @@ Note the following:
   environment variable so that the Gitaly certificate is trusted. For example:
 
    ```shell
-   SSL_CERT_DIR=/etc/gitlab/trusted-certs sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
+   sudo SSL_CERT_DIR=/etc/gitlab/trusted-certs /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
    ```
 
 - You can configure Praefect servers with both an unencrypted listening address
@@ -833,16 +804,16 @@ For Linux package installations:
    sudo cp cert.pem /etc/gitlab/trusted-certs/
    ```
 
-1. On the Praefect clients (except Gitaly servers), edit `gitlab_rails['repositories_storages']` in
+1. On the Praefect clients (except Gitaly servers), edit `git_data_dirs` in
    `/etc/gitlab/gitlab.rb` as follows:
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      "default" => {
        "gitaly_address" => 'tls://PRAEFECT_LOADBALANCER_HOST:3305',
        "gitaly_token" => 'PRAEFECT_EXTERNAL_TOKEN'
      }
-   }
+   })
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
@@ -903,11 +874,7 @@ For self-compiled installations:
 
 #### Service discovery
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8971) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8971) in GitLab 15.10.
 
 Prerequisites:
 
@@ -974,29 +941,27 @@ You can also appoint an authoritative name server by setting it in this format:
 
 - `dns://[authority_host]:[authority_port]/[host]:[port]`
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Add the IP address for each Praefect node to the DNS service discovery address.
-1. On the Praefect clients (except Gitaly servers), edit `gitlab_rails['repositories_storages']` in
+1. On the Praefect clients (except Gitaly servers), edit `git_data_dirs` in
    `/etc/gitlab/gitlab.rb` as follows. Replace `PRAEFECT_SERVICE_DISCOVERY_ADDRESS`
    with Praefect service discovery address, such as `praefect.service.consul`.
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      "default" => {
        "gitaly_address" => 'dns:PRAEFECT_SERVICE_DISCOVERY_ADDRESS:2305',
        "gitaly_token" => 'PRAEFECT_EXTERNAL_TOKEN'
      }
-   }
+   })
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Install a DNS service discovery service. Register all Praefect nodes with the service.
 1. On the Praefect clients (except Gitaly servers), edit `storages` in
@@ -1012,9 +977,7 @@ You can also appoint an authoritative name server by setting it in this format:
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ##### Configure service discovery with Consul
 
@@ -1046,17 +1009,17 @@ Prerequisites:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 1. Repeat the above steps on each Praefect server to use with
    service discovery.
-1. On the Praefect clients (except Gitaly servers), edit `gitlab_rails['repositories_storages']` in
+1. On the Praefect clients (except Gitaly servers), edit `git_data_dirs` in
    `/etc/gitlab/gitlab.rb` as follows. Replace `CONSUL_SERVER` with the IP or
    address of a Consul server. The default Consul DNS port is `8600`.
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      "default" => {
        "gitaly_address" => 'dns://CONSUL_SERVER:8600/praefect.service.consul:2305',
        "gitaly_token" => 'PRAEFECT_EXTERNAL_TOKEN'
      }
-   }
+   })
    ```
 
 1. Use `dig` from the Praefect clients to confirm that each IP address has been registered to
@@ -1067,11 +1030,8 @@ Prerequisites:
 
 ### Gitaly
 
-{{< alert type="note" >}}
-
+NOTE:
 Complete these steps for **each** Gitaly node.
-
-{{< /alert >}}
 
 To complete this section you need:
 
@@ -1080,7 +1040,7 @@ To complete this section you need:
   These should be dedicated nodes, do not run other services on these nodes.
 
 Every Gitaly server assigned to the Praefect cluster needs to be configured. The
-configuration is the same as a standard [standalone Gitaly server](_index.md),
+configuration is the same as a standard [standalone Gitaly server](index.md),
 except:
 
 - The storage names are exposed to Praefect, not GitLab
@@ -1115,6 +1075,7 @@ For more information on Gitaly server configuration, see our
    postgresql['enable'] = false
    redis['enable'] = false
    nginx['enable'] = false
+   grafana['enable'] = false
    puma['enable'] = false
    sidekiq['enable'] = false
    gitlab_workhorse['enable'] = false
@@ -1190,15 +1151,32 @@ For more information on Gitaly server configuration, see our
 
 1. Configure the storage location for Git data by setting `gitaly['configuration'][:storage]` in
    `/etc/gitlab/gitlab.rb`. Each Gitaly node should have a unique storage name
-   (such as `gitaly-1`) and should not be duplicated on other Gitaly nodes.
+   (such as `gitaly-1`).
+
+   Instead of configuring `gitaly['configuration'][:storage]` uniquely for each Gitaly node, it is
+   often easier to have include the configuration for all Gitaly nodes on every
+   Gitaly node. You can do this because the Praefect `virtual_storage`
+   configuration maps each storage name (such as `gitaly-1`) to a specific node, and
+   requests are routed accordingly. This means every Gitaly node in your fleet
+   can share the same configuration.
 
    ```ruby
+   # You can include the data dirs for all nodes in the same config, because
+   # Praefect will only route requests according to the addresses provided in the
+   # prior step.
    gitaly['configuration'] = {
       # ...
       storage: [
-        # Replace with appropriate name for each Gitaly nodes.
         {
           name: 'gitaly-1',
+          path: '/var/opt/gitlab/git-data/repositories',
+        },
+        {
+          name: 'gitaly-2',
+          path: '/var/opt/gitlab/git-data/repositories',
+        },
+        {
+          name: 'gitaly-3',
           path: '/var/opt/gitlab/git-data/repositories',
         },
       ],
@@ -1229,7 +1207,7 @@ configuration.
 1. SSH into each **Praefect** node and run the Praefect connection checker:
 
    ```shell
-   sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
+   sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml dial-nodes
    ```
 
 ### Load Balancer
@@ -1239,12 +1217,9 @@ internal traffic from the GitLab application to the Praefect nodes. The
 specifics on which load balancer to use or the exact configuration is beyond the
 scope of the GitLab documentation.
 
-{{< alert type="note" >}}
-
+NOTE:
 The load balancer must be configured to accept traffic from the Gitaly nodes in
 addition to the GitLab nodes.
-
-{{< /alert >}}
 
 We hope that if you're managing fault-tolerant systems like GitLab, you have a load balancer
 of choice already. Some examples include [HAProxy](https://www.haproxy.org/)
@@ -1253,70 +1228,13 @@ of choice already. Some examples include [HAProxy](https://www.haproxy.org/)
 Big-IP LTM, and Citrix Net Scaler. This documentation outlines what ports
 and protocols you need configure.
 
+NOTE:
 You should use the equivalent of HAProxy `leastconn` load-balancing strategy because long-running operations (for
 example, clones) keep some connections open for extended periods.
 
 | LB Port | Backend Port | Protocol |
 |:--------|:-------------|:---------|
 | 2305    | 2305         | TCP      |
-
-You must use a TCP load balancer. Using an HTTP/2 or gRPC load balancer
-with Praefect does not work because of [Gitaly sidechannels](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/sidechannel.md).
-This optimization intercepts the gRPC handshaking process. It redirects all heavy Git operations to a more efficient "channel" than gRPC,
-but HTTP/2 or gRPC load balancers do not handle such requests properly.
-
-If TLS is enabled, [some versions of Praefect](#alpn-enforcement) require that the Application-Layer Protocol Negotiation (ALPN) extension is used per [RFC 7540](https://datatracker.ietf.org/doc/html/rfc7540#section-3.3).
-TCP load balancers pass ALPN directly without additional configuration:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client as Client
-    participant LB as TCP Load Balancer
-    participant Praefect as Praefect
-
-    Client->>LB: Establish TLS Session (w/ ALPN Extension)
-    LB->>Praefect: Establish TLS Session (w/ ALPN Extension)
-    Client->>LB: Encrypted TCP packets
-    LB->>Praefect: Encrypted TCP packets
-    Praefect->>LB: Encrypted Response
-    LB->>Client: Encrypted Response
-```
-
-Some TCP load balancers can be configured to accept a TLS client connection and
-proxy the connection to Praefect with a new TLS connection. However, this only works
-if ALPN is supported on both connections.
-
-For this reason, NGINX's [`ngx_stream_proxy_module`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html)
-does not work when the `proxy_ssl` configuration option is enabled:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client as Client
-    participant NGINX as NGINX Stream Proxy
-    participant Praefect as Praefect
-
-    Client->>NGINX: Establish TLS Session (w/ ALPN Extension)
-    NGINX->>Praefect: Establish New TLS Session
-    Praefect->>NGINX: Connection failed: missing selected ALPN property
-```
-
-On step 2, ALPN is not used because [NGINX does not support this](https://mailman.nginx.org/pipermail/nginx-devel/2017-July/010307.html).
-For more information, [follow NGINX issue 406](https://github.com/nginx/nginx/issues/406) for more details.
-
-#### ALPN enforcement
-
-ALPN enforcement was enabled in some versions of GitLab. However, ALPN enforcement broke deployments and so is disabled
-[to provide a path to migrate](https://github.com/grpc/grpc-go/issues/7922). The following versions of GitLab have ALPN enforcement enabled:
-
-- GitLab 17.7.0
-- GitLab 17.6.0 - 17.6.2
-- GitLab 17.5.0 - 17.5.4
-- GitLab 17.4.x
-
-With [GitLab 17.5.5, 17.6.3, and 17.7.1](https://about.gitlab.com/releases/2025/01/08/patch-release-gitlab-17-7-1-released/),
-ALPN enforcement is disabled again. GitLab 17.4 and earlier never had ALPN enforcement enabled.
 
 ### GitLab
 
@@ -1326,11 +1244,11 @@ To complete this section you need:
 - [Configured Gitaly nodes](#gitaly)
 
 The Praefect cluster needs to be exposed as a storage location to the GitLab
-application, which is done by updating `gitlab_rails['repositories_storages']`.
+application, which is done by updating the `git_data_dirs`.
 
 Particular attention should be shown to:
 
-- the storage name added to `gitlab_rails['repositories_storages']` in this section must match the
+- the storage name added to `git_data_dirs` in this section must match the
   storage name under `praefect['configuration'][:virtual_storage]` on the Praefect nodes. This
   was set in the [Praefect](#praefect) section of this guide. This document uses
   `default` as the Praefect storage name.
@@ -1354,13 +1272,10 @@ Particular attention should be shown to:
 1. Disable the default Gitaly service running on the GitLab host. It isn't needed
    because GitLab connects to the configured cluster.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    If you have existing data stored on the default Gitaly storage,
-   you should [migrate the data to your Gitaly Cluster storage](_index.md#migrate-to-gitaly-cluster)
+   you should [migrate the data to your Gitaly Cluster storage](index.md#migrate-to-gitaly-cluster)
    first.
-
-   {{< /alert >}}
 
    ```ruby
    gitaly['enable'] = false
@@ -1381,12 +1296,12 @@ Particular attention should be shown to:
    - The port should be changed to `3305`.
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      "default" => {
        "gitaly_address" => "tcp://PRAEFECT_LOADBALANCER_HOST:2305",
        "gitaly_token" => 'PRAEFECT_EXTERNAL_TOKEN'
      }
-   }
+   })
    ```
 
 1. Configure the GitLab Shell secret token so that callbacks from Gitaly nodes during a `git push`
@@ -1447,8 +1362,8 @@ Particular attention should be shown to:
    ```
 
 1. Verify on each Gitaly node the Git Hooks can reach GitLab. On each Gitaly node run:
-   - For GitLab 15.3 and later, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml`.
-   - For GitLab 15.2 and earlier, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly-hooks check /var/opt/gitlab/gitaly/config.toml`.
+   - For GitLab 15.3 and later, run `sudo /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml`.
+   - For GitLab 15.2 and earlier, run `sudo /opt/gitlab/embedded/bin/gitaly-hooks check /var/opt/gitlab/gitaly/config.toml`.
 
 1. Verify that GitLab can reach Praefect:
 
@@ -1458,7 +1373,7 @@ Particular attention should be shown to:
 
 1. Check that the Praefect storage is configured to store new repositories:
 
-   1. On the left sidebar, at the bottom, select **Admin**.
+   1. On the left sidebar, at the bottom, select **Admin Area**.
    1. On the left sidebar, select **Settings > Repository**.
    1. Expand the **Repository storage** section.
 
@@ -1478,13 +1393,13 @@ which prevents the communication with the cluster.
 For example:
 
 ```ruby
-gitlab_rails['repositories_storages'] = {
+git_data_dirs({
   'default' => { 'gitaly_address' => 'tcp://old-gitaly.internal:8075' },
   'cluster' => {
     'gitaly_address' => 'tls://<PRAEFECT_LOADBALANCER_HOST>:3305',
     'gitaly_token' => '<praefect_external_token>'
   }
-}
+})
 ```
 
 See [Mixed Configuration](configure_gitaly.md#mixed-configuration) for further information on
@@ -1493,7 +1408,7 @@ running multiple Gitaly storages.
 ### Grafana
 
 Grafana is included with GitLab, and can be used to monitor your Praefect
-cluster. See [Grafana Dashboard Service](../monitoring/performance/grafana_configuration.md)
+cluster. See [Grafana Dashboard Service](https://docs.gitlab.com/omnibus/settings/grafana.html)
 for detailed documentation.
 
 To get started quickly:
@@ -1540,11 +1455,8 @@ cluster.
 Praefect supports configuring a replication factor on a per-repository basis, by assigning
 specific storage nodes to host a repository.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Configurable replication factors requires [repository-specific primary nodes](#repository-specific-primary-nodes).
-
-{{< /alert >}}
 
 Praefect does not store the actual replication factor, but assigns enough storages to host the repository
 so the desired replication factor is met. If a storage node is later removed from the virtual storage,
@@ -1587,19 +1499,19 @@ necessary to reach the desired replication factor. The repository's primary node
 always assigned first and is never unassigned.
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage <virtual-storage> -repository <relative-path> -replication-factor <replication-factor>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage <virtual-storage> -repository <relative-path> -replication-factor <replication-factor>
 ```
 
 - `-virtual-storage` is the virtual storage the repository is located in.
 - `-repository` is the repository's relative path in the storage.
 - `-replication-factor` is the desired replication factor of the repository. The minimum value is
-  `1`, as the primary needs a copy of the repository. The maximum replication factor is the number of
-  storages in the virtual storage.
+ `1`, as the primary needs a copy of the repository. The maximum replication factor is the number of
+ storages in the virtual storage.
 
 On success, the assigned host storages are printed. For example:
 
 ```shell
-$ sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -repository @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
+$ sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml set-replication-factor -virtual-storage default -repository @hashed/3f/db/3fdba35f04dc8c462986c992bcf875546257113072a909c162f7e470e581e278.git -replication-factor 2
 
 current assignments: gitaly-1, gitaly-2
 ```
@@ -1607,7 +1519,7 @@ current assignments: gitaly-1, gitaly-2
 ### Repository storage recommendations
 
 The size of the required storage can vary between instances and depends on the set
-[replication factor](_index.md#replication-factor). You might want to include implementing
+[replication factor](index.md#replication-factor). You might want to include implementing
 repository storage redundancy.
 
 For a replication factor:
@@ -1618,11 +1530,7 @@ For a replication factor:
 
 ## Repository verification
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4080) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4080) in GitLab 15.0.
 
 Praefect stores metadata about the repositories in a database. If the repositories are modified on disk
 without going through Praefect, the metadata can become inaccurate. For example if a Gitaly node is
@@ -1694,20 +1602,13 @@ praefect['configuration'] = {
 
 #### Enable deletions
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4080) and disabled by default in GitLab 15.0
+> - [Default enabled](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/5321) in GitLab 15.9.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4080) and disabled by default in GitLab 15.0
-- [Default enabled](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/5321) in GitLab 15.9.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Deletions were disabled by default prior to GitLab 15.9 due to a race condition with repository renames
 that can cause incorrect deletions, which is especially prominent in Geo instances as Geo performs more renames
-than instances without Geo. In GitLab 15.0 to 15.5, you should enable deletions only if the [`gitaly_praefect_generated_replica_paths` feature flag](_index.md#praefect-generated-replica-paths) is enabled. The feature flag was removed in GitLab 15.6 making deletions always safe to enable.
-
-{{< /alert >}}
+than instances without Geo. In GitLab 15.0 to 15.5, you should enable deletions only if the [`gitaly_praefect_generated_replica_paths` feature flag](index.md#praefect-generated-replica-paths-gitlab-150-and-later) is enabled. The feature flag was removed in GitLab 15.6 making deletions always safe to enable.
 
 By default, the worker deletes invalid metadata records. It also logs the deleted records and outputs Prometheus
 metrics.
@@ -1737,19 +1638,19 @@ worker must be enabled for the replicas to be verified.
 Prioritize verifying the replicas of a specific repository:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml verify -repository-id=<repository-id>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml verify -repository-id=<repository-id>
 ```
 
 Prioritize verifying all replicas stored on a virtual storage:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml verify -virtual-storage=<virtual-storage>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml verify -virtual-storage=<virtual-storage>
 ```
 
 Prioritize verifying all replicas stored on a storage:
 
 ```shell
-sudo -u git -- /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml verify -virtual-storage=<virtual-storage> -storage=<storage>
+sudo /opt/gitlab/embedded/bin/praefect -config /var/opt/gitlab/praefect/config.toml verify -virtual-storage=<virtual-storage> -storage=<storage>
 ```
 
 The output includes the number of replicas that were marked unverified.
@@ -1759,9 +1660,13 @@ The output includes the number of replicas that were marked unverified.
 Praefect regularly checks the health of each Gitaly node, which is used to automatically fail over
 to a newly-elected primary Gitaly node if the current primary node is found to be unhealthy.
 
-[Repository-specific primary nodes](#repository-specific-primary-nodes) is the only available election strategy.
+You should use [repository-specific primary nodes](#repository-specific-primary-nodes). This is
+[the only available election strategy](https://gitlab.com/gitlab-org/gitaly/-/issues/3574) from GitLab 14.0.
 
 ### Repository-specific primary nodes
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/3492) in GitLab 13.12, with primary elections run when Praefect starts or the cluster's consensus of a Gitaly node's health changes.
+> - [Changed](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/3543) in GitLab 14.1, primary elections are run lazily.
 
 Gitaly Cluster elects a primary Gitaly node separately for each repository. Combined with
 [configurable replication factors](#configure-replication-factor), you can horizontally scale storage capacity and distribute write load across Gitaly nodes.
@@ -1787,3 +1692,65 @@ If there are no valid primary candidates for a repository:
 
 - The unhealthy primary node is demoted and the repository is left without a primary node.
 - Operations that require a primary node fail until a primary is successfully elected.
+
+#### Migrate to repository-specific primary Gitaly nodes
+
+New Gitaly Clusters can start using the `per_repository` election strategy immediately.
+
+To migrate existing clusters:
+
+1. Praefect nodes didn't historically keep database records of every repository stored on the cluster. When
+   the `per_repository` election strategy is configured, Praefect expects to have database records of
+   each repository. A [background database migration](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/2749)
+   creates any missing database records for repositories. Before migrating, check Praefect's logs to verify
+   that the database migration ran.
+
+   Check Praefect's logs for `repository importer finished` message. The `virtual_storages` field contains
+   the names of virtual storages and whether they've had any missing database records created.
+
+   For example, the `default` virtual storage has been successfully migrated:
+
+   ```json
+   {"level":"info","msg":"repository importer finished","pid":19752,"time":"2021-04-28T11:41:36.743Z","virtual_storages":{"default":true}}
+   ```
+
+   If a virtual storage has not been successfully migrated, it would have `false` next to it:
+
+   ```json
+   {"level":"info","msg":"repository importer finished","pid":19752,"time":"2021-04-28T11:41:36.743Z","virtual_storages":{"default":false}}
+   ```
+
+   The database migration runs when Praefect starts. If the database migration is unsuccessful, you can restart
+   a Praefect node to reattempt it.
+
+1. Running two different election strategies side by side can cause a split brain, where different
+   Praefect nodes consider repositories to have different primaries. This can be avoided either:
+
+   - If a short downtime is acceptable:
+
+     1. Shut down all Praefect nodes before changing the election strategy. Do this by running `gitlab-ctl stop praefect` on the Praefect nodes.
+
+     1. On the Praefect nodes, configure the election strategy in `/etc/gitlab/gitlab.rb` with `praefect['failover_election_strategy'] = 'per_repository'`.
+
+     1. Run `gitlab-ctl reconfigure && gitlab-ctl start` to reconfigure and start the Praefect nodes.
+
+   - If downtime is unacceptable:
+
+     1. Determine which Gitaly node is [the current primary](troubleshooting_gitaly_cluster.md#determine-primary-gitaly-node).
+
+     1. Comment out the secondary Gitaly nodes from the virtual storage's configuration in `/etc/gitlab/gitlab.rb`
+        on all Praefect nodes. This ensures there's only one Gitaly node configured, causing both of the election
+        strategies to elect the same Gitaly node as the primary.
+
+     1. Run `gitlab-ctl reconfigure` on all Praefect nodes. Wait until all Praefect processes have restarted and
+        the old processes have exited. This can take up to one minute.
+
+     1. On all Praefect nodes, configure the election strategy in `/etc/gitlab/gitlab.rb` with
+        `praefect['failover_election_strategy'] = 'per_repository'`.
+
+     1. Run `gitlab-ctl reconfigure` on all Praefect nodes. Wait until all of the Praefect processes have restarted and
+        the old processes have exited. This can take up to one minute.
+
+     1. Uncomment the secondary Gitaly node configuration commented out in the earlier step on all Praefect nodes.
+
+     1. Run `gitlab-ctl reconfigure` on all Praefect nodes to reconfigure and restart the Praefect processes.

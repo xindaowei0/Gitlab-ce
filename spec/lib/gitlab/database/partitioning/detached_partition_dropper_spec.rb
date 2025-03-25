@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper, feature_category: :database do
+RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper do
   include Database::TableSchemaHelpers
 
   subject(:dropper) { described_class.new }
@@ -24,7 +24,6 @@ RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper, feature
   end
 
   before do
-    stub_const("#{described_class}::PROCESSING_DELAY", 0.1)
     connection.execute(<<~SQL)
       CREATE TABLE _test_referenced_table (
         id bigserial primary key not null
@@ -43,13 +42,13 @@ RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper, feature
   end
 
   def create_partition(name:, from:, to:, attached:, drop_after:, table: :_test_parent_table)
-    from = from.beginning_of_month.to_date
-    to = to.beginning_of_month.to_date
+    from = from.beginning_of_month
+    to = to.beginning_of_month
     full_name = "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{name}"
     connection.execute(<<~SQL)
       CREATE TABLE #{full_name}
       PARTITION OF #{table}
-      FOR VALUES FROM ('#{from.iso8601}') TO ('#{to.iso8601}')
+      FOR VALUES FROM ('#{from.strftime('%Y-%m-%d')}') TO ('#{to.strftime('%Y-%m-%d')}')
     SQL
 
     unless attached
@@ -238,35 +237,6 @@ RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper, feature
           expect_partition_present(errored_partition_name)
           expect_partition_removed(dropped_partition_name)
         end
-      end
-    end
-
-    context 'processes partitions with a delay' do
-      before do
-        create_partition(
-          name: :_test_partition_1,
-          from: 3.months.ago,
-          to: 2.months.ago,
-          attached: false,
-          drop_after: 1.second.ago
-        )
-
-        create_partition(
-          name: :_test_partition_2,
-          from: 2.months.ago,
-          to: 1.month.ago,
-          attached: false,
-          drop_after: 1.second.ago
-        )
-      end
-
-      it 'waits between processing each partition' do
-        expect(dropper).to receive(:sleep).with(described_class::PROCESSING_DELAY).twice
-
-        dropper.perform
-
-        expect_partition_removed(:_test_partition_1)
-        expect_partition_removed(:_test_partition_2)
       end
     end
   end

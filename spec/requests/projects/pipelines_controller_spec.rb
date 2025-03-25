@@ -75,14 +75,57 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
       expect(response).to have_gitlab_http_status(:ok)
     end
 
-    it 'does not set Last-Modified' do
-      create(:ci_build, :retried, :failed, pipeline: pipeline, stage: 'build')
+    context 'when pipeline_stage_set_last_modified is disabled' do
+      before do
+        stub_feature_flags(pipeline_stage_set_last_modified: false)
+      end
 
-      request_build_stage
+      it 'does not set Last-Modified' do
+        create(:ci_build, :retried, :failed, pipeline: pipeline, stage: 'build')
 
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response.headers['Last-Modified']).to be_nil
-      expect(response.headers['Cache-Control']).to eq('max-age=0, private, must-revalidate')
+        request_build_stage
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(response.headers['Last-Modified']).to be_nil
+        expect(response.headers['Cache-Control']).to eq('max-age=0, private, must-revalidate')
+      end
+    end
+
+    context 'when pipeline_stage_set_last_modified is enabled' do
+      before do
+        stub_feature_flags(pipeline_stage_set_last_modified: true)
+        stage.statuses.update_all(updated_at: status_timestamp)
+      end
+
+      let(:last_modified) { DateTime.parse(response.headers['Last-Modified']).utc }
+      let(:cache_control) { response.headers['Cache-Control'] }
+      let(:expected_cache_control) { 'max-age=0, private, must-revalidate' }
+
+      context 'when status.updated_at is before stage.updated' do
+        let(:stage) { pipeline.stage('build') }
+        let(:status_timestamp) { stage.updated_at - 10.minutes }
+
+        it 'sets correct Last-Modified of stage.updated_at' do
+          request_build_stage
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(last_modified).to be_within(1.second).of stage.updated_at
+          expect(cache_control).to eq(expected_cache_control)
+        end
+      end
+
+      context 'when status.updated_at is after stage.updated' do
+        let(:stage) { pipeline.stage('build') }
+        let(:status_timestamp) { stage.updated_at + 10.minutes }
+
+        it 'sets correct Last-Modified of max(status.updated_at)' do
+          request_build_stage
+
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(last_modified).to be_within(1.second).of status_timestamp
+          expect(cache_control).to eq(expected_cache_control)
+        end
+      end
     end
 
     context 'with retried builds' do
@@ -101,24 +144,6 @@ RSpec.describe Projects::PipelinesController, feature_category: :continuous_inte
         expect { request_build_stage(retried: true) }.not_to exceed_all_query_limit(control)
 
         expect(response).to have_gitlab_http_status(:ok)
-      end
-
-      it 'returns retried builds in the correct order' do
-        create(:ci_build, :retried, :failed, pipeline: pipeline, stage: 'build', name: 'retried_job_1')
-        create(:ci_build, :retried, :success, pipeline: pipeline, stage: 'build', name: 'retried_job_2')
-        create(:ci_build, :retried, :running, pipeline: pipeline, stage: 'build', name: 'retried_job_3')
-        create(:ci_build, :retried, :canceled, pipeline: pipeline, stage: 'build', name: 'retried_job_4')
-        create(:ci_build, :retried, :pending, pipeline: pipeline, stage: 'build', name: 'retried_job_5')
-
-        request_build_stage(retried: true)
-
-        expect(response).to have_gitlab_http_status(:ok)
-
-        retried_jobs = json_response['retried']
-        job_names = retried_jobs.pluck('name')
-        expected_order = %w[retried_job_1 retried_job_5 retried_job_3 retried_job_4 retried_job_2]
-
-        expect(job_names).to eq(expected_order)
       end
     end
 

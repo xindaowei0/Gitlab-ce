@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Debugging CI/CD pipelines
 ---
 
-{{< details >}}
+# Debugging CI/CD pipelines
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab provides several tools to help make it easier to debug your CI/CD configuration.
 
@@ -18,27 +16,6 @@ If you are unable to resolve pipeline issues, you can get help from:
 
 - The [GitLab community forum](https://forum.gitlab.com/)
 - GitLab [Support](https://about.gitlab.com/support/)
-
-If you are having issues with a specific CI/CD feature, see the related troubleshooting section
-for that feature:
-
-- [Caching](caching/_index.md#troubleshooting).
-- [CI/CD job tokens](jobs/ci_job_token.md#troubleshooting).
-- [Container registry](../user/packages/container_registry/troubleshoot_container_registry.md).
-- [Docker](docker/using_docker_build.md#troubleshooting).
-- [Downstream pipelines](pipelines/downstream_pipelines_troubleshooting.md).
-- [Environments](environments/_index.md#troubleshooting).
-- [GitLab Runner](https://docs.gitlab.com/runner/faq/).
-- [ID tokens](secrets/id_token_authentication.md#troubleshooting).
-- [Jobs](jobs/job_troubleshooting.md).
-- [Job artifacts](jobs/job_artifacts_troubleshooting.md).
-- [Merge request pipelines](pipelines/mr_pipeline_troubleshooting.md),
-  [merged results pipelines](pipelines/merged_results_pipelines.md#troubleshooting),
-  and [merge trains](pipelines/merge_trains.md#troubleshooting).
-- [Pipeline editor](pipeline_editor/_index.md#troubleshooting).
-- [Variables](variables/_index.md#troubleshooting).
-- [YAML `includes` keyword](yaml/includes.md#troubleshooting).
-- [YAML `script` keyword](yaml/script.md#troubleshooting).
 
 ## Debugging techniques
 
@@ -49,12 +26,12 @@ badge and does not start running if any syntax or formatting problems are found.
 
 #### Edit `.gitlab-ci.yml` with the pipeline editor
 
-The [pipeline editor](pipeline_editor/_index.md) is the recommended editing
+The [pipeline editor](pipeline_editor/index.md) is the recommended editing
 experience (rather than the single file editor or the Web IDE). It includes:
 
 - Code completion suggestions that ensure you are only using accepted keywords.
 - Automatic syntax highlighting and validation.
-- The [CI/CD configuration visualization](pipeline_editor/_index.md#visualize-ci-configuration),
+- The [CI/CD configuration visualization](pipeline_editor/index.md#visualize-ci-configuration),
   a graphical representation of your `.gitlab-ci.yml` file.
 
 #### Edit `.gitlab-ci.yml` locally
@@ -75,17 +52,17 @@ latest version of the schema.
 
 #### Verify syntax with CI Lint tool
 
-You can use the [CI Lint tool](yaml/lint.md) to verify that the syntax of a CI/CD configuration
+You can use the [CI Lint tool](lint.md) to verify that the syntax of a CI/CD configuration
 snippet is correct. Paste in full `.gitlab-ci.yml` files or individual job configurations,
 to verify the basic syntax.
 
 When a `.gitlab-ci.yml` file is present in a project, you can also use the CI Lint
-tool to [simulate the creation of a full pipeline](yaml/lint.md#simulate-a-pipeline).
+tool to [simulate the creation of a full pipeline](lint.md#simulate-a-pipeline).
 It does deeper verification of the configuration syntax.
 
 ### Use pipeline names
 
-Use [`workflow:name`](yaml/_index.md#workflowname) to give names to all your pipeline types,
+Use [`workflow:name`](yaml/index.md#workflowname) to give names to all your pipeline types,
 which makes it easier to identify pipelines in the pipelines list. For example:
 
 ```yaml
@@ -121,7 +98,7 @@ pipeline, and what their values are. A lot of pipeline configuration is dependen
 on variables, and verifying them is one of the fastest ways to find the source of
 a problem.
 
-[Export the full list of variables](variables/_index.md#list-all-variables)
+[Export the full list of variables](variables/index.md#list-all-variables)
 available in each problematic job. Check if the variables you expect are present,
 and check if their values are what you expect.
 
@@ -129,7 +106,7 @@ and check if their values are what you expect.
 
 You can define CI/CD variables that are not used in standard pipeline runs, but can
 be used for debugging on demand. If you add a variable like in the following example,
-you can add it during manual runs of the [pipeline](pipelines/_index.md#run-a-pipeline-manually)
+you can add it during manual runs of the [pipeline](pipelines/index.md#run-a-pipeline-manually)
 or [individual job](jobs/job_control.md#run-a-manual-job) to modify the command's behavior.
 For example:
 
@@ -142,7 +119,7 @@ my-flaky-job:
 ```
 
 In this example, `DEBUG_VARS` is blank by default in standard pipelines. If you need to
-debug the job's behavior, run the pipeline manually and set `DEBUG_VARS` to `--verbose`
+debug the job's behavior, run the pipeline manually and set `DEBUG_VARS` to `--vebose`
 for additional output.
 
 ### Dependencies
@@ -207,7 +184,7 @@ job1:
 
 Some tools might generate files that are only needed while the job is running,
 but the content of these files could be used for debugging. You can save them for
-later analysis with [`artifacts`](yaml/_index.md#artifacts):
+later analysis with [`artifacts`](yaml/index.md#artifacts):
 
 ```yaml
 job1:
@@ -233,22 +210,15 @@ job1:
       - rspec.xmp
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Do not save tokens, passwords, or other sensitive information in artifacts,
 as they could be viewed by any user with access to the pipelines.
-
-{{< /alert >}}
 
 ### Run the job's commands locally
 
 You can use a tool like [Rancher Desktop](https://rancherdesktop.io/) or [similar alternatives](https://handbook.gitlab.com/handbook/tools-and-tips/mac/#docker-desktop)
 to run the job's container image on your local machine. Then, run the job's `script` commands
 in the container and verify the behavior.
-
-### Troubleshoot a failed job with Root Cause Analysis
-
-You can use GitLab Duo Root Cause Analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
 
 ## Job configuration issues
 
@@ -272,15 +242,12 @@ If a pipeline does not seem to run at all, with no error message, it may also be
 due to `rules` or `only/except` configuration, or the `workflow: rules` keyword.
 
 If you are converting from `only/except` to the `rules` keyword, you should check
-the [`rules` configuration details](yaml/_index.md#rules) carefully. The behavior
+the [`rules` configuration details](yaml/index.md#rules) carefully. The behavior
 of `only/except` and `rules` is different and can cause unexpected behavior when migrating
 between the two.
 
 The [common `if` clauses for `rules`](jobs/job_rules.md#common-if-clauses-with-predefined-variables)
 can be very helpful for examples of how to write rules that behave the way you expect.
-
-If a pipeline contains only jobs in the `.pre` or `.post` stages, it does not run.
-There must be at least one other job in a different stage.
 
 ### Unexpected behavior when `.gitlab-ci.yml` file contains a byte order mark (BOM)
 
@@ -292,7 +259,7 @@ Some text editors could insert a BOM character if configured to do so.
 
 If your pipeline has confusing behavior, you can check for the presence of BOM characters
 with a tool capable of displaying them. The pipeline editor cannot display the characters,
-so you must use an external tool. See [issue 354026](https://gitlab.com/gitlab-org/gitlab/-/issues/354026)
+so you must use an external tool. See [issue 35402](https://gitlab.com/gitlab-org/gitlab/-/issues/354026)
 for more details.
 
 ### A job with the `changes` keyword runs unexpectedly
@@ -301,8 +268,8 @@ A common reason a job is added to a pipeline unexpectedly is because the `change
 keyword always evaluates to true in certain cases. For example, `changes` is always
 true in certain pipeline types, including scheduled pipelines and pipelines for tags.
 
-The `changes` keyword is used in combination with [`only/except`](yaml/_index.md#onlychanges--exceptchanges)
-or [`rules`](yaml/_index.md#ruleschanges). It's recommended to only use `changes` with
+The `changes` keyword is used in combination with [`only/except`](yaml/index.md#onlychanges--exceptchanges)
+or [`rules`](yaml/index.md#ruleschanges). It's recommended to only use `changes` with
 `if` sections in `rules` or `only/except` configuration that ensures the job is only added to
 branch pipelines or merge request pipelines.
 
@@ -329,7 +296,7 @@ be checked to make sure the jobs are added to the correct pipeline type. For
 example, if a merge request pipeline did not run, the jobs may have been added to
 a branch pipeline instead.
 
-It's also possible that your [`workflow: rules`](yaml/_index.md#workflow) configuration
+It's also possible that your [`workflow: rules`](yaml/index.md#workflow) configuration
 blocked the pipeline, or allowed the wrong pipeline type.
 
 ### Pipeline with many jobs fails to start
@@ -338,30 +305,54 @@ A Pipeline that has more jobs than the instance's defined [CI/CD limits](../admi
 fails to start.
 
 To reduce the number of jobs in a single pipeline, you can split your `.gitlab-ci.yml`
-configuration into more independent [parent-child pipelines](pipelines/pipeline_architectures.md#parent-child-pipelines).
+configuration into more independent [parent-child pipelines](../ci/pipelines/pipeline_architectures.md#parent-child-pipelines).
 
 ## Pipeline warnings
 
 Pipeline configuration warnings are shown when you:
 
-- [Validate configuration with the CI Lint tool](yaml/lint.md).
-- [Manually run a pipeline](pipelines/_index.md#run-a-pipeline-manually).
+- [Validate configuration with the CI Lint tool](lint.md).
+- [Manually run a pipeline](pipelines/index.md#run-a-pipeline-manually).
 
 ### `Job may allow multiple pipelines to run for a single action` warning
 
-When you use [`rules`](yaml/_index.md#rules) with a `when` clause without an `if`
+When you use [`rules`](yaml/index.md#rules) with a `when` clause without an `if`
 clause, multiple pipelines may run. Usually this occurs when you push a commit to
 a branch that has an open merge request associated with it.
 
 To [prevent duplicate pipelines](jobs/job_rules.md#avoid-duplicate-pipelines), use
-[`workflow: rules`](yaml/_index.md#workflow) or rewrite your rules to control
+[`workflow: rules`](yaml/index.md#workflow) or rewrite your rules to control
 which pipelines can run.
 
-## Pipeline errors
+## Troubleshooting
+
+For help with a specific area, see:
+
+- [Caching](caching/index.md#troubleshooting).
+- [CI/CD job tokens](jobs/ci_job_token.md).
+- [Container registry](../user/packages/container_registry/troubleshoot_container_registry.md).
+- [Docker](docker/using_docker_build.md#troubleshooting).
+- [Downstream pipelines](pipelines/downstream_pipelines.md#troubleshooting).
+- [Environments](environments/deployment_safety.md#ensure-only-one-deployment-job-runs-at-a-time).
+- [GitLab Runner](https://docs.gitlab.com/runner/faq/).
+- [ID tokens](secrets/id_token_authentication.md#troubleshooting).
+- [Jobs](jobs/index.md#troubleshooting).
+- [Job control](jobs/job_control.md).
+- [Job artifacts](jobs/job_artifacts_troubleshooting.md).
+- [Merge request pipelines](pipelines/mr_pipeline_troubleshooting.md),
+  [merged results pipelines](pipelines/merged_results_pipelines.md#troubleshooting),
+  and [Merge trains](pipelines/merge_trains.md#troubleshooting).
+- [Pipeline editor](pipeline_editor/index.md#troubleshooting).
+- [Variables](variables/index.md#troubleshooting).
+- [YAML `includes` keyword](yaml/includes.md#troubleshooting).
+- [YAML `script` keyword](yaml/script.md#troubleshooting).
+
+Otherwise, review the following troubleshooting sections for known status messages
+and error messages.
 
 ### `A CI/CD pipeline must run and be successful before merge` message
 
-This message is shown if the [**Pipelines must succeed**](../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge)
+This message is shown if the [**Pipelines must succeed**](../user/project/merge_requests/merge_when_pipeline_succeeds.md#require-a-successful-pipeline-for-merge)
 setting is enabled in the project and a pipeline has not yet run successfully.
 This also applies if the pipeline has not been created yet, or if you are waiting
 for an external CI service.
@@ -384,8 +375,8 @@ This issue is [resolved](https://gitlab.com/gitlab-org/gitlab/-/issues/229352) i
 
 ### `Checking pipeline status` message
 
-This message displays with a spinning status icon ({{< icon name="spinner" >}}) when the merge request
-does not yet have a pipeline associated with the latest commit. This might be because:
+This message displays when the merge request does not yet have a pipeline associated with the
+latest commit. This might be because:
 
 - GitLab hasn't finished creating the pipeline yet.
 - You are using an external CI service and GitLab hasn't heard back from the service yet.
@@ -396,14 +387,9 @@ does not yet have a pipeline associated with the latest commit. This might be be
 
 After the pipeline is created, the message updates with the pipeline status.
 
-In some of these cases, the message might get stuck with the icon spinning endlessly
-if the [**Pipelines must succeed**](../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge)
-setting is enabled. See [issue 334281](https://gitlab.com/gitlab-org/gitlab/-/issues/334281)
-for more details.
-
 ### `Project <group/project> not found or access denied` message
 
-This message is shown if configuration is added with [`include`](yaml/_index.md#include) and either:
+This message is shown if configuration is added with [`include`](yaml/index.md#include) and either:
 
 - The configuration refers to a project that can't be found.
 - The user that is running the pipeline is unable to access any included projects.
@@ -412,8 +398,8 @@ To resolve this, check that:
 
 - The path of the project is in the format `my-group/my-project` and does not include
   any folders in the repository.
-- The user running the pipeline is a [member of the projects](../user/project/members/_index.md#add-users-to-a-project)
-  that contain the included files. Users must also have the [permission](../user/permissions.md#cicd)
+- The user running the pipeline is a [member of the projects](../user/project/members/index.md#add-users-to-a-project)
+  that contain the included files. Users must also have the [permission](../user/permissions.md#job-permissions)
   to run CI/CD jobs in the same projects.
 
 ### `The parsed YAML is too big` message
@@ -426,34 +412,30 @@ likely to hit the default memory limit.
 To reduce the configuration size, you can:
 
 - Check the length of the expanded CI/CD configuration in the pipeline editor's
-  [Full configuration](pipeline_editor/_index.md#view-full-configuration) tab. Look for
+  [Full configuration](pipeline_editor/index.md#view-full-configuration) tab. Look for
   duplicated configuration that can be removed or simplified.
 - Move long or repeated `script` sections into standalone scripts in the project.
 - Use [parent and child pipelines](pipelines/downstream_pipelines.md#parent-child-pipelines) to move some
   work to jobs in an independent child pipeline.
 
-On GitLab Self-Managed, you can [increase the size limits](../administration/instance_limits.md#maximum-size-and-depth-of-cicd-configuration-yaml-files).
+On a self-managed instance, you can [increase the size limits](../administration/instance_limits.md#maximum-size-and-depth-of-cicd-configuration-yaml-files).
 
 ### `500` error when editing the `.gitlab-ci.yml` file
 
-A [loop of included configuration files](pipeline_editor/_index.md#configuration-validation-currently-not-available-message)
+A [loop of included configuration files](pipeline_editor/index.md#configuration-validation-currently-not-available-message)
 can cause a `500` error when editing the `.gitlab-ci.yml` file with the [web editor](../user/project/repository/web_editor.md).
 
 Ensure that included configuration files do not create a loop of references to each other.
 
 ### `Failed to pull image` messages
 
-{{< history >}}
-
-- **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access _to_ this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
-
-{{< /history >}}
+> - **Allow access to this project with a CI_JOB_TOKEN** setting [renamed to **Limit access _to_ this project**](https://gitlab.com/gitlab-org/gitlab/-/issues/411406) in GitLab 16.3.
 
 A runner might return a `Failed to pull image` message when trying to pull a container image
 in a CI/CD job.
 
 The runner authenticates with a [CI/CD job token](jobs/ci_job_token.md)
-when fetching a container image defined with [`image`](yaml/_index.md#image)
+when fetching a container image defined with [`image`](yaml/index.md#image)
 from another project's container registry.
 
 If the job token settings prevent access to the other project's container registry,
@@ -477,11 +459,11 @@ These errors can happen if the following are both true:
   the private project's allowlist.
 
 To resolve this issue, add any projects with CI/CD jobs that fetch images from the container
-registry to the target project's [job token allowlist](jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist).
+registry to the target project's [job token allowlist](jobs/ci_job_token.md#add-a-project-to-the-job-token-allowlist).
 
 These errors might also happen when trying to use a [project access token](../user/project/settings/project_access_tokens.md)
 to access images in another project. Project access tokens are scoped to one project,
-and therefore cannot access images in other projects. You must use [a different token type](../security/tokens/_index.md)
+and therefore cannot access images in other projects. You must use [a different token type](../security/token_overview.md)
 with wider scope.
 
 ### `Something went wrong on our end` message or `500` error when running a pipeline
@@ -493,19 +475,4 @@ You might receive the following pipeline errors:
 
 These errors can happen if records of internal IDs become out of sync after a project is imported.
 
-To resolve this, see the [workaround in issue 352382](https://gitlab.com/gitlab-org/gitlab/-/issues/352382#workaround).
-
-### `config should be an array of hashes` error message
-
-You might see an error similar to the following when using [`!reference` tags](yaml/yaml_optimization.md#reference-tags)
-with the [`parallel:matrix` keyword](yaml/_index.md#parallelmatrix):
-
-```plaintext
-This GitLab CI configuration is invalid: jobs:my_job_name:parallel:matrix config should be an array of hashes.
-```
-
-The `parallel:matrix` keyword does not support multiple `!reference` tags at the same time.
-Try using [YAML anchors](yaml/yaml_optimization.md#anchors) instead.
-
-[Issue 439828](https://gitlab.com/gitlab-org/gitlab/-/issues/439828) proposes improving
-`!reference` tag support in `parallel:matrix`.
+To resolve this, see the [Workaround](https://gitlab.com/gitlab-org/gitlab/-/issues/352382#workaround) in issue #352382.

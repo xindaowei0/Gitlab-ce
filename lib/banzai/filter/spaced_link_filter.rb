@@ -17,11 +17,10 @@ module Banzai
     # This is a small extension to the CommonMark spec.  If they start allowing
     # spaces in urls, we could then remove this filter.
     #
-    # Note: Filter::SanitizationFilter/Filter::SanitizeLinkFilter should always be run sometime
-    # after this filter to prevent XSS attacks
+    # Note: Filter::SanitizationFilter should always be run sometime after this filter
+    # to prevent XSS attacks
     #
     class SpacedLinkFilter < HTML::Pipeline::Filter
-      prepend Concerns::PipelineTimingCheck
       include ActionView::Helpers::TagHelper
 
       # Pattern to match a standard markdown link
@@ -40,7 +39,7 @@ module Banzai
       )
 
       # Text matching LINK_OR_IMAGE_PATTERN inside these elements will not be linked
-      IGNORE_PARENTS = %w[a code kbd pre script style span[@data-math-style]].to_set
+      IGNORE_PARENTS = %w[a code kbd pre script style].to_set
 
       # The XPath query to use for finding text nodes to parse.
       TEXT_QUERY = %(descendant-or-self::text()[

@@ -32,8 +32,10 @@ module AutoMerge
       end
     end
 
-    def available_for?(_merge_request)
-      false
+    def available_for?(merge_request)
+      super do
+        merge_request.auto_merge_available_when_pipeline_succeeds?
+      end
     end
 
     private

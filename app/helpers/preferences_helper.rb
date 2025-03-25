@@ -9,10 +9,6 @@ module PreferencesHelper
     ]
   end
 
-  def dashboard_value
-    current_user.dashboard
-  end
-
   # Returns an Array usable by a select field for more user-friendly option text
   def dashboard_choices
     dashboards = User.dashboards.keys
@@ -32,19 +28,18 @@ module PreferencesHelper
   # Maps `dashboard` values to more user-friendly option text
   def localized_dashboard_choices
     {
-      projects: _("Your Contributed Projects (default)"),
+      projects: _("Your Projects (default)"),
       stars: _("Starred Projects"),
-      member_projects: _("Member Projects"),
       your_activity: _("Your Activity"),
       project_activity: _("Your Projects' Activity"),
       starred_project_activity: _("Starred Projects' Activity"),
       followed_user_activity: _("Followed Users' Activity"),
       groups: _("Your Groups"),
       todos: _("Your To-Do List"),
-      issues: _("Assigned issues"),
+      issues: _("Assigned Issues"),
       merge_requests: _("Assigned merge requests"),
       operations: _("Operations Dashboard")
-    }.compact.with_indifferent_access.freeze
+    }.with_indifferent_access.freeze
   end
 
   def project_view_choices
@@ -82,10 +77,6 @@ module PreferencesHelper
 
   def user_application_dark_mode?
     user_application_color_mode == 'gl-dark'
-  end
-
-  def user_application_system_mode?
-    user_application_color_mode == 'gl-system'
   end
 
   def user_theme_primary_color
@@ -135,55 +126,12 @@ module PreferencesHelper
 
   def integration_views
     [].tap do |views|
-      if Gitlab::CurrentSettings.gitpod_enabled
-        views << {
-          name: 'gitpod',
-          message: gitpod_enable_description,
-          message_url: gitpod_url_placeholder,
-          help_link: help_page_path('integration/gitpod.md')
-        }
-      end
-
-      if Gitlab::CurrentSettings.sourcegraph_enabled
-        views << {
-          name: 'sourcegraph',
-          message: sourcegraph_url_message,
-          message_url: Gitlab::CurrentSettings.sourcegraph_url,
-          help_link: help_page_path(
-            'user/profile/preferences.md',
-            anchor: 'integrate-your-gitlab-instance-with-sourcegraph'
-          )
-        }
-      end
-
-      views << extensions_marketplace_view
-    end.compact
+      views << { name: 'gitpod', message: gitpod_enable_description, message_url: gitpod_url_placeholder, help_link: help_page_path('integration/gitpod') } if Gitlab::CurrentSettings.gitpod_enabled
+      views << { name: 'sourcegraph', message: sourcegraph_url_message, message_url: Gitlab::CurrentSettings.sourcegraph_url, help_link: help_page_path('user/profile/preferences', anchor: 'sourcegraph') } if Gitlab::Sourcegraph.feature_available? && Gitlab::CurrentSettings.sourcegraph_enabled
+    end
   end
 
   private
-
-  def extensions_marketplace_view
-    return unless WebIde::ExtensionMarketplace.feature_enabled?(user: current_user)
-
-    build_extensions_marketplace_view(
-      title: s_("Preferences|Web IDE"),
-      message: s_(
-        "PreferencesIntegrations|Uses %{extensions_marketplace_home} as the extension marketplace for the Web IDE.")
-    )
-  end
-
-  def build_extensions_marketplace_view(title:, message:)
-    marketplace_home_url = ::WebIde::ExtensionMarketplace.marketplace_home_url(user: current_user)
-
-    extensions_marketplace_home = "%{linkStart}#{marketplace_home_url}%{linkEnd}"
-    {
-      name: 'extensions_marketplace',
-      message: format(message, extensions_marketplace_home: extensions_marketplace_home),
-      title: title,
-      message_url: marketplace_home_url,
-      help_link: WebIde::ExtensionMarketplace.help_preferences_url
-    }
-  end
 
   def gitpod_url_placeholder
     Gitlab::CurrentSettings.gitpod_url.presence || 'https://gitpod.io/'
@@ -192,8 +140,8 @@ module PreferencesHelper
   # Ensure that anyone adding new options updates `localized_dashboard_choices` too
   def validate_dashboard_choices!(user_dashboards)
     if user_dashboards.size != localized_dashboard_choices.size
-      raise "`User` defines #{user_dashboards.size} dashboard choices, " \
-        "but `localized_dashboard_choices` defined #{localized_dashboard_choices.size}."
+      raise "`User` defines #{user_dashboards.size} dashboard choices," \
+        " but `localized_dashboard_choices` defined #{localized_dashboard_choices.size}."
     end
   end
 

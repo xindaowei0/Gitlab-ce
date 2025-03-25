@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, feature_category: :system_access do
+RSpec.describe 'Login', :clean_gitlab_redis_sessions, feature_category: :system_access do
   include TermsHelper
   include UserLoginHelper
   include SessionHelpers
@@ -46,18 +46,17 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
       user = create(:admin, password_automatically_set: true)
 
       visit root_path
-      expect(page).to have_current_path new_admin_initial_setup_path, ignore_query: true
-      expect(page).to have_content('Administrator Account Setup')
+      expect(page).to have_current_path edit_user_password_path, ignore_query: true
+      expect(page).to have_content('Please create a password for your new account.')
 
-      fill_in 'user_email',                 with: 'admin_specs@example.com'
       fill_in 'user_password',              with: user.password
       fill_in 'user_password_confirmation', with: user.password
-      click_button 'Set up root account'
+      click_button 'Change your password'
 
       expect(page).to have_current_path new_user_session_path, ignore_query: true
-      expect(page).to have_content('Initial account configured! Please sign in.')
+      expect(page).to have_content(I18n.t('devise.passwords.updated_not_active'))
 
-      gitlab_sign_in(user.reload)
+      gitlab_sign_in(user)
 
       expect_single_session_with_authenticated_ttl
       expect(page).to have_current_path root_path, ignore_query: true
@@ -470,27 +469,6 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
     end
   end
 
-  describe 'with auto_sign_in_with_provider enabled' do
-    before do
-      stub_omniauth_saml_config(
-        enabled: true,
-        auto_sign_in_with_provider: 'saml',
-        allow_single_sign_on: ['saml']
-      )
-
-      allow_next_instance_of(ActionDispatch::Routing::RoutesProxy) do |instance|
-        allow(instance).to receive(:user_saml_omniauth_authorize_path)
-          .and_return('/api/graphql?my_fake_idp') # A dummy page where we can do a POST request
-      end
-    end
-
-    it 'redirects to the identity provider', :js do
-      visit new_user_session_path
-
-      expect(page.current_url).to end_with('/api/graphql?my_fake_idp')
-    end
-  end
-
   describe 'without two-factor authentication' do
     it 'renders sign in text for providers' do
       visit new_user_session_path
@@ -647,14 +625,14 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
             expect(page).to have_content('The global settings require you to enable Two-Factor Authentication for your account. You need to do this before ')
           end
 
-          it 'allows skipping two-factor configuration' do
+          it 'allows skipping two-factor configuration', :js do
             expect(authentication_metrics)
               .to increment(:user_authenticated_counter)
 
             gitlab_sign_in(user)
 
             expect(page).to have_current_path profile_two_factor_auth_path, ignore_query: true
-            click_link _('Configure it later')
+            click_link 'Configure it later'
             expect(page).to have_current_path root_path, ignore_query: true
           end
         end
@@ -674,14 +652,14 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
             )
           end
 
-          it 'disallows skipping two-factor configuration' do
+          it 'disallows skipping two-factor configuration', :js do
             expect(authentication_metrics)
               .to increment(:user_authenticated_counter)
 
             gitlab_sign_in(user)
 
             expect(page).to have_current_path profile_two_factor_auth_path, ignore_query: true
-            expect(page).not_to have_link(_('Configure it later'))
+            expect(page).not_to have_link('Configure it later')
           end
         end
       end
@@ -732,18 +710,18 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
               'You can leave Group 1 and leave Group 2. '\
               'You need to do this '\
               'before '\
-              "#{(Time.zone.now + 2.days).strftime('%a, %d %b %Y %H:%M:%S %z')}"
+              "#{(Time.zone.now + 2.days).strftime("%a, %d %b %Y %H:%M:%S %z")}"
             )
           end
 
-          it 'allows skipping two-factor configuration' do
+          it 'allows skipping two-factor configuration', :js do
             expect(authentication_metrics)
               .to increment(:user_authenticated_counter)
 
             gitlab_sign_in(user)
 
             expect(page).to have_current_path profile_two_factor_auth_path, ignore_query: true
-            click_link _('Configure it later')
+            click_link 'Configure it later'
             expect(page).to have_current_path root_path, ignore_query: true
           end
         end
@@ -764,14 +742,14 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
             )
           end
 
-          it 'disallows skipping two-factor configuration' do
+          it 'disallows skipping two-factor configuration', :js do
             expect(authentication_metrics)
               .to increment(:user_authenticated_counter)
 
             gitlab_sign_in(user)
 
             expect(page).to have_current_path profile_two_factor_auth_path, ignore_query: true
-            expect(page).not_to have_link(_('Configure it later'))
+            expect(page).not_to have_link('Configure it later')
           end
         end
       end
@@ -1138,67 +1116,6 @@ RSpec.describe 'Login', :clean_gitlab_redis_sessions, :aggregate_failures, featu
           expect(page).to have_content(alert_title)
           expect(page).to have_content(alert_message)
           expect(page).to have_link('Resend confirmation email', href: new_user_confirmation_path)
-        end
-      end
-    end
-  end
-
-  context 'when signing in with JWT' do
-    let_it_be(:user) { create(:user) }
-
-    before do
-      stub_omniauth_config(providers: [{ name: 'jwt', label: 'JWT', args: {} }])
-      stub_omniauth_provider('jwt')
-      mock_auth_hash('jwt', 'jwt_uid', user.email)
-    end
-
-    context 'when the user does not have a JWT identity' do
-      context 'when the user is already signed in' do
-        before do
-          expect(authentication_metrics).to increment(:user_authenticated_counter)
-
-          gitlab_sign_in(user)
-        end
-
-        it 'requires the user to authorize linking the JWT identity' do
-          visit user_jwt_omniauth_callback_path
-
-          expect(page).to have_current_path new_user_settings_identities_path, ignore_query: true
-          expect(page).to have_content(
-            format(
-              s_('Allow %{strongOpen}%{provider}%{strongClose} to sign you in?'),
-              strongOpen: '',
-              strongClose: '',
-              provider: 'JWT')
-          )
-
-          click_button 'Authorize'
-
-          expect(page).to have_current_path profile_account_path
-          expect(page).to have_content(_('Authentication method updated'))
-
-          expect(user.identities.last.provider).to eq('jwt')
-          expect(user.identities.last.extern_uid).to eq('jwt_uid')
-        end
-
-        it 'does not link the identity when the user clicks Cancel' do
-          visit user_jwt_omniauth_callback_path
-
-          expect(page).to have_current_path new_user_settings_identities_path, ignore_query: true
-          expect(page).to have_content(
-            format(
-              s_('Allow %{strongOpen}%{provider}%{strongClose} to sign you in?'),
-              strongOpen: '',
-              strongClose: '',
-              provider: 'JWT')
-          )
-
-          click_link 'Cancel'
-
-          expect(page).to have_current_path profile_account_path
-          expect(page).not_to have_content(_('Authentication method updated'))
-
-          expect(user.identities).to be_empty
         end
       end
     end

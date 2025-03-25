@@ -16,22 +16,6 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
     allow(project).to receive(:lfs_enabled?).and_return(true)
   end
 
-  describe '.batch_size' do
-    subject { described_class.batch_size }
-
-    it { is_expected.to eq(1000) }
-
-    context 'when GITLAB_LFS_LINK_BATCH_SIZE env variable is provided' do
-      before do
-        stub_env('GITLAB_LFS_LINK_BATCH_SIZE', 1)
-      end
-
-      it 'uses provided value' do
-        is_expected.to eq(1)
-      end
-    end
-  end
-
   describe '#execute' do
     it 'raises an error when trying to link too many objects at once' do
       stub_const("#{described_class}::MAX_OIDS", 5)
@@ -39,8 +23,6 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
       oids = Array.new(described_class::MAX_OIDS) { |i| "oid-#{i}" }
       oids << 'the straw'
 
-      expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-        error: true, labels: {})
       expect { subject.execute(oids) }.to raise_error(described_class::TooManyOidsError)
     end
 
@@ -57,8 +39,6 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
     end
 
     it 'links existing lfs objects to the project' do
-      expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-        error: false, labels: {})
       expect(project.lfs_objects.count).to eq 2
 
       linked = subject.execute(new_oid_list.keys)
@@ -70,19 +50,13 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
     it 'returns linked oids' do
       linked = lfs_objects_project.map(&:lfs_object).map(&:oid) << new_lfs_object.oid
 
-      expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-        error: false, labels: {})
-
       expect(subject.execute(new_oid_list.keys)).to contain_exactly(*linked)
     end
 
     it 'links in batches' do
-      stub_env('GITLAB_LFS_LINK_BATCH_SIZE', 3)
+      stub_const("#{described_class}::BATCH_SIZE", 3)
 
-      expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-        error: false, labels: {})
-
-      expect(::Import::Framework::Logger).to receive(:info).with(
+      expect(Gitlab::Import::Logger).to receive(:info).with(
         class: described_class.name,
         project_id: project.id,
         project_path: project.full_path,
@@ -98,11 +72,9 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
     end
 
     it 'only queries for the batch that will be processed', :aggregate_failures do
-      stub_env('GITLAB_LFS_LINK_BATCH_SIZE', 1)
+      stub_const("#{described_class}::BATCH_SIZE", 1)
       oids = %w[one two]
 
-      expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-        error: false, labels: {})
       expect(LfsObject).to receive(:for_oids).with(%w[one]).once.and_call_original
       expect(LfsObject).to receive(:for_oids).with(%w[two]).once.and_call_original
 
@@ -112,9 +84,6 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
     it 'only queries 3 times' do
       # make sure that we don't count the queries in the setup
       new_oid_list
-
-      expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-        error: false, labels: {})
 
       # These are repeated for each batch of oids: maximum (MAX_OIDS / BATCH_SIZE) times
       # 1. Load the batch of lfs object ids that we might know already
@@ -132,16 +101,11 @@ RSpec.describe Projects::LfsPointers::LfsLinkService, feature_category: :source_
       end
 
       it 'does not raise an error when trying to link exactly the OID limit' do
-        expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-          error: false, labels: {})
         expect { subject.execute(oids) }.not_to raise_error
       end
 
       it 'raises an error when trying to link more than OID limit' do
         oids << 'the straw'
-
-        expect(Gitlab::Metrics::Lfs).to receive_message_chain(:validate_link_objects_error_rate, :increment).with(
-          error: true, labels: {})
         expect { subject.execute(oids) }.to raise_error(described_class::TooManyOidsError)
       end
     end

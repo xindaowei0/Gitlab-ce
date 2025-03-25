@@ -177,7 +177,7 @@ module ObjectStorage
         [CarrierWave.generate_cache_id, SecureRandom.hex].join('-')
       end
 
-      def generate_final_store_path(root_hash:)
+      def generate_final_store_path(root_id:)
         hash = Digest::SHA2.hexdigest(SecureRandom.uuid)
 
         # We prefix '@final' to prevent clashes and make the files easily recognizable
@@ -186,26 +186,21 @@ module ObjectStorage
 
         # We generate a hashed path of the root ID (e.g. Project ID) to distribute directories instead of
         # filling up one root directory with a bunch of files.
-        Gitlab::HashedPath.new(sub_path, root_hash: root_hash).to_s
+        Gitlab::HashedPath.new(sub_path, root_hash: root_id).to_s
       end
 
-      # final_store_path_config is only used if use_final_store_path is set to true
-      # Two keys are available:
-      # - :root_hash. The root hash used in Gitlab::HashedPath for the path generation.
-      # - :override_path. If set, the path generation is skipped and this value is used instead.
-      #                   Make sure that this value is unique for each upload.
       def workhorse_authorize(
         has_length:,
         maximum_size: nil,
         use_final_store_path: false,
-        final_store_path_config: {})
+        final_store_path_root_id: nil)
         {}.tap do |hash|
           if self.direct_upload_to_object_store?
             hash[:RemoteObject] = workhorse_remote_upload_options(
               has_length: has_length,
               maximum_size: maximum_size,
               use_final_store_path: use_final_store_path,
-              final_store_path_config: final_store_path_config
+              final_store_path_root_id: final_store_path_root_id
             )
           else
             hash[:TempPath] = workhorse_local_upload_path
@@ -236,18 +231,13 @@ module ObjectStorage
         has_length:,
         maximum_size: nil,
         use_final_store_path: false,
-        final_store_path_config: {})
+        final_store_path_root_id: nil)
         return unless direct_upload_to_object_store?
 
         if use_final_store_path
-          id = if final_store_path_config[:override_path].present?
-                 final_store_path_config[:override_path]
-               else
-                 raise MissingFinalStorePathRootId unless final_store_path_config[:root_hash].present?
+          raise MissingFinalStorePathRootId unless final_store_path_root_id.present?
 
-                 generate_final_store_path(root_hash: final_store_path_config[:root_hash])
-               end
-
+          id = generate_final_store_path(root_id: final_store_path_root_id)
           upload_path = with_bucket_prefix(id)
           prepare_pending_direct_upload(id)
         else
@@ -285,21 +275,6 @@ module ObjectStorage
       def file_path
         @file.path
       end
-
-      # CarrierWave#cache! calls filename, which calls original_filename
-      def original_filename
-        return File.basename(file_path) if file_path.present?
-
-        nil
-      end
-    end
-
-    def proxy_download_enabled?
-      self.class.proxy_download_enabled?
-    end
-
-    def direct_download_enabled?
-      self.class.direct_download_enabled?
     end
 
     # allow to configure and overwrite the filename
@@ -327,7 +302,6 @@ module ObjectStorage
     # rubocop:disable Gitlab/ModuleWithInstanceVariables
     def object_store=(value)
       @object_store = value || Store::LOCAL
-      model[store_serialization_column] = @object_store if sync_model_object_store? && persist_object_store?
       @storage = storage_for(object_store)
     end
     # rubocop:enable Gitlab/ModuleWithInstanceVariables
@@ -515,7 +489,7 @@ module ObjectStorage
       # instead of using custom upload directory,
       # using tmp/cache makes this implementation way easier than it is today
       CarrierWave::Storage::Fog::File.new(self, storage_for(Store::REMOTE), file_path).tap do |file|
-        raise RemoteStoreError, 'Missing file' if check_remote_file_existence_on_upload? && !file.exists?
+        raise RemoteStoreError, 'Missing file' unless file.exists?
 
         # Remote stored file, we force to store on remote storage
         self.object_store = Store::REMOTE

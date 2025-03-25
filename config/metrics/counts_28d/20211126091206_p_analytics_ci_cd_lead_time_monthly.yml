@@ -1,6 +1,8 @@
 ---
 key_path: redis_hll_counters.analytics.p_analytics_ci_cd_lead_time_monthly
 description: Count of unique visits to the project level CI CD Analytics lead time tab
+product_section: dev
+product_stage: manage
 product_group: optimize
 value_type: number
 status: active
@@ -14,7 +16,10 @@ performance_indicator_type:
 events:
   - name: p_analytics_ci_cd_lead_time
     unique: user.id
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate

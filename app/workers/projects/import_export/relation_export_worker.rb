@@ -10,7 +10,7 @@ module Projects
       data_consistency :always
       deduplicate :until_executed
       feature_category :importers
-      sidekiq_options dead: false, status_expiration: StuckExportJobsWorker::EXPORT_JOBS_EXPIRATION, retry: 6
+      sidekiq_options dead: false, status_expiration: StuckExportJobsWorker::EXPORT_JOBS_EXPIRATION
       urgency :low
       worker_resource_boundary :memory
 
@@ -37,8 +37,6 @@ module Projects
         user = User.find(user_id)
         params.symbolize_keys!
         relation_export = Projects::ImportExport::RelationExport.find(project_relation_export_id)
-
-        log_extra_metadata_on_done(:relation, relation_export.relation)
 
         relation_export.retry! if relation_export.started?
 

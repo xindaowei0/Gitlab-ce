@@ -6,12 +6,14 @@ identifiers:
 - project
 - namespace
 - user
+product_section: analytics
+product_stage: monitor
 product_group: analytics_instrumentation
-product_categories:
-- service_ping
-- settings
 milestone: '16.6'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143433
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium

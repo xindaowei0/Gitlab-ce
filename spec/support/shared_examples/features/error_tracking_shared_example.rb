@@ -11,7 +11,7 @@ RSpec.shared_examples 'error tracking index page' do
       expect(page).to have_content('Open errors')
       expect(page).to have_content('Events')
       expect(page).to have_content('Users')
-      expect(page).to have_content('Last seen')
+      expect(page).to have_content('Last Seen')
     end
   end
 
@@ -51,7 +51,7 @@ end
 RSpec.shared_examples 'error tracking show page' do
   it 'renders the error details', quarantine: { issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/217810' } do
     content = page.find(".content")
-    nav = find_by_testid("breadcrumb-links")
+    nav = page.find("nav.breadcrumbs")
     header = page.find(".error-details-header")
 
     release_short_version = issue_response['firstRelease']['shortVersion']

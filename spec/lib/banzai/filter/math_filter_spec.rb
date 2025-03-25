@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::MathFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::MathFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   it 'add js-render to all math' do
@@ -314,13 +314,10 @@ RSpec.describe Banzai::Filter::MathFilter, feature_category: :markdown do
       doc = Banzai::Pipeline::PlainMarkdownPipeline.call(doc[:output], context)
       doc = Banzai::Filter::CodeLanguageFilter.call(doc[:output], context, nil)
       doc = Banzai::Filter::SanitizationFilter.call(doc, context, nil)
-      doc = Banzai::Filter::SanitizeLinkFilter.call(doc, context, nil)
 
       filter(doc, context)
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 
   def pipeline_filter(text, context = {})
     context = { project: nil, no_sourcepos: true }.merge(context)

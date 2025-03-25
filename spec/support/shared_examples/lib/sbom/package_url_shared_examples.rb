@@ -15,11 +15,7 @@ RSpec.shared_examples 'purl_types enum' do
       rpm: 10,
       deb: 11,
       'cbl-mariner': 12,
-      wolfi: 13,
-      cargo: 14,
-      swift: 15,
-      conda: 16,
-      pub: 17
+      wolfi: 13
     }
   end
 

@@ -10,11 +10,10 @@ module Ci
         @current_user = current_user
       end
 
-      def resources(sort: nil, search: nil, scope: :all, verification_level: nil)
+      def resources(sort: nil, search: nil, scope: :all)
         relation = Ci::Catalog::Resource.published.includes(:project)
         relation = by_scope(relation, scope)
         relation = by_search(relation, search)
-        relation = by_verification_level(relation, verification_level)
 
         case sort.to_s
         when 'name_desc' then relation.order_by_name_desc
@@ -23,8 +22,6 @@ module Ci
         when 'latest_released_at_asc' then relation.order_by_latest_released_at_asc
         when 'created_at_asc' then relation.order_by_created_at_asc
         when 'created_at_desc' then relation.order_by_created_at_desc
-        when 'usage_count_asc' then relation.order_by_last_30_day_usage_count_asc
-        when 'usage_count_desc' then relation.order_by_last_30_day_usage_count_desc
         when 'star_count_asc' then relation.order_by_star_count(:asc)
         else
           relation.order_by_star_count(:desc)
@@ -58,12 +55,6 @@ module Ci
         else
           relation.public_or_visible_to_user(current_user)
         end
-      end
-
-      def by_verification_level(relation, level)
-        return relation unless level
-
-        relation.for_verification_level(level)
       end
     end
   end

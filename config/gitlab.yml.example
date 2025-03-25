@@ -95,8 +95,7 @@ production: &base
 
     ## Date & Time settings
     # Uncomment and customize if you want to change the default time zone of GitLab application.
-    # To see all available time zones in a valid format, run `timedatectl list-timezones`
-    # on a Linux host, or 'TZInfo::Timezone.all_identifiers' in a Rails console.
+    # To see all available zones, run `bundle exec rake time:zones:all RAILS_ENV=production`
     # time_zone: 'UTC'
 
     ## Email settings
@@ -139,20 +138,6 @@ production: &base
     ##   10 - Light Red
     ##   11 - Dark Mode (alpha)
     # default_theme: 1 # default: 1
-    ## Default color mode ID
-    ##   1 - Light
-    ##   2 - Dark
-    ##   3 - Automatic
-    # default_color_mode: 1 # default: 1
-
-    ## Custom html header tags
-    # In some cases some custom header tags are needed
-    # e.g., to add the EU cookie consent
-    # Tip: you must add the externals source to the content_security_policy as
-    #      well, typically the script_src and style_src.
-    # custom_html_header_tags: |
-    #   <script src="https://example.com/cookie-consent.js"></script>
-    #   <link rel="stylesheet" href="https://example.com/cookie-consent.css"/>
 
     ## Automatic issue closing
     # If a commit message matches this regular expression, all issues referenced from the matched text will be closed.
@@ -597,6 +582,10 @@ production: &base
     schedule_migrate_external_diffs_worker:
       cron: "15 * * * *"
 
+    # Update CI Platform Metrics daily
+    ci_platform_metrics_update_cron_worker:
+      cron: "47 9 * * *"
+
     # Periodically update ci_runner_versions table with up-to-date versions and status.
     ci_runner_versions_reconciliation_worker:
       cron: "@daily"
@@ -604,10 +593,6 @@ production: &base
     # Periodically clean up stale runner machines.
     ci_runners_stale_machines_cleanup_worker:
       cron: "36 * * * *"
-
-    # Periodically queue syncing of finished pipelines from p_ci_finished_pipeline_ch_sync_events to ClickHouse
-    ci_click_house_finished_pipelines_sync_worker:
-      cron: "*/4 * * * *"
 
   # GitLab EE only jobs. These jobs are automatically enabled for an EE
   # installation, and ignored for a CE installation.
@@ -930,12 +915,6 @@ production: &base
         #
         admin_group: ''
 
-        # LDAP group of users who should have Duo Add-on seats assigned in GitLab
-        #
-        #   Ex. ['DuoGroup1', 'DuoGroup2']
-        #
-        duo_add_on_groups: []
-
         # LDAP group of users who should be marked as external users in GitLab
         #
         #   Ex. ['Contractors', 'Interns']
@@ -1035,7 +1014,7 @@ production: &base
 
   ## OmniAuth settings
   omniauth:
-    # Allow login via Google, GitHub, etc. using OmniAuth providers
+    # Allow login via Twitter, Google, etc. using OmniAuth providers
     # enabled: true
 
     # Uncomment this to automatically sign in with a specific omniauth provider's without
@@ -1043,7 +1022,7 @@ production: &base
     # auto_sign_in_with_provider: saml
 
     # Sync user's profile from the specified Omniauth providers every time the user logs in (default: empty).
-    # Define the allowed providers using an array, e.g. ["saml", "google_oauth2"],
+    # Define the allowed providers using an array, e.g. ["saml", "twitter"],
     # or as true/false to allow all providers or none.
     # When authenticating using LDAP, the user's email is always synced.
     # sync_profile_from_provider: []
@@ -1056,7 +1035,7 @@ production: &base
 
     # CAUTION!
     # This allows users to login without having a user account first. Define the allowed providers
-    # using an array, e.g. ["saml", "google_oauth2"], or as true/false to allow all providers or none.
+    # using an array, e.g. ["saml", "twitter"], or as true/false to allow all providers or none.
     # User accounts will be created automatically when authentication was successful.
     allow_single_sign_on: ["saml"]
 
@@ -1078,10 +1057,10 @@ production: &base
 
     # Allow users with existing accounts to sign in and auto link their account via OmniAuth
     # login, without having to do a manual login first and manually add OmniAuth. Links on email.
-    # Define the allowed providers using an array, e.g. ["saml", "google_oauth2"], or as true/false to
+    # Define the allowed providers using an array, e.g. ["saml", "twitter"], or as true/false to
     # allow all providers or none.
     # (default: false)
-    auto_link_user: ["saml", "google_oauth2"]
+    auto_link_user: ["saml", "twitter"]
 
     # Set different Omniauth providers as external so that all users creating accounts
     # via these providers will not be able to have access to internal projects. You
@@ -1092,11 +1071,11 @@ production: &base
 
     # CAUTION!
     # This allows users to login with the specified providers without two factor. Define the allowed providers
-    # using an array, e.g. ["saml", 'google_oauth2'], or as true/false to allow all providers or none.
+    # using an array, e.g. ["twitter", 'google_oauth2'], or as true/false to allow all providers or none.
     # This option should only be configured for providers which already have two factor.
     # This configration dose not apply to SAML.
     # (default: false)
-    allow_bypass_two_factor: ["saml", "google_oauth2"]
+    allow_bypass_two_factor: ["twitter", 'google_oauth2']
 
     ## Auth providers
     # Uncomment the following lines and fill in the data of the auth provider you want to use
@@ -1118,6 +1097,9 @@ production: &base
       # - { name: 'bitbucket',
       #     app_id: 'YOUR_APP_ID',
       #     app_secret: 'YOUR_APP_SECRET' }
+      # - { name: 'dingtalk',
+      #     app_id: 'YOUR_APP_ID',
+      #     app_secret: 'YOUR_APP_SECRET' }
       # - { name: 'gitlab',
       #     app_id: 'YOUR_APP_ID',
       #     app_secret: 'YOUR_APP_SECRET',
@@ -1126,6 +1108,12 @@ production: &base
       #     app_id: 'YOUR_APP_ID',
       #     app_secret: 'YOUR_APP_SECRET',
       #     args: { access_type: 'offline', approval_prompt: '' } }
+      # - { name: 'facebook',
+      #     app_id: 'YOUR_APP_ID',
+      #     app_secret: 'YOUR_APP_SECRET' }
+      # - { name: 'twitter',
+      #     app_id: 'YOUR_APP_ID',
+      #     app_secret: 'YOUR_APP_SECRET' }
       # - { name: 'jwt',
       #     args: {
       #       secret: 'YOUR_APP_SECRET',
@@ -1284,18 +1272,6 @@ production: &base
     # Default is '.gitlab_workhorse_secret' relative to Rails.root (i.e. root of the GitLab app).
     # secret_file: /home/git/gitlab/.gitlab_workhorse_secret
 
-  cell:
-    # enabled: false
-    # id: null
-    # name: null
-    # database:
-    #   skip_sequence_alteration: false
-    # topology_service_client:
-    #   address: topology-service.gitlab.example.com:443
-    #   ca_file: /home/git/gitlab/config/topology-service-ca.pem
-    #   certificate_file: /home/git/gitlab/config/topology-service-cert.pem
-    #   private_key_file: /home/git/gitlab/config/topology-service-key.pem
-
   gitlab_kas:
     # enabled: true
     # File that contains the secret key for verifying access for gitlab-kas.
@@ -1310,9 +1286,6 @@ production: &base
 
     # The URL to the Kubernetes API proxy (used by GitLab users)
     # external_k8s_proxy_url: https://localhost:8154 # default: nil
-
-    # The client timeout in seconds for the KAS API (used by the GitLab backend)
-    # client_timeout_seconds: 5
 
   suggested_reviewers:
     # File that contains the secret key for verifying access to GitLab internal API for Suggested Reviewers.
@@ -1631,6 +1604,9 @@ test:
       - { name: 'bitbucket',
           app_id: 'YOUR_APP_ID',
           app_secret: 'YOUR_APP_SECRET' }
+      - { name: 'dingtalk',
+          app_id: 'YOUR_APP_ID',
+          app_secret: 'YOUR_APP_SECRET' }
       - { name: 'gitlab',
           app_id: 'YOUR_APP_ID',
           app_secret: 'YOUR_APP_SECRET',
@@ -1639,6 +1615,12 @@ test:
           app_id: 'YOUR_APP_ID',
           app_secret: 'YOUR_APP_SECRET',
           args: { access_type: 'offline', approval_prompt: '' } }
+      - { name: 'facebook',
+          app_id: 'YOUR_APP_ID',
+          app_secret: 'YOUR_APP_SECRET' }
+      - { name: 'twitter',
+          app_id: 'YOUR_APP_ID',
+          app_secret: 'YOUR_APP_SECRET' }
       - { name: 'jwt',
           app_secret: 'YOUR_APP_SECRET',
           args: {
@@ -1681,9 +1663,6 @@ test:
   prometheus:
     enabled: true
     server_address: 'localhost:9090'
-
-  registry:
-    enabled: false
 
 staging:
   <<: *base

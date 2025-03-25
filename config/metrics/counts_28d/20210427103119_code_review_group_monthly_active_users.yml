@@ -2,12 +2,17 @@
 data_category: optional
 key_path: counts_monthly.aggregated_metrics.code_review_group_monthly_active_users
 description: Number of users performing at least one of the code review events
+product_section: dev
+product_stage: create
 product_group: code_review
 value_type: number
 status: active
 milestone: '13.12'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/53553
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate
@@ -261,6 +266,4 @@ events:
 - name: i_code_review_saved_replies_use_in_mr
   unique: user.id
 - name: i_code_review_saved_replies_use_in_other
-  unique: user.id
-- name: i_quickactions_remind_me
   unique: user.id

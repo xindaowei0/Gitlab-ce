@@ -1,6 +1,8 @@
 ---
 key_path: redis_hll_counters.ci_templates.p_ci_templates_qualys_iac_security_monthly
 description: ""
+product_section: ""
+product_stage: ""
 product_group: static_analysis
 value_type: number
 status: active
@@ -11,7 +13,10 @@ data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

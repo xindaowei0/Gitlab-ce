@@ -20,20 +20,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it_behaves_like 'having unique enum values'
 
   it { is_expected.to belong_to(:project) }
-  it { is_expected.to belong_to(:project_mirror).with_foreign_key('project_id') }
   it { is_expected.to belong_to(:user) }
   it { is_expected.to belong_to(:auto_canceled_by).class_name('Ci::Pipeline').inverse_of(:auto_canceled_pipelines) }
   it { is_expected.to belong_to(:pipeline_schedule) }
   it { is_expected.to belong_to(:merge_request) }
   it { is_expected.to belong_to(:external_pull_request) }
-  it { is_expected.to belong_to(:ci_ref).class_name('Ci::Ref').inverse_of(:pipelines).with_foreign_key(:ci_ref_id) }
-  it { is_expected.to belong_to(:trigger).class_name('Ci::Trigger').inverse_of(:pipelines) }
 
   it { is_expected.to have_many(:statuses) }
   it { is_expected.to have_many(:trigger_requests).with_foreign_key(:commit_id).inverse_of(:pipeline) }
   it { is_expected.to have_many(:variables) }
   it { is_expected.to have_many(:builds) }
-  it { is_expected.to have_many(:build_execution_configs).class_name('Ci::BuildExecutionConfig').inverse_of(:pipeline) }
 
   it do
     is_expected.to have_many(:statuses_order_id_desc)
@@ -97,7 +93,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:sha) }
     it { is_expected.to validate_presence_of(:status) }
-    it { is_expected.to validate_presence_of(:project) }
   end
 
   describe 'associations' do
@@ -107,11 +102,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       expect(described_class.reflect_on_association(:project).has_inverse?).to eq(:all_pipelines)
       expect(Project.reflect_on_association(:all_pipelines).has_inverse?).to eq(:project)
       expect(Project.reflect_on_association(:ci_pipelines).has_inverse?).to eq(:project)
-    end
-
-    it 'has a bidirectional relationship with project mirror' do
-      expect(described_class.reflect_on_association(:project_mirror).has_inverse?).to eq(:pipelines)
-      expect(Ci::ProjectMirror.reflect_on_association(:pipelines).has_inverse?).to eq(:project_mirror)
     end
 
     describe '#latest_builds' do
@@ -169,32 +159,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         end
       end
     end
-
-    describe '#limited_failed_builds' do
-      let_it_be(:pipeline) { create(:ci_pipeline) }
-
-      before do
-        stub_const("#{described_class}::COUNT_FAILED_JOBS_LIMIT", 3)
-      end
-
-      it 'returns the latest failed builds up to the limit for the pipeline' do
-        over_limit = described_class::COUNT_FAILED_JOBS_LIMIT + 1
-        create_list(:ci_build, over_limit, :failed, pipeline: pipeline)
-        create_list(:ci_build, over_limit, :success, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_builds.count).to eq(described_class::COUNT_FAILED_JOBS_LIMIT)
-        expect(pipeline.limited_failed_builds).to all(be_failed)
-        expect(pipeline.limited_failed_builds).to all(have_attributes(pipeline: pipeline))
-      end
-
-      it 'does not include retried builds' do
-        retried_build = create(:ci_build, :failed, :retried, pipeline: pipeline)
-        latest_build = create(:ci_build, :failed, pipeline: pipeline)
-
-        expect(pipeline.limited_failed_builds).to include(latest_build)
-        expect(pipeline.limited_failed_builds).not_to include(retried_build)
-      end
-    end
   end
 
   describe 'state machine transitions' do
@@ -207,65 +171,25 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         pipeline.succeed!
       end
     end
-
-    describe 'to completed' do
-      # need pre-created object to avoid another InternalEvent being triggers in the models create hook
-      let!(:pipeline) { create(:ci_empty_pipeline, user: user, project: project) }
-
-      {
-        succeed!: 'success',
-        drop!: 'failed',
-        skip!: 'skipped',
-        cancel!: 'canceled'
-      }.each do |pipeline_event, status|
-        context "when transitioning to #{status}" do
-          it_behaves_like 'internal event tracking' do
-            let(:event) { 'completed_pipeline_execution' }
-            let(:additional_properties) { { label: status } }
-            let(:category) { described_class.name }
-
-            subject(:completed_pipeline) { pipeline.public_send(pipeline_event) }
-          end
-        end
-      end
-    end
   end
 
   describe 'callbacks' do
     describe '.track_ci_pipeline_created_event' do
       let(:pipeline) { build(:ci_pipeline, user: user) }
 
-      it_behaves_like 'internal event tracking' do
-        let(:event) { 'create_ci_internal_pipeline' }
-        let(:additional_properties) do
-          {
-            label: 'push',
-            property: 'unknown_source'
-          }
-        end
+      it 'tracks the creation event with user information' do
+        expect(Gitlab::InternalEvents).to receive(:track_event).with('create_ci_internal_pipeline', project: project, user: user)
 
-        subject { pipeline.save! }
+        pipeline.save!
       end
 
       context 'when pipeline is external' do
         let(:pipeline) { build(:ci_pipeline, source: :external) }
 
-        it_behaves_like 'internal event not tracked' do
-          subject { pipeline.save! }
-        end
-      end
-    end
-  end
+        it 'does not track creation event' do
+          expect(Gitlab::InternalEvents).not_to receive(:track_event)
 
-  describe '.trigger_pipeline_status_change_subscription' do
-    let(:pipeline) { build(:ci_pipeline, user: user) }
-
-    %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
-      context "when pipeline receives #{action} event" do
-        it 'triggers GraphQL subscription ciPipelineStatusUpdated' do
-          expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-
-          pipeline.public_send(action)
+          pipeline.save!
         end
       end
     end
@@ -431,15 +355,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.no_tag' do
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-    let_it_be(:tag_pipeline) { create(:ci_pipeline, tag: true) }
-
-    subject { described_class.no_tag }
-
-    it { is_expected.to contain_exactly(pipeline) }
-  end
-
   describe '.processables' do
     let_it_be(:pipeline) { create(:ci_empty_pipeline, :created) }
 
@@ -522,32 +437,25 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  context 'with created filters' do
+  describe '.created_after' do
     let_it_be(:old_pipeline) { create(:ci_pipeline, created_at: 1.week.ago) }
+    let_it_be(:pipeline) { create(:ci_pipeline) }
+
+    subject { described_class.created_after(1.day.ago) }
+
+    it 'returns the pipeline' do
+      is_expected.to contain_exactly(pipeline)
+    end
+  end
+
+  describe '.created_before_id' do
+    let_it_be(:pipeline) { create(:ci_pipeline) }
     let_it_be(:new_pipeline) { create(:ci_pipeline) }
 
-    describe '.created_after' do
-      subject { described_class.created_after(1.day.ago) }
+    subject { described_class.created_before_id(new_pipeline.id) }
 
-      it 'returns the newer pipeline' do
-        is_expected.to contain_exactly(new_pipeline)
-      end
-    end
-
-    describe '.created_before' do
-      subject { described_class.created_before(1.day.ago) }
-
-      it 'returns the older pipeline' do
-        is_expected.to contain_exactly(old_pipeline)
-      end
-    end
-
-    describe '.created_before_id' do
-      subject { described_class.created_before_id(new_pipeline.id) }
-
-      it 'returns the pipeline' do
-        is_expected.to contain_exactly(old_pipeline)
-      end
+    it 'returns the pipeline' do
+      is_expected.to contain_exactly(pipeline)
     end
   end
 
@@ -823,13 +731,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe '.order_id_desc' do
     subject(:pipelines_ordered_by_id) { described_class.order_id_desc }
 
-    let_it_be(:older_pipeline) { create(:ci_pipeline, project: project) }
-    let_it_be(:newest_pipeline) { create(:ci_pipeline, project: project) }
-
-    it 'only returns the pipelines ordered by id' do
-      expect(newest_pipeline.id).to be > older_pipeline.id
-      expect(pipelines_ordered_by_id).to eq([newest_pipeline, older_pipeline])
-    end
+    let(:older_pipeline) { create(:ci_pipeline, id: 99, project: project) }
+    let(:newest_pipeline) { create(:ci_pipeline, id: 100, project: project) }
 
     it 'only returns the pipelines ordered by id' do
       expect(pipelines_ordered_by_id).to eq([newest_pipeline, older_pipeline])
@@ -964,77 +867,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let(:target_sha) { nil }
 
       it { is_expected.to be_falsy }
-    end
-  end
-
-  describe '#tag_pipeline?' do
-    subject { pipeline.tag_pipeline? }
-
-    context 'when pipeline is for a tag' do
-      let(:pipeline) { create(:ci_pipeline, tag: true) }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when pipeline is not for a tag' do
-      let(:pipeline) { create(:ci_pipeline, tag: false) }
-
-      it { is_expected.to be_falsy }
-    end
-  end
-
-  describe '#type' do
-    subject { pipeline.type }
-
-    context 'when pipeline is for a branch' do
-      let(:pipeline) { create(:ci_pipeline, tag: false) }
-
-      it { is_expected.to eq('branch') }
-    end
-
-    context 'when pipeline is for a tag' do
-      let(:pipeline) { create(:ci_pipeline, tag: true) }
-
-      it { is_expected.to eq('tag') }
-    end
-
-    context 'when pipeline is merge request pipeline' do
-      let!(:pipeline) do
-        create(:ci_pipeline, source: :merge_request_event, merge_request: merge_request, target_sha: target_sha)
-      end
-
-      let(:target_sha) { nil }
-      let(:merge_request) { create(:merge_request, :with_merge_request_pipeline) }
-
-      it { is_expected.to eq('merge_request') }
-
-      context 'when pipeline is detached merge request pipeline' do
-        let(:merge_request) { create(:merge_request, :with_detached_merge_request_pipeline) }
-
-        it { is_expected.to eq('merge_request') }
-      end
-    end
-
-    context 'when pipeline is merged results pipeline' do
-      let!(:pipeline) do
-        create(:ci_pipeline, source: :merge_request_event, merge_request: merge_request, target_sha: target_sha)
-      end
-
-      let(:merge_request) { create(:merge_request) }
-      let(:target_sha) { merge_request.target_branch_sha }
-
-      it { is_expected.to eq('merged_result') }
-    end
-
-    context 'when pipeline is merge train pipeline', if: Gitlab.ee? do
-      let!(:pipeline) do
-        create(:ci_pipeline, source: :merge_request_event, merge_request: merge_request, ref: ref, target_sha: 'xxx')
-      end
-
-      let(:merge_request) { create(:merge_request) }
-      let(:ref) { 'refs/merge-requests/1/train' }
-
-      it { is_expected.to eq('merge_train') }
     end
   end
 
@@ -1440,7 +1272,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe '#retryable?' do
     subject { pipeline.retryable? }
 
-    let_it_be(:pipeline) { create(:ci_empty_pipeline, :created, project: project, created_at: 1.day.ago) }
+    let_it_be(:pipeline) { create(:ci_empty_pipeline, :created, project: project) }
 
     context 'no failed builds' do
       before do
@@ -1458,14 +1290,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'is retryable' do
           is_expected.to be_truthy
-        end
-
-        context 'with archived pipelines' do
-          before do
-            stub_application_setting(archive_builds_in_seconds: 3600)
-          end
-
-          it { is_expected.to be_falsey }
         end
       end
     end
@@ -1567,55 +1391,89 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe 'pipeline stages' do
     let(:pipeline) { build(:ci_empty_pipeline, :created) }
 
-    before do
-      create(:ci_stage, name: 'test', pipeline: pipeline, position: 1)
-      create(:ci_stage, name: 'build', pipeline: pipeline, position: 0)
-      create(:ci_stage, name: 'deploy', pipeline: pipeline, position: 2)
-    end
-
-    describe '#stages_count' do
-      it 'returns a valid number of stages' do
-        expect(pipeline.stages_count).to eq(3)
-      end
-    end
-
-    describe '#stages_names' do
-      it 'returns a valid names of stages' do
-        expect(pipeline.stages_names).to eq(%w[build test deploy])
-      end
-    end
-  end
-
-  describe '#stages' do
-    let(:pipeline) { build(:ci_empty_pipeline, :created) }
-
-    before do
-      create(:ci_stage, project: project, pipeline: pipeline, position: 4, name: 'deploy')
-      create(:ci_build, project: project, pipeline: pipeline, stage: 'test', stage_idx: 3, name: 'test')
-      create(:ci_build, project: project, pipeline: pipeline, stage: 'build', stage_idx: 2, name: 'build')
-      create(:ci_stage, project: project, pipeline: pipeline, position: 1, name: 'sanity')
-      create(:ci_stage, project: project, pipeline: pipeline, position: 5, name: 'cleanup')
-    end
-
-    subject { pipeline.stages }
-
-    context 'when pipelines is not complete' do
-      it 'returns stages in valid order' do
-        expect(subject).to all(be_a Ci::Stage)
-        expect(subject.map(&:name))
-          .to eq %w[sanity build test deploy cleanup]
-      end
-    end
-
-    context 'when pipeline is complete' do
+    describe 'legacy stages' do
       before do
-        pipeline.succeed!
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'build',
+          name: 'linux',
+          stage_idx: 0,
+          status: 'success'
+        )
+
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'build',
+          name: 'mac',
+          stage_idx: 0,
+          status: 'failed'
+        )
+
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'deploy',
+          name: 'staging',
+          stage_idx: 2,
+          status: 'running'
+        )
+
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'test',
+          name: 'rspec',
+          stage_idx: 1,
+          status: 'success'
+        )
       end
 
-      it 'returns stages in valid order' do
-        expect(subject).to all(be_a Ci::Stage)
-        expect(subject.map(&:name))
-          .to eq %w[sanity build test deploy cleanup]
+      describe '#stages_count' do
+        it 'returns a valid number of stages' do
+          expect(pipeline.stages_count).to eq(3)
+        end
+      end
+
+      describe '#stages_names' do
+        it 'returns a valid names of stages' do
+          expect(pipeline.stages_names).to eq(%w[build test deploy])
+        end
+      end
+    end
+
+    describe '#stages' do
+      let(:pipeline) { build(:ci_empty_pipeline, :created) }
+
+      before do
+        create(:ci_stage, project: project, pipeline: pipeline, position: 4, name: 'deploy')
+        create(:ci_build, project: project, pipeline: pipeline, stage: 'test', stage_idx: 3, name: 'test')
+        create(:ci_build, project: project, pipeline: pipeline, stage: 'build', stage_idx: 2, name: 'build')
+        create(:ci_stage, project: project, pipeline: pipeline, position: 1, name: 'sanity')
+        create(:ci_stage, project: project, pipeline: pipeline, position: 5, name: 'cleanup')
+      end
+
+      subject { pipeline.stages }
+
+      context 'when pipelines is not complete' do
+        it 'returns stages in valid order' do
+          expect(subject).to all(be_a Ci::Stage)
+          expect(subject.map(&:name))
+            .to eq %w[sanity build test deploy cleanup]
+        end
+      end
+
+      context 'when pipeline is complete' do
+        before do
+          pipeline.succeed!
+        end
+
+        it 'returns stages in valid order' do
+          expect(subject).to all(be_a Ci::Stage)
+          expect(subject.map(&:name))
+            .to eq %w[sanity build test deploy cleanup]
+        end
       end
     end
   end
@@ -1628,9 +1486,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     let(:build_b) { create_build('build2', queued_at: 0) }
     let(:build_c) { create_build('build3', queued_at: 0) }
 
-    describe '#start_cancel' do
+    describe '#canceling' do
       it 'transitions to canceling' do
-        expect { pipeline.start_cancel }.to change { pipeline.status }.from('created').to('canceling')
+        expect { pipeline.canceling }.to change { pipeline.status }.from('created').to('canceling')
       end
     end
 
@@ -1938,7 +1796,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     describe 'auto merge' do
       context 'when auto merge is enabled' do
-        let_it_be_with_reload(:merge_request) { create(:merge_request, :merge_when_checks_pass) }
+        let_it_be_with_reload(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
         let_it_be_with_reload(:pipeline) do
           create(:ci_pipeline, :running,
             project: merge_request.source_project, ref: merge_request.source_branch, sha: merge_request.diff_head_sha)
@@ -1951,7 +1809,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         %w[succeed! drop! cancel! skip!].each do |action|
           context "when the pipeline received #{action} event" do
             it 'performs AutoMergeProcessWorker' do
-              expect(AutoMergeProcessWorker).to receive(:perform_async).with({ 'pipeline_id' => pipeline.id })
+              expect(AutoMergeProcessWorker).to receive(:perform_async).with(merge_request.id)
 
               pipeline.public_send(action)
             end
@@ -1962,11 +1820,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       context 'when auto merge is not enabled in the merge request' do
         let(:merge_request) { create(:merge_request) }
 
-        # We enqueue the job here because the check for whether or not to
-        # automatically merge happens in the worker itself.
-        # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167095
         it 'performs AutoMergeProcessWorker' do
-          expect(AutoMergeProcessWorker).to receive(:perform_async).with({ 'pipeline_id' => pipeline.id })
+          expect(AutoMergeProcessWorker).not_to receive(:perform_async)
 
           pipeline.succeed!
         end
@@ -2931,16 +2786,16 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let(:refs) { %w[first_ref second_ref third_ref] }
 
         before do
-          create(:ci_empty_pipeline, status: :success, ref: 'first_ref', sha: 'sha')
-          create(:ci_empty_pipeline, status: :success, ref: 'second_ref', sha: 'sha')
+          create(:ci_empty_pipeline, id: 1001, status: :success, ref: 'first_ref', sha: 'sha')
+          create(:ci_empty_pipeline, id: 1002, status: :success, ref: 'second_ref', sha: 'sha')
         end
 
         let!(:latest_successful_pipeline_for_first_ref) do
-          create(:ci_empty_pipeline, status: :success, ref: 'first_ref', sha: 'sha')
+          create(:ci_empty_pipeline, id: 2001, status: :success, ref: 'first_ref', sha: 'sha')
         end
 
         let!(:latest_successful_pipeline_for_second_ref) do
-          create(:ci_empty_pipeline, status: :success, ref: 'second_ref', sha: 'sha')
+          create(:ci_empty_pipeline, id: 2002, status: :success, ref: 'second_ref', sha: 'sha')
         end
 
         it 'returns the latest successful pipeline for both refs' do
@@ -3405,14 +3260,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     %i[failed success skipped canceled].each do |status|
       it_behaves_like 'not containing the pipeline', status
     end
-
-    context 'external pipelines' do
-      let(:pipeline) { build(:ci_pipeline, source: :external) }
-
-      it 'is not cancelable' do
-        expect(pipeline.cancelable?).to be_falsey
-      end
-    end
   end
 
   describe '#retry_failed' do
@@ -3486,10 +3333,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let(:pipeline_action) { action }
 
         it 'schedules a new PipelineHooksWorker job' do
-          # Need this so this test will not fail if there are other logging calls
-          # in this method and the methods it uses.
-          allow(Gitlab::AppLogger).to receive(:info).and_call_original
-
           expect(Gitlab::AppLogger).to receive(:info).with(
             message: include("Enqueuing hooks for Pipeline #{pipeline.id}"),
             class: described_class.name,
@@ -3974,7 +3817,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#stuck?', :freeze_time do
+  describe '#stuck?' do
     let(:pipeline) { create(:ci_empty_pipeline, :created) }
 
     before do
@@ -4030,7 +3873,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     context 'when the pipeline is failed' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:failure_reason, :expected) do
+      where(:drop_reason, :expected) do
         :unknown_failure            | false
         :filtered_by_rules          | true
         :filtered_by_workflow_rules | true
@@ -4038,7 +3881,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       with_them do
         before do
-          pipeline.set_failed(failure_reason)
+          pipeline.set_failed(drop_reason)
         end
 
         it { is_expected.to eq expected }
@@ -4113,7 +3956,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'enqueues PipelineNotificationWorker' do
         expect(PipelineNotificationWorker)
-          .to receive(:perform_async).with(pipeline.id, 'ref_status' => 'success')
+          .to receive(:perform_async).with(pipeline.id, ref_status: :success)
 
         pipeline.succeed
       end
@@ -4125,7 +3968,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'does not pass ref_status' do
           expect(PipelineNotificationWorker)
-            .to receive(:perform_async).with(pipeline.id, 'ref_status' => nil)
+            .to receive(:perform_async).with(pipeline.id, ref_status: nil)
 
           pipeline.succeed!
         end
@@ -4158,7 +4001,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'enqueues PipelineNotificationWorker' do
         expect(PipelineNotificationWorker)
-          .to receive(:perform_async).with(pipeline.id, 'ref_status' => 'failed')
+          .to receive(:perform_async).with(pipeline.id, ref_status: :failed)
 
         pipeline.drop
       end
@@ -5009,7 +4852,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
 
     before do
-      create_list(:ci_build, 2, pipeline: pipeline, ci_stage: stage)
+      create_list(:ci_build, 2, pipeline: pipeline, stage: stage.name)
     end
 
     describe '#stage' do
@@ -5951,20 +5794,29 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe '.current_partition_value' do
     subject { described_class.current_partition_value }
 
-    context 'when current ci_partition exists' do
-      before do
-        create(:ci_partition, :current, id: 1000)
-      end
+    it { is_expected.to eq(102) }
 
-      it 'return the current partition value' do
-        expect(subject).to eq(1000)
-      end
+    it 'accepts an optional argument' do
+      expect(described_class.current_partition_value(build_stubbed(:project))).to eq(102)
     end
 
-    context 'when current ci_partition does not exist' do
-      it 'return the default initial value' do
-        expect(subject).to eq(100)
-      end
+    it 'returns 100 when the flags are disabled' do
+      stub_feature_flags(ci_current_partition_value_101: false)
+      stub_feature_flags(ci_current_partition_value_102: false)
+
+      is_expected.to eq(100)
+    end
+
+    it 'returns 101 when the 102 flag is disabled' do
+      stub_feature_flags(ci_current_partition_value_102: false)
+
+      is_expected.to eq(101)
+    end
+
+    it 'returns 102 when the 101 flag is disabled' do
+      stub_feature_flags(ci_current_partition_value_101: false)
+
+      is_expected.to eq(102)
     end
   end
 
@@ -6138,26 +5990,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           end
         end
       end
-    end
-  end
-
-  describe '#archived?' do
-    subject { build_stubbed(:ci_pipeline, created_at: 1.day.ago, project: project) }
-
-    context 'when archive_builds_in is set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: 3600)
-      end
-
-      it { is_expected.to be_archived }
-    end
-
-    context 'when archive_builds_in is not set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: nil)
-      end
-
-      it { is_expected.not_to be_archived }
     end
   end
 end

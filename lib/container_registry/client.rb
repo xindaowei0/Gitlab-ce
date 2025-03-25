@@ -19,8 +19,8 @@ module ContainerRegistry
       clear_authorization_header: true,
       limit: 3,
       cookies: [],
-      callback: ->(response_env, request_env) do
-        request_env.request_headers.delete(::Faraday::FollowRedirects::Middleware::AUTH_HEADER)
+      callback: -> (response_env, request_env) do
+        request_env.request_headers.delete(::FaradayMiddleware::FollowRedirects::AUTH_HEADER)
 
         redirect_to = request_env.url
         unless redirect_to.scheme.in?(ALLOWED_REDIRECT_SCHEMES)
@@ -30,11 +30,15 @@ module ContainerRegistry
     }.freeze
 
     def self.supports_tag_delete?
-      with_dummy_client(return_value_if_disabled: false, &:supports_tag_delete?)
+      with_dummy_client(return_value_if_disabled: false) do |client|
+        client.supports_tag_delete?
+      end
     end
 
     def self.registry_info
-      with_dummy_client(&:registry_info)
+      with_dummy_client do |client|
+        client.registry_info
+      end
     end
 
     def registry_info
@@ -157,7 +161,7 @@ module ContainerRegistry
       @faraday_blob ||= faraday_base do |conn|
         initialize_connection(conn, @options)
 
-        conn.use ::Faraday::FollowRedirects::Middleware, REDIRECT_OPTIONS
+        conn.use ::FaradayMiddleware::FollowRedirects, REDIRECT_OPTIONS
       end
     end
   end

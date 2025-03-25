@@ -1,20 +1,14 @@
 import { mount } from '@vue/test-utils';
 import { GlIcon } from '@gitlab/ui';
-import { nextTick } from 'vue';
+import Vue, { nextTick } from 'vue';
 import { trimText } from 'helpers/text_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import ListItem from '~/ide/components/commit_sidebar/list_item.vue';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import { createRouter } from '~/ide/ide_router';
 import { createStore } from '~/ide/stores';
 import { file } from '../../helpers';
 
-const skipReason = new SkipReason({
-  name: 'Multi-file editor commit sidebar list item',
-  reason: 'Legacy WebIDE is due for deletion',
-  issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508949',
-});
-describeSkipVue3(skipReason, () => {
+describe('Multi-file editor commit sidebar list item', () => {
   let wrapper;
   let testFile;
   let findPathEl;
@@ -28,7 +22,6 @@ describeSkipVue3(skipReason, () => {
     router = createRouter(store);
 
     testFile = file('test-file');
-    testFile.prevName = '';
 
     store.state.entries[testFile.path] = testFile;
 
@@ -50,14 +43,14 @@ describeSkipVue3(skipReason, () => {
   });
 
   it('correctly renders renamed entries', async () => {
-    testFile.prevName = 'Old name';
+    Vue.set(testFile, 'prevName', 'Old name');
     await nextTick();
 
     expect(findPathText()).toEqual(`Old name → ${testFile.name}`);
   });
 
   it('correctly renders entry, the name of which did not change after rename (as within a folder)', async () => {
-    testFile.prevName = testFile.name;
+    Vue.set(testFile, 'prevName', testFile.name);
     await nextTick();
 
     expect(findPathText()).toEqual(testFile.name);

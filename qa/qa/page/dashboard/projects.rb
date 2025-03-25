@@ -4,6 +4,10 @@ module QA
   module Page
     module Dashboard
       class Projects < Page::Base
+        view 'app/views/shared/projects/_search_form.html.haml' do
+          element 'project-filter-form-container', required: true
+        end
+
         view 'app/views/shared/projects/_project.html.haml' do
           element 'project-content'
           element 'user-access-role'
@@ -31,11 +35,9 @@ module QA
         end
 
         def filter_by_name(name)
-          filter_input = find_element('filtered-search-term-input')
-          filter_input.click
-          filter_input.set(name)
-          click_element 'search-button'
-          wait_for_requests
+          within_element('project-filter-form-container') do
+            fill_in :name, with: name
+          end
         end
 
         def go_to_project(name)
@@ -48,18 +50,12 @@ module QA
           click_element('new-project-button', Page::Project::New)
         end
 
-        def click_member_tab
-          click_link('Member')
-          wait_for_requests
-        end
-
         def self.path
           '/'
         end
 
         def clear_project_filter
-          click_element 'filtered-search-clear-button'
-          wait_for_requests
+          fill_element('project-filter-form-container', "")
         end
 
         private

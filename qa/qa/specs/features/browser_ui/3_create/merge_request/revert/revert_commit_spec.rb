@@ -25,6 +25,10 @@ module QA
           expect(merge_request).to have_file(file_name)
         end
       end
+
+      after do
+        project.remove_via_api!
+      end
     end
   end
 end

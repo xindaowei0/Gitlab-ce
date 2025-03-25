@@ -23,18 +23,6 @@ module Gitlab
             end
           end
 
-          def variables_hash_expanded
-            strong_memoize(:variables_hash_expanded) do
-              variables_sorted_and_expanded.to_hash
-            end
-          end
-
-          def variables_sorted_and_expanded
-            strong_memoize(:variables_sorted_and_expanded) do
-              variables.sort_and_expand_all
-            end
-          end
-
           def project
             pipeline.project
           end
@@ -43,7 +31,17 @@ module Gitlab
             pipeline.sha
           end
 
-          delegate :top_level_worktree_paths, :all_worktree_paths, to: :pipeline
+          def top_level_worktree_paths
+            strong_memoize(:top_level_worktree_paths) do
+              project.repository.tree(sha).blobs.map(&:path)
+            end
+          end
+
+          def all_worktree_paths
+            strong_memoize(:all_worktree_paths) do
+              project.repository.ls_files(sha)
+            end
+          end
 
           protected
 

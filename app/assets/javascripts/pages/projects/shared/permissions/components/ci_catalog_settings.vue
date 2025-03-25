@@ -4,6 +4,7 @@ import { createAlert } from '~/alert';
 import { __, s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
+import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import getCiCatalogSettingsQuery from '~/ci/catalog/graphql/queries/get_ci_catalog_settings.query.graphql';
 import catalogResourcesCreate from '~/ci/catalog/graphql/mutations/catalog_resources_create.mutation.graphql';
 import catalogResourcesDestroy from '~/ci/catalog/graphql/mutations/catalog_resources_destroy.mutation.graphql';
@@ -43,14 +44,15 @@ const i18n = {
   ),
 };
 
-const ciCatalogHelpPath = helpPagePath('ci/components/_index', {
-  anchor: 'cicd-catalog',
+const ciCatalogHelpPath = helpPagePath('ci/components/index', {
+  anchor: 'components-catalog',
 });
 
 const releasesHelpPath = helpPagePath('user/project/releases/release_cicd_examples');
 
 export default {
   components: {
+    BetaBadge,
     GlLink,
     GlLoadingIcon,
     GlModal,
@@ -152,10 +154,11 @@ export default {
   <div>
     <gl-loading-icon v-if="isLoading" />
     <div v-else data-testid="ci-catalog-settings">
-      <div class="gl-flex">
+      <div class="gl-display-flex">
         <label class="gl-mb-1 gl-mr-3">
           {{ $options.i18n.ciCatalogLabel }}
         </label>
+        <beta-badge size="sm" />
       </div>
       <gl-sprintf :message="$options.i18n.ciCatalogHelpText">
         <template #link="{ content }">
@@ -171,7 +174,7 @@ export default {
         data-testid="catalog-resource-toggle"
         @change="onToggleCatalogResource"
       />
-      <div class="gl-text-subtle">
+      <div class="gl-text-secondary">
         {{ $options.i18n.readMeHelpText }}
       </div>
       <gl-modal

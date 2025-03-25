@@ -21,17 +21,7 @@ FactoryBot.define do
                     true
                   end
 
-      if assign_ns
-        org = user&.namespace&.organization ||
-          Organizations::Organization
-            .where(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
-            .order(:created_at).first ||
-          # We create an organization next even though we are building here. We need to ensure
-          # that an organization exists so other entities can belong to the same organization
-          create(:organization)
-
-        user.assign_personal_namespace(org)
-      end
+      user.assign_personal_namespace(create(:organization)) if assign_ns
     end
 
     trait :without_default_org do
@@ -46,16 +36,6 @@ FactoryBot.define do
 
     trait :admin do
       admin { true }
-    end
-
-    # Set user as owner of all their organizations.
-    # The intention of this trait is to work with the User #create_default_organization_user calllback. The callback
-    # will be removed in https://gitlab.com/gitlab-org/gitlab/-/issues/443611 and this trait will probably be moved to
-    # the organization_user factory.
-    trait :organization_owner do
-      after(:create) do |user|
-        user.organization_users.update_all(access_level: Gitlab::Access::OWNER)
-      end
     end
 
     trait :public_email do
@@ -121,7 +101,6 @@ FactoryBot.define do
       name { 'Service account user' }
       user_type { :service_account }
       skip_confirmation { true }
-      email { "#{User::SERVICE_ACCOUNT_PREFIX}_#{generate(:username)}@#{User::NOREPLY_EMAIL_DOMAIN}" }
     end
 
     trait :migration_bot do
@@ -136,16 +115,8 @@ FactoryBot.define do
       user_type { :llm_bot }
     end
 
-    trait :duo_code_review_bot do
-      user_type { :duo_code_review_bot }
-    end
-
     trait :placeholder do
       user_type { :placeholder }
-    end
-
-    trait :import_user do
-      user_type { :import_user }
     end
 
     trait :external do
@@ -175,6 +146,12 @@ FactoryBot.define do
       last_sign_in_at { FFaker::Time.between(10.days.ago, 1.day.ago) }
       current_sign_in_ip { '127.0.0.1' }
       last_sign_in_ip { '127.0.0.1' }
+    end
+
+    trait :with_credit_card_validation do
+      after :create do |user|
+        create :credit_card_validation, user: user
+      end
     end
 
     trait :two_factor_via_otp do
@@ -216,7 +193,6 @@ FactoryBot.define do
     transient do
       # rubocop:disable Lint/EmptyBlock -- block is required by factorybot
       guest_of {}
-      planner_of {}
       reporter_of {}
       developer_of {}
       maintainer_of {}
@@ -226,7 +202,6 @@ FactoryBot.define do
 
     after(:create) do |user, evaluator|
       Array.wrap(evaluator.guest_of).each { |target| target.add_guest(user) }
-      Array.wrap(evaluator.planner_of).each { |target| target.add_planner(user) }
       Array.wrap(evaluator.reporter_of).each { |target| target.add_reporter(user) }
       Array.wrap(evaluator.developer_of).each { |target| target.add_developer(user) }
       Array.wrap(evaluator.maintainer_of).each { |target| target.add_maintainer(user) }

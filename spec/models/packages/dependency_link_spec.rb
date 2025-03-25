@@ -2,8 +2,8 @@
 require 'spec_helper'
 
 RSpec.describe Packages::DependencyLink, type: :model, feature_category: :package_registry do
-  let_it_be(:package1) { create(:npm_package, package_files: []) }
-  let_it_be(:package2) { create(:npm_package, package_files: []) }
+  let_it_be(:package1) { create(:package) }
+  let_it_be(:package2) { create(:package) }
   let_it_be(:dependency1) { create(:packages_dependency) }
   let_it_be(:dependency2) { create(:packages_dependency) }
 
@@ -84,20 +84,19 @@ RSpec.describe Packages::DependencyLink, type: :model, feature_category: :packag
       result = Gitlab::Json.parse(subject.to_json)
 
       expect(result.count).to eq(2)
-
-      expect(result).to contain_exactly(
+      expect(result).to include(
         hash_including(
           'package_id' => package1.id,
-          'dependency_ids_by_type' => a_hash_including(
-            '1' => contain_exactly(dependency2.id),
-            '2' => contain_exactly(dependency1.id)
-          )
+          'dependency_ids_by_type' => {
+            '1' => [dependency2.id],
+            '2' => [dependency1.id]
+          }
         ),
         hash_including(
           'package_id' => package2.id,
-          'dependency_ids_by_type' => a_hash_including(
-            '1' => contain_exactly(dependency1.id, dependency2.id)
-          )
+          'dependency_ids_by_type' => {
+            '1' => [dependency1.id, dependency2.id]
+          }
         )
       )
     end

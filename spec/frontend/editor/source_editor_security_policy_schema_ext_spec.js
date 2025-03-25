@@ -16,100 +16,31 @@ jest.mock('~/ide/utils');
 
 const mockNamespacePath = 'mock-namespace';
 
-const $defs = {
-  reused_policy: { items: { properties: { flam: 'jam' } } },
-  policy_scope: { type: 'object' },
-};
-
 const mockSchema = {
-  $defs,
+  $id: 1,
   title: 'mockSchema',
   description: 'mockDescriptions',
   type: 'Object',
   properties: {
     scan_execution_policy: { items: { properties: { foo: 'bar' } } },
-    approval_policy: { items: { properties: { fizz: 'buzz' } } },
-    reused_policy: { $ref: '#/$defs/reused_policy' },
+    scan_result_policy: { items: { properties: { fizz: 'buzz' } } },
   },
 };
 
-const mockCommonData = {
-  title: 'mockSchema',
-  description: 'mockDescriptions',
-  type: 'Object',
-  $defs,
-};
-
-const mockScanExecutionPolicyProperties = {
-  ...mockCommonData,
-  properties: {
-    type: {
-      type: 'string',
-      description: 'Specifies the type of policy to be enforced.',
-      enum: 'scan_execution_policy',
-    },
-    scan_execution_policy: { items: { properties: { foo: 'bar' } } },
-    approval_policy: { items: { properties: { fizz: 'buzz' } } },
-    reused_policy: { $ref: '#/$defs/reused_policy' },
-  },
-};
-
-const types = {
-  scan_execution_policy: { items: { properties: { foo: 'bar' } } },
-  approval_policy: { items: { properties: { fizz: 'buzz' } } },
-  reused_policy: { $ref: '#/$defs/reused_policy' },
-};
-
-const mockCommonExtendedSchema = (policyType) => ({
-  title: 'mockSchema',
-  description: 'mockDescriptions',
-  type: 'Object',
+const createMockOutput = (policyType) => ({
+  $id: mockSchema.$id,
+  title: mockSchema.title,
+  description: mockSchema.description,
+  type: mockSchema.type,
   properties: {
     type: {
       type: 'string',
       description: 'Specifies the type of policy to be enforced.',
       enum: policyType,
     },
-    ...types,
+    ...mockSchema.properties[policyType].items.properties,
   },
-  $defs,
 });
-
-const mockApprovalPolicyProperties = {
-  ...mockCommonData,
-  properties: {
-    type: {
-      type: 'string',
-      description: 'Specifies the type of policy to be enforced.',
-      enum: 'approval_policy',
-    },
-    ...types,
-  },
-};
-
-const mockReusedPolicyProperties = {
-  ...mockCommonData,
-  properties: {
-    type: {
-      type: 'string',
-      description: 'Specifies the type of policy to be enforced.',
-      enum: 'reused_policy',
-    },
-    ...types,
-  },
-};
-
-const mockNonExistentPolicyProperties = {
-  ...mockCommonData,
-  properties: {
-    type: {
-      type: 'string',
-      description: 'Specifies the type of policy to be enforced.',
-      enum: 'non_existent_policy',
-    },
-    ...types,
-  },
-};
 
 describe('getSecurityPolicyListUrl', () => {
   it.each`
@@ -152,25 +83,20 @@ describe('getSinglePolicySchema', () => {
   });
 
   it.each`
-    policyType                 | expected
-    ${'scan_execution_policy'} | ${mockScanExecutionPolicyProperties}
-    ${'approval_policy'}       | ${mockApprovalPolicyProperties}
-    ${'reused_policy'}         | ${mockReusedPolicyProperties}
-    ${'non_existent_policy'}   | ${mockNonExistentPolicyProperties}
-  `(
-    'returns the appropriate schema on request success for $policyType',
-    async ({ policyType, expected }) => {
-      mock.onGet().reply(HTTP_STATUS_OK, mockSchema);
+    policyType
+    ${'scan_execution_policy'}
+    ${'scan_result_policy'}
+  `('returns the appropriate schema on request success for $policyType', async ({ policyType }) => {
+    mock.onGet().reply(HTTP_STATUS_OK, mockSchema);
 
-      await expect(
-        getSinglePolicySchema({
-          namespacePath: mockNamespacePath,
-          namespaceType: 'project',
-          policyType,
-        }),
-      ).resolves.toStrictEqual(expected);
-    },
-  );
+    await expect(
+      getSinglePolicySchema({
+        namespacePath: mockNamespacePath,
+        namespaceType: 'project',
+        policyType,
+      }),
+    ).resolves.toStrictEqual(createMockOutput(policyType));
+  });
 
   it('returns an empty schema on request failure', async () => {
     await expect(
@@ -182,25 +108,15 @@ describe('getSinglePolicySchema', () => {
     ).resolves.toStrictEqual({});
   });
 
-  it.each`
-    policyType
-    ${'scan_execution_policy'}
-    ${'approval_policy'}
-    ${'reused_policy'}
-  `(
-    'returns schema with policy type wrapper when ff is enabled for $policyType',
-    async ({ policyType }) => {
-      mock.onGet().reply(HTTP_STATUS_OK, mockSchema);
-
-      await expect(
-        getSinglePolicySchema({
-          namespacePath: mockNamespacePath,
-          namespaceType: 'project',
-          policyType,
-        }),
-      ).resolves.toStrictEqual(mockCommonExtendedSchema(policyType));
-    },
-  );
+  it('returns an empty schema on non-existing policy type', async () => {
+    await expect(
+      getSinglePolicySchema({
+        namespacePath: mockNamespacePath,
+        namespaceType: 'project',
+        policyType: 'non_existent_policy',
+      }),
+    ).resolves.toStrictEqual({});
+  });
 });
 
 describe('SecurityPolicySchemaExtension', () => {
@@ -233,34 +149,18 @@ describe('SecurityPolicySchemaExtension', () => {
   describe('registerSecurityPolicyEditorSchema', () => {
     describe('register validations options with monaco for yaml language', () => {
       it('registers the schema', async () => {
+        const policyType = 'scan_execution_policy';
         await instance.registerSecurityPolicyEditorSchema({
           namespacePath: mockNamespacePath,
           namespaceType: 'project',
-          policyType: 'scan_execution_policy',
+          policyType,
         });
 
         expect(registerSchema).toHaveBeenCalledTimes(1);
         expect(registerSchema).toHaveBeenCalledWith({
           uri: `${TEST_HOST}/${mockNamespacePath}/-/security/policies/schema`,
-          schema: mockScanExecutionPolicyProperties,
+          schema: createMockOutput(policyType),
           fileMatch: ['policy.yml'],
-        });
-      });
-
-      it('registers the schema even if `getModel` fails', async () => {
-        instance.getModel = jest.fn().mockImplementation(() => undefined);
-
-        await instance.registerSecurityPolicyEditorSchema({
-          namespacePath: mockNamespacePath,
-          namespaceType: 'project',
-          policyType: 'scan_execution_policy',
-        });
-
-        expect(registerSchema).toHaveBeenCalledTimes(1);
-        expect(registerSchema).toHaveBeenCalledWith({
-          uri: `${TEST_HOST}/${mockNamespacePath}/-/security/policies/schema`,
-          schema: mockScanExecutionPolicyProperties,
-          fileMatch: ['*.yaml'],
         });
       });
     });

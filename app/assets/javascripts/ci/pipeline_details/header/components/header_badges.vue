@@ -1,21 +1,17 @@
 <script>
-import { GlBadge, GlSprintf, GlLink, GlTooltipDirective } from '@gitlab/ui';
+import { GlBadge, GlTooltipDirective } from '@gitlab/ui';
 import {
   DETACHED_EVENT_TYPE,
   AUTO_DEVOPS_SOURCE,
   SCHEDULE_SOURCE,
   MERGE_TRAIN_EVENT_TYPE,
   MERGED_RESULT_EVENT_TYPE,
-  PIPELINE_TYPE_BRANCH,
-  PIPELINE_TYPE_TAG,
 } from '../constants';
 
 export default {
   name: 'HeaderBadges',
   components: {
     GlBadge,
-    GlSprintf,
-    GlLink,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -39,41 +35,27 @@ export default {
     isMergedResultsPipeline() {
       return this.mergeRequestEventType === MERGED_RESULT_EVENT_TYPE;
     },
-    isBranchPipeline() {
-      return this.pipeline.type === PIPELINE_TYPE_BRANCH;
-    },
-    isTagPipeline() {
-      return this.pipeline.type === PIPELINE_TYPE_TAG;
-    },
     isDetachedPipeline() {
       return this.mergeRequestEventType === DETACHED_EVENT_TYPE;
     },
     failureReason() {
       return this.pipeline.failureReason;
     },
-    hasPipelineErrorMessages() {
-      return this.pipeline?.errorMessages?.nodes?.length;
-    },
     isAutoDevopsPipeline() {
       return this.pipeline.configSource === AUTO_DEVOPS_SOURCE;
     },
-    yamlErrorMessage() {
-      return this.pipeline?.errorMessages.nodes[0].content || '';
-    },
-    triggeredByPath() {
-      return this.pipeline?.triggeredByPath;
+    yamlErrorMessages() {
+      return this.pipeline?.yamlErrorMessages || '';
     },
     badges() {
       return {
         schedule: this.isScheduledPipeline,
         trigger: this.pipeline.trigger,
-        invalid: this.hasPipelineErrorMessages,
+        invalid: this.pipeline.yamlErrors,
         child: this.pipeline.child,
         latest: this.pipeline.latest,
         mergeTrainPipeline: this.isMergeTrainPipeline,
         mergedResultsPipeline: this.isMergedResultsPipeline,
-        branchPipeline: this.isBranchPipeline,
-        tagPipeline: this.isTagPipeline,
         detached: this.isDetachedPipeline,
         failed: Boolean(this.failureReason),
         autoDevops: this.isAutoDevopsPipeline,
@@ -85,12 +67,13 @@ export default {
 </script>
 
 <template>
-  <div class="gl-mb-3 gl-inline-block">
+  <div class="gl-display-inline-block gl-mb-3">
     <gl-badge
       v-if="badges.schedule"
       v-gl-tooltip
       :title="__('This pipeline was created by a schedule')"
       variant="info"
+      size="sm"
     >
       {{ s__('Pipelines|Scheduled') }}
     </gl-badge>
@@ -99,6 +82,7 @@ export default {
       v-gl-tooltip
       :title="__('This pipeline was created by an API call authenticated with a trigger token')"
       variant="info"
+      size="sm"
     >
       {{ __('trigger token') }}
     </gl-badge>
@@ -107,6 +91,7 @@ export default {
       v-gl-tooltip
       :title="__('This is a child pipeline within the parent pipeline')"
       variant="info"
+      size="sm"
     >
       <gl-sprintf :message="s__('Pipelines|Child pipeline (%{linkStart}parent%{linkEnd})')">
         <template #link="{ content }">
@@ -119,8 +104,9 @@ export default {
     <gl-badge
       v-if="badges.latest"
       v-gl-tooltip
-      :title="__('Latest pipeline for the most recent commit on this ref')"
+      :title="__('Latest pipeline for the most recent commit on this branch')"
       variant="success"
+      size="sm"
     >
       {{ s__('Pipelines|latest') }}
     </gl-badge>
@@ -133,13 +119,20 @@ export default {
         )
       "
       variant="info"
+      size="sm"
     >
       {{ s__('Pipelines|merge train') }}
     </gl-badge>
-    <gl-badge v-if="badges.invalid" v-gl-tooltip :title="yamlErrorMessage" variant="danger">
+    <gl-badge
+      v-if="badges.invalid"
+      v-gl-tooltip
+      :title="yamlErrorMessages"
+      variant="danger"
+      size="sm"
+    >
       {{ s__('Pipelines|yaml invalid') }}
     </gl-badge>
-    <gl-badge v-if="badges.failed" v-gl-tooltip :title="failureReason" variant="danger">
+    <gl-badge v-if="badges.failed" v-gl-tooltip :title="failureReason" variant="danger" size="sm">
       {{ s__('Pipelines|error') }}
     </gl-badge>
     <gl-badge
@@ -149,6 +142,7 @@ export default {
         __('This pipeline makes use of a predefined CI/CD configuration enabled by Auto DevOps.')
       "
       variant="info"
+      size="sm"
     >
       {{ s__('Pipelines|Auto DevOps') }}
     </gl-badge>
@@ -161,6 +155,7 @@ export default {
         )
       "
       variant="info"
+      size="sm"
     >
       {{ s__('Pipelines|merge request') }}
     </gl-badge>
@@ -173,30 +168,16 @@ export default {
         )
       "
       variant="info"
+      size="sm"
     >
       {{ s__('Pipelines|merged results') }}
-    </gl-badge>
-    <gl-badge
-      v-if="badges.branchPipeline"
-      v-gl-tooltip
-      :title="s__('Pipelines|This pipeline ran for a branch.')"
-      variant="info"
-    >
-      {{ s__('Pipelines|branch') }}
-    </gl-badge>
-    <gl-badge
-      v-if="badges.tagPipeline"
-      v-gl-tooltip
-      :title="s__('Pipelines|This pipeline ran for a tag.')"
-      variant="info"
-    >
-      {{ s__('Pipelines|tag') }}
     </gl-badge>
     <gl-badge
       v-if="badges.stuck"
       v-gl-tooltip
       :title="s__('Pipelines|This pipeline is stuck')"
       variant="warning"
+      size="sm"
     >
       {{ s__('Pipelines|stuck') }}
     </gl-badge>

@@ -2,15 +2,13 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Auto DevOps
 ---
 
-{{< details >}}
+# Troubleshooting Auto DevOps
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 The information in this documentation page describes common errors when using
 Auto DevOps, and any available workarounds.
@@ -23,7 +21,7 @@ You can resolve some problems with Auto DevOps deployment by changing advanced A
 
 ## Unable to select a buildpack
 
-Auto Test may fail to detect your language or framework with the
+Auto Build and Auto Test may fail to detect your language or framework with the
 following error:
 
 ```plaintext
@@ -95,7 +93,7 @@ with Auto DevOps:
 ```plaintext
 Detected an existing PostgreSQL database installed on the
 deprecated channel 1, but the current channel is set to 2. The default
-channel changed to 2 in GitLab 13.0.
+channel changed to 2 in of GitLab 13.0.
 [...]
 ```
 
@@ -118,14 +116,11 @@ If you receive this error, you can do one of the following actions:
   database by setting `AUTO_DEVOPS_POSTGRES_DELETE_V1` to a non-empty value and
   redeploying.
 
-  {{< alert type="warning" >}}
-
+  WARNING:
   Deleting the channel 1 PostgreSQL database permanently deletes the existing
   channel 1 database and all its data. See
   [Upgrading PostgreSQL](upgrading_postgresql.md)
   for more information on backing up and upgrading your database.
-
-  {{< /alert >}}
 
 - If you are not using the in-cluster database, you can set
   `POSTGRES_ENABLED` to `false` and re-deploy. This option is especially relevant to
@@ -135,12 +130,9 @@ If you receive this error, you can do one of the following actions:
   and persisted by Helm, regardless of whether or not your chart uses the
   variable.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Setting `POSTGRES_ENABLED` to `false` permanently deletes any existing
 channel 1 database for your environment.
-
-{{< /alert >}}
 
 ## `Error: unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`
 
@@ -190,16 +182,11 @@ that works for this problem. Follow these steps to use the tool in Auto DevOps:
 
 1. Continue the deployments as usual.
 
-## `Error: not a valid chart repository or cannot be reached`
+## `Error: error initializing: Looks like "https://kubernetes-charts.storage.googleapis.com" is not a valid chart repository or cannot be reached`
 
 As [announced in the official CNCF blog post](https://www.cncf.io/blog/2020/10/07/important-reminder-for-all-helm-users-stable-incubator-repos-are-deprecated-and-all-images-are-changing-location/),
 the stable Helm chart repository was deprecated and removed on November 13th, 2020.
-You may encounter this error after that date:
-
-```plaintext
-Error: error initializing: Looks like "https://kubernetes-charts.storage.googleapis.com"
-is not a valid chart repository or cannot be reached
-```
+You may encounter this error after that date.
 
 Some GitLab features had dependencies on the stable chart. To mitigate the impact, we changed them
 to use new official repositories or the [Helm Stable Archive repository maintained by GitLab](https://gitlab.com/gitlab-org/cluster-integration/helm-stable-archive).

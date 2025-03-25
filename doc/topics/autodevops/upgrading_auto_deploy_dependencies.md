@@ -2,15 +2,13 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrading deployments for newer Auto Deploy dependencies
 ---
 
-{{< details >}}
+# Upgrading deployments for newer Auto Deploy dependencies
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [Auto Deploy](stages.md#auto-deploy) is a feature that deploys your application to a Kubernetes cluster.
 It consists of several dependencies:
@@ -31,16 +29,16 @@ This guide explains how to upgrade your deployments with newer or different majo
 The process to check the current versions differs depending on which template you
 are using. First verify which template is in use:
 
-- For GitLab Self-Managed instances, the [stable Auto Deploy template bundled with the GitLab package](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Deploy.gitlab-ci.yml)
+- For self-managed instances, the [stable Auto Deploy template bundled with the GitLab package](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Deploy.gitlab-ci.yml)
   is being used.
 - [The GitLab.com stable Auto Deploy template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Deploy.gitlab-ci.yml)
   is being used if **one** of the following is true:
   - Your Auto DevOps project doesn't have a `.gitlab-ci.yml` file.
-  - Your Auto DevOps project has a `.gitlab-ci.yml` and [includes](../../ci/yaml/_index.md#includetemplate)
+  - Your Auto DevOps project has a `.gitlab-ci.yml` and [includes](../../ci/yaml/index.md#includetemplate)
     the `Auto-DevOps.gitlab-ci.yml` template.
 - [The latest Auto Deploy template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Deploy.latest.gitlab-ci.yml)
   is being used if **both** of the following is true:
-  - Your Auto DevOps project has a `.gitlab-ci.yml` file and [includes](../../ci/yaml/_index.md#includetemplate)
+  - Your Auto DevOps project has a `.gitlab-ci.yml` file and [includes](../../ci/yaml/index.md#includetemplate)
     the `Auto-DevOps.gitlab-ci.yml` template.
   - It also includes [the latest Auto Deploy template](#early-adopters)
 
@@ -83,6 +81,8 @@ Kubernetes cluster, follow your cloud provider's instructions. Here's
 
 #### Helm v3
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/228609) in GitLab 13.4.
+
 The `auto-deploy-image` uses the Helm binary to manipulate the releases.
 Previously, `auto-deploy-image` used Helm v2, which used Tiller in a cluster.
 In the v2 `auto-deploy-image`, it uses Helm v3 that doesn't require Tiller anymore.
@@ -110,19 +110,16 @@ If your Auto DevOps project has an active environment that was deployed with the
      If you accidentally delete the Helm v2 releases before you are ready, you can restore
      this backup from a Kubernetes manifest file by using `kubectl apply -f $backup`.
 
-     {{< alert type="warning" >}}
-
+     **WARNING:**
      *Do not use this if you have public pipelines*.
      This artifact can contain secrets and is visible to any
      user who can see your job.
-
-     {{< /alert >}}
 
 1. Run a pipeline and trigger the `<environment-name>:helm-2to3:migrate` job.
 1. Deploy your environment as usual. This deployment uses Helm v3.
 1. If the deployment succeeds, you can safely run `<environment-name>:helm-2to3:cleanup`.
    This deletes all Helm v2 release data from the namespace.
-1. Remove the `MIGRATE_HELM_2TO3` CI/CD variable or set it to `false`. You can do this one environment at a time using [environment scopes](../../ci/environments/_index.md#limit-the-environment-scope-of-a-cicd-variable).
+1. Remove the `MIGRATE_HELM_2TO3` CI/CD variable or set it to `false`. You can do this one environment at a time using [environment scopes](../../ci/environments/index.md#limit-the-environment-scope-of-a-cicd-variable).
 
 #### In-Cluster PostgreSQL Channel 2
 
@@ -131,6 +128,8 @@ If your Kubernetes cluster still depends on it, [upgrade and migrate your data](
 with the [v1 auto-deploy-image](#use-a-specific-version-of-auto-deploy-dependencies).
 
 #### Traffic routing change for canary deployments and incremental rollouts
+
+> - [Introduced](https://gitlab.com/gitlab-org/cluster-integration/auto-deploy-image/-/merge_requests/109) in GitLab 13.4.
 
 Auto Deploy supports advanced deployment strategies such as [canary deployments](cicd_variables.md#deploy-policy-for-canary-environments)
 and [incremental rollouts](../../ci/environments/incremental_rollouts.md).
@@ -162,13 +161,15 @@ steps to upgrade to v2:
 To use a specific version of Auto Deploy dependencies, specify the previous Auto Deploy
 stable template that contains the [desired version of `auto-deploy-image` and `auto-deploy-app`](#verify-dependency-versions).
 
-For example, if the template is bundled in GitLab 16.10, change your `.gitlab-ci.yml` to:
+For example, if the template is bundled in GitLab 13.3, change your `.gitlab-ci.yml` to:
 
 ```yaml
 include:
   - template: Auto-DevOps.gitlab-ci.yml
-  - remote: https://gitlab.com/gitlab-org/gitlab/-/raw/v16.10.0-ee/lib/gitlab/ci/templates/Jobs/Deploy.gitlab-ci.yml
+  - remote: https://gitlab.com/gitlab-org/gitlab/-/raw/v13.3.0-ee/lib/gitlab/ci/templates/Jobs/Deploy.gitlab-ci.yml
 ```
+
+Alternatively, you can use the [v13.12 Auto DevOps templates archive](https://gitlab.com/hfyngvason/auto-devops-v13-12).
 
 ### Ignore warnings and continue deploying
 
@@ -181,7 +182,7 @@ used the `v0.17.0` chart, add `AUTO_DEVOPS_FORCE_DEPLOY_V2`.
 
 ## Early adopters
 
-If you want to use the latest [beta](../../policy/development_stages_support.md#beta) or unstable version of `auto-deploy-image`, include
+If you want to use the latest [Beta](../../policy/experiment-beta-support.md#beta) or unstable version of `auto-deploy-image`, include
 the latest Auto Deploy template into your `.gitlab-ci.yml`:
 
 ```yaml
@@ -190,73 +191,59 @@ include:
   - template: Jobs/Deploy.latest.gitlab-ci.yml
 ```
 
-{{< alert type="warning" >}}
-
-Using a [beta](../../policy/development_stages_support.md#beta) or unstable `auto-deploy-image` could cause unrecoverable damage to
+WARNING:
+Using a [Beta](../../policy/experiment-beta-support.md#beta) or unstable `auto-deploy-image` could cause unrecoverable damage to
 your environments. Do not test it with important projects or environments.
 
-{{< /alert >}}
+The next stable template update is [planned for GitLab v14.0](https://gitlab.com/gitlab-org/gitlab/-/issues/232788).
 
 ## Resource Architectures of the `auto-deploy-app` chart
 
 ### v0 and v1 chart resource architecture
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD;
-accTitle: v0 and v1 chart resource architecture
-accDescr: Shows the relationships between the components of the v0 and v1 charts.
-
 subgraph gl-managed-app
-  Z[Nginx Ingress]
-  end
-  Z[Nginx Ingress] --> A(Ingress);
-  Z[Nginx Ingress] --> B(Ingress);
-  subgraph stg namespace
-  B[Ingress] --> H(...);
+Z[Nginx Ingress]
 end
-
+Z[Nginx Ingress] --> A(Ingress);
+Z[Nginx Ingress] --> B(Ingress);
+subgraph stg namespace
+B[Ingress] --> H(...);
+end
 subgraph prd namespace
-  A[Ingress] --> D(Service);
-  D[Service] --> E(Deployment:Pods:app:stable);
-  D[Service] --> F(Deployment:Pods:app:canary);
-  D[Service] --> I(Deployment:Pods:app:rollout);
-  E(Deployment:Pods:app:stable)---id1[(Pods:Postgres)]
-  F(Deployment:Pods:app:canary)---id1[(Pods:Postgres)]
-  I(Deployment:Pods:app:rollout)---id1[(Pods:Postgres)]
+A[Ingress] --> D(Service);
+D[Service] --> E(Deployment:Pods:app:stable);
+D[Service] --> F(Deployment:Pods:app:canary);
+D[Service] --> I(Deployment:Pods:app:rollout);
+E(Deployment:Pods:app:stable)---id1[(Pods:Postgres)]
+F(Deployment:Pods:app:canary)---id1[(Pods:Postgres)]
+I(Deployment:Pods:app:rollout)---id1[(Pods:Postgres)]
 end
 ```
 
 ### v2 chart resource architecture
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD;
-accTitle: v2 chart resource architecture
-accDescr: Shows the relationships between the components of the v2 chart.
-
 subgraph gl-managed-app
-  Z[Nginx Ingress]
-  end
-  Z[Nginx Ingress] --> A(Ingress);
-  Z[Nginx Ingress] --> B(Ingress);
-  Z[Nginx Ingress] --> |If canary is present or incremental rollout/|J(Canary Ingress);
-  subgraph stg namespace
-  B[Ingress] --> H(...);
+Z[Nginx Ingress]
 end
-
+Z[Nginx Ingress] --> A(Ingress);
+Z[Nginx Ingress] --> B(Ingress);
+Z[Nginx Ingress] --> |If canary is present or incremental rollout/|J(Canary Ingress);
+subgraph stg namespace
+B[Ingress] --> H(...);
+end
 subgraph prd namespace
-
-  subgraph stable track
-    A[Ingress] --> D[Service];
-    D[Service] --> E(Deployment:Pods:app:stable);
-  end
-
-  subgraph canary track
-    J(Canary Ingress) --> K[Service]
-    K[Service] --> F(Deployment:Pods:app:canary);
-  end
-
+subgraph stable track
+A[Ingress] --> D[Service];
+D[Service] --> E(Deployment:Pods:app:stable);
+end
+subgraph canary track
+J(Canary Ingress) --> K[Service]
+K[Service] --> F(Deployment:Pods:app:canary);
+end
 E(Deployment:Pods:app:stable)---id1[(Pods:Postgres)]
 F(Deployment:Pods:app:canary)---id1[(Pods:Postgres)]
 end

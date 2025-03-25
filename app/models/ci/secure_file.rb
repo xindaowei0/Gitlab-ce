@@ -18,7 +18,7 @@ module Ci
     validates :checksum, :file_store, :name, :project_id, presence: true
     validates :name, uniqueness: { scope: :project }
 
-    attribute :metadata, ::Gitlab::Database::Type::IndifferentJsonb.new
+    attribute :metadata, :ind_jsonb
     validates :metadata, json_schema: { filename: "ci_secure_file_metadata" }, allow_nil: true
 
     attribute :file_store, default: -> { Ci::SecureFileUploader.default_store }
@@ -50,7 +50,7 @@ module Ci
       when 'cer'
         Gitlab::Ci::SecureFiles::Cer.new(file.read)
       when 'p12'
-        Gitlab::Ci::SecureFiles::P12.new(file.read) if Feature.enabled?(:secure_files_p12_parser)
+        Gitlab::Ci::SecureFiles::P12.new(file.read)
       when 'mobileprovision'
         Gitlab::Ci::SecureFiles::MobileProvision.new(file.read)
       end

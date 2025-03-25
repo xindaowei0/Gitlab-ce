@@ -29,11 +29,7 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
   end
 
   expose :commits_without_merge_commits, using: MergeRequestWidgetCommitEntity do |merge_request|
-    if Feature.enabled?(:disable_widget_responses, merge_request.target_project)
-      []
-    else
-      merge_request.recent_commits.without_merge_commits
-    end
+    merge_request.recent_commits.without_merge_commits
   end
 
   expose :diff_head_sha do |merge_request|
@@ -53,7 +49,7 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
     end
   end
 
-  expose :actual_head_pipeline, as: :pipeline, if: ->(mr, _) { presenter(mr).can_read_pipeline? } do |merge_request, options|
+  expose :actual_head_pipeline, as: :pipeline, if: -> (mr, _) { presenter(mr).can_read_pipeline? } do |merge_request, options|
     MergeRequests::PipelineEntity.represent(merge_request.diff_head_pipeline, options)
   end
 
@@ -93,11 +89,17 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
     diffs_project_merge_request_path(merge_request.project, merge_request)
   end
 
-  expose :squash_enabled_by_default?, as: :squash_enabled_by_default
+  expose :squash_enabled_by_default do |merge_request|
+    presenter(merge_request).project.squash_enabled_by_default?
+  end
 
-  expose :squash_readonly?, as: :squash_readonly
+  expose :squash_readonly do |merge_request|
+    presenter(merge_request).project.squash_readonly?
+  end
 
-  expose :squash_on_merge?, as: :squash_on_merge
+  expose :squash_on_merge do |merge_request|
+    presenter(merge_request).squash_on_merge?
+  end
 
   expose :api_approvals_path do |merge_request|
     presenter(merge_request).api_approvals_path
@@ -142,11 +144,11 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
   end
 
   expose :blob_path do
-    expose :head_path, if: ->(mr, _) { mr.source_branch_sha } do |merge_request|
+    expose :head_path, if: -> (mr, _) { mr.source_branch_sha } do |merge_request|
       project_blob_path(merge_request.project, merge_request.source_branch_sha)
     end
 
-    expose :base_path, if: ->(mr, _) { mr.diff_base_sha } do |merge_request|
+    expose :base_path, if: -> (mr, _) { mr.diff_base_sha } do |merge_request|
       project_blob_path(merge_request.project, merge_request.diff_base_sha)
     end
   end

@@ -7,10 +7,8 @@ module Mutations
 
       NON_NULLABLE_ARGS = [
         :extensions_marketplace_opt_in_status,
-        :organization_groups_projects_display,
-        :visibility_pipeline_id_type,
-        :use_work_items_view,
-        :merge_request_dashboard_list_type
+        :use_web_ide_extension_marketplace,
+        :visibility_pipeline_id_type
       ].freeze
 
       argument :extensions_marketplace_opt_in_status, Types::ExtensionsMarketplaceOptInStatusEnum,
@@ -19,32 +17,12 @@ module Mutations
       argument :issues_sort, Types::IssueSortEnum,
         required: false,
         description: 'Sort order for issue lists.'
-      argument :merge_request_dashboard_list_type, Types::MergeRequests::DashboardListTypeEnum,
+      argument :use_web_ide_extension_marketplace, GraphQL::Types::Boolean,
         required: false,
-        description: 'Merge request dashboard list rendering type.'
-      argument :merge_requests_sort, Types::MergeRequestSortEnum,
-        required: false,
-        description: 'Sort order for issue lists.'
-      argument :use_work_items_view, GraphQL::Types::Boolean,
-        required: false,
-        description: 'Use work item view instead of legacy issue view.'
+        description: 'Whether Web IDE Extension Marketplace is enabled for the user.'
       argument :visibility_pipeline_id_type, Types::VisibilityPipelineIdTypeEnum,
         required: false,
         description: 'Determines whether the pipeline list shows ID or IID.'
-
-      argument :projects_sort, Types::Projects::ProjectSortEnum,
-        required: false,
-        description: 'Sort order for projects.'
-
-      argument :organization_groups_projects_sort, Types::Organizations::GroupsProjectsSortEnum,
-        required: false,
-        description: 'Sort order for organization groups and projects.',
-        experiment: { milestone: '17.2' }
-
-      argument :organization_groups_projects_display, Types::Organizations::GroupsProjectsDisplayEnum,
-        required: false,
-        description: 'Default list view for organization groups and projects.',
-        experiment: { milestone: '17.2' }
 
       field :user_preferences,
         Types::UserPreferencesType,
@@ -53,12 +31,6 @@ module Mutations
 
       def resolve(**attributes)
         attributes.delete_if { |key, value| NON_NULLABLE_ARGS.include?(key) && value.nil? }
-
-        if attributes.include?(:extensions_marketplace_opt_in_status)
-          attributes[:extensions_marketplace_opt_in_url] =
-            ::WebIde::ExtensionMarketplace.marketplace_home_url(user: current_user)
-        end
-
         user_preferences = current_user.user_preference
         user_preferences.update(attributes)
 

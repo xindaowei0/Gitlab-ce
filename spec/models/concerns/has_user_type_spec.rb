@@ -14,7 +14,7 @@ RSpec.describe User, feature_category: :system_access do
     expect(described_class::USER_TYPES.keys)
       .to match_array(%w[human ghost alert_bot project_bot support_bot service_user security_bot
         visual_review_bot migration_bot automation_bot security_policy_bot admin_bot suggested_reviewers_bot
-        service_account llm_bot placeholder duo_code_review_bot import_user])
+        service_account llm_bot placeholder])
     expect(described_class::USER_TYPES).to include(*described_class::BOT_USER_TYPES)
     expect(described_class::USER_TYPES).to include(*described_class::NON_INTERNAL_USER_TYPES)
     expect(described_class::USER_TYPES).to include(*described_class::INTERNAL_USER_TYPES)
@@ -39,21 +39,9 @@ RSpec.describe User, feature_category: :system_access do
       end
     end
 
-    describe '.without_humans' do
-      it 'includes everyone except humans' do
-        expect(described_class.without_humans).to match_array(everyone - [human])
-      end
-    end
-
     describe '.non_internal' do
       it 'includes all non_internal users' do
         expect(described_class.non_internal).to match_array(non_internal)
-      end
-    end
-
-    describe '.with_duo_code_review_bot' do
-      it 'includes all non_internal and duo_code_review_bot users' do
-        expect(described_class.with_duo_code_review_bot).to match_array(non_internal + [duo_code_review_bot])
       end
     end
 
@@ -66,12 +54,6 @@ RSpec.describe User, feature_category: :system_access do
     describe '.without_project_bot' do
       it 'includes everyone except project_bot' do
         expect(described_class.without_project_bot).to match_array(everyone - [project_bot])
-      end
-    end
-
-    describe '.service_accounts' do
-      it 'includes only service accounts' do
-        expect(described_class.service_accounts).to match_array(service_account)
       end
     end
 
@@ -170,7 +152,7 @@ RSpec.describe User, feature_category: :system_access do
       end
     end
 
-    describe 'resource_bot_owners_and_maintainers' do
+    describe 'resource_bot_owners' do
       it 'returns nil when user is not a project bot' do
         expect(human.resource_bot_resource).to be_nil
       end
@@ -179,10 +161,10 @@ RSpec.describe User, feature_category: :system_access do
         let(:user1) { create(:user) }
         let(:user2) { create(:user) }
 
-        subject(:owners_and_maintainers) { project_bot.resource_bot_owners_and_maintainers }
+        subject(:owners) { project_bot.resource_bot_owners }
 
         it 'returns an empty array when there is no owning resource' do
-          expect(owners_and_maintainers).to be_empty
+          expect(owners).to match_array([])
         end
 
         it 'returns group owners when owned by a group' do
@@ -190,23 +172,15 @@ RSpec.describe User, feature_category: :system_access do
           group.add_developer(project_bot)
           group.add_owner(user1)
 
-          expect(owners_and_maintainers).to match_array([user1])
+          expect(owners).to match_array([user1])
         end
 
-        it 'returns project owners and maintainers when owned by a project' do
+        it 'returns project maintainers when owned by a project' do
           project = create(:project)
           project.add_developer(project_bot)
           project.add_maintainer(user2)
 
-          expect(owners_and_maintainers).to match_array([project.owner, user2])
-        end
-
-        it 'does not returns any other role than owner or maintainer' do
-          project = create(:project)
-          project.add_developer(project_bot)
-          project.add_maintainer(user2)
-
-          expect(owners_and_maintainers).not_to include(project_bot)
+          expect(owners).to match_array([user2])
         end
       end
     end

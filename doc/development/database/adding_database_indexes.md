@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Adding Database Indexes
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
+
+# Adding Database Indexes
 
 Indexes can be used to speed up database queries, but when should you add a new
 index? Traditionally the answer to this question has been to add an index for
@@ -95,33 +96,6 @@ INSERT/UPDATE/DELETE timings by 10 milliseconds. In this case, the new index may
 it. A new index is more valuable when SELECT timings are reduced and INSERT/UPDATE/DELETE
 timings are unaffected.
 
-### Index limitations
-
-GitLab enforces a limit of **15 indexes** per table. This limitation:
-
-- Helps maintain optimal database performance
-- Reduces maintenance overhead
-- Prevents excessive disk space usage
-
-{{< alert type="note" >}}
-
-If you need to add an index to a table that already has 15 indexes, consider:
-
-{{< /alert >}}
-
-- Removing unused indexes
-- Combining existing indexes
-- Using a composite index that can serve multiple query patterns
-
-### Some tables should not have any more indexes
-
-We have RuboCop checks (`PreventIndexCreation`) against further new indexes on selected tables
-that are frequently accessed.
-This is due to [LockManager LWLock contention](https://gitlab.com/groups/gitlab-org/-/epics/11543).
-
-For the same reason, there are also RuboCop checks (`AddColumnsToWideTables`) against adding
-new columns to these tables.
-
 ### Add index and make application code change together if possible
 
 To minimize the risk of creating unnecessary indexes, do these in the same merge request if possible:
@@ -153,7 +127,7 @@ consider [indexing asynchronously](#create-indexes-asynchronously).
 ### Add an index to support new or updated queries
 
 Always examine the query plans for new or updated queries. First, confirm they do not time-out
-or significantly exceed [the recommended query timings](query_performance.md)
+or significantly exceed [the recommended query timings](query_performance.md#query-performance-guidelines)
 without a dedicated index.
 
 If the queries don't time-out or breach the query timings:
@@ -175,13 +149,10 @@ Use two MRs to create the index in a post-deployment migration and make the appl
 - The second MR makes application code changes. It should merge only after the first MR's
   post-deployment migrations are executed on GitLab.com.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you can use a feature flag, you might be able to use a single MR
 to make the code changes behind the feature flag. Include the post-deployment migration at the same time.
 After the post-deployment migration executes, you can enable the feature flag.
-
-{{< /alert >}}
 
 For GitLab.com, we execute post-deployment migrations throughout a single release through continuous integration:
 
@@ -197,16 +168,16 @@ the post-deployment migrations included in the first MR were executed before mer
 
 #### New or updated queries might be slow on a large GitLab instance
 
-It's not possible to check query performance directly on GitLab Self-Managed instances.
+It's not possible to check query performance directly on self-managed instances.
 PostgreSQL produces an execution plan based on the data distribution, so
 guessing query performance is a hard task.
 
-If you are concerned about the performance of a query on GitLab Self-Managed instances
-and decide that GitLab Self-Managed instances must have an index, follow these recommendations:
+If you are concerned about the performance of a query on self-managed instances
+and decide that self-managed instances must have an index, follow these recommendations:
 
-- For GitLab Self-Managed instances following [zero-downtime](../../update/zero_downtime.md)
+- For self-managed instances following [zero-downtime](../../update/zero_downtime.md)
   upgrades, post-deploy migrations execute when performing an upgrade after the application code deploys.
-- For GitLab Self-Managed instances that do not follow a zero-downtime upgrade,
+- For self-managed instances that do not follow a zero-downtime upgrade,
   the administrator might choose to execute the post-deployment migrations for a release later,
   at the time of their choosing, after the regular migrations execute. The application code deploys when they upgrade.
 
@@ -229,7 +200,7 @@ You have two options depending on [how long it takes to create the index](../mig
 
 PostgreSQL's unique index acts as a constraint. Adding one to an existing table can be tricky.
 
-Unless the table is absolutely guaranteed to be tiny for GitLab.com and GitLab Self-Managed instances,
+Unless the table is absolutely guaranteed to be tiny for GitLab.com and self-managed instances,
 you must use multiple post-deployment migrations over multiple releases to:
 
 - Remove and(or) fix the duplicate records.
@@ -265,7 +236,7 @@ determining whether existing indexes are still required. More information on
 the meaning of the various columns can be found at
 <https://www.postgresql.org/docs/current/monitoring-stats.html>.
 
-To determine if an index is still being used on production, use [Grafana](https://dashboards.gitlab.net/explore?schemaVersion=1&panes=%7B%22pum%22%3A%7B%22datasource%22%3A%22mimir-gitlab-gprd%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22expr%22%3A%22sum+by+%28type%29%28rate%28pg_stat_user_indexes_idx_scan%7Benv%3D%5C%22gprd%5C%22%2C+indexrelname%3D%5C%22INSERT+INDEX+NAME+HERE%5C%22%7D%5B30d%5D%29%29%22%2C%22range%22%3Atrue%2C%22instant%22%3Atrue%2C%22datasource%22%3A%7B%22type%22%3A%22prometheus%22%2C%22uid%22%3A%22mimir-gitlab-gprd%22%7D%2C%22editorMode%22%3A%22code%22%2C%22legendFormat%22%3A%22__auto%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-1h%22%2C%22to%22%3A%22now%22%7D%7D%7D&orgId=1):
+To determine if an index is still being used on production, use [Thanos](https://thanos-query.ops.gitlab.net/graph?g0.expr=sum%20by%20(type)(rate(pg_stat_user_indexes_idx_scan%7Benv%3D%22gprd%22%2C%20indexrelname%3D%22INSERT%20INDEX%20NAME%20HERE%22%7D%5B30d%5D))&g0.tab=1&g0.stacked=0&g0.range_input=1h&g0.max_source_resolution=0s&g0.deduplicate=1&g0.partial_response=0&g0.store_matches=%5B%5D):
 
 ```sql
 sum by (type)(rate(pg_stat_user_indexes_idx_scan{env="gprd", indexrelname="INSERT INDEX NAME HERE"}[30d]))
@@ -521,32 +492,6 @@ def down
 end
 ```
 
-For partitioned table, use:
-
-```ruby
-# in db/post_migrate/
-
-include Gitlab::Database::PartitioningMigrationHelpers
-
-PARTITIONED_INDEX_NAME = 'index_p_ci_builds_on_some_column'
-
-# TODO: Partitioned index to be created synchronously in https://gitlab.com/gitlab-org/gitlab/-/issues/XXXXX
-def up
-  prepare_partitioned_async_index :p_ci_builds, :some_column, name: PARTITIONED_INDEX_NAME
-end
-
-def down
-  unprepare_partitioned_async_index :p_ci_builds, :some_column, name: PARTITIONED_INDEX_NAME
-end
-```
-
-{{< alert type="note" >}}
-
-`prepare_partitioned_async_index` only creates the indexes for partitions asynchronously. It doesn't attach the partition indexes to the partitioned table.
-In the [next step for the partitioned table](#create-the-index-synchronously-for-partitioned-table), `add_concurrent_partitioned_index` will not only add the index synchronously but also attach the partition indexes to the partitioned table.
-
-{{< /alert >}}
-
 ### Verify the MR was deployed and the index exists in production
 
 1. Verify that the post-deploy migration was executed on GitLab.com using ChatOps with
@@ -568,13 +513,10 @@ migration as expected for other installations. The below block
 demonstrates how to create the second migration for the previous
 asynchronous example.
 
-{{< alert type="warning" >}}
-
+**WARNING:**
 Verify that the index exists in production before merging a second migration with `add_concurrent_index`.
 If the second migration is deployed before the index has been created,
 the index is created synchronously when the second migration executes.
-
-{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/
@@ -592,26 +534,6 @@ def down
 end
 ```
 
-#### Create the index synchronously for partitioned table
-
-```ruby
-# in db/post_migrate/
-
-include Gitlab::Database::PartitioningMigrationHelpers
-
-PARTITIONED_INDEX_NAME = 'index_p_ci_builds_on_some_column'
-
-disable_ddl_transaction!
-
-def up
-  add_concurrent_partitioned_index :p_ci_builds, :some_column, name: PARTITIONED_INDEX_NAME
-end
-
-def down
-  remove_concurrent_partitioned_index_by_name :p_ci_builds, PARTITIONED_INDEX_NAME
-end
-```
-
 ## Test database index changes locally
 
 You must test the database index changes locally before creating a merge request.
@@ -626,7 +548,6 @@ Use the asynchronous index helpers on your local environment to test changes for
 1. Run `bundle exec rails gitlab:db:execute_async_index_operations:all` so that the index is created asynchronously on all databases.
 <!-- markdownlint-enable MD044 -->
 1. To verify the index, open the PostgreSQL console using the [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/postgresql.md) command `gdk psql` and run the command `\d <index_name>` to check that your newly created index exists.
-      - For indexes created on partitions, check that a unique name has been autogenerated for that table `\d gitlab_partitions_dynamic.<table_name>`
 
 ## Drop indexes asynchronously
 
@@ -699,13 +620,10 @@ The synchronous migration results in a no-op on GitLab.com, but you should still
 migration as expected for other installations. For example, to
 create the second migration for the previous asynchronous example:
 
-{{< alert type="warning" >}}
-
+**WARNING:**
 Verify that the index no longer exists in production before merging a second migration with `remove_concurrent_index_by_name`.
 If the second migration is deployed before the index has been destroyed,
 the index is destroyed synchronously when the second migration executes.
-
-{{< /alert >}}
 
 ```ruby
 # in db/post_migrate/

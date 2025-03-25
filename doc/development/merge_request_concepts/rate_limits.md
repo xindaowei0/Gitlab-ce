@@ -1,19 +1,20 @@
 ---
 stage: Create
 group: Source Code
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Application and rate limit guidelines
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
-GitLab, like most large applications, enforces limits in certain features.
+# Application and rate limit guidelines
+
+GitLab, like most large applications, enforces limits within certain features.
 The absences of limits can affect security, performance, data, or could even
 exhaust the allocated resources for the application.
 
 Every new feature should have safe usage limits included in its implementation.
 Limits are applicable for:
 
-- System-level resource pools such as API requests, SSHD connections, database connections, and storage.
-- Domain-level objects such as compute quota, groups, and sign-in attempts.
+- System-level resource pools such as API requests, SSHD connections, database connections, storage, and so on.
+- Domain-level objects such as compute quota, groups, sign-in attempts, and so on.
 
 ## When limits are required
 
@@ -24,4 +25,4 @@ Limits are applicable for:
 
 - Existing [GitLab application limits](../../administration/instance_limits.md)
 - Product processes: [introducing application limits](https://handbook.gitlab.com/handbook/product/product-processes/#introducing-application-limits)
-- Development documentation: [guide for adding application limits](../application_limits.md)
+- Development docs: [guide for adding application limits](../application_limits.md)

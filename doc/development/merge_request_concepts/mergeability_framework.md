@@ -1,10 +1,10 @@
 ---
 stage: Create
 group: Code Review
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-description: Developer information explaining the process to add a new mergeability check
-title: Mergeability framework
+info: Detailing the process to add a new mergeability check
 ---
+
+# Mergeability framework
 
 The initial work started with the [better defined mergeability framework](https://gitlab.com/groups/gitlab-org/-/epics/5598)
 
@@ -91,7 +91,7 @@ The mergeability checks live under `app/services/merge_requests/mergeability/`.
 
 ## Merge when checks pass
 
-When we want to add the check to the Merge When Checks Pass feature, we must:
+When we want to add the check to the Merge When Checks Pass feature, we must: 
 
 1. Allow the check to be skipped in the class.
 1. Add the parameter to the list in the method `skipped_mergeable_checks`.

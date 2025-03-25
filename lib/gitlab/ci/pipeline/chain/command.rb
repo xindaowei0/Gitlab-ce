@@ -1,3 +1,4 @@
+# rubocop:disable Naming/FileName
 # frozen_string_literal: true
 
 module Gitlab
@@ -10,25 +11,20 @@ module Gitlab
           :trigger_request, :schedule, :merge_request, :external_pull_request,
           :ignore_skip_ci, :save_incompleted,
           :seeds_block, :variables_attributes, :push_options,
-          :chat_data, :allow_mirror_update, :bridge, :content, :dry_run, :linting, :logger, :pipeline_policy_context,
+          :chat_data, :allow_mirror_update, :bridge, :content, :dry_run, :logger,
           # These attributes are set by Chains during processing:
           :config_content, :yaml_processor_result, :workflow_rules_result, :pipeline_seed,
-          :pipeline_config, :partition_id, :inputs,
-          keyword_init: true
+          :pipeline_config
         ) do
           include Gitlab::Utils::StrongMemoize
 
-          def readonly?
-            dry_run? || linting?
+          def initialize(params = {})
+            params.each do |key, value|
+              self[key] = value
+            end
           end
 
-          def dry_run?
-            dry_run
-          end
-
-          def linting?
-            linting
-          end
+          alias_method :dry_run?, :dry_run
 
           def branch_exists?
             strong_memoize(:is_branch) do
@@ -172,4 +168,4 @@ module Gitlab
   end
 end
 
-Gitlab::Ci::Pipeline::Chain::Command.prepend_mod
+# rubocop:enable Naming/FileName

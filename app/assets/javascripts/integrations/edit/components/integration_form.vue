@@ -196,7 +196,7 @@ export default {
   <gl-form
     ref="integrationForm"
     method="post"
-    class="gl-show-field-errors"
+    class="gl-mt-6 gl-mb-3 gl-show-field-errors"
     data-testid="integration-settings-form"
     :action="propsSource.formPath"
     :novalidate="!integrationActive"
@@ -237,7 +237,7 @@ export default {
 
     <section v-if="!hasSections">
       <active-checkbox
-        v-if="propsSource.manualActivation"
+        v-if="propsSource.showActive"
         :key="`${currentKey}-active-checkbox`"
         @toggle-integration-active="onToggleIntegrationState"
       />
@@ -251,10 +251,11 @@ export default {
 
     <template v-if="hasSections">
       <integration-form-section
-        v-for="section in customState.sections"
+        v-for="(section, index) in customState.sections"
         :key="section.type"
         :section="section"
         :is-validated="isValidated"
+        :class="{ 'gl-border-b gl-pb-3 gl-mb-6': index !== customState.sections.length - 1 }"
         @toggle-integration-active="onToggleIntegrationState"
         @request-jira-issue-types="onRequestJiraIssueTypes"
       />

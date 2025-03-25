@@ -19,14 +19,14 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
     describe '.context_key' do
       it 'contains class name' do
         expect(described_class.context_key)
-          .to eq :analyzer_prevent_cross_database_modification_context
+          .to eq 'analyzer_prevent_cross_database_modification_context'.to_sym
       end
     end
 
     describe '.suppress_key' do
       it 'contains class name' do
         expect(described_class.suppress_key)
-          .to eq :analyzer_prevent_cross_database_modification_suppressed
+          .to eq 'analyzer_prevent_cross_database_modification_suppressed'.to_sym
       end
     end
   end
@@ -94,7 +94,7 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
     include_examples 'successful examples', model: Ci::Pipeline
 
     include_examples 'cross-database modification errors', model: Project,
-      sql_log_contains: [/UPDATE "p_ci_pipelines"/]
+      sql_log_contains: [/UPDATE "ci_pipelines"/]
   end
 
   context 'when other data is modified' do
@@ -121,13 +121,13 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
 
     context 'when data modification happens in a transaction' do
       include_examples 'cross-database modification errors', model: Project,
-        sql_log_contains: [/UPDATE "projects"/, /UPDATE "p_ci_pipelines"/]
+        sql_log_contains: [/UPDATE "projects"/, /UPDATE "ci_pipelines"/]
 
-      context 'when p_ci_pipelines are ignored for cross modification' do
+      context 'when ci_pipelines are ignored for cross modification' do
         it 'does not raise error' do
           Project.transaction do
             expect do
-              described_class.temporary_ignore_tables_in_transaction(%w[p_ci_pipelines], url: 'TODO') do
+              described_class.temporary_ignore_tables_in_transaction(%w[ci_pipelines], url: 'TODO') do
                 run_queries
               end
             end.not_to raise_error
@@ -144,7 +144,7 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
                 expect(error.message).to include('Cross-database data modification')
 
                 expect(error.message).to match(/UPDATE "projects"/)
-                expect(error.message).to match(/UPDATE "p_ci_pipelines"/)
+                expect(error.message).to match(/UPDATE "ci_pipelines"/)
               end
             end
           end
@@ -162,7 +162,7 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
         end
 
         include_examples 'cross-database modification errors', model: Project,
-          sql_log_contains: [/UPDATE "projects"/, /UPDATE "p_ci_pipelines"/]
+          sql_log_contains: [/UPDATE "projects"/, /UPDATE "ci_pipelines"/]
       end
     end
 
@@ -178,10 +178,10 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
 
       context 'when data modification happens in a transaction' do
         include_examples 'cross-database modification errors', model: Project,
-          sql_log_contains: [/UPDATE "projects"/, /SELECT "p_ci_pipelines"\.\* FROM "p_ci_pipelines" .*FOR UPDATE/]
+          sql_log_contains: [/UPDATE "projects"/, /SELECT "ci_pipelines"."id".*FOR UPDATE/]
 
         context 'when the modification is inside a factory save! call' do
-          let(:runner) { create(:ci_runner, :project, projects: [create(:project)]) }
+          let(:runner) { create(:ci_runner, :project, projects: [build(:project)]) }
 
           it 'does not raise an error' do
             runner
@@ -231,11 +231,11 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
       expect do
         Project.transaction do
           project.touch
-          project.connection.execute('UPDATE p_ci_pipelines SET id=1 WHERE id = -1')
+          project.connection.execute('UPDATE ci_pipelines SET id=1 WHERE id = -1')
         end
       rescue StandardError
         # Ensures that standard rescue does not silence errors
-      end.to raise_error(/Cross-database data modification/)
+      end.to raise_error /Cross-database data modification/
     end
   end
 
@@ -267,7 +267,7 @@ RSpec.describe Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModificatio
 
           # the ensure of `.transaction` executes `ROLLBACK TO SAVEPOINT`
         end
-      end.to raise_error(/force rollback/)
+      end.to raise_error /force rollback/
     end
   end
 end

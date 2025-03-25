@@ -1,7 +1,6 @@
 <script>
 import { GlSprintf, GlBadge, GlResizeObserverDirective } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { __, s__, sprintf } from '~/locale';
 import { formatDate } from '~/lib/utils/datetime_utility';
 import PackageTags from '~/packages_and_registries/shared/components/package_tags.vue';
@@ -20,7 +19,6 @@ export default {
     MetadataItem,
     GlBadge,
     TimeAgoTooltip,
-    ProtectedBadge,
   },
   directives: {
     GlResizeObserver: GlResizeObserverDirective,
@@ -29,7 +27,6 @@ export default {
   i18n: {
     lastDownloadedAt: s__('PackageRegistry|Last downloaded %{dateTime}'),
     packageInfo: __('v%{version} published %{timeAgo}'),
-    badgeProtectedTooltipText: s__('PackageRegistry|A protection rule exists for this package.'),
   },
   props: {
     packageEntity: {
@@ -63,9 +60,6 @@ export default {
     hasTagsToDisplay() {
       return Boolean(this.packageEntity.tags?.nodes && this.packageEntity.tags?.nodes.length);
     },
-    showBadgeProtected() {
-      return Boolean(this.packageEntity?.protectionRuleExists);
-    },
   },
   mounted() {
     this.checkBreakpoints();
@@ -85,9 +79,11 @@ export default {
     :avatar="packageIcon"
   >
     <template #sub-header>
-      <div data-testid="sub-header" class="gl-flex gl-flex-wrap gl-items-baseline gl-gap-2">
+      <div data-testid="sub-header" class="gl-display-flex gl-flex-wrap gl-gap-3">
         <gl-sprintf :message="$options.i18n.packageInfo">
-          <template #version>{{ packageEntity.version }}</template>
+          <template #version>
+            {{ packageEntity.version }}
+          </template>
 
           <template #timeAgo>
             <time-ago-tooltip v-if="packageEntity.createdAt" :time="packageEntity.createdAt" />
@@ -109,15 +105,11 @@ export default {
             class="gl-my-1"
             data-testid="tag-badge"
             variant="info"
+            size="sm"
           >
             {{ tag.name }}
           </gl-badge>
         </template>
-
-        <protected-badge
-          v-if="showBadgeProtected"
-          :tooltip-text="$options.i18n.badgeProtectedTooltipText"
-        />
       </div>
     </template>
 

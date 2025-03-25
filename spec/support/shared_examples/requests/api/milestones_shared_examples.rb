@@ -226,7 +226,6 @@ RSpec.shared_examples 'group and project milestones' do |route_definition|
     before do
       milestone.issues << create(:issue, project: project)
     end
-
     it 'returns issues for a particular milestone' do
       get api(issues_route, user)
 
@@ -262,7 +261,7 @@ RSpec.shared_examples 'group and project milestones' do |route_definition|
     end
 
     describe 'confidential issues' do
-      let!(:public_project) { create(:project, :public, organization: organization) }
+      let!(:public_project) { create(:project, :public) }
       let!(:context_group) { try(:group) }
       let!(:milestone) do
         context_group ? create(:milestone, group: context_group) : create(:milestone, project: public_project)

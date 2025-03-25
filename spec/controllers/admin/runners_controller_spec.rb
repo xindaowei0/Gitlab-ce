@@ -43,15 +43,11 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
     end
   end
 
-  describe '#register', :freeze_time do
+  describe '#register' do
     subject(:register) { get :register, params: { id: new_runner.id } }
 
-    let(:new_runner) do
-      create(:ci_runner, :unregistered, *runner_traits, registration_type: :authenticated_user)
-    end
-
     context 'when runner can be registered after creation' do
-      let(:runner_traits) { [:created_before_registration_deadline] }
+      let_it_be(:new_runner) { create(:ci_runner, registration_type: :authenticated_user) }
 
       it 'renders a :register template' do
         register
@@ -62,7 +58,7 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
     end
 
     context 'when runner cannot be registered after creation' do
-      let(:runner_traits) { [:created_after_registration_deadline] }
+      let_it_be(:new_runner) { runner }
 
       it 'returns :not_found' do
         register
@@ -111,7 +107,7 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
 
     context 'with update succeeding' do
       it 'updates the runner and ticks the queue' do
-        expect_next_instance_of(Ci::Runners::UpdateRunnerService, user, runner) do |service|
+        expect_next_instance_of(Ci::Runners::UpdateRunnerService, runner) do |service|
           expect(service).to receive(:execute).with(anything).and_call_original
         end
 
@@ -126,7 +122,7 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
 
     context 'with update failing' do
       it 'does not update runner or tick the queue' do
-        expect_next_instance_of(Ci::Runners::UpdateRunnerService, user, runner) do |service|
+        expect_next_instance_of(Ci::Runners::UpdateRunnerService, runner) do |service|
           expect(service).to receive(:execute).with(anything).and_return(ServiceResponse.error(message: 'failure'))
         end
 
@@ -153,27 +149,6 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
 
       expect(response).to have_gitlab_http_status(:bad_request)
       expect(json_response).to have_key("errors")
-    end
-  end
-
-  describe 'GET #tag_list' do
-    let_it_be(:linux_tag) { create(:ci_tag, name: 'linux') }
-    let_it_be(:oxs_tag) { create(:ci_tag, name: 'osx') }
-
-    it 'renders a list of tags matching the search' do
-      get :tag_list, params: { search: 'lin' }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response).to contain_exactly(a_hash_including({ 'id' => linux_tag.id }))
-    end
-
-    it 'applies the limit' do
-      stub_const("#{described_class.name}::TAGS_LIMIT", 1)
-
-      get :tag_list, params: {}
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response.size).to eq(1)
     end
   end
 end

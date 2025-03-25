@@ -1,5 +1,5 @@
 # To contribute improvements to CI/CD templates, please follow the Development guide at:
-# https://docs.gitlab.com/development/cicd/templates/
+# https://docs.gitlab.com/ee/development/cicd/templates.html
 # This specific template is located at:
 # https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/Dast-API.gitlab-ci.yml
 
@@ -16,17 +16,17 @@
 #   - deploy
 #   - dast
 
-# Read more about this feature here: https://docs.gitlab.com/ee/user/application_security/dast_api/
+# Read more about this feature here: https://docs.gitlab.com/ee/user/application_security/dast_api/index.html
 
-# Configure DAST API scanning with CI/CD variables (https://docs.gitlab.com/ee/ci/variables/).
-# List of available variables: https://docs.gitlab.com/user/application_security/api_security_testing/configuration/variables/#available-cicd-variables
+# Configure DAST API scanning with CI/CD variables (https://docs.gitlab.com/ee/ci/variables/index.html).
+# List of available variables: https://docs.gitlab.com/ee/user/application_security/dast_api/index.html#available-cicd-variables
 
 variables:
   # Setting this variable affects all Security templates
   # (SAST, Dependency Scanning, ...)
   SECURE_ANALYZERS_PREFIX: "$CI_TEMPLATE_REGISTRY_HOST/security-products"
   #
-  DAST_API_VERSION: "5"
+  DAST_API_VERSION: "3"
   DAST_API_IMAGE_SUFFIX: ""
   DAST_API_IMAGE: api-security
 
@@ -51,7 +51,6 @@ dast_api:
   script:
     - /peach/analyzer-dast-api
   artifacts:
-    access: 'developer'
     when: always
     paths:
       - gl-assets

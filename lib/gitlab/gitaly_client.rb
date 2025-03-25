@@ -65,7 +65,7 @@ module Gitlab
           # grpc creates multiple subchannels to all targets retrurned by the resolver. Requests are distributed to
           # those subchannels in a round-robin fashion.
           # More about client-side load-balancing: https://gitlab.com/groups/gitlab-org/-/epics/8971#note_1207008162
-          loadBalancingConfig: [{ round_robin: {} }],
+          "loadBalancingConfig": [{ "round_robin": {} }],
           # Enable retries for read-only RPCs. With this setting the client to will resend requests that fail with
           # the following conditions:
           #   1. An `UNAVAILABLE` status code was received.
@@ -73,108 +73,108 @@ module Gitlab
           # This allows the client to handle momentary service interruptions without user-facing errors. gRPC's
           # automatic 'transparent retries' may also be sent.
           # For more information please visit https://github.com/grpc/proposal/blob/master/A6-client-retries.md
-          methodConfig: [
+          'methodConfig': [
             {
               # Gitaly sets an `op_type` `MethodOption` on RPCs to note if it mutates a repository. We cannot
               # programatically detect read-only RPCs, i.e. those safe to retry, because Ruby's protobuf
               # implementation does not provide access to `MethodOptions`. That feature is being tracked under
               # https://github.com/protocolbuffers/protobuf/issues/1198. When that is complete we can replace this
               # table.
-              name: [
-                { service: 'gitaly.BlobService', method:   'GetBlob' },
-                { service: 'gitaly.BlobService', method:   'GetBlobs' },
-                { service: 'gitaly.BlobService', method:   'GetLFSPointers' },
-                { service: 'gitaly.BlobService', method:   'GetAllLFSPointers' },
-                { service: 'gitaly.BlobService', method:   'ListAllBlobs' },
-                { service: 'gitaly.BlobService', method:   'ListAllLFSPointers' },
-                { service: 'gitaly.BlobService', method:   'ListBlobs' },
-                { service: 'gitaly.BlobService', method:   'ListLFSPointers' },
-                { service: 'gitaly.CommitService', method: 'CheckObjectsExist' },
-                { service: 'gitaly.CommitService', method: 'CommitIsAncestor' },
-                { service: 'gitaly.CommitService', method: 'CommitLanguages' },
-                { service: 'gitaly.CommitService', method: 'CommitStats' },
-                { service: 'gitaly.CommitService', method: 'CommitsByMessage' },
-                { service: 'gitaly.CommitService', method: 'CountCommits' },
-                { service: 'gitaly.CommitService', method: 'CountDivergingCommits' },
-                { service: 'gitaly.CommitService', method: 'FilterShasWithSignatures' },
-                { service: 'gitaly.CommitService', method: 'FindAllCommits' },
-                { service: 'gitaly.CommitService', method: 'FindCommit' },
-                { service: 'gitaly.CommitService', method: 'FindCommits' },
-                { service: 'gitaly.CommitService', method: 'GetCommitMessages' },
-                { service: 'gitaly.CommitService', method: 'GetCommitSignatures' },
-                { service: 'gitaly.CommitService', method: 'GetTreeEntries' },
-                { service: 'gitaly.CommitService', method: 'LastCommitForPath' },
-                { service: 'gitaly.CommitService', method: 'ListAllCommits' },
-                { service: 'gitaly.CommitService', method: 'ListCommits' },
-                { service: 'gitaly.CommitService', method: 'ListCommitsByOid' },
-                { service: 'gitaly.CommitService', method: 'ListCommitsByRefName' },
-                { service: 'gitaly.CommitService', method: 'ListFiles' },
-                { service: 'gitaly.CommitService', method: 'ListLastCommitsForTree' },
-                { service: 'gitaly.CommitService', method: 'RawBlame' },
-                { service: 'gitaly.CommitService', method: 'TreeEntry' },
-                { service: 'gitaly.ConflictsService', method: 'ListConflictFiles' },
-                { service: 'gitaly.DiffService', method: 'CommitDelta' },
-                { service: 'gitaly.DiffService', method: 'CommitDiff' },
-                { service: 'gitaly.DiffService', method: 'DiffStats' },
-                { service: 'gitaly.DiffService', method: 'FindChangedPaths' },
-                { service: 'gitaly.DiffService', method: 'GetPatchID' },
-                { service: 'gitaly.DiffService', method: 'RawDiff' },
-                { service: 'gitaly.DiffService', method: 'RawPatch' },
-                { service: 'gitaly.ObjectPoolService', method: 'GetObjectPool' },
-                { service: 'gitaly.RefService', method: 'FindAllBranches' },
-                { service: 'gitaly.RefService', method: 'FindAllRemoteBranches' },
-                { service: 'gitaly.RefService', method: 'FindAllTags' },
-                { service: 'gitaly.RefService', method: 'FindBranch' },
-                { service: 'gitaly.RefService', method: 'FindDefaultBranchName' },
-                { service: 'gitaly.RefService', method: 'FindLocalBranches' },
-                { service: 'gitaly.RefService', method: 'FindRefsByOID' },
-                { service: 'gitaly.RefService', method: 'FindTag' },
-                { service: 'gitaly.RefService', method: 'GetTagMessages' },
-                { service: 'gitaly.RefService', method: 'GetTagSignatures' },
-                { service: 'gitaly.RefService', method: 'ListBranchNamesContainingCommit' },
-                { service: 'gitaly.RefService', method: 'ListRefs' },
-                { service: 'gitaly.RefService', method: 'ListTagNamesContainingCommit' },
-                { service: 'gitaly.RefService', method: 'RefExists' },
-                { service: 'gitaly.RemoteService', method: 'FindRemoteRepository' },
-                { service: 'gitaly.RemoteService', method: 'FindRemoteRootRef' },
-                { service: 'gitaly.RemoteService', method: 'UpdateRemoteMirror' },
-                { service: 'gitaly.RepositoryService', method: 'BackupCustomHooks' },
-                { service: 'gitaly.RepositoryService', method: 'BackupRepository' },
-                { service: 'gitaly.RepositoryService', method: 'CalculateChecksum' },
-                { service: 'gitaly.RepositoryService', method: 'CreateBundle' },
-                { service: 'gitaly.RepositoryService', method: 'Fsck' },
-                { service: 'gitaly.RepositoryService', method: 'FindLicense' },
-                { service: 'gitaly.RepositoryService', method: 'FindMergeBase' },
-                { service: 'gitaly.RepositoryService', method: 'FullPath' },
-                { service: 'gitaly.RepositoryService', method: 'HasLocalBranches' },
-                { service: 'gitaly.RepositoryService', method: 'GetArchive' },
-                { service: 'gitaly.RepositoryService', method: 'GetConfig' },
-                { service: 'gitaly.RepositoryService', method: 'GetCustomHooks' },
-                { service: 'gitaly.RepositoryService', method: 'GetFileAttributes' },
-                { service: 'gitaly.RepositoryService', method: 'GetInfoAttributes' },
-                { service: 'gitaly.RepositoryService', method: 'GetObject' },
-                { service: 'gitaly.RepositoryService', method: 'GetObjectDirectorySize' },
-                { service: 'gitaly.RepositoryService', method: 'GetRawChanges' },
-                { service: 'gitaly.RepositoryService', method: 'GetSnapshot' },
-                { service: 'gitaly.RepositoryService', method: 'ObjectSize' },
-                { service: 'gitaly.RepositoryService', method: 'ObjectFormat' },
-                { service: 'gitaly.RepositoryService', method: 'RepositoryExists' },
-                { service: 'gitaly.RepositoryService', method: 'RepositoryInfo' },
-                { service: 'gitaly.RepositoryService', method: 'RepositorySize' },
-                { service: 'gitaly.RepositoryService', method: 'SearchFilesByContent' },
-                { service: 'gitaly.RepositoryService', method: 'SearchFilesByName' },
-                { service: 'gitaly.ServerService', method: 'DiskStatistics' },
-                { service: 'gitaly.ServerService', method: 'ReadinessCheck' },
-                { service: 'gitaly.ServerService', method: 'ServerInfo' },
-                { service: 'gitaly.ServerService', method: 'ServerSignature' },
-                { service: 'grpc.health.v1.Health', method: 'Check' }
+              'name': [
+                { 'service': 'gitaly.BlobService', 'method':   'GetBlob' },
+                { 'service': 'gitaly.BlobService', 'method':   'GetBlobs' },
+                { 'service': 'gitaly.BlobService', 'method':   'GetLFSPointers' },
+                { 'service': 'gitaly.BlobService', 'method':   'GetAllLFSPointers' },
+                { 'service': 'gitaly.BlobService', 'method':   'ListAllBlobs' },
+                { 'service': 'gitaly.BlobService', 'method':   'ListAllLFSPointers' },
+                { 'service': 'gitaly.BlobService', 'method':   'ListBlobs' },
+                { 'service': 'gitaly.BlobService', 'method':   'ListLFSPointers' },
+                { 'service': 'gitaly.CommitService', 'method': 'CheckObjectsExist' },
+                { 'service': 'gitaly.CommitService', 'method': 'CommitIsAncestor' },
+                { 'service': 'gitaly.CommitService', 'method': 'CommitLanguages' },
+                { 'service': 'gitaly.CommitService', 'method': 'CommitStats' },
+                { 'service': 'gitaly.CommitService', 'method': 'CommitsByMessage' },
+                { 'service': 'gitaly.CommitService', 'method': 'CountCommits' },
+                { 'service': 'gitaly.CommitService', 'method': 'CountDivergingCommits' },
+                { 'service': 'gitaly.CommitService', 'method': 'FilterShasWithSignatures' },
+                { 'service': 'gitaly.CommitService', 'method': 'FindAllCommits' },
+                { 'service': 'gitaly.CommitService', 'method': 'FindCommit' },
+                { 'service': 'gitaly.CommitService', 'method': 'FindCommits' },
+                { 'service': 'gitaly.CommitService', 'method': 'GetCommitMessages' },
+                { 'service': 'gitaly.CommitService', 'method': 'GetCommitSignatures' },
+                { 'service': 'gitaly.CommitService', 'method': 'GetTreeEntries' },
+                { 'service': 'gitaly.CommitService', 'method': 'LastCommitForPath' },
+                { 'service': 'gitaly.CommitService', 'method': 'ListAllCommits' },
+                { 'service': 'gitaly.CommitService', 'method': 'ListCommits' },
+                { 'service': 'gitaly.CommitService', 'method': 'ListCommitsByOid' },
+                { 'service': 'gitaly.CommitService', 'method': 'ListCommitsByRefName' },
+                { 'service': 'gitaly.CommitService', 'method': 'ListFiles' },
+                { 'service': 'gitaly.CommitService', 'method': 'ListLastCommitsForTree' },
+                { 'service': 'gitaly.CommitService', 'method': 'RawBlame' },
+                { 'service': 'gitaly.CommitService', 'method': 'TreeEntry' },
+                { 'service': 'gitaly.ConflictsService', 'method': 'ListConflictFiles' },
+                { 'service': 'gitaly.DiffService', 'method': 'CommitDelta' },
+                { 'service': 'gitaly.DiffService', 'method': 'CommitDiff' },
+                { 'service': 'gitaly.DiffService', 'method': 'DiffStats' },
+                { 'service': 'gitaly.DiffService', 'method': 'FindChangedPaths' },
+                { 'service': 'gitaly.DiffService', 'method': 'GetPatchID' },
+                { 'service': 'gitaly.DiffService', 'method': 'RawDiff' },
+                { 'service': 'gitaly.DiffService', 'method': 'RawPatch' },
+                { 'service': 'gitaly.ObjectPoolService', 'method': 'GetObjectPool' },
+                { 'service': 'gitaly.RefService', 'method': 'FindAllBranches' },
+                { 'service': 'gitaly.RefService', 'method': 'FindAllRemoteBranches' },
+                { 'service': 'gitaly.RefService', 'method': 'FindAllTags' },
+                { 'service': 'gitaly.RefService', 'method': 'FindBranch' },
+                { 'service': 'gitaly.RefService', 'method': 'FindDefaultBranchName' },
+                { 'service': 'gitaly.RefService', 'method': 'FindLocalBranches' },
+                { 'service': 'gitaly.RefService', 'method': 'FindRefsByOID' },
+                { 'service': 'gitaly.RefService', 'method': 'FindTag' },
+                { 'service': 'gitaly.RefService', 'method': 'GetTagMessages' },
+                { 'service': 'gitaly.RefService', 'method': 'GetTagSignatures' },
+                { 'service': 'gitaly.RefService', 'method': 'ListBranchNamesContainingCommit' },
+                { 'service': 'gitaly.RefService', 'method': 'ListRefs' },
+                { 'service': 'gitaly.RefService', 'method': 'ListTagNamesContainingCommit' },
+                { 'service': 'gitaly.RefService', 'method': 'RefExists' },
+                { 'service': 'gitaly.RemoteService', 'method': 'FindRemoteRepository' },
+                { 'service': 'gitaly.RemoteService', 'method': 'FindRemoteRootRef' },
+                { 'service': 'gitaly.RemoteService', 'method': 'UpdateRemoteMirror' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'BackupCustomHooks' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'BackupRepository' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'CalculateChecksum' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'CreateBundle' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'Fsck' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'FindLicense' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'FindMergeBase' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'FullPath' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'HasLocalBranches' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetArchive' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetConfig' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetCustomHooks' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetFileAttributes' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetInfoAttributes' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetObject' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetObjectDirectorySize' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetRawChanges' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'GetSnapshot' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'ObjectSize' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'ObjectFormat' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'RepositoryExists' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'RepositoryInfo' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'RepositorySize' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'SearchFilesByContent' },
+                { 'service': 'gitaly.RepositoryService', 'method': 'SearchFilesByName' },
+                { 'service': 'gitaly.ServerService', 'method': 'ClockSynced' },
+                { 'service': 'gitaly.ServerService', 'method': 'DiskStatistics' },
+                { 'service': 'gitaly.ServerService', 'method': 'ReadinessCheck' },
+                { 'service': 'gitaly.ServerService', 'method': 'ServerInfo' },
+                { 'service': 'grpc.health.v1.Health', 'method': 'Check' }
               ],
-              retryPolicy: {
-                maxAttempts: 4, # Initial request, plus up to three retries.
-                initialBackoff: '0.4s',
-                maxBackoff: '1.4s',
-                backoffMultiplier: 2, # Maximum retry duration is 2400ms.
-                retryableStatusCodes: ['UNAVAILABLE']
+              'retryPolicy': {
+                'maxAttempts': 4, # Initial request, plus up to three retries.
+                'initialBackoff': '0.4s',
+                'maxBackoff': '1.4s',
+                'backoffMultiplier': 2, # Maximum retry duration is 2400ms.
+                'retryableStatusCodes': ['UNAVAILABLE']
               }
             }
           ]
@@ -215,7 +215,6 @@ module Gitlab
 
     def self.clear_stubs!
       MUTEX.synchronize do
-        @channels&.each_value(&:close)
         @stubs = nil
         @channels = nil
       end
@@ -277,16 +276,16 @@ module Gitlab
     # `remote_storage: 'gitaly-2'`. And then the metadata would say
     # "gitaly-2 is at network address tcp://10.0.1.2:8075".
     #
-    def self.call(storage, service, rpc, request, remote_storage: nil, timeout: default_timeout, gitaly_context: {}, &block)
-      Gitlab::GitalyClient::Call.new(storage, service, rpc, request, remote_storage, timeout, gitaly_context: gitaly_context).call(&block)
+    def self.call(storage, service, rpc, request, remote_storage: nil, timeout: default_timeout, &block)
+      Gitlab::GitalyClient::Call.new(storage, service, rpc, request, remote_storage, timeout).call(&block)
     end
 
-    def self.execute(storage, service, rpc, request, remote_storage:, timeout:, gitaly_context: {})
+    def self.execute(storage, service, rpc, request, remote_storage:, timeout:)
       enforce_gitaly_request_limits(:call)
       Gitlab::RequestContext.instance.ensure_deadline_not_exceeded!
       raise_if_concurrent_ruby!
 
-      kwargs = request_kwargs(storage, timeout: timeout.to_f, remote_storage: remote_storage, gitaly_context: gitaly_context)
+      kwargs = request_kwargs(storage, timeout: timeout.to_f, remote_storage: remote_storage)
       kwargs = yield(kwargs) if block_given?
 
       stub(service, storage).__send__(rpc, request, kwargs) # rubocop:disable GitlabSecurity/PublicSend
@@ -324,17 +323,13 @@ module Gitlab
     end
     private_class_method :authorization_token
 
-    def self.request_kwargs(storage, timeout:, remote_storage: nil, gitaly_context: {})
+    def self.request_kwargs(storage, timeout:, remote_storage: nil)
       metadata = {
         'authorization' => "Bearer #{authorization_token(storage)}",
         'client_name' => CLIENT_NAME
       }
 
       relative_path = fetch_relative_path
-
-      ::Gitlab::Auth::Identity.currently_linked do |identity|
-        gitaly_context['scoped-user-id'] = identity.scoped_user.id.to_s
-      end
 
       context_data = Gitlab::ApplicationContext.current
 
@@ -348,8 +343,6 @@ module Gitlab
       metadata['user_id'] = context_data['meta.user_id'].to_s if context_data&.fetch('meta.user_id', nil)
       metadata['remote_ip'] = context_data['meta.remote_ip'] if context_data&.fetch('meta.remote_ip', nil)
       metadata['relative-path-bin'] = relative_path if relative_path
-      metadata['gitaly-client-context-bin'] = gitaly_context.to_json if gitaly_context.present?
-
       metadata.merge!(Feature::Gitaly.server_feature_flags(**feature_flag_actors))
       metadata.merge!(route_to_primary)
 
@@ -610,7 +603,6 @@ module Gitlab
 
       stack_counter.select { |_, v| v == max }.keys
     end
-    private_class_method :max_stacks
 
     def self.decode_detailed_error(err)
       # details could have more than one in theory, but we only have one to worry about for now.
@@ -627,19 +619,7 @@ module Gitlab
       nil
     end
 
-    # This method attempts to unwrap a detailed error from a Gitaly RPC error.
-    # It first decodes the detailed error using decode_detailed_error. If successful,
-    # it tries to extract the unwrapped error by calling the method named by the
-    # error attribute on the decoded error object.
-    def self.unwrap_detailed_error(err)
-      e = decode_detailed_error(err)
-
-      return e if e.nil? || !e.respond_to?(:error) || e.error.nil? || !e.error.respond_to?(:to_s)
-
-      unwrapped_error = e[e.error.to_s]
-
-      unwrapped_error || e
-    end
+    private_class_method :max_stacks
 
     def self.with_feature_flag_actors(repository: nil, user: nil, project: nil, group: nil, &block)
       feature_flag_actors[:repository] = repository

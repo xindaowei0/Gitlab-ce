@@ -29,13 +29,12 @@ module Gitlab
       def execute(shas, source:)
         return if disabled?
 
-        labels = { source: source }
+        labels = project_labels.merge(source: source)
 
         shas.uniq.each do |sha|
           next unless sha.present? && commit_by(oid: sha)
 
           @keeparound_requested_counter.increment(labels)
-          Gitlab::AppLogger.info(message: 'Requesting keep-around reference', object_id: sha)
 
           next if kept_around?(sha)
 
@@ -43,10 +42,8 @@ module Gitlab
           raw_repository.write_ref(keep_around_ref_name(sha), sha)
 
           @keeparound_created_counter.increment(labels)
-          Gitlab::AppLogger.info(message: 'Created keep-around reference', object_id: sha)
-
         rescue Gitlab::Git::CommandError => ex
-          Gitlab::ErrorTracking.track_exception(ex, object_id: sha)
+          Gitlab::AppLogger.error "Unable to create keep-around reference for repository #{disk_path}: #{ex}"
         end
       end
 
@@ -60,6 +57,17 @@ module Gitlab
       private :commit_by, :raw_repository, :ref_exists?, :disk_path
 
       private
+
+      def project_labels
+        return { full_path: '' } unless add_project_labels?
+
+        { full_path: @repository.full_path }
+      end
+
+      def add_project_labels?
+        Feature.enabled?(:label_keep_around_ref_metrics, @repository, type: :ops) ||
+          (@repository.project && Feature.enabled?(:label_keep_around_ref_metrics, @repository.project, type: :ops))
+      end
 
       def disabled?
         Feature.enabled?(:disable_keep_around_refs, @repository, type: :ops) ||

@@ -2,15 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Maintenance Rake tasks
 ---
 
-{{< details >}}
+# Maintenance Rake tasks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab provides Rake tasks for general maintenance.
 
@@ -81,14 +79,14 @@ Gitaly
 
 ## Show GitLab license information
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20501) in GitLab 12.6.
+> - Moved to GitLab Premium in 13.9.
 
-{{< /details >}}
-
-This command shows information about your [GitLab license](../license.md) and
+This command shows information about your [GitLab license](../../administration/license.md) and
 how many seats are used. It is only available on GitLab Enterprise
 installations: a license cannot be installed into GitLab Community Edition.
 
@@ -128,16 +126,16 @@ The `gitlab:check` Rake task runs the following Rake tasks:
 - `gitlab:incoming_email:check`
 - `gitlab:ldap:check`
 - `gitlab:app:check`
-- `gitlab:geo:check` (only if you're running [Geo](../geo/replication/troubleshooting/common.md#health-check-rake-task))
 
 It checks that each component was set up according to the installation guide and suggest fixes
 for issues found. This command must be run from your application server and doesn't work correctly on
 component servers like [Gitaly](../gitaly/configure_gitaly.md#run-gitaly-on-its-own-server).
+If you're running Geo, see also the [Geo Health check Rake task](../geo/replication/troubleshooting/common.md#health-check-rake-task).
 
 You may also have a look at our troubleshooting guides for:
 
-- [GitLab](../troubleshooting/_index.md).
-- [Linux package installations](https://docs.gitlab.com/omnibus/#troubleshooting).
+- [GitLab](../troubleshooting/index.md).
+- [Linux package installations](https://docs.gitlab.com/omnibus/index.html#troubleshooting).
 
 Additionally you should also [verify database values can be decrypted using the current secrets](check.md#verify-database-values-can-be-decrypted-using-the-current-secrets).
 
@@ -208,7 +206,7 @@ Checking GitLab ... Finished
 
 In some cases it is necessary to rebuild the `authorized_keys` file,
 for example, if after an upgrade you receive `Permission denied (publickey)` when pushing [via SSH](../../user/ssh.md)
-and find `404 Key Not Found` errors in [the `gitlab-shell.log` file](../logs/_index.md#gitlab-shelllog).
+and find `404 Key Not Found` errors in [the `gitlab-shell.log` file](../logs/index.md#gitlab-shelllog).
 To rebuild `authorized_keys`, run:
 
 - Linux package installations:
@@ -306,11 +304,8 @@ clear it.
 
 To clear all exclusive leases:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Don't run it while GitLab or Sidekiq is running
-
-{{< /alert >}}
 
 ```shell
 sudo gitlab-rake gitlab:exclusive_lease:clear
@@ -344,23 +339,15 @@ sudo gitlab-rake db:migrate:status:geo
 ```
 
 This outputs a table with a `Status` of `up` or `down` for
-each migration. Example:
+each Migration ID.
 
 ```shell
 database: gitlabhq_production
 
- Status   Migration ID    Type     Milestone    Name
+ Status   Migration ID    Migration Name
 --------------------------------------------------
-   up     20240701074848  regular  17.2         AddGroupIdToPackagesDebianGroupComponents
-   up     20240701153843  regular  17.2         AddWorkItemsDatesSourcesSyncToIssuesTrigger
-   up     20240702072515  regular  17.2         AddGroupIdToPackagesDebianGroupArchitectures
-   up     20240702133021  regular  17.2         AddWorkspaceTerminationTimeoutsToRemoteDevelopmentAgentConfigs
-   up     20240604064938  post     17.2         FinalizeBackfillPartitionIdCiPipelineMessage
-   up     20240604111157  post     17.2         AddApprovalPolicyRulesFkOnApprovalGroupRules
+   up     migration_id    migration_name
 ```
-
-Starting with GitLab 17.1, migrations are executed in an
-[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
 
 ## Run incomplete database migrations
 
@@ -382,23 +369,14 @@ status in the output of the `sudo gitlab-rake db:migrate:status` command.
    sudo gitlab-ctl restart sidekiq
    ```
 
-Starting with GitLab 17.1, migrations are executed in an
-[order](../../development/database/migration_ordering.md#171-logic) that conforms to the GitLab release cadence.
-
 ## Rebuild database indexes
 
-{{< details >}}
+DETAILS:
+**Status:** Experiment
 
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is experimental, and isn't enabled by default. Use caution when
 running in a production environment, and run during off-peak times.
-
-{{< /alert >}}
 
 Database indexes can be rebuilt regularly to reclaim space and maintain healthy
 levels of index bloat over time. Reindexing can also be run as a
@@ -461,40 +439,17 @@ To determine if there are any differences:
    Select the branch that matches your GitLab version. For example, the file for GitLab 16.2: <https://gitlab.com/gitlab-org/gitlab/-/blob/16-2-stable-ee/db/structure.sql>.
 1. Compare `/tmp/structure.sql` with the `db/structure.sql` file for your version.
 
-## Check the database for schema inconsistencies
+## Import common metrics
 
-{{< history >}}
+Sometimes you may need to re-import the common metrics that power the Metrics dashboards.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390719) in GitLab 15.11.
+This could be as a result of [updating existing metrics](../../development/prometheus_metrics.md#update-existing-metrics).
 
-{{< /history >}}
-
-This Rake task checks the database schema for any inconsistencies and prints them in the terminal.
-This task is a diagnostic tool to be used under the guidance of GitLab Support.
-You should not use the task for routine checks as database inconsistencies might be expected.
+To re-import the metrics you can run:
 
 ```shell
-gitlab-rake gitlab:db:schema_checker:run
+sudo gitlab-rake metrics:setup_common_metrics
 ```
-
-## Check the database for deduplicate CI/CD tags
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/518698) in GitLab 17.10.
-
-{{< /history >}}
-
-This Rake task checks the `ci` database for duplicate tags in the `tags` table.
-This issue might affect instances that have undergone multiple major upgrades over an extended period.
-Run the following command to search duplicate tags, then rewrite any tag assignments that
-reference duplicate tags to use the original tag instead.
-
-```shell
-sudo gitlab-rake gitlab:db:deduplicate_tags
-```
-
-To run this command in dry-run mode, set the environment variable `DRY_RUN=true`.
 
 ## Troubleshooting
 

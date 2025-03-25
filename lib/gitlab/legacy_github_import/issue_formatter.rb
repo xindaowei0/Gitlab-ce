@@ -14,8 +14,7 @@ module Gitlab
           author_id: author_id,
           assignee_ids: Array(assignee_id),
           created_at: raw_data[:created_at],
-          updated_at: raw_data[:updated_at],
-          imported_from: imported_from
+          updated_at: raw_data[:updated_at]
         }
       end
 
@@ -29,22 +28,6 @@ module Gitlab
 
       def pull_request?
         raw_data[:pull_request].present?
-      end
-
-      def project_assignee_association
-        :issue_assignees
-      end
-
-      def contributing_user_formatters
-        {
-          author_id: author
-        }
-      end
-
-      def contributing_assignee_formatters
-        {
-          user_id: assignee
-        }
       end
     end
   end

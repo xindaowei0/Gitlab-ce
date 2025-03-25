@@ -8,8 +8,9 @@
  * - Button Actions.
  * [Mockup](https://gitlab.com/gitlab-org/gitlab-foss/uploads/2f655655c0eadf655d0ae7467b53002a/environments__deploy-graphic.png)
  */
+import deployBoardSvg from '@gitlab/svgs/dist/illustrations/deploy-boards.svg?raw';
 import {
-  GlButton,
+  GlIcon,
   GlLoadingIcon,
   GlLink,
   GlTooltip,
@@ -20,7 +21,6 @@ import { isEmpty } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__, n__ } from '~/locale';
 import InstanceComponent from '~/vue_shared/components/deployment_instance.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { STATUS_MAP, CANARY_STATUS } from '../constants';
 import CanaryIngress from './canary_ingress.vue';
 
@@ -28,12 +28,11 @@ export default {
   components: {
     InstanceComponent,
     CanaryIngress,
-    GlButton,
+    GlIcon,
     GlLoadingIcon,
     GlLink,
     GlSprintf,
     GlTooltip,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -52,6 +51,11 @@ export default {
       type: Boolean,
       required: true,
     },
+    graphql: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     canRenderDeployBoard() {
@@ -61,7 +65,11 @@ export default {
       return this.isEmpty;
     },
     canaryIngress() {
-      return this.deployBoardData.canaryIngress;
+      if (this.graphql) {
+        return this.deployBoardData.canaryIngress;
+      }
+
+      return this.deployBoardData.canary_ingress;
     },
     canRenderCanaryWeight() {
       return !isEmpty(this.canaryIngress);
@@ -85,11 +93,20 @@ export default {
     instanceTitle() {
       return n__('Instance', 'Instances', this.instanceCount);
     },
+    deployBoardSvg() {
+      return deployBoardSvg;
+    },
     rollbackUrl() {
-      return this.deployBoardData.rollbackUrl;
+      if (this.graphql) {
+        return this.deployBoardData.rollbackUrl;
+      }
+      return this.deployBoardData.rollback_url;
     },
     abortUrl() {
-      return this.deployBoardData.abortUrl;
+      if (this.graphql) {
+        return this.deployBoardData.abortUrl;
+      }
+      return this.deployBoardData.abort_url;
     },
     deployBoardActions() {
       return this.rollbackUrl || this.abortUrl;
@@ -108,7 +125,11 @@ export default {
       this.$emit('changeCanaryWeight', weight);
     },
     podName(instance) {
-      return instance.podName;
+      if (this.graphql) {
+        return instance.podName;
+      }
+
+      return instance.pod_name;
     },
   },
   emptyStateText: s__(
@@ -124,27 +145,27 @@ export default {
         <div class="deploy-board-information gl-w-full">
           <section class="deploy-board-status">
             <span v-gl-tooltip :title="instanceIsCompletedText">
-              <span ref="percentage" class="gl-text-center gl-text-lg gl-text-default"
+              <span ref="percentage" class="gl-text-center text-plain gl-font-lg"
                 >{{ deployBoardData.completion }}%</span
               >
-              <span class="text text-center gl-text-subtle">{{ __('Complete') }}</span>
+              <span class="text text-center text-secondary">{{ __('Complete') }}</span>
             </span>
           </section>
 
           <section class="deploy-board-instances">
-            <div class="gl-text-base gl-text-subtle">
+            <div class="gl-font-base text-secondary">
               <span class="deploy-board-instances-text"
                 >{{ instanceTitle }} ({{ instanceCount }})</span
               >
               <span ref="legend-icon" data-testid="legend-tooltip-target">
-                <help-icon class="gl-ml-2" />
+                <gl-icon class="gl-text-blue-500 gl-ml-2" name="question-o" />
               </span>
               <gl-tooltip :target="() => $refs['legend-icon']" boundary="#content-body">
-                <div class="deploy-board-legend gl-flex gl-flex-col">
+                <div class="deploy-board-legend gl-display-flex gl-flex-direction-column">
                   <div
                     v-for="status in statuses"
                     :key="status.text"
-                    class="gl-flex gl-items-center"
+                    class="gl-display-flex gl-align-items-center"
                   >
                     <instance-component :status="status.class" :stable="status.stable" />
                     <span class="legend-text gl-ml-3">{{ status.text }}</span>
@@ -153,7 +174,7 @@ export default {
               </gl-tooltip>
             </div>
 
-            <div class="deploy-board-instances-container flex-wrap flex-row gl-flex">
+            <div class="deploy-board-instances-container d-flex flex-wrap flex-row">
               <template v-for="(instance, i) in deployBoardData.instances">
                 <instance-component
                   :key="i"
@@ -170,6 +191,7 @@ export default {
             v-if="canRenderCanaryWeight"
             class="deploy-board-canary-ingress"
             :canary-ingress="canaryIngress"
+            :graphql="graphql"
             @change="changeCanaryWeight"
           />
 
@@ -182,22 +204,23 @@ export default {
               rel="nofollow"
               >{{ __('Rollback') }}</gl-link
             >
-            <gl-button
+            <gl-link
               v-if="abortUrl"
               :href="abortUrl"
-              category="secondary"
-              variant="danger"
+              class="btn btn-danger btn-inverted"
               data-method="post"
               rel="nofollow"
-              >{{ __('Abort') }}</gl-button
+              >{{ __('Abort') }}</gl-link
             >
           </section>
         </div>
       </div>
 
       <div v-if="canRenderEmptyState" class="deploy-board-empty">
+        <section v-safe-html="deployBoardSvg" class="deploy-board-empty-state-svg"></section>
+
         <section class="deploy-board-empty-state-text">
-          <span class="deploy-board-empty-state-title gl-flex">{{
+          <span class="deploy-board-empty-state-title d-flex">{{
             __('Kubernetes deployment not found')
           }}</span>
           <span>

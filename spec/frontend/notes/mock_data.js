@@ -1,5 +1,6 @@
 // Copied to ee/spec/frontend/notes/mock_data.js
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
+import { __ } from '~/locale';
 
 export const notesDataMock = {
   discussionsPath: '/gitlab-org/gitlab-foss/issues/26/discussions.json',
@@ -133,12 +134,10 @@ export const note = {
     state: 'active',
     avatar_url: 'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
     path: '/root',
-    user_type: 'human',
   },
   created_at: '2017-08-10T15:24:03.087Z',
   updated_at: '2017-08-10T15:24:03.087Z',
   system: false,
-  imported: true,
   noteable_id: 67,
   noteable_type: 'Issue',
   noteable_iid: 7,
@@ -695,7 +694,8 @@ export const notesWithDescriptionChanges = [
         noteable_type: 'Issue',
         resolvable: false,
         noteable_iid: 12,
-        note: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        note:
+          'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         note_html:
           '<p dir="auto">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>',
         current_user: { can_edit: true, can_award_emoji: true },
@@ -741,7 +741,8 @@ export const notesWithDescriptionChanges = [
         noteable_type: 'Issue',
         resolvable: false,
         noteable_iid: 12,
-        note: 'Varius vel pharetra vel turpis nunc eget lorem. Ipsum dolor sit amet consectetur adipiscing.',
+        note:
+          'Varius vel pharetra vel turpis nunc eget lorem. Ipsum dolor sit amet consectetur adipiscing.',
         note_html:
           '<p dir="auto">Varius vel pharetra vel turpis nunc eget lorem. Ipsum dolor sit amet consectetur adipiscing.</p>',
         current_user: { can_edit: true, can_award_emoji: true },
@@ -967,7 +968,8 @@ export const collapsedSystemNotes = [
         noteable_type: 'Issue',
         resolvable: false,
         noteable_iid: 12,
-        note: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
+        note:
+          'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
         note_html:
           '<p dir="auto">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>',
         current_user: { can_edit: true, can_award_emoji: true },
@@ -1013,7 +1015,8 @@ export const collapsedSystemNotes = [
         noteable_type: 'Issue',
         resolvable: false,
         noteable_iid: 12,
-        note: 'Varius vel pharetra vel turpis nunc eget lorem. Ipsum dolor sit amet consectetur adipiscing.',
+        note:
+          'Varius vel pharetra vel turpis nunc eget lorem. Ipsum dolor sit amet consectetur adipiscing.',
         note_html:
           '<p dir="auto">Varius vel pharetra vel turpis nunc eget lorem. Ipsum dolor sit amet consectetur adipiscing.</p>',
         current_user: { can_edit: true, can_award_emoji: true },
@@ -1300,73 +1303,15 @@ export const draftDiffDiscussion = {
 
 export const notesFilters = [
   {
-    title: 'Show all activity',
+    title: __('Show all activity'),
     value: 0,
   },
   {
-    title: 'Show comments only',
+    title: __('Show comments only'),
     value: 1,
   },
   {
-    title: 'Show history only',
+    title: __('Show history only'),
     value: 2,
   },
 ];
-
-export const singleNoteResponseFactory = ({ urlHash, authorId = 1 } = {}) => {
-  const id = urlHash?.replace('note_', '') || '5678';
-  return {
-    data: {
-      note: {
-        id: `gid://gitlab/Note/${id}`,
-        discussion: {
-          id: 'gid://gitlab/Discussion/1',
-          notes: {
-            nodes: [
-              {
-                id: `gid://gitlab/Note/${id}`,
-                author: {
-                  id: `gid://gitlab/User/${authorId}`,
-                  name: 'Administrator',
-                  username: 'root',
-                  avatar_url: '',
-                  web_url: '',
-                  web_path: '',
-                },
-                award_emoji: {
-                  nodes: [
-                    {
-                      emoji: 'test',
-                      name: 'test',
-                      user: {
-                        id: 'gid://gitlab/User/1',
-                        name: 'Administrator',
-                        username: 'root',
-                        avatar_url: '',
-                        web_url: '',
-                        web_path: '',
-                      },
-                    },
-                  ],
-                },
-                note_html: 'my quick note',
-                created_at: '2020-01-01T10:00:00.000Z',
-                last_edited_at: null,
-                last_edited_by: null,
-                internal: false,
-                url: '/note/1',
-                userPermissions: {
-                  awardEmoji: true,
-                  adminNote: true,
-                  readNote: true,
-                  createNote: true,
-                  resolveNote: true,
-                },
-              },
-            ],
-          },
-        },
-      },
-    },
-  };
-};

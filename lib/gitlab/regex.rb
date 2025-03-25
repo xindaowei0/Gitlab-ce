@@ -24,7 +24,7 @@ module Gitlab
     end
 
     def oci_repository_path_regex_message
-      "can only include non-accented letters, digits, '_', '-' and '.'. It must not start with '-', '_', or '.', nor end with '-', '_', '.', '.git', or '.atom'."
+      "can only include non-accented letters, digits, '_', '-' and '.'. It must not start with '-', end in '.', '.git', or '.atom'."
     end
 
     def group_name_regex
@@ -275,12 +275,8 @@ module Gitlab
       package_name_regex
     end
 
-    def ml_model_version_name_regex
-      Regexp.union(semver_regex, /candidate_\d+/)
-    end
-
     def ml_model_file_name_regex
-      @ml_model_file_name_regex ||= %r{\A[A-Za-z0-9\.\_\-\+ ]+\z}
+      maven_file_name_regex
     end
   end
 end

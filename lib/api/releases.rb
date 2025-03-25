@@ -98,8 +98,6 @@ module API
         optional :updated_after, type: DateTime, desc: 'Return releases updated after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_releases,
-        allow_public_access_for_enabled_project_features: [:repository, :releases]
       get ':id/releases' do
         releases = ::ReleasesFinder.new(user_project, current_user, declared_params.slice(:order_by, :sort, :updated_before, :updated_after)).execute
 
@@ -107,14 +105,14 @@ module API
         # Since the cached result could contain sensitive information,
         # it will expire in a short interval.
         present_cached paginate(releases),
-          with: Entities::Release,
-          # `current_user` could be absent if the releases are publicly accesible.
-          # We should not use `cache_key` for the user because the version/updated_at
-          # context is unnecessary here.
-          cache_context: ->(_) { "user:{#{current_user&.id}}" },
-          expires_in: 5.minutes,
-          current_user: current_user,
-          include_html_description: declared_params[:include_html_description]
+                        with: Entities::Release,
+                        # `current_user` could be absent if the releases are publicly accesible.
+                        # We should not use `cache_key` for the user because the version/updated_at
+                        # context is unnecessary here.
+                        cache_context: -> (_) { "user:{#{current_user&.id}}" },
+                        expires_in: 5.minutes,
+                        current_user: current_user,
+                        include_html_description: declared_params[:include_html_description]
       end
 
       desc 'Get a release by a tag name' do
@@ -135,8 +133,6 @@ module API
           desc: 'If `true`, a response includes HTML rendered markdown of the release description'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_releases,
-        allow_public_access_for_enabled_project_features: [:repository, :releases]
       get ':id/releases/:tag_name', requirements: RELEASE_ENDPOINT_REQUIREMENTS do
         authorize_read_code!
 
@@ -164,8 +160,6 @@ module API
           as: :filepath
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_releases,
-        allow_public_access_for_enabled_project_features: [:repository, :releases]
       get ':id/releases/:tag_name/downloads/*direct_asset_path', format: false, requirements: RELEASE_ENDPOINT_REQUIREMENTS do
         authorize_read_code!
 
@@ -194,8 +188,6 @@ module API
           desc: 'The path to be suffixed to the latest release'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_releases,
-        allow_public_access_for_enabled_project_features: [:repository, :releases]
       get ':id/releases/permalink/latest(/)(*suffix_path)', format: false, requirements: RELEASE_ENDPOINT_REQUIREMENTS do
         authorize_read_code!
 
@@ -261,9 +253,9 @@ module API
           desc: 'The title of each milestone the release is associated with. GitLab Premium customers can specify group milestones. Cannot be combined with `milestone_ids` parameter.'
 
         optional :milestone_ids,
-          type: Array[String, Integer],
-          coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce,
-          desc: 'The ID of each milestone the release is associated with. GitLab Premium customers can specify group milestones. Cannot be combined with `milestones` parameter.'
+           type: Array[String, Integer],
+           coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce,
+           desc: 'The ID of each milestone the release is associated with. GitLab Premium customers can specify group milestones. Cannot be combined with `milestones` parameter.'
 
         mutually_exclusive :milestones, :milestone_ids, message: 'Cannot specify milestones and milestone_ids at the same time'
 
@@ -280,7 +272,6 @@ module API
                 'and the release will published to the CI catalog as it was before this parameter was introduced.'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_releases
       post ':id/releases' do
         authorize_create_release!
 
@@ -326,7 +317,6 @@ module API
         mutually_exclusive :milestones, :milestone_ids, message: 'Cannot specify milestones and milestone_ids at the same time'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_releases
       put ':id/releases/:tag_name', requirements: RELEASE_ENDPOINT_REQUIREMENTS do
         authorize_update_release!
 
@@ -357,7 +347,6 @@ module API
         requires :tag_name, type: String, desc: 'The Git tag the release is associated with', as: :tag
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_releases
       delete ':id/releases/:tag_name', requirements: RELEASE_ENDPOINT_REQUIREMENTS do
         authorize_destroy_release!
 

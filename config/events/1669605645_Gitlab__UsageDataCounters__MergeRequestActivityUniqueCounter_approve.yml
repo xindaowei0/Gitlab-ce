@@ -6,11 +6,14 @@ identifiers:
   - project
   - user
   - namespace
+product_stage: create
 product_group: code_review
-product_categories:
-- code_review_workflow
+product_section: 'TBD'
 milestone: "15.7"
 introduced_by_url: "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104670"
+distributions:
+  - ce
+  - ee
 tiers:
   - free
   - premium

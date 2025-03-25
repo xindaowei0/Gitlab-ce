@@ -15,7 +15,6 @@ export default function createComponent({
   componentProps = {},
   listProps = {},
   apolloQueryHandlers = [],
-  apolloResolvers = {},
   provide = {},
   data = {},
   stubs = {
@@ -23,39 +22,22 @@ export default function createComponent({
     BoardNewItem,
     BoardCard,
   },
-  mountOptions = {},
-  issuesCount = undefined,
-  totalIssueWeight = undefined,
+  issuesCount,
 } = {}) {
   Vue.use(VueApollo);
 
-  const queryVariables = totalIssueWeight !== undefined ? { totalIssueWeight } : { issuesCount };
-
-  const fakeApollo = createMockApollo(
-    [
-      [listQuery, jest.fn().mockResolvedValue(boardListQueryResponse(queryVariables))],
-      ...apolloQueryHandlers,
-    ],
-    apolloResolvers,
-  );
+  const fakeApollo = createMockApollo([
+    [listQuery, jest.fn().mockResolvedValue(boardListQueryResponse({ issuesCount }))],
+    ...apolloQueryHandlers,
+  ]);
 
   const list = {
     ...mockList,
     ...listProps,
   };
 
-  if (
-    !Object.prototype.hasOwnProperty.call(listProps, 'issuesCount') &&
-    totalIssueWeight === undefined
-  ) {
+  if (!Object.prototype.hasOwnProperty.call(listProps, 'issuesCount')) {
     list.issuesCount = 1;
-  }
-
-  if (
-    !Object.prototype.hasOwnProperty.call(listProps, 'totalIssueWeight') &&
-    issuesCount === undefined
-  ) {
-    list.totalIssueWeight = 0;
   }
 
   const component = shallowMount(BoardList, {
@@ -85,7 +67,6 @@ export default function createComponent({
       ...provide,
     },
     stubs,
-    ...mountOptions,
     data() {
       return {
         ...data,

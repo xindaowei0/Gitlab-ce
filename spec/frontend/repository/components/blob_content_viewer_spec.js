@@ -18,13 +18,8 @@ import { loadViewer } from '~/repository/components/blob_viewers';
 import DownloadViewer from '~/repository/components/blob_viewers/download_viewer.vue';
 import EmptyViewer from '~/repository/components/blob_viewers/empty_viewer.vue';
 import SourceViewer from '~/vue_shared/components/source_viewer/source_viewer.vue';
-import TooLargeViewer from '~/repository/components/blob_viewers/too_large_viewer.vue';
-import LfsViewer from '~/repository/components/blob_viewers/lfs_viewer.vue';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
-import highlightMixin from '~/repository/mixins/highlight_mixin';
-import getRefMixin from '~/repository/mixins/get_ref';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import projectInfoQuery from '~/repository/queries/project_info.query.graphql';
 import CodeIntelligence from '~/code_navigation/components/app.vue';
 import * as urlUtility from '~/lib/utils/url_utility';
 import { isLoggedIn, handleLocationHash } from '~/lib/utils/common_utils';
@@ -36,12 +31,12 @@ import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constant
 import {
   simpleViewerMock,
   richViewerMock,
+  projectMock,
   userPermissionsMock,
   propsMock,
+  refMock,
   axiosMockResponse,
-  FILE_SIZE_3MB,
-  projectMock,
-} from 'ee_else_ce_jest/repository/mock_data';
+} from '../mock_data';
 
 jest.mock('~/repository/components/blob_viewers');
 jest.mock('~/lib/utils/url_utility');
@@ -95,12 +90,22 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
   };
 
   const projectInfo = {
-    ...projectMock,
+    __typename: 'Project',
+    id: projectMock.id,
     userPermissions: {
       pushCode,
       forkProject,
       downloadCode,
       createMergeRequestIn,
+    },
+    pathLocks: {
+      nodes: [
+        {
+          id: 'test',
+          path: 'locked_file.js',
+          user: { id: '123', username: 'root' },
+        },
+      ],
     },
   };
 
@@ -122,7 +127,7 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
       store: createMockStore(),
       apolloProvider: fakeApollo,
       propsData: propsMock,
-      mixins: [getRefMixin, highlightMixin, glFeatureFlagMixin()],
+      mixins: [{ data: () => ({ ref: refMock }) }],
       mocks: {
         $route: mockRoute,
         $router: mockRouter,
@@ -130,7 +135,6 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
       provide: {
         targetBranch: 'test',
         originalBranch: 'default-ref',
-        glFeatures: { inlineBlame: true },
         ...inject,
       },
     }),
@@ -406,63 +410,30 @@ describe('Blob content viewer component', () => {
       expect(findBlobContent().exists()).toBe(false);
     });
 
-    it.each([EmptyViewer, DownloadViewer, SourceViewer, LfsViewer, TooLargeViewer])(
-      'renders viewer component for %s files',
-      async (loadViewerReturnValue) => {
-        loadViewer.mockReturnValue(loadViewerReturnValue);
-        await createComponent();
-
-        expect(wrapper.findComponent(loadViewerReturnValue).exists()).toBe(true);
-      },
-    );
-
     it.each`
-      language  | size             | tooLarge | renderError    | expectedTooLarge
-      ${'ruby'} | ${100}           | ${false} | ${null}        | ${false}
-      ${'ruby'} | ${FILE_SIZE_3MB} | ${false} | ${null}        | ${true}
-      ${'nyan'} | ${null}          | ${true}  | ${null}        | ${true}
-      ${'nyan'} | ${null}          | ${false} | ${'collapsed'} | ${true}
-    `(
-      'correctly handles file size limits when language=$language, size=$size, tooLarge=$tooLarge, renderError=$renderError',
-      async ({ language, size, tooLarge, renderError, expectedTooLarge }) => {
-        await createComponent({
-          blob: {
-            ...simpleViewerMock,
-            language,
-            size,
-            simpleViewer: {
-              ...simpleViewerMock.simpleViewer,
-              tooLarge,
-              renderError,
-            },
+      viewer        | loadViewerReturnValue
+      ${'empty'}    | ${EmptyViewer}
+      ${'download'} | ${DownloadViewer}
+      ${'text'}     | ${SourceViewer}
+    `('renders viewer component for $viewer files', async ({ viewer, loadViewerReturnValue }) => {
+      loadViewer.mockReturnValue(loadViewerReturnValue);
+
+      createComponent({
+        blob: {
+          ...simpleViewerMock,
+          fileType: 'null',
+          simpleViewer: {
+            ...simpleViewerMock.simpleViewer,
+            fileType: viewer,
           },
-        });
+        },
+      });
 
-        await waitForPromises();
-        expect(loadViewer).toHaveBeenCalledWith('text', false, expectedTooLarge);
-      },
-    );
+      await waitForPromises();
 
-    it.each`
-      language  | size    | tooLarge | renderError    | expectedTooLarge
-      ${'nyan'} | ${null} | ${true}  | ${null}        | ${true}
-      ${'nyan'} | ${null} | ${false} | ${'collapsed'} | ${true}
-      ${'nyan'} | ${null} | ${false} | ${'too_large'} | ${true}
-      ${'nyan'} | ${null} | ${false} | ${null}        | ${false}
-    `(
-      'correctly handles file size limits when language=$language, size=$size, tooLarge=$tooLarge, renderError=$renderError',
-      async ({ tooLarge, renderError, expectedTooLarge }) => {
-        await createComponent({
-          blob: {
-            ...richViewerMock,
-            richViewer: { ...richViewerMock.richViewer, tooLarge, renderError },
-          },
-        });
-
-        await waitForPromises();
-        expect(loadViewer).toHaveBeenCalledWith('markup', false, expectedTooLarge);
-      },
-    );
+      expect(loadViewer).toHaveBeenCalledWith(viewer, false);
+      expect(wrapper.findComponent(loadViewerReturnValue).exists()).toBe(true);
+    });
   });
 
   describe('BlobHeader action slot', () => {
@@ -502,7 +473,7 @@ describe('Blob content viewer component', () => {
       } = projectMock;
 
       it('renders component', async () => {
-        window.gon.current_user_id = 'gid://gitlab/User/1';
+        window.gon.current_user_id = 1;
         window.gon.current_username = 'root';
 
         await createComponent({ pushCode, downloadCode, empty }, mount);
@@ -564,36 +535,33 @@ describe('Blob content viewer component', () => {
 
     it('simple edit redirects to the simple editor', () => {
       findBlobHeader().vm.$emit('edit', 'simple');
-      expect(urlUtility.visitUrl).toHaveBeenCalledWith(simpleViewerMock.editBlobPath);
+      expect(urlUtility.redirectTo).toHaveBeenCalledWith(simpleViewerMock.editBlobPath); // eslint-disable-line import/no-deprecated
     });
 
     it('IDE edit redirects to the IDE editor', () => {
       findBlobHeader().vm.$emit('edit', 'ide');
-      expect(urlUtility.visitUrl).toHaveBeenCalledWith(simpleViewerMock.ideEditPath);
+      expect(urlUtility.redirectTo).toHaveBeenCalledWith(simpleViewerMock.ideEditPath); // eslint-disable-line import/no-deprecated
     });
 
     it.each`
-      loggedIn | canModifyBlob | isUsingLfs | createMergeRequestIn | forkProject | showSingleFileEditorForkSuggestion
-      ${true}  | ${true}       | ${false}   | ${true}              | ${true}     | ${false}
-      ${true}  | ${false}      | ${false}   | ${true}              | ${true}     | ${true}
-      ${false} | ${false}      | ${false}   | ${true}              | ${true}     | ${false}
-      ${true}  | ${false}      | ${false}   | ${false}             | ${true}     | ${false}
-      ${true}  | ${false}      | ${false}   | ${true}              | ${false}    | ${false}
-      ${true}  | ${false}      | ${true}    | ${true}              | ${true}     | ${false}
+      loggedIn | canModifyBlob | createMergeRequestIn | forkProject | showForkSuggestion
+      ${true}  | ${false}      | ${true}              | ${true}     | ${true}
+      ${false} | ${false}      | ${true}              | ${true}     | ${false}
+      ${true}  | ${true}       | ${false}             | ${true}     | ${false}
+      ${true}  | ${true}       | ${true}              | ${false}    | ${false}
     `(
       'shows/hides a fork suggestion according to a set of conditions',
       async ({
         loggedIn,
         canModifyBlob,
-        isUsingLfs,
         createMergeRequestIn,
         forkProject,
-        showSingleFileEditorForkSuggestion,
+        showForkSuggestion,
       }) => {
         isLoggedIn.mockReturnValueOnce(loggedIn);
         await createComponent(
           {
-            blob: { ...simpleViewerMock, canModifyBlob, storedExternally: isUsingLfs },
+            blob: { ...simpleViewerMock, canModifyBlob },
             createMergeRequestIn,
             forkProject,
           },
@@ -603,42 +571,7 @@ describe('Blob content viewer component', () => {
         findBlobHeader().vm.$emit('edit', 'simple');
         await nextTick();
 
-        expect(findForkSuggestion().exists()).toBe(showSingleFileEditorForkSuggestion);
-      },
-    );
-
-    it.each`
-      loggedIn | canModifyBlobWithWebIde | isUsingLfs | createMergeRequestIn | forkProject | showWebIdeForkSuggestion
-      ${true}  | ${true}                 | ${false}   | ${true}              | ${true}     | ${false}
-      ${true}  | ${false}                | ${false}   | ${true}              | ${true}     | ${true}
-      ${false} | ${false}                | ${false}   | ${true}              | ${true}     | ${false}
-      ${true}  | ${false}                | ${false}   | ${false}             | ${true}     | ${false}
-      ${true}  | ${false}                | ${false}   | ${true}              | ${false}    | ${false}
-      ${true}  | ${false}                | ${true}    | ${true}              | ${true}     | ${false}
-    `(
-      'shows/hides a fork suggestion for WebIDE according to a set of conditions',
-      async ({
-        loggedIn,
-        canModifyBlobWithWebIde,
-        isUsingLfs,
-        createMergeRequestIn,
-        forkProject,
-        showWebIdeForkSuggestion,
-      }) => {
-        isLoggedIn.mockReturnValueOnce(loggedIn);
-        await createComponent(
-          {
-            blob: { ...simpleViewerMock, canModifyBlobWithWebIde, storedExternally: isUsingLfs },
-            createMergeRequestIn,
-            forkProject,
-          },
-          mount,
-        );
-
-        findBlobHeader().vm.$emit('edit', 'ide');
-        await nextTick();
-
-        expect(findForkSuggestion().exists()).toBe(showWebIdeForkSuggestion);
+        expect(findForkSuggestion().exists()).toBe(showForkSuggestion);
       },
     );
   });

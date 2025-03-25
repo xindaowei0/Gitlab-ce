@@ -9,8 +9,7 @@ query getEnvironmentDetails(
   $last: Int
   $after: String
   $before: String
-  $orderBy: DeploymentsOrderByInput
-  $statuses: [DeploymentStatus!]
+  $deploymentDetailsEnabled: Boolean!
 ) {
   project(fullPath: $projectFullPath) {
     id
@@ -28,8 +27,7 @@ query getEnvironmentDetails(
         }
       }
       deployments(
-        statuses: $statuses
-        orderBy: $orderBy
+        orderBy: { createdAt: DESC }
         first: $first
         last: $last
         after: $after
@@ -47,7 +45,7 @@ query getEnvironmentDetails(
           status
           ref
           tag
-          webPath
+          webPath @include(if: $deploymentDetailsEnabled)
           job {
             ...DeploymentJob
             deploymentPipeline: pipeline {

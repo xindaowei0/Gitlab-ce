@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::HealthStatus::Indicators::WalRate, :aggregate_failures, feature_category: :database do
+RSpec.describe Gitlab::Database::HealthStatus::Indicators::WalRate, :aggregate_failures, feature_category: :database do # rubocop:disable Layout/LineLength
   it_behaves_like 'Prometheus Alert based health indicator' do
     let(:feature_flag) { :db_health_check_wal_rate }
     let(:sli_query_main) { 'WAL rate query for main' }
@@ -15,7 +15,6 @@ RSpec.describe Gitlab::Database::HealthStatus::Indicators::WalRate, :aggregate_f
     let(:prometheus_alert_db_indicators_settings) do
       {
         prometheus_api_url: prometheus_url,
-        mimir_api_url: mimir_url,
         wal_rate_sli_query: {
           main: sli_query_main,
           ci: sli_query_ci

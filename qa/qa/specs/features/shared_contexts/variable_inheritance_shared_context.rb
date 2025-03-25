@@ -27,13 +27,17 @@ module QA
         description: 'Project for pipeline with variable defined via UI - Downstream',
         group: group)
     end
-    let!(:runner) { create(:group_runner, group: group, name: random_string, tags: [random_string]) }
+
+    let!(:runner) do
+      Resource::GroupRunner.fabricate! do |runner|
+        runner.group = group
+        runner.name = random_string
+        runner.tags = [random_string]
+      end
+    end
 
     before do
       Flow::Login.sign_in
-      upstream_project.change_pipeline_variables_minimum_override_role('developer')
-      downstream1_project.change_pipeline_variables_minimum_override_role('developer')
-      downstream2_project.change_pipeline_variables_minimum_override_role('developer')
     end
 
     after do

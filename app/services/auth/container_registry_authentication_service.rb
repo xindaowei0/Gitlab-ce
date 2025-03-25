@@ -7,14 +7,16 @@ module Auth
       :read_container_image,
       :create_container_image,
       :destroy_container_image,
-      :destroy_container_image_tag,
       :update_container_image,
       :admin_container_image,
       :build_read_container_image,
       :build_create_container_image,
       :build_destroy_container_image
     ].freeze
-    PROTECTED_TAG_ACTIONS = %w[push delete].freeze
+
+    FORBIDDEN_IMPORTING_SCOPES = %w[push delete *].freeze
+
+    ActiveImportError = Class.new(StandardError)
 
     def execute(authentication_abilities:)
       @authentication_abilities = authentication_abilities
@@ -32,11 +34,21 @@ module Auth
       end
 
       { token: authorized_token(*scopes).encoded }
+    rescue ActiveImportError
+      error(
+        'DENIED',
+        status: 403,
+        message: 'Your repository is currently being migrated to a new platform and writes are temporarily disabled. Go to https://gitlab.com/groups/gitlab-org/-/epics/5523 to learn more.'
+      )
     end
 
     def self.full_access_token(*names)
       names_and_actions = names.index_with { %w[*] }
       access_token(names_and_actions)
+    end
+
+    def self.import_access_token
+      access_token({ 'import' => %w[*] }, 'registry')
     end
 
     def self.pull_access_token(*names)
@@ -61,24 +73,11 @@ module Auth
           name => %w[pull push],
           "#{name}/*" => %w[pull]
         },
-        use_key_as_project_path: true
+        override_project_path: name
       )
     end
 
-    def self.push_pull_move_repositories_access_token(name, new_namespace)
-      name = name.chomp('/')
-
-      access_token(
-        {
-          name => %w[pull push],
-          "#{name}/*" => %w[pull],
-          "#{new_namespace}/*" => %w[push]
-        },
-        use_key_as_project_path: true
-      )
-    end
-
-    def self.access_token(names_and_actions, type = 'repository', use_key_as_project_path: false)
+    def self.access_token(names_and_actions, type = 'repository', override_project_path: nil)
       registry = Gitlab.config.registry
       token = JSONWebToken::RSAToken.new(registry.key)
       token.issuer = registry.issuer
@@ -90,7 +89,7 @@ module Auth
           type: type,
           name: name,
           actions: actions,
-          meta: access_metadata(path: name, use_key_as_project_path: use_key_as_project_path, actions: actions)
+          meta: access_metadata(path: name, override_project_path: override_project_path)
         }.compact
       end
 
@@ -101,8 +100,8 @@ module Auth
       Time.current + Gitlab::CurrentSettings.container_registry_token_expire_delay.minutes
     end
 
-    def self.access_metadata(project: nil, path: nil, use_key_as_project_path: false, actions: [], user: nil)
-      return { project_path: path.chomp('/*').downcase } if use_key_as_project_path
+    def self.access_metadata(project: nil, path: nil, override_project_path: nil)
+      return { project_path: override_project_path.downcase } if override_project_path
 
       # If the project is not given, try to infer it from the provided path
       if project.nil?
@@ -124,45 +123,11 @@ module Auth
       {
         project_path: project&.full_path&.downcase,
         project_id: project&.id,
-        root_namespace_id: project&.root_ancestor&.id,
-        tag_deny_access_patterns: tag_deny_access_patterns(project, user, actions)
-      }.compact
+        root_namespace_id: project&.root_ancestor&.id
+      }
     end
 
     private
-
-    def self.tag_deny_access_patterns(project, user, actions)
-      return if project.nil? || user.nil?
-      return unless Feature.enabled?(:container_registry_protected_tags, project)
-      return unless project.container_registry_protection_tag_rules.any?
-
-      # Expand the special `*` action into individual actions (pull + push + delete), which is what it represents. The
-      # `pull` action is not part of the protected tags feature, so we can ignore it right here. Additionally, although
-      # unexpected for realistic scenarios (known client tools), it's technically possible for repeated actions to get
-      # this far in the code, so deduplicate them.
-      actions_to_check = actions.include?('*') ? PROTECTED_TAG_ACTIONS : actions.uniq
-      actions_to_check.delete('pull')
-
-      patterns = actions_to_check.index_with { [] }
-      # Admins get unrestricted access, but the registry expects to always see an array for each granted actions, so we
-      # can return early here, but not any earlier.
-      return patterns if user.can_admin_all_resources?
-
-      user_access_level = user.max_member_access_for_project(project.id)
-      applicable_rules = project.container_registry_protection_tag_rules.for_actions_and_access(actions_to_check, user_access_level)
-
-      applicable_rules.each do |rule|
-        if actions_to_check.include?('push') && rule.push_restricted?(user_access_level)
-          patterns['push'] << rule.tag_name_pattern
-        end
-
-        if actions_to_check.include?('delete') && rule.delete_restricted?(user_access_level)
-          patterns['delete'] << rule.tag_name_pattern
-        end
-      end
-
-      patterns
-    end
 
     def authorized_token(*accesses)
       JSONWebToken::RSAToken.new(registry.key).tap do |token|
@@ -229,6 +194,8 @@ module Auth
     def process_repository_access(type, path, actions)
       return unless path.valid?
 
+      raise ActiveImportError if actively_importing?(actions, path)
+
       requested_project = path.repository_project
 
       return unless requested_project
@@ -249,8 +216,17 @@ module Auth
         type: type,
         name: path.to_s,
         actions: authorized_actions,
-        meta: self.class.access_metadata(project: requested_project, path: path, actions: authorized_actions, user: current_user)
+        meta: self.class.access_metadata(project: requested_project)
       }
+    end
+
+    def actively_importing?(actions, path)
+      return false if FORBIDDEN_IMPORTING_SCOPES.intersection(actions).empty?
+
+      container_repository = ContainerRepository.find_by_path(path)
+      return false unless container_repository
+
+      container_repository.migration_importing?
     end
 
     ##
@@ -262,11 +238,6 @@ module Auth
       return if path.has_repository?
       return unless actions.include?('push')
 
-      find_or_create_repository_from_path(path)
-    end
-
-    # Overridden in EE
-    def find_or_create_repository_from_path(path)
       ContainerRepository.find_or_create_from_path!(path)
     end
 
@@ -364,7 +335,7 @@ module Auth
     end
 
     def repository_path_push_protected?
-      return false if current_user&.can_admin_all_resources?
+      return false if Feature.disabled?(:container_registry_protected_containers, project)
 
       push_scopes = scopes.select { |scope| scope[:actions].include?('push') || scope[:actions].include?('*') }
 
@@ -389,8 +360,6 @@ module Auth
     end
 
     def deploy_token
-      return unless Gitlab::ExternalAuthorization.allow_deploy_tokens_and_deploy_keys?
-
       params[:deploy_token]
     end
 

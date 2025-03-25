@@ -2,14 +2,17 @@
 data_category: optional
 key_path: usage_activity_by_stage_monthly.verify.ci_triggers
 description: Distinct users creating pipeline triggers in a month
+product_section: ops
+product_stage: verify
 product_group: pipeline_execution
-product_categories:
-- continuous_integration
 value_type: number
 status: active
 time_frame: 28d
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

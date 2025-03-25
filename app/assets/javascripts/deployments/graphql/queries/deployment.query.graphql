@@ -21,16 +21,12 @@ query fetchDeployment($fullPath: ID!, $iid: ID!) {
         ...DeploymentJob
         canPlayJob
         manualJob
-        pipeline {
-          id
-          path
-        }
       }
       commit {
         id
         shortId
-        title
-        webPath
+        message
+        webUrl
         authorGravatar
         authorName
         authorEmail

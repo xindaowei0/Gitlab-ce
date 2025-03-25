@@ -1,7 +1,7 @@
 <script>
-import { GlBadge, GlPagination, GlSearchBoxByType, GlTab, GlTabs, GlLoadingIcon } from '@gitlab/ui';
+import { GlBadge, GlPagination, GlSearchBoxByType, GlTab, GlTabs } from '@gitlab/ui';
 import { debounce } from 'lodash';
-import { s__, __ } from '~/locale';
+import { s__, __, sprintf } from '~/locale';
 import { updateHistory, setUrlParams, queryToObject } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import pageInfoQuery from '~/graphql_shared/client/page_info.query.graphql';
@@ -21,7 +21,7 @@ import ConfirmRollbackModal from './confirm_rollback_modal.vue';
 import DeleteEnvironmentModal from './delete_environment_modal.vue';
 import CanaryUpdateModal from './canary_update_modal.vue';
 import EmptyState from './empty_state.vue';
-import EnvironmentsAppSkeletonLoader from './environments_app_skeleton_loader.vue';
+import EnviromentsAppSkeletonLoader from './environments_app_skeleton_loader.vue';
 
 export default {
   components: {
@@ -29,7 +29,7 @@ export default {
     CanaryUpdateModal,
     ConfirmRollbackModal,
     EmptyState,
-    EnvironmentsAppSkeletonLoader,
+    EnviromentsAppSkeletonLoader,
     EnvironmentFolder,
     EnableReviewAppModal,
     EnvironmentItem,
@@ -40,7 +40,6 @@ export default {
     GlSearchBoxByType,
     GlTab,
     GlTabs,
-    GlLoadingIcon,
   },
   apollo: {
     environmentApp: {
@@ -86,17 +85,18 @@ export default {
     cleanUpEnvsButtonLabel: s__('Environments|Clean up environments'),
     active: __('Active'),
     stopped: __('Stopped'),
+    prevPage: __('Go to previous page'),
+    nextPage: __('Go to next page'),
+    next: __('Next'),
+    prev: __('Prev'),
+    goto: (page) => sprintf(__('Go to page %{page}'), { page }),
     searchPlaceholder: s__('Environments|Search by environment name'),
-    name: s__('Environments|Name'),
-    deployments: s__('Environments|Deployments'),
-    actions: s__('Environments|Actions'),
   },
   modalId: 'enable-review-app-info',
   stopStaleEnvsModalId: 'stop-stale-environments-modal',
   data() {
     const { page = '1', search = '', scope } = queryToObject(window.location.search);
     return {
-      environmentApp: null,
       interval: undefined,
       isReviewAppModalVisible: false,
       isStopStaleEnvModalVisible: false,
@@ -149,10 +149,7 @@ export default {
       return this.activeCount > 0 || this.stoppedCount > 0;
     },
     showContent() {
-      return !this.loading && this.showTabs;
-    },
-    showTabs() {
-      return this.hasAnyEnvironment || this.hasSearch;
+      return !this.loading && (this.hasAnyEnvironment || this.hasSearch);
     },
     addEnvironment() {
       if (!this.canCreateEnvironment) {
@@ -214,7 +211,7 @@ export default {
     window.addEventListener('popstate', this.syncPageFromQueryParams);
     window.addEventListener('popstate', this.syncSearchFromQueryParams);
   },
-  beforeDestroy() {
+  destroyed() {
     window.removeEventListener('popstate', this.syncPageFromQueryParams);
     window.removeEventListener('popstate', this.syncSearchFromQueryParams);
     this.$apollo.queries.environmentApp.stopPolling();
@@ -272,11 +269,12 @@ export default {
       :modal-id="$options.stopStaleEnvsModalId"
       data-testid="stop-stale-environments-modal"
     />
-    <delete-environment-modal :environment="environmentToDelete" />
-    <stop-environment-modal :environment="environmentToStop" />
-    <confirm-rollback-modal :environment="environmentToRollback" />
+    <delete-environment-modal :environment="environmentToDelete" graphql />
+    <stop-environment-modal :environment="environmentToStop" graphql />
+    <confirm-rollback-modal :environment="environmentToRollback" graphql />
     <canary-update-modal :environment="environmentToChangeCanary" :weight="weight" />
-    <template v-if="showTabs">
+    <enviroments-app-skeleton-loader v-if="loading" :i18n="$options.i18n" :search-value="search" />
+    <template v-if="showContent">
       <gl-tabs
         :action-secondary="openReviewAppModal"
         :action-primary="openCleanUpEnvsModal"
@@ -292,9 +290,8 @@ export default {
         >
           <template #title>
             <span>{{ $options.i18n.active }}</span>
-            <gl-badge class="gl-tab-counter-badge">
-              <gl-loading-icon v-if="loading" label="" variant="dots" :inline="true" />
-              <span v-else>{{ activeCount }}</span>
+            <gl-badge size="sm" class="gl-tab-counter-badge">
+              {{ activeCount }}
             </gl-badge>
           </template>
         </gl-tab>
@@ -304,10 +301,8 @@ export default {
         >
           <template #title>
             <span>{{ $options.i18n.stopped }}</span>
-
-            <gl-badge class="gl-tab-counter-badge">
-              <gl-loading-icon v-if="loading" label="" variant="dots" :inline="true" />
-              <span v-else>{{ stoppedCount }}</span>
+            <gl-badge size="sm" class="gl-tab-counter-badge">
+              {{ stoppedCount }}
             </gl-badge>
           </template>
         </gl-tab>
@@ -316,30 +311,24 @@ export default {
         class="gl-mb-4"
         :value="search"
         :placeholder="$options.i18n.searchPlaceholder"
-        :is-loading="loading"
         @input="setSearch"
-    /></template>
-    <environments-app-skeleton-loader v-if="loading" />
-    <template v-else-if="showContent">
-      <div
-        v-if="!showEmptyState"
-        class="gl-border-t gl-border-b gl-hidden lg:gl-flex"
-        data-testid="environments-table-header"
-      >
-        <div class="gl-w-1/5 gl-p-4 gl-font-bold">{{ $options.i18n.name }}</div>
-        <div class="gl-w-3/5 gl-p-4 gl-font-bold">{{ $options.i18n.deployments }}</div>
-        <div class="gl-p-4 gl-font-bold">{{ $options.i18n.actions }}</div>
-      </div>
+      />
       <environment-folder
         v-for="folder in folders"
         :key="folder.name"
-        :nested-environment="folder" />
+        class="gl-mb-3"
+        :scope="scope"
+        :search="search"
+        :nested-environment="folder"
+      />
       <environment-item
         v-for="environment in environments"
         :key="environment.name"
+        class="gl-mb-3 gl-border-gray-100 gl-border-1 gl-border-b-solid"
         :environment="environment.latest"
         @change="refetchEnvironments"
-    /></template>
+      />
+    </template>
     <empty-state
       v-if="showEmptyState"
       :help-path="helpPagePath"
@@ -351,6 +340,11 @@ export default {
       :total-items="totalItems"
       :per-page="itemsPerPage"
       :value="page"
+      :next="$options.i18n.next"
+      :prev="$options.i18n.prev"
+      :label-previous-page="$options.prevPage"
+      :label-next-page="$options.nextPage"
+      :label-page="$options.goto"
       @next="movePage('next')"
       @previous="movePage('previous')"
       @input="moveToPage"

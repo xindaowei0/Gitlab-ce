@@ -28,11 +28,6 @@ export default {
       required: false,
       default: false,
     },
-    addPadding: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   methods: {
     isTabActive(tabName) {
@@ -50,9 +45,8 @@ export default {
 
 <template>
   <div class="top-area">
-    <slot name="title"></slot>
     <gl-tabs
-      class="mobile-separator issuable-state-filters gl-m-0 gl-flex gl-grow gl-p-0"
+      class="gl-display-flex gl-flex-grow-1 gl-p-0 gl-m-0 mobile-separator issuable-state-filters"
       nav-class="gl-border-b-0"
     >
       <gl-tab
@@ -68,6 +62,7 @@ export default {
           <gl-badge
             v-if="tabCounts && isTabCountNumeric(tab)"
             variant="muted"
+            size="sm"
             class="gl-tab-counter-badge"
           >
             {{ formatNumber(tabCounts[tab.name]) }}
@@ -75,7 +70,7 @@ export default {
         </template>
       </gl-tab>
     </gl-tabs>
-    <div :class="['nav-controls', { 'gl-py-3': addPadding }]">
+    <div class="nav-controls">
       <slot name="nav-actions"></slot>
     </div>
   </div>

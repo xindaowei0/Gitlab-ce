@@ -1,21 +1,25 @@
 <script>
 import { GlTokenSelector, GlAlert } from '@gitlab/ui';
-import { debounce, escape } from 'lodash';
-
+import { debounce } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { isNumeric } from '~/lib/utils/number_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
-import { s__ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { isValidURL } from '~/lib/utils/url_utility';
+import { isSafeURL } from '~/lib/utils/url_utility';
+
 import { highlighter } from 'ee_else_ce/gfm_auto_complete';
-import workItemAncestorsQuery from '../../graphql/work_item_ancestors.query.graphql';
 
 import groupWorkItemsQuery from '../../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../../graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '../../graphql/work_items_by_references.query.graphql';
-import { WORK_ITEMS_TYPE_MAP, I18N_WORK_ITEM_SEARCH_ERROR, sprintfWorkItem } from '../../constants';
-import { formatAncestors, isReference } from '../../utils';
+import {
+  WORK_ITEMS_TYPE_MAP,
+  I18N_WORK_ITEM_SEARCH_INPUT_PLACEHOLDER,
+  I18N_WORK_ITEM_SEARCH_ERROR,
+  I18N_WORK_ITEM_NO_MATCHES_FOUND,
+  sprintfWorkItem,
+} from '../../constants';
+import { isReference } from '../../utils';
 
 export default {
   components: {
@@ -23,6 +27,7 @@ export default {
     GlAlert,
   },
   directives: { SafeHtml },
+  inject: ['isGroup'],
   props: {
     value: {
       type: Array,
@@ -32,11 +37,6 @@ export default {
     fullPath: {
       type: String,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     childrenType: {
       type: String,
@@ -91,38 +91,21 @@ export default {
         return !this.isSearchingByReference;
       },
       update(data) {
-        return this.filterItems(data.workItemsByReference.nodes);
+        return data.workItemsByReference.nodes;
       },
       error() {
         this.error = sprintfWorkItem(I18N_WORK_ITEM_SEARCH_ERROR, this.childrenTypeName);
       },
     },
-    ancestorIds: {
-      query: workItemAncestorsQuery,
-      variables() {
-        return {
-          id: this.parentWorkItemId,
-        };
-      },
-      update(data) {
-        return formatAncestors(data.workItem).flatMap((ancestor) => [ancestor.id]);
-      },
-      skip() {
-        return !this.parentWorkItemId;
-      },
-    },
   },
   data() {
     return {
-      ancestorIds: [],
       workspaceWorkItems: [],
-      workItemsByReference: [],
       searchTerm: '',
       searchStarted: false,
       error: '',
       textInputAttrs: {
-        class: '!gl-min-w-fit',
-        'aria-label': s__('WorkItem|Search existing items, paste URL, or enter reference ID'),
+        class: 'gl-min-w-fit-content!',
       },
     };
   },
@@ -131,7 +114,7 @@ export default {
       return this.isSearchingByReference ? this.workItemsByReference : this.workspaceWorkItems;
     },
     isSearchingByReference() {
-      return isReference(this.searchTerm) || isValidURL(this.searchTerm);
+      return isReference(this.searchTerm) || isSafeURL(this.searchTerm);
     },
     workItemsToAdd: {
       get() {
@@ -151,10 +134,10 @@ export default {
       return WORK_ITEMS_TYPE_MAP[this.childrenType]?.name;
     },
     tokenSelectorContainerClass() {
-      return !this.areWorkItemsToAddValid ? '!gl-shadow-inner-1-red-500' : '';
+      return !this.areWorkItemsToAddValid ? 'gl-inset-border-1-red-500!' : '';
     },
     queryVariables() {
-      const variables = {
+      return {
         fullPath: this.fullPath,
         searchTerm: this.searchTerm,
         types: this.childrenType ? [this.childrenType] : [],
@@ -163,13 +146,6 @@ export default {
         searchByIid: isNumeric(this.searchTerm),
         searchByText: true,
       };
-
-      if (this.isGroup) {
-        variables.includeAncestors = true;
-        variables.includeDescendants = true;
-      }
-
-      return variables;
     },
   },
   created() {
@@ -203,30 +179,27 @@ export default {
       });
     },
     formatResults(input) {
-      const escapedInput = escape(input);
-
       if (!this.searchTerm) {
-        return escapedInput;
+        return input;
       }
 
-      return highlighter(`<span class="gl-text-default">${escapedInput}</span>`, this.searchTerm);
+      return highlighter(`<span class="gl-text-black-normal">${input}</span>`, this.searchTerm);
     },
     unsetError() {
       this.error = '';
     },
     filterItems(items) {
       return (
-        items?.filter((wi) => {
-          return (
-            !this.childrenIds.includes(wi.id) &&
-            this.parentWorkItemId !== wi.id &&
-            !this.ancestorIds.includes(wi.id)
-          );
-        }) || []
+        items?.filter(
+          (wi) => !this.childrenIds.includes(wi.id) && this.parentWorkItemId !== wi.id,
+        ) || []
       );
     },
   },
-  safeHtmlConfig: { ADD_TAGS: ['strong', 'span'] },
+  i18n: {
+    noMatchesFoundMessage: I18N_WORK_ITEM_NO_MATCHES_FOUND,
+    addInputPlaceholder: I18N_WORK_ITEM_SEARCH_INPUT_PLACEHOLDER,
+  },
 };
 </script>
 <template>
@@ -239,8 +212,8 @@ export default {
       v-model="workItemsToAdd"
       :dropdown-items="availableWorkItems"
       :loading="isLoading"
-      :placeholder="s__('WorkItem|Search existing items, paste URL, or enter reference ID')"
-      menu-class="gl-dropdown-menu-wide dropdown-reduced-height !gl-min-h-7"
+      :placeholder="$options.i18n.addInputPlaceholder"
+      menu-class="gl-dropdown-menu-wide dropdown-reduced-height gl-min-h-7!"
       :container-class="tokenSelectorContainerClass"
       data-testid="work-item-token-select-input"
       :text-input-attrs="textInputAttrs"
@@ -254,20 +227,17 @@ export default {
     >
       <template #token-content="{ token }"> {{ token.iid }} {{ token.title }} </template>
       <template #dropdown-item-content="{ dropdownItem }">
-        <div class="gl-flex">
+        <div class="gl-display-flex">
           <div
-            v-safe-html:[$options.safeHtmlConfig]="formatResults(dropdownItem.iid)"
-            class="gl-mr-4 gl-text-sm gl-text-subtle"
+            v-safe-html="formatResults(dropdownItem.iid)"
+            class="gl-text-secondary gl-font-sm gl-mr-4"
           ></div>
-          <div
-            v-safe-html:[$options.safeHtmlConfig]="formatResults(dropdownItem.title)"
-            class="gl-truncate"
-          ></div>
+          <div v-safe-html="formatResults(dropdownItem.title)" class="gl-text-truncate"></div>
         </div>
       </template>
       <template #no-results-content>
         <span data-testid="no-match-found-namespace-message">{{
-          s__('WorkItem|No matches found')
+          $options.i18n.noMatchesFoundMessage
         }}</span>
       </template>
     </gl-token-selector>

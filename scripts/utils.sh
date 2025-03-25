@@ -80,7 +80,7 @@ function section_end () {
 
 function rspec_section() {
   section_start "rspec" "RSpec" "false"
-  run_with_custom_exit_code "$@"
+  "$@"
   section_end "rspec"
 }
 
@@ -97,6 +97,7 @@ function bundle_install_script() {
 
   gem --version
   bundle --version
+  gem install bundler --no-document --conservative --version 2.4.11
   test -d jh && bundle config set --local gemfile 'jh/Gemfile'
   bundle config set path "$(pwd)/vendor"
   bundle config set clean 'true'
@@ -107,9 +108,6 @@ function bundle_install_script() {
   run_timed_command "bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}"
 
   if [[ $(bundle info pg) ]]; then
-    # Bundler will complain about replacing gems in world-writeable directories, so lock down access.
-    # This appears to happen when the gems are uncached, since the Runner uses a restrictive umask.
-    find vendor -type d -exec chmod 700 {} +
     # When we test multiple versions of PG in the same pipeline, we have a single `setup-test-env`
     # job but the `pg` gem needs to be rebuilt since it includes extensions (https://guides.rubygems.org/gems-with-extensions).
     # Uncomment the following line if multiple versions of PG are tested in the same pipeline.
@@ -124,15 +122,9 @@ function yarn_install_script() {
 
   retry yarn install --frozen-lockfile
 
-  section_end "yarn-install"
-}
-
-function yarn_install_script_storybook() {
-  section_start "yarn-install-storybook" "Installing Yarn packages for Storybook"
-
   retry yarn storybook:install --frozen-lockfile
 
-  section_end "yarn-install-storybook"
+  section_end "yarn-install"
 }
 
 function assets_compile_script() {
@@ -145,9 +137,9 @@ function assets_compile_script() {
 
 function setup_database_yml() {
   if [ "$DECOMPOSED_DB" == "true" ]; then
-    if [ "$SEC_DECOMPOSED_DB" == "true" ]; then
-      echo "Using SEC decomposed database config (config/database.yml.decomposed-sec-postgresql)"
-      cp config/database.yml.decomposed-sec-postgresql config/database.yml
+    if [ "$CLUSTERWIDE_DB" == "true" ]; then
+      echo "Using decomposed database config, containing clusterwide connection (config/database.yml.decomposed-clusterwide-postgresql)"
+      cp config/database.yml.decomposed-clusterwide-postgresql config/database.yml
     else
       echo "Using decomposed database config (config/database.yml.decomposed-postgresql)"
       cp config/database.yml.decomposed-postgresql config/database.yml
@@ -198,21 +190,6 @@ function setup_db_praefect() {
 function setup_db() {
   section_start "setup-db" "Setting up DBs"
 
-  if [[ -f pg_dumpall.sql ]] && ! [[ "$DECOMPOSED_DB" =~ "false" ]]; then
-    echo "Found pg_dumpall.sql, applying!"
-
-    psql -h postgres -U postgres -q < pg_dumpall.sql > /dev/null
-    rm pg_dumpall.sql
-
-    section_end "setup-db"
-    return 0
-  fi
-
-  if [[ -f pg_dumpall.sql ]]; then
-    echo "Found pg_dumpall.sql but we're not using a standard multi-db (decomposed) setup. Performing a regular db setup instead."
-    rm pg_dumpall.sql
-  fi
-
   setup_db_user_only
   run_timed_command_with_metric "bundle exec rake db:drop db:create db:schema:load db:migrate gitlab:db:lock_writes" "setup_db"
   setup_db_praefect
@@ -230,7 +207,7 @@ function install_tff_gem() {
 }
 
 function install_activesupport_gem() {
-  run_timed_command "gem install activesupport --no-document --version 7.0.8.4"
+  run_timed_command "gem install activesupport --no-document --version 6.1.7.2"
 }
 
 function install_junit_merge_gem() {
@@ -371,7 +348,7 @@ function fail_pipeline_early() {
   fi
 }
 
-# We're inlining this function in `.gitlab/ci/test-on-omnibus/main.gitlab-ci.yml` so make sure to reflect any changes there
+# We're inlining this function in `.gitlab/ci/package-and-test/main.gitlab-ci.yml` so make sure to reflect any changes there
 function assets_image_tag() {
   local cache_assets_hash_file="cached-assets-hash.txt"
 
@@ -500,220 +477,4 @@ function define_trigger_branch_in_build_env() {
   if [ -f "$BUILD_ENV" ]; then
     echo "TRIGGER_BRANCH=${TRIGGER_BRANCH}" >> $BUILD_ENV
   fi
-}
-
-function log_disk_usage() {
-  local exit_on_low_space="${1:-false}"
-  local space_threshold_gb=2 # 2GB
-
-  available_space=$(df -h | awk 'NR==2 {print $4}') # value at the 2nd row 4th column of the df -h output
-
-  echo "*******************************************************"
-  echo "This runner currently has ${available_space} free disk space."
-  echo "*******************************************************"
-
-  section_start "log_disk_usage" "Disk usage detail" "true"
-  echo -e "df -h"
-  df -h
-  section_end "log_disk_usage"
-
-  if [[ "$exit_on_low_space" = "true" ]]; then
-
-    if [[ $OSTYPE == 'darwin'* ]]; then
-      available_space_gb=$(df -g | awk 'NR==2 {print $4}')
-    else
-      available_space_gb=$(df -BG | awk 'NR==2 {print $4}' | sed 's/G//')
-    fi
-
-    if (( $(echo "$available_space_gb < $space_threshold_gb") )); then
-      echo "********************************************************************"
-      echo "This job requires ${space_threshold_gb}G free disk space, but the runner only has ${available_space}."
-      echo "Exiting now in anticipation of a 'no space left on device' error."
-      echo "If this problem persists, please contact #g_hosted_runners team."
-      echo "NOTE: This job will be retried automatically."
-      echo "********************************************************************"
-
-      exit_code=111
-      alert_job_in_slack $exit_code "Auto-retried due to low free disk space."
-
-      exit $exit_code
-    fi
-  fi
-}
-
-# all functions below are for customizing CI job exit code
-function run_with_custom_exit_code() {
-  "$@"
-
-  # set -o pipefail # Take the exit status of the rightmost command that failed
-  # set +e          # temporarily disable exit on error to prevent premature exit
-
-  # local trace_file="/tmp/stdout_stderr_log.out"
-
-  # # Run the command and tee output to both the terminal and the file
-  # "$@" 2>&1 | tee "$trace_file"
-  # initial_exit_code=$?
-
-  # echo "initial_exit_code: $initial_exit_code"
-
-  # find_custom_exit_code "$initial_exit_code" "$trace_file"
-  # new_exit_code=$?
-
-  # echo "new_exit_code=$new_exit_code"
-
-  # # Restore shell default behavior
-  # set -e
-  # set +o pipefail
-
-  # exit "$new_exit_code"
-}
-
-function find_custom_exit_code() {
-  local exit_code="$1"
-  local trace_file="$2"
-
-  # Early return if exit code is 0
-  [ "$exit_code" -eq 0 ] && return 0
-
-  # Check if trace_file is set
-  if [ -z "$trace_file" ] || [ ! -f "$trace_file" ]; then
-      echoerr "$trace_file is not set or file does not exist"
-      exit "$exit_code"
-  fi
-
-  if grep -i -q \
-    -e "Failed to connect to 127.0.0.1" \
-    -e "Failed to open TCP connection to" \
-    -e "connection reset by peer" \
-    -e "OpenSSL::SSL::SSLError" "$trace_file"; then
-    echoerr "Detected network connection error. Changing exit code to 110."
-    exit_code=110
-    alert_job_in_slack "$exit_code" "Network connection error"
-
-  elif grep -i -q -e "no space left on device" "$trace_file"; then
-    echoerr "Detected no space left on device. Changing exit code to 111."
-    exit_code=111
-    alert_job_in_slack "$exit_code" "Low disk space"
-
-  elif grep -i -q \
-    -e "error: downloading artifacts from coordinator" \
-    -e "error: uploading artifacts as \"archive\" to coordinator" "$trace_file"; then
-    echoerr "Detected artifact transit error. Changing exit code to 160."
-    exit_code=160
-    alert_job_in_slack "$exit_code" "Artifact transit error"
-
-  elif grep -i -q \
-    -e "500 Internal Server Error" \
-    -e "Internal Server Error 500" \
-    -e "502 Bad Gateway" \
-    -e "502 Server Error" \
-    -e "502 \"Bad Gateway\"" \
-    -e "status code: 502" \
-    -e "503 Service Unavailable" "$trace_file"; then
-    echoerr "Detected 5XX error. Changing exit code to 161."
-    exit_code=161
-    alert_job_in_slack "$exit_code" "5XX error"
-
-  elif grep -i -q -e "gitaly spawn failed" "$trace_file"; then
-    echoerr "Detected gitaly spawn failure error. Changing exit code to 162."
-    exit_code=162
-    alert_job_in_slack "$exit_code" "Gitaly spawn failure"
-
-  elif grep -i -q -e \
-    "Rspec suite is exceeding the 80 minute limit and is forced to exit with error" "$trace_file"; then
-    echoerr "Detected rspec timeout risk. Changing exit code to 163."
-    exit_code=163
-    alert_job_in_slack "$exit_code" "RSpec taking longer than 80 minutes and forced to fail."
-
-  elif grep -i -q \
-    -e "Redis client could not fetch cluster information: Connection refused" \
-    -e "Redis::Cluster::CommandErrorCollection" \
-    -e "CLUSTERDOWN The cluster is down" "$trace_file"; then
-    echoerr "Detected Redis cluster error. Changing exit code to 164."
-    exit_code=164
-    alert_job_in_slack "$exit_code" "Redis cluster error"
-
-  elif grep -i -q -e "segmentation fault" "$trace_file"; then
-    echoerr "Detected segmentation fault. Changing exit code to 165."
-    exit_code=165
-    alert_job_in_slack "$exit_code" "Segmentation fault"
-
-  elif grep -i -q -e "Error: EEXIST: file already exists" "$trace_file"; then
-    echoerr "Detected EEXIST error. Changing exit code to 166."
-    exit_code=166
-    alert_job_in_slack "$exit_code" "EEXIST: file already exists"
-
-  elif grep -i -q -e \
-    "fatal: remote error: GitLab is currently unable to handle this request due to load" "$trace_file"; then
-    echoerr "Detected GitLab overload error in job trace. Changing exit code to 167."
-    exit_code=167
-    alert_job_in_slack "$exit_code" "gitlab.com overload"
-
-  elif grep -i -q -e "GRPC::ResourceExhausted" "$trace_file"; then
-    echoerr "Detected GRPC::ResourceExhausted. Changing exit code to 168."
-    exit_code=168
-
-  elif grep -i -q -e "Gitlab::QueryLimiting::Transaction::ThresholdExceededError" "$trace_file"; then
-    echoerr "Detected Gitlab::QueryLimiting::Transaction::ThresholdExceededError. Changing exit code to 169."
-    exit_code=169
-
-  elif grep -i -q -e \
-    "is write protected within this Gitlab database" "$trace_file"; then
-    echoerr "Detected SQL table is write-protected error in job trace. Changing exit code to 170."
-    exit_code=170
-  else
-    echoinfo "not changing exit code"
-  fi
-
-  echoinfo "will exit with $exit_code"
-  return "$exit_code"
-}
-
-function alert_job_in_slack() {
-  local exit_code=$1
-  local alert_reason=$2
-  local slack_channel="#dx_development-analytics_alerts"
-
-  echoinfo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
-
-  json_payload=$(cat <<JSON
-{
-	"blocks": [
-		{
-			"type": "section",
-			"text": {
-				"type": "mrkdwn",
-				"text": "*<${CI_PROJECT_URL}|${CI_PROJECT_PATH}> pipeline <${CI_PIPELINE_URL}|#${CI_PIPELINE_ID}> needs attention*"
-			}
-		},
-		{
-			"type": "section",
-			"fields": [
-				{
-					"type": "mrkdwn",
-					"text": "*Branch:* \n\`${CI_COMMIT_REF_NAME}\`"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Job:* \n<${CI_JOB_URL}|${CI_JOB_NAME}>"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Error code:* \n\`${exit_code}\`"
-				},
-				{
-					"type": "mrkdwn",
-					"text": "*Reason:* \n${alert_reason}"
-				}
-			]
-		}
-	],
-  "channel": "${slack_channel}"
-}
-JSON
-)
-
-  curl --silent -o /dev/null -X POST "${CI_SLACK_WEBHOOK_URL}" \
-    -H 'Content-type: application/json' \
-    -d "${json_payload}"
 }

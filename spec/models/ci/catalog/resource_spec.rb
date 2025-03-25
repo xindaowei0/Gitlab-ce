@@ -10,16 +10,14 @@ RSpec.describe Ci::Catalog::Resource, feature_category: :pipeline_composition do
   let_it_be(:project_c) { create(:project, name: 'C', description: 'B', star_count: 30) }
 
   let_it_be_with_reload(:resource_a) do
-    create(:ci_catalog_resource, project: project_a, latest_released_at: '2023-02-01T00:00:00Z',
-      last_30_day_usage_count: 150, verification_level: 100)
+    create(:ci_catalog_resource, project: project_a, latest_released_at: '2023-02-01T00:00:00Z')
   end
 
   let_it_be(:resource_b) do
-    create(:ci_catalog_resource, project: project_b, latest_released_at: '2023-01-01T00:00:00Z',
-      last_30_day_usage_count: 100, verification_level: 10)
+    create(:ci_catalog_resource, project: project_b, latest_released_at: '2023-01-01T00:00:00Z')
   end
 
-  let_it_be(:resource_c) { create(:ci_catalog_resource, project: project_c, verification_level: 50) }
+  let_it_be(:resource_c) { create(:ci_catalog_resource, project: project_c) }
 
   it { is_expected.to belong_to(:project) }
 
@@ -31,12 +29,6 @@ RSpec.describe Ci::Catalog::Resource, feature_category: :pipeline_composition do
   it do
     is_expected.to(
       have_many(:component_usages).class_name('Ci::Catalog::Resources::Components::Usage')
-        .with_foreign_key(:catalog_resource_id))
-  end
-
-  it do
-    is_expected.to(
-      have_many(:component_last_usages).class_name('Ci::Catalog::Resources::Components::LastUsage')
         .with_foreign_key(:catalog_resource_id))
   end
 
@@ -149,31 +141,6 @@ RSpec.describe Ci::Catalog::Resource, feature_category: :pipeline_composition do
       ordered_resources = described_class.order_by_star_count(:asc)
 
       expect(ordered_resources).to eq([resource_b, resource_a, resource_c])
-    end
-  end
-
-  describe 'order_by_last_30_day_usage_count_desc' do
-    it 'returns catalog resources sorted by last 30-day usage count in descending order' do
-      ordered_resources = described_class.order_by_last_30_day_usage_count_desc
-
-      expect(ordered_resources).to eq([resource_a, resource_b, resource_c])
-    end
-  end
-
-  describe 'order_by_last_30_day_usage_count_asc' do
-    it 'returns catalog resources sorted by last 30-day usage count in ascending order' do
-      ordered_resources = described_class.order_by_last_30_day_usage_count_asc
-
-      expect(ordered_resources).to eq([resource_c, resource_b, resource_a])
-    end
-  end
-
-  describe '.for_verification_level' do
-    it 'returns catalog resources for required verification_level' do
-      verified_resources = described_class
-        .for_verification_level(Ci::Catalog::VerifiedNamespace::VERIFICATION_LEVELS[:gitlab_maintained])
-
-      expect(verified_resources).to eq([resource_a])
     end
   end
 

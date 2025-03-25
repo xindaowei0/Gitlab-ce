@@ -3,12 +3,14 @@
 class ProjectsController < Projects::ApplicationController
   include API::Helpers::RelatedResourcesHelpers
   include IssuableCollections
+  include ExtractsPath
   include PreviewMarkdown
   include SendFileUpload
   include RecordUserLastActivity
   include ImportUrlParams
   include FiltersEvents
   include SourcegraphDecorator
+  include PlanningHierarchy
 
   REFS_LIMIT = 100
 
@@ -36,25 +38,22 @@ class ProjectsController < Projects::ApplicationController
   before_action :check_export_rate_limit!, only: [:export, :download_export, :generate_new_export]
 
   before_action do
-    push_frontend_feature_flag(:inline_blame, @project)
     push_frontend_feature_flag(:remove_monitor_metrics, @project)
+    push_frontend_feature_flag(:explain_code_chat, current_user)
     push_frontend_feature_flag(:issue_email_participants, @project)
     push_frontend_feature_flag(:edit_branch_rules, @project)
     # TODO: We need to remove the FF eventually when we rollout page_specific_styles
     push_frontend_feature_flag(:page_specific_styles, current_user)
-    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
-    push_frontend_feature_flag(:blob_overflow_menu, current_user)
-    push_frontend_feature_flag(:filter_blob_path, current_user)
     push_licensed_feature(:file_locks) if @project.present? && @project.licensed_feature_available?(:file_locks)
-    push_frontend_feature_flag(:directory_code_dropdown_updates, current_user)
 
     if @project.present? && @project.licensed_feature_available?(:security_orchestration_policies)
       push_licensed_feature(:security_orchestration_policies)
     end
 
-    push_force_frontend_feature_flag(:work_items, !!@project&.work_items_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:work_items_beta, !!@project&.work_items_beta_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:work_items_alpha, !!@project&.work_items_alpha_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items, @project&.work_items_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_beta, @project&.work_items_beta_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_mvc_2, @project&.work_items_mvc_2_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:linked_work_items, @project&.linked_work_items_feature_flag_enabled?)
   end
 
   layout :determine_layout
@@ -68,13 +67,14 @@ class ProjectsController < Projects::ApplicationController
   feature_category :team_planning, [:preview_markdown, :new_issuable_address]
   feature_category :importers, [:export, :remove_export, :generate_new_export, :download_export]
   feature_category :code_review_workflow, [:unfoldered_environment_names]
+  feature_category :portfolio_management, [:planning_hierarchy]
 
   urgency :low, [:export, :remove_export, :generate_new_export, :download_export]
   urgency :low, [:preview_markdown, :new_issuable_address]
   # TODO: Set high urgency for #show https://gitlab.com/gitlab-org/gitlab/-/issues/334444
 
   urgency :low, [:refs, :show, :toggle_star, :transfer, :archive, :destroy, :update, :create,
-    :activity, :edit, :new, :export, :remove_export, :generate_new_export, :download_export]
+                 :activity, :edit, :new, :export, :remove_export, :generate_new_export, :download_export]
 
   urgency :high, [:unfoldered_environment_names]
 
@@ -110,7 +110,7 @@ class ProjectsController < Projects::ApplicationController
     if @project.saved?
       redirect_to(
         project_path(@project, custom_import_params),
-        notice: safe_format(_("Project '%{project_name}' was successfully created."), project_name: @project.name)
+        notice: _("Project '%{project_name}' was successfully created.") % { project_name: @project.name }
       )
     else
       render 'new'
@@ -163,8 +163,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def show
-    @id = @ref = repository_root
-    @path = ''
+    @id, @ref, @path = extract_ref_path
 
     if @project.import_in_progress?
       redirect_to project_import_path(@project, custom_import_params)
@@ -172,10 +171,19 @@ class ProjectsController < Projects::ApplicationController
     end
 
     if @project.pending_delete?
-      flash.now[:alert] = safe_format(_("Project '%{project_name}' queued for deletion."), project_name: @project.name)
+      flash.now[:alert] = _("Project '%{project_name}' queued for deletion.") % { project_name: @project.name }
     end
 
     @ref_type = 'heads'
+
+    if !Feature.enabled?(:ambiguous_ref_modal, @project) && ambiguous_ref?(@project, @ref)
+      branch = @project.repository.find_branch(@ref)
+
+      # The files view would render a ref other than the default branch
+      # This redirect can be removed once the view is fixed
+      redirect_to(project_tree_path(@project, branch.target), alert: _("The default branch of this project clashes with another ref"))
+      return
+    end
 
     respond_to do |format|
       format.html do
@@ -195,7 +203,7 @@ class ProjectsController < Projects::ApplicationController
     return access_denied! unless can?(current_user, :remove_project, @project)
 
     ::Projects::DestroyService.new(@project, current_user, {}).async_execute
-    flash[:toast] = safe_format(_("Project '%{project_name}' is being deleted."), project_name: @project.full_name)
+    flash[:notice] = _("Project '%{project_name}' is in the process of being deleted.") % { project_name: @project.full_name }
 
     redirect_to dashboard_projects_path, status: :found
   rescue Projects::DestroyService::DestroyError => e
@@ -269,10 +277,9 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def download_export
-    if @project.export_file_exists?(current_user)
-      if @project.export_archive_exists?(current_user)
-        export_file = @project.export_file(current_user)
-        send_upload(export_file, attachment: export_file.filename)
+    if @project.export_file_exists?
+      if @project.export_archive_exists?
+        send_upload(@project.export_file, attachment: @project.export_file.filename)
       else
         redirect_to(
           edit_project_path(@project, anchor: 'js-project-advanced-settings'),
@@ -288,7 +295,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def remove_export
-    if @project.remove_export_for_user(current_user)
+    if @project.remove_exports
       flash[:notice] = _("Project export has been deleted.")
     else
       flash[:alert] = _("Project export could not be deleted.")
@@ -298,7 +305,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def generate_new_export
-    if @project.remove_export_for_user(current_user)
+    if @project.remove_exports
       export
     else
       redirect_to(
@@ -460,7 +467,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def project_setting_attributes
-    attributes = %i[
+    %i[
       show_default_award_emojis
       show_diff_preview_in_email
       squash_option
@@ -469,10 +476,6 @@ class ProjectsController < Projects::ApplicationController
       enforce_auth_checks_on_uploads
       emails_enabled
     ]
-
-    attributes << :extended_prat_expiry_webhooks_execute if can?(current_user, :admin_project, project)
-
-    attributes
   end
 
   def project_params_attributes
@@ -514,9 +517,8 @@ class ProjectsController < Projects::ApplicationController
       :service_desk_enabled,
       :merge_commit_template_or_default,
       :squash_commit_template_or_default,
-      { project_setting_attributes: project_setting_attributes,
-        project_feature_attributes: project_feature_attributes }
-    ]
+      project_setting_attributes: project_setting_attributes
+    ] + [project_feature_attributes: project_feature_attributes]
   end
 
   def project_params_create_attributes
@@ -546,7 +548,15 @@ class ProjectsController < Projects::ApplicationController
     false
   end
 
-  def repository_root
+  # Override extract_ref from ExtractsPath, which returns the branch and file path
+  # for the blob/tree, which in this case is just the root of the default branch.
+  # This way we avoid to access the repository.ref_names.
+  def extract_ref(_id)
+    [get_id, '']
+  end
+
+  # Override get_id from ExtractsPath in this case is just the root of the default branch.
+  def get_id
     project.repository.root_ref
   rescue Gitlab::Git::CommandError
     # Empty string is intentional and prevent the @ref reload
@@ -576,11 +586,7 @@ class ProjectsController < Projects::ApplicationController
     # behaviour when the user isn't authorized to see the project
     return if project.nil? || performed?
 
-    uri = URI(request.original_url)
-    # Strip the '.git' part from the path
-    uri.path = uri.path.sub(%r{\.git/?\Z}, '')
-
-    redirect_to(uri.to_s)
+    redirect_to(request.original_url.sub(%r{\.git/?\Z}, ''))
   end
 
   def disable_query_limiting
@@ -594,9 +600,9 @@ class ProjectsController < Projects::ApplicationController
   def check_export_rate_limit!
     prefixed_action = "project_#{params[:action]}".to_sym
 
-    project_scope = params[:action] == 'download_export' ? @project : nil
+    group_scope = params[:action] == 'download_export' ? @project.namespace : nil
 
-    check_rate_limit!(prefixed_action, scope: [current_user, project_scope].compact)
+    check_rate_limit!(prefixed_action, scope: [current_user, group_scope].compact)
   end
 
   def render_edit

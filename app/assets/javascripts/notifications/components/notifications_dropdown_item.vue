@@ -39,9 +39,9 @@ export default {
     :class="{ 'is-active': isActive }"
     @click="$emit('item-selected', level)"
   >
-    <div class="gl-flex gl-flex-col">
-      <span class="gl-font-bold">{{ title }}</span>
-      <span class="gl-text-sm gl-text-subtle">{{ description }}</span>
+    <div class="gl-display-flex gl-flex-direction-column">
+      <span class="gl-font-weight-bold">{{ title }}</span>
+      <span class="gl-text-gray-500">{{ description }}</span>
     </div>
   </gl-dropdown-item>
 </template>

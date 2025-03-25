@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Changes, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Changes do
   describe '#satisfied_by?' do
     let(:context) { instance_double(Gitlab::Ci::Build::Context::Base) }
 
@@ -47,89 +47,6 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Changes, feature_category
       it { is_expected.to be_truthy }
     end
 
-    context 'when multiple rules have the same glob paths' do
-      let(:pipeline) { build(:ci_pipeline) }
-      let(:globs) { { paths: ['some/glob/*'] } }
-
-      before do
-        allow(pipeline).to receive(:modified_paths).and_return(['some/modified/file'])
-        allow(pipeline).to receive(:modified_paths_since).and_return(['some/modified/file'])
-        allow(pipeline.project).to receive(:commit).and_return(build_stubbed(:commit, sha: 'sha'))
-      end
-
-      subject(:call_twice) do
-        described_class.new(globs).satisfied_by?(pipeline, {})
-        described_class.new(globs).satisfied_by?(pipeline, {})
-      end
-
-      def expect_fnmatch_call_count(count)
-        expect(File).to(
-          receive(:fnmatch?)
-            .with('some/glob/*', 'some/modified/file', anything)
-            .exactly(count)
-            .times
-            .and_call_original
-        )
-      end
-
-      context 'without a request store' do
-        it 'calls the #fnmatch? each time' do
-          expect_fnmatch_call_count(2)
-
-          call_twice
-        end
-      end
-
-      context 'with a request store', :request_store do
-        it 'reuses the #fnmatch? calculations' do
-          expect_fnmatch_call_count(1)
-
-          call_twice
-        end
-
-        context 'when compare_to differs' do
-          subject(:call_twice) do
-            described_class.new(globs).satisfied_by?(pipeline, {})
-            described_class.new(globs.merge(compare_to: 'other')).satisfied_by?(pipeline, {})
-          end
-
-          it 'calls #fnmatch? each time' do
-            expect_fnmatch_call_count(2)
-
-            call_twice
-          end
-        end
-
-        context 'when pipeline sha differs' do
-          subject(:call_twice) do
-            described_class.new(globs).satisfied_by?(pipeline, {})
-            pipeline.sha = 'other'
-            described_class.new(globs).satisfied_by?(pipeline, {})
-          end
-
-          it 'calls #fnmatch? each time' do
-            expect_fnmatch_call_count(2)
-
-            call_twice
-          end
-        end
-
-        context 'when project_id differs' do
-          subject(:call_twice) do
-            described_class.new(globs).satisfied_by?(pipeline, {})
-            pipeline.project_id = -1
-            described_class.new(globs).satisfied_by?(pipeline, {})
-          end
-
-          it 'calls #fnmatch? each time' do
-            expect_fnmatch_call_count(2)
-
-            call_twice
-          end
-        end
-      end
-    end
-
     context 'when using variable expansion' do
       let(:pipeline) { build(:ci_pipeline) }
       let(:modified_paths) { ['helm/test.txt'] }
@@ -158,26 +75,10 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Changes, feature_category
         end
 
         before do
-          allow(context).to receive(:variables_hash_expanded).and_return(variables_hash)
+          allow(context).to receive(:variables_hash).and_return(variables_hash)
         end
 
         it { is_expected.to be_truthy }
-
-        context 'when the variable is nested' do
-          let(:variables_hash) do
-            { 'HELM_DIR' => 'he$SUFFIX', 'SUFFIX' => 'lm' }
-          end
-
-          let(:variables_hash_expanded) do
-            { 'HELM_DIR' => 'helm', 'SUFFIX' => 'lm' }
-          end
-
-          before do
-            allow(context).to receive(:variables_hash_expanded).and_return(variables_hash_expanded)
-          end
-
-          it { is_expected.to be_truthy }
-        end
       end
 
       context 'when variable expansion does not match' do
@@ -185,7 +86,7 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Changes, feature_category
         let(:modified_paths) { ['path/with/$in/it/file.txt'] }
 
         before do
-          allow(context).to receive(:variables_hash_expanded).and_return({})
+          allow(context).to receive(:variables_hash).and_return({})
         end
 
         it { is_expected.to be_truthy }
@@ -269,41 +170,6 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Changes, feature_category
           expect { satisfied_by }.to raise_error(
             ::Gitlab::Ci::Build::Rules::Rule::Clause::ParseError, 'rules:changes:compare_to is not a valid ref'
           )
-        end
-      end
-
-      context 'when using variable expansion' do
-        let(:context) { instance_double(Gitlab::Ci::Build::Context::Base) }
-        let(:variables_hash) { { 'FEATURE_BRANCH_NAME_PREFIX' => 'feature_' } }
-        let(:globs) { { paths: ['file2.txt'], compare_to: '${FEATURE_BRANCH_NAME_PREFIX}1' } }
-        let(:pipeline) { build(:ci_pipeline, project: project, ref: 'feature_2', sha: project.commit('feature_2').sha) }
-
-        before do
-          allow(context).to receive(:variables_hash_expanded).and_return(variables_hash)
-        end
-
-        it { is_expected.to be_truthy }
-
-        context 'when the variable is nested' do
-          let(:context) { instance_double(Gitlab::Ci::Build::Context::Base) }
-          let(:variables_hash) do
-            { 'FEATURE_BRANCH_NAME_PREFIX' => 'feature_', 'NESTED_REF_VAR' => '${FEATURE_BRANCH_NAME_PREFIX}1' }
-          end
-
-          let(:variables_hash_expanded) do
-            { 'FEATURE_BRANCH_NAME_PREFIX' => 'feature_', 'NESTED_REF_VAR' => 'feature_1' }
-          end
-
-          let(:globs) { { paths: ['file2.txt'], compare_to: '$NESTED_REF_VAR' } }
-          let(:pipeline) do
-            build(:ci_pipeline, project: project, ref: 'feature_2', sha: project.commit('feature_2').sha)
-          end
-
-          before do
-            allow(context).to receive(:variables_hash_expanded).and_return(variables_hash_expanded)
-          end
-
-          it { is_expected.to be_truthy }
         end
       end
     end

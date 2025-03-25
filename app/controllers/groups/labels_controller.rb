@@ -8,6 +8,10 @@ class Groups::LabelsController < Groups::ApplicationController
   before_action :authorize_label_for_admin_label!, only: [:edit, :update, :destroy]
   before_action :save_previous_label_path, only: [:edit]
 
+  before_action only: :index do
+    push_frontend_feature_flag(:label_similarity_sort, group)
+  end
+
   respond_to :html
 
   feature_category :team_planning
@@ -18,7 +22,7 @@ class Groups::LabelsController < Groups::ApplicationController
       format.html do
         # at group level we do not want to list project labels,
         # we only want `only_group_labels = false` when pulling labels for label filter dropdowns, fetched through json
-        @labels = available_labels(params.merge(only_group_labels: true)).page(params[:page])
+        @labels = available_labels(params.merge(only_group_labels: true)).page(params[:page]) # rubocop: disable CodeReuse/ActiveRecord
         Preloaders::LabelsPreloader.new(@labels, current_user).preload_all
       end
       format.json do
@@ -77,15 +81,15 @@ class Groups::LabelsController < Groups::ApplicationController
   protected
 
   def authorize_group_for_admin_labels!
-    render_404 unless can?(current_user, :admin_label, @group)
+    return render_404 unless can?(current_user, :admin_label, @group)
   end
 
   def authorize_label_for_admin_label!
-    render_404 unless can?(current_user, :admin_label, @label)
+    return render_404 unless can?(current_user, :admin_label, @label)
   end
 
   def authorize_read_labels!
-    render_404 unless can?(current_user, :read_label, @group)
+    return render_404 unless can?(current_user, :read_label, @group)
   end
 
   def label

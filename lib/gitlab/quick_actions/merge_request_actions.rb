@@ -198,27 +198,21 @@ module Gitlab
 
           reviewer_state = state.strip.presence
 
-          @execution_message[:submit_review] = if result[:status] == :success
-                                                 [_('Submitted the current review.')]
-                                               else
-                                                 [result[:message]]
-                                               end
-
           if reviewer_state === 'approve'
-            approval_success = ::MergeRequests::ApprovalService
+            ::MergeRequests::ApprovalService
               .new(project: quick_action_target.project, current_user: current_user)
               .execute(quick_action_target)
-
-            @execution_message[:submit_review] << if approval_success
-                                                    _('Approved the current merge request.')
-                                                  else
-                                                    _('Failed to approve the current merge request.')
-                                                  end
           elsif MergeRequestReviewer.states.key?(reviewer_state)
             ::MergeRequests::UpdateReviewerStateService
               .new(project: quick_action_target.project, current_user: current_user)
               .execute(quick_action_target, reviewer_state)
           end
+
+          @execution_message[:submit_review] = if result[:status] == :success
+                                                 _('Submitted the current review.')
+                                               else
+                                                 result[:message]
+                                               end
         end
 
         ########################################################################
@@ -292,12 +286,8 @@ module Gitlab
         end
         explanation do |users|
           reviewers = reviewers_to_add(users)
-          if reviewers.blank?
-            _("Failed to assign a reviewer because no user was specified.")
-          else
-            _('Assigns %{reviewer_users_sentence} as %{reviewer_text}.') % { reviewer_users_sentence: reviewer_users_sentence(users),
+          _('Assigns %{reviewer_users_sentence} as %{reviewer_text}.') % { reviewer_users_sentence: reviewer_users_sentence(users),
                                                                            reviewer_text: 'reviewer'.pluralize(reviewers.size) }
-          end
         end
         execution_message do |users = nil|
           reviewers = reviewers_to_add(users)
@@ -318,7 +308,7 @@ module Gitlab
         parse_params do |reviewer_param|
           extract_users(reviewer_param)
         end
-        command :assign_reviewer, :reviewer do |users|
+        command :assign_reviewer, :reviewer, :request_review do |users|
           next if users.empty?
 
           if quick_action_target.allows_multiple_reviewers?
@@ -326,58 +316,6 @@ module Gitlab
             @updates[:reviewer_ids] |= users.map(&:id)
           else
             @updates[:reviewer_ids] = [users.first.id]
-          end
-        end
-
-        ########################################################################
-        #
-        # /request_review
-        #
-        desc do
-          _('Request a review')
-        end
-        explanation do |users|
-          if users.blank?
-            _("Failed to request a review because no user was specified.")
-          else
-            _('Requests a review from %{reviewer_users_sentence}.') % { reviewer_users_sentence: reviewer_users_sentence(users) }
-          end
-        end
-        execution_message do |users = nil|
-          if users.blank?
-            _("Failed to request a review because no user was specified.")
-          else
-            _('Requested a review from %{reviewer_users_sentence}.') % { reviewer_users_sentence: reviewer_users_sentence(users) }
-          end
-        end
-        params do
-          quick_action_target.allows_multiple_reviewers? ? '@user1 @user2' : '@user'
-        end
-        types MergeRequest
-        condition do
-          current_user.can?(:"admin_#{quick_action_target.to_ability_name}", project)
-        end
-        parse_params do |reviewer_param|
-          extract_users(reviewer_param)
-        end
-        command :request_review do |users|
-          next if users.empty?
-
-          @updates[:reviewer_ids] ||= quick_action_target.reviewers.map(&:id)
-
-          service = ::MergeRequests::RequestReviewService.new(
-            project: quick_action_target.project,
-            current_user: current_user
-          )
-
-          reviewers_to_add(users).each do |user|
-            if @updates[:reviewer_ids].include?(user.id)
-              # Request a new review from the reviewer if they are already assigned
-              service.execute(quick_action_target, user)
-            else
-              # Assign the user as a reviewer if they are not already
-              @updates[:reviewer_ids] << user.id
-            end
           end
         end
 
@@ -407,7 +345,8 @@ module Gitlab
         end
         types MergeRequest
         condition do
-          reviewers_to_remove?(@updates) &&
+          quick_action_target.persisted? &&
+            reviewers_to_remove?(@updates) &&
             current_user.can?(:"admin_#{quick_action_target.to_ability_name}", project)
         end
         parse_params do |unassign_reviewer_param|
@@ -415,23 +354,11 @@ module Gitlab
           extract_users(unassign_reviewer_param) if quick_action_target.allows_multiple_reviewers?
         end
         command :unassign_reviewer, :remove_reviewer do |users = nil|
-          current_reviewers = quick_action_target.reviewers
-          # if preceding commands have been executed already, we need to use the updated reviewer_ids
-          current_reviewers = User.find(@updates[:reviewer_ids]) if @updates[:reviewer_ids].present?
-
           if quick_action_target.allows_multiple_reviewers? && users&.any?
             @updates[:reviewer_ids] ||= quick_action_target.reviewers.map(&:id)
             @updates[:reviewer_ids] -= users.map(&:id)
           else
             @updates[:reviewer_ids] = []
-          end
-
-          removed_reviewers = current_reviewers.select { |user| @updates[:reviewer_ids].exclude?(user.id) }
-          # only generate the message here if the change would not be traceable otherwise
-          # because all reviewers have been assigned and removed immediately
-          if removed_reviewers.present? && !reviewers_to_remove?(@updates)
-            @execution_message[:unassign_reviewer] = _("Removed %{reviewer_text} %{reviewer_references}.") %
-              { reviewer_text: 'reviewer'.pluralize(removed_reviewers.size), reviewer_references: removed_reviewers.map(&:to_reference).to_sentence }
           end
         end
       end

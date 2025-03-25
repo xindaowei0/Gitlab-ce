@@ -2,22 +2,16 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Define inputs for configuration added with `include`
 ---
 
-{{< details >}}
+# Define inputs for configuration added with `include`
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Beta
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
-- [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Use inputs to increase the flexibility of CI/CD configuration files that are designed
 to be reused.
@@ -26,9 +20,16 @@ Inputs can use CI/CD variables, but have the same [variable limitations as the `
 
 ## Define input parameters with `spec:inputs`
 
-Use `spec:inputs` to define parameters that can be populated in reusable CI/CD configuration
-files when added to a pipeline. Then use [`include:inputs`](#set-input-values-when-using-include)
-to add the configuration to a project's pipeline and set the values for the parameters.
+Use `spec:inputs` to define input parameters for CI/CD configuration intended to be added
+to a pipeline with `include`. Use [`include:inputs`](#set-input-values-when-using-include)
+to pass input values when building the configuration for a pipeline.
+
+The specs must be declared at the top of the configuration file, in a header section.
+Separate the header from the rest of the configuration with `---`.
+
+Use the interpolation format `$[[ inputs.input-id ]]` outside the header section to replace the values.
+The inputs are evaluated and interpolated when the configuration is fetched during pipeline creation, but before the
+configuration is merged with the contents of the `.gitlab-ci.yml` file.
 
 For example, in a file named `custom_website_scan.yml`:
 
@@ -44,41 +45,25 @@ scan-website:
   script: ./scan-website $[[ inputs.environment ]]
 ```
 
-In this example, the inputs are `job-stage` and `environment`. Then, in a `.gitlab-ci.yml` file,
-you can add this configuration and set the input values:
-
-```yaml
-include:
-  - local: 'custom_website_scan.yml'
-    inputs:
-      job-stage: 'my-test-stage'
-      environment: 'my-environment'
-```
-
-Specs must be declared at the top of a configuration file, in a header section separated
-from the rest of the configuration with `---`. Use the `$[[ inputs.input-id ]]` interpolation format
-outside the header section to declare where to use the inputs.
-
-With `spec:inputs`:
+When using `spec:inputs`:
 
 - Inputs are mandatory by default.
-- Inputs are evaluated and populated when the configuration is fetched during pipeline creation,
-  before the configuration is merged with the contents of the `.gitlab-ci.yml` file.
-- A string containing an input must be less than 1 MB.
-- A string inside an input must be less than 1 KB.
+- Validation errors are returned if:
+  - A string containing an interpolation block exceeds 1 MB.
+  - The string inside an interpolation block exceeds 1 KB.
 
 Additionally, use:
 
-- [`spec:inputs:default`](_index.md#specinputsdefault) to define default values for inputs
+- [`spec:inputs:default`](index.md#specinputsdefault) to define default values for inputs
   when not specified. When you specify a default, the inputs are no longer mandatory.
-- [`spec:inputs:description`](_index.md#specinputsdescription) to give a description to
+- [`spec:inputs:description`](index.md#specinputsdescription) to give a description to
   a specific input. The description does not affect the input, but can help people
   understand the input details or expected values.
-- [`spec:inputs:options`](_index.md#specinputsoptions) to specify a list of allowed values
+- [`spec:inputs:options`](index.md#specinputsoptions) to specify a list of allowed values
   for an input.
-- [`spec:inputs:regex`](_index.md#specinputsregex) to specify a regular expression
+- [`spec:inputs:regex`](index.md#specinputsoptions) to specify a regular expression
   that the input must match.
-- [`spec:inputs:type`](_index.md#specinputstype) to force a specific input type, which
+- [`spec:inputs:type`](index.md#specinputstype) to force a specific input type, which
   can be `string` (default when not specified), `array`, `number`, or `boolean`.
 
 ### Define inputs with multiple parameters
@@ -102,7 +87,7 @@ spec:
       default: 1
     version:        # Mandatory string input that must match the regular expression
       type: string
-      regex: ^v\d\.\d+(\.\d+)$
+      regex: /^v\d\.\d+(\.\d+)$/
     export_results: # Optional boolean input with a default value when not provided
       type: boolean
       default: true
@@ -112,7 +97,7 @@ spec:
   stage: $[[ inputs.job-stage ]]
   script:
     - echo "scanning website -e $[[ inputs.environment ]] -c $[[ inputs.concurrency ]] -v $[[ inputs.version ]]"
-    - if $[[ inputs.export_results ]]; then echo "export results"; fi
+    - if [ $[[ inputs.export_results ]] ]; then echo "export results"; fi
 ```
 
 In this example:
@@ -174,12 +159,6 @@ test_job:
 
 #### Array type
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407176) in GitLab 16.11.
-
-{{< /history >}}
-
 The content of the items in an array type can be any valid YAML map, sequence, or scalar. More complex YAML features
 like [`!reference`](yaml_optimization.md#reference-tags) cannot be used.
 
@@ -201,7 +180,7 @@ test_job:
 
 #### Multi-line input string values
 
-[Inputs](inputs.md) support different value types. You can pass multi-string values using the following format:
+[Inputs](../yaml/inputs.md) support different value types. You can pass multi-string values using the following format:
 
 ```yaml
 spec:
@@ -218,13 +197,9 @@ spec:
 
 ## Set input values when using `include`
 
-{{< history >}}
+> - `include:with` [renamed to `include:inputs`](https://gitlab.com/gitlab-org/gitlab/-/issues/406780) in GitLab 16.0.
 
-- `include:with` [renamed to `include:inputs`](https://gitlab.com/gitlab-org/gitlab/-/issues/406780) in GitLab 16.0.
-
-{{< /history >}}
-
-Use [`include:inputs`](_index.md#includeinputs) to set the values for the parameters
+Use [`include:inputs`](index.md#includeinputs) to set the values for the parameters
 when the included configuration is added to the pipeline.
 
 For example, to include the `scan-website-job.yml` in the [example above](#define-inputs-with-multiple-parameters):
@@ -253,61 +228,18 @@ In this example, the inputs for the included configuration are:
 
 ### Use `include:inputs` with multiple files
 
-[`inputs`](_index.md#includeinputs) must be specified separately for each included file.
+[`inputs`](index.md#includeinputs) must be specified separately for each included file.
 For example:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/the-namespace/the-project/the-component@1.0
+  - component: gitlab.com/the-namespace/the-project/the-component@1.0
     inputs:
       stage: my-stage
   - local: path/to/file.yml
     inputs:
       stage: my-stage
 ```
-
-### Use `inputs` with downstream pipelines
-
-You can pass inputs to [downstream pipelines](../pipelines/downstream_pipelines.md),
-if the downstream pipeline's configuration file uses [`spec:inputs`](#define-input-parameters-with-specinputs).
-For example:
-
-{{< tabs >}}
-
-{{< tab title="Parent-child pipeline" >}}
-
-```yaml
-trigger-job:
-  trigger:
-    strategy: depend
-    include:
-      - local: path/to/child-pipeline.yml
-        inputs:
-          job-name: "defined"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-```
-
-{{< /tab >}}
-
-{{< tab title="Multi-project pipeline" >}}
-
-```yaml
-trigger-job:
-  trigger:
-    strategy: depend
-    include:
-      - project: project-group/my-downstream-project
-        file: ".gitlab-ci.yml"
-        inputs:
-          job-name: "defined"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ### Include the same file multiple times
 
@@ -342,172 +274,9 @@ spec:
   script: ./lint --$[[ inputs.linter ]] --path=$[[ inputs.lint-path ]]
 ```
 
-### Reuse configuration in `inputs`
-
-To reuse configuration with `inputs`, you can use [YAML anchors](yaml_optimization.md#anchors).
-
-For example, to reuse the same `rules` configuration with multiple components that support
-`rules` arrays in the inputs:
-
-```yaml
-.my-job-rules: &my-job-rules
-  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
-include:
-  - component: $CI_SERVER_FQDN/project/path/component1@main
-    inputs:
-      job-rules: *my-job-rules
-  - component: $CI_SERVER_FQDN/project/path/component2@main
-    inputs:
-      job-rules: *my-job-rules
-```
-
-You cannot use [`!reference` tags](yaml_optimization.md#reference-tags) in inputs,
-but [issue 424481](https://gitlab.com/gitlab-org/gitlab/-/issues/424481) proposes adding
-this functionality.
-
-## `inputs` examples
-
-### Use `inputs` with `needs`
-
-You can use array type inputs with [`needs`](_index.md#needs) for complex job dependencies.
-
-For example, in a file named `component.yml`:
-
-```yaml
-spec:
-  inputs:
-    first_needs:
-      type: array
-    second_needs:
-      type: array
----
-
-test_job:
-  script: echo "this job has needs"
-  needs:
-    - $[[ inputs.first_needs ]]
-    - $[[ inputs.second_needs ]]
-```
-
-In this example, the inputs are `first_needs` and `second_needs`, both [array type inputs](#array-type).
-Then, in a `.gitlab-ci.yml` file, you can add this configuration and set the input values:
-
-```yaml
-include:
-  - local: 'component.yml'
-    inputs:
-      first_needs:
-        - build1
-      second_needs:
-        - build2
-```
-
-When the pipeline starts, the items in the `needs` array for `test_job` get concatenated into:
-
-```yaml
-test_job:
-  script: echo "this job has needs"
-  needs:
-  - build1
-  - build2
-```
-
-### Allow `needs` to be expanded when included
-
-You can have [`needs`](_index.md#needs) in an included job, but also add additional jobs
-to the `needs` array with `spec:inputs`.
-
-For example:
-
-```yaml
-spec:
-  inputs:
-    test_job_needs:
-      type: array
-      default: []
----
-
-build-job:
-  script:
-    - echo "My build job"
-
-test-job:
-  script:
-    - echo "My test job"
-  needs:
-    - build-job
-    - $[[ inputs.test_job_needs ]]
-```
-
-In this example:
-
-- `test-job` job always needs `build-job`.
-- By default the test job doesn't need any other jobs, as the `test_job_needs:` array input
-  is empty by default.
-
-To set `test-job` to need another job in your configuration, add it to the `test_needs` input
-when you include the file. For example:
-
-```yaml
-include:
-  - component: $CI_SERVER_FQDN/project/path/component@1.0.0
-    inputs:
-      test_job_needs: [my-other-job]
-
-my-other-job:
-  script:
-    - echo "I want build-job` in the component to need this job too"
-```
-
-### Add `needs` to an included job that doesn't have `needs`
-
-You can add [`needs`](_index.md#needs) to an included job that does not have `needs`
-already defined. For example, in a CI/CD component's configuration:
-
-```yaml
-spec:
-  inputs:
-    test_job:
-      default: test-job
----
-
-build-job:
-  script:
-    - echo "My build job"
-
-"$[[ inputs.test_job ]]":
-  script:
-    - echo "My test job"
-```
-
-In this example, the `spec:inputs` section allows the job name to be customized.
-
-Then, after you include the component, you can extend the job with the additional
-`needs` configuration. For example:
-
-```yaml
-include:
-  - component: $CI_SERVER_FQDN/project/path/component@1.0.0
-    inputs:
-      test_job: my-test-job
-
-my-test-job:
-  needs: [my-other-job]
-
-my-other-job:
-  script:
-    - echo "I want `my-test-job` to need this job"
-```
-
 ## Specify functions to manipulate input values
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
 
 You can specify predefined functions in the interpolation block to manipulate the input value.
 The format supported is the following:
@@ -516,7 +285,7 @@ The format supported is the following:
 $[[ input.input-id | <function1> | <function2> | ... <functionN> ]]
 ```
 
-With functions:
+Details:
 
 - Only [predefined interpolation functions](#predefined-interpolation-functions) are permitted.
 - A maximum of 3 functions may be specified in a single interpolation block.
@@ -543,16 +312,12 @@ In this example, assuming the input uses the default value and `$MY_VAR` is an u
 
 #### `expand_vars`
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387632) in GitLab 16.5.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387632) in GitLab 16.5.
-
-{{< /history >}}
-
-Use `expand_vars` to expand [CI/CD variables](../variables/_index.md) in the input value.
+Use `expand_vars` to expand [CI/CD variables](../variables/index.md) in the input value.
 
 Only variables you can [use with the `include` keyword](includes.md#use-variables-with-include) and which are
-**not** [masked](../variables/_index.md#mask-a-cicd-variable) can be expanded.
+**not** [masked](../variables/index.md#mask-a-cicd-variable) can be expanded.
 [Nested variable expansion](../variables/where_variables_can_be_used.md#nested-variable-expansion) is not supported.
 
 Example:
@@ -573,11 +338,7 @@ would expand to `test my value`.
 
 #### `truncate`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
 
 Use `truncate` to shorten the interpolated value. For example:
 
@@ -640,7 +401,7 @@ spec:
 $[[ inputs.environment | expand_vars ]] job:
   script: echo
   rules:
-    - if: '"$[[ inputs.environment | expand_vars ]]" == "production"'
+    - if: '"$[[ inputs.environment1 | expand_vars ]]" == "production"'
 ```
 
 In this example, quoting the input block and also the entire variable expression

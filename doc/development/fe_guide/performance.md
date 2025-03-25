@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Performance
 ---
+
+# Performance
 
 Performance is an essential part and one of the main areas of concern for any modern application.
 
@@ -202,11 +203,8 @@ All the marks and measures should be instantiated with the constants from
 `app/assets/javascripts/performance/constants.js`. When you're ready to add a new mark's or
 measurement's label, you can follow the pattern.
 
-{{< alert type="note" >}}
-
+NOTE:
 This pattern is a recommendation and not a hard rule.
-
-{{< /alert >}}
 
 ```javascript
 app-*-start // for a start 'mark'
@@ -229,7 +227,7 @@ When writing code for real-time features we have to keep a couple of things in m
 Thus, we must strike a balance between sending requests and the feeling of real-time.
 Use the following rules when creating real-time solutions.
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 1. The server tells you how much to poll by sending `Poll-Interval` in the header.
    Use that as your polling interval. This enables system administrators to change the
@@ -243,7 +241,7 @@ Use the following rules when creating real-time solutions.
 1. The backend code is likely to be using ETags. You do not and should not check for status
    `304 Not Modified`. The browser transforms it for you.
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 ### Lazy Loading Images
 
@@ -346,21 +344,10 @@ Previously, GitLab encouraged the use of
 manually generated webpack bundles. However under this new system you should
 not ever need to manually add an entry point to the `webpack.config.js` file.
 
-{{< alert type="note" >}}
-
+NOTE:
 When unsure what controller and action corresponds to a page,
 inspect `document.body.dataset.page` in your
 browser's developer console from any page in GitLab.
-
-{{< /alert >}}
-
-TROUBLESHOOTING:
-If using Vite, keep in mind that support for it is new and you may encounter unexpected effects from time to
-time. If the entrypoint is correctly configured but the JavaScript is not loading,
-try clearing the Vite cache and restarting the service:
-`rm -rf tmp/cache/vite && gdk restart vite`
-
-Alternatively, you can opt to use Webpack instead. Follow these [instructions for disabling Vite and using Webpack](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/configuration.md#vite-settings).
 
 #### Important Considerations
 
@@ -418,7 +405,7 @@ Use `webpackChunkName` when generating dynamic imports as
 it provides a deterministic filename for the chunk which can then be cached
 in the browser across GitLab versions.
 
-More information is available in the [webpack code splitting documentation](https://webpack.js.org/guides/code-splitting/#dynamic-imports) and the [Vue dynamic component documentation](https://v2.vuejs.org/v2/guide/components-dynamic-async.html).
+More information is available in [webpack's code splitting documentation](https://webpack.js.org/guides/code-splitting/#dynamic-imports) and [vue's dynamic component documentation](https://v2.vuejs.org/v2/guide/components-dynamic-async.html).
 
 ### Minimizing page size
 
@@ -434,7 +421,7 @@ General tips:
 - If some functionality can reasonably be achieved without adding extra libraries, avoid them.
 - Use page-specific JavaScript as described above to load libraries that are only needed on certain pages.
 - Use code-splitting dynamic imports wherever possible to lazy-load code that is not needed initially.
-- [High Performance Animations](https://web.dev/articles/animations-guide)
+- [High Performance Animations](https://www.html5rocks.com/en/tutorials/speed/high-performance-animations/)
 
 ---
 

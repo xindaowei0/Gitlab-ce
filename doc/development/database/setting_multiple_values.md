@@ -1,9 +1,12 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Update multiple database objects
 ---
+
+# Update multiple database objects
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/32921) in GitLab 13.5.
 
 You can update multiple database objects with new values for one or more columns.
 One method is to use `Relation#update_all`:

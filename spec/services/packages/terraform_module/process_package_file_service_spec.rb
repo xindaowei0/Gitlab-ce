@@ -3,8 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Packages::TerraformModule::ProcessPackageFileService, feature_category: :package_registry do
-  let_it_be(:package) { create(:terraform_module_package, :with_metadatum, without_package_files: true) }
-  let_it_be(:package_file) { create(:package_file, :terraform_module, package:) }
+  let_it_be(:package_file) { create(:package_file, :terraform_module) }
 
   subject(:service) { described_class.new(package_file) }
 
@@ -21,19 +20,11 @@ RSpec.describe Packages::TerraformModule::ProcessPackageFileService, feature_cat
         ) do |service|
           expect(service).to receive(:execute).and_call_original
         end
-        expect_next_instance_of(
-          ::Packages::TerraformModule::Metadata::UpdateService,
-          package_file.package,
-          instance_of(Hash)
-        ) do |service|
-          expect(service).to receive(:execute).and_call_original
-        end
 
         result = service.execute
 
         expect(result).to be_success
         expect(result.payload).to be_a(Hash)
-        expect(Packages::TerraformModule::Metadatum.count).to eq(1)
       end
     end
 
@@ -51,7 +42,7 @@ RSpec.describe Packages::TerraformModule::ProcessPackageFileService, feature_cat
       end
 
       context 'with a zip archive' do
-        let_it_be(:package_file) { create(:package_file, :terraform_module, zip: true, package: package) }
+        let(:package_file) { create(:package_file, :terraform_module, zip: true) }
 
         it_behaves_like 'extracting metadata', Zip::File
 

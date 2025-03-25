@@ -14,25 +14,25 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
   describe 'enums' do
     it {
       is_expected.to(
-        define_enum_for(:minimum_access_level_for_push)
+        define_enum_for(:push_protected_up_to_access_level)
           .with_values(
+            developer: Gitlab::Access::DEVELOPER,
             maintainer: Gitlab::Access::MAINTAINER,
-            owner: Gitlab::Access::OWNER,
-            admin: Gitlab::Access::ADMIN
+            owner: Gitlab::Access::OWNER
           )
-          .with_prefix(:minimum_access_level_for_push)
+          .with_prefix(:push_protected_up_to)
       )
     }
 
     it {
       is_expected.to(
-        define_enum_for(:minimum_access_level_for_delete)
-        .with_values(
-          maintainer: Gitlab::Access::MAINTAINER,
-          owner: Gitlab::Access::OWNER,
-          admin: Gitlab::Access::ADMIN
-        )
-        .with_prefix(:minimum_access_level_for_delete)
+        define_enum_for(:delete_protected_up_to_access_level)
+          .with_values(
+            developer: Gitlab::Access::DEVELOPER,
+            maintainer: Gitlab::Access::MAINTAINER,
+            owner: Gitlab::Access::OWNER
+          )
+          .with_prefix(:delete_protected_up_to)
       )
     }
   end
@@ -90,31 +90,12 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
       end
     end
 
-    describe '#at_least_one_minimum_access_level_must_be_present' do
-      where(:minimum_access_level_for_delete, :minimum_access_level_for_push, :valid) do
-        :maintainer | :maintainer | true
-        :maintainer | nil         | true
-        nil         | :maintainer | true
-        nil         | nil         | false
-      end
+    describe '#delete_protected_up_to_access_level' do
+      it { is_expected.to validate_presence_of(:delete_protected_up_to_access_level) }
+    end
 
-      with_them do
-        subject(:container_registry_protection_rule) {
-          build(:container_registry_protection_rule, minimum_access_level_for_delete: minimum_access_level_for_delete,
-            minimum_access_level_for_push: minimum_access_level_for_push)
-        }
-
-        if params[:valid]
-          it { is_expected.to be_valid }
-        else
-          it 'is invalid' do
-            expect(container_registry_protection_rule).not_to be_valid
-            expect(container_registry_protection_rule.errors[:base]).to include(
-              'A rule must have at least a minimum access role for push or delete.'
-            )
-          end
-        end
-      end
+    describe '#push_protected_up_to_access_level' do
+      it { is_expected.to validate_presence_of(:push_protected_up_to_access_level) }
     end
   end
 
@@ -259,7 +240,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-stage*",
-          minimum_access_level_for_push: :maintainer
+          push_protected_up_to_access_level: :developer
         )
       end
 
@@ -267,7 +248,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-prod*",
-          minimum_access_level_for_push: :owner
+          push_protected_up_to_access_level: :maintainer
         )
       end
 
@@ -275,7 +256,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-release*",
-          minimum_access_level_for_push: :admin
+          push_protected_up_to_access_level: :owner
         )
       end
 
@@ -283,7 +264,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-*",
-          minimum_access_level_for_push: :maintainer
+          push_protected_up_to_access_level: :developer
         )
       end
 
@@ -331,231 +312,6 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
       with_them do
         it { is_expected.to eq for_push_exists }
       end
-    end
-  end
-
-  describe '.for_action_exists?' do
-    let_it_be(:project1) { create(:project) }
-    let_it_be(:project_no_crpr) { create(:project) }
-
-    let_it_be(:protection_rule_for_developer) do
-      create(:container_registry_protection_rule,
-        project: project1,
-        repository_path_pattern: "#{project1.full_path}/stage*",
-        minimum_access_level_for_delete: :owner,
-        minimum_access_level_for_push: :maintainer
-      )
-    end
-
-    let_it_be(:protection_rule_for_maintainer) do
-      create(:container_registry_protection_rule,
-        project: project1,
-        repository_path_pattern: "#{project1.full_path}/prod*",
-        minimum_access_level_for_delete: :owner,
-        minimum_access_level_for_push: :owner
-      )
-    end
-
-    let_it_be(:protection_rule_for_owner) do
-      create(:container_registry_protection_rule,
-        project: project1,
-        repository_path_pattern: "#{project1.full_path}/release*",
-        minimum_access_level_for_delete: :admin,
-        minimum_access_level_for_push: :admin
-      )
-    end
-
-    # Creating an identical container protection rule for the same project
-    # to ensure that overlapping rules are considered properly
-    let_it_be(:protection_rule_overlapping_for_developer) do
-      create(:container_registry_protection_rule,
-        project: project1,
-        repository_path_pattern: "#{project1.full_path}/stage-sha*",
-        minimum_access_level_for_delete: :owner,
-        minimum_access_level_for_push: :maintainer
-      )
-    end
-
-    let_it_be(:protection_rule_only_deletion_protection) do
-      create(:container_registry_protection_rule,
-        repository_path_pattern: "#{project1.full_path}/only-delete-protected*",
-        project: project1,
-        minimum_access_level_for_delete: :admin,
-        minimum_access_level_for_push: nil
-      )
-    end
-
-    let_it_be(:protection_rule_only_push_protection) do
-      create(:container_registry_protection_rule,
-        repository_path_pattern: "#{project1.full_path}/only-push-protected*",
-        project: project1,
-        minimum_access_level_for_delete: nil,
-        minimum_access_level_for_push: :admin
-      )
-    end
-
-    subject(:for_action_exists_result) do
-      project
-        .container_registry_protection_rules
-        .for_action_exists?(
-          action: action,
-          access_level: access_level,
-          repository_path: repository_path
-        )
-    end
-
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:project, :action, :access_level, :repository_path, :protected?) do
-      ref(:project1)        | :push   | Gitlab::Access::REPORTER   | lazy { "#{project.full_path}/stage-sha-1234" }        | true
-      ref(:project1)        | :push   | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/stage-sha-1234" }        | true
-      ref(:project1)        | :push   | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/stage-sha-1234" }        | false
-      ref(:project1)        | :push   | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/stage-sha-1234" }        | false
-      ref(:project1)        | :push   | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/stage-sha-1234" }        | false
-      ref(:project1)        | :delete | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/stage-sha-1234" }        | true
-      ref(:project1)        | :delete | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/stage-sha-1234" }        | true
-      ref(:project1)        | :delete | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/stage-sha-1234" }        | false
-      ref(:project1)        | :delete | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/stage-sha-1234" }        | false
-
-      ref(:project1)        | :push   | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/prod-sha-1234" }         | true
-      ref(:project1)        | :push   | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/prod-sha-1234" }         | false
-      ref(:project1)        | :push   | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/prod-sha-1234" }         | false
-      ref(:project1)        | :delete | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/prod-sha-1234" }         | true
-      ref(:project1)        | :delete | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/prod-sha-1234" }         | false
-      ref(:project1)        | :delete | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/prod-sha-1234" }         | false
-
-      ref(:project1)        | :push   | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/release-v1" }            | true
-      ref(:project1)        | :push   | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/release-v1" }            | true
-      ref(:project1)        | :push   | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/release-v1" }            | false
-      ref(:project1)        | :delete | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/release-v1" }            | true
-      ref(:project1)        | :delete | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/release-v1" }            | true
-      ref(:project1)        | :delete | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/release-v1" }            | false
-
-      ref(:project1)        | :push   | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/only-delete-protected" } | false
-      ref(:project1)        | :push   | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/only-delete-protected" } | false
-      ref(:project1)        | :push   | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/only-delete-protected" } | false
-      ref(:project1)        | :push   | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/only-delete-protected" } | false
-      ref(:project1)        | :push   | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/only-push-protected" }   | true
-      ref(:project1)        | :push   | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/only-push-protected" }   | true
-      ref(:project1)        | :push   | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/only-push-protected" }   | true
-      ref(:project1)        | :push   | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/only-push-protected" }   | false
-      ref(:project1)        | :delete | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/only-delete-protected" } | true
-      ref(:project1)        | :delete | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/only-delete-protected" } | true
-      ref(:project1)        | :delete | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/only-delete-protected" } | true
-      ref(:project1)        | :delete | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/only-delete-protected" } | false
-      ref(:project1)        | :delete | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/only-push-protected" }   | false
-      ref(:project1)        | :delete | Gitlab::Access::MAINTAINER | lazy { "#{project.full_path}/only-push-protected" }   | false
-      ref(:project1)        | :delete | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/only-push-protected" }   | false
-      ref(:project1)        | :delete | Gitlab::Access::ADMIN      | lazy { "#{project.full_path}/only-push-protected" }   | false
-
-      # For non-matching containers
-      ref(:project1)        | :push   | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/any-suffix" }            | false
-      ref(:project1)        | :push   | Gitlab::Access::NO_ACCESS  | lazy { "#{project.full_path}/prod" }                  | true
-      ref(:project1)        | :delete | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/any-suffix" }            | false
-      ref(:project1)        | :delete | Gitlab::Access::NO_ACCESS  | lazy { "#{project.full_path}/prod" }                  | true
-
-      # Edge cases
-      ref(:project1)        | :push   | nil                        | lazy { "#{project.full_path}/stage-sha-1234" }        | false
-      ref(:project1)        | :push   | Gitlab::Access::DEVELOPER  | nil                                                   | false
-      ref(:project1)        | :push   | Gitlab::Access::DEVELOPER  | ''                                                    | false
-      ref(:project1)        | :push   | nil                        | nil                                                   | false
-
-      # For projects that have no container protection rules
-      ref(:project_no_crpr) | :push   | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/prod" }                  | false
-      ref(:project_no_crpr) | :push   | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/prod" }                  | false
-      ref(:project_no_crpr) | :delete | Gitlab::Access::DEVELOPER  | lazy { "#{project.full_path}/prod" }                  | false
-      ref(:project_no_crpr) | :delete | Gitlab::Access::OWNER      | lazy { "#{project.full_path}/prod" }                  | false
-    end
-    # rubocop:enable Layout/LineLength
-
-    with_them do
-      it { is_expected.to eq protected? }
-    end
-
-    context 'for invalid action' do
-      let(:project) { project1 }
-      let(:action) { :invalid_action }
-      let(:access_level) { Gitlab::Access::DEVELOPER }
-      let(:repository_path) { "#{project.full_path}/stage-sha-1234" }
-
-      it 'raises an error' do
-        expect { for_action_exists_result }.to raise_error ArgumentError, 'action must be :push or :delete'
-      end
-    end
-  end
-
-  describe '.for_push_exists_for_projects_and_repository_paths' do
-    let_it_be(:project1) { create(:project) }
-    let_it_be(:project1_crpr) { create(:container_registry_protection_rule, project: project1) }
-
-    let_it_be(:project2) { create(:project) }
-    let_it_be(:project2_crpr) { create(:container_registry_protection_rule, project: project2) }
-
-    let_it_be(:unprotected_project) { create(:project) }
-
-    let(:single_project_input) do
-      [
-        [project1.id, project1_crpr.repository_path_pattern],
-        [project1.id, "#{project1_crpr.repository_path_pattern}/unprotected"]
-      ]
-    end
-
-    let(:single_project_expected_result) do
-      [
-        { "project_id" => project1.id, "repository_path" => project1_crpr.repository_path_pattern,
-          "protected" => true },
-        { "project_id" => project1.id, "repository_path" => "#{project1_crpr.repository_path_pattern}/unprotected",
-          "protected" => false }
-      ]
-    end
-
-    let(:multi_projects_input) do
-      [
-        *single_project_input,
-        [project2.id, project2_crpr.repository_path_pattern],
-        [project2.id, "#{project2_crpr.repository_path_pattern}/unprotected"]
-      ]
-    end
-
-    let(:multi_projects_expected_result) do
-      [
-        *single_project_expected_result,
-        { "project_id" => project2.id, "repository_path" => project2_crpr.repository_path_pattern,
-          "protected" => true },
-        { "project_id" => project2.id, "repository_path" => "#{project2_crpr.repository_path_pattern}/unprotected",
-          "protected" => false }
-      ]
-    end
-
-    let(:unprotected_projects_input) do
-      [
-        *multi_projects_input,
-        [unprotected_project.id, "#{unprotected_project.full_path}/unprotected1"],
-        [unprotected_project.id, "#{unprotected_project.full_path}/unprotected2"]
-      ]
-    end
-
-    let(:unprotected_projects_expected_result) do
-      [
-        *multi_projects_expected_result,
-        { "project_id" => unprotected_project.id, "repository_path" => "#{unprotected_project.full_path}/unprotected1",
-          "protected" => false },
-        { "project_id" => unprotected_project.id, "repository_path" => "#{unprotected_project.full_path}/unprotected2",
-          "protected" => false }
-      ]
-    end
-
-    subject { described_class.for_push_exists_for_projects_and_repository_paths(projects_and_repository_paths).to_a }
-
-    where(:projects_and_repository_paths, :expected_result) do
-      ref(:single_project_input)       | ref(:single_project_expected_result)
-      ref(:multi_projects_input)       | ref(:multi_projects_expected_result)
-      ref(:unprotected_projects_input) | ref(:unprotected_projects_expected_result)
-      nil                              | []
-      []                               | []
-    end
-
-    with_them do
-      it { is_expected.to match_array expected_result }
     end
   end
 end

@@ -8,10 +8,10 @@ module Gitlab
       attr_reader :klass
 
       delegate :feature_category_not_owned?, :generated_queue_name, :get_feature_category,
-        :get_sidekiq_options, :get_tags, :get_urgency, :get_weight,
-        :get_worker_resource_boundary, :idempotent?, :queue_namespace, :queue,
-        :worker_has_external_dependencies?,
-        to: :klass
+               :get_sidekiq_options, :get_tags, :get_urgency, :get_weight,
+               :get_worker_resource_boundary, :idempotent?, :queue_namespace, :queue,
+               :worker_has_external_dependencies?,
+               to: :klass
 
       def initialize(klass, ee:, jh: false)
         @klass = klass
@@ -60,8 +60,7 @@ module Gitlab
           resource_boundary: get_worker_resource_boundary,
           weight: get_weight,
           idempotent: idempotent?,
-          tags: get_tags&.dup,
-          queue_namespace: queue_namespace&.to_sym
+          tags: get_tags
         }
       end
 

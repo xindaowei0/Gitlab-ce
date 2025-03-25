@@ -1,10 +1,11 @@
 ---
-type: reference, howto
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting
+type: reference, howto
 ---
+
+# Troubleshooting
 
 The following troubleshooting scenarios have been collected from customer support cases. If you
 experience a problem not addressed here, or the information here does not fix your problem, create a
@@ -42,10 +43,10 @@ Knowing the outcome you expect, try to replicate it manually using a browser on 
   - In Firefox: `Tools -> Browser Tools -> Web Developer Tools`.
 - If authenticating:
   - Go to the `DAST_AUTH_URL`.
-  - Type in the `DAST_AUTH_USERNAME` in the `DAST_AUTH_USERNAME_FIELD`.
-  - Type in the `DAST_AUTH_PASSWORD` in the `DAST_AUTH_PASSWORD_FIELD`.
-  - Select the `DAST_AUTH_SUBMIT_FIELD`.
-- Select links and fill in forms. Navigate to the pages that aren't scanning correctly.
+  - Type in the `DAST_USERNAME` in the `DAST_USERNAME_FIELD`.
+  - Type in the `DAST_PASSWORD` in the `DAST_PASSWORD_FIELD`.
+  - Select the `DAST_SUBMIT_FIELD`.
+- Select links and fill in forms. Go to the pages that aren't scanning correctly.
 - Observe how your application behaves. Notice if there is anything that might cause problems for an automated scanner.
 
 ### Any reason why DAST would not work?
@@ -90,14 +91,14 @@ Log messages have the format `[time] [log level] [log module] [message] [additio
 
 For example, the following log entry has level `INFO`, is part of the `CRAWL` log module, has the message `Crawled path` and the additional properties `nav_id` and `path`.
 
-```plaintext
+```txt
 2021-04-21T00:34:04.000 INF CRAWL Crawled path nav_id=0cc7fd path="LoadURL [https://my.site.com:8090]"
 ```
 
 ### Log destination
 
 Logs are sent either to file or to console (the CI/CD job log). You can configure each destination to accept different logs using
-the environment variables `DAST_LOG_CONFIG` for console logs and `DAST_LOG_FILE_CONFIG` for file logs.
+the environment variables `DAST_BROWSER_LOG` for console logs and `DAST_BROWSER_FILE_LOG` for file logs.
 
 For example:
 
@@ -108,12 +109,14 @@ include:
 dast:
   variables:
     DAST_BROWSER_SCAN: "true"
-    DAST_LOG_CONFIG: "auth:debug"                               # console log defaults to INFO level, logs AUTH module at DEBUG
-    DAST_LOG_FILE_CONFIG: "loglevel:debug,cache:warn"           # file log defaults to DEBUG level, logs CACHE module at WARN
+    DAST_BROWSER_LOG: "auth:debug"                               # console log defaults to INFO level, logs AUTH module at DEBUG
+    DAST_BROWSER_FILE_LOG: "loglevel:debug,cache:warn"           # file log defaults to DEBUG level, logs CACHE module at WARN
+    DAST_BROWSER_FILE_LOG_PATH: "$CI_PROJECT_DIR/dast-scan.log"  # Save the file log in the project directory so it can be recognized as an artifact
+  artifacts:
+    paths:
+      - dast-scan.log
+    when: always
 ```
-
-By default, the file log is a job artifact called `gl-dast-scan.log`.
-To [configure this path](configuration/variables.md), modify the `DAST_LOG_FILE_PATH` CI/CD variable.
 
 ### Log levels
 
@@ -155,7 +158,6 @@ The modules that can be configured for logging are as follows:
 | `STAT`     | Used for general statistics while running the scan.                                               |
 | `VLDFN`    | Used for loading and parsing vulnerability definitions.                                           |
 | `WEBGW`    | Used to log messages sent to the target application when running active checks.                   |
-| `SCOPE`    | Used to log messages related to [scope management](configuration/customize_settings.md#managing-scope). |
 
 ### Example - log crawled paths
 
@@ -168,7 +170,7 @@ include:
 
 dast:
   variables:
-    DAST_LOG_CONFIG: "crawl:debug"
+    DAST_BROWSER_LOG: "crawl:debug"
 ```
 
 For example, the following output shows that four anchor links we discovered during the crawl of the page at `https://example.com`.
@@ -185,12 +187,9 @@ For example, the following output shows that four anchor links we discovered dur
 
 ## Chromium DevTools logging
 
-{{< alert type="warning" >}}
-
+WARNING:
 Logging DevTools messages is a security risk. The output contains secrets such as usernames, passwords and authentication tokens.
 The output is uploaded to the GitLab server and may be visible in job logs.
-
-{{< /alert >}}
 
 The DAST Browser-based scanner orchestrates a Chromium browser using the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/).
 Logging DevTools messages helps provide transparency into what the browser is doing. For example, if selecting a button does not work, a DevTools message might show that the cause is a CORS error in a browser console log.
@@ -207,7 +206,7 @@ To log all DevTools messages, turn the `CHROM` log module to `trace` and configu
 ### Customizing DevTools log levels
 
 Chrome DevTools requests, responses and events are namespaced by domain. DAST allows each domain and each domain with message to have different logging configuration.
-The environment variable `DAST_LOG_DEVTOOLS_CONFIG` accepts a semi-colon separated list of logging configurations.
+The environment variable `DAST_BROWSER_DEVTOOLS_LOG` accepts a semi-colon separated list of logging configurations.
 Logging configurations are declared using the structure `[domain/message]:[what-to-log][,truncate:[max-message-size]]`.
 
 - `domain/message` references what is being logged.
@@ -231,8 +230,13 @@ include:
 
 dast:
   variables:
-    DAST_LOG_FILE_CONFIG: "chrom:trace"
-    DAST_LOG_DEVTOOLS_CONFIG: "Default:messageAndBody,truncate:2000"
+    DAST_BROWSER_FILE_LOG: "chrom:trace"
+    DAST_BROWSER_FILE_LOG_PATH: "/zap/wrk/dast-scan.log"
+    DAST_BROWSER_DEVTOOLS_LOG: "Default:messageAndBody,truncate:2000"
+  artifacts:
+    paths:
+      - dast-scan.log
+    when: always
 ```
 
 ### Example - log HTTP messages
@@ -246,14 +250,19 @@ include:
 
 dast:
   variables:
-    DAST_LOG_FILE_CONFIG: "chrom:trace"
-    DAST_LOG_DEVTOOLS_CONFIG: "Default:suppress;Fetch:messageAndBody,truncate:2000;Network:messageAndBody,truncate:2000;Log:messageAndBody,truncate:2000;Console:messageAndBody,truncate:2000"
+    DAST_BROWSER_FILE_LOG: "chrom:trace"
+    DAST_BROWSER_FILE_LOG_PATH: "/zap/wrk/dast-scan.log"
+    DAST_BROWSER_DEVTOOLS_LOG: "Default:suppress;Fetch:messageAndBody,truncate:2000;Network:messageAndBody,truncate:2000;Log:messageAndBody,truncate:2000;Console:messageAndBody,truncate:2000"
+  artifacts:
+    paths:
+      - dast-scan.log
+    when: always
 ```
 
 ## Chromium logs
 
 In the rare event that Chromium crashes, it can be helpful to write the Chromium process `STDOUT` and `STDERR` to log.
-Setting the environment variable `DAST_LOG_BROWSER_OUTPUT` to `true` achieves this purpose.
+Setting the environment variable `DAST_BROWSER_LOG_CHROMIUM_OUTPUT` to `true` achieves this purpose.
 
 DAST starts and stops many Chromium processes. DAST sends each process output to all log destinations with the log module `LEASE` and log level `INFO`.
 
@@ -265,7 +274,7 @@ include:
 
 dast:
   variables:
-    DAST_LOG_BROWSER_OUTPUT: "true"
+    DAST_BROWSER_LOG_CHROMIUM_OUTPUT: "true"
 ```
 
 ## Known problems
@@ -282,7 +291,7 @@ An example log is as follows, where DAST blocked the JavaScript file found at `h
 2022-12-05T06:28:58.104 WRN CONTA request failed, attempting to continue scan error=net::ERR_BLOCKED_BY_RESPONSE index=0 requestID=38.2 url=https://example.com/large.js
 ```
 
-This can be changed using the configuration `DAST_PAGE_MAX_RESPONSE_SIZE_MB`. For example,
+This can be changed using the configuration `DAST_MAX_RESPONSE_SIZE_MB`. For example,
 
 ```yaml
 include:
@@ -290,22 +299,5 @@ include:
 
 dast:
   variables:
-    DAST_PAGE_MAX_RESPONSE_SIZE_MB: "25"
+    DAST_MAX_RESPONSE_SIZE_MB: "25"
 ```
-
-### Crawler doesn't reach expected pages
-
-#### Try disabling the cache
-
-If DAST incorrectly caches your application pages, it can lead to DAST being unable to properly crawl your application. If you see that some pages are unexpectedly not found by the crawler, try setting `DAST_USE_CACHE: "false"` variable to see if that helps. Note that it can significantly decrease the performance of the scan. Make sure to only disable cache when absolutely necessary. If you have a subscription, [create a support ticket](https://about.gitlab.com/support/) to investigate why cache is preventing your website from being crawled.
-
-#### Specifying target paths directly
-
-The crawler typically begins at the defined target URL and attempts to find further pages by interacting with the site. However, there are two ways to specify paths directly for the crawler to start from:
-
-- Using a sitemap.xml: [Sitemap](https://www.sitemaps.org/protocol.html) is a well defined protocol to specify the pages in a website. DAST's crawler looks for a sitemap.xml file at `<target URL>/sitemap.xml` and takes all specified URLs as a starting point for the crawler. [Sitemap Index](https://www.sitemaps.org/protocol.html#index) files are not supported.
-- Using `DAST_TARGET_PATHS`: This configuration variable allows specifying input paths for the crawler. Example: `DAST_TARGET_PATHS: /,/page/1.html,/page/2.html`.
-
-#### Make sure requests are not getting blocked
-
-By default DAST only allows requests to the target URL's domain. If your website makes requests to domains other than the target's, use `DAST_SCOPE_ALLOW_HOSTS` to specify such hosts. Example: "example.com" makes an authentication request to "auth.example.com" to renew the authentication token. Because the domain is not allowed, the request gets blocked and the crawler fails to find new pages.

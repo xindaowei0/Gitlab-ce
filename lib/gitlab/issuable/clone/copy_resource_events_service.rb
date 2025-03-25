@@ -32,7 +32,13 @@ module Gitlab
           return unless milestone_events_supported?
 
           copy_events(ResourceMilestoneEvent.table_name, original_entity.resource_milestone_events) do |event|
-            event_attributes_with_milestone(event, event.milestone_id)
+            if event.remove?
+              event_attributes_with_milestone(event, nil)
+            else
+              destination_milestone = matching_milestone(event.milestone_title)
+
+              event_attributes_with_milestone(event, destination_milestone) if destination_milestone.present?
+            end
           end
         end
 
@@ -43,7 +49,7 @@ module Gitlab
             event.attributes
               .except(*blocked_state_event_attributes)
               .merge(entity_key => new_entity.id,
-                'state' => ResourceStateEvent.states[event.state])
+                     'state' => ResourceStateEvent.states[event.state])
           end
         end
 
@@ -52,14 +58,13 @@ module Gitlab
           ['id']
         end
 
-        def event_attributes_with_milestone(event, milestone_id)
+        def event_attributes_with_milestone(event, milestone)
           event.attributes
             .except('id')
             .merge(entity_key => new_entity.id,
-              'milestone_id' => milestone_id,
-              'action' => ResourceMilestoneEvent.actions[event.action],
-              'state' => ResourceMilestoneEvent.states[event.state],
-              'namespace_id' => new_entity.namespace_id)
+                   'milestone_id' => milestone&.id,
+                   'action' => ResourceMilestoneEvent.actions[event.action],
+                   'state' => ResourceMilestoneEvent.states[event.state])
         end
 
         def copy_events(table_name, events_to_copy)
@@ -68,17 +73,12 @@ module Gitlab
               yield(event)
             end
 
-            # A cloned resource is not imported from another project
-            events.each do |event|
-              event['imported_from'] = ::Import::HasImportSource::IMPORT_SOURCES[:none] if event['imported_from']
-            end
-
             ApplicationRecord.legacy_bulk_insert(table_name, events) # rubocop:disable Gitlab/BulkInsert
           end
         end
 
         def entity_key
-          new_entity.class.base_class.name.underscore.foreign_key
+          new_entity.class.name.underscore.foreign_key
         end
 
         def milestone_events_supported?
@@ -92,6 +92,21 @@ module Gitlab
         def both_respond_to?(method)
           original_entity.respond_to?(method) &&
             new_entity.respond_to?(method)
+        end
+
+        def matching_milestone(title)
+          return if title.blank? || !new_entity.supports_milestone?
+
+          params = { title: title, project_ids: new_entity.project&.id, group_ids: group&.id }
+
+          milestones = MilestonesFinder.new(params).execute
+          milestones.first
+        end
+
+        def group
+          if new_entity.project&.group && current_user.can?(:read_group, new_entity.project.group)
+            new_entity.project.group
+          end
         end
       end
     end

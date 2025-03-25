@@ -5,8 +5,10 @@ module Mutations
     module Protection
       module Rule
         class Create < ::Mutations::BaseMutation
-          graphql_name 'CreateContainerProtectionRepositoryRule'
-          description 'Creates a repository protection rule to restrict access to a project\'s container registry.'
+          graphql_name 'CreateContainerRegistryProtectionRule'
+          description 'Creates a protection rule to restrict access to a project\'s container registry. ' \
+                      'Available only when feature flag `container_registry_protected_containers` is enabled.'
+
           include FindsProject
 
           authorize :admin_container_image
@@ -19,42 +21,39 @@ module Mutations
           argument :repository_path_pattern,
             GraphQL::Types::String,
             required: true,
-            validates: { allow_blank: false },
-            description: copy_field_description(
-              Types::ContainerRegistry::Protection::RuleType,
-              :repository_path_pattern
-            )
+            description:
+              'Container repository path pattern protected by the protection rule. ' \
+              'For example `my-project/my-container-*`. Wildcard character `*` allowed.'
 
-          argument :minimum_access_level_for_delete,
+          argument :push_protected_up_to_access_level,
             Types::ContainerRegistry::Protection::RuleAccessLevelEnum,
-            required: false,
-            description: copy_field_description(
-              Types::ContainerRegistry::Protection::RuleType,
-              :minimum_access_level_for_delete
-            )
+            required: true,
+            description:
+              'Max GitLab access level to prevent from pushing container images to the container registry. ' \
+              'For example `DEVELOPER`, `MAINTAINER`, `OWNER`.'
 
-          argument :minimum_access_level_for_push,
+          argument :delete_protected_up_to_access_level,
             Types::ContainerRegistry::Protection::RuleAccessLevelEnum,
-            required: false,
-            description: copy_field_description(
-              Types::ContainerRegistry::Protection::RuleType,
-              :minimum_access_level_for_push
-            )
+            required: true,
+            description:
+              'Max GitLab access level to prevent from deleting container images in the container registry. ' \
+              'For example `DEVELOPER`, `MAINTAINER`, `OWNER`.'
 
-          field :container_protection_repository_rule,
+          field :container_registry_protection_rule,
             Types::ContainerRegistry::Protection::RuleType,
             null: true,
-            description: 'Container repository protection rule after mutation.'
+            description: 'Container registry protection rule after mutation.'
 
           def resolve(project_path:, **kwargs)
             project = authorized_find!(project_path)
 
-            response =
-              ::ContainerRegistry::Protection::CreateRuleService
-                .new(project: project, current_user: current_user, params: kwargs)
-                .execute
+            if Feature.disabled?(:container_registry_protected_containers, project)
+              raise_resource_not_available_error!("'container_registry_protected_containers' feature flag is disabled")
+            end
 
-            { container_protection_repository_rule: response.payload[:container_registry_protection_rule],
+            response = ::ContainerRegistry::Protection::CreateRuleService.new(project, current_user, kwargs).execute
+
+            { container_registry_protection_rule: response.payload[:container_registry_protection_rule],
               errors: response.errors }
           end
         end

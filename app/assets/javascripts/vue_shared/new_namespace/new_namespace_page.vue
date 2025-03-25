@@ -1,28 +1,22 @@
 <script>
-import { GlBreadcrumb, GlIcon, GlAlert } from '@gitlab/ui';
+import { GlBreadcrumb, GlIcon } from '@gitlab/ui';
 import NewTopLevelGroupAlert from '~/groups/components/new_top_level_group_alert.vue';
+
 import SuperSidebarToggle from '~/super_sidebar/components/super_sidebar_toggle.vue';
 import { sidebarState, JS_TOGGLE_EXPAND_CLASS } from '~/super_sidebar/constants';
-import { s__ } from '~/locale';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import LegacyContainer from './components/legacy_container.vue';
 import WelcomePage from './components/welcome.vue';
 
 export default {
   JS_TOGGLE_EXPAND_CLASS,
   components: {
-    PageHeading,
     NewTopLevelGroupAlert,
     GlBreadcrumb,
     GlIcon,
-    GlAlert,
     WelcomePage,
     LegacyContainer,
     SuperSidebarToggle,
   },
-
-  inject: ['identityVerificationRequired', 'identityVerificationPath'],
-
   props: {
     title: {
       type: String,
@@ -121,18 +115,6 @@ export default {
       }
     },
   },
-
-  i18n: {
-    restrictedAlert: {
-      title: s__(
-        'IdentityVerification|Before you can create additional groups, we need to verify your account.',
-      ),
-      description: s__(
-        `IdentityVerification|We won't ask you for this information again. It will never be used for marketing purposes.`,
-      ),
-      buttonText: s__('IdentityVerification|Verify my account'),
-    },
-  },
 };
 </script>
 
@@ -140,40 +122,36 @@ export default {
   <div>
     <div class="top-bar-fixed container-fluid" data-testid="top-bar">
       <div
-        class="top-bar-container gl-flex gl-items-center gl-border-b-1 gl-border-b-default gl-border-b-solid"
+        class="top-bar-container gl-display-flex gl-align-items-center gl-border-b-1 gl-border-b-gray-100 gl-border-b-solid"
       >
         <super-sidebar-toggle
           v-if="showSuperSidebarToggle"
           class="gl-mr-2"
           :class="$options.JS_TOGGLE_EXPAND_CLASS"
         />
-        <gl-breadcrumb :items="breadcrumbs" data-testid="breadcrumb-links" class="gl-grow" />
+        <gl-breadcrumb :items="breadcrumbs" data-testid="breadcrumb-links" class="gl-flex-grow-1" />
       </div>
     </div>
 
     <template v-if="activePanel">
-      <page-heading :heading="activePanel.title" data-testid="active-panel-template">
-        <template #description>
-          <template v-if="hasTextDetails">{{ details }}</template>
-          <component :is="details" v-else v-bind="detailProps" />
-          <slot name="extra-description"></slot>
-        </template>
-      </page-heading>
-
-      <gl-alert
-        v-if="identityVerificationRequired"
-        :title="$options.i18n.restrictedAlert.title"
-        :dismissible="false"
-        :primary-button-text="$options.i18n.restrictedAlert.buttonText"
-        :primary-button-link="identityVerificationPath"
-        variant="danger"
+      <div
+        data-testid="active-panel-template"
+        class="gl-display-flex gl-align-items-center gl-py-5"
       >
-        {{ $options.i18n.restrictedAlert.description }}
-      </gl-alert>
+        <div class="col-auto">
+          <img aria-hidden :src="activePanel.imageSrc" />
+        </div>
+        <div class="col">
+          <h4>{{ activePanel.title }}</h4>
 
-      <div v-else>
+          <p v-if="hasTextDetails">{{ details }}</p>
+          <component :is="details" v-else v-bind="detailProps" />
+        </div>
+
+        <slot name="extra-description"></slot>
+      </div>
+      <div>
         <new-top-level-group-alert v-if="showNewTopLevelGroupAlert" />
-
         <legacy-container :key="activePanel.name" :selector="activePanel.selector" />
       </div>
     </template>

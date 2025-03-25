@@ -2,15 +2,15 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: Provision GitLab on a single EC2 instance in AWS
 ---
 
-{{< details >}}
+{::options parse_block_html="true" /}
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+# Provision GitLab on a single EC2 instance in AWS
 
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 If you want to provision a single GitLab instance on AWS, you have two options:
 
@@ -31,21 +31,15 @@ Initial licensing can either be the Free Enterprise License (EE) or the open sou
 
 Currently the Amazon AMI uses the Amazon prepared Ubuntu AMI (x86 and ARM are available) as its starting point.
 
-{{< alert type="note" >}}
-
+NOTE:
 When deploying a GitLab instance using the official AMI, the root password to the instance is the EC2 **Instance** ID (not the AMI ID). This way of setting the root account password is specific to official GitLab published AMIs ONLY.
-
-{{< /alert >}}
 
 Instances running on Community Edition (CE) require a migration to Enterprise Edition (EE) to subscribe to the GitLab Premium or Ultimate plan. If you want to pursue a subscription, using the Free-forever plan of Enterprise Edition is the least disruptive method.
 
-{{< alert type="note" >}}
-
+NOTE:
 Because any given GitLab upgrade might involve data disk updates or database schema upgrades, swapping out the AMI is not sufficient for taking upgrades.
 
-{{< /alert >}}
-
-1. Sign in to the AWS Web Console, so that selecting the links in the following step take you directly to the AMI list.
+1. Log in to the AWS Web Console, so that selecting the links in the following step take you directly to the AMI list.
 1. Pick the edition you want:
 
    - [GitLab Enterprise Edition](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#Images:visibility=public-images;owner=782774275127;search=GitLab%20EE;sort=desc:name): If you want to unlock the enterprise features, a license is needed.
@@ -55,3 +49,7 @@ Because any given GitLab upgrade might involve data disk updates or database sch
 1. AMI IDs are unique per region. After you've loaded any of these editions, in the upper-right corner, select the desired target region of the console to see the appropriate AMIs.
 1. After the console is loaded, you can add additional search criteria to narrow further. For instance, type `13.` to find only 13.x versions.
 1. To launch an EC2 Machine with one of the listed AMIs, check the box at the start of the relevant row, and select **Launch** near the top of left of the page.
+
+NOTE:
+If you are trying to restore from an older version of GitLab while moving to AWS, find the
+[Enterprise and Community Editions before GitLab 11.10.3](https://console.aws.amazon.com/ec2/v2/home?region=us-east-1#Images:visibility=public-images;ownerAlias=855262394183;sort=desc:name).

@@ -15,10 +15,7 @@ module Projects
     end
 
     def execute
-      unless can?(current_user, :remove_project, project)
-        project.update_attribute(:pending_delete, false) if project.pending_delete?
-        return false
-      end
+      return false unless can?(current_user, :remove_project, project)
 
       project.update_attribute(:pending_delete, true)
 
@@ -35,20 +32,14 @@ module Projects
       # Git data (e.g. a list of branch names).
       flush_caches(project)
 
-      ::Ci::AbortPipelinesService.new.execute(all_pipelines, :project_deleted)
+      ::Ci::AbortPipelinesService.new.execute(project.all_pipelines, :project_deleted)
 
       Projects::UnlinkForkService.new(project, current_user).execute(refresh_statistics: false)
 
       attempt_destroy(project)
 
-      execute_hooks(project)
-
-      Gitlab::AppLogger.info(
-        class: self.class.name,
-        message: "Project \"#{project.full_path}\" was deleted",
-        project_id: project.id,
-        full_path: project.full_path
-      )
+      system_hook_service.execute_hooks_for(project, :destroy)
+      log_info("Project \"#{project.full_path}\" was deleted")
 
       publish_project_deleted_event_for(project)
 
@@ -67,11 +58,6 @@ module Projects
     end
 
     private
-
-    def all_pipelines
-      # We don't use `Project#all_pipelines` to skip the `build_enabled?` setting in order to get all pipelines.
-      ::Ci::Pipeline.for_project(project.id)
-    end
 
     def validate_active_repositories_move!
       if project.repository_storage_moves.scheduled_or_started.exists?
@@ -136,7 +122,7 @@ module Projects
     def remove_repository(repository)
       return true unless repository
 
-      result = ::Repositories::DestroyService.new(repository).execute
+      result = Repositories::DestroyService.new(repository).execute
 
       result[:status] == :success
     end
@@ -165,10 +151,6 @@ module Projects
       destroy_project_related_records(project)
     end
 
-    def execute_hooks(project)
-      system_hook_service.execute_hooks_for(project, :destroy)
-    end
-
     def destroy_project_related_records(project)
       log_destroy_event
       trash_relation_repositories!
@@ -190,10 +172,6 @@ module Projects
       # called multiple times, and it doesn't destroy any database records.
       project.destroy_dependent_associations_in_batches(exclude: [:container_repositories, :snippets])
       project.destroy!
-    rescue ActiveRecord::RecordNotDestroyed => e
-      raise_error(
-        e.record.errors.full_messages.to_sentence
-      )
     end
 
     def log_destroy_event
@@ -253,15 +231,13 @@ module Projects
       # This is to avoid logging the artifact deletion in Ci::JobArtifacts::DestroyBatchService.
       project.build_artifacts_size_refresh&.destroy
 
-      all_pipelines.find_each(batch_size: BATCH_SIZE) do |pipeline| # rubocop: disable CodeReuse/ActiveRecord
+      project.all_pipelines.find_each(batch_size: BATCH_SIZE) do |pipeline| # rubocop: disable CodeReuse/ActiveRecord
         # Destroy artifacts, then builds, then pipelines
         # All builds have already been dropped by Ci::AbortPipelinesService,
         # so no Ci::Build-instantiating cancellations happen here.
         # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/71342#note_691523196
 
-        # We already have done the permission check for `remove_project` so we can use `unsafe_execute` here.
-        # Using `#execute` causes issues with removing pipeline when `ProjectPolicy#repository_disabled` is true.
-        ::Ci::DestroyPipelineService.new(project, current_user).unsafe_execute(pipeline)
+        ::Ci::DestroyPipelineService.new(project, current_user).execute(pipeline)
       end
 
       project.secure_files.find_each(batch_size: BATCH_SIZE) do |secure_file| # rubocop: disable CodeReuse/ActiveRecord
@@ -271,7 +247,7 @@ module Projects
       deleted_count = ::CommitStatus.for_project(project).delete_all
 
       Gitlab::AppLogger.info(
-        class: self.class.name,
+        class: 'Projects::DestroyService',
         project_id: project.id,
         message: 'leftover commit statuses',
         orphaned_commit_status_count: deleted_count
@@ -317,7 +293,6 @@ module Projects
 
     def remove_registry_tags
       return true unless Gitlab.config.registry.enabled
-      return false if protected_by_tag_protection_rules?
       return false unless remove_legacy_registry_tags
 
       results = []
@@ -326,20 +301,6 @@ module Projects
       end
 
       results.all?
-    end
-
-    def protected_by_tag_protection_rules?
-      return false if Feature.disabled?(:container_registry_protected_tags, project)
-      return false if current_user.can_admin_all_resources?
-
-      return false unless project.has_container_registry_protected_tag_rules?(
-        action: 'delete',
-        access_level: current_user.max_member_access_for_project(project.id)
-      )
-
-      return false unless project.has_container_registry_tags?
-
-      true
     end
 
     ##

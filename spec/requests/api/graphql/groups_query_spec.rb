@@ -7,8 +7,8 @@ RSpec.describe 'searching groups', :with_license, feature_category: :groups_and_
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:public_group) { create(:group, :public, name: 'Group A') }
-  let_it_be(:private_group) { create(:group, :private, name: 'Group B') }
+  let_it_be(:public_group) { create(:group, :public) }
+  let_it_be(:private_group) { create(:group, :private) }
   let(:current_user) { user }
 
   let(:fields) do
@@ -74,31 +74,11 @@ RSpec.describe 'searching groups', :with_license, feature_category: :groups_and_
         expect(names).to contain_exactly(other_group.name)
       end
     end
-
-    context 'with `owned_only` argument' do
-      let_it_be(:owned_group) { create(:group, name: 'with owner role', owners: user) }
-
-      let(:query) do
-        <<~QUERY
-          query {
-            groups(ownedOnly: true) {
-              #{fields}
-            }
-          }
-        QUERY
-      end
-
-      it 'return only owned groups' do
-        subject
-
-        expect(names).to contain_exactly(owned_group.name)
-      end
-    end
   end
 
   describe 'group sorting' do
-    let_it_be(:public_group2) { create(:group, :public, name: 'Group C') }
-    let_it_be(:public_group3) { create(:group, :public, name: 'Group D') }
+    let_it_be(:public_group2) { create(:group, :public) }
+    let_it_be(:public_group3) { create(:group, :public) }
     let_it_be(:all_groups) { [public_group, public_group2, public_group3] }
     let_it_be(:first_param) { 2 }
     let_it_be(:data_path) { [:groups] }

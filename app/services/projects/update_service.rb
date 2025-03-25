@@ -4,14 +4,11 @@ module Projects
   class UpdateService < BaseService
     include UpdateVisibilityLevel
     include ValidatesClassificationLabel
-    include ::Ci::JobToken::InternalEventsTracking
 
     ValidationError = Class.new(StandardError)
-    ApiError = Class.new(StandardError)
 
     def execute
       build_topics
-      ensure_ci_cd_settings
       remove_unallowed_params
       add_pages_unique_domain
 
@@ -29,7 +26,7 @@ module Projects
 
       yield if block_given?
 
-      validate_classification_label_param!(project, :external_authorization_classification_label)
+      validate_classification_label(project, :external_authorization_classification_label)
 
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
@@ -41,9 +38,7 @@ module Projects
       else
         update_failed!
       end
-    rescue ApiError => e
-      error(e.message, status: :api_error)
-    rescue ValidationError, Gitlab::Pages::UniqueDomainGenerationFailure => e
+    rescue ValidationError => e
       error(e.message)
     end
 
@@ -54,12 +49,6 @@ module Projects
     end
 
     private
-
-    def ensure_ci_cd_settings
-      # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
-      # there were projects created that has no ci_cd_settings, so we backfill it here.
-      project.build_ci_cd_settings unless project.ci_cd_settings
-    end
 
     def add_pages_unique_domain
       return unless params.dig(:project_setting_attributes, :pages_unique_domain_enabled)
@@ -74,29 +63,6 @@ module Projects
 
       validate_default_branch_change
       validate_renaming_project_with_tags
-      validate_restrict_user_defined_variables_change
-      validate_pages_primary_domain
-    end
-
-    def validate_restrict_user_defined_variables_change
-      return unless changing_restrict_user_defined_variables? || changing_pipeline_variables_minimum_override_role?
-
-      if changing_pipeline_variables_minimum_override_role? &&
-          params[:ci_pipeline_variables_minimum_override_role] == 'owner' &&
-          !can?(current_user, :owner_access, project)
-        raise_api_error(s_("UpdateProject|Changing the ci_pipeline_variables_minimum_override_role to the owner role is not allowed"))
-      end
-
-      # If this is disabled via API we want to ensure we convert to the backwards compatible minimum
-      # override role 'developer'. We want to keep this attribute always "true" until removal.
-      if params[:restrict_user_defined_variables] == false
-        params[:restrict_user_defined_variables] = true
-        params[:ci_pipeline_variables_minimum_override_role] = 'developer'
-      end
-
-      return if can?(current_user, :change_restrict_user_defined_variables, project)
-
-      raise_api_error(s_("UpdateProject|Changing the restrict_user_defined_variables or ci_pipeline_variables_minimum_override_role is not allowed"))
     end
 
     def validate_default_branch_change
@@ -144,17 +110,8 @@ module Projects
       )
     end
 
-    def validate_pages_primary_domain
-      primary_domain = params.dig(:project_setting_attributes, :pages_primary_domain)
-
-      return unless primary_domain.presence
-      return if project.pages_domain_present?(primary_domain)
-
-      raise_validation_error(s_("UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."))
-    end
-
     def ambiguous_head_documentation_link
-      url = Rails.application.routes.url_helpers.help_page_path('user/project/repository/branches/_index.md', anchor: 'error-ambiguous-head-branch-exists')
+      url = Rails.application.routes.url_helpers.help_page_path('user/project/repository/branches/index', anchor: 'error-ambiguous-head-branch-exists')
 
       format('<a href="%{url}" target="_blank" rel="noopener noreferrer">', url: url)
     end
@@ -169,20 +126,13 @@ module Projects
     end
 
     # overridden by EE module
-    def audit_topic_change(from:); end
-
-    # overridden by EE module
     def remove_unallowed_params
       params.delete(:emails_enabled) unless can?(current_user, :set_emails_disabled, project)
 
       params.delete(:runner_registration_enabled) if Gitlab::CurrentSettings.valid_runner_registrars.exclude?('project')
-
-      params.delete(:max_artifacts_size) unless can?(current_user, :update_max_artifacts_size, project)
     end
 
     def after_update
-      track_job_token_scope_setting_changes(project.ci_cd_settings, current_user)
-
       todos_features_changes = %w[
         issues_access_level
         merge_requests_access_level
@@ -206,8 +156,6 @@ module Projects
 
       update_pending_builds if runners_settings_toggled?
 
-      audit_topic_change(from: @previous_topics)
-
       publish_events
     end
 
@@ -217,10 +165,6 @@ module Projects
 
     def raise_validation_error(message)
       raise ValidationError, message
-    end
-
-    def raise_api_error(message)
-      raise ApiError, message
     end
 
     def update_failed!
@@ -242,20 +186,6 @@ module Projects
 
       new_branch && project.repository.exists? &&
         new_branch != project.default_branch
-    end
-
-    def changing_restrict_user_defined_variables?
-      new_restrict_user_defined_variables = params[:restrict_user_defined_variables]
-      return false if new_restrict_user_defined_variables.nil?
-
-      project.restrict_user_defined_variables != new_restrict_user_defined_variables
-    end
-
-    def changing_pipeline_variables_minimum_override_role?
-      new_pipeline_variables_minimum_override_role = params[:ci_pipeline_variables_minimum_override_role]
-      return false if new_pipeline_variables_minimum_override_role.nil?
-
-      project.ci_pipeline_variables_minimum_override_role != new_pipeline_variables_minimum_override_role
     end
 
     def enabling_wiki?
@@ -280,9 +210,6 @@ module Projects
     end
 
     def build_topics
-      # Used in EE. Can't be cached in override due to Gitlab/ModuleWithInstanceVariables cop
-      @previous_topics = project.topic_list
-
       topics = params.delete(:topics)
       tag_list = params.delete(:tag_list)
       topic_list = topics || tag_list

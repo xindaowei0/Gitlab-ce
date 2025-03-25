@@ -233,6 +233,7 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
   end
 
   describe '#request_headers' do
+    let(:hook) { build(:project_hook, :token) }
     let(:web_hook_log) { build(:web_hook_log, request_headers: request_headers) }
     let(:expected_headers) { { 'X-Gitlab-Token' => _('[REDACTED]') } }
 
@@ -243,15 +244,9 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
     end
 
     context 'with exposed headers token' do
-      let(:request_headers) { { 'X-Gitlab-Token' => 'secret_token' } }
+      let(:request_headers) { { 'X-Gitlab-Token' => hook.token } }
 
       it { expect(web_hook_log.request_headers).to eq(expected_headers) }
-    end
-
-    context 'with no token headers' do
-      let(:request_headers) { {} }
-
-      it { expect(web_hook_log.request_headers['X-Gitlab-Token']).to be_nil }
     end
   end
 
@@ -276,65 +271,6 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
       let(:url) { 'example@gitlab2.com' }
 
       it { expect(web_hook_log.url_current?).to be_falsey }
-    end
-  end
-
-  describe 'Scopes' do
-    describe '.by_status_code' do
-      it 'returns web hook logs with status code 200' do
-        log_200 = create(:web_hook_log)
-        create(:web_hook_log, response_status: 400)
-        create(:web_hook_log, response_status: 500)
-
-        expect(described_class.by_status_code(200)).to match_array([log_200])
-      end
-    end
-  end
-
-  describe 'routing table switch' do
-    shared_examples 'both tables are set up for partitioning' do
-      let(:tables_registered_for_sync) { Gitlab::Database::Partitioning.send(:registered_for_sync) }
-      it 'registers both web_hook_logs and web_hook_logs_daily for partitioning' do
-        expect(tables_registered_for_sync.map(&:table_name)).to include('web_hook_logs_daily', 'web_hook_logs')
-      end
-
-      it 'registers web_hook_logs for monthly partitioning' do
-        web_hook_logs_entries = tables_registered_for_sync.select { |model| model.table_name == 'web_hook_logs' }
-        expect(web_hook_logs_entries.count).to eq(1)
-        web_hook_logs_entry = web_hook_logs_entries.first
-        expect(web_hook_logs_entry.partitioning_strategy).to be_a(Gitlab::Database::Partitioning::Time::MonthlyStrategy)
-        expect(web_hook_logs_entry.partitioning_strategy.retain_for).to eq(1.month)
-      end
-
-      it 'registers web_hook_logs_daily for daily partitioning' do
-        web_hook_logs_daily_entries = tables_registered_for_sync
-                                        .select { |model| model.table_name == 'web_hook_logs_daily' }
-        expect(web_hook_logs_daily_entries.count).to eq(1)
-        web_hook_logs_daily_entry = web_hook_logs_daily_entries.first
-        expect(web_hook_logs_daily_entry.partitioning_strategy)
-          .to be_a(Gitlab::Database::Partitioning::Time::DailyStrategy)
-        expect(web_hook_logs_daily_entry.partitioning_strategy.retain_for).to eq(14.days)
-      end
-    end
-
-    context 'with ff enabled' do
-      it 'returns daily partitioned table' do
-        expect(described_class.table_name).to eq('web_hook_logs_daily')
-      end
-
-      it_behaves_like 'both tables are set up for partitioning'
-    end
-
-    context 'with ff disabled' do
-      before do
-        stub_feature_flags(web_hook_logs_daily_enabled: false)
-      end
-
-      it 'returns monthly partitioned table' do
-        expect(described_class.table_name).to eq('web_hook_logs')
-      end
-
-      it_behaves_like 'both tables are set up for partitioning'
     end
   end
 end

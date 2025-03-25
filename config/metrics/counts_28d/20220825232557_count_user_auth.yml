@@ -1,6 +1,8 @@
 ---
 key_path: usage_activity_by_stage_monthly.manage.count_user_auth
 description: Number of unique user logins
+product_section: sec
+product_stage: govern
 product_group: authentication
 value_type: number
 status: active
@@ -10,7 +12,10 @@ time_frame: 28d
 data_source: database
 instrumentation_class: CountUserAuthMetric
 data_category: optional
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -1,116 +1,147 @@
 <script>
-import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
+import { createAlert } from '~/alert';
+import { __ } from '~/locale';
 import { keepLatestDownstreamPipelines } from '~/ci/pipeline_details/utils/parsing_utils';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import { normalizeDownstreamPipelines, normalizeStages } from './utils/data_utils';
-import DownstreamPipelines from './downstream_pipelines.vue';
-import PipelineStages from './pipeline_stages.vue';
-/**
- * Renders the pipeline mini graph.
- * All REST data passed in is formatted to GraphQL.
- */
+import { getQueryHeaders, toggleQueryPollingByVisibility } from '~/ci/pipeline_details/graph/utils';
+import { PIPELINE_MINI_GRAPH_POLL_INTERVAL } from '~/ci/pipeline_details/constants';
+import getLinkedPipelinesQuery from '~/ci/pipeline_details/graphql/queries/get_linked_pipelines.query.graphql';
+import getPipelineStagesQuery from './graphql/queries/get_pipeline_stages.query.graphql';
+import LegacyPipelineMiniGraph from './legacy_pipeline_mini_graph.vue';
+
 export default {
-  name: 'PipelineMiniGraph',
-  arrowStyles: ['arrow-icon gl-inline-block gl-mx-1 gl-text-subtle !gl-align-middle'],
-  directives: {
-    GlTooltip: GlTooltipDirective,
+  i18n: {
+    linkedPipelinesFetchError: __('There was a problem fetching linked pipelines.'),
+    stagesFetchError: __('There was a problem fetching the pipeline stages.'),
   },
   components: {
-    CiIcon,
-    DownstreamPipelines,
-    GlIcon,
-    PipelineStages,
+    GlLoadingIcon,
+    LegacyPipelineMiniGraph,
   },
   props: {
-    downstreamPipelines: {
-      type: Array,
-      required: false,
-      default: () => [],
+    pipelineEtag: {
+      type: String,
+      required: true,
+    },
+    fullPath: {
+      type: String,
+      required: true,
+    },
+    iid: {
+      type: String,
+      required: true,
     },
     isMergeTrain: {
       type: Boolean,
       required: false,
       default: false,
     },
-    pipelinePath: {
-      type: String,
+    pollInterval: {
+      type: Number,
       required: false,
-      default: '',
-    },
-    pipelineStages: {
-      type: Array,
-      required: true,
-    },
-    upstreamPipeline: {
-      type: Object,
-      required: false,
-      default: () => {},
+      default: PIPELINE_MINI_GRAPH_POLL_INTERVAL,
     },
   },
-  emits: ['jobActionExecuted', 'miniGraphStageClick'],
+  data() {
+    return {
+      linkedPipelines: null,
+      pipelineStages: [],
+    };
+  },
+  apollo: {
+    linkedPipelines: {
+      context() {
+        return getQueryHeaders(this.pipelineEtag);
+      },
+      query: getLinkedPipelinesQuery,
+      pollInterval() {
+        return this.pollInterval;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.iid,
+        };
+      },
+      update({ project }) {
+        return project?.pipeline || this.linkedpipelines;
+      },
+      error() {
+        createAlert({ message: this.$options.i18n.linkedPipelinesFetchError });
+      },
+    },
+    pipelineStages: {
+      context() {
+        return getQueryHeaders(this.pipelineEtag);
+      },
+      query: getPipelineStagesQuery,
+      pollInterval() {
+        return this.pollInterval;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.iid,
+        };
+      },
+      update({ project }) {
+        return project?.pipeline?.stages?.nodes || this.pipelineStages;
+      },
+      error() {
+        createAlert({ message: this.$options.i18n.stagesFetchError });
+      },
+    },
+  },
   computed: {
-    formattedDownstreamPipelines() {
-      return normalizeDownstreamPipelines(this.downstreamPipelines);
+    downstreamPipelines() {
+      return keepLatestDownstreamPipelines(this.linkedPipelines?.downstream?.nodes);
     },
     formattedStages() {
-      return normalizeStages(this.pipelineStages);
+      return this.pipelineStages.map((stage) => {
+        const { name, detailedStatus } = stage;
+        return {
+          // TODO: Once we fetch stage by ID with GraphQL,
+          // this method will change.
+          // see https://gitlab.com/gitlab-org/gitlab/-/issues/384853
+          id: stage.id,
+          dropdown_path: `${this.pipelinePath}/stage.json?stage=${name}`,
+          name,
+          path: `${this.pipelinePath}#${name}`,
+          status: {
+            details_path: `${this.pipelinePath}#${name}`,
+            has_details: detailedStatus?.hasDetails || false,
+            ...detailedStatus,
+          },
+          title: `${name}: ${detailedStatus?.text || ''}`,
+        };
+      });
     },
-    hasDownstreamPipelines() {
-      return Boolean(this.latestDownstreamPipelines.length);
+    pipelinePath() {
+      return this.linkedPipelines?.path || '';
     },
-    hasUpstreamPipeline() {
-      return this.upstreamPipeline?.id;
+    upstreamPipeline() {
+      return this.linkedPipelines?.upstream;
     },
-    latestDownstreamPipelines() {
-      return keepLatestDownstreamPipelines(this.formattedDownstreamPipelines);
-    },
-    upstreamPipelineStatus() {
-      return this.upstreamPipeline?.detailedStatus || this.upstreamPipeline?.details?.status;
-    },
-    upstreamTooltipText() {
-      return `${this.upstreamPipeline?.project?.name} - ${this.upstreamPipelineStatus?.label}`;
-    },
+  },
+  mounted() {
+    toggleQueryPollingByVisibility(this.$apollo.queries.linkedPipelines);
+    toggleQueryPollingByVisibility(this.$apollo.queries.pipelineStages);
   },
 };
 </script>
 
 <template>
-  <div data-testid="pipeline-mini-graph">
-    <ci-icon
-      v-if="hasUpstreamPipeline"
-      v-gl-tooltip.hover
-      :title="upstreamTooltipText"
-      :aria-label="upstreamTooltipText"
-      :status="upstreamPipelineStatus"
-      :show-tooltip="false"
-      class="gl-align-middle"
-      data-testid="pipeline-mini-graph-upstream"
-    />
-    <gl-icon
-      v-if="hasUpstreamPipeline"
-      :class="$options.arrowStyles"
-      name="arrow-right"
-      data-testid="upstream-arrow-icon"
-      variant="subtle"
-    />
-    <pipeline-stages
+  <div>
+    <gl-loading-icon v-if="$apollo.queries.pipelineStages.loading" />
+    <legacy-pipeline-mini-graph
+      v-else
+      data-testid="pipeline-mini-graph"
+      is-graphql
+      :downstream-pipelines="downstreamPipelines"
       :is-merge-train="isMergeTrain"
-      :stages="formattedStages"
-      @jobActionExecuted="$emit('jobActionExecuted')"
-      @miniGraphStageClick="$emit('miniGraphStageClick')"
-    />
-    <gl-icon
-      v-if="hasDownstreamPipelines"
-      :class="$options.arrowStyles"
-      name="arrow-right"
-      data-testid="downstream-arrow-icon"
-      variant="subtle"
-    />
-    <downstream-pipelines
-      v-if="hasDownstreamPipelines"
-      :pipelines="latestDownstreamPipelines"
       :pipeline-path="pipelinePath"
-      data-testid="pipeline-mini-graph-downstream"
+      :stages="formattedStages"
+      :upstream-pipeline="upstreamPipeline"
     />
   </div>
 </template>

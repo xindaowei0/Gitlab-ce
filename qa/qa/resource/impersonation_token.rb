@@ -48,13 +48,12 @@ module QA
       end
 
       def revoke_via_browser_ui!
-        Flow::Login.sign_in_unless_signed_in(user: Runtime::User::Store.admin_user)
+        Flow::Login.sign_in_unless_signed_in(user: Runtime::User.admin)
 
         Page::Main::Menu.perform(&:go_to_admin_area)
         Page::Admin::Menu.perform(&:go_to_users_overview)
         Page::Admin::Overview::Users::Index.perform do |index|
-          index.choose_search_user(user.username)
-          index.click_search
+          index.search_user(user.username)
           index.click_user(user.name)
         end
 
@@ -68,17 +67,16 @@ module QA
 
       # Expire in 2 days just in case the token is created just before midnight
       def expires_at
-        @expires_at || (Time.now.utc.to_date + 2)
+        @expires_at || Time.now.utc.to_date + 2
       end
 
       def fabricate!
-        Flow::Login.sign_in_unless_signed_in(user: Runtime::User::Store.admin_user)
+        Flow::Login.sign_in_unless_signed_in(user: Runtime::User.admin)
 
         Page::Main::Menu.perform(&:go_to_admin_area)
         Page::Admin::Menu.perform(&:go_to_users_overview)
         Page::Admin::Overview::Users::Index.perform do |index|
-          index.choose_search_user(user.username)
-          index.click_search
+          index.search_user(user.username)
           index.click_user(user.name)
         end
 

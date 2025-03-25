@@ -1,16 +1,14 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Export dependency list in SBOM format'
 ---
 
-{{< details >}}
+# Tutorial: Export dependency list in SBOM format
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Dependency Scanning output can be exported to the CycloneDX JSON format.
 
@@ -35,7 +33,7 @@ Set up Dependency Scanning. For detailed instructions, follow [the Dependency Sc
      curl --silent \
      --header "PRIVATE-TOKEN: $PRIVATE_TOKEN" \
      -X 'POST' --data "export_type=sbom" \
-     "https://gitlab.com/api/v4/pipelines/$CI_PIPELINE_ID/dependency_list_exports" \
+     "http://gitlab.com/api/v4/pipelines/$CI_PIPELINE_ID/dependency_list_exports" \
      | jq '.id'
    }
 
@@ -43,13 +41,13 @@ Set up Dependency Scanning. For detailed instructions, follow [the Dependency Sc
      curl --silent \
        --header "PRIVATE-TOKEN: $PRIVATE_TOKEN" \
        --write-out "%{http_code}" --output /dev/null \
-       https://gitlab.com/api/v4/dependency_list_exports/$1
+       http://gitlab.com/api/v4/dependency_list_exports/$1
    }
 
    function download {
      curl --header "PRIVATE-TOKEN: $PRIVATE_TOKEN" \
        --output "gl-sbom-merged-$CI_PIPELINE_ID.cdx.json" \
-       "https://gitlab.com/api/v4/dependency_list_exports/$1/download"
+       "http://gitlab.com/api/v4/dependency_list_exports/$1/download"
    }
 
    function export_sbom {
@@ -87,18 +85,17 @@ Set up Dependency Scanning. For detailed instructions, follow [the Dependency Sc
 
    ```yaml
    export-merged-sbom:
-     image: alpine
      before_script:
        - apk add --update jq curl
      stage: .post
      script:
-       - | 
-         curl --header "Authorization: Bearer $PRIVATE_TOKEN" --output export.sh --url "https://gitlab.com/api/v4/snippets/<SNIPPET_ID>/raw"
+       - |
+         curl --header "Authorization: Bearer $PRIVATE_TOKEN"
+         --output export.sh --url "https://gitlab.com/api/v4/snippets/<SNIPPET_ID>/raw"
        - /bin/sh export.sh
      artifacts:
        paths:
          - "gl-sbom-merged-*.cdx.json"
-
    ```
 
 1. Go to **Build > Pipelines** and confirm that the latest pipeline completed successfully.

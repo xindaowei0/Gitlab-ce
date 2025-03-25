@@ -1,14 +1,10 @@
 import MockAdapter from 'axios-mock-adapter';
 import { mapValues } from 'lodash';
-// rspec spec/frontend/fixtures/search_navigation.rb to generate this file
-import noActiveItems from 'test_fixtures/search_navigation/no_active_items.json';
 import testAction from 'helpers/vuex_action_helper';
-import { setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import Api from '~/api';
 import { createAlert } from '~/alert';
 import * as logger from '~/lib/logger';
 import axios from '~/lib/utils/axios_utils';
-import setWindowLocation from 'helpers/set_window_location_helper';
 import { HTTP_STATUS_INTERNAL_SERVER_ERROR, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import * as urlUtils from '~/lib/utils/url_utility';
 import * as actions from '~/search/store/actions';
@@ -17,7 +13,7 @@ import {
   PROJECTS_LOCAL_STORAGE_KEY,
   SIDEBAR_PARAMS,
   REGEX_PARAM,
-  LS_REGEX_HANDLE,
+  LOCAL_STORAGE_NAME_SPACE_EXTENSION,
 } from '~/search/store/constants';
 import * as types from '~/search/store/mutation_types';
 import createState from '~/search/store/state';
@@ -33,7 +29,6 @@ import {
   PRELOAD_EXPECTED_MUTATIONS,
   PROMISE_ALL_EXPECTED_MUTATIONS,
   MOCK_NAVIGATION_DATA,
-  MOCK_NAVIGATION,
   MOCK_NAVIGATION_ACTION_MUTATION,
   MOCK_ENDPOINT_RESPONSE,
   MOCK_RECEIVE_AGGREGATIONS_SUCCESS_MUTATION,
@@ -43,21 +38,22 @@ import {
 } from '../mock_data';
 
 jest.mock('~/alert');
+jest.mock('~/lib/utils/url_utility', () => ({
+  setUrlParams: jest.fn(),
+  joinPaths: jest.fn().mockReturnValue(''),
+  visitUrl: jest.fn(),
+  queryToObject: jest.fn().mockReturnValue({ scope: 'projects', search: '' }),
+  objectToQuery: jest.fn((params) =>
+    Object.keys(params)
+      .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
+      .join('&'),
+  ),
+  getBaseURL: jest.fn().mockReturnValue('http://gdk.test:3000'),
+}));
 
 jest.mock('~/lib/logger', () => ({
   logError: jest.fn(),
 }));
-
-jest.mock('~/lib/utils/url_utility', () => {
-  const urlUtility = jest.requireActual('~/lib/utils/url_utility');
-
-  return {
-    __esModule: true,
-    ...urlUtility,
-    setUrlParams: jest.fn(() => 'mocked-new-url'),
-    updateHistory: jest.fn(),
-  };
-});
 
 describe('Global Search Store Actions', () => {
   let mock;
@@ -173,142 +169,62 @@ describe('Global Search Store Actions', () => {
     });
   });
 
-  describe('setQuery', () => {
-    describe('when search type is zoekt and scope is blob with zoektMultimatchFrontend feature enabled', () => {
-      const payload = { key: 'some-key', value: 'some-value' };
-      let originalGon;
-      let commit;
-      let fetchSidebarCountSpy;
+  describe.each`
+    payload                                      | isDirty  | isDirtyMutation
+    ${{ key: SIDEBAR_PARAMS[0], value: 'test' }} | ${false} | ${[{ type: types.SET_SIDEBAR_DIRTY, payload: false }]}
+    ${{ key: SIDEBAR_PARAMS[0], value: 'test' }} | ${true}  | ${[{ type: types.SET_SIDEBAR_DIRTY, payload: true }]}
+    ${{ key: SIDEBAR_PARAMS[1], value: 'test' }} | ${false} | ${[{ type: types.SET_SIDEBAR_DIRTY, payload: false }]}
+    ${{ key: SIDEBAR_PARAMS[1], value: 'test' }} | ${true}  | ${[{ type: types.SET_SIDEBAR_DIRTY, payload: true }]}
+    ${{ key: 'non-sidebar', value: 'test' }}     | ${false} | ${[]}
+    ${{ key: 'non-sidebar', value: 'test' }}     | ${true}  | ${[]}
+  `('setQuery', ({ payload, isDirty, isDirtyMutation }) => {
+    describe(`when filter param is ${payload.key} and utils.isSidebarDirty returns ${isDirty}`, () => {
+      const expectedMutations = [{ type: types.SET_QUERY, payload }].concat(isDirtyMutation);
 
       beforeEach(() => {
-        originalGon = window.gon;
-        commit = jest.fn();
-
-        fetchSidebarCountSpy = jest
-          .spyOn(actions, 'fetchSidebarCount')
-          .mockImplementation(() => Promise.resolve());
-
-        window.gon = { features: { zoektMultimatchFrontend: true } };
-        storeUtils.isSidebarDirty = jest.fn().mockReturnValue(false);
-
-        state = createState({
-          query: { ...MOCK_QUERY, search: 'test-search' },
-          navigation: { ...MOCK_NAVIGATION },
-          searchType: 'zoekt',
-        });
+        storeUtils.isSidebarDirty = jest.fn().mockReturnValue(isDirty);
       });
 
-      afterEach(() => {
-        window.gon = originalGon;
-        fetchSidebarCountSpy.mockRestore();
-      });
-
-      it('should update URL, document title, and history', async () => {
-        const getters = { currentScope: 'blobs' };
-
-        await actions.setQuery({ state, commit, getters }, payload);
-
-        expect(setUrlParams).toHaveBeenCalledWith(
-          { ...state.query },
-          window.location.href,
-          false,
-          true,
-        );
-
-        expect(document.title).toBe(state.query.search);
-
-        expect(updateHistory).toHaveBeenCalledWith({
-          state: state.query,
-          title: state.query.search,
-          url: 'mocked-new-url',
-          replace: false,
-        });
-      });
-
-      it('does not update URL or fetch sidebar counts when conditions are not met', async () => {
-        let getters = { currentScope: 'blobs' };
-        state.searchType = 'not-zoekt';
-
-        await actions.setQuery({ state, commit, getters }, payload);
-
-        expect(setUrlParams).not.toHaveBeenCalled();
-        expect(updateHistory).not.toHaveBeenCalled();
-        expect(fetchSidebarCountSpy).not.toHaveBeenCalled();
-
-        setUrlParams.mockClear();
-        updateHistory.mockClear();
-        fetchSidebarCountSpy.mockClear();
-
-        state.searchType = 'zoekt';
-        getters = { currentScope: 'not-blobs' };
-
-        await actions.setQuery({ state, commit, getters }, payload);
-
-        expect(setUrlParams).not.toHaveBeenCalled();
-        expect(updateHistory).not.toHaveBeenCalled();
-        expect(fetchSidebarCountSpy).not.toHaveBeenCalled();
-
-        setUrlParams.mockClear();
-        updateHistory.mockClear();
-        fetchSidebarCountSpy.mockClear();
-
-        getters = { currentScope: 'blobs' };
-        window.gon.features.zoektMultimatchFrontend = false;
-
-        await actions.setQuery({ state, commit, getters }, payload);
-
-        expect(setUrlParams).not.toHaveBeenCalled();
-        expect(updateHistory).not.toHaveBeenCalled();
-        expect(fetchSidebarCountSpy).not.toHaveBeenCalled();
+      it(`should dispatch the correct mutations`, () => {
+        return testAction({ action: actions.setQuery, payload, state, expectedMutations });
       });
     });
+  });
 
-    describe.each`
-      payload
-      ${{ key: REGEX_PARAM, value: true }}
-      ${{ key: REGEX_PARAM, value: { random: 'test' } }}
-    `('setQuery with REGEX_PARAM', ({ payload }) => {
-      describe(`when query param is ${payload.key}`, () => {
-        beforeEach(() => {
-          storeUtils.setDataToLS = jest.fn();
-          window.gon = { features: { zoektMultimatchFrontend: false } };
-          const getters = { currentScope: 'not-blobs' };
-          actions.setQuery({ state, commit: jest.fn(), getters }, payload);
-        });
+  describe.each`
+    payload
+    ${{ key: REGEX_PARAM, value: true }}
+    ${{ key: REGEX_PARAM, value: { random: 'test' } }}
+  `('setQuery', ({ payload }) => {
+    describe(`when query param is ${payload.key}`, () => {
+      beforeEach(() => {
+        storeUtils.setDataToLS = jest.fn();
+        actions.setQuery({ state, commit: jest.fn() }, payload);
+      });
 
-        it(`setsItem in local storage`, () => {
-          expect(storeUtils.setDataToLS).toHaveBeenCalledWith(LS_REGEX_HANDLE, expect.anything());
-        });
+      it(`setsItem in local storage`, () => {
+        expect(storeUtils.setDataToLS).toHaveBeenCalledWith(
+          `${payload.key}_${LOCAL_STORAGE_NAME_SPACE_EXTENSION}`,
+          expect.anything(),
+        );
       });
     });
   });
 
   describe('applyQuery', () => {
-    beforeEach(() => {
-      setWindowLocation('https://test/');
-      jest.spyOn(urlUtils, 'visitUrl').mockImplementation(() => {});
-      jest
-        .spyOn(urlUtils, 'setUrlParams')
-        .mockReturnValue(
-          'https://test/?scope=issues&state=all&group_id=1&language%5B%5D=C&language%5B%5D=JavaScript&label_name%5B%5D=Aftersync&label_name%5B%5D=Brist&search=*',
-        );
-    });
-
     it('calls visitUrl and setParams with the state.query', async () => {
       await testAction(actions.applyQuery, null, state, [], []);
-      expect(urlUtils.visitUrl).toHaveBeenCalledWith(
-        'https://test/?scope=issues&state=all&group_id=1&language%5B%5D=C&language%5B%5D=JavaScript&label_name%5B%5D=Aftersync&label_name%5B%5D=Brist&search=*',
+      expect(urlUtils.setUrlParams).toHaveBeenCalledWith(
+        { ...state.query, page: null },
+        'http://test.host/',
+        false,
+        true,
       );
+      expect(urlUtils.visitUrl).toHaveBeenCalled();
     });
   });
 
   describe('resetQuery', () => {
-    beforeEach(() => {
-      setWindowLocation('https://test/');
-      jest.spyOn(urlUtils, 'visitUrl').mockReturnValue({});
-      jest.spyOn(urlUtils, 'setUrlParams').mockReturnValue({});
-    });
-
     it('calls visitUrl and setParams with empty values', async () => {
       await testAction(actions.resetQuery, null, state, [], []);
       const resetParams = SIDEBAR_PARAMS.reduce((acc, param) => {
@@ -411,9 +327,6 @@ describe('Global Search Store Actions', () => {
         state.urlQuery = {
           scope,
         };
-        state.query = {
-          search: 'et',
-        };
 
         if (axiosMock.method) {
           mock[axiosMock.method]().reply(axiosMock.code, MOCK_ENDPOINT_RESPONSE);
@@ -445,29 +358,19 @@ describe('Global Search Store Actions', () => {
     });
   });
 
-  describe('fetchSidebarCount uses wild card search', () => {
+  describe('fetchSidebarCount uses wild card seach', () => {
     beforeEach(() => {
-      state.navigation = noActiveItems;
-      state.query = { search: '' };
-      state.urlQuery = { search: '' };
-
-      jest.spyOn(urlUtils, 'setUrlParams').mockImplementation((params) => {
-        return `http://test.host/search/count?search=${params.search || '*'}`;
-      });
-
-      storeUtils.skipBlobESCount = jest.fn().mockReturnValue(true);
-
-      mock.onGet().reply(HTTP_STATUS_OK, MOCK_ENDPOINT_RESPONSE);
+      state.navigation = mapValues(MOCK_NAVIGATION_DATA, (navItem) => ({
+        ...navItem,
+        count_link: '/search/count?scope=projects&search=',
+      }));
+      state.urlQuery.search = '';
     });
 
     it('should use wild card', async () => {
-      const commit = jest.fn();
-
-      await actions.fetchSidebarCount({ commit, state });
-
-      expect(urlUtils.setUrlParams).toHaveBeenCalledWith(
-        expect.objectContaining({ search: '*' }),
-        expect.anything(),
+      await testAction({ action: actions.fetchSidebarCount, state, expectedMutations: [] });
+      expect(mock.history.get[0].url).toBe(
+        'http://gdk.test:3000/search/count?scope=projects&search=*',
       );
     });
   });
@@ -510,17 +413,17 @@ describe('Global Search Store Actions', () => {
       const expectedResult = [
         {
           payload: {
-            key: 'label_name',
-            value: ['Aftersync'],
+            key: 'labels',
+            value: ['37'],
           },
           type: 'SET_QUERY',
         },
         {
-          payload: false,
+          payload: true,
           type: 'SET_SIDEBAR_DIRTY',
         },
       ];
-      return testAction(actions.closeLabel, { title: 'Brist' }, state, expectedResult, []);
+      return testAction(actions.closeLabel, { key: '60' }, state, expectedResult, []);
     });
   });
 

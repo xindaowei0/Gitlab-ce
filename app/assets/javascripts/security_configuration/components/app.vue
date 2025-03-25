@@ -5,20 +5,15 @@ import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 import SectionLayout from '~/vue_shared/security_configuration/components/section_layout.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SERVICE_PING_SECURITY_CONFIGURATION_THREAT_MANAGEMENT_VISIT } from '~/tracking/constants';
-import { REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY } from '~/vue_shared/security_reports/constants';
 import {
   AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY,
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
   i18n,
-  SECRET_PUSH_PROTECTION,
 } from '../constants';
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
 import FeatureCard from './feature_card.vue';
-import SecretPushProtectionFeatureCard from './secret_push_protection_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
 
 export default {
@@ -27,7 +22,6 @@ export default {
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
     FeatureCard,
-    SecretPushProtectionFeatureCard,
     GlAlert,
     GlLink,
     GlSprintf,
@@ -39,16 +33,8 @@ export default {
       import('ee_component/security_configuration/components/upgrade_banner.vue'),
     UserCalloutDismisser,
     TrainingProviderList,
-    ContainerScanningForRegistryFeatureCard: () =>
-      import(
-        'ee_component/security_configuration/components/container_scanning_for_registry_feature_card.vue'
-      ),
-    PageHeading,
-    VulnerabilityArchives: () =>
-      import('ee_component/security_configuration/components/vulnerability_archives.vue'),
   },
   directives: { SafeHtml },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath'],
   props: {
     augmentedSecurityFeatures: {
@@ -107,20 +93,8 @@ export default {
         !this.autoDevopsEnabledAlertDismissedProjects.includes(this.projectFullPath)
       );
     },
-    shouldShowVulnerabilityArchives() {
-      return this.glFeatures?.vulnerabilityArchival;
-    },
   },
   methods: {
-    getComponentName(feature) {
-      if (feature.type === SECRET_PUSH_PROTECTION) {
-        return 'secret-push-protection-feature-card';
-      }
-      if (feature.type === REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY) {
-        return 'container-scanning-for-registry-feature-card';
-      }
-      return 'feature-card';
-    },
     dismissAutoDevopsEnabledAlert() {
       const dismissedProjects = new Set(this.autoDevopsEnabledAlertDismissedProjects);
       dismissedProjects.add(this.projectFullPath);
@@ -147,7 +121,7 @@ export default {
     <gl-alert
       v-if="errorMessage"
       sticky
-      class="gl-top-8 gl-z-1"
+      class="gl-top-8 gl-z-index-1"
       data-testid="manage-via-mr-error-alert"
       variant="danger"
       @dismiss="dismissAlert"
@@ -167,9 +141,9 @@ export default {
         <auto-dev-ops-alert v-if="shouldShowCallout" class="gl-mt-3" @dismiss="dismiss" />
       </template>
     </user-callout-dismisser>
-
-    <page-heading :heading="$options.i18n.securityConfiguration" />
-
+    <header>
+      <h1 class="gl-font-size-h1">{{ $options.i18n.securityConfiguration }}</h1>
+    </header>
     <user-callout-dismisser v-if="canUpgrade" feature-name="security_configuration_upgrade_banner">
       <template #default="{ dismiss, shouldShowCallout }">
         <upgrade-banner v-if="shouldShowCallout" @close="dismiss" />
@@ -218,8 +192,7 @@ export default {
           </template>
 
           <template #features>
-            <component
-              :is="getComponentName(feature)"
+            <feature-card
               v-for="feature in augmentedSecurityFeatures"
               :id="feature.anchor"
               :key="feature.type"
@@ -251,7 +224,6 @@ export default {
             <training-provider-list :security-training-enabled="securityTrainingEnabled" />
           </template>
         </section-layout>
-        <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
       </gl-tab>
     </gl-tabs>
   </article>

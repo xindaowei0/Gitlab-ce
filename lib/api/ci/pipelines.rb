@@ -4,14 +4,10 @@ module API
   module Ci
     class Pipelines < ::API::Base
       include PaginationParams
-      include APIGuard
 
       helpers ::API::Helpers::ProjectStatsRefreshConflictsHelpers
-      helpers ::API::Ci::Helpers::PipelinesHelpers
 
       before { authenticate_non_get! }
-
-      allow_access_with_scope :ai_workflows, if: ->(request) { request.get? || request.head? }
 
       params do
         requires :id, type: String, desc: 'The project ID or URL-encoded path', documentation: { example: 11 }
@@ -27,40 +23,54 @@ module API
           is_array true
         end
 
+        helpers do
+          params :optional_scope do
+            optional :scope, types: [String, Array[String]], desc: 'The scope of builds to show',
+                             values: ::CommitStatus::AVAILABLE_STATUSES,
+                             coerce_with: ->(scope) {
+                                            case scope
+                                            when String
+                                              [scope]
+                                            when ::Array
+                                              scope
+                                            else
+                                              ['unknown']
+                                            end
+                                          },
+                             documentation: { example: %w[pending running] }
+          end
+        end
+
         params do
           use :pagination
           optional :scope,    type: String, values: %w[running pending finished branches tags],
-            desc: 'The scope of pipelines',
-            documentation: { example: 'pending' }
+                              desc: 'The scope of pipelines',
+                              documentation: { example: 'pending' }
           optional :status,   type: String, values: ::Ci::HasStatus::AVAILABLE_STATUSES,
-            desc: 'The status of pipelines',
-            documentation: { example: 'pending' }
+                              desc: 'The status of pipelines',
+                              documentation: { example: 'pending' }
           optional :ref,      type: String, desc: 'The ref of pipelines',
-            documentation: { example: 'develop' }
+                              documentation: { example: 'develop' }
           optional :sha,      type: String, desc: 'The sha of pipelines',
-            documentation: { example: 'a91957a858320c0e17f3a0eca7cfacbff50ea29a' }
+                              documentation: { example: 'a91957a858320c0e17f3a0eca7cfacbff50ea29a' }
           optional :yaml_errors, type: Boolean, desc: 'Returns pipelines with invalid configurations',
-            documentation: { example: false }
+                                 documentation: { example: false }
           optional :username, type: String, desc: 'The username of the user who triggered pipelines',
-            documentation: { example: 'root' }
+                              documentation: { example: 'root' }
           optional :updated_before, type: DateTime, desc: 'Return pipelines updated before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
+                                    documentation: { example: '2015-12-24T15:51:21.880Z' }
           optional :updated_after, type: DateTime, desc: 'Return pipelines updated after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :created_before, type: DateTime, desc: 'Return pipelines created before the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
-          optional :created_after, type: DateTime, desc: 'Return pipelines created after the specified datetime. Format: ISO 8601 YYYY-MM-DDTHH:MM:SSZ',
-            documentation: { example: '2015-12-24T15:51:21.880Z' }
+                                   documentation: { example: '2015-12-24T15:51:21.880Z' }
           optional :order_by, type: String, values: ::Ci::PipelinesFinder::ALLOWED_INDEXED_COLUMNS, default: 'id',
-            desc: 'Order pipelines',
-            documentation: { example: 'status' }
+                              desc: 'Order pipelines',
+                              documentation: { example: 'status' }
           optional :sort,     type: String, values: %w[asc desc], default: 'desc',
-            desc: 'Sort pipelines',
-            documentation: { example: 'asc' }
+                              desc: 'Sort pipelines',
+                              documentation: { example: 'asc' }
           optional :source,   type: String, values: ::Ci::Pipeline.sources.keys,
-            documentation: { example: 'push' }
+                              documentation: { example: 'push' }
           optional :name,     types: String, desc: 'Filter pipelines by name',
-            documentation: { example: 'Build pipeline' }
+                              documentation: { example: 'Build pipeline' }
         end
         get ':id/pipelines', urgency: :low, feature_category: :continuous_integration do
           authorize! :read_pipeline, user_project
@@ -83,19 +93,25 @@ module API
           ]
         end
         params do
-          use :create_pipeline_params
+          requires :ref, type: String, desc: 'Reference',
+                         documentation: { example: 'develop' }
+          optional :variables, type: Array, desc: 'Array of variables available in the pipeline' do
+            optional :key, type: String, desc: 'The key of the variable', documentation: { example: 'UPLOAD_TO_S3' }
+            optional :value, type: String, desc: 'The value of the variable', documentation: { example: 'true' }
+            optional :variable_type, type: String, values: ::Ci::PipelineVariable.variable_types.keys, default: 'env_var', desc: 'The type of variable, must be one of env_var or file. Defaults to env_var'
+          end
         end
-        post ':id/pipeline', urgency: :low, feature_category: :pipeline_composition do
+        post ':id/pipeline', urgency: :low, feature_category: :continuous_integration do
           Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20711')
 
           authorize! :create_pipeline, user_project
 
           pipeline_params = declared_params(include_missing: false)
             .merge(variables_attributes: params[:variables])
-            .except(:variables, :inputs)
+            .except(:variables)
 
           response = ::Ci::CreatePipelineService.new(user_project, current_user, pipeline_params)
-            .execute(:api, ignore_skip_ci: true, save_on_errors: false, inputs: params[:inputs])
+            .execute(:api, ignore_skip_ci: true, save_on_errors: false)
           new_pipeline = response.payload
 
           if response.success?
@@ -116,7 +132,7 @@ module API
         end
         params do
           optional :ref, type: String, desc: 'Branch ref of pipeline. Uses project default branch if not specified.',
-            documentation: { example: 'develop' }
+                         documentation: { example: 'develop' }
         end
         get ':id/pipelines/latest', urgency: :low, feature_category: :continuous_integration do
           authorize! :read_pipeline, latest_pipeline
@@ -167,7 +183,7 @@ module API
             .new(current_user: current_user, pipeline: pipeline, params: params)
             .execute
 
-          builds = builds.with_preloads.preload(:metadata, :runner_manager, :ci_stage) # rubocop:disable CodeReuse/ActiveRecord -- preload job.archived?
+          builds = builds.with_preloads.preload(:metadata) # rubocop:disable CodeReuse/ActiveRecord -- preload job.archived?
 
           present paginate(builds), with: Entities::Ci::Job
         end
@@ -195,9 +211,7 @@ module API
           bridges = ::Ci::JobsFinder
             .new(current_user: current_user, pipeline: pipeline, params: params, type: ::Ci::Bridge)
             .execute
-          # rubocop:disable CodeReuse/ActiveRecord -- Preload is only related to this endpoint
-          bridges = bridges.with_preloads.preload(:ci_stage)
-          # rubocop:enable CodeReuse/ActiveRecord
+          bridges = bridges.with_preloads
 
           present paginate(bridges), with: Entities::Ci::Bridge
         end
@@ -215,7 +229,7 @@ module API
         params do
           requires :pipeline_id, type: Integer, desc: 'The pipeline ID', documentation: { example: 18 }
         end
-        get ':id/pipelines/:pipeline_id/variables', feature_category: :ci_variables, urgency: :low do
+        get ':id/pipelines/:pipeline_id/variables', feature_category: :secrets_management, urgency: :low do
           authorize! :read_pipeline_variable, pipeline
 
           present pipeline.variables, with: Entities::Ci::Variable
@@ -236,9 +250,7 @@ module API
         get ':id/pipelines/:pipeline_id/test_report', feature_category: :code_testing, urgency: :low do
           authorize! :read_build, pipeline
 
-          cache_action_if(pipeline.has_test_reports?, [user_project, pipeline], expires_in: 2.minutes) do
-            present pipeline.test_reports, with: TestReportEntity, details: true
-          end
+          present pipeline.test_reports, with: TestReportEntity, details: true
         end
 
         desc 'Gets the test report summary for a given pipeline' do
@@ -291,13 +303,10 @@ module API
           requires :name, type: String, desc: 'The name of the pipeline', documentation: { example: 'Deployment to production' }
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :admin_jobs
         put ':id/pipelines/:pipeline_id/metadata', urgency: :low, feature_category: :continuous_integration do
           authorize! :update_pipeline, pipeline
 
-          response = ::Ci::Pipelines::UpdateMetadataService
-            .new(pipeline, current_user: current_user, params: params.slice(:name))
-            .execute
+          response = ::Ci::Pipelines::UpdateMetadataService.new(pipeline, params.slice(:name)).execute
 
           if response.success?
             present response.payload, with: Entities::Ci::PipelineWithMetadata
@@ -369,5 +378,3 @@ module API
     end
   end
 end
-
-API::Ci::Pipelines.prepend_mod

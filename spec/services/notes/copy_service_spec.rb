@@ -27,10 +27,10 @@ RSpec.describe Notes::CopyService, feature_category: :team_planning do
           [
             create(
               :note, noteable: from_noteable, project: from_noteable.project,
-              created_at: 2.weeks.ago, updated_at: 1.week.ago, imported_from: :gitlab_migration
+              created_at: 2.weeks.ago, updated_at: 1.week.ago
             ),
-            create(:note, noteable: from_noteable, project: from_noteable.project, imported_from: :gitlab_project),
-            create(:note, system: true, noteable: from_noteable, project: from_noteable.project, imported_from: :github)
+            create(:note, noteable: from_noteable, project: from_noteable.project),
+            create(:note, system: true, noteable: from_noteable, project: from_noteable.project)
           ]
         end
 
@@ -46,16 +46,6 @@ RSpec.describe Notes::CopyService, feature_category: :team_planning do
           expect(to_noteable.notes.count).to eq(3)
         end
 
-        it 'changes the imported_from value' do
-          execute_service
-
-          expect(notes[0].reload.imported_from).to eq('gitlab_migration')
-          expect(notes[1].reload.imported_from).to eq('gitlab_project')
-          expect(notes[2].reload.imported_from).to eq('github')
-
-          expect(to_noteable.notes.pluck(:imported_from)).to all(eq('none'))
-        end
-
         it 'does not change the note attributes' do
           execute_service
 
@@ -68,13 +58,13 @@ RSpec.describe Notes::CopyService, feature_category: :team_planning do
         end
 
         it 'copies the award emojis' do
-          create(:award_emoji, awardable: notes.first, name: AwardEmoji::THUMBS_UP)
+          create(:award_emoji, awardable: notes.first, name: 'thumbsup')
 
           execute_service
 
           new_award_emoji = to_noteable.notes.first.award_emoji.first
 
-          expect(new_award_emoji.name).to eq(AwardEmoji::THUMBS_UP)
+          expect(new_award_emoji.name).to eq('thumbsup')
         end
 
         it 'copies system_note_metadata for system note' do
@@ -149,7 +139,7 @@ RSpec.describe Notes::CopyService, feature_category: :team_planning do
       end
 
       context 'notes with upload' do
-        let(:uploader) { build(:file_uploader, container: from_noteable.project) }
+        let(:uploader) { build(:file_uploader, project: from_noteable.project) }
         let(:text) { "Simple text with image: #{uploader.markdown_link} " }
         let!(:note) { create(:note, noteable: from_noteable, note: text, project: from_noteable.project) }
 

@@ -11,7 +11,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Retry do
   end
 
   shared_context 'when retry value is a hash', :hash do
-    let(:config) { { max: max, when: public_send(:when), exit_codes: exit_codes }.compact }
+    let(:config) { { max: max, when: public_send(:when), exit_codes: public_send(:exit_codes) }.compact }
     let(:when) {}
     let(:exit_codes) {}
     let(:max) {}
@@ -58,6 +58,28 @@ RSpec.describe Gitlab::Ci::Config::Entry::Retry do
 
         it 'returns an array of exit_codes' do
           expect(value).to eq(exit_codes: [255, 142])
+        end
+      end
+    end
+
+    context 'when ci_retry_on_exit_codes feature flag is disabled', :hash do
+      before do
+        stub_feature_flags(ci_retry_on_exit_codes: false)
+      end
+
+      context 'when `exit_codes` is an integer' do
+        let(:exit_codes) { 255 }
+
+        it 'deletes the attribute exit_codes' do
+          expect(value).to eq({})
+        end
+      end
+
+      context 'when `exit_codes` is an array' do
+        let(:exit_codes) { [255, 137] }
+
+        it 'deletes the attribute exit_codes' do
+          expect(value).to eq({})
         end
       end
     end

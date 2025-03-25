@@ -8,10 +8,10 @@ module Gitlab
       class Result
         include Gitlab::Utils::StrongMemoize
 
-        attr_reader :ci_config, :errors, :warnings,
-          :root_variables, :root_variables_with_prefill_data,
-          :stages, :jobs,
-          :workflow_rules, :workflow_name, :workflow_auto_cancel
+        attr_reader :errors, :warnings,
+                    :root_variables, :root_variables_with_prefill_data,
+                    :stages, :jobs,
+                    :workflow_rules, :workflow_name, :workflow_auto_cancel
 
         def initialize(ci_config: nil, errors: [], warnings: [])
           @ci_config = ci_config
@@ -43,12 +43,6 @@ module Gitlab
           @included_templates ||= @ci_config.included_templates
         end
 
-        def uses_keyword?(keyword)
-          jobs.values.any? do |job|
-            job[keyword].present?
-          end
-        end
-
         def included_components
           @ci_config.included_components
         end
@@ -72,10 +66,6 @@ module Gitlab
 
         def config_metadata
           @ci_config&.metadata || {}
-        end
-
-        def clear_jobs!
-          @jobs = {}
         end
 
         private
@@ -121,7 +111,6 @@ module Gitlab
             resource_group_key: job[:resource_group],
             scheduling_type: job[:scheduling_type],
             id_tokens: job[:id_tokens],
-            execution_config: build_execution_config(job),
             options: {
               image: job[:image],
               services: job[:services],
@@ -132,7 +121,6 @@ module Gitlab
               job_timeout: job[:timeout],
               before_script: job[:before_script],
               script: job[:script],
-              manual_confirmation: job[:manual_confirmation],
               after_script: job[:after_script],
               hooks: job[:hooks],
               environment: job[:environment],
@@ -151,12 +139,6 @@ module Gitlab
 
         def transform_to_array(variables)
           ::Gitlab::Ci::Variables::Helpers.transform_to_array(variables)
-        end
-
-        def build_execution_config(job)
-          {
-            run_steps: job[:run]
-          }.compact.presence
         end
       end
     end

@@ -1,5 +1,4 @@
 import Vue from 'vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import GlFieldErrors from '~/gl_field_errors';
 import PasswordInput from './components/password_input.vue';
 
@@ -10,21 +9,7 @@ export const initPasswordInput = () => {
     }
 
     const { form } = el;
-
-    const {
-      title,
-      id,
-      minimumPasswordLength,
-      testid,
-      trackActionForErrors,
-      required,
-      autocomplete,
-      name,
-      disabled,
-    } = el.dataset;
-
-    const requiredAttr = required ? parseBoolean(required) : true;
-    const disabledAttr = disabled ? parseBoolean(disabled) : false;
+    const { title, id, minimumPasswordLength, testid, autocomplete, name } = el.dataset;
 
     // eslint-disable-next-line no-new
     new Vue({
@@ -37,11 +22,8 @@ export const initPasswordInput = () => {
             id,
             minimumPasswordLength,
             testid,
-            trackActionForErrors,
             autocomplete,
             name,
-            required: requiredAttr,
-            disabled: disabledAttr,
           },
         });
       },

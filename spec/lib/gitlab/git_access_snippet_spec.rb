@@ -311,7 +311,7 @@ RSpec.describe Gitlab::GitAccessSnippet do
   end
 
   describe 'repository size restrictions' do
-    let_it_be_with_refind(:snippet) { create(:personal_snippet, :public, :repository) }
+    let_it_be(:snippet) { create(:personal_snippet, :public, :repository) }
 
     let(:actor) { snippet.author }
     let(:oldrev) { TestEnv::BRANCH_SHA["snippet/single-file"] }
@@ -335,7 +335,7 @@ RSpec.describe Gitlab::GitAccessSnippet do
 
         expect do
           push_access_check
-        end.to raise_error(described_class::ForbiddenError, /Your push to this repository cannot be completed/)
+        end.to raise_error(described_class::ForbiddenError, /Your push has been rejected/)
       end
 
       it_behaves_like 'migration bot does not err'
@@ -365,19 +365,20 @@ RSpec.describe Gitlab::GitAccessSnippet do
 
         expect do
           push_access_check
-        end.to raise_error(described_class::ForbiddenError, /Your push to this repository cannot be completed as it would exceed the allocated storage for your project/)
+        end.to raise_error(described_class::ForbiddenError, /Your push to this repository would cause it to exceed the size limit/)
       end
 
       it_behaves_like 'migration bot does not err'
     end
 
-    context 'when GIT_OBJECT_DIRECTORY_RELATIVE env var is set', :request_store do
+    context 'when GIT_OBJECT_DIRECTORY_RELATIVE env var is set' do
       let(:change_size) { 100 }
 
       before do
-        ::Gitlab::Git::HookEnv.set(repository.gl_repository,
-          repository.raw_repository.relative_path,
-          'GIT_OBJECT_DIRECTORY_RELATIVE' => 'objects')
+        allow(Gitlab::Git::HookEnv)
+          .to receive(:all)
+            .with(repository.gl_repository)
+            .and_return({ 'GIT_OBJECT_DIRECTORY_RELATIVE' => 'objects' })
 
         # Stub the object directory size to "simulate" quarantine size
         allow(repository).to receive(:object_directory_size).and_return(change_size)

@@ -5,8 +5,8 @@ require 'spec_helper'
 RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_category: :source_code_management do
   include FilterSpecHelper
 
-  let_it_be(:project) { create(:project, :public, :repository) }
-  let_it_be(:commit)  { project.commit }
+  let(:project) { create(:project, :public, :repository) }
+  let(:commit)  { project.commit }
 
   it 'requires project context' do
     expect { described_class.call('') }.to raise_error(ArgumentError, /:project/)
@@ -14,8 +14,8 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
 
   %w[pre code a style].each do |elem|
     it "ignores valid references contained inside '#{elem}' element" do
-      act = "<#{elem}>Commit #{commit.id}</#{elem}>"
-      expect(reference_filter(act).to_html).to include act
+      exp = act = "<#{elem}>Commit #{commit.id}</#{elem}>"
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -63,9 +63,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
 
     it 'ignores invalid commit IDs' do
       invalid = invalidate_reference(reference)
-      act = "See #{invalid}"
+      exp = act = "See #{invalid}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
 
     it 'includes a title attribute' do
@@ -129,7 +129,7 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
           expect(Gitlab::GitalyClient).to receive(:allow_n_plus_1_calls).exactly(0).times
           expect(Gitlab::Git::Commit).to receive(:batch_by_oid).once.and_call_original
 
-          reference_filter("A big list of SHAs #{oids.join(', ')}", noteable: noteable)
+          reference_filter("A big list of SHAs #{oids.join(", ")}", noteable: noteable)
         end
       end
     end
@@ -153,21 +153,10 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
       expect(doc.text).to eql("See (#{project2.full_path}@#{commit.short_id}.)")
     end
 
-    context 'when absolute path namespace is provided instead of project' do
-      let(:reference) { "/#{namespace.full_path}@#{commit.short_id}" }
-
-      it 'does not replace this reference with a link' do
-        doc = reference_filter("See (#{reference}.)")
-
-        expect(doc.css('a')).to be_empty
-        expect(doc.text).to eql("See (/#{namespace.full_path}@#{commit.short_id}.)")
-      end
-    end
-
     it 'ignores invalid commit IDs on the referenced project' do
-      act = "Committed #{invalidate_reference(reference)}"
+      exp = act = "Committed #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -191,9 +180,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     end
 
     it 'ignores invalid commit IDs on the referenced project' do
-      act = "Committed #{invalidate_reference(reference)}"
+      exp = act = "Committed #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -217,9 +206,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     end
 
     it 'ignores invalid commit IDs on the referenced project' do
-      act = "Committed #{invalidate_reference(reference)}"
+      exp = act = "Committed #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -283,27 +272,15 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     let(:context) { { project: nil, group: create(:group) } }
 
     it 'ignores internal references' do
-      act = "See #{commit.id}"
+      exp = act = "See #{commit.id}"
 
-      expect(reference_filter(act, context).to_html).to include act
+      expect(reference_filter(act, context).to_html).to eq exp
     end
 
     it 'links to a valid reference' do
       act = "See #{project.full_path}@#{commit.id}"
 
       expect(reference_filter(act, context).css('a').first.text).to eql("#{project.full_path}@#{commit.short_id}")
-    end
-  end
-
-  context 'when Commit.reference_pattern causes a long scanning period' do
-    it 'timesout and rescues in filter' do
-      stub_const("Banzai::Filter::References::AbstractReferenceFilter::RENDER_TIMEOUT", 0.1)
-      markdown = 'a-' * 55000
-
-      expect(Gitlab::RenderTimeout).to receive(:timeout).and_call_original
-      expect(Gitlab::ErrorTracking).to receive(:track_exception)
-
-      reference_filter(markdown)
     end
   end
 
@@ -339,10 +316,5 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
         reference_filter(markdown)
       end.not_to exceed_all_query_limit(control).with_threshold(5)
     end
-  end
-
-  it_behaves_like 'limits the number of filtered items' do
-    let(:text) { "#{commit.id} #{commit.id} #{commit.id}" }
-    let(:ends_with) { "</a> #{commit.id}" }
   end
 end

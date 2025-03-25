@@ -9,7 +9,9 @@ module Issuables
     end
 
     def includes_user?(user)
-      has_assignee_param?(params) && assignee_ids(params).include?(user.id)
+      Array(params[:assignee_ids]).include?(user.id) ||
+        Array(params[:assignee_id]).include?(user.id) ||
+        Array(params[:assignee_username]).include?(user.username)
     end
 
     private
@@ -27,7 +29,7 @@ module Issuables
     end
 
     def by_assignee_union(issuables)
-      return issuables unless has_assignee_param?(or_params)
+      return issuables unless or_filters_enabled? && has_assignee_param?(or_params)
 
       issuables.assigned_to(assignee_ids(or_params))
     end
@@ -61,9 +63,7 @@ module Issuables
     def has_assignee_param?(specific_params)
       return if specific_params.nil?
 
-      specific_params[:assignee_ids].present? ||
-        specific_params[:assignee_id].present? ||
-        specific_params[:assignee_username].present?
+      specific_params[:assignee_ids].present? || specific_params[:assignee_id].present? || specific_params[:assignee_username].present?
     end
 
     def assignee_ids(specific_params)

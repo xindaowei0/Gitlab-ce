@@ -2,7 +2,7 @@
 <script>
 import NO_PIPELINES_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-pipeline-md.svg?url';
 import ERROR_STATE_SVG from '@gitlab/svgs/dist/illustrations/empty-state/empty-job-failed-md.svg?url';
-import { GlCollapsibleListbox, GlEmptyState, GlIcon, GlLoadingIcon } from '@gitlab/ui';
+import { GlEmptyState, GlIcon, GlLoadingIcon, GlCollapsibleListbox } from '@gitlab/ui';
 import { isEqual } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert, VARIANT_INFO, VARIANT_WARNING } from '~/alert';
@@ -41,8 +41,6 @@ export default {
     PipelinesFilteredSearch,
     PipelinesTable,
     TablePagination,
-    PipelineAccountVerificationAlert: () =>
-      import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
   mixins: [PipelinesMixin, Tracking.mixin()],
   props: {
@@ -58,12 +56,30 @@ export default {
       type: Boolean,
       required: true,
     },
+    canCreatePipeline: {
+      type: Boolean,
+      required: true,
+    },
+    ciLintPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
     resetCachePath: {
       type: String,
       required: false,
       default: null,
     },
     newPipelinePath: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    projectId: {
+      type: String,
+      required: true,
+    },
+    defaultBranchName: {
       type: String,
       required: false,
       default: null,
@@ -148,7 +164,9 @@ export default {
     },
 
     shouldRenderButtons() {
-      return (this.newPipelinePath || this.resetCachePath) && this.shouldRenderTabs;
+      return (
+        (this.newPipelinePath || this.resetCachePath || this.ciLintPath) && this.shouldRenderTabs
+      );
     },
 
     shouldRenderPagination() {
@@ -332,18 +350,13 @@ export default {
 };
 </script>
 <template>
-  <div class="pipelines-container gl-mt-2">
-    <pipeline-account-verification-alert class="gl-mt-5" />
+  <div class="pipelines-container">
     <div
       v-if="shouldRenderTabs || shouldRenderButtons"
       class="top-area scrolling-tabs-container inner-page-scroll-tabs gl-border-none"
     >
-      <div class="fade-left">
-        <gl-icon name="chevron-lg-left" :size="12" />
-      </div>
-      <div class="fade-right">
-        <gl-icon name="chevron-lg-right" :size="12" />
-      </div>
+      <div class="fade-left"><gl-icon name="chevron-lg-left" :size="12" /></div>
+      <div class="fade-right"><gl-icon name="chevron-lg-right" :size="12" /></div>
 
       <navigation-tabs
         v-if="shouldRenderTabs"
@@ -356,24 +369,23 @@ export default {
         v-if="shouldRenderButtons"
         :new-pipeline-path="newPipelinePath"
         :reset-cache-path="resetCachePath"
+        :ci-lint-path="ciLintPath"
         :is-reset-cache-button-loading="isResetCacheButtonLoading"
         @resetRunnersCache="handleResetRunnersCache"
       />
     </div>
 
-    <div v-if="stateToRender !== $options.stateMap.emptyState" class="gl-flex">
-      <div
-        class="row-content-block gl-flex gl-max-w-full gl-flex-grow gl-flex-wrap gl-gap-4 gl-border-b-0 sm:gl-flex-nowrap"
-      >
+    <div v-if="stateToRender !== $options.stateMap.emptyState" class="gl-display-flex">
+      <div class="row-content-block gl-display-flex gl-flex-grow-1 gl-border-b-0">
         <pipelines-filtered-search
-          class="gl-flex gl-max-w-full gl-flex-grow"
+          class="gl-display-flex gl-flex-grow-1 gl-mr-4"
+          :project-id="projectId"
+          :default-branch-name="defaultBranchName"
           :params="validatedParams"
           @filterPipelines="filterPipelines"
         />
         <gl-collapsible-listbox
           v-model="visibilityPipelineIdType"
-          class="gl-grow sm:gl-grow-0"
-          toggle-class="gl-grow"
           :toggle-text="selectedPipelineKeyOption.text"
           :items="$options.pipelineKeyOptions"
           @select="changeVisibilityPipelineIDType"
@@ -392,6 +404,7 @@ export default {
       <no-ci-empty-state
         v-else-if="stateToRender === $options.stateMap.emptyState"
         :empty-state-svg-path="$options.noPipelinesSvgPath"
+        :can-set-ci="canCreatePipeline"
       />
 
       <gl-empty-state
@@ -410,6 +423,7 @@ export default {
       <div v-else-if="stateToRender === $options.stateMap.tableList">
         <pipelines-table
           :pipelines="state.pipelines"
+          :update-graph-dropdown="updateGraphDropdown"
           :pipeline-id-type="selectedPipelineKeyOption.value"
           @cancel-pipeline="onCancelPipeline"
           @refresh-pipelines-table="onRefreshPipelinesTable"

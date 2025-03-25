@@ -2,8 +2,6 @@ import { registerSchema } from '~/ide/utils';
 import axios from '~/lib/utils/axios_utils';
 import { getBaseURL, joinPaths } from '~/lib/utils/url_utility';
 
-const DEFAULT_FILENAME = '*.yaml';
-
 export const getSecurityPolicyListUrl = ({ namespacePath, namespaceType = 'group' }) => {
   const isGroup = namespaceType === 'group';
   return joinPaths(
@@ -26,11 +24,8 @@ export const getSinglePolicySchema = async ({ namespacePath, namespaceType, poli
     const { data: schemaForMultiplePolicies } = await axios.get(
       getSecurityPolicySchemaUrl({ namespacePath, namespaceType }),
     );
-
-    const { properties: schemaProperties, $defs: defsProperties } = schemaForMultiplePolicies;
-    const properties = schemaProperties || defsProperties[policyType] || {};
-
     return {
+      $id: schemaForMultiplePolicies.$id,
       title: schemaForMultiplePolicies.title,
       description: schemaForMultiplePolicies.description,
       type: schemaForMultiplePolicies.type,
@@ -41,9 +36,8 @@ export const getSinglePolicySchema = async ({ namespacePath, namespaceType, poli
           description: 'Specifies the type of policy to be enforced.',
           enum: policyType,
         },
-        ...properties,
+        ...schemaForMultiplePolicies.properties[policyType].items.properties,
       },
-      $defs: schemaForMultiplePolicies.$defs,
     };
   } catch {
     return {};
@@ -64,7 +58,7 @@ export class SecurityPolicySchemaExtension {
           namespaceType,
           policyType,
         });
-        const modelFileName = instance.getModel()?.uri.path.split('/').pop() || DEFAULT_FILENAME;
+        const modelFileName = instance.getModel().uri.path.split('/').pop();
 
         registerSchema({
           uri: getSecurityPolicySchemaUrl({ namespacePath, namespaceType }),
@@ -78,7 +72,7 @@ export class SecurityPolicySchemaExtension {
           namespacePath: projectPath,
           namespaceType: 'project',
         });
-        const modelFileName = instance.getModel()?.uri.path.split('/').pop() || DEFAULT_FILENAME;
+        const modelFileName = instance.getModel().uri.path.split('/').pop();
 
         registerSchema({
           uri,

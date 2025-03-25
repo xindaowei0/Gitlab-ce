@@ -9,10 +9,8 @@ module Pajamas
   class AvatarComponent < Pajamas::Component
     include Gitlab::Utils::StrongMemoize
 
-    SIZE_OPTIONS = [16, 24, 32, 48, 64, 96].freeze
-
-    # @param item [User, Project, Group, AvatarEmail, String]
-    # @param alt [String] text for the alt attribute
+    # @param item [User, Project, Group, AvatarEmail]
+    # @param alt [String] text for the alt tag
     # @param class [String] custom CSS class(es)
     # @param size [Integer] size in pixel
     # @param [Hash] avatar_options
@@ -24,44 +22,42 @@ module Pajamas
       @avatar_options = avatar_options
     end
 
+    SIZE_OPTIONS = [16, 24, 32, 48, 64, 96].freeze
+
     private
 
     def avatar_classes
-      classes = ["gl-avatar", "gl-avatar-s#{@size}", @class] # rubocop:disable Tailwind/StringInterpolation -- Not a CSS utility class
-      if @item.is_a?(User) || @item.is_a?(AvatarEmail)
-        classes.push("gl-avatar-circle")
-      else
-        classes.push("!gl-rounded-base")
-      end
+      classes = ["gl-avatar", "gl-avatar-s#{@size}", @class]
+      classes.push("gl-avatar-circle") if @item.is_a?(User) || @item.is_a?(AvatarEmail)
+      classes.push("gl-rounded-base!") if @item.is_a?(Project) || @item.is_a?(Group)
 
       unless src
         classes.push("gl-avatar-identicon")
-        classes.push("gl-avatar-identicon-bg#{((@item.id || 0) % 7) + 1}") # rubocop:disable Tailwind/StringInterpolation -- Not a CSS utility class
+        classes.push("gl-avatar-identicon-bg#{((@item.id || 0) % 7) + 1}")
       end
 
       classes.join(' ')
     end
 
     def src
-      if @item.is_a?(String)
-        @item
-      elsif @item.is_a?(User)
-        # Users show a gravatar instead of an identicon. Also avatars of
-        # blocked users are only shown if the current_user is an admin.
-        # To not duplicate this logic, we are using existing helpers here.
-        current_user = begin
-          helpers.current_user
-        rescue StandardError
-          nil
+      strong_memoize(:src) do
+        if @item.is_a?(User)
+          # Users show a gravatar instead of an identicon. Also avatars of
+          # blocked users are only shown if the current_user is an admin.
+          # To not duplicate this logic, we are using existing helpers here.
+          current_user = begin
+            helpers.current_user
+          rescue StandardError
+            nil
+          end
+          helpers.avatar_icon_for_user(@item, @size, current_user: current_user)
+        elsif @item.is_a?(AvatarEmail)
+          helpers.avatar_icon_for_email(@item.email, @size)
+        elsif @item.try(:avatar_url)
+          "#{@item.avatar_url}?width=#{@size}"
         end
-        helpers.avatar_icon_for_user(@item, @size, current_user: current_user)
-      elsif @item.is_a?(AvatarEmail)
-        helpers.avatar_icon_for_email(@item.email, @size)
-      elsif @item.try(:avatar_url)
-        "#{@item.avatar_url}?width=#{@size}"
       end
     end
-    strong_memoize_attr :src
 
     def srcset
       return unless src
@@ -71,7 +67,7 @@ module Pajamas
     end
 
     def alt
-      @alt || @item.try(:name)
+      @alt || @item.name
     end
 
     def initial

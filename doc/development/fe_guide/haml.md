@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: HAML
 ---
+
+# HAML
 
 [HAML](https://haml.info/) is the [Ruby on Rails](https://rubyonrails.org/) template language that GitLab uses.
 
@@ -17,7 +18,7 @@ However, some of the simpler components (such as buttons, checkboxes, or form in
 used in HAML:
 
 - Some of the Pajamas components are available as a [ViewComponent](view_component.md#pajamas-components). Use these when possible.
-- If no ViewComponent exists, why not go ahead and create it? Talk to the [Design System](https://handbook.gitlab.com/handbook/engineering/development/dev/foundations/design-system/) team if you need help.
+- If no ViewComponent exists, why not go ahead and create it? Talk to the Foundations team if you need help.
 - As a fallback, this can be done by applying the correct CSS classes to the elements.
 - A custom [Ruby on Rails form builder](https://gitlab.com/gitlab-org/gitlab/-/blob/7c108df101e86d8a27d69df2b5b1ff1fc24133c5/lib/gitlab/form_builders/gitlab_ui_form_builder.rb)
   exists to help use GitLab UI components in HAML forms.
@@ -50,7 +51,7 @@ For example:
         = f.label :lfs_enabled, class: 'custom-control-label' do
           %span
             = _('Allow projects within this group to use Git LFS')
-            = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/_index.md')
+            = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/index')
           %p.help-text= _('This setting can be overridden in each project.')
   ```
 
@@ -68,7 +69,7 @@ For example:
       = f.gitlab_ui_checkbox_component :lfs_enabled, checkbox_options: { checked: @group.lfs_enabled? } do |c|
         - c.with_label do
           = _('Allow projects within this group to use Git LFS')
-          = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/_index.md')
+          = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/index')
         - c.with_help_text do
           = _('This setting can be overridden in each project.')
   ```
@@ -77,11 +78,8 @@ For example:
 
 When using the GitLab UI form builder, the following components are available for use in HAML.
 
-{{< alert type="note" >}}
-
+NOTE:
 Currently only the listed components are available but more components are planned.
-
-{{< /alert >}}
 
 #### `gitlab_ui_checkbox_component`
 

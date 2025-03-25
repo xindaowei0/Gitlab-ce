@@ -8,20 +8,17 @@ class Projects::Ci::LintsController < Projects::ApplicationController
   respond_to :json, only: [:create]
   urgency :low, [:create]
 
-  def show; end
+  def show
+  end
 
   def create
-    content = safe_params[:content]
-    dry_run = safe_params[:dry_run]
+    content = params[:content]
+    dry_run = params[:dry_run]
 
     result = Gitlab::Ci::Lint
       .new(project: @project, current_user: current_user)
       .validate(content, dry_run: dry_run)
 
     render json: ::Ci::Lint::ResultSerializer.new.represent(result)
-  end
-
-  def safe_params
-    params.permit(:content, :dry_run)
   end
 end

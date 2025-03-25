@@ -1,9 +1,9 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
-import { mapMutations } from 'vuex';
+import { mapActions, mapState } from 'vuex';
+import { Mousetrap } from '~/lib/mousetrap';
+import { keysFor, MR_TOGGLE_FILE_BROWSER } from '~/behaviors/shortcuts/keybindings';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
-import { getCookie, setCookie } from '~/lib/utils/common_utils';
-import * as types from '~/diffs/store/mutation_types';
 import {
   INITIAL_TREE_WIDTH,
   MIN_TREE_WIDTH,
@@ -18,45 +18,47 @@ export default {
   minTreeWidth: MIN_TREE_WIDTH,
   maxTreeWidth: window.innerWidth / 2,
   props: {
-    loadedFiles: {
-      type: Object,
-      required: false,
-      default: null,
+    renderDiffFiles: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
     const treeWidth =
-      parseInt(
-        getCookie(TREE_LIST_WIDTH_STORAGE_KEY) || localStorage.getItem(TREE_LIST_WIDTH_STORAGE_KEY),
-        10,
-      ) || INITIAL_TREE_WIDTH;
+      parseInt(localStorage.getItem(TREE_LIST_WIDTH_STORAGE_KEY), 10) || INITIAL_TREE_WIDTH;
 
     return {
       treeWidth,
     };
   },
   computed: {
+    ...mapState('diffs', ['showTreeList']),
+    renderFileTree() {
+      return this.renderDiffFiles && this.showTreeList;
+    },
     hideFileStats() {
       return this.treeWidth <= TREE_HIDE_STATS_WIDTH;
     },
   },
+  watch: {
+    renderFileTree() {
+      this.$emit('toggled');
+    },
+  },
+  mounted() {
+    Mousetrap.bind(keysFor(MR_TOGGLE_FILE_BROWSER), this.toggleTreeList);
+  },
+  beforeDestroy() {
+    Mousetrap.unbind(keysFor(MR_TOGGLE_FILE_BROWSER), this.toggleTreeList);
+  },
   methods: {
-    ...mapMutations('diffs', {
-      setCurrentDiffFile: types.SET_CURRENT_DIFF_FILE,
-    }),
-    cacheTreeListWidth(size) {
-      setCookie(TREE_LIST_WIDTH_STORAGE_KEY, size);
-    },
-    onFileClick(file) {
-      this.setCurrentDiffFile(file.fileHash);
-      this.$emit('clickFile', file);
-    },
+    ...mapActions('diffs', ['cacheTreeListWidth', 'toggleTreeList']),
   },
 };
 </script>
 
 <template>
-  <div :style="{ width: `${treeWidth}px` }" class="rd-app-sidebar diff-tree-list">
+  <div v-if="renderFileTree" :style="{ width: `${treeWidth}px` }" class="diff-tree-list gl-px-5">
     <panel-resizer
       :size.sync="treeWidth"
       :start-size="treeWidth"
@@ -65,10 +67,6 @@ export default {
       side="right"
       @resize-end="cacheTreeListWidth"
     />
-    <tree-list
-      :hide-file-stats="hideFileStats"
-      :loaded-files="loadedFiles"
-      @clickFile="onFileClick"
-    />
+    <tree-list :hide-file-stats="hideFileStats" />
   </div>
 </template>

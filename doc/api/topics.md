@@ -1,16 +1,16 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Topics API
 ---
 
-{{< details >}}
+# Topics API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/340920) in GitLab 14.5.
 
 Interact with project topics using the REST API.
 
@@ -47,7 +47,6 @@ Example response:
     "title": "GitLab",
     "description": "GitLab is an open source end-to-end software development platform with built-in version control, issue tracking, code review, CI/CD, and more.",
     "total_projects_count": 1000,
-    "organization_id": 1,
     "avatar_url": "http://www.gravatar.com/avatar/a0d477b3ea21970ce6ffcbb817b0b435?s=80&d=identicon"
   },
   {
@@ -56,7 +55,6 @@ Example response:
     "title": "Git",
     "description": "Git is a free and open source distributed version control system designed to handle everything from small to very large projects with speed and efficiency.",
     "total_projects_count": 900,
-    "organization_id": 1,
     "avatar_url": "http://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon"
   },
   {
@@ -65,7 +63,6 @@ Example response:
     "title": "Git LFS",
     "description": null,
     "total_projects_count": 300,
-    "organization_id": 1,
     "avatar_url": null
   }
 ]
@@ -100,7 +97,6 @@ Example response:
   "title": "GitLab",
   "description": "GitLab is an open source end-to-end software development platform with built-in version control, issue tracking, code review, CI/CD, and more.",
   "total_projects_count": 1000,
-  "organization_id": 1,
   "avatar_url": "http://www.gravatar.com/avatar/a0d477b3ea21970ce6ffcbb817b0b435?s=80&d=identicon"
 }
 ```
@@ -123,13 +119,12 @@ POST /topics
 
 Supported attributes:
 
-| Attribute         | Type    | Required | Description                                                                                                                                                                                    |
-|-------------------|---------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `name`            | string  | Yes      | Slug (name)                                                                                                                                                                                    |
-| `title`           | string  | Yes      | Title                                                                                                                                                                                          |
-| `avatar`          | file    | No       | Avatar                                                                                                                                                                                         |
-| `description`     | string  | No       | Description                                                                                                                                                                                    |
-| `organization_id` | integer | No       | The organization ID for the topic. Warning: this attribute is experimental and a subject to change in future. For more information on organizations, see [Organizations API](organizations.md) |
+| Attribute     | Type    | Required               | Description |
+| ------------- | ------- | ---------------------- | ----------- |
+| `name`        | string  | Yes | Slug (name) |
+| `title`       | string  | Yes | Title       |
+| `avatar`      | file    | No | Avatar      |
+| `description` | string  | No | Description |
 
 Example request:
 
@@ -149,7 +144,6 @@ Example response:
   "title": "Topic 1",
   "description": null,
   "total_projects_count": 0,
-  "organization_id": 1,
   "avatar_url": null
 }
 ```
@@ -164,13 +158,13 @@ PUT /topics/:id
 
 Supported attributes:
 
-| Attribute     | Type    | Required | Description         |
-|---------------|---------|----------|---------------------|
-| `id`          | integer | Yes      | ID of project topic |
-| `avatar`      | file    | No       | Avatar              |
-| `description` | string  | No       | Description         |
-| `name`        | string  | No       | Slug (name)         |
-| `title`       | string  | No       | Title               |
+| Attribute     | Type    | Required               | Description         |
+| ------------- | ------- | ---------------------- | ------------------- |
+| `id`          | integer | Yes | ID of project topic |
+| `avatar`      | file    | No | Avatar              |
+| `description` | string  | No | Description         |
+| `name`        | string  | No | Slug (name)         |
+| `title`       | string  | No | Title               |
 
 Example request:
 
@@ -190,7 +184,6 @@ Example response:
   "title": "Topic 1",
   "description": null,
   "total_projects_count": 0,
-  "organization_id": 1,
   "avatar_url": null
 }
 ```
@@ -211,6 +204,8 @@ curl --request PUT \
 
 ### Remove a topic avatar
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348148) in GitLab 14.6.
+
 To remove a topic avatar, use a blank value for the `avatar` attribute.
 
 Example request:
@@ -224,6 +219,8 @@ curl --request PUT \
 
 ## Delete a project topic
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/80725) in GitLab 14.9.
+
 You must be an administrator to delete a project topic.
 When you delete a project topic, you also delete the topic assignment for projects.
 
@@ -233,9 +230,9 @@ DELETE /topics/:id
 
 Supported attributes:
 
-| Attribute | Type    | Required | Description         |
-|-----------|---------|----------|---------------------|
-| `id`      | integer | Yes      | ID of project topic |
+| Attribute     | Type    | Required               | Description         |
+| ------------- | ------- | ---------------------- | ------------------- |
+| `id`          | integer | Yes | ID of project topic |
 
 Example request:
 
@@ -247,11 +244,7 @@ curl --request DELETE \
 
 ## Merge topics
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95501) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95501) in GitLab 15.4.
 
 You must be an administrator to merge a source topic into a target topic.
 When you merge topics, you delete the source topic and move all assigned projects to the target topic.
@@ -262,16 +255,10 @@ POST /topics/merge
 
 Supported attributes:
 
-| Attribute         | Type    | Required | Description                |
-|-------------------|---------|----------|----------------------------|
-| `source_topic_id` | integer | Yes      | ID of source project topic |
-| `target_topic_id` | integer | Yes      | ID of target project topic |
-
-{{< alert type="note" >}}
-
-The `source_topic_id` and `target_topic_id` must belong to the same organization.
-
-{{< /alert >}}
+| Attribute         | Type    | Required               | Description                |
+| ----------------- | ------- | ---------------------- | -------------------------- |
+| `source_topic_id` | integer | Yes | ID of source project topic |
+| `target_topic_id` | integer | Yes | ID of target project topic |
 
 Example request:
 
@@ -291,7 +278,6 @@ Example response:
   "title": "Topic 1",
   "description": null,
   "total_projects_count": 0,
-  "organization_id": 1,
   "avatar_url": null
 }
 ```

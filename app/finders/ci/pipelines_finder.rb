@@ -3,7 +3,6 @@
 module Ci
   class PipelinesFinder
     include UpdatedAtFilter
-    include CreatedAtFilter
 
     attr_reader :project, :pipelines, :params, :current_user
 
@@ -26,8 +25,8 @@ module Ci
     def execute
       return Ci::Pipeline.none unless Ability.allowed?(current_user, :read_pipeline, project)
 
-      items = prefiltered_pipelines
-      items = by_ids(items)
+      items = pipelines
+      items = items.no_child unless params[:iids].present?
       items = by_iids(items)
       items = by_scope(items)
       items = by_status(items)
@@ -36,7 +35,6 @@ module Ci
       items = by_username(items)
       items = by_yaml_errors(items)
       items = by_updated_at(items)
-      items = by_created_at(items)
       items = by_source(items)
       items = by_name(items)
 
@@ -46,35 +44,14 @@ module Ci
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def pipeline_for_ref_subquery(items)
-      where_query = Arel.sql("#{Ci::Pipeline.table_name}.ref = refs.ref")
-
-      items
-        .where(where_query)
-        .order(id: :desc)
-        .limit(1) # Limit to 1 because we only want the latest pipeline per ref
+    def ids_for_ref(refs)
+      pipelines.where(ref: refs).group(:ref).select('max(id)')
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    def refs_values(refs)
-      # Create list of form `[['main'], ['branch1']]`
-      list = refs.map { |ref| Array(ref) }
-
-      # Create values list of form `(VALUES ('main'), ('branch1'))`
-      values_list = Arel::Nodes::Grouping.new(Arel::Nodes::ValuesList.new(list))
-
-      # (VALUES ('main'), ('branch1')) AS refs(ref)
-      Arel::Nodes::As.new(values_list, Arel.sql('refs(ref)'))
-    end
-
     # rubocop: disable CodeReuse/ActiveRecord
-    def from_derived_table(derived_pipelines_table, refs_values_table)
-      pipelines
-        .unscoped
-        .from([
-          refs_values_table,
-          derived_pipelines_table.arel.lateral.as(Ci::Pipeline.table_name)
-        ])
+    def from_ids(ids)
+      pipelines.unscoped.where(project_id: project.id, id: ids)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -84,21 +61,6 @@ module Ci
 
     def tags
       project.repository.tag_names
-    end
-
-    def prefiltered_pipelines
-      return pipelines if params[:iids].present?
-      return pipelines if params[:source] == 'parent_pipeline'
-
-      pipelines.no_child
-    end
-
-    def by_ids(items)
-      if params[:ids].present?
-        items.id_in(params[:ids])
-      else
-        items
-      end
     end
 
     def by_iids(items)
@@ -118,19 +80,11 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        pipelines_for_refs(items, branches)
+        from_ids(ids_for_ref(branches))
       when ALLOWED_SCOPES[:TAGS]
-        pipelines_for_refs(items, tags)
+        from_ids(ids_for_ref(tags))
       else
         items
-      end
-    end
-
-    def pipelines_for_refs(items, refs)
-      if refs.empty?
-        Ci::Pipeline.none
-      else
-        from_derived_table(pipeline_for_ref_subquery(items), refs_values(refs))
       end
     end
 

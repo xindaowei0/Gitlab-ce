@@ -6,7 +6,7 @@ RSpec.describe 'Creating a todo for the alert', feature_category: :incident_mana
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:project) { create(:project, developers: user) }
+  let_it_be(:project) { create(:project) }
 
   let(:alert) { create(:alert_management_alert, project: project) }
 
@@ -30,6 +30,10 @@ RSpec.describe 'Creating a todo for the alert', feature_category: :incident_mana
 
   let(:mutation_response) { graphql_mutation_response(:alert_todo_create) }
 
+  before do
+    project.add_developer(user)
+  end
+
   it 'creates a todo for the current user' do
     post_graphql_mutation(mutation, current_user: user)
 
@@ -39,7 +43,9 @@ RSpec.describe 'Creating a todo for the alert', feature_category: :incident_mana
 
   context 'todo already exists' do
     before do
-      post_graphql_mutation(mutation, current_user: user)
+      stub_feature_flags(multiple_todos: false)
+
+      create(:todo, :pending, project: project, user: user, target: alert)
     end
 
     it 'surfaces an error' do

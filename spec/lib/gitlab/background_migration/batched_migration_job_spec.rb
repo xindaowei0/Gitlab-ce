@@ -195,14 +195,14 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
       offences = described_class.descendants.select { |klass| klass.instance_method(:perform).arity != expected_arity }
 
       expect(offences).to be_empty, "expected no descendants of #{described_class} to accept arguments for " \
-        "'#perform', but some do: #{offences.join(', ')}"
+        "'#perform', but some do: #{offences.join(", ")}"
     end
 
     it 'do not use .batching_scope' do
       offences = described_class.descendants.select { |klass| klass.respond_to?(:batching_scope) }
 
       expect(offences).to be_empty, "expected no descendants of #{described_class} to define '.batching_scope', " \
-        "but some do: #{offences.join(', ')}"
+        "but some do: #{offences.join(", ")}"
     end
   end
 
@@ -237,7 +237,7 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
           def perform(*job_arguments)
             each_sub_batch(
               batching_arguments: { order_hint: :updated_at },
-              batching_scope: ->(relation) { relation.where.not(bar: nil) }
+              batching_scope: -> (relation) { relation.where.not(bar: nil) }
             ) do |sub_batch|
               sub_batch.update_all('to_column = from_column')
             end
@@ -282,7 +282,7 @@ RSpec.describe Gitlab::BackgroundMigration::BatchedMigrationJob, feature_categor
             def perform(*job_arguments)
               each_sub_batch(
                 batching_arguments: { order_hint: :updated_at },
-                batching_scope: ->(relation) { relation.where.not(bar: nil) }
+                batching_scope: -> (relation) { relation.where.not(bar: nil) }
               ) do |sub_batch|
                 sub_batch.update_all('to_column = from_column')
               end

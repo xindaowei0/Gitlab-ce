@@ -26,14 +26,12 @@ describe('Job Log Header Line', () => {
   const createComponent = (props = defaultProps) => {
     wrapper = mount(LineHeader, {
       propsData: {
-        ...defaultProps,
         ...props,
       },
     });
   };
 
   const findIcon = () => wrapper.findComponent(GlIcon);
-  const findLine = () => wrapper.find('span');
 
   describe('line', () => {
     beforeEach(() => {
@@ -44,29 +42,12 @@ describe('Job Log Header Line', () => {
       expect(wrapper.findComponent(LineNumber).exists()).toBe(true);
     });
 
-    it('renders a line with provided text', () => {
-      expect(findLine().text()).toBe(defaultProps.line.content[0].text);
-    });
-
-    it('renders a line with multiple parts of text', () => {
-      createComponent({
-        line: {
-          content: [
-            { text: 'A line that ', style: 'style-1' },
-            { text: 'continues.', style: 'style-2' },
-          ],
-          lineNumber: 77,
-        },
-      });
-
-      expect(findLine().text()).toBe('A line that continues.');
-      expect(findLine().element.innerHTML).toBe(
-        '<span class="style-1">A line that </span><span class="style-2">continues.</span>',
-      );
+    it('renders a span the provided text', () => {
+      expect(wrapper.find('span').text()).toBe(defaultProps.line.content[0].text);
     });
 
     it('renders the provided style as a class attribute', () => {
-      expect(findLine().find(`.${defaultProps.line.content[0].style}`).exists()).toBe(true);
+      expect(wrapper.find('span').classes()).toContain(defaultProps.line.content[0].style);
     });
   });
 
@@ -113,25 +94,6 @@ describe('Job Log Header Line', () => {
     });
   });
 
-  describe('with time', () => {
-    it('renders the time', () => {
-      const lineNumber = 1;
-      const time = '00:00:01Z';
-      const text = 'text';
-
-      createComponent({
-        line: {
-          time,
-          content: [{ text }],
-          lineNumber,
-        },
-        path: '/',
-      });
-
-      expect(wrapper.text()).toBe(`${lineNumber} ${time} ${text}`);
-    });
-  });
-
   describe('with duration', () => {
     it('renders the duration badge', () => {
       createComponent({ ...defaultProps, duration: '00:10' });
@@ -153,7 +115,7 @@ describe('Job Log Header Line', () => {
       });
 
       it('highlights line', () => {
-        expect(wrapper.classes()).toContain('job-log-line-highlight');
+        expect(wrapper.classes()).toContain('gl-bg-gray-700');
       });
     });
 
@@ -165,7 +127,7 @@ describe('Job Log Header Line', () => {
       });
 
       it('does not highlight line', () => {
-        expect(wrapper.classes()).not.toContain('job-log-line-highlight');
+        expect(wrapper.classes()).not.toContain('gl-bg-gray-700');
       });
     });
 
@@ -173,13 +135,13 @@ describe('Job Log Header Line', () => {
       it('highlights the job log lines', () => {
         createComponent({ ...defaultProps, isHighlighted: true });
 
-        expect(wrapper.classes()).toContain('job-log-line-highlight');
+        expect(wrapper.classes()).toContain('gl-bg-gray-700');
       });
 
       it('does not highlight the job log lines', () => {
         createComponent();
 
-        expect(wrapper.classes()).not.toContain('job-log-line-highlight');
+        expect(wrapper.classes()).not.toContain('gl-bg-gray-700');
       });
     });
   });

@@ -10,8 +10,6 @@ module API
 
     feature_category :system_access
 
-    helpers ::API::Helpers::PersonalAccessTokensHelpers
-
     %w[project group].each do |source_type|
       resource source_type.pluralize, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         desc 'Get list of all access tokens for the specified resource' do
@@ -22,14 +20,13 @@ module API
         end
         params do
           requires :id, types: [String, Integer], desc: "ID or URL-encoded path of the #{source_type}"
-          use :access_token_params
         end
         get ":id/access_tokens" do
           resource = find_source(source_type, params[:id])
 
           next unauthorized! unless current_user.can?(:read_resource_access_tokens, resource)
 
-          tokens = PersonalAccessTokensFinder.new(declared(params, include_missing: false).merge({ user: resource.bots, impersonation: false })).execute.preload_users
+          tokens = PersonalAccessTokensFinder.new({ user: resource.bots, impersonation: false }).execute.preload_users
 
           resource.members.load
           present paginate(tokens), with: Entities::ResourceAccessToken, resource: resource
@@ -51,7 +48,9 @@ module API
 
           token = find_token(resource, params[:token_id])
 
-          next not_found!("#{source_type} Access Token") if token.nil?
+          if token.nil?
+            next not_found!("Could not find #{source_type} access token with token_id: #{params[:token_id]}")
+          end
 
           resource.members.load
           present token, with: Entities::ResourceAccessToken, resource: resource
@@ -74,7 +73,9 @@ module API
           resource = find_source(source_type, params[:id])
           token = find_token(resource, params[:token_id])
 
-          next not_found!("#{source_type} Access Token") if token.nil?
+          if token.nil?
+            next not_found!("Could not find #{source_type} access token with token_id: #{params[:token_id]}")
+          end
 
           service = ::ResourceAccessTokens::RevokeService.new(
             current_user,
@@ -91,11 +92,14 @@ module API
           success Entities::ResourceAccessTokenWithToken
         end
         params do
-          use :create_personal_access_token_params
           requires :id,
             type: String,
             desc: "The #{source_type} ID",
             documentation: { example: 2 }
+          requires :name,
+            type: String,
+            desc: "Resource access token name",
+            documentation: { example: 'test' }
           requires :scopes,
             type: Array[String],
             values: ::Gitlab::Auth.resource_bot_scopes.map(&:to_s),
@@ -138,9 +142,9 @@ module API
           requires :id, type: String, desc: "The #{source_type} ID"
           requires :token_id, type: String, desc: "The ID of the token"
           optional :expires_at,
-            type: Date,
-            desc: "The expiration date of the token",
-            documentation: { example: '2021-01-31' }
+                   type: Date,
+                   desc: "The expiration date of the token",
+                   documentation: { example: '2021-01-31' }
         end
         post ':id/access_tokens/:token_id/rotate' do
           resource = find_source(source_type, params[:id])
@@ -150,14 +154,14 @@ module API
 
           if token
             response = if source_type == "project"
-                         ::ProjectAccessTokens::RotateService.new(
-                           current_user, token, resource, declared_params).execute
+                         ::ProjectAccessTokens::RotateService.new(current_user, token, resource)
+                                   .execute(declared_params)
                        elsif source_type == "group"
-                         ::GroupAccessTokens::RotateService.new(
-                           current_user, token, resource, declared_params).execute
+                         ::GroupAccessTokens::RotateService.new(current_user, token, resource)
+                                   .execute(declared_params)
                        else
-                         ::PersonalAccessTokens::RotateService.new(
-                           current_user, token, nil, declared_params).execute
+                         ::PersonalAccessTokens::RotateService.new(current_user, token)
+                                     .execute(declared_params)
                        end
 
             if response.success?

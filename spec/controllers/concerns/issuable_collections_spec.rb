@@ -8,7 +8,7 @@ RSpec.describe IssuableCollections do
   let(:user) { create(:user) }
 
   let(:controller) do
-    klass = Class.new(ApplicationController) do
+    klass = Class.new do
       def self.helper_method(name); end
 
       include IssuableCollections
@@ -80,7 +80,7 @@ RSpec.describe IssuableCollections do
           iids: '4',
           label_name: 'foo',
           milestone_title: 'bar',
-          my_reaction_emoji: AwardEmoji::THUMBS_UP,
+          my_reaction_emoji: 'thumbsup',
           non_archived: 'true',
           project_id: '5',
           scope: 'all',
@@ -100,7 +100,7 @@ RSpec.describe IssuableCollections do
           'confidential' => true,
           'label_name' => 'foo',
           'milestone_title' => 'bar',
-          'my_reaction_emoji' => AwardEmoji::THUMBS_UP,
+          'my_reaction_emoji' => 'thumbsup',
           'due_date' => '2017-01-01',
           'scope' => 'all',
           'search' => 'baz',

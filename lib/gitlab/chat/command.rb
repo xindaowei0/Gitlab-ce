@@ -12,7 +12,7 @@ module Gitlab
       include Utils::StrongMemoize
 
       attr_reader :project, :chat_name, :name, :arguments, :response_url,
-        :channel
+                  :channel
 
       # project - The Project to schedule the command for.
       # chat_name - The ChatName belonging to the user that scheduled the
@@ -74,7 +74,6 @@ module Gitlab
       # pipeline - The `Ci::Pipeline` to create the chat data for.
       def build_chat_data(pipeline)
         pipeline.build_chat_data(
-          project_id: project.id,
           chat_name_id: chat_name.id,
           response_url: response_url
         )

@@ -109,24 +109,6 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
         it { is_expected.to eq %w[.pre stage1 stage2 .post] }
       end
     end
-
-    context 'when pipeline ref is provided' do
-      let_it_be(:project) { create(:project, :repository) }
-      let(:ref) { 'master' }
-
-      let(:yml) do
-        <<-EOS
-          rspec:
-            script: exit 0
-        EOS
-      end
-
-      it 'sets the ref in the pipeline' do
-        expect(Ci::Pipeline).to receive(:new).with(hash_including(ref: ref)).and_call_original
-
-        described_class.new(yml, project: project, ref: ref, user: user)
-      end
-    end
   end
 
   describe '#included_templates' do
@@ -210,8 +192,8 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
     it 'returns only components included with `include:component`' do
       expect(config.metadata[:includes].size).to eq(3)
       expect(included_components).to contain_exactly(
-        { project: project1, sha: project1.commit.sha, name: 'dast' },
-        { project: project2, sha: project2.commit.sha, name: 'template' }
+        { component_project: project1, component_sha: project1.commit.sha, component_name: 'dast' },
+        { component_project: project2, component_sha: project2.commit.sha, component_name: 'template' }
       )
     end
 
@@ -227,7 +209,7 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
       it 'returns only unique components' do
         expect(config.metadata[:includes].size).to eq(2)
         expect(included_components).to contain_exactly(
-          { project: project1, sha: project1.commit.sha, name: 'dast' }
+          { component_project: project1, component_sha: project1.commit.sha, component_name: 'dast' }
         )
       end
     end
@@ -752,7 +734,7 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
             job1: {
               script: ["echo 'hello from main file'"],
               variables: {
-                VARIABLE_DEFINED_IN_MAIN_FILE: 'some value'
+               VARIABLE_DEFINED_IN_MAIN_FILE: 'some value'
               }
             }
           })
@@ -966,66 +948,6 @@ RSpec.describe Gitlab::Ci::Config, feature_category: :pipeline_composition do
         it 'does not include the file' do
           expect(config.to_hash).not_to include(local_location_hash)
         end
-      end
-    end
-  end
-
-  context 'when config accepts inputs' do
-    let_it_be(:complex_inputs_example_path) { 'spec/lib/gitlab/ci/config/yaml/fixtures/complex-included-ci.yml' }
-    let_it_be(:complex_inputs_example_yaml) { File.read(Rails.root.join(complex_inputs_example_path)) }
-
-    let(:inputs) { nil }
-
-    subject(:config) do
-      described_class.new(complex_inputs_example_yaml, inputs: inputs)
-    end
-
-    context 'when not passing required inputs' do
-      it 'raises Config::ConfigError' do
-        expect { config }.to raise_error(
-          described_class::ConfigError,
-          /required value has not been provided/
-        )
-      end
-    end
-
-    context 'when passing required inputs' do
-      let(:inputs) do
-        {
-          deploy_strategy: 'blue-green',
-          job_stage: 'deploy',
-          test_script: ['echo "test"'],
-          test_rules: [
-            { if: '$CI_PIPELINE_SOURCE == "push"' }
-          ],
-          test_framework: '$TEST_FRAMEWORK'
-        }
-      end
-
-      let(:result) do
-        {
-          "my-job-build": a_hash_including(stage: 'deploy'),
-          "my-job-test": a_hash_including(
-            stage: 'deploy',
-            script: [
-              'echo "Testing with $TEST_FRAMEWORK"',
-              'if [ false == true ]; then echo "Coverage is enabled"; fi'
-            ]
-          ),
-          "my-job-test-2": a_hash_including(
-            stage: 'deploy',
-            script: ['echo "test"']
-          ),
-          "my-job-deploy": a_hash_including(
-            stage: 'deploy',
-            script: ['echo "Deploying to staging using blue-green strategy"']
-          )
-        }
-      end
-
-      it 'returns valid result' do
-        expect(config.valid?).to be_truthy
-        expect(config.to_hash).to match(a_hash_including(result))
       end
     end
   end

@@ -12,32 +12,17 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
   end
 
   describe 'enums' do
-    it {
-      is_expected.to define_enum_for(:package_type).with_values(
-        conan: Packages::Package.package_types[:conan],
-        maven: Packages::Package.package_types[:maven],
-        npm: Packages::Package.package_types[:npm],
-        pypi: Packages::Package.package_types[:pypi]
-      )
-    }
+    it { is_expected.to define_enum_for(:package_type).with_values(npm: Packages::Package.package_types[:npm]) }
 
     it {
       is_expected.to(
-        define_enum_for(:minimum_access_level_for_push)
+        define_enum_for(:push_protected_up_to_access_level)
           .with_values(
+            developer: Gitlab::Access::DEVELOPER,
             maintainer: Gitlab::Access::MAINTAINER,
-            owner: Gitlab::Access::OWNER,
-            admin: Gitlab::Access::ADMIN
+            owner: Gitlab::Access::OWNER
           )
-          .with_prefix(:minimum_access_level_for_push)
-      )
-    }
-
-    it {
-      is_expected.to(
-        define_enum_for(:minimum_access_level_for_delete)
-          .with_values(owner: Gitlab::Access::OWNER, admin: Gitlab::Access::ADMIN)
-          .with_prefix(:minimum_access_level_for_delete)
+          .with_prefix(:push_protected_up_to)
       )
     }
   end
@@ -50,49 +35,31 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
       it { is_expected.to validate_uniqueness_of(:package_name_pattern).scoped_to(:project_id, :package_type) }
       it { is_expected.to validate_length_of(:package_name_pattern).is_at_most(255) }
 
-      context 'for different package types' do
-        subject { build(:package_protection_rule, package_type: package_type) }
+      where(:package_name_pattern, :allowed) do
+        '@my-scope/my-package'                            | true
+        '@my-scope/*my-package-with-wildcard-inbetween'   | true
+        '@my-scope/*my-package-with-wildcard-start'       | true
+        '@my-scope/my-*package-*with-wildcard-multiple-*' | true
+        '@my-scope/my-package-with_____underscore'        | true
+        '@my-scope/my-package-with-regex-characters.+'    | true
+        '@my-scope/my-package-with-wildcard-end*'         | true
 
-        where(:package_type, :package_name_pattern, :allowed) do
-          :npm  | '@my-scope/my-package'                            | true
-          :npm  | '@my-scope/*my-package-with-wildcard-inbetween'   | true
-          :npm  | '@my-scope/*my-package-with-wildcard-start'       | true
-          :npm  | '@my-scope/my-*package-*with-wildcard-multiple-*' | true
-          :npm  | '@my-scope/my-package-with_____underscore'        | true
-          :npm  | '@my-scope/my-package-with-regex-characters.+'    | true
-          :npm  | '@my-scope/my-package-with-wildcard-end*'         | true
-          :npm  | '@my-scope/my-package-with-percent-sign-%'        | false
-          :npm  | '*@my-scope/my-package-with-wildcard-start'       | false
-          :npm  | '@my-scope/my-package-with-backslash-\*'          | false
+        '@my-scope/my-package-with-percent-sign-%'        | false
+        '*@my-scope/my-package-with-wildcard-start'       | false
+        '@my-scope/my-package-with-backslash-\*'          | false
+      end
 
-          :pypi | 'my-scope/my-package'                             | true
-          :pypi | 'my-scope/*my-package-with-wildcard-inbetween'    | true
-          :pypi | 'my-scope/*my-package-with-wildcard-start'        | true
-          :pypi | 'my-scope/my-*package-*with-wildcard-multiple-*'  | true
-          :pypi | 'my-scope/my-package-with_____underscore'         | true
-          :pypi | 'my-scope/my-package-with-wildcard-end*'          | true
-          :pypi | '*my-scope/my-package-with-wildcard-start'        | false
-          :pypi | 'my-scope/my-package-with-backslash-\*'           | false
-          :pypi | 'my-scope/my-package-with-percent-sign-%'         | false
-          :pypi | 'my-scope/my-package-with-regex-characters.+'     | false
-          :pypi | '$my-scope/my-package-with-dollar-sign'           | false
-          :pypi | '$my-scope/my-package-with space sign'            | false
-          :pypi | 'my-scope/my-package-with-@at@-sign'              | false
-          :pypi | 'my-scope/my-package-with-@at@-sign-and-widlcard' | false
-        end
-
-        with_them do
-          if params[:allowed]
-            it { is_expected.to allow_value(package_name_pattern).for(:package_name_pattern) }
-          else
-            it {
-              is_expected.not_to(
-                allow_value(package_name_pattern)
-                .for(:package_name_pattern)
-                .with_message(/should be a valid #{package_type} package name with optional wildcard characters./i)
-              )
-            }
-          end
+      with_them do
+        if params[:allowed]
+          it { is_expected.to allow_value(package_name_pattern).for(:package_name_pattern) }
+        else
+          it {
+            is_expected.not_to(
+              allow_value(package_name_pattern)
+              .for(:package_name_pattern)
+              .with_message(_('should be a valid NPM package name with optional wildcard characters.'))
+            )
+          }
         end
       end
     end
@@ -101,32 +68,8 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
       it { is_expected.to validate_presence_of(:package_type) }
     end
 
-    describe '#at_least_one_minimum_access_level_must_be_present' do
-      where(:minimum_access_level_for_delete, :minimum_access_level_for_push, :valid) do
-        :owner | :maintainer | true
-        :owner | nil         | true
-        nil    | :maintainer | true
-        nil    | nil         | false
-      end
-
-      with_them do
-        subject(:package_protection_rule) do
-          build(:package_protection_rule,
-            minimum_access_level_for_delete: minimum_access_level_for_delete,
-            minimum_access_level_for_push: minimum_access_level_for_push
-          )
-        end
-
-        if params[:valid]
-          it { is_expected.to be_valid }
-        else
-          it 'is invalid' do
-            expect(package_protection_rule).not_to be_valid
-            expect(package_protection_rule.errors[:base])
-              .to include('A rule must have at least a minimum access role for push or delete.')
-          end
-        end
-      end
+    describe '#push_protected_up_to_access_level' do
+      it { is_expected.to validate_presence_of(:push_protected_up_to_access_level) }
     end
   end
 
@@ -222,26 +165,7 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
     end
   end
 
-  describe '.for_package_type' do
-    let_it_be(:npm_package_rule) { create(:package_protection_rule, package_type: :npm) }
-
-    subject { described_class.for_package_type(package_type) }
-
-    where(:package_type, :expected_package_protection_rules) do
-      :npm                   | lazy { [npm_package_rule] }
-      'npm'                  | lazy { [npm_package_rule] }
-
-      :maven                 | []
-      :invalid_package_type  | []
-      nil                    | []
-    end
-
-    with_them do
-      it { is_expected.to match_array expected_package_protection_rules }
-    end
-  end
-
-  describe '.for_action_exists?' do
+  describe '.for_push_exists?' do
     let_it_be(:project_with_ppr) { create(:project) }
     let_it_be(:project_without_ppr) { create(:project) }
 
@@ -250,20 +174,7 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
         package_name_pattern: '@my-scope/my-package-stage*',
         project: project_with_ppr,
         package_type: :npm,
-        minimum_access_level_for_delete: :owner,
-        minimum_access_level_for_push: :maintainer
-      )
-    end
-
-    # Creating an identical package protection rule for the same project
-    # to ensure that overlapping rules are considered properly
-    let_it_be(:ppr_2_for_developer) do
-      create(:package_protection_rule,
-        package_name_pattern: '@my-scope/my-package-*',
-        project: project_with_ppr,
-        package_type: :npm,
-        minimum_access_level_for_delete: :owner,
-        minimum_access_level_for_push: :maintainer
+        push_protected_up_to_access_level: :developer
       )
     end
 
@@ -272,240 +183,87 @@ RSpec.describe Packages::Protection::Rule, type: :model, feature_category: :pack
         package_name_pattern: '@my-scope/my-package-prod*',
         project: project_with_ppr,
         package_type: :npm,
-        minimum_access_level_for_delete: :owner,
-        minimum_access_level_for_push: :owner
+        push_protected_up_to_access_level: :maintainer
       )
     end
 
-    let_it_be(:ppr_for_owner) do
+    let_it_be(:ppr_owner) do
       create(:package_protection_rule,
         package_name_pattern: '@my-scope/my-package-release*',
         project: project_with_ppr,
         package_type: :npm,
-        minimum_access_level_for_delete: :admin,
-        minimum_access_level_for_push: :admin
+        push_protected_up_to_access_level: :owner
       )
     end
 
-    let_it_be(:ppr_only_deletion_protection) do
+    let_it_be(:ppr_2_for_developer) do
       create(:package_protection_rule,
-        package_name_pattern: '@my-scope/only_delete-protected-package*',
+        package_name_pattern: '@my-scope/my-package-*',
         project: project_with_ppr,
         package_type: :npm,
-        minimum_access_level_for_delete: :admin,
-        minimum_access_level_for_push: nil
-      )
-    end
-
-    let_it_be(:ppr_only_push_protection) do
-      create(:package_protection_rule,
-        package_name_pattern: '@my-scope/only-push-protected-package*',
-        project: project_with_ppr,
-        package_type: :npm,
-        minimum_access_level_for_delete: nil,
-        minimum_access_level_for_push: :admin
+        push_protected_up_to_access_level: :developer
       )
     end
 
     subject do
       project
         .package_protection_rules
-        .for_action_exists?(
-          action: action,
+        .for_push_exists?(
           access_level: access_level,
           package_name: package_name,
           package_type: package_type
         )
     end
 
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:project, :action, :access_level, :package_name, :package_type, :protected?) do
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::REPORTER   | '@my-scope/my-package-stage-sha-1234'     | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-stage-sha-1234'     | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::MAINTAINER | '@my-scope/my-package-stage-sha-1234'     | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::OWNER      | '@my-scope/my-package-stage-sha-1234'     | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::ADMIN      | '@my-scope/my-package-stage-sha-1234'     | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::REPORTER   | '@my-scope/my-package-stage-sha-1234'     | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-stage-sha-1234'     | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::MAINTAINER | '@my-scope/my-package-stage-sha-1234'     | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::OWNER      | '@my-scope/my-package-stage-sha-1234'     | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::ADMIN      | '@my-scope/my-package-stage-sha-1234'     | :npm   | false
+    describe 'with different users and protection levels' do
+      # rubocop:disable Layout/LineLength
+      where(:project, :access_level, :package_name, :package_type, :push_protected) do
+        ref(:project_with_ppr)    | Gitlab::Access::REPORTER  | '@my-scope/my-package-stage-sha-1234' | :npm   | true
+        ref(:project_with_ppr)    | :developer                | '@my-scope/my-package-stage-sha-1234' | :npm   | true
+        ref(:project_with_ppr)    | :maintainer               | '@my-scope/my-package-stage-sha-1234' | :npm   | false
+        ref(:project_with_ppr)    | :maintainer               | '@my-scope/my-package-stage-sha-1234' | :npm   | false
+        ref(:project_with_ppr)    | :owner                    | '@my-scope/my-package-stage-sha-1234' | :npm   | false
+        ref(:project_with_ppr)    | Gitlab::Access::ADMIN     | '@my-scope/my-package-stage-sha-1234' | :npm   | false
 
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::MAINTAINER | '@my-scope/my-package-prod-sha-1234'      | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::OWNER      | '@my-scope/my-package-prod-sha-1234'      | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::ADMIN      | '@my-scope/my-package-prod-sha-1234'      | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::MAINTAINER | '@my-scope/my-package-prod-sha-1234'      | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::OWNER      | '@my-scope/my-package-prod-sha-1234'      | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::ADMIN      | '@my-scope/my-package-prod-sha-1234'      | :npm   | false
+        ref(:project_with_ppr)    | :developer                | '@my-scope/my-package-prod-sha-1234'  | :npm   | true
+        ref(:project_with_ppr)    | :maintainer               | '@my-scope/my-package-prod-sha-1234'  | :npm   | true
+        ref(:project_with_ppr)    | :owner                    | '@my-scope/my-package-prod-sha-1234'  | :npm   | false
+        ref(:project_with_ppr)    | Gitlab::Access::ADMIN     | '@my-scope/my-package-prod-sha-1234'  | :npm   | false
 
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::MAINTAINER | '@my-scope/my-package-release-v1'         | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::OWNER      | '@my-scope/my-package-release-v1'         | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::ADMIN      | '@my-scope/my-package-release-v1'         | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::MAINTAINER | '@my-scope/my-package-release-v1'         | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::OWNER      | '@my-scope/my-package-release-v1'         | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::ADMIN      | '@my-scope/my-package-release-v1'         | :npm   | false
+        ref(:project_with_ppr)    | :developer                | '@my-scope/my-package-release-v1'     | :npm   | true
+        ref(:project_with_ppr)    | :owner                    | '@my-scope/my-package-release-v1'     | :npm   | true
+        ref(:project_with_ppr)    | Gitlab::Access::ADMIN     | '@my-scope/my-package-release-v1'     | :npm   | false
 
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-any-suffix'         | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::MAINTAINER | '@my-scope/my-package-any-suffix'         | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::OWNER      | '@my-scope/my-package-any-suffix'         | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::ADMIN      | '@my-scope/my-package-any-suffix'         | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-any-suffix'         | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::MAINTAINER | '@my-scope/my-package-any-suffix'         | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::OWNER      | '@my-scope/my-package-any-suffix'         | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::ADMIN      | '@my-scope/my-package-any-suffix'         | :npm   | false
+        ref(:project_with_ppr)    | :developer                | '@my-scope/my-package-any-suffix'     | :npm   | true
+        ref(:project_with_ppr)    | :maintainer               | '@my-scope/my-package-any-suffix'     | :npm   | false
+        ref(:project_with_ppr)    | :owner                    | '@my-scope/my-package-any-suffix'     | :npm   | false
 
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/only_delete-protected-package' | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::MAINTAINER | '@my-scope/only_delete-protected-package' | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::OWNER      | '@my-scope/only_delete-protected-package' | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::ADMIN      | '@my-scope/only_delete-protected-package' | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/only-push-protected-package'   | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::MAINTAINER | '@my-scope/only-push-protected-package'   | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::OWNER      | '@my-scope/only-push-protected-package'   | :npm   | true
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::ADMIN      | '@my-scope/only-push-protected-package'   | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/only_delete-protected-package' | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::MAINTAINER | '@my-scope/only_delete-protected-package' | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::OWNER      | '@my-scope/only_delete-protected-package' | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::ADMIN      | '@my-scope/only_delete-protected-package' | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/only-push-protected-package'   | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::MAINTAINER | '@my-scope/only-push-protected-package'   | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::OWNER      | '@my-scope/only-push-protected-package'   | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::ADMIN      | '@my-scope/only-push-protected-package'   | :npm   | false
+        # For non-matching package_name
+        ref(:project_with_ppr)    | :developer                | '@my-scope/non-matching-package'      | :npm   | false
 
-      # For non-matching packages
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/non-matching-package'          | :npm   | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/non-matching-package'          | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-any-suffix'         | :conan | false
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-any-suffix'         | :conan | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::NO_ACCESS  | '@my-scope/my-package-prod'               | :npm   | true
-      ref(:project_with_ppr)    | :delete | Gitlab::Access::NO_ACCESS  | '@my-scope/my-package-prod'               | :npm   | true
+        # For non-matching package_type
+        ref(:project_with_ppr)    | :developer                | '@my-scope/my-package-any-suffix'     | :conan | false
 
-      # Edge cases
-      ref(:project_with_ppr)    | :push   | nil                        | '@my-scope/my-package-stage-sha-1234'     | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | nil                                       | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | ''                                        | :npm   | false
-      ref(:project_with_ppr)    | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-stage-sha-1234'     | nil    | false
-      ref(:project_with_ppr)    | :push   | nil                        | nil                                       | nil    | false
+        # For no access level
+        ref(:project_with_ppr)    | Gitlab::Access::NO_ACCESS | '@my-scope/my-package-prod'           | :npm   | true
 
-      # For projects that have no package protection rules
-      ref(:project_without_ppr) | :push   | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-prod'               | :npm   | false
-      ref(:project_without_ppr) | :push   | Gitlab::Access::OWNER      | '@my-scope/my-package-prod'               | :npm   | false
-      ref(:project_without_ppr) | :delete | Gitlab::Access::DEVELOPER  | '@my-scope/my-package-prod'               | :npm   | false
-      ref(:project_without_ppr) | :delete | Gitlab::Access::OWNER      | '@my-scope/my-package-prod'               | :npm   | false
-    end
-    # rubocop:enable Layout/LineLength
+        # Edge cases
+        ref(:project_with_ppr)    | nil                       | '@my-scope/my-package-stage-sha-1234' | :npm   | false
+        ref(:project_with_ppr)    | :developer                | nil                                   | :npm   | false
+        ref(:project_with_ppr)    | :developer                | ''                                    | :npm   | false
+        ref(:project_with_ppr)    | :developer                | '@my-scope/my-package-stage-sha-1234' | nil    | false
+        ref(:project_with_ppr)    | nil                       | nil                                   | nil    | false
 
-    with_them do
-      it { is_expected.to eq protected? }
-    end
-  end
+        # For projects that have no package protection rules
+        ref(:project_without_ppr) | :developer                | '@my-scope/my-package-prod'           | :npm   | false
+        ref(:project_without_ppr) | :maintainer               | '@my-scope/my-package-prod'           | :npm   | false
+        ref(:project_without_ppr) | :owner                    | '@my-scope/my-package-prod'           | :npm   | false
+      end
+      # rubocop:enable Layout/LineLength
 
-  describe '.for_push_exists_for_projects_and_packages' do
-    let_it_be(:project1) { create(:project) }
-    let_it_be(:project1_ppr) do
-      create(:package_protection_rule,
-        package_name_pattern: '@my-scope/my-package-prod*',
-        project: project1,
-        package_type: :npm
-      )
-    end
-
-    let_it_be(:project2) { create(:project) }
-    let_it_be(:project2_ppr) do create(:package_protection_rule, project: project2) end
-
-    let_it_be(:unprotected_project) { create(:project) }
-
-    let(:package_type_npm) { Packages::Package.package_types[:npm] }
-
-    let(:single_project_input) do
-      [
-        [project1.id, '@my-scope/my-package-prod-1', Packages::Package.package_types[:npm]],
-        [project1.id, '@my-scope/my-package-prod-unmatched-package-type', Packages::Package.package_types[:maven]],
-        [project1.id, '@my-scope/unmatched-package-name', Packages::Package.package_types[:npm]],
-        [project1.id, '@my-scope/unmatched-package-name-and-package-type', Packages::Package.package_types[:maven]]
-      ]
-    end
-
-    let(:single_project_expected_result) do
-      [
-        { 'project_id' => project1.id,
-          'package_name' => '@my-scope/my-package-prod-1',
-          'package_type' => Packages::Package.package_types[:npm],
-          'protected' => true },
-        { 'project_id' => project1.id,
-          'package_name' => '@my-scope/my-package-prod-unmatched-package-type',
-          'package_type' => Packages::Package.package_types[:maven],
-          'protected' => false },
-        { 'project_id' => project1.id,
-          'package_name' => '@my-scope/unmatched-package-name',
-          'package_type' => Packages::Package.package_types[:npm],
-          'protected' => false },
-        { 'project_id' => project1.id,
-          'package_name' => '@my-scope/unmatched-package-name-and-package-type',
-          'package_type' => Packages::Package.package_types[:maven],
-          'protected' => false }
-      ]
-    end
-
-    let(:multi_projects_input) do
-      [
-        *single_project_input,
-        [project2.id, project2_ppr.package_name_pattern, Packages::Package.package_types[project2_ppr.package_type]],
-        [project2.id, "#{project2_ppr.package_name_pattern}-unprotected",
-          Packages::Package.package_types[project2_ppr.package_type]]
-      ]
-    end
-
-    let(:multi_projects_expected_result) do
-      [
-        *single_project_expected_result,
-        { 'project_id' => project2.id,
-          'package_name' => project2_ppr.package_name_pattern,
-          'package_type' => Packages::Package.package_types[project2_ppr.package_type],
-          'protected' => true },
-        { 'project_id' => project2.id,
-          'package_name' => "#{project2_ppr.package_name_pattern}-unprotected",
-          'package_type' => Packages::Package.package_types[project2_ppr.package_type],
-          'protected' => false }
-      ]
-    end
-
-    let(:unprotected_projects_input) do
-      [
-        *multi_projects_input,
-        [unprotected_project.id, "#{unprotected_project.full_path}-unprotected1", package_type_npm],
-        [unprotected_project.id, "#{unprotected_project.full_path}-unprotected2", package_type_npm]
-      ]
-    end
-
-    let(:unprotected_projects_expected_result) do
-      [
-        *multi_projects_expected_result,
-        { 'project_id' => unprotected_project.id,
-          'package_name' => "#{unprotected_project.full_path}-unprotected1",
-          'package_type' => package_type_npm,
-          'protected' => false },
-        { 'project_id' => unprotected_project.id,
-          'package_name' => "#{unprotected_project.full_path}-unprotected2",
-          'package_type' => package_type_npm,
-          'protected' => false }
-      ]
-    end
-
-    subject { described_class.for_push_exists_for_projects_and_packages(projects_and_packages).to_a }
-
-    # rubocop:disable Layout/LineLength -- Avoid formatting to ensure one-line table syntax
-    where(:projects_and_packages, :expected_result) do
-      ref(:single_project_input)       | ref(:single_project_expected_result)
-      ref(:multi_projects_input)       | ref(:multi_projects_expected_result)
-      ref(:unprotected_projects_input) | ref(:unprotected_projects_expected_result)
-      nil                              | []
-      []                               | []
-      [[nil, nil, nil]]                | [{ "package_name" => nil, "package_type" => nil, "project_id" => nil, "protected" => false }]
-    end
-    # rubocop:enable Layout/LineLength
-
-    with_them do
-      it { is_expected.to match_array expected_result }
+      with_them do
+        it { is_expected.to eq push_protected }
+      end
     end
   end
 end

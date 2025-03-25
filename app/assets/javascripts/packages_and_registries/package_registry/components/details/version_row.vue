@@ -4,14 +4,15 @@ import {
   GlFormCheckbox,
   GlIcon,
   GlLink,
+  GlSprintf,
   GlTooltipDirective,
   GlTruncate,
 } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import PackageTags from '~/packages_and_registries/shared/components/package_tags.vue';
-import PublishMessage from '~/packages_and_registries/shared/components/publish_message.vue';
 import PublishMethod from '~/packages_and_registries/shared/components/publish_method.vue';
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
+import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import {
   DELETE_PACKAGE_TEXT,
   ERRORED_PACKAGE_TEXT,
@@ -27,11 +28,12 @@ export default {
     GlFormCheckbox,
     GlIcon,
     GlLink,
+    GlSprintf,
     GlTruncate,
     PackageTags,
-    PublishMessage,
     PublishMethod,
     ListItem,
+    TimeAgoTooltip,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -59,8 +61,8 @@ export default {
     },
     errorPackageStyle() {
       return {
-        'gl-text-danger': this.errorStatusRow,
-        'gl-font-normal': this.errorStatusRow,
+        'gl-text-red-500': this.errorStatusRow,
+        'gl-font-weight-normal': this.errorStatusRow,
       };
     },
     dropdownItems() {
@@ -68,8 +70,8 @@ export default {
         {
           text: this.$options.i18n.deletePackage,
           action: () => this.$emit('delete'),
-          variant: 'danger',
           extraAttrs: {
+            class: 'gl-text-red-500!',
             'data-testid': 'action-delete',
           },
         },
@@ -96,29 +98,28 @@ export default {
       />
     </template>
     <template #left-primary>
-      <div class="gl-mr-5 gl-flex gl-min-w-0 gl-items-center gl-gap-3" data-testid="package-name">
+      <div class="gl-display-flex gl-align-items-center gl-mr-3 gl-min-w-0">
         <gl-link
           v-if="containsWebPathLink"
-          class="gl-min-w-0 gl-break-all gl-text-default"
+          class="gl-text-body gl-min-w-0"
           :class="errorPackageStyle"
           :href="packageLink"
         >
-          {{ packageEntity.name }}
+          <gl-truncate :text="packageEntity.name" />
         </gl-link>
-        <span v-else :class="errorPackageStyle">
-          {{ packageEntity.name }}
-        </span>
+        <gl-truncate v-else :class="errorPackageStyle" :text="packageEntity.name" />
 
-        <div
+        <package-tags
           v-if="packageEntity.tags.nodes && packageEntity.tags.nodes.length"
-          class="gl-flex gl-gap-2"
-        >
-          <package-tags :tags="packageEntity.tags.nodes" hide-label :tag-display-limit="1" />
-        </div>
+          class="gl-ml-3"
+          :tags="packageEntity.tags.nodes"
+          hide-label
+          :tag-display-limit="1"
+        />
       </div>
     </template>
     <template #left-secondary>
-      <div v-if="errorStatusRow" class="gl-text-danger">
+      <div v-if="errorStatusRow" class="gl-text-red-500">
         <gl-icon
           v-gl-tooltip="{ title: $options.i18n.erroredPackageText }"
           name="warning"
@@ -128,7 +129,7 @@ export default {
       </div>
       <gl-truncate
         v-else
-        class="gl-max-w-15 md:gl-max-w-26"
+        class="gl-max-w-15 gl-md-max-w-26"
         :text="packageEntity.version"
         :with-tooltip="true"
       />
@@ -139,7 +140,13 @@ export default {
     </template>
 
     <template #right-secondary>
-      <publish-message :publish-date="packageEntity.createdAt" />
+      <span>
+        <gl-sprintf :message="__('Created %{timestamp}')">
+          <template #timestamp>
+            <time-ago-tooltip :time="packageEntity.createdAt" />
+          </template>
+        </gl-sprintf>
+      </span>
     </template>
 
     <template v-if="packageEntity.userPermissions.destroyPackage" #right-action>

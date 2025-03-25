@@ -1,4 +1,4 @@
-import { GlAlert, GlLink, GlSprintf, GlLoadingIcon } from '@gitlab/ui';
+import { GlAlert, GlLink, GlSprintf } from '@gitlab/ui';
 import { EditorContent, Editor } from '@tiptap/vue-2';
 import { nextTick } from 'vue';
 import MockAdapter from 'axios-mock-adapter';
@@ -11,15 +11,14 @@ import ContentEditorAlert from '~/content_editor/components/content_editor_alert
 import ContentEditorProvider from '~/content_editor/components/content_editor_provider.vue';
 import EditorStateObserver from '~/content_editor/components/editor_state_observer.vue';
 import CodeBlockBubbleMenu from '~/content_editor/components/bubble_menus/code_block_bubble_menu.vue';
-import AlertBubbleMenu from '~/content_editor/components/bubble_menus/alert_bubble_menu.vue';
 import LinkBubbleMenu from '~/content_editor/components/bubble_menus/link_bubble_menu.vue';
 import MediaBubbleMenu from '~/content_editor/components/bubble_menus/media_bubble_menu.vue';
 import ReferenceBubbleMenu from '~/content_editor/components/bubble_menus/reference_bubble_menu.vue';
 import FormattingToolbar from '~/content_editor/components/formatting_toolbar.vue';
+import LoadingIndicator from '~/content_editor/components/loading_indicator.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import { KEYDOWN_EVENT } from '~/content_editor/constants';
 import EditorModeSwitcher from '~/vue_shared/components/markdown/editor_mode_switcher.vue';
-import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { mockChainedCommands } from '../test_utils';
 
 describe('ContentEditor', () => {
@@ -31,7 +30,7 @@ describe('ContentEditor', () => {
   const findEditorElement = () => wrapper.findByTestId('content-editor');
   const findEditorContent = () => wrapper.findComponent(EditorContent);
   const findEditorStateObserver = () => wrapper.findComponent(EditorStateObserver);
-  const findLoadingIndicator = () => wrapper.findComponent(GlLoadingIcon);
+  const findLoadingIndicator = () => wrapper.findComponent(LoadingIndicator);
   const findContentEditorAlert = () => wrapper.findComponent(ContentEditorAlert);
   const createWrapper = ({ markdown, autofocus, ...props } = {}) => {
     wrapper = shallowMountExtended(ContentEditor, {
@@ -57,7 +56,7 @@ describe('ContentEditor', () => {
   beforeEach(() => {
     mock = new MockAdapter(axios);
     // ignore /-/emojis requests
-    mock.onGet().reply(HTTP_STATUS_OK, []);
+    mock.onGet().reply(200, []);
 
     renderMarkdown = jest.fn();
   });
@@ -77,7 +76,7 @@ describe('ContentEditor', () => {
 
     createWrapper({ markdown });
 
-    renderMarkdown.mockResolvedValueOnce({ body: markdown });
+    renderMarkdown.mockResolvedValueOnce(markdown);
 
     await nextTick();
 
@@ -138,9 +137,9 @@ describe('ContentEditor', () => {
 
     describe('succeeds', () => {
       beforeEach(async () => {
-        renderMarkdown.mockResolvedValueOnce({ body: '' });
+        renderMarkdown.mockResolvedValueOnce('');
 
-        createWrapper({ markdown: '' });
+        createWrapper({ markddown: '' });
         await nextTick();
       });
 
@@ -184,13 +183,13 @@ describe('ContentEditor', () => {
 
       it('displays error alert indicating that the content editor failed to load', () => {
         expect(findContentEditorAlert().text()).toContain(
-          'An error occurred while trying to render the rich text editor. Please try again.',
+          'An error occurred while trying to render the content editor. Please try again.',
         );
       });
 
       describe('when clicking the retry button in the loading error alert and loading succeeds', () => {
         beforeEach(async () => {
-          renderMarkdown.mockResolvedValueOnce({ body: 'hello markdown' });
+          renderMarkdown.mockResolvedValueOnce('hello markdown');
           await wrapper.findComponent(GlAlert).vm.$emit('primaryAction');
         });
 
@@ -239,7 +238,7 @@ describe('ContentEditor', () => {
     beforeEach(async () => {
       markdown = 'Loaded content';
 
-      renderMarkdown.mockResolvedValueOnce({ body: markdown });
+      renderMarkdown.mockResolvedValueOnce(markdown);
 
       createWrapper({ markdown: 'initial content' });
 
@@ -279,7 +278,6 @@ describe('ContentEditor', () => {
 
   it.each`
     name           | component
-    ${'alert'}     | ${AlertBubbleMenu}
     ${'link'}      | ${LinkBubbleMenu}
     ${'media'}     | ${MediaBubbleMenu}
     ${'codeBlock'} | ${CodeBlockBubbleMenu}
@@ -301,7 +299,7 @@ describe('ContentEditor', () => {
 
     createWrapper({ markdown });
 
-    renderMarkdown.mockResolvedValueOnce({ body: markdown });
+    renderMarkdown.mockResolvedValueOnce(markdown);
 
     await waitForPromises();
 

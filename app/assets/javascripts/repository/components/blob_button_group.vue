@@ -12,6 +12,7 @@ const REPLACE_BLOB_MODAL_ID = 'modal-replace-blob';
 export default {
   i18n: {
     replace: __('Replace'),
+    replacePrimaryBtnText: __('Replace file'),
     delete: __('Delete'),
   },
   components: {
@@ -19,7 +20,7 @@ export default {
     GlButton,
     UploadBlobModal,
     DeleteBlobModal,
-    LockFileButton: () => import('ee_component/repository/components/lock_file_button.vue'),
+    LockButton: () => import('ee_component/repository/components/lock_button.vue'),
   },
   mixins: [getRefMixin, glFeatureFlagMixin()],
   inject: {
@@ -82,13 +83,13 @@ export default {
     },
   },
   computed: {
+    replaceModalTitle() {
+      return sprintf(__('Replace %{name}'), { name: this.name });
+    },
     deleteModalId() {
       return uniqueId('delete-modal');
     },
-    replaceCommitMessage() {
-      return sprintf(__('Replace %{name}'), { name: this.name });
-    },
-    deleteModalCommitMessage() {
+    deleteModalTitle() {
       return sprintf(__('Delete %{name}'), { name: this.name });
     },
     lockBtnTestId() {
@@ -110,9 +111,9 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="gl-mr-3">
     <gl-button-group>
-      <lock-file-button
+      <lock-button
         v-if="glFeatures.fileLocks"
         :name="name"
         :path="path"
@@ -131,19 +132,21 @@ export default {
     <upload-blob-modal
       :ref="$options.replaceBlobModalId"
       :modal-id="$options.replaceBlobModalId"
-      :commit-message="replaceCommitMessage"
+      :modal-title="replaceModalTitle"
+      :commit-message="replaceModalTitle"
       :target-branch="targetBranch || ref"
       :original-branch="originalBranch || ref"
       :can-push-code="canPushCode"
-      :can-push-to-branch="canPushToBranch"
       :path="path"
       :replace-path="replacePath"
+      :primary-btn-text="$options.i18n.replacePrimaryBtnText"
     />
     <delete-blob-modal
       :ref="deleteModalId"
-      :delete-path="deletePath"
       :modal-id="deleteModalId"
-      :commit-message="deleteModalCommitMessage"
+      :modal-title="deleteModalTitle"
+      :delete-path="deletePath"
+      :commit-message="deleteModalTitle"
       :target-branch="targetBranch || ref"
       :original-branch="originalBranch || ref"
       :can-push-code="canPushCode"

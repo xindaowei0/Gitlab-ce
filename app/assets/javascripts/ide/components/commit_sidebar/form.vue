@@ -162,10 +162,10 @@ export default {
             data-testid="begin-commit-button"
             @click="beginCommit"
           >
-            {{ __('Create commit…') }}
+            {{ __('Create commit...') }}
           </gl-button>
         </div>
-        <p class="gl-text-center gl-font-bold">{{ overviewText }}</p>
+        <p class="text-center bold">{{ overviewText }}</p>
       </div>
       <form v-else ref="formEl" @submit.prevent.stop="commit">
         <transition name="fade"> <success-message v-show="lastCommitMsg" /> </transition>

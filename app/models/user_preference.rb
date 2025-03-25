@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class UserPreference < ApplicationRecord
+class UserPreference < MainClusterwide::ApplicationRecord
   # We could use enums, but Rails 4 doesn't support multiple
   # enum options with same name for multiple fields, also it creates
   # extra methods that aren't really needed here.
@@ -26,10 +26,10 @@ class UserPreference < ApplicationRecord
   validates :time_display_relative, allow_nil: false, inclusion: { in: [true, false] }
   validates :render_whitespace_in_code, allow_nil: false, inclusion: { in: [true, false] }
   validates :pass_user_identities_to_ci_jwt, allow_nil: false, inclusion: { in: [true, false] }
+
   validates :pinned_nav_items, json_schema: { filename: 'pinned_nav_items' }
 
   validates :time_display_format, inclusion: { in: TIME_DISPLAY_FORMATS.values }, presence: true
-  validates :extensions_marketplace_opt_in_url, length: { maximum: 512 }
 
   validate :user_belongs_to_home_organization, if: :home_organization_changed?
 
@@ -39,15 +39,10 @@ class UserPreference < ApplicationRecord
   attribute :render_whitespace_in_code, default: false
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
-  attribute :dpop_enabled, default: false
+  attribute :use_web_ide_extension_marketplace, default: false
 
-  enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
-
-  enum :text_editor_type, { not_set: 0, plain_text_editor: 1, rich_text_editor: 2 }
-  enum :extensions_marketplace_opt_in_status, Enums::WebIde::ExtensionsMarketplaceOptInStatus.statuses
-  enum :organization_groups_projects_display, { projects: 0, groups: 1 }
-
-  enum :merge_request_dashboard_list_type, { action_based: 0, role_based: 1 }
+  enum visibility_pipeline_id_type: { id: 0, iid: 1 }
+  enum extensions_marketplace_opt_in_status: Enums::WebIde::ExtensionsMarketplaceOptInStatus.statuses
 
   class << self
     def notes_filters
@@ -77,6 +72,19 @@ class UserPreference < ApplicationRecord
     self[notes_filter_field_for(resource)]
   end
 
+  def tab_width
+    read_attribute(:tab_width) || self.class.column_defaults['tab_width']
+  end
+
+  def tab_width=(value)
+    if value.nil?
+      default = self.class.column_defaults['tab_width']
+      super(default)
+    else
+      super(value)
+    end
+  end
+
   class << self
     def time_display_formats
       {
@@ -87,38 +95,36 @@ class UserPreference < ApplicationRecord
     end
   end
 
-  def early_access_event_tracking?
-    early_access_program_participant? && early_access_program_tracking?
+  def time_display_relative
+    value = read_attribute(:time_display_relative)
+    return value unless value.nil?
+
+    self.class.column_defaults['time_display_relative']
   end
 
-  def extensions_marketplace_opt_in_url
-    # To support existing records, this can be `nil` and it defaults to `https://open-vsx.org`
-    super || 'https://open-vsx.org'
-  end
-
-  def dpop_enabled=(value)
+  def time_display_relative=(value)
     if value.nil?
-      default = self.class.column_defaults['dpop_enabled']
+      default = self.class.column_defaults['time_display_relative']
       super(default)
     else
       super(value)
     end
   end
 
-  def text_editor
-    text_editor_type
+  def render_whitespace_in_code
+    value = read_attribute(:render_whitespace_in_code)
+    return value unless value.nil?
+
+    self.class.column_defaults['render_whitespace_in_code']
   end
 
-  def text_editor=(value)
-    self.text_editor_type = value
-  end
-
-  def default_text_editor_enabled
-    text_editor == "rich_text_editor" || text_editor == "plain_text_editor"
-  end
-
-  def default_text_editor_enabled=(value)
-    self.text_editor = value ? "rich_text_editor" : "not_set"
+  def render_whitespace_in_code=(value)
+    if value.nil?
+      default = self.class.column_defaults['render_whitespace_in_code']
+      super(default)
+    else
+      super(value)
+    end
   end
 
   private

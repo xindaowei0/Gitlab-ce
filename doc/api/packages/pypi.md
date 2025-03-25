@@ -2,43 +2,35 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: PyPI API
 ---
 
-{{< details >}}
+# PyPI API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+This is the API documentation for [PyPI Packages](../../user/packages/pypi_repository/index.md).
 
-This is the API documentation for [PyPI Packages](../../user/packages/pypi_repository/_index.md).
-
-{{< alert type="warning" >}}
-
+WARNING:
 This API is used by the [PyPI package manager client](https://pypi.org/)
 and is generally not meant for manual consumption.
 
-{{< /alert >}}
-
 For instructions on how to upload and install PyPI packages from the GitLab
-package registry, see the [PyPI package registry documentation](../../user/packages/pypi_repository/_index.md).
+Package Registry, see the [PyPI package registry documentation](../../user/packages/pypi_repository/index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 These endpoints do not adhere to the standard API authentication methods.
-See the [PyPI package registry documentation](../../user/packages/pypi_repository/_index.md)
+See the [PyPI package registry documentation](../../user/packages/pypi_repository/index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 [Twine 3.4.2](https://twine.readthedocs.io/en/stable/changelog.html?highlight=FIPS#id28) or greater
-is recommended when [FIPS mode](../../development/fips_gitlab.md) is enabled.
-{{< /alert >}}
+is recommended when [FIPS mode](../../development/fips_compliance.md) is enabled.
 
 ## Download a package file from a group
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/225545) in GitLab 13.12.
 
 Download a PyPI package file. The [simple API](#group-level-simple-api-entry-point)
 usually supplies this URL.
@@ -68,11 +60,7 @@ directory.
 
 ## Group-level simple API index
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327595) in GitLab 15.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327595) in GitLab 15.1.
 
 Returns a list of packages in the group as an HTML file:
 
@@ -112,6 +100,8 @@ curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v
 This writes the downloaded file to `simple_index.html` in the current directory.
 
 ## Group level simple API entry point
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/225545) in GitLab 13.12.
 
 Returns the package descriptor as an HTML file:
 
@@ -153,6 +143,8 @@ This writes the downloaded file to `simple.html` in the current directory.
 
 ## Download a package file from a project
 
+> - Introduced in GitLab 12.10.
+
 Download a PyPI package file. The [simple API](#project-level-simple-api-entry-point)
 usually supplies this URL.
 
@@ -181,11 +173,7 @@ directory.
 
 ## Project-level simple API index
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327595) in GitLab 15.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/327595) in GitLab 15.1.
 
 Returns a list of packages in the project as an HTML file:
 
@@ -225,6 +213,8 @@ curl --user <username>:<personal_access_token> "https://gitlab.example.com/api/v
 This writes the downloaded file to `simple_index.html` in the current directory.
 
 ## Project-level simple API entry point
+
+> - Introduced in GitLab 12.10.
 
 Returns the package descriptor as an HTML file:
 

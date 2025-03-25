@@ -58,14 +58,12 @@ module Gitlab
     #
     #   * Lowercased
     #   * Anything not matching [a-z0-9-] is replaced with a -
-    #   * Conditionally allows dots [a-z0-9-.]
     #   * Maximum length is 63 bytes
-    #   * First/Last Character is not a hyphen or a dot
-    def slugify(str, allow_dots: false)
-      pattern = allow_dots ? /[^a-z0-9.]/ : /[^a-z0-9]/
+    #   * First/Last Character is not a hyphen
+    def slugify(str)
       str.downcase
-        .gsub(pattern, '-')[0..62]
-        .gsub(/(\A[-.]+|[-.]+\z)/, '')
+        .gsub(/[^a-z0-9]/, '-')[0..62]
+        .gsub(/(\A-+|-+\z)/, '')
     end
 
     # Converts newlines into HTML line break elements
@@ -291,35 +289,6 @@ module Gitlab
       return unless Thread.current[:restrict_within_concurrent_ruby]
 
       raise ConcurrentRubyThreadIsUsedError, "Cannot run '#{what}' if running from `Concurrent::Promise`."
-    end
-
-    # Returns a valid Rails log_level, given a user input and an optional fallback
-    #
-    # `config.log_level=` does NOT accept integers, but Ruby Loggers do.
-    #
-    # @return [Symbol, nil]
-    def to_rails_log_level(input, fallback = nil)
-      case input.to_s.downcase
-      when 'debug',   '0' then :debug
-      when 'info',    '1' then :info
-      when 'warn',    '2' then :warn
-      when 'error',   '3' then :error
-      when 'fatal',   '4' then :fatal
-      when 'unknown', '5' then :unknown
-      else
-        return :info unless fallback
-
-        # Normalize the fallback value, just in case
-        to_rails_log_level(fallback)
-      end
-    end
-
-    # Use this method to recursively sort a hash on its keys
-    def deep_sort_hash(hash)
-      hash.keys.sort.each_with_object({}) do |key, sorted_hash|
-        value = hash[key]
-        sorted_hash[key] = value.is_a?(Hash) ? deep_sort_hash(value) : value
-      end
     end
   end
 end

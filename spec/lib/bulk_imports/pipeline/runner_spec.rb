@@ -201,7 +201,6 @@ RSpec.describe BulkImports::Pipeline::Runner, feature_category: :importers do
         expect(subject).to receive(:on_finish)
         expect(context.bulk_import).to receive(:touch)
         expect(context.entity).to receive(:touch)
-        expect(subject).to receive(:delete_existing_records).once
 
         expect_next_instance_of(BulkImports::Logger) do |logger|
           expect(logger).to receive(:with_entity).with(context.entity).and_call_original
@@ -211,6 +210,49 @@ RSpec.describe BulkImports::Pipeline::Runner, feature_category: :importers do
                 context,
                 message: 'Pipeline started',
                 pipeline_class: 'BulkImports::MyPipeline'
+              )
+            )
+          expect(logger).to receive(:info)
+            .with(
+              log_params(
+                context,
+                pipeline_class: 'BulkImports::MyPipeline',
+                pipeline_step: :extractor,
+                step_class: 'BulkImports::Extractor'
+              )
+            )
+          expect(logger).to receive(:info)
+            .with(
+              log_params(
+                context,
+                pipeline_class: 'BulkImports::MyPipeline',
+                pipeline_step: :transformer,
+                step_class: 'BulkImports::Transformer'
+              )
+            )
+          expect(logger).to receive(:info)
+            .with(
+              log_params(
+                context,
+                pipeline_class: 'BulkImports::MyPipeline',
+                pipeline_step: :loader,
+                step_class: 'BulkImports::Loader'
+              )
+            )
+          expect(logger).to receive(:info)
+            .with(
+              log_params(
+                context,
+                pipeline_class: 'BulkImports::MyPipeline',
+                pipeline_step: :on_finish
+              )
+            )
+          expect(logger).to receive(:info)
+            .with(
+              log_params(
+                context,
+                pipeline_class: 'BulkImports::MyPipeline',
+                pipeline_step: :after_run
               )
             )
           expect(logger).to receive(:info)
@@ -261,28 +303,6 @@ RSpec.describe BulkImports::Pipeline::Runner, feature_category: :importers do
           end
 
           subject.run
-        end
-      end
-
-      [Gitlab::Import::SourceUserMapper::FailedToObtainLockError,
-        Gitlab::Import::SourceUserMapper::DuplicatedUserError].each do |exception_class|
-        context "when #{exception_class} is raised" do
-          it 'raises the exception BulkImports::RetryPipelineError' do
-            allow_next_instance_of(BulkImports::Extractor) do |extractor|
-              allow(extractor)
-                .to receive(:extract)
-                .with(context)
-                .and_return(extracted_data)
-            end
-
-            allow_next_instance_of(BulkImports::Transformer) do |transformer|
-              allow(transformer)
-                .to receive(:transform)
-                .and_raise(exception_class)
-            end
-
-            expect { subject.run }.to raise_error(BulkImports::RetryPipelineError)
-          end
         end
       end
 
@@ -372,7 +392,9 @@ RSpec.describe BulkImports::Pipeline::Runner, feature_category: :importers do
 
     context 'when the entry is already processed' do
       before do
-        allow(subject).to receive(:already_processed?).and_return(true)
+        allow_next_instance_of(BulkImports::MyPipeline) do |klass|
+          allow(klass).to receive(:already_processed?).and_return true
+        end
       end
 
       it 'runs pipeline extractor, but not transformer or loader' do
@@ -383,8 +405,15 @@ RSpec.describe BulkImports::Pipeline::Runner, feature_category: :importers do
             .and_return(extracted_data)
         end
 
-        expect(BulkImports::Transformer).not_to receive(:new)
-        expect(BulkImports::Loader).not_to receive(:new)
+        allow_next_instance_of(BulkImports::Transformer) do |transformer|
+          expect(transformer)
+            .not_to receive(:transform)
+        end
+
+        allow_next_instance_of(BulkImports::Loader) do |loader|
+          expect(loader)
+            .not_to receive(:load)
+        end
 
         subject.run
       end
@@ -436,21 +465,6 @@ RSpec.describe BulkImports::Pipeline::Runner, feature_category: :importers do
         expect(tracker.source_objects_count).to eq(1)
         expect(tracker.fetched_objects_count).to eq(1)
         expect(tracker.imported_objects_count).to eq(1)
-      end
-    end
-
-    describe 'delete partial imported records' do
-      it 'calls delete_existing_records method for the first non processed entry' do
-        allow_next_instance_of(BulkImports::Extractor) do |extractor|
-          allow(extractor).to receive(:extract).with(context)
-            .and_return(BulkImports::Pipeline::ExtractedData.new(data: [{ id: 1 }, { id: 2 }, { id: 3 }]))
-        end
-
-        allow(subject).to receive(:already_processed?).and_return(true, false, false)
-
-        expect(subject).to receive(:delete_existing_records).with({ id: 2 }).once
-
-        subject.run
       end
     end
 

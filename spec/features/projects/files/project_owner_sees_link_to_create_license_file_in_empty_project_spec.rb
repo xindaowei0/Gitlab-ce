@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe 'Projects > Files > Project owner sees a link to create a license file in empty project', :js,
-  feature_category: :source_code_management do
+  feature_category: :groups_and_projects do
   include Features::WebIdeSpecHelpers
 
   let(:project) { create(:project_empty_repo) }
@@ -42,7 +42,7 @@ RSpec.describe 'Projects > Files > Project owner sees a link to create a license
   end
 
   def select_template(template)
-    click_button 'Choose a template…'
+    click_button 'Choose a template...'
     click_button template
     wait_for_requests
   end

@@ -52,7 +52,7 @@ RSpec.shared_examples 'a valid diff positionable note' do |factory_on_commit|
       describe "#{method}=" do
         it "doesn't accept non-hash JSON passed as a string" do
           subject.send(:"#{method}=", "true")
-          expect(subject.attributes_before_type_cast[method.to_s]).to be_nil
+          expect(subject.attributes_before_type_cast[method.to_s]).to be(nil)
         end
 
         it "does accept a position hash as a string" do
@@ -62,7 +62,7 @@ RSpec.shared_examples 'a valid diff positionable note' do |factory_on_commit|
 
         it "doesn't accept an array" do
           subject.send(:"#{method}=", ["test"])
-          expect(subject.attributes_before_type_cast[method.to_s]).to be_nil
+          expect(subject.attributes_before_type_cast[method.to_s]).to be(nil)
         end
 
         it "does accept a hash" do
@@ -79,11 +79,11 @@ RSpec.shared_examples 'a valid diff positionable note' do |factory_on_commit|
           { new_path: SecureRandom.alphanumeric(1001) },
           { old_line: "foo" }, # this should be an integer
           { new_line: "foo" }, # this should be an integer
-          { line_range: { foo: "bar" } },
-          { line_range: { line_code: SecureRandom.alphanumeric(101) } },
-          { line_range: { type: SecureRandom.alphanumeric(101) } },
-          { line_range: { old_line: "foo" } },
-          { line_range: { new_line: "foo" } }
+          { line_range: { "foo": "bar" } },
+          { line_range: { "line_code": SecureRandom.alphanumeric(101) } },
+          { line_range: { "type": SecureRandom.alphanumeric(101) } },
+          { line_range: { "old_line": "foo" } },
+          { line_range: { "new_line": "foo" } }
         ]
       end
 

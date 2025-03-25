@@ -17,7 +17,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to nullify_if_blank(:external_url) }
   it { is_expected.to nullify_if_blank(:kubernetes_namespace) }
   it { is_expected.to nullify_if_blank(:flux_resource_path) }
-  it { is_expected.to nullify_if_blank(:description) }
 
   it { is_expected.to belong_to(:project).required }
   it { is_expected.to belong_to(:merge_request).optional }
@@ -40,8 +39,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to validate_length_of(:external_url).is_at_most(255) }
   it { is_expected.to validate_length_of(:kubernetes_namespace).is_at_most(63) }
   it { is_expected.to validate_length_of(:flux_resource_path).is_at_most(255) }
-  it { is_expected.to validate_length_of(:description).is_at_most(10000) }
-  it { is_expected.to validate_length_of(:description_html).is_at_most(50000) }
 
   describe 'validation' do
     it 'does not become invalid record when external_url is empty' do
@@ -85,27 +82,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(env).to validate_presence_of(:tier).on(:create)
           expect(env).to validate_presence_of(:tier).on(:update)
         end
-      end
-    end
-
-    context 'with cluster agent related fields' do
-      let(:cluster_agent) { create(:cluster_agent, project: project) }
-
-      it 'fails when configuring kubernetes namespace without cluster agent is invalid' do
-        environment.kubernetes_namespace = 'default'
-
-        environment.valid?
-
-        expect(environment.errors[:kubernetes_namespace].first).to eq('cannot be set without a cluster agent')
-      end
-
-      it 'fails when configuring flux resource path without kubernetes namespace is invalid' do
-        environment.cluster_agent_id = cluster_agent.id
-        environment.flux_resource_path = 'HelmRelease/default'
-
-        environment.valid?
-
-        expect(environment.errors[:flux_resource_path].first).to eq('cannot be set without a kubernetes namespace')
       end
     end
   end
@@ -282,14 +258,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       expect(environment).to receive(:expire_etag_cache)
 
       environment.stop
-    end
-
-    it 'allows to start environment in stopping state' do
-      environment.update!(state: :stopping)
-
-      environment.start
-
-      expect(environment.state).to eq('available')
     end
 
     context 'when environment has auto stop period' do
@@ -806,12 +774,16 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
   end
 
-  describe '#stop_with_actions!', :request_store do
+  describe '#stop_with_actions!' do
     let(:user) { create(:user) }
 
-    subject { environment.stop_with_actions! }
+    subject { environment.stop_with_actions!(user) }
 
     shared_examples_for 'stop with playing a teardown job' do
+      before do
+        expect(environment).to receive(:available?).and_call_original
+      end
+
       context 'when no other actions' do
         context 'environment is available' do
           before do
@@ -822,20 +794,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             actions = subject
 
             expect(environment).to be_stopped
-            expect(actions).to be_empty
-          end
-
-          context 'when the auto stop setting is set to :with_action' do
-            before do
-              environment.update!(auto_stop_setting: :with_action)
-            end
-
-            it 'does not stop the environment' do
-              actions = subject
-
-              expect(environment).to be_available
-              expect(actions).to be_empty
-            end
+            expect(actions).to match_array([])
           end
         end
 
@@ -999,73 +958,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(actions.pluck(:user)).to match_array(close_actions.pluck(:user))
         end
 
-        context 'when stop actions are associated to users requiring composite identity' do
-          let(:user) { create(:user, :service_account, composite_identity_enforced: true) }
-          let(:scoped_user) { create(:user) }
-          let(:user_a) { user }
-          let(:user_b) { user }
-
-          before do
-            project.add_maintainer(user_a)
-            project.add_maintainer(user_b)
-            project.add_maintainer(scoped_user)
-
-            job = close_actions.first
-            job.update!(user: user_a, options: job.options.merge(scoped_user_id: scoped_user.id))
-            job = close_actions.last
-            job.update!(user: user_b, options: job.options.merge(scoped_user_id: scoped_user.id))
-          end
-
-          it 'ensures composite identity is present when checking permissions to run the actions' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_job).twice.and_call_original
-
-            actions = subject
-
-            expect(actions.count).to eq(close_actions.count)
-            expect(actions.pluck(:id)).to match_array(close_actions.pluck(:id))
-            expect(actions.pluck(:user)).to match_array(close_actions.pluck(:user))
-          end
-
-          context 'when request has composite identity is already linked under different users' do
-            let(:another_scoped_user) { create(:user) }
-
-            before do
-              ::Gitlab::Auth::Identity.new(user).link!(another_scoped_user)
-            end
-
-            it 'denies access' do
-              expect { subject }.to raise_error(::Gitlab::Access::AccessDeniedError)
-            end
-          end
-
-          context 'when stop actions have different users' do
-            context 'when stop actions have different human users' do
-              let(:user_a) { create(:user) }
-              let(:user_b) { create(:user) }
-
-              it 'process the jobs' do
-                expect(subject.count).to eq(close_actions.count)
-              end
-            end
-
-            context 'when stop actions have composite identity user and human user' do
-              let(:user_b) { create(:user) }
-
-              it 'process the jobs' do
-                expect(subject.count).to eq(close_actions.count)
-              end
-            end
-
-            context 'when stop actions have different composite identity users' do
-              let(:user_b) { create(:user, :service_account, composite_identity_enforced: true) }
-
-              it 'raises an error' do
-                expect { subject }.to raise_error(Gitlab::Auth::Identity::TooManyIdentitiesLinkedError)
-              end
-            end
-          end
-        end
-
         context 'when there are failed builds' do
           before do
             create(factory_type, :failed, pipeline: pipeline, name: 'close_app_c', **factory_options)
@@ -1088,20 +980,23 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
     it_behaves_like 'stop with playing a teardown job' do
       let(:factory_type) { :ci_build }
-      let(:factory_options) { { user: user } }
+      let(:factory_options) { {} }
     end
 
     it_behaves_like 'stop with playing a teardown job' do
       let(:factory_type) { :ci_bridge }
-      let(:factory_options) { { user: user, downstream: project } }
+      let(:factory_options) { { downstream: project } }
     end
   end
 
   describe '#stop_actions' do
     subject do
-      # Environment#stop_actions is strong-memoized,
-      # so we need to reload the `environment` to make sure
-      # that the updated `stop_actions` records are being fetched
+      # since we are toggling the jobs being fetched according to the
+      # `environment_stop_actions_include_all_finished_deployments` FF
+      # and the `stop_actions` method is strong_memoized, we need to reload
+      # the environment every time we fetch stop_actions
+      # TODO: switch to a simple `environment.stop_actions` when FF is removed
+      #       - https://gitlab.com/gitlab-org/gitlab/-/issues/435132
       reloaded_environment = described_class.find(environment.id)
       reloaded_environment.stop_actions
     end
@@ -1144,6 +1039,16 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
         )
       end
 
+      context 'when :environment_stop_actions_include_all_finished_deployments FF is disabled' do
+        before do
+          stub_feature_flags(environment_stop_actions_include_all_finished_deployments: false)
+        end
+
+        it 'returns the stop actions of the last successful pipeline' do
+          expect(subject).to contain_exactly(successful_pipeline_stop)
+        end
+      end
+
       context 'when the last finished pipeline has a successful deployment' do
         let_it_be(:finished_pipeline_stop_c) { create_deployment_with_stop_action(:success, finished_pipeline, 'finished_pipeline_stop_c') }
 
@@ -1154,6 +1059,51 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
             finished_pipeline_stop_c
           )
         end
+
+        context 'when :environment_stop_actions_include_all_finished_deployments FF is disabled' do
+          before do
+            stub_feature_flags(environment_stop_actions_include_all_finished_deployments: false)
+          end
+
+          it 'returns the stop actions of the successful deployment in the last finished pipeline' do
+            expect(subject).to contain_exactly(finished_pipeline_stop_c)
+          end
+        end
+      end
+    end
+  end
+
+  describe '#last_deployment_group' do
+    subject { environment.last_deployment_group }
+
+    context 'when there are no deployments and builds' do
+      it do
+        is_expected.to eq(Deployment.none)
+      end
+    end
+
+    context 'when there are deployments for multiple pipelines' do
+      let(:pipeline_a) { create(:ci_pipeline, project: project) }
+      let(:pipeline_b) { create(:ci_pipeline, project: project) }
+      let(:ci_build_a) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+      let(:ci_build_b) { create(:ci_build, :failed, project: project, pipeline: pipeline_b) }
+      let(:ci_build_c) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+      let(:ci_build_d) { create(:ci_build, :failed, project: project, pipeline: pipeline_a) }
+
+      # Successful deployments for pipeline_a
+      let!(:deployment_a) { create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a) }
+      let!(:deployment_b) { create(:deployment, :success, project: project, environment: environment, deployable: ci_build_c) }
+
+      before do
+        # Failed deployment for pipeline_a
+        create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_d)
+
+        # Failed deployment for pipeline_b
+        create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_b)
+      end
+
+      it 'returns the successful deployment jobs for the last deployment pipeline' do
+        expect(subject.pluck(:id)).to contain_exactly(deployment_a.id, deployment_b.id)
       end
     end
   end
@@ -1328,6 +1278,48 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(subject.id).to eq(ci_build_a.id)
         end
       end
+    end
+  end
+
+  describe '#last_deployment_pipeline' do
+    subject { environment.last_deployment_pipeline }
+
+    let(:pipeline_a) { create(:ci_pipeline, project: project) }
+    let(:pipeline_b) { create(:ci_pipeline, project: project) }
+    let(:ci_build_a) { create(:ci_build, project: project, pipeline: pipeline_a) }
+    let(:ci_build_b) { create(:ci_build, project: project, pipeline: pipeline_b) }
+
+    before do
+      create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a)
+      create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_b)
+    end
+
+    it 'does not join across databases' do
+      with_cross_joins_prevented do
+        expect(subject.id).to eq(pipeline_a.id)
+      end
+    end
+  end
+
+  describe '#latest_successful_jobs' do
+    subject { environment.latest_successful_jobs }
+
+    let(:pipeline_a) { create(:ci_pipeline, project: project) }
+    let(:pipeline_b) { create(:ci_pipeline, project: project) }
+    let(:ci_build_a_1) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+    let(:ci_build_a_2) { create(:ci_build, :success, project: project, pipeline: pipeline_a) }
+    let(:ci_build_a_3) { create(:ci_build, :failed, project: project, pipeline: pipeline_a) }
+    let(:ci_build_b_1) { create(:ci_build, :failed, project: project, pipeline: pipeline_b) }
+
+    before do
+      create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a_1)
+      create(:deployment, :success, project: project, environment: environment, deployable: ci_build_a_2)
+      create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_a_3)
+      create(:deployment, :failed, project: project, environment: environment, deployable: ci_build_b_1)
+    end
+
+    it 'fetches the latest successful jobs through the last pipeline with a successful deployment' do
+      is_expected.to contain_exactly(ci_build_a_1, ci_build_a_2)
     end
   end
 
@@ -1642,7 +1634,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     subject { environment.calculate_reactive_cache }
 
     it 'overrides default reactive_cache_hard_limit to 10 Mb' do
-      expect(described_class.reactive_cache_hard_limit).to eq(10.megabytes)
+      expect(described_class.reactive_cache_hard_limit).to eq(10.megabyte)
     end
 
     it 'returns cache data from the deployment platform' do
@@ -1956,7 +1948,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     where(:value, :expected_result) do
       '2 days'   | 2.days.to_i
       '1 week'   | 1.week.to_i
-      '2h20min'  | (2.hours.to_i + 20.minutes.to_i)
+      '2h20min'  | 2.hours.to_i + 20.minutes.to_i
       'abcdef'   | ChronicDuration::DurationParseError
       ''         | nil
       nil        | nil
@@ -2280,9 +2272,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
 
     it 'caches the freeze periods' do
-      allow(Gitlab::SafeRequestStore).to receive(:fetch).and_call_original
-
-      expect(Gitlab::SafeRequestStore).to receive(:fetch).with("project:#{project.id}:freeze_periods_for_environments")
+      expect(Gitlab::SafeRequestStore).to receive(:fetch)
         .at_least(:once)
         .and_return([freeze_period])
 
@@ -2323,50 +2313,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       create(:deployment, environment: environment1, updated_at: 2.weeks.ago)
 
       is_expected.to match_array([environment])
-    end
-  end
-
-  describe '#set_default_auto_stop_setting' do
-    let(:environment) { create(:environment, project: project) }
-
-    subject { environment.set_default_auto_stop_setting }
-
-    context 'when auto_stop_setting is not set' do
-      %w[production staging].each do |tier|
-        context "when #{tier} environment" do
-          let(:environment) { create(:environment, project: project, name: 'production', tier: :production) }
-
-          it 'sets auto_stop_setting to :with_action' do
-            expect { subject }.to change { environment.auto_stop_setting }.from('always').to('with_action')
-          end
-        end
-      end
-
-      %w[testing development other].each do |tier|
-        context "when #{tier} environment" do
-          let(:environment) { create(:environment, project: project, name: tier, tier: tier.to_sym) }
-
-          it 'sets auto_stop_setting to :always' do
-            expect { subject }.not_to change { environment.auto_stop_setting }
-          end
-        end
-      end
-
-      context 'when feature flag is disabled' do
-        before do
-          stub_feature_flags(new_default_for_auto_stop: false)
-        end
-
-        %w[production staging testing development other].each do |tier|
-          context "when #{tier} environment" do
-            let(:environment) { create(:environment, project: project, name: tier, tier: tier.to_sym) }
-
-            it 'sets auto_stop_setting to :always' do
-              expect { subject }.not_to change { environment.auto_stop_setting }
-            end
-          end
-        end
-      end
     end
   end
 end

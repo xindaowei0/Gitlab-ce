@@ -67,7 +67,7 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
         let(:maximum_size) { nil }
 
         it "raises an error" do
-          expect { direct_upload }.to raise_error(/maximum_size has to be specified if length is unknown/)
+          expect { direct_upload }.to raise_error /maximum_size has to be specified if length is unknown/
         end
       end
     end
@@ -123,7 +123,6 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
         expect(s3_config[:Region]).to eq(region)
         expect(s3_config[:PathStyle]).to eq(path_style)
         expect(s3_config[:UseIamProfile]).to eq(use_iam_profile)
-        expect(s3_config[:AwsSDK]).to eq("v2")
         expect(s3_config.keys).not_to include(%i[ServerSideEncryption SSEKMSKeyID])
       end
 
@@ -237,7 +236,7 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
           expect(subject[:GetURL]).to start_with(storage_url)
 
           uri = Addressable::URI.parse(subject[:GetURL])
-          expect(uri.path).to include("tmp/uploads/#{CGI.escape('テスト')}")
+          expect(uri.path).to include("tmp/uploads/#{CGI.escape("テスト")}")
         end
       end
     end
@@ -364,7 +363,7 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
             end
 
             it 'part size is minimum, 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
@@ -376,43 +375,43 @@ RSpec.describe ObjectStorage::DirectUpload, feature_category: :shared do
             end
 
             it 'part size is minimum, 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
           context 'when maximum upload size is 10MB' do
-            let(:maximum_size) { 10.megabytes }
+            let(:maximum_size) { 10.megabyte }
 
             it 'returns only 2 parts' do
               expect(subject[:MultipartUpload][:PartURLs].length).to eq(2)
             end
 
             it 'part size is minimum, 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
           context 'when maximum upload size is 12MB' do
-            let(:maximum_size) { 12.megabytes }
+            let(:maximum_size) { 12.megabyte }
 
             it 'returns only 3 parts' do
               expect(subject[:MultipartUpload][:PartURLs].length).to eq(3)
             end
 
             it 'part size is rounded-up to 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(5.megabyte)
             end
           end
 
           context 'when maximum upload size is 49GB' do
-            let(:maximum_size) { 49.gigabytes }
+            let(:maximum_size) { 49.gigabyte }
 
             it 'returns maximum, 100 parts' do
               expect(subject[:MultipartUpload][:PartURLs].length).to eq(100)
             end
 
             it 'part size is rounded-up to 5MB' do
-              expect(subject[:MultipartUpload][:PartSize]).to eq(505.megabytes)
+              expect(subject[:MultipartUpload][:PartSize]).to eq(505.megabyte)
             end
           end
         end

@@ -9,6 +9,10 @@ class Admin::UsersController < Admin::ApplicationController
   before_action :ensure_destroy_prerequisites_met, only: [:destroy]
   before_action :set_shared_view_parameters, only: [:show, :projects, :keys]
 
+  before_action only: [:index] do
+    push_frontend_feature_flag(:simplified_badges, current_user)
+  end
+
   feature_category :user_management
 
   PAGINATION_WITH_COUNT_LIMIT = 1000
@@ -17,13 +21,7 @@ class Admin::UsersController < Admin::ApplicationController
     return redirect_to admin_cohorts_path if params[:tab] == 'cohorts'
 
     @users = User.filter_items(params[:filter]).order_name_asc
-
-    if params[:search_query].present?
-      # rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- available only for self-managed instances
-      @users = @users.search(params[:search_query], with_private_emails: true, partial_email_search: !Gitlab.com?)
-      # rubocop:enable Gitlab/AvoidGitlabInstanceChecks
-    end
-
+    @users = @users.search(params[:search_query], with_private_emails: true) if params[:search_query].present?
     @users = users_with_included_associations(@users)
     @sort = params[:sort].presence || sort_value_name
     @users = @users.sort_by_attribute(@sort)
@@ -148,8 +146,7 @@ class Admin::UsersController < Admin::ApplicationController
     if result[:status] == :success
       redirect_back_or_admin_user(notice: _("Successfully banned"))
     else
-      alert = format(_("Error occurred. %{message}"), message: result[:message])
-      redirect_back_or_admin_user(alert: alert)
+      redirect_back_or_admin_user(alert: _("Error occurred. User was not banned"))
     end
   end
 
@@ -211,25 +208,21 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def create
-    opts = user_params.merge(reset_password: true, skip_confirmation: true)
-    opts[:organization_id] ||= Current.organization&.id
+    opts = {
+      reset_password: true,
+      skip_confirmation: true,
+      organization_id: Current.organization&.id
+    }
 
-    response = Users::CreateService.new(current_user, opts).execute
-
-    @user = response.payload[:user]
+    @user = Users::CreateService.new(current_user, user_params.merge(opts)).execute
 
     respond_to do |format|
-      if response.success?
-        format.html { redirect_to default_route, notice: _('User was successfully created.') }
+      if @user.persisted?
+        format.html { redirect_to [:admin, @user], notice: _('User was successfully created.') }
         format.json { render json: @user, status: :created, location: @user }
       else
-        if @user&.errors&.any?
-          format.html { render "new" }
-        else
-          format.html { redirect_to admin_users_path, notice: response.message }
-        end
-
-        format.json { render json: @user&.errors || {}, status: :unprocessable_entity }
+        format.html { render "new" }
+        format.json { render json: @user.errors, status: :unprocessable_entity }
       end
     end
   end
@@ -248,9 +241,7 @@ class Admin::UsersController < Admin::ApplicationController
       user_params_with_pass.merge!(password_params)
     end
 
-    cc_validation_params = process_credit_card_validation_params(
-      user_params_with_pass.delete(:credit_card_validation_attributes)
-    )
+    cc_validation_params = process_credit_card_validation_params(user_params_with_pass.delete(:credit_card_validation_attributes))
     user_params_with_pass.merge!(cc_validation_params)
 
     respond_to do |format|
@@ -339,8 +330,7 @@ class Admin::UsersController < Admin::ApplicationController
     return if hard_delete?
 
     if user.solo_owned_groups.present?
-      message = s_('AdminUsers|You must transfer ownership or delete the ' \
-        'groups owned by this user before you can delete their account')
+      message = s_('AdminUsers|You must transfer ownership or delete the groups owned by this user before you can delete their account')
 
       redirect_to admin_user_path(user), status: :see_other, alert: message
     end
@@ -375,10 +365,9 @@ class Admin::UsersController < Admin::ApplicationController
       :access_level,
       :avatar,
       :bio,
-      :bluesky,
       :can_create_group,
-      :color_mode_id,
       :color_scheme_id,
+      :color_mode_id,
       :discord,
       :email,
       :extern_uid,
@@ -390,11 +379,7 @@ class Admin::UsersController < Admin::ApplicationController
       :linkedin,
       :mastodon,
       :name,
-      :note,
-      :organization_id,
-      :organization_access_level,
       :password_expires_at,
-      :private_profile,
       :projects_limit,
       :provider,
       :remember_me,
@@ -403,8 +388,9 @@ class Admin::UsersController < Admin::ApplicationController
       :twitter,
       :username,
       :website_url,
-      { credit_card_validation_attributes: [:credit_card_validated_at] },
-      { organization_users_attributes: [:id, :organization_id, :access_level] }
+      :note,
+      :private_profile,
+      credit_card_validation_attributes: [:credit_card_validated_at]
     ]
   end
 
@@ -419,11 +405,10 @@ class Admin::UsersController < Admin::ApplicationController
   end
 
   def log_impersonation_event
-    Gitlab::AppLogger.info(format(_("User %{current_user_username} has started impersonating %{username}"),
-      current_user_username: current_user.username, username: user.username))
+    Gitlab::AppLogger.info(format(_("User %{current_user_username} has started impersonating %{username}"), current_user_username: current_user.username, username: user.username))
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def unlock_user
     update_user(&:unlock_access!)
   end
@@ -432,13 +417,10 @@ class Admin::UsersController < Admin::ApplicationController
 
   def set_shared_view_parameters
     @can_impersonate = helpers.can_impersonate_user(user, impersonation_in_progress?)
-    unless @can_impersonate
-      @impersonation_error_text =
-        helpers.impersonation_error_text(user, impersonation_in_progress?)
-    end
+    @impersonation_error_text = @can_impersonate ? nil : helpers.impersonation_error_text(user, impersonation_in_progress?)
   end
 
-  # method overridden in EE
+  # method overriden in EE
   def prepare_user_for_update(user)
     user.skip_reconfirmation!
     user.send_only_admin_changed_your_password_notification! if admin_making_changes_for_another_user?

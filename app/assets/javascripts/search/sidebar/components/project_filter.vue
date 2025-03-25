@@ -4,13 +4,8 @@ import { isEmpty } from 'lodash';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { s__ } from '~/locale';
 import { visitUrl, setUrlParams } from '~/lib/utils/url_utility';
-import {
-  ANY_OPTION,
-  GROUP_DATA,
-  PROJECT_DATA,
-  INCLUDE_ARCHIVED_FILTER_PARAM,
-} from '~/search/sidebar/constants';
-import SearchableDropdown from './shared/searchable_dropdown.vue';
+import { ANY_OPTION, GROUP_DATA, PROJECT_DATA } from '~/search/sidebar/constants';
+import SearchableDropdown from './searchable_dropdown.vue';
 
 export default {
   name: 'ProjectFilter',
@@ -61,18 +56,14 @@ export default {
       if (project.id) {
         this.setFrequentProject(project);
       }
+
       // This determines if we need to update the group filter or not
       const queryParams = {
         ...(project.namespace?.id && { [GROUP_DATA.queryParam]: project.namespace.id }),
         [PROJECT_DATA.queryParam]: project.id,
         nav_source: null,
         scope: this.currentScope,
-        [INCLUDE_ARCHIVED_FILTER_PARAM]: null,
       };
-
-      if (project.id === null) {
-        queryParams.repository_ref = null;
-      }
 
       visitUrl(setUrlParams(queryParams));
     },
@@ -83,7 +74,7 @@ export default {
 
 <template>
   <div>
-    <h5 :id="labelId" class="gl-mb-2 gl-mt-0 gl-text-sm">
+    <h5 :id="labelId" class="gl-mt-0 gl-mb-5 gl-font-sm">
       {{ $options.i18n.projectFieldLabel }}
     </h5>
     <searchable-dropdown

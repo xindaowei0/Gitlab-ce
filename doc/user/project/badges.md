@@ -1,21 +1,21 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Badges
 ---
 
-{{< details >}}
+# Badges
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Badges are a unified way to present condensed pieces of information about your projects.
 A badge consists of a small image and a URL that the image points to.
-In GitLab, badges are displayed on the project overview page, below the project description.
+In GitLab, badges are displayed below the project description.
 You can use badges at the [project](#project-badges) and [group](#group-badges) level.
+
+![Badges on Project information page](img/project_overview_badges_v13_10.png)
 
 ## Available badges
 
@@ -66,7 +66,7 @@ You can access a test coverage report badge image by using the following link:
 https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg
 ```
 
-You can define the regular expression for the [code coverage](../../ci/testing/code_coverage/_index.md#configure-coverage-reporting)
+You can define the regular expression for the [coverage report](../../ci/testing/code_coverage.md#view-code-coverage-results-in-the-mr)
 that each job log is matched against.
 This means that each job in the pipeline can have the test coverage percentage value defined.
 
@@ -78,46 +78,32 @@ For example, you can use code similar to the following to add the test coverage 
 ![coverage](https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?job=coverage)
 ```
 
-### Test coverage limits and badge colors
+### Test coverage report badge colors and limits
 
-The following table shows the default test coverage limits and badge colors:
+The default colors and limits for the badge are as follows:
 
-| Test coverage | Percentage limits | Badge color |
-|---|---|---|
-| Good | 95 up to and including 100% | <span style="color: #4c1">■</span> `#4c1` |
-| Acceptable | 90 up to 95% | <span style="color:#a3c51c"> ■</span> `#a3c51c` |
-| Medium | 75 up to 90% | <span style="color: #dfb317">■</span> `#dfb317` |
-| Low | 0 up to 75%  | <span style="color: #e05d44">■</span> `#e05d44` |
-| Unknown | No coverage | <span style="color: #9f9f9f">■</span> `#9f9f9f` |
+- 95 up to and including 100% - good (`#4c1`)
+- 90 up to 95% - acceptable (`#a3c51c`)
+- 75 up to 90% - medium (`#dfb317`)
+- 0 up to 75% - low (`#e05d44`)
+- no coverage - unknown (`#9f9f9f`)
 
-{{< alert type="note" >}}
-
+NOTE:
 *Up to* means up to, but not including, the upper bound.
 
-{{< /alert >}}
+You can overwrite the limits by using the following additional parameters ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28317) in GitLab 14.4):
 
-### Change the default limits
+- `min_good` (default 95, can use any value between 3 and 100)
+- `min_acceptable` (default 90, can use any value between 2 and min_good-1)
+- `min_medium` (default 75, can use any value between 1 and min_acceptable-1)
 
-You can override the default limits by passing the following query parameters in the coverage report badge URL:
-
-| Query parameter | Acceptable values | Default |
-|---|---|---|
-| `min_good` | Any value between 3 and 100 | 95 |
-| `min_acceptable` | Any value between 2 and `min_good`−1 | 90 |
-| `min_medium` | Any value between 1 and `min_acceptable`−1 | 75 |
-
-For example:
-
-```plaintext
-https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?min_good=98&min_acceptable=75
-```
-
-If you set an invalid boundary, GitLab automatically adjusts it to be valid. For example,
-if you set `min_good` to `80` and `min_acceptable` to `85`, GitLab sets `min_acceptable`
-to `79` (`min_good - 1`) because the minimum acceptable value cannot be higher than
-the minimum good value.
+If an invalid boundary is set, GitLab automatically adjusts it to be valid. For example,
+if `min_good` is set `80`, and `min_acceptable` is set to `85` (too high), GitLab automatically
+sets `min_acceptable` to `79` (`min_good` - `1`).
 
 ## Latest release badges
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33368) in GitLab 14.8.
 
 The latest release badge indicates the latest release tag name for your project.
 If there is no release, it shows `none`.
@@ -128,7 +114,7 @@ You can access a latest release badge image by using the following link:
 https://gitlab.example.com/<namespace>/<project>/-/badges/release.svg
 ```
 
-By default, the badge fetches the release sorted using the [`released_at`](../../api/releases/_index.md#create-a-release)
+By default, the badge fetches the release sorted using the [`released_at`](../../api/releases/index.md#create-a-release)
 time with the `?order_by` query parameter.
 
 ```plaintext
@@ -141,7 +127,7 @@ If you set an out of range value, GitLab automatically adjusts it to the default
 
 ## Project badges
 
-Badges can be added to a project by Maintainers or Owners, and are visible on the project's **Overview** page.
+Badges can be added to a project by Maintainers or Owners, and are visible on the project's overview page.
 If you find that you have to add the same badges to several projects, you may want to add them at the [group level](#group-badges).
 
 ### Example project badge: Pipeline Status
@@ -162,17 +148,13 @@ To add this badge to a project:
 
 ## Group badges
 
-Badges can be added to a group by Owners, and are visible on the **Overview**
-page of any project that belongs to the group.
 By adding a badge to a group, you add and enforce a project-level badge
-for all projects in the group.
+for all projects in the group. The group badge is visible on the **Overview**
+page of any project that belongs to the group.
 
-{{< alert type="note" >}}
-
+NOTE:
 While these badges appear as project-level badges in the codebase, they
 cannot be edited or deleted at the project level.
-
-{{< /alert >}}
 
 If you need individual badges for each project, either:
 
@@ -210,11 +192,7 @@ Then you can use the link to embed the badge in your HTML or Markdown pages.
 1. Expand **General pipelines**.
 1. In the **Pipeline status**, **Coverage report**, or **Latest release** sections, view the URLs for the images.
 
-{{< alert type="note" >}}
-
-The pipeline status badge is based on specific Git revisions (branches). Ensure you select the appropriate branch to view the correct pipeline status.
-
-{{< /alert >}}
+![Pipelines badges](img/pipelines_settings_badges.png)
 
 ## Customize badges
 
@@ -237,7 +215,7 @@ Pipeline badges can be rendered in different styles by adding the `style=style_n
 
   ![Badge flat style](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=coverage&style=flat)
 
-- Flat square:
+- Flat square ([Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/30120) in GitLab 11.8):
 
   ```plaintext
   https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?style=flat-square
@@ -246,6 +224,8 @@ Pipeline badges can be rendered in different styles by adding the `style=style_n
   ![Badge flat square style](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=coverage&style=flat-square)
 
 ### Customize badge text
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17555) in GitLab 13.1.
 
 The text for a badge can be customized to differentiate between multiple coverage jobs that run in the same pipeline.
 Customize the badge text and width by adding the `key_text=custom_text` and `key_width=custom_key_width` parameters to the URL:
@@ -294,7 +274,7 @@ To edit a badge in a project or group:
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings > General**.
 1. Expand **Badges**.
-1. Next to the badge you want to edit, select **Edit** ({{< icon name="pencil" >}}).
+1. Next to the badge you want to edit, select **Edit** (**{pencil}**).
 1. Edit the **Name**, **Link**, or **Badge image URL**.
 1. Select **Save changes**.
 
@@ -305,14 +285,12 @@ To delete a badge in a project or group:
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings > General**.
 1. Expand **Badges**.
-1. Next to the badge you want to delete, select **Delete** ({{< icon name="remove" >}}).
+1. Next to the badge you want to delete, select **Delete** (**{remove}**).
 1. On the confirmation dialog, select **Delete badge**.
+1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 Badges associated with a group can be edited or deleted only at the [group level](#group-badges).
-
-{{< /alert >}}
 
 ## Placeholders
 
@@ -324,20 +302,12 @@ The following placeholders are available:
 - `%{project_title}`: Title of a project
 - `%{project_name}`: Name of a project
 - `%{project_id}`: Database ID associated with a project
-- `%{project_namespace}`: Project namespace of a project
-- `%{group_name}`: Group of a project
-- `%{gitlab_server}`: Server of a project
-- `%{gitlab_pages_domain}`: Domain hosting GitLab Pages
 - `%{default_branch}`: Default branch name configured for a project's repository
 - `%{commit_sha}`: ID of the most recent commit to the default branch of a
   project's repository
-- `%{latest_tag}`: Latest tag added to the project's repository
 
-{{< alert type="note" >}}
-
+NOTE:
 Placeholders allow badges to expose otherwise-private information, such as the
 default branch or commit SHA when the project is configured to have a private
 repository. This behavior is intentional, as badges are intended to be used publicly. Avoid
 using these placeholders if the information is sensitive.
-
-{{< /alert >}}

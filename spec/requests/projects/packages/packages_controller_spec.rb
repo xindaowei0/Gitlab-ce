@@ -6,22 +6,28 @@ RSpec.describe Projects::Packages::PackagesController, feature_category: :packag
   let_it_be(:project) { create(:project, :public) }
 
   describe 'GET #index' do
-    subject do
+    let(:get_namespace_project_packages_path) do
       get namespace_project_packages_path(namespace_id: project.namespace, project_id: project)
-      response
     end
 
-    it { is_expected.to have_gitlab_http_status(:ok) }
-  end
+    subject { response.body }
 
-  describe 'GET #show' do
-    let_it_be(:package) { create(:generic_package, project: project) }
+    context 'when feature flag "packages_protected_packages" is enabled' do
+      before do
+        get_namespace_project_packages_path
+      end
 
-    subject do
-      get namespace_project_package_path(namespace_id: project.namespace, project_id: project, id: package.id)
-      response
+      it { is_expected.to have_pushed_frontend_feature_flags(packagesProtectedPackages: true) }
     end
 
-    it { is_expected.to have_gitlab_http_status(:ok) }
+    context 'when feature flag "packages_protected_packages" is disabled' do
+      before do
+        stub_feature_flags(packages_protected_packages: false)
+
+        get_namespace_project_packages_path
+      end
+
+      it { is_expected.to have_pushed_frontend_feature_flags(packagesProtectedPackages: false) }
+    end
   end
 end

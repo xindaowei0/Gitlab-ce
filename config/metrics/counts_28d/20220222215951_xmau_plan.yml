@@ -1,9 +1,11 @@
 ---
 key_path: counts_monthly.aggregated_metrics.xmau_plan
-description: Removed as duplicate of counts_monthly.aggregated_metrics.users_work_items
+description: Unique users interacting with Plan features
+product_section: dev
+product_stage: plan
 product_group: project_management
 value_type: number
-status: removed
+status: active
 milestone: '14.9'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/81336
 time_frame: 28d
@@ -27,9 +29,10 @@ events:
 - name: users_updating_work_item_todo
   unique: user.id
 data_category: optional
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate
-milestone_removed: '17.0'
-removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150643

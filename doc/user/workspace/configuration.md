@@ -1,222 +1,89 @@
 ---
 stage: Create
-group: Remote Development
+group: IDE
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure your GitLab workspaces to manage your GitLab development environments.
-title: Configure workspaces
 ---
 
-{{< details >}}
+# Workspace configuration
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
-
-{{< /history >}}
-
-You can use [workspaces](_index.md) to create and manage isolated development environments for your GitLab projects.
+You can use [workspaces](index.md) to create and manage isolated development environments for your GitLab projects.
 Each workspace includes its own set of dependencies, libraries, and tools,
 which you can customize to meet the specific needs of each project.
 
-## Set up workspace infrastructure
+## Set up a workspace
 
-Before you [create a workspace](#create-a-workspace), you must set up your infrastructure only once.
-To set up infrastructure for workspaces:
+> - Support for private projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124273) in GitLab 16.4.
 
-1. Set up a Kubernetes cluster that the GitLab agent supports.
-   See the [supported Kubernetes versions](../clusters/agent/_index.md#supported-kubernetes-versions-for-gitlab-features).
-1. Ensure autoscaling for the Kubernetes cluster is enabled.
-1. In the Kubernetes cluster:
-   1. Verify that a [default storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/)
-      is defined so that volumes can be dynamically provisioned for each workspace.
-   1. Install an Ingress controller of your choice (for example, `ingress-nginx`).
-   1. [Install](../clusters/agent/install/_index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
-   1. Point [`dns_zone`](settings.md#dns_zone) and `*.<dns_zone>`
+### Prerequisites
+
+- Set up a Kubernetes cluster that the GitLab agent supports.
+  See the [supported Kubernetes versions](../clusters/agent/index.md#supported-kubernetes-versions-for-gitlab-features).
+- Ensure autoscaling for the Kubernetes cluster is enabled.
+- In the Kubernetes cluster:
+  - Verify that a [default storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/)
+    is defined so that volumes can be dynamically provisioned for each workspace.
+  - Install an Ingress controller of your choice (for example, `ingress-nginx`) and make
+    that controller accessible over a domain.
+    - In development environments, add an entry to the `/etc/hosts` file or update your DNS records.
+    - In production environments, point `*.<workspaces.example.dev>` and `<workspaces.example.dev>`
       to the load balancer exposed by the Ingress controller.
-      This load balancer must support WebSockets.
-   1. [Set up the GitLab workspaces proxy](set_up_gitlab_agent_and_proxies.md).
-1. Optional. [Configure sudo access for a workspace](#configure-sudo-access-for-a-workspace).
-1. Optional. [Build and run containers in a workspace](#build-and-run-containers-in-a-workspace).
-1. Optional. [Configure support for private container registries](#configure-support-for-private-container-registries).
+  - [Install `gitlab-workspaces-proxy`](https://gitlab.com/gitlab-org/remote-development/gitlab-workspaces-proxy#installation-instructions).
+  - [Install](../clusters/agent/install/index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
+- You must have at least the Developer role in the root group.
+- In each project you want to use this feature for, create a [devfile](index.md#devfile):
+  1. On the left sidebar, select **Search or go to** and find your project.
+  1. In the root directory of your project, create a file named `.devfile.yaml`.
+     You can use one of the [example configurations](index.md#example-configurations).
+- Ensure the container images used in the devfile support [arbitrary user IDs](index.md#arbitrary-user-ids).
 
-## Create a workspace
+### Create a workspace
 
-{{< history >}}
-
-- Support for private projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124273) in GitLab 16.4.
-- **Git reference** and **Devfile location** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) in GitLab 16.10.
-- **Time before automatic termination** [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) to **Workspace automatically terminates after** in GitLab 16.10.
-- **Variables** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463514) in GitLab 17.1.
-- **Workspace automatically terminates after** [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166065) in GitLab 17.6.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
-Create a workspace only from trusted projects.
-
-{{< /alert >}}
-
-Prerequisites:
-
-- You must [set up workspace infrastructure](#set-up-workspace-infrastructure).
-- You must have at least the Developer role for the workspace and agent projects.
+> - **Git reference** and **Devfile location** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) in GitLab 16.10.
+> - **Time before automatic termination** [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) to **Workspace automatically terminates after** in GitLab 16.10.
 
 To create a workspace:
 
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Edit > New workspace**.
+1. On the left sidebar, select **Search or go to**.
+1. Select **Your work**.
+1. Select **Workspaces**.
+1. Select **New workspace**.
+1. From the **Project** dropdown list, [select a project with a `.devfile.yaml` file](#prerequisites).
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace.
-1. From the **Devfile** dropdown list, select one of the following:
-
-   - [GitLab default devfile](_index.md#gitlab-default-devfile).
-   - [Custom devfile](_index.md#custom-devfile).
-
-1. In **Variables**, enter the keys and values of the environment variables you want to inject into the workspace.
-   To add a new variable, select **Add variable**.
+1. In **Devfile location**, enter the path to the devfile you use to configure the workspace.
+   If your devfile is not in the root directory of your project, specify a relative path.
+1. In **Workspace automatically terminates after**, enter the number of hours until the workspace automatically terminates.
+   This timeout is a safety measure to prevent a workspace from consuming excessive resources or running indefinitely.
 1. Select **Create workspace**.
 
 The workspace might take a few minutes to start.
 To open the workspace, under **Preview**, select the workspace.
 You also have access to the terminal and can install any necessary dependencies.
 
-## Configure support for private container registries
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14664) in GitLab 17.6.
-
-{{< /history >}}
-
-To use images from private container registries:
-
-1. Create an [image pull secret in Kubernetes](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/).
-1. Add the `name` and `namespace` of this secret to the [GitLab agent configuration](gitlab_agent_configuration.md).
-
-For more information, see [`image_pull_secrets`](settings.md#image_pull_secrets).
-
-## Configure sudo access for a workspace
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
-
-{{< /history >}}
-
-Development environments often require sudo permissions to install, configure, and use dependencies
-during runtime. You can configure sudo access for a workspace with:
-
-- [Sysbox](#with-sysbox)
-- [Kata Containers](#with-kata-containers)
-- [User namespaces](#with-user-namespaces)
-
-Prerequisites:
-
-- Your container images must support [arbitrary user IDs](_index.md#arbitrary-user-ids).
-  Even with sudo access configured, container images used in a [devfile](_index.md#devfile)
-  cannot run with a user ID of `0`.
-
-### With Sysbox
-
-[Sysbox](https://github.com/nestybox/sysbox) is a container runtime that improves container isolation
-and enables containers to run the same workloads as virtual machines.
-
-To configure sudo access with Sysbox:
-
-1. In your Kubernetes cluster, [install Sysbox](https://github.com/nestybox/sysbox#installation).
-1. Configure the GitLab agent for workspaces:
-
-   - Set the default runtime class. In [`default_runtime_class`](settings.md#default_runtime_class),
-     enter the runtime class for Sysbox. For example, `sysbox-runc`.
-   - Enable privilege escalation.
-     Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
-   - Configure the annotations required by Sysbox. Set [`annotations`](settings.md#annotations) to
-     `{"io.kubernetes.cri-o.userns-mode": "auto:size=65536"}`.
-
-### With Kata Containers
-
-[Kata Containers](https://github.com/kata-containers/kata-containers) is a standard implementation
-of lightweight virtual machines that perform like containers but provide the workload isolation and
-security of virtual machines.
-
-To configure sudo access with Kata Containers:
-
-1. In your Kubernetes cluster, [install Kata Containers](https://github.com/kata-containers/kata-containers/tree/main/docs/install).
-1. Configure the GitLab agent for workspaces:
-
-   - Set the default runtime class. In [`default_runtime_class`](settings.md#default_runtime_class),
-     enter the runtime class for Kata Containers. For example, `kata-qemu`.
-   - Enable privilege escalation.
-     Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
-
-### With user namespaces
-
-[User namespaces](https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/) isolate
-container users from host users.
-
-To configure sudo access with user namespaces:
-
-1. In your Kubernetes cluster, [configure user namespaces](https://kubernetes.io/blog/2024/04/22/userns-beta/).
-1. Configure the GitLab agent for workspaces:
-
-   - Set [`use_kubernetes_user_namespaces`](settings.md#use_kubernetes_user_namespaces) to `true`.
-   - Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
-
-## Build and run containers in a workspace
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
-
-{{< /history >}}
-
-Development environments often require building and running containers to manage and use dependencies
-during runtime.
-To build and run containers in a workspace, see [configure sudo access for a workspace with Sysbox](#with-sysbox).
-
 ## Connect to a workspace with SSH
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10478) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10478) in GitLab 16.3.
 
 Prerequisites:
 
-- You must enable SSH access for the images specified in your [devfile](_index.md#devfile).
-  For more information, see [update your workspace container image](#update-your-workspace-container-image).
-- You must configure a TCP load balancer that points to the GitLab workspaces proxy.
-  For more information, see [update your DNS records](set_up_gitlab_agent_and_proxies.md#update-your-dns-records).
+- SSH must be enabled for the workspace.
+- You must have a TCP load balancer that points to [`gitlab-workspaces-proxy`](https://gitlab.com/gitlab-org/remote-development/gitlab-workspaces-proxy).
 
 To connect to a workspace with an SSH client:
-
-1. Get the external IP address of your `gitlab-workspaces-proxy-ssh` service:
-
-   ```shell
-   kubectl -n gitlab-workspaces get service gitlab-workspaces-proxy-ssh
-   ```
-
-1. Get the name of the workspace:
-
-   1. On the left sidebar, select **Search or go to**.
-   1. Select **Your work**.
-   1. Select **Workspaces**.
-   1. Copy the name of the workspace you want to connect to.
 
 1. Run this command:
 
    ```shell
-   ssh <workspace_name>@<ssh_proxy_IP_address>
+   ssh <workspace_name>@<ssh_proxy>
    ```
 
 1. For the password, enter your personal access token with at least the `read_api` scope.
@@ -227,7 +94,46 @@ When you connect to `gitlab-workspaces-proxy` through the TCP load balancer,
 - The personal access token
 - User access to the workspace
 
-### Update your workspace container image
+### Set up `gitlab-workspaces-proxy` for SSH connections
+
+Prerequisites:
+
+- You must have an SSH host key for client verification.
+
+SSH is now enabled by default in [`gitlab-workspaces-proxy`](https://gitlab.com/gitlab-org/remote-development/gitlab-workspaces-proxy).
+To set up `gitlab-workspaces-proxy` with the GitLab Helm chart:
+
+1. Run this command:
+
+   ```shell
+   ssh-keygen -f ssh-host-key -N '' -t rsa
+   export SSH_HOST_KEY=$(pwd)/ssh-host-key
+   ```
+
+1. Install `gitlab-workspaces-proxy` with the generated SSH host key:
+
+   ```shell
+   helm upgrade --install gitlab-workspaces-proxy \
+         gitlab-workspaces-proxy/gitlab-workspaces-proxy \
+         --version 0.1.8 \
+         --namespace=gitlab-workspaces \
+         --create-namespace \
+         --set="auth.client_id=${CLIENT_ID}" \
+         --set="auth.client_secret=${CLIENT_SECRET}" \
+         --set="auth.host=${GITLAB_URL}" \
+         --set="auth.redirect_uri=${REDIRECT_URI}" \
+         --set="auth.signing_key=${SIGNING_KEY}" \
+         --set="ingress.host.workspaceDomain=${GITLAB_WORKSPACES_PROXY_DOMAIN}" \
+         --set="ingress.host.wildcardDomain=${GITLAB_WORKSPACES_WILDCARD_DOMAIN}" \
+         --set="ingress.tls.workspaceDomainCert=$(cat ${WORKSPACES_DOMAIN_CERT})" \
+         --set="ingress.tls.workspaceDomainKey=$(cat ${WORKSPACES_DOMAIN_KEY})" \
+         --set="ingress.tls.wildcardDomainCert=$(cat ${WILDCARD_DOMAIN_CERT})" \
+         --set="ingress.tls.wildcardDomainKey=$(cat ${WILDCARD_DOMAIN_KEY})" \
+         --set="ssh.host_key=$(cat ${SSH_HOST_KEY})" \
+         --set="ingress.className=nginx"
+   ```
+
+### Update your runtime images
 
 To update your runtime images for SSH connections:
 
@@ -268,9 +174,20 @@ USER gitlab-workspaces
 
 ## Related topics
 
-- [Tutorial: Set up GitLab agent and proxies](set_up_gitlab_agent_and_proxies.md)
-- [Workspace settings](settings.md)
-- [Workspace configuration](configuration.md)
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)
 - [Quickstart guide for GitLab remote development workspaces](https://go.gitlab.com/AVKFvy)
 - [Set up your infrastructure for on-demand, cloud-based development environments in GitLab](https://go.gitlab.com/dp75xo)
+
+## Troubleshooting
+
+### `Failed to renew lease` when creating a workspace
+
+You might not be able to create a workspace due to a known issue in the GitLab agent for Kubernetes.
+The following error message might appear in the agent's log:
+
+```plaintext
+{"level":"info","time":"2023-01-01T00:00:00.000Z","msg":"failed to renew lease gitlab-agent-remote-dev-dev/agent-123XX-lock: timed out waiting for the condition\n","agent_id":XXXX}
+```
+
+This issue occurs when an agent instance cannot renew its leadership lease, which results
+in the shutdown of leader-only modules including the `remote_development` module.
+To resolve this issue, restart the agent instance.

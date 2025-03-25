@@ -26,7 +26,7 @@ require 'erb'
 #
 # See the MarkdownFeature class for setup details.
 
-RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdown do
+RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :team_planning do
   include Capybara::Node::Matchers
   include MarkupHelper
   include MarkdownMatchers
@@ -77,16 +77,6 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
 
       aggregate_failures 'parses strikethroughs' do
         expect(doc).to have_selector(%{del:contains("and this text doesn't")})
-      end
-
-      aggregate_failures 'parses definition lists' do
-        expect(doc).to have_selector(%{dt:contains("Fruit")})
-        expect(doc).to have_selector(%{dd:contains("Apple")})
-        expect(doc).to have_selector(%{dd:contains("Orange")})
-
-        expect(doc).to have_selector(%{dt:contains("Vegetables")})
-        expect(doc).to have_selector(%{dd:contains("Tomato")})
-        expect(doc).to have_selector(%{dd:contains("Celery")})
       end
     end
 
@@ -267,15 +257,11 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
         expect(doc).to parse_emoji
       end
 
-      aggregate_failures 'TableOfContentsLegacyFilter' do
+      aggregate_failures 'TableOfContentsFilter' do
         expect(doc).to create_header_links
       end
 
-      aggregate_failures 'TableOfContentsTagFilter' do
-        expect(doc).to create_toc
-      end
-
-      aggregate_failures 'Autolinking in MarkdownFilter' do
+      aggregate_failures 'AutolinkFilter' do
         expect(doc).to create_autolinks
       end
 
@@ -347,7 +333,7 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
 
       name = 'example.jpg'
       path = "images/#{name}"
-      blob = instance_double('Gitlab::Git::Blob', name: name, path: path, mime_type: 'image/jpeg', data: nil)
+      blob = double(name: name, path: path, mime_type: 'image/jpeg', data: nil)
       expect(@wiki).to receive(:find_file).with(path, load_content: false).and_return(Gitlab::Git::WikiFile.new(blob))
       allow(@wiki).to receive(:wiki_base_path) { '/namespace1/gitlabhq/wikis' }
 
@@ -363,7 +349,7 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
 
         name = 'example.jpg'
         path = "images/#{name}"
-        blob = instance_double('Gitlab::Git::Blob', name: name, path: path, mime_type: 'image/jpeg', data: nil)
+        blob = double(name: name, path: path, mime_type: 'image/jpeg', data: nil)
         expect(@wiki).to receive(:find_file).with(path, load_content: false).and_return(Gitlab::Git::WikiFile.new(blob))
         allow(@wiki).to receive(:wiki_base_path) { '/namespace1/gitlabhq/wikis' }
 
@@ -390,12 +376,8 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
         expect(doc).to parse_emoji
       end
 
-      aggregate_failures 'TableOfContentsLegacyFilter' do
+      aggregate_failures 'TableOfContentsFilter' do
         expect(doc).to create_header_links
-      end
-
-      aggregate_failures 'TableOfContentsTagFilter' do
-        expect(doc).to create_toc
       end
 
       aggregate_failures 'AutolinkFilter' do
@@ -418,8 +400,8 @@ RSpec.describe 'GitLab Markdown', :aggregate_failures, feature_category: :markdo
         expect(doc).to parse_task_lists
       end
 
-      aggregate_failures 'WikiLinkGollumFilter' do
-        expect(doc).to parse_wiki_link_gollum_tags
+      aggregate_failures 'GollumTagsFilter' do
+        expect(doc).to parse_gollum_tags
       end
 
       aggregate_failures 'InlineDiffFilter' do

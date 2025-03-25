@@ -1,35 +1,21 @@
 import { GlLoadingIcon, GlEmptyState } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import currentUserOrganizationsGraphQlResponse from 'test_fixtures/graphql/organizations/current_user_organizations.query.graphql.json';
+import { organizations } from '~/organizations/mock_data';
 import OrganizationsView from '~/organizations/shared/components/organizations_view.vue';
 import OrganizationsList from '~/organizations/shared/components/list/organizations_list.vue';
-import { MOCK_NEW_ORG_URL } from '../mock_data';
-
-jest.mock(
-  '@gitlab/svgs/dist/illustrations/empty-state/empty-organizations-md.svg?url',
-  () => 'empty-organizations-md.svg',
-);
+import { MOCK_NEW_ORG_URL, MOCK_ORG_EMPTY_STATE_SVG } from '../mock_data';
 
 describe('OrganizationsView', () => {
   let wrapper;
 
-  const {
-    data: {
-      currentUser: {
-        organizations: { nodes: organizations },
-      },
-    },
-  } = currentUserOrganizationsGraphQlResponse;
-
-  const createComponent = (props = {}, provide = {}) => {
+  const createComponent = (props = {}) => {
     wrapper = shallowMount(OrganizationsView, {
       propsData: {
         ...props,
       },
       provide: {
         newOrganizationUrl: MOCK_NEW_ORG_URL,
-        canCreateOrganization: true,
-        ...provide,
+        organizationsEmptyStateSvgPath: MOCK_ORG_EMPTY_STATE_SVG,
       },
     });
   };
@@ -38,11 +24,15 @@ describe('OrganizationsView', () => {
   const findOrganizationsList = () => wrapper.findComponent(OrganizationsList);
   const findGlEmptyState = () => wrapper.findComponent(GlEmptyState);
 
+  beforeEach(() => {
+    gon.features = { allowOrganizationCreation: true };
+  });
+
   describe.each`
-    description                                    | loading  | orgsData         | emptyStateSvg                   | emptyStateUrl
-    ${'when loading'}                              | ${true}  | ${[]}            | ${false}                        | ${false}
-    ${'when not loading and has organizations'}    | ${false} | ${organizations} | ${false}                        | ${false}
-    ${'when not loading and has no organizations'} | ${false} | ${[]}            | ${'empty-organizations-md.svg'} | ${MOCK_NEW_ORG_URL}
+    description                                    | loading  | orgsData         | emptyStateSvg               | emptyStateUrl
+    ${'when loading'}                              | ${true}  | ${[]}            | ${false}                    | ${false}
+    ${'when not loading and has organizations'}    | ${false} | ${organizations} | ${false}                    | ${false}
+    ${'when not loading and has no organizations'} | ${false} | ${[]}            | ${MOCK_ORG_EMPTY_STATE_SVG} | ${MOCK_NEW_ORG_URL}
   `('$description', ({ loading, orgsData, emptyStateSvg, emptyStateUrl }) => {
     beforeEach(() => {
       createComponent({ loading, organizations: { nodes: orgsData, pageInfo: {} } });
@@ -69,12 +59,10 @@ describe('OrganizationsView', () => {
     });
   });
 
-  describe('when `canCreateOrganization` feature flag is false', () => {
+  describe('when `allowOrganizationCreation` feature flag is disabled', () => {
     beforeEach(() => {
-      createComponent(
-        { loading: false, organizations: { nodes: [], pageInfo: {} } },
-        { canCreateOrganization: false },
-      );
+      gon.features = { allowOrganizationCreation: false };
+      createComponent({ loading: false, organizations: { nodes: [], pageInfo: {} } });
     });
 
     it('does not render `New organization` button in empty state', () => {

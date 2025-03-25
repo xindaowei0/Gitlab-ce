@@ -4,6 +4,7 @@
 #
 # Define import sources that can be used
 # during the creation of new project
+#
 module Gitlab
   module ImportSources
     ImportSource = Struct.new(:name, :title, :importer)
@@ -30,8 +31,8 @@ module Gitlab
         import_table.map(&:name)
       end
 
-      def has_importer?(name)
-        import_table.select(&:importer).map(&:name).include?(name)
+      def importer_names
+        import_table.select(&:importer).map(&:name)
       end
 
       def importer(name)

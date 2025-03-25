@@ -6,12 +6,15 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
   include ExclusiveLeaseHelpers
   using RSpec::Parameterized::TableSyntax
 
-  describe '#execute', :freeze_time do
-    let_it_be_with_reload(:project_hook) { create(:project_hook) }
+  describe '#execute' do
+    around do |example|
+      travel_to(Time.current) { example.run }
+    end
 
-    let(:idempotency_key) { SecureRandom.uuid }
+    let_it_be_with_reload(:project_hook) { create(:project_hook, :token) }
+
     let(:response_category) { :ok }
-    let(:request_headers) { { 'Header' => 'header value', 'Idempotency-Key' => idempotency_key } }
+    let(:request_headers) { { 'Header' => 'header value' } }
     let(:data) do
       {
         trigger: 'trigger_name',
@@ -28,21 +31,9 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
     subject(:service) { described_class.new(hook: project_hook, log_data: data, response_category: response_category) }
 
     it 'logs the data' do
-      expect { service.execute }.to change { ::WebHookLog.count }.by(1)
+      expect { service.execute }.to change(::WebHookLog, :count).by(1)
 
       expect(WebHookLog.recent.first).to have_attributes(data)
-    end
-
-    context 'when data contains unsafe YAML properties' do
-      before do
-        data[:request_data] = { data: described_class }
-      end
-
-      it 'casts to safe properties and logs the data' do
-        expect { service.execute }.to change { ::WebHookLog.count }.by(1)
-
-        expect(WebHookLog.recent.first).to have_attributes('request_data' => { 'data' => described_class.to_s })
-      end
     end
 
     it 'updates the last failure' do
@@ -55,14 +46,17 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
 
     context 'obtaining an exclusive lease' do
       let(:lease_key) { "web_hooks:update_hook_failure_state:#{project_hook.id}" }
-      let(:response_category) { :error }
 
       it 'updates failure state using a lease that ensures fresh state is written' do
+        service = described_class.new(hook: project_hook, log_data: data, response_category: :error)
+        # Write state somewhere else, so that the hook is out-of-date
+        WebHook.find(project_hook.id).update!(recent_failures: 5, disabled_until: 10.minutes.from_now, backoff_count: 1)
+
         lease = stub_exclusive_lease(lease_key, timeout: described_class::LOCK_TTL)
 
         expect(lease).to receive(:try_obtain)
         expect(lease).to receive(:cancel)
-        expect { service.execute }.to change { WebHook.find(project_hook.id).recent_failures }.to(1)
+        expect { service.execute }.to change { WebHook.find(project_hook.id).backoff_count }.to(2)
       end
 
       context 'when a lease cannot be obtained' do
@@ -98,11 +92,11 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
 
     context 'when response_category is :ok' do
       it 'does not increment the failure count' do
-        expect { service.execute }.not_to change { project_hook.recent_failures }
+        expect { service.execute }.not_to change(project_hook, :recent_failures)
       end
 
       it 'does not change the disabled_until attribute' do
-        expect { service.execute }.not_to change { project_hook.disabled_until }
+        expect { service.execute }.not_to change(project_hook, :disabled_until)
       end
 
       context 'when the hook had previously failed' do
@@ -111,7 +105,7 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
         end
 
         it 'resets the failure count' do
-          expect { service.execute }.to change { project_hook.recent_failures }.to(0)
+          expect { service.execute }.to change(project_hook, :recent_failures).to(0)
         end
       end
     end
@@ -124,17 +118,17 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
       end
 
       it 'increments the failure count' do
-        expect { service.execute }.to change { project_hook.recent_failures }.by(1)
+        expect { service.execute }.to change(project_hook, :recent_failures).by(1)
       end
 
       it 'does not change the disabled_until attribute' do
-        expect { service.execute }.not_to change { project_hook.disabled_until }
+        expect { service.execute }.not_to change(project_hook, :disabled_until)
       end
 
       it 'does not allow the failure count to overflow' do
         project_hook.update!(recent_failures: 32767)
 
-        expect { service.execute }.not_to change { project_hook.recent_failures }
+        expect { service.execute }.not_to change(project_hook, :recent_failures)
       end
     end
 
@@ -164,14 +158,14 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
       let(:expected_headers) { { 'X-Token-Id' => '{foo}-{bar}', 'X-Request' => 'PUBLIC-{bar}' } }
 
       it 'logs the data and masks response headers' do
-        expect { service.execute }.to change { ::WebHookLog.count }.by(1)
+        expect { service.execute }.to change(::WebHookLog, :count).by(1)
 
         expect(WebHookLog.recent.first.response_headers).to eq(expected_headers)
       end
     end
 
     context 'with X-Gitlab-Token' do
-      let(:request_headers) { { 'X-Gitlab-Token' => 'secret_token' } }
+      let(:request_headers) { { 'X-Gitlab-Token' => project_hook.token } }
 
       it 'redacts the token' do
         service.execute

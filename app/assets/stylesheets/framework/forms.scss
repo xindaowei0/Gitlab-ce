@@ -4,8 +4,8 @@ textarea {
 
 input {
   border-radius: $border-radius-base;
-  @apply gl-text-default;
-  background-color: var(--gl-control-background-color-default);
+  color: $gl-text-color;
+  background-color: $input-bg;
 }
 
 input[type='text'].danger {
@@ -13,6 +13,28 @@ input[type='text'].danger {
   border-color: $red-400;
   text-shadow: 0 1px 1px $white;
 }
+
+/**
+ * When form input type is number, Firefox & Safari show the up/down arrows
+ * on the right side of the input persistently, while Chrome shows it only
+ * on hover or focus, this fix allows us to hide the arrows in all browsers.
+ * You can conditionally add/remove `hide-spinners` class to have consistent
+ * behaviour across browsers.
+ */
+
+/* stylelint-disable property-no-vendor-prefix */
+input[type='number'].hide-spinners {
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+}
+/* stylelint-enable property-no-vendor-prefix */
 
 /**
  * When form input type is search, browsers add a clear input button inside
@@ -32,8 +54,18 @@ input[type='search'] {
 }
 /* stylelint-enable property-no-vendor-prefix */
 
+.datetime-controls {
+  select {
+    width: 100px;
+  }
+}
+
 .form-actions {
-  @apply gl-mt-0 -gl-mb-5 gl-p-5 gl-bg-subtle gl-border-t;
+  margin-top: 0;
+  margin-bottom: -$gl-padding;
+  padding: $gl-padding;
+  background-color: $gray-light;
+  border-top: 1px solid $border-color;
 }
 
 label {
@@ -51,6 +83,15 @@ label {
   &.label-bold {
     font-weight: $gl-font-weight-bold;
   }
+}
+
+.label-wrapper {
+  display: block;
+  margin: 0;
+}
+
+.inline-input-group {
+  width: 250px;
 }
 
 .custom-form-control {
@@ -82,6 +123,7 @@ label {
   margin-right: 0;
 
   .form-control {
+    background: $white;
     font-family: $monospace-font;
   }
 
@@ -96,9 +138,7 @@ label {
 
 .form-control {
   @include box-shadow(none);
-  background: var(--gl-control-background-color-default);
-  @apply gl-text-default;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   padding: $gl-vert-padding $gl-input-padding;
 
   &.input-short {
@@ -113,10 +153,8 @@ label {
 .form-control,
 [contenteditable=true] {
   &:focus {
-    background: var(--gl-control-background-color-default);
-    border-color: var(--gl-control-border-color-default);
-    @apply gl-text-default;
-    @apply gl-focus;
+    border-color: $gray-400;
+    @include gl-focus;
   }
 }
 
@@ -135,11 +173,20 @@ label {
   }
 }
 
+.form-control-inline {
+  display: inline;
+}
+
 .form-control::placeholder {
-  color: var(--gl-control-placeholder-color);
+  color: $gl-text-color-tertiary;
 }
 
 .input-group {
+  .input-group-prepend,
+  .input-group-append {
+    background-color: $input-group-addon-bg;
+  }
+
   .input-group-prepend:not(:first-child):not(:last-child),
   .input-group-append:not(:first-child):not(:last-child) {
     border-left: 0;
@@ -147,7 +194,7 @@ label {
   }
 }
 
-.form-text {
+.form-text.text-muted {
   margin-bottom: 0;
   margin-top: #{$grid-size / 2};
   font-size: $gl-font-size;
@@ -159,7 +206,7 @@ label {
 
 .gl-field-error,
 .invalid-feedback {
-  @apply gl-text-danger;
+  color: $red-500;
   font-size: $gl-font-size;
 }
 
@@ -189,11 +236,15 @@ label {
   }
 
   .gl-field-success-message {
-    @apply gl-text-success;
+    color: $green-600;
   }
 
   .gl-field-error-message {
-    @apply gl-text-danger;
+    color: $red-500;
+  }
+
+  .gl-field-hint {
+    color: $gl-text-color;
   }
 }
 
@@ -213,8 +264,22 @@ label {
   }
 }
 
+.input-icon-wrapper,
 .select-wrapper {
   position: relative;
+}
+
+.input-icon-wrapper > .input-icon-right {
+  position: absolute;
+  right: 0.8em;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $gray-400;
+}
+
+.input-md {
+  max-width: $input-md-width;
+  width: 100%;
 }
 
 .input-lg {
@@ -228,7 +293,11 @@ label {
 
 .add-issuable-form-input-wrapper {
   &.focus {
-    border-color: var(--gl-control-border-color-focus);
+    border-color: var(--gray-700, $gray-700);
+
+    input {
+      box-shadow: none;
+    }
   }
 
   .gl-show-field-errors &.form-control:not(textarea) {
@@ -238,5 +307,5 @@ label {
 
 .add-issuable-form-input-wrapper.focus,
 .issue-token-remove-button:focus {
-  @apply gl-focus;
+  @include gl-focus;
 }

@@ -10,7 +10,10 @@ exports[`Snippet Visibility Edit component rendering matches the snapshot 1`] = 
       href="/foo/bar"
       target="_blank"
     >
-      <help-icon-stub />
+      <gl-icon-stub
+        name="question-o"
+        size="12"
+      />
     </gl-link-stub>
   </label>
   <gl-form-group-stub
@@ -33,15 +36,14 @@ exports[`Snippet Visibility Edit component rendering matches the snapshot 1`] = 
         value="private"
       >
         <div
-          class="gl-flex gl-items-center"
+          class="gl-align-items-center gl-display-flex"
         >
           <gl-icon-stub
             name="lock"
             size="16"
-            variant="current"
           />
           <span
-            class="gl-font-semibold gl-ml-2 js-visibility-option"
+            class="gl-font-weight-semibold gl-ml-2 js-visibility-option"
             data-qa-visibility="Private"
             data-testid="visibility-content"
           >
@@ -54,15 +56,14 @@ exports[`Snippet Visibility Edit component rendering matches the snapshot 1`] = 
         value="internal"
       >
         <div
-          class="gl-flex gl-items-center"
+          class="gl-align-items-center gl-display-flex"
         >
           <gl-icon-stub
             name="shield"
             size="16"
-            variant="current"
           />
           <span
-            class="gl-font-semibold gl-ml-2 js-visibility-option"
+            class="gl-font-weight-semibold gl-ml-2 js-visibility-option"
             data-qa-visibility="Internal"
             data-testid="visibility-content"
           >
@@ -75,15 +76,14 @@ exports[`Snippet Visibility Edit component rendering matches the snapshot 1`] = 
         value="public"
       >
         <div
-          class="gl-flex gl-items-center"
+          class="gl-align-items-center gl-display-flex"
         >
           <gl-icon-stub
             name="earth"
             size="16"
-            variant="current"
           />
           <span
-            class="gl-font-semibold gl-ml-2 js-visibility-option"
+            class="gl-font-weight-semibold gl-ml-2 js-visibility-option"
             data-qa-visibility="Public"
             data-testid="visibility-content"
           >
@@ -94,7 +94,7 @@ exports[`Snippet Visibility Edit component rendering matches the snapshot 1`] = 
     </gl-form-radio-group-stub>
   </gl-form-group-stub>
   <div
-    class="gl-text-subtle"
+    class="gl-text-secondary"
     data-testid="restricted-levels-info"
   />
 </div>

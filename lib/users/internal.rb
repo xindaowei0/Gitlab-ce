@@ -3,7 +3,6 @@
 module Users
   class Internal
     class << self
-      include Gitlab::Utils::StrongMemoize
       # rubocop:disable CodeReuse/ActiveRecord
 
       # Return (create if necessary) the ghost user. The ghost user
@@ -24,8 +23,6 @@ module Users
           u.bio = 'The GitLab alert bot'
           u.name = 'GitLab Alert Bot'
           u.avatar = bot_avatar(image: 'alert-bot.png')
-          u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
 
@@ -36,7 +33,6 @@ module Users
           u.bio = 'The GitLab migration bot'
           u.name = 'GitLab Migration Bot'
           u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
 
@@ -47,9 +43,9 @@ module Users
           u.bio = 'System bot that monitors detected vulnerabilities for solutions ' \
                   'and creates merge requests with the fixes.'
           u.name = 'GitLab Security Bot'
+          u.website_url = Gitlab::Routing.url_helpers.help_page_url('user/application_security/security_bot/index.md')
           u.avatar = bot_avatar(image: 'security-bot.png')
           u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
 
@@ -61,21 +57,8 @@ module Users
           u.name = 'GitLab Support Bot'
           u.avatar = bot_avatar(image: 'support-bot.png')
           u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
-
-      # Checks against this bot are now included in every issue and work item
-      # detail and list page rendering and in GraphQL queries (especially for determining
-      # the web_url of an issue/work item).
-      # Because the bot never changes once created, we can memoize it for
-      # the lifetime of the application process. It also doesn't matter that
-      # different nodes may have different object instances of the bot.
-      # We only memoize the id because this is the information we check against.
-      def support_bot_id
-        support_bot.id
-      end
-      strong_memoize_attr :support_bot_id
 
       def automation_bot
         email_pattern = "automation%s@#{Settings.gitlab.host}"
@@ -84,8 +67,6 @@ module Users
           u.bio = 'The GitLab automation bot used for automated workflows and tasks'
           u.name = 'GitLab Automation Bot'
           u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for automation-bot
-          u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
 
@@ -97,19 +78,6 @@ module Users
           u.name = 'GitLab LLM Bot'
           u.avatar = bot_avatar(image: 'support-bot.png') # todo: add an avatar for llm-bot
           u.confirmed_at = Time.zone.now
-          u.private_profile = true
-        end
-      end
-
-      def duo_code_review_bot
-        email_pattern = "gitlab-duo%s@#{Settings.gitlab.host}"
-
-        unique_internal(User.where(user_type: :duo_code_review_bot), 'GitLabDuo', email_pattern) do |u|
-          u.bio = 'GitLab Duo bot for handling AI tasks'
-          u.name = 'GitLab Duo'
-          u.avatar = bot_avatar(image: 'duo-bot.png')
-          u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
 
@@ -122,7 +90,6 @@ module Users
           u.avatar = bot_avatar(image: 'admin-bot.png')
           u.admin = true
           u.confirmed_at = Time.zone.now
-          u.private_profile = true
         end
       end
 
@@ -162,7 +129,7 @@ module Users
 
         uniquify = Gitlab::Utils::Uniquify.new
 
-        username = uniquify.string(username) { |s| Namespace.by_path(s) }
+        username = uniquify.string(username) { |s| User.find_by_username(s) }
 
         email = uniquify.string(->(n) { Kernel.sprintf(email_pattern, n) }) do |s|
           User.find_by_email(s)
@@ -173,11 +140,7 @@ module Users
           email: email,
           &creation_block
         )
-
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/442780
-        organization = ::Organizations::Organization.first
-        user.assign_personal_namespace(organization)
-        user.organizations << organization
+        user.assign_personal_namespace(Organizations::Organization.default_organization)
 
         Users::UpdateService.new(user, user: user).execute(validate: false)
         user

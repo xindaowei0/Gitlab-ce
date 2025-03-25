@@ -187,8 +187,8 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
     where(:storage, :address, :expected_target) do
       [
         ['default', 'unix:tmp/gitaly.sock', 'unix:tmp/gitaly.sock'],
-        ['default', 'tcp://localhost:9876', 'dns:///localhost:9876'],
-        ['default', 'tls://localhost:9876', 'dns:///localhost:9876'],
+        ['default', 'tcp://localhost:9876', 'localhost:9876'],
+        ['default', 'tls://localhost:9876', 'localhost:9876'],
         ['default', 'dns:///localhost:9876', 'dns:///localhost:9876'],
         ['default', 'dns:localhost:9876', 'dns:localhost:9876'],
         ['default', 'dns://1.1.1.1/localhost:9876', 'dns://1.1.1.1/localhost:9876']
@@ -275,7 +275,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
 
       it 'strips tls:// prefix before passing it to GRPC::Core::Channel initializer' do
         expect(Gitaly::CommitService::Stub).to receive(:new).with(
-          "dns:///#{address}", nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
+          address, nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
         )
 
         described_class.stub(:commit_service, 'default')
@@ -299,7 +299,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
 
       it 'strips tcp:// prefix before passing it to GRPC::Core::Channel initializer' do
         expect(Gitaly::CommitService::Stub).to receive(:new).with(
-          "dns:///#{address}", nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
+          address, nil, channel_override: be_a(GRPC::Core::Channel), interceptors: []
         )
 
         described_class.stub(:commit_service, 'default')
@@ -392,26 +392,6 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
     it 'sets the gitaly-session-id in the metadata' do
       results = described_class.request_kwargs('default', timeout: 1)
       expect(results[:metadata]).to include('gitaly-session-id')
-    end
-
-    context 'with gitaly_context' do
-      let(:gitaly_context) { { key: :value } }
-
-      it 'passes context as "gitaly-client-context-bin"' do
-        kwargs = described_class.request_kwargs('default', timeout: 1, gitaly_context: gitaly_context)
-
-        expect(kwargs[:metadata]['gitaly-client-context-bin']).to eq(gitaly_context.to_json)
-      end
-
-      context 'when empty context' do
-        let(:gitaly_context) { {} }
-
-        it 'does not provide "gitaly-client-context-bin"' do
-          kwargs = described_class.request_kwargs('default', timeout: 1, gitaly_context: gitaly_context)
-
-          expect(kwargs[:metadata]).not_to have_key('gitaly-client-context-bin')
-        end
-      end
     end
 
     context 'when RequestStore is not enabled' do
@@ -611,7 +591,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
         allow(Gitlab::RequestContext.instance).to receive(:request_deadline).and_return(request_deadline)
       end
 
-      it 'includes the deadline information', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/450626' do
+      it 'includes the deadline information' do
         kword_args = described_class.request_kwargs('default', timeout: 2)
 
         expect(kword_args[:deadline])
@@ -626,7 +606,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
         expect(kword_args[:metadata][:deadline_type]).to eq("limited")
       end
 
-      it 'does not limit calls in sidekiq', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/465260' do
+      it 'does not limit calls in sidekiq' do
         expect(Sidekiq).to receive(:server?).and_return(true)
 
         kword_args = described_class.request_kwargs('default', timeout: 6.hours.to_i)
@@ -856,8 +836,8 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
   describe '.decode_detailed_error' do
     let(:detailed_error) do
       new_detailed_error(GRPC::Core::StatusCodes::INVALID_ARGUMENT,
-        "error message",
-        Gitaly::InvalidRefFormatError.new)
+                         "error message",
+                         Gitaly::InvalidRefFormatError.new)
     end
 
     let(:error_without_details) do
@@ -888,54 +868,6 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
       with_them do
         it 'returns correct detailed error' do
           expect(described_class.decode_detailed_error(error)).to eq(result)
-        end
-      end
-    end
-  end
-
-  describe '.unwrap_detailed_error' do
-    let(:wrapped_detailed_error) do
-      new_detailed_error(GRPC::Core::StatusCodes::INVALID_ARGUMENT,
-        "error message",
-        Gitaly::UpdateReferencesError.new(invalid_format: Gitaly::InvalidRefFormatError.new(refs: ['\invali.\d/1', '\.invali/d/2'])))
-    end
-
-    let(:detailed_error) do
-      new_detailed_error(GRPC::Core::StatusCodes::INVALID_ARGUMENT,
-        "error message",
-        Gitaly::InvalidRefFormatError.new)
-    end
-
-    let(:error_without_details) do
-      error_code = GRPC::Core::StatusCodes::INVALID_ARGUMENT
-      error_message = "error message"
-
-      status_error = Google::Rpc::Status.new(
-        code: error_code,
-        message: error_message,
-        details: nil
-      )
-
-      GRPC::BadStatus.new(
-        error_code,
-        error_message,
-        { "grpc-status-details-bin" => Google::Rpc::Status.encode(status_error) })
-    end
-
-    context 'unwraps detailed errors' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:error, :result) do
-        wrapped_detailed_error | Gitaly::InvalidRefFormatError.new(refs: ['\invali.\d/1', '\.invali/d/2'])
-        detailed_error | Gitaly::InvalidRefFormatError.new
-        error_without_details | nil
-        StandardError.new | nil
-        nil | nil
-      end
-
-      with_them do
-        it 'returns unwrapped detailed error' do
-          expect(described_class.unwrap_detailed_error(error)).to eq(result)
         end
       end
     end
@@ -979,35 +911,11 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
     end
   end
 
-  describe '.call' do
-    subject(:call) do
-      described_class.call(storage, service, rpc, request, remote_storage: remote_storage, timeout: timeout, gitaly_context: gitaly_context)
-    end
-
-    let(:storage) { 'default' }
-    let(:service) { :ref_service }
-    let(:rpc) { :find_local_branches }
-    let(:request) { Gitaly::FindLocalBranchesRequest.new }
-    let(:remote_storage) { nil }
-    let(:timeout) { 10.seconds }
-    let(:gitaly_context) { { key: :value } }
-
-    it 'inits Gitlab::GitalyClient::Call instance with provided arguments' do
-      expect(Gitlab::GitalyClient::Call).to receive(:new).with(
-        storage, service, rpc, request, remote_storage, timeout, gitaly_context: gitaly_context
-      ).and_call_original
-
-      call
-    end
-  end
-
   describe '.execute' do
     subject(:execute) do
       described_class.execute('default', :ref_service, :find_local_branches, Gitaly::FindLocalBranchesRequest.new,
-        remote_storage: nil, timeout: 10.seconds, gitaly_context: gitaly_context)
+        remote_storage: nil, timeout: 10.seconds)
     end
-
-    let(:gitaly_context) { {} }
 
     it 'raises an exception when running within a concurrent Ruby thread' do
       Thread.current[:restrict_within_concurrent_ruby] = true
@@ -1016,18 +924,6 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
         "Cannot run 'gitaly' if running from `Concurrent::Promise`.")
 
       Thread.current[:restrict_within_concurrent_ruby] = nil
-    end
-
-    context 'with gitaly_context' do
-      let(:gitaly_context) { { key: :value } }
-
-      it 'passes the gitaly_context to .request_kwargs' do
-        expect(described_class).to receive(:request_kwargs).with(
-          'default', timeout: 10.seconds, remote_storage: nil, gitaly_context: gitaly_context
-        ).and_call_original
-
-        execute
-      end
     end
   end
 end

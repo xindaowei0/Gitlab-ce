@@ -157,20 +157,6 @@ RSpec.describe BulkImports::PipelineWorker, feature_category: :importers do
     end
   end
 
-  describe '.sidekiq_interruptions_exhausted' do
-    it 'logs and sets status as failed' do
-      job = { 'args' => [pipeline_tracker.id, pipeline_tracker.stage, entity.id] }
-
-      expect(BulkImports::Failure).to receive(:create).with(hash_including(
-        bulk_import_entity_id: entity.id,
-        exception_class: 'Import::Exceptions::SidekiqExhaustedInterruptionsError'
-      ))
-
-      described_class.interruptions_exhausted_block.call(job)
-      expect(pipeline_tracker.reload).to be_failed
-    end
-  end
-
   context 'with stop signal from database health check' do
     let(:setter) { instance_double('Sidekiq::Job::Setter') }
 
@@ -264,23 +250,6 @@ RSpec.describe BulkImports::PipelineWorker, feature_category: :importers do
     end
   end
 
-  context 'when pipeline is canceled' do
-    let(:pipeline_tracker) do
-      create(
-        :bulk_import_tracker,
-        :canceled,
-        entity: entity,
-        pipeline_name: 'FakePipeline'
-      )
-    end
-
-    it 'no-ops and returns' do
-      expect(described_class).not_to receive(:run)
-
-      worker.perform(pipeline_tracker.id, pipeline_tracker.stage, entity.id)
-    end
-  end
-
   context 'when tracker is started' do
     it 'runs the pipeline' do
       pipeline_tracker = create(
@@ -321,56 +290,6 @@ RSpec.describe BulkImports::PipelineWorker, feature_category: :importers do
         worker.perform(pipeline_tracker.id, pipeline_tracker.stage, entity.id)
 
         expect(pipeline_tracker.reload.status_name).to eq(:skipped)
-      end
-    end
-
-    context 'when entity is canceled' do
-      it 'marks tracker as canceled and logs the cancel' do
-        entity.update!(status: -2)
-
-        pipeline_tracker = create(
-          :bulk_import_tracker,
-          entity: entity,
-          pipeline_name: 'FakePipeline',
-          status_event: 'enqueue'
-        )
-
-        expect_next_instance_of(BulkImports::Logger) do |logger|
-          allow(logger).to receive(:info)
-
-          expect(logger)
-            .to receive(:info)
-            .with(hash_including(message: 'Canceling pipeline due to canceled entity'))
-        end
-
-        worker.perform(pipeline_tracker.id, pipeline_tracker.stage, entity.id)
-
-        expect(pipeline_tracker.reload.status_name).to eq(:canceled)
-      end
-    end
-
-    context 'when entity is timeout' do
-      it 'marks tracker as timeout and logs the timeout' do
-        entity.update!(status: 3)
-
-        pipeline_tracker = create(
-          :bulk_import_tracker,
-          entity: entity,
-          pipeline_name: 'FakePipeline',
-          status_event: 'enqueue'
-        )
-
-        expect_next_instance_of(BulkImports::Logger) do |logger|
-          allow(logger).to receive(:info)
-
-          expect(logger)
-            .to receive(:info)
-            .with(hash_including(message: 'Timeout pipeline due to timeout entity'))
-        end
-
-        worker.perform(pipeline_tracker.id, pipeline_tracker.stage, entity.id)
-
-        expect(pipeline_tracker.reload.status_name).to eq(:timeout)
       end
     end
 

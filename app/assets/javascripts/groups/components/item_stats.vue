@@ -52,7 +52,7 @@ export default {
 </script>
 
 <template>
-  <div class="stats gl-text-subtle">
+  <div class="stats gl-text-gray-500">
     <item-stats-value
       v-if="displayValue(item.subgroupCount)"
       :title="__('Subgroups')"
@@ -70,11 +70,10 @@ export default {
       data-testid="project-count"
     />
     <item-stats-value
-      v-if="displayValue(item.memberCount)"
+      v-if="isGroup"
       :title="__('Direct members')"
       :value="item.memberCount"
       css-class="number-users gl-ml-5"
-      data-testid="member-count"
       icon-name="users"
     />
     <item-stats-value
@@ -84,7 +83,7 @@ export default {
       data-testid="star-count"
       icon-name="star"
     />
-    <div v-if="isProject" class="last-updated gl-text-sm">
+    <div v-if="isProject" class="last-updated gl-font-sm">
       <time-ago-tooltip :time="item.lastActivityAt" tooltip-placement="bottom" />
     </div>
   </div>

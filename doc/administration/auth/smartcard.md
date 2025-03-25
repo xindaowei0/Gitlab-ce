@@ -1,20 +1,20 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Smart card authentication
 ---
 
-{{< details >}}
+# Smart card authentication
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab supports authentication using smart cards.
 
 ## Existing password authentication
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33669) in GitLab 12.6.
 
 By default, existing users can continue to sign in with a username and password when smart card
 authentication is enabled.
@@ -31,11 +31,10 @@ GitLab supports two authentication methods:
 
 ### Authentication against a local database with X.509 certificates
 
-{{< details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/726) in GitLab 11.6 as an experimental feature.
 
-- Status: Experiment
-
-{{< /details >}}
+WARNING:
+Smart card authentication against local databases may change or be removed completely in future releases.
 
 Smart cards with X.509 certificates can be used to authenticate with GitLab.
 
@@ -58,22 +57,23 @@ Certificate:
 
 ### Authentication against a local database with X.509 certificates and SAN extension
 
-{{< details >}}
-
-- Status: Experiment
-
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/8605) in GitLab 12.3.
 
 Smart cards with X.509 certificates using SAN extensions can be used to authenticate
 with GitLab.
 
-To use a smart card with an X.509 certificate to authenticate against a local
-database with GitLab:
+NOTE:
+This is an experimental feature. Smart card authentication against local databases may
+change or be removed completely in future releases.
 
-- At least one of the `subjectAltName` (SAN) extensions
-  must define the user identity (`email`) within the GitLab instance (`URI`).
-- The `URI` must match `Gitlab.config.host.gitlab`.
-- If your certificate contains only **one** SAN email entry, you don't need to
+To use a smart card with an X.509 certificate to authenticate against a local
+database with GitLab, in:
+
+- GitLab 12.4 and later, at least one of the `subjectAltName` (SAN) extensions
+  need to define the user identity (`email`) within the GitLab instance (`URI`).
+  `URI`: needs to match `Gitlab.config.host.gitlab`.
+- From [GitLab 12.5](https://gitlab.com/gitlab-org/gitlab/-/issues/33907),
+  if your certificate contains only **one** SAN email entry, you don't need to
   add or modify it to match the `email` with the `URI`.
 
 For example:
@@ -100,11 +100,7 @@ Certificate:
 
 ### Authentication against an LDAP server
 
-{{< details >}}
-
-- Status: Experiment
-
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/7693) in GitLab 11.8 as an experimental feature. Smart card authentication against an LDAP server may change or be removed completely in the future.
 
 GitLab implements a standard way of certificate matching following
 [RFC4523](https://www.rfc-editor.org/rfc/rfc4523). It uses the
@@ -116,11 +112,7 @@ attribute. As a prerequisite, you must use an LDAP server that:
 
 ### Authentication against an Active Directory LDAP server
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/328074) in GitLab 16.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/328074) in GitLab 16.9.
 
 Active Directory does not support the `certificateExactMatch` rule or the `userCertificate` attribute. Most tools for certificate-based authentication such as smart cards use the `altSecurityIdentities` attribute, which can contain multiple certificates for each user. The data in the field must match [one of the formats Microsoft recommends](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-certificate-based-authentication-certificateuserids#supported-patterns-for-certificate-user-ids).
 
@@ -138,21 +130,14 @@ Use the following attributes to customize the field GitLab checks and the format
 | `subject`                  | `X509:<S>DC=com,DC=example,OU=UserAccounts,CN=dennis`        |
 | `issuer_and_serial_number` | `X509:<I>DC=com,DC=example,CN=CONTOSO-DC-CA<SR>1181914561`   |
 
-For `issuer_and_serial_number`, the `<SR>` portion is in reverse-byte-order, with the least-significant byte first. For more information, see [how to map a user to a certificate using the altSecurityIdentities attribute](https://learn.microsoft.com/en-us/archive/blogs/spatdsg/howto-map-a-user-to-a-certificate-via-all-the-methods-available-in-the-altsecurityidentities-attribute).
+For `issuer_and_serial_number` , the `<SR>` portion is in reverse-byte-order, with the least-significant byte first. For more information, see [Microsoft's documentation on `altSecurityIdentities` formats](https://learn.microsoft.com/en-us/archive/blogs/spatdsg/howto-map-a-user-to-a-certificate-via-all-the-methods-available-in-the-altsecurityidentities-attribute).
 
-{{< alert type="note" >}}
-
+NOTE:
 If no `smartcard_ad_cert_format` is specified, but an LDAP server is configured with `active_directory: true` and smart cards enabled, GitLab defaults to the behavior of 16.8 and earlier, and uses `certificateExactMatch` on the `userCertificate` attribute.
-
-{{< /alert >}}
 
 ### Authentication against Entra ID Domain Services
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/328074) in GitLab 16.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/328074) in GitLab 16.9.
 
 [Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/fundamentals/whatis), formerly known as Azure Active Directory, provides a cloud-based directory for companies and organizations. [Entra Domain Services](https://learn.microsoft.com/en-us/entra/identity/domain-services/overview) provides a secure read-only LDAP interface to the directory, but only exposes a limited subset of the fields Entra ID has.
 
@@ -183,13 +168,10 @@ For Linux package installations:
    gitlab_rails['smartcard_client_certificate_required_port'] = 3444
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Assign a value to at least one of the following variables:
    `gitlab_rails['smartcard_client_certificate_required_host']` or
    `gitlab_rails['smartcard_client_certificate_required_port']`.
-
-   {{< /alert >}}
 
 1. Save the file and [reconfigure](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    GitLab for the changes to take effect.
@@ -280,12 +262,9 @@ For self-compiled installations:
      client_certificate_required_port: 3443
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Assign a value to at least one of the following variables:
    `client_certificate_required_host` or `client_certificate_required_port`.
-
-   {{< /alert >}}
 
 1. Save the file and [restart](../restart_gitlab.md#self-compiled-installations)
    GitLab for the changes to take effect.

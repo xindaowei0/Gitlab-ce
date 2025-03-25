@@ -2,14 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Merge request < User sees pipeline mini graph', :js, feature_category: :continuous_integration do
+RSpec.describe 'Merge request < User sees mini pipeline graph', :js, feature_category: :continuous_integration do
   let(:project) { create(:project, :public, :repository) }
   let(:user) { project.creator }
   let(:merge_request) { create(:merge_request, source_project: project, head_pipeline: pipeline) }
   let(:pipeline) { create(:ci_empty_pipeline, project: project, ref: 'master', status: 'running', sha: project.commit.id) }
   let(:build) { create(:ci_build, pipeline: pipeline, stage: 'test') }
 
-  dropdown_selector = '[data-testid="pipeline-mini-graph-dropdown"]'
+  dropdown_selector = '[data-testid="mini-pipeline-graph-dropdown"]'
 
   before do
     build.run
@@ -22,7 +22,7 @@ RSpec.describe 'Merge request < User sees pipeline mini graph', :js, feature_cat
     visit project_merge_request_path(project, merge_request, format: format, serializer: serializer)
   end
 
-  it 'displays a pipeline mini graph' do
+  it 'displays a mini pipeline graph' do
     expect(page).to have_selector('[data-testid="pipeline-mini-graph"]')
   end
 
@@ -51,7 +51,7 @@ RSpec.describe 'Merge request < User sees pipeline mini graph', :js, feature_cat
     end
   end
 
-  describe 'stage dropdown toggle' do
+  describe 'build list toggle' do
     let(:toggle) do
       find(dropdown_selector)
       first(dropdown_selector)
@@ -68,7 +68,7 @@ RSpec.describe 'Merge request < User sees pipeline mini graph', :js, feature_cat
     end
   end
 
-  describe 'stage dropdown' do
+  describe 'builds list menu' do
     let(:toggle) do
       find(dropdown_selector)
       first(dropdown_selector)
@@ -80,35 +80,36 @@ RSpec.describe 'Merge request < User sees pipeline mini graph', :js, feature_cat
     end
 
     it 'pens when toggle is clicked' do
-      expect(toggle.find(:xpath, '..')).to have_selector('[data-testid="pipeline-mini-graph-dropdown-menu-list"]')
+      expect(toggle.find(:xpath, '..')).to have_selector('.mini-pipeline-graph-dropdown-menu')
     end
 
     it 'closes when toggle is clicked again' do
       toggle.click
 
-      expect(toggle.find(:xpath, '..')).not_to have_selector('[data-testid="pipeline-mini-graph-dropdown-menu-list"]')
+      expect(toggle.find(:xpath, '..')).not_to have_selector('.mini-pipeline-graph-dropdown-menu')
     end
 
     it 'closes when clicking somewhere else' do
       find('body').click
 
-      expect(toggle.find(:xpath, '..')).not_to have_selector('[data-testid="pipeline-mini-graph-dropdown-menu"]')
+      expect(toggle.find(:xpath, '..')).not_to have_selector('.mini-pipeline-graph-dropdown-menu')
     end
 
-    describe 'job list job item' do
-      let(:job_item) do
-        first('[data-testid="job-name"]')
+    describe 'build list build item' do
+      let(:build_item) do
+        find('.ci-job-component')
+        first('.ci-job-component')
       end
 
-      it 'visits the job page when clicked' do
-        job_item.click
+      it 'visits the build page when clicked' do
+        build_item.click
         find('.build-page')
 
         expect(page).to have_current_path(project_job_path(project, build), ignore_query: true)
       end
 
       it 'shows tooltip when hovered' do
-        job_item.hover
+        build_item.hover
 
         expect(page).to have_selector('.tooltip')
       end

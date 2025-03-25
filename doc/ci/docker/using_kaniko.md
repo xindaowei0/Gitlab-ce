@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use kaniko to build Docker images
 ---
 
-{{< details >}}
+# Use kaniko to build Docker images
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [kaniko](https://github.com/GoogleContainerTools/kaniko) is a tool to build
 container images from a Dockerfile, inside a container or Kubernetes cluster.
@@ -28,7 +26,7 @@ method:
 To use kaniko with GitLab, [a runner](https://docs.gitlab.com/runner/) with one
 of the following executors is required:
 
-- [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/).
+- [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes.html).
 - [Docker](https://docs.gitlab.com/runner/executors/docker.html).
 - [Docker Machine](https://docs.gitlab.com/runner/executors/docker_machine.html).
 
@@ -46,11 +44,11 @@ few important details:
 In the following example, kaniko is used to:
 
 1. Build a Docker image.
-1. Then push it to [GitLab container registry](../../user/packages/container_registry/_index.md).
+1. Then push it to [GitLab container registry](../../user/packages/container_registry/index.md).
 
 The job runs only when a tag is pushed. A `config.json` file is created under
 `/kaniko/.docker` with the needed GitLab container registry credentials taken from the
-[predefined CI/CD variables](../variables/_index.md#predefined-cicd-variables)
+[predefined CI/CD variables](../variables/index.md#predefined-cicd-variables)
 GitLab CI/CD provides. These are automatically read by the Kaniko tool.
 
 In the last step, kaniko uses the `Dockerfile` under the
@@ -61,7 +59,7 @@ project's container registry while tagging it with the Git tag:
 build:
   stage: build
   image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    name: gcr.io/kaniko-project/executor:v1.14.0-debug
     entrypoint: [""]
   script:
     - /kaniko/executor
@@ -72,7 +70,7 @@ build:
     - if: $CI_COMMIT_TAG
 ```
 
-If you authenticate against the [Dependency Proxy](../../user/packages/dependency_proxy/_index.md#authenticate-within-cicd),
+If you authenticate against the [Dependency Proxy](../../user/packages/dependency_proxy/index.md#authenticate-within-cicd),
 you must add the corresponding CI/CD variables for authentication to the `config.json` file:
 
 ```yaml
@@ -99,7 +97,7 @@ build:
     https_proxy: <your-proxy>
     no_proxy: <your-no-proxy>
   image:
-    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    name: gcr.io/kaniko-project/executor:v1.14.0-debug
     entrypoint: [""]
   script:
     - /kaniko/executor
@@ -148,8 +146,8 @@ The [Least Privilege Container Builds with Kaniko on GitLab](https://www.youtube
 video is a walkthrough of the [Kaniko Docker Build](https://gitlab.com/guided-explorations/containers/kaniko-docker-build)
 Guided Exploration project pipeline. It was tested on:
 
-- [GitLab.com instance runners](../runners/_index.md)
-- [The Kubernetes runner executor](https://docs.gitlab.com/runner/executors/kubernetes/)
+- [GitLab.com instance runners](../runners/index.md)
+- [The Kubernetes runner executor](https://docs.gitlab.com/runner/executors/kubernetes.html)
 
 The example can be copied to your own group or instance for testing. More details
 on what other GitLab CI patterns are demonstrated are available at the project page.
@@ -159,7 +157,7 @@ on what other GitLab CI patterns are demonstrated are available at the project p
 ### 403 error: "error checking push permissions"
 
 If you receive this error, it might be due to an outside proxy. Setting the `http_proxy`
-and `https_proxy` [environment variables](../../administration/packages/container_registry_troubleshooting.md#running-the-docker-daemon-with-a-proxy)
+and `https_proxy` [environment variables](../../administration/packages/container_registry.md#running-the-docker-daemon-with-a-proxy)
 can fix the problem.
 
 ### Error: kaniko should only be run inside of a container
@@ -176,9 +174,9 @@ kaniko should only be run inside of a container, run with the --force flag if yo
 ```
 
 To resolve this issue, update the `gcr.io/kaniko-project/executor:debug` container to version at least v1.9.0,
-for example `gcr.io/kaniko-project/executor:v1.23.2-debug`.
+for example `gcr.io/kaniko-project/executor:v1.14.0-debug`.
 
-The opposite configuration (`gcr.io/kaniko-project/executor:v1.23.2-debug` image and Docker Engine
+The opposite configuration (`gcr.io/kaniko-project/executor:v1.14.0-debug` image and Docker Engine
 on the host in version 19.06.x or older) works without problems. For the best strategy, you should
 frequently test and update job environment versions to the newest. This brings new features, improved
 security and - for this specific case - makes the upgrade on underlying Docker Engine on the runner's

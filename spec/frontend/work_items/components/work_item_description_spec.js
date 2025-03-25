@@ -1,23 +1,23 @@
-import { GlAlert, GlForm } from '@gitlab/ui';
+import { GlForm } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
+import { mockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import EditedAt from '~/issues/show/components/edited.vue';
 import { updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
-import { ENTER_KEY } from '~/lib/utils/keys';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
 import WorkItemDescriptionRendered from '~/work_items/components/work_item_description_rendered.vue';
-import WorkItemDescriptionTemplatesListbox from '~/work_items/components/work_item_description_template_listbox.vue';
+import { TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
-import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
-import { ROUTES, NEW_WORK_ITEM_IID, NEW_WORK_ITEM_GID } from '~/work_items/constants';
+import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
+  groupWorkItemByIidResponseFactory,
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
@@ -26,95 +26,60 @@ import {
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
 
+const workItemId = workItemQueryResponse.data.workItem.id;
+
 describe('WorkItemDescription', () => {
   let wrapper;
-  let router;
 
   Vue.use(VueApollo);
 
   const mutationSuccessHandler = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
+  let workItemResponseHandler;
+  let groupWorkItemResponseHandler;
+
   const findForm = () => wrapper.findComponent(GlForm);
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
   const findRenderedDescription = () => wrapper.findComponent(WorkItemDescriptionRendered);
   const findEditedAt = () => wrapper.findComponent(EditedAt);
-  const findConflictsAlert = () => wrapper.findComponent(GlAlert);
-  const findConflictedDescription = () => wrapper.findByTestId('conflicted-description');
-  const findDescriptionTemplateListbox = () =>
-    wrapper.findComponent(WorkItemDescriptionTemplatesListbox);
-  const findDescriptionTemplateWarning = () => wrapper.findByTestId('description-template-warning');
-  const findApplyTemplate = () => wrapper.findByTestId('template-apply');
-  const findCancelApplyTemplate = () => wrapper.findByTestId('template-cancel');
 
   const editDescription = (newText) => findMarkdownEditor().vm.$emit('input', newText);
 
-  const findCancelButton = () => wrapper.findByTestId('cancel');
-  const findSubmitButton = () => wrapper.findByTestId('save-description');
+  const findCancelButton = () => wrapper.find('[data-testid="cancel"]');
+  const findSubmitButton = () => wrapper.find('[data-testid="save-description"]');
   const clickCancel = () => findForm().vm.$emit('reset', new Event('reset'));
-
-  const successfulTemplateHandler = jest.fn().mockResolvedValue({
-    data: {
-      workItemDescriptionTemplateContent: {
-        content: 'A template',
-        __typename: 'WorkItemDescriptionTemplate',
-      },
-    },
-  });
-
-  const mockFullPath = 'test-project-path';
+  const clickSave = () => findForm().vm.$emit('submit', new Event('submit'));
 
   const createComponent = async ({
     mutationHandler = mutationSuccessHandler,
-    isCreateFlow = false,
     canUpdate = true,
     workItemResponse = workItemByIidResponseFactory({ canUpdate }),
-    workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse),
     isEditing = false,
     isGroup = false,
-    workItemId = workItemQueryResponse.data.workItem.id,
     workItemIid = '1',
-    workItemTypeId = workItemQueryResponse.data.workItem.workItemType.id,
-    workItemTypeName = workItemQueryResponse.data.workItem.workItemType.name,
+    disableInlineEditing = false,
     editMode = false,
-    showButtonsBelowField,
-    descriptionTemplateHandler = successfulTemplateHandler,
-    routeName = '',
-    routeQuery = {},
-    fullPath = mockFullPath,
-    hideFullscreenMarkdownButton = false,
   } = {}) => {
-    router = {
-      replace: jest.fn(),
-    };
+    workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
+    groupWorkItemResponseHandler = jest
+      .fn()
+      .mockResolvedValue(groupWorkItemByIidResponseFactory({ canUpdate }));
 
-    wrapper = shallowMountExtended(WorkItemDescription, {
+    const { id } = workItemQueryResponse.data.workItem;
+    wrapper = shallowMount(WorkItemDescription, {
       apolloProvider: createMockApollo([
         [workItemByIidQuery, workItemResponseHandler],
+        [groupWorkItemByIidQuery, groupWorkItemResponseHandler],
         [updateWorkItemMutation, mutationHandler],
-        [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
       ]),
       propsData: {
-        fullPath,
-        workItemId,
+        fullPath: 'test-project-path',
+        workItemId: id,
         workItemIid,
-        workItemTypeId,
-        workItemTypeName,
+        disableInlineEditing,
         editMode,
-        showButtonsBelowField,
-        isCreateFlow,
-        hideFullscreenMarkdownButton,
       },
       provide: {
         isGroup,
-      },
-      mocks: {
-        $route: {
-          name: routeName,
-          query: routeQuery,
-        },
-        $router: router,
-      },
-      stubs: {
-        GlAlert,
       },
     });
 
@@ -142,104 +107,6 @@ describe('WorkItemDescription', () => {
         autocompleteDataSources: autocompleteDataSources({ fullPath, iid }),
       });
     });
-
-    it('passes correct autocompletion data sources when it is a group work item', async () => {
-      const {
-        iid,
-        namespace: { fullPath },
-      } = workItemQueryResponse.data.workItem;
-
-      const workItemResponse = workItemByIidResponseFactory();
-
-      const groupWorkItem = {
-        data: {
-          workspace: {
-            __typename: 'Group',
-            id: 'gid://gitlab/Group/24',
-            workItem: {
-              ...workItemResponse.data.workspace.workItem,
-              namespace: {
-                id: 'gid://gitlab/Group/24',
-                fullPath: 'gitlab-org',
-                name: 'Gitlab Org',
-                fullName: 'Gitlab Org',
-                __typename: 'Namespace',
-              },
-            },
-          },
-        },
-      };
-
-      createComponent({ isEditing: true, workItemResponse: groupWorkItem, isGroup: true });
-
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props()).toMatchObject({
-        supportsQuickActions: true,
-        renderMarkdownPath: markdownPreviewPath({ fullPath, iid, isGroup: true }),
-        autocompleteDataSources: autocompleteDataSources({
-          fullPath,
-          iid,
-          isGroup: true,
-        }),
-      });
-    });
-
-    it('passes correct autocompletion data sources when it is a new group work item', async () => {
-      const workItemResponse = workItemByIidResponseFactory({
-        iid: NEW_WORK_ITEM_IID,
-        id: NEW_WORK_ITEM_GID,
-      });
-
-      const newGroupWorkItem = {
-        data: {
-          workspace: {
-            __typename: 'Group',
-            id: 'gid://gitlab/Group/24',
-            workItem: {
-              ...workItemResponse.data.workspace.workItem,
-              namespace: {
-                id: 'gid://gitlab/Group/24',
-                fullPath: 'gitlab-org',
-                name: 'Gitlab Org',
-                fullName: 'Gitlab Org',
-                __typename: 'Namespace',
-              },
-            },
-          },
-        },
-      };
-
-      const {
-        namespace: { fullPath },
-      } = newGroupWorkItem.data.workspace.workItem;
-
-      createComponent({
-        isEditing: true,
-        isGroup: true,
-        workItemResponse: newGroupWorkItem,
-        workItemIid: NEW_WORK_ITEM_IID,
-        fullPath,
-      });
-
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props()).toMatchObject({
-        supportsQuickActions: true,
-        renderMarkdownPath: markdownPreviewPath({
-          fullPath,
-          iid: NEW_WORK_ITEM_IID,
-          isGroup: true,
-        }),
-        autocompleteDataSources: autocompleteDataSources({
-          fullPath,
-          iid: NEW_WORK_ITEM_IID,
-          isGroup: true,
-          workItemTypeId: 'gid://gitlab/WorkItems::Type/5',
-        }),
-      });
-    });
-
     it('shows edited by text', async () => {
       const lastEditedAt = '2022-09-21T06:18:42Z';
       const lastEditedBy = {
@@ -291,6 +158,88 @@ describe('WorkItemDescription', () => {
       expect(confirmAction).toHaveBeenCalled();
     });
 
+    it('calls update widgets mutation', async () => {
+      const updatedDesc = 'updated desc';
+
+      await createComponent({
+        isEditing: true,
+      });
+
+      editDescription(updatedDesc);
+
+      clickSave();
+
+      await waitForPromises();
+
+      expect(mutationSuccessHandler).toHaveBeenCalledWith({
+        input: {
+          id: workItemId,
+          descriptionWidget: {
+            description: updatedDesc,
+          },
+        },
+      });
+    });
+
+    it('tracks editing description', async () => {
+      await createComponent({
+        isEditing: true,
+        markdownPreviewPath: '/preview',
+      });
+      const trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
+
+      clickSave();
+
+      await waitForPromises();
+
+      expect(trackingSpy).toHaveBeenCalledWith(TRACKING_CATEGORY_SHOW, 'updated_description', {
+        category: TRACKING_CATEGORY_SHOW,
+        label: 'item_description',
+        property: 'type_Task',
+      });
+    });
+
+    it('emits error when mutation returns error', async () => {
+      const error = 'eror';
+
+      await createComponent({
+        isEditing: true,
+        mutationHandler: jest.fn().mockResolvedValue({
+          data: {
+            workItemUpdate: {
+              workItem: {},
+              errors: [error],
+            },
+          },
+        }),
+      });
+
+      editDescription('updated desc');
+
+      clickSave();
+
+      await waitForPromises();
+
+      expect(wrapper.emitted('error')).toEqual([[error]]);
+    });
+
+    it('emits error when mutation fails', async () => {
+      const error = 'eror';
+
+      await createComponent({
+        isEditing: true,
+        mutationHandler: jest.fn().mockRejectedValue(new Error(error)),
+      });
+
+      editDescription('updated desc');
+
+      clickSave();
+
+      await waitForPromises();
+
+      expect(wrapper.emitted('error')).toEqual([[error]]);
+    });
+
     it('autosaves description', async () => {
       await createComponent({
         isEditing: true,
@@ -309,502 +258,65 @@ describe('WorkItemDescription', () => {
       expect(findCancelButton().attributes('type')).toBe('reset');
       expect(findSubmitButton().attributes('type')).toBe('submit');
     });
-
-    it('hides buttons when showButtonsBelowField is false', async () => {
-      await createComponent({
-        isEditing: true,
-        showButtonsBelowField: false,
-      });
-
-      expect(findCancelButton().exists()).toBe(false);
-      expect(findSubmitButton().exists()).toBe(false);
-    });
   });
 
-  it('calls the project work item query', () => {
-    const workItemResponseHandler = jest.fn().mockResolvedValue(workItemByIidResponseFactory());
-    createComponent({ workItemResponseHandler });
-
-    expect(workItemResponseHandler).toHaveBeenCalled();
-  });
-
-  describe('when edit mode is inactive', () => {
-    beforeEach(() => {
+  describe('when project context', () => {
+    it('calls the project work item query', () => {
       createComponent();
+
+      expect(workItemResponseHandler).toHaveBeenCalled();
     });
 
-    it('does not show edit mode of markdown editor in default mode', () => {
-      expect(findMarkdownEditor().exists()).toBe(false);
-    });
-  });
+    it('skips calling the group work item query', () => {
+      createComponent();
 
-  describe('when edit mode is active', () => {
-    it('shows markdown editor in edit mode only when the correct props are passed', () => {
-      createComponent({ editMode: true });
-
-      expect(findMarkdownEditor().exists()).toBe(true);
-    });
-
-    it('emits the `updateDraft` event when the description is updated', () => {
-      createComponent({ editMode: true });
-      const updatedDesc = 'updated desc with inline editing disabled';
-
-      findMarkdownEditor().vm.$emit('input', updatedDesc);
-
-      expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
-    });
-
-    it('emits the `updateWorkItem` event when submitting the description', async () => {
-      await createComponent({ isEditing: true });
-      editDescription('updated description');
-      findMarkdownEditor().vm.$emit(
-        'keydown',
-        new KeyboardEvent('keydown', { key: ENTER_KEY, ctrlKey: true }),
-      );
-
-      expect(wrapper.emitted('updateWorkItem')).toEqual([[{ clearDraft: expect.any(Function) }]]);
-    });
-
-    describe('description templates', () => {
-      it('displays the description template selection listbox', async () => {
-        await createComponent({ isEditing: true });
-        expect(findDescriptionTemplateListbox().exists()).toBe(true);
-      });
-
-      describe('selecting a template successfully', () => {
-        beforeEach(async () => {
-          await createComponent({
-            isEditing: true,
-            workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-          });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-            name: 'example',
-            projectId: 1,
-            catagory: 'catagory',
-          });
-          await nextTick();
-          await waitForPromises();
-        });
-
-        it('queries for the template content when a template is selected', () => {
-          expect(successfulTemplateHandler).toHaveBeenCalledWith({
-            name: 'example',
-            projectId: 1,
-          });
-        });
-
-        it('displays a warning when a description template is selected', () => {
-          expect(findDescriptionTemplateWarning().exists()).toBe(true);
-          expect(findCancelApplyTemplate().exists()).toBe(true);
-          expect(findApplyTemplate().exists()).toBe(true);
-        });
-
-        it('hides the warning when the cancel button is clicked', async () => {
-          expect(findDescriptionTemplateWarning().exists()).toBe(true);
-          findCancelApplyTemplate().vm.$emit('click');
-          await nextTick();
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-        });
-
-        it('applies the template when the apply button is clicked', async () => {
-          findApplyTemplate().vm.$emit('click');
-          await nextTick();
-          expect(findMarkdownEditor().props('value')).toBe('A template');
-        });
-
-        it('hides the warning when the template is applied', async () => {
-          findApplyTemplate().vm.$emit('click');
-          await nextTick();
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-        });
-
-        describe('clearing a template', () => {
-          it('sets the description to be empty when cleared', async () => {
-            // apply a template
-            findApplyTemplate().vm.$emit('click');
-            await nextTick();
-            expect(findMarkdownEditor().props('value')).toBe('A template');
-            // clear the template
-            findDescriptionTemplateListbox().vm.$emit('clear');
-            await nextTick();
-            // check we have cleared correctly
-            expect(findMarkdownEditor().props('value')).toBe('');
-          });
-        });
-
-        describe('resetting a template', () => {
-          it('sets the description back to the original template value when reset', async () => {
-            // apply a template
-            findApplyTemplate().vm.$emit('click');
-            // write something else
-            findMarkdownEditor().vm.$emit('input', 'some other value');
-            await nextTick();
-            // reset the template
-            findDescriptionTemplateListbox().vm.$emit('reset');
-            await nextTick();
-            // check we have reset correctly
-            expect(findMarkdownEditor().props('value')).toBe('A template');
-          });
-        });
-      });
-
-      describe('selecting a template unsuccessfully', () => {
-        beforeEach(async () => {
-          await createComponent({
-            isEditing: true,
-            descriptionTemplateHandler: jest.fn().mockRejectedValue(new Error()),
-          });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-            name: 'example',
-            projectId: 1,
-            category: 'category',
-          });
-          await nextTick();
-          await waitForPromises();
-        });
-
-        it('emits an error event', () => {
-          expect(wrapper.emitted('error')).toEqual([['Unable to find selected template.']]);
-        });
-      });
-
-      describe('when there is a default template on the new work item route', () => {
-        beforeEach(async () => {
-          await createComponent({
-            routeName: ROUTES.new,
-            isEditing: true,
-            isCreateFlow: true,
-          });
-          await nextTick();
-          await waitForPromises();
-        });
-
-        it('sets selected template from URL on mount', () => {
-          expect(findDescriptionTemplateListbox().props().template).toMatchObject({
-            name: 'default',
-            category: null,
-            projectId: null,
-          });
-        });
-      });
-
-      describe('URL param handling', () => {
-        describe('when on new work item route', () => {
-          describe('description_template param', () => {
-            beforeEach(async () => {
-              await createComponent({
-                routeName: ROUTES.new,
-                routeQuery: { description_template: 'bug', other_param: 'some_value' },
-                isEditing: true,
-                isCreateFlow: true,
-              });
-            });
-
-            it('sets selected template from URL on mount', () => {
-              expect(findDescriptionTemplateListbox().props().template).toMatchObject({
-                name: 'bug',
-                category: null,
-                projectId: null,
-              });
-            });
-
-            it('updates URL when applying template', async () => {
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
-              await nextTick();
-              await waitForPromises();
-
-              findApplyTemplate().vm.$emit('click');
-
-              expect(router.replace).toHaveBeenCalledWith({
-                query: {
-                  description_template: 'example-template',
-                  other_param: 'some_value',
-                },
-              });
-            });
-
-            it('removes template param (and not other params) from URL when canceling template', async () => {
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
-              await nextTick();
-              await waitForPromises();
-
-              findCancelApplyTemplate().vm.$emit('click');
-
-              expect(router.replace).toHaveBeenCalledWith({
-                query: {
-                  other_param: 'some_value',
-                },
-              });
-            });
-          });
-
-          describe('issuable_template param', () => {
-            beforeEach(async () => {
-              await createComponent({
-                routeName: ROUTES.new,
-                routeQuery: { issuable_template: 'my issue template', other_param: 'some_value' },
-                isEditing: true,
-                isCreateFlow: true,
-              });
-            });
-
-            it('sets selected template from old template param', () => {
-              expect(findDescriptionTemplateListbox().props().template).toMatchObject({
-                name: 'my issue template',
-                category: null,
-                projectId: null,
-              });
-            });
-
-            it('removes old template param on apply', async () => {
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
-              await nextTick();
-              await waitForPromises();
-
-              findApplyTemplate().vm.$emit('click');
-
-              expect(router.replace).toHaveBeenCalledWith({
-                query: {
-                  description_template: 'example-template',
-                  other_param: 'some_value',
-                },
-              });
-            });
-
-            it('removes old template param on cancel', async () => {
-              await createComponent({
-                routeName: ROUTES.new,
-                routeQuery: { issuable_template: 'my issue template', other_param: 'some_value' },
-                isEditing: true,
-              });
-
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
-              await nextTick();
-              await waitForPromises();
-
-              findCancelApplyTemplate().vm.$emit('click');
-
-              expect(router.replace).toHaveBeenCalledWith({
-                query: {
-                  other_param: 'some_value',
-                },
-              });
-            });
-          });
-        });
-
-        describe('when not on new work item route', () => {
-          beforeEach(async () => {
-            await createComponent({
-              routeName: ROUTES.workItem,
-              routeQuery: { description_template: 'my issue template' },
-              isEditing: true,
-            });
-          });
-
-          it('does not set selected template from URL on mount', () => {
-            expect(findDescriptionTemplateListbox().props().template).toBe(null);
-          });
-
-          it('does not update URL when applying template', async () => {
-            findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-              name: 'example-template',
-              projectId: 1,
-              category: 'category',
-            });
-            await nextTick();
-            await waitForPromises();
-
-            findApplyTemplate().vm.$emit('click');
-
-            expect(router.replace).not.toHaveBeenCalled();
-          });
-
-          it('does not update URL when canceling template', async () => {
-            findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-              name: 'example-template',
-              projectId: 1,
-              category: 'category',
-            });
-            await nextTick();
-            await waitForPromises();
-
-            findCancelApplyTemplate().vm.$emit('click');
-
-            expect(router.replace).not.toHaveBeenCalled();
-          });
-        });
-      });
-    });
-
-    describe('when description has conflicts', () => {
-      beforeEach(async () => {
-        const workItemResponseHandler = jest
-          .fn()
-          .mockResolvedValueOnce(workItemByIidResponseFactory())
-          .mockResolvedValueOnce(
-            workItemByIidResponseFactory({
-              descriptionText: 'description updated by someone else',
-            }),
-          );
-        await createComponent({ isEditing: true, workItemResponseHandler });
-
-        editDescription('updated description');
-
-        // Trigger a refetch of the work item data
-        await wrapper.vm.$apollo.queries.workItem.refetch();
-      });
-
-      it('shows conflict warning when description is updated while editing', () => {
-        expect(findConflictsAlert().exists()).toBe(true);
-        expect(findConflictsAlert().text()).toContain(
-          'Someone edited the description at the same time you did',
-        );
-        expect(findConflictedDescription().attributes('value')).toBe(
-          'description updated by someone else',
-        );
-
-        expect(findSubmitButton().text()).toBe('Save and overwrite');
-        expect(findCancelButton().text()).toBe('Discard changes');
-      });
-
-      it('clears conflict warning on save', async () => {
-        findSubmitButton().vm.$emit('click');
-
-        await nextTick();
-
-        expect(findConflictsAlert().exists()).toBe(false);
-      });
-    });
-
-    it('does not show conflict warning when in create flow', async () => {
-      const workItemResponseHandler = jest
-        .fn()
-        .mockResolvedValueOnce(workItemByIidResponseFactory())
-        .mockResolvedValueOnce(
-          workItemByIidResponseFactory({
-            descriptionText: 'description updated by someone else',
-          }),
-        );
-      await createComponent({
-        workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-        isEditing: true,
-        workItemResponseHandler,
-      });
-
-      editDescription('updated description');
-
-      // Trigger a refetch of the work item data
-      await wrapper.vm.$apollo.queries.workItem.refetch();
-
-      expect(findConflictsAlert().exists()).toBe(false);
+      expect(groupWorkItemResponseHandler).not.toHaveBeenCalled();
     });
   });
 
-  describe('checklist count visibility', () => {
-    const taskCompletionStatus = {
-      completedCount: 0,
-      count: 4,
-    };
+  describe('when group context', () => {
+    it('skips calling the project work item query', () => {
+      createComponent({ isGroup: true });
 
-    describe('when checklist exists', () => {
-      it('when edit mode is active, checklist count is not visible', async () => {
-        await createComponent({
-          editMode: true,
-          workItemResponse: workItemByIidResponseFactory({ taskCompletionStatus }),
-        });
-
-        expect(findEditedAt().exists()).toBe(false);
-      });
-
-      it('when edit mode is inactive, checklist count is visible', async () => {
-        await createComponent({
-          editMode: false,
-          workItemResponse: workItemByIidResponseFactory({ taskCompletionStatus }),
-        });
-
-        expect(findEditedAt().exists()).toBe(true);
-        expect(findEditedAt().props()).toMatchObject({
-          taskCompletionStatus,
-        });
-      });
+      expect(workItemResponseHandler).not.toHaveBeenCalled();
     });
 
-    describe('when checklist does not exist', () => {
-      it('checklist count is not visible', async () => {
-        await createComponent({
-          workItemResponse: workItemByIidResponseFactory({ taskCompletionStatus: null }),
-        });
+    it('calls the group work item query', () => {
+      createComponent({ isGroup: true });
 
-        expect(findEditedAt().exists()).toBe(false);
-      });
+      expect(groupWorkItemResponseHandler).toHaveBeenCalled();
     });
   });
 
-  describe('when hideFullscreenMarkdownButton is true', () => {
-    it('does not show full screen button on markdown editor', async () => {
-      await createComponent({ hideFullscreenMarkdownButton: true, isEditing: true });
+  describe('when inline editing is disabled', () => {
+    describe('when edit mode is inactive', () => {
+      beforeEach(() => {
+        createComponent({ disableInlineEditing: true });
+      });
 
-      expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
+      it('passes the correct props for work item rendered description', () => {
+        expect(findRenderedDescription().props('disableInlineEditing')).toBe(true);
+      });
+
+      it('does not show edit mode of markdown editor in default mode', () => {
+        expect(findMarkdownEditor().exists()).toBe(false);
+      });
+    });
+
+    describe('when edit mode is active', () => {
+      beforeEach(() => {
+        createComponent({ disableInlineEditing: true, editMode: true });
+      });
+
+      it('shows markdown editor in edit mode only when the correct props are passed', () => {
+        expect(findMarkdownEditor().exists()).toBe(true);
+      });
+
+      it('emits the `updateDraft` event when clicked on submit button in edit mode', () => {
+        const updatedDesc = 'updated desc with inline editing disabled';
+        findMarkdownEditor().vm.$emit('input', updatedDesc);
+        expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
+      });
     });
   });
-
-  it.each`
-    namespaceId                | uploadsPath                            | namespaceType
-    ${'gid://gitlab/Group/24'} | ${`/groups/${mockFullPath}/-/uploads`} | ${'group'}
-    ${'123'}                   | ${`/${mockFullPath}/uploads`}          | ${'project'}
-  `(
-    'passes correct uploads path for markdown editor when namespace is $namespaceType',
-
-    async ({ namespaceId, uploadsPath }) => {
-      const workItemResponse = workItemByIidResponseFactory({
-        iid: NEW_WORK_ITEM_IID,
-        id: NEW_WORK_ITEM_GID,
-      });
-
-      const newGroupWorkItem = {
-        data: {
-          workspace: {
-            __typename: 'Group',
-            id: namespaceId,
-            workItem: {
-              ...workItemResponse.data.workspace.workItem,
-              namespace: {
-                id: namespaceId,
-                fullPath: 'gitlab-org',
-                name: 'Gitlab Org',
-                fullName: 'Gitlab Org',
-                __typename: 'Namespace',
-              },
-            },
-          },
-        },
-      };
-
-      createComponent({
-        isEditing: true,
-        isGroup: true,
-        workItemResponse: newGroupWorkItem,
-      });
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props('uploadsPath')).toBe(uploadsPath);
-    },
-  );
 });

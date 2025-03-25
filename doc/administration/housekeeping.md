@@ -2,15 +2,13 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Housekeeping
 ---
 
-{{< details >}}
+# Housekeeping
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab supports and automates housekeeping tasks in Git repositories to ensure
 that they can be served as efficiently as possible. Housekeeping tasks include:
@@ -21,13 +19,10 @@ that they can be served as efficiently as possible. Housekeeping tasks include:
 - Maintaining data structures that improve performance.
 - Updating object pools to improve object deduplication across forks.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Do not manually execute Git commands to perform housekeeping in Git
 repositories that are controlled by GitLab. Doing so may lead to corrupt
 repositories and data loss.
-
-{{< /alert >}}
 
 ## Housekeeping strategy
 
@@ -54,13 +49,9 @@ be slow.
 
 ### Heuristical housekeeping
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/2634) in GitLab 14.9 for the [manual trigger](#manual-trigger) and the push-based trigger [with a flag](feature_flags.md) named `optimized_housekeeping`. Enabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/353607) in GitLab 14.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107661) in GitLab 15.8. Feature flag `optimized_housekeeping` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/2634) in GitLab 14.9 for the [manual trigger](#manual-trigger) and the push-based trigger [with a flag](feature_flags.md) named `optimized_housekeeping`. Enabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/353607) in GitLab 14.10.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107661) in GitLab 15.8. Feature flag `optimized_housekeeping` removed.
 
 The heuristical (or "opportunistic") housekeeping strategy analyzes the
 repository's state and executes housekeeping tasks only when it finds one or
@@ -89,7 +80,7 @@ frequently.
 
 You can change how often Gitaly is asked to optimize a repository.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Repository**.
 1. Expand **Repository maintenance**.
 1. In the **Housekeeping** section, configure the housekeeping options.
@@ -129,7 +120,7 @@ To trigger housekeeping tasks manually:
 This starts an asynchronous background worker for the project's repository. The
 background worker asks Gitaly to perform a number of optimizations.
 
-Housekeeping also [removes unreferenced LFS files](raketasks/cleanup.md#remove-unreferenced-lfs-files)
+Housekeeping also [removes unreferenced LFS files](../raketasks/cleanup.md#remove-unreferenced-lfs-files)
 from your project every `200` push, freeing up storage space for your project.
 
 ### Prune unreachable objects
@@ -140,8 +131,7 @@ information. Triggering housekeeping prunes unreachable objects with a grace per
 two weeks. When you manually trigger the pruning of unreachable objects, the grace period
 is reduced to 30 minutes.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If a concurrent process (like `git push`) has created an object but hasn't created
 a reference to the object yet, your repository can become corrupted if a reference
 to the object is added after the object is deleted. The grace period exists to
@@ -150,8 +140,6 @@ For example, if pushing many large objects frequently over a sometimes very slow
 then the risk that comes with pruning unreachable objects is much higher than in a corporate
 environment where the project can be accessed only from inside the company with a performant
 connection. Consider the project usage profile when using this option and select a quiet period.
-
-{{< /alert >}}
 
 To trigger a manual prune of unreachable objects:
 
@@ -163,12 +151,6 @@ To trigger a manual prune of unreachable objects:
 1. Return to the page where you selected **Run housekeeping**, and select **Prune unreachable objects**.
 
 ### Scheduled housekeeping
-
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 While GitLab automatically performs housekeeping tasks based on the number of
 pushes, it does not maintain repositories that don't receive any pushes at all.
@@ -195,15 +177,15 @@ staggered across Gitaly nodes so the scheduled housekeeping is not running
 simultaneously on multiple nodes.
 
 If a scheduled housekeeping run reaches the `duration` specified, the running tasks are
-gracefully canceled. On subsequent scheduled housekeeping runs, Gitaly randomly shuffles
+gracefully cancelled. On subsequent scheduled housekeeping runs, Gitaly randomly shuffles
 the repository list to process.
 
 The following snippet enables daily background repository maintenance starting at
 23:00 for 1 hour for the `default` storage:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```toml
 [daily_maintenance]
@@ -221,9 +203,7 @@ maintenance:
 disabled = true
 ```
 
-{{< /tab >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitaly['configuration'] = {
@@ -248,12 +228,10 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 When the scheduled housekeeping is executed, you can see the following entries in
-your [Gitaly log](logs/_index.md#gitaly-logs):
+your [Gitaly log](logs/index.md#gitaly-logs):
 
 ```json
 # When the scheduled housekeeping starts
@@ -269,18 +247,12 @@ in just over 5 minutes.
 
 ## Object pool repositories
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
 Object pool repositories are used by GitLab to deduplicate objects across forks
 of a repository. When creating the first fork, we:
 
 1. Create an object pool repository that contains all objects of the repository
    that is about to be forked.
-1. Link the repository to this new object pool by using the alternates mechanism of Git.
+1. Link the repository to this new object pool via the alternates mechanism of Git.
 1. Repack the repository so that it uses objects from the object pool. It thus
    can drop its own copy of the objects.
 

@@ -8,10 +8,6 @@ module API
     feature_category :source_code_management
     urgency :low
 
-    before do
-      set_current_organization
-    end
-
     helpers do
       def find_snippets(user: current_user, params: {})
         SnippetsFinder.new(user, params).execute
@@ -129,9 +125,9 @@ module API
         requires :title, type: String, allow_blank: false, desc: 'The title of a snippet'
         optional :description, type: String, desc: 'The description of a snippet'
         optional :visibility, type: String,
-          values: Gitlab::VisibilityLevel.string_values,
-          default: 'internal',
-          desc: 'The visibility of the snippet'
+                              values: Gitlab::VisibilityLevel.string_values,
+                              default: 'internal',
+                              desc: 'The visibility of the snippet'
 
         use :create_file_params
       end
@@ -140,7 +136,7 @@ module API
 
         authorize! :create_snippet
 
-        attrs = process_create_params(declared_params(include_missing: false)).merge(organization_id: Current.organization_id)
+        attrs = process_create_params(declared_params(include_missing: false))
         service_response = ::Snippets::CreateService.new(project: nil, current_user: current_user, params: attrs).execute
         snippet = service_response.payload[:snippet]
 
@@ -148,8 +144,7 @@ module API
           present snippet, with: Entities::PersonalSnippet, current_user: current_user
         else
           with_captcha_check_rest_api(spammable: snippet) do
-            http_status = Helpers::Snippets::HttpResponseMap.status_for(service_response.reason)
-            render_api_error!({ error: service_response.message }, http_status)
+            render_api_error!({ error: service_response.message }, service_response.http_status)
           end
         end
       end
@@ -171,8 +166,8 @@ module API
         optional :file_name, type: String, desc: 'The name of a snippet file'
         optional :title, type: String, allow_blank: false, desc: 'The title of a snippet'
         optional :visibility, type: String,
-          values: Gitlab::VisibilityLevel.string_values,
-          desc: 'The visibility of the snippet'
+                              values: Gitlab::VisibilityLevel.string_values,
+                              desc: 'The visibility of the snippet'
 
         use :update_file_params
         use :minimum_update_params
@@ -196,8 +191,7 @@ module API
           present snippet, with: Entities::PersonalSnippet, current_user: current_user
         else
           with_captcha_check_rest_api(spammable: snippet) do
-            http_status = Helpers::Snippets::HttpResponseMap.status_for(service_response.reason)
-            render_api_error!({ error: service_response.message }, http_status)
+            render_api_error!({ error: service_response.message }, service_response.http_status)
           end
         end
       end
@@ -227,7 +221,7 @@ module API
           response = service.execute
 
           if response.error?
-            render_api_error!({ error: response.message }, response.reason)
+            render_api_error!({ error: response.message }, response.http_status)
           end
         end
       end

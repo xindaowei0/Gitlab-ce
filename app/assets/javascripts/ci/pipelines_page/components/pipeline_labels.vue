@@ -14,6 +14,9 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
+    targetProjectFullPath: {
+      default: '',
+    },
     pipelineSchedulesPath: {
       default: '',
     },
@@ -31,8 +34,11 @@ export default {
     isTriggered() {
       return this.pipeline.source === TRIGGER_ORIGIN;
     },
-    isForked() {
-      return this.pipeline?.project?.forked;
+    isInFork() {
+      return Boolean(
+        this.targetProjectFullPath &&
+          this.pipeline?.project?.full_path !== `/${this.targetProjectFullPath}`,
+      );
     },
     showMergedResultsBadge() {
       // A merge train pipeline is technically also a merged results pipeline,
@@ -41,17 +47,11 @@ export default {
         this.pipeline.flags.merged_result_pipeline && !this.pipeline.flags.merge_train_pipeline
       );
     },
-    showBranchBadge() {
-      return this.pipeline.flags.type === 'branch';
-    },
-    showTagBadge() {
-      return this.pipeline.flags.type === 'tag';
-    },
     autoDevopsTagId() {
       return `pipeline-url-autodevops-${this.pipeline.id}`;
     },
     autoDevopsHelpPath() {
-      return helpPagePath('topics/autodevops/_index.md');
+      return helpPagePath('topics/autodevops/index.md');
     },
     isApi() {
       return this.pipeline.source === API_ORIGIN;
@@ -60,7 +60,7 @@ export default {
 };
 </script>
 <template>
-  <div class="label-container gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
+  <div class="label-container gl-mt-1">
     <gl-badge
       v-if="isScheduled"
       v-gl-tooltip
@@ -68,6 +68,7 @@ export default {
       target="__blank"
       :title="__('This pipeline was created by a schedule.')"
       variant="info"
+      size="sm"
       data-testid="pipeline-url-scheduled"
       >{{ __('scheduled') }}</gl-badge
     >
@@ -76,14 +77,16 @@ export default {
       v-gl-tooltip
       :title="__('This pipeline was created by an API call authenticated with a trigger token')"
       variant="info"
+      size="sm"
       data-testid="pipeline-url-triggered"
       >{{ __('trigger token') }}</gl-badge
     >
     <gl-badge
       v-if="pipeline.flags.latest"
       v-gl-tooltip
-      :title="__('Latest pipeline for the most recent commit on this ref')"
+      :title="__('Latest pipeline for the most recent commit on this branch')"
       variant="success"
+      size="sm"
       data-testid="pipeline-url-latest"
       >{{ __('latest') }}</gl-badge
     >
@@ -96,6 +99,7 @@ export default {
         )
       "
       variant="info"
+      size="sm"
       data-testid="pipeline-url-train"
       >{{ s__('Pipeline|merge train') }}</gl-badge
     >
@@ -104,6 +108,7 @@ export default {
       v-gl-tooltip
       :title="pipeline.yaml_errors"
       variant="danger"
+      size="sm"
       data-testid="pipeline-url-yaml"
       >{{ __('yaml invalid') }}</gl-badge
     >
@@ -112,6 +117,7 @@ export default {
       v-gl-tooltip
       :title="pipeline.failure_reason"
       variant="danger"
+      size="sm"
       data-testid="pipeline-url-failure"
       >{{ __('error') }}</gl-badge
     >
@@ -122,13 +128,13 @@ export default {
         data-testid="pipeline-url-autodevops"
         role="button"
       >
-        <gl-badge variant="info">
+        <gl-badge variant="info" size="sm">
           {{ __('Auto DevOps') }}
         </gl-badge>
       </gl-link>
       <gl-popover :target="autoDevopsTagId" triggers="focus" placement="top">
         <template #title>
-          <div class="gl-font-normal gl-leading-normal">
+          <div class="gl-font-weight-normal gl-line-height-normal">
             <gl-sprintf
               :message="
                 __(
@@ -152,24 +158,12 @@ export default {
       </gl-popover>
     </template>
 
-    <gl-badge v-if="pipeline.flags.stuck" variant="warning" data-testid="pipeline-url-stuck">{{
-      __('stuck')
-    }}</gl-badge>
     <gl-badge
-      v-if="showTagBadge"
-      v-gl-tooltip
-      :title="s__(`Pipeline|This pipeline ran for a tag.`)"
-      variant="info"
-      data-testid="pipeline-url-tag"
-      >{{ s__('Pipeline|tag') }}</gl-badge
-    >
-    <gl-badge
-      v-if="showBranchBadge"
-      v-gl-tooltip
-      :title="s__(`Pipeline|This pipeline ran for a branch.`)"
-      variant="info"
-      data-testid="pipeline-url-branch"
-      >{{ s__('Pipeline|branch') }}</gl-badge
+      v-if="pipeline.flags.stuck"
+      variant="warning"
+      size="sm"
+      data-testid="pipeline-url-stuck"
+      >{{ __('stuck') }}</gl-badge
     >
     <gl-badge
       v-if="pipeline.flags.detached_merge_request_pipeline"
@@ -180,6 +174,7 @@ export default {
         )
       "
       variant="info"
+      size="sm"
       data-testid="pipeline-url-detached"
       >{{ s__('Pipeline|merge request') }}</gl-badge
     >
@@ -192,14 +187,16 @@ export default {
         )
       "
       variant="info"
+      size="sm"
       data-testid="pipeline-url-merged-results"
       >{{ s__('Pipeline|merged results') }}</gl-badge
     >
     <gl-badge
-      v-if="isForked"
+      v-if="isInFork"
       v-gl-tooltip
       :title="__('Pipeline ran in fork of project')"
       variant="info"
+      size="sm"
       data-testid="pipeline-url-fork"
       >{{ __('fork') }}</gl-badge
     >
@@ -208,6 +205,7 @@ export default {
       v-gl-tooltip
       :title="__('This pipeline was triggered using the api')"
       variant="info"
+      size="sm"
       data-testid="pipeline-api-badge"
       >{{ s__('Pipeline|api') }}</gl-badge
     >

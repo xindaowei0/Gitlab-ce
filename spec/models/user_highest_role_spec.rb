@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe UserHighestRole, feature_category: :plan_provisioning do
+RSpec.describe UserHighestRole, feature_category: :sm_provisioning do
   describe 'associations' do
     it { is_expected.to belong_to(:user).required }
   end
@@ -31,7 +31,6 @@ RSpec.describe UserHighestRole, feature_category: :plan_provisioning do
     let(:expected_allowed_values) do
       [
         Gitlab::Access::GUEST,
-        Gitlab::Access::PLANNER,
         Gitlab::Access::REPORTER,
         Gitlab::Access::DEVELOPER,
         Gitlab::Access::MAINTAINER,

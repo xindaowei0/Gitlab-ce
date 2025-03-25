@@ -11,12 +11,10 @@ FactoryBot.define do
     transient do
       # rubocop:disable Lint/EmptyBlock -- block is required by factorybot
       guests {}
-      planners {}
       reporters {}
       developers {}
       maintainers {}
       owners {}
-      creator {}
       # rubocop:enable Lint/EmptyBlock
     end
 
@@ -30,12 +28,10 @@ FactoryBot.define do
       create(:namespace_settings, namespace: group) unless group.namespace_settings
 
       group.add_members(Array.wrap(evaluator.guests), :guest)
-      group.add_members(Array.wrap(evaluator.planners), :planner)
       group.add_members(Array.wrap(evaluator.reporters), :reporter)
       group.add_members(Array.wrap(evaluator.developers), :developer)
       group.add_members(Array.wrap(evaluator.maintainers), :maintainer)
       group.add_members(Array.wrap(evaluator.owners), :owner)
-      group.add_creator(evaluator.creator) if evaluator.creator
     end
 
     trait :with_organization do
@@ -118,7 +114,7 @@ FactoryBot.define do
 
           children.times do
             factory_name = parent.model_name.singular
-            child = create(factory_name, parent: parent, organization: parent.organization)
+            child = FactoryBot.create(factory_name, parent: parent)
             create_graph(parent: child, children: children, depth: depth - 1)
           end
 

@@ -72,17 +72,17 @@ RSpec.describe GitlabRoutingHelper do
     it 'returns group preview markdown path for a group parent' do
       group = create(:group)
 
-      expect(preview_markdown_path(group)).to eq("/groups/#{group.path}/-/preview_markdown")
+      expect(preview_markdown_path(group)).to eq("/groups/#{group.path}/preview_markdown")
     end
 
     it 'returns group preview markdown path for a group parent with args' do
       group = create(:group)
 
-      expect(preview_markdown_path(group, { type_id: 5 })).to eq("/groups/#{group.path}/-/preview_markdown?type_id=5")
+      expect(preview_markdown_path(group, { type_id: 5 })).to eq("/groups/#{group.path}/preview_markdown?type_id=5")
     end
 
     it 'returns project preview markdown path for a project parent' do
-      expect(preview_markdown_path(project)).to eq("/#{project.full_path}/-/preview_markdown")
+      expect(preview_markdown_path(project)).to eq("/#{project.full_path}/preview_markdown")
     end
 
     it 'returns snippet preview markdown path for a personal snippet' do
@@ -94,7 +94,7 @@ RSpec.describe GitlabRoutingHelper do
     it 'returns project preview markdown path for a project snippet' do
       @snippet = create(:project_snippet, project: project)
 
-      expect(preview_markdown_path(project)).to eq("/#{project.full_path}/-/preview_markdown")
+      expect(preview_markdown_path(project)).to eq("/#{project.full_path}/preview_markdown")
     end
   end
 
@@ -189,6 +189,42 @@ RSpec.describe GitlabRoutingHelper do
       end
     end
 
+    describe '#gitlab_raw_snippet_path' do
+      it 'returns the raw personal snippet path' do
+        expect(gitlab_raw_snippet_path(personal_snippet)).to eq("/-/snippets/#{personal_snippet.id}/raw")
+      end
+
+      it 'returns the raw project snippet path' do
+        expect(gitlab_raw_snippet_path(project_snippet)).to eq("/#{project_snippet.project.full_path}/-/snippets/#{project_snippet.id}/raw")
+      end
+    end
+
+    describe '#gitlab_raw_snippet_blob_path' do
+      let(:snippet) { personal_snippet }
+      let(:blob) { snippet.blobs.first }
+      let(:ref) { 'test-ref' }
+      let(:args) { {} }
+
+      subject { gitlab_raw_snippet_blob_path(snippet, blob.path, ref, **args) }
+
+      it_behaves_like 'snippet blob raw path'
+
+      context 'when an argument is set' do
+        let(:args) { { inline: true } }
+
+        it { expect(subject).to eq("/-/snippets/#{personal_snippet.id}/raw/#{ref}/#{blob.path}?inline=true") }
+      end
+
+      context 'without a ref' do
+        let(:ref) { nil }
+        let(:expected_ref) { blob.repository.root_ref }
+
+        it 'uses the root ref' do
+          expect(subject).to eq("/-/snippets/#{personal_snippet.id}/raw/#{expected_ref}/#{blob.path}")
+        end
+      end
+    end
+
     describe '#gitlab_raw_snippet_url' do
       it 'returns the raw personal snippet url' do
         expect(gitlab_raw_snippet_url(personal_snippet)).to eq("http://test.host/-/snippets/#{personal_snippet.id}/raw")
@@ -253,15 +289,55 @@ RSpec.describe GitlabRoutingHelper do
       end
     end
 
+    describe '#gitlab_snippet_notes_url' do
+      it 'returns the notes url for the personal snippet' do
+        expect(gitlab_snippet_notes_url(personal_snippet)).to eq("http://test.host/-/snippets/#{personal_snippet.id}/notes")
+      end
+    end
+
     describe '#gitlab_snippet_note_path' do
       it 'returns the note path for the personal snippet' do
         expect(gitlab_snippet_note_path(personal_snippet, note)).to eq("/-/snippets/#{personal_snippet.id}/notes/#{note.id}")
       end
     end
 
+    describe '#gitlab_snippet_note_url' do
+      it 'returns the note url for the personal snippet' do
+        expect(gitlab_snippet_note_url(personal_snippet, note)).to eq("http://test.host/-/snippets/#{personal_snippet.id}/notes/#{note.id}")
+      end
+    end
+
     describe '#gitlab_toggle_award_emoji_snippet_note_path' do
       it 'returns the note award emoji path for the personal snippet' do
         expect(gitlab_toggle_award_emoji_snippet_note_path(personal_snippet, note)).to eq("/-/snippets/#{personal_snippet.id}/notes/#{note.id}/toggle_award_emoji")
+      end
+    end
+
+    describe '#gitlab_toggle_award_emoji_snippet_note_url' do
+      it 'returns the note award emoji url for the personal snippet' do
+        expect(gitlab_toggle_award_emoji_snippet_note_url(personal_snippet, note)).to eq("http://test.host/-/snippets/#{personal_snippet.id}/notes/#{note.id}/toggle_award_emoji")
+      end
+    end
+
+    describe '#gitlab_toggle_award_emoji_snippet_path' do
+      it 'returns the award emoji path for the personal snippet' do
+        expect(gitlab_toggle_award_emoji_snippet_path(personal_snippet)).to eq("/-/snippets/#{personal_snippet.id}/toggle_award_emoji")
+      end
+    end
+
+    describe '#gitlab_toggle_award_emoji_snippet_url' do
+      it 'returns the award url for the personal snippet' do
+        expect(gitlab_toggle_award_emoji_snippet_url(personal_snippet)).to eq("http://test.host/-/snippets/#{personal_snippet.id}/toggle_award_emoji")
+      end
+    end
+
+    describe '#gitlab_dashboard_snippets_path' do
+      it 'returns the personal snippets dashboard path' do
+        expect(gitlab_dashboard_snippets_path(personal_snippet)).to eq("/dashboard/snippets")
+      end
+
+      it 'returns the project snippets dashboard path' do
+        expect(gitlab_dashboard_snippets_path(project_snippet)).to eq("/#{project_snippet.project.full_path}/-/snippets")
       end
     end
   end
@@ -289,7 +365,7 @@ RSpec.describe GitlabRoutingHelper do
   context 'GraphQL ETag paths' do
     context 'with pipelines' do
       let(:sha) { 'b08774cb1a11ecdc27a82c5f444a69ea7e038ede' }
-      let(:pipeline) { double(id: 5) }
+      let(:pipeline) { double(id: 5 ) }
 
       it 'returns an ETag path for a pipeline sha' do
         expect(graphql_etag_pipeline_sha_path(sha)).to eq('/api/graphql:pipelines/sha/b08774cb1a11ecdc27a82c5f444a69ea7e038ede')

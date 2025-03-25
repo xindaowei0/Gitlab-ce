@@ -93,6 +93,7 @@ RSpec.shared_examples 'a Note mutation with confidential notes' do
     post_graphql_mutation(mutation, current_user: current_user)
 
     expect(mutation_response).to have_key('note')
+    expect(mutation_response['note']['confidential']).to eq(true)
     expect(mutation_response['note']['internal']).to eq(true)
   end
 end
@@ -113,7 +114,10 @@ end
 
 RSpec.shared_examples 'a Note mutation update with errors' do
   context 'when there are ActiveRecord validation errors' do
-    let(:params) { { body: '' } }
+    let(:params) { { body: '', confidential: true } }
+
+    it_behaves_like 'a mutation that returns errors in the response',
+      errors: ["Note can't be blank", 'Confidential can not be changed for existing notes']
 
     it 'does not update the Note' do
       post_graphql_mutation(mutation, current_user: current_user)

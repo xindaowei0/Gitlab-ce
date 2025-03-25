@@ -66,8 +66,7 @@ module Gitlab
         def upload_params
           {
             upload_parent: project,
-            uploader_class: FileUploader,
-            author: author
+            uploader_class: FileUploader
           }
         end
 
@@ -84,7 +83,7 @@ module Gitlab
 
         def verify_record!(record:, invalid_exception:, record_name:)
           return if record.persisted?
-          return if record.is_a?(Note) && record.quick_actions_status&.commands_only?
+          return if record.errors.key?(:commands_only)
 
           error_title = "The #{record_name} could not be created for the following reasons:"
 

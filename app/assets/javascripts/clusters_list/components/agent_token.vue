@@ -8,7 +8,7 @@ import { I18N_AGENT_TOKEN, HELM_VERSION_POLICY_URL } from '../constants';
 
 export default {
   i18n: I18N_AGENT_TOKEN,
-  advancedInstallPath: helpPagePath('user/clusters/agent/install/_index', {
+  advancedInstallPath: helpPagePath('user/clusters/agent/install/index', {
     anchor: 'advanced-installation-method',
   }),
   HELM_VERSION_POLICY_URL,
@@ -21,7 +21,7 @@ export default {
     GlIcon,
     ModalCopyButton,
   },
-  inject: ['kasAddress', 'kasInstallVersion'],
+  inject: ['kasAddress', 'kasVersion'],
   props: {
     agentName: {
       required: true,
@@ -41,7 +41,7 @@ export default {
       return generateAgentRegistrationCommand({
         name: this.agentName,
         token: this.agentToken,
-        version: this.kasInstallVersion,
+        version: this.kasVersion,
         address: this.kasAddress,
       });
     },
@@ -86,7 +86,7 @@ export default {
       ></gl-sprintf>
     </p>
 
-    <p class="gl-flex gl-items-start">
+    <p class="gl-display-flex gl-align-items-flex-start">
       <code-block class="gl-w-full" :code="agentRegistrationCommand" />
       <modal-copy-button
         data-testid="agent-registration-command"

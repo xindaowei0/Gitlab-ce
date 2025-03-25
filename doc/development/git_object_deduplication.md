@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: How Git object deduplication works in GitLab
 ---
+
+# How Git object deduplication works in GitLab
 
 When a GitLab user [forks a project](../user/project/repository/forking_workflow.md),
 GitLab creates a new Project with an associated Git repository that is a
@@ -34,13 +35,10 @@ own refs and configuration. Objects in A that are not in B remain in A. For this
 configuration to work, **objects must not be deleted from repository B** because
 repository A might need them.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Do not run `git prune` or `git gc` in object pool repositories, which are
 stored in the `@pools` directory. This can cause data loss in the regular
 repositories that depend on the object pool.
-
-{{< /alert >}}
 
 The danger lies in `git prune`, and `git gc` calls `git prune`. The
 problem is that `git prune`, when running in a pool repository, cannot
@@ -82,7 +80,7 @@ projects benefit from the new objects that got added to the pool.
 
 ## SQL model
 
-Project repositories in GitLab do not have their own
+As of GitLab 11.8, project repositories in GitLab do not have their own
 SQL table. They are indirectly identified by columns on the `projects`
 table. In other words, the only way to look up a project repository is to
 first look up its project, and then call `project.repository`.
@@ -100,6 +98,9 @@ are as follows:
 
 ### Assumptions
 
+- All repositories in a pool must use [hashed storage](../administration/repository_storage_paths.md).
+  This is so that we don't have to ever worry about updating paths in
+  `object/info/alternates` files.
 - All repositories in a pool must be on the same Gitaly storage shard.
   The Git alternates mechanism relies on direct disk access across
   multiple repositories, and we can only assume direct disk access to
@@ -144,7 +145,7 @@ are as follows:
   of the project's repository on the new storage shard.
 - If the source project of a pool gets moved to another Gitaly storage
   shard or is deleted the "source project" relation is not broken.
-  However, a pool does not fetch from a source
+  However, as of GitLab 12.0 a pool does not fetch from a source
   unless the source is on the same Gitaly shard.
 
 ## Consistency between the SQL pool relation and Gitaly

@@ -1,9 +1,10 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Performance tuning and testing speed
 ---
+
+# Performance tuning and testing speed
 
 Security tools that perform API fuzz testing, such as API Fuzzing, perform testing by sending requests to an instance of your running application. The requests are mutated by our fuzzing engine to trigger unexpected behavior that might exist in your application. The speed of an API fuzzing test depends on the following:
 
@@ -68,7 +69,7 @@ The following sections document various options for addressing performance issue
 
 ### Using a larger runner
 
-One of the easiest performance boosts can be achieved using a [larger runner](../../../ci/runners/hosted_runners/linux.md#machine-types-available-for-linux---x86-64)
+One of the easiest performance boosts can be achieved using a [larger runner](../../../ci/runners/hosted_runners/linux.md#machine-types-available-for-linux-x86-64)
 with API Fuzzing. This table shows statistics collected during benchmarking of a Java Spring Boot REST API. In this benchmark, the target and API Fuzzing share a single runner instance.
 
 | Hosted runner on Linux tag           | Requests per Second |
@@ -106,11 +107,8 @@ apifuzzer_fuzz:
     FUZZAPI_EXCLUDE_PATHS: /api/large_response_json
 ```
 
-{{< alert type="warning" >}}
-
 Excluding operations from testing could allow some vulnerabilities to go undetected.
-
-{{< /alert >}}
+{: .alert .alert-warning}
 
 ### Splitting a test into multiple jobs
 
@@ -122,14 +120,15 @@ The rules we are using in the `apifuzzer_v1` and `apifuzzer_v2` jobs are copied 
 # Disable the main apifuzzer_fuzz job
 apifuzzer_fuzz:
   rules:
-    - if: $CI_COMMIT_BRANCH
-      when: never
+  - if: $CI_COMMIT_BRANCH
+    when: never
 
 apifuzzer_v1:
   extends: apifuzzer_fuzz
   variables:
     FUZZAPI_EXCLUDE_PATHS: /api/v1/**
   rules:
+    rules:
     - if: $API_FUZZING_DISABLED == 'true' || $API_FUZZING_DISABLED == '1'
       when: never
     - if: $API_FUZZING_DISABLED_FOR_DEFAULT_BRANCH == 'true' &&
@@ -148,6 +147,7 @@ apifuzzer_v2:
   variables:
     FUZZAPI_EXCLUDE_PATHS: /api/v2/**
   rules:
+    rules:
     - if: $API_FUZZING_DISABLED == 'true' || $API_FUZZING_DISABLED == '1'
       when: never
     - if: $API_FUZZING_DISABLED_FOR_DEFAULT_BRANCH &&
@@ -164,17 +164,7 @@ apifuzzer_v2:
 
 In the case of one or two slow operations, the team might decide to skip testing the operations, or exclude them from feature branch tests, but include them for default branch tests. Excluding the operation is done using the `FUZZAPI_EXCLUDE_PATHS` configuration [variable as explained in this section.](configuration/customizing_analyzer_settings.md#exclude-paths)
 
-In this example, we have an operation that returns a large amount of data. The
-operation is `GET http://target:7777/api/large_response_json`. To exclude it we
-provide the `FUZZAPI_EXCLUDE_PATHS` configuration variable with the path portion
-of our operation URL `/api/large_response_json`. Our configuration disables the
-main `apifuzzer_fuzz` job and creates two new jobs `apifuzzer_main` and
-`apifuzzer_branch`. The `apifuzzer_branch` is set up to exclude the long
-operation and only run on non-default branches (for example, feature branches).
-The `apifuzzer_main` branch is set up to only execute on the default branch
-(`main` in this example). The `apifuzzer_branch` jobs run faster, allowing for
-quick development cycles, while the `apifuzzer_main` job which only runs on
-default branch builds, takes longer to run.
+In this example, we have an operation that returns a large amount of data. The operation is `GET http://target:7777/api/large_response_json`. To exclude it we provide the `FUZZAPI_EXCLUDE_PATHS` configuration variable with the path portion of our operation URL `/api/large_response_json`. Our configuration disables the main `apifuzzer_fuzz` job and creates two new jobs `apifuzzer_main` and `apifuzzer_branch`. The `apifuzzer_branch` is set up to exclude the long operation and only run on non-default branches (for example, feature branches). The `apifuzzer_main` branch is set up to only execute on the default branch (`main` in this example). The `apifuzzer_branch` jobs run faster, allowing for quick development cycles, while the `apifuzzer_main` job which only runs on default branch builds, takes longer to run.
 
 To verify the operation is excluded, run the API Fuzzing job and review the job console output. It includes a list of included and excluded operations at the end of the test.
 
@@ -183,8 +173,8 @@ To verify the operation is excluded, run the API Fuzzing job and review the job 
 # different names
 apifuzzer_fuzz:
   rules:
-    - if: $CI_COMMIT_BRANCH
-      when: never
+  - if: $CI_COMMIT_BRANCH
+    when: never
 
 # API Fuzzing for feature branch work, excludes /api/large_response_json
 apifuzzer_branch:
@@ -192,6 +182,7 @@ apifuzzer_branch:
   variables:
     FUZZAPI_EXCLUDE_PATHS: /api/large_response_json
   rules:
+    rules:
     - if: $API_FUZZING_DISABLED == 'true' || $API_FUZZING_DISABLED == '1'
       when: never
     - if: $API_FUZZING_DISABLED_FOR_DEFAULT_BRANCH &&
@@ -209,7 +200,7 @@ apifuzzer_branch:
 # Includes the long running operations
 apifuzzer_main:
   extends: apifuzzer_fuzz
-  rules:
+    rules:
     - if: $API_FUZZING_DISABLED == 'true' || $API_FUZZING_DISABLED == '1'
       when: never
     - if: $API_FUZZING_DISABLED_FOR_DEFAULT_BRANCH &&

@@ -4,7 +4,6 @@ module QA
   module Page
     module Group
       class Show < Page::Base
-        include Layout::Flash
         include Page::Component::GroupsFilter
         include QA::Page::Component::ConfirmModal
 

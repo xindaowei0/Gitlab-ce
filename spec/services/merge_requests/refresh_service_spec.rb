@@ -26,7 +26,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         target_branch: 'feature',
         target_project: @project,
         auto_merge_enabled: true,
-        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS,
+        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS,
         merge_user: @user
       )
 
@@ -37,7 +37,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         target_branch: 'test',
         target_project: @project,
         auto_merge_enabled: true,
-        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS,
+        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS,
         merge_user: @user
       )
 
@@ -120,8 +120,8 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
       end
 
       it 'triggers mergeRequestMergeStatusUpdated GraphQL subscription conditionally' do
-        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).twice.with(@merge_request)
-        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).twice.with(@another_merge_request)
+        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).with(@merge_request)
+        expect(GraphqlTriggers).to receive(:merge_request_merge_status_updated).with(@another_merge_request)
         expect(GraphqlTriggers).not_to receive(:merge_request_merge_status_updated).with(@fork_merge_request)
 
         refresh_service.execute(@oldrev, @newrev, 'refs/heads/master')
@@ -244,18 +244,6 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
 
           expect(@merge_request.has_commits?).to be_truthy
           expect(@another_merge_request.has_commits?).to be_falsy
-        end
-
-        context 'when push is a branch removal' do
-          before do
-            # If @newrev is a blank SHA, it means the ref has been removed
-            @newrev = Gitlab::Git::SHA1_BLANK_SHA
-          end
-
-          it 'does not create detached merge request pipeline' do
-            expect { subject }
-              .not_to change { @merge_request.pipelines_for_merge_request.count }
-          end
         end
 
         context 'when "push_options: nil" is passed' do
@@ -543,15 +531,6 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
 
       context 'With merged MR that contains the same SHA' do
         before do
-          @merge_request.head_pipeline = create(
-            :ci_pipeline,
-            :success,
-            project: @merge_request.source_project,
-            ref: @merge_request.source_branch,
-            sha: @merge_request.diff_head_sha)
-
-          @merge_request.update_head_pipeline
-
           # Merged via UI
           MergeRequests::MergeService
             .new(project: @merge_request.target_project, current_user: @user, params: { sha: @merge_request.diff_head_sha })
@@ -820,9 +799,8 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           allow(refresh_service).to receive(:execute_hooks)
           refresh_service.execute(@oldrev, @newrev, 'refs/heads/close-by-commit')
 
-          expect(MergeRequestsClosingIssues.where(merge_request: merge_request)).to contain_exactly(
-            have_attributes(issue_id: issue.id, from_mr_description: true)
-          )
+          issue_ids = MergeRequestsClosingIssues.where(merge_request: merge_request).pluck(:issue_id)
+          expect(issue_ids).to eq([issue.id])
         end
       end
 
@@ -846,9 +824,8 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           allow(refresh_service).to receive(:execute_hooks)
           refresh_service.execute(@oldrev, @newrev, 'refs/heads/close-by-commit')
 
-          expect(MergeRequestsClosingIssues.where(merge_request: merge_request)).to contain_exactly(
-            have_attributes(issue_id: issue.id, from_mr_description: true)
-          )
+          issue_ids = MergeRequestsClosingIssues.where(merge_request: merge_request).pluck(:issue_id)
+          expect(issue_ids).to eq([issue.id])
         end
       end
     end
@@ -890,10 +867,10 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
           target_project: @project
         )
 
-        commits = draft_merge_request.commits(load_from_gitaly: true)
+        commits = draft_merge_request.commits
         oldrev = commits.last.id
         newrev = commits.first.id
-        draft_commit = commits.find(&:draft?)
+        draft_commit = draft_merge_request.commits.find(&:draft?)
 
         refresh_service.execute(oldrev, newrev, 'refs/heads/wip')
 
@@ -995,16 +972,96 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
     end
   end
 
-  describe '#abort_ff_merge_requests_with_auto_merges' do
-    context 'when the auto megre strategy is MWCP' do
-      it_behaves_like 'abort ff merge requests with auto merges' do
-        let(:auto_merge_strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS }
+  describe '#abort_ff_merge_requests_with_when_pipeline_succeeds' do
+    let_it_be(:project) { create(:project, :repository) }
+    let_it_be(:source_project) { project }
+    let_it_be(:target_project) { project }
+    let_it_be(:author) { create_user_from_membership(target_project, :developer) }
+    let_it_be(:user) { create(:user) }
+
+    let_it_be(:forked_project) do
+      fork_project(target_project, author, repository: true)
+    end
+
+    let_it_be(:merge_request, refind: true) do
+      create(
+        :merge_request,
+        author: author,
+        source_project: source_project,
+        source_branch: 'feature',
+        target_branch: 'master',
+        target_project: target_project,
+        auto_merge_enabled: true,
+        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS,
+        merge_user: user
+      )
+    end
+
+    let_it_be(:newrev) do
+      target_project.repository.create_file(
+        user, 'test1.txt', 'Test data', message: 'Test commit', branch_name: 'master'
+      )
+    end
+
+    let_it_be(:oldrev) do
+      target_project
+        .repository
+        .commit(newrev)
+        .parent_id
+    end
+
+    let(:auto_merge_strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS }
+    let(:refresh_service) { service.new(project: project, current_user: user) }
+
+    before do
+      target_project.merge_method = merge_method
+      target_project.save!
+      merge_request.auto_merge_strategy = auto_merge_strategy
+      merge_request.save!
+
+      refresh_service.execute(oldrev, newrev, 'refs/heads/master')
+      merge_request.reload
+    end
+
+    context 'when Project#merge_method is set to FF' do
+      let(:merge_method) { :ff }
+
+      it_behaves_like 'aborted merge requests for MWPS'
+
+      context 'with forked project' do
+        let(:source_project) { forked_project }
+
+        it_behaves_like 'aborted merge requests for MWPS'
+      end
+
+      context 'with bogus auto merge strategy' do
+        let(:auto_merge_strategy) { 'bogus' }
+
+        it_behaves_like 'maintained merge requests for MWPS'
       end
     end
 
-    context 'when auto merge strategy is MWPS' do
-      it_behaves_like 'abort ff merge requests with auto merges' do
-        let(:auto_merge_strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS }
+    context 'when Project#merge_method is set to rebase_merge' do
+      let(:merge_method) { :rebase_merge }
+
+      it_behaves_like 'aborted merge requests for MWPS'
+
+      context 'with forked project' do
+        let(:source_project) { forked_project }
+
+        it_behaves_like 'aborted merge requests for MWPS'
+      end
+    end
+
+    context 'when Project#merge_method is set to merge' do
+      let(:merge_method) { :merge }
+
+      it_behaves_like 'maintained merge requests for MWPS'
+
+      context 'with forked project' do
+        let(:source_project) { forked_project }
+
+        it_behaves_like 'maintained merge requests for MWPS'
       end
     end
   end
@@ -1021,7 +1078,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
         target_project: project,
         merge_user: user,
         auto_merge_enabled: true,
-        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+        auto_merge_strategy: AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
       )
     end
 
@@ -1039,7 +1096,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
       merge_request.reload
     end
 
-    it 'aborts auto merge for merge requests' do
+    it 'aborts MWPS for merge requests' do
       expect(merge_request.auto_merge_enabled?).to be_falsey
       expect(merge_request.merge_user).to be_nil
     end
@@ -1047,7 +1104,7 @@ RSpec.describe MergeRequests::RefreshService, feature_category: :code_review_wor
     context 'when merge params contains up-to-date sha' do
       let(:merge_sha) { newrev }
 
-      it 'maintains auto merge for merge requests' do
+      it 'maintains MWPS for merge requests' do
         expect(merge_request.auto_merge_enabled?).to be_truthy
         expect(merge_request.merge_user).to eq(user)
       end

@@ -3,29 +3,31 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import CiResourceHeader from '~/ci/catalog/components/details/ci_resource_header.vue';
+import CiResourceAbout from '~/ci/catalog/components/details/ci_resource_about.vue';
 import CiVerificationBadge from '~/ci/catalog/components/shared/ci_verification_badge.vue';
-import ProjectVisibilityIcon from '~/ci/catalog/components/shared/project_visibility_icon.vue';
-import TopicBadges from '~/vue_shared/components/topic_badges.vue';
-import { catalogSharedDataMock } from '../../mock';
+import { catalogSharedDataMock, catalogAdditionalDetailsMock } from '../../mock';
 
 describe('CiResourceHeader', () => {
   let wrapper;
 
   const resource = { ...catalogSharedDataMock.data.ciCatalogResource };
+  const resourceAdditionalData = { ...catalogAdditionalDetailsMock.data.ciCatalogResource };
 
   const defaultProps = {
-    isLoadingData: false,
+    openIssuesCount: resourceAdditionalData.openIssuesCount,
+    openMergeRequestsCount: resourceAdditionalData.openMergeRequestsCount,
+    isLoadingDetails: false,
+    isLoadingSharedData: false,
     resource,
   };
 
+  const findAboutComponent = () => wrapper.findComponent(CiResourceAbout);
   const findReportAbuseButton = () => wrapper.findByTestId('report-abuse-button');
   const findAbuseCategorySelector = () => wrapper.findComponent(AbuseCategorySelector);
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findAvatarLink = () => wrapper.findComponent(GlAvatarLink);
-  const findTopicBadgesComponent = () => wrapper.findComponent(TopicBadges);
   const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
   const findVersionBadge = () => wrapper.findComponent(GlBadge);
-  const findVisibilityIcon = () => wrapper.findComponent(ProjectVisibilityIcon);
 
   const createComponent = ({ props = {} } = {}) => {
     wrapper = shallowMountExtended(CiResourceHeader, {
@@ -64,6 +66,10 @@ describe('CiResourceHeader', () => {
         entityName: name,
       });
     });
+
+    it('does not render the catalog about section', () => {
+      expect(findAboutComponent().exists()).toBe(false);
+    });
   });
 
   describe('Version badge', () => {
@@ -84,28 +90,6 @@ describe('CiResourceHeader', () => {
 
       it('renders', () => {
         expect(findVersionBadge().exists()).toBe(true);
-      });
-    });
-  });
-
-  describe('Visibility level', () => {
-    describe('as a public project', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('does not render a lock icon', () => {
-        expect(findVisibilityIcon().exists()).toBe(false);
-      });
-    });
-
-    describe('as a private project', () => {
-      beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, visibilityLevel: 'private' } } });
-      });
-
-      it('renders a lock icon', () => {
-        expect(findVisibilityIcon().exists()).toBe(true);
       });
     });
   });
@@ -136,26 +120,6 @@ describe('CiResourceHeader', () => {
 
       it('displays the correct badge', () => {
         expect(findVerificationBadge().props('verificationLevel')).toBe(verificationLevel);
-      });
-    });
-  });
-
-  describe('project topics', () => {
-    describe('when there are no topics', () => {
-      it('does not render the topic badges component', () => {
-        createComponent();
-
-        expect(findTopicBadgesComponent().exists()).toBe(false);
-      });
-    });
-
-    describe('when there are topics', () => {
-      it('renders the topic badges component', () => {
-        const topics = ['vue.js', 'Ruby'];
-        createComponent({ props: { resource: { ...resource, topics } } });
-
-        expect(findTopicBadgesComponent().exists()).toBe(true);
-        expect(findTopicBadgesComponent().props('topics')).toBe(topics);
       });
     });
   });

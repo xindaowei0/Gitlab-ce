@@ -2,15 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe RemoteMirror, :mailer, feature_category: :source_code_management do
+RSpec.describe RemoteMirror, :mailer do
   before do
     stub_feature_flags(remote_mirror_no_delay: false)
-  end
-
-  describe 'validations' do
-    it { is_expected.to allow_value(true, false).for(:only_protected_branches) }
-    it { is_expected.not_to allow_value(nil).for(:only_protected_branches) }
-    it { is_expected.to validate_presence_of(:project) }
   end
 
   describe 'URL validation' do
@@ -188,8 +182,8 @@ RSpec.describe RemoteMirror, :mailer, feature_category: :source_code_management 
   end
 
   describe '#mark_as_failed!' do
-    let(:remote_mirror) { create(:remote_mirror, credentials: { user: 'user @ # !', password: 'password @ # !' }) }
-    let(:error_message) { "http://#{remote_mirror.user}:#{remote_mirror.password}@test.com/root/repoC.git/" }
+    let(:remote_mirror) { create(:remote_mirror) }
+    let(:error_message) { 'http://user:pass@test.com/root/repoC.git/' }
     let(:sanitized_error_message) { 'http://*****:*****@test.com/root/repoC.git/' }
 
     subject do

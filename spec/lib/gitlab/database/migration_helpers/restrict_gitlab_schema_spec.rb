@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_clean_rails_redis_caching, query_analyzers: false,
-  stub_feature_flags: false, feature_category: :cell do
+RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, query_analyzers: false,
+  stub_feature_flags: false, use_clean_rails_redis_caching: true, feature_category: :cell do
   let(:schema_class) { Class.new(Gitlab::Database::Migration[1.0]).include(described_class) }
 
   # We keep only the GitlabSchemasValidateConnection analyzer running
@@ -16,7 +16,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
   describe '#restrict_gitlab_migration' do
     it 'invalid schema raises exception' do
       expect { schema_class.restrict_gitlab_migration gitlab_schema: :gitlab_non_existing }
-        .to raise_error(/Unknown 'gitlab_schema:/)
+        .to raise_error /Unknown 'gitlab_schema:/
     end
 
     it 'does configure allowed_gitlab_schema' do
@@ -336,7 +336,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
           migration: ->(klass) do
             def up
               update_column_in_batches(:projects, :archived, true) do |table, query|
-                query.where(table[:archived].eq(false))
+                query.where(table[:archived].eq(false)) # rubocop:disable CodeReuse/ActiveRecord
               end
             end
 
@@ -412,7 +412,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
               ci: :runtime_error
             },
             gitlab_schema_gitlab_main: {
-              main: :dml_access_denied,
+              main: :success,
               ci: :skipped
             }
           }
@@ -506,7 +506,7 @@ RSpec.describe Gitlab::Database::MigrationHelpers::RestrictGitlabSchema, :use_cl
             def down; end
           end,
           query_matcher: /FROM ci_builds/,
-          setup: ->(_) { skip_if_shared_database(:ci) },
+          setup: -> (_) { skip_if_shared_database(:ci) },
           expected: {
             no_gitlab_schema: {
               main: :cross_schema_error,

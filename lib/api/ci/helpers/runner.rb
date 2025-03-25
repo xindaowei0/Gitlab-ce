@@ -16,10 +16,10 @@ module API
           track_runner_authentication
           forbidden! unless current_runner
 
-          current_runner.heartbeat if update_contacted_at
+          runner_details = get_runner_details_from_request
+          current_runner.heartbeat(runner_details, update_contacted_at: update_contacted_at)
           return unless ensure_runner_manager
 
-          runner_details = get_runner_details_from_request
           current_runner_manager&.heartbeat(runner_details, update_contacted_at: update_contacted_at)
         end
 
@@ -30,7 +30,6 @@ module API
             .merge(get_system_id_from_request)
             .merge(get_runner_config_from_request)
             .merge(get_runner_ip)
-            .merge(get_runner_features_from_request)
         end
 
         def get_system_id_from_request
@@ -71,32 +70,19 @@ module API
         # HTTP status codes to terminate the job on GitLab Runner:
         # - 403
         def authenticate_job!(heartbeat_runner: false)
+          job = current_job
+
           # 404 is not returned here because we want to terminate the job if it's
           # running. A 404 can be returned from anywhere in the networking stack which is why
           # we are explicit about a 403, we should improve this in
           # https://gitlab.com/gitlab-org/gitlab/-/issues/327703
-          forbidden! unless current_job
+          forbidden! unless job
 
-          # Ensure we go through the Ci::AuthJobFinder as part of this authentication
-          begin
-            job = job_from_token
+          forbidden! unless job.valid_token?(job_token)
 
-            forbidden! unless job
-          rescue ::Ci::AuthJobFinder::DeletedProjectError
-            forbidden!('Project has been deleted!')
-          rescue ::Ci::AuthJobFinder::ErasedJobError
-            forbidden!('Job has been erased!')
-          rescue ::Ci::AuthJobFinder::NotRunningJobError
-            # Pass current_job solely to load actual status of the job.
-            # AuthJobFinder currently returns no details.
-            job_forbidden!(current_job, 'Job is not processing on runner')
-          end
-
-          # Make sure that composite identity is propagated to `PipelineProcessWorker`
-          # when the build's status change.
-          # TODO: Once https://gitlab.com/gitlab-org/gitlab/-/issues/490992 is done we should
-          # remove this because it will be embedded in `Ci::AuthJobFinder`.
-          ::Gitlab::Auth::Identity.link_from_job(job)
+          forbidden!('Project has been deleted!') if job.project.nil? || job.project.pending_delete?
+          forbidden!('Job has been erased!') if job.erased?
+          job_forbidden!(job, 'Job is not processing on runner') unless processing_on_runner?(job)
 
           # Only some requests (like updating the job or patching the trace) should trigger
           # runner heartbeat. Operations like artifacts uploading are executed in context of
@@ -107,7 +93,7 @@ module API
           # Runner requests done in context of job authentication should explicitly define when
           # the heartbeat should be triggered.
           if heartbeat_runner
-            job.runner&.heartbeat
+            job.runner&.heartbeat(get_runner_ip)
             job.runner_manager&.heartbeat(get_runner_ip)
           end
 
@@ -115,16 +101,11 @@ module API
         end
 
         def authenticate_job_via_dependent_job!
-          # Use primary for both main and ci database as authenticating in the scope of runners will load
-          # Ci::Build model and other standard authn related models like License, Project and User.
-          ::Gitlab::Database::LoadBalancing::SessionMap
-            .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).use_primary { authenticate! }
-
+          authenticate!
           forbidden! unless current_job
           forbidden! unless can?(current_user, :read_build, current_job)
         end
 
-        # current_job is queried by URL :id param with no authentication
         def current_job
           id = params[:id]
 
@@ -144,20 +125,6 @@ module API
           @job_token ||= (params[JOB_TOKEN_PARAM] || env[JOB_TOKEN_HEADER]).to_s
         end
 
-        def job_from_token
-          # Uses the Ci::AuthJobFinder, which we want to use
-          # as the sole centralized job token authentication service.
-          #
-          # If the token does not link to the URL-specified job,
-          # return a generic auth error with no build details.
-
-          return unless current_job
-          return unless current_job == ::Ci::AuthJobFinder.new(token: job_token).execute!(allow_canceling: true)
-
-          current_job
-        end
-        strong_memoize_attr :job_from_token
-
         def job_forbidden!(job, reason)
           header 'Job-Status', job.status
           forbidden!(reason)
@@ -169,7 +136,7 @@ module API
           Gitlab::ApplicationContext.push(job: current_job, runner: current_runner)
         end
 
-        def track_ci_minutes_usage!(_build)
+        def track_ci_minutes_usage!(_build, _runner)
           # noop: overridden in EE
         end
 
@@ -191,10 +158,6 @@ module API
 
         def get_runner_config_from_request
           { config: attributes_for_keys(%w[gpus], params.dig('info', 'config')) }
-        end
-
-        def get_runner_features_from_request
-          { runtime_features: attributes_for_keys(%w[features], params['info'])['features'] }.compact
         end
 
         def metrics

@@ -1,43 +1,37 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: DAST on-demand scan
 ---
 
-{{< details >}}
+# DAST On Demand Scan
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Do not run DAST scans against a production server. Not only can it perform *any* function that a user can, such
 as clicking buttons or submitting forms, but it may also trigger bugs, leading to modification or loss of production data.
 Only run DAST scans against a test server.
 
-{{< /alert >}}
-
 ## On-demand scans
 
-{{< history >}}
+> - Auditing for DAST profile management [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217872) in GitLab 14.1.
+> - Scheduled on-demand DAST scans [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/328749) in GitLab 14.3 [with a flag](../../../administration/feature_flags.md) named `dast_on_demand_scans_scheduler`. Disabled by default.
+> - Scheduled on-demand DAST scans [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/328749) in GitLab 14.5. Feature flag `dast_on_demand_scans_scheduler` removed.
+> - Runner tags selection [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111499) in GitLab 16.3.
+> - Browser based on-demand DAST scans [deployed behind the feature flag `dast_ods_browser_based_scanner`](https://gitlab.com/gitlab-org/gitlab/-/issues/430212) in GitLab 16.8.
 
-- Runner tags selection [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/111499) in GitLab 16.3.
-- Browser based on-demand DAST scans available in GitLab 17.0 and later because [proxy-based DAST was removed in the same version](../../../update/deprecations.md#proxy-based-dast-deprecated).
-
-{{< /history >}}
-
-An on-demand DAST scan runs outside the DevOps lifecycle. Changes in your repository don't trigger
+An on-demand DAST scan runs outside the DevOps life cycle. Changes in your repository don't trigger
 the scan. You must either start it manually, or schedule it to run. For on-demand DAST scans,
 a [site profile](#site-profile) defines **what** is to be scanned, and a
 [scanner profile](#scanner-profile) defines **how** the application is to be scanned.
 
 An on-demand scan can be run in active or passive mode:
 
-- **Passive mode**: The default mode, which runs a [Passive Browser based scan](browser/_index.md#passive-scans).
-- **Active mode**: Runs an [Active Browser based scan](browser/_index.md#active-scans) which is potentially harmful to the site being scanned. To
+- **Passive mode**: The default mode, which runs a [Passive Browser based scan](browser/index.md#passive-scans).
+- **Active mode**: Runs an [Active Browser based scan](browser/index.md#active-scans) which is potentially harmful to the site being scanned. To
   minimize the risk of accidental damage, running an active scan requires a
   [validated site profile](#site-profile-validation).
 
@@ -57,7 +51,7 @@ Prerequisites:
 
 - You must have permission to run an on-demand DAST scan against a protected branch. The default
   branch is automatically protected. For more information, see
-  [Pipeline security on protected branches](../../../ci/pipelines/_index.md#pipeline-security-on-protected-branches).
+  [Pipeline security on protected branches](../../../ci/pipelines/index.md#pipeline-security-on-protected-branches).
 
 To run an existing on-demand scan:
 
@@ -110,58 +104,42 @@ The on-demand DAST scan runs as specified and the project's dashboard shows the 
 
 ### View details of an on-demand scan
 
-Prerequisites:
-
-- You must be able to push to the branch associated with the DAST scan.
-
 To view details of an on-demand scan:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure > On-demand scans**.
 1. Select the **Scan library** tab.
-1. In the saved scan's row select **More actions** ({{< icon name="ellipsis_v" >}}), then select **Edit**.
+1. In the saved scan's row select **More actions** (**{ellipsis_v}**), then select **Edit**.
 
 ### Edit an on-demand scan
-
-Prerequisites:
-
-- You must be able to push to the branch associated with the DAST scan.
 
 To edit an on-demand scan:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure > On-demand scans**.
 1. Select the **Scan library** tab.
-1. In the saved scan's row select **More actions** ({{< icon name="ellipsis_v" >}}), then select **Edit**.
+1. In the saved scan's row select **More actions** (**{ellipsis_v}**), then select **Edit**.
 1. Edit the saved scan's details.
 1. Select **Save scan**.
 
 ### Delete an on-demand scan
-
-Prerequisites:
-
-- You must be able to push to the branch associated with the DAST scan.
 
 To delete an on-demand scan:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure > On-demand scans**.
 1. Select the **Scan library** tab.
-1. In the saved scan's row select **More actions** ({{< icon name="ellipsis_v" >}}), then select **Delete**.
+1. In the saved scan's row select **More actions** (**{ellipsis_v}**), then select **Delete**.
 1. On the confirmation dialog, select **Delete**.
 
 ## Site profile
 
-{{< history >}}
-
-- Site profile features, scan method and file URL, were [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/345837) in GitLab 15.6.
-- GraphQL endpoint path feature was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378692) in GitLab 15.7.
-- Additional variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177703) in GitLab 17.9.
-
-{{< /history >}}
+> - Site profile features, scan method and file URL, were [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/345837) in GitLab 15.6.
+> - GraphQL endpoint path feature was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378692) in GitLab 15.7.
 
 A site profile defines the attributes and configuration details of the deployed application,
-website, or API to be scanned by DAST.
+website, or API to be scanned by DAST. A site profile can be referenced in `.gitlab-ci.yml` and
+on-demand scans.
 
 A site profile contains:
 
@@ -170,7 +148,6 @@ A site profile contains:
 - **Site type**: The type of target to be scanned, either website or API scan.
 - **Target URL**: The URL that DAST runs against.
 - **Excluded URLs**: A comma-separated list of URLs to exclude from the scan.
-  You can use [RE2-style regex](https://github.com/google/re2/wiki/Syntax). The regex can't include the question mark (`?`) character, because it is a valid URL character.
 - **Request headers**: A comma-separated list of HTTP request headers, including names and values. These headers are added to every request made by DAST.
 - **Authentication**:
   - **Authenticated URL**: The URL of the page containing the sign-in HTML form on the target website. The username and password are submitted with the login form to create an authenticated scan.
@@ -183,30 +160,15 @@ A site profile contains:
 - **Scan method**: A type of method to perform API testing. The supported methods are OpenAPI, Postman Collections, HTTP Archive (HAR), or GraphQL.
   - **GraphQL endpoint path**: The path to the GraphQL endpoint. This path is concatenated with the target URL to provide the URI for the scan to test. The GraphQL endpoint must support introspection queries.
   - **File URL**: The URL of the OpenAPI, Postman Collection, or HTTP Archive file.
-- **Additional variables**: A list of environment variables to configure specific scan behaviors. These variables provide the same configuration options as pipeline-based DAST scans, such as setting timeouts, adding an authentication success URL, or enabling advanced scan features.
 
 When an API site type is selected, a host override is used to ensure the API being scanned is on the same host as the target. This is done to reduce the risk of running an active scan against the wrong API.
 
 When configured, request headers and password fields are encrypted using [`aes-256-gcm`](https://en.wikipedia.org/wiki/Advanced_Encryption_Standard) before being stored in the database.
 This data can only be read and decrypted with a valid secrets file.
 
-You can reference a site profile in `.gitlab-ci.yml` and
-on-demand scans.
-
-```yaml
-stages:
-  - dast
-
-include:
-  - template: DAST.gitlab-ci.yml
-
-dast:
-  stage: dast
-  dast_configuration:
-    site_profile: "<profile name>"
-```
-
 ### Site profile validation
+
+> - Meta tag validation [introduced](https://gitlab.com/groups/gitlab-org/-/epics/6460) in GitLab 14.2.
 
 Site profile validation reduces the risk of running an active scan against the wrong website. A site
 must be validated before an active scan can run against it. Each of the site validation methods are
@@ -236,21 +198,12 @@ The site profile is saved, for use in an on-demand scan.
 
 ### Edit a site profile
 
-Prerequisites:
-
-- If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
-
-{{< alert type="note" >}}
-
+NOTE:
 If a site profile is linked to a security policy, you cannot edit the profile from this page. See
-[Scan execution policies](../policies/scan_execution_policies.md) for more information.
+[Scan execution policies](../policies/scan-execution-policies.md) for more information.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 If a site profile's Target URL or Authenticated URL is updated, the request headers and password fields associated with that profile are cleared.
-{{< /alert >}}
 
 When a validated site profile's file, header, or meta tag is edited, the site's
 [validation status](#site-profile-validation) is revoked.
@@ -261,21 +214,14 @@ To edit a site profile:
 1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
-1. In the profile's row select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Edit**.
+1. In the profile's row select the **More actions** (**{ellipsis_v}**) menu, then select **Edit**.
 1. Edit the fields then select **Save profile**.
 
 ### Delete a site profile
 
-Prerequisites:
-
-- If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
-
-{{< alert type="note" >}}
-
+NOTE:
 If a site profile is linked to a security policy, a user cannot delete the profile from this page.
-See [Scan execution policies](../policies/scan_execution_policies.md) for more information.
-
-{{< /alert >}}
+See [Scan execution policies](../policies/scan-execution-policies.md) for more information.
 
 To delete a site profile:
 
@@ -283,7 +229,7 @@ To delete a site profile:
 1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Site Profiles** tab.
-1. In the profile's row, select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Delete**.
+1. In the profile's row, select the **More actions** (**{ellipsis_v}**) menu, then select **Delete**.
 1. Select **Delete** to confirm the deletion.
 
 ### Validate a site profile
@@ -325,6 +271,10 @@ revoked only when it's revoked manually, or its file, header, or meta tag is edi
 
 ### Retry a failed validation
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322609) in GitLab 14.3.
+> - [Deployed behind the `dast_failed_site_validations` flag](../../../administration/feature_flags.md), enabled by default.
+> - [Feature flag `dast_failed_site_validations` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/323961) in GitLab 14.4.
+
 Failed site validation attempts are listed on the **Site profiles** tab of the **Manage profiles**
 page.
 
@@ -338,12 +288,9 @@ To retry a site profile's failed validation:
 
 ### Revoke a site profile's validation status
 
-{{< alert type="warning" >}}
-
+WARNING:
 When a site profile's validation status is revoked, all site profiles that share the same URL also
 have their validation status revoked.
-
-{{< /alert >}}
 
 To revoke a site profile's validation status:
 
@@ -400,14 +347,11 @@ app.get('/dast-website-target', function(req, res) {
 
 ## Scanner profile
 
-{{< history >}}
+> - Deprecated AJAX Spider option with the [introduction of Browser based on-demand DAST scans behind feature flag `dast_ods_browser_based_scanner`](https://gitlab.com/gitlab-org/gitlab/-/issues/430210).
+> - Renamed spider timeout to crawl timeout with the [introduction of Browser based on-demand DAST scans behind feature flag `dast_ods_browser_based_scanner`](https://gitlab.com/gitlab-org/gitlab/-/issues/430210).
 
-- Deprecated AJAX Spider option with the introduction of Browser based on-demand DAST scans in GitLab 17.0.
-- Renamed spider timeout to crawl timeout with the introduction of Browser based on-demand DAST scans in GitLab 17.0.
-
-{{< /history >}}
-
-A scanner profile defines the configuration details of a security scanner.
+A scanner profile defines the configuration details of a security scanner. A scanner profile can be
+referenced in `.gitlab-ci.yml` and on-demand scans.
 
 A scanner profile contains:
 
@@ -418,22 +362,6 @@ A scanner profile contains:
 - **Target timeout:** The maximum number of seconds DAST waits for the site to be available before
   starting the scan.
 - **Debug messages:** Include debug messages in the DAST console output.
-
-You can reference a scanner profile in `.gitlab-ci.yml` and
-on-demand scans.
-
-```yaml
-stages:
-  - dast
-
-include:
-  - template: DAST.gitlab-ci.yml
-
-dast:
-  stage: dast
-  dast_configuration:
-    scanner_profile: "<profile name>"
-```
 
 ### Create a scanner profile
 
@@ -448,16 +376,9 @@ To create a scanner profile:
 
 ### Edit a scanner profile
 
-Prerequisites:
-
-- If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
-
-{{< alert type="note" >}}
-
+NOTE:
 If a scanner profile is linked to a security policy, you cannot edit the profile from this page.
-For more information, see [Scan execution policies](../policies/scan_execution_policies.md).
-
-{{< /alert >}}
+For more information, see [Scan execution policies](../policies/scan-execution-policies.md).
 
 To edit a scanner profile:
 
@@ -465,22 +386,15 @@ To edit a scanner profile:
 1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Scanner profiles** tab.
-1. In the scanner's row, select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Edit**.
+1. In the scanner's row, select the **More actions** (**{ellipsis_v}**) menu, then select **Edit**.
 1. Edit the form.
 1. Select **Save profile**.
 
 ### Delete a scanner profile
 
-Prerequisites:
-
-- If a DAST scan uses the profile, you must be able to push to the branch associated with the scan.
-
-{{< alert type="note" >}}
-
+NOTE:
 If a scanner profile is linked to a security policy, a user cannot delete the profile from this
-page. For more information, see [Scan execution policies](../policies/scan_execution_policies.md).
-
-{{< /alert >}}
+page. For more information, see [Scan execution policies](../policies/scan-execution-policies.md).
 
 To delete a scanner profile:
 
@@ -488,10 +402,12 @@ To delete a scanner profile:
 1. Select **Secure > Security configuration**.
 1. In the **Dynamic Application Security Testing (DAST)** section, select **Manage profiles**.
 1. Select the **Scanner profiles** tab.
-1. In the scanner's row, select the **More actions** ({{< icon name="ellipsis_v" >}}) menu, then select **Delete**.
+1. In the scanner's row, select the **More actions** (**{ellipsis_v}**) menu, then select **Delete**.
 1. Select **Delete**.
 
 ## Auditing
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217872) in GitLab 14.1.
 
 The creation, updating, and deletion of DAST profiles, DAST scanner profiles,
 and DAST site profiles are included in the [audit log](../../../administration/audit_event_reports.md).

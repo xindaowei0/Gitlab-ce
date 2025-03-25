@@ -2,15 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, feature_category: :importers do
-  include GraphqlHelpers
-
+RSpec.describe BulkImports::CreateService, feature_category: :importers do
   let(:user) { create(:user) }
-  let(:fallback_organization) { create(:organization) }
   let(:credentials) { { url: 'http://gitlab.example', access_token: 'token' } }
   let(:destination_group) { create(:group, path: 'destination1') }
   let(:migrate_projects) { true }
-  let(:migrate_memberships) { true }
   let_it_be(:parent_group) { create(:group, path: 'parent-group') }
   # note: destination_name and destination_slug are currently interchangable so we need to test for both possibilities
   let(:params) do
@@ -20,24 +16,21 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         source_full_path: 'full/path/to/group1',
         destination_slug: 'destination-group-1',
         destination_namespace: 'parent-group',
-        migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_projects: migrate_projects
       },
       {
         source_type: 'group_entity',
         source_full_path: 'full/path/to/group2',
         destination_name: 'destination-group-2',
         destination_namespace: 'parent-group',
-        migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_projects: migrate_projects
       },
       {
         source_type: 'project_entity',
         source_full_path: 'full/path/to/project1',
         destination_slug: 'destination-project-1',
         destination_namespace: 'parent-group',
-        migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_projects: migrate_projects
       }
     ]
   end
@@ -45,7 +38,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
   let(:source_entity_identifier) { ERB::Util.url_encode(params[0][:source_full_path]) }
   let(:source_entity_type) { BulkImports::CreateService::ENTITY_TYPES_MAPPING.fetch(params[0][:source_type]) }
 
-  subject { described_class.new(user, params, credentials, fallback_organization:) }
+  subject { described_class.new(user, params, credentials) }
 
   describe '#execute' do
     context 'when gitlab version is 15.5 or higher' do
@@ -69,80 +62,39 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         end
       end
 
-      context 'when the resource is not found  while validating the source_full_path' do
-        before do
-          allow_next_instance_of(BulkImports::Clients::HTTP) do |client|
-            allow(client)
-              .to receive(:validate_instance_version!)
-              .and_return(true)
-
-            allow(client)
-              .to receive(:validate_import_scopes!)
-              .and_return(true)
-          end
-        end
-
-        it 'rescues the error and raises a BulkImports::Error' do
-          expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
-            expect(client)
-             .to receive(:execute)
-             .and_return({ 'data' => { 'group' => nil } })
-          end
-
-          result = subject.execute
-
-          expect(result).to be_a(ServiceResponse)
-          expect(result).to be_error
-          expect(result.message).to eq("Import failed. 'full/path/to/group1' not found.")
-        end
-      end
-
       # response when authorize_admin_project in API endpoint fails
       context 'when direct transfer status query returns a 403' do
-        before do
-          allow_next_instance_of(BulkImports::Clients::HTTP) do |client|
-            allow(client).to receive(:validate_instance_version!).and_return(true)
-            allow(client).to receive(:validate_import_scopes!).and_return(true)
-          end
-
-          allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
-            allow(client)
-             .to receive(:execute)
-             .and_return({
-               'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             })
-          end
-        end
-
         it 'raises a ServiceResponse::Error' do
-          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
-            .to_return(status: 403)
+          expect_next_instance_of(BulkImports::Clients::HTTP) do |client|
+            expect(client).to receive(:validate_instance_version!).and_return(true)
+            expect(client).to receive(:get)
+              .with("/groups/full%2Fpath%2Fto%2Fgroup1/export_relations/status")
+              .and_raise(BulkImports::NetworkError, '403 Forbidden')
+          end
 
           result = subject.execute
 
           expect(result).to be_a(ServiceResponse)
           expect(result).to be_error
-          expect(result.message).to eq("Import failed. You don't have permission to export 'full/path/to/group1'.")
+          expect(result.message).to eq("403 Forbidden")
         end
       end
 
       context 'when direct transfer setting query returns a 404' do
         it 'raises a ServiceResponse::Error' do
-          allow_next_instance_of(BulkImports::Clients::HTTP) do |client|
-            allow(client).to receive(:validate_instance_version!).and_return(true)
-            allow(client).to receive(:validate_import_scopes!).and_return(true)
-          end
-
-          allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
-            allow(client)
-             .to receive(:execute)
-             .and_return({
-               'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             })
-          end
-
-          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
+          stub_request(:get, 'http://gitlab.example/api/v4/version?private_token=token').to_return(status: 404)
+          stub_request(:get, 'http://gitlab.example/api/v4/metadata?private_token=token')
+            .to_return(
+              status: 200,
+              body: source_version.to_json,
+              headers: { 'Content-Type' => 'application/json' }
+            )
+          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=token")
             .to_return(status: 404)
+
+          expect_next_instance_of(BulkImports::Clients::HTTP) do |client|
+            expect(client).to receive(:get).and_raise(BulkImports::Error.setting_not_enabled)
+          end
 
           result = subject.execute
 
@@ -150,43 +102,27 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
           expect(result).to be_error
           expect(result.message)
             .to eq(
-              "Migration by direct transfer disabled on source or destination instance. " \
+              "Group import disabled on source or destination instance. " \
               "Ask an administrator to enable it on both instances and try again."
             )
         end
       end
 
-      context 'when direct transfer setting query raises any other NetworkError' do
-        it 'raises a ServiceResponse::Error' do
-          allow_next_instance_of(BulkImports::Clients::HTTP) do |client|
-            allow(client).to receive(:validate_instance_version!).and_return(true)
-            allow(client).to receive(:validate_import_scopes!).and_return(true)
-          end
-
-          allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
-            allow(client)
-             .to receive(:execute)
-             .and_return({
-               'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             })
-          end
-
-          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
-            .to_return(status: 408)
-
-          result = subject.execute
-
-          expect(result).to be_a(ServiceResponse)
-          expect(result).to be_error
-          expect(result.message)
-            .to include("Unsuccessful response 408")
-        end
-      end
-
       context 'when required scopes are not present' do
         it 'returns ServiceResponse with error if token does not have api scope' do
+          stub_request(:get, 'http://gitlab.example/api/v4/version?private_token=token').to_return(status: 404)
+          stub_request(:get, 'http://gitlab.example/api/v4/metadata?private_token=token')
+            .to_return(
+              status: 200,
+              body: source_version.to_json,
+              headers: { 'Content-Type' => 'application/json' }
+            )
+          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=token")
+            .to_return(
+              status: 200
+            )
+
           allow_next_instance_of(BulkImports::Clients::HTTP) do |client|
-            allow(client).to receive(:validate_instance_version!).and_return(true)
             allow(client).to receive(:validate_import_scopes!)
               .and_raise(BulkImports::Error.scope_or_url_validation_failure)
           end
@@ -204,12 +140,19 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
 
       context 'when token validation succeeds' do
         before do
-          allow(subject).to receive(:validate!).and_return(true)
-
-          allow_next_instance_of(BulkImports::Clients::HTTP) do |client|
-            allow(client).to receive(:instance_version).and_return(source_version[:version])
-            allow(client).to receive(:instance_enterprise).and_return(false)
-          end
+          stub_request(:get, 'http://gitlab.example/api/v4/version?private_token=token').to_return(status: 404)
+          stub_request(:get, 'http://gitlab.example/api/v4/metadata?private_token=token')
+            .to_return(status: 200, body: source_version.to_json, headers: { 'Content-Type' => 'application/json' })
+          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=token")
+            .to_return(
+              status: 200
+            )
+          stub_request(:get, 'http://gitlab.example/api/v4/personal_access_tokens/self?private_token=token')
+            .to_return(
+              status: 200,
+              body: { 'scopes' => ['api'] }.to_json,
+              headers: { 'Content-Type' => 'application/json' }
+            )
 
           parent_group.add_owner(user)
         end
@@ -218,7 +161,6 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
           expect { subject.execute }.to change { BulkImport.count }.by(1)
 
           last_bulk_import = BulkImport.last
-
           expect(last_bulk_import.user).to eq(user)
           expect(last_bulk_import.source_version).to eq(source_version[:version])
           expect(last_bulk_import.user).to eq(user)
@@ -240,47 +182,9 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
           )
         end
 
-        context 'when a destination_namespace is provided' do
-          it 'uses the organization of the provided namespace for the bulk import entities' do
-            expect { subject.execute }.to change { BulkImports::Entity.count }
-
-            last_bulk_import = BulkImports::Entity.last
-
-            expect(last_bulk_import.organization).to eq(parent_group.organization)
-          end
-        end
-
-        context 'when no destination_namespace is provided' do
-          let(:params) do
-            [
-              {
-                source_type: 'group_entity',
-                source_full_path: 'full/path/to/group1',
-                destination_slug: 'destination-group-1',
-                destination_namespace: '',
-                migrate_projects: migrate_projects
-              }
-            ]
-          end
-
-          it 'uses the fallback_organization for the bulk import entities' do
-            expect { subject.execute }.to change { BulkImports::Entity.count }
-
-            last_bulk_import = BulkImports::Entity.last
-
-            expect(last_bulk_import.organization).to eq(fallback_organization)
-          end
-
-          it 'does not look up the empty namespace' do
-            expect(Group).not_to receive(:find_by_full_path).with('')
-
-            subject.execute
-          end
-        end
-
         context 'on the same instance' do
           before do
-            allow(Settings.gitlab).to receive(:host).and_return('gitlab.example')
+            allow(Settings.gitlab).to receive(:base_url).and_return('http://gitlab.example')
           end
 
           it 'tracks the same instance migration' do
@@ -328,40 +232,6 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             end
           end
         end
-
-        describe 'memberships migration flag' do
-          let(:import) { BulkImport.last }
-
-          context 'when false' do
-            let(:migrate_memberships) { false }
-
-            it 'sets false' do
-              subject.execute
-
-              expect(import.entities.pluck(:migrate_memberships)).to contain_exactly(false, false, false)
-            end
-          end
-
-          context 'when true' do
-            let(:migrate_memberships) { true }
-
-            it 'sets true' do
-              subject.execute
-
-              expect(import.entities.pluck(:migrate_memberships)).to contain_exactly(true, true, true)
-            end
-          end
-
-          context 'when nil' do
-            let(:migrate_memberships) { nil }
-
-            it 'sets true' do
-              subject.execute
-
-              expect(import.entities.pluck(:migrate_memberships)).to contain_exactly(true, true, true)
-            end
-          end
-        end
       end
     end
 
@@ -377,25 +247,11 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         allow_next_instance_of(BulkImports::Clients::HTTP) do |instance|
           allow(instance).to receive(:instance_version).and_return(source_version)
           allow(instance).to receive(:instance_enterprise).and_return(false)
-
-          allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
-            allow(client)
-             .to receive(:execute)
-             .and_return({
-               'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             })
-          end
-
-          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
+          stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=token")
             .to_return(
               status: 200
             )
         end
-
-        stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=token")
-          .to_return(
-            status: 200
-          )
 
         parent_group.add_owner(user)
       end
@@ -426,51 +282,9 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         )
       end
 
-      it 'enables importer_user_mapping' do
-        subject.execute
-
-        expect(Import::BulkImports::EphemeralData.new(BulkImport.last.id).importer_user_mapping_enabled?).to eq(true)
-      end
-
-      it 'enqueues SourceUsersAttributesWorker' do
-        expect(Import::BulkImports::SourceUsersAttributesWorker).to receive(:perform_async)
-
-        subject.execute
-      end
-
-      context 'when importer_user_mapping feature flag is disable' do
-        before do
-          stub_feature_flags(importer_user_mapping: false)
-        end
-
-        it 'does not enable importer_user_mapping' do
-          subject.execute
-
-          expect(Import::BulkImports::EphemeralData.new(BulkImport.last.id).importer_user_mapping_enabled?).to eq(false)
-        end
-
-        it 'does not enqueue SourceUsersAttributesWorker' do
-          expect(Import::BulkImports::SourceUsersAttributesWorker).not_to receive(:perform_async)
-
-          subject.execute
-        end
-      end
-
-      context 'when bulk_import_importer_user_mapping feature flag is disable' do
-        before do
-          stub_feature_flags(bulk_import_importer_user_mapping: false)
-        end
-
-        it 'does not enable importer_user_mapping' do
-          subject.execute
-
-          expect(Import::BulkImports::EphemeralData.new(BulkImport.last.id).importer_user_mapping_enabled?).to eq(false)
-        end
-      end
-
       context 'on the same instance' do
         before do
-          allow(Settings.gitlab).to receive(:host).and_return('gitlab.example')
+          allow(Settings.gitlab).to receive(:base_url).and_return('http://gitlab.example')
         end
 
         it 'tracks the same instance migration' do
@@ -522,7 +336,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
 
       describe '#user-role' do
         context 'when there is a parent_namespace and the user is a member' do
-          let(:group2) { create(:group, path: 'destination200', source_id: parent_group.id) }
+          let(:group2) { create(:group, path: 'destination200', source_id: parent_group.id ) }
           let(:params) do
             [
               {
@@ -617,7 +431,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         let(:entity_source_id) { 'gid://gitlab/Model/12345' }
         let(:graphql_client) { instance_double(BulkImports::Clients::Graphql) }
         let(:http_client) { instance_double(BulkImports::Clients::HTTP) }
-        let(:http_response) { instance_double(HTTParty::Response, code: 200, success?: true) }
+        let(:http_response) { double(code: 200, success?: true) } # rubocop:disable RSpec/VerifiedDoubles
 
         before do
           allow(BulkImports::Clients::HTTP).to receive(:new).and_return(http_client)
@@ -632,7 +446,9 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         context 'when the source_type is a group' do
           context 'when the source_full_path contains only integer characters' do
             let(:query_string) { BulkImports::Groups::Graphql::GetGroupQuery.new(context: nil).to_s }
-            let(:graphql_response) { { 'data' => { 'group' => { 'id' => entity_source_id } } } }
+            let(:graphql_response) do
+              double(original_hash: { 'data' => { 'group' => { 'id' => entity_source_id } } }) # rubocop:disable RSpec/VerifiedDoubles
+            end
 
             let(:params) do
               [
@@ -646,6 +462,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             end
 
             before do
+              allow(graphql_client).to receive(:parse).with(query_string)
               allow(graphql_client).to receive(:execute).and_return(graphql_response)
 
               allow(http_client).to receive(:get)
@@ -657,6 +474,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             end
 
             it 'makes a graphql request using the group full path and an http request with the correct id' do
+              expect(graphql_client).to receive(:parse).with(query_string)
               expect(graphql_client).to receive(:execute).and_return(graphql_response)
 
               expect(http_client).to receive(:get).with("/groups/12345/export_relations/status")
@@ -669,7 +487,9 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         context 'when the source_type is a project' do
           context 'when the source_full_path contains only integer characters' do
             let(:query_string) { BulkImports::Projects::Graphql::GetProjectQuery.new(context: nil).to_s }
-            let(:graphql_response) { { 'data' => { 'project' => { 'id' => entity_source_id } } } }
+            let(:graphql_response) do
+              double(original_hash: { 'data' => { 'project' => { 'id' => entity_source_id } } }) # rubocop:disable RSpec/VerifiedDoubles
+            end
 
             let(:params) do
               [
@@ -683,6 +503,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             end
 
             before do
+              allow(graphql_client).to receive(:parse).with(query_string)
               allow(graphql_client).to receive(:execute).and_return(graphql_response)
 
               allow(http_client).to receive(:get)
@@ -694,6 +515,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             end
 
             it 'makes a graphql request using the group full path and an http request with the correct id' do
+              expect(graphql_client).to receive(:parse).with(query_string)
               expect(graphql_client).to receive(:execute).and_return(graphql_response)
 
               expect(http_client).to receive(:get).with("/projects/12345/export_relations/status")
@@ -705,10 +527,6 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
       end
 
       describe '#validate_destination_namespace' do
-        before do
-          allow(subject).to receive(:validate!).and_return(true)
-        end
-
         context 'when the destination_namespace does not exist' do
           let(:params) do
             [
@@ -717,8 +535,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destination-slug',
                 destination_namespace: 'destination-namespace',
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -742,8 +559,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destination-slug',
                 destination_namespace: parent_group.path,
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -769,8 +585,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destination-slug',
                 destination_namespace: parent_group.path,
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -798,8 +613,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destin-*-ation-slug',
                 destination_namespace: parent_group.path,
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -813,21 +627,17 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
               .to eq(
                 "Import failed. Destination URL " \
                 "can only include non-accented letters, digits, '_', '-' and '.'. " \
-                "It must not start with '-', '_', or '.', nor end with '-', '_', '.', '.git', or '.atom'."
+                "It must not start with '-', end in '.', '.git', or '.atom'."
               )
           end
         end
       end
 
       describe '#validate_destination_full_path' do
-        before do
-          allow(subject).to receive(:validate!).and_return(true)
-        end
-
         context 'when the source_type is a group' do
           context 'when the provided destination_slug already exists in the destination_namespace' do
-            let_it_be(:existing_subgroup) { create(:group, path: 'existing-subgroup', parent_id: parent_group.id) }
-            let_it_be(:existing_subgroup_2) { create(:group, path: 'existing-subgroup_2', parent_id: parent_group.id) }
+            let_it_be(:existing_subgroup) { create(:group, path: 'existing-subgroup', parent_id: parent_group.id ) }
+            let_it_be(:existing_subgroup_2) { create(:group, path: 'existing-subgroup_2', parent_id: parent_group.id ) }
             let(:params) do
               [
                 {
@@ -835,8 +645,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: existing_subgroup.path,
                   destination_namespace: parent_group.path,
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -863,8 +672,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: existing_top_level_group.path,
                   destination_namespace: '',
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -890,8 +698,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: 'new-group',
                   destination_namespace: parent_group.path,
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -907,8 +714,8 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
 
         context 'when the source_type is a project' do
           context 'when the provided destination_slug already exists in the destination_namespace' do
-            let_it_be(:existing_group) { create(:group, path: 'existing-group') }
-            let_it_be(:existing_project) { create(:project, path: 'existing-project', parent_id: existing_group.id) }
+            let_it_be(:existing_group) { create(:group, path: 'existing-group' ) }
+            let_it_be(:existing_project) { create(:project, path: 'existing-project', parent_id: existing_group.id ) }
             let(:params) do
               [
                 {
@@ -916,8 +723,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: existing_project.path,
                   destination_namespace: existing_group.path,
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -938,7 +744,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
           end
 
           context 'when the destination_slug does not conflict with an existing project' do
-            let_it_be(:existing_group) { create(:group, path: 'existing-group') }
+            let_it_be(:existing_group) { create(:group, path: 'existing-group' ) }
             let(:params) do
               [
                 {
@@ -946,8 +752,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: 'new-project',
                   destination_namespace: 'existing-group',
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end

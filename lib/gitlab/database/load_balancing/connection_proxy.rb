@@ -65,7 +65,7 @@ module Gitlab
         def schema_cache(*args, **kwargs, &block)
           # Ignore primary stickiness for schema_cache queries and always use replicas
           @load_balancer.read do |connection|
-            connection.schema_cache(*args, **kwargs, &block)
+            connection.public_send(:schema_cache, *args, **kwargs, &block)
           end
         end
 
@@ -131,7 +131,7 @@ module Gitlab
         private
 
         def current_session
-          ::Gitlab::Database::LoadBalancing::SessionMap.current(@load_balancer)
+          ::Gitlab::Database::LoadBalancing::Session.current
         end
 
         def track_read_only_transaction!

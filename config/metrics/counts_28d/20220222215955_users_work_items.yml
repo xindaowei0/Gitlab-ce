@@ -1,6 +1,8 @@
 ---
 key_path: counts_monthly.aggregated_metrics.users_work_items
 description: Unique users interacting with work items
+product_section: dev
+product_stage: plan
 product_group: product_planning
 value_type: number
 status: active
@@ -27,7 +29,10 @@ events:
 - name: users_updating_work_item_todo
   unique: user.id
 data_category: optional
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

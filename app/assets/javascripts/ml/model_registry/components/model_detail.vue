@@ -1,79 +1,43 @@
 <script>
-import { s__ } from '~/locale';
-import IssuableDescription from '~/vue_shared/issuable/show/components/issuable_description.vue';
+import { GlLink } from '@gitlab/ui';
+import EmptyState from '~/ml/model_registry/components/empty_state.vue';
+import { MODEL_ENTITIES } from '~/ml/model_registry/constants';
+import ModelVersionDetail from '~/ml/model_registry/components/model_version_detail.vue';
 
 export default {
   name: 'ModelDetail',
   components: {
-    IssuableDescription,
+    EmptyState,
+    ModelVersionDetail,
+    GlLink,
   },
-  provide() {
-    return {
-      importPath: '',
-    };
-  },
-  inject: ['createModelVersionPath'],
   props: {
     model: {
       type: Object,
       required: true,
-    },
-    taskListUpdatePath: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    dataUpdateUrl: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    canEditRequirement: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    enableTaskList: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   computed: {
     versionCount() {
       return this.model.versionCount || 0;
     },
-    issuable() {
-      return {
-        titleHtml: this.model.name,
-        descriptionHtml: this.model.descriptionHtml,
-      };
-    },
   },
-  emptyState: {
-    modelCardDescription: s__(
-      'MlModelRegistry|No description available. To add a description, click "Edit model" above.',
-    ),
-  },
+  modelVersionEntity: MODEL_ENTITIES.modelVersion,
 };
 </script>
 
 <template>
-  <div class="issue-details issuable-details">
-    <div
-      v-if="model.descriptionHtml"
-      class="detail-page-description js-detail-page-description gl-pt-4"
-    >
-      <issuable-description
-        :issuable="issuable"
-        :enable-task-list="enableTaskList"
-        :can-edit="canEditRequirement"
-        :data-update-url="dataUpdateUrl"
-        :task-list-update-path="taskListUpdatePath"
-      />
-    </div>
-    <div v-else class="gl-text-subtle" data-testid="empty-description-state">
-      {{ $options.emptyState.modelCardDescription }}
-    </div>
+  <div v-if="model.latestVersion">
+    <h3 class="gl-font-lg">
+      {{ s__('MlModelRegistry|Latest version') }}:
+
+      <gl-link :href="model.latestVersion.path" data-testid="model-version-link">
+        {{ model.latestVersion.version }}
+      </gl-link>
+    </h3>
+
+    <model-version-detail :model-version="model.latestVersion" />
   </div>
+
+  <empty-state v-else :entity-type="$options.modelVersionEntity" />
 </template>

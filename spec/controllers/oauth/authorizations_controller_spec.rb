@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feature_category: :system_access do
-  let(:user) { create(:user, organizations: [current_organization]) }
+RSpec.describe Oauth::AuthorizationsController do
+  let(:user) { create(:user) }
   let(:application_scopes) { 'api read_user' }
   let(:confidential) { true }
 
@@ -58,21 +58,6 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
         expect(response).to have_gitlab_http_status(:ok)
         expect(response).to render_template('doorkeeper/authorizations/error')
       end
-    end
-  end
-
-  shared_examples 'RequestPayloadLogger information appended' do
-    it 'logs custom information in the payload' do
-      expect(controller).to receive(:append_info_to_payload).and_wrap_original do |method, payload|
-        method.call(payload)
-
-        expect(payload[:remote_ip]).to be_present
-        expect(payload[:username]).to eq(user.username)
-        expect(payload[:user_id]).to be_present
-        expect(payload[:ua]).to be_present
-      end
-
-      subject
     end
   end
 
@@ -143,60 +128,6 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
           expect(response).to render_template('doorkeeper/authorizations/redirect')
         end
 
-        it "creates access grant on the Current.organization" do
-          expect { subject }.to change { OauthAccessGrant.where(organization: current_organization).count }
-        end
-
-        context 'when showing applications as provided' do
-          let!(:application) do
-            create(
-              :oauth_application,
-              owner_id: nil,
-              owner_type: nil,
-              scopes: application_scopes,
-              redirect_uri: 'http://example.com',
-              confidential: confidential
-            )
-          end
-
-          context 'when on GitLab.com' do
-            before do
-              allow(Gitlab).to receive(:com?).and_return(true)
-            end
-
-            it 'displays the provided application message' do
-              subject
-              expect(response.body).to have_css('p.gl-text-success', text: 'This application is provided by GitLab.')
-              expect(response.body).to have_css('[data-testid="tanuki-verified-icon"]')
-            end
-
-            context 'when redirect uri has www pattern' do
-              before do
-                application.redirect_uri = "http://www.examplewww.com"
-                application.save!
-              end
-
-              it 'substitutes pattern correctly on display' do
-                subject
-                expect(response.body).to have_css('p', text: "You will be redirected to examplewww.com")
-              end
-            end
-          end
-
-          context 'when not on GitLab.com' do
-            before do
-              allow(Gitlab).to receive(:com?).and_return(false)
-            end
-
-            it 'displays the warning message' do
-              subject
-              expect(response.body).to have_css(
-                'p.gl-text-warning', text: "Make sure you trust #{application.name} before authorizing.")
-              expect(response.body).to have_css('[data-testid="warning-solid-icon"]')
-            end
-          end
-        end
-
         context 'with gl_auth_type=login' do
           let(:minimal_scope) { Gitlab::Auth::READ_USER_SCOPE.to_s }
 
@@ -214,8 +145,8 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
               expect(response).to have_gitlab_http_status(:ok)
               expect(response).to render_template('doorkeeper/authorizations/new')
               # See: config/locales/doorkeeper.en.yml
-              expect(response.body).to include("Read your personal information")
-              expect(response.body).not_to include("Access the API on your behalf")
+              expect(response.body).to include("Read the authenticated user&#39;s personal information")
+              expect(response.body).not_to include("Access the authenticated user&#39;s API")
             end
           end
 
@@ -286,8 +217,6 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
     end
 
     context 'when the user is admin' do
-      let_it_be(:user) { create(:user, :admin, organizations: [current_organization]) }
-
       context 'when disable_admin_oauth_scopes is set' do
         before do
           stub_application_setting(disable_admin_oauth_scopes: true)
@@ -295,6 +224,8 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
 
           allow(Doorkeeper.configuration).to receive(:scopes).and_return(scopes)
         end
+
+        let(:user) { create(:user, :admin) }
 
         it 'returns 200 and renders forbidden view' do
           subject
@@ -312,6 +243,7 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
         end
 
         let(:application_scopes) { 'api' }
+        let(:user) { create(:user, :admin) }
 
         it 'returns 200 and renders redirect view' do
           subject
@@ -327,6 +259,7 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
         end
 
         let(:application_scopes) { 'api' }
+        let(:user) { create(:user, :admin) }
 
         it 'returns 200 and renders new view' do
           subject
@@ -351,14 +284,10 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
         end
       end
     end
-
-    it_behaves_like "RequestPayloadLogger information appended"
   end
 
   describe 'POST #create' do
     subject { post :create, params: params }
-
-    it_behaves_like "RequestPayloadLogger information appended"
 
     include_examples 'OAuth Authorizations require confirmed user'
   end
@@ -381,82 +310,6 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
 
     it 'includes GonHelper module' do
       expect(controller).to be_a(Gitlab::GonHelper)
-    end
-  end
-
-  describe '#audit_oauth_authorization' do
-    let(:pre_auth) { instance_double(Doorkeeper::OAuth::PreAuthorization) }
-    let(:client) { instance_double(Doorkeeper::OAuth::Client) }
-
-    before do
-      allow(controller).to receive(:pre_auth).and_return(pre_auth)
-      allow(pre_auth).to receive(:client).and_return(client)
-      allow(client).to receive(:application).and_return(application)
-    end
-
-    context 'when response is successful' do
-      before do
-        allow(controller).to receive(:performed?).and_return(true)
-        allow(controller).to receive_message_chain(:response, :successful?).and_return(true)
-      end
-
-      it 'creates an audit event' do
-        expect(Gitlab::Audit::Auditor).to receive(:audit).with(
-          name: 'user_authorized_oauth_application',
-          author: user,
-          scope: user,
-          target: application,
-          message: 'User authorized an OAuth application.',
-          additional_details: {
-            application_name: application.name,
-            application_id: application.id,
-            scopes: application.scopes.to_a
-          },
-          ip_address: request.remote_ip
-        )
-
-        controller.send(:audit_oauth_authorization)
-      end
-    end
-
-    context 'when response is a redirect' do
-      before do
-        allow(controller).to receive(:performed?).and_return(true)
-        allow(controller).to receive_message_chain(:response, :successful?).and_return(false)
-        allow(controller).to receive_message_chain(:response, :redirect?).and_return(true)
-      end
-
-      it 'creates an audit event' do
-        expect(Gitlab::Audit::Auditor).to receive(:audit)
-
-        controller.send(:audit_oauth_authorization)
-      end
-    end
-
-    context 'when response is not performed' do
-      before do
-        allow(controller).to receive(:performed?).and_return(false)
-      end
-
-      it 'does not create an audit event' do
-        expect(Gitlab::Audit::Auditor).not_to receive(:audit)
-
-        controller.send(:audit_oauth_authorization)
-      end
-    end
-
-    context 'when response is neither successful nor redirect' do
-      before do
-        allow(controller).to receive(:performed?).and_return(true)
-        allow(controller).to receive_message_chain(:response, :successful?).and_return(false)
-        allow(controller).to receive_message_chain(:response, :redirect?).and_return(false)
-      end
-
-      it 'does not create an audit event' do
-        expect(Gitlab::Audit::Auditor).not_to receive(:audit)
-
-        controller.send(:audit_oauth_authorization)
-      end
     end
   end
 end

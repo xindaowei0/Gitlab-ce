@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::IssuableReferenceExpansionFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::IssuableReferenceExpansionFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   let_it_be(:user) { create(:user) }
@@ -263,6 +263,8 @@ RSpec.describe Banzai::Filter::IssuableReferenceExpansionFilter, feature_categor
             filter(link, context)
           end
 
+          expect(control.count).to eq 12
+
           expect do
             filter("#{link} #{link2}", context)
           end.not_to exceed_all_query_limit(control)
@@ -430,6 +432,4 @@ RSpec.describe Banzai::Filter::IssuableReferenceExpansionFilter, feature_categor
       end
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

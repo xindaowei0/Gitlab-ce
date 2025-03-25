@@ -2,15 +2,16 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Group iterations API
 ---
 
-{{< details >}}
+# Group iterations API
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/118742) in GitLab 13.5.
+> - Moved to GitLab Premium in 13.9.
 
 This page describes the group iterations API.
 There's a separate [project iterations API](iterations.md) page.
@@ -20,7 +21,7 @@ There's a separate [project iterations API](iterations.md) page.
 Returns a list of group iterations.
 
 Iterations created by **Enable automatic scheduling** in
-[Iteration cadences](../user/group/iterations/_index.md#iteration-cadences) return `null` for
+[Iteration cadences](../user/group/iterations/index.md#iteration-cadences) return `null` for
 the `title` and `description` fields.
 
 ```plaintext

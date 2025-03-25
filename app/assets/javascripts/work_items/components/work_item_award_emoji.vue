@@ -3,22 +3,28 @@ import { produce } from 'immer';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
-import { s__ } from '~/locale';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 
-import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
+import groupWorkItemAwardEmojiQuery from '../graphql/group_award_emoji.query.graphql';
 import projectWorkItemAwardEmojiQuery from '../graphql/award_emoji.query.graphql';
 import updateAwardEmojiMutation from '../graphql/update_award_emoji.mutation.graphql';
-import { WIDGET_TYPE_AWARD_EMOJI, DEFAULT_PAGE_SIZE_EMOJIS } from '../constants';
+import {
+  EMOJI_THUMBSDOWN,
+  EMOJI_THUMBSUP,
+  WIDGET_TYPE_AWARD_EMOJI,
+  DEFAULT_PAGE_SIZE_EMOJIS,
+  I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR,
+} from '../constants';
 
 export default {
-  defaultAwards: [EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN],
+  defaultAwards: [EMOJI_THUMBSUP, EMOJI_THUMBSDOWN],
   isLoggedIn: isLoggedIn(),
   components: {
     AwardsList,
   },
+  inject: ['isGroup'],
   props: {
     workItemId: {
       type: String,
@@ -70,9 +76,10 @@ export default {
     },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     awardEmoji: {
-      query: projectWorkItemAwardEmojiQuery,
+      query() {
+        return this.isGroup ? groupWorkItemAwardEmojiQuery : projectWorkItemAwardEmojiQuery;
+      },
       variables() {
         return {
           iid: this.workItemIid,
@@ -82,7 +89,7 @@ export default {
         };
       },
       update(data) {
-        const widgets = data.workspace?.workItem?.widgets;
+        const widgets = data.workspace?.workItems?.nodes[0].widgets;
         return widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI).awardEmoji || {};
       },
       skip() {
@@ -95,16 +102,11 @@ export default {
           this.isLoading = false;
         }
         if (data) {
-          this.$emit('emoji-updated', data.workspace?.workItem);
+          this.$emit('emoji-updated', data.workspace?.workItems?.nodes[0]);
         }
       },
       error() {
-        this.$emit(
-          'error',
-          s__(
-            'WorkItem|Something went wrong while fetching work item award emojis. Please try again.',
-          ),
-        );
+        this.$emit('error', I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR);
       },
     },
   },
@@ -119,12 +121,7 @@ export default {
           },
         });
       } catch {
-        this.$emit(
-          'error',
-          s__(
-            'WorkItem|Something went wrong while fetching work item award emojis. Please try again.',
-          ),
-        );
+        this.$emit('error', I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR);
       }
     },
     isEmojiPresentForCurrentUser(name) {
@@ -169,7 +166,7 @@ export default {
     },
     updateWorkItemAwardEmojiWidgetCache({ cache, name, toggledOn }) {
       const query = {
-        query: projectWorkItemAwardEmojiQuery,
+        query: this.isGroup ? groupWorkItemAwardEmojiQuery : projectWorkItemAwardEmojiQuery,
         variables: {
           fullPath: this.workItemFullpath,
           iid: this.workItemIid,
@@ -180,7 +177,7 @@ export default {
       const sourceData = cache.readQuery(query);
 
       const newData = produce(sourceData, (draftState) => {
-        const { widgets } = draftState.workspace.workItem;
+        const { widgets } = draftState.workspace.workItems.nodes[0];
         const widgetAwardEmoji = widgets.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
         widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
       });
@@ -239,7 +236,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="!isLoading">
+  <div v-if="!isLoading" class="gl-mt-3">
     <awards-list
       :awards="awards"
       :can-award-emoji="$options.isLoggedIn"

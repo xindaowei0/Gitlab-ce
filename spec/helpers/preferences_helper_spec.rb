@@ -2,23 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe PreferencesHelper, feature_category: :shared do
-  let_it_be(:user) { build(:user) }
-
-  before do
-    allow(helper).to receive(:current_user).and_return(user)
-  end
-
-  describe '#dashboard_value' do
-    it 'returns dashboard of current user' do
-      allow(user).to receive(:dashboard).and_return('your_activity')
-
-      expect(helper.dashboard_value).to eq('your_activity')
-    end
-  end
-
+RSpec.describe PreferencesHelper do
   describe '#dashboard_choices' do
+    let(:user) { build(:user) }
+
     before do
+      allow(helper).to receive(:current_user).and_return(user)
       allow(helper).to receive(:can?).and_return(false)
     end
 
@@ -34,18 +23,17 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
       expect { helper.dashboard_choices }.to raise_error(KeyError)
     end
 
-    it 'returns expected options' do
+    it 'provides better option descriptions' do
       expect(helper.dashboard_choices).to match_array [
-        { text: "Your Contributed Projects (default)", value: 'projects' },
+        { text: "Your Projects (default)", value: 'projects' },
         { text: "Starred Projects", value: 'stars' },
-        { text: "Member Projects", value: 'member_projects' },
         { text: "Your Activity", value: 'your_activity' },
         { text: "Your Projects' Activity", value: 'project_activity' },
         { text: "Starred Projects' Activity", value: 'starred_project_activity' },
         { text: "Followed Users' Activity", value: 'followed_user_activity' },
         { text: "Your Groups", value: 'groups' },
         { text: "Your To-Do List", value: 'todos' },
-        { text: "Assigned issues", value: 'issues' },
+        { text: "Assigned Issues", value: 'issues' },
         { text: "Assigned merge requests", value: 'merge_requests' }
       ]
     end
@@ -101,7 +89,7 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
         expect(helper.user_application_theme).to eq 'ui-neutral'
       end
 
-      it 'returns the default when id is invalid', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444873' do
+      it 'returns the default when id is invalid' do
         stub_user(theme_id: Gitlab::Themes.count + 5)
 
         allow(Gitlab.config.gitlab).to receive(:default_theme).and_return(1)
@@ -224,7 +212,7 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
       it 'returns no classes' do
         stub_user
 
-        expect(helper.custom_diff_color_classes).to be_empty
+        expect(helper.custom_diff_color_classes).to match_array([])
       end
     end
   end
@@ -254,43 +242,17 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
 
   describe '#integration_views' do
     let(:gitpod_url) { 'http://gitpod.test' }
-    let(:gitpod_enabled) { false }
 
     before do
       allow(Gitlab::CurrentSettings).to receive(:gitpod_enabled).and_return(gitpod_enabled)
       allow(Gitlab::CurrentSettings).to receive(:gitpod_url).and_return(gitpod_url)
     end
 
-    context 'on default' do
-      it 'includes integration views' do
+    context 'when Gitpod is not enabled' do
+      let(:gitpod_enabled) { false }
+
+      it 'does not include Gitpod integration' do
         expect(helper.integration_views).to be_empty
-      end
-
-      context 'when Web IDE Extension Marketplace feature is enabled' do
-        before do
-          allow(::WebIde::ExtensionMarketplace).to receive(:feature_enabled_from_application_settings?)
-            .with(user: user)
-            .and_return(true)
-
-          allow(::WebIde::ExtensionMarketplace).to receive(:feature_enabled?)
-            .with(user: user)
-            .and_return(true)
-        end
-
-        it 'includes extension marketplace integration' do
-          expect(helper.integration_views).to include(
-            a_hash_including({
-              name: 'extensions_marketplace',
-              message: 'Uses %{linkStart}https://open-vsx.org%{linkEnd} as the extension marketplace ' \
-                'for the Web IDE.',
-              message_url: 'https://open-vsx.org'
-            })
-          )
-        end
-      end
-
-      it 'does not include extensions_marketplace' do
-        expect(helper.integration_views).not_to match(a_hash_including(name: 'extensions_marketplace'))
       end
     end
 
@@ -298,18 +260,18 @@ RSpec.describe PreferencesHelper, feature_category: :shared do
       let(:gitpod_enabled) { true }
 
       it 'includes Gitpod integration' do
-        expect(helper.integration_views).to include(
-          a_hash_including({ name: 'gitpod', message_url: gitpod_url })
-        )
+        expect(helper.integration_views[0][:name]).to eq 'gitpod'
+      end
+
+      it 'returns the Gitpod url configured in settings' do
+        expect(helper.integration_views[0][:message_url]).to eq gitpod_url
       end
 
       context 'when Gitpod url is not set' do
         let(:gitpod_url) { '' }
 
-        it 'includes Gitpod integration with default url' do
-          expect(helper.integration_views).to include(
-            a_hash_including({ name: 'gitpod', message_url: 'https://gitpod.io/' })
-          )
+        it 'returns the Gitpod default url' do
+          expect(helper.integration_views[0][:message_url]).to eq 'https://gitpod.io/'
         end
       end
     end

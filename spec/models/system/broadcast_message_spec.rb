@@ -2,14 +2,10 @@
 
 require 'spec_helper'
 
-RSpec.describe System::BroadcastMessage, feature_category: :notifications do
+RSpec.describe System::BroadcastMessage, feature_category: :onboarding do
   subject { build(:broadcast_message) }
 
   it { is_expected.to be_valid }
-
-  describe 'associations' do
-    it { is_expected.to have_many(:broadcast_message_dismissals) }
-  end
 
   describe 'validations' do
     let(:triplet) { '#000' }
@@ -342,7 +338,7 @@ RSpec.describe System::BroadcastMessage, feature_category: :notifications do
   end
 
   describe '.current_show_in_cli_banner_messages', :use_clean_rails_memory_store_caching do
-    subject { -> { described_class.current_show_in_cli_banner_messages(user_access_level: 50) } }
+    subject { -> { described_class.current_show_in_cli_banner_messages } }
 
     it 'only returns banner messages that has show_in_cli as true' do
       show_in_cli_message = create(:broadcast_message)
@@ -350,11 +346,6 @@ RSpec.describe System::BroadcastMessage, feature_category: :notifications do
       create(:broadcast_message, show_in_cli: false)
 
       expect(subject.call).to contain_exactly(show_in_cli_message)
-    end
-
-    it 'filters by user access level' do
-      expect(described_class).to receive(:current_banner_messages).with(user_access_level: 50).and_call_original
-      subject.call
     end
   end
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Banzai::Filter::TaskListFilter, feature_category: :markdown do
+RSpec.describe Banzai::Filter::TaskListFilter, feature_category: :team_planning do
   include FilterSpecHelper
 
   it 'adds `<task-button></task-button>` to every list item' do
@@ -61,6 +61,4 @@ RSpec.describe Banzai::Filter::TaskListFilter, feature_category: :markdown do
       expect(doc.css('li.inapplicable > s').count).to eq(1)
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

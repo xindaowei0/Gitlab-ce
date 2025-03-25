@@ -1,42 +1,23 @@
-import { initEmojiMock } from 'helpers/emoji';
+import Cookies from '~/lib/utils/cookies';
 import { getFrequentlyUsedEmojis, addToFrequentlyUsed } from '~/emoji/components/utils';
-import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
+
+jest.mock('~/lib/utils/cookies');
 
 describe('getFrequentlyUsedEmojis', () => {
-  beforeAll(async () => {
-    await initEmojiMock();
+  it('returns null when no saved emojis set', () => {
+    jest.spyOn(Cookies, 'get').mockReturnValue(null);
+
+    expect(getFrequentlyUsedEmojis()).toBe(null);
   });
 
-  it('returns null when no saved emojis set', async () => {
-    Storage.prototype.setItem = jest.fn();
+  it('returns frequently used emojis object', () => {
+    jest.spyOn(Cookies, 'get').mockReturnValue('thumbsup,thumbsdown');
 
-    expect(await getFrequentlyUsedEmojis()).toBe(null);
-  });
-
-  it('returns frequently used emojis object', async () => {
-    Storage.prototype.getItem = jest.fn(() => `${EMOJI_THUMBS_UP},${EMOJI_THUMBS_DOWN}`);
-
-    const frequentlyUsed = await getFrequentlyUsedEmojis();
-
-    expect(frequentlyUsed).toEqual({
+    expect(getFrequentlyUsedEmojis()).toEqual({
       frequently_used: {
-        emojis: [[EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN]],
+        emojis: [['thumbsup', 'thumbsdown']],
         top: 0,
-        height: 73,
-      },
-    });
-  });
-
-  it('only returns frequently used emojis that are in the possible emoji set', async () => {
-    Storage.prototype.getItem = jest.fn(() => `${EMOJI_THUMBS_UP},${EMOJI_THUMBS_DOWN},ack`);
-
-    const frequentlyUsed = await getFrequentlyUsedEmojis();
-
-    expect(frequentlyUsed).toEqual({
-      frequently_used: {
-        emojis: [[EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN]],
-        top: 0,
-        height: 73,
+        height: 71,
       },
     });
   });
@@ -44,29 +25,35 @@ describe('getFrequentlyUsedEmojis', () => {
 
 describe('addToFrequentlyUsed', () => {
   it('sets cookie value', () => {
-    Storage.prototype.getItem = jest.fn(() => null);
+    jest.spyOn(Cookies, 'get').mockReturnValue(null);
 
-    addToFrequentlyUsed(EMOJI_THUMBS_UP);
+    addToFrequentlyUsed('thumbsup');
 
-    expect(localStorage.setItem).toHaveBeenCalledWith('frequently_used_emojis', EMOJI_THUMBS_UP);
+    expect(Cookies.set).toHaveBeenCalledWith('frequently_used_emojis', 'thumbsup', {
+      expires: 365,
+      secure: false,
+    });
   });
 
   it('sets cookie value to include previously set cookie value', () => {
-    Storage.prototype.getItem = jest.fn(() => EMOJI_THUMBS_DOWN);
+    jest.spyOn(Cookies, 'get').mockReturnValue('thumbsdown');
 
-    addToFrequentlyUsed(EMOJI_THUMBS_UP);
+    addToFrequentlyUsed('thumbsup');
 
-    expect(localStorage.setItem).toHaveBeenCalledWith(
-      'frequently_used_emojis',
-      `${EMOJI_THUMBS_DOWN},${EMOJI_THUMBS_UP}`,
-    );
+    expect(Cookies.set).toHaveBeenCalledWith('frequently_used_emojis', 'thumbsdown,thumbsup', {
+      expires: 365,
+      secure: false,
+    });
   });
 
   it('sets cookie value with uniq values', () => {
-    Storage.prototype.getItem = jest.fn(() => EMOJI_THUMBS_UP);
+    jest.spyOn(Cookies, 'get').mockReturnValue('thumbsup');
 
-    addToFrequentlyUsed(EMOJI_THUMBS_UP);
+    addToFrequentlyUsed('thumbsup');
 
-    expect(localStorage.setItem).toHaveBeenCalledWith('frequently_used_emojis', EMOJI_THUMBS_UP);
+    expect(Cookies.set).toHaveBeenCalledWith('frequently_used_emojis', 'thumbsup', {
+      expires: 365,
+      secure: false,
+    });
   });
 });

@@ -2,12 +2,13 @@
 stage: Package
 group: Package Registry
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Developing support for a new package format
 ---
 
-This document guides you through adding support to GitLab for a new a [package management system](../../administration/packages/_index.md).
+# Developing support for a new package format
 
-See the already supported formats in the [Packages and registries documentation](../../user/packages/_index.md)
+This document guides you through adding support to GitLab for a new a [package management system](../../administration/packages/index.md).
+
+See the already supported formats in the [Packages and registries documentation](../../user/packages/index.md)
 
 It is possible to add a new format with only backend changes.
 This guide is superficial and does not cover the way the code should be written.
@@ -65,18 +66,15 @@ As an MVC, we recommend beginning with a project-level endpoint. A typical itera
 
 Using instance-level endpoints requires [stricter naming conventions](#naming-conventions).
 
-{{< alert type="note" >}}
-
+NOTE:
 Composer package naming scope is Instance Level.
-
-{{< /alert >}}
 
 ### Naming conventions
 
 To avoid name conflict for instance-level endpoints you must define a package naming convention
 that gives a way to identify the project that the package belongs to. This generally involves using the project
 ID or full project path in the package name. See
-[Conan's naming convention](../../user/packages/conan_repository/_index.md#package-recipe-naming-convention-for-instance-remotes) as an example.
+[Conan's naming convention](../../user/packages/conan_repository/index.md#package-recipe-naming-convention-for-instance-remotes) as an example.
 
 For group and project-level endpoints, naming can be less constrained and it is up to the group and project
 members to be certain that there is no conflict between two package names. However, the system should prevent
@@ -125,7 +123,7 @@ The MVC usually has two phases:
 When implementing a new package manager, it is tempting to create one large merge request containing all of the
 necessary endpoints and services necessary to support basic usage. Instead:
 
-1. Put the API endpoints behind a [feature flag](../feature_flags/_index.md).
+1. Put the API endpoints behind a [feature flag](../feature_flags/index.md).
 1. Submit each endpoint or behavior (download, upload, etc) in a different merge request to shorten the review process.
 
 ### Analysis
@@ -134,7 +132,7 @@ During this phase, the idea is to collect as much information as possible about 
 
 - **Authentication**: What authentication mechanisms are available (OAuth, Basic
   Authorization, other). Keep in mind that GitLab users often want to use their
-  [personal access tokens](../../user/profile/personal_access_tokens.md).
+  [Personal Access Tokens](../../user/profile/personal_access_tokens.md).
   Although not needed for the MVC first iteration, the [CI/CD job tokens](../../ci/jobs/ci_job_token.md)
   have to be supported at some point in the future.
 - **Requests**: Which requests are needed to have a working MVC. Ideally, produce
@@ -153,7 +151,7 @@ During this phase, the idea is to collect as much information as possible about 
   1. Empty file structure (API file, base service for this package)
   1. Authentication system for "logging in" to the package manager
   1. Identify metadata and create applicable tables
-  1. Workhorse route for [object storage direct upload](../uploads/_index.md#direct-upload)
+  1. Workhorse route for [object storage direct upload](../uploads/index.md#direct-upload)
   1. Endpoints required for upload/publish
   1. Endpoints required for install/download
   1. Endpoints required for required actions
@@ -168,7 +166,7 @@ The implementation of the different Merge Requests varies between different pack
 
 #### Authentication
 
-The MVC must support [personal access tokens](../../user/profile/personal_access_tokens.md) right from the start. We support two options for these tokens: OAuth and Basic Access.
+The MVC must support [Personal Access Tokens](../../user/profile/personal_access_tokens.md) right from the start. We support two options for these tokens: OAuth and Basic Access.
 
 OAuth authentication is already supported. You can see an example in the [npm API](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/api/npm_project_packages.rb).
 
@@ -183,7 +181,7 @@ supports this case.
 
 #### Authorization
 
-Project permissions and group permissions exist for `read_package`, `create_package`, and `destroy_package`. Each
+Project and group level permissions exist for `read_package`, `create_package`, and `destroy_package`. Each
 endpoint should
 [authorize the requesting user](https://gitlab.com/gitlab-org/gitlab/-/blob/398fef1ca26ae2b2c3dc89750f6b20455a1e5507/ee/lib/api/conan_packages.rb)
 against the project or group before continuing.
@@ -212,7 +210,7 @@ File uploads should be handled by GitLab Workhorse using object accelerated uplo
 the workhorse proxy that checks all incoming requests to GitLab intercept the upload request,
 upload the file, and forward a request to the main GitLab codebase only containing the metadata
 and file location rather than the file itself. An overview of this process can be found in the
-[development documentation](../uploads/_index.md#direct-upload).
+[development documentation](../uploads/index.md#direct-upload).
 
 In terms of code, this means a route must be added to the
 [GitLab Workhorse project](https://gitlab.com/gitlab-org/gitlab-workhorse) for each upload endpoint being added
@@ -243,7 +241,7 @@ the package format does not upload and store package files.
 #### Rate Limits on GitLab.com
 
 Package manager clients can make rapid requests that exceed the
-[GitLab.com standard API rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
+[GitLab.com standard API rate limits](../../user/gitlab_com/index.md#gitlabcom-specific-rate-limits).
 This results in a `429 Too Many Requests` error.
 
 We have opened a set of paths to allow higher rate limits. Unless it is not possible,
@@ -267,7 +265,7 @@ features must be implemented when the feature flag is removed.
 - Project-level API
 - Push event tracking
 - Pull event tracking
-- Authentication with personal access tokens
+- Authentication with Personal Access Tokens
 - Authentication with Job Tokens
 - Authentication with Deploy Tokens (group and project)
 - File size [limit](#file-size-limits)

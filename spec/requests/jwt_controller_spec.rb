@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe JwtController, feature_category: :system_access do
   include_context 'parsed logs'
 
-  let(:service) { double(execute: {}) }
+  let(:service) { double(execute: {} ) }
   let(:service_class) { Auth::ContainerRegistryAuthenticationService }
   let(:service_name) { 'container_registry' }
   let(:parameters) { { service: service_name } }
@@ -23,7 +23,7 @@ RSpec.describe JwtController, feature_category: :system_access do
   end
 
   shared_examples 'a token that expires today' do
-    let(:pat) { create(:personal_access_token, user: user, scopes: ['api'], expires_at: Date.today) }
+    let(:pat) { create(:personal_access_token, user: user, scopes: ['api'], expires_at: Date.today ) }
     let(:headers) { { authorization: credentials('personal_access_token', pat.token) } }
 
     it 'fails authentication' do
@@ -46,7 +46,7 @@ RSpec.describe JwtController, feature_category: :system_access do
         {
           "errors" => [{
             "code" => "UNAUTHORIZED",
-            "message" => "HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped. See http://www.example.com/help/user/profile/account/two_factor_authentication_troubleshooting.md#error-http-basic-access-denied-if-a-password-was-provided-for-git-authentication-"
+            "message" => "HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal access token instead of a password. See http://www.example.com/help/user/profile/account/two_factor_authentication#troubleshooting"
           }]
         }
       )
@@ -54,18 +54,6 @@ RSpec.describe JwtController, feature_category: :system_access do
   end
 
   context 'POST /jwt/auth' do
-    it 'returns 404' do
-      post '/jwt/auth'
-
-      expect(response).to have_gitlab_http_status(:not_found)
-    end
-  end
-
-  context 'POST /jwt/auth when in maintenance mode' do
-    before do
-      stub_maintenance_mode_setting(true)
-    end
-
     it 'returns 404' do
       post '/jwt/auth'
 
@@ -104,7 +92,7 @@ RSpec.describe JwtController, feature_category: :system_access do
         context 'project with enabled CI' do
           subject! { get '/jwt/auth', params: parameters, headers: headers }
 
-          it { expect(service_class).to have_received(:new).with(project, user, ActionController::Parameters.new(parameters.merge(auth_type: :build)).permit!) }
+          it { expect(service_class).to have_received(:new).with(project, user, ActionController::Parameters.new(parameters.merge(auth_type: :build, raw_token: build.token)).permit!) }
 
           it_behaves_like 'user logging'
         end
@@ -131,7 +119,7 @@ RSpec.describe JwtController, feature_category: :system_access do
               .with(
                 nil,
                 nil,
-                ActionController::Parameters.new(parameters.merge(deploy_token: deploy_token, auth_type: :deploy_token)).permit!
+                ActionController::Parameters.new(parameters.merge(deploy_token: deploy_token, auth_type: :deploy_token, raw_token: deploy_token.token)).permit!
               )
           end
 
@@ -172,7 +160,7 @@ RSpec.describe JwtController, feature_category: :system_access do
 
         subject! { get '/jwt/auth', params: parameters, headers: headers }
 
-        it { expect(service_class).to have_received(:new).with(nil, user, ActionController::Parameters.new(parameters.merge(auth_type: :gitlab_or_ldap)).permit!) }
+        it { expect(service_class).to have_received(:new).with(nil, user, ActionController::Parameters.new(parameters.merge(auth_type: :gitlab_or_ldap, raw_token: user.password)).permit!) }
 
         it_behaves_like 'rejecting a blocked user'
 
@@ -192,7 +180,7 @@ RSpec.describe JwtController, feature_category: :system_access do
             ActionController::Parameters.new({ service: service_name, scopes: %w[scope1 scope2] }).permit!
           end
 
-          it { expect(service_class).to have_received(:new).with(nil, user, service_parameters.merge(auth_type: :gitlab_or_ldap)) }
+          it { expect(service_class).to have_received(:new).with(nil, user, service_parameters.merge(auth_type: :gitlab_or_ldap, raw_token: user.password)) }
 
           it_behaves_like 'user logging'
         end
@@ -209,7 +197,7 @@ RSpec.describe JwtController, feature_category: :system_access do
             ActionController::Parameters.new({ service: service_name, scopes: %w[scope1 scope2] }).permit!
           end
 
-          it { expect(service_class).to have_received(:new).with(nil, user, service_parameters.merge(auth_type: :gitlab_or_ldap)) }
+          it { expect(service_class).to have_received(:new).with(nil, user, service_parameters.merge(auth_type: :gitlab_or_ldap, raw_token: user.password)) }
         end
 
         context 'when user has 2FA enabled' do
@@ -235,26 +223,6 @@ RSpec.describe JwtController, feature_category: :system_access do
           get '/jwt/auth', params: parameters, headers: headers
 
           expect(response).to have_gitlab_http_status(:ok)
-        end
-
-        context 'when the user is admin' do
-          let(:admin) { create(:admin) }
-          let(:access_token) { create(:personal_access_token, user: admin) }
-          let(:headers) { { authorization: credentials(admin.username, access_token.token) } }
-
-          # We are bypassing admin mode for registry operations
-          # since that should not matter for data based operations
-          context 'when admin mode is enabled', :enable_admin_mode do
-            it 'accepts the authorization attempt' do
-              expect(response).to have_gitlab_http_status(:ok)
-            end
-          end
-
-          context 'when admin mode is disabled' do
-            it 'accepts the authorization attempt' do
-              expect(response).to have_gitlab_http_status(:ok)
-            end
-          end
         end
       end
 
@@ -304,10 +272,6 @@ RSpec.describe JwtController, feature_category: :system_access do
   context 'authenticating against dependency proxy' do
     let_it_be(:user) { create(:user) }
     let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
-    let_it_be(:personal_access_token_without_required_scopes) do
-      create(:personal_access_token, user: user, scopes: ['read_user'])
-    end
-
     let_it_be(:group) { create(:group) }
     let_it_be(:project) { create(:project, :private, group: group) }
     let_it_be(:bot_user) { create(:user, :project_bot) }
@@ -336,49 +300,12 @@ RSpec.describe JwtController, feature_category: :system_access do
       end
     end
 
-    shared_examples 'enforce_abilities_check_for_dependency_proxy disabled' do
-      before do
-        stub_feature_flags(enforce_abilities_check_for_dependency_proxy: false)
-      end
-
-      it_behaves_like 'with valid credentials'
-    end
-
     context 'with personal access token' do
       let(:credential_user) { nil }
       let(:credential_password) { personal_access_token.token }
 
       it_behaves_like 'with valid credentials'
       it_behaves_like 'a token that expires today'
-      it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
-
-      # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-      context 'packages_dependency_proxy_containers_scope_check disabled' do
-        before do
-          stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-        end
-
-        it_behaves_like 'with valid credentials'
-        it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
-      end
-
-      context 'without the required scopes' do
-        let(:credential_password) { personal_access_token_without_required_scopes.token }
-
-        # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-        context 'packages_dependency_proxy_containers_scope_check disabled' do
-          before do
-            stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-          end
-
-          it_behaves_like 'returning response status', :forbidden
-          it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
-        end
-
-        it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
-      end
     end
 
     context 'with user credentials token' do
@@ -396,17 +323,6 @@ RSpec.describe JwtController, feature_category: :system_access do
         it_behaves_like 'with valid credentials'
         it_behaves_like 'a token that expires today'
 
-        # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-        context 'packages_dependency_proxy_containers_scope_check disabled' do
-          before do
-            stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-          end
-
-          it_behaves_like 'with valid credentials'
-          it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
-        end
-
         context 'revoked' do
           before do
             group_access_token.update!(revoked: true)
@@ -422,8 +338,6 @@ RSpec.describe JwtController, feature_category: :system_access do
 
           it_behaves_like 'returning response status', :unauthorized
         end
-
-        it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
       end
 
       context 'without the required scopes' do
@@ -433,8 +347,6 @@ RSpec.describe JwtController, feature_category: :system_access do
 
         it_behaves_like 'returning response status', :forbidden
 
-        # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
         context 'packages_dependency_proxy_containers_scope_check disabled' do
           before do
             stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
@@ -442,8 +354,6 @@ RSpec.describe JwtController, feature_category: :system_access do
 
           it_behaves_like 'with valid credentials'
         end
-
-        it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
       end
     end
 
@@ -452,26 +362,6 @@ RSpec.describe JwtController, feature_category: :system_access do
       let(:credential_password) { group_deploy_token.token }
 
       it_behaves_like 'with valid credentials'
-    end
-
-    context 'with job token' do
-      let_it_be_with_reload(:job) { create(:ci_build, user: user, status: :running, project: project) }
-      let_it_be(:credential_user) { 'gitlab-ci-token' }
-
-      let(:credential_password) { job.token }
-
-      it_behaves_like 'with valid credentials'
-
-      # TODO: Cleanup code related to packages_dependency_proxy_containers_scope_check
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/520321
-      context 'packages_dependency_proxy_containers_scope_check disabled' do
-        before do
-          stub_feature_flags(packages_dependency_proxy_containers_scope_check: false)
-        end
-
-        it_behaves_like 'with valid credentials'
-        it_behaves_like 'enforce_abilities_check_for_dependency_proxy disabled'
-      end
     end
 
     context 'with project deploy token' do

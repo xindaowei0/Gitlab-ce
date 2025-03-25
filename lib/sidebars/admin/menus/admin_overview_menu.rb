@@ -95,7 +95,7 @@ module Sidebars
 
         def gitaly_servers_menu_item
           ::Sidebars::MenuItem.new(
-            title: _('Gitaly servers'),
+            title: _('Gitaly Servers'),
             link: admin_gitaly_servers_path,
             active_routes: { controller: 'gitaly_servers' },
             item_id: :gitaly_servers
@@ -105,5 +105,3 @@ module Sidebars
     end
   end
 end
-
-Sidebars::Admin::Menus::AdminOverviewMenu.prepend_mod_with('Sidebars::Admin::Menus::AdminOverviewMenu')

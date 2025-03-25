@@ -1,27 +1,24 @@
+import Vue from 'vue';
+import VueRouter from 'vue-router';
 import { update, cloneDeep } from 'lodash';
 import { GlAvatar, GlBadge, GlSprintf, GlTruncate } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { createRouter } from '~/ci/catalog/router/index';
 import CiResourcesListItem from '~/ci/catalog/components/list/ci_resources_list_item.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import CiVerificationBadge from '~/ci/catalog/components/shared/ci_verification_badge.vue';
-import ProjectVisibilityIcon from '~/ci/catalog/components/shared/project_visibility_icon.vue';
-import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
-import TopicBadges from '~/vue_shared/components/topic_badges.vue';
-import { catalogSinglePageResponse, longResourceDescription } from '../../mock';
+import { catalogSinglePageResponse } from '../../mock';
+
+Vue.use(VueRouter);
 
 const defaultEvent = { preventDefault: jest.fn, ctrlKey: false, metaKey: false };
-const baseRoute = '/';
-const resourcesPageComponentStub = {
-  name: 'page-component',
-  template: '<div>Hello</div>',
-};
 
 describe('CiResourcesListItem', () => {
   let wrapper;
   let routerPush;
-  let router;
 
+  const router = createRouter();
   const resource = catalogSinglePageResponse.data.ciCatalogResources.nodes[0];
   const release = {
     author: { id: 'author-id', name: 'author', username: 'author-username', webUrl: '/user/1' },
@@ -48,20 +45,15 @@ describe('CiResourcesListItem', () => {
 
   const findAvatar = () => wrapper.findComponent(GlAvatar);
   const findBadge = () => wrapper.findComponent(GlBadge);
-  const findMarkdown = () => wrapper.findComponent(Markdown);
-  const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
-  const findTopicBadgesComponent = () => wrapper.findComponent(TopicBadges);
-  const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
-  const findVisibilityIcon = () => wrapper.findComponent(ProjectVisibilityIcon);
-
   const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
-  const findFavorites = () => wrapper.findByTestId('stats-favorites');
   const findResourceName = () => wrapper.findByTestId('ci-resource-link');
-  const findUsage = () => wrapper.findByTestId('stats-usage');
+  const findResourceDescription = () => wrapper.findByText(defaultProps.resource.description);
   const findUserLink = () => wrapper.findByTestId('user-link');
+  const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
+  const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
+  const findFavorites = () => wrapper.findByTestId('stats-favorites');
 
   beforeEach(() => {
-    router = createRouter(baseRoute, resourcesPageComponentStub);
     routerPush = jest.spyOn(router, 'push').mockImplementation(() => {});
   });
 
@@ -83,7 +75,7 @@ describe('CiResourcesListItem', () => {
 
     it('renders the resource name and link', () => {
       expect(findResourceName().exists()).toBe(true);
-      expect(findResourceName().attributes().href).toBe(`/${defaultProps.resource.fullPath}`);
+      expect(findResourceName().attributes().href).toBe(defaultProps.resource.webPath);
     });
 
     it('renders the resource version badge', () => {
@@ -91,22 +83,7 @@ describe('CiResourcesListItem', () => {
     });
 
     it('renders the resource description', () => {
-      const markdown = findMarkdown();
-      expect(markdown.exists()).toBe(true);
-      expect(markdown.props().markdown).toBe(defaultProps.resource.description);
-    });
-
-    it('renders a truncated resource description', () => {
-      defaultProps.resource.description = longResourceDescription;
-      createComponent();
-
-      const markdown = findMarkdown();
-      expect(markdown.props().markdown.length).toBe(260);
-    });
-
-    it('hides the resource description on mobile devices', () => {
-      const markdown = findMarkdown();
-      expect(markdown.classes()).toEqual(expect.arrayContaining(['gl-hidden', 'md:gl-block']));
+      expect(findResourceDescription().exists()).toBe(true);
     });
   });
 
@@ -128,7 +105,7 @@ describe('CiResourcesListItem', () => {
 
       it('renders the correct component names', () => {
         expect(findComponentNames().text()).toMatchInterpolatedText(
-          '• Components: test-component, component_two',
+          '• Components: test-component and component_two',
         );
       });
 
@@ -158,52 +135,8 @@ describe('CiResourcesListItem', () => {
 
       it('renders the correct component names with a delimeter', () => {
         expect(findComponentNames().text()).toMatchInterpolatedText(
-          '• Components: test-component, component_two, test-component, component_two, test-component',
+          '• Components: test-component, component_two, test-component, component_two, and test-component',
         );
-      });
-    });
-  });
-
-  describe('project topics', () => {
-    describe('when there are no topics', () => {
-      it('does not render the topic badges component', () => {
-        createComponent();
-
-        expect(findTopicBadgesComponent().exists()).toBe(false);
-      });
-    });
-
-    describe('when there are topics', () => {
-      it('renders the topic badges component', () => {
-        const topics = ['vue.js', 'Ruby'];
-        createComponent({ props: { resource: { ...resource, topics } } });
-
-        expect(findTopicBadgesComponent().exists()).toBe(true);
-        expect(findTopicBadgesComponent().props('topics')).toBe(topics);
-      });
-    });
-  });
-
-  describe('visibility level', () => {
-    describe('when the project is public', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('does not render the private icon', () => {
-        expect(findVisibilityIcon().exists()).toBe(false);
-      });
-    });
-
-    describe('when the project is private', () => {
-      beforeEach(() => {
-        createComponent({
-          props: { resource: { ...resource, ...{ visibilityLevel: 'private' } } },
-        });
-      });
-
-      it('renders the private icon', () => {
-        expect(findVisibilityIcon().exists()).toBe(true);
       });
     });
   });
@@ -296,7 +229,7 @@ describe('CiResourcesListItem', () => {
         await findResourceName().vm.$emit('click', defaultEvent);
 
         expect(routerPush).toHaveBeenCalledWith({
-          path: resource.fullPath,
+          path: cleanLeadingSeparator(resource.webPath),
         });
       });
     });
@@ -325,7 +258,7 @@ describe('CiResourcesListItem', () => {
     });
 
     it('navigates to the details page', () => {
-      expect(routerPush).toHaveBeenCalledWith({ path: resource.fullPath });
+      expect(routerPush).toHaveBeenCalledWith({ path: cleanLeadingSeparator(resource.webPath) });
     });
   });
 
@@ -347,39 +280,32 @@ describe('CiResourcesListItem', () => {
       });
 
       it('has the correct styling', () => {
-        expect(findFavorites().classes()).toEqual(['!gl-text-inherit']);
+        expect(findFavorites().classes()).toEqual(['gl-reset-color!']);
       });
+    });
 
-      describe('when there are no statistics', () => {
-        it('render favorites and usage as 0', () => {
-          createComponent({
-            props: {
-              resource: {
-                ...resource,
-                starCount: 0,
-              },
+    describe('when there are no statistics', () => {
+      it('render favorites as 0', () => {
+        createComponent({
+          props: {
+            resource: {
+              ...resource,
+              starCount: 0,
             },
-          });
-
-          expect(findFavorites().exists()).toBe(true);
-          expect(findFavorites().text()).toBe('0');
+          },
         });
+
+        expect(findFavorites().exists()).toBe(true);
+        expect(findFavorites().text()).toBe('0');
       });
+    });
 
-      describe('where there are statistics', () => {
-        beforeEach(() => {
-          createComponent();
-        });
+    describe('where there are statistics', () => {
+      it('render favorites', () => {
+        createComponent();
 
-        it('render favorites', () => {
-          expect(findFavorites().exists()).toBe(true);
-          expect(findFavorites().text()).toBe(String(defaultProps.resource.starCount));
-        });
-
-        it('render usage data', () => {
-          expect(findUsage().exists()).toBe(true);
-          expect(findUsage().text()).toBe('4');
-        });
+        expect(findFavorites().exists()).toBe(true);
+        expect(findFavorites().text()).toBe(String(defaultProps.resource.starCount));
       });
     });
   });

@@ -7,5 +7,6 @@ Premailer::Rails.config.merge!(
   remove_comments: true,
   remove_ids: false,
   remove_scripts: false,
-  strategies: ::Rails.env.production? ? [:asset_pipeline] : [:asset_pipeline, :network]
+  output_encoding: 'US-ASCII',
+  strategies: [:asset_pipeline]
 )

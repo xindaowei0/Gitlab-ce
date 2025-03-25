@@ -9,6 +9,8 @@ class GlobalPolicy < BasePolicy
   with_options scope: :user, score: 0
   condition(:access_locked) { @user&.access_locked? }
 
+  condition(:can_create_fork, scope: :user) { @user && @user.forkable_namespaces.any? { |namespace| @user.can?(:create_projects, namespace) } }
+
   condition(:required_terms_not_accepted, scope: :user, score: 0) do
     @user&.required_terms_not_accepted?
   end
@@ -23,29 +25,6 @@ class GlobalPolicy < BasePolicy
   condition(:migration_bot, scope: :user) { @user&.migration_bot? }
 
   condition(:service_account, scope: :user) { @user&.service_account? }
-
-  condition(:bot, scope: :user) { @user&.bot? }
-
-  # By default bots should not be allowed to use quick actions as they have too many permissions and it can lead to
-  # surprises. We should scope down this allowlist over time as we confirm if these bots actually need to use quick
-  # actions.
-  condition(:bot_with_quick_actions_permitted) do
-    @user.alert_bot? ||
-      @user.project_bot? ||
-      @user.support_bot? ||
-      @user.admin_bot? ||
-      @user.service_account?
-  end
-
-  condition(:service_account_generated_email) do
-    @user&.service_account? &&
-      @user.email.start_with?(User::SERVICE_ACCOUNT_PREFIX) &&
-      @user.email.end_with?(User::NOREPLY_EMAIL_DOMAIN)
-  end
-
-  rule { bot & ~bot_with_quick_actions_permitted }.policy do
-    prevent :use_quick_actions
-  end
 
   rule { anonymous }.policy do
     prevent :log_in
@@ -88,9 +67,6 @@ class GlobalPolicy < BasePolicy
 
   rule { project_bot | service_account }.policy do
     prevent :log_in
-  end
-
-  rule { project_bot | service_account_generated_email }.policy do
     prevent :receive_notifications
   end
 
@@ -126,6 +102,10 @@ class GlobalPolicy < BasePolicy
     enable :create_group_with_default_branch_protection
   end
 
+  rule { can_create_fork }.policy do
+    enable :create_fork
+  end
+
   rule { access_locked }.policy do
     prevent :log_in
     prevent :use_slash_commands
@@ -147,18 +127,6 @@ class GlobalPolicy < BasePolicy
     enable :reject_user
     enable :read_usage_trends_measurement
     enable :create_instance_runner
-    enable :read_web_hook
-    enable :admin_web_hook
-
-    # Admin pages
-    enable :read_admin_audit_log
-    enable :read_admin_background_jobs
-    enable :read_admin_background_migrations
-    enable :read_admin_cicd
-    enable :read_admin_gitaly_servers
-    enable :read_admin_health_check
-    enable :read_admin_metrics_dashboard
-    enable :read_admin_system_information
   end
 
   # We can't use `read_statistics` because the user may have different permissions for different projects

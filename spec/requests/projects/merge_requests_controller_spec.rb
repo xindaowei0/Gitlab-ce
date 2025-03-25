@@ -25,30 +25,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
 
       it { is_expected.to have_gitlab_http_status(:not_found) }
     end
-
-    context 'when diff version limit is reached' do
-      before do
-        stub_const('MergeRequest::DIFF_VERSION_LIMIT', 1)
-      end
-
-      it 'displays a warning' do
-        get project_merge_request_path(project, merge_request)
-
-        expect(flash[:alert]).to include('This merge request has reached the maximum limit')
-      end
-
-      context 'when "merge_requests_diffs_limit" feature flag is disabled' do
-        before do
-          stub_feature_flags(merge_requests_diffs_limit: false)
-        end
-
-        it 'does not display a warning' do
-          get project_merge_request_path(project, merge_request)
-
-          expect(flash[:alert]).to be_blank
-        end
-      end
-    end
   end
 
   describe 'GET #index' do
@@ -246,32 +222,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         expect(response).to have_gitlab_http_status(:ok)
         expect(response.body).to include('data-page="projects:merge_requests:diffs"')
       end
-
-      it 'shows only first 5 files' do
-        get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
-
-        expect(response.body.scan('<diff-file ').size).to eq(5)
-      end
-
-      context 'for stream_url' do
-        it 'returns stream_url with offset' do
-          get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true')
-
-          url = "/#{project.full_path}/-/merge_requests/#{merge_request.iid}/diffs_stream?offset=5&view=inline"
-
-          expect(assigns(:stream_url)).to eq(url)
-        end
-
-        context 'when view is set to parallel' do
-          it 'returns stream_url with parallel view' do
-            get diffs_project_merge_request_path(project, merge_request, rapid_diffs: 'true', view: 'parallel')
-
-            url = "/#{project.full_path}/-/merge_requests/#{merge_request.iid}/diffs_stream?offset=5&view=parallel"
-
-            expect(assigns(:stream_url)).to eq(url)
-          end
-        end
-      end
     end
 
     private
@@ -283,61 +233,6 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         ref: merge_request.source_branch,
         sha: merge_request.diff_head_sha
       )
-    end
-  end
-
-  describe 'GET #diff_files_metadata' do
-    before do
-      project.add_developer(user)
-      login_as(user)
-    end
-
-    let(:send_request) { get diff_files_metadata_project_merge_request_path(project, merge_request) }
-
-    include_examples 'diff files metadata'
-
-    context 'when merge_request_diff does not exist' do
-      let(:merge_request) { create(:merge_request, :skip_diff_creation, author: user) }
-      let(:project) { merge_request.project }
-
-      it 'returns an empty array' do
-        send_request
-
-        expect(json_response['diff_files']).to be_empty
-      end
-    end
-  end
-
-  describe 'PUT #update' do
-    before do
-      project.add_developer(user)
-      login_as(user)
-    end
-
-    it 'applies correct timezone to merge_after' do
-      put project_merge_request_path(project, merge_request, merge_request: { merge_after: '2024-09-03T21:18' })
-
-      expect(response).to redirect_to(project_merge_request_path(project, merge_request))
-
-      expect(merge_request.reload.merge_schedule.merge_after).to eq(
-        Time.zone.parse('2024-09-03T21:18')
-      )
-    end
-
-    it 'resets merge_schedule if merge_after is not set' do
-      create(:merge_request_merge_schedule, merge_request: merge_request, merge_after: '2024-10-27T21:06')
-
-      expect do
-        put project_merge_request_path(project, merge_request, merge_request: { merge_after: '' })
-      end.to change { merge_request.reload.merge_schedule }.to(nil)
-    end
-
-    it 'does not reset merge_schedule if merge_after is not sent' do
-      create(:merge_request_merge_schedule, merge_request: merge_request, merge_after: '2024-10-27T21:06')
-
-      expect do
-        put project_merge_request_path(project, merge_request, merge_request: { title: 'Something' })
-      end.not_to change { merge_request.reload.merge_schedule.merge_after }
     end
   end
 end

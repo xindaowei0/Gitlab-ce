@@ -1,17 +1,15 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use snippets to store and share code, text, and files from your browser. Snippets support version control, commenting, and embedding.
-title: Snippets
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Use snippets to store and share code, text, and files from your browser. Snippets support version control, commenting, and embedding."
 ---
 
-{{< details >}}
+# Snippets
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With GitLab snippets, you can store and share bits of code and text with other users.
 You can [comment on](#comment-on-snippets), [clone](#clone-snippets), and
@@ -20,11 +18,8 @@ You can [comment on](#comment-on-snippets), [clone](#clone-snippets), and
 [syntax highlighting](#filenames), [embedding](#embed-snippets), [downloading](#download-snippets),
 and you can maintain your snippets with the [snippets API](../api/snippets.md).
 
-You can create and manage your snippets with:
-
-- The GitLab user interface.
-- The [GitLab Workflow extension for VS Code](../editor_extensions/visual_studio_code/_index.md#create-a-snippet).
-- The [`glab` CLI](../editor_extensions/gitlab_cli/_index.md).
+You can create and manage your snippets through the GitLab user interface, or by
+using the [GitLab Workflow VS Code extension](../editor_extensions/visual_studio_code/index.md).
 
 ![Example of a snippet](img/snippet_sample_v16_6.png)
 
@@ -36,14 +31,11 @@ GitLab provides two types of snippets:
 - **Project snippets**: Always related to a specific project.
   Project snippets can be visible publicly, or to only project members.
 
-{{< alert type="note" >}}
-
+NOTE:
 From July 2019, the `Internal` visibility setting is disabled for new projects, groups,
 and snippets on GitLab.com. Existing snippets using the `Internal`
 visibility setting keep this setting. You can read more about the change in the
 [relevant issue](https://gitlab.com/gitlab-org/gitlab/-/issues/12388).
-
-{{< /alert >}}
 
 ## Create snippets
 
@@ -53,15 +45,12 @@ You can create snippets in multiple ways, depending on whether you want to creat
    - **To create a personal snippet**, do one of the following:
      - On the [Snippets dashboard](https://gitlab.com/dashboard/snippets), select
        **New snippet**.
-     - From a project: On the left sidebar, select **Create new** ({{< icon name="plus" >}}). Below **In GitLab**, select **New snippet**.
-     - From any other page: On the left sidebar, select **Create new** ({{< icon name="plus" >}}) and then **New snippet**.
-     - From the `glab` CLI, using the
-       [`glab snippet create`](https://gitlab.com/gitlab-org/cli/-/blob/main/docs/source/snippet/create.md) command.
-       For full instructions, see the command's documentation.
-     - If you installed the [GitLab Workflow extension for VS Code](../editor_extensions/visual_studio_code/_index.md),
+     - From a project: On the left sidebar, select **Create new** (**{plus}**). Below **In GitLab**, select **New snippet**.
+     - From any other page: On the left sidebar, select **Create new** (**{plus}**) and then **New snippet**.
+     - If you installed the [GitLab Workflow VS Code extension](../editor_extensions/visual_studio_code/index.md),
        use the [`Gitlab: Create snippet` command](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#create-snippet).
    - **To create a project snippet**: Go to your project's page. Select
-     **Create new** ({{< icon name="plus" >}}). Below **In this project**, select **New snippet**.
+     **Create new** (**{plus}**). Below **In this project**, select **New snippet**.
 1. In **Title**, add a title.
 1. Optional. In **Description**, describe the snippet.
 1. In **Files**, give your file an appropriate name and extension, such as `example.rb` or `index.html`.
@@ -73,7 +62,7 @@ You can create snippets in multiple ways, depending on whether you want to creat
 1. Select a visibility level, and select **Create snippet**.
 
 After you create a snippet, you can still [add more files to it](#add-or-remove-multiple-files).
-Snippets are [versioned by default](#versioned-snippets).
+In GitLab 13.0 and later, snippets are [versioned by default](#versioned-snippets).
 
 ## Discover snippets
 
@@ -109,13 +98,19 @@ default visibility:
 
 ## Versioned snippets
 
-Both personal and project snippets use version control by default.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/239) in GitLab 13.0.
+
+In GitLab 13.0 and later, snippets (both personal and project snippets)
+have version control enabled by default.
 
 This means that all snippets get their own underlying repository initialized with
 a default branch at the moment the snippet is created. Whenever a change to the snippet is saved, a
 new commit to the default branch is recorded. Commit messages are automatically
 generated. The snippet's repository has only one branch. You can't delete this branch,
 or create other branches.
+
+Existing snippets were automatically migrated in GitLab 13.0. Their current
+content was saved as the initial commit to the snippets' repository.
 
 ## Filenames
 
@@ -138,6 +133,8 @@ direct or embedded links to the snippet.
 
 ## Add or remove multiple files
 
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2829) in GitLab 13.5.
+
 A single snippet can support up to 10 files, which helps keep related files together, such as:
 
 - A snippet that includes a script and its output.
@@ -147,13 +144,13 @@ A single snippet can support up to 10 files, which helps keep related files toge
   used to bootstrap a project and manage its dependencies.
 
 If you need more than 10 files for your snippet, you should create a
-[wiki](project/wiki/_index.md) instead. Wikis are available for projects at all
+[wiki](project/wiki/index.md) instead. Wikis are available for projects at all
 subscription levels, and [groups](project/wiki/group.md) for
 [GitLab Premium](https://about.gitlab.com/pricing/).
 
 Snippets with multiple files display a file count in the [snippet list](https://gitlab.com/dashboard/snippets):
 
-![Example of snippet](img/snippet_tooltip_v17_4.png)
+![Example of snippet](img/snippet_tooltip_v13_10.png)
 
 You can manage snippets with Git (because they're [versioned](#versioned-snippets)
 by a Git repository), through the [Snippets API](../api/snippets.md), and in the GitLab UI.
@@ -230,14 +227,11 @@ which can encourage user collaboration.
 
 ## Mark snippet as spam
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Administrators on GitLab Self-Managed can mark snippets as spam.
+Administrators on self-managed GitLab instances can mark snippets as spam.
 
 Prerequisites:
 
@@ -257,7 +251,7 @@ GitLab forwards the spam to Akismet.
 
 ### Snippet limitations
 
-- No limits exist as to how many snippets you can create.
+- There are no limits as to how many snippets you can create.
 - Binary files are not supported.
 - Creating or deleting branches is not supported. Only the default branch is used.
 - Git tags are not supported in snippet repositories.
@@ -265,7 +259,7 @@ GitLab forwards the spam to Akismet.
   than 10 files results in an error.
 - Revisions are not visible to the user on the GitLab UI, but [an issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/39271)
   for updates.
-- The default [maximum size for a snippet](../administration/snippets/_index.md) and current (as of 2024-04-17) is 50 MB.
+- The default [maximum size for a snippet](../administration/snippets/index.md) and current (as of 2024-04-17) is 50 MB.
 - Git LFS is not supported.
 
 ### Reduce snippets repository size
@@ -274,7 +268,7 @@ Because versioned snippets are considered as part of the [namespace storage size
 it's recommended to keep snippets' repositories as compact as possible.
 
 For more information about tools to compact repositories,
-see the documentation on [reducing repository size](project/repository/repository_size.md#methods-to-reduce-repository-size).
+see the documentation on [reducing repository size](../user/project/repository/reducing_the_repo_size_using_git.md).
 
 ### Cannot enter text into the snippet text box
 
@@ -291,4 +285,4 @@ creating a new snippet, use this workaround:
 
 ## Related topics
 
-- [Configure snippet settings](../administration/snippets/_index.md) on GitLab Self-Managed
+- [Configure snippet settings](../administration/snippets/index.md) on a self-managed GitLab instance

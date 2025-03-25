@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe Admin::GroupsController, :with_current_organization, feature_category: :groups_and_projects do
-  let_it_be_with_reload(:group) { create(:group, :allow_runner_registration_token) }
+RSpec.describe Admin::GroupsController do
+  let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, namespace: group) }
   let_it_be(:admin) { create(:admin) }
 
@@ -22,7 +22,38 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(response).to render_template(:index)
-      expect(assigns(:groups)).to match_array([group, group_2, group_3])
+      expect(assigns(:groups)).to eq([group, group_2, group_3])
+    end
+
+    it 'renders a correct list of sort by options' do
+      get :index
+
+      html_rendered = Nokogiri::HTML(response.body)
+      sort_options = Gitlab::Json.parse(html_rendered.css('div.dropdown')[0]['data-items'])
+
+      expect(response).to render_template('shared/groups/_dropdown')
+
+      expect(sort_options.size).to eq(7)
+      expect(sort_options[0]['value']).to eq('name_asc')
+      expect(sort_options[0]['text']).to eq(s_('SortOptions|Name'))
+
+      expect(sort_options[1]['value']).to eq('name_desc')
+      expect(sort_options[1]['text']).to eq(s_('SortOptions|Name, descending'))
+
+      expect(sort_options[2]['value']).to eq('created_desc')
+      expect(sort_options[2]['text']).to eq(s_('SortOptions|Last created'))
+
+      expect(sort_options[3]['value']).to eq('created_asc')
+      expect(sort_options[3]['text']).to eq(s_('SortOptions|Oldest created'))
+
+      expect(sort_options[4]['value']).to eq('latest_activity_desc')
+      expect(sort_options[4]['text']).to eq(_('Updated date'))
+
+      expect(sort_options[5]['value']).to eq('latest_activity_asc')
+      expect(sort_options[5]['text']).to eq(s_('SortOptions|Oldest updated'))
+
+      expect(sort_options[6]['value']).to eq('storage_size_desc')
+      expect(sort_options[6]['text']).to eq(s_('SortOptions|Largest group'))
     end
 
     context 'when a sort param is present' do
@@ -52,7 +83,7 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
         allow(Kaminari.config).to receive(:default_per_page).and_return(1)
       end
 
-      it 'redirects to the page', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/464681' do
+      it 'redirects to the page' do
         get :index, params: { page: 1 }
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -60,7 +91,7 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
         expect(assigns(:groups)).to eq([group])
       end
 
-      it 'redirects to the page', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/464681' do
+      it 'redirects to the page' do
         get :index, params: { page: 2 }
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -80,7 +111,6 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
     it 'redirects to the admin group path' do
       delete :destroy, params: { id: project.group.path }
 
-      expect(flash[:toast]).to eq(format(_("Group '%{group_name}' is being deleted."), group_name: group.full_name))
       expect(response).to redirect_to(admin_groups_path)
     end
   end
@@ -88,19 +118,19 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
   describe 'POST #create' do
     it 'creates group' do
       expect do
-        post :create, params: { group: { path: 'test', name: 'test' } }
+        post :create, params: { group: {  path: 'test', name: 'test' } }
       end.to change { Group.count }.by(1)
     end
 
     it 'creates namespace_settings for group' do
       expect do
-        post :create, params: { group: { path: 'test', name: 'test' } }
+        post :create, params: { group: {  path: 'test', name: 'test' } }
       end.to change { NamespaceSetting.count }.by(1)
     end
 
     it 'creates admin_note for group' do
       expect do
-        post :create, params: { group: { path: 'test', name: 'test', admin_note_attributes: { note: 'test' } } }
+        post :create, params: { group: {  path: 'test', name: 'test', admin_note_attributes: { note: 'test' } } }
       end.to change { Namespace::AdminNote.count }.by(1)
     end
 
@@ -111,38 +141,14 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
 
       post :create, params: { group: { path: 'test', name: 'test' } }
     end
-
-    context 'when organization_id is not in params' do
-      it 'assigns Current.organization to newly created group' do
-        post :create, params: { group: { path: 'test', name: 'test' } }
-
-        expect(Group.last.organization_id).to eq(Current.organization.id)
-      end
-    end
-
-    context 'when organization_id is set' do
-      let_it_be(:organization) { create(:organization) }
-
-      it 'assigns specified organization to newly created group' do
-        post :create, params: { group: { organization_id: organization.id, path: 'test', name: 'test' } }
-
-        expect(Group.last.organization_id).to eq(organization.id)
-      end
-    end
   end
 
   describe 'PUT #update' do
-    let(:allow_runner_registration_token) { false }
-
     subject(:update!) do
       put :update, params: { id: group.to_param, group: { runner_registration_enabled: new_value } }
     end
 
-    before do
-      stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-    end
-
-    context 'when enabling runner registration' do
+    context 'with runner registration disabled' do
       let(:runner_registration_enabled) { false }
       let(:new_value) { '1' }
 
@@ -161,33 +167,22 @@ RSpec.describe Admin::GroupsController, :with_current_organization, feature_cate
       end
     end
 
-    context 'when disabling runner registration' do
+    context 'with runner registration enabled' do
       let(:runner_registration_enabled) { true }
       let(:new_value) { '0' }
 
-      it 'does not change the registration token' do
+      it 'updates the setting successfully' do
+        update!
+
+        expect(response).to have_gitlab_http_status(:found)
+        expect(group.reload.runner_registration_enabled).to eq(false)
+      end
+
+      it 'changes the registration token' do
         expect do
           update!
           group.reload
-        end.not_to change(group, :runners_token)
-      end
-
-      context 'with registration tokens enabled' do
-        let(:allow_runner_registration_token) { true }
-
-        it 'updates the setting successfully' do
-          update!
-
-          expect(response).to have_gitlab_http_status(:found)
-          expect(group.reload.runner_registration_enabled).to eq(false)
-        end
-
-        it 'changes the registration token' do
-          expect do
-            update!
-            group.reload
-          end.to change(group, :runners_token)
-        end
+        end.to change(group, :runners_token)
       end
     end
   end

@@ -56,7 +56,7 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
 
     it 'updates suggestion applied and commit_id columns' do
       expect(suggestions.map(&:applied)).to all(be false)
-      expect(suggestions.map(&:commit_id)).to all(be_nil)
+      expect(suggestions.map(&:commit_id)).to all(be nil)
 
       apply(suggestions)
 
@@ -74,6 +74,25 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
       expect(commit.committer_email).to eq(user.commit_email)
       expect(commit.author_name).to eq(user.name)
       expect(commit.committer_name).to eq(user.name)
+    end
+
+    context 'when web_ui_commit_author_change feature flag is disabled' do
+      before do
+        stub_feature_flags(web_ui_commit_author_change: false)
+      end
+
+      it 'created commit has users email and name' do
+        apply(suggestions)
+
+        commit = project.repository.commit
+        author = suggestions.first.note.author
+
+        expect(user.commit_email).not_to eq(user.email)
+        expect(commit.author_email).to eq(author.commit_email_or_default)
+        expect(commit.committer_email).to eq(user.commit_email)
+        expect(commit.author_name).to eq(author.name)
+        expect(commit.committer_name).to eq(user.name)
+      end
     end
 
     it 'tracks apply suggestion event' do
@@ -438,7 +457,7 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
           expected_suggestion1_diff = <<-CONTENT.strip_heredoc
             @@ -10,7 +10,7 @@ module Popen
                  end
-            #{' '}
+             
                  path ||= Dir.pwd
             -
             +# v1 change
@@ -448,7 +467,7 @@ RSpec.describe Suggestions::ApplyService, feature_category: :code_review_workflo
           CONTENT
           expected_suggestion2_diff = <<-CONTENT.strip_heredoc
             @@ -28,7 +28,7 @@ module Popen
-            #{' '}
+             
                  Open3.popen3(vars, *cmd, options) do |stdin, stdout, stderr, wait_thr|
                    @cmd_output << stdout.read
             -      @cmd_output << stderr.read

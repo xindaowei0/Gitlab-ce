@@ -8,9 +8,13 @@ class Projects::LabelsController < Projects::ApplicationController
   before_action :find_labels, only: [:index, :set_priorities, :remove_priority, :toggle_subscription]
   before_action :authorize_read_label!
   before_action :authorize_admin_labels!, only: [:new, :create, :edit, :update,
-    :generate, :destroy, :remove_priority,
-    :set_priorities]
+                                                 :generate, :destroy, :remove_priority,
+                                                 :set_priorities]
   before_action :authorize_admin_group_labels!, only: [:promote]
+
+  before_action only: :index do
+    push_frontend_feature_flag(:label_similarity_sort, project)
+  end
 
   respond_to :js, :html
 
@@ -52,7 +56,8 @@ class Projects::LabelsController < Projects::ApplicationController
     end
   end
 
-  def edit; end
+  def edit
+  end
 
   def update
     @label = Labels::UpdateService.new(label_params).execute(@label)
@@ -148,8 +153,7 @@ class Projects::LabelsController < Projects::ApplicationController
   end
 
   def flash_notice_for(label, group)
-    safe_link = view_context.link_to('<u>group label</u>'.html_safe, group_labels_path(group))
-    view_context.safe_join([ERB::Util.html_escape(label.title), " promoted to ", safe_link, "."])
+    ''.html_safe + "#{label.title} promoted to " + view_context.link_to('<u>group label</u>'.html_safe, group_labels_path(group)) + '.'
   end
 
   protected
@@ -185,10 +189,10 @@ class Projects::LabelsController < Projects::ApplicationController
   end
 
   def authorize_admin_labels!
-    render_404 unless can?(current_user, :admin_label, @project)
+    return render_404 unless can?(current_user, :admin_label, @project)
   end
 
   def authorize_admin_group_labels!
-    render_404 unless can?(current_user, :admin_label, @project.group)
+    return render_404 unless can?(current_user, :admin_label, @project.group)
   end
 end

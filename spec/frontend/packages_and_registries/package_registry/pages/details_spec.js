@@ -1,7 +1,7 @@
-import { GlAlert, GlEmptyState, GlModal, GlTabs, GlTab, GlSprintf, GlLink } from '@gitlab/ui';
+import { GlEmptyState, GlModal, GlTabs, GlTab, GlSprintf, GlLink } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
+
 import VueApollo from 'vue-apollo';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -22,7 +22,6 @@ import {
   FETCH_PACKAGE_DETAILS_ERROR_MESSAGE,
   PACKAGE_TYPE_COMPOSER,
   DELETE_ALL_PACKAGE_FILES_MODAL_CONTENT,
-  PACKAGE_DEPRECATED_STATUS,
   PACKAGE_TYPE_NUGET,
   PACKAGE_TYPE_MAVEN,
   PACKAGE_TYPE_CONAN,
@@ -31,11 +30,9 @@ import {
 } from '~/packages_and_registries/package_registry/constants';
 
 import getPackageDetails from '~/packages_and_registries/package_registry/graphql/queries/get_package_details.query.graphql';
-import getGroupPackageSettings from '~/packages_and_registries/package_registry/graphql/queries/get_group_package_settings.query.graphql';
 import getPackageVersionsQuery from '~/packages_and_registries/package_registry/graphql//queries/get_package_versions.query.graphql';
 import {
   packageDetailsQuery,
-  groupPackageSettingsQuery,
   packageData,
   packageVersions,
   dependencyLinks,
@@ -70,14 +67,9 @@ describe('PackagesApp', () => {
 
   function createComponent({
     resolver = jest.fn().mockResolvedValue(packageDetailsQuery()),
-    groupSettingsResolver = jest.fn().mockResolvedValue(groupPackageSettingsQuery()),
     routeId = '1',
-    stubs = {},
   } = {}) {
-    const requestHandlers = [
-      [getPackageDetails, resolver],
-      [getGroupPackageSettings, groupSettingsResolver],
-    ];
+    const requestHandlers = [[getPackageDetails, resolver]];
     apolloProvider = createMockApollo(requestHandlers);
 
     wrapper = shallowMountExtended(PackagesApp, {
@@ -85,9 +77,7 @@ describe('PackagesApp', () => {
       provide,
       stubs: {
         PackageTitle,
-        PackageFiles,
         DeletePackages,
-        PackageVersionsList,
         GlModal: stubComponent(GlModal, {
           methods: {
             show: showMock,
@@ -96,7 +86,7 @@ describe('PackagesApp', () => {
         GlSprintf,
         GlTabs,
         GlTab,
-        ...stubs,
+        PackageVersionsList,
       },
       mocks: {
         $route: {
@@ -108,7 +98,6 @@ describe('PackagesApp', () => {
     });
   }
 
-  const findAlert = () => wrapper.findComponent(GlAlert);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findPackageTitle = () => wrapper.findComponent(PackageTitle);
   const findPackageHistory = () => wrapper.findComponent(PackageHistory);
@@ -143,87 +132,6 @@ describe('PackagesApp', () => {
     expect(findPackageTitle().exists()).toBe(true);
     expect(findPackageTitle().props()).toMatchObject({
       packageEntity: expect.objectContaining(packageWithoutTypename),
-    });
-  });
-
-  describe('group package settings graphql query', () => {
-    beforeEach(() => {
-      jest.spyOn(Sentry, 'captureException').mockImplementation();
-    });
-
-    it('is not called when userPermissions.destroyPackage is false', async () => {
-      const groupSettingsResolver = jest.fn().mockResolvedValue(groupPackageSettingsQuery());
-      createComponent({
-        resolver: jest.fn().mockResolvedValue(
-          packageDetailsQuery({
-            extendPackage: {
-              userPermissions: {
-                destroyPackage: false,
-              },
-            },
-          }),
-        ),
-        groupSettingsResolver,
-      });
-
-      await waitForPromises();
-
-      expect(groupSettingsResolver).not.toHaveBeenCalled();
-      expect(findPackageFiles().props('canDelete')).toBe(false);
-      expect(findVersionsList().props()).toMatchObject({
-        canDestroy: false,
-        isRequestForwardingEnabled: false,
-      });
-    });
-
-    it.each`
-      packageType              | requested
-      ${PACKAGE_TYPE_MAVEN}    | ${true}
-      ${PACKAGE_TYPE_CONAN}    | ${false}
-      ${PACKAGE_TYPE_NUGET}    | ${false}
-      ${PACKAGE_TYPE_COMPOSER} | ${false}
-      ${PACKAGE_TYPE_PYPI}     | ${true}
-      ${PACKAGE_TYPE_NPM}      | ${true}
-    `(`is $requested when package type is $packageType`, async ({ packageType, requested }) => {
-      const groupSettingsResolver = jest.fn().mockResolvedValue(groupPackageSettingsQuery());
-      createComponent({
-        resolver: jest.fn().mockResolvedValue(
-          packageDetailsQuery({
-            extendPackage: {
-              packageType,
-            },
-          }),
-        ),
-        groupSettingsResolver,
-        stubs: {
-          PackageFiles: stubComponent(PackageFiles),
-          PackageVersionsList: stubComponent(PackageVersionsList),
-        },
-      });
-
-      await waitForPromises();
-
-      if (requested) {
-        expect(groupSettingsResolver).toHaveBeenCalledWith({
-          fullPath: 'gitlab-test',
-          isGroupPage: false,
-        });
-        expect(Sentry.captureException).not.toHaveBeenCalled();
-      } else {
-        expect(groupSettingsResolver).not.toHaveBeenCalled();
-      }
-      expect(findVersionsList().props('isRequestForwardingEnabled')).toBe(requested);
-    });
-
-    it('when request fails captures error in Sentry', async () => {
-      createComponent({
-        groupSettingsResolver: jest.fn().mockRejectedValue(),
-      });
-
-      await waitForPromises();
-
-      expect(Sentry.captureException).toHaveBeenCalled();
-      expect(findVersionsList().props('isRequestForwardingEnabled')).toBe(false);
     });
   });
 
@@ -287,44 +195,6 @@ describe('PackagesApp', () => {
     );
   });
 
-  describe('deprecation alert', () => {
-    it('is not rendered by default', async () => {
-      createComponent({
-        stubs: {
-          PackageFiles: stubComponent(PackageFiles),
-          PackageVersionsList: stubComponent(PackageVersionsList),
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findAlert().exists()).toBe(false);
-    });
-
-    describe('when package has deprecated status', () => {
-      beforeEach(async () => {
-        createComponent({
-          resolver: jest
-            .fn()
-            .mockResolvedValue(
-              packageDetailsQuery({ extendPackage: { status: PACKAGE_DEPRECATED_STATUS } }),
-            ),
-        });
-
-        await waitForPromises();
-      });
-
-      it('renders alert', () => {
-        expect(findAlert().props('variant')).toBe('warning');
-        expect(findAlert().props('dismissible')).toBe(false);
-      });
-
-      it('renders alert with the deprecated text', () => {
-        expect(findAlert().text()).toBe('This package version has been deprecated.');
-      });
-    });
-  });
-
   it('renders installation commands and has the right props', async () => {
     createComponent();
 
@@ -342,7 +212,7 @@ describe('PackagesApp', () => {
 
     await waitForPromises();
 
-    expect(breadCrumbState.updateName).toHaveBeenCalledWith(`${name} v${version}`);
+    expect(breadCrumbState.updateName).toHaveBeenCalledWith(`${name} v ${version}`);
   });
 
   describe('delete package', () => {
@@ -364,7 +234,15 @@ describe('PackagesApp', () => {
     describe('when delete button is clicked', () => {
       describe('with request forwarding enabled', () => {
         beforeEach(async () => {
-          createComponent();
+          const resolver = jest.fn().mockResolvedValue(
+            packageDetailsQuery({
+              packageSettings: {
+                ...defaultPackageGroupSettings,
+                npmPackageRequestsForwarding: true,
+              },
+            }),
+          );
+          createComponent({ resolver });
 
           await waitForPromises();
 
@@ -384,15 +262,15 @@ describe('PackagesApp', () => {
       });
 
       it('shows the delete confirmation modal without request forwarding content', async () => {
-        const groupSettingsResolver = jest.fn().mockResolvedValue(
-          groupPackageSettingsQuery({
+        const resolver = jest.fn().mockResolvedValue(
+          packageDetailsQuery({
             packageSettings: {
               ...defaultPackageGroupSettings,
               npmPackageRequestsForwarding: false,
             },
           }),
         );
-        createComponent({ groupSettingsResolver });
+        createComponent({ resolver });
 
         await waitForPromises();
 
@@ -444,7 +322,7 @@ describe('PackagesApp', () => {
       expect(findPackageFiles().exists()).toBe(true);
 
       expect(findPackageFiles().props()).toMatchObject({
-        canDelete: true,
+        canDelete: packageData().userPermissions.destroyPackage,
         packageId: packageData().id,
         packageType: packageData().packageType,
         projectPath: 'gitlab-test',
@@ -467,15 +345,16 @@ describe('PackagesApp', () => {
 
     describe('emits delete-all-files event', () => {
       it('opens the delete package confirmation modal and shows confirmation text', async () => {
-        const groupSettingsResolver = jest.fn().mockResolvedValue(
-          groupPackageSettingsQuery({
+        const resolver = jest.fn().mockResolvedValue(
+          packageDetailsQuery({
+            extendPackage: {},
             packageSettings: {
               ...defaultPackageGroupSettings,
               npmPackageRequestsForwarding: false,
             },
           }),
         );
-        createComponent({ groupSettingsResolver });
+        createComponent({ resolver });
 
         await waitForPromises();
 

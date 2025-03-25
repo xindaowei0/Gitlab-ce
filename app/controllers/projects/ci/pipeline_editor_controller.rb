@@ -4,14 +4,15 @@ class Projects::Ci::PipelineEditorController < Projects::ApplicationController
   before_action :check_can_collaborate!
   before_action do
     push_frontend_feature_flag(:ci_job_assistant_drawer, @project)
-    push_frontend_feature_flag(:ci_inputs_for_pipelines, @project)
+    push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, @project)
   end
 
   feature_category :pipeline_composition
 
   urgency :low, [:show]
 
-  def show; end
+  def show
+  end
 
   private
 

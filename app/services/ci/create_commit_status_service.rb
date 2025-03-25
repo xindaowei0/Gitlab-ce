@@ -8,9 +8,6 @@ module Ci
 
     delegate :sha, to: :commit
 
-    # Default number of pipelines to return
-    DEFAULT_LIMIT_PIPELINES = 100
-
     def execute(optional_commit_status_params:)
       in_lock(pipeline_lock_key, **pipeline_lock_params) do
         @optional_commit_status_params = optional_commit_status_params
@@ -23,8 +20,9 @@ module Ci
     attr_reader :pipeline, :stage, :commit_status, :optional_commit_status_params
 
     def unsafe_execute
-      result = validate
-      return result if result&.error?
+      return not_found('Commit') if commit.blank?
+      return bad_request('State is required') if params[:state].blank?
+      return not_found('References for commit') if ref.blank?
 
       @pipeline = first_matching_pipeline || create_pipeline
       return forbidden unless ::Ability.allowed?(current_user, :update_pipeline, pipeline)
@@ -41,16 +39,6 @@ module Ci
       response
     end
 
-    def validate
-      return not_found('Commit') if commit.blank?
-      return bad_request('State is required') if params[:state].blank?
-      return not_found('References for commit') if ref.blank?
-
-      return unless params[:pipeline_id] && !first_matching_pipeline
-
-      not_found("Pipeline for pipeline_id, sha and ref")
-    end
-
     def ref
       params[:ref] || first_matching_pipeline&.ref ||
         repository.branch_names_contains(sha).first
@@ -63,8 +51,7 @@ module Ci
     strong_memoize_attr :commit
 
     def first_matching_pipeline
-      limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
-      pipelines = project.ci_pipelines.newest_first(sha: sha, limit: limit)
+      pipelines = project.ci_pipelines.newest_first(sha: sha)
       pipelines = pipelines.for_ref(params[:ref]) if params[:ref]
       pipelines = pipelines.id_in(params[:pipeline_id]) if params[:pipeline_id]
       pipelines.first
@@ -109,6 +96,7 @@ module Ci
         protected: project.protected_for?(ref),
         ci_stage: stage,
         stage_idx: stage.position,
+        stage: 'external',
         partition_id: pipeline.partition_id
       ).tap do |new_commit_status|
         new_commit_status.assign_attributes(optional_commit_status_params)
@@ -134,8 +122,6 @@ module Ci
         job.drop!(:api_failure)
       when 'canceled'
         job.cancel!
-      when 'skipped'
-        job.skip!
       else
         raise('invalid state')
       end

@@ -3,7 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publisher, feature_category: :groups_and_projects do
-  include ContainerRegistryHelpers
   include ProjectForksHelper
   include BatchDestroyDependentAssociationsHelper
 
@@ -20,14 +19,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
   shared_examples 'deleting the project' do
     it 'deletes the project', :sidekiq_inline do
-      allow(Gitlab::AppLogger).to receive(:info)
-      expect(Gitlab::AppLogger).to receive(:info).with(
-        class: 'Projects::DestroyService',
-        message: "Project \"#{project.full_path}\" was deleted",
-        project_id: project.id,
-        full_path: project.full_path
-      )
-
       destroy_project(project, user, {})
 
       expect(Project.unscoped.all).not_to include(project)
@@ -47,10 +38,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   end
 
   shared_examples 'deleting the project with pipeline and build' do
-    before do
-      stub_gitlab_api_client_to_support_gitlab_api(supported: false)
-    end
-
     context 'with pipeline and build related records', :sidekiq_inline do # which has optimistic locking
       let!(:pipeline) { create(:ci_pipeline, project: project) }
       let!(:build) { create(:ci_build, :artifacts, :with_runner_session, pipeline: pipeline) }
@@ -89,44 +76,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       end
 
       it_behaves_like 'deleting the project'
-
-      context 'when project repository feature is disabled' do
-        before do
-          project.project_feature.update!(
-            repository_access_level: ProjectFeature::DISABLED,
-            builds_access_level: ProjectFeature::DISABLED,
-            merge_requests_access_level: ProjectFeature::DISABLED
-          )
-        end
-
-        context 'with different pipeline sources' do
-          before do
-            # We're creating many pipelines
-            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(479)
-
-            external_pull_request = create(:external_pull_request, project: project)
-            create(:ci_pipeline, project: project, source: :external_pull_request_event, external_pull_request: external_pull_request)
-
-            create(:ci_pipeline, project: project)
-              .update_attribute(:source, :unknown) # Skip validation to create pipeline with unknown source
-
-            # `unknown` & `external_pull_request_event` types are created above
-            Enums::Ci::Pipeline.sources.except(:unknown, :external_pull_request_event).each_key do |source|
-              create(:ci_pipeline, project: project, source: source)
-            end
-          end
-
-          it_behaves_like 'deleting the project'
-
-          it 'deletes all the pipelines associated with the project' do
-            project_id = project.id
-
-            destroy_project(project, user)
-
-            expect(Ci::Pipeline.where(project_id: project_id)).not_to exist
-          end
-        end
-      end
 
       context 'when project is undergoing refresh' do
         let!(:build_artifacts_size_refresh) { create(:project_build_artifacts_size_refresh, :pending, project: project) }
@@ -182,20 +131,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
         expect(project.reload.visibility_level).to be(Gitlab::VisibilityLevel::INTERNAL)
       end
-    end
-  end
-
-  context 'when the deleting user does not have access' do
-    before do
-      project.update!(pending_delete: true)
-    end
-
-    it 'unsets the pending_delete on project' do
-      expect(destroy_project(project, create(:user))).to be(false)
-
-      project.reload
-
-      expect(project.pending_delete).to be_falsey
     end
   end
 
@@ -261,7 +196,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
   context 'with running pipelines' do
     let!(:pipelines)               { create_list(:ci_pipeline, 3, :running, project: project) }
-    let(:destroy_pipeline_service) { double('DestroyPipelineService', unsafe_execute: nil) }
+    let(:destroy_pipeline_service) { double('DestroyPipelineService', execute: nil) }
 
     it 'bulks-fails with AbortPipelineService and then executes DestroyPipelineService for each pipelines' do
       allow(::Ci::DestroyPipelineService).to receive(:new).and_return(destroy_pipeline_service)
@@ -271,7 +206,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         .with(project.all_pipelines, :project_deleted)
 
       pipelines.each do |pipeline|
-        expect(destroy_pipeline_service).to receive(:unsafe_execute).with(pipeline)
+        expect(destroy_pipeline_service).to receive(:execute).with(pipeline)
       end
 
       destroy_project(project, user, {})
@@ -331,7 +266,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     before do
       allow(project.repository).to receive(:before_delete).and_raise(::Gitlab::Git::CommandError)
       allow(Gitlab::GitLogger).to receive(:warn).with(
-        class: ::Repositories::DestroyService.name,
+        class: Repositories::DestroyService.name,
         container_id: project.id,
         disk_path: project.disk_path,
         message: 'Gitlab::Git::CommandError').and_call_original
@@ -484,7 +419,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       context 'when image repository tags deletion succeeds' do
         it 'removes tags' do
           expect_next_instance_of(Projects::ContainerRepository::DestroyService) do |service|
-            expect(service).to receive(:execute).and_return({ status: :success })
+            expect(service).to receive(:execute).and_return({ status: :sucess })
           end
 
           destroy_project(project, user)
@@ -511,69 +446,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         expect(Projects::ContainerRepository::DestroyService).not_to receive(:new)
 
         destroy_project(project, user)
-      end
-    end
-
-    describe 'tag protection rules handling' do
-      let_it_be_with_refind(:project) { create(:project, :repository, namespace: user.namespace) }
-
-      subject { destroy_project(project, user) }
-
-      context 'when there are tag protection rules' do
-        before_all do
-          create(:container_registry_protection_tag_rule,
-            project: project,
-            tag_name_pattern: 'xyz',
-            minimum_access_level_for_delete: Gitlab::Access::ADMIN
-          )
-
-          project.add_owner(user)
-          project.container_repositories << create(:container_repository)
-        end
-
-        context 'when there are registry tags' do
-          before do
-            stub_container_registry_tags(repository: project.full_path, tags: ['tag'])
-            allow_any_instance_of(described_class)
-              .to receive(:remove_legacy_registry_tags).and_return(true)
-          end
-
-          context 'when the feature container_registry_protected_tags is disabled' do
-            before do
-              stub_feature_flags(container_registry_protected_tags: false)
-            end
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user is an admin', :enable_admin_mode do
-            let(:user) { build_stubbed(:admin) }
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user role meets the minimum access level for delete' do
-            before_all do
-              project.container_registry_protection_tag_rules.first.update!(
-                minimum_access_level_for_delete: Gitlab::Access::OWNER
-              )
-            end
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user role does not meet the minimum access level for delete' do
-            it { is_expected.to be false }
-          end
-        end
-
-        context 'when there are no registry tags' do
-          it { is_expected.to be true }
-        end
-      end
-
-      context 'when there are no tag protection rules' do
-        it { is_expected.to be true }
       end
     end
   end
@@ -649,7 +521,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       # 3. Design repository
 
       it 'Repositories::DestroyService is called for existing repos' do
-        expect_next_instances_of(::Repositories::DestroyService, 3) do |instance|
+        expect_next_instances_of(Repositories::DestroyService, 3) do |instance|
           expect(instance).to receive(:execute).and_return(status: :success)
         end
 
@@ -659,7 +531,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       context 'when the removal has errors' do
         using RSpec::Parameterized::TableSyntax
 
-        let(:mock_error) { instance_double(::Repositories::DestroyService, execute: { message: 'foo', status: :error }) }
+        let(:mock_error) { instance_double(Repositories::DestroyService, execute: { message: 'foo', status: :error }) }
         let(:project_repository) { project.repository }
         let(:wiki_repository) { project.wiki.repository }
         let(:design_repository) { project.design_repository }
@@ -672,8 +544,8 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
         with_them do
           before do
-            allow(::Repositories::DestroyService).to receive(:new).with(anything).and_call_original
-            allow(::Repositories::DestroyService).to receive(:new).with(repo).and_return(mock_error)
+            allow(Repositories::DestroyService).to receive(:new).with(anything).and_call_original
+            allow(Repositories::DestroyService).to receive(:new).with(repo).and_return(mock_error)
           end
 
           it 'raises correct error' do
@@ -768,12 +640,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  it 'builds the project webhook payload' do
-    expect(Gitlab::HookData::ProjectBuilder).to receive(:new).with(project).and_call_original
-
-    destroy_project(project, user)
-  end
-
   context 'when project has project bots' do
     let!(:project_bot) { create(:user, :project_bot, maintainer_of: project) }
 
@@ -808,10 +674,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
   end
 
   context 'error while destroying', :sidekiq_inline do
-    before do
-      stub_gitlab_api_client_to_support_gitlab_api(supported: false)
-    end
-
     let!(:pipeline) { create(:ci_pipeline, project: project) }
     let!(:builds) { create_list(:ci_build, 2, :artifacts, pipeline: pipeline) }
     let!(:build_trace) { create(:ci_build_trace_chunk, build: builds[0]) }
@@ -832,7 +694,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     end
   end
 
-  context 'associations destroyed in batches' do
+  context 'associations destoyed in batches' do
     let!(:merge_request) { create(:merge_request, source_project: project) }
     let!(:issue) { create(:issue, project: project) }
     let!(:label) { create(:label, project: project) }
@@ -853,26 +715,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       ].flatten
 
       expect(query_recorder.log).to include(*expected_queries)
-    end
-
-    context 'fails to destroy an association' do
-      let!(:pipeline) { create(:ci_pipeline, project: project) }
-      let!(:pipeline_artifact) { create(:ci_pipeline_artifact, pipeline: pipeline) }
-
-      before do
-        destroy_pipeline_double = instance_double('::Ci::DestroyPipelineService')
-
-        allow(::Ci::DestroyPipelineService)
-          .to receive(:new)
-          .and_return(destroy_pipeline_double)
-
-        allow(destroy_pipeline_double).to receive(:unsafe_execute)
-      end
-
-      it 'raises a clear error message about the failed deletion' do
-        expect(destroy_project(project, user)).to be_falsey
-        expect(project.delete_error).to eq 'Cannot delete record because dependent pipeline artifacts exist'
-      end
     end
   end
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'BulkDestroy', feature_category: :job_artifacts do
+RSpec.describe 'BulkDestroy', feature_category: :build_artifacts do
   include GraphqlHelpers
 
   let(:maintainer) { create(:user) }
@@ -105,7 +105,7 @@ RSpec.describe 'BulkDestroy', feature_category: :job_artifacts do
 
         expect(mutation_response).to include(
           "destroyedCount" => 2,
-          "destroyedIds" => match_array([gid_string(first_artifact), gid_string(second_artifact)])
+          "destroyedIds" => [gid_string(first_artifact), gid_string(second_artifact)]
         )
 
         expect(response).to have_gitlab_http_status(:success)

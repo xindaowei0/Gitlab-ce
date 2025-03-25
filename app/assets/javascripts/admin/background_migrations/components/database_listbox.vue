@@ -1,9 +1,13 @@
 <script>
 import { GlCollapsibleListbox } from '@gitlab/ui';
+import { s__ } from '~/locale';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
 
 export default {
   name: 'BackgroundMigrationsDatabaseListbox',
+  i18n: {
+    database: s__('BackgroundMigrations|Database'),
+  },
   components: {
     GlCollapsibleListbox,
   },
@@ -31,15 +35,17 @@ export default {
 </script>
 
 <template>
-  <li role="presentation" class="gl-flex gl-grow gl-items-center gl-justify-end">
-    <label id="database-selector-label" class="gl-sr-only">{{ __('Selected database') }}</label>
+  <div class="gl-display-flex gl-align-items-center">
+    <label id="label" class="gl-font-weight-bold gl-mr-4 gl-mb-0">{{
+      $options.i18n.database
+    }}</label>
     <gl-collapsible-listbox
       v-model="selected"
       :items="databases"
-      placement="bottom-end"
+      placement="right"
       :toggle-text="selectedDatabase"
-      toggle-aria-labelled-by="database-selector-label"
+      toggle-aria-labelled-by="label"
       @select="selectDatabase"
     />
-  </li>
+  </div>
 </template>

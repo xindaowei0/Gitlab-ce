@@ -1,10 +1,9 @@
 import Vue from 'vue';
-import { GlBreadcrumb, GlToast } from '@gitlab/ui';
+import { GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
-import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs';
-import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
+import createDefaultClient from '~/lib/graphql';
+import { JS_TOGGLE_EXPAND_CLASS } from './constants';
 import createStore from './components/global_search/store';
 import {
   bindSuperSidebarCollapsedEvents,
@@ -12,115 +11,89 @@ import {
 } from './super_sidebar_collapsed_state_manager';
 import SuperSidebar from './components/super_sidebar.vue';
 import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
-import AdvancedSearchModal from './components/global_search/components/global_search_header_app.vue';
 
 Vue.use(GlToast);
 Vue.use(VueApollo);
 
+const apolloProvider = new VueApollo({
+  defaultClient: createDefaultClient(),
+});
+
 const getTrialStatusWidgetData = (sidebarData) => {
-  if (sidebarData.trial_widget_data_attrs) {
+  if (sidebarData.trial_status_widget_data_attrs && sidebarData.trial_status_popover_data_attrs) {
     const {
-      trialType,
-      daysRemaining,
+      containerId,
+      trialDaysUsed,
+      trialDuration,
+      navIconImagePath,
       percentageComplete,
-      groupId,
+      planName,
+      plansHref,
       trialDiscoverPagePath,
-      purchaseNowUrl,
-      featureId,
-      dismissEndpoint,
-    } = convertObjectPropsToCamelCase(sidebarData.trial_widget_data_attrs);
+    } = convertObjectPropsToCamelCase(sidebarData.trial_status_widget_data_attrs);
+
+    const {
+      daysRemaining,
+      targetId,
+      trialEndDate,
+      namespaceId,
+      userName,
+      firstName,
+      lastName,
+      companyName,
+      glmContent,
+      createHandRaiseLeadPath,
+      trackAction,
+      trackLabel,
+    } = convertObjectPropsToCamelCase(sidebarData.trial_status_popover_data_attrs);
 
     return {
-      showTrialWidget: true,
-      trialType,
-      daysRemaining: Number(daysRemaining),
+      showTrialStatusWidget: true,
+      containerId,
+      trialDaysUsed: Number(trialDaysUsed),
+      trialDuration: Number(trialDuration),
+      navIconImagePath,
       percentageComplete: Number(percentageComplete),
-      groupId,
+      planName,
+      plansHref,
+      daysRemaining,
+      targetId,
+      createHandRaiseLeadPath,
+      trackAction,
+      trackLabel,
+      trialEndDate: new Date(trialEndDate),
       trialDiscoverPagePath,
-      purchaseNowUrl,
-      featureId,
-      dismissEndpoint,
+      user: { namespaceId, userName, firstName, lastName, companyName, glmContent },
     };
   }
-
-  return {
-    showTrialWidget: false,
-  };
+  return { showTrialStatusWidget: false };
 };
 
-export const getSuperSidebarData = () => {
+export const initSuperSidebar = () => {
   const el = document.querySelector('.js-super-sidebar');
+
   if (!el) return false;
 
-  const { rootPath, sidebar, forceDesktopExpandedSidebar, commandPalette, isSaas } = el.dataset;
+  const { rootPath, sidebar, forceDesktopExpandedSidebar, commandPalette } = el.dataset;
+
+  bindSuperSidebarCollapsedEvents(forceDesktopExpandedSidebar);
+  initSuperSidebarCollapsedState(parseBoolean(forceDesktopExpandedSidebar));
+
   const sidebarData = JSON.parse(sidebar);
   const searchData = convertObjectPropsToCamelCase(sidebarData.search);
-  const { searchPath, issuesPath, mrPath, autocompletePath, settingsPath, searchContext } =
-    searchData;
-  const currentPath = sidebarData?.current_context?.item?.fullPath;
+
   const projectsPath = sidebarData.projects_path;
   const groupsPath = sidebarData.groups_path;
+
   const commandPaletteData = JSON.parse(commandPalette);
   const projectFilesPath = commandPaletteData.project_files_url;
   const projectBlobPath = commandPaletteData.project_blob_url;
   const commandPaletteCommands = sidebarData.create_new_menu_groups || [];
   const commandPaletteLinks = convertObjectPropsToCamelCase(sidebarData.current_menu_items || []);
   const contextSwitcherLinks = sidebarData.context_switcher_links;
+
+  const { searchPath, issuesPath, mrPath, autocompletePath, searchContext } = searchData;
   const isImpersonating = parseBoolean(sidebarData.is_impersonating);
-  const isGroup = Boolean(sidebarData.current_context?.namespace === CONTEXT_NAMESPACE_GROUPS);
-
-  return {
-    el,
-    rootPath,
-    currentPath,
-    forceDesktopExpandedSidebar,
-    isSaas,
-    sidebarData,
-    searchPath,
-    issuesPath,
-    mrPath,
-    autocompletePath,
-    settingsPath,
-    searchContext,
-    projectsPath,
-    groupsPath,
-    projectFilesPath,
-    projectBlobPath,
-    commandPaletteCommands,
-    commandPaletteLinks,
-    contextSwitcherLinks,
-    isImpersonating,
-    isGroup,
-  };
-};
-
-export const initSuperSidebar = ({
-  el,
-  rootPath,
-  currentPath,
-  forceDesktopExpandedSidebar,
-  isSaas,
-  sidebarData,
-  searchPath,
-  issuesPath,
-  mrPath,
-  autocompletePath,
-  settingsPath,
-  searchContext,
-  projectsPath,
-  groupsPath,
-  projectFilesPath,
-  projectBlobPath,
-  commandPaletteCommands,
-  commandPaletteLinks,
-  contextSwitcherLinks,
-  isImpersonating,
-  isGroup,
-}) => {
-  if (!el) return false;
-
-  bindSuperSidebarCollapsedEvents(forceDesktopExpandedSidebar);
-  initSuperSidebarCollapsedState(parseBoolean(forceDesktopExpandedSidebar));
 
   return new Vue({
     el,
@@ -128,32 +101,17 @@ export const initSuperSidebar = ({
     apolloProvider,
     provide: {
       rootPath,
-      currentPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
       autocompletePath,
-      settingsPath,
       searchContext,
       projectFilesPath,
       projectBlobPath,
       projectsPath,
       groupsPath,
-      groupPath: groupsPath,
-      fullPath: sidebarData.work_items?.full_path,
-      hasIssuableHealthStatusFeature: sidebarData.work_items?.has_issuable_health_status_feature,
-      hasIssueWeightsFeature: sidebarData.work_items?.has_issue_weights_feature,
-      hasIterationsFeature: sidebarData.work_items?.has_iterations_feature,
-      issuesListPath: sidebarData.work_items?.issues_list_path,
-      canAdminLabel: parseBoolean(sidebarData.work_items?.can_admin_label),
-      labelsManagePath: sidebarData.work_items?.labels_manage_path,
-      workItemPlanningViewEnabled: parseBoolean(
-        sidebarData.work_items?.work_item_planning_view_enabled,
-      ),
-      isGroup,
-      isSaas: parseBoolean(isSaas),
     },
     store: createStore({
       searchPath,
@@ -196,76 +154,3 @@ export const initSuperSidebarToggle = () => {
     },
   });
 };
-
-export function initPageBreadcrumbs() {
-  const el = document.querySelector('#js-vue-page-breadcrumbs');
-  if (!el) return false;
-  const { breadcrumbsJson } = el.dataset;
-
-  staticBreadcrumbs.items = JSON.parse(breadcrumbsJson);
-
-  return new Vue({
-    el,
-    name: 'SuperSidebarBreadcrumbs',
-    render(h) {
-      return h(GlBreadcrumb, {
-        props: staticBreadcrumbs,
-      });
-    },
-  });
-}
-
-export function initAdvancedSearchModal({
-  rootPath,
-  isSaas,
-  sidebarData,
-  searchPath,
-  issuesPath,
-  mrPath,
-  autocompletePath,
-  searchContext,
-  projectsPath,
-  groupsPath,
-  projectFilesPath,
-  projectBlobPath,
-  commandPaletteCommands,
-  commandPaletteLinks,
-  contextSwitcherLinks,
-  isGroup,
-}) {
-  const el = document.querySelector('#js-advanced-search-modal');
-
-  if (!el) return false;
-
-  return new Vue({
-    el,
-    name: 'SuperSidebarRoot',
-    apolloProvider,
-    provide: {
-      rootPath,
-      commandPaletteCommands,
-      commandPaletteLinks,
-      contextSwitcherLinks,
-      autocompletePath,
-      searchContext,
-      projectFilesPath,
-      projectBlobPath,
-      projectsPath,
-      groupsPath,
-      fullPath: sidebarData.work_items?.full_path,
-      isGroup,
-      isSaas: parseBoolean(isSaas),
-    },
-    store: createStore({
-      searchPath,
-      issuesPath,
-      mrPath,
-      autocompletePath,
-      searchContext,
-      search: '',
-    }),
-    render(h) {
-      return h(AdvancedSearchModal);
-    },
-  });
-}

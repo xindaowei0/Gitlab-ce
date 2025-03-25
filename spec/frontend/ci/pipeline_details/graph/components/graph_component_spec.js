@@ -1,6 +1,6 @@
-import { nextTick } from 'vue';
+import { shallowMount } from '@vue/test-utils';
 import mockPipelineResponse from 'test_fixtures/pipelines/pipeline_details.json';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { LAYER_VIEW, STAGE_VIEW } from '~/ci/pipeline_details/graph/constants';
 import PipelineGraph from '~/ci/pipeline_details/graph/components/graph_component.vue';
 import JobItem from '~/ci/pipeline_details/graph/components/job_item.vue';
@@ -14,6 +14,7 @@ import { generateResponse, pipelineWithUpstreamDownstream } from '../mock_data';
 describe('graph component', () => {
   let wrapper;
 
+  const findDownstreamColumn = () => wrapper.findByTestId('downstream-pipelines');
   const findLinkedColumns = () => wrapper.findAllComponents(LinkedPipelinesColumn);
   const findLinksLayer = () => wrapper.findComponent(LinksLayer);
   const findStageColumns = () => wrapper.findAllComponents(StageColumnComponent);
@@ -42,7 +43,7 @@ describe('graph component', () => {
 
   const createComponent = ({
     data = {},
-    mountFn = shallowMountExtended,
+    mountFn = shallowMount,
     props = {},
     stubOverride = {},
   } = {}) => {
@@ -122,10 +123,8 @@ describe('graph component', () => {
   });
 
   describe('when linked pipelines are not present', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       createComponent({ mountFn: mountExtended });
-
-      await nextTick();
     });
 
     it('should not render a linked pipelines column', () => {
@@ -134,13 +133,11 @@ describe('graph component', () => {
   });
 
   describe('when linked pipelines are present', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       createComponent({
         mountFn: mountExtended,
         props: { pipeline: pipelineWithUpstreamDownstream(mockPipelineResponse) },
       });
-
-      await nextTick();
     });
 
     it('should render linked pipelines columns', () => {
@@ -178,13 +175,11 @@ describe('graph component', () => {
       });
     });
 
-    it('filters pipelines spawned from the same trigger job', async () => {
-      const DownstreamColumn = (
-        await import('~/ci/pipeline_details/graph/components/linked_pipelines_column.vue')
-      ).default;
-
-      expect(wrapper.findComponent(DownstreamColumn).exists()).toBe(true);
-      expect(wrapper.findComponent(DownstreamColumn).props('linkedPipelines')).toHaveLength(1);
+    it('filters pipelines spawned from the same trigger job', () => {
+      // The mock data has one downstream with `retried: true and one
+      // with retried false. We filter the `retried: true` out so we
+      // should only pass one downstream
+      expect(findDownstreamColumn().props().linkedPipelines).toHaveLength(1);
     });
   });
 
@@ -209,12 +204,12 @@ describe('graph component', () => {
 
     it(`has correct titleClasses on stageColumnTitle`, () => {
       const titleClasses = [
-        'gl-font-bold',
+        'gl-font-weight-bold',
         'gl-pipeline-job-width',
-        'gl-truncate',
-        'gl-leading-36',
+        'gl-text-truncate',
+        'gl-line-height-36',
         'gl-pl-4',
-        '-gl-mb-2',
+        'gl-mb-n2',
       ];
 
       expect(findStageColumnTitle().classes()).toEqual(expect.arrayContaining(titleClasses));
@@ -224,13 +219,12 @@ describe('graph component', () => {
       const jobClasses = [
         'gl-p-3',
         'gl-border-0',
-        '!gl-rounded-base',
-        'hover:gl-bg-strong',
-        'dark:hover:gl-bg-gray-200',
-        'focus:gl-bg-strong',
-        'dark:focus:gl-bg-gray-200',
-        'hover:gl-text-strong',
-        'focus:gl-text-strong',
+        'gl-bg-transparent',
+        'gl-rounded-base',
+        'gl-hover-bg-gray-50',
+        'gl-focus-bg-gray-50',
+        'gl-hover-text-gray-900',
+        'gl-focus-text-gray-900',
       ];
 
       expect(findJobItem().props('cssClassJobName')).toEqual(expect.arrayContaining(jobClasses));

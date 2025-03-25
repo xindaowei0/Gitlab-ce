@@ -17,7 +17,7 @@
 }
 
 .page-initialised  .content-wrapper {
-  @apply gl-transition-padding;
+  transition: padding $gl-transition-duration-medium;
 }
 
 .right-sidebar-collapsed {
@@ -31,9 +31,17 @@
     }
   }
 
+  &.is-merge-request {
+    @include media-breakpoint-up(lg) {
+      .content-wrapper {
+        padding-right: $right-sidebar-collapsed-width;
+      }
+    }
+  }
+
   .sidebar-collapsed-icon {
     .btn {
-      background-color: $gray-10;
+      background-color: $gray-light;
     }
 
     &:not(.disabled) {
@@ -77,7 +85,7 @@
   }
 
   @include media-breakpoint-only(sm) {
-    &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar):not(.is-merge-request) .content-wrapper {
+    &:not(.wiki-sidebar):not(.build-sidebar):not(.issuable-bulk-update-sidebar) .content-wrapper {
       padding-right: $right-sidebar-collapsed-width;
     }
   }
@@ -100,7 +108,7 @@
 }
 
 .right-sidebar {
-  @apply gl-border-l;
+  border-left: 1px solid $border-color;
 
   &.right-sidebar-merge-requests {
     @include media-breakpoint-up(lg) {
@@ -126,7 +134,7 @@
   @include maintain-sidebar-dimensions;
   width: 0;
   padding: 0;
-  @apply gl-transition-width;
+  transition: width $gl-transition-duration-medium;
 
   &.right-sidebar-expanded {
     @include maintain-sidebar-dimensions;
@@ -150,7 +158,7 @@
     .block {
       padding: 16px 0;
       width: 250px;
-      @apply gl-border-b;
+      border-bottom: 1px solid $border-color;
     }
   }
 
@@ -176,7 +184,7 @@
     font-weight: $gl-font-weight-bold;
 
     .gl-button {
-      @apply gl-text-default;
+      color: $gl-text-color;
     }
   }
 }
@@ -192,7 +200,7 @@
   }
 }
 
-.sidebar-collapsed-icon {
+.sidebar-collapsed-icon .sidebar-collapsed-value {
   font-size: 12px;
 }
 
@@ -220,16 +228,24 @@
       }
     }
 
-    $line-height: map-get($spacers, 4);
+    $line-height: map-get($spacers, 4) + px-to-rem(2px);
 
     &-icon {
+      /**
+      * 2px extra is to give a little more height than needed
+      * to hide timeline line before/after the element starts/ends
+      */
       height: $line-height;
       z-index: 1;
       position: relative;
       padding: $gl-padding-4 0;
 
-      svg {
-        vertical-align: baseline;
+      &.opened {
+        color: $green-500;
+      }
+
+      &.closed {
+        color: $blue-500;
       }
     }
 
@@ -241,20 +257,8 @@
 }
 
 .toggle-right-sidebar-button {
-  @apply gl-transition-width;
-  height: $toggle-sidebar-height;
-  padding: 0 $gl-padding;
-  background-color: $gray-10;
-  border: 0;
-  @apply gl-text-subtle;
-  display: flex;
-  align-items: center;
-  @apply gl-border-b;
-
-  &:hover {
-    background-color: $gray-100;
-    @apply gl-text-default;
-  }
+  @include side-panel-toggle;
+  border-bottom: 1px solid $border-color;
 }
 
 .edit-link {
@@ -266,17 +270,18 @@
 }
 
 .assignee-grid {
-  grid-template-areas: 'attention user';
+  grid-template-areas: ' attention   user';
   grid-template-columns: min-content 1fr;
 }
 
 .reviewer-grid {
-  grid-template-areas: 'user approval rerequest remove';
-  grid-template-columns: 1fr;
-}
+  grid-template-areas: ' user approval    rerequest';
+  grid-template-columns: 1fr  min-content min-content;
 
-.reviewers-dropdown .gl-new-dropdown-panel {
-  min-width: $right-sidebar-width - $gl-padding;
+  &.attention-requests {
+    grid-template-areas: ' attention   user approval';
+    grid-template-columns: min-content 1fr  min-content;
+  }
 }
 
 .merge-request-approved-icon {
@@ -299,6 +304,14 @@
 
 .assignee-grid,
 .reviewer-grid {
+  [data-css-area='attention'] {
+    grid-area: attention;
+
+    button.selected svg {
+      fill: $orange-500;
+    }
+  }
+
   [data-css-area='user'] {
     grid-area: user;
   }
@@ -308,10 +321,10 @@
   position: fixed;
   bottom: calc(#{$calc-application-footer-height} + var(--mr-review-bar-height));
   right: 0;
-  @apply gl-bg-default;
+  transition: width $gl-transition-duration-medium;
+  background-color: $white;
   z-index: 200;
   overflow: hidden;
-  @apply gl-transition-width;
 }
 
 .right-sidebar {
@@ -340,7 +353,7 @@
     color: inherit;
 
     &:hover {
-      @apply gl-text-link;
+      color: $blue-800;
     }
   }
 
@@ -352,6 +365,10 @@
     color: inherit;
   }
 
+  .issuable-header-text {
+    margin-top: 7px;
+  }
+
   .gutter-toggle {
     display: flex;
     align-items: center;
@@ -361,7 +378,7 @@
     height: 24px;
 
     &:hover {
-      @apply gl-text-default;
+      color: $gl-text-color;
       background: $gray-50;
     }
 
@@ -394,8 +411,7 @@
   .issuable-sidebar-header {
     @include clearfix;
     padding: $gl-spacing-scale-4 0 $gl-spacing-scale-5;
-    @apply gl-border-b;
-    @apply gl-border-subtle;
+    border-bottom: 1px solid $border-color;
     // This prevents the mess when resizing the sidebar
     // of elements repositioning themselves..
     width: $right-sidebar-inner-width;
@@ -426,8 +442,12 @@
     }
   }
 
+  .block-first {
+    padding-top: 0;
+  }
+
   .title {
-    @apply gl-text-default;
+    color: $gl-text-color;
     line-height: $gl-line-height-20;
 
     .avatar {
@@ -486,10 +506,8 @@
             top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height});
             height: calc(#{$calc-application-viewport-height} - #{$mr-sticky-header-height} - var(--mr-review-bar-height));
             position: sticky;
-            padding: 0 $gl-spacing-scale-3;
+            padding: 0 15px;
             margin-bottom: calc((#{$content-wrapper-padding} * -1) + var(--mr-review-bar-height));
-            overflow-y: auto;
-            overscroll-behavior: contain;
           }
         }
       }
@@ -506,7 +524,7 @@
     }
 
     .no-value {
-      @apply gl-text-subtle;
+      color: $gl-text-color-secondary;
     }
 
     .sidebar-collapsed-icon {
@@ -569,7 +587,7 @@
     }
 
     .participants {
-      @apply gl-border-b;
+      border-bottom: 1px solid $border-color;
     }
 
     .hide-collapsed {
@@ -581,7 +599,7 @@
       height: $sidebar-toggle-height;
       margin-top: 0;
       margin-left: 0;
-      @apply gl-border-b #{!important};
+      border-bottom: 1px solid $border-color;
       border-radius: 0;
     }
 
@@ -607,18 +625,18 @@
       width: 100%;
       height: $sidebar-toggle-height;
       text-align: center;
-      @apply gl-text-subtle;
+      color: $gl-text-color-secondary;
 
       > svg {
-        @apply gl-fill-icon-subtle;
+        fill: $gl-text-color-secondary;
       }
 
       &:hover:not(.disabled),
       &:hover .todo-undone {
-        @apply gl-text-default;
+        color: $gl-text-color;
 
         > svg {
-          @apply gl-fill-icon-default;
+          fill: $gl-text-color;
         }
       }
 
@@ -716,7 +734,6 @@
       &:focus,
       &.is-focused {
         @include dropdown-item-hover;
-        background-color: transparent;
       }
     }
 
@@ -725,8 +742,8 @@
 
 .issuable-show-labels {
   .gl-label {
-    margin-bottom: $gl-spacing-scale-2;
-    margin-right: $gl-spacing-scale-2;
+    margin-bottom: 5px;
+    margin-right: 5px;
   }
 
   a {
@@ -755,14 +772,15 @@
   }
 }
 
-.reviewer-merge-icon,
-.assignee .merge-icon,
-.reviewer .merge-icon {
-  color: var(--gl-status-warning-icon-color);
-  position: absolute;
-  bottom: -3px;
-  right: -3px;
-  filter: drop-shadow(0 0 0.5px $white) drop-shadow(0 0 1px $white) drop-shadow(0 0 2px $white);
+.assignee,
+.reviewer {
+  .merge-icon {
+    color: $orange-400;
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    filter: drop-shadow(0 0 0.5px $white) drop-shadow(0 0 1px $white) drop-shadow(0 0 2px $white);
+  }
 }
 
 .sidebar-help-wrap {
@@ -771,8 +789,6 @@
     padding: 16px 20px;
   }
 
-  // These are composite classes for use with Vue Transition
-  // https://vuejs.org/guide/built-ins/transition
   .help-state-toggle-enter-active {
     transition: all 0.8s ease;
   }
@@ -796,11 +812,11 @@
     svg {
       width: 16px;
       height: 16px;
-      @apply gl-fill-icon-subtle;
+      fill: $gl-text-color-secondary;
     }
 
     &:hover svg {
-      @apply gl-fill-icon-default;
+      fill: $gl-text-color;
     }
   }
 
@@ -808,12 +824,47 @@
     &.over_estimate {
       .time-remaining,
       .compare-value.spent {
-        @apply gl-text-danger;
+        color: $red-500;
       }
     }
   }
 
   .compare-display-container {
     font-size: 13px;
+  }
+}
+
+/*
+ * Following overrides are done to prevent
+ * legacy dropdown styles from influencing
+ * GitLab UI components used within GlDropdown
+ */
+.right-sidebar-collapsed {
+  .sidebar-grouped-item {
+    .sidebar-collapsed-icon {
+      margin-bottom: 0;
+    }
+
+    .sidebar-collapsed-divider {
+      line-height: 5px;
+      font-size: 12px;
+      color: $gray-500;
+
+      + .sidebar-collapsed-icon {
+        padding-top: 0;
+      }
+    }
+  }
+}
+
+@include media-breakpoint-down(sm) {
+  // Overriding the following rule with the negative margin
+  // https://gitlab.com/gitlab-org/gitlab/-/blob/146c43c931c3743a140529307aea616e4aa9ff21/app/assets/stylesheets/framework/sidebar.scss#L1-5
+  .container-fluid {
+    .issuable-list,
+    .issues-filters,
+    .epics-filters {
+      margin: 0 (-$gl-padding);
+    }
   }
 }

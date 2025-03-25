@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'User creates snippet', :with_current_organization, :js, feature_category: :source_code_management do
+RSpec.describe 'User creates snippet', :js, feature_category: :source_code_management do
   include DropzoneHelper
   include Features::SnippetSpecHelpers
 
@@ -16,8 +16,6 @@ RSpec.describe 'User creates snippet', :with_current_organization, :js, feature_
   let(:snippet_title_field) { 'snippet-title' }
 
   before do
-    create(:organization, :default)
-
     sign_in(user)
 
     visit new_snippet_path
@@ -74,7 +72,7 @@ RSpec.describe 'User creates snippet', :with_current_organization, :js, feature_
 
     it 'renders the new page and displays the error' do
       expect(page).to have_content(error)
-      expect(page).to have_content('New snippet')
+      expect(page).to have_content('New Snippet')
 
       action = find('form.snippet-form')['action']
       expect(action).to include("/snippets")

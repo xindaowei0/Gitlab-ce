@@ -11,7 +11,7 @@ module API
       def bulk_imports
         @bulk_imports ||= ::BulkImports::ImportsFinder.new(
           user: current_user,
-          params: params.merge(include_configuration: true)
+          params: params
         ).execute
       end
 
@@ -59,37 +59,33 @@ module API
         end
         requires :entities, type: Array, desc: 'List of entities to import' do
           requires :source_type,
-            type: String,
-            desc: 'Source entity type',
-            values: %w[group_entity project_entity]
+                   type: String,
+                   desc: 'Source entity type',
+                   values: %w[group_entity project_entity]
           requires :source_full_path,
-            type: String,
-            desc: 'Relative path of the source entity to import',
-            source_full_path: true,
-            documentation: { example: "'source/full/path' not 'https://example.com/source/full/path'" }
+                   type: String,
+                   desc: 'Relative path of the source entity to import',
+                   source_full_path: true,
+                   documentation: { example: "'source/full/path' not 'https://example.com/source/full/path'" }
           requires :destination_namespace,
-            type: String,
-            desc: 'Destination namespace for the entity',
-            destination_namespace_path: true,
-            documentation: { example: "'destination_namespace' or 'destination/namespace'" }
+                   type: String,
+                   desc: 'Destination namespace for the entity',
+                   destination_namespace_path: true,
+                   documentation: { example: "'destination_namespace' or 'destination/namespace'" }
           optional :destination_slug,
-            type: String,
-            desc: 'Destination slug for the entity',
-            destination_slug_path: true,
-            documentation: { example: "'destination_slug' not 'destination/slug'" }
+                   type: String,
+                   desc: 'Destination slug for the entity',
+                   destination_slug_path: true,
+                   documentation: { example: "'destination_slug' not 'destination/slug'" }
           optional :destination_name,
-            type: String,
-            desc: 'Deprecated: Use :destination_slug instead. Destination slug for the entity',
-            destination_slug_path: true,
-            documentation: { example: "'destination_slug' not 'destination/slug'" }
+                   type: String,
+                   desc: 'Deprecated: Use :destination_slug instead. Destination slug for the entity',
+                   destination_slug_path: true,
+                   documentation: { example: "'destination_slug' not 'destination/slug'" }
           optional :migrate_projects,
-            type: Boolean,
-            default: true,
-            desc: 'Indicates group migration should include nested projects'
-          optional :migrate_memberships,
-            type: Boolean,
-            default: true,
-            desc: 'The option to migrate memberships or not'
+                   type: Boolean,
+                   default: true,
+                   desc: 'Indicates group migration should include nested projects'
 
           mutually_exclusive :destination_slug, :destination_name
           at_least_one_of :destination_slug, :destination_name
@@ -105,12 +101,11 @@ module API
           end
         end
 
-        set_current_organization
         response = ::BulkImports::CreateService.new(
           current_user,
           params[:entities],
-          params[:configuration].slice(:url, :access_token),
-          fallback_organization: Current.organization
+          url: params[:configuration][:url],
+          access_token: params[:configuration][:access_token]
         ).execute
 
         if response.success?
@@ -133,9 +128,9 @@ module API
       params do
         use :pagination
         optional :sort, type: String, values: %w[asc desc], default: 'desc',
-          desc: 'Return GitLab Migrations sorted in created by `asc` or `desc` order.'
+                        desc: 'Return GitLab Migrations sorted in created by `asc` or `desc` order.'
         optional :status, type: String, values: BulkImport.all_human_statuses,
-          desc: 'Return GitLab Migrations with specified status'
+                          desc: 'Return GitLab Migrations with specified status'
       end
       get do
         present paginate(bulk_imports), with: Entities::BulkImport
@@ -154,9 +149,9 @@ module API
       params do
         use :pagination
         optional :sort, type: String, values: %w[asc desc], default: 'desc',
-          desc: 'Return GitLab Migrations sorted in created by `asc` or `desc` order.'
+                        desc: 'Return GitLab Migrations sorted in created by `asc` or `desc` order.'
         optional :status, type: String, values: ::BulkImports::Entity.all_human_statuses,
-          desc: "Return all GitLab Migrations' entities with specified status"
+                          desc: "Return all GitLab Migrations' entities with specified status"
       end
       get :entities do
         entities = ::BulkImports::EntitiesFinder.new(
@@ -196,7 +191,7 @@ module API
       params do
         requires :import_id, type: Integer, desc: "The ID of user's GitLab Migration"
         optional :status, type: String, values: ::BulkImports::Entity.all_human_statuses,
-          desc: 'Return import entities with specified status'
+                          desc: 'Return import entities with specified status'
         use :pagination
       end
       get ':import_id/entities' do
@@ -235,32 +230,6 @@ module API
       end
       get ':import_id/entities/:entity_id/failures' do
         present paginate(bulk_import_entity.failures), with: Entities::BulkImports::EntityFailure
-      end
-
-      desc 'Cancel GitLab Migration' do
-        detail 'This feature was introduced in GitLab 17.1'
-        success code: 200, model: Entities::BulkImport
-        failure [
-          { code: 401, message: 'Unauthorized' },
-          { code: 403, message: 'Forbidden' },
-          { code: 404, message: 'Not found' },
-          { code: 503, message: 'Service unavailable' }
-        ]
-      end
-
-      params do
-        requires :import_id, type: Integer, desc: "The ID of user's GitLab Migration"
-      end
-      post ':import_id/cancel' do
-        bulk_import = BulkImport.find_by_id(params[:import_id])
-
-        not_found! unless bulk_import
-        authenticated_as_admin! unless bulk_import.user == current_user
-
-        bulk_import.cancel!
-
-        status :ok
-        present bulk_import, with: Entities::BulkImport
       end
     end
   end

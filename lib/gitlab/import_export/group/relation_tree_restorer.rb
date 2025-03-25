@@ -5,9 +5,6 @@ module Gitlab
     module Group
       class RelationTreeRestorer
         include Gitlab::Utils::StrongMemoize
-        include ::Import::Framework::ProgressTracking
-
-        attr_reader :importable
 
         def initialize( # rubocop:disable Metrics/ParameterLists
           user:,
@@ -41,14 +38,11 @@ module Gitlab
           end
         end
 
-        def restore_single_relation(relation_key, extra_track_scope: {})
+        def restore_single_relation(relation_key)
           # NO-OP. This is currently only available for file-based project import.
         end
 
         private
-
-        attr_reader :user, :relation_factory
-        alias_method :current_user, :user
 
         def bulk_insert_without_cache_or_touch
           Gitlab::Database.all_uncached do
@@ -89,11 +83,9 @@ module Gitlab
           end
         end
 
-        def process_relation!(relation_key, relation_definition, extra_track_scope: {})
+        def process_relation!(relation_key, relation_definition)
           @relation_reader.consume_relation(@importable_path, relation_key).each do |data_hash, relation_index|
-            with_progress_tracking(**progress_tracking_options(relation_key, relation_index, extra_track_scope)) do
-              process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
-            end
+            process_relation_item!(relation_key, relation_definition, relation_index, data_hash)
           end
         end
 
@@ -241,7 +233,7 @@ module Gitlab
             transform_sub_relations!(data_hash, sub_relation_key, sub_relation_definition, relation_index)
           end
 
-          relation = persist_relation(**relation_factory_params(relation_key, relation_index, data_hash))
+          relation = @relation_factory.create(**relation_factory_params(relation_key, relation_index, data_hash))
 
           if relation && !relation.valid?
             @shared.logger.warn(
@@ -316,8 +308,7 @@ module Gitlab
             members_mapper: @members_mapper,
             object_builder: @object_builder,
             user: @user,
-            excluded_keys: excluded_keys_for_relation(relation_key),
-            import_source: ::Import::SOURCE_GROUP_EXPORT_IMPORT
+            excluded_keys: excluded_keys_for_relation(relation_key)
           }
         end
 
@@ -367,24 +358,7 @@ module Gitlab
         def external_identifiers(data_hash)
           { iid: data_hash['iid'] }.compact
         end
-
-        def persist_relation(attributes)
-          @relation_factory.create(**attributes)
-        end
-
-        def progress_tracking_options(relation_key, relation_index, extra_track_scope)
-          {
-            scope: {
-              "#{importable_class_sym}_id" => @importable.id,
-              'relation_key' => relation_key,
-              **extra_track_scope
-            },
-            data: relation_index
-          }
-        end
       end
     end
   end
 end
-
-Gitlab::ImportExport::Group::RelationTreeRestorer.prepend_mod

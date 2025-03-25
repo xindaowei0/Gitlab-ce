@@ -2,6 +2,8 @@
 data_category: optional
 key_path: redis_hll_counters.quickactions.quickactions_total_unique_counts_weekly
 description: Count of WAU using one or more quick actions
+product_section: dev
+product_stage: plan
 product_group: project_management
 value_type: number
 status: active
@@ -81,8 +83,6 @@ events:
   unique: user.id
 - name: i_quickactions_relate
   unique: user.id
-- name: i_quickactions_remind_me
-  unique: user.id
 - name: i_quickactions_remove_child_epic
   unique: user.id
 - name: i_quickactions_remove_due_date
@@ -149,10 +149,12 @@ events:
   unique: user.id
 - name: i_quickactions_invite_email_multiple
   unique: user.id
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type: []
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

@@ -2,32 +2,28 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Dependency Proxy administration
 ---
 
-{{< details >}}
+# GitLab Dependency Proxy administration
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/7934) in [GitLab Premium](https://about.gitlab.com/pricing/) 11.11.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/273655) from GitLab Premium to GitLab Free in 13.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/7934) in [GitLab Premium](https://about.gitlab.com/pricing/) 11.11.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/273655) from GitLab Premium to GitLab Free in 13.6.
 
 GitLab can be used as a dependency proxy for your frequently-accessed upstream images.
 
 This is the administration documentation. If you want to learn how to use the
-dependency proxies, see the [user guide](../../user/packages/dependency_proxy/_index.md).
+dependency proxies, see the [user guide](../../user/packages/dependency_proxy/index.md).
 
 The GitLab Dependency Proxy:
 
 - Is turned on by default.
 - Can be turned off by an administrator.
+- Requires the [Puma web server](../operations/puma.md)
+  to be enabled. Puma is enabled by default in GitLab 13.0 and later.
 
 ## Turn off the Dependency Proxy
 
@@ -35,9 +31,9 @@ The Dependency Proxy is enabled by default. If you are an administrator, you
 can turn off the Dependency Proxy. To turn off the Dependency Proxy, follow the instructions that
 correspond to your GitLab installation.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -48,9 +44,7 @@ correspond to your GitLab installation.
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 After the installation is complete, update the global `appConfig` to turn off the Dependency Proxy:
 
@@ -60,16 +54,14 @@ global:
     dependencyProxy:
       enabled: false
       bucket: gitlab-dependency-proxy
-      connection:
-        secret:
-        key:
+      connection: {}
+       secret:
+       key:
 ```
 
 For more information, see [Configure Charts using Globals](https://docs.gitlab.com/charts/charts/globals.html#configure-appconfig-settings).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. After the installation is complete, configure the `dependency_proxy` section in
    `config/gitlab.yml`. Set `enabled` to `false` to turn off the Dependency Proxy:
@@ -81,9 +73,7 @@ For more information, see [Configure Charts using Globals](https://docs.gitlab.c
 
 1. [Restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Multi-node GitLab installations
 
@@ -106,9 +96,9 @@ The Dependency Proxy files for Linux package installations are stored under
 `/var/opt/gitlab/gitlab-rails/shared/dependency_proxy/` and for source
 installations under `shared/dependency_proxy/` (relative to the Git home directory).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -118,9 +108,7 @@ installations under `shared/dependency_proxy/` (relative to the Git home directo
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the `dependency_proxy` section in `config/gitlab.yml`:
 
@@ -132,21 +120,20 @@ installations under `shared/dependency_proxy/` (relative to the Git home directo
 
 1. [Restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Using object storage
 
-Instead of relying on the local storage, you can use the
+Instead of relying on the local storage, you can use an object storage to
+store the blobs of the Dependency Proxy. In GitLab 13.2 and later, you should use the
 [consolidated object storage settings](../object_storage.md#configure-a-single-storage-connection-for-all-object-types-consolidated-form).
 This section describes the earlier configuration format. [Migration steps still apply](#migrate-local-dependency-proxy-blobs-and-manifests-to-object-storage).
 
 [Read more about using object storage with GitLab](../object_storage.md).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following lines (uncomment where
    necessary):
@@ -177,9 +164,7 @@ This section describes the earlier configuration format. [Migration steps still 
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the `dependency_proxy` section in `config/gitlab.yml` (uncomment where necessary):
 
@@ -213,11 +198,11 @@ This section describes the earlier configuration format. [Migration steps still 
 
 1. [Restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Migrate local Dependency Proxy blobs and manifests to object storage
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/79663) in GitLab 14.8.
 
 After [configuring object storage](#using-object-storage),
 use the following task to migrate existing Dependency Proxy blobs and manifests from local storage
@@ -285,9 +270,8 @@ The default expiration and the expiration on GitLab.com is 15 minutes.
 
    ```ruby
    gitlab_workhorse['env'] = {
-     "http_proxy" => "http://USERNAME:PASSWORD@example.com:8080",
-     "https_proxy" => "http://USERNAME:PASSWORD@example.com:8080"
-   }
+    "http_proxy" => "http://USERNAME:PASSWORD@example.com:8080",
+    "https_proxy" => "http://USERNAME:PASSWORD@example.com:8080"
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.

@@ -20,10 +20,8 @@ RSpec.describe 'Project active tab', :js, feature_category: :groups_and_projects
     it 'activates Project scope menu' do
       visit project_path(project)
 
-      within_testid('super-sidebar') do
-        expect(page).to have_selector('a[aria-current="page"]', count: 1)
-        expect(find('a[aria-current="page"]')).to have_content(project.name)
-      end
+      expect(page).to have_selector('a[aria-current="page"]', count: 1)
+      expect(find('a[aria-current="page"]')).to have_content(project.name)
     end
   end
 
@@ -162,6 +160,15 @@ RSpec.describe 'Project active tab', :js, feature_category: :groups_and_projects
       context 'Pipeline tab' do
         before do
           visit project_pipeline_path(project, pipeline)
+        end
+
+        it_behaves_like 'page has active tab', _('Build')
+        it_behaves_like 'page has active sub tab', _('Pipelines')
+      end
+
+      context 'Needs tab' do
+        before do
+          visit dag_project_pipeline_path(project, pipeline)
         end
 
         it_behaves_like 'page has active tab', _('Build')

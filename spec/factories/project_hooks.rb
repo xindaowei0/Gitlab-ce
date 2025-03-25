@@ -3,8 +3,6 @@
 FactoryBot.define do
   factory :project_hook do
     url { generate(:url) }
-    name { generate(:name) }
-    description { "Description of #{name}" }
     enable_ssl_verification { false }
     project
 
@@ -31,7 +29,6 @@ FactoryBot.define do
       feature_flag_events { true }
       releases_events { true }
       emoji_events { true }
-      vulnerability_events { true }
     end
 
     trait :with_push_branch_filter do

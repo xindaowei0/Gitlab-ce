@@ -11,13 +11,12 @@ import {
 import { isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions } from 'vuex';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
+
 import { n__, s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { buildUrlWithCurrentLocation, historyPushState } from '~/lib/utils/common_utils';
-import { getParameterByName } from '~/lib/utils/url_utility';
+import { getParameterByName, PROMO_URL } from '~/lib/utils/url_utility';
 import TablePagination from '~/vue_shared/components/pagination/table_pagination.vue';
-import PromoPageLink from '~/vue_shared/components/promo_page_link/promo_page_link.vue';
 import ConfigureFeatureFlagsModal from './configure_feature_flags_modal.vue';
 import EmptyState from './empty_state.vue';
 import FeatureFlagsTable from './feature_flags_table.vue';
@@ -27,14 +26,12 @@ export default {
     ConfigureFeatureFlagsModal,
     EmptyState,
     FeatureFlagsTable,
-    PromoPageLink,
     GlAlert,
     GlBadge,
     GlButton,
     GlLink,
     GlSprintf,
     TablePagination,
-    PageHeading,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -67,7 +64,7 @@ export default {
       'rotateEndpoint',
     ]),
     topAreaBaseClasses() {
-      return ['gl-flex', 'gl-flex-col'];
+      return ['gl-display-flex', 'gl-flex-direction-column'];
     },
     canUserRotateToken() {
       return this.rotateEndpoint !== '';
@@ -117,6 +114,9 @@ export default {
         anchor: 'maximum-number-of-feature-flags',
       });
     },
+    pricingLink() {
+      return `${PROMO_URL}/pricing`;
+    },
   },
   created() {
     this.setFeatureFlagsOptions({ page: this.page });
@@ -162,7 +162,7 @@ export default {
           <span>{{ featureFlagsLimit }}</span>
         </template>
         <template #pricingLink="{ content }">
-          <promo-page-link path="/pricing" target="_blank">{{ content }}</promo-page-link>
+          <gl-link :href="pricingLink" target="_blank">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
     </gl-alert>
@@ -176,25 +176,61 @@ export default {
       @token="rotateInstanceId()"
     />
     <div :class="topAreaBaseClasses">
-      <page-heading>
-        <template #heading>
-          <span>
+      <div class="gl-display-flex gl-flex-direction-column gl-md-display-none!">
+        <gl-button
+          v-if="userListPath"
+          :href="userListPath"
+          variant="confirm"
+          category="tertiary"
+          class="gl-mb-3"
+        >
+          {{ s__('FeatureFlags|View user lists') }}
+        </gl-button>
+        <gl-button
+          v-if="canUserConfigure"
+          v-gl-modal="'configure-feature-flags'"
+          variant="confirm"
+          category="secondary"
+          data-testid="ff-configure-button"
+          class="gl-mb-3"
+        >
+          {{ s__('FeatureFlags|Configure') }}
+        </gl-button>
+
+        <gl-button
+          v-if="hasNewPath"
+          :href="newFeatureFlagPath"
+          :disabled="featureFlagsLimitExceeded"
+          variant="confirm"
+          data-testid="ff-new-button"
+        >
+          {{ s__('FeatureFlags|New feature flag') }}
+        </gl-button>
+      </div>
+      <div
+        class="gl-display-flex gl-align-items-baseline gl-flex-direction-row gl-justify-content-space-between gl-mt-6"
+      >
+        <div class="gl-display-flex gl-align-items-center">
+          <h2 class="page-title gl-font-size-h-display gl-my-0">
             {{ s__('FeatureFlags|Feature flags') }}
-          </span>
+          </h2>
           <gl-badge
             v-if="count"
             v-gl-tooltip="{ disabled: !isFeatureFlagsLimitSet }"
             :title="countBadgeTooltipMessage"
-            class="gl-ml-3 gl-align-middle"
+            class="gl-ml-4"
             >{{ countBadgeContents }}</gl-badge
           >
-        </template>
-        <template #actions>
+        </div>
+        <div
+          class="gl-display-none gl-md-display-flex gl-align-items-center gl-justify-content-end"
+        >
           <gl-button
             v-if="userListPath"
             :href="userListPath"
             variant="confirm"
             category="tertiary"
+            class="gl-mb-0 gl-mr-3"
             data-testid="ff-user-list-button"
           >
             {{ s__('FeatureFlags|View user lists') }}
@@ -205,6 +241,7 @@ export default {
             variant="confirm"
             category="secondary"
             data-testid="ff-configure-button"
+            class="gl-mb-0 gl-mr-3"
           >
             {{ s__('FeatureFlags|Configure') }}
           </gl-button>
@@ -217,10 +254,9 @@ export default {
             data-testid="ff-new-button"
           >
             {{ s__('FeatureFlags|New feature flag') }}
-          </gl-button></template
-        >
-      </page-heading>
-
+          </gl-button>
+        </div>
+      </div>
       <empty-state
         :alerts="alerts"
         :is-loading="isLoading"

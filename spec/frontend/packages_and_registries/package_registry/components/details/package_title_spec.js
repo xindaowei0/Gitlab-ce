@@ -1,7 +1,6 @@
 import { GlSprintf } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { nextTick } from 'vue';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import PackageTags from '~/packages_and_registries/shared/components/package_tags.vue';
@@ -124,7 +123,7 @@ describe('PackageTitle', () => {
     it('has a text showing version', async () => {
       await createComponent();
 
-      expect(findSubHeaderText().text()).toMatchInterpolatedText('v1.0.0 published');
+      expect(findSubHeaderText().text()).toMatchInterpolatedText('v 1.0.0 published');
     });
 
     it('has a time ago tooltip component', async () => {
@@ -228,43 +227,6 @@ describe('PackageTitle', () => {
         text: 'Last downloaded Aug 17, 2021',
         icon: 'download',
         size: 'm',
-      });
-    });
-  });
-
-  describe('badge "protected"', () => {
-    const createComponentForBadgeProtected = async ({
-      packageEntityProtectionRuleExists = true,
-    } = {}) => {
-      await createComponent(
-        {
-          ...packageWithTags,
-          protectionRuleExists: packageEntityProtectionRuleExists,
-        },
-        {
-          ...defaultProvide,
-        },
-      );
-    };
-
-    const findProtectedBadge = () => wrapper.findComponent(ProtectedBadge);
-
-    describe('when a protection rule exists for the given package', () => {
-      it('shows badge', () => {
-        createComponentForBadgeProtected();
-
-        expect(findProtectedBadge().exists()).toBe(true);
-        expect(findProtectedBadge().props('tooltipText')).toMatch(
-          'A protection rule exists for this package.',
-        );
-      });
-    });
-
-    describe('when no protection rule exists for the given package', () => {
-      it('does not show badge', () => {
-        createComponentForBadgeProtected({ packageEntityProtectionRuleExists: false });
-
-        expect(findProtectedBadge().exists()).toBe(false);
       });
     });
   });

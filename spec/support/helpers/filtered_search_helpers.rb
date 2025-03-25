@@ -70,7 +70,7 @@ module FilteredSearchHelpers
   end
 
   def expect_filtered_search_input_empty
-    expect(find('.filtered-search, [data-testid="filtered-search-term-input"]').value).to eq('')
+    expect(find('.filtered-search').value).to eq('')
   end
 
   # Iterates through each visual token inside
@@ -148,9 +148,9 @@ module FilteredSearchHelpers
 
   def reaction_token(reaction_name = nil, is_emoji = true)
     if is_emoji
-      { name: 'My reaction', emoji_name: reaction_name }
+      { name: 'My-Reaction', emoji_name: reaction_name }
     else
-      create_token('My reaction', reaction_name)
+      create_token('My-Reaction', reaction_name)
     end
   end
 
@@ -184,7 +184,7 @@ module FilteredSearchHelpers
 
   ##
   # For use with gl-filtered-search
-  def select_tokens(*args, submit: false, search_token: false, input_text: 'Search')
+  def select_tokens(*args, submit: false, input_text: 'Search')
     within '[data-testid="filtered-search-input"]' do
       find_field(input_text).click
 
@@ -192,11 +192,11 @@ module FilteredSearchHelpers
         # Move mouse away to prevent invoking tooltips on usernames, which blocks the search input
         find_button('Search').hover
 
-        if search_token
-          find_by_testid('filtered-search-token-segment-input').send_keys token.to_s
+        if token == '='
+          click_on '= is'
+        else
+          click_on token
         end
-
-        click_on token.to_s, match: :first
 
         wait_for_requests
       end
@@ -231,14 +231,6 @@ module FilteredSearchHelpers
     end
   end
 
-  def change_sort_by(value)
-    within_element '.sort-dropdown-container' do
-      find_by_testid('base-dropdown-toggle').click
-      find('li', text: value).click
-      wait_for_requests
-    end
-  end
-
   def expect_visible_suggestions_list
     expect(page).to have_css('.gl-filtered-search-suggestion-list')
   end
@@ -260,35 +252,35 @@ module FilteredSearchHelpers
   end
 
   def expect_assignee_token(value)
-    expect(page).to have_css '.gl-filtered-search-token, .js-visual-token', text: /Assignee (=|is) #{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Assignee = #{value}"
   end
 
   def expect_unioned_assignee_token(value)
-    expect(page).to have_css '.gl-filtered-search-token', text: /Assignee is one of #{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Assignee is one of #{value}"
   end
 
   def expect_author_token(value)
-    expect(page).to have_css '.gl-filtered-search-token, .js-visual-token', text: /Author (=|is) #{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Author = #{value}"
   end
 
   def expect_label_token(value)
-    expect(page).to have_css '.gl-filtered-search-token', text: /Label (=|is) #{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Label = #{value}"
   end
 
   def expect_negated_label_token(value)
-    expect(page).to have_css '.gl-filtered-search-token', text: /Label (!=|is not one of) #{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Label != #{value}"
   end
 
   def expect_milestone_token(value)
-    expect(page).to have_css '.gl-filtered-search-token', text: /Milestone (=|is) %#{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Milestone = %#{value}"
   end
 
   def expect_negated_milestone_token(value)
-    expect(page).to have_css '.gl-filtered-search-token', text: /Milestone (!=|is not) %#{Regexp.escape(value)}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Milestone != %#{value}"
   end
 
   def expect_epic_token(value)
-    expect(page).to have_css '.gl-filtered-search-token', text: /Epic (=|is) #{value}/
+    expect(page).to have_css '.gl-filtered-search-token', text: "Epic = #{value}"
   end
 
   def expect_search_term(value)

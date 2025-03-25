@@ -16,8 +16,8 @@ module BulkImports
 
       return unless export
       return if export.finished? || export.failed?
-      return fail_export! if export_timeout?
       return re_enqueue if export_in_progress?
+      return fail_export! if export_timeout?
 
       finish_export!
     end
@@ -34,7 +34,7 @@ module BulkImports
     end
 
     def re_enqueue
-      self.class.perform_in(REENQUEUE_DELAY, export.id)
+      self.class.perform_in(REENQUEUE_DELAY.ago, export.id)
     end
 
     def export_timeout?
@@ -42,7 +42,7 @@ module BulkImports
     end
 
     def export_in_progress?
-      export.batches.in_progress.any?
+      export.batches.any?(&:started?)
     end
 
     def finish_export!

@@ -1,19 +1,13 @@
 ---
-stage: Data Access
-group: Database Frameworks
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-title: Foreign keys and associations
+stage: Data Stores
+group: Database
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
-When adding an association to a model you must also add a foreign key. When
-adding a foreign key you must always add an [index](#indexes).
+# Foreign keys and associations
 
-If the [index must be created async](adding_database_indexes.md#create-indexes-asynchronously)
-due to duration reasons, you must avoid adding the foreign key until the index
-gets created. To ensure data consistency, you must avoid using the new
-association in rails until the foreign key and index both get created.
-
-For example, say you have the following model:
+When adding an association to a model you must also add a foreign key. For
+example, say you have the following model:
 
 ```ruby
 class User < ActiveRecord::Base
@@ -37,66 +31,6 @@ you have removed any orphaned rows. The method `add_concurrent_foreign_key`
 does not take care of this so you must do so manually. See
 [adding foreign key constraint to an existing column](add_foreign_key_to_existing_column.md).
 
-## Use `bigint` for foreign keys
-
-When adding a new foreign key, you should define it as `bigint`.
-Even if the referenced table has an `integer` primary key type,
-you must reference the new foreign key as `bigint`. As we are
-migrating all primary keys to `bigint`, using `bigint` foreign keys
-saves time, and requires fewer steps, when migrating the parent table
-to `bigint` primary keys.
-
-## Consider `reverse_lock_order`
-
-Consider using `reverse_lock_order` for [high traffic tables](../migration_style_guide.md#high-traffic-tables)
-Both `add_concurrent_foreign_key` and `remove_foreign_key_if_exists` take a
-boolean option `reverse_lock_order` which defaults to false.
-
-You can read more about the context for this in the
-[the original issue](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/67448).
-
-This can be useful where we have known queries that are also acquiring locks
-(usually row locks) on the same tables at a high frequency.
-
-Consider, for example, the scenario where you want to add a foreign key like:
-
-```sql
-ALTER TABLE ONLY todos
-    ADD CONSTRAINT fk_91d1f47b13 FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
-```
-
-And consider the following hypothetical application code:
-
-```ruby
-Todo.transaction do
-   note = Note.create(...)
-   # Observe what happens if foreign key is added here!
-   todo = Todo.create!(note_id: note.id)
-end
-```
-
-If you try to create the foreign key in between the 2 insert statements we can
-end up with a deadlock on both transactions in Postgres. Here is how it happens:
-
-1. `Note.create`: acquires a row lock on `notes`
-1. `ALTER TABLE ...` acquires a table lock on `todos`
-1. `ALTER TABLE ... FOREIGN KEY` attempts to acquire a table lock on `notes` but this blocks on the other transaction which has a row lock
-1. `Todo.create` attempts to acquire a row lock on `todos` but this blocks on the other transaction which has a table lock on `todos`
-
-This illustrates how both transactions can be stuck waiting for each other to
-finish and they will both timeout. We normally have transaction retries in our
-migrations so it is usually OK but the application code might also timeout and
-there might be an error for that user. If this application code is running very
-frequently it's possible that we will be constantly timing out the migration
-and users may also be regularly getting errors.
-
-The deadlock case with removing a foreign key is similar because it also
-acquires locks on both tables but a more common scenario, using the example
-above, would be a `DELETE FROM notes WHERE id = ...`. This query will acquire a
-lock on `notes` followed by a lock on `todos` and the exact same deadlock
-described above can happen. For this reason it's almost always best to use
-`reverse_lock_order` for removing a foreign key.
-
 ## Updating foreign keys in migrations
 
 Sometimes a foreign key constraint must be changed, preserving the column
@@ -109,7 +43,10 @@ ever losing foreign key protection on a column.
 
 To replace a foreign key:
 
-1. Add the new foreign key:
+1. [Add the new foreign key without validation](add_foreign_key_to_existing_column.md#prevent-invalid-records)
+
+   The name of the foreign key constraint must be changed to add a new
+   foreign key before removing the old one.
 
    ```ruby
    class ReplaceFkOnPackagesPackagesProjectId < Gitlab::Database::Migration[2.1]
@@ -118,13 +55,30 @@ To replace a foreign key:
      NEW_CONSTRAINT_NAME = 'fk_new'
 
      def up
-       add_concurrent_foreign_key(:packages_packages, :projects, column: :project_id, on_delete: :nullify, name: NEW_CONSTRAINT_NAME)
+       add_concurrent_foreign_key(:packages_packages, :projects, column: :project_id, on_delete: :nullify, validate: false, name: NEW_CONSTRAINT_NAME)
      end
 
      def down
        with_lock_retries do
          remove_foreign_key_if_exists(:packages_packages, column: :project_id, on_delete: :nullify, name: NEW_CONSTRAINT_NAME)
        end
+     end
+   end
+   ```
+
+1. [Validate the new foreign key](add_foreign_key_to_existing_column.md#validate-the-foreign-key)
+
+   ```ruby
+   class ValidateFkNew < Gitlab::Database::Migration[2.1]
+     NEW_CONSTRAINT_NAME = 'fk_new'
+
+     # foreign key added in <link to MR or path to migration adding new FK>
+     def up
+       validate_foreign_key(:packages_packages, :project_id, name: NEW_CONSTRAINT_NAME)
+     end
+
+     def down
+       # no-op
      end
    end
    ```
@@ -137,6 +91,8 @@ To replace a foreign key:
 
      OLD_CONSTRAINT_NAME = 'fk_old'
 
+     # new foreign key added in <link to MR or path to migration adding new FK>
+     # and validated in <link to MR or path to migration validating new FK>
      def up
        with_lock_retries do
          remove_foreign_key_if_exists(:packages_packages, column: :project_id, on_delete: :cascade, name: OLD_CONSTRAINT_NAME)
@@ -144,7 +100,8 @@ To replace a foreign key:
      end
 
      def down
-       add_concurrent_foreign_key(:packages_packages, :projects, column: :project_id, on_delete: :cascade, name: OLD_CONSTRAINT_NAME)
+       # Validation is skipped here, so if rolled back, this will need to be revalidated in a separate migration
+       add_concurrent_foreign_key(:packages_packages, :projects, column: :project_id, on_delete: :cascade, validate: false, name: OLD_CONSTRAINT_NAME)
      end
    end
    ```
@@ -157,23 +114,8 @@ this should be set to `CASCADE`.
 ## Indexes
 
 When adding a foreign key in PostgreSQL the column is not indexed automatically,
-thus you must also add a concurrent index. Indexes are required for all foreign
-keys and they must be added in the same or earlier migration than the migration
-adding the foreign key.
-
-Without an index on the foreign key it forces Postgres to do a full table scan
-every time a record is deleted from the referenced table. In the past this has
-led to incidents where deleting `projects` and `namespaces` times out.
-
-It is also ok to have a composite index which covers this foreign key so long
-as the foreign key is in the first position of the composite index. For example
-if you have a foreign key `project_id` then it is OK to have a composite index
-like `BTREE (project_id, user_id)` but it is not OK to have an index like
-`BTREE (user_id, project_id)`. The latter does not allow efficient lookups by
-`project_id` alone and therefore would not prevent the cascade deletes from
-timing out. Partial indexes like `BTREE (project_id) WHERE user_id IS NULL`
-can never be used for cascading deletes and are not OK for serving as an index
-for the foreign key.
+thus you must also add a concurrent index. Not doing so results in cascading
+deletes being very slow.
 
 ## Naming foreign keys
 
@@ -257,5 +199,5 @@ end
 ```
 
 Using a foreign key as primary key saves space but can make
-[batch counting](../internal_analytics/metrics/metrics_instrumentation.md#batch-counters-example) in [Service Ping](../internal_analytics/service_ping/_index.md) less efficient.
+[batch counting](../internal_analytics/metrics/metrics_instrumentation.md#batch-counters-example) in [Service Ping](../internal_analytics/service_ping/index.md) less efficient.
 Consider using a regular `id` column if the table is relevant for Service Ping.

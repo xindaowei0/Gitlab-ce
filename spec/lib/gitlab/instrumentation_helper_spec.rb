@@ -5,7 +5,7 @@ require 'rspec-parameterized'
 require 'support/helpers/rails_helpers'
 
 RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cache, :clean_gitlab_redis_cache,
-  :use_null_store_as_repository_cache, feature_category: :scalability do
+               :use_null_store_as_repository_cache, feature_category: :scalability do
   using RSpec::Parameterized::TableSyntax
   include RedisHelpers
 
@@ -16,6 +16,12 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
 
     before do
       described_class.init_instrumentation_data
+    end
+
+    it 'includes DB counts' do
+      subject
+
+      expect(payload).to include(db_count: 0, db_cached_count: 0, db_write_count: 0)
     end
 
     context 'when Gitaly calls are made' do
@@ -35,7 +41,6 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
 
     context 'when Redis calls are made' do
       let_it_be(:redis_store_class) { define_helper_redis_store_class }
-      let(:redis_store_name) { redis_store_class.store_name.underscore }
 
       before do
         redis_store_class.with(&:ping)
@@ -71,13 +76,13 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
         expect(payload[:redis_queues_read_bytes]).to be >= 0
         expect(payload[:redis_queues_write_bytes]).to be >= 0
 
-        # Redis store payload
-        expect(payload[:"redis_#{redis_store_name}_calls"]).to eq(2)
-        expect(payload[:"redis_#{redis_store_name}_cross_slot_calls"]).to eq(1)
-        expect(payload[:"redis_#{redis_store_name}_allowed_cross_slot_calls"]).to eq(1)
-        expect(payload[:"redis_#{redis_store_name}_duration_s"]).to be >= 0
-        expect(payload[:"redis_#{redis_store_name}_read_bytes"]).to be >= 0
-        expect(payload[:"redis_#{redis_store_name}_write_bytes"]).to be >= 0
+        # Sessions payload
+        expect(payload[:redis_sessions_calls]).to eq(2)
+        expect(payload[:redis_sessions_cross_slot_calls]).to eq(1)
+        expect(payload[:redis_sessions_allowed_cross_slot_calls]).to eq(1)
+        expect(payload[:redis_sessions_duration_s]).to be >= 0
+        expect(payload[:redis_sessions_read_bytes]).to be >= 0
+        expect(payload[:redis_sessions_write_bytes]).to be >= 0
 
         # Gitaly
         expect(payload[:gitaly_calls]).to be_nil
@@ -177,11 +182,14 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
     it 'includes DB counts' do
       subject
 
-      expect(payload).to include(db_main_cached_count: 0,
-        db_main_count: 0,
-        db_main_write_count: 0,
-        db_main_wal_count: 0,
-        db_main_wal_cached_count: 0)
+      expect(payload).to include(db_replica_count: 0,
+                                 db_replica_cached_count: 0,
+                                 db_primary_count: 0,
+                                 db_primary_cached_count: 0,
+                                 db_primary_wal_count: 0,
+                                 db_replica_wal_count: 0,
+                                 db_primary_wal_cached_count: 0,
+                                 db_replica_wal_cached_count: 0)
     end
 
     context 'when replica caught up search was made' do
@@ -284,31 +292,6 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
         )
       end
     end
-
-    context 'for middleware path traversal check' do
-      let(:duration) { 0.123456789 }
-      let(:expected_logged_duration) { 0.123457 }
-
-      before do
-        ::Gitlab::Instrumentation::Middleware::PathTraversalCheck.duration = duration
-      end
-
-      it 'includes the duration in the payload' do
-        subject
-
-        expect(payload).to include(path_traversal_check_duration_s: expected_logged_duration)
-      end
-
-      context 'with a 0 duration' do
-        let(:duration) { 0 }
-
-        it 'does not include the duration in the payload' do
-          subject
-
-          expect(payload).not_to include(:path_traversal_check_duration_s)
-        end
-      end
-    end
   end
 
   describe '.queue_duration_for_job' do
@@ -332,27 +315,6 @@ RSpec.describe Gitlab::InstrumentationHelper, :clean_gitlab_redis_repository_cac
       it "returns the correct duration" do
         travel_to(Time.iso8601(time_now)) do
           expect(described_class.queue_duration_for_job(job)).to eq(expected_duration)
-        end
-      end
-    end
-  end
-
-  describe '.buffering_duration_for_job' do
-    where(:concurrency_limit_buffered_at, :time_now, :expected_duration) do
-      "2019-06-01T02:00:00.000+0000" | "2019-06-01T02:00:01.000+0000" | 1
-      1571825569                     | "2019-10-23T12:13:16.000+0200" | 27
-      -1                             | "2019-06-01T02:00:00.000+0200" | nil
-      0                              | "2019-06-01T02:00:00.000+0200" | nil
-      ""                             | "2019-06-01T02:00:00.000+0200" | nil
-      nil                            | "2019-06-01T02:00:00.000+0000" | nil
-    end
-
-    with_them do
-      let(:job) { { 'concurrency_limit_buffered_at' => concurrency_limit_buffered_at } }
-
-      it "returns the correct duration" do
-        travel_to(Time.iso8601(time_now)) do
-          expect(described_class.buffering_duration_for_job(job)).to eq(expected_duration)
         end
       end
     end

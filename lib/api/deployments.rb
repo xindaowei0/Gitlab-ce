@@ -69,8 +69,6 @@ module API
       end
 
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_deployments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
       get ':id/deployments' do
         authorize! :read_deployment, user_project
 
@@ -96,8 +94,6 @@ module API
         requires :deployment_id, type: Integer, desc: 'The ID of the deployment'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_deployments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
       get ':id/deployments/:deployment_id' do
         authorize! :read_deployment, user_project
 
@@ -139,7 +135,6 @@ module API
           values: %w[running success failed canceled]
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: [:admin_deployments, :admin_environments]
       post ':id/deployments' do
         authorize!(:create_deployment, user_project)
         authorize!(:create_environment, user_project)
@@ -181,13 +176,14 @@ module API
       end
       params do
         requires :status,
-          type: String,
-          desc: 'The new status of the deployment. One of `running`, `success`, `failed`, or `canceled`',
-          values: %w[running success failed canceled]
+                 type: String,
+                 desc: 'The new status of the deployment. One of `running`, `success`, `failed`, or `canceled`',
+                 values: %w[running success failed canceled]
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_deployments
       put ':id/deployments/:deployment_id' do
+        authorize!(:read_deployment, user_project)
+
         deployment = user_project.deployments.find(params[:deployment_id])
 
         authorize!(:update_deployment, deployment)
@@ -218,7 +214,6 @@ module API
         requires :deployment_id, type: Integer, desc: 'The ID of the deployment'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_deployments
       delete ':id/deployments/:deployment_id' do
         deployment = user_project.deployments.find(params[:deployment_id])
 
@@ -253,8 +248,6 @@ module API
         use :merge_requests_base_params
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_deployments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
       get ':id/deployments/:deployment_id/merge_requests' do
         authorize! :read_deployment, user_project
 

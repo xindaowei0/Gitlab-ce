@@ -2,7 +2,6 @@
 
 module Git
   class BranchHooksService < ::Git::BaseHooksService
-    include Gitlab::InternalEventsTracking
     extend ::Gitlab::Utils::Override
 
     JIRA_SYNC_BATCH_SIZE = 20
@@ -17,8 +16,6 @@ module Git
     end
 
     private
-
-    alias_method :removing_branch?, :removing_ref?
 
     def hook_name
       :push_hooks
@@ -53,7 +50,7 @@ module Git
       strong_memoize(:commits_count) do
         next threshold_commits.count if
           strong_memoized?(:threshold_commits) &&
-            threshold_commits.count <= PROCESS_COMMIT_LIMIT
+          threshold_commits.count <= PROCESS_COMMIT_LIMIT
 
         if creating_default_branch?
           project.repository.commit_count_for_ref(ref)
@@ -84,6 +81,7 @@ module Git
       project.repository.after_push_commit(branch_name)
 
       branch_create_hooks if creating_branch?
+      branch_update_hooks if updating_branch?
       branch_change_hooks if creating_branch? || updating_branch?
       branch_remove_hooks if removing_branch?
 
@@ -95,6 +93,12 @@ module Git
       project.after_create_default_branch if default_branch?
     end
 
+    def branch_update_hooks
+      # Update the bare repositories info/attributes file using the contents of
+      # the default branch's .gitattributes file
+      project.repository.copy_gitattributes(ref) if default_branch?
+    end
+
     def branch_change_hooks
       enqueue_process_commit_messages
       enqueue_jira_connect_sync_messages
@@ -102,7 +106,6 @@ module Git
     end
 
     def branch_remove_hooks
-      enqueue_jira_connect_remove_branches
       project.repository.after_remove_branch(expire_cache: false)
     end
 
@@ -110,7 +113,9 @@ module Git
       return unless default_branch?
 
       commits_changing_ci_config.each do |commit|
-        track_internal_event('commit_change_to_ciconfigfile', user: commit.author, project: commit.project)
+        Gitlab::UsageDataCounters::HLLRedisCounter.track_event(
+          'o_pipeline_authoring_unique_users_committing_ciconfigfile', values: commit.author&.id
+        )
       end
     end
 
@@ -133,8 +138,7 @@ module Git
         # that is then also pushed to forks when these get synced by users.
         next if upstream_commit_ids.include?(commit.id)
 
-        ProcessCommitWorker.perform_in(
-          process_commit_worker_delay,
+        ProcessCommitWorker.perform_async(
           project.id,
           current_user.id,
           commit.to_hash,
@@ -169,19 +173,6 @@ module Git
           Atlassian::JiraConnect::Client.generate_update_sequence_id
         )
       end
-    end
-
-    def enqueue_jira_connect_remove_branches
-      return unless project.jira_subscription_exists?
-
-      return unless Atlassian::JiraIssueKeyExtractors::Branch.has_keys?(project, branch_name)
-
-      Integrations::JiraConnect::RemoveBranchWorker.perform_async(
-        project.id,
-        {
-          branch_name: branch_name
-        }
-      )
     end
 
     def filtered_commit_shas
@@ -228,6 +219,10 @@ module Git
       !creating_branch? && !removing_branch?
     end
 
+    def removing_branch?
+      Gitlab::Git.blank_ref?(newrev)
+    end
+
     def creating_default_branch?
       creating_branch? && default_branch?
     end
@@ -270,10 +265,6 @@ module Git
           [commit, paths]
         end
       end
-    end
-
-    def process_commit_worker_delay
-      params[:process_commit_worker_pool]&.get_and_increment_delay || 0
     end
   end
 end

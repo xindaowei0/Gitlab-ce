@@ -1,16 +1,15 @@
 import { GlButton } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import currentUserOrganizationsGraphQlResponse from 'test_fixtures/graphql/organizations/current_user_organizations.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
-import currentUserOrganizationsQuery from '~/organizations/shared/graphql/queries/current_user_organizations.query.graphql';
+import { organizations as nodes, pageInfo, pageInfoEmpty } from '~/organizations/mock_data';
+import organizationsQuery from '~/organizations/shared/graphql/queries/organizations.query.graphql';
 import OrganizationsIndexApp from '~/organizations/index/components/app.vue';
 import OrganizationsView from '~/organizations/shared/components/organizations_view.vue';
-import { pageInfoEmpty } from 'jest/organizations/mock_data';
 import { MOCK_NEW_ORG_URL } from '../../shared/mock_data';
 
 jest.mock('~/alert');
@@ -21,28 +20,32 @@ describe('OrganizationsIndexApp', () => {
   let wrapper;
   let mockApollo;
 
-  const {
-    data: {
-      currentUser: { organizations },
-    },
-  } = currentUserOrganizationsGraphQlResponse;
+  const organizations = {
+    nodes,
+    pageInfo,
+  };
 
   const organizationEmpty = {
     nodes: [],
     pageInfo: pageInfoEmpty,
   };
 
-  const successHandler = jest.fn().mockResolvedValue(currentUserOrganizationsGraphQlResponse);
+  const successHandler = jest.fn().mockResolvedValue({
+    data: {
+      currentUser: {
+        id: 'gid://gitlab/User/1',
+        organizations,
+      },
+    },
+  });
 
-  const createComponent = ({ handler = successHandler, provide = {} } = {}) => {
-    mockApollo = createMockApollo([[currentUserOrganizationsQuery, handler]]);
+  const createComponent = (handler = successHandler) => {
+    mockApollo = createMockApollo([[organizationsQuery, handler]]);
 
     wrapper = shallowMountExtended(OrganizationsIndexApp, {
       apolloProvider: mockApollo,
       provide: {
         newOrganizationUrl: MOCK_NEW_ORG_URL,
-        canCreateOrganization: true,
-        ...provide,
       },
     });
   };
@@ -87,10 +90,14 @@ describe('OrganizationsIndexApp', () => {
     });
   };
 
-  describe('`canCreateOrganization` is true', () => {
+  describe('`allowOrganizationCreation` is enabled', () => {
+    beforeEach(() => {
+      gon.features = { allowOrganizationCreation: true };
+    });
+
     describe('when API call is loading', () => {
       beforeEach(() => {
-        createComponent({ handler: jest.fn().mockResolvedValue({}) });
+        createComponent(jest.fn().mockResolvedValue({}));
       });
 
       itRendersHeaderText();
@@ -120,13 +127,14 @@ describe('OrganizationsIndexApp', () => {
     });
   });
 
-  describe('`canCreateOrganization` is false', () => {
+  describe('`allowOrganizationCreation` is disabled', () => {
+    beforeEach(() => {
+      gon.features = { allowOrganizationCreation: false };
+    });
+
     describe('when API call is loading', () => {
       beforeEach(() => {
-        createComponent({
-          handler: jest.fn().mockResolvedValue({}),
-          provide: { canCreateOrganization: false },
-        });
+        createComponent(jest.fn().mockResolvedValue({}));
       });
 
       itRendersHeaderText();
@@ -139,7 +147,7 @@ describe('OrganizationsIndexApp', () => {
     });
     describe('when API call is successful', () => {
       beforeEach(() => {
-        createComponent({ provide: { canCreateOrganization: false } });
+        createComponent();
         return waitForPromises();
       });
 
@@ -158,8 +166,8 @@ describe('OrganizationsIndexApp', () => {
 
   describe('when API call is successful and returns no organizations', () => {
     beforeEach(async () => {
-      createComponent({
-        handler: jest.fn().mockResolvedValue({
+      createComponent(
+        jest.fn().mockResolvedValue({
           data: {
             currentUser: {
               id: 'gid://gitlab/User/1',
@@ -167,7 +175,7 @@ describe('OrganizationsIndexApp', () => {
             },
           },
         }),
-      });
+      );
       await waitForPromises();
     });
 
@@ -187,7 +195,7 @@ describe('OrganizationsIndexApp', () => {
     const error = new Error();
 
     beforeEach(async () => {
-      createComponent({ handler: jest.fn().mockRejectedValue(error) });
+      createComponent(jest.fn().mockRejectedValue(error));
       await waitForPromises();
     });
 

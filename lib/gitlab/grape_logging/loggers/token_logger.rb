@@ -4,8 +4,8 @@ module Gitlab
   module GrapeLogging
     module Loggers
       class TokenLogger < ::GrapeLogging::Loggers::Base
-        def parameters(_request, _)
-          params = ::Current.token_info
+        def parameters(request, _)
+          params = request.env[::API::Helpers::API_TOKEN_ENV]
 
           return {} unless params
 

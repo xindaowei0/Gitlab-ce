@@ -9,15 +9,11 @@ module Ci
     include Ci::Metadatable
     extend ::Gitlab::Utils::Override
 
-    ACTIONABLE_WHEN = %w[manual delayed].freeze
-
     self.allow_legacy_sti_class = true
 
     has_one :resource, class_name: 'Ci::Resource', foreign_key: 'build_id', inverse_of: :processable
     has_one :sourced_pipeline, class_name: 'Ci::Sources::Pipeline', foreign_key: :source_job_id, inverse_of: :source_job
-    has_one :trigger, through: :pipeline
 
-    belongs_to :trigger_request
     belongs_to :resource_group, class_name: 'Ci::ResourceGroup', inverse_of: :processables
 
     accepts_nested_attributes_for :needs
@@ -25,13 +21,13 @@ module Ci
     scope :preload_needs, -> { preload(:needs) }
     scope :manual_actions, -> { where(when: :manual, status: COMPLETED_STATUSES + %i[manual]) }
 
-    scope :with_needs, ->(names = nil) do
+    scope :with_needs, -> (names = nil) do
       needs = Ci::BuildNeed.scoped_build.select(1)
       needs = needs.where(name: names) if names
       where('EXISTS (?)', needs)
     end
 
-    scope :without_needs, ->(names = nil) do
+    scope :without_needs, -> (names = nil) do
       needs = Ci::BuildNeed.scoped_build.select(1)
       needs = needs.where(name: names) if names
       where('NOT EXISTS (?)', needs)
@@ -73,7 +69,8 @@ module Ci
 
       after_transition any => :waiting_for_resource do |processable|
         processable.run_after_commit do
-          assign_resource_from_resource_group(processable)
+          Ci::ResourceGroups::AssignResourceFromResourceGroupWorker
+            .perform_async(processable.resource_group_id)
         end
       end
 
@@ -83,22 +80,18 @@ module Ci
         processable.resource_group.release_resource_from(processable)
 
         processable.run_after_commit do
-          assign_resource_from_resource_group(processable)
+          Ci::ResourceGroups::AssignResourceFromResourceGroupWorker
+            .perform_async(processable.resource_group_id)
         end
       end
 
       after_transition any => [:failed] do |processable|
-        next if processable.allow_failure?
         next unless processable.can_auto_cancel_pipeline_on_job_failure?
 
         processable.run_after_commit do
           processable.pipeline.cancel_async_on_job_failure
         end
       end
-    end
-
-    def assign_resource_from_resource_group(processable)
-      Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
     end
 
     def self.select_with_aggregated_needs(project)
@@ -148,20 +141,6 @@ module Ci
 
       self.class.new(new_attributes)
     end
-
-    # Scoped user is present when the user creating the pipeline supports composite identity.
-    # For example: a service account like GitLab Duo. The scoped user is used to further restrict
-    # the permissions of the CI job token associated to the `job.user`.
-    def scoped_user
-      # If jobs are retried by human users (not composite identity) we want to
-      # ignore the persisted `scoped_user_id`, because that is propagated
-      # together with `options` to cloned jobs.
-      # We also handle the case where `user` is `nil` (legacy behavior in specs).
-      return unless user&.has_composite_identity?
-
-      User.find_by_id(options[:scoped_user_id])
-    end
-    strong_memoize_attr :scoped_user
 
     def retryable?
       return false if retried? || archived? || deployment_rejected?
@@ -240,38 +219,14 @@ module Ci
     def dependency_variables
       return [] if all_dependencies.empty?
 
-      dependencies_with_accessible_artifacts = job_dependencies_with_accessible_artifacts(all_dependencies)
-
       Gitlab::Ci::Variables::Collection.new.concat(
-        Ci::JobVariable.where(job: dependencies_with_accessible_artifacts).dotenv_source
+        Ci::JobVariable.where(job: all_dependencies).dotenv_source
       )
-    end
-
-    def job_dependencies_with_accessible_artifacts(all_dependencies)
-      build_ids = all_dependencies.collect(&:id)
-
-      Ci::Build.id_in(build_ids).builds_with_accessible_artifacts(self.project_id)
     end
 
     def all_dependencies
       strong_memoize(:all_dependencies) do
         dependencies.all
-      end
-    end
-
-    def manual_job?
-      self.when == 'manual'
-    end
-
-    def manual_confirmation_message
-      options[:manual_confirmation] if manual_job?
-    end
-
-    def trigger_short_token
-      if ::Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
-        trigger&.short_token
-      else
-        trigger_request&.trigger_short_token
       end
     end
 

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
-require_relative Rails.root.join('lib/gitlab/ci/config/interpolation/inputs.rb')
+require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pipeline_composition do
   let(:inputs) { described_class.new(specs, args) }
@@ -317,7 +316,6 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
       it 'is invalid' do
         expect(inputs).not_to be_valid
         expect(inputs.errors).to contain_exactly(
-          'unknown input arguments: unknown',
           'unknown input specification for `unknown` (valid types: array, boolean, number, string)'
         )
       end
@@ -419,18 +417,6 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
         expect(inputs).not_to be_valid
         expect(inputs.errors).to contain_exactly(
           '`test_input` input: RegEx validation can only be used with string inputs'
-        )
-      end
-    end
-
-    context 'when given a value that is not a string' do
-      let(:specs) { { test_input: { regex: '^input_value$' } } }
-      let(:args) { { test_input: 999 } }
-
-      it 'is invalid' do
-        expect(inputs).not_to be_valid
-        expect(inputs.errors).to contain_exactly(
-          '`test_input` input: provided value is not a string'
         )
       end
     end

@@ -108,6 +108,18 @@ class ActiveSession
     end
   end
 
+  # set marketing cookie when user has active session
+  def self.set_active_user_cookie(auth)
+    expiration_time = 2.weeks.from_now
+
+    auth.cookies[:gitlab_user] =
+      {
+        value: true,
+        domain: Gitlab.config.gitlab.host,
+        expires: expiration_time
+      }
+  end
+
   def self.list(user)
     Gitlab::Redis::Sessions.with do |redis|
       cleaned_up_lookup_entries(redis, user).map do |raw_session|
@@ -243,10 +255,9 @@ class ActiveSession
       # Deprecated legacy format. To be removed in 15.0
       # See: https://gitlab.com/gitlab-org/gitlab/-/issues/30516
       # Explanation of why this Marshal.load call is OK:
-      # https://gitlab.com/gitlab-com/gl-security/product-security/appsec/appsec-reviews/-/issues/124#note_744576714
+      # https://gitlab.com/gitlab-com/gl-security/appsec/appsec-reviews/-/issues/124#note_744576714
       # rubocop:disable Security/MarshalLoad
-      session_data = Marshal.load(raw_session)
-      session_data.is_a?(ActiveSupport::Cache::Entry) ? session_data.value : session_data
+      Marshal.load(raw_session)
       # rubocop:enable Security/MarshalLoad
     end
   end
@@ -337,5 +348,3 @@ class ActiveSession
     session_ids_and_entries.values.compact
   end
 end
-
-ActiveSession.prepend_mod_with('ActiveSession')

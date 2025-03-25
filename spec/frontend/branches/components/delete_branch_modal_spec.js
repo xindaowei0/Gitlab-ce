@@ -46,9 +46,6 @@ const findCancelButton = () => wrapper.findByTestId('delete-branch-cancel-button
 const findFormInput = () => wrapper.findComponent(GlFormInput);
 const findForm = () => wrapper.find('form');
 const createSubmitFormSpy = () => jest.spyOn(findForm().element, 'submit');
-const triggerFormInput = (branch) => {
-  findFormInput().vm.$emit('input', branch || 'hello');
-};
 
 const emitOpenModal = (data = {}) =>
   eventHub.$emit('openModal', {
@@ -91,7 +88,7 @@ describe('Delete branch modal', () => {
 
       expect(submitSpy).not.toHaveBeenCalled();
 
-      findDeleteButton().vm.$emit('click');
+      findDeleteButton().trigger('click');
 
       expect(findForm().attributes('action')).toBe(deletePath);
       expect(submitSpy).toHaveBeenCalled();
@@ -108,7 +105,7 @@ describe('Delete branch modal', () => {
     it('calls hide on the modal when cancel button is clicked', () => {
       expect(hideMock).not.toHaveBeenCalled();
 
-      findCancelButton().vm.$emit('click');
+      findCancelButton().trigger('click');
 
       expect(hideMock).toHaveBeenCalled();
     });
@@ -148,12 +145,24 @@ describe('Delete branch modal', () => {
       });
     });
 
-    it('renders the modal with delete button disabled', () => {
+    it('opens with the delete button disabled and doesn`t fire submit when clicked or pressed enter', async () => {
       expect(findDeleteButton().props('disabled')).toBe(true);
+
+      findFormInput().vm.$emit('input', 'hello');
+
+      await waitForPromises();
+
+      const submitSpy = createSubmitFormSpy();
+
+      findDeleteButton().trigger('click');
+
+      expect(submitSpy).not.toHaveBeenCalled();
     });
 
-    it('enables the delete button when branch name is confirmed and fires submit', async () => {
-      triggerFormInput(branchName);
+    it('opens with the delete button disabled and enables it when branch name is confirmed and fires submit', async () => {
+      expect(findDeleteButton().props('disabled')).toBe(true);
+
+      findFormInput().vm.$emit('input', branchName);
 
       await waitForPromises();
 
@@ -163,37 +172,9 @@ describe('Delete branch modal', () => {
 
       expect(submitSpy).not.toHaveBeenCalled();
 
-      findDeleteButton().vm.$emit('click');
+      findDeleteButton().trigger('click');
 
       expect(submitSpy).toHaveBeenCalled();
-    });
-
-    it('enables the delete button when branch name is confirmed and form submits', async () => {
-      triggerFormInput(branchName);
-
-      await waitForPromises();
-
-      expect(findDeleteButton().props('disabled')).not.toBe(true);
-
-      const submitSpy = createSubmitFormSpy();
-
-      expect(submitSpy).not.toHaveBeenCalled();
-
-      findForm().trigger('submit');
-
-      expect(submitSpy).toHaveBeenCalled();
-    });
-
-    it('doesn`t fire when form submits', async () => {
-      triggerFormInput();
-
-      await waitForPromises();
-
-      const submitSpy = createSubmitFormSpy();
-
-      findForm().trigger('submit');
-
-      expect(submitSpy).not.toHaveBeenCalled();
     });
   });
 

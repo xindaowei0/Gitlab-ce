@@ -48,6 +48,7 @@ class EventFilter
     end
   end
 
+  # rubocop: disable Metrics/CyclomaticComplexity
   # This method build specialized in-operator optimized queries based on different
   # filter parameters. All queries will benefit from the index covering the following columns:
   # * author_id target_type action id
@@ -118,14 +119,7 @@ class EventFilter
       in_operator_params(array_data: array_data)
     end
   end
-
-  def filters
-    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
-  end
-
-  def ==(other)
-    other.is_a?(self.class) && filter == other.filter
-  end
+  # rubocop: enable Metrics/CyclomaticComplexity
 
   private
 
@@ -134,7 +128,7 @@ class EventFilter
     base_scope = base_scope.merge(scope) if scope
 
     order = { id: :desc }
-    finder_query = ->(id_expression) { Event.where(Event.arel_table[:id].eq(id_expression)) }
+    finder_query = -> (id_expression) { Event.where(Event.arel_table[:id].eq(id_expression)) }
 
     if order_hint_column.present?
       order = Gitlab::Pagination::Keyset::Order.build(
@@ -142,7 +136,8 @@ class EventFilter
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: order_hint_column,
             order_expression: Event.arel_table[order_hint_column].desc,
-            nullable: :nulls_last
+            nullable: :nulls_last,
+            distinct: false
           ),
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: :id,
@@ -150,7 +145,7 @@ class EventFilter
           )
         ])
 
-      finder_query = ->(_order_hint, id_expression) { Event.where(Event.arel_table[:id].eq(id_expression)) }
+      finder_query = -> (_order_hint, id_expression) { Event.where(Event.arel_table[:id].eq(id_expression)) }
     end
 
     base_scope = base_scope.reorder(order)
@@ -191,7 +186,7 @@ class EventFilter
       from = Arel::Nodes::Grouping.new(column_list).as(as)
       {
         array_scope: array_scope_model.select(:id, in_column).from(from),
-        array_mapping_scope: ->(primary_id_expression, in_column_expression) do
+        array_mapping_scope: -> (primary_id_expression, in_column_expression) do
           Event
             .merge(scope)
             .where(Event.arel_table[array_mapping_column].eq(primary_id_expression))
@@ -205,7 +200,7 @@ class EventFilter
       from = Arel::Nodes::Grouping.new(array_ids_list).as('array_ids(id)')
       {
         array_scope: array_scope_model.select(:id).from(from),
-        array_mapping_scope: ->(primary_id_expression) do
+        array_mapping_scope: -> (primary_id_expression) do
           Event
             .merge(scope)
             .where(Event.arel_table[array_mapping_column].eq(primary_id_expression))
@@ -220,6 +215,10 @@ class EventFilter
 
   def design_events(events)
     events.for_design
+  end
+
+  def filters
+    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
   end
 end
 # rubocop: enable CodeReuse/ActiveRecord

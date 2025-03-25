@@ -1,7 +1,6 @@
 <script>
-import { GlTooltipDirective, GlSprintf } from '@gitlab/ui';
+import { GlIcon, GlTooltipDirective, GlSprintf } from '@gitlab/ui';
 import { sprintf } from '~/locale';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import mergeRequestQueryVariablesMixin from '../../mixins/merge_request_query_variables';
 import missingBranchQuery from '../../queries/states/missing_branch.query.graphql';
 import {
@@ -17,9 +16,9 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   components: {
+    GlIcon,
     GlSprintf,
     StatusIcon,
-    HelpIcon,
   },
   mixins: [mergeRequestQueryVariablesMixin],
   apollo: {
@@ -63,9 +62,9 @@ export default {
   <div class="mr-widget-body media">
     <status-icon :show-disabled-button="true" status="failed" />
 
-    <div class="media-body">
+    <div class="media-body space-children">
       <span class="js-branch-text" data-testid="widget-content">
-        <span class="gl-font-bold">
+        <span class="gl-font-weight-bold">
           <gl-sprintf :message="warning">
             <template #code="{ content }">
               <code>{{ content }}</code>
@@ -73,7 +72,13 @@ export default {
           </gl-sprintf>
         </span>
         {{ restore }}
-        <help-icon v-gl-tooltip :title="message" :aria-label="message" class="gl-cursor-pointer" />
+        <gl-icon
+          v-gl-tooltip
+          :title="message"
+          :aria-label="message"
+          name="question-o"
+          class="gl-text-blue-600 gl-cursor-pointer"
+        />
       </span>
     </div>
   </div>

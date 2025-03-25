@@ -1,9 +1,9 @@
-import { nextTick } from 'vue';
 import { GlDisclosureDropdown, GlButton, GlFormInput, GlModal, GlSprintf } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
-import DeleteMergedBranches from '~/branches/components/delete_merged_branches.vue';
+import waitForPromises from 'helpers/wait_for_promises';
+import DeleteMergedBranches, { i18n } from '~/branches/components/delete_merged_branches.vue';
 import { formPath, propsDataMock } from '../mock_data';
 
 jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
@@ -44,6 +44,7 @@ const findConfirmationButton = () =>
 const findCancelButton = () => wrapper.findByTestId('delete-merged-branches-cancel-button');
 const findFormInput = () => wrapper.findComponent(GlFormInput);
 const findForm = () => wrapper.find('form');
+const submitFormSpy = () => jest.spyOn(findForm().element, 'submit');
 
 describe('Delete merged branches component', () => {
   beforeEach(() => {
@@ -53,7 +54,7 @@ describe('Delete merged branches component', () => {
   describe('Delete merged branches button', () => {
     it('has correct text', () => {
       createComponent(mount, stubsData);
-      expect(findDeleteButton().text()).toBe('Delete merged branches');
+      expect(findDeleteButton().text()).toBe(i18n.deleteButtonText);
     });
 
     it('opens modal when clicked', () => {
@@ -71,29 +72,20 @@ describe('Delete merged branches component', () => {
 
     it('renders correct modal title and text', () => {
       const modalText = findModal().text();
-      expect(findModal().props('title')).toBe('Delete all merged branches?');
-      expect(modalText).toContain(
-        'This may include merged branches that are not visible on the current screen.',
-      );
-      expect(modalText).toContain(
-        "A branch won't be deleted if it is protected or associated with an open merge request.",
-      );
-      expect(modalText).toContain(
-        'This bulk action is permanent and cannot be undone or recovered',
-      );
-      expect(modalText).toContain('Please type the following to confirm: delete.');
+      expect(findModal().props('title')).toBe(i18n.modalTitle);
+      expect(modalText).toContain(i18n.notVisibleBranchesWarning);
+      expect(modalText).toContain(i18n.protectedBranchWarning);
     });
 
     it('renders confirm and cancel buttons with correct text', () => {
-      expect(findConfirmationButton().text()).toBe('Delete merged branches');
-      expect(findCancelButton().text()).toBe('Cancel');
+      expect(findConfirmationButton().text()).toContain(i18n.deleteButtonText);
+      expect(findCancelButton().text()).toContain(i18n.cancelButtonText);
     });
 
-    it('renders form with correct attributes and hidden inputs', () => {
+    it('renders form with correct attributes and hiden inputs', () => {
       const form = findForm();
       expect(form.attributes()).toEqual({
         action: formPath,
-        id: 'delete-merged-branches-form',
         method: 'post',
       });
       expect(form.find('input[name="_method"]').attributes('value')).toBe('delete');
@@ -102,35 +94,36 @@ describe('Delete merged branches component', () => {
       );
     });
 
+    it('matches snapshot', () => {
+      expect(wrapper.element).toMatchSnapshot();
+    });
+
     it('has a disabled confirm button by default', () => {
       expect(findConfirmationButton().props('disabled')).toBe(true);
     });
 
     it('keeps disabled state when wrong input is provided', async () => {
       findFormInput().vm.$emit('input', 'hello');
-      await nextTick();
+      await waitForPromises();
       expect(findConfirmationButton().props('disabled')).toBe(true);
+      findConfirmationButton().trigger('click');
+
+      expect(submitFormSpy()).not.toHaveBeenCalled();
+      findFormInput().trigger('keyup.enter');
+
+      expect(submitFormSpy()).not.toHaveBeenCalled();
     });
 
-    it('enables the button when correct input is provided', async () => {
+    it('submits form when correct amount is provided and the confirm button is clicked', async () => {
       findFormInput().vm.$emit('input', 'delete');
-      await nextTick();
-      expect(findConfirmationButton().props('disabled')).toBe(false);
+      await waitForPromises();
+      findConfirmationButton().trigger('click');
+      expect(submitFormSpy()).toHaveBeenCalled();
     });
 
     it('calls hide on the modal when cancel button is clicked', () => {
-      findCancelButton().vm.$emit('click');
-
+      findCancelButton().trigger('click');
       expect(modalHideSpy).toHaveBeenCalled();
-    });
-
-    it('resets the input field when the modal is closed', async () => {
-      const inputValue = 'hello';
-      findFormInput().vm.$emit('input', inputValue);
-      await nextTick();
-      expect(findFormInput().props('value')).toBe(inputValue);
-      await findModal().vm.$emit('hidden');
-      expect(findFormInput().props('value')).toBe('');
     });
   });
 });

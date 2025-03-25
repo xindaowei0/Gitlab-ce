@@ -9,11 +9,6 @@
     "can_access_project"
   ],
   "properties": {
-    "id": {
-      "type": [
-        "integer"
-      ]
-    },
     "description": {
       "type": [
         "string",
@@ -34,18 +29,14 @@
     "token": {
       "type": "string"
     },
-    "expires_at": {
-      "type": [
-        "date-time",
-        "null"
-      ],
-      "format": "date-time"
-    },
     "has_token_exposed": {
       "type": "boolean"
     },
     "can_access_project": {
       "type": "boolean"
+    },
+    "edit_project_trigger_path": {
+      "type": "string"
     },
     "project_trigger_path": {
       "type": "string"

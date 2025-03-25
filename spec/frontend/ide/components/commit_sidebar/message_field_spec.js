@@ -1,14 +1,8 @@
 import { nextTick } from 'vue';
 import { mount } from '@vue/test-utils';
 import CommitMessageField from '~/ide/components/commit_sidebar/message_field.vue';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 
-const skipReason = new SkipReason({
-  name: 'IDE commit message field',
-  reason: 'Legacy WebIDE is due for deletion',
-  issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508949',
-});
-describeSkipVue3(skipReason, () => {
+describe('IDE commit message field', () => {
   let wrapper;
 
   beforeEach(() => {
@@ -61,7 +55,8 @@ describeSkipVue3(skipReason, () => {
 
       it('highlights characters over 50 length', async () => {
         await wrapper.setProps({
-          text: 'text less than 50 chars that should not highlighted. text more than 50 should be highlighted',
+          text:
+            'text less than 50 chars that should not highlighted. text more than 50 should be highlighted',
         });
 
         expect(findHighlights()).toHaveLength(1);
@@ -85,7 +80,8 @@ describeSkipVue3(skipReason, () => {
 
       it('highlights body text more than 72 characters', async () => {
         await wrapper.setProps({
-          text: 'subject line\nbody content that will be highlighted when it is more than 72 characters in length',
+          text:
+            'subject line\nbody content that will be highlighted when it is more than 72 characters in length',
         });
 
         expect(findHighlights()).toHaveLength(2);
@@ -95,7 +91,8 @@ describeSkipVue3(skipReason, () => {
 
       it('highlights body text & subject line', async () => {
         await wrapper.setProps({
-          text: 'text less than 50 chars that should not highlighted\nbody content that will be highlighted when it is more than 72 characters in length',
+          text:
+            'text less than 50 chars that should not highlighted\nbody content that will be highlighted when it is more than 72 characters in length',
         });
 
         expect(findHighlights()).toHaveLength(2);

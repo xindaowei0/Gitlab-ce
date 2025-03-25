@@ -1,16 +1,16 @@
 ---
-stage: Monitor
-group: Platform Insights
+stage: Service Management
+group: Respond
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Status Page
 ---
 
-{{< details >}}
+# Status Page
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2479) in GitLab 12.10.
 
 With a GitLab Status Page, you can create and deploy a static website to communicate
 efficiently to users during an incident. The Status Page landing page displays an
@@ -26,7 +26,7 @@ Selecting an incident displays a detail page with more information about a parti
 - The incident title, including any emoji.
 - The description of the incident, including emoji.
 - Any file attachments provided in the incident description, or comments with a
-  valid image extension.
+  valid image extension. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/205166) in GitLab 13.1.
 - A chronological ordered list of updates to the incident.
 
 ## Set up a Status Page
@@ -89,14 +89,11 @@ the necessary CI/CD variables to deploy the Status Page to AWS S3:
    - `AWS_ACCESS_KEY_ID` - The AWS access key ID.
    - `AWS_SECRET_ACCESS_KEY` - The AWS secret.
 1. On the left sidebar, select **Build > Pipelines**.
-1. To deploy the Status Page to S3, select **New pipeline**.
+1. To deploy the Status Page to S3, select **Run pipeline**.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Consider limiting who can access issues in this project, as any user who can view
 the issue can potentially [publish comments to your GitLab Status Page](#publish-comments-on-incidents).
-
-{{< /alert >}}
 
 ### Sync incidents to the Status Page
 
@@ -118,11 +115,7 @@ and displays it to users, providing information about ongoing incidents without
 extra effort from your team:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-    accTitle: Understand your status page
-    accDescr: How GitLab fetches, formats, and displays incident data
-
     subgraph GitLab Instance
     issues(issue updates) -- trigger --> middleware(Background job: JSON generation)
     end
@@ -149,6 +142,7 @@ you provided during setup. As part of publication, GitLab:
 - Anonymizes user and group mentions with `Incident Responder`.
 - Removes titles of non-public [GitLab references](../../user/markdown.md#gitlab-specific-references).
 - Publishes any files attached to incident issue descriptions, up to 5000 per issue.
+  ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/205166) in GitLab 13.1.)
 
 After publication, you can access the incident's details page by selecting the
 **Published on status page** button displayed under the Incident's title.
@@ -159,12 +153,9 @@ After publication, you can access the incident's details page by selecting the
 
 To publish an update to the Incident, update the incident issue's description.
 
-{{< alert type="warning" >}}
-
+WARNING:
 When referenced issues are changed (such as title or confidentiality) the incident
 they were referenced in is not updated.
-
-{{< /alert >}}
 
 ### Publish comments on incidents
 
@@ -175,13 +166,11 @@ To publish comments to the Status Page Incident:
   adding a microphone [emoji reaction](../../user/emoji_reactions.md)
   reaction (`:microphone:` 🎤) to the comment.
 - Any files attached to the comment (up to 5000 per issue) are also published.
+  ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/205166) in GitLab 13.1.)
 
-{{< alert type="warning" >}}
-
+WARNING:
 Anyone with access to view the Issue can add an emoji reaction to a comment, so
 consider limiting access to issues to team members only.
-
-{{< /alert >}}
 
 ### Update the incident status
 

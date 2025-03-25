@@ -34,7 +34,7 @@ module Gitlab
         def self.matching_formats(mask)
           formats = []
           STYLE_SWITCHES.each do |text_format, flag|
-            formats << "term-#{text_format}" if (mask & flag) != 0
+            formats << "term-#{text_format}" if mask & flag != 0
           end
 
           formats
@@ -46,7 +46,9 @@ module Gitlab
         end
 
         def changes
-          try("on_#{@command}", @ansi_stack)
+          if self.respond_to?("on_#{@command}")
+            send("on_#{@command}", @ansi_stack) # rubocop:disable GitlabSecurity/PublicSend
+          end
         end
 
         # rubocop:disable Style/SingleLineMethods

@@ -55,7 +55,6 @@ export const mockJobPlayMutationData = {
     jobPlay: {
       job: {
         id: 'gid://gitlab/Ci::Build/401',
-        name: 'playable_job',
         manualVariables: {
           nodes: [
             {
@@ -119,25 +118,6 @@ export const mockPendingJobData = {
       button_title: 'Retry job',
       method: 'post',
       path: '/path',
-    },
-  },
-};
-
-export const mockPipelineVariablesPermissions = (value) => ({
-  computed: {
-    canViewPipelineVariables() {
-      return value;
-    },
-  },
-});
-
-export const minimumRoleResponse = {
-  data: {
-    project: {
-      id: mockId,
-      ciCdSettings: {
-        pipelineVariablesMinimumOverrideRole: 'developer',
-      },
     },
   },
 };

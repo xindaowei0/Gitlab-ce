@@ -337,7 +337,6 @@ RSpec.describe Event, feature_category: :user_profile do
     let(:note_on_project_snippet) { create(:note_on_project_snippet, author: author, noteable: project_snippet, project: project) }
     let(:note_on_personal_snippet) { create(:note_on_personal_snippet, author: author, noteable: personal_snippet, project: nil) }
     let(:note_on_design) { create(:note_on_design, author: author, noteable: design, project: project) }
-    let(:note_on_wiki_page) { create(:note_on_wiki_page, author: author, project: project) }
     let(:milestone_on_project) { create(:milestone, project: project) }
     let(:event) do
       described_class.new(project: project, target: target, author_id: author.id)
@@ -589,34 +588,6 @@ RSpec.describe Event, feature_category: :user_profile do
 
     context 'wiki-page event', :aggregate_failures do
       let(:event) { create(:wiki_page_event, project: project) }
-
-      context 'on private project', :aggregate_failures do
-        let(:project) { create(:project, :wiki_repo) }
-
-        context 'when admin mode enabled', :enable_admin_mode do
-          include_examples 'visibility examples' do
-            let(:visibility) { visible_to_all_except(:logged_out, :non_member) }
-          end
-        end
-
-        context 'when admin mode disabled' do
-          include_examples 'visibility examples' do
-            let(:visibility) { visible_to_all_except(:logged_out, :non_member, :admin) }
-          end
-        end
-      end
-
-      context 'wiki-page event on public project', :aggregate_failures do
-        let(:project) { create(:project, :public, :wiki_repo) }
-
-        include_examples 'visibility examples' do
-          let(:visibility) { visible_to_all }
-        end
-      end
-    end
-
-    context 'wiki page note event', :aggregate_failures do
-      let(:event) { create(:event, :for_wiki_page_note, project: project) }
 
       context 'on private project', :aggregate_failures do
         let(:project) { create(:project, :wiki_repo) }
@@ -927,160 +898,6 @@ RSpec.describe Event, feature_category: :user_profile do
       subject { described_class.limit_recent(1) }
 
       it { is_expected.to eq([event2]) }
-    end
-  end
-
-  describe '#update_project_activity' do
-    let(:project) { create(:project) }
-
-    context 'when last_activity_at has to be updated, but last_repository_updated_at not' do
-      before do
-        project.update!(
-          last_activity_at: described_class::RESET_PROJECT_ACTIVITY_INTERVAL.ago - 5.minutes,
-          last_repository_updated_at: Time.current
-        )
-        project.reload
-
-        ::Gitlab::Redis::SharedState.with do |redis|
-          redis.hset('inactive_projects_deletion_warning_email_notified', "project:#{project.id}", Date.current.to_s)
-        end
-      end
-
-      it 'updates the column' do
-        Gitlab::Redis::SharedState.with do |redis|
-          expect(redis).to receive(:hdel).with(
-            'inactive_projects_deletion_warning_email_notified',
-            "project:#{project.id}"
-          )
-        end
-
-        last_repository_updated_at = project.last_repository_updated_at
-
-        event = create_push_event(project, project.first_owner)
-
-        project.reload
-        event.reload
-
-        expect(project.last_repository_updated_at).to eq(last_repository_updated_at)
-        expect(project.last_activity_at).to eq(event.created_at)
-        expect(project.updated_at).to eq(event.created_at)
-      end
-    end
-
-    context 'when last_activity_at does not have to be updated, but last_repository_updated_at has' do
-      before do
-        Gitlab::Redis::SharedState.with do |redis|
-          expect(redis).not_to receive(:hdel)
-        end
-
-        project.update!(
-          last_activity_at: Time.current,
-          last_repository_updated_at: described_class::REPOSITORY_UPDATED_AT_INTERVAL.ago - 5.minutes
-        )
-        project.reload
-      end
-
-      context 'with push event' do
-        it 'updates the column' do
-          last_activity_at = project.last_activity_at
-
-          event = create_push_event(project, project.first_owner)
-
-          project.reload
-          event.reload
-
-          expect(project.last_activity_at).to eq(last_activity_at)
-          expect(project.last_repository_updated_at).to eq(event.created_at)
-          expect(project.updated_at).to eq(event.created_at)
-        end
-      end
-
-      context 'without push event' do
-        it 'does not update the columns' do
-          updated_at = project.updated_at
-          last_activity_at = project.last_activity_at
-          last_repository_updated_at = project.last_repository_updated_at
-
-          create(:closed_issue_event, project: project, author: project.first_owner)
-
-          project.reload
-
-          expect(project.last_activity_at).to eq(last_activity_at)
-          expect(project.last_repository_updated_at).to eq(last_repository_updated_at)
-          expect(project.updated_at).to eq(updated_at)
-        end
-      end
-    end
-
-    context 'when both last_activity_at and last_repository_updated_at have to be updated' do
-      before do
-        project.update!(
-          last_activity_at: described_class::RESET_PROJECT_ACTIVITY_INTERVAL.ago - 5.minutes,
-          last_repository_updated_at: described_class::REPOSITORY_UPDATED_AT_INTERVAL.ago - 5.minutes
-        )
-        project.reload
-
-        ::Gitlab::Redis::SharedState.with do |redis|
-          redis.hset('inactive_projects_deletion_warning_email_notified', "project:#{project.id}", Date.current.to_s)
-        end
-      end
-
-      it 'updates the columns' do
-        event = create_push_event(project, project.first_owner)
-
-        project.reload
-        event.reload
-
-        expect(project.last_activity_at).to eq(event.created_at)
-        expect(project.last_repository_updated_at).to eq(event.created_at)
-        expect(project.updated_at).to eq(event.created_at)
-      end
-    end
-
-    context 'when none of last_activity_at and last_repository_updated_at have to be updated' do
-      before do
-        Gitlab::Redis::SharedState.with do |redis|
-          expect(redis).not_to receive(:hdel)
-        end
-
-        project.update!(
-          last_activity_at: Time.current,
-          last_repository_updated_at: Time.current
-        )
-        project.reload
-      end
-
-      context 'with push event' do
-        it 'does not update the columns' do
-          updated_at = project.updated_at
-          last_activity_at = project.last_activity_at
-          last_repository_updated_at = project.last_repository_updated_at
-
-          create_push_event(project, project.first_owner)
-
-          project.reload
-
-          expect(project.last_activity_at).to eq(last_activity_at)
-          expect(project.last_repository_updated_at).to eq(last_repository_updated_at)
-          expect(project.updated_at).to eq(updated_at)
-        end
-      end
-
-      context 'without push event' do
-        it 'does not update the columns' do
-          updated_at = project.updated_at
-          last_activity_at = project.last_activity_at
-          last_repository_updated_at = project.last_repository_updated_at
-
-          create(:closed_issue_event, project: project, author: project.first_owner)
-
-          project.reload
-
-          expect(project.last_activity_at).to eq(last_activity_at)
-          expect(project.last_repository_updated_at).to eq(last_repository_updated_at)
-          expect(project.updated_at).to eq(updated_at)
-        end
-      end
     end
   end
 

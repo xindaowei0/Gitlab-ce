@@ -30,7 +30,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     it_behaves_like 'a user cannot unsubscribe through footer link'
 
     it 'contains the password text' do
-      is_expected.to have_body_text(/Click here to set your password/)
+      is_expected.to have_body_text /Click here to set your password/
     end
 
     it 'includes a link for user to set password' do
@@ -60,7 +60,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
 
     it 'does not contain the new user\'s password' do
       is_expected.not_to have_body_text(new_user.password)
-      is_expected.not_to have_body_text(/password/)
+      is_expected.not_to have_body_text /password/
     end
   end
 
@@ -78,15 +78,15 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'has the correct subject' do
-      is_expected.to have_subject(/^SSH key was added to your account$/i)
+      is_expected.to have_subject /^SSH key was added to your account$/i
     end
 
     it 'contains the new ssh key title' do
-      is_expected.to have_body_text(/#{key.title}/)
+      is_expected.to have_body_text /#{key.title}/
     end
 
     it 'includes a link to ssh keys page' do
-      is_expected.to have_body_text(/#{user_settings_ssh_keys_path}/)
+      is_expected.to have_body_text /#{user_settings_ssh_keys_path}/
     end
 
     context 'with SSH key that does not exist' do
@@ -108,15 +108,15 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'has the correct subject' do
-      is_expected.to have_subject(/^GPG key was added to your account$/i)
+      is_expected.to have_subject /^GPG key was added to your account$/i
     end
 
     it 'contains the new gpg key title' do
-      is_expected.to have_body_text(/#{gpg_key.fingerprint}/)
+      is_expected.to have_body_text /#{gpg_key.fingerprint}/
     end
 
     it 'includes a link to gpg keys page' do
-      is_expected.to have_body_text(/#{user_settings_gpg_keys_path}/)
+      is_expected.to have_body_text /#{user_settings_gpg_keys_path}/
     end
 
     context 'with GPG key that does not exist' do
@@ -140,38 +140,20 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has the correct subject' do
-        is_expected.to have_subject(/^A new personal access token has been created$/i)
+        is_expected.to have_subject /^A new personal access token has been created$/i
       end
 
       it 'provides the names of the token' do
-        is_expected.to have_body_text(/#{token.name}/)
+        is_expected.to have_body_text /#{token.name}/
       end
 
       it 'includes a link to personal access tokens page' do
-        is_expected.to have_body_text(/#{user_settings_personal_access_tokens_path}/)
+        is_expected.to have_body_text /#{user_settings_personal_access_tokens_path}/
       end
 
       it 'includes the email reason' do
         is_expected.to have_body_text %r{You're receiving this email because of your account on <a .*>localhost</a>}
       end
-    end
-  end
-
-  describe 'personal access token is about to expire' do
-    let_it_be(:user) { create(:user) }
-
-    subject { Notify.access_token_about_to_expire_email(user, ['example token']) }
-
-    it { is_expected.to deliver_to(user) }
-    it { is_expected.to have_subject(/^Your personal access tokens will expire in 7 days or less$/i) }
-    it { is_expected.to have_body_text(/#{user_settings_personal_access_tokens_path}/) }
-    it { is_expected.to have_body_text(/example token/) }
-
-    context 'when passed days_to_expire parameter' do
-      subject { Notify.access_token_about_to_expire_email(user, ['example token'], days_to_expire: 42) }
-
-      it { is_expected.to have_subject(/^Your personal access tokens will expire in 42 days or less$/i) }
-      it { is_expected.to have_body_text('42') }
     end
   end
 
@@ -184,15 +166,15 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has the correct subject' do
-        is_expected.to have_subject(/^Your resource access tokens will expire in 7 days or less$/i)
+        is_expected.to have_subject /^Your resource access tokens will expire in 7 days or less$/i
       end
 
       it 'includes a link to access tokens page' do
-        is_expected.to have_body_text(/#{resource_access_tokens_path}/)
+        is_expected.to have_body_text /#{resource_access_tokens_path}/
       end
 
       it 'provides the names of expiring tokens' do
-        is_expected.to have_body_text(/#{expiring_token.name}/)
+        is_expected.to have_body_text /#{expiring_token.name}/
       end
 
       it 'includes the email reason' do
@@ -217,17 +199,9 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       it_behaves_like 'it should not have Gmail Actions links'
       it_behaves_like 'a user cannot unsubscribe through footer link'
       it_behaves_like 'resource about to expire email'
-      it_behaves_like 'appearance header and footer enabled'
-      it_behaves_like 'appearance header and footer not enabled'
 
       it 'includes the email reason' do
         is_expected.to have_body_text _('You are receiving this email because you are an Owner of the Group.')
-      end
-
-      context 'when passed days_to_expire parameter' do
-        subject { Notify.bot_resource_access_token_about_to_expire_email(user, resource, expiring_token.name, days_to_expire: 42) }
-
-        it { is_expected.to have_body_text('42') }
       end
     end
 
@@ -248,17 +222,9 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       it_behaves_like 'it should not have Gmail Actions links'
       it_behaves_like 'a user cannot unsubscribe through footer link'
       it_behaves_like 'resource about to expire email'
-      it_behaves_like 'appearance header and footer enabled'
-      it_behaves_like 'appearance header and footer not enabled'
 
       it 'includes the email reason' do
-        is_expected.to have_body_text _('You are receiving this email because you are either an Owner or Maintainer of the project.')
-      end
-
-      context 'when passed days_to_expire parameter' do
-        subject { Notify.bot_resource_access_token_about_to_expire_email(user, resource, expiring_token.name, days_to_expire: 42) }
-
-        it { is_expected.to have_body_text('42') }
+        is_expected.to have_body_text _('You are receiving this email because you are a Maintainer of the Project.')
       end
     end
   end
@@ -279,16 +245,16 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has the correct subject' do
-        is_expected.to have_subject(/Your personal access tokens have expired/)
+        is_expected.to have_subject /Your personal access tokens have expired/
       end
 
       it 'mentions the access token has expired' do
-        is_expected.to have_body_text(/The following personal access tokens have expired:/)
-        is_expected.to have_body_text(/#{pat.name}/)
+        is_expected.to have_body_text /The following personal access tokens have expired:/
+        is_expected.to have_body_text /#{pat.name}/
       end
 
       it 'includes a link to personal access tokens page' do
-        is_expected.to have_body_text(/#{user_settings_personal_access_tokens_path}/)
+        is_expected.to have_body_text /#{user_settings_personal_access_tokens_path}/
       end
 
       it 'includes the email reason' do
@@ -331,11 +297,11 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has the correct subject' do
-        is_expected.to have_subject(/^Your personal access token has been revoked$/i)
+        is_expected.to have_subject /^Your personal access token has been revoked$/i
       end
 
       it 'provides the names of the token' do
-        is_expected.to have_body_text(/#{token.name}/)
+        is_expected.to have_body_text /#{token.name}/
       end
 
       it 'wont include the revocation reason' do
@@ -359,11 +325,11 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
       end
 
       it 'has the correct subject' do
-        is_expected.to have_subject(/^Your personal access token has been revoked$/i)
+        is_expected.to have_subject /^Your personal access token has been revoked$/i
       end
 
       it 'provides the names of the token' do
-        is_expected.to have_body_text(/#{token.name}/)
+        is_expected.to have_body_text /#{token.name}/
       end
 
       it 'includes the revocation reason' do
@@ -393,7 +359,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     shared_examples 'includes a link to ssh key page' do
-      it { is_expected.to have_body_text(/#{user_settings_ssh_keys_url}/) }
+      it { is_expected.to have_body_text /#{user_settings_ssh_keys_url}/ }
     end
 
     shared_examples 'includes the email reason' do
@@ -477,12 +443,10 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
   end
 
   describe 'user unknown sign in email' do
-    let(:user) { create(:user) }
-    let(:ip) { '169.0.0.1' }
-    let(:current_time) { Time.current }
-    let(:country) { 'Germany' }
-    let(:city) { 'Frankfurt' }
-    let(:email) { Notify.unknown_sign_in_email(user, ip, current_time, country: country, city: city) }
+    let_it_be(:user) { create(:user) }
+    let_it_be(:ip) { '169.0.0.1' }
+    let_it_be(:current_time) { Time.current }
+    let_it_be(:email) { Notify.unknown_sign_in_email(user, ip, current_time) }
 
     subject { email }
 
@@ -512,7 +476,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'includes a link to the change password documentation' do
-      is_expected.to have_body_text help_page_url('user/profile/user_passwords.md', anchor: 'change-your-password')
+      is_expected.to have_body_text help_page_url('user/profile/user_passwords', anchor: 'change-your-password')
     end
 
     it 'mentions two factor authentication when two factor is not enabled' do
@@ -520,28 +484,15 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'includes a link to two-factor authentication documentation' do
-      is_expected.to have_body_text help_page_url('user/profile/account/two_factor_authentication.md')
-    end
-
-    it 'shows location information' do
-      is_expected.to have_body_text _('Location')
-      is_expected.to have_body_text country
-      is_expected.to have_body_text city
-    end
-
-    context 'when no location information was given' do
-      let(:country) { nil }
-      let(:city) { nil }
-
-      it { is_expected.not_to have_body_text _('Location') }
+      is_expected.to have_body_text help_page_url('user/profile/account/two_factor_authentication')
     end
 
     context 'when two factor authentication is enabled' do
       let(:user) { create(:user, :two_factor) }
 
       it 'does not mention two factor authentication' do
-        expect(Notify.unknown_sign_in_email(user, ip, current_time))
-          .not_to have_body_text(/two-factor authentication/)
+        expect( Notify.unknown_sign_in_email(user, ip, current_time) )
+          .not_to have_body_text /two-factor authentication/
       end
     end
   end
@@ -575,7 +526,7 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'includes a link to the change password documentation' do
-      is_expected.to have_body_text help_page_url('user/profile/user_passwords.md', anchor: 'change-your-password')
+      is_expected.to have_body_text help_page_url('user/profile/user_passwords', anchor: 'change-your-password')
     end
   end
 
@@ -593,11 +544,11 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'has the correct subject' do
-      is_expected.to have_subject(/^Two-factor authentication disabled$/i)
+      is_expected.to have_subject /^Two-factor authentication disabled$/i
     end
 
     it 'includes a link to two-factor authentication settings page' do
-      is_expected.to have_body_text(/#{profile_two_factor_auth_path}/)
+      is_expected.to have_body_text /#{profile_two_factor_auth_path}/
     end
   end
 
@@ -616,11 +567,11 @@ RSpec.describe Emails::Profile, feature_category: :user_profile do
     end
 
     it 'has the correct subject' do
-      is_expected.to have_subject(/^New email address added$/i)
+      is_expected.to have_subject /^New email address added$/i
     end
 
     it 'includes a link to the email address page' do
-      is_expected.to have_body_text(/#{profile_emails_path}/)
+      is_expected.to have_body_text /#{profile_emails_path}/
     end
   end
 

@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-class RunPipelineScheduleWorker
+class RunPipelineScheduleWorker # rubocop:disable Scalability/IdempotentWorker
   include ApplicationWorker
 
-  data_consistency :sticky
+  data_consistency :always
 
   sidekiq_options retry: 3
   include PipelineQueue
 
   queue_namespace :pipeline_creation
-  feature_category :pipeline_composition
+  feature_category :continuous_integration
   deduplicate :until_executed, including_scheduled: true
   idempotent!
 
@@ -35,8 +35,8 @@ class RunPipelineScheduleWorker
       .new(schedule.project, user, ref: schedule.ref)
       .execute(
         :schedule,
-        save_on_errors: true, ignore_skip_ci: true,
-        schedule: schedule, inputs: schedule.inputs_hash
+        save_on_errors: true,
+        ignore_skip_ci: true, schedule: schedule
       )
   rescue StandardError => e
     error(schedule, e)

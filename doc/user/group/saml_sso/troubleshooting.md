@@ -1,31 +1,27 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting SAML
 ---
 
-{{< details >}}
+# Troubleshooting SAML
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This page contains possible solutions for problems you might encounter when using:
 
-- [SAML SSO for GitLab.com groups](_index.md).
-- The GitLab Self-Managed instance-level [SAML OmniAuth Provider](../../../integration/saml.md).
-- [Switchboard](../../../administration/dedicated/configure_instance/saml.md#activate-saml-with-switchboard) to configure SAML for GitLab Dedicated instances.
+- [SAML SSO for GitLab.com groups](index.md).
+- The self-managed instance-level [SAML OmniAuth Provider](../../../integration/saml.md).
+- [Switchboard](../../../administration/dedicated/configure_instance.md#activate-saml-with-switchboard) to configure SAML for GitLab Dedicated instances.
 
 ## SAML debugging tools
 
 SAML responses are base64 encoded, so we recommend the following browser plugins to decode them on the fly:
 
 - [SAML-tracer](https://addons.mozilla.org/en-US/firefox/addon/saml-tracer/) for Firefox.
-- [SAML Message Decoder](https://chromewebstore.google.com/detail/mpabchoaimgbdbbjjieoaeiibojelbhm?hl=en) for Chrome.
-
-If you cannot install a browser plugin, you can [manually generate and capture a SAML response](#manually-generate-a-saml-response) instead.
+- [SAML Message Decoder](https://chrome.google.com/webstore/detail/saml-message-decoder/mpabchoaimgbdbbjjieoaeiibojelbhm?hl=en) for Chrome.
 
 Pay specific attention to:
 
@@ -44,167 +40,13 @@ To generate a SAML Response:
 1. Install one of the [browser debugging tools](#saml-debugging-tools).
 1. Open a new browser tab.
 1. Open the SAML tracer console:
-   - Chrome: On a context menu on the page, select **Inspect**, then select the **SAML** tab in the developer console.
+   - Chrome: On a context menu on the page, select **Inspect**, then select the **SAML** tab in the opened developer
+     console.
    - Firefox: Select the SAML-tracer icon located on the browser toolbar.
-1. For GitLab.com Groups:
-   - Go to the GitLab single sign-on URL for the group.
-   - Select **Authorize** or attempt to sign
-1. For GitLab Self-Managed instance:
-   - Go to the instance home page
-   - Click on the `SAML Login` button to sign in
-1. A SAML response is displayed in the tracer console that resembles this
-   [example SAML response](_index.md#example-saml-response).
+1. Go to the GitLab single sign-on URL for the group in the same browser tab with the SAML tracer open.
+1. Select **Authorize** or attempt to sign in. A SAML response is displayed in the tracer console that resembles this
+   [example SAML response](index.md#example-saml-response).
 1. Within the SAML tracer, select the **Export** icon to save the response in JSON format.
-
-#### Manually generate a SAML response
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see this [video on manually generating a SAML response without using a browser plugin (using Google Chrome)](https://youtu.be/umMPj6ohF_I), uploaded by GitLab Support.
-<!-- Video published on 2024-09-09 -->
-
-Regardless of what browser you use, the process is similar to the following:
-
-1. Right-click on a new browser and click on **Inspect** to open the **DevTools** window.
-1. Select the **Network** tab. Make sure that **Preserve log** is selected.
-1. Switch to the browser page and sign in to GitLab using SAML SSO.
-1. Switch back to the **DevTools** window and filter for the `callback` event.
-1. Select the **Payload** tab for the callback event and right-click to copy the value.
-1. Paste this value into the following command: `echo "<value>" | base64 --decode > saml_response.xml`.
-1. Open `saml_response.xml` in a code editor.
-
-   If you have an XML "prettifier" installed in your code editor, you should be able to automatically
-   format the response to be easier to read.
-
-## Search Rails logs for a SAML sign-in
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-You can find detailed information about a SAML sign-in in the [`audit_json.log` file](../../../administration/logs/_index.md#audit_jsonlog).
-
-For example, by searching for `system_access`, you can find entries that show when a user signed into GitLab using SAML:
-
-```json
-{
-  "severity": "INFO",
-  "time": "2024-08-13T06:05:35.721Z",
-  "correlation_id": "01J555EZK136DQ8S7P32G9GEND",
-  "meta.caller_id": "OmniauthCallbacksController#saml",
-  "meta.remote_ip": "45.87.213.198",
-  "meta.feature_category": "system_access",
-  "meta.user": "bbtest",
-  "meta.user_id": 16,
-  "meta.client_id": "user/16",
-  "author_id": 16,
-  "author_name": "bbtest@agounder.onmicrosoft.com",
-  "entity_id": 16,
-  "entity_type": "User",
-  "created_at": "2024-08-13T06:05:35.708+00:00",
-  "ip_address": "45.87.213.198",
-  "with": "saml",
-  "target_id": 16,
-  "target_type": "User",
-  "target_details": "bbtest@agounder.onmicrosoft.com",
-  "entity_path": "bbtest"
-}
-```
-
-If you have configured SAML Group Links, the log also shows entries detailing membership being removed:
-
-```json
-{
-  "severity": "INFO",
-  "time": "2024-08-13T05:24:07.769Z",
-  "correlation_id": "01J55330SRTKTD5CHMS96DNZEN",
-  "meta.caller_id": "Auth::SamlGroupSyncWorker",
-  "meta.remote_ip": "45.87.213.206",
-  "meta.feature_category": "system_access",
-  "meta.client_id": "ip/45.87.213.206",
-  "meta.root_caller_id": "OmniauthCallbacksController#saml",
-  "id": 179,
-  "author_id": 6,
-  "entity_id": 2,
-  "entity_type": "Group",
-  "details": {
-    "remove": "user_access",
-    "member_id": 7,
-    "author_name": "BB Test",
-    "author_class": "User",
-    "target_id": 6,
-    "target_type": "User",
-    "target_details": "BB Test",
-    "custom_message": "Membership destroyed",
-    "ip_address": "45.87.213.198",
-    "entity_path": "group1"
-  },
-```
-
-You can also see details of the user that GitLab received from the SAML provider in `auth_json.log`, for example:
-
-```json
-{
-  "severity": "INFO",
-  "time": "2024-08-20T07:01:20.979Z",
-  "correlation_id": "01J5Q9E59X4P40ZT3MCE35C2A9",
-  "meta.caller_id": "OmniauthCallbacksController#saml",
-  "meta.remote_ip": "xxx.xxx.xxx.xxx",
-  "meta.feature_category": "system_access",
-  "meta.client_id": "ip/xxx.xxx.xxx.xxx",
-  "payload_type": "saml_response",
-  "saml_response": {
-    "issuer": [
-      "https://sts.windows.net/03b8c6c5-104b-43e2-aed3-abb07df387cc/"
-    ],
-    "name_id": "ab260d59-0317-47f5-9afb-885c7a1257ab",
-    "name_id_format": "urn:oasis:names:tc:SAML:2.0:nameid-format:persistent",
-    "name_id_spnamequalifier": null,
-    "name_id_namequalifier": null,
-    "destination": "https://dh-gitlab.agounder.com/users/auth/saml/callback",
-    "audiences": [
-      "https://dh-gitlab.agounder.com/16.11.6"
-    ],
-    "attributes": {
-      "http://schemas.microsoft.com/identity/claims/tenantid": [
-        "03b8c6c5-104b-43e2-aed3-abb07df387cc"
-      ],
-      "http://schemas.microsoft.com/identity/claims/objectidentifier": [
-        "ab260d59-0317-47f5-9afb-885c7a1257ab"
-      ],
-      "http://schemas.microsoft.com/identity/claims/identityprovider": [
-        "https://sts.windows.net/03b8c6c5-104b-43e2-aed3-abb07df387cc/"
-      ],
-      "http://schemas.microsoft.com/claims/authnmethodsreferences": [
-        "http://schemas.microsoft.com/ws/2008/06/identity/authenticationmethod/password"
-      ],
-      "email": [
-        "bbtest@agounder.com"
-      ],
-      "firstname": [
-        "BB"
-      ],
-      "name": [
-        "bbtest@agounder.onmicrosoft.com"
-      ],
-      "lastname": [
-        "Test"
-      ]
-    },
-    "in_response_to": "_f8863f68-b5f1-43f0-9534-e73933e6ed39",
-    "allowed_clock_drift": 2.220446049250313e-16,
-    "success": true,
-    "status_code": "urn:oasis:names:tc:SAML:2.0:status:Success",
-    "status_message": null,
-    "session_index": "_b4f253e2-aa61-46a4-902b-43592fe30800",
-    "assertion_encrypted": false,
-    "response_id": "_392cc747-7c8b-41de-8be0-23f5590d5ded",
-    "assertion_id": "_b4f253e2-aa61-46a4-902b-43592fe30800"
-  }
-}
-```
 
 ## Testing GitLab SAML
 
@@ -214,11 +56,11 @@ You can use one of the following to troubleshoot SAML:
 - A [quick start guide to start a Docker container](../../../administration/troubleshooting/test_environments.md#saml)
   with a plug and play SAML 2.0 identity provider if you only require a SAML provider.
 - A local environment by
-  [enabling SAML for groups on a GitLab Self-Managed instance](../../../integration/saml.md#configure-group-saml-sso-on-gitlab-self-managed).
+  [enabling SAML for groups on a self-managed instance](../../../integration/saml.md#configure-group-saml-sso-on-a-self-managed-instance).
 
 ## Verify configuration
 
-For convenience, we've included some [example resources](example_saml_config.md) used by our Support Team. While they may help you verify the SAML app configuration, they are not guaranteed to reflect the current state of third-party products.
+For convenience, we've included some [example resources](../../../user/group/saml_sso/example_saml_config.md) used by our Support Team. While they may help you verify the SAML app configuration, they are not guaranteed to reflect the current state of third-party products.
 
 ### Calculate the fingerprint
 
@@ -233,6 +75,62 @@ Replace `filename.crt` with the name of the certificate file.
 ## SSO Certificate updates
 
 When the certificate used for your identity provider changes (for example when updating or renewing the certificate), you must update the certificate fingerprint as well. You can find the certificate fingerprint in your identity provider's UI. If you cannot get the certificate in the identity provider UI, follow the steps in the [calculate the fingerprint](#calculate-the-fingerprint) documentation.
+
+## Searching Rails log for a SAML response
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
+
+You can find the base64-encoded SAML Response in the [`production_json.log`](../../../administration/logs/index.md#production_jsonlog).
+This response is sent from the identity provider, and contains user information that is consumed by GitLab.
+Many errors in the SAML integration can be solved by decoding this response and comparing it to the SAML settings in the GitLab configuration file.
+
+For example, with SAML for groups,
+you should be able to find the base64 encoded SAML response by searching with the following filters:
+
+- `json.meta.caller_id`: `Groups::OmniauthCallbacksController#group_saml`
+- `json.meta.user` or `json.username`: `username`
+- `json.method`: `POST`
+- `json.path`: `/groups/GROUP-PATH/-/saml/callback`
+
+In a relevant log entry, the `json.params` should provide a valid response with:
+
+- `"key": "SAMLResponse"` and the `"value": (full SAML response)`,
+- `"key": "RelayState"` with `"value": "/group-path"`, and
+- `"key": "group_id"` with `"value": "group-path"`.
+
+You should also check the decoded SAML response with the following filters
+in case the customer has [configured SAML Group Sync](group_sync.md):
+
+- `json.class`: `GroupSamlGroupSyncWorker`
+- `json.args`: `<user ID> or <group ID>`
+
+In the relevant log entry, the:
+
+- `json.args` are in the form `<userID>, <group ID>, [group link ID 1, group link ID 2, ..., group link ID N]`.
+- `json.extra.group_saml_group_sync_worker.stats.*` fields show how many times
+  this run of group sync `added`, `removed` or `changed` the user's membership.
+
+In some cases, if the SAML response is lengthy, you may receive a `"key": "truncated"` with `"value":"..."`.
+In these cases, use one of the [SAML debugging tools](#saml-debugging-tools), or for SAML SSO for groups,
+a group owner can get a copy of the SAML response from when they select
+the "Verify SAML Configuration" button on the group SSO Settings page.
+
+Use a base64 decoder to see a human-readable version of the SAML response. To avoid pasting the SAML response online to decode it, you can use your
+browser's console in the developers tools:
+
+```javascript
+atob(decodeURI("<paste_SAML_response_here>"))
+```
+
+On MacOS, you can decode the clipboard data by running:
+
+```plaintext
+pbpaste | base64 -D
+```
+
+You should get the SAML response in XML format as output.
 
 ## Configuration errors
 
@@ -282,26 +180,11 @@ you must set `attribute_statements` in the SAML configuration to
 
 ## User sign in banner error messages
 
-### Message: "SAML authentication failed: SAML NameID is missing from your SAML response."
+### Message: "SAML authentication failed: Extern UID has already been taken"
 
-You might get an error that states `SAML authentication failed: SAML NameID is missing from your SAML response. Please contact your administrator.`
+This error suggests you are signed in as a GitLab user but have already linked your SAML identity to a different GitLab user. Sign out and then try to sign in again using SAML, which should log you into GitLab with the linked user account.
 
-This issue occurs when you try sign into GitLab using Group SSO, but your SAML response did not include a `NameID`.
-
-To resolve this issue:
-
-- Contact your administrator to ensure your IdP account has an assigned `NameID`.
-- Use a [SAML debugging tool](#saml-debugging-tools) to verify that your SAML response has a valid `NameID`.
-
-### Message: "SAML authentication failed: Extern uid has already been taken."
-
-You might get an error that states `SAML authentication failed: Extern uid has already been taken. Please contact your administrator to generate a unique external_uid (NameID).`
-
-This issue occurs when you try to link your existing GitLab account to a SAML identity using Group SSO, but there is an existing GitLab account with your current `NameID`.
-
-To resolve this issue, tell your administrator to re-generate a unique `Extern UID` (`NameID`) for your IdP account. Make sure this new `Extern UID` adheres to the [GitLab `NameID` constraints](_index.md#manage-user-saml-identity).
-
-If you do not wish to use that GitLab user with the SAML login, you can [unlink the GitLab account from the SAML app](_index.md#unlink-accounts).
+If you do not wish to use that GitLab user with the SAML login, you can [unlink the GitLab account from the SAML app](index.md#unlink-accounts).
 
 ### Message: "SAML authentication failed: User has already been taken"
 
@@ -310,14 +193,14 @@ Here are possible causes and solutions:
 
 | Cause                                                                                          | Solution                                                                                                                                                                   |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| You've tried to link multiple SAML identities to the same user, for a given identity provider. | Change the identity that you sign in with. To do so, [unlink the previous SAML identity](_index.md#unlink-accounts) from this GitLab account before attempting to sign in again. |
+| You've tried to link multiple SAML identities to the same user, for a given identity provider. | Change the identity that you sign in with. To do so, [unlink the previous SAML identity](index.md#unlink-accounts) from this GitLab account before attempting to sign in again. |
 | The `NameID` changes every time the user requests SSO identification | [Check the `NameID`](#verify-nameid) is not set with `Transient` format, or the `NameID` is not changing on subsequent requests.|
 
 ### Message: "SAML authentication failed: Email has already been taken"
 
 | Cause                                                                                                                                    | Solution                                                                 |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| If a GitLab user account exists with the same email address, but the account is not associated with a SAML identity. | On GitLab.com, the user needs to [link their account](_index.md#user-access-and-management). On GitLab Self-Managed, administrators can configure the instance to [automatically link the SAML identity with the GitLab user account](../../../integration/saml.md#link-saml-identity-for-an-existing-user) when they first sign in.  |
+| When a user account with the email address already exists in GitLab, but the user does not have the SAML identity tied to their account. | The user needs to [link their account](index.md#user-access-and-management). |
 
 User accounts are created in one of the following ways:
 
@@ -326,14 +209,11 @@ User accounts are created in one of the following ways:
 - Sign in through SAML
 - SCIM provisioning
 
-### Error: user has already been taken
+### Message: "SAML authentication failed: Extern UID has already been taken, User has already been taken"
 
-Getting both of these errors at the same time suggests the `NameID` capitalization provided by the identity provider didn't exactly match the previous value for that user:
+Getting both of these errors at the same time suggests the `NameID` capitalization provided by the identity provider didn't exactly match the previous value for that user.
 
-- `SAML authentication failed: Extern UID has already been taken`
-- `User has already been taken`
-
-This can be prevented by configuring the `NameID` to return a consistent value. Fixing this for an individual user involves changing the identifier for the user. For GitLab.com, the user needs to [unlink their SAML from the GitLab account](_index.md#unlink-accounts).
+This can be prevented by configuring the `NameID` to return a consistent value. Fixing this for an individual user involves changing the identifier for the user. For GitLab.com, the user needs to [unlink their SAML from the GitLab account](index.md#unlink-accounts).
 
 ### Message: "Request to link SAML account must be authorized"
 
@@ -344,21 +224,13 @@ Alternatively, the SAML response may be missing the `InResponseTo` attribute in 
 The identity provider administrator should ensure that the login is
 initiated by the service provider and not only the identity provider.
 
-### Message: `There is already a GitLab account associated with this email address.`
+### Message: "There is already a GitLab account associated with this email address. Sign in with your existing credentials to connect your organization's account"
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-A user can see this message when they are trying to [manually link SAML to their existing GitLab.com account](_index.md#link-saml-to-your-existing-gitlabcom-account):
-
-```plaintext
-There is already a GitLab account associated with this email address.
-Sign in with your existing credentials to connect your organization's account
-```
+A user can see this message when they are trying to [manually link SAML to their existing GitLab.com account](index.md#link-saml-to-your-existing-gitlabcom-account).
 
 To resolve this problem, the user should check they are using the correct GitLab password to sign in. The user first needs
 to [reset their password](https://gitlab.com/users/password/new) if both:
@@ -368,32 +240,24 @@ to [reset their password](https://gitlab.com/users/password/new) if both:
 
 ### Message: "SAML Name ID and email address do not match your user account"
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 Users might get an error that states "SAML Name ID and email address do not match your user account. Contact an administrator."
 This means:
 
-- The NameID value sent by SAML does not match the existing SAML identity `extern_uid` value. Both the NameID and the `extern_uid` are case-sensitive. For more information, see  [manage user SAML identity](_index.md#manage-user-saml-identity).
+- The NameID value sent by SAML does not match the existing SAML identity `extern_uid` value. Both the NameID and the `extern_uid` are case sensitive. For more information, see  [manage user SAML identity](index.md#manage-user-saml-identity).
 - Either the SAML response did not include an email address or the email address did not match the user's GitLab email address.
 
 The workaround is that a GitLab group Owner uses the [SAML API](../../../api/saml.md) to update the user's SAML `extern_uid`.
 The `extern_uid` value must match the Name ID value sent by the SAML identity provider (IdP). Depending on the IdP configuration
 this may be a generated unique ID, an email address, or other value.
 
-### Error: Certificate element missing in response (`ds:x509certificate`)
+### Message: "Certificate element missing in response (ds:x509certificate) and not cert provided at settings"
 
-This error suggests that the IdP is not configured to include the X.509 certificate in the SAML response:
+This error suggests that the IdP is not configured to include the X.509 certificate in the SAML response. The X.509 certificate must be included in the response.
 
-```plaintext
-Certificate element missing in response (ds:x509certificate) and not cert provided at settings
-```
-
-The X.509 certificate must be included in the response.
 To resolve this problem, configure your IdP to include the X.509 certificate in the SAML response.
 
 For more information, see the documentation on [additional configuration for SAML apps on your IdP](../../../integration/saml.md#additional-configuration-for-saml-apps-on-your-idp).
@@ -404,7 +268,7 @@ For more information, see the documentation on [additional configuration for SAM
 
 In troubleshooting, any authenticated user can use the API to verify the `NameID` GitLab already has linked to their user by visiting [`https://gitlab.com/api/v4/user`](https://gitlab.com/api/v4/user) and checking the `extern_uid` under identities.
 
-For GitLab Self-Managed, administrators can use the [users API](../../../api/users.md) to see the same information.
+For self-managed, administrators can use the [users API](../../../api/users.md) to see the same information.
 
 When using SAML for groups, group members of a role with the appropriate permissions can make use of the [members API](../../../api/members.md) to view group SAML identity information for members of the group.
 
@@ -412,41 +276,38 @@ This can then be compared to the `NameID` being sent by the identity provider by
 
 ### Stuck in a login "loop"
 
-Ensure that the **GitLab single sign-on URL** (for GitLab.com) or the instance URL (for GitLab Self-Managed) has been configured as "Login URL" (or similarly named field) in the identity provider's SAML app.
+Ensure that the **GitLab single sign-on URL** (for GitLab.com) or the instance URL (for self-managed) has been configured as "Login URL" (or similarly named field) in the identity provider's SAML app.
 
-For GitLab.com, alternatively, when users need to [link SAML to their existing GitLab.com account](_index.md#link-saml-to-your-existing-gitlabcom-account), provide the **GitLab single sign-on URL** and instruct users not to use the SAML app on first sign in.
+For GitLab.com, alternatively, when users need to [link SAML to their existing GitLab.com account](index.md#link-saml-to-your-existing-gitlabcom-account), provide the **GitLab single sign-on URL** and instruct users not to use the SAML app on first sign in.
 
 ### Users receive a 404
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 If the user receives a `404` after signing in successfully, check if you have IP restrictions configured. IP restriction settings are configured:
 
-- On GitLab.com, [at the group level](../access_and_permissions.md#restrict-group-access-by-ip-address).
-- For GitLab Self-Managed, [at the instance level](../../../administration/reporting/ip_addr_restrictions.md).
+- On GitLab.com, [at the group level](../../../user/group/access_and_permissions.md#restrict-group-access-by-ip-address).
+- For GitLab self-managed, [at the instance level](../../../administration/reporting/ip_addr_restrictions.md).
 
 Because SAML SSO for groups is a paid feature, your subscription expiring can result in a `404` error when you're signing in using SAML SSO on GitLab.com.
 If all users are receiving a `404` when attempting to sign in using SAML, confirm
-[there is an active subscription](../../../subscriptions/gitlab_com/_index.md#view-gitlabcom-subscription) being used in this SAML SSO namespace.
+[there is an active subscription](../../../subscriptions/gitlab_com/index.md#view-your-gitlabcom-subscription) being used in this SAML SSO namespace.
 
 If you receive a `404` during setup when using "verify configuration", make sure you have used the correct
 [SHA-1 generated fingerprint](../../../integration/saml.md#configure-saml-on-your-idp).
 
-If a user is trying to sign in for the first time and the GitLab single sign-on URL has not [been configured](_index.md#set-up-your-identity-provider), they may see a 404.
-As outlined in the [user access section](_index.md#link-saml-to-your-existing-gitlabcom-account), a group Owner needs to provide the URL to users.
+If a user is trying to sign in for the first time and the GitLab single sign-on URL has not [been configured](index.md#set-up-your-identity-provider), they may see a 404.
+As outlined in the [user access section](index.md#link-saml-to-your-existing-gitlabcom-account), a group Owner needs to provide the URL to users.
 
 If the top-level group has [restricted membership by email domain](../access_and_permissions.md#restrict-group-access-by-domain), and a user with an email domain that is not allowed tries to sign in with SSO, that user might receive a 404. Users might have multiple accounts, and their SAML identity might be linked to their personal account which has an email address that is different than the company domain. To check this, verify the following:
 
 - That the top-level group has restricted membership by email domain.
-- That, in [audit events](../../../administration/audit_event_reports.md) for the top-level group:
+- That, in [Audit Events](../../../administration/audit_event_reports.md) for the top-level group:
   - You can see **Signed in with GROUP_SAML authentication** action for that user.
   - That the user's username is the same as the username you configured for SAML SSO, by selecting the **Author** name.
-    - If the username is different to the username you configured for SAML SSO, ask the user to [unlink the SAML identity](_index.md#unlink-accounts) from their personal account.
+    - If the username is different to the username you configured for SAML SSO, ask the user to [unlink the SAML identity](index.md#unlink-accounts) from their personal account.
 
 If all users are receiving a `404` after signing in to the identity provider (IdP):
 
@@ -457,16 +318,16 @@ If all users are receiving a `404` after signing in to the identity provider (Id
 
 - Verify if the `404` is related to [the user having too many groups assigned to them in their Azure IdP](group_sync.md#user-that-belongs-to-many-saml-groups-automatically-removed-from-gitlab-group).
 
-If a subset of users are receiving a `404` after signing in to the IdP, first verify audit events if the user gets added to the group and then immediately removed. Alternatively, if the user can successfully sign in, but they do not show as [a member of the top-level group](../_index.md#search-a-group):
+If a subset of users are receiving a `404` after signing in to the IdP, first verify audit events if the user gets added to the group and then immediately removed. Alternatively, if the user can successfully sign in, but they do not show as [a member of the top-level group](../index.md#search-a-group):
 
-- Ensure the user has been [added to the SAML identity provider](_index.md#user-access-and-management), and [SCIM](scim_setup.md) if configured.
+- Ensure the user has been [added to the SAML identity provider](index.md#user-access-and-management), and [SCIM](scim_setup.md) if configured.
 - Ensure the user's SCIM identity's `active` attribute is `true` using the [SCIM API](../../../api/scim.md).
   If the `active` attribute is `false`, you can do one of the following to possibly resolve the issue:
 
   - Trigger a sync for the user in the SCIM identity provider. For example, Azure has a "Provision on demand" option.
   - Remove and re-add the user in the SCIM identity provider.
-  - Have the user [unlink their account](_index.md#unlink-accounts) if possible, then [link their account](_index.md#link-saml-to-your-existing-gitlabcom-account).
-  - Use the [internal SCIM API](../../../development/internal_api/_index.md#update-a-single-scim-provisioned-user) to update the user's SCIM identity using your group's SCIM token.
+  - Have the user [unlink their account](index.md#unlink-accounts) if possible, then [link their account](index.md#link-saml-to-your-existing-gitlabcom-account).
+  - Use the [internal SCIM API](../../../development/internal_api/index.md#update-a-single-scim-provisioned-user) to update the user's SCIM identity using your group's SCIM token.
     If you do not know your group's SCIM token, reset the token and update the SCIM identity provider app with the new token.
     Example request:
 
@@ -476,12 +337,9 @@ If a subset of users are receiving a `404` after signing in to the IdP, first ve
 
 ### 500 error after login
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 If you see a "500 error" in GitLab when you are redirected back from the SAML
 sign-in page, this could indicate that:
@@ -493,12 +351,9 @@ sign-in page, this could indicate that:
 
 ### 422 error after login
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 If you see a "422 error" in GitLab when you are redirected from the SAML
 sign-in page, you might have an incorrectly configured Assertion Consumer
@@ -518,7 +373,7 @@ This message might indicate that you must add or remove a domain from your domai
 
 To implement this workaround:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings** > **General**.
 1. Expand **Sign-up restrictions**.
 1. Add or remove a domain as appropriate to **Allowed domains for sign-ups** and **Denied domains for sign-ups**.
@@ -526,12 +381,9 @@ To implement this workaround:
 
 ### User is blocked when signing in through SAML
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 The following are the most likely reasons that a user is blocked when signing in through SAML:
 
@@ -548,39 +400,26 @@ Pay particular attention to the following 403 errors:
 
 ## Message: "The member's email address is not linked to a SAML account"
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-This error appears when you try to invite a user to a GitLab.com group (or subgroup or project within a group) that has [SAML SSO enforcement](_index.md#sso-enforcement) enabled.
+This error appears when you try to invite a user to a GitLab.com group (or subgroup or project within a group) that has [SAML SSO enforcement](index.md#sso-enforcement) enabled.
 
 If you see this message after trying to invite a user to a group:
 
-1. Ensure the user has been [added to the SAML identity provider](_index.md#user-access-and-management).
-1. Ask the user to [link SAML to their existing GitLab.com account](_index.md#link-saml-to-your-existing-gitlabcom-account), if they have one. Otherwise, ask the user to create a GitLab.com account by [accessing GitLab.com through the identity provider's dashboard](_index.md#user-access-and-management), or by [signing up manually](https://gitlab.com/users/sign_up) and linking SAML to their new account.
-1. Ensure the user is a [member of the top-level group](../_index.md#search-a-group).
+1. Ensure the user has been [added to the SAML identity provider](index.md#user-access-and-management).
+1. Ask the user to [link SAML to their existing GitLab.com account](index.md#link-saml-to-your-existing-gitlabcom-account), if they have one. Otherwise, ask the user to create a GitLab.com account by [accessing GitLab.com through the identity provider's dashboard](index.md#user-access-and-management), or by [signing up manually](https://gitlab.com/users/sign_up) and linking SAML to their new account.
+1. Ensure the user is a [member of the top-level group](../index.md#search-a-group).
 
 Additionally, see [troubleshooting users receiving a 404 after sign in](#users-receive-a-404).
 
-## Message: `The SAML response did not contain an email address.`
+## Message: The SAML response did not contain an email address. Either the SAML identity provider is not configured to send the attribute, or the identity provider directory does not have an email address value for your user
 
-If you see this error:
+This error appears when the SAML response does not contain the user's email address in an **email** or **mail** attribute.
+Ensure the SAML identity provider is configured to send a [supported mail attribute](../../../integration/saml.md).
 
-```plaintext
-The SAML response did not contain an email address.
-Either the SAML identity provider is not configured to send the attribute, or the
-identity provider directory does not have an email address value for your user
-```
-
-This error appears when:
-
-- the SAML response does not contain the user's email address in an **email** or **mail** attribute.
-- a user attempts to [link SAML](_index.md#user-access-and-management) to their account but has not yet completed the [identity verification process](../../../security/identity_verification.md).
-
-Ensure the SAML identity provider is configured to send a [supported mail attribute](../../../integration/saml.md):
+Examples:
 
 ```xml
 <Attribute Name="email">

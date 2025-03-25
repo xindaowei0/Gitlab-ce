@@ -151,40 +151,60 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
         described_class.new(project, user, opts).execute
       end
 
-      context 'when importing execute option is set to true' do
-        it 'does not enqueue NewNoteWorker' do
-          expect(NewNoteWorker).not_to receive(:perform_async)
-
-          described_class.new(project, user, opts).execute(importing: true)
-        end
-      end
-
       context 'issue is an incident' do
         let(:issue) { create(:incident, project: project) }
 
         it_behaves_like 'an incident management tracked event', :incident_management_incident_comment do
           let(:current_user) { user }
         end
-      end
 
-      context 'in a commit' do
-        let_it_be(:commit) { create(:commit, project: project) }
-        let(:opts) { { note: 'Awesome comment', noteable_type: 'Commit', commit_id: commit.id } }
-
-        subject(:execute_create_service) { described_class.new(project, user, opts).execute }
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'create_commit_note' }
+        it_behaves_like 'Snowplow event tracking with RedisHLL context' do
+          let(:namespace) { issue.namespace }
           let(:category) { described_class.to_s }
+          let(:action) { 'incident_management_incident_comment' }
+          let(:label) { 'redis_hll_counters.incident_management.incident_management_total_unique_counts_monthly' }
         end
       end
 
-      describe 'event tracking' do
-        subject(:execute_create_service) { described_class.new(project, user, opts).execute }
+      context 'in a commit', :snowplow do
+        let_it_be(:commit) { create(:commit, project: project) }
+        let(:opts) { { note: 'Awesome comment', noteable_type: 'Commit', commit_id: commit.id } }
 
-        it_behaves_like 'internal event not tracked' do
-          let(:event) { 'create_commit_note' }
-          let(:category) { described_class.to_s }
+        let(:counter) { Gitlab::UsageDataCounters::NoteCounter }
+
+        let(:execute_create_service) { described_class.new(project, user, opts).execute }
+
+        it 'tracks commit comment usage data', :clean_gitlab_redis_shared_state do
+          expect(counter).to receive(:count).with(:create, 'Commit').and_call_original
+
+          expect do
+            execute_create_service
+          end.to change { counter.read(:create, 'Commit') }.by(1)
+        end
+
+        it_behaves_like 'Snowplow event tracking with Redis context' do
+          let(:category) { described_class.name }
+          let(:action) { 'create_commit_comment' }
+          let(:label) { 'counts.commit_comment' }
+          let(:namespace) { project.namespace }
+        end
+      end
+
+      describe 'event tracking', :snowplow do
+        let(:event) { Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_COMMENT_ADDED }
+        let(:execute_create_service) { described_class.new(project, user, opts).execute }
+
+        it 'tracks issue comment usage data', :clean_gitlab_redis_shared_state do
+          counter = Gitlab::UsageDataCounters::HLLRedisCounter
+
+          expect(Gitlab::UsageDataCounters::IssueActivityUniqueCounter).to receive(:track_issue_comment_added_action)
+                                                                             .with(author: user, project: project)
+                                                                             .and_call_original
+          expect do
+            execute_create_service
+          end.to change {
+                   counter.unique_events(event_names: event, property_name: :user, start_date: Date.today.beginning_of_week, end_date: 1.week.from_now)
+                 }.by(1)
         end
 
         it 'does not track merge request usage data' do
@@ -291,7 +311,6 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
           before do
             project_with_repo.add_maintainer(user)
           end
-
           context 'when eligible to have a note diff file' do
             let(:new_opts) do
               opts.merge(
@@ -521,16 +540,14 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
 
           note = described_class.new(project, user, opts.merge(note: note_text)).execute
 
-          expect(note.quick_actions_status.messages).to be_present
-          expect(note.quick_actions_status.error_messages).to be_empty
+          expect(note.errors[:commands_only]).to be_present
         end
 
         it 'adds commands failed message to note errors' do
           note_text = %(/reopen)
           note = described_class.new(project, user, opts.merge(note: note_text)).execute
 
-          expect(note.quick_actions_status.messages).to eq(['Could not apply reopen command.'])
-          expect(note.quick_actions_status.error_messages).to be_empty
+          expect(note.errors[:commands_only]).to contain_exactly('Could not apply reopen command.')
         end
 
         it 'generates success and failed error messages' do
@@ -541,10 +558,7 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
 
           note = described_class.new(project, user, opts.merge(note: note_text)).execute
 
-          expect(note.quick_actions_status.error?).to be(false)
-          expect(note.quick_actions_status.command_names).to eq(%w[close reopen])
-          expect(note.quick_actions_status.messages).to eq(['Closed this issue. Could not apply reopen command.'])
-          expect(note.quick_actions_status.error_messages).to be_empty
+          expect(note.errors[:commands_only]).to contain_exactly('Closed this issue. Could not apply reopen command.')
         end
 
         it 'does not check for spam' do
@@ -566,10 +580,7 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
           end
 
           note = described_class.new(project, user, opts.merge(note: note_text)).execute
-
-          expect(note.quick_actions_status.error?).to be(true)
-          expect(note.quick_actions_status.command_names).to eq(['confidential'])
-          expect(note.quick_actions_status.error_messages).to eq(['Confidential an error occurred'])
+          expect(note.errors[:commands_only]).to contain_exactly('Confidential an error occurred')
         end
       end
     end
@@ -726,34 +737,27 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
       end
     end
 
-    describe "event tracking" do
-      let(:event) { 'create_snippet_note' }
-      let(:category) { described_class.to_s }
-
-      context 'merge request' do
-        let(:merge_request) { create(:merge_request) }
-        let(:opts) { { note: 'reply', noteable_type: 'MergeRequest', noteable_id: merge_request.id, project: merge_request.project } }
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'create_merge_request_note' }
-          let(:project) { merge_request.project }
-
-          subject(:track_event) { described_class.new(merge_request.project, user, opts).execute }
-        end
-      end
+    describe "usage counter" do
+      let(:counter) { Gitlab::UsageDataCounters::NoteCounter }
 
       context 'snippet note' do
         let(:snippet) { create(:project_snippet, project: project) }
         let(:opts) { { note: 'reply', noteable_type: 'Snippet', noteable_id: snippet.id, project: project } }
 
-        subject(:execute_create_service) { described_class.new(project, user, opts).execute }
+        it 'increments usage counter' do
+          expect do
+            note = described_class.new(project, user, opts).execute
 
-        it_behaves_like 'internal event tracking'
+            expect(note).to be_valid
+          end.to change { counter.read(:create, opts[:noteable_type]) }.by 1
+        end
 
-        context 'when creation fails' do
-          let(:opts) { { note: '' } }
+        it 'does not increment usage counter when creation fails' do
+          expect do
+            note = described_class.new(project, user, { note: '' }).execute
 
-          it_behaves_like 'internal event not tracked'
+            expect(note).to be_invalid
+          end.not_to change { counter.read(:create, opts[:noteable_type]) }
         end
       end
 
@@ -761,19 +765,12 @@ RSpec.describe Notes::CreateService, feature_category: :team_planning do
         let(:issue) { create(:issue, project: project) }
         let(:opts) { { note: 'reply', noteable_type: 'Issue', noteable_id: issue.id, project: project } }
 
-        it_behaves_like 'internal event not tracked'
-      end
+        it 'does not increment usage counter' do
+          expect do
+            note = described_class.new(project, user, opts).execute
 
-      context 'wiki page note' do
-        let(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page) }
-        let(:opts) { { note: 'reply', noteable_type: 'WikiPage::Meta', noteable_id: wiki_page_meta.id, project: wiki_page_meta.project } }
-
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'create_wiki_page_note' }
-          let(:category) { described_class.name }
-          let(:project) { wiki_page_meta.project }
-
-          subject(:track_event) { described_class.new(wiki_page_meta.project, user, opts).execute }
+            expect(note).to be_valid
+          end.not_to change { counter.read(:create, opts[:noteable_type]) }
         end
       end
     end

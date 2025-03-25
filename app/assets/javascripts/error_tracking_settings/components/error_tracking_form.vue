@@ -31,7 +31,7 @@ export default {
             placeholder="https://mysentryserver.com"
             @input="updateApiHost"
           />
-          <p class="form-text gl-text-subtle">
+          <p class="form-text text-muted">
             {{
               s__(
                 "ErrorTracking|If you self-host Sentry, enter your Sentry instance's full URL. If you use Sentry's hosted solution, enter https://sentry.io",
@@ -58,7 +58,7 @@ export default {
         </div>
         <div class="col-4 col-md-3 gl-pl-0">
           <gl-button
-            class="js-error-tracking-connect gl-ml-2 gl-inline-flex"
+            class="js-error-tracking-connect gl-ml-2 d-inline-flex"
             category="secondary"
             variant="default"
             :loading="isLoadingProjects"
@@ -69,7 +69,7 @@ export default {
 
           <gl-icon
             v-show="connectSuccessful"
-            class="js-error-tracking-connect-success align-middle gl-ml-2 gl-text-success"
+            class="js-error-tracking-connect-success gl-ml-2 text-success align-middle"
             :aria-label="__('Projects Successfully Retrieved')"
             name="check"
           />
@@ -78,7 +78,7 @@ export default {
       <p v-if="connectError" class="gl-field-error">
         {{ s__('ErrorTracking|Connection failed. Check Auth Token and try again.') }}
       </p>
-      <p v-else class="form-text gl-text-subtle">
+      <p v-else class="form-text text-muted">
         {{
           s__(
             'ErrorTracking|After adding your Auth Token, select the Connect button to load projects.',

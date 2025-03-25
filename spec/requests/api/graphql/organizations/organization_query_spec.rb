@@ -22,7 +22,6 @@ RSpec.describe 'getting organization information', feature_category: :cell do
 
   let_it_be(:organization_owner) { create(:organization_owner) }
   let_it_be(:organization) { organization_owner.organization }
-  let_it_be(:default_organization) { create(:organization, :default) }
   let_it_be(:user) { organization_owner.user }
   let_it_be(:project) { create(:project, organization: organization) { |p| p.add_developer(user) } }
   let_it_be(:other_group) do
@@ -37,8 +36,6 @@ RSpec.describe 'getting organization information', feature_category: :cell do
     let(:current_user) { create(:user) }
 
     context 'when organization is private' do
-      let_it_be(:organization) { create(:organization, :private) }
-
       it 'returns no organization' do
         request_organization
 
@@ -47,6 +44,8 @@ RSpec.describe 'getting organization information', feature_category: :cell do
     end
 
     context 'when organization is public' do
+      let_it_be(:organization) { create(:organization, :public) }
+
       it 'only returns the public organization' do
         request_organization
 
@@ -133,7 +132,7 @@ RSpec.describe 'getting organization information', feature_category: :cell do
         create(:group, :private, name: 'no-access', organization: organization)
         private_group.add_developer(user)
         public_group.add_developer(user)
-        create(:group, organization: create(:organization)) { |g| g.add_developer(user) } # outside organization
+        create(:group) { |g| g.add_developer(user) } # outside organization
       end
 
       it 'returns ancestors of authorized groups' do
@@ -148,6 +147,26 @@ RSpec.describe 'getting organization information', feature_category: :cell do
         expected_groups = [parent_group, public_group, private_group, other_group, organization_group]
           .map { |group| group.to_global_id.to_s }
         expect(groups.pluck('id')).to match_array(expected_groups)
+      end
+
+      context 'when resolve_all_organization_groups feature flag is disabled' do
+        before do
+          stub_feature_flags(resolve_all_organization_groups: false)
+        end
+
+        it 'does not return ancestors of authorized groups' do
+          request_organization
+
+          expect(groups.pluck('id')).not_to include(parent_group_global_id)
+        end
+
+        it 'does not return all visible groups' do
+          request_organization
+
+          visible_groups = [parent_group, organization_group]
+            .map { |group| group.to_global_id.to_s }
+          expect(groups.pluck('id')).not_to include(*visible_groups)
+        end
       end
 
       context 'with `search` argument' do
@@ -215,8 +234,7 @@ RSpec.describe 'getting organization information', feature_category: :cell do
       end
 
       before_all do
-        # some other project that shouldn't show up in our results
-        create(:project, organization: create(:organization)) { |p| p.add_developer(user) }
+        create(:project) { |p| p.add_developer(user) } # some other project that shouldn't show up in our results
       end
 
       before do

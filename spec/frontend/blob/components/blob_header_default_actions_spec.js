@@ -11,18 +11,15 @@ import { Blob, mockEnvironmentName, mockEnvironmentPath } from './mock_data';
 
 describe('Blob Header Default Actions', () => {
   let wrapper;
+  let btnGroup;
   let buttons;
 
   const blobHash = 'foo-bar';
 
-  function createComponent(propsData = {}, provided = {}) {
+  function createComponent(propsData = {}) {
     wrapper = shallowMountExtended(BlobHeaderActions, {
       provide: {
         blobHash,
-        glFeatures: {
-          blobOverflowMenu: false,
-        },
-        ...provided,
       },
       propsData: {
         rawPath: Blob.rawPath,
@@ -33,17 +30,16 @@ describe('Blob Header Default Actions', () => {
 
   beforeEach(() => {
     createComponent();
+    btnGroup = wrapper.findComponent(GlButtonGroup);
     buttons = wrapper.findAllComponents(GlButton);
   });
 
   describe('renders', () => {
-    const findButtonGroup = () => wrapper.findComponent(GlButtonGroup);
     const findCopyButton = () => wrapper.findByTestId('copy-contents-button');
     const findViewRawButton = () => wrapper.findByTestId('viewRawButton');
-    const findDownloadButton = () => wrapper.findByTestId('download-button');
 
     it('gl-button-group component', () => {
-      expect(findButtonGroup().exists()).toBe(true);
+      expect(btnGroup.exists()).toBe(true);
     });
 
     it('exactly 3 buttons with predefined actions', () => {
@@ -89,12 +85,6 @@ describe('Blob Header Default Actions', () => {
       expect(findViewRawButton().exists()).toBe(false);
     });
 
-    it('does not render the download button if canDownloadCode is set to false', () => {
-      createComponent({}, { canDownloadCode: false });
-
-      expect(findDownloadButton().exists()).toBe(false);
-    });
-
     it('emits a copy event if overrideCopy is set to true', () => {
       createComponent({ overrideCopy: true });
       findCopyButton().vm.$emit('click');
@@ -133,16 +123,6 @@ describe('Blob Header Default Actions', () => {
       });
 
       expect(findEnvironmentButton().props('icon')).toBe('external-link');
-    });
-  });
-
-  describe('when blob_overflow_menu is enabled', () => {
-    it('hides default actions for mobile layout', () => {
-      createComponent({}, { glFeatures: { blobOverflowMenu: true } });
-
-      expect(wrapper.findComponent(GlButtonGroup).attributes('class')).toBe(
-        'gl-hidden sm:gl-inline-flex',
-      );
     });
   });
 });

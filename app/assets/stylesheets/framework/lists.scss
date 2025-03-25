@@ -1,7 +1,89 @@
+/**
+ * Well styled list
+ *
+ */
+.hover-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    padding: 10px 15px;
+    min-height: 20px;
+    border-bottom: 1px solid $list-border;
+    word-wrap: break-word;
+
+    &::after {
+      content: ' ';
+      display: table;
+      clear: both;
+    }
+
+    &.disabled {
+      color: $gl-text-color-tertiary;
+    }
+
+    &:not(.ui-sort-disabled):hover {
+      background: $blue-50;
+    }
+
+    &.unstyled {
+      &:hover {
+        background: none;
+      }
+    }
+
+    &.smoke { background-color: $gray-light; }
+
+    &:last-child {
+      border-bottom: 0;
+
+      &.bottom {
+        background: $gray-light;
+      }
+    }
+
+    .list-item-name {
+      float: left;
+      position: relative;
+      top: 3px;
+    }
+
+    p {
+      padding-top: 1px;
+      margin: 0;
+      color: $gray-50;
+
+      img {
+        position: relative;
+        top: 3px;
+      }
+    }
+
+    .card.card-body-title {
+      font-size: $gl-font-size;
+      line-height: 18px;
+    }
+  }
+}
+
+
 /** light list with border-bottom between li **/
 ul.bordered-list,
 ul.unstyled-list {
   @include basic-list;
+
+  &.top-list {
+    li:first-child {
+      padding-top: 0;
+
+      h4,
+      h5 {
+        margin-top: 0;
+      }
+    }
+  }
 }
 
 ul.unstyled-list > li {
@@ -22,9 +104,9 @@ ul.content-list {
   padding: 0;
 
   li {
-    @apply gl-border-default;
+    border-color: $gray-50;
     font-size: $gl-font-size;
-    @apply gl-text-default;
+    color: $gl-text-color;
     word-break: break-word;
 
     .title {
@@ -32,10 +114,10 @@ ul.content-list {
     }
 
     a {
-      @apply gl-text-default;
+      color: $gl-text-color;
 
       &.inline-link {
-        @apply gl-text-link;
+        color: $blue-600;
       }
     }
 
@@ -46,10 +128,20 @@ ul.content-list {
     .controls {
       float: right;
 
+      > .control-text {
+        margin-right: $grid-size;
+        line-height: $list-text-height;
+
+        &:last-child {
+          margin-right: 0;
+        }
+      }
+
       > .btn,
       > .btn-group,
       > .dropdown.inline {
         margin-right: $grid-size;
+        display: inline-block;
 
         &.has-tooltip,
         &:last-child {
@@ -61,7 +153,23 @@ ul.content-list {
         }
       }
     }
+
+    // When dragging a list item
+    &.ui-sortable-helper {
+      border-bottom: 0;
+    }
+
+    &.list-placeholder {
+      background-color: $gray-light;
+      border: dotted 1px $gray-50;
+      margin: 1px 0;
+      min-height: 52px;
+    }
   }
+}
+
+.no-comments {
+  opacity: 0.5;
 }
 
 // Content list using flexbox
@@ -99,12 +207,17 @@ ul.content-list {
   }
 
   .badge-secondary {
-    @apply gl-text-subtle;
+    color: $gl-text-color-secondary;
+  }
+
+  .avatar-cell {
+    align-self: flex-start;
   }
 }
 
 ul.content-list.content-list-items-padding > li,
 ul.content-list.issuable-list > li,
+ul.content-list.todos-list > li,
 .card > .content-list > li {
   padding: $gl-padding-top $gl-padding;
 }

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'project routing', feature_category: :groups_and_projects do
+RSpec.describe 'project routing' do
   let(:base_params) { { namespace_id: 'gitlab', project_id: 'gitlabhq' } }
 
   before do
@@ -17,7 +17,7 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
   #                  project GET    /:id(.:format)          projects#show
   #                          PUT    /:id(.:format)          projects#update
   #                          DELETE /:id(.:format)          projects#destroy
-  # preview_markdown_project POST   /:id/-/preview_markdown(.:format) projects#preview_markdown
+  # preview_markdown_project POST   /:id/preview_markdown(.:format) projects#preview_markdown
   describe ProjectsController, 'routing' do
     it 'to #index' do
       expect(get('/projects')).to route_to('projects#index')
@@ -66,8 +66,8 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
     end
 
     it 'to #preview_markdown' do
-      expect(post('/gitlab/gitlabhq/-/preview_markdown')).to(
-        route_to('projects#preview_markdown', namespace_id: 'gitlab', project_id: 'gitlabhq')
+      expect(post('/gitlab/gitlabhq/preview_markdown')).to(
+        route_to('projects#preview_markdown', namespace_id: 'gitlab', id: 'gitlabhq')
       )
     end
   end
@@ -75,7 +75,6 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
   describe Projects::RedirectController, 'routing' do
     it 'to #redirect_from_id' do
       expect(get('/projects/1')).to route_to('projects/redirect#redirect_from_id', id: '1')
-      expect(get('/-/p/1')).to route_to('projects/redirect#redirect_from_id', id: '1')
     end
   end
 
@@ -240,13 +239,7 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
 
     it_behaves_like 'redirecting a legacy path',
       '/gitlab/gitlabhq/refs/feature%2345/logs_tree/../../../../../@example.com/tree/a',
-      '/gitlab/gitlabhq/-/refs/feature#45/logs_tree/../../../../../-/example.com/tree/a' do
-      before do
-        # TODO: remove spec once the feature flag is removed
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/415460
-        stub_feature_flags(check_path_traversal_middleware_reject_requests: false)
-      end
-    end
+      '/gitlab/gitlabhq/-/refs/feature#45/logs_tree/../../../../../-/example.com/tree/a'
   end
 
   describe Projects::MergeRequestsController, 'routing' do
@@ -404,7 +397,6 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
       expect(get('/gitlab/gitlabhq/-/commit/4246fbd.patch')).to route_to('projects/commit#show', namespace_id: 'gitlab', project_id: 'gitlabhq', id: '4246fbd', format: 'patch')
       expect(get('/gitlab/gitlabhq/-/commit/4246fbd13872934f72a8fd0d6fb1317b47b59cb5')).to route_to('projects/commit#show', namespace_id: 'gitlab', project_id: 'gitlabhq', id: '4246fbd13872934f72a8fd0d6fb1317b47b59cb5')
       expect(get('/gitlab/gitlabhq/-/commit/6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321')).to route_to('projects/commit#show', namespace_id: 'gitlab', project_id: 'gitlabhq', id: '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321')
-      expect(get('/gitlab/gitlabhq/-/commit/4246fbd?rapid_diffs=true')).to route_to('projects/commit#rapid_diffs', namespace_id: 'gitlab', project_id: 'gitlabhq', id: '4246fbd', rapid_diffs: "true")
     end
 
     it_behaves_like 'redirecting a legacy path', "/gitlab/gitlabhq/commit/4246fbd", "/gitlab/gitlabhq/-/commit/4246fbd"
@@ -947,6 +939,12 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
   describe Projects::DeployTokensController, 'routing' do
     it 'routes to deploy_tokens#revoke' do
       expect(put("/gitlab/gitlabhq/-/deploy_tokens/1/revoke")).to route_to("projects/deploy_tokens#revoke", namespace_id: 'gitlab', project_id: 'gitlabhq', id: '1')
+    end
+  end
+
+  describe Projects::ServicePingController, 'routing' do
+    it 'routes to service_ping#web_ide_pipelines_count' do
+      expect(post('/gitlab/gitlabhq/service_ping/web_ide_pipelines_count')).to route_to('projects/service_ping#web_ide_pipelines_count', namespace_id: 'gitlab', project_id: 'gitlabhq')
     end
   end
 

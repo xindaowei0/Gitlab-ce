@@ -14,12 +14,20 @@ end
 OmniAuth.config.full_host = Gitlab::OmniauthInitializer.full_host
 
 OmniAuth.config.allowed_request_methods = [:post]
+# In case of auto sign-in, the GET method is used (users don't get to click on a button)
+OmniAuth.config.allowed_request_methods << :get if Gitlab.config.omniauth.auto_sign_in_with_provider.present?
 OmniAuth.config.request_validation_phase do |env|
   Gitlab::RequestForgeryProtection.call(env)
 end
 
 OmniAuth.config.logger = Gitlab::AppLogger
 
+omniauth_login_counter =
+  Gitlab::Metrics.counter(
+    :gitlab_omniauth_login_total,
+    'Counter of initiated OmniAuth login attempts')
+
 OmniAuth.config.before_request_phase do |env|
-  Gitlab::Auth::OAuth::BeforeRequestPhaseOauthLoginCounterIncrement.call(env)
+  provider = env['omniauth.strategy']&.name
+  omniauth_login_counter.increment(omniauth_provider: provider, status: 'initiated')
 end

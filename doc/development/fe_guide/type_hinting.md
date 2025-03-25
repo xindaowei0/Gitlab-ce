@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Type hinting overview
 ---
+
+# Type hinting overview
 
 The Frontend codebase of the GitLab project currently does not require nor enforces types. Adding
 type annotations is optional, and we don't currently enforce any type safety in the JavaScript
@@ -140,13 +141,10 @@ let wrapper;
 wrapper = shallowMount(/* ... */);
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `import()` is [not a native JSDoc construct](https://github.com/jsdoc/jsdoc/issues/1645), but it is
 recognized by many IDEs and tools. In this case we're aiming for better clarity in the code and
 improved Developer Experience with an IDE.
-
-{{< /alert >}}
 
 #### JSDoc is limited
 
@@ -176,18 +174,6 @@ export const mountExtended = compose(extendedWrapper, mount);
 A setup might be required for type definitions from GitLab codebase and from 3rd party packages to
 be properly displayed in IDEs and tools.
 
-### VS Code settings
-
-If you are having trouble getting VS Code IntelliSense working you may need to increase the amount of
-memory the TS server is allowed to use. To do this, add the following to your `settings.json` file:
-
-```json
-{
-    "typescript.tsserver.maxTsServerMemory": 8192,
-    "typescript.tsserver.nodePath": "node"
-}
-```
-
 ### Aliases
 
 Our codebase uses many aliases for imports. For example, `import Api from '~/api';` would import a
@@ -214,7 +200,7 @@ annotated types or no types at all. To cover that gap, TypeScript community star
 [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) initiative, that creates and
 supports standalone type definitions for popular JavaScript libraries. We can use those definitions
 by either explicitly installing the type packages (`yarn add -D "@types/lodash"`) or by using a
-feature called [Automatic Type Acquisition (ATA)](https://www.typescriptlang.org/tsconfig/#typeAcquisition),
+feature called [Automatic Type Acquisition (ATA)](https://www.typescriptlang.org/tsconfig#typeAcquisition),
 that is available in some Language Services
 (for example, [ATA in VS Code](https://github.com/microsoft/TypeScript/wiki/JavaScript-Language-Service-in-Visual-Studio#user-content--automatic-acquisition-of-type-definitions)).
 

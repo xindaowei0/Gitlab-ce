@@ -5,7 +5,6 @@ require 'nokogiri'
 
 module Gitlab
   RSpec.describe Asciidoc, feature_category: :wiki do
-    include RepoHelpers
     include FakeBlobHelpers
 
     before do
@@ -19,10 +18,10 @@ module Gitlab
 
       it "converts the input using Asciidoctor and default options" do
         expected_asciidoc_opts = {
-          safe: :secure,
-          backend: :gitlab_html5,
-          attributes: described_class::DEFAULT_ADOC_ATTRS.merge({ "kroki-server-url" => nil, "allow-uri-read" => false }),
-          extensions: be_a(Proc)
+            safe: :secure,
+            backend: :gitlab_html5,
+            attributes: described_class::DEFAULT_ADOC_ATTRS.merge({ "kroki-server-url" => nil, "allow-uri-read" => false }),
+            extensions: be_a(Proc)
         }
 
         expect(Asciidoctor).to receive(:convert)
@@ -34,10 +33,10 @@ module Gitlab
       context "with asciidoc_opts" do
         it "merges the options with default ones" do
           expected_asciidoc_opts = {
-            safe: :secure,
-            backend: :gitlab_html5,
-            attributes: described_class::DEFAULT_ADOC_ATTRS.merge({ "kroki-server-url" => nil, "allow-uri-read" => false }),
-            extensions: be_a(Proc)
+              safe: :secure,
+              backend: :gitlab_html5,
+              attributes: described_class::DEFAULT_ADOC_ATTRS.merge({ "kroki-server-url" => nil, "allow-uri-read" => false }),
+              extensions: be_a(Proc)
           }
 
           expect(Asciidoctor).to receive(:convert)
@@ -75,8 +74,8 @@ module Gitlab
             output: "<div>\n<p><a href=\"mylink\">Click Here</a></p>\n</div>"
           },
           'link with unsafe scheme' => {
-            input: 'link:data://danger[Click Here]',
-            output: "<div>\n<p><a>Click Here</a></p>\n</div>"
+              input: 'link:data://danger[Click Here]',
+              output: "<div>\n<p><a>Click Here</a></p>\n</div>"
           },
           'image with onerror' => {
             input: 'image:https://localhost.com/image.png[Alt text" onerror="alert(7)]',
@@ -100,7 +99,7 @@ module Gitlab
             <div>
             <div class="gl-relative markdown-code-block js-markdown-code">
             <pre data-canonical-lang="mypre" class="code highlight js-syntax-highlight language-plaintext" v-pre="true"><code></code></pre>
-            <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
+            <copy-code></copy-code>
             </div>
             </div>
             </div>
@@ -371,7 +370,7 @@ module Gitlab
             <div>
             <div class="gl-relative markdown-code-block js-markdown-code">
             <pre data-canonical-lang="js" class="code highlight js-syntax-highlight language-javascript" v-pre="true"><code><span id="LC1" class="line" lang="javascript"><span class="nx">console</span><span class="p">.</span><span class="nf">log</span><span class="p">(</span><span class="dl">'</span><span class="s1">hello world</span><span class="dl">'</span><span class="p">)</span></span></code></pre>
-            <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
+            <copy-code></copy-code>
             </div>
             </div>
             </div>
@@ -405,7 +404,7 @@ module Gitlab
             <span id="LC3" class="line" lang="cpp"><span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="mi">5</span><span class="p">;</span> <span class="n">i</span><span class="o">++</span><span class="p">)</span> <span class="p">{</span></span>
             <span id="LC4" class="line" lang="cpp">  <span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="o">&lt;&lt;</span><span class="s">"*"</span><span class="o">&lt;&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span></span>
             <span id="LC5" class="line" lang="cpp"><span class="p">}</span></span></code></pre>
-            <copy-code></copy-code><insert-code-snippet></insert-code-snippet>
+            <copy-code></copy-code>
             </div>
             </div>
             </div>
@@ -642,17 +641,6 @@ module Gitlab
 
           expect(render(input, context)).to include(output.strip)
         end
-
-        it 'does not allow reading arbitrary files via kroki\'s macro blockdiag' do
-          input = <<~ADOC
-            = File Read Test
-
-            blockdiag::/etc/hosts[format=svg]
-          ADOC
-
-          output = render(input, context)
-          expect(output).to include('/etc/hosts')
-        end
       end
     end
 
@@ -882,26 +870,6 @@ module Gitlab
           end
         end
 
-        describe 'the effect of max-include-depth' do
-          before do
-            create_file 'a.adoc', "include::b.adoc[]\n a-document"
-            create_file 'b.adoc', "include::c.adoc[]\n b-document"
-            create_file 'c.adoc', "include::d.adoc[]\n c-document"
-            create_file 'd.adoc', "d-document"
-          end
-
-          let(:include_path) { 'a.adoc' }
-
-          it 'does not include more than the MAX_INCLUDE_DEPTH class constant of 3' do
-            expect(output.gsub(/<[^>]+>/, '').gsub(/\n\s*/, "\n").strip).to eq <<~ADOC.strip
-              Include this:
-              c-document
-              b-document
-              a-document
-            ADOC
-          end
-        end
-
         context 'recursive includes with relative paths' do
           let(:input) do
             <<~ADOC
@@ -981,92 +949,6 @@ module Gitlab
             message: "Add #{path}", branch_name: 'asciidoc')
         end
       end
-    end
-
-    context 'with timeout' do
-      let_it_be(:project) { create(:project, :repository) }
-      let_it_be(:context) { { project: project } }
-
-      before do
-        stub_const("#{described_class}::RENDER_TIMEOUT", 0.1)
-        allow(::Asciidoctor).to receive(:convert) do
-          sleep(0.2)
-        end
-      end
-
-      it 'times out when rendering takes too long' do
-        expect(Gitlab::RenderTimeout).to receive(:timeout).and_call_original
-        expect(Gitlab::ErrorTracking).to receive(:track_exception).with(
-          instance_of(Timeout::Error),
-          project_id: context[:project].id, class_name: described_class.name.demodulize
-        ).and_call_original
-
-        expect(render('<b>ascii</b>', context)).to eq '<b>ascii</b>'
-      end
-    end
-
-    context 'when using include in code segements' do
-      let_it_be(:project)        { create(:project, :repository) }
-      let_it_be(:ref)            { 'markdown' }
-      let_it_be(:requested_path) { '/' }
-      let_it_be(:commit)         { project.commit(ref) }
-      let_it_be(:context) do
-        {
-          commit: commit,
-          project: project,
-          ref: ref,
-          text_source: :blob,
-          requested_path: requested_path,
-          no_sourcepos: true
-        }
-      end
-
-      let_it_be(:project_files) do
-        {
-          'diagram.puml' => "@startuml\nBob -> Sara : Hello\n@enduml",
-          'code.yaml' => "---\ntest: true"
-        }
-      end
-
-      let(:input) do
-        <<~ADOC
-          [plantuml]
-          ----
-          include::diagram.puml[]
-          ----
-          [,yaml]
-          ----
-          include::code.yaml[]
-          ----
-        ADOC
-      end
-
-      subject(:output) { render(input, context) }
-
-      around do |example|
-        create_and_delete_files(project, project_files, branch_name: ref) do
-          example.run
-        end
-      end
-
-      it 'renders PlanUML' do
-        stub_application_setting(plantuml_enabled: true, plantuml_url: "http://localhost:8080")
-
-        is_expected.to include 'http://localhost:8080/png/U9npA2v9B2efpStXSifFKj2rKmXEB4fKi5BmICt9oUToICrB0Se10EdD34a0'
-      end
-
-      it 'renders code' do
-        is_expected.to include 'language-yaml'
-        is_expected.to include '<span class="na">test</span>'
-        is_expected.to include '<span class="kc">true</span>'
-      end
-    end
-
-    it 'detects and converts to a wikilink' do
-      tag = '[[text|url]]'
-      html = render("See #{tag}", {})
-
-      expect(html).to include 'See <a href="url" data-wikilink="true">text</a>'
     end
 
     def render(...)

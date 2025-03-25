@@ -4,7 +4,6 @@ module CreatesCommit
   extend ActiveSupport::Concern
   include Gitlab::Utils::StrongMemoize
   include SafeFormatHelper
-  include ActionView::Helpers::SanitizeHelper
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def create_commit(service, success_path:, failure_path:, failure_view: nil, success_notice: nil, target_project: nil)
@@ -42,7 +41,7 @@ module CreatesCommit
         format.json { render json: { message: _("success"), filePath: success_path } }
       end
     else
-      flash[:alert] = format_flash_notice(result[:message])
+      flash[:alert] = result[:message]
       failure_path = failure_path.call if failure_path.respond_to?(:call)
 
       respond_to do |format|
@@ -53,12 +52,7 @@ module CreatesCommit
             redirect_to failure_path
           end
         end
-        format.json do
-          render json: {
-            error: result[:message],
-            filePath: failure_path
-          }, status: :unprocessable_entity
-        end
+        format.json { render json: { message: _("failed"), filePath: failure_path } }
       end
     end
   end
@@ -68,11 +62,6 @@ module CreatesCommit
     return if can_collaborate_with_project?(project, ref: branch_name_or_ref)
 
     access_denied!
-  end
-
-  def format_flash_notice(message)
-    formatted_message = message.gsub("\n", "<br>")
-    sanitize(formatted_message, tags: %w[br])
   end
 
   private
@@ -132,15 +121,16 @@ module CreatesCommit
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   # rubocop: disable CodeReuse/ActiveRecord
   def merge_request_exists?
-    MergeRequestsFinder.new(current_user, project_id: @project.id)
+    strong_memoize(:merge_request) do
+      MergeRequestsFinder.new(current_user, project_id: @project.id)
         .execute
         .opened
         .find_by(
           source_project_id: @project_to_commit_into,
           source_branch: @branch_name,
           target_branch: @start_branch)
+    end
   end
-  strong_memoize_attr :merge_request_exists?
   # rubocop: enable CodeReuse/ActiveRecord
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 

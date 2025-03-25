@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Verify', :runner, product_group: :pipeline_execution,
+  RSpec.describe 'Verify', :runner, product_group: :pipeline_security,
     quarantine: {
       issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422863',
       type: :flaky
@@ -9,15 +9,17 @@ module QA
     describe 'Unlocking job artifacts across parent-child pipelines' do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:project) { create(:project, name: 'unlock-job-artifacts-parent-child-project') }
-      let!(:runner) { create(:project_runner, project: project, name: executor, tags: [executor]) }
+      let!(:runner) do
+        Resource::ProjectRunner.fabricate! do |runner|
+          runner.project = project
+          runner.name = executor
+          runner.tags = [executor]
+        end
+      end
 
       before do
         Flow::Login.sign_in
         project.visit!
-      end
-
-      after do
-        runner.remove_via_api!
       end
 
       context 'without strategy:depend' do
@@ -28,30 +30,39 @@ module QA
             parent_job_name: 'parent_1', parent_script: 'echo parent',
             child_job_name: 'child_1', child_script: 'echo child'
           )
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
         end
 
         context 'when latest pipeline family is successful' do
           before do
             update_parent_child_ci_files(
               parent_job_name: 'parent_2', parent_script: 'echo parent',
-              child_job_name: 'child_2', child_script: 'echo child',
-              pipeline_count: 2, status: 'success'
+              child_job_name: 'child_2', child_script: 'echo child'
             )
+            Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
           end
 
-          it 'unlocks job artifacts from previous successful pipeline family', :aggregate_failures,
+          it 'unlocks job artifacts from previous successful pipeline family',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/395516' do
-            project.visit_job('parent_2')
-            expect_job_to_have_locked_artifact
+            find_job('parent_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_2')
-            expect_job_to_have_locked_artifact
+            find_job('child_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('parent_1')
-            expect_job_to_have_unlocked_artifact
+            find_job('parent_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_unlocked_artifact
+            end
 
-            project.visit_job('child_1')
-            expect_job_to_have_unlocked_artifact
+            find_job('child_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_unlocked_artifact
+            end
           end
         end
 
@@ -59,49 +70,65 @@ module QA
           before do
             update_parent_child_ci_files(
               parent_job_name: 'parent_2', parent_script: 'exit 1',
-              child_job_name: 'child_2', child_script: 'echo child',
-              pipeline_count: 2, status: 'failed'
+              child_job_name: 'child_2', child_script: 'echo child'
             )
+            Flow::Pipeline.wait_for_latest_pipeline(status: 'Failed')
           end
 
-          it 'locks job artifacts from previous successful pipeline family', :aggregate_failures,
+          it 'does not unlock job artifacts from previous successful pipeline family',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/396243' do
-            project.visit_job('parent_2')
-            expect_job_to_have_locked_artifact
+            find_job('parent_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_2')
-            expect_job_to_have_locked_artifact
+            find_job('child_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('parent_1')
-            expect_job_to_have_locked_artifact
+            find_job('parent_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_1')
-            expect_job_to_have_locked_artifact
+            find_job('child_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
           end
         end
 
-        context 'when latest child pipeline failed and latest parent is successful' do
+        context 'when latest child pipeline failed' do
           before do
             update_parent_child_ci_files(
               parent_job_name: 'parent_2', parent_script: 'echo parent',
-              child_job_name: 'child_2', child_script: 'exit 1',
-              pipeline_count: 2, status: 'success'
+              child_job_name: 'child_2', child_script: 'exit 1'
             )
+            Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
           end
 
-          it 'unlocks job artifacts from previous successful pipeline family', :aggregate_failures,
+          it 'unlocks job artifacts from previous successful pipeline family because the latest parent is successful',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/396244' do
-            project.visit_job('parent_2')
-            expect_job_to_have_locked_artifact
+            find_job('parent_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_2')
-            expect_job_to_have_locked_artifact
+            find_job('child_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('parent_1')
-            expect_job_to_have_unlocked_artifact
+            find_job('parent_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_unlocked_artifact
+            end
 
-            project.visit_job('child_1')
-            expect_job_to_have_unlocked_artifact
+            find_job('child_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_unlocked_artifact
+            end
           end
         end
       end
@@ -114,30 +141,39 @@ module QA
             parent_job_name: 'parent_1', parent_script: 'echo parent',
             child_job_name: 'child_1', child_script: 'echo child'
           )
+          Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
         end
 
         context 'when latest pipeline family is successful' do
           before do
             update_parent_child_ci_files(
               parent_job_name: 'parent_2', parent_script: 'echo parent',
-              child_job_name: 'child_2', child_script: 'echo child',
-              pipeline_count: 2, status: 'success'
+              child_job_name: 'child_2', child_script: 'echo child'
             )
+            Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed')
           end
 
-          it 'unlocks job artifacts from previous successful pipeline family', :aggregate_failures,
+          it 'unlocks job artifacts from previous successful pipeline family',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/396245' do
-            project.visit_job('parent_2')
-            expect_job_to_have_locked_artifact
+            find_job('parent_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_2')
-            expect_job_to_have_locked_artifact
+            find_job('child_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('parent_1')
-            expect_job_to_have_unlocked_artifact
+            find_job('parent_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_unlocked_artifact
+            end
 
-            project.visit_job('child_1')
-            expect_job_to_have_unlocked_artifact
+            find_job('child_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_unlocked_artifact
+            end
           end
         end
 
@@ -145,24 +181,32 @@ module QA
           before do
             update_parent_child_ci_files(
               parent_job_name: 'parent_2', parent_script: 'exit 1',
-              child_job_name: 'child_2', child_script: 'echo child',
-              pipeline_count: 2, status: 'failed'
+              child_job_name: 'child_2', child_script: 'echo child'
             )
+            Flow::Pipeline.wait_for_latest_pipeline(status: 'Failed')
           end
 
-          it 'locks job artifacts from previous successful pipeline family', :aggregate_failures,
+          it 'does not unlock job artifacts from previous successful pipeline family',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/396246' do
-            project.visit_job('parent_2')
-            expect_job_to_have_locked_artifact
+            find_job('parent_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_2')
-            expect_job_to_have_locked_artifact
+            find_job('child_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('parent_1')
-            expect_job_to_have_locked_artifact
+            find_job('parent_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_1')
-            expect_job_to_have_locked_artifact
+            find_job('child_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
           end
         end
 
@@ -170,53 +214,58 @@ module QA
           before do
             update_parent_child_ci_files(
               parent_job_name: 'parent_2', parent_script: 'echo parent',
-              child_job_name: 'child_2', child_script: 'exit 1',
-              pipeline_count: 2, status: 'failed'
+              child_job_name: 'child_2', child_script: 'exit 1'
             )
+            Flow::Pipeline.wait_for_latest_pipeline(status: 'Failed')
           end
 
-          it 'locks job artifacts from previous successful pipeline family', :aggregate_failures,
+          it 'does not unlock job artifacts from previous successful pipeline family',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/396248' do
-            project.visit_job('parent_2')
-            expect_job_to_have_locked_artifact
+            find_job('parent_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_2')
-            expect_job_to_have_locked_artifact
+            find_job('child_2').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('parent_1')
-            expect_job_to_have_locked_artifact
+            find_job('parent_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
 
-            project.visit_job('child_1')
-            expect_job_to_have_locked_artifact
+            find_job('child_1').visit!
+            Page::Project::Job::Show.perform do |job|
+              expect(job).to have_locked_artifact
+            end
           end
         end
       end
 
       private
 
-      def update_parent_child_ci_files(
-        parent_job_name:,
-        parent_script:,
-        child_job_name:,
-        child_script:,
-        pipeline_count:,
-        status:
-      )
+      def update_parent_child_ci_files(parent_job_name:, parent_script:, child_job_name:, child_script:)
+        original_pipeline_count = pipeline_count
+
         create(:commit, project: project, commit_message: 'Update parent and child pipelines CI files.', actions: [
           { action: 'update', **parent_ci_file(parent_job_name, parent_script) },
           { action: 'update', **child_ci_file(child_job_name, child_script) }
         ])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project, size: pipeline_count)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: status)
+
+        wait_for_pipeline_creation(original_pipeline_count)
       end
 
       def add_parent_child_ci_files(parent_job_name:, parent_script:, child_job_name:, child_script:)
+        original_pipeline_count = pipeline_count
+
         create(:commit, project: project, commit_message: 'Add parent and child pipelines CI files.', actions: [
           { action: 'create', **parent_ci_file(parent_job_name, parent_script) },
           { action: 'create', **child_ci_file(child_job_name, child_script) }
         ])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
+
+        wait_for_pipeline_creation(original_pipeline_count)
       end
 
       def parent_ci_file(job_name, script)
@@ -255,16 +304,18 @@ module QA
         }
       end
 
-      def expect_job_to_have_locked_artifact
-        Page::Project::Job::Show.perform do |job|
-          expect(job).to have_locked_artifact
+      def find_job(job_name)
+        create(:job, project: project, id: project.job_by_name(job_name)[:id])
+      end
+
+      def wait_for_pipeline_creation(original_pipeline_count)
+        Support::Waiter.wait_until(sleep_interval: 1, message: 'Wait for pipeline creation') do
+          pipeline_count > original_pipeline_count
         end
       end
 
-      def expect_job_to_have_unlocked_artifact
-        Page::Project::Job::Show.perform do |job|
-          expect(job).to have_unlocked_artifact
-        end
+      def pipeline_count
+        project.pipelines.length
       end
     end
   end

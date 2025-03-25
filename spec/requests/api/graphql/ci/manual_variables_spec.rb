@@ -2,12 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Query.project(fullPath).pipelines.jobs.manualVariables', feature_category: :ci_variables do
+RSpec.describe 'Query.project(fullPath).pipelines.jobs.manualVariables', feature_category: :secrets_management do
   include GraphqlHelpers
 
   let_it_be(:project) { create(:project) }
   let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
-  let_it_be(:user) { create(:user, maintainer_of: project) }
+  let_it_be(:user) { create(:user) }
 
   let(:query) do
     %(
@@ -29,6 +29,10 @@ RSpec.describe 'Query.project(fullPath).pipelines.jobs.manualVariables', feature
         }
       }
     )
+  end
+
+  before do
+    project.add_maintainer(user)
   end
 
   it 'returns the manual variables for actionable jobs' do

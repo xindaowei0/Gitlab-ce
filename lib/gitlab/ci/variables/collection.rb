@@ -73,20 +73,14 @@ module Gitlab
           @variables.size
         end
 
-        # This method should only be called via runner_variables->to_runner_variables
-        # because this is an expensive operation by initializing new objects in `to_runner_variable`.
         def to_runner_variables
           self.map(&:to_runner_variable)
         end
 
-        def to_hash_variables
-          self.map(&:to_hash_variable)
-        end
-
         def to_hash
-          self.each_with_object(ActiveSupport::HashWithIndifferentAccess.new) do |variable, result|
-            result[variable.key] = variable.value
-          end
+          self.to_runner_variables
+            .to_h { |env| [env.fetch(:key), env.fetch(:value)] }
+            .with_indifferent_access
         end
 
         def reject(&block)
@@ -108,8 +102,8 @@ module Gitlab
             # expand variables as they are added
             variable = item.to_runner_variable
             variable[:value] = new_collection.expand_value(variable[:value], keep_undefined: keep_undefined,
-              expand_file_refs: expand_file_refs,
-              expand_raw_refs: expand_raw_refs)
+                                                                             expand_file_refs: expand_file_refs,
+                                                                             expand_raw_refs: expand_raw_refs)
             new_collection.append(variable)
           end
 

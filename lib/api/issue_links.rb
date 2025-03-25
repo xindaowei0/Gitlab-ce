@@ -13,7 +13,7 @@ module API
 
     params do
       requires :id, types: [String, Integer],
-        desc: 'The ID or URL-encoded path of the project owned by the authenticated user'
+                    desc: 'The ID or URL-encoded path of the project owned by the authenticated user'
       requires :issue_iid, type: Integer, desc: 'The internal ID of a project’s issue'
     end
     resource :projects, requirements: { id: %r{[^/]+} } do
@@ -35,10 +35,10 @@ module API
         end
 
         present related_issues,
-          with: Entities::RelatedIssue,
-          current_user: current_user,
-          project: user_project,
-          include_subscribed: false
+                with: Entities::RelatedIssue,
+                current_user: current_user,
+                project: user_project,
+                include_subscribed: false
       end
 
       desc 'Create an issue link' do
@@ -53,16 +53,17 @@ module API
       end
       params do
         requires :target_project_id, types: [String, Integer],
-          desc: 'The ID or URL-encoded path of a target project'
+                                     desc: 'The ID or URL-encoded path of a target project'
         requires :target_issue_iid, types: [String, Integer], desc: 'The internal ID of a target project’s issue'
         optional :link_type, type: String, values: IssueLink.available_link_types,
-          desc: 'The type of the relation (“relates_to”, “blocks”, “is_blocked_by”),'\
-           'defaults to “relates_to”)'
+                             desc: 'The type of the relation (“relates_to”, “blocks”, “is_blocked_by”),'\
+                              'defaults to “relates_to”)'
       end
+      # rubocop: disable CodeReuse/ActiveRecord
       post ':id/issues/:issue_iid/links' do
         source_issue = find_project_issue(params[:issue_iid])
         target_issue = find_project_issue(declared_params[:target_issue_iid],
-          declared_params[:target_project_id])
+                                          declared_params[:target_project_id])
 
         create_params = { target_issuable: target_issue, link_type: declared_params[:link_type] }
 
@@ -76,6 +77,8 @@ module API
           render_api_error!(result[:message], result[:http_status])
         end
       end
+      # rubocop: enable CodeReuse/ActiveRecord
+
       desc 'Get an issue link' do
         detail 'Gets details about an issue link. This feature was introduced in GitLab 15.1.'
         success Entities::IssueLink

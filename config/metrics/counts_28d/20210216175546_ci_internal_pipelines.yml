@@ -2,14 +2,17 @@
 data_category: operational
 key_path: usage_activity_by_stage_monthly.verify.ci_internal_pipelines
 description: Distinct users triggering pipelines in internal repositories in a month
+product_section: ops
+product_stage: verify
 product_group: pipeline_execution
-product_categories:
-- continuous_integration
 value_type: number
 status: active
 time_frame: 28d
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

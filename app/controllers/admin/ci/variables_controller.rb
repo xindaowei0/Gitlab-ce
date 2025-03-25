@@ -3,7 +3,7 @@
 module Admin
   module Ci
     class VariablesController < ApplicationController
-      feature_category :ci_variables
+      feature_category :secrets_management
 
       def show
         respond_to do |format|
@@ -12,7 +12,7 @@ module Admin
       end
 
       def update
-        service = ::Ci::UpdateInstanceVariablesService.new(variables_params, current_user)
+        service = ::Ci::UpdateInstanceVariablesService.new(variables_params)
 
         if service.execute
           respond_to do |format|

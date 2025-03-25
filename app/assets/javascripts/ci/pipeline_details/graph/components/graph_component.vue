@@ -1,4 +1,5 @@
 <script>
+import { reportToSentry } from '~/ci/utils';
 import {
   generateColumnsFromLayersListMemoized,
   keepLatestDownstreamPipelines,
@@ -7,6 +8,7 @@ import LinksLayer from '../../../common/private/job_links_layer.vue';
 import { DOWNSTREAM, MAIN, UPSTREAM, ONE_COL_WIDTH, STAGE_VIEW } from '../constants';
 import { validateConfigPaths } from '../utils';
 import LinkedGraphWrapper from './linked_graph_wrapper.vue';
+import LinkedPipelinesColumn from './linked_pipelines_column.vue';
 import StageColumnComponent from './stage_column_component.vue';
 
 export default {
@@ -14,8 +16,7 @@ export default {
   components: {
     LinksLayer,
     LinkedGraphWrapper,
-    LinkedPipelinesColumn: () =>
-      import(/* webpackChunkName: 'linked_pipelines_column' */ './linked_pipelines_column.vue'),
+    LinkedPipelinesColumn,
     StageColumnComponent,
   },
   props: {
@@ -132,6 +133,9 @@ export default {
       return this.hasUpstreamPipelines ? this.pipeline.upstream : [];
     },
   },
+  errorCaptured(err, _vm, info) {
+    reportToSentry(this.$options.name, `error: ${err}, info: ${info}`);
+  },
   mounted() {
     this.getMeasurements();
   },
@@ -174,11 +178,10 @@ export default {
   <div class="js-pipeline-graph">
     <div
       ref="mainPipelineContainer"
-      class="pipeline-graph gl-position-relative gl-flex gl-whitespace-nowrap gl-rounded-lg"
+      class="pipeline-graph gl-display-flex gl-position-relative gl-white-space-nowrap gl-rounded-lg"
       :class="{
-        'pipeline-graph-container gl-pipeline-min-h gl-mt-3 gl-items-start gl-overflow-auto gl-bg-subtle gl-pb-8 gl-pt-3':
-          !isLinkedPipeline,
-        'gl-bg-strong sm:gl-ml-5': isLinkedPipeline,
+        'pipeline-graph-container gl-bg-gray-10 gl-pipeline-min-h gl-align-items-flex-start gl-pt-3 gl-pb-8 gl-mt-3 gl-overflow-auto': !isLinkedPipeline,
+        'gl-bg-gray-50 gl-sm-ml-5': isLinkedPipeline,
       }"
       data-testid="pipeline-container"
     >
@@ -237,7 +240,7 @@ export default {
         <template #downstream>
           <linked-pipelines-column
             v-if="showDownstreamPipelines"
-            class="sm:gl-ml-3"
+            class="gl-sm-ml-3"
             :config-paths="configPaths"
             :linked-pipelines="downstreamPipelines"
             :column-title="__('Downstream')"

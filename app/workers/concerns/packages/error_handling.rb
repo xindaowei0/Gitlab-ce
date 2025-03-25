@@ -13,12 +13,9 @@ module Packages
       ::Packages::Nuget::ExtractMetadataFileService::ExtractionError,
       ::Packages::Nuget::UpdatePackageFromMetadataService::InvalidMetadataError,
       ::Packages::Nuget::UpdatePackageFromMetadataService::ZipError,
-      ::Packages::Nuget::UpdatePackageFromMetadataService::DuplicatePackageError,
       ::Packages::Rubygems::ProcessGemService::ExtractionError,
       ::Packages::Rubygems::ProcessGemService::InvalidMetadataError,
-      ::Packages::Npm::ProcessPackageFileService::ExtractionError,
-      ::Packages::Npm::CheckManifestCoherenceService::MismatchError,
-      ::Packages::Conan::MetadataExtractionService::ExtractionError
+      ::Packages::Npm::ProcessPackageFileService::ExtractionError
     ].freeze
 
     def process_package_file_error(package_file:, exception:, extra_log_payload: {})

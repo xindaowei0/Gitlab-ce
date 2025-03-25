@@ -2,7 +2,6 @@ import { GlKeysetPagination, GlEmptyState, GlSkeletonLoader } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { helpPagePath } from '~/helpers/help_page_helper';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -25,7 +24,7 @@ import {
 import getContainerRepositoryDetailsQuery from '~/packages_and_registries/container_registry/explorer/graphql/queries/get_container_repository_details.query.graphql';
 
 import component from '~/packages_and_registries/container_registry/explorer/pages/details.vue';
-import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
+import Tracking from '~/tracking';
 
 import {
   graphQLImageDetailsMock,
@@ -101,6 +100,10 @@ describe('Details Page', () => {
     });
   };
 
+  beforeEach(() => {
+    jest.spyOn(Tracking, 'event');
+  });
+
   describe('when isLoading is true', () => {
     it('shows the loader', () => {
       mountComponent();
@@ -170,16 +173,6 @@ describe('Details Page', () => {
     });
 
     describe('cancel event', () => {
-      let trackingSpy;
-
-      beforeEach(() => {
-        trackingSpy = mockTracking(undefined, undefined, jest.spyOn);
-      });
-
-      afterEach(() => {
-        unmockTracking();
-      });
-
       it('tracks cancel_delete', async () => {
         mountComponent();
 
@@ -187,7 +180,7 @@ describe('Details Page', () => {
 
         findDeleteModal().vm.$emit('cancel');
 
-        expect(trackingSpy).toHaveBeenCalledWith(undefined, 'cancel_delete', {
+        expect(Tracking.event).toHaveBeenCalledWith(undefined, 'cancel_delete', {
           label: 'registry_image_delete',
         });
       });
@@ -236,6 +229,7 @@ describe('Details Page', () => {
   describe('Delete Alert', () => {
     const config = {
       isAdmin: true,
+      garbageCollectionHelpPagePath: 'baz',
     };
     const deleteAlertType = 'success_tag';
 
@@ -258,18 +252,14 @@ describe('Details Page', () => {
 
       await waitForApolloRequestRender();
 
-      expect(findDeleteAlert().props()).toEqual({
-        ...config,
-        deleteAlertType,
-        garbageCollectionHelpPagePath: helpPagePath('administration/packages/container_registry', {
-          anchor: 'container-registry-garbage-collection',
-        }),
-      });
+      expect(findDeleteAlert().props()).toEqual({ ...config, deleteAlertType });
     });
   });
 
   describe('Partial Cleanup Alert', () => {
     const config = {
+      runCleanupPoliciesHelpPagePath: 'foo',
+      expirationPolicyHelpPagePath: 'bar',
       userCalloutsPath: 'call_out_path',
       userCalloutId: 'call_out_id',
       showUnfinishedTagCleanupCallout: true,
@@ -300,18 +290,8 @@ describe('Details Page', () => {
         await waitForApolloRequestRender();
 
         expect(findPartialCleanupAlert().props()).toEqual({
-          cleanupPoliciesHelpPagePath: helpPagePath(
-            'user/packages/container_registry/reduce_container_registry_storage',
-            {
-              anchor: 'cleanup-policy',
-            },
-          ),
-          runCleanupPoliciesHelpPagePath: helpPagePath(
-            'administration/packages/container_registry',
-            {
-              anchor: 'run-the-cleanup-policy',
-            },
-          ),
+          runCleanupPoliciesHelpPagePath: config.runCleanupPoliciesHelpPagePath,
+          cleanupPoliciesHelpPagePath: config.expirationPolicyHelpPagePath,
         });
       });
 

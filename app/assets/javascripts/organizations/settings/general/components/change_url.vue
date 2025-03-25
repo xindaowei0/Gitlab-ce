@@ -5,9 +5,9 @@ import { visitUrlWithAlerts, joinPaths } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
 import OrganizationUrlField from '~/organizations/shared/components/organization_url_field.vue';
 import { FORM_FIELD_PATH, FORM_FIELD_PATH_VALIDATORS } from '~/organizations/shared/constants';
-import FormErrorsAlert from '~/organizations/shared/components/errors_alert.vue';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ORGANIZATION } from '~/graphql_shared/constants';
+import FormErrorsAlert from '~/vue_shared/components/form/errors_alert.vue';
 import organizationUpdateMutation from '../graphql/mutations/organization_update.mutation.graphql';
 
 export default {
@@ -95,12 +95,16 @@ export default {
 <template>
   <div>
     <form-errors-alert v-model="errors" />
-    <gl-card class="gl-mt-0">
+    <gl-card
+      class="gl-new-card gl-mt-0"
+      header-class="gl-new-card-header gl-flex-direction-column"
+      body-class="gl-new-card-body gl-px-5 gl-py-4"
+    >
       <template #header>
-        <div class="gl-flex gl-grow">
-          <h4 class="gl-m-0 gl-text-base gl-leading-24">{{ $options.i18n.cardHeaderTitle }}</h4>
+        <div class="gl-new-card-title-wrapper">
+          <h4 class="gl-new-card-title">{{ $options.i18n.cardHeaderTitle }}</h4>
         </div>
-        <p class="gl-m-0 gl-text-sm gl-text-subtle">{{ $options.i18n.cardHeaderDescription }}</p>
+        <p class="gl-new-card-description">{{ $options.i18n.cardHeaderDescription }}</p>
       </template>
       <gl-form :id="$options.formId">
         <gl-form-fields
@@ -119,7 +123,7 @@ export default {
             />
           </template>
         </gl-form-fields>
-        <div class="gl-flex gl-gap-3">
+        <div class="gl-display-flex gl-gap-3">
           <gl-button
             type="submit"
             variant="danger"

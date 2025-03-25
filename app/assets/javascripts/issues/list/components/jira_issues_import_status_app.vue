@@ -17,6 +17,14 @@ export default {
     GlLabel,
   },
   props: {
+    canEdit: {
+      type: Boolean,
+      required: true,
+    },
+    isJiraConfigured: {
+      type: Boolean,
+      required: true,
+    },
     issuesPath: {
       type: String,
       required: true,
@@ -95,6 +103,7 @@ export default {
       <gl-label
         :background-color="jiraImport.label.color"
         scoped
+        size="sm"
         :target="labelTarget"
         :title="jiraImport.label.title"
       />

@@ -75,8 +75,6 @@ class PoolRepository < ApplicationRecord
 
   def create_object_pool
     object_pool.create
-  rescue GRPC::AlreadyExists
-    # The object pool already exists. Nothing to do here.
   end
 
   # The members of the pool should have fetched the missing objects to their own

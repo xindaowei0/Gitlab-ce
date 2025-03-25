@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the Terraform integration with GitLab
 ---
+
+# Troubleshooting the Terraform integration with GitLab
 
 When you are using the integration with Terraform and GitLab, you might experience issues you need to troubleshoot.
 
@@ -70,8 +71,8 @@ There are three different causes for the error:
   +   extends: .terraform:apply
   ```
 
-- In GitLab 15.0, templates use [`rules`](../../../ci/yaml/_index.md#rules) syntax
-  instead of [`only/except`](../../../ci/yaml/_index.md#only--except).
+- In GitLab 15.0, templates use [`rules`](../../../ci/yaml/index.md#rules) syntax
+  instead of [`only/except`](../../../ci/yaml/index.md#only--except).
   Ensure the syntax in your `.gitlab-ci.yml` file does not include both.
 
 #### Use an older version of the template
@@ -87,7 +88,7 @@ View the [template-archive](https://gitlab.com/gitlab-org/configure/template-arc
 
 ## Troubleshooting Terraform state
 
-### Can't lock Terraform state files in CI jobs for `terraform apply` with a previous job's plan
+### Unable to lock Terraform state files in CI jobs for `terraform apply` using a plan created in a previous job
 
 When passing `-backend-config=` to `terraform init`, Terraform persists these values inside the plan
 cache file. This includes the `password` value.
@@ -98,7 +99,7 @@ This happens because the value of `$CI_JOB_TOKEN` is only valid for the duration
 
 As a workaround, use [http backend configuration variables](https://www.terraform.io/language/settings/backends/http#configuration-variables) in your CI job,
 which is what happens behind the scenes when following the
-[Get started using GitLab CI](terraform_state.md#initialize-an-opentofu-state-as-a-backend-by-using-gitlab-cicd) instructions.
+[Get started using GitLab CI](terraform_state.md#initialize-a-terraform-state-as-a-backend-by-using-gitlab-cicd) instructions.
 
 ### Error: "address": required field is not set
 
@@ -109,8 +110,8 @@ If you don't set `TF_STATE_NAME` or `TF_ADDRESS` in your job, the job fails with
 To resolve this, ensure that either `TF_ADDRESS` or `TF_STATE_NAME` is accessible in the
 job that returned the error:
 
-1. Configure the [CI/CD environment scope](../../../ci/variables/_index.md#for-a-project) for the job.
-1. Set the job's [environment](../../../ci/yaml/_index.md#environment), matching the environment scope from the previous step.
+1. Configure the [CI/CD environment scope](../../../ci/variables/index.md#for-a-project) for the job.
+1. Set the job's [environment](../../../ci/yaml/index.md#environment), matching the environment scope from the previous step.
 
 ### Error refreshing state: HTTP remote state endpoint requires auth
 
@@ -158,10 +159,4 @@ variables:
 If your `TF_HTTP_ADDRESS`, `TF_HTTP_LOCK_ADDRESS` and `TF_HTTP_UNLOCK_ADDRESS` are set, be sure
 to update the state names there.
 
-Alternatively, you can [migrate your OpenTofu state](terraform_state.md#migrate-to-a-gitlab-managed-opentofu-state).
-
-### Error saving state: HTTP error: 404
-
-This error might happen if the state name includes a forward slash (`/`) character.
-To resolve this, ensure that state name does not contain any forward slash (`/`)
-characters.
+Alternatively, you can [migrate your terraform state](terraform_state.md#migrate-to-a-gitlab-managed-terraform-state).

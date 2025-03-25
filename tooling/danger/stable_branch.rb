@@ -19,9 +19,7 @@ module Tooling
       }x
       # rubocop:enable Lint/MixedRegexpCaptureTypes
 
-      TEMPLATE_SOURCE_REGEX = %r{\s*template\s+sourced\s+from\s+(https?://\S+)}i
-
-      MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/policy/maintenance/'
+      MAINTENANCE_POLICY_URL = 'https://docs.gitlab.com/ee/policy/maintenance.html'
 
       MAINTENANCE_POLICY_MESSAGE = <<~MSG
       See the [release and maintenance policy](#{MAINTENANCE_POLICY_URL}) for more information.
@@ -36,38 +34,30 @@ module Tooling
       MSG
 
       VERSION_WARNING_MESSAGE = <<~MSG
-      Backporting to older releases requires an [exception request process](https://docs.gitlab.com/policy/maintenance/#backporting-to-older-releases)
+      Backporting to older releases requires an [exception request process](https://docs.gitlab.com/ee/policy/maintenance.html#backporting-to-older-releases)
       MSG
 
       FAILED_VERSION_REQUEST_MESSAGE = <<~MSG
       There was a problem checking if this is a qualified version for backporting. Re-running this job may fix the problem.
       MSG
 
-      PIPELINE_EXPEDITED_ERROR_MESSAGE = <<~MSG
-      ~"pipeline::expedited" is not allowed on stable branches because it causes the `e2e:test-on-omnibus-ee` job to be skipped.
+      PIPELINE_EXPEDITE_ERROR_MESSAGE = <<~MSG
+      ~"pipeline:expedite" is not allowed on stable branches because it causes the `e2e:package-and-test-ee` job to be skipped.
       MSG
 
       NEEDS_PACKAGE_AND_TEST_MESSAGE = <<~MSG
-      The `e2e:test-on-omnibus-ee` job is not present, has been canceled, or needs to be automatically triggered.
+      The `e2e:package-and-test-ee` job is not present, has been canceled, or needs to be automatically triggered.
       Please ensure the job is present in the latest pipeline, if necessary, retry the `danger-review` job.
-      Read the "QA e2e:test-on-omnibus-ee" section for more details.
+      Read the "QA e2e:package-and-test-ee" section for more details.
       MSG
 
       WARN_PACKAGE_AND_TEST_MESSAGE = <<~MSG
-      **The `e2e:test-on-omnibus-ee` job needs to succeed or have approval from a Software Engineer in Test.**
-      Read the "QA e2e:test-on-omnibus-ee" section for more details.
-      MSG
-
-      NEEDS_STABLE_BRANCH_TEMPLATE_MESSAGE = <<~MSG
-      This backport does not use the [stable branch template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/merge_request_templates/Stable%20Branch.md).
-      Please update the merge request description to use the correct template. Steps for backporting a bug fix can be found on the
-      [engineer runbook](https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/patch/engineers.md#backporting-a-bug-fix-in-the-gitlab-project)
+      **The `e2e:package-and-test-ee` job needs to succeed or have approval from a Software Engineer in Test.**
+      Read the "QA e2e:package-and-test-ee" section for more details.
       MSG
 
       def check!
         return unless valid_stable_branch?
-
-        fail NEEDS_STABLE_BRANCH_TEMPLATE_MESSAGE unless uses_stable_branch_template?
 
         fail FEATURE_ERROR_MESSAGE if has_feature_label?
         fail BUG_ERROR_MESSAGE unless bug_fixes_only?
@@ -76,7 +66,7 @@ module Tooling
 
         return if has_flaky_failure_label? || has_only_documentation_changes?
 
-        fail PIPELINE_EXPEDITED_ERROR_MESSAGE if has_pipeline_expedited_label?
+        fail PIPELINE_EXPEDITE_ERROR_MESSAGE if has_pipeline_expedite_label?
 
         status = package_and_test_bridge_and_pipeline_status
 
@@ -118,7 +108,7 @@ module Tooling
         gitlab
           .api
           .pipeline_bridges(helper.mr_target_project_id, mr_head_pipeline_id)
-          &.find { |bridge| bridge['name'] == 'e2e:test-on-omnibus-ee' }
+          &.find { |bridge| bridge['name'] == 'e2e:package-and-test-ee' }
       end
 
       def stable_target_branch
@@ -133,10 +123,8 @@ module Tooling
         helper.mr_has_labels?('type::bug')
       end
 
-      def has_pipeline_expedited_label?
-        helper.mr_has_labels?('pipeline::expedited') ||
-          # TODO: Remove once the label is renamed to be scoped
-          helper.mr_has_labels?('pipeline:expedite')
+      def has_pipeline_expedite_label?
+        helper.mr_has_labels?('pipeline:expedite')
       end
 
       def has_flaky_failure_label?
@@ -182,21 +170,13 @@ module Tooling
 
         raise VersionApiError unless response.success?
 
-        version_list = response.parsed_response.map { |v| v['version'] }
+        version_list = response.parsed_response.map { |v| v['version'] } # rubocop:disable Rails/Pluck
 
         version_list.sort_by { |v| Gem::Version.new(v) }.reverse
       end
 
       def version_to_minor_string(version)
         "#{version[:major]}.#{version[:minor]}"
-      end
-
-      def template_source_path
-        helper.mr_description.scan(TEMPLATE_SOURCE_REGEX).flatten.first
-      end
-
-      def uses_stable_branch_template?
-        template_source_path&.include?('.gitlab/merge_request_templates/Stable%20Branch.md')
       end
     end
   end

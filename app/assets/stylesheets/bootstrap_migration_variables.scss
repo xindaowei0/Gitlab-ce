@@ -1,4 +1,4 @@
-$text-color: $gl-text-color-default;
+$text-color: $gl-text-color;
 
 $brand-primary: $blue-500;
 $brand-success: $green-500;
@@ -8,7 +8,8 @@ $brand-danger: $red-500;
 
 $border-radius-base: $gl-border-radius-base;
 
-$input-border: $gl-border-color-default;
+$modal-body-bg: $white;
+$input-border: $border-color;
 
 $padding-base-vertical: $gl-vert-padding;
 $padding-base-horizontal: $gl-padding;

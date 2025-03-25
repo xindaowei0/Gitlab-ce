@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Changelog entries
 ---
+
+# Changelog entries
 
 This guide contains instructions for when and how to generate a changelog entry
 file, as well as information and history about our changelog process.
@@ -87,7 +88,7 @@ EE: true
 - Any change that introduces a database migration, whether it's regular, post,
   or data migration, **must** have a changelog entry, even if it is behind a
   disabled feature flag.
-- [Security fixes](https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/engineer.md)
+- [Security fixes](https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/developer.md)
   **must** have a changelog entry, with `Changelog` trailer set to `security`.
 - Any user-facing change **must** have a changelog entry. Example: "GitLab now
   uses system fonts for all text."
@@ -103,11 +104,11 @@ EE: true
   database records created during Cycle Analytics model spec."
 - _Any_ contribution from a community member, no matter how small, **may** have
   a changelog entry regardless of these guidelines if the contributor wants one.
-- Any [experiment](experiment_guide/_index.md) changes **should not** have a changelog entry.
+- Any [experiment](experiment_guide/index.md) changes **should not** have a changelog entry.
 - An MR that includes only documentation changes **should not** have a changelog entry.
 
 For more information, see
-[how to handle changelog entries with feature flags](feature_flags/_index.md#changelog).
+[how to handle changelog entries with feature flags](feature_flags/index.md#changelog).
 
 ## Writing good changelog entries
 
@@ -193,16 +194,9 @@ editor. Once closed, Git presents you with a new text editor instance to edit
 the commit message of commit B. Add the trailer, then save and quit the editor.
 If all went well, commit B is now updated.
 
-Since you changed commits that already exist in your remote branch, you must use
-the `--force-with-lease` flag when pushing to your remote branch:
-
-```shell
-git push origin your-branch-name --force-with-lease
-```
-
 For more information about interactive rebases, take a look at
 [the Git documentation](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History).
 
 ---
 
-[Return to Development documentation](_index.md)
+[Return to Development documentation](index.md)

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
+RSpec.describe API::Ci::JobArtifacts, feature_category: :build_artifacts do
   include HttpBasicAuthHelpers
   include DependencyProxyHelpers
   include Ci::JobTokenScopeHelpers
@@ -11,10 +11,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
 
   let_it_be(:project, reload: true) do
     create(:project, :repository, public_builds: false)
-  end
-
-  let_it_be(:other_project, reload: true) do
-    create(:project, :repository)
   end
 
   let_it_be(:pipeline, reload: true) do
@@ -176,21 +172,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
         'other_artifacts_0.1.2/another-subdirectory/banana_sample.gif'
       end
 
-      it_behaves_like 'enforcing job token policies', :read_jobs do
-        before do
-          stub_licensed_features(cross_project_pipelines: true)
-        end
-
-        around do |example|
-          Sidekiq::Testing.inline! { example.run }
-        end
-
-        let(:request) do
-          get api("/projects/#{source_project.id}/jobs/#{job.id}/artifacts/#{artifact}"),
-            params: { job_token: target_job.token }
-        end
-      end
-
       context 'when user is anonymous' do
         let(:api_user) { nil }
 
@@ -320,14 +301,10 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
           context 'when job token is used' do
             let(:other_job) { create(:ci_build, :running, user: user) }
 
-            subject(:request) { get api("/projects/#{project.id}/jobs/#{job.id}/artifacts", job_token: other_job.token) }
+            subject { get api("/projects/#{project.id}/jobs/#{job.id}/artifacts", job_token: other_job.token) }
 
             before do
               stub_licensed_features(cross_project_pipelines: true)
-            end
-
-            it_behaves_like 'enforcing job token policies', :read_jobs do
-              let(:other_job) { target_job }
             end
 
             context 'when job token scope is enabled' do
@@ -341,7 +318,7 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
               it 'does not allow downloading artifacts' do
                 subject
 
-                expect(response).to have_gitlab_http_status(:forbidden)
+                expect(response).to have_gitlab_http_status(:not_found)
               end
 
               context 'when project is added to the job token scope' do
@@ -350,29 +327,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
                 end
 
                 it_behaves_like 'downloads artifact'
-
-                # https://gitlab.com/gitlab-org/gitlab/-/issues/459908
-                it 'logs context data about the job and route' do
-                  allow(Gitlab::AppLogger).to receive(:info)
-
-                  expect(::Gitlab::AppLogger).to receive(:info).with a_hash_including({
-                    job_id: other_job.id,
-                    job_user_id: other_job.user_id,
-                    job_project_id: other_job.project_id,
-                    'meta.caller_id' => 'GET /api/:version/projects/:id/jobs/:job_id/artifacts'
-                  })
-
-                  subject
-                end
-              end
-            end
-
-            it_behaves_like 'logs inbound authorizations via job token', :ok, :forbidden do
-              let(:accessed_project) { project }
-              let(:origin_project) { other_job.project }
-
-              let(:perform_request) do
-                get api("/projects/#{project.id}/jobs/#{job.id}/artifacts", job_token: job_token)
               end
             end
           end
@@ -438,7 +392,7 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
               allow(Gitlab::ApplicationContext).to receive(:push).and_call_original
             end
 
-            subject { get api("/projects/#{project.id}/jobs/#{job.id}/artifacts", api_user), env: { REMOTE_ADDR: '18.245.0.1' } }
+            subject { get api("/projects/#{project.id}/jobs/#{job.id}/artifacts", api_user), env: { 'REMOTE_ADDR': '18.245.0.1' } }
 
             it 'returns CDN-signed URL' do
               expect(Gitlab::ApplicationContext).to receive(:push).with(artifact_used_cdn: true).and_call_original
@@ -501,18 +455,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
 
     def get_for_ref(ref = pipeline.ref, job_name = job.name)
       get api("/projects/#{project.id}/jobs/artifacts/#{ref}/download", api_user), params: { job: job_name }
-    end
-
-    it_behaves_like 'enforcing job token policies', :read_jobs do
-      before do
-        stub_licensed_features(cross_project_pipelines: true)
-        pipeline.update!(status: :success)
-      end
-
-      let(:request) do
-        get api("/projects/#{source_project.id}/jobs/artifacts/#{pipeline.ref}/download"),
-          params: { job: job.name, job_token: target_job.token }
-      end
     end
 
     context 'when not logged in' do
@@ -697,19 +639,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
             expect(json_response).to have_key('message')
             expect(response.headers.to_h)
               .not_to include('Gitlab-Workhorse-Send-Data' => /artifacts-entry/)
-          end
-
-          it_behaves_like 'enforcing job token policies', :read_jobs,
-            allow_public_access_for_enabled_project_features: [:repository, :builds] do
-            before do
-              stub_licensed_features(cross_project_pipelines: true)
-              pipeline.update!(status: :success)
-            end
-
-            let(:request) do
-              get api("/projects/#{source_project.id}/jobs/artifacts/#{pipeline.ref}/raw/#{artifact}"),
-                params: { job: job.name, job_token: target_job.token }
-            end
           end
         end
       end

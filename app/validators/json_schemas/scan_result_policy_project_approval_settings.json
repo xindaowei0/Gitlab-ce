@@ -15,9 +15,6 @@
     "require_password_to_approve": {
       "type": "boolean"
     },
-    "require_reauthentication_to_approve": {
-      "type": "boolean"
-    },
     "block_branch_modification": {
       "type": "boolean"
     },
@@ -35,12 +32,7 @@
             "exceptions": {
               "type": "array",
               "items": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "integer"
-                  }
-                }
+                "type": "string"
               }
             }
           },

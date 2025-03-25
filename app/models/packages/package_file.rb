@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 class Packages::PackageFile < ApplicationRecord
-  include AfterCommitQueue
   include EachBatch
   include UpdateProjectStatistics
   include FileStoreMounter
@@ -9,7 +8,6 @@ class Packages::PackageFile < ApplicationRecord
 
   INSTALLABLE_STATUSES = [:default].freeze
   ENCODED_SLASH = "%2F"
-  SORTABLE_COLUMNS = %w[id file_name created_at].freeze
 
   delegate :project, :project_id, to: :package
   delegate :conan_file_type, to: :conan_file_metadatum
@@ -47,17 +45,14 @@ class Packages::PackageFile < ApplicationRecord
   scope :with_file_name_like, ->(file_name) { where(arel_table[:file_name].matches(file_name)) }
   scope :with_files_stored_locally, -> { where(file_store: ::Packages::PackageFileUploader::Store::LOCAL) }
   scope :with_format, ->(format) { where(::Packages::PackageFile.arel_table[:file_name].matches("%.#{format}")) }
-  scope :with_nuget_format, -> { where("reverse(split_part(reverse(packages_package_files.file_name), '.', 1)) = :format", format: Packages::Nuget::FORMAT) }
+  scope :with_nuget_format, -> { with_format(Packages::Nuget::FORMAT) }
 
   scope :preload_package, -> { preload(:package) }
   scope :preload_pipelines, -> { preload(pipelines: :user) }
   scope :preload_conan_file_metadata, -> { preload(:conan_file_metadatum) }
   scope :preload_debian_file_metadata, -> { preload(:debian_file_metadatum) }
   scope :preload_helm_file_metadata, -> { preload(:helm_file_metadatum) }
-
-  scope :order_by, ->(column, order = 'asc') do
-    reorder(arel_table[column].method(order).call) if SORTABLE_COLUMNS.include?(column) && %w[asc desc].include?(order)
-  end
+  scope :order_id_asc, -> { order(id: :asc) }
 
   scope :for_rubygem_with_file_name, ->(project, file_name) do
     joins(:package).merge(project.packages.rubygems).with_file_name(file_name)
@@ -98,19 +93,9 @@ class Packages::PackageFile < ApplicationRecord
     where('EXISTS (?)', file_metadata.select(1))
   end
 
-  scope :with_conan_package_reference, ->(reference) do
-    joins(conan_file_metadatum: :package_reference)
-      .where(packages_conan_package_references: { reference: reference })
-  end
-
-  scope :with_conan_recipe_revision, ->(recipe_revision) do
-    joins(conan_file_metadatum: :recipe_revision)
-      .where(packages_conan_recipe_revisions: { revision: recipe_revision })
-  end
-
-  scope :without_conan_recipe_revision, -> do
+  scope :with_conan_package_reference, ->(conan_package_reference) do
     joins(:conan_file_metadatum)
-      .where(packages_conan_file_metadata: { recipe_revision_id: nil })
+      .where(packages_conan_file_metadata: { conan_package_reference: conan_package_reference })
   end
 
   def self.most_recent!
@@ -146,10 +131,6 @@ class Packages::PackageFile < ApplicationRecord
               .from([Arel.sql(cte_name.to_s), package_files.arel.lateral.as('finder')])
 
     query.with(cte.to_arel)
-  end
-
-  def self.installable_statuses
-    INSTALLABLE_STATUSES
   end
 
   def download_path

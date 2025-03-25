@@ -2,16 +2,18 @@
 data_category: optional
 key_path: usage_activity_by_stage.release.successful_deployments
 description: Total successful deployments
+product_section: ops
+product_stage: deploy
 product_group: environments
-product_categories:
-- continuous_delivery
 value_type: number
 status: active
 time_frame: all
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

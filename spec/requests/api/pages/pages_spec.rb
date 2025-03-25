@@ -5,7 +5,11 @@ require 'spec_helper'
 RSpec.describe API::Pages, feature_category: :pages do
   let_it_be_with_reload(:project) { create(:project, path: 'my.project', pages_https_only: false) }
   let_it_be(:admin) { create(:admin) }
-  let_it_be(:user) { create(:user, maintainer_of: project) }
+  let_it_be(:user) { create(:user) }
+
+  before do
+    project.add_maintainer(user)
+  end
 
   describe 'DELETE /projects/:id/pages' do
     let(:path) { "/projects/#{project.id}/pages" }
@@ -15,8 +19,7 @@ RSpec.describe API::Pages, feature_category: :pages do
         stub_pages_setting(enabled: true)
       end
 
-      let(:success_status_code) { :no_content }
-      let(:failed_status_code) { :not_found }
+      let(:succes_status_code) { :no_content }
     end
 
     context 'when Pages is disabled' do

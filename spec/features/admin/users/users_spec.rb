@@ -2,15 +2,13 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :user_management do
+RSpec.describe 'Admin::Users', feature_category: :user_management do
   include Features::AdminUsersHelpers
   include Spec::Support::Helpers::ModalHelpers
   include ListboxHelpers
 
-  let_it_be(:admin) { create(:admin, organizations: [current_organization]) }
-  let_it_be_with_reload(:user) do
-    create(:omniauth_user, provider: 'twitter', extern_uid: '123456', organizations: [current_organization])
-  end
+  let_it_be(:user, reload: true) { create(:omniauth_user, provider: 'twitter', extern_uid: '123456') }
+  let_it_be(:admin) { create(:admin) }
 
   before do
     sign_in(admin)
@@ -19,7 +17,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
 
   describe 'GET /admin/users', :js do
     before do
-      visit admin_users_path(filter: 'active')
+      visit admin_users_path
     end
 
     it "is ok" do
@@ -29,10 +27,10 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     it "has users list" do
       admin.reload
 
-      expect(has_user?(text: admin.name)).to be(true)
-      expect(has_user?(text: admin.created_at.strftime('%b %d, %Y'))).to be(true)
-      expect(has_user?(text: user.email)).to be(true)
-      expect(has_user?(text: user.name)).to be(true)
+      expect(page).to have_content(admin.name)
+      expect(page).to have_content(admin.created_at.strftime('%b %d, %Y'))
+      expect(page).to have_content(user.email)
+      expect(page).to have_content(user.name)
       expect(page).to have_content('Projects')
 
       click_user_dropdown_toggle(user.id)
@@ -55,14 +53,12 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     it 'shows the user popover on hover', :js do
       expect(has_testid?('user-popover', count: 0)).to eq(true)
 
-      within('body.page-initialised') do
-        find_link(user.email).hover
+      find_link(user.email).hover
 
-        within_testid('user-popover') do
-          expect(page).to have_content user.name
-          expect(page).to have_content user.username
-          expect(page).to have_button 'Follow'
-        end
+      within_testid('user-popover') do
+        expect(page).to have_content user.name
+        expect(page).to have_content user.username
+        expect(page).to have_button 'Follow'
       end
     end
 
@@ -78,6 +74,29 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       end
     end
 
+    context 'when :admin_user_filtered_nav feature flag is disabled' do
+      before do
+        stub_feature_flags(admin_user_filtered_nav: false)
+        visit admin_users_path
+      end
+
+      describe 'tabs' do
+        it 'has multiple tabs to filter users' do
+          expect(page).to have_link('Active', href: admin_users_path)
+          expect(page).to have_link('Admins', href: admin_users_path(filter: 'admins'))
+          expect(page).to have_link('2FA Enabled', href: admin_users_path(filter: 'two_factor_enabled'))
+          expect(page).to have_link('2FA Disabled', href: admin_users_path(filter: 'two_factor_disabled'))
+          expect(page).to have_link('External', href: admin_users_path(filter: 'external'))
+          expect(page).to have_link('Blocked', href: admin_users_path(filter: 'blocked'))
+          expect(page).to have_link('Banned', href: admin_users_path(filter: 'banned'))
+          expect(page).to have_link('Pending approval', href: admin_users_path(filter: 'blocked_pending_approval'))
+          expect(page).to have_link('Deactivated', href: admin_users_path(filter: 'deactivated'))
+          expect(page).to have_link('Without projects', href: admin_users_path(filter: 'wop'))
+          expect(page).to have_link('Trusted', href: admin_users_path(filter: 'trusted'))
+        end
+      end
+    end
+
     describe 'search and sort' do
       before_all do
         create(:user, name: 'Foo Bar', last_activity_on: 3.days.ago)
@@ -88,9 +107,9 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       it 'searches users by name' do
         visit admin_users_path(search_query: 'Foo')
 
-        expect(has_user?(text: 'Foo Bar')).to be(true)
-        expect(has_user?(text: 'Foo Baz')).to be(true)
-        expect(has_user?(text: 'Dmitriy')).to be(false)
+        expect(page).to have_content('Foo Bar')
+        expect(page).to have_content('Foo Baz')
+        expect(page).not_to have_content('Dmitriy')
       end
 
       it 'sorts users by name' do
@@ -106,7 +125,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
         visit admin_users_path(search_query: 'Foo')
 
         sort_by('Name')
-        expect(has_user?(text: 'Dmitriy')).to be(false)
+        expect(page).not_to have_content('Dmitriy')
         expect(first_row.text).to include('Foo Bar')
         expect(second_row.text).to include('Foo Baz')
       end
@@ -143,15 +162,15 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
 
         visit admin_users_path(filter: 'two_factor_enabled')
 
-        expect(has_user?(text: user_2fa.email)).to be(true)
+        expect(page).to have_content(user_2fa.email)
         expect(all_users.length).to be(1)
       end
 
       it 'filters users who have not enabled 2FA' do
         visit admin_users_path(filter: 'two_factor_disabled')
 
-        expect(has_user?(text: user.email)).to be(true)
-        expect(has_user?(text: admin.email)).to be(true)
+        expect(page).to have_content(user.email)
+        expect(page).to have_content(admin.email)
         expect(all_users.length).to be(2)
       end
     end
@@ -170,14 +189,14 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
 
         visit admin_users_path(filter: 'blocked_pending_approval')
 
-        expect(has_user?(text: blocked_user.email)).to be(true)
+        expect(page).to have_content(blocked_user.email)
         expect(all_users.length).to be(1)
       end
     end
 
     context 'when blocking/unblocking a user' do
       it 'shows confirmation and allows blocking and unblocking', :js do
-        expect(has_user?(text: user.email)).to be(true)
+        expect(page).to have_content(user.email)
 
         click_action_in_user_dropdown(user.id, 'Block')
 
@@ -193,13 +212,13 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
         wait_for_requests
 
         expect(page).to have_content('Successfully blocked')
-        expect(has_user?(text: user.email)).to be(false)
+        expect(page).not_to have_content(user.email)
 
         visit admin_users_path(filter: 'blocked')
 
         wait_for_requests
 
-        expect(has_user?(text: user.email)).to be(true)
+        expect(page).to have_content(user.email)
 
         click_action_in_user_dropdown(user.id, 'Unblock')
 
@@ -211,13 +230,13 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
         wait_for_requests
 
         expect(page).to have_content('Successfully unblocked')
-        expect(has_user?(text: user.email)).to be(false)
+        expect(page).not_to have_content(user.email)
       end
     end
 
     context 'when deactivating/re-activating a user' do
       it 'shows confirmation and allows deactivating and re-activating', :js do
-        expect(has_user?(text: user.email)).to be(true)
+        expect(page).to have_content(user.email)
 
         click_action_in_user_dropdown(user.id, 'Deactivate')
 
@@ -237,7 +256,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
 
         wait_for_requests
 
-        expect(has_user?(text: user.email)).to be(true)
+        expect(page).to have_content(user.email)
 
         click_action_in_user_dropdown(user.id, 'Activate')
 
@@ -249,7 +268,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
         wait_for_requests
 
         expect(page).to have_content('Successfully activated')
-        expect(has_user?(text: user.email)).to be(false)
+        expect(page).not_to have_content(user.email)
       end
     end
 
@@ -265,7 +284,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
           click_action_in_user_dropdown(locked_user.id, 'Unlock')
         end
 
-        expect(page).not_to have_content("#{locked_user.name} Locked")
+        expect(page).not_to have_content("#{locked_user.name} (Locked)")
       end
     end
 
@@ -419,35 +438,6 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       end
     end
 
-    context 'when organization access level is set', :js do
-      before do
-        within_testid 'organization-section' do
-          select_from_listbox 'Owner', from: 'User'
-        end
-        click_button 'Create user'
-      end
-
-      it 'assigns correct organization access level', :js do
-        user = User.find_by(username: 'bang')
-        organization_user = Organizations::OrganizationUser
-          .find_by(user_id: user.id, organization_id: current_organization.id)
-
-        expect(organization_user.access_level).to eq('owner')
-      end
-    end
-
-    context 'when instance has multiple organizations', :js do
-      let_it_be(:organization) { create(:organization, name: 'New Organization', users: [admin]) }
-
-      it 'creates user in the selected organization' do
-        within_testid 'organization-section' do
-          select_from_listbox 'New Organization', from: current_organization.name
-        end
-
-        expect { click_button 'Create user' }.to change { organization.users.count }.by(1)
-      end
-    end
-
     context 'with new users set to external enabled' do
       context 'with regex to match internal user email address set', :js do
         before do
@@ -530,7 +520,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
       within(:css, '.gl-mb-3 + .gl-card') do
         click_link group.name
       end
-      expect(page).to have_content group.name
+      expect(page).to have_content "Group: #{group.name}"
       expect(page).to have_content project.name
     end
 
@@ -553,7 +543,7 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
     end
   end
 
-  describe 'show breadcrumbs', :js do
+  describe 'show breadcrumbs' do
     it do
       visit admin_user_path(user)
 
@@ -577,32 +567,23 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
 
       visit new_admin_user_identity_path(user)
 
-      check_breadcrumb('New identity')
+      check_breadcrumb('New Identity')
 
       visit admin_user_identities_path(user)
 
       find('.table').find(:link, 'Edit').click
 
-      check_breadcrumb('Edit')
+      check_breadcrumb('Edit Identity')
     end
 
     def check_breadcrumb(content)
-      expect(find_by_testid('breadcrumb-links').find('li:last-of-type')).to have_content(content)
+      expect(find_by_testid('breadcrumb-current-link')).to have_content(content)
     end
   end
 
   describe 'GET /admin/users/:id/edit' do
     before do
       visit edit_admin_user_path(user)
-    end
-
-    it 'shows all breadcrumbs', :js do
-      expect(page_breadcrumbs).to eq([
-        { text: 'Admin area', href: admin_root_path },
-        { text: 'Users', href: admin_users_path },
-        { text: user.name, href: admin_user_path(user) },
-        { text: 'Edit', href: edit_admin_user_path(user) }
-      ])
     end
 
     describe 'Update user' do
@@ -613,38 +594,20 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
         fill_in 'user_password_confirmation', with: 'AValidPassword1'
         choose 'user_access_level_admin'
         check 'Private profile'
+        click_button 'Save changes'
       end
 
       it 'shows page with new data' do
-        click_button 'Save changes'
-
         expect(page).to have_content('bigbang@mail.com')
         expect(page).to have_content('Big Bang')
       end
 
       it 'changes user entry' do
-        click_button 'Save changes'
-
         user.reload
         expect(user.name).to eq('Big Bang')
         expect(user.admin?).to be_truthy
         expect(user.password_expires_at).to be <= Time.zone.now
         expect(user.private_profile).to eq(true)
-      end
-
-      context 'when updating the organization access level', :js do
-        it 'updates the user organization access level' do
-          organization_user = Organizations::OrganizationUser
-            .find_by(user_id: user.id, organization_id: current_organization.id)
-
-          expect do
-            within_testid 'organization-section' do
-              select_from_listbox 'Owner', from: 'User'
-            end
-
-            click_button 'Save changes'
-          end.to change { organization_user.reload.access_level }.from('default').to('owner')
-        end
       end
     end
 
@@ -672,10 +635,6 @@ RSpec.describe 'Admin::Users', :with_current_organization, feature_category: :us
 
   def all_users
     page.all('tbody[role="rowgroup"] > tr')
-  end
-
-  def has_user?(**kwargs)
-    page.has_selector?('tbody[role="rowgroup"] > tr', **kwargs)
   end
 
   def sort_by(option)

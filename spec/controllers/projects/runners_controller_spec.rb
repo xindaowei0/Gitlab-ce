@@ -53,15 +53,9 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
     end
   end
 
-  describe '#register', :freeze_time do
+  describe '#register' do
     subject(:register) do
       get :register, params: { namespace_id: project.namespace, project_id: project, id: new_runner }
-    end
-
-    let(:new_runner) do
-      create(
-        :ci_runner, :unregistered, *runner_traits, :project, projects: [project], registration_type: :authenticated_user
-      )
     end
 
     context 'when user is maintainer' do
@@ -70,7 +64,9 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
       end
 
       context 'when runner can be registered after creation' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
+        let_it_be(:new_runner) do
+          create(:ci_runner, :project, projects: [project], registration_type: :authenticated_user)
+        end
 
         it 'renders a :register template' do
           register
@@ -81,7 +77,7 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
       end
 
       context 'when runner cannot be registered after creation' do
-        let(:runner_traits) { [:created_after_registration_deadline] }
+        let_it_be(:new_runner) { runner }
 
         it 'returns :not_found' do
           register
@@ -97,7 +93,9 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
       end
 
       context 'when runner can be registered after creation' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
+        let_it_be(:new_runner) do
+          create(:ci_runner, :project, projects: [project], registration_type: :authenticated_user)
+        end
 
         it 'returns :not_found' do
           register
@@ -105,6 +103,25 @@ RSpec.describe Projects::RunnersController, feature_category: :fleet_visibility 
           expect(response).to have_gitlab_http_status(:not_found)
         end
       end
+    end
+  end
+
+  describe '#update' do
+    before_all do
+      project.add_maintainer(user)
+    end
+
+    it 'updates the runner and ticks the queue' do
+      new_desc = runner.description.swapcase
+
+      expect do
+        post :update, params: params.merge(runner: { description: new_desc })
+      end.to change { runner.ensure_runner_queue_value }
+
+      runner.reload
+
+      expect(response).to have_gitlab_http_status(:found)
+      expect(runner.description).to eq(new_desc)
     end
   end
 

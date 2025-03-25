@@ -2,7 +2,7 @@
 <script>
 import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import $ from 'jquery';
-import { debounce, isEqual, unescape } from 'lodash';
+import { debounce, unescape } from 'lodash';
 import { createAlert } from '~/alert';
 import GLForm from '~/gl_form';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -10,6 +10,7 @@ import axios from '~/lib/utils/axios_utils';
 import { stripHtml } from '~/lib/utils/text_utility';
 import { __, sprintf } from '~/locale';
 import Suggestions from '~/vue_shared/components/markdown/suggestions.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { MARKDOWN_EDITOR_READY_EVENT } from '~/vue_shared/constants';
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
@@ -31,6 +32,7 @@ export default {
     SafeHtml,
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     /**
      * This prop should be bound to the value of the `<textarea>` element
@@ -54,15 +56,20 @@ export default {
       required: false,
       default: '',
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     enablePreview: {
       type: Boolean,
       required: false,
       default: true,
+    },
+    addSpacingClasses: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
+    removeBorder: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
     supportsQuickActions: {
       type: Boolean,
@@ -142,7 +149,6 @@ export default {
   },
   data() {
     return {
-      glForm: null,
       markdownPreview: '',
       referencedCommands: '',
       referencedUsers: [],
@@ -184,6 +190,14 @@ export default {
       }
 
       return '';
+    },
+    lineNumber() {
+      let lineNumber;
+      if (this.line) {
+        const { new_line: newLine, old_line: oldLine } = this.line;
+        lineNumber = newLine || oldLine;
+      }
+      return lineNumber;
     },
     lineType() {
       return this.line ? this.line.type : '';
@@ -244,17 +258,11 @@ export default {
         }
       },
     },
-    autocompleteDataSources: {
-      immediate: true,
-      handler(newDataSources, oldDataSources) {
-        if (!isEqual(newDataSources, oldDataSources) && this.glForm) {
-          this.glForm.updateAutocompleteDataSources(newDataSources);
-        }
-      },
-    },
   },
   mounted() {
-    this.glForm = new GLForm(
+    // GLForm class handles all the toolbar buttons
+    // eslint-disable-next-line no-new
+    new GLForm(
       $(this.$refs['gl-form']),
       {
         emojis: this.enableAutocomplete,
@@ -275,8 +283,9 @@ export default {
     markdownEditorEventHub.$emit(MARKDOWN_EDITOR_READY_EVENT);
   },
   beforeDestroy() {
-    if (this.glForm) {
-      this.glForm.destroy();
+    const glForm = $(this.$refs['gl-form']).data('glForm');
+    if (glForm) {
+      glForm.destroy();
     }
   },
   methods: {
@@ -300,7 +309,6 @@ export default {
         this.renderMarkdown();
       }
     },
-
     hidePreview() {
       this.markdownPreview = '';
       this.previewMarkdown = false;
@@ -330,13 +338,8 @@ export default {
     }, 400),
 
     renderMarkdown(data = {}) {
-      const { references } = data;
-      if (!references) {
-        this.referencedCommands = '';
-      }
-
       this.markdownPreviewLoading = false;
-      this.markdownPreview = data.body || data.html || __('Nothing to preview.');
+      this.markdownPreview = data.body || __('Nothing to preview.');
 
       this.$nextTick()
         .then(() => {
@@ -370,7 +373,6 @@ export default {
       :suggestion-start-index="suggestionsStartIndex"
       :uploads-path="uploadsPath"
       :markdown-preview-path="markdownPreviewPath"
-      :new-comment-template-paths-prop="newCommentTemplatePaths"
       :drawio-enabled="drawioEnabled"
       :supports-quick-actions="supportsQuickActions"
       data-testid="markdownHeader"
@@ -378,29 +380,24 @@ export default {
       @showPreview="showPreview"
       @hidePreview="hidePreview"
       @handleSuggestDismissed="() => $emit('handleSuggestDismissed')"
-    >
-      <template #header-buttons><slot name="header-buttons"></slot></template>
-    </markdown-header>
+    />
     <div v-show="!previewMarkdown" class="md-write-holder">
       <div class="zen-backdrop">
         <slot name="textarea"></slot>
         <a
-          v-gl-tooltip.placement.left
-          class="zen-control zen-control-leave js-zen-leave gl-button btn-default-tertiary btn-icon btn-sm"
+          class="zen-control zen-control-leave js-zen-leave gl-text-gray-500"
           href="#"
-          :title="__('Exit full screen')"
-          :aria-label="__('Exit full screen')"
-          ><gl-icon variant="subtle" :size="24" name="minimize"
-        /></a>
+          :aria-label="__('Leave zen mode')"
+        >
+          <gl-icon :size="16" name="minimize" />
+        </a>
         <markdown-toolbar
           :markdown-docs-path="markdownDocsPath"
           :can-attach-file="canAttachFile"
           :show-comment-tool-bar="showCommentToolBar"
           :show-content-editor-switcher="showContentEditorSwitcher"
           @enableContentEditor="$emit('enableContentEditor')"
-        >
-          <template #toolbar><slot name="toolbar"></slot></template>
-        </markdown-toolbar>
+        />
       </div>
     </div>
     <div
@@ -423,7 +420,7 @@ export default {
     <div
       v-if="referencedCommands && previewMarkdown && !markdownPreviewLoading"
       v-safe-html:[$options.safeHtmlConfig]="referencedCommands"
-      class="referenced-commands gl-mx-2 gl-mb-2 gl-rounded-bl-base gl-rounded-br-base gl-px-4"
+      class="referenced-commands gl-mx-2 gl-mb-2 gl-px-4 gl-rounded-bottom-left-base gl-rounded-bottom-right-base"
       data-testid="referenced-commands"
     ></div>
     <div v-if="shouldShowReferencedUsers" class="referenced-users">

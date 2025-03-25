@@ -3,9 +3,7 @@ query getIssuesCount(
   $fullPath: ID!
   $iid: String
   $search: String
-  $in: [IssuableSearchableField!]
   $assigneeId: String
-  $assigneeWildcardId: AssigneeWildcardId
   $assigneeUsernames: [String!]
   $authorUsername: String
   $confidential: Boolean
@@ -24,7 +22,6 @@ query getIssuesCount(
   $createdBefore: Time
   $closedAfter: Time
   $closedBefore: Time
-  $subscribed: SubscriptionStatus
 ) {
   group(fullPath: $fullPath) @skip(if: $isProject) {
     id
@@ -33,9 +30,7 @@ query getIssuesCount(
       state: opened
       iid: $iid
       search: $search
-      in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -52,7 +47,6 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       count
     }
@@ -61,9 +55,7 @@ query getIssuesCount(
       state: closed
       iid: $iid
       search: $search
-      in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -80,7 +72,6 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       count
     }
@@ -89,9 +80,7 @@ query getIssuesCount(
       state: all
       iid: $iid
       search: $search
-      in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -108,7 +97,6 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       count
     }
@@ -119,9 +107,7 @@ query getIssuesCount(
       state: opened
       iid: $iid
       search: $search
-      in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -140,7 +126,6 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       count
     }
@@ -148,9 +133,7 @@ query getIssuesCount(
       state: closed
       iid: $iid
       search: $search
-      in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -169,7 +152,6 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       count
     }
@@ -177,9 +159,7 @@ query getIssuesCount(
       state: all
       iid: $iid
       search: $search
-      in: $in
       assigneeId: $assigneeId
-      assigneeWildcardId: $assigneeWildcardId
       assigneeUsernames: $assigneeUsernames
       authorUsername: $authorUsername
       confidential: $confidential
@@ -198,7 +178,6 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
-      subscribed: $subscribed
     ) {
       count
     }

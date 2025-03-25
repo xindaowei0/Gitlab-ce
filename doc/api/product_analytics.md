@@ -1,42 +1,27 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Product Analytics
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Product analytics API
 ---
 
-{{< details >}}
+# Product analytics API
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com
 
-{{< /details >}}
+> - Introduced in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
+> - `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
+> - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
+> - `product_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/398653) by default in GitLab 16.11.
 
-{{< history >}}
-
-- Introduced in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
-- `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
-- `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
-- `product_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/398653) by default in GitLab 16.11.
-- Feature flag `product_analytics_dashboards` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454059) in GitLab 17.1.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167296) to beta in GitLab 17.5 [with a flag](../administration/feature_flags.md) named `product_analytics_features`.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
+FLAG:
+On self-managed GitLab and GitLab Dedicated, by default this feature is not available. To make it available per project or for your entire instance, an administrator can [enable the feature flag](../administration/feature_flags.md) named `cube_api_proxy`.
+On GitLab.com, this feature is available.
 This feature is not ready for production use.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 Make sure to define the `cube_api_base_url` and `cube_api_key` application settings first using [the API](settings.md).
-
-{{< /alert >}}
 
 ## Send query request to Cube
 
@@ -56,11 +41,8 @@ POST /projects/:id/product_analytics/request/dry-run
 
 The body of the load request must be a valid Cube query.
 
-{{< alert type="note" >}}
-
+NOTE:
 When measuring `TrackedEvents`, you must use `TrackedEvents.*` for `dimensions` and `timeDimensions`. The same rule applies when measuring `Sessions`.
-
-{{< /alert >}}
 
 #### Tracked events example
 
@@ -133,3 +115,15 @@ GET /projects/:id/product_analytics/request/meta
 | Attribute | Type             | Required | Description                                                   |
 | --------- |------------------| -------- |---------------------------------------------------------------|
 | `id`      | integer          | yes      | The ID of a project that the current user has read access to. |
+
+## List a project's funnels
+
+List all funnels for a project. For example:
+
+```plaintext
+GET /projects/:id/product_analytics/funnels
+```
+
+| Attribute | Type             | Required | Description                                                        |
+| --------- |------------------| -------- |--------------------------------------------------------------------|
+| `id`      | integer          | yes      | The ID of a project that the current user has the Developer role for. |

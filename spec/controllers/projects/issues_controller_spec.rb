@@ -182,14 +182,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       end
     end
 
-    context 'when use_work_items_view is enabled' do
-      it 'displays the work item view' do
-        user.user_preference.update!(use_work_items_view: true)
-        get :show, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-        expect(response).to render_template 'projects/work_items/show'
-      end
-    end
-
     context 'when issue is of type task' do
       let(:query) { {} }
 
@@ -478,62 +470,44 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
   end
 
   describe 'POST #move' do
-    shared_examples 'move issue request' do
-      before do
-        sign_in(user)
-        project.add_developer(user)
-      end
-
-      context 'when moving issue to another private project' do
-        let_it_be(:another_project) { create(:project, :private) }
-
-        context 'when user has access to move issue' do
-          before do
-            another_project.add_reporter(user)
-          end
-
-          it 'moves issue to another project' do
-            move_issue
-
-            expect(response).to have_gitlab_http_status :ok
-            expect(another_project.issues).not_to be_empty
-          end
-        end
-
-        context 'when user does not have access to move issue' do
-          it 'responds with 404' do
-            move_issue
-
-            expect(response).to have_gitlab_http_status :not_found
-          end
-        end
-
-        def move_issue
-          post :move,
-            params: {
-              namespace_id: project.namespace.to_param,
-              project_id: project,
-              id: issue.iid,
-              move_to_project_id: another_project.id
-            },
-            format: :json
-        end
-      end
+    before do
+      sign_in(user)
+      project.add_developer(user)
     end
 
-    context 'with work_item_move_and_clone disabled' do
-      it_behaves_like 'move issue request' do
+    context 'when moving issue to another private project' do
+      let_it_be(:another_project) { create(:project, :private) }
+
+      context 'when user has access to move issue' do
         before do
-          stub_feature_flags(work_item_move_and_clone: false)
+          another_project.add_reporter(user)
+        end
+
+        it 'moves issue to another project' do
+          move_issue
+
+          expect(response).to have_gitlab_http_status :ok
+          expect(another_project.issues).not_to be_empty
         end
       end
-    end
 
-    context 'with work_item_move_and_clone enabled' do
-      it_behaves_like 'move issue request' do
-        before do
-          stub_feature_flags(work_item_move_and_clone: true)
+      context 'when user does not have access to move issue' do
+        it 'responds with 404' do
+          move_issue
+
+          expect(response).to have_gitlab_http_status :not_found
         end
+      end
+
+      def move_issue
+        post :move,
+          params: {
+            namespace_id: project.namespace.to_param,
+            project_id: project,
+            id: issue.iid,
+            move_to_project_id: another_project.id
+          },
+          format: :json
       end
     end
   end
@@ -1230,7 +1204,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
         before do
           post_issue(title: 'Hello', other_params: { discussion_to_resolve: discussion.id })
         end
-
         it 'resolves a single discussion' do
           discussion.first_note.reload
 
@@ -1409,7 +1382,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
             message: 'Application_Rate_Limiter_Request',
             env: :issues_create_request_limit,
             remote_ip: '0.0.0.0',
-            method: 'POST',
+            request_method: 'POST',
             path: "/#{project.full_path}/-/issues",
             user_id: user.id,
             username: user.username
@@ -1537,7 +1510,7 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
       })
     end
 
-    let(:emoji_name) { AwardEmoji::THUMBS_UP }
+    let(:emoji_name) { 'thumbsup' }
 
     it "toggles the award emoji" do
       expect do
@@ -1888,16 +1861,6 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
             get :discussions, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
           end.not_to exceed_query_limit(control)
         end
-
-        context 'when reference is invalid' do
-          let(:cross_reference) { "mentioned in some/invalid/project#123" }
-
-          it 'does not include the system note' do
-            get :discussions, params: { namespace_id: project.namespace, project_id: project, id: issue.iid }
-
-            expect(json_response.count).to eq(1)
-          end
-        end
       end
 
       context 'private project' do
@@ -1920,9 +1883,8 @@ RSpec.describe Projects::IssuesController, :request_store, feature_category: :te
 
         context 'user is a guest' do
           let(:json_response_note_ids) do
-            json_response
-              .flat_map { |discussion| discussion["notes"] }
-              .map { |note| note["id"].to_i }
+            json_response.collect { |discussion| discussion["notes"] }.flatten
+              .collect { |note| note["id"].to_i }
           end
 
           before do

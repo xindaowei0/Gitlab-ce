@@ -19,11 +19,6 @@ namespace :gitlab do
       mark_migration_complete(args[:version])
     end
 
-    desc 'Gitlab | DB | Troubleshoot issues with the database'
-    task sos: :environment do
-      Gitlab::Database::Sos.run("tmp/sos")
-    end
-
     namespace :mark_migration_complete do
       each_database(databases) do |database_name|
         desc "Gitlab | DB | Manually insert schema migration version on #{database_name} database"
@@ -35,16 +30,16 @@ namespace :gitlab do
 
     def mark_migration_complete(version, only_on: nil)
       if version.to_i == 0
-        puts Rainbow('Must give a version argument that is a non-zero integer').red
+        puts 'Must give a version argument that is a non-zero integer'.color(:red)
         exit 1
       end
 
       Gitlab::Database::EachDatabase.each_connection(only: only_on) do |connection, name|
         connection.execute("INSERT INTO schema_migrations (version) VALUES (#{connection.quote(version)})")
 
-        puts Rainbow("Successfully marked '#{version}' as complete on database #{name}").green
+        puts "Successfully marked '#{version}' as complete on database #{name}".color(:green)
       rescue ActiveRecord::RecordNotUnique
-        puts Rainbow("Migration version '#{version}' is already marked complete on database #{name}").yellow
+        puts "Migration version '#{version}' is already marked complete on database #{name}".color(:yellow)
       end
     end
 
@@ -120,8 +115,6 @@ namespace :gitlab do
 
       return unless databases_loaded.present? && databases_loaded.all?
 
-      alter_cell_sequences_range
-
       Rake::Task["gitlab:db:lock_writes"].invoke
       Rake::Task['db:seed_fu'].invoke
     end
@@ -134,8 +127,6 @@ namespace :gitlab do
       database_name = ":#{database_name}" if database_name
       load_database = connection.tables.count <= 1
 
-      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
-
       if load_database
         puts "Running db:schema:load#{database_name} rake task"
         Gitlab::Database.add_post_migrate_path_to_rails(force: true)
@@ -146,28 +137,6 @@ namespace :gitlab do
       end
 
       load_database
-    end
-
-    def alter_cell_sequences_range
-      return unless Gitlab.config.cell.enabled
-
-      return puts "Skipping altering cell sequences range" if Gitlab.config.cell.database.skip_sequence_alteration
-
-      sequence_range = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_range
-
-      return unless sequence_range.present?
-
-      puts "Running gitlab:db:alter_cell_sequences_range rake task with (#{sequence_range.join(', ')})"
-      Rake::Task["gitlab:db:alter_cell_sequences_range"].invoke(*sequence_range)
-    end
-
-    desc "Clear all connections"
-    task :clear_all_connections do
-      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
-    end
-
-    ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
-      Rake::Task["db:test:purge:#{name}"].enhance(['gitlab:db:clear_all_connections'])
     end
 
     desc 'GitLab | DB | Run database migrations and print `unattended_migrations_completed` if action taken'
@@ -281,7 +250,7 @@ namespace :gitlab do
     desc "Reindex database without downtime to eliminate bloat"
     task reindex: :environment do
       unless Gitlab::Database::Reindexing.enabled?
-        puts Rainbow("This feature (database_reindexing) is currently disabled.").yellow
+        puts "This feature (database_reindexing) is currently disabled.".color(:yellow)
         exit
       end
 
@@ -293,7 +262,7 @@ namespace :gitlab do
         desc "Reindex #{database_name} database without downtime to eliminate bloat"
         task database_name => :environment do
           unless Gitlab::Database::Reindexing.enabled?
-            puts Rainbow("This feature (database_reindexing) is currently disabled.").yellow
+            puts "This feature (database_reindexing) is currently disabled.".color(:yellow)
             exit
           end
 
@@ -305,7 +274,7 @@ namespace :gitlab do
     def disabled_db_flags_note
       return unless Feature.enabled?(:disallow_database_ddl_feature_flags, type: :ops)
 
-      puts Rainbow(<<~NOTE).yellow
+      puts <<~NOTE.color(:yellow)
           Note: disallow_database_ddl_feature_flags feature is currently enabled. Disable it to proceed.
 
           Disable with: Feature.disable(:disallow_database_ddl_feature_flags)
@@ -328,7 +297,7 @@ namespace :gitlab do
       disabled_db_flags_note
 
       if Feature.disabled?(:database_reindexing, type: :ops)
-        puts Rainbow(<<~NOTE).yellow
+        puts <<~NOTE.color(:yellow)
           Note: database_reindexing feature is currently disabled.
 
           Enable with: Feature.enable(:database_reindexing)
@@ -344,7 +313,7 @@ namespace :gitlab do
           disabled_db_flags_note { exit }
 
           if Feature.disabled?(:database_async_index_operations, type: :ops)
-            puts Rainbow(<<~NOTE).yellow
+            puts <<~NOTE.color(:yellow)
               Note: database async index operations feature is currently disabled.
 
               Enable with: Feature.enable(:database_async_index_operations)
@@ -376,7 +345,7 @@ namespace :gitlab do
           disabled_db_flags_note { exit }
 
           if Feature.disabled?(:database_async_foreign_key_validation, type: :ops)
-            puts Rainbow(<<~NOTE).yellow
+            puts <<~NOTE.color(:yellow)
               Note: database async foreign key validation feature is currently disabled.
 
               Enable with: Feature.enable(:database_async_foreign_key_validation)
@@ -419,7 +388,7 @@ namespace :gitlab do
     namespace :migration_testing do
       # Not possible to import Gitlab::Database::DATABASE_NAMES here
       # Specs verify that a task exists for each entry in that array.
-      all_databases = %i[main ci sec]
+      all_databases = %i[main ci main_clusterwide]
 
       task up: :environment do
         Gitlab::Database::Migrations::Runner.up(database: 'main', legacy_mode: true).run
@@ -429,8 +398,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Run migrations on #{db} with instrumentation"
           task db => :environment do
-            next unless Gitlab::Database.has_database?(db)
-
             Gitlab::Database::Migrations::Runner.batched_migrations_last_id(db).store
             Gitlab::Database::Migrations::Runner.up(database: db).run
           end
@@ -441,8 +408,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Run down migrations on #{db} in current branch with instrumentation"
           task db => :environment do
-            next unless Gitlab::Database.has_database?(db)
-
             Gitlab::Database::Migrations::Runner.down(database: db).run
           end
         end
@@ -459,8 +424,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Sample batched background migrations on #{db} with instrumentation"
           task db, [:duration_s] => [:environment] do |_t, args|
-            next unless Gitlab::Database.has_database?(db)
-
             duration = args[:duration_s]&.to_i&.seconds || 30.minutes # Default of 30 minutes
 
             Gitlab::Database::Migrations::Runner.batched_background_migrations(for_database: db)
@@ -529,8 +492,6 @@ namespace :gitlab do
 
       desc 'Checks schema inconsistencies'
       task run: :environment do
-        logger = Logger.new($stdout)
-
         database_model = Gitlab::Database.database_base_models[Gitlab::Database::MAIN_DATABASE_NAME]
         database = Gitlab::Schema::Validation::Sources::Database.new(database_model.connection)
 
@@ -547,7 +508,6 @@ namespace :gitlab do
         inconsistencies.each do |inconsistency|
           puts inconsistency.display
         end
-        logger.info "This task is a diagnostic tool to be used under the guidance of GitLab Support. You should not use the task for routine checks as database inconsistencies might be expected."
       end
     end
 
@@ -584,7 +544,6 @@ namespace :gitlab do
             .reject { |c| c.name =~ /^(?:EE::)?Gitlab::(?:BackgroundMigration|DatabaseImporters)::/ }
             .reject { |c| c.name =~ /^HABTM_/ }
             .reject { |c| c < Gitlab::Database::Migration[1.0]::MigrationRecord }
-            .reject { |c| c.name == 'TmpUser' }
             .each { |c| classes[c.table_name] << c.name if classes.has_key?(c.table_name) && c.name.present? }
 
           sources.each do |source_name|
@@ -600,8 +559,7 @@ namespace :gitlab do
               'feature_categories' => [],
               'description' => nil,
               'introduced_by_url' => nil,
-              'milestone' => milestone,
-              'table_size' => 'small'
+              'milestone' => milestone
             }
 
             if File.exist?(file)

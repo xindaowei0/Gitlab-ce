@@ -3,12 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :model do
-  using RSpec::Parameterized::TableSyntax
-
-  let_it_be(:group) { create(:group) }
-  let_it_be(:subgroup, refind: true) { create(:group, parent: group) }
-  let(:namespace_settings) { group.namespace_settings }
-
   it_behaves_like 'sanitizable', :namespace_settings, %i[default_branch_name]
 
   # Relationships
@@ -26,19 +20,12 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
     it { expect(setting.default_branch_protection_defaults).to eq({}) }
   end
 
-  describe '.for_namespaces' do
-    let(:setting_1) { create(:namespace_settings, namespace: namespace_1) }
-    let(:setting_2) { create(:namespace_settings, namespace: namespace_2) }
-    let_it_be(:namespace_1) { create(:namespace) }
-    let_it_be(:namespace_2) { create(:namespace) }
-
-    it 'returns namespace setting for the given projects' do
-      expect(described_class.for_namespaces(namespace_1)).to contain_exactly(setting_1)
-    end
-  end
-
   describe "validations" do
     describe "#default_branch_name_content" do
+      let_it_be(:group) { create(:group) }
+
+      subject(:namespace_settings) { group.namespace_settings }
+
       shared_examples "doesn't return an error" do
         it "doesn't return an error" do
           expect(namespace_settings.valid?).to be_truthy
@@ -71,9 +58,66 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
       end
     end
 
+    describe '#allow_mfa_for_group' do
+      let(:settings) {  group.namespace_settings }
+
+      context 'group is top-level group' do
+        let(:group) { create(:group) }
+
+        it 'is valid' do
+          settings.allow_mfa_for_subgroups = false
+
+          expect(settings).to be_valid
+        end
+      end
+
+      context 'group is a subgroup' do
+        let(:group) { create(:group, parent: create(:group)) }
+
+        it 'is invalid' do
+          settings.allow_mfa_for_subgroups = false
+
+          expect(settings).to be_invalid
+        end
+      end
+    end
+
+    describe '#allow_resource_access_token_creation_for_group' do
+      let(:settings) { group.namespace_settings }
+
+      context 'group is top-level group' do
+        let(:group) { create(:group) }
+
+        it 'is valid' do
+          settings.resource_access_token_creation_allowed = false
+
+          expect(settings).to be_valid
+        end
+      end
+
+      context 'group is a subgroup' do
+        let(:group) { create(:group, parent: create(:group)) }
+
+        it 'is invalid when resource access token creation is not enabled' do
+          settings.resource_access_token_creation_allowed = false
+
+          expect(settings).to be_invalid
+          expect(group.namespace_settings.errors.messages[:resource_access_token_creation_allowed]).to include("is not allowed since the group is not top-level group.")
+        end
+
+        it 'is valid when resource access tokens are enabled' do
+          settings.resource_access_token_creation_allowed = true
+
+          expect(settings).to be_valid
+        end
+      end
+    end
+
     context 'default_branch_protections_defaults validations' do
       let(:charset) { [*'a'..'z'] + [*0..9] }
       let(:value) { Array.new(byte_size) { charset.sample }.join }
+
+      it { expect(described_class).to validate_jsonb_schema(['default_branch_protection_defaults']) }
 
       context 'when json is more than 1kb' do
         let(:byte_size) { 1.1.kilobytes }
@@ -208,6 +252,8 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
   context 'runner registration settings' do
     shared_context 'with runner registration settings changing in hierarchy' do
       context 'when there are no parents' do
+        let_it_be(:group) { create(:group) }
+
         it { is_expected.to be_truthy }
 
         context 'when no group can register runners' do
@@ -360,12 +406,12 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
     end
   end
 
-  describe '#math_rendering_limits_enabled' do
-    it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :math_rendering_limits_enabled
+  describe '#toggle_security_policy_custom_ci' do
+    it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :toggle_security_policy_custom_ci
   end
 
-  describe '#resource_access_token_notify_inherited' do
-    it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :resource_access_token_notify_inherited
+  describe '#math_rendering_limits_enabled' do
+    it_behaves_like 'a cascading namespace setting boolean attribute', settings_attribute_name: :math_rendering_limits_enabled
   end
 
   describe 'default_branch_protection_defaults' do
@@ -385,88 +431,6 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
 
       # invalid json
       it { is_expected.not_to allow_value({ foo: 'bar' }).for(:default_branch_protection_defaults) }
-    end
-  end
-
-  describe 'pipeline_variables_default_role' do
-    subject { group.namespace_settings.pipeline_variables_default_role }
-
-    context 'validations' do
-      let(:namespace_settings) { build(:namespace_settings) }
-
-      context 'when pipeline_variables_default_role is valid' do
-        it 'does not add an error' do
-          valid_roles = ProjectCiCdSetting::PIPELINE_VARIABLES_OVERRIDE_ROLES.keys.map(&:to_s)
-
-          valid_roles.each do |role|
-            namespace_settings.pipeline_variables_default_role = role
-            expect(namespace_settings).to be_valid
-          end
-        end
-      end
-    end
-
-    context 'when an invalid role is assigned to pipeline_variables_default_role' do
-      it 'raises an ArgumentError' do
-        expect do
-          namespace_settings.pipeline_variables_default_role = 'invalid_role'
-        end.to raise_error(ArgumentError, "'invalid_role' is not a valid pipeline_variables_default_role")
-      end
-    end
-
-    context 'when namespace is root' do
-      let(:group) { create(:group) }
-      let(:variables_default_role) { group.namespace_settings.pipeline_variables_default_role }
-
-      it { expect(variables_default_role).to eq('no_one_allowed') }
-
-      context 'when feature flag `change_namespace_default_role_for_pipeline_variables` is disabled' do
-        before do
-          stub_feature_flags(change_namespace_default_role_for_pipeline_variables: false)
-        end
-
-        it { expect(variables_default_role).to eq('developer') }
-      end
-    end
-
-    context 'when namespace is not root' do
-      let(:root_group) { create(:group) }
-
-      before do
-        group.parent = root_group
-
-        root_settings = group.parent.namespace_settings
-        root_settings.pipeline_variables_default_role = 'maintainer'
-      end
-
-      it { is_expected.to eq('maintainer') }
-    end
-  end
-
-  describe '#jwt_ci_cd_job_token_enabled?' do
-    let(:settings) { described_class.new }
-
-    subject(:jwt_ci_cd_job_token_enabled?) { settings.jwt_ci_cd_job_token_enabled? }
-
-    where(:jwt_ci_cd_job_token_enabled, :feature_flag_enabled?, :jwt_ci_cd_job_token_opted_out, :jwt_enabled?) do
-      false | false | false | false
-      false | false | true  | false
-      false | true  | false | true
-      true  | false | false | true
-      false | true  | true  | false
-      true  | false | true  | true
-      true  | true  | false | true
-      true  | true  | true  | true
-    end
-
-    with_them do
-      before do
-        settings.jwt_ci_cd_job_token_enabled = jwt_ci_cd_job_token_enabled
-        settings.jwt_ci_cd_job_token_opted_out = jwt_ci_cd_job_token_opted_out
-        stub_feature_flags(ci_job_token_jwt: feature_flag_enabled?)
-      end
-
-      it { is_expected.to be(jwt_enabled?) }
     end
   end
 end

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_profile do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -12,7 +12,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   let_it_be(:key) { create(:key, user: user) }
   let_it_be(:gpg_key) { create(:gpg_key, user: user) }
   let_it_be(:email) { create(:email, user: user) }
-  let_it_be(:organization) { create(:organization) }
 
   let(:blocked_user) { create(:user, :blocked) }
   let(:omniauth_user) { create(:omniauth_user) }
@@ -24,7 +23,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   let(:internal_user) { create(:user, :bot) }
   let(:user_with_2fa) { create(:user, :two_factor_via_otp) }
   let(:admin_with_2fa) { create(:admin, :two_factor_via_otp) }
-  let(:user_without_pin) { create(:user) }
 
   context 'admin notes' do
     let_it_be(:admin) { create(:admin, note: '2019-10-06 | 2FA added | user requested | www.gitlab.com') }
@@ -244,7 +242,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
             expect(json_response.second['username']).to eq('a-user2')
           end
 
-          it 'preserves requested ordering with order_by and sort', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500623' do
+          it 'preserves requested ordering with order_by and sort' do
             get api(path, user, admin_mode: true), params: { search: first_user.username, order_by: 'name', sort: 'desc' }
 
             expect(response).to have_gitlab_http_status(:ok)
@@ -508,61 +506,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         expect(response).to include_pagination_headers
         expect(json_response.size).to eq(1)
         expect(json_response[0]['id']).to eq(external_user.id)
-      end
-
-      it "returns an array of human users" do
-        internal_user
-
-        get api("/users?humans=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(2)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => user.id),
-          hash_including('id' => admin.id)
-        )
-      end
-
-      it "returns an array of non human users" do
-        internal_user
-
-        get api("/users?exclude_humans=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(1)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => internal_user.id)
-        )
-      end
-
-      it "returns active users" do
-        blocked_user
-        banned_user
-
-        get api("/users?active=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(2)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => user.id),
-          hash_including('id' => admin.id)
-        )
-      end
-
-      it "returns an array of non-active users" do
-        deactivated_user
-
-        get api("/users?exclude_active=true", user)
-
-        expect(response).to match_response_schema('public_api/v4/user/basics')
-        expect(response).to include_pagination_headers
-        expect(json_response.size).to eq(1)
-        expect(json_response).to contain_exactly(
-          hash_including('id' => deactivated_user.id)
-        )
       end
 
       it "returns one user" do
@@ -947,7 +890,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       let(:job_title) { 'Fullstack Engineer' }
 
       before do
-        user.update!(job_title: job_title)
+        create(:user_detail, user: user, job_title: job_title)
       end
 
       it 'returns job title of a user' do
@@ -1074,36 +1017,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         let(:path) { "/users/#{user.username.upcase}/status" }
       end
     end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:path) { "/users/#{user.username}/status" }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_status do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-      end
-    end
   end
 
   describe 'POST /users/:id/follow' do
@@ -1227,40 +1140,11 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         expect(json_response).to be_empty
       end
     end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_followers do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it 'returns 403' do
-            request
-
-            expect(response).to have_gitlab_http_status(:forbidden)
-          end
-        end
-      end
-    end
   end
 
   describe 'GET /users/:id/following' do
     let(:followee) { create(:user) }
-    let(:path) { "/users/#{user.id}/following" }
+    let(:path) { "/users/#{user.id}/followers" }
 
     context 'for an anonymous user' do
       it 'returns 403' do
@@ -1300,39 +1184,15 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         expect(json_response).to be_empty
       end
     end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_following do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it 'returns 403' do
-            request
-
-            expect(response).to have_gitlab_http_status(:forbidden)
-          end
-        end
-      end
-    end
   end
 
-  describe "POST /users", :with_current_organization do
+  describe "POST /users" do
+    let_it_be(:current_organization) { create(:organization) }
     let(:path) { '/users' }
+
+    before do
+      allow(Current).to receive(:organization).and_return(current_organization)
+    end
 
     it_behaves_like 'POST request permissions for admin mode' do
       let(:params) { attributes_for(:user, projects_limit: 3) }
@@ -1609,34 +1469,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       end
     end
 
-    context 'with existing pages unique domain' do
-      let_it_be(:project) { create(:project) }
-
-      before do
-        stub_pages_setting(enabled: true)
-
-        create(
-          :project_setting,
-          project: project,
-          pages_unique_domain_enabled: true,
-          pages_unique_domain: 'unique-domain')
-      end
-
-      it 'returns 400 bad request error if same username is already used by pages unique domain' do
-        expect do
-          post api(path, admin, admin_mode: true),
-            params: {
-              name: 'foo',
-              email: 'foo@example.com',
-              password: User.random_password,
-              username: 'unique-domain'
-            }
-        end.to change { User.count }.by(0)
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq({ "username" => ["has already been taken"] })
-      end
-    end
-
     context 'when user with a primary email exists' do
       context 'when the primary email is confirmed' do
         let!(:confirmed_user) { create(:user, email: 'foo@example.com') }
@@ -1781,21 +1613,11 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       end
 
       context 'admin updates their own password' do
-        # `Users::ActivityService` should not be allowed to execute
-        # as the same fails on update user_details
-        # This prevents a failure we saw in
-        # https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/6616
-        before do
-          allow_next_instance_of(Users::ActivityService) do |service|
-            allow(service).to receive(:execute).and_return(true)
-          end
-        end
-
         it 'does not force reset on next login' do
           update_password(admin, admin)
 
           expect(response).to have_gitlab_http_status(:ok)
-          expect(admin.reload.password_expired?).to eq(false)
+          expect(user.reload.password_expired?).to eq(false)
         end
 
         it 'does not enqueue the `admin changed your password` email' do
@@ -1923,26 +1745,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['username']).to eq(user.username)
       expect(user.reload.username).to eq(user.username)
-    end
-
-    context 'with existing pages unique domain' do
-      let_it_be(:project) { create(:project) }
-
-      before do
-        stub_pages_setting(enabled: true)
-
-        create(
-          :project_setting,
-          project: project,
-          pages_unique_domain_enabled: true,
-          pages_unique_domain: 'unique-domain')
-      end
-
-      it 'returns 400 bad request error if same username is already used by pages unique domain' do
-        put api(path, admin, admin_mode: true), params: { username: 'unique-domain' }
-        expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['message']).to eq({ "username" => ["has already been taken"] })
-      end
     end
 
     it "updates user's existing identity" do
@@ -2228,9 +2030,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     let(:expiration_date) { Date.new(expiration_year, expiration_month, -1) }
     let(:credit_card_validated_at) { Time.utc(2020, 1, 1) }
     let(:zuora_payment_method_xid) { 'abc123' }
-    let(:stripe_setup_intent_xid) { 'seti_abc123' }
-    let(:stripe_payment_method_xid) { 'pm_abc123' }
-    let(:stripe_card_fingerprint) { 'card123' }
 
     let(:path) { "/user/#{user.id}/credit_card_validation" }
     let(:params) do
@@ -2241,10 +2040,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         credit_card_holder_name: holder_name,
         credit_card_type: network,
         credit_card_mask_number: last_digits,
-        zuora_payment_method_xid: zuora_payment_method_xid,
-        stripe_setup_intent_xid: stripe_setup_intent_xid,
-        stripe_payment_method_xid: stripe_payment_method_xid,
-        stripe_card_fingerprint: stripe_card_fingerprint
+        zuora_payment_method_xid: zuora_payment_method_xid
       }
     end
 
@@ -2279,10 +2075,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
           holder_name_hash: sha256(holder_name.downcase),
           last_digits_hash: sha256(last_digits),
           expiration_date_hash: sha256(expiration_date.to_s),
-          zuora_payment_method_xid: zuora_payment_method_xid,
-          stripe_setup_intent_xid: stripe_setup_intent_xid,
-          stripe_payment_method_xid: stripe_payment_method_xid,
-          stripe_card_fingerprint: stripe_card_fingerprint
+          zuora_payment_method_xid: zuora_payment_method_xid
         )
       end
 
@@ -2297,35 +2090,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
         expect(response).to have_gitlab_http_status(:not_found)
         expect(json_response['message']).to eq('404 User Not Found')
-      end
-
-      context 'when the credit card daily verification limit has been exceeded' do
-        before do
-          stub_const("Users::CreditCardValidation::DAILY_VERIFICATION_LIMIT", 1)
-          create(:credit_card_validation, stripe_card_fingerprint: stripe_card_fingerprint)
-        end
-
-        it "returns a 400 error with the reason" do
-          put api(path, admin, admin_mode: true), params: params
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq('Credit card verification limit exceeded')
-        end
-      end
-
-      context 'when UpsertCreditCardValidationService returns an unexpected error' do
-        before do
-          allow_next_instance_of(::Users::UpsertCreditCardValidationService) do |instance|
-            allow(instance).to receive(:execute).and_return(ServiceResponse.error(message: 'upsert failed'))
-          end
-        end
-
-        it "returns a generic 400 error" do
-          put api(path, admin, admin_mode: true), params: params
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-          expect(json_response['message']).to eq('400 Bad request')
-        end
       end
     end
   end
@@ -2424,7 +2188,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'GET /users/:id/project_deploy_keys', feature_category: :continuous_delivery do
+  describe 'GET /users/:id/project_deploy_keys' do
     let(:project) { create(:project) }
     let(:path) { "/users/#{user.id}/project_deploy_keys" }
 
@@ -2584,43 +2348,10 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
         end.not_to exceed_all_query_limit(control)
       end
     end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_keys do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-      end
-    end
   end
 
   describe 'GET /user/:user_id/keys' do
     let(:path) { "/users/#{user.username}/keys" }
-
-    before do
-      allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(false)
-    end
 
     it 'returns 404 for non-existing user' do
       get api("/users/#{non_existing_record_id}/keys")
@@ -2638,17 +2369,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       expect(response).to include_pagination_headers
       expect(json_response).to be_an Array
       expect(json_response.first['title']).to eq(key.title)
-    end
-
-    context 'when the rate limit has been reached' do
-      it 'returns status 429 Too Many Requests', :aggregate_failures do
-        ip = '1.2.3.4'
-        expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:user_ssh_keys, scope: ip).and_return(true)
-
-        get api(path), env: { REMOTE_ADDR: ip }
-
-        expect(response).to have_gitlab_http_status(:too_many_requests)
-      end
     end
   end
 
@@ -2678,35 +2398,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:not_found)
       expect(json_response['message']).to eq('404 Key Not Found')
-    end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_ssh_key do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-      end
     end
   end
 
@@ -2804,35 +2495,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
       expect(json_response).to be_an Array
       expect(json_response.first['key']).to eq(gpg_key.key)
     end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_keys do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-      end
-    end
   end
 
   describe 'GET /user/:id/gpg_keys/:key_id' do
@@ -2859,35 +2521,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['key']).to eq(gpg_key.key)
-    end
-
-    context 'when rate limited' do
-      let(:current_user) { create(:user) }
-      let(:request) { get api(path, current_user) }
-
-      context 'when the :rate_limiting_user_endpoints feature flag is enabled' do
-        before do
-          stub_feature_flags(rate_limiting_user_endpoints: true)
-        end
-
-        context 'when user is authenticated' do
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-
-        context 'when user is unauthenticated' do
-          let(:current_user) { nil }
-
-          it_behaves_like 'rate limited endpoint', rate_limit_key: :user_gpg_key do
-            def request
-              get api(path, current_user)
-            end
-          end
-        end
-      end
     end
   end
 
@@ -4974,43 +4607,12 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'PUT /user/avatar' do
-    let(:path) { "/user/avatar" }
-
-    it "returns 200 OK on success" do
-      workhorse_form_with_file(
-        api(path, user),
-        method: :put,
-        file_key: :avatar,
-        params: { avatar: fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif') }
-      )
-
-      user.reload
-      expect(user.avatar).to be_present
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['avatar_url']).to include(user.avatar_path)
-    end
-
-    it "returns 400 when avatar file size over 200 KiB" do
-      workhorse_form_with_file(
-        api(path, user),
-        method: :put,
-        file_key: :avatar,
-        params: { avatar: fixture_file_upload('spec/fixtures/big-image.png', 'image/png') }
-      )
-
-      expect(response).to have_gitlab_http_status(:bad_request)
-      expect(json_response['message']).to include("Avatar is too big (should be at most 200 KiB)")
-    end
-  end
-
-  describe 'POST /users/:user_id/personal_access_tokens', :with_current_organization do
+  describe 'POST /users/:user_id/personal_access_tokens' do
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
     let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[api read_user] }
     let(:path) { "/users/#{user.id}/personal_access_tokens" }
-    let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+    let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -5047,7 +4649,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -5079,15 +4680,13 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /user/personal_access_tokens', :with_current_organization do
+  describe 'POST /user/personal_access_tokens' do
     using RSpec::Parameterized::TableSyntax
 
     let(:name) { 'new pat' }
-    let(:description) { 'new pat description' }
-    let(:expires_at) { 3.days.from_now.to_date.to_s }
     let(:scopes) { %w[k8s_proxy] }
     let(:path) { "/user/personal_access_tokens" }
-    let(:params) { { name: name, expires_at: expires_at, description: description, scopes: scopes } }
+    let(:params) { { name: name, scopes: scopes } }
 
     let(:all_scopes) do
       ::Gitlab::Auth::API_SCOPES + ::Gitlab::Auth::AI_FEATURES_SCOPES + ::Gitlab::Auth::OPENID_SCOPES +
@@ -5154,9 +4753,8 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
-      expect(json_response['expires_at']).to eq(expires_at)
+      expect(json_response['expires_at']).to eq(1.day.from_now.to_date.to_s)
       expect(json_response['id']).to be_present
       expect(json_response['created_at']).to be_present
       expect(json_response['active']).to be_truthy
@@ -5165,7 +4763,7 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
 
     context 'when expires_at at is given' do
-      let(:params) { { name: name, scopes: scopes, expires_at: expires_at, description: description } }
+      let(:params) { { name: name, scopes: scopes, expires_at: expires_at } }
 
       context 'when expires_at is in the past' do
         let(:expires_at) { 1.day.ago }
@@ -5175,6 +4773,24 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['active']).to be_falsey
+        end
+      end
+
+      context 'when expires_at is in the future' do
+        let(:expires_at) { 1.month.from_now.to_date }
+
+        it 'creates a personal access token' do
+          post api(path, user), params: params
+
+          expect(response).to have_gitlab_http_status(:created)
+          expect(json_response['name']).to eq(name)
+          expect(json_response['scopes']).to eq(scopes)
+          expect(json_response['expires_at']).to eq(1.month.from_now.to_date.to_s)
+          expect(json_response['id']).to be_present
+          expect(json_response['created_at']).to be_present
+          expect(json_response['active']).to be_truthy
+          expect(json_response['revoked']).to be_falsey
+          expect(json_response['token']).to be_present
         end
       end
     end
@@ -5254,14 +4870,13 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
     end
   end
 
-  describe 'POST /users/:user_id/impersonation_tokens', :with_current_organization do
+  describe 'POST /users/:user_id/impersonation_tokens' do
     let(:name) { 'my new pat' }
-    let(:description) { 'my new pat description' }
     let(:expires_at) { '2016-12-28' }
     let(:scopes) { %w[api read_user] }
     let(:impersonation) { true }
     let(:path) { "/users/#{user.id}/impersonation_tokens" }
-    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation, description: description } }
+    let(:params) { { name: name, expires_at: expires_at, scopes: scopes, impersonation: impersonation } }
 
     it_behaves_like 'POST request permissions for admin mode'
 
@@ -5299,7 +4914,6 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['name']).to eq(name)
-      expect(json_response['description']).to eq(description)
       expect(json_response['scopes']).to eq(scopes)
       expect(json_response['expires_at']).to eq(expires_at)
       expect(json_response['id']).to be_present
@@ -5477,84 +5091,5 @@ RSpec.describe API::Users, :with_current_organization, :aggregate_failures, feat
   it_behaves_like 'custom attributes endpoints', 'users' do
     let(:attributable) { user }
     let(:other_attributable) { admin }
-  end
-
-  describe 'POST /api/v4/user/support_pin' do
-    context 'when authenticated' do
-      it 'creates a new support PIN' do
-        post api('/user/support_pin', user)
-
-        expect(response).to have_gitlab_http_status(:created)
-        expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it "handles errors when creating a support PIN" do
-        allow_next_instance_of(Users::SupportPin::UpdateService) do |instance|
-          allow(instance).to receive(:execute).and_return({ status: :error, message: "Failed to create support PIN" })
-        end
-        post api("/user/support_pin", user)
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response["error"]).to eq("Failed to create support PIN")
-      end
-    end
-
-    context 'when not authenticated' do
-      it 'returns 401 Unauthorized' do
-        post api('/user/support_pin')
-
-        expect(response).to have_gitlab_http_status(:unauthorized)
-      end
-    end
-  end
-
-  describe 'GET /api/v4/user/support_pin' do
-    context 'when authenticated' do
-      it 'retrieves the current support PIN' do
-        get api('/user/support_pin', user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it 'returns 404 Not Found when no PIN exists' do
-        get api('/user/support_pin', user_without_pin)
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-    end
-  end
-
-  describe 'GET /api/v4/users/:id/support_pin' do
-    context 'when authenticated as admin' do
-      it 'retrieves the support PIN for a user' do
-        get api("/users/#{user.id}/support_pin", admin, admin_mode: true)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response).to include('pin', 'expires_at')
-      end
-
-      it 'returns 404 Not Found when no PIN exists' do
-        get api("/users/#{user_without_pin.id}/support_pin", admin, admin_mode: true)
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-
-      it "handles errors when retrieving the support PIN" do
-        allow_next_instance_of(Users::SupportPin::RetrieveService) do |instance|
-          allow(instance).to receive(:execute).and_raise(StandardError)
-        end
-        get api("/users/#{user.id}/support_pin", admin, admin_mode: true)
-        expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response["error"]).to eq("Error retrieving Support PIN for user.")
-      end
-    end
-
-    context 'when authenticated as non-admin' do
-      it 'returns 403 Forbidden' do
-        get api("/users/#{user.id}/support_pin", user)
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
   end
 end

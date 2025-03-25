@@ -5,7 +5,6 @@ import {
   GlIcon,
   GlTooltipDirective,
 } from '@gitlab/ui';
-import ProtectedBadge from '~/vue_shared/components/badges/protected_badge.vue';
 import { sprintf, n__, s__ } from '~/locale';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
@@ -14,7 +13,6 @@ import { formatDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import {
   CREATED_AT,
-  LAST_PUBLISHED_AT,
   CLEANUP_UNSCHEDULED_TEXT,
   CLEANUP_SCHEDULED_TEXT,
   CLEANUP_ONGOING_TEXT,
@@ -32,24 +30,17 @@ import {
   ONGOING_STATUS,
   ROOT_IMAGE_TOOLTIP,
 } from '../../constants/index';
+
 import getContainerRepositoryMetadata from '../../graphql/queries/get_container_repository_metadata.query.graphql';
 import { getImageName } from '../../utils';
 
 export default {
   name: 'DetailsHeader',
-  components: {
-    GlDisclosureDropdown,
-    GlDisclosureDropdownItem,
-    GlIcon,
-    TitleArea,
-    MetadataItem,
-    ProtectedBadge,
-  },
+  components: { GlDisclosureDropdown, GlDisclosureDropdownItem, GlIcon, TitleArea, MetadataItem },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [timeagoMixin],
-  inject: ['config'],
   props: {
     image: {
       type: Object,
@@ -72,7 +63,6 @@ export default {
       variables() {
         return {
           id: this.image.id,
-          metadataDatabaseEnabled: this.config.isMetadataDatabaseEnabled,
         };
       },
     },
@@ -85,21 +75,10 @@ export default {
       return this.imageDetails?.project?.visibility === 'public' ? 'eye' : 'eye-slash';
     },
     formattedCreatedAtDate() {
-      return this.formatDate(this.imageDetails.createdAt);
-    },
-    containsLastPublishedAtDate() {
-      return Boolean(this.imageDetails.lastPublishedAt);
-    },
-    formattedLastPublishedAtDate() {
-      return this.containsLastPublishedAtDate
-        ? this.formatDate(this.imageDetails.lastPublishedAt)
-        : '';
+      return formatDate(this.imageDetails.createdAt, 'mmm d, yyyy HH:MM', true);
     },
     createdText() {
       return sprintf(CREATED_AT, { time: this.formattedCreatedAtDate });
-    },
-    lastPublishedAtText() {
-      return sprintf(LAST_PUBLISHED_AT, { time: this.formattedLastPublishedAtDate });
     },
     tagCountText() {
       if (this.$apollo.queries.containerRepository.loading) {
@@ -108,15 +87,13 @@ export default {
       return n__('%d tag', '%d tags', this.imageDetails.tagsCount);
     },
     cleanupTextAndTooltip() {
-      if (!this.imageDetails.project.containerTagsExpirationPolicy?.enabled) {
+      if (!this.imageDetails.project.containerExpirationPolicy?.enabled) {
         return { text: CLEANUP_DISABLED_TEXT, tooltip: CLEANUP_DISABLED_TOOLTIP };
       }
       return {
         [UNSCHEDULED_STATUS]: {
           text: sprintf(CLEANUP_UNSCHEDULED_TEXT, {
-            time: this.timeFormatted(
-              this.imageDetails.project.containerTagsExpirationPolicy.nextRunAt,
-            ),
+            time: this.timeFormatted(this.imageDetails.project.containerExpirationPolicy.nextRunAt),
           }),
         },
         [SCHEDULED_STATUS]: { text: CLEANUP_SCHEDULED_TEXT, tooltip: CLEANUP_SCHEDULED_TOOLTIP },
@@ -137,21 +114,10 @@ export default {
       const { size } = this.imageDetails;
       return size ? numberToHumanSize(Number(size)) : null;
     },
-    showBadgeProtected() {
-      return Boolean(this.image?.protectionRuleExists);
-    },
-  },
-  methods: {
-    formatDate(date) {
-      return formatDate(date, 'mmm d, yyyy HH:MM', true);
-    },
   },
   i18n: {
     DELETE_IMAGE_TEXT,
     MORE_ACTIONS_TEXT,
-    BADGE_PROTECTED_TOOLTIP_TEXT: s__(
-      'ContainerRegistry|A protection rule exists for this container repository.',
-    ),
   },
 };
 </script>
@@ -202,34 +168,21 @@ export default {
         data-testid="created-and-visibility"
       />
     </template>
-
-    <template v-if="containsLastPublishedAtDate" #metadata-last-published-at>
-      <metadata-item
-        icon="calendar"
-        :text="lastPublishedAtText"
-        size="xl"
-        data-testid="last-published-at"
-      />
-    </template>
-
-    <template #metadata-protection-rule-exists>
-      <protected-badge
-        v-if="showBadgeProtected"
-        :tooltip-text="$options.i18n.BADGE_PROTECTED_TOOLTIP_TEXT"
-      />
-    </template>
-
     <template v-if="!deleteButtonDisabled" #right-actions>
       <gl-disclosure-dropdown
         category="tertiary"
         icon="ellipsis_v"
-        placement="bottom-end"
+        placement="right"
         :toggle-text="$options.i18n.MORE_ACTIONS_TEXT"
         text-sr-only
         no-caret
       >
-        <gl-disclosure-dropdown-item variant="danger" @action="$emit('delete')">
-          <template #list-item>{{ $options.i18n.DELETE_IMAGE_TEXT }}</template>
+        <gl-disclosure-dropdown-item @action="$emit('delete')">
+          <template #list-item>
+            <span class="gl-text-red-500">
+              {{ $options.i18n.DELETE_IMAGE_TEXT }}
+            </span>
+          </template>
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown>
     </template>

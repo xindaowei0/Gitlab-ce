@@ -63,8 +63,8 @@ describe('DiscussionCounter component', () => {
 
     it.each`
       blocksMerge | color
-      ${true}     | ${'gl-bg-feedback-warning'}
-      ${false}    | ${'gl-bg-strong'}
+      ${true}     | ${'gl-bg-orange-50'}
+      ${false}    | ${'gl-bg-gray-50'}
     `(
       'changes background color to $color if blocksMerge is $blocksMerge',
       ({ blocksMerge, color }) => {

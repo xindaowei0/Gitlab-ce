@@ -2,54 +2,16 @@
 
 module Resolvers
   class UserStarredProjectsResolver < BaseResolver
-    prepend ::Projects::LookAheadPreloads
-
     type Types::ProjectType.connection_type, null: true
 
     argument :search, GraphQL::Types::String,
-      required: false,
-      description: 'Search query.'
-
-    argument :sort, Types::Projects::ProjectSortEnum,
-      required: false,
-      description: "List starred projects by sort order.",
-      default_value: :name_asc
-
-    argument :min_access_level, ::Types::AccessLevelEnum,
-      required: false,
-      description: 'Return only projects where current user has at least the specified access level.'
-
-    argument :programming_language_name, GraphQL::Types::String,
-      required: false,
-      description: 'Filter projects by programming language name (case insensitive). For example: "css" or "ruby".'
-
-    before_connection_authorization do |projects, current_user|
-      ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
-    end
+             required: false,
+             description: 'Search query.'
 
     alias_method :user, :object
 
-    def resolve_with_lookahead(**args)
-      projects = StarredProjectsFinder.new(
-        user,
-        params: finder_params(args),
-        current_user: current_user
-      ).execute
-
-      apply_lookahead(projects)
-    end
-
-    private
-
-    def finder_params(args)
-      {
-        search: args[:search],
-        sort: args[:sort],
-        min_access_level: args[:min_access_level],
-        language_name: args[:programming_language_name]
-      }
+    def resolve(**args)
+      StarredProjectsFinder.new(user, params: args, current_user: current_user).execute
     end
   end
 end
-
-Resolvers::UserStarredProjectsResolver.prepend_mod

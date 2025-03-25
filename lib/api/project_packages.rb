@@ -39,23 +39,21 @@ module API
       params do
         use :pagination
         optional :order_by, type: String, values: %w[created_at name version type], default: 'created_at',
-          desc: 'Return packages ordered by `created_at`, `name`, `version` or `type` fields.'
+                            desc: 'Return packages ordered by `created_at`, `name`, `version` or `type` fields.'
         optional :sort, type: String, values: %w[asc desc], default: 'asc',
-          desc: 'Return packages sorted in `asc` or `desc` order.'
+                        desc: 'Return packages sorted in `asc` or `desc` order.'
         optional :package_type, type: String, values: Packages::Package.package_types.keys,
-          desc: 'Return packages of a certain type'
+                                desc: 'Return packages of a certain type'
         optional :package_name, type: String,
-          desc: 'Return packages with this name'
+                                desc: 'Return packages with this name'
         optional :package_version, type: String,
-          desc: 'Return packages with this version'
+                                desc: 'Return packages with this version'
         optional :include_versionless, type: Boolean,
-          desc: 'Returns packages without a version'
+                                       desc: 'Returns packages without a version'
         optional :status, type: String, values: Packages::Package.statuses.keys,
-          desc: 'Return packages with specified status'
+                          desc: 'Return packages with specified status'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
       get ':id/packages' do
         packages = ::Packages::PackagesFinder.new(
           user_project,
@@ -78,10 +76,8 @@ module API
         requires :package_id, type: Integer, desc: 'The ID of a package'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
       get ':id/packages/:package_id' do
-        render_api_error!('Package not found', 404) unless package.detailed_info?
+        render_api_error!('Package not found', 404) unless package.default?
 
         present package, with: ::API::Entities::Package, user: current_user, namespace: user_project.namespace
       end
@@ -102,14 +98,12 @@ module API
         optional :cursor, type: String, desc: 'Cursor for obtaining the next set of records'
         # Overrides the original definition to add the `values: 1..20` restriction
         optional :per_page, type: Integer, default: 20,
-          desc: 'Number of items per page', documentation: { example: 20 },
-          values: 1..20
+                            desc: 'Number of items per page', documentation: { example: 20 },
+                            values: 1..20
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
       get ':id/packages/:package_id/pipelines' do
-        not_found!('Package not found') unless package.detailed_info?
+        not_found!('Package not found') unless package.default?
 
         params[:pagination] = 'keyset' # keyset is the only available pagination
         pipelines = paginate_with_strategies(
@@ -135,20 +129,8 @@ module API
         requires :package_id, type: Integer, desc: 'The ID of a package'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :admin_packages
       delete ':id/packages/:package_id' do
         authorize_destroy_package!(user_project)
-
-        if Feature.enabled?(:packages_protected_packages_delete, user_project)
-          service_response =
-            Packages::Protection::CheckDeleteRuleExistenceService.new(
-              project: user_project,
-              current_user: current_user,
-              params: { package_name: package.name, package_type: package.package_type }
-            ).execute
-
-          forbidden!('Package is deletion protected.') if service_response[:protection_rule_exists?]
-        end
 
         destroy_conditionally!(package) do |package|
           ::Packages::MarkPackageForDestructionService.new(container: package, current_user: current_user).execute

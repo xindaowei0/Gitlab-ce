@@ -1,21 +1,22 @@
 <script>
-import { GlLabel, GlTooltipDirective, GlIcon, GlLoadingIcon } from '@gitlab/ui';
-import { sortBy, uniqueId } from 'lodash';
+import {
+  GlLabel,
+  GlTooltip,
+  GlTooltipDirective,
+  GlIcon,
+  GlLoadingIcon,
+  GlSprintf,
+} from '@gitlab/ui';
+import { sortBy } from 'lodash';
 import boardCardInner from 'ee_else_ce/boards/mixins/board_card_inner';
 import { isScopedLabel, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { updateHistory, queryToObject } from '~/lib/utils/url_utility';
-import { sprintf, __ } from '~/locale';
+import { sprintf, __, n__ } from '~/locale';
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import UserAvatarLink from '~/vue_shared/components/user_avatar/user_avatar_link.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
+import IssuableBlockedIcon from '~/vue_shared/components/issuable_blocked_icon/issuable_blocked_icon.vue';
 import IssueMilestone from '~/issuable/components/issue_milestone.vue';
-import {
-  LINKED_CATEGORIES_MAP,
-  STATE_CLOSED,
-  WORK_ITEM_TYPE_VALUE_EPIC,
-} from '~/work_items/constants';
-import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 import { ListType } from '../constants';
 import { setError } from '../graphql/cache_updates';
 import IssueDueDate from './issue_due_date.vue';
@@ -23,26 +24,26 @@ import IssueTimeEstimate from './issue_time_estimate.vue';
 
 export default {
   components: {
+    GlTooltip,
     GlLabel,
     GlLoadingIcon,
     GlIcon,
     UserAvatarLink,
     IssueDueDate,
     IssueTimeEstimate,
-    WorkItemRelationshipIcons,
-    IssueWeight: () => import('ee_component/issues/components/issue_weight.vue'),
+    IssueCardWeight: () => import('ee_component/boards/components/issue_card_weight.vue'),
     IssueIteration: () => import('ee_component/boards/components/issue_iteration.vue'),
+    IssuableBlockedIcon,
+    GlSprintf,
     WorkItemTypeIcon,
     IssueMilestone,
     IssueHealthStatus: () =>
       import('ee_component/related_items_tree/components/issue_health_status.vue'),
-    EpicCountables: () =>
-      import('ee_else_ce/vue_shared/components/epic_countables/epic_countables.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [boardCardInner, glFeatureFlagsMixin()],
+  mixins: [boardCardInner],
   inject: [
     'allowSubEpics',
     'rootPath',
@@ -50,7 +51,6 @@ export default {
     'isEpicBoard',
     'issuableType',
     'isGroupBoard',
-    'disabled',
   ],
   props: {
     item: {
@@ -85,7 +85,6 @@ export default {
     };
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     isShowingLabels: {
       query: isShowingLabelsQuery,
       update: (data) => data.isShowingLabels,
@@ -130,6 +129,7 @@ export default {
     itemPrefix() {
       return this.isEpicBoard ? '&' : '#';
     },
+
     itemId() {
       if (this.item.iid) {
         return `${this.itemPrefix}${this.item.iid}`;
@@ -142,8 +142,11 @@ export default {
     shouldRenderEpicCountables() {
       return this.isEpicBoard && this.hasChildren;
     },
+    shouldRenderEpicProgress() {
+      return this.totalWeight > 0;
+    },
     showLabelFooter() {
-      return this.isShowingLabels && this.item.labels.filter(this.isNonListLabel).length > 0;
+      return this.isShowingLabels && this.item.labels.find(this.showLabel);
     },
     itemReferencePath() {
       const { referencePath } = this.item;
@@ -155,17 +158,25 @@ export default {
     orderedLabels() {
       return sortBy(this.item.labels.filter(this.isNonListLabel), 'title');
     },
-    descendantCounts() {
-      return this.item.descendantCounts;
-    },
-    descendantWeightSum() {
-      return this.item.descendantWeightSum;
+    blockedLabel() {
+      if (this.item.blockedByCount) {
+        return n__(`Blocked by %d issue`, `Blocked by %d issues`, this.item.blockedByCount);
+      }
+      return __('Blocked issue');
     },
     totalEpicsCount() {
-      return this.descendantCounts.openedEpics + this.descendantCounts.closedEpics;
+      return this.item.descendantCounts.openedEpics + this.item.descendantCounts.closedEpics;
     },
     totalIssuesCount() {
-      return this.descendantCounts.openedIssues + this.descendantCounts.closedIssues;
+      return this.item.descendantCounts.openedIssues + this.item.descendantCounts.closedIssues;
+    },
+    totalWeight() {
+      return (
+        this.item.descendantWeightSum.openedIssues + this.item.descendantWeightSum.closedIssues
+      );
+    },
+    totalProgress() {
+      return Math.round((this.item.descendantWeightSum.closedIssues / this.totalWeight) * 100);
     },
     showReferencePath() {
       return this.isGroupBoard && this.itemReferencePath;
@@ -175,30 +186,6 @@ export default {
     },
     showBoardCardNumber() {
       return this.item.referencePath && !this.isLoading;
-    },
-    hasActions() {
-      return !this.disabled && this.list.listType !== ListType.closed;
-    },
-    workItemType() {
-      return this.isEpicBoard ? WORK_ITEM_TYPE_VALUE_EPIC : this.item.type;
-    },
-    workItemDrawerEnabled() {
-      if (gon.current_user_use_work_items_view) return true;
-      return this.isEpicBoard ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
-    },
-    workItemFullPath() {
-      return this.item.namespace?.fullPath || this.item.referencePath?.split(this.itemPrefix)[0];
-    },
-    filteredLinkedItems() {
-      const linkedItems = this.item.linkedWorkItems?.nodes || [];
-      return linkedItems.filter((item) => {
-        return (
-          item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO && item.workItemState !== STATE_CLOSED
-        );
-      });
-    },
-    targetId() {
-      return uniqueId(`${this.item.iid}`);
     },
   },
   methods: {
@@ -215,6 +202,10 @@ export default {
     },
     avatarUrl(assignee) {
       return assignee.avatarUrl || assignee.avatar || gon.default_avatar_url;
+    },
+    showLabel(label) {
+      if (!label.id) return false;
+      return true;
     },
     isNonListLabel(label) {
       return (
@@ -249,70 +240,71 @@ export default {
 </script>
 <template>
   <div>
-    <div class="gl-flex" dir="auto">
+    <div class="gl-display-flex" dir="auto">
       <h4
-        class="board-card-title gl-mb-0 gl-mt-0 gl-min-w-0 gl-hyphens-auto gl-break-words gl-text-base"
-        :class="{ 'gl-mr-6': hasActions }"
+        class="board-card-title gl-min-w-0 gl-mb-0 gl-mt-0 gl-mr-3 gl-font-base gl-overflow-break-word"
       >
+        <issuable-blocked-icon
+          v-if="item.blocked"
+          :item="item"
+          :unique-id="`${item.id}${list.id}`"
+          :issuable-type="issuableType"
+          @blocking-issuables-error="setError"
+        />
         <gl-icon
           v-if="item.confidential"
           v-gl-tooltip
           name="eye-slash"
-          data-testid="confidential-icon"
           :title="__('Confidential')"
-          class="gl-mr-2 gl-cursor-help"
+          class="confidential-icon gl-mr-2 gl-text-orange-500 gl-cursor-help"
           :aria-label="__('Confidential')"
-          variant="warning"
         />
         <gl-icon
           v-if="item.hidden"
           v-gl-tooltip
           name="spam"
           :title="__('This issue is hidden because its author has been banned.')"
-          class="hidden-icon gl-mr-2 gl-cursor-help"
+          class="gl-mr-2 hidden-icon gl-text-orange-500 gl-cursor-help"
           data-testid="hidden-icon"
-          variant="warning"
         />
         <a
           :href="item.path || item.webUrl || ''"
           :title="item.title"
-          :class="{
-            '!gl-text-disabled': isLoading,
-            'js-no-trigger': !workItemDrawerEnabled,
-            'js-no-trigger-title': workItemDrawerEnabled,
-          }"
-          class="gl-text-default hover:gl-text-default"
-          data-testid="board-card-title-link"
+          :class="{ 'gl-text-gray-400!': isLoading }"
+          class="js-no-trigger gl-text-body gl-hover-text-gray-900"
           @mousemove.stop
           >{{ item.title }}</a
         >
       </h4>
       <slot></slot>
     </div>
-    <div v-if="showLabelFooter" class="board-card-labels gl-mt-2 gl-flex gl-flex-wrap">
+    <div v-if="showLabelFooter" class="board-card-labels gl-mt-2 gl-display-flex gl-flex-wrap">
       <template v-for="label in orderedLabels">
         <gl-label
           :key="label.id"
-          class="js-no-trigger gl-mr-2 gl-mt-2"
+          class="js-no-trigger gl-mt-2 gl-mr-2"
           :background-color="label.color"
           :title="label.title"
           :description="label.description"
+          size="sm"
           :scoped="showScopedLabel(label)"
           target="#"
           @click="filterByLabel(label)"
         />
       </template>
     </div>
-    <div class="board-card-footer gl-mt-3 gl-flex gl-items-end gl-justify-between">
+    <div
+      class="board-card-footer gl-display-flex gl-justify-content-space-between gl-align-items-flex-end"
+    >
       <div
-        class="align-items-start board-card-number-container gl-flex gl-flex-wrap-reverse gl-overflow-hidden"
+        class="gl-display-flex align-items-start gl-flex-wrap-reverse board-card-number-container gl-overflow-hidden"
       >
-        <span class="board-info-items gl-inline-block gl-leading-20">
+        <span class="board-info-items gl-mt-3 gl-line-height-20 gl-display-inline-block">
           <gl-loading-icon v-if="isLoading" size="lg" class="gl-mt-5" />
           <span
             v-if="showBoardCardNumber"
-            class="board-card-number gl-mr-3 gl-mt-3 gl-gap-2 gl-overflow-hidden gl-text-sm gl-text-subtle"
-            :class="{ 'gl-text-base': isEpicBoard }"
+            class="board-card-number gl-overflow-hidden gl-gap-2 gl-mr-3 gl-mt-3 gl-font-sm gl-text-secondary"
+            :class="{ 'gl-font-base': isEpicBoard }"
           >
             <work-item-type-icon
               v-if="showWorkItemTypeIcon"
@@ -324,35 +316,106 @@ export default {
               v-gl-tooltip
               :title="itemReferencePath"
               data-placement="bottom"
-              class="board-item-path gl-cursor-help gl-truncate gl-font-bold"
+              class="board-item-path gl-text-truncate gl-font-weight-bold gl-cursor-help"
             >
               {{ directNamespaceReference }}
             </span>
             {{ itemId }}
           </span>
-          <epic-countables
-            v-if="shouldRenderEpicCountables"
-            :allow-sub-epics="allowSubEpics"
-            :opened-epics-count="descendantCounts.openedEpics"
-            :closed-epics-count="descendantCounts.closedEpics"
-            :opened-issues-count="descendantCounts.openedIssues"
-            :closed-issues-count="descendantCounts.closedIssues"
-            :opened-issues-weight="descendantWeightSum.openedIssues"
-            :closed-issues-weight="descendantWeightSum.closedIssues"
-          />
+          <span v-if="shouldRenderEpicCountables" data-testid="epic-countables">
+            <gl-tooltip :target="() => $refs.countBadge">
+              <p v-if="allowSubEpics" class="gl-font-weight-bold gl-m-0">
+                {{ __('Epics') }} &#8226;
+                <span class="gl-font-weight-normal">
+                  <gl-sprintf :message="__('%{openedEpics} open, %{closedEpics} closed')">
+                    <template #openedEpics>{{ item.descendantCounts.openedEpics }}</template>
+                    <template #closedEpics>{{ item.descendantCounts.closedEpics }}</template>
+                  </gl-sprintf>
+                </span>
+              </p>
+              <p class="gl-font-weight-bold gl-m-0">
+                {{ __('Issues') }} &#8226;
+                <span class="gl-font-weight-normal">
+                  <gl-sprintf :message="__('%{openedIssues} open, %{closedIssues} closed')">
+                    <template #openedIssues>{{ item.descendantCounts.openedIssues }}</template>
+                    <template #closedIssues>{{ item.descendantCounts.closedIssues }}</template>
+                  </gl-sprintf>
+                </span>
+              </p>
+              <p class="gl-font-weight-bold gl-m-0">
+                {{ __('Total weight') }} &#8226;
+                <span class="gl-font-weight-normal" data-testid="epic-countables-total-weight">
+                  {{ totalWeight }}
+                </span>
+              </p>
+            </gl-tooltip>
+
+            <gl-tooltip
+              v-if="shouldRenderEpicProgress"
+              :target="() => $refs.progressBadge"
+              data-testid="epic-progress-tooltip"
+            >
+              <p class="gl-font-weight-bold gl-m-0">
+                {{ __('Progress') }} &#8226;
+                <span class="gl-font-weight-normal" data-testid="epic-progress-tooltip-content">
+                  <gl-sprintf
+                    :message="__('%{completedWeight} of %{totalWeight} weight completed')"
+                  >
+                    <template #completedWeight>{{
+                      item.descendantWeightSum.closedIssues
+                    }}</template>
+                    <template #totalWeight>{{ totalWeight }}</template>
+                  </gl-sprintf>
+                </span>
+              </p>
+            </gl-tooltip>
+
+            <span
+              ref="countBadge"
+              class="board-card-info gl-mr-0 gl-pr-0 gl-pl-3 gl-text-secondary gl-cursor-help"
+            >
+              <span v-if="allowSubEpics" class="gl-mr-3">
+                <gl-icon name="epic" />
+                {{ totalEpicsCount }}
+              </span>
+              <span class="gl-mr-3" data-testid="epic-countables-counts-issues">
+                <gl-icon name="issues" />
+                {{ totalIssuesCount }}
+              </span>
+              <span class="gl-mr-3" data-testid="epic-countables-weight-issues">
+                <gl-icon name="weight" />
+                {{ totalWeight }}
+              </span>
+            </span>
+
+            <span
+              v-if="shouldRenderEpicProgress"
+              ref="progressBadge"
+              class="board-card-info gl-pl-0 gl-text-secondary gl-cursor-help"
+            >
+              <span class="gl-mr-3" data-testid="epic-progress">
+                <gl-icon name="progress" />
+                {{ totalProgress }}%
+              </span>
+            </span>
+          </span>
           <span v-if="!isEpicBoard">
-            <issue-weight v-if="validIssueWeight(item)" :weight="item.weight" />
+            <issue-card-weight
+              v-if="validIssueWeight(item)"
+              :weight="item.weight"
+              @click="filterByWeight(item.weight)"
+            />
             <issue-milestone
               v-if="item.milestone"
               data-testid="issue-milestone"
               :milestone="item.milestone"
-              class="gl-mr-3 gl-inline-flex gl-max-w-15 gl-cursor-help gl-items-center gl-align-bottom gl-text-sm gl-text-subtle"
+              class="gl-display-inline-flex gl-align-items-center gl-max-w-15 gl-font-sm gl-text-gray-500! gl-cursor-help! gl-vertical-align-bottom gl-mr-3"
             />
             <issue-iteration
               v-if="item.iteration"
               data-testid="issue-iteration"
               :iteration="item.iteration"
-              class="gl-align-bottom"
+              class="gl-vertical-align-bottom gl-white-space-nowrap"
             />
             <issue-due-date
               v-if="item.dueDate"
@@ -364,43 +427,31 @@ export default {
           </span>
         </span>
       </div>
-      <div class="gl-flex gl-items-center">
-        <div class="board-card-assignee gl-flex">
-          <user-avatar-link
-            v-for="assignee in cappedAssignees"
-            :key="assignee.id"
-            :link-href="assigneeUrl(assignee)"
-            :img-alt="avatarUrlTitle(assignee)"
-            :img-src="avatarUrl(assignee)"
-            :img-size="avatarSize"
-            class="js-no-trigger user-avatar-link"
-            tooltip-placement="bottom"
-          >
-            <span class="js-assignee-tooltip">
-              <span class="gl-block gl-font-bold">{{ __('Assignee') }}</span>
-              {{ assignee.name }}
-              <span>@{{ assignee.username }}</span>
-            </span>
-          </user-avatar-link>
-          <span
-            v-if="shouldRenderCounter"
-            v-gl-tooltip
-            :title="assigneeCounterTooltip"
-            class="avatar-counter -gl-ml-3 gl-cursor-help gl-border-0 gl-bg-gray-100 gl-font-bold gl-leading-24 gl-text-default"
-            data-placement="bottom"
-            >{{ assigneeCounterLabel }}</span
-          >
-        </div>
-        <work-item-relationship-icons
-          v-if="filteredLinkedItems.length"
-          class="gl-ml-3 gl-whitespace-nowrap"
-          :work-item-type="workItemType"
-          :linked-work-items="filteredLinkedItems"
-          :work-item-full-path="workItemFullPath"
-          :work-item-iid="item.iid"
-          :work-item-web-url="item.webUrl"
-          :target-id="targetId"
-        />
+      <div class="board-card-assignee gl-display-flex gl-mb-n2">
+        <user-avatar-link
+          v-for="assignee in cappedAssignees"
+          :key="assignee.id"
+          :link-href="assigneeUrl(assignee)"
+          :img-alt="avatarUrlTitle(assignee)"
+          :img-src="avatarUrl(assignee)"
+          :img-size="avatarSize"
+          class="js-no-trigger user-avatar-link"
+          tooltip-placement="bottom"
+        >
+          <span class="js-assignee-tooltip">
+            <span class="gl-font-weight-bold gl-display-block">{{ __('Assignee') }}</span>
+            {{ assignee.name }}
+            <span class="text-white-50">@{{ assignee.username }}</span>
+          </span>
+        </user-avatar-link>
+        <span
+          v-if="shouldRenderCounter"
+          v-gl-tooltip
+          :title="assigneeCounterTooltip"
+          class="avatar-counter gl-bg-gray-100 gl-text-gray-900 gl-cursor-help gl-font-weight-bold gl-border-0 gl-line-height-24 gl-ml-n3"
+          data-placement="bottom"
+          >{{ assigneeCounterLabel }}</span
+        >
       </div>
     </div>
   </div>

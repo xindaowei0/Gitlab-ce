@@ -4,9 +4,9 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_memory_store_caching, feature_category: :importers do
   let(:group) { create(:group, maintainers: importer_user) }
-  let(:members_mapper) { double('members_mapper').as_null_object }
   let(:project) { create(:project, :repository, group: group) }
-  let(:admin) { create(:admin) }
+  let(:members_mapper) { double('members_mapper').as_null_object }
+  let(:admin) { create(:admin, :without_default_org) }
   let(:importer_user) { admin }
   let(:excluded_keys) { [] }
   let(:additional_relation_attributes) { {} }
@@ -19,9 +19,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       members_mapper: members_mapper,
       user: importer_user,
       importable: project,
-      import_source: ::Import::SOURCE_PROJECT_EXPORT_IMPORT,
-      excluded_keys: excluded_keys,
-      rewrite_mentions: true
+      excluded_keys: excluded_keys
     )
   end
 
@@ -30,7 +28,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     stub_const('FooModel', Class.new)
     FooModel.class_eval do
       include ActiveModel::Model
-      include ActiveModel::AttributeMethods
 
       def initialize(params = {})
         params.each { |key, value| send("#{key}=", value) }
@@ -79,6 +76,10 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
 
     it 'does not have the original integration_id' do
       expect(created_object.integration_id).not_to eq(integration_id)
+    end
+
+    it 'does not have the original project_id' do
+      expect(created_object.project_id).not_to eq(original_project_id)
     end
 
     it 'has the new project_id' do
@@ -149,7 +150,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
         'updated_at' => "2016-06-14T15:02:56.815Z",
         'state' => "opened",
         'merge_status' => "unchecked",
-        'description' => "I said to @sam the code should follow @bob's advice. @alice?",
+        'description' => "Description",
         'position' => 0,
         'source_branch_sha' => "ABCD",
         'target_branch_sha' => "DCBA",
@@ -173,12 +174,8 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       expect(created_object.target_project).to equal(project)
     end
 
-    it 'has auto merge set to false' do
+    it 'has MWPS set to false' do
       expect(created_object.merge_when_pipeline_succeeds).to eq(false)
-    end
-
-    it 'inserts backticks around username mentions' do
-      expect(created_object.description).to eq("I said to `@sam` the code should follow `@bob`'s advice. `@alice`?")
     end
   end
 
@@ -223,7 +220,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
         'created_at' => "2016-06-14T15:02:36.568Z",
         'updated_at' => "2016-06-14T15:02:56.815Z",
         'state' => "opened",
-        'description' => "I said to @sam the code should follow @bob's advice. @alice?",
+        'description' => "Description",
         "relative_position" => 25111 # just a random position
       }
     end
@@ -256,14 +253,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       it 'sets the correct work_item_type' do
         expect(created_object.work_item_type).to eq(WorkItems::Type.default_by_type(:task))
       end
-
-      context 'when the provided issue_type is invalid' do
-        let(:additional_relation_attributes) { { 'issue_type' => 'invalid_type' } }
-
-        it 'does not set a work item type, lets the model default to issue' do
-          expect(created_object.work_item_type).to be_nil
-        end
-      end
     end
 
     context 'when work_item_type is provided in the hash' do
@@ -285,26 +274,22 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
         expect(created_object.work_item_type).to eq(incident_type)
       end
     end
-
-    it 'inserts backticks around username mentions' do
-      expect(created_object.description).to eq("I said to `@sam` the code should follow `@bob`'s advice. `@alice`?")
-    end
   end
 
   context 'label object' do
     let(:relation_sym) { :labels }
     let(:relation_hash) do
       {
-        id: 3,
-        title: "test3",
-        color: "#428bca",
-        group_id: project.group.id,
-        created_at: "2016-07-22T08:55:44.161Z",
-        updated_at: "2016-07-22T08:55:44.161Z",
-        template: false,
-        description: "",
-        project_id: project.id,
-        type: "GroupLabel"
+        "id": 3,
+        "title": "test3",
+        "color": "#428bca",
+        "group_id": project.group.id,
+        "created_at": "2016-07-22T08:55:44.161Z",
+        "updated_at": "2016-07-22T08:55:44.161Z",
+        "template": false,
+        "description": "",
+        "project_id": project.id,
+        "type": "GroupLabel"
       }
     end
 
@@ -387,19 +372,18 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
   # `project_id`, `described_class.USER_REFERENCES`, noteable_id, target_id, and some project IDs are already
   # re-assigned by described_class.
   context 'Potentially hazardous foreign keys' do
-    let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
     let(:relation_sym) { :hazardous_foo_model }
     let(:relation_hash) do
       {
-        'integration_id' => dummy_int,
-        'moved_to_id' => dummy_int,
-        'namespace_id' => dummy_int,
-        'ci_id' => dummy_int,
-        'random_project_id' => dummy_int,
-        'random_id' => dummy_int,
-        'milestone_id' => dummy_int,
-        'project_id' => dummy_int,
-        'user_id' => dummy_int
+        'integration_id' => 99,
+        'moved_to_id' => 99,
+        'namespace_id' => 99,
+        'ci_id' => 99,
+        'random_project_id' => 99,
+        'random_id' => 99,
+        'milestone_id' => 99,
+        'project_id' => 99,
+        'user_id' => 99
       }
     end
 
@@ -413,20 +397,19 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     end
 
     it 'does not preserve any foreign key IDs' do
-      expect(created_object.values).to match_array([created_object.project_id])
+      expect(created_object.values).not_to include(99)
     end
   end
 
   context 'overrided model with pluralized name' do
-    let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
     let(:relation_sym) { :metrics }
 
     let(:relation_hash) do
       {
-        'id' => dummy_int,
-        'merge_request_id' => dummy_int,
+        'id' => 99,
+        'merge_request_id' => 99,
         'merged_at' => Time.now,
-        'merged_by_id' => dummy_int,
+        'merged_by_id' => 99,
         'latest_closed_at' => nil,
         'latest_closed_by_id' => nil
       }
@@ -438,10 +421,9 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
   end
 
   context 'Project references' do
-    let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
     let(:relation_sym) { :project_foo_model }
     let(:relation_hash) do
-      Gitlab::ImportExport::Project::RelationFactory::PROJECT_REFERENCES.map { |ref| { ref => dummy_int } }.inject(:merge)
+      Gitlab::ImportExport::Project::RelationFactory::PROJECT_REFERENCES.map { |ref| { ref => 99 } }.inject(:merge)
     end
 
     before do
@@ -454,7 +436,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     end
 
     it 'does not preserve any project foreign key IDs' do
-      expect(created_object.values).not_to include(dummy_int)
+      expect(created_object.values).not_to include(99)
     end
   end
 
@@ -507,42 +489,9 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     it 'has preloaded project' do
       expect(created_object.project).to equal(project)
     end
-
-    it 'builds an event' do
-      expect(created_object).to be_an(Event)
-    end
-
-    context 'when user ID maps to no user' do
-      let(:members_mapper) { double('members_mapper', map: {}) }
-
-      it 'does not build an event' do
-        expect(created_object).to be_nil
-      end
-    end
   end
 
-  describe 'approval object' do
-    let(:relation_sym) { :approvals }
-    let(:relation_hash) do
-      {
-        'user_id' => admin.id
-      }
-    end
-
-    it 'builds an approvals' do
-      expect(created_object).to be_an(Approval)
-    end
-
-    context 'when user ID maps to no user' do
-      let(:members_mapper) { double('members_mapper', map: {}) }
-
-      it 'does not build an approval' do
-        expect(created_object).to be_nil
-      end
-    end
-  end
-
-  describe 'protected refs access levels' do
+  describe 'protected branch access levels' do
     shared_examples 'access levels' do
       let(:relation_hash) { { 'access_level' => access_level, 'created_at' => '2022-03-29T09:53:13.457Z', 'updated_at' => '2022-03-29T09:54:13.457Z' } }
 
@@ -599,26 +548,16 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
       end
     end
 
-    describe 'protected branch access levels' do
-      context 'merge access level' do
-        let(:relation_sym) { :'ProtectedBranch::MergeAccessLevel' }
+    describe 'merge access level' do
+      let(:relation_sym) { :'ProtectedBranch::MergeAccessLevel' }
 
-        include_examples 'access levels'
-      end
-
-      context 'push access level' do
-        let(:relation_sym) { :'ProtectedBranch::PushAccessLevel' }
-
-        include_examples 'access levels'
-      end
+      include_examples 'access levels'
     end
 
-    describe 'protected tag access levels' do
-      context 'create access level' do
-        let(:relation_sym) { :'ProtectedTag::CreateAccessLevel' }
+    describe 'push access level' do
+      let(:relation_sym) { :'ProtectedBranch::PushAccessLevel' }
 
-        include_examples 'access levels'
-      end
+      include_examples 'access levels'
     end
   end
 
@@ -694,25 +633,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
 
     it 'sets diff to diff_export value' do
       expect(created_object.diff).to eq('diff_export')
-    end
-
-    context 'when diff_export contains null bytes' do
-      let(:relation_hash) do
-        {
-          'new_file' => true,
-          'renamed_file' => false,
-          'deleted_file' => false,
-          'a_mode' => '100644',
-          'b_mode' => '100644',
-          'new_path' => 'new_path',
-          'old_path' => 'old_path',
-          'diff_export' => "diff_export\x00"
-        }
-      end
-
-      it 'removes the null bytes' do
-        expect(created_object.diff).to eq('diff_export')
-      end
     end
   end
 end

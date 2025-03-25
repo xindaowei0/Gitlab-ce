@@ -8,13 +8,14 @@ module Types
         graphql_name 'WorkItemWidgetLinkedItems'
         description 'Represents the linked items widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
-        field :linked_items, ::Types::WorkItems::LinkedItemType.connection_type,
+        field :linked_items, Types::WorkItems::LinkedItemType.connection_type,
           null: true, complexity: 5,
-          experiment: { milestone: '16.3' },
+          alpha: { milestone: '16.3' },
           extras: [:lookahead],
-          description: 'Linked items for the work item.',
+          description: 'Linked items for the work item. Returns `null` ' \
+                       'if `linked_work_items` feature flag is disabled.',
           resolver: Resolvers::WorkItems::LinkedItemsResolver
       end
       # rubocop:enable Graphql/AuthorizeTypes

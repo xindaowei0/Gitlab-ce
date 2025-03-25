@@ -6,12 +6,9 @@ class ApplicationRecord < ActiveRecord::Base
   include Transactions
   include LegacyBulkInsert
   include CrossDatabaseModification
-  include Gitlab::SensitiveAttributes
-  include Gitlab::SensitiveSerializableHash
+  include SensitiveSerializableHash
   include ResetOnColumnErrors
   include HasCheckConstraints
-  include IgnorableColumns
-  include PopulatesShardingKey
 
   self.abstract_class = true
 
@@ -71,7 +68,7 @@ class ApplicationRecord < ActiveRecord::Base
   # to allow callers gracefully handling the errors to still complete within
   # the 5s target duration of a low urgency request.
   def self.with_fast_read_statement_timeout(timeout_ms = 4500)
-    ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).fallback_to_replicas_for_ambiguous_queries do
+    ::Gitlab::Database::LoadBalancing::Session.current.fallback_to_replicas_for_ambiguous_queries do
       transaction(requires_new: true) do # rubocop:disable Performance/ActiveRecordSubtransactions
         connection.exec_query("SET LOCAL statement_timeout = #{timeout_ms}")
 

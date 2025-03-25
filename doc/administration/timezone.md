@@ -2,122 +2,63 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Change your time zone
 ---
 
-{{< details >}}
+# Changing your time zone
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+The global time zone configuration parameter can be changed in `config/gitlab.yml`:
 
-{{< alert type="note" >}}
+```plaintext
+# time_zone: 'UTC'
+```
 
-Users can set their [time zone in their profile](../user/profile/_index.md#set-your-time-zone).
-New users do not have a default time zone and must
-explicitly set it before it displays on their profile.
-On GitLab.com, the default time zone is UTC.
+Uncomment and customize if you want to change the default time zone of the GitLab application.
 
-{{< /alert >}}
+## Viewing available time zones
 
-The default time zone in GitLab is UTC, but you can change it to your liking.
+To see all available time zones, run `bundle exec rake time:zones:all`.
 
-To update the time zone of your GitLab instance:
+For Linux package installations, run `gitlab-rake time:zones:all`.
 
-1. The specified time zone must be in
-   [tz format](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones).
-   You can use the `timedatectl` command to see the available time zones:
+NOTE:
+This Rake task does not list time zones in TZInfo format required by a Linux package installation during a reconfigure. For more information,
+see [issue 27209](https://gitlab.com/gitlab-org/gitlab/-/issues/27209).
 
-   ```shell
-   timedatectl list-timezones
-   ```
+## Changing time zone in Linux package installations
 
-1. Change the time zone, for example to `America/New_York`.
+GitLab defaults its time zone to UTC. It has a global time zone configuration parameter in `/etc/gitlab/gitlab.rb`.
 
-{{< tabs >}}
+To obtain a list of time zones, sign in to your GitLab application server and run a command that generates a list of time zones in TZInfo format for the server. For example, install `timedatectl` and run `timedatectl list-timezones`.
 
-{{< tab title="Linux package (Omnibus)" >}}
+To update, add the time zone that best applies to your location. For example:
 
-1. Edit `/etc/gitlab/gitlab.rb`:
+```ruby
+gitlab_rails['time_zone'] = 'America/New_York'
+```
 
-   ```ruby
-   gitlab_rails['time_zone'] = 'America/New_York'
-   ```
+After adding the configuration parameter, reconfigure and restart your GitLab instance:
 
-1. Save the file, then reconfigure and restart GitLab:
+```shell
+gitlab-ctl reconfigure
+gitlab-ctl restart
+```
 
-   ```shell
-   sudo gitlab-ctl reconfigure
-   sudo gitlab-ctl restart
-   ```
+## Changing time zone per user
 
-{{< /tab >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/57654) in GitLab 11.11, disabled by default behind `user_time_settings` [feature flag](feature_flags.md).
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/29669) in GitLab 13.9.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/29669) in GitLab 14.1.
 
-{{< tab title="Helm chart (Kubernetes)" >}}
+Users can set their time zone in their profile. On GitLab.com, the default time zone is UTC.
 
-1. Export the Helm values:
+New users do not have a default time zone in [GitLab 14.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/340795). New users must
+explicitly set their time zone before it displays on their profile.
 
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
+In GitLab 14.3 and earlier, users with no configured time zone default to the time zone
+[configured at the instance level](#changing-your-time-zone).
 
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   global:
-     time_zone: 'America/New_York'
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           gitlab_rails['time_zone'] = 'America/New_York'
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     gitlab:
-       time_zone: 'America/New_York'
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+For more information, see [Set your time zone](../user/profile/index.md#set-your-time-zone).

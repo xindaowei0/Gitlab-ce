@@ -1,7 +1,6 @@
 import { __, s__ } from '~/locale';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { STATUS_READY, STATUS_PENDING, STATUS_FAILED } from '~/kubernetes_dashboard/constants';
 
 // These statuses are based on how the backend defines pod phases here
 // lib/gitlab/kubernetes/pod.rb
@@ -45,6 +44,11 @@ export const CANARY_UPDATE_MODAL = 'confirm-canary-change';
 export const ENVIRONMENTS_SCOPE = {
   ACTIVE: 'active',
   STOPPED: 'stopped',
+};
+
+export const ENVIRONMENT_COUNT_BY_SCOPE = {
+  [ENVIRONMENTS_SCOPE.ACTIVE]: 'activeCount',
+  [ENVIRONMENTS_SCOPE.STOPPED]: 'stoppedCount',
 };
 
 export const REVIEW_APP_MODAL_I18N = {
@@ -119,12 +123,6 @@ export const SYNC_STATUS_BADGES = {
     text: s__('Environment|Reconciling'),
     popoverText: s__('Deployment|Flux sync reconciling'),
   },
-  suspended: {
-    variant: 'warning',
-    icon: 'status-paused',
-    text: __('Paused'),
-    popoverText: s__('Deployment|Flux sync is suspended'),
-  },
   stalled: {
     variant: 'warning',
     icon: 'status-paused',
@@ -193,54 +191,3 @@ export const KUSTOMIZATIONS_RESOURCE_TYPE = 'kustomizations';
 
 export const KUSTOMIZATION = 'Kustomization';
 export const HELM_RELEASE = 'HelmRelease';
-export const DEPLOYMENT_KIND = 'Deployment';
-
-export const TREE_ITEM_KIND_ICONS = {
-  [KUSTOMIZATION]: 'overview',
-  [DEPLOYMENT_KIND]: 'deployments',
-};
-
-const RUNNING_STATUS_ICON = { icon: 'status-running', variant: 'info' };
-const SUCCESS_STATUS_ICON = { icon: 'status-success', variant: 'success' };
-const WAITING_STATUS_ICON = { icon: 'status-waiting', variant: 'subtle' };
-const FAILED_STATUS_ICON = { icon: 'status-failed', variant: 'danger' };
-const PAUSED_STATUS_ICON = { icon: 'status-paused', variant: 'warning' };
-
-export const TREE_ITEM_STATUS_ICONS = {
-  reconciled: SUCCESS_STATUS_ICON,
-  reconciling: RUNNING_STATUS_ICON,
-  reconcilingWithBadConfig: RUNNING_STATUS_ICON,
-  stalled: PAUSED_STATUS_ICON,
-  failed: FAILED_STATUS_ICON,
-  unknown: WAITING_STATUS_ICON,
-  unavailable: WAITING_STATUS_ICON,
-  [STATUS_PENDING]: PAUSED_STATUS_ICON,
-  [STATUS_READY]: SUCCESS_STATUS_ICON,
-  [STATUS_FAILED]: FAILED_STATUS_ICON,
-};
-
-export const DELETE_POD_ACTION = {
-  name: 'delete-pod',
-  text: s__('KubernetesDashboard|Delete pod'),
-  icon: 'remove',
-  variant: 'danger',
-};
-
-export const FLUX_RECONCILE_ACTION = {
-  name: 'flux-reconcile',
-  text: s__('KubernetesDashboard|Trigger reconciliation'),
-  icon: 'retry',
-};
-
-export const FLUX_SUSPEND_ACTION = {
-  name: 'flux-suspend',
-  text: s__('KubernetesDashboard|Suspend reconciliation'),
-  variant: 'danger',
-  icon: 'stop',
-};
-
-export const FLUX_RESUME_ACTION = {
-  name: 'flux-resume',
-  text: s__('KubernetesDashboard|Resume reconciliation'),
-  icon: 'play',
-};

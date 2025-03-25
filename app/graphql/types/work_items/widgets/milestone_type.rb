@@ -10,12 +10,12 @@ module Types
         graphql_name 'WorkItemWidgetMilestone'
         description 'Represents a milestone widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
         field :milestone,
-          ::Types::MilestoneType,
-          null: true,
-          description: 'Milestone of the work item.'
+              ::Types::MilestoneType,
+              null: true,
+              description: 'Milestone of the work item.'
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

@@ -10,23 +10,23 @@ module Mutations
       MAX_ISSUES = 100
 
       description 'Allows updating several properties for a set of issues. ' \
-        'Does nothing if the `bulk_update_issues_mutation` feature flag is disabled.'
+                  'Does nothing if the `bulk_update_issues_mutation` feature flag is disabled.'
 
       argument :parent_id, ::Types::GlobalIDType[::IssueParent],
         required: true,
         description: 'Global ID of the parent to which the bulk update will be scoped. ' \
-          'The parent can be a project. The parent can also be a group (Premium and Ultimate only). ' \
-          'Example `IssueParentID` are `"gid://gitlab/Project/1"` and `"gid://gitlab/Group/1"`.'
+                     'The parent can be a project. The parent can also be a group (Premium and Ultimate only). ' \
+                     'Example `IssueParentID` are `"gid://gitlab/Project/1"` and `"gid://gitlab/Group/1"`.'
 
       argument :ids, [::Types::GlobalIDType[::Issue]],
         required: true,
         description: 'Global ID array of the issues that will be updated. ' \
-          "IDs that the user can\'t update will be ignored. A max of #{MAX_ISSUES} can be provided."
+                     "IDs that the user can\'t update will be ignored. A max of #{MAX_ISSUES} can be provided."
 
       argument :assignee_ids, [::Types::GlobalIDType[::User]],
         required: false,
         description: 'Global ID array of the users that will be assigned to the given issues. ' \
-          'Existing assignees will be replaced with the ones on this list.'
+                     'Existing assignees will be replaced with the ones on this list.'
 
       argument :milestone_id, ::Types::GlobalIDType[::Milestone],
         required: false,
@@ -54,12 +54,12 @@ module Mutations
 
       def ready?(**args)
         if Feature.disabled?(:bulk_update_issues_mutation)
-          raise_resource_not_available_error! '`bulk_update_issues_mutation` feature flag is disabled.'
+          raise Gitlab::Graphql::Errors::ResourceNotAvailable, '`bulk_update_issues_mutation` feature flag is disabled.'
         end
 
         if args[:ids].size > MAX_ISSUES
           raise Gitlab::Graphql::Errors::ArgumentError,
-            format(_('No more than %{max_issues} issues can be updated at the same time'), max_issues: MAX_ISSUES)
+                format(_('No more than %{max_issues} issues can be updated at the same time'), max_issues: MAX_ISSUES)
         end
 
         super

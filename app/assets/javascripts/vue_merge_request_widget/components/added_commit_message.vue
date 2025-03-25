@@ -2,6 +2,7 @@
 import { GlSprintf, GlLink } from '@gitlab/ui';
 import { escape } from 'lodash';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { n__, s__, sprintf } from '~/locale';
 
 const mergeCommitCount = s__('mrWidgetCommitsAdded|%{strongStart}1%{strongEnd} merge commit');
@@ -11,6 +12,7 @@ export default {
     GlSprintf,
     GlLink,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     state: {
       type: String,
@@ -106,33 +108,31 @@ export default {
       <template #commitCount>
         <gl-sprintf :message="commitsCountMessage">
           <template #strong="{ content }">
-            <span class="gl-font-bold">{{ content }}</span>
+            <span class="gl-font-weight-bold">{{ content }}</span>
           </template>
         </gl-sprintf>
       </template>
       <template #mergeCommitCount>
         <gl-sprintf :message="$options.mergeCommitCount">
           <template #strong="{ content }">
-            <span class="gl-font-bold">{{ content }}</span>
+            <span class="gl-font-weight-bold">{{ content }}</span>
           </template>
         </gl-sprintf>
       </template>
       <template #targetBranch>
-        <span class="gl-font-bold gl-font-monospace" data-testid="widget-target-branch">{{
-          targetBranchEscaped
-        }}</span>
+        <span class="label-branch gl-font-weight-bold">{{ targetBranchEscaped }}</span>
       </template>
       <template #squashedCommits>
         <template v-if="isSquashEnabled">
           <gl-sprintf :message="squashCommitMessage">
             <template #strong="{ content }">
-              <span class="gl-font-bold">{{ content }}</span>
+              <span class="gl-font-weight-bold">{{ content }}</span>
             </template>
           </gl-sprintf>
         </template>
       </template>
       <template #mergeCommitSha>
-        <gl-link :href="mergeCommitPath" class="gl-font-monospace" data-testid="merge-commit-sha">{{
+        <gl-link :href="mergeCommitPath" class="label-branch" data-testid="merge-commit-sha">{{
           mergeCommitSha
         }}</gl-link>
       </template>

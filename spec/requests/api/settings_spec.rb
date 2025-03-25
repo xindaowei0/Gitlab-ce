@@ -99,7 +99,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['concurrent_github_import_jobs_limit']).to eq(1000)
       expect(json_response['concurrent_bitbucket_import_jobs_limit']).to eq(100)
       expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to eq(100)
-      expect(json_response['require_personal_access_token_expiry']).to eq(true)
     end
   end
 
@@ -174,7 +173,7 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             diff_max_files: 2000,
             diff_max_lines: 50000,
             default_branch_protection: ::Gitlab::Access::PROTECTION_DEV_CAN_MERGE,
-            default_branch_protection_defaults: ::Gitlab::Access::BranchProtection.protected_after_initial_push.stringify_keys,
+            default_branch_protection_defaults: ::Gitlab::Access::BranchProtection.protected_against_developer_pushes.stringify_keys,
             local_markdown_version: 3,
             allow_local_requests_from_web_hooks_and_services: true,
             allow_local_requests_from_system_hooks: false,
@@ -225,18 +224,13 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             downstream_pipeline_trigger_limit_per_project_user_sha: 300,
             concurrent_github_import_jobs_limit: 2,
             concurrent_bitbucket_import_jobs_limit: 2,
-            concurrent_bitbucket_server_import_jobs_limit: 2,
-            require_personal_access_token_expiry: false,
-            vscode_extension_marketplace: {
-              enabled: false,
-              preset: 'open_vsx'
-            }
+            concurrent_bitbucket_server_import_jobs_limit: 2
           }
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['default_ci_config_path']).to eq('debian/salsa-ci.yml')
         expect(json_response['default_projects_limit']).to eq(3)
-        expect(json_response['default_project_creation']).to eq(::Gitlab::Access::DEVELOPER_PROJECT_ACCESS)
+        expect(json_response['default_project_creation']).to eq(::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS)
         expect(json_response['password_authentication_enabled_for_web']).to be_falsey
         expect(json_response['repository_storages_weighted']).to eq({ 'default' => 100, 'custom' => 0 })
         expect(json_response['plantuml_enabled']).to be_truthy
@@ -268,7 +262,7 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['diff_max_files']).to eq(2000)
         expect(json_response['diff_max_lines']).to eq(50000)
         expect(json_response['default_branch_protection']).to eq(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
-        expect(json_response['default_branch_protection_defaults']).to eq(::Gitlab::Access::BranchProtection.protected_after_initial_push.stringify_keys)
+        expect(json_response['default_branch_protection_defaults']).to eq(::Gitlab::Access::BranchProtection.protected_against_developer_pushes.stringify_keys)
         expect(json_response['local_markdown_version']).to eq(3)
         expect(json_response['allow_local_requests_from_web_hooks_and_services']).to eq(true)
         expect(json_response['allow_local_requests_from_system_hooks']).to eq(false)
@@ -314,14 +308,12 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['namespace_aggregation_schedule_lease_duration_in_seconds']).to be(400)
         expect(json_response['max_import_remote_file_size']).to be(2)
         expect(json_response['bulk_import_max_download_file_size']).to be(1)
-        expect(json_response['security_txt_content']).to be_nil
+        expect(json_response['security_txt_content']).to be(nil)
         expect(json_response['bulk_import_concurrent_pipeline_batch_limit']).to be(2)
         expect(json_response['downstream_pipeline_trigger_limit_per_project_user_sha']).to be(300)
         expect(json_response['concurrent_github_import_jobs_limit']).to be(2)
         expect(json_response['concurrent_bitbucket_import_jobs_limit']).to be(2)
         expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to be(2)
-        expect(json_response['require_personal_access_token_expiry']).to be(false)
-        expect(json_response['vscode_extension_marketplace']).to eq({ "enabled" => false, "preset" => 'open_vsx' })
       end
     end
 
@@ -334,24 +326,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['default_branch_protection']).to eq(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
       expect(ApplicationSetting.first.default_branch_protection_defaults).to eq(expected_update)
-    end
-
-    context 'when default_branch_protection_defaults is set to No one' do
-      it "updates default_branch_protection_defaults" do
-        put api("/application/settings", admin),
-          params: {
-            default_branch_protection_defaults: {
-              allowed_to_push: [{ access_level: 0 }],
-              allowed_to_merge: [{ access_level: 0 }]
-            }
-          }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['default_branch_protection_defaults']).to eq(
-          "allowed_to_merge" => [{ "access_level" => 0 }],
-          "allowed_to_push" => [{ "access_level" => 0 }]
-        )
-      end
     end
 
     it "supports legacy performance_bar_allowed_group_id" do
@@ -648,11 +622,11 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
 
             expect(response).to have_gitlab_http_status(:bad_request)
 
-            expect(json_response['slack_app_enabled']).to be_nil
-            expect(json_response['slack_app_id']).to be_nil
-            expect(json_response['slack_app_secret']).to be_nil
-            expect(json_response['slack_app_signing_secret']).to be_nil
-            expect(json_response['slack_app_verification_token']).to be_nil
+            expect(json_response['slack_app_enabled']).to be(nil)
+            expect(json_response['slack_app_id']).to be(nil)
+            expect(json_response['slack_app_secret']).to be(nil)
+            expect(json_response['slack_app_signing_secret']).to be(nil)
+            expect(json_response['slack_app_verification_token']).to be(nil)
 
             message = json_response['message']
 
@@ -694,10 +668,10 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['slack_app_enabled']).to be(false)
-          expect(json_response['slack_app_id']).to be_nil
-          expect(json_response['slack_app_secret']).to be_nil
-          expect(json_response['slack_app_signing_secret']).to be_nil
-          expect(json_response['slack_app_verification_token']).to be_nil
+          expect(json_response['slack_app_id']).to be(nil)
+          expect(json_response['slack_app_secret']).to be(nil)
+          expect(json_response['slack_app_signing_secret']).to be(nil)
+          expect(json_response['slack_app_verification_token']).to be(nil)
         end
       end
     end
@@ -1166,22 +1140,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       end
     end
 
-    context 'with rate limit settings' do
-      context 'with users autocomplete rate limits' do
-        it 'updates the settings' do
-          put(
-            api("/application/settings", admin),
-            params: { autocomplete_users_limit: 4242,
-                      autocomplete_users_unauthenticated_limit: 42 }
-          )
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['autocomplete_users_limit']).to eq(4242)
-          expect(json_response['autocomplete_users_unauthenticated_limit']).to eq(42)
-        end
-      end
-    end
-
     context 'security txt settings' do
       let(:content) { "Contact: foo@acme.com" }
 
@@ -1193,43 +1151,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['security_txt_content']).to eq(content)
-      end
-    end
-
-    context 'with resource usage limits' do
-      let(:hash) do
-        {
-          'rules' => [
-            {
-              'name' => 'test',
-              'rules' => [{ 'interval' => 1, 'threshold' => 10, 'selector' => '*' }],
-              'resource_key' => 'key',
-              'metadata' => {},
-              'scopes' => ['worker_name']
-            }
-          ]
-        }
-      end
-
-      it 'updates the settings' do
-        put(
-          api("/application/settings", admin),
-          params: { resource_usage_limits: Gitlab::Json.dump(hash) }
-        )
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['resource_usage_limits']).to eq(hash)
-      end
-    end
-
-    context 'with vscode_extension_marketplace_enabled' do
-      it 'updates underlying vscode_extension_marketplace field' do
-        put api("/application/settings", admin),
-          params: { vscode_extension_marketplace_enabled: true }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['vscode_extension_marketplace_enabled']).to eq(true)
-        expect(json_response['vscode_extension_marketplace']).to eq({ "enabled" => true })
       end
     end
   end

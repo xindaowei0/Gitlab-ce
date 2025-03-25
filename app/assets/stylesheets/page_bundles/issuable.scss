@@ -1,4 +1,5 @@
 @import 'mixins_and_variables_and_functions';
+@import 'system_note_styles';
 
 .issuable-details {
   section {
@@ -30,17 +31,28 @@
 
 .detail-page-description {
   small {
-    @apply gl-text-subtle;
+    color: var(--gray-500, $gray-500);
   }
 }
 
 .edited-text {
-  @apply gl-text-subtle gl-text-sm;
+  color: var(--gray-500, $gray-500);
   display: block;
   margin: 16px 0 0;
+  font-size: $gl-font-size-small;
 
   .author-link {
-    @apply gl-text-default gl-text-sm;
+    color: var(--gray-700, $gray-700);
+    font-size: $gl-font-size-small;
+  }
+}
+
+.user-item {
+  padding: 5px;
+  flex-basis: 20%;
+
+  .user-link {
+    display: inline-block;
   }
 }
 
@@ -85,40 +97,11 @@
 }
 
 .merge-request-notification-toggle {
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-toggle {
     margin-left: auto;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-toggle-label {
     font-weight: $gl-font-weight-normal;
-  }
-}
-
-.comment-templates-modal {
-  padding: 3rem 0.5rem 0;
-
-  .modal-content {
-    @apply gl-max-h-[80vh];
-  }
-
-  // stylelint-disable-next-line gitlab/no-gl-class
-  &.gl-modal .modal-dialog {
-    align-items: flex-start;
-  }
-
-  @include gl-media-breakpoint-up(sm) {
-    padding: 5rem 1rem 0;
-  }
-
-  [id*='gl-disclosure-dropdown-group'] {
-    padding-left: 0;
-  }
-
-  // stylelint-disable-next-line gitlab/no-gl-class
-  .comment-templates-options .gl-new-dropdown-item {
-    padding-left: 0;
-    padding-right: 0;
   }
 }

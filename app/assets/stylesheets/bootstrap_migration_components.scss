@@ -47,7 +47,7 @@ input[type='file'] {
 .text-secondary {
   // Override Bootstrap's light secondary color
   // We have to use !important because bootstrap has that set as well
-  @apply gl-text-subtle #{!important};
+  color: $gl-text-color-secondary !important;
 }
 
 .bg-success,
@@ -79,7 +79,6 @@ input[type='file'] {
 
 // Add to .label so that old system notes that are saved to the db
 // will still receive the correct styling
-// stylelint-disable-next-line gitlab/no-gl-class
 .badge:not(.gl-badge),
 .label {
   padding: 4px 5px;
@@ -90,7 +89,7 @@ input[type='file'] {
 
   &.badge-gray {
     background-color: $label-gray-bg;
-    @apply gl-text-default;
+    color: $gl-text-color;
     text-shadow: none;
   }
 
@@ -108,23 +107,32 @@ input[type='file'] {
   height: 0;
   margin: 4px 0;
   overflow: hidden;
-  @apply gl-border-t;
+  border-top: 1px solid $border-color;
 }
 
 .info-well {
-  @apply gl-bg-subtle gl-text-default gl-border gl-border-section gl-rounded-base;
-
+  background: $gray-10;
+  color: $gl-text-color;
+  border: 1px solid $border-color;
+  border-radius: 4px;
   margin-bottom: 16px;
 
   .ref-list {
-    border-color: var(--gl-border-color-section);
+    border-color: $gray-100;
   }
 
   .well-segment {
     padding: 1rem;
 
-    &:not(:first-of-type) {
-      @apply gl-border-t gl-border-t-section;
+    &.pipeline-info {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    &:not(:last-of-type) {
+      border-bottom: 1px solid $gray-100;
     }
 
     p,
@@ -178,6 +186,11 @@ input[type='file'] {
   border-color: $blue-500;
 }
 
+.alert-warning {
+  background-color: $orange-500;
+  border-color: $orange-500;
+}
+
 .alert-danger {
   background-color: $red-500;
   border-color: $red-500;
@@ -197,6 +210,14 @@ input[type='file'] {
 
 input[type=color].form-control {
   height: $input-height;
+}
+
+.toggle-sidebar-button {
+  .collapse-text,
+  .icon-chevron-double-lg-left,
+  .icon-chevron-double-lg-right {
+    color: $gl-text-color-secondary;
+  }
 }
 
 .project-templates-buttons {

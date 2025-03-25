@@ -1,10 +1,11 @@
+import { GlAlert, GlSprintf } from '@gitlab/ui';
+import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import PackagesListRow from '~/packages_and_registries/package_registry/components/list/package_list_row.vue';
 import PackagesListLoader from '~/packages_and_registries/shared/components/packages_list_loader.vue';
 import DeleteModal from '~/packages_and_registries/package_registry/components/delete_modal.vue';
 import RegistryList from '~/packages_and_registries/shared/components/registry_list.vue';
-
 import {
   DELETE_PACKAGE_TRACKING_ACTION,
   DELETE_PACKAGES_TRACKING_ACTION,
@@ -14,7 +15,7 @@ import {
   CANCEL_DELETE_PACKAGES_TRACKING_ACTION,
 } from '~/packages_and_registries/package_registry/constants';
 import PackagesList from '~/packages_and_registries/package_registry/components/list/packages_list.vue';
-import { mockTracking, unmockTracking } from 'helpers/tracking_helper';
+import Tracking from '~/tracking';
 import { defaultPackageGroupSettings, packageData } from '../../mock_data';
 
 describe('packages_list', () => {
@@ -25,6 +26,12 @@ describe('packages_list', () => {
     ...packageData(),
     id: 'gid://gitlab/Packages::Package/112',
     name: 'second-package',
+  };
+  const errorPackage = {
+    ...packageData(),
+    id: 'gid://gitlab/Packages::Package/121',
+    status: 'ERROR',
+    name: 'error package',
   };
 
   const defaultProps = {
@@ -43,11 +50,12 @@ describe('packages_list', () => {
   const findEmptySlot = () => wrapper.findComponent(EmptySlotStub);
   const findRegistryList = () => wrapper.findComponent(RegistryList);
   const findPackagesListRow = () => wrapper.findComponent(PackagesListRow);
+  const findErrorPackageAlert = () => wrapper.findComponent(GlAlert);
   const findDeletePackagesModal = () => wrapper.findComponent(DeleteModal);
 
   const showMock = jest.fn();
 
-  const mountComponent = ({ props = {}, provide = defaultProvide, stubs = {} } = {}) => {
+  const mountComponent = ({ props = {}, provide = defaultProvide } = {}) => {
     wrapper = shallowMountExtended(PackagesList, {
       provide,
       propsData: {
@@ -60,7 +68,8 @@ describe('packages_list', () => {
             show: showMock,
           },
         }),
-        ...stubs,
+        GlSprintf,
+        RegistryList,
       },
       slots: {
         'empty-state': EmptySlotStub,
@@ -88,7 +97,7 @@ describe('packages_list', () => {
 
   describe('when is not loading', () => {
     beforeEach(() => {
-      mountComponent({ stubs: { RegistryList } });
+      mountComponent();
     });
 
     it('does not show skeleton loader', () => {
@@ -126,6 +135,10 @@ describe('packages_list', () => {
       expect(findDeletePackagesModal().props('itemsToBeDeleted')).toEqual([]);
       expect(findDeletePackagesModal().props('showRequestForwardingContent')).toBe(false);
     });
+
+    it('does not have an error alert displayed', () => {
+      expect(findErrorPackageAlert().exists()).toBe(false);
+    });
   });
 
   describe('when the user does not have permission to destroy packages', () => {
@@ -143,17 +156,13 @@ describe('packages_list', () => {
     ${'when the user can destroy the package'}                                | ${findPackagesListRow} | ${firstPackage}
     ${'when the user can bulk destroy packages and deletes only one package'} | ${findRegistryList}    | ${[firstPackage]}
   `('$description', ({ finderFunction, deletePayload }) => {
-    let trackingSpy;
+    let eventSpy;
     const category = 'UI::NpmPackages';
 
     beforeEach(() => {
-      trackingSpy = mockTracking(undefined, undefined, jest.spyOn);
-      mountComponent({ stubs: { RegistryList } });
+      eventSpy = jest.spyOn(Tracking, 'event');
+      mountComponent();
       finderFunction().vm.$emit('delete', deletePayload);
-    });
-
-    afterEach(() => {
-      unmockTracking();
     });
 
     it('passes itemsToBeDeleted to the modal', () => {
@@ -161,7 +170,7 @@ describe('packages_list', () => {
     });
 
     it('requesting delete tracks the right action', () => {
-      expect(trackingSpy).toHaveBeenCalledWith(
+      expect(eventSpy).toHaveBeenCalledWith(
         category,
         REQUEST_DELETE_PACKAGE_TRACKING_ACTION,
         expect.any(Object),
@@ -182,7 +191,7 @@ describe('packages_list', () => {
       });
 
       it('tracks the right action', () => {
-        expect(trackingSpy).toHaveBeenCalledWith(
+        expect(eventSpy).toHaveBeenCalledWith(
           category,
           DELETE_PACKAGE_TRACKING_ACTION,
           expect.any(Object),
@@ -199,7 +208,7 @@ describe('packages_list', () => {
     it('canceling delete tracks the right action', () => {
       findDeletePackagesModal().vm.$emit('cancel');
 
-      expect(trackingSpy).toHaveBeenCalledWith(
+      expect(eventSpy).toHaveBeenCalledWith(
         category,
         CANCEL_DELETE_PACKAGE_TRACKING_ACTION,
         expect.any(Object),
@@ -208,17 +217,13 @@ describe('packages_list', () => {
   });
 
   describe('when the user can bulk destroy packages', () => {
-    let trackingSpy;
+    let eventSpy;
     const items = [firstPackage, secondPackage];
 
     beforeEach(() => {
-      trackingSpy = mockTracking(undefined, undefined, jest.spyOn);
+      eventSpy = jest.spyOn(Tracking, 'event');
       mountComponent();
       findRegistryList().vm.$emit('delete', items);
-    });
-
-    afterEach(() => {
-      unmockTracking();
     });
 
     it('passes itemsToBeDeleted to the modal', () => {
@@ -227,7 +232,7 @@ describe('packages_list', () => {
     });
 
     it('requesting delete tracks the right action', () => {
-      expect(trackingSpy).toHaveBeenCalledWith(
+      expect(eventSpy).toHaveBeenCalledWith(
         undefined,
         REQUEST_DELETE_PACKAGES_TRACKING_ACTION,
         expect.any(Object),
@@ -244,7 +249,7 @@ describe('packages_list', () => {
       });
 
       it('tracks the right action', () => {
-        expect(trackingSpy).toHaveBeenCalledWith(
+        expect(eventSpy).toHaveBeenCalledWith(
           undefined,
           DELETE_PACKAGES_TRACKING_ACTION,
           expect.any(Object),
@@ -261,11 +266,53 @@ describe('packages_list', () => {
     it('canceling delete tracks the right action', () => {
       findDeletePackagesModal().vm.$emit('cancel');
 
-      expect(trackingSpy).toHaveBeenCalledWith(
+      expect(eventSpy).toHaveBeenCalledWith(
         undefined,
         CANCEL_DELETE_PACKAGES_TRACKING_ACTION,
         expect.any(Object),
       );
+    });
+  });
+
+  describe('when an error package is present', () => {
+    beforeEach(() => {
+      mountComponent({ props: { list: [firstPackage, errorPackage] } });
+
+      return nextTick();
+    });
+
+    it('should display an alert with default body message', () => {
+      expect(findErrorPackageAlert().exists()).toBe(true);
+      expect(findErrorPackageAlert().props('title')).toBe(
+        'There was an error publishing a error package package',
+      );
+      expect(findErrorPackageAlert().text()).toBe(
+        'There was a timeout and the package was not published. Delete this package and try again.',
+      );
+    });
+
+    it('should display alert body with message set in `statusMessage`', async () => {
+      mountComponent({
+        props: { list: [firstPackage, { ...errorPackage, statusMessage: 'custom error message' }] },
+      });
+
+      await nextTick();
+
+      expect(findErrorPackageAlert().exists()).toBe(true);
+      expect(findErrorPackageAlert().props('title')).toBe(
+        'There was an error publishing a error package package',
+      );
+      expect(findErrorPackageAlert().text()).toBe('custom error message');
+    });
+
+    it('should display the deletion modal when clicked on the confirm button', async () => {
+      findErrorPackageAlert().vm.$emit('primaryAction');
+
+      await nextTick();
+
+      expect(showMock).toHaveBeenCalledTimes(1);
+
+      expect(findDeletePackagesModal().props('itemsToBeDeleted')).toStrictEqual([errorPackage]);
     });
   });
 

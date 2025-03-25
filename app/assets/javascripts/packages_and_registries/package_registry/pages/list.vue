@@ -5,20 +5,16 @@ import { createAlert, VARIANT_INFO } from '~/alert';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
 import { fetchPolicies } from '~/lib/graphql';
 import { historyReplaceState } from '~/lib/utils/common_utils';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import { SHOW_DELETE_SUCCESS_ALERT } from '~/packages_and_registries/shared/constants';
 import {
   GRAPHQL_PAGE_SIZE,
   DELETE_PACKAGE_SUCCESS_MESSAGE,
   EMPTY_LIST_HELP_URL,
-  PACKAGE_ERROR_STATUS,
   PACKAGE_HELP_URL,
 } from '~/packages_and_registries/package_registry/constants';
 import getPackagesQuery from '~/packages_and_registries/package_registry/graphql/queries/get_packages.query.graphql';
-import getGroupPackageSettings from '~/packages_and_registries/package_registry/graphql/queries/get_group_package_settings.query.graphql';
 import DeletePackages from '~/packages_and_registries/package_registry/components/functional/delete_packages.vue';
-import PackageErrorsCount from '~/packages_and_registries/package_registry/components/list/package_errors_count.vue';
 import PackageTitle from '~/packages_and_registries/package_registry/components/list/package_title.vue';
 import PackageSearch from '~/packages_and_registries/package_registry/components/list/package_search.vue';
 import PackageList from '~/packages_and_registries/package_registry/components/list/packages_list.vue';
@@ -27,7 +23,7 @@ import {
   getPageParams,
   getNextPageParams,
   getPreviousPageParams,
-} from '~/packages_and_registries/shared/utils';
+} from '~/packages_and_registries/package_registry/utils';
 
 export default {
   components: {
@@ -35,7 +31,6 @@ export default {
     GlEmptyState,
     GlLink,
     GlSprintf,
-    PackageErrorsCount,
     PackageList,
     PackageTitle,
     PackageSearch,
@@ -45,7 +40,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['emptyListIllustration', 'canDeletePackages', 'isGroupPage', 'fullPath', 'settingsPath'],
+  inject: ['emptyListIllustration', 'isGroupPage', 'fullPath', 'settingsPath'],
   data() {
     return {
       packagesResource: {},
@@ -53,7 +48,6 @@ export default {
       filters: {},
       isDeleteInProgress: false,
       pageParams: {},
-      groupSettings: {},
     };
   },
   apollo: {
@@ -70,30 +64,15 @@ export default {
         return !this.sort;
       },
     },
-    groupSettings: {
-      query: getGroupPackageSettings,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          isGroupPage: this.isGroupPage,
-        };
-      },
-      update(data) {
-        return this.isGroupPage
-          ? data[this.graphqlResource].packageSettings ?? {}
-          : data[this.graphqlResource].group?.packageSettings ?? {};
-      },
-      skip() {
-        return !(this.packagesCount > 0 && this.canDeletePackages);
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
   },
   computed: {
     packages() {
       return this.packagesResource?.packages ?? {};
+    },
+    groupSettings() {
+      return this.isGroupPage
+        ? this.packagesResource?.packageSettings ?? {}
+        : this.packagesResource?.group?.packageSettings ?? {};
     },
     queryVariables() {
       return {
@@ -101,8 +80,10 @@ export default {
         fullPath: this.fullPath,
         sort: this.isGroupPage ? undefined : this.sort,
         groupSort: this.isGroupPage ? this.sort : undefined,
+        packageName: this.filters?.packageName,
+        packageType: this.filters?.packageType,
+        packageVersion: this.filters?.packageVersion,
         first: GRAPHQL_PAGE_SIZE,
-        ...this.packageParams,
         ...this.pageParams,
       };
     },
@@ -112,32 +93,14 @@ export default {
     pageInfo() {
       return this.packages?.pageInfo ?? {};
     },
-    packageParams() {
-      return {
-        packageName: this.filters?.packageName,
-        packageType: this.filters?.packageType,
-        packageVersion: this.filters?.packageVersion,
-        packageStatus: this.filters?.packageStatus,
-      };
-    },
     packagesCount() {
       return this.packages?.count;
     },
     hasFilters() {
-      return (
-        this.filters.packageName ||
-        this.filters.packageType ||
-        this.filters.packageVersion ||
-        this.filters.packageStatus
-      );
+      return this.filters.packageName || this.filters.packageType || this.filters.packageVersion;
     },
     emptySearch() {
-      return (
-        !this.filters.packageName &&
-        !this.filters.packageType &&
-        !this.filters.packageVersion &&
-        !this.filters.packageStatus
-      );
+      return !this.filters.packageName && !this.filters.packageType && !this.filters.packageVersion;
     },
     emptyStateTitle() {
       return this.emptySearch
@@ -146,10 +109,6 @@ export default {
     },
     isLoading() {
       return this.$apollo.queries.packagesResource.loading || this.isDeleteInProgress;
-    },
-    showPackageErrorsCount() {
-      const packageStatus = this.filters?.packageStatus?.toUpperCase();
-      return this.packagesCount > 0 && packageStatus !== PACKAGE_ERROR_STATUS;
     },
     refetchQueriesData() {
       return [
@@ -174,15 +133,15 @@ export default {
       }
     },
     handleSearchUpdate({ sort, filters, pageInfo }) {
-      this.pageParams = getPageParams(pageInfo, GRAPHQL_PAGE_SIZE);
+      this.pageParams = getPageParams(pageInfo);
       this.sort = sort;
       this.filters = { ...filters };
     },
     fetchNextPage() {
-      this.pageParams = getNextPageParams(this.pageInfo.endCursor, GRAPHQL_PAGE_SIZE);
+      this.pageParams = getNextPageParams(this.pageInfo.endCursor);
     },
     fetchPreviousPage() {
-      this.pageParams = getPreviousPageParams(this.pageInfo.startCursor, GRAPHQL_PAGE_SIZE);
+      this.pageParams = getPreviousPageParams(this.pageInfo.startCursor);
     },
   },
   i18n: {
@@ -213,6 +172,7 @@ export default {
         />
       </template>
     </package-title>
+    <package-search @update="handleSearchUpdate" />
 
     <delete-packages
       :refetch-queries="refetchQueriesData"
@@ -221,38 +181,34 @@ export default {
       @end="isDeleteInProgress = false"
     >
       <template #default="{ deletePackages }">
-        <div>
-          <package-errors-count v-if="showPackageErrorsCount" @confirm-delete="deletePackages" />
-          <package-search @update="handleSearchUpdate" />
-          <package-list
-            :group-settings="groupSettings"
-            :list="packages.nodes"
-            :is-loading="isLoading"
-            @delete="deletePackages"
-          >
-            <template #empty-state>
-              <gl-empty-state
-                :title="emptyStateTitle"
-                :svg-path="emptyListIllustration"
-                :svg-height="150"
-              >
-                <template #description>
-                  <gl-sprintf v-if="hasFilters" :message="$options.i18n.widenFilters" />
-                  <gl-sprintf v-else :message="$options.i18n.noResultsText">
-                    <template #noPackagesLink="{ content }">
-                      <gl-link :href="$options.links.EMPTY_LIST_HELP_URL" target="_blank">{{
-                        content
-                      }}</gl-link>
-                    </template>
-                  </gl-sprintf>
-                </template>
-              </gl-empty-state>
-            </template>
-          </package-list>
-        </div>
+        <package-list
+          :group-settings="groupSettings"
+          :list="packages.nodes"
+          :is-loading="isLoading"
+          @delete="deletePackages"
+        >
+          <template #empty-state>
+            <gl-empty-state
+              :title="emptyStateTitle"
+              :svg-path="emptyListIllustration"
+              :svg-height="150"
+            >
+              <template #description>
+                <gl-sprintf v-if="hasFilters" :message="$options.i18n.widenFilters" />
+                <gl-sprintf v-else :message="$options.i18n.noResultsText">
+                  <template #noPackagesLink="{ content }">
+                    <gl-link :href="$options.links.EMPTY_LIST_HELP_URL" target="_blank">{{
+                      content
+                    }}</gl-link>
+                  </template>
+                </gl-sprintf>
+              </template>
+            </gl-empty-state>
+          </template>
+        </package-list>
       </template>
     </delete-packages>
-    <div v-if="!isDeleteInProgress" class="gl-flex gl-justify-center">
+    <div v-if="!isDeleteInProgress" class="gl-display-flex gl-justify-content-center">
       <persisted-pagination
         class="gl-mt-3"
         :pagination="pageInfo"
