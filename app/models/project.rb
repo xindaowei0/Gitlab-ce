@@ -49,6 +49,7 @@ class Project < ApplicationRecord
   include Importable
   include SafelyChangeColumnDefault
   include Todoable
+  include Namespaces::AdjournedDeletable
 
   columns_changing_default :organization_id
 
@@ -183,7 +184,12 @@ class Project < ApplicationRecord
 
   alias_attribute :title, :name
 
+  ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
+  ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
+  alias_attribute :marked_for_deletion_on, :marked_for_deletion_at
+
   # Relations
+  belongs_to :deleting_user, foreign_key: 'marked_for_deletion_by_user_id', class_name: 'User'
   belongs_to :pool_repository
   belongs_to :creator, class_name: 'User'
   belongs_to :organization, class_name: 'Organizations::Organization'
@@ -650,6 +656,11 @@ class Project < ApplicationRecord
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
   scope :not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
+  scope :aimed_for_deletion, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
+  scope :with_deleting_user, -> { includes(:deleting_user) }
+  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
+    where(marked_for_deletion_at: marked_for_deletion_on)
+  end
 
   scope :with_storage_feature, ->(feature) do
     where(arel_table[:storage_version].gteq(HASHED_STORAGE_FEATURES[feature]))
@@ -2289,20 +2300,11 @@ class Project < ApplicationRecord
   end
 
   def public_pages?
-    !private_pages?
+    !!project_feature&.public_pages?
   end
 
   def private_pages?
-    return false unless Gitlab.config.pages.access_control
-
-    pages_access_control_forced_by_ancestor? ||
-      !!project_feature&.private_pages?
-  end
-
-  def pages_access_control_forced_by_ancestor?
-    return true if ::Gitlab::Pages.access_control_is_forced?
-
-    namespace.pages_access_control_forced_by_self_or_ancestor?
+    !!project_feature&.private_pages?
   end
 
   def operations_enabled?
@@ -3478,7 +3480,7 @@ class Project < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { project_id: id }
+    { namespace_id: namespace_id }
   end
 
   def pages_url_builder(options = nil)

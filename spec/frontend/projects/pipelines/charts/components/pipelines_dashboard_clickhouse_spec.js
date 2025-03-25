@@ -6,7 +6,6 @@ import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import PipelinesDashboardClickhouse from '~/projects/pipelines/charts/components/pipelines_dashboard_clickhouse.vue';
-import BranchCollapsibleListbox from '~/projects/pipelines/charts/components/branch_collapsible_listbox.vue';
 import StatisticsList from '~/projects/pipelines/charts/components/statistics_list.vue';
 import PipelineDurationChart from '~/projects/pipelines/charts/components/pipeline_duration_chart.vue';
 import PipelineStatusChart from '~/projects/pipelines/charts/components/pipeline_status_chart.vue';
@@ -19,8 +18,6 @@ Vue.use(VueApollo);
 jest.mock('~/alert');
 
 const projectPath = 'gitlab-org/gitlab';
-const defaultBranch = 'main';
-const projectBranchCount = 99;
 
 describe('PipelinesDashboardClickhouse', () => {
   useFakeDate('2022-02-15T08:30'); // a date with a time
@@ -30,7 +27,6 @@ describe('PipelinesDashboardClickhouse', () => {
 
   const findCollapsibleListbox = (id) =>
     wrapper.findAllComponents(GlCollapsibleListbox).wrappers.find((w) => w.attributes('id') === id);
-  const findBranchCollapsibleListbox = () => wrapper.findComponent(BranchCollapsibleListbox);
   const findStatisticsList = () => wrapper.findComponent(StatisticsList);
   const findPipelineDurationChart = () => wrapper.findComponent(PipelineDurationChart);
   const findPipelineStatusChart = () => wrapper.findComponent(PipelineStatusChart);
@@ -39,9 +35,7 @@ describe('PipelinesDashboardClickhouse', () => {
   const createComponent = ({ mountFn = shallowMount } = {}) => {
     wrapper = mountFn(PipelinesDashboardClickhouse, {
       provide: {
-        defaultBranch,
         projectPath,
-        projectBranchCount,
       },
       apolloProvider: createMockApollo([[getPipelineAnalyticsQuery, getPipelineAnalyticsHandler]]),
     });
@@ -74,25 +68,17 @@ describe('PipelinesDashboardClickhouse', () => {
         .map(({ text }) => text);
 
       expect(sources).toEqual([
-        'Any source',
+        'Any',
         'Push',
-        'Schedule',
-        'Merge Request Event',
         'Web',
         'Trigger',
+        'Schedule',
         'API',
-        'External',
+        'External event',
         'Pipeline',
         'Chat',
-        'Web IDE',
-        'External Pull Request Event',
-        'Parent Pipeline',
-        'On-Demand DAST Scan',
-        'On-Demand DAST Validation',
-        'Security Orchestration Policy',
-        'Container Registry Push',
-        'Duo Workflow',
-        'Pipeline Execution Policy Schedule',
+        'Merge request',
+        'External Pull Request',
         'Unknown',
       ]);
     });
@@ -104,9 +90,8 @@ describe('PipelinesDashboardClickhouse', () => {
 
       expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(1);
       expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
-        source: null,
         fullPath: projectPath,
-        branch: defaultBranch,
+        source: null,
         fromTime: new Date('2022-02-08'),
         toTime: new Date('2022-02-15'),
       });
@@ -119,44 +104,10 @@ describe('PipelinesDashboardClickhouse', () => {
 
       expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(2);
       expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
+        fullPath: projectPath,
         source: 'PUSH',
-        fullPath: projectPath,
-        branch: defaultBranch,
         fromTime: new Date('2022-02-08'),
         toTime: new Date('2022-02-15'),
-      });
-    });
-  });
-
-  describe('branch', () => {
-    beforeEach(async () => {
-      createComponent();
-
-      await waitForPromises();
-    });
-
-    it('shows listbox with default branch as default value', () => {
-      expect(findBranchCollapsibleListbox().props()).toMatchObject({
-        block: true,
-        selected: 'main',
-        defaultBranch: 'main',
-        projectPath,
-        projectBranchCount,
-      });
-    });
-
-    it('is set when an option is selected', async () => {
-      findBranchCollapsibleListbox().vm.$emit('select', 'feature-branch');
-
-      await waitForPromises();
-
-      expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(2);
-      expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
-        fromTime: new Date('2022-02-08'),
-        toTime: new Date('2022-02-15'),
-        fullPath: projectPath,
-        branch: 'feature-branch',
-        source: null,
       });
     });
   });
@@ -166,13 +117,6 @@ describe('PipelinesDashboardClickhouse', () => {
       createComponent();
 
       await waitForPromises();
-    });
-
-    it('shows listbox', () => {
-      expect(findCollapsibleListbox('date-range').props()).toMatchObject({
-        block: true,
-        selected: 7,
-      });
     });
 
     it('shows options', () => {
@@ -187,11 +131,10 @@ describe('PipelinesDashboardClickhouse', () => {
       expect(findCollapsibleListbox('date-range').props('selected')).toBe(7);
       expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(1);
       expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
+        fullPath: projectPath,
+        source: null,
         fromTime: new Date('2022-02-08'),
         toTime: new Date('2022-02-15'),
-        fullPath: projectPath,
-        branch: defaultBranch,
-        source: null,
       });
     });
 
@@ -202,11 +145,10 @@ describe('PipelinesDashboardClickhouse', () => {
 
       expect(getPipelineAnalyticsHandler).toHaveBeenCalledTimes(2);
       expect(getPipelineAnalyticsHandler).toHaveBeenLastCalledWith({
+        fullPath: projectPath,
+        source: null,
         fromTime: new Date('2021-11-17'),
         toTime: new Date('2022-02-15'),
-        fullPath: projectPath,
-        branch: defaultBranch,
-        source: null,
       });
     });
   });

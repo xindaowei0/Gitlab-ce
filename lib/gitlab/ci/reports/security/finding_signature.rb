@@ -7,12 +7,11 @@ module Gitlab
         class FindingSignature
           include VulnerabilityFindingSignatureHelpers
 
-          attr_accessor :algorithm_type, :signature_value, :qualified_signature
+          attr_accessor :algorithm_type, :signature_value
 
           def initialize(params = {})
             @algorithm_type = params[:algorithm_type]
             @signature_value = params[:signature_value]
-            @qualified_signature = params[:qualified_signature]
           end
 
           def signature_sha
@@ -20,11 +19,7 @@ module Gitlab
           end
 
           def signature_hex
-            if qualified_signature
-              "#{algorithm_type}:#{signature_sha.unpack1('H*')}"
-            else
-              signature_sha.unpack1("H*")
-            end
+            signature_sha.unpack1("H*")
           end
 
           def to_hash
