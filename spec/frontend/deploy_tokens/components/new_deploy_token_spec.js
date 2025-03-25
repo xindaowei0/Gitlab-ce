@@ -28,12 +28,14 @@ describe('New Deploy Token', () => {
     const defaults = {
       containerRegistryEnabled: true,
       packagesRegistryEnabled: true,
+      dependencyProxyEnabled: true,
       tokenType: 'project',
     };
-    const { containerRegistryEnabled, packagesRegistryEnabled, tokenType } = {
-      ...defaults,
-      ...options,
-    };
+    const { containerRegistryEnabled, packagesRegistryEnabled, tokenType, dependencyProxyEnabled } =
+      {
+        ...defaults,
+        ...options,
+      };
     return shallowMount(NewDeployToken, {
       propsData: {
         deployTokensHelpUrl,
@@ -41,6 +43,7 @@ describe('New Deploy Token', () => {
         packagesRegistryEnabled,
         createNewTokenPath,
         tokenType,
+        dependencyProxyEnabled,
       },
       stubs: {
         GlAlert,
@@ -60,15 +63,26 @@ describe('New Deploy Token', () => {
     writeRegistryValue = true,
     readPackageRegistryValue = true,
     writePackageRegistryValue = true,
+    writeVirtualRegistryValue = true,
+    readVirtualRegistryValue = true,
   } = {}) => {
-    const [readRepo, readRegistry, writeRegistry, readPackageRegistry, writePackageRegistry] =
-      findAllCheckboxes().wrappers;
+    const [
+      readRepo,
+      readRegistry,
+      writeRegistry,
+      readPackageRegistry,
+      writePackageRegistry,
+      writeVirtualRegistry,
+      readVirtualRegistry,
+    ] = findAllCheckboxes().wrappers;
 
     readRepo.vm.$emit('input', readRepoValue);
     readRegistry.vm.$emit('input', readRegistryValue);
     writeRegistry.vm.$emit('input', writeRegistryValue);
     readPackageRegistry.vm.$emit('input', readPackageRegistryValue);
     writePackageRegistry.vm.$emit('input', writePackageRegistryValue);
+    writeVirtualRegistry.vm.$emit('input', writeVirtualRegistryValue);
+    readVirtualRegistry.vm.$emit('input', readVirtualRegistryValue);
   };
 
   const setTokenName = ({ nameVal = 'test name', usernameVal = 'test username' } = {}) => {
@@ -135,6 +149,8 @@ describe('New Deploy Token', () => {
       read_repository: true,
       read_registry: true,
       write_registry: true,
+      read_virtual_registry: true,
+      write_virtual_registry: true,
       read_package_registry: true,
       write_package_registry: true,
     };
@@ -149,7 +165,7 @@ describe('New Deploy Token', () => {
     });
 
     it('should alert error message if token creation fails', async () => {
-      const message = 'Server error while creating a token';
+      const message = 'Failed to create a new deployment token';
       const date = new Date();
 
       setTokenForm({ date });
@@ -245,7 +261,7 @@ describe('New Deploy Token', () => {
   });
 
   describe('help text for write_package_registry scope', () => {
-    const findWriteRegistryScopeCheckbox = () => findAllCheckboxes().at(4);
+    const findWriteRegistryScopeCheckbox = () => findAllCheckboxes().at(6);
 
     describe('with project tokenType', () => {
       beforeEach(() => {
