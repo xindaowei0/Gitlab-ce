@@ -41,14 +41,14 @@ class GitlabSchema < GraphQL::Schema
         query[:max_depth] = max_query_depth(query[:context]) unless query.key?(:max_depth)
       end
 
-      super(queries, **kwargs)
+      super
     end
 
     def get_type(type_name, *other_args)
       type_name = Gitlab::GlobalId::Deprecations.apply_to_graphql_name(type_name)
       type_name = Gitlab::Graphql::TypeNameDeprecations.apply_to_graphql_name(type_name)
 
-      super(type_name, *other_args)
+      super
     end
 
     def id_from_object(object, _type = nil, _ctx = nil)
@@ -190,7 +190,7 @@ class GitlabSchema < GraphQL::Schema
     type_name = Gitlab::GlobalId::Deprecations.apply_to_graphql_name(type_name)
     type_name = Gitlab::Graphql::TypeNameDeprecations.apply_to_graphql_name(type_name)
 
-    super(type_name)
+    super
   end
 end
 

@@ -1,7 +1,7 @@
 import { GlDatepicker, GlFormRadio } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import WorkItemDates from '~/work_items/components/work_item_dates.vue';
+import WorkItemDueDates from '~/work_items/components/work_item_due_dates.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { mockTracking } from 'helpers/tracking_helper';
 import { stubComponent } from 'helpers/stub_component';
@@ -18,7 +18,7 @@ import WorkItemSidebarWidget from '~/work_items/components/shared/work_item_side
 
 Vue.use(VueApollo);
 
-describe('WorkItemDates component', () => {
+describe('WorkItemDueDates component', () => {
   let wrapper;
 
   const startDateShowSpy = jest.fn();
@@ -43,7 +43,7 @@ describe('WorkItemDates component', () => {
     shouldRollUp = true,
     mutationHandler = updateWorkItemMutationHandler,
   } = {}) => {
-    wrapper = shallowMountExtended(WorkItemDates, {
+    wrapper = shallowMountExtended(WorkItemDueDates, {
       apolloProvider: createMockApollo([[updateWorkItemMutation, mutationHandler]]),
       propsData: {
         canUpdate,

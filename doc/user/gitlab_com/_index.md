@@ -20,7 +20,7 @@ See some of these settings on the [instance configuration page](https://gitlab.c
 ## Account and limit settings
 
 GitLab.com has the following account limits enabled. If a setting is not listed,
-the default value [is the same as for GitLab Self-Managed instances](../../administration/settings/account_and_limit_settings.md):
+the default value [is the same as for self-managed instances](../../administration/settings/account_and_limit_settings.md):
 
 | Setting                                                                                                                                                                                                            | GitLab.com default |
 |:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------------------|
@@ -87,11 +87,10 @@ the related documentation.
 | Maximum registered runners                                                       | Free tier: `50` for each group and `50`for each project<br/>All paid tiers: `1000` for each group and `1000` for each project | See [Number of registered runners for each scope](../../administration/instance_limits.md#number-of-registered-runners-for-each-scope). |
 | Limit of dotenv variables                                                        | Free tier: `50`<br>Premium tier: `100`<br>Ultimate tier: `150`                                             | See [Limit dotenv variables](../../administration/instance_limits.md#limit-dotenv-variables). |
 | Maximum downstream pipeline trigger rate (for a given project, user, and commit) | `350` each minute                                                                                           | See [Maximum downstream pipeline trigger rate](../../administration/settings/continuous_integration.md#maximum-downstream-pipeline-trigger-rate). |
-| Maximum number of downstream pipelines in a pipeline's hierarchy tree            | `1000`                                                                                                     | See [Limit pipeline hierarchy size](../../administration/instance_limits.md#limit-pipeline-hierarchy-size). |
 
 ## Container registry
 
-| Setting                                | GitLab.com                       | Default (GitLab Self-Managed) |
+| Setting                                | GitLab.com                       | Default (self-managed) |
 |:---------------------------------------|:---------------------------------|------------------------|
 | Domain name                            | `registry.gitlab.com`            |                        |
 | IP address                             | `35.227.35.254`                  |                        |
@@ -155,7 +154,7 @@ For administrator documentation, see [limit RPC concurrency](../../administratio
 ## GitLab Pages
 
 Some settings for [GitLab Pages](../project/pages/_index.md) differ from the
-[defaults for GitLab Self-Managed instances](../../administration/pages/_index.md):
+[defaults for self-managed instances](../../administration/pages/_index.md):
 
 | Setting                                           | GitLab.com             |
 |:--------------------------------------------------|:-----------------------|

@@ -224,7 +224,7 @@
 }
 
 .ci-job-item-failed {
-  @apply gl-bg-feedback-danger;
+  @apply gl-bg-red-50;
 
   // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
