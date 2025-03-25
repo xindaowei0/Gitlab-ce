@@ -12,6 +12,7 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
   let_it_be(:guest) { create_user(:guest) }
   let_it_be(:reporter) { create_user(:reporter) }
   let_it_be(:developer) { create_user(:developer) }
+  let_it_be_with_reload(:plan_limits) { create(:plan_limits, :default_plan) }
 
   let(:user) { developer }
   let(:sha) { commit.id }
@@ -68,6 +69,23 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
             expect(response.message).to eq('403 Forbidden')
           end
         end
+
+        context 'when the pipeline size is exceeded' do
+          before do
+            plan_limits.update!(ci_pipeline_size: 1)
+            create(:ci_build, pipeline: pipeline)
+          end
+
+          it 'creates commit status on a new pipeline' do
+            expect(response).to be_success
+            expect(job.sha).to eq(commit.id)
+            expect(job.status).to eq(status)
+            expect(job.name).to eq('default')
+            expect(job.ref).not_to be_empty
+            expect(job.pipeline_id).to be_present
+            expect(job.pipeline_id).not_to eq(pipeline.id)
+          end
+        end
       end
     end
   end
@@ -89,6 +107,23 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
           expect(response).to be_success
           expect(job.status).to eq(status)
+        end
+
+        context 'when the pipeline size is exceeded' do
+          before do
+            plan_limits.update!(ci_pipeline_size: 1)
+            create(:ci_build, pipeline: ::Ci::Pipeline.last)
+          end
+
+          it "changes existing job to #{status}" do
+            expect { response }
+              .to not_change { ::Ci::Pipeline.count }.from(1)
+              .and not_change { ::Ci::Stage.count }.from(2)
+              .and not_change { ::CommitStatus.count }.from(2)
+
+            expect(response).to be_success
+            expect(job.status).to eq(status)
+          end
         end
       end
     end

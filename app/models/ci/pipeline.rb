@@ -624,6 +624,10 @@ module Ci
       statuses.count(:id)
     end
 
+    def size_exceeded?
+      project.actual_limits.exceeded?(:ci_pipeline_size, all_jobs)
+    end
+
     def tags_count
       Ci::BuildTag.in_partition(self).where(build: builds).count
     end

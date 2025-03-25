@@ -26,7 +26,7 @@ module Ci
       result = validate
       return result if result&.error?
 
-      @pipeline = first_matching_pipeline || create_pipeline
+      @pipeline = find_or_create_pipeline
       return forbidden unless ::Ability.allowed?(current_user, :update_pipeline, pipeline)
 
       @stage = find_or_create_external_stage
@@ -61,6 +61,26 @@ module Ci
       project.commit(params[:sha])
     end
     strong_memoize_attr :commit
+
+    def find_or_create_pipeline
+      if first_matching_pipeline && can_append_statuses_to_existing_pipeline?
+        first_matching_pipeline
+      else
+        create_pipeline
+      end
+    end
+
+    def can_append_statuses_to_existing_pipeline?
+      return true if Feature.disabled?(:ci_limit_commit_statuses, project)
+
+      if first_matching_pipeline.size_exceeded?
+        return true if external_commit_status_exists?
+
+        false
+      else
+        true
+      end
+    end
 
     def first_matching_pipeline
       limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
@@ -98,6 +118,22 @@ module Ci
         stage.project = project
       end
     end
+
+    # rubocop:disable CodeReuse/ActiveRecord
+    def external_commit_status_exists?
+      ::GenericCommitStatus
+        .running_or_pending
+        .where(
+          project: project,
+          pipeline: first_matching_pipeline,
+          name: name,
+          ref: ref,
+          user: current_user,
+          protected: project.protected_for?(ref),
+          partition_id: first_matching_pipeline.partition_id
+        ).any?
+    end
+    # rubocop:enable CodeReuse/ActiveRecord
 
     def find_or_build_external_commit_status
       ::GenericCommitStatus.running_or_pending.find_or_initialize_by( # rubocop:disable CodeReuse/ActiveRecord
