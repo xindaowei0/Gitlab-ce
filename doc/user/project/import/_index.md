@@ -33,7 +33,7 @@ You can also copy GitLab projects by using a GitLab file export, which is a supp
 
 {{< history >}}
 
-- All importers default to disabled for GitLab Self-Managed instances. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
+- All importers default to disabled for GitLab Self-Managed installations. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
 
 {{< /history >}}
 
@@ -158,8 +158,9 @@ When you reassign a contribution to a user on the destination instance, the user
 - You must be able to create enough users, subject to [user limits](#placeholder-user-limits).
 - If you import to GitLab.com, you must set up your paid namespace before the import.
 - If you import to GitLab.com and use [SAML SSO for GitLab.com groups](../../group/saml_sso/_index.md),
-  all users must link their SAML identity to their GitLab.com account before you can
+  all users must link their SAML identity to their GitLab.com account before you start to
   [reassign contributions and memberships](#reassign-contributions-and-memberships).
+  Otherwise, memberships cannot be validated and relations are not created correctly on GitLab.com.
 
 ### Placeholder users
 
@@ -709,7 +710,7 @@ Check the import status:
 
 Search logs for relevant information:
 
-For GitLab Self-Managed instances:
+For self-managed instances:
 
 1. Check the [Sidekiq logs](../../../administration/logs/_index.md#sidekiqlog) and [`exceptions_json` logs](../../../administration/logs/_index.md#exceptions_jsonlog).
 1. Search for entries related to `RepositoryImportWorker` and the correlation ID from [Check import status](#check-import-status).
@@ -731,7 +732,7 @@ For GitLab.com (GitLab team members only):
    json.class: "RepositoryImportWorker" AND json.meta.project: "<project.full_path>"
    ```
 
-1. Look for the same fields as mentioned for GitLab Self-Managed instances.
+1. Look for the same fields as mentioned for self-managed instances.
 
 #### Identify common issues
 
