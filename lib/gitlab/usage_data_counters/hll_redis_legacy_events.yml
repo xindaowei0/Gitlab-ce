@@ -430,6 +430,7 @@
 - p_ci_templates_jobs_sast_iac_latest
 - p_ci_templates_jobs_sast_latest
 - p_ci_templates_jobs_secret_detection
+- p_ci_templates_jobs_secret_detection_inputs
 - p_ci_templates_jobs_secret_detection_latest
 - p_ci_templates_jobs_test
 - p_ci_templates_julia
