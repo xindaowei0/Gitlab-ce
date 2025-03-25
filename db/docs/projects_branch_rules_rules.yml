@@ -1,0 +1,11 @@
+---
+table_name: projects_branch_rules_rules
+classes:
+- Projects::BranchRules::Rule
+- Projects::BranchRules::Rules
+feature_categories:
+- todo
+description: TODO
+introduced_by_url: TODO
+milestone: '17.10'
+gitlab_schema: gitlab_main

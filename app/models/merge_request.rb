@@ -83,6 +83,8 @@ class MergeRequest < ApplicationRecord
   has_one :merge_schedule, class_name: 'MergeRequests::MergeSchedule', inverse_of: :merge_request
   has_one :metrics, inverse_of: :merge_request, autosave: true
 
+  has_one :exact_match_protected_branch, ->(mr) { where(name: mr.target_branch) }, class_name: 'ProtectedBranch', through: :target_project, source: :protected_branches
+
   belongs_to :latest_merge_request_diff, class_name: 'MergeRequestDiff'
   manual_inverse_association :latest_merge_request_diff, :merge_request
 

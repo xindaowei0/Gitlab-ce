@@ -20,6 +20,7 @@ class ProtectedBranch < ApplicationRecord
   scope :for_group, ->(group) { where(group: group) }
   scope :preload_access_levels, -> { preload(:push_access_levels, :merge_access_levels) }
 
+  has_one :branch_rule, class_name: 'Projects::BranchRules::Rule'
   protected_ref_access_levels :merge, :push
 
   def self.get_ids_by_name(name)
