@@ -34,26 +34,7 @@ module Gitlab
     ].freeze
 
     MIGRATED_INTEGRATIONS = %w[
-      amazon_q
-      apple_app_store
-      asana
-      assembla
-      bamboo
-      beyond_identity
-      bugzilla
-      buildkite
-      campfire
-      clickup
       pivotaltracker
-      slack
-      slack_slash_commands
-      squash_tm
-      teamcity
-      telegram
-      unify_circuit
-      webex_teams
-      youtrack
-      zentao
     ].freeze
 
     class << self
