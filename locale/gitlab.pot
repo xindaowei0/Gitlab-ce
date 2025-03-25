@@ -14473,10 +14473,10 @@ msgstr ""
 msgid "Color"
 msgstr ""
 
-msgid "ColorMode|Auto (Experiment)"
+msgid "ColorMode|Auto (Beta)"
 msgstr ""
 
-msgid "ColorMode|Dark (Experiment)"
+msgid "ColorMode|Dark (Beta)"
 msgstr ""
 
 msgid "ColorMode|Light"
@@ -34354,6 +34354,9 @@ msgid "Last used"
 msgstr ""
 
 msgid "Last used %{last_used_at} ago"
+msgstr ""
+
+msgid "Last used date"
 msgstr ""
 
 msgid "Last week"
