@@ -207,6 +207,12 @@ RSpec.shared_examples 'it should show Gmail Actions View Commit link' do
   it { is_expected.to have_body_text('View Commit') }
 end
 
+RSpec.shared_examples 'it should show Gmail Actions View Wiki Page link' do
+  it_behaves_like 'it should have Gmail Actions links'
+
+  it { is_expected.to have_body_text('View Wiki Page') }
+end
+
 RSpec.shared_examples 'an unsubscribeable thread' do
   it_behaves_like 'an unsubscribeable thread with incoming address without %{key}'
 

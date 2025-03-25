@@ -45,14 +45,16 @@ FactoryBot.define do
     end
 
     trait :for_wiki_page do
-      wiki_page { association(:wiki_page, container: container) }
-      title { wiki_page.title }
-
-      initialize_with do
-        raise 'Metadata only available for valid pages' unless wiki_page.valid?
-
-        WikiPage::Meta.find_or_create(wiki_page.slug, wiki_page)
+      transient do
+        wiki_page { association(:wiki_page, container: container) }
       end
+      title { wiki_page.title }
+    end
+
+    slugs do
+      [
+        association(:wiki_page_slug, canonical: true, wiki_page_meta: instance)
+      ]
     end
   end
 
