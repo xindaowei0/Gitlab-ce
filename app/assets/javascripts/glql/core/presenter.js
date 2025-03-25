@@ -34,6 +34,7 @@ const presentersByFieldName = {
   state: StatePresenter,
   description: HtmlPresenter,
   descriptionHtml: HtmlPresenter,
+  lastComment: HtmlPresenter,
 };
 
 const presentersByDisplayType = {
@@ -72,7 +73,14 @@ export default class Presenter {
   #component;
 
   forField(item, fieldName) {
-    const field = fieldName === 'title' || !fieldName ? item : item[fieldName];
+    let field;
+    if (fieldName === 'title' || !fieldName) {
+      field = item;
+    } else if (fieldName === 'lastComment') {
+      field = item.notes.nodes[0].bodyHtml;
+    } else {
+      field = item[fieldName];
+    }
     const component = componentForField(field, fieldName);
     const { source } = this.#config || {};
 
