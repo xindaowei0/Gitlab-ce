@@ -13,9 +13,11 @@ ee/spec/frontend/analytics/devops_reports/devops_adoption/components/devops_adop
 ee/spec/frontend/analytics/group_ci_cd_analytics/components/release_stats_card_spec.js
 ee/spec/frontend/analytics/merge_request_analytics/components/filter_bar_spec.js
 ee/spec/frontend/analytics/merge_request_analytics/components/throughput_chart_spec.js
+ee/spec/frontend/analytics/merge_request_analytics/components/throughput_table_spec.js
 ee/spec/frontend/approvals/components/security_configuration/unconfigured_security_rules_spec.js
 ee/spec/frontend/approvals/mr_edit/mr_rules_spec.js
 ee/spec/frontend/approvals/project_settings/project_rules_spec.js
+ee/spec/frontend/audit_events/components/audit_events_filter_spec.js
 ee/spec/frontend/boards/components/board_content_sidebar_spec.js
 ee/spec/frontend/boards/components/board_form_spec.js
 ee/spec/frontend/boards/components/board_list_spec.js
@@ -48,19 +50,23 @@ ee/spec/frontend/ml/ai_agents/views/edit_agent_spec.js
 ee/spec/frontend/oncall_schedule/schedule/components/preset_days/days_header_sub_item_spec.js
 ee/spec/frontend/pages/admin/application_settings/general/components/allowed_integrations_spec.js
 ee/spec/frontend/password/components/password_requirement_list_spec.js
+ee/spec/frontend/product_analytics/onboarding/components/onboarding_state_spec.js
 ee/spec/frontend/product_analytics/onboarding/onboarding_view_spec.js
 ee/spec/frontend/projects/merge_requests/blocking_mr_input_root_spec.js
 ee/spec/frontend/projects/settings/branch_rules/components/view/index_spec.js
 ee/spec/frontend/projects/settings/components/shared_runners_toggle_spec.js
+ee/spec/frontend/protected_environments/protected_environment_edit_spec.js
 ee/spec/frontend/related_items_tree/components/related_items_tree_body_spec.js
 ee/spec/frontend/related_items_tree/components/tree_root_spec.js
 ee/spec/frontend/requirements/components/requirement_item_spec.js
 ee/spec/frontend/requirements/components/requirements_root_spec.js
 ee/spec/frontend/roadmap/components/roadmap_shell_spec.js
+ee/spec/frontend/roles_and_permissions/components/create_member_role_spec.js
 ee/spec/frontend/roles_and_permissions/components/role_selector_spec.js
 ee/spec/frontend/security_configuration/components/app_spec.js
 ee/spec/frontend/security_configuration/components/dynamic_fields_spec.js
 ee/spec/frontend/security_configuration/dast_profiles/components/dast_profiles_list_spec.js
+ee/spec/frontend/security_dashboard/components/shared/filters/querystring_sync_spec.js
 ee/spec/frontend/security_dashboard/components/shared/vulnerability_details_graphql/details_section_spec.js
 ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/vulnerability_list_graphql_spec.js
 ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/vulnerability_report_spec.js
@@ -68,6 +74,7 @@ ee/spec/frontend/security_dashboard/components/shared/vulnerability_report/vulne
 ee/spec/frontend/sidebar/components/sidebar_dropdown_widget_spec.js
 ee/spec/frontend/status_checks/components/modal_create_spec.js
 ee/spec/frontend/status_checks/mount_spec.js
+ee/spec/frontend/tracing/details/tracing_header_spec.js
 ee/spec/frontend/usage_quotas/transfer/components/usage_by_month_spec.js
 ee/spec/frontend/users/identity_verification/components/international_phone_input_spec.js
 ee/spec/frontend/users/identity_verification/components/verify_phone_verification_code_spec.js
@@ -91,6 +98,7 @@ spec/frontend/boards/components/board_form_spec.js
 spec/frontend/boards/components/board_options_spec.js
 spec/frontend/boards/components/board_settings_sidebar_spec.js
 spec/frontend/boards/components/toggle_focus_spec.js
+spec/frontend/boards/project_select_spec.js
 spec/frontend/cascading_settings/components/cascading_lock_icon_spec.js
 spec/frontend/cascading_settings/components/lock_tooltip_spec.js
 spec/frontend/ci/artifacts/components/artifacts_bulk_delete_spec.js
@@ -161,6 +169,7 @@ spec/frontend/packages_and_registries/infrastructure_registry/components/details
 spec/frontend/packages_and_registries/package_registry/components/details/package_files_spec.js
 spec/frontend/packages_and_registries/package_registry/components/details/pypi_installation_spec.js
 spec/frontend/packages_and_registries/package_registry/components/list/packages_search_spec.js
+spec/frontend/packages_and_registries/package_registry/pages/details_spec.js
 spec/frontend/packages_and_registries/settings/group/components/forwarding_settings_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/cleanup_image_tags_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/container_expiration_policy_spec.js
@@ -186,6 +195,7 @@ spec/frontend/repository/components/table/index_spec.js
 spec/frontend/repository/components/table/row_spec.js
 spec/frontend/search/sidebar/components/checkbox_filter_spec.js
 spec/frontend/search/topbar/components/app_spec.js
+spec/frontend/set_status_modal/set_status_modal_wrapper_spec.js
 spec/frontend/set_status_modal/user_profile_set_status_wrapper_spec.js
 spec/frontend/sidebar/components/assignees/sidebar_assignees_widget_spec.js
 spec/frontend/sidebar/components/confidential/confidentiality_dropdown_spec.js

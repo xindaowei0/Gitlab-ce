@@ -9922,9 +9922,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#uploads_sharding_key' do
     it 'returns namespace_id' do
-      project = build_stubbed(:project)
+      namespace = build_stubbed(:namespace)
+      project = build_stubbed(:project, namespace: namespace)
 
-      expect(project.uploads_sharding_key).to eq(project_id: project.id)
+      expect(project.uploads_sharding_key).to eq(namespace_id: namespace.id)
     end
   end
 
@@ -10014,13 +10015,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     with_them do
       it { is_expected.to eq(result) }
-    end
-  end
-
-  context 'with loose foreign key on projects.pool_repository_id' do
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let_it_be(:parent) { create(:pool_repository) }
-      let_it_be(:model) { create(:project, pool_repository: parent) }
     end
   end
 end
