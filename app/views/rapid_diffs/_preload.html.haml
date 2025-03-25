@@ -1,0 +1,12 @@
+-# this partial is used to avoid content duplication when 'content_for' is used inside a ViewComponent
+- add_page_startup_api_call local_assigns.fetch(:metadata_endpoint)
+- stream_url = local_assigns.fetch(:stream_url)
+- if stream_url
+  - content_for :startup_js do
+    = javascript_tag nonce: content_security_policy_nonce do
+      :plain
+        var controller = new AbortController();
+        window.gl.rapidDiffsPreload = {
+          controller: controller,
+          streamRequest: fetch('#{Gitlab::UrlSanitizer.sanitize(stream_url)}', { signal: controller.signal })
+        }
