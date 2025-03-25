@@ -35,13 +35,14 @@ module ActiveContext
       end
     end
 
-    attr_reader :collection_id, :collection, :routing, :serialized_args
+    attr_reader :collection_id, :collection, :routing, :serialized_args, :ref_version
 
     def initialize(collection_id:, routing:, args: [])
       @collection_id = collection_id.to_i
       @collection = ActiveContext::CollectionCache.fetch(@collection_id)
       @routing = routing
       @serialized_args = Array(args)
+      @ref_version = Time.now.to_i
       init
     end
 
@@ -61,7 +62,16 @@ module ActiveContext
       raise NotImplementedError
     end
 
-    def as_indexed_json
+    def jsons
+      as_indexed_jsons.map do |json|
+        json.merge(
+          ref_id: identifier,
+          ref_version: ref_version
+        )
+      end
+    end
+
+    def as_indexed_jsons
       raise NotImplementedError
     end
 

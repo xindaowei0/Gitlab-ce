@@ -31,9 +31,16 @@ module ActiveContext
         end
 
         def create_partition(name, fields)
+          mappings = build_field_mappings(fields)
+          mappings.merge!(
+            ref_id: { type: 'keyword' },
+            ref_version: { type: 'long' }
+          )
+
           body = {
             mappings: {
-              properties: build_field_mappings(fields)
+              dynamic: 'strict',
+              properties: mappings
             },
             settings: settings(fields)
           }
