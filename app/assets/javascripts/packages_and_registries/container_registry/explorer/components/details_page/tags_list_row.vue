@@ -169,6 +169,9 @@ export default {
         this.glFeatures.containerRegistryProtectedTags
       );
     },
+    isImmutable() {
+      return this.glFeatures.containerRegistryImmutableTags && this.tag.protection?.immutable;
+    },
     tagRowId() {
       return `${this.tag.name}_badge`;
     },
@@ -227,6 +230,22 @@ export default {
                 {{ accessLevelForDelete }}
               </li>
             </ul>
+          </gl-popover>
+        </template>
+
+        <template v-if="isImmutable">
+          <gl-badge
+            :id="tagRowId"
+            boundary="viewport"
+            class="gl-ml-4"
+            data-testid="immutable-badge"
+          >
+            {{ s__('ContainerRegistry|immutable') }}
+          </gl-badge>
+          <gl-popover :target="tagRowId" data-testid="immutable-popover">
+            {{
+              s__('ContainerRegistry|This container image tag cannot be overwritten or deleted.')
+            }}
           </gl-popover>
         </template>
 

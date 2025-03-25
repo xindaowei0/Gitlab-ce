@@ -43,6 +43,10 @@ module ContainerRegistry
         Gitlab::Access.sym_options_with_admin[minimum_access_level_for_delete.to_sym] > access_level
       end
 
+      def immutable?
+        minimum_access_level_for_push.nil? && minimum_access_level_for_delete.nil?
+      end
+
       private
 
       def validate_access_levels

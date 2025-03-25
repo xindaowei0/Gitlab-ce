@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: zh-TW\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-25 10:56\n"
+"PO-Revision-Date: 2025-03-21 10:25\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} 到 %{end}"
@@ -2967,7 +2967,7 @@ msgstr "範圍（Scopes）設定了授予該令牌的權限級別。"
 msgid "AccessTokens|Scopes set the permission levels granted to the token. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Search or filter access tokens…"
+msgid "AccessTokens|Search or filter access tokens..."
 msgstr ""
 
 msgid "AccessTokens|Select a role"
@@ -3309,8 +3309,8 @@ msgstr "加入表格"
 msgid "Add a timeline event to incident"
 msgstr "加入一個時間線事件到事故"
 
-msgid "Add a title…"
-msgstr ""
+msgid "Add a title..."
+msgstr "新增標題..."
 
 msgid "Add a to-do item"
 msgstr ""
@@ -6039,8 +6039,8 @@ msgstr "允許該群組中的專案或子群組覆寫全局設置。"
 msgid "Allows projects to track errors using an Opstrace integration."
 msgstr "允許專案使用 Opstrace 整合來追踪錯誤。"
 
-msgid "Almost there…"
-msgstr ""
+msgid "Almost there..."
+msgstr "即將完成..."
 
 msgid "Already blocked"
 msgstr "已被鎖定"
@@ -6180,7 +6180,7 @@ msgstr ""
 msgid "AmazonQ|GitLab Duo with Amazon Q is ready to go! 🎉"
 msgstr ""
 
-msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services. Amazon Q Developer processes data across all US Regions and makes cross-region API calls when your requests require it."
+msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services."
 msgstr ""
 
 msgid "AmazonQ|I'm generating a fix for this review finding. I'll update this comment when I'm done."
@@ -8575,8 +8575,8 @@ msgstr "經過身份驗證的 Web 速率限制期（以秒為單位）"
 msgid "Authenticated web requests"
 msgstr "經過身份驗證的 Web 請求"
 
-msgid "Authenticating…"
-msgstr ""
+msgid "Authenticating..."
+msgstr "驗證中..."
 
 msgid "Authentication"
 msgstr "認證"
@@ -10525,9 +10525,6 @@ msgstr "您將永久刪除 %{branchName} 分支。"
 msgid "Branches|You're about to permanently delete the protected branch %{branchName}."
 msgstr "您將永久刪除受保護的 %{branchName} 分支 。"
 
-msgid "Branches|default"
-msgstr ""
-
 msgid "Branches|diverged from upstream"
 msgstr "與上游存在差異"
 
@@ -11969,11 +11966,11 @@ msgstr "正在檢查分支可用性..."
 msgid "Checking branch validity"
 msgstr ""
 
-msgid "Checking branch validity…"
+msgid "Checking branch validity..."
 msgstr ""
 
-msgid "Checking group path availability…"
-msgstr ""
+msgid "Checking group path availability..."
+msgstr "正在檢查群組路徑是否可用..."
 
 msgid "Checking if merge request can be merged…"
 msgstr ""
@@ -11981,11 +11978,11 @@ msgstr ""
 msgid "Checking source validity"
 msgstr ""
 
-msgid "Checking source validity…"
+msgid "Checking source validity..."
 msgstr ""
 
-msgid "Checking username availability…"
-msgstr ""
+msgid "Checking username availability..."
+msgstr "檢查使用者名稱是否可用..."
 
 msgid "Checkout|Failed to load countries. Please try again."
 msgstr "加載國家失敗。請重試。"
@@ -12023,8 +12020,8 @@ msgstr "子項目加入成功"
 msgid "Chinese language support using"
 msgstr "支持使用中文"
 
-msgid "Choose File…"
-msgstr ""
+msgid "Choose File..."
+msgstr "選擇文件..."
 
 msgid "Choose a file"
 msgstr "選擇一個文件"
@@ -12035,11 +12032,11 @@ msgstr "選擇一個專案"
 msgid "Choose a template"
 msgstr "選擇一個範本"
 
-msgid "Choose a template…"
-msgstr ""
+msgid "Choose a template..."
+msgstr "選擇模板…"
 
-msgid "Choose a type…"
-msgstr ""
+msgid "Choose a type..."
+msgstr "選擇類型..."
 
 msgid "Choose an option"
 msgstr "選擇一個選項"
@@ -12833,8 +12830,8 @@ msgstr "關閉此%{quick_action_target}."
 msgid "Closes this %{work_item_type}. Marks as related to, and a duplicate of, %{duplicate_param}."
 msgstr ""
 
-msgid "Closing %{issuableType}…"
-msgstr ""
+msgid "Closing %{issuableType}..."
+msgstr "關閉 %{issuableType}..."
 
 msgid "Cloud Run"
 msgstr "雲端執行"
@@ -13677,8 +13674,8 @@ msgstr ""
 msgid "ClusterIntegration|Invalid issue URL"
 msgstr ""
 
-msgid "ClusterIntegration|Kubernetes cluster is being created…"
-msgstr ""
+msgid "ClusterIntegration|Kubernetes cluster is being created..."
+msgstr "正在建立Kubernetes叢集..."
 
 msgid "ClusterIntegration|Kubernetes cluster name"
 msgstr "Kubernetes 叢集名稱"
@@ -14807,9 +14804,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Add a GitLab control"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add an external control"
-msgstr ""
-
 msgid "ComplianceFrameworks|Add framework"
 msgstr "添加框架"
 
@@ -14861,6 +14855,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Controls (optional)"
 msgstr ""
 
+msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
+msgstr ""
+
 msgid "ComplianceFrameworks|Create framework"
 msgstr ""
 
@@ -14903,22 +14900,13 @@ msgstr ""
 msgid "ComplianceFrameworks|External"
 msgstr ""
 
-msgid "ComplianceFrameworks|External URL"
-msgstr ""
-
 msgid "ComplianceFrameworks|External control"
-msgstr ""
-
-msgid "ComplianceFrameworks|GitLab controls are pre-defined rules that are configured for GitLab resources. External environmental controls use the API to check the status and details of an external environment."
 msgstr ""
 
 msgid "ComplianceFrameworks|Go to the %{linkStart}compliance center / project page%{linkEnd} to apply projects for this framework."
 msgstr ""
 
 msgid "ComplianceFrameworks|Go to the %{linkStart}policy management page%{linkEnd} to scope policies for this framework."
-msgstr ""
-
-msgid "ComplianceFrameworks|HMAC shared secret"
 msgstr ""
 
 msgid "ComplianceFrameworks|Invalid format"
@@ -14967,9 +14955,6 @@ msgid "ComplianceFrameworks|Project name"
 msgstr ""
 
 msgid "ComplianceFrameworks|Projects"
-msgstr ""
-
-msgid "ComplianceFrameworks|Provide a shared secret to be used when sending a request for an external check to authenticate request using HMAC."
 msgstr ""
 
 msgid "ComplianceFrameworks|Remove control"
@@ -15031,9 +15016,6 @@ msgstr ""
 
 msgid "ComplianceFrameworks|To unlink this policy and framework, edit the policy's scope."
 msgstr "要取消此策略和框架的鏈結，請編輯策略的範圍。"
-
-msgid "ComplianceFrameworks|URL to external system."
-msgstr ""
 
 msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try again"
 msgstr "無法保存此合規性框架，請重試"
@@ -15710,8 +15692,8 @@ msgstr "正在連線"
 msgid "Connecting to terminal sync service"
 msgstr "連接到終端同步服務"
 
-msgid "Connecting…"
-msgstr ""
+msgid "Connecting..."
+msgstr "正在連線..."
 
 msgid "Connection failure"
 msgstr "連線失敗"
@@ -16169,11 +16151,11 @@ msgstr "標籤已成功被標示為待刪除。"
 msgid "ContainerRegistry|Tags successfully marked for deletion."
 msgstr "標籤已成功被標示為待刪除。"
 
-msgid "ContainerRegistry|Tags that match %{strongStart}all%{strongEnd} these rules are %{strongStart}removed%{strongEnd}, unless they match %{strongStart}any%{strongEnd} keep rules above."
-msgstr ""
+msgid "ContainerRegistry|Tags that match %{strongStart}any of%{strongEnd} these rules are %{strongStart}kept%{strongEnd}, even if they match a removal rule below. The %{strongStart}latest%{strongEnd} tag is always kept."
+msgstr "符合 %{strongStart}任何 %{strongEnd}這些規則的標籤將被 %{strongStart}保留 %{strongEnd}，即使它們也符合下面的刪除規則， %{strongStart}最新 %{strongEnd}的標籤始終會被保留。"
 
-msgid "ContainerRegistry|Tags that match %{strongStart}any of%{strongEnd} these rules are %{strongStart}kept%{strongEnd}, even if they match %{strongStart}all%{strongEnd} removal rules below. The %{strongStart}latest%{strongEnd} tag is always kept."
-msgstr ""
+msgid "ContainerRegistry|Tags that match these rules are %{strongStart}removed%{strongEnd}, unless a rule above says to keep them."
+msgstr "符合這些規則的標籤將被%{strongStart}移除%{strongEnd}，除非以上任一規則要求保留它們。"
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
 msgstr "符合此正則表達式的名稱的標籤將會被保留。 %{linkStart}查看正則表達式示例%{linkEnd}"
@@ -17156,8 +17138,8 @@ msgstr "建立分支"
 msgid "Create commit"
 msgstr "建立提交"
 
-msgid "Create commit…"
-msgstr ""
+msgid "Create commit..."
+msgstr "建立提交..."
 
 msgid "Create common files more quickly, and standardize their format."
 msgstr "更快的建立共同文件並使其格式標準化。"
@@ -17246,8 +17228,8 @@ msgstr "建立新標記 (label)"
 msgid "Create new project"
 msgstr ""
 
-msgid "Create new…"
-msgstr ""
+msgid "Create new..."
+msgstr "新增…"
 
 msgid "Create one"
 msgstr "建立一個"
@@ -17651,7 +17633,7 @@ msgstr "SSH 金鑰"
 msgid "CredentialsInventory|SSH keys"
 msgstr ""
 
-msgid "CredentialsInventory|Search or filter credentials…"
+msgid "CredentialsInventory|Search or filter credentials..."
 msgstr ""
 
 msgid "CredentialsInventory|State"
@@ -18876,7 +18858,7 @@ msgstr "掃描器配置文件"
 msgid "DastProfiles|Scanner profiles"
 msgstr "掃描器配置文件"
 
-msgid "DastProfiles|Search…"
+msgid "DastProfiles|Search..."
 msgstr ""
 
 msgid "DastProfiles|Select a scanner profile to run a DAST scan"
@@ -19197,8 +19179,8 @@ msgstr "文字檔驗證"
 msgid "DastSiteValidation|The validation has failed. Please try again."
 msgstr "驗證失敗。請重試。"
 
-msgid "DastSiteValidation|The validation is in progress. Please wait…"
-msgstr ""
+msgid "DastSiteValidation|The validation is in progress. Please wait..."
+msgstr "正在進行驗證。請稍後..."
 
 msgid "DastSiteValidation|This will affect %d other profile targeting the same URL."
 msgid_plural "DastSiteValidation|This will affect %d other profiles targeting the same URL."
@@ -19216,8 +19198,8 @@ msgstr "驗證站點"
 msgid "DastSiteValidation|Validated"
 msgstr "已驗證"
 
-msgid "DastSiteValidation|Validating…"
-msgstr ""
+msgid "DastSiteValidation|Validating..."
+msgstr "驗證中..."
 
 msgid "DastSiteValidation|Validation failed"
 msgstr "驗證失敗"
@@ -19231,8 +19213,8 @@ msgstr "驗證成功。可以針對目標站點執行主動和被動掃描。"
 msgid "DastSiteValidation|You will not be able to run active scans against %{url}."
 msgstr "您將無法對%{url}運行主動掃描。"
 
-msgid "Data is still calculating…"
-msgstr ""
+msgid "Data is still calculating..."
+msgstr "資料仍在計算中……"
 
 msgid "Data refresh"
 msgstr "重新整理資料"
@@ -19886,8 +19868,8 @@ msgstr "專案"
 msgid "Dependencies|Report export in progress. After the report is generated, an email will be sent with the download link."
 msgstr ""
 
-msgid "Dependencies|Search or filter dependencies…"
-msgstr ""
+msgid "Dependencies|Search or filter dependencies..."
+msgstr "搜尋或過濾依賴項..."
 
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the %{linkStart}latest successful%{linkEnd} scan"
 msgstr "基於%{linkStart}最新成功%{linkEnd}掃描的軟體物料清單 (SBOM)"
@@ -19918,9 +19900,6 @@ msgstr "擷取群組的套件管理器時發生錯誤，請稍後再試。"
 
 msgid "Dependencies|There was an error fetching the projects for this group. Please try again later."
 msgstr "取得此群組的專案時發生錯誤。請稍後再試。"
-
-msgid "Dependencies|There was an error fetching the versions for the selected component. Please try again later."
-msgstr ""
 
 msgid "Dependencies|This group exceeds the maximum number of 600 sub-groups. We cannot accurately filter or search the dependency list above this maximum. To view or filter a subset of this information, go to a subgroup's dependency list."
 msgstr "這個群組超過了最大的 600 個子群組的數量，我們無法準確地過濾或搜索這個最大數量以上的依賴清單，要查看或過濾這些資訊的子集，請前往子群組的依賴清單。"
@@ -20126,10 +20105,10 @@ msgstr "未找到部署進度。要查看pod，請確保您的環境符合%{link
 msgid "Deploy static assets and resources to Google managed CDN"
 msgstr "將靜態資產和資源部署到 Google 管理的 CDN"
 
-msgid "Deploy tokens"
-msgstr ""
+msgid "Deploy to..."
+msgstr "部署到 ..."
 
-msgid "Deploy to…"
+msgid "Deploy tokens"
 msgstr ""
 
 msgid "DeployBoards|To see deployment progress for your environments, make sure you are deploying to %{codeStart}$KUBE_NAMESPACE%{codeEnd} and annotating with %{codeStart}app.gitlab.com/app=$CI_PROJECT_PATH_SLUG%{codeEnd} and %{codeStart}app.gitlab.com/env=$CI_ENVIRONMENT_SLUG%{codeEnd}."
@@ -23093,8 +23072,8 @@ msgstr ""
 msgid "Environments|Deleting the '%{environmentName}' environment cannot be undone. Do you want to delete it anyway?"
 msgstr "刪除'%{environmentName}'的環境無法撤消，您確定要刪除它嗎？"
 
-msgid "Environments|Deploy to…"
-msgstr ""
+msgid "Environments|Deploy to..."
+msgstr "部署到..."
 
 msgid "Environments|Deployment history"
 msgstr "部署歷史"
@@ -24377,9 +24356,6 @@ msgstr ""
 msgid "ExtensionMarketplace|Use Open VSX extension registry"
 msgstr ""
 
-msgid "External"
-msgstr ""
-
 msgid "External URL"
 msgstr "外部URL"
 
@@ -24388,9 +24364,6 @@ msgstr "外部使用者："
 
 msgid "External authorization denied access to this project"
 msgstr "外部授權拒絕存取此專案"
-
-msgid "External pull request event"
-msgstr ""
 
 msgid "External storage URL"
 msgstr "外部儲存網址"
@@ -24841,6 +24814,9 @@ msgstr ""
 msgid "Failed to update compliance requirement control. Error: %{error_message}"
 msgstr ""
 
+msgid "Failed to update environment!"
+msgstr "更新環境失敗！"
+
 msgid "Failed to update framework"
 msgstr "更新架構失敗"
 
@@ -25289,6 +25265,9 @@ msgstr "依群組過濾結果"
 
 msgid "Filter results by project"
 msgstr "依專案過濾結果"
+
+msgid "Filter results..."
+msgstr "過濾結果..."
 
 msgid "Filter results…"
 msgstr ""
@@ -26220,14 +26199,8 @@ msgstr "次要站點"
 msgid "Geo|Select groups to replicate"
 msgstr "選擇要複製的群組"
 
-msgid "Geo|Select replicable type"
-msgstr ""
-
 msgid "Geo|Select shards to replicate"
 msgstr "選擇要複製的碎片"
-
-msgid "Geo|Selected replicable type"
-msgstr ""
 
 msgid "Geo|Selective (%{syncLabel})"
 msgstr "選擇性 (%{syncLabel})"
@@ -33256,9 +33229,8 @@ msgstr "對於從 %{source} 到 %{target} 的 %{mrId} 的 %{boldStart}流水線%
 msgid "Job|%{rawLinkStart}View raw%{rawLinkEnd} or %{fullLinkStart}full log%{fullLinkEnd}."
 msgstr ""
 
-msgid "Job|%{searchLength} result found for %{searchTerm}"
-msgid_plural "Job|%{searchLength} results found for %{searchTerm}"
-msgstr[0] ""
+msgid "Job|%{searchLength} results found for %{searchTerm}"
+msgstr "依據 %{searchTerm} 找到 %{searchLength} 個結果"
 
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr "您確定要刪除此作業日誌和產物嗎？"
@@ -34078,9 +34050,6 @@ msgstr "最後使用"
 
 msgid "Last used %{last_used_at} ago"
 msgstr "最後使用 %{last_used_at} 之前"
-
-msgid "Last used date"
-msgstr ""
 
 msgid "Last week"
 msgstr "上星期"
@@ -35620,7 +35589,7 @@ msgstr ""
 msgid "MemberRole|Admin role is assigned to one or more users. Remove role from all users, then delete role."
 msgstr ""
 
-msgid "MemberRole|Are you sure you want to delete this role?"
+msgid "MemberRole|Are you sure you want to delete this custom role?"
 msgstr ""
 
 msgid "MemberRole|Base role"
@@ -35640,9 +35609,6 @@ msgstr "無法取得可用權限。"
 
 msgid "MemberRole|Could not update role."
 msgstr "無法更新角色。"
-
-msgid "MemberRole|Create member role"
-msgstr ""
 
 msgid "MemberRole|Create role"
 msgstr "建立角色"
@@ -35671,11 +35637,11 @@ msgstr ""
 msgid "MemberRole|Default roles"
 msgstr ""
 
+msgid "MemberRole|Delete custom role?"
+msgstr "刪除自訂角色？"
+
 msgid "MemberRole|Delete role"
 msgstr "刪除角色"
-
-msgid "MemberRole|Delete role?"
-msgstr ""
 
 msgid "MemberRole|Description"
 msgstr "描述"
@@ -35684,9 +35650,6 @@ msgid "MemberRole|Direct users assigned"
 msgstr ""
 
 msgid "MemberRole|Dismiss Planner role promotion"
-msgstr ""
-
-msgid "MemberRole|Edit member role"
 msgstr ""
 
 msgid "MemberRole|Edit role"
@@ -36210,9 +36173,6 @@ msgstr "合併請求依賴"
 
 msgid "Merge request dependencies must be merged."
 msgstr "合併請求依賴項必須被合併。"
-
-msgid "Merge request event"
-msgstr ""
 
 msgid "Merge request events"
 msgstr "合併請求事件"
@@ -37784,11 +37744,11 @@ msgstr "我最棒的團隊"
 msgid "My company or team"
 msgstr "我的公司或團隊"
 
-msgid "My reaction"
-msgstr ""
-
 msgid "My topic"
 msgstr "我的主題"
+
+msgid "My-Reaction"
+msgstr "我的反應"
 
 msgid "N/A"
 msgstr ""
@@ -38464,9 +38424,6 @@ msgstr "新增主題"
 
 msgid "New users set to external"
 msgstr "新使用者設定為外部"
-
-msgid "New work item"
-msgstr ""
 
 msgid "New! Suggest changes directly"
 msgstr "新特性！直接建議變更內容"
@@ -40138,12 +40095,6 @@ msgstr "On-call 排程"
 
 msgid "On-call schedules"
 msgstr "On-call 排程"
-
-msgid "On-demand DAST scan"
-msgstr ""
-
-msgid "On-demand DAST validation"
-msgstr ""
 
 msgid "On-demand scans run outside of the DevOps cycle and find vulnerabilities in your projects"
 msgstr "ON-demand 掃描在 DevOps 週期之外運行，並在您的專案中發現漏洞"
@@ -42106,9 +42057,6 @@ msgstr "參數"
 msgid "Parent"
 msgstr "上層"
 
-msgid "Parent pipeline"
-msgstr ""
-
 msgid "Parent removed successfully"
 msgstr "父項移除成功"
 
@@ -42571,9 +42519,6 @@ msgstr "流水線觸發令牌"
 msgid "Pipeline triggers"
 msgstr "流水線觸發器"
 
-msgid "PipelineCharts|All branches"
-msgstr ""
-
 msgid "PipelineCharts|An error has occurred when retrieving the analytics data"
 msgstr "取回分析資料時發生錯誤"
 
@@ -42904,17 +42849,11 @@ msgstr "您已超出計劃的最大流水線排程數，若要建立新計劃，
 msgid "PipelineSource|API"
 msgstr "API"
 
-msgid "PipelineSource|Any source"
+msgid "PipelineSource|Any"
 msgstr ""
 
 msgid "PipelineSource|Chat"
 msgstr "Chat"
-
-msgid "PipelineSource|Container Registry Push"
-msgstr ""
-
-msgid "PipelineSource|Duo Workflow"
-msgstr ""
 
 msgid "PipelineSource|External"
 msgstr "外部"
@@ -42922,13 +42861,13 @@ msgstr "外部"
 msgid "PipelineSource|External Pull Request"
 msgstr "外部提取要求"
 
-msgid "PipelineSource|External Pull Request Event"
+msgid "PipelineSource|External event"
 msgstr ""
 
 msgid "PipelineSource|Merge Request"
 msgstr "合併請求"
 
-msgid "PipelineSource|Merge Request Event"
+msgid "PipelineSource|Merge request"
 msgstr ""
 
 msgid "PipelineSource|On-Demand DAST Scan"
@@ -42943,17 +42882,11 @@ msgstr "上級流水線"
 msgid "PipelineSource|Pipeline"
 msgstr "流水線"
 
-msgid "PipelineSource|Pipeline Execution Policy Schedule"
-msgstr ""
-
 msgid "PipelineSource|Push"
 msgstr "推送"
 
 msgid "PipelineSource|Schedule"
 msgstr "排程"
-
-msgid "PipelineSource|Security Orchestration Policy"
-msgstr ""
 
 msgid "PipelineSource|Trigger"
 msgstr "觸發器"
@@ -43087,9 +43020,8 @@ msgstr ""
 msgid "Pipelines|\"Hello world\" with GitLab CI"
 msgstr "使用 GitLab CI 實現 \"Hello world\""
 
-msgid "Pipelines|%{counterLabel} more downstream pipeline"
-msgid_plural "Pipelines|%{counterLabel} more downstream pipelines"
-msgstr[0] ""
+msgid "Pipelines|%{counterLabel} more downstream pipelines"
+msgstr "%{counterLabel} 更多下游pipelines"
 
 msgid "Pipelines|Access GitLab University"
 msgstr ""
@@ -44934,8 +44866,8 @@ msgstr "變更使用者名稱"
 msgid "Profiles|Changing your username can have unintended side effects."
 msgstr "變更您的使用者名稱可能會產生意想不到的副作用。"
 
-msgid "Profiles|Choose file…"
-msgstr ""
+msgid "Profiles|Choose file..."
+msgstr "選擇文件..."
 
 msgid "Profiles|Choose to show contributions of private projects on your public profile without any project, repository or organization information."
 msgstr "選擇在公開個人資料中顯示私有專案的貢獻，但不顯示任何專案、版本庫或組織訊息。"
@@ -47553,6 +47485,9 @@ msgstr "取消保護"
 msgid "ProtectedEnvironments|Users"
 msgstr "使用者"
 
+msgid "ProtectedEnvironment|%{environment_name} will be writable for developers. Are you sure?"
+msgstr "%{environment_name} 將對開發人員可寫入，確定繼續嗎？"
+
 msgid "ProtectedEnvironment|Add new protected environment"
 msgstr "新增受保護的環境"
 
@@ -47630,6 +47565,9 @@ msgstr ""
 
 msgid "ProtectedEnvironment|Select groups"
 msgstr "選擇群組"
+
+msgid "ProtectedEnvironment|Unprotect"
+msgstr "取消保護"
 
 msgid "ProtectedEnvironment|Users with at least the Developer role can write to unprotected environments. Are you sure you want to unprotect %{environment_name}?"
 msgstr "擁有至少開發人員角色的使用者可以對未受保護的環境進行寫入操作，你確定要取消保護 %{environment_name} 嗎？"
@@ -48816,8 +48754,8 @@ msgstr "重新開啟%{quick_action_target}"
 msgid "Reopened this %{quick_action_target}."
 msgstr "重新開啟%{quick_action_target}。"
 
-msgid "Reopening %{issuableType}…"
-msgstr ""
+msgid "Reopening %{issuableType}..."
+msgstr "正在重新開啟 %{issuableType}..."
 
 msgid "Reopening…"
 msgstr ""
@@ -51681,9 +51619,6 @@ msgstr "掃描工具設定文件刪除失敗"
 msgid "Scanner profile not found for given parameters"
 msgstr "找不到指定參數的掃描工具設定文件"
 
-msgid "Schedule"
-msgstr ""
-
 msgid "Schedule a new pipeline"
 msgstr "建立流水線排程"
 
@@ -52237,9 +52172,6 @@ msgstr "安全儀表板"
 msgid "Security inventory"
 msgstr ""
 
-msgid "Security orchestration policy"
-msgstr ""
-
 msgid "Security policy"
 msgstr ""
 
@@ -52576,9 +52508,6 @@ msgid "SecurityInventory|Security inventory"
 msgstr ""
 
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
-msgstr ""
-
-msgid "SecurityInventory|View vulnerability report"
 msgstr ""
 
 msgid "SecurityInventory||An error occurred while fetching subgroups and projects. Please try again."
@@ -53693,9 +53622,6 @@ msgstr "最新"
 
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr "超過 %{allowed}"
-
-msgid "SecurityOrchestration|on every"
-msgstr ""
 
 msgid "SecurityOrchestration|projects with compliance frameworks"
 msgstr "具有合規性框架的專案"
@@ -55434,9 +55360,6 @@ msgstr "一次顯示一個文件"
 
 msgid "Show open epics"
 msgstr "顯示開放中的史詩 (epics)"
-
-msgid "Show or hide sidebar"
-msgstr ""
 
 msgid "Show password"
 msgstr "顯示密碼"
@@ -57426,6 +57349,9 @@ msgstr "成功取消信任"
 
 msgid "Successfully updated %{last_updated_timeago}."
 msgstr "已成功更新於%{last_updated_timeago}."
+
+msgid "Successfully updated the environment."
+msgstr "已成功更新環境。"
 
 msgid "Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr "可以一鍵立刻套用的建議程式碼變更功能。試試看！"
@@ -60955,6 +60881,9 @@ msgstr ""
 msgid "Todos|Could not merge"
 msgstr "無法合併"
 
+msgid "Todos|Could not restore to-dos."
+msgstr ""
+
 msgid "Todos|Design"
 msgstr "設計"
 
@@ -60983,6 +60912,9 @@ msgid "Todos|Failed to un-snooze todo. Try again later."
 msgstr ""
 
 msgid "Todos|Filter to-do items"
+msgstr ""
+
+msgid "Todos|First sent %{timeago}"
 msgstr ""
 
 msgid "Todos|For one hour"
@@ -61016,6 +60948,12 @@ msgid "Todos|Label priority"
 msgstr ""
 
 msgid "Todos|Leave feedback"
+msgstr ""
+
+msgid "Todos|Mark all as done"
+msgstr "標示為全部完成"
+
+msgid "Todos|Mark all as done failed. Try again later."
 msgstr ""
 
 msgid "Todos|Mark as done"
@@ -61056,9 +60994,6 @@ msgid "Todos|Nothing left to do. High five!"
 msgstr "沒有待辦事項，擊掌慶祝！"
 
 msgid "Todos|OKR checkin requested"
-msgstr ""
-
-msgid "Todos|Previously snoozed"
 msgstr ""
 
 msgid "Todos|Raw text search is not currently supported"
@@ -65325,9 +65260,6 @@ msgid "We've noticed an unusually high storage usage on %{project_name}"
 msgstr ""
 
 msgid "We've noticed an unusually high storage usage on %{strong_start}%{project_name}%{strong_end}"
-msgstr ""
-
-msgid "Web"
 msgstr ""
 
 msgid "Web IDE"

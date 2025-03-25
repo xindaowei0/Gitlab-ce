@@ -40,7 +40,7 @@ Different features are available in different [GitLab tiers](https://about.gitla
 
 | Capability                                                                                           | In Free & Premium      | In Ultimate            |
 |:-----------------------------------------------------------------------------------------------------|:-----------------------|:-----------------------|
-| [Customize analyzer behavior](configure.md#customize-analyzer-behavior)                                          | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
+| [Customize analyzer settings](configure.md#customize-analyzer-settings)                                          | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 | Download [output](#output)                                                                           | {{< icon name="check-circle" >}} Yes | {{< icon name="check-circle" >}} Yes |
 | See new findings in the merge request widget                                                         | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
 | View identified secrets in the pipelines' **Security** tab                                           | {{< icon name="dotted-circle" >}} No | {{< icon name="check-circle" >}} Yes |
@@ -71,7 +71,7 @@ By default, when you run a pipeline:
 
 To override the default behavior, use the [available CI/CD variables](configure.md#available-cicd-variables).
 
-### Historic scan
+### Full history pipeline secret detection
 
 By default, pipeline secret detection scans only the current state of the Git repository. Any secrets
 contained in the repository's history are not detected. Run a historic scan to check for secrets from
@@ -79,7 +79,7 @@ all commits and branches in the Git repository.
 
 You should do a historic scan only once, after enabling pipeline secret detection. Historic scans
 can take a long time, especially for larger repositories with lengthy Git histories. After
-completing an initial historic scan, use only standard pipeline secret detection as part of your
+completing an initial full history scan, use only standard pipeline secret detection as part of your
 pipeline.
 
 ### Advanced vulnerability tracking
