@@ -18,10 +18,13 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     freeze_time { example.run }
   end
 
-  context 'when snowplow is enabled and POST and buffer are enabled' do
+  context 'when in production environment' do
     before do
       stub_application_setting(snowplow_enabled: true)
-      stub_feature_flags(snowplow_tracking_post_method: true, snowplow_buffer_events: true)
+      allow(Rails.env).to receive_messages(
+        development?: false,
+        test?: false
+      )
 
       allow(Kernel).to receive(:at_exit)
       expect(SnowplowTracker::AsyncEmitter)
@@ -74,10 +77,9 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     end
   end
 
-  context "when snowplow POST is enabled and buffer is disabled" do
+  context "when in development or dev environment" do
     before do
       stub_application_setting(snowplow_enabled: true)
-      stub_feature_flags(snowplow_tracking_post_method: true, snowplow_buffer_events: false)
     end
 
     it "initializes POST emitter with buffer_size 1" do
@@ -90,62 +92,6 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
           options: { protocol: 'https',
                      method: 'post',
                      buffer_size: 1,
-                     on_success: subject.method(:increment_successful_events_emissions),
-                     on_failure: subject.method(:failure_callback) })
-        .and_return(emitter)
-
-      subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
-    end
-
-    it "doesn't add Kernel.at_exit hook" do
-      expect(Kernel).not_to receive(:at_exit)
-
-      subject
-    end
-  end
-
-  context "when snowplow POST is disabled and buffer is enabled" do
-    before do
-      stub_application_setting(snowplow_enabled: true)
-      stub_feature_flags(snowplow_tracking_post_method: false, snowplow_buffer_events: true)
-    end
-
-    it "initializes emitter without specifying the buffer_size" do
-      allow(SnowplowTracker::Tracker).to receive(:new).and_return(tracker)
-      allow(tracker).to receive(:track_struct_event).and_call_original
-
-      expect(SnowplowTracker::AsyncEmitter)
-        .to receive(:new)
-        .with(endpoint: 'gitfoo.com',
-          options: { protocol: 'https',
-                     on_success: subject.method(:increment_successful_events_emissions),
-                     on_failure: subject.method(:failure_callback) })
-        .and_return(emitter)
-
-      subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
-    end
-
-    it "doesn't add Kernel.at_exit hook" do
-      expect(Kernel).not_to receive(:at_exit)
-
-      subject
-    end
-  end
-
-  context "when snowplow POST and buffer are disabled" do
-    before do
-      stub_application_setting(snowplow_enabled: true)
-      stub_feature_flags(snowplow_tracking_post_method: false, snowplow_buffer_events: false)
-    end
-
-    it "initializes emitter without specifying the buffer_size" do
-      allow(SnowplowTracker::Tracker).to receive(:new).and_return(tracker)
-      allow(tracker).to receive(:track_struct_event).and_call_original
-
-      expect(SnowplowTracker::AsyncEmitter)
-        .to receive(:new)
-        .with(endpoint: 'gitfoo.com',
-          options: { protocol: 'https',
                      on_success: subject.method(:increment_successful_events_emissions),
                      on_failure: subject.method(:failure_callback) })
         .and_return(emitter)
