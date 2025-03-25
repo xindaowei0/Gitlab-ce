@@ -36,6 +36,9 @@ msgstr ""
 msgid " This action will also delete:"
 msgstr ""
 
+msgid " Try to %{action} this file again."
+msgstr ""
+
 msgid " and "
 msgstr ""
 
@@ -2913,9 +2916,6 @@ msgstr ""
 msgid "AccessTokens|Active"
 msgstr ""
 
-msgid "AccessTokens|Active tokens"
-msgstr ""
-
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -2997,37 +2997,16 @@ msgstr ""
 msgid "AccessTokens|Expired"
 msgstr ""
 
-msgid "AccessTokens|Expired tokens"
-msgstr ""
-
 msgid "AccessTokens|Expires"
 msgstr ""
 
 msgid "AccessTokens|Expiring"
 msgstr ""
 
-msgid "AccessTokens|Failed to fetch statistics."
-msgstr ""
-
 msgid "AccessTokens|Failed to revoke token"
 msgstr ""
 
 msgid "AccessTokens|Feed token"
-msgstr ""
-
-msgid "AccessTokens|Filter for active tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for expired tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for revoked tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for tokens expiring in 2 weeks"
-msgstr ""
-
-msgid "AccessTokens|Filter list"
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
@@ -3149,9 +3128,6 @@ msgstr ""
 msgid "AccessTokens|Revoked"
 msgstr ""
 
-msgid "AccessTokens|Revoked tokens"
-msgstr ""
-
 msgid "AccessTokens|Rotate"
 msgstr ""
 
@@ -3210,9 +3186,6 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
-msgstr ""
-
-msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr ""
 
 msgid "AccessTokens|Usage"
@@ -14494,6 +14467,9 @@ msgstr ""
 msgid "Collapse replies"
 msgstr ""
 
+msgid "Collapse section"
+msgstr ""
+
 msgid "Collapse settings section"
 msgstr ""
 
@@ -24481,6 +24457,9 @@ msgid "Expand milestones"
 msgstr ""
 
 msgid "Expand project information"
+msgstr ""
+
+msgid "Expand section"
 msgstr ""
 
 msgid "Expand settings section"
@@ -41032,6 +41011,9 @@ msgstr[1] ""
 msgid "Open new window"
 msgstr ""
 
+msgid "Open policy actions dropdown for %{name}"
+msgstr ""
+
 msgid "Open raw"
 msgstr ""
 
@@ -48984,6 +48966,9 @@ msgstr ""
 msgid "Remove parent epic from an epic"
 msgstr ""
 
+msgid "Remove policy rule %{index}"
+msgstr ""
+
 msgid "Remove priority"
 msgstr ""
 
@@ -48994,6 +48979,9 @@ msgid "Remove reviewer"
 msgstr ""
 
 msgid "Remove runner"
+msgstr ""
+
+msgid "Remove scan policy %{name}"
 msgstr ""
 
 msgid "Remove search filter"
@@ -49784,6 +49772,9 @@ msgid "Reset file"
 msgstr ""
 
 msgid "Reset filters"
+msgstr ""
+
+msgid "Reset panel size"
 msgstr ""
 
 msgid "Reset password"
@@ -52940,7 +52931,7 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
+msgid "SecurityInventory|Add project to this group to start tracking their security posture."
 msgstr ""
 
 msgid "SecurityInventory|CS"
@@ -52958,7 +52949,7 @@ msgstr ""
 msgid "SecurityInventory|Manage security configuration"
 msgstr ""
 
-msgid "SecurityInventory|No projects found"
+msgid "SecurityInventory|No projects found."
 msgstr ""
 
 msgid "SecurityInventory|SAST"
@@ -52970,7 +52961,7 @@ msgstr ""
 msgid "SecurityInventory|Security inventory"
 msgstr ""
 
-msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
+msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
 msgstr ""
 
 msgid "SecurityInventory|View vulnerability report"
@@ -62855,6 +62846,9 @@ msgid "UnlimitedMembersDuringTrialAlert|Invite more members"
 msgstr ""
 
 msgid "Unlink"
+msgstr ""
+
+msgid "Unlink policy project %{name}"
 msgstr ""
 
 msgid "Unlock"
