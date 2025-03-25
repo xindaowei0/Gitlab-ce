@@ -43,7 +43,9 @@ module Gitlab
         def matching_milestone(title)
           return if title.blank?
 
-          params = { title: title, project_ids: project&.id, group_ids: group&.id }
+          group_ids = group.present? ? group.ancestor_ids << group.id : nil
+
+          params = { title: title, project_ids: project&.id, group_ids: group_ids }
 
           milestones = MilestonesFinder.new(params).execute
           milestones.first
