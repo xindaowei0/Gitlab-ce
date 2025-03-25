@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe Ci::BuildNameFinder, feature_category: :continuous_integration do
   let_it_be(:pipeline) { create(:ci_pipeline) }
   let_it_be(:build_non_relevant) { create(:ci_build, :with_build_name, pipeline: pipeline, name: "unique-name") }
+  let_it_be(:build_long_name) { create(:ci_build, :with_build_name, pipeline: pipeline, name: "a b c d e") }
   let_it_be(:old_build) { create(:ci_build, :with_build_name, pipeline: pipeline, name: "build1") }
   let_it_be(:old_middle_build) { create(:ci_build, :with_build_name, pipeline: pipeline, name: "build2") }
   let_it_be(:middle_build) { create(:ci_build, :with_build_name, pipeline: pipeline, name: "build3") }
@@ -36,11 +37,19 @@ RSpec.describe Ci::BuildNameFinder, feature_category: :continuous_integration do
         .to eq([new_build, middle_new_build, middle_build, old_middle_build, old_build])
     end
 
+    context 'when a multi-term name is passed in' do
+      let(:name) { "a b c d e f g h i j" }
+
+      it 'filters and restricts search term' do
+        expect(build_name_finder).to eq([build_long_name])
+      end
+    end
+
     context 'when no name is passed in' do
       let(:name) { nil }
 
       it 'does not filter by name' do
-        expect(build_name_finder.count).to eq(6)
+        expect(build_name_finder.count).to eq(7)
       end
     end
 

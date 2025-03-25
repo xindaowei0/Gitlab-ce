@@ -42,12 +42,17 @@ module Ci
     def generate_build_name_relation(build_subrelation)
       build_name_relation = Ci::BuildName
         .where(project_id: project.id)
-        .pg_full_text_search_in_model(name)
+        .pg_full_text_search_in_model(limited_name_search_terms)
 
       build_name_relation = apply_pagination_order(build_name_relation, :build_id)
       build_name_relation
         .where("(build_id, partition_id) IN (?)", build_subrelation.select(:id, :partition_id))
         .limit(MAX_PER_PAGE + 1)
+    end
+
+    # We truncate the possible search terms due to performance issues
+    def limited_name_search_terms
+      name.truncate_words(5, omission: '')
     end
 
     # Ci::Builds main ordering is ID DESC which makes ordering reversed
