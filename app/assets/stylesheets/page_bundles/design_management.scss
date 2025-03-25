@@ -55,9 +55,10 @@ $design-pin-diameter-sm: 24px;
 .design-list-item {
   height: 160px;
   text-decoration: none;
+  @apply gl-border-section;
 
   &:hover {
-    border-color: var(--gray-400, $gray-400);
+    @apply gl-border-strong;
   }
 }
 
