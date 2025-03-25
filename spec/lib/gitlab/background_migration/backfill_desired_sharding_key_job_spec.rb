@@ -119,4 +119,23 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillDesiredShardingKeyJob, migra
       end
     end
   end
+
+  context 'when child class overrides each_batch_method' do
+    let(:child_class) do
+      Class.new(described_class) do
+        operation_name :backfill_test_batch_table_project_id
+        feature_category :cell
+
+        self.each_batch_method = :distinct_each_batch
+      end
+    end
+
+    let(:child_class_migration) { child_class.new(**migration_attrs) }
+
+    it 'uses the specified batch method' do
+      expect(child_class_migration).to receive(:distinct_each_batch)
+
+      child_class_migration.perform
+    end
+  end
 end

@@ -6,8 +6,10 @@ module Gitlab
     class BackfillDesiredShardingKeyJob < BatchedMigrationJob
       job_arguments :backfill_column, :backfill_via_table, :backfill_via_column, :backfill_via_foreign_key
 
+      class_attribute :each_batch_method, default: :each_sub_batch
+
       def perform
-        each_sub_batch do |sub_batch|
+        send(self.class.each_batch_method) do |sub_batch| # rubocop:disable GitlabSecurity/PublicSend -- safe dispatch of predefined batching methods only
           sub_batch.connection.execute(construct_query(sub_batch: sub_batch.where(backfill_column => nil)))
         end
       end

@@ -3,8 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe RequeueDeleteOrphanedPartitionedCiRunnerMachineRecords, migration: :gitlab_ci,
-  feature_category: :fleet_visibility do
+RSpec.describe RequeueBackfillIncidentManagementPendingAlertEscalationsProjectId, feature_category: :incident_management do
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do
@@ -15,12 +14,19 @@ RSpec.describe RequeueDeleteOrphanedPartitionedCiRunnerMachineRecords, migration
 
       migration.after -> {
         expect(batched_migration).to have_scheduled_batched_migration(
-          table_name: :ci_runner_machines_687967fa8a,
-          column_name: :runner_id,
+          table_name: :incident_management_pending_alert_escalations,
+          column_name: :id,
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
+          batch_class_name: 'LooseIndexScanBatchingStrategy',
           sub_batch_size: described_class::SUB_BATCH_SIZE,
-          gitlab_schema: :gitlab_ci
+          gitlab_schema: :gitlab_main_cell,
+          job_arguments: [
+            :project_id,
+            :alert_management_alerts,
+            :project_id,
+            :alert_id
+          ]
         )
       }
     end
