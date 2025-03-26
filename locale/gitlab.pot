@@ -26339,6 +26339,9 @@ msgstr ""
 msgid "Geo|Errors:"
 msgstr ""
 
+msgid "Geo|Expand for available filters"
+msgstr ""
+
 msgid "Geo|External URL"
 msgstr ""
 
@@ -26529,6 +26532,9 @@ msgid "Geo|Replication slot WAL"
 msgstr ""
 
 msgid "Geo|Replication slots"
+msgstr ""
+
+msgid "Geo|Replication status"
 msgstr ""
 
 msgid "Geo|Replication summary"
