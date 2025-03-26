@@ -28,8 +28,6 @@ module Packages
       private
 
       def package_protected?
-        return false if Feature.disabled?(:packages_protected_packages_maven, project)
-
         super(package_name: params[:name], package_type: :maven)
       end
     end
