@@ -64,6 +64,13 @@ module Gitlab
           .for_issue
           .for_action(%i[created closed])
 
+      design_events =
+        project_events_created_between(start_time, end_time, features: :issues)
+          .for_design
+          .for_action(%i[created updated])
+
+      combined_issue_events = Event.from_union([issue_events, design_events], remove_duplicates: false)
+
       mr_events =
         project_events_created_between(start_time, end_time, features: :merge_requests)
           .for_merge_request
@@ -73,7 +80,7 @@ module Gitlab
         project_events_created_between(start_time, end_time, features: %i[issues merge_requests])
           .for_action(:commented)
 
-      [repo_events, issue_events, mr_events, project_note_events]
+      [repo_events, combined_issue_events, mr_events, project_note_events]
     end
 
     def can_read_cross_project?
