@@ -227,6 +227,8 @@ module Gitlab
       end
 
       def user_with_password_for_git(login, password)
+        return if password.present? && Authn::AgnosticTokenIdentifier.token?(password)
+
         user = find_with_user_password(login, password)
         return unless user
 
