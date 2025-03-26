@@ -1992,18 +1992,6 @@ RSpec.describe Note, feature_category: :team_planning do
     end
   end
 
-  describe '#attachment' do
-    it 'is cleaned up correctly when project is destroyed' do
-      note = create(:note_on_issue, :with_attachment)
-
-      attachment = note.attachment
-
-      note.project.destroy!
-
-      expect(attachment).not_to be_exist
-    end
-  end
-
   describe '#post_processed_cache_key' do
     let(:note) { build(:note) }
 

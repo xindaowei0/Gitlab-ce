@@ -196,12 +196,13 @@ RSpec.describe UploadsController, feature_category: :groups_and_projects do
 
   describe "GET show" do
     context 'Content-Disposition security measures' do
-      let(:expected_disposition) { 'inline;' }
-      let(:project) { create(:project, :public) }
+      let_it_be(:snippet) { create(:personal_snippet, :public) }
+
+      let(:upload) { create(:upload, :personal_snippet_upload, :with_file, model: snippet, filename: filename) }
 
       shared_examples_for 'uploaded file with disposition' do
         it 'returns correct Content-Disposition' do
-          get :show, params: { model: 'note', mounted_as: 'attachment', id: note.id, filename: filename }
+          get :show, params: { model: 'personal_snippet', id: snippet.id, secret: upload.secret, filename: filename }
 
           expect(response['Content-Disposition']).to start_with(expected_disposition)
         end
@@ -210,7 +211,6 @@ RSpec.describe UploadsController, feature_category: :groups_and_projects do
       context 'for PNG files' do
         let(:filename) { 'dk.png' }
         let(:expected_disposition) { 'inline;' }
-        let(:note) { create(:note, :with_attachment, project: project) }
 
         it_behaves_like 'uploaded file with disposition'
       end
@@ -218,7 +218,6 @@ RSpec.describe UploadsController, feature_category: :groups_and_projects do
       context 'for PDF files' do
         let(:filename) { 'sample.pdf' }
         let(:expected_disposition) { 'inline;' }
-        let(:note) { create(:note, :with_pdf_attachment, project: project) }
 
         it_behaves_like 'uploaded file with disposition'
       end
@@ -226,7 +225,6 @@ RSpec.describe UploadsController, feature_category: :groups_and_projects do
       context 'for SVG files' do
         let(:filename) { 'unsanitized.svg' }
         let(:expected_disposition) { 'attachment;' }
-        let(:note) { create(:note, :with_svg_attachment, project: project) }
 
         it_behaves_like 'uploaded file with disposition'
       end
