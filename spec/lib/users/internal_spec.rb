@@ -4,6 +4,11 @@ require 'spec_helper'
 
 RSpec.describe Users::Internal, feature_category: :user_profile do
   let_it_be(:organization) { create(:organization) }
+  let_it_be(:organization2) { create(:organization) }
+
+  before do
+    allow(Organizations::Organization).to receive(:default_organization).and_return(organization)
+  end
 
   shared_examples 'bot users' do |bot_type, username, email|
     it 'creates the user if it does not exist' do
@@ -19,7 +24,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       expect(bot_user.namespace.organization).to eq(organization)
     end
 
-    it 'assigns the first found organization to the created user' do
+    it 'assigns the organization to the created user' do
       bot_user = described_class.public_send(bot_type)
 
       expect(bot_user.organizations.first).to eq(organization)
@@ -31,6 +36,48 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       expect do
         described_class.public_send(bot_type)
       end.not_to change { User.count }
+    end
+
+    context 'when accessed with an organization' do
+      it 'creates the user if it does not exist for that organization' do
+        described_class.public_send(bot_type, organization)
+
+        expect do
+          described_class.public_send(bot_type, organization2)
+        end.to change { User.where(user_type: bot_type).count }.by(1)
+      end
+
+      it 'creates a unique user per organization' do
+        user1 = described_class.public_send(bot_type, organization)
+        user2 = described_class.public_send(bot_type, organization2)
+
+        expect(user1).not_to eq(user2)
+        expect(user1.username).not_to eq(user2.username)
+        expect(user1.email).not_to eq(user2.email)
+        expect(user1.full_path).not_to eq(user2.full_path)
+      end
+
+      it 'creates a route for the namespace of the created user' do
+        bot_user = described_class.public_send(bot_type, organization2)
+
+        expect(bot_user.namespace.route).to be_present
+        expect(bot_user.namespace.organization).to eq(organization2)
+      end
+
+      it 'assigns the organization to the created user' do
+        bot_user = described_class.public_send(bot_type, organization2)
+
+        expect(bot_user.organizations.first).to eq(organization2)
+        expect(bot_user.organizations).not_to include(organization)
+      end
+
+      it 'does not create a new user if it already exists' do
+        described_class.public_send(bot_type, organization2)
+
+        expect do
+          described_class.public_send(bot_type, organization2)
+        end.not_to change { User.count }
+      end
     end
 
     context 'when a regular user exists with the bot username' do
@@ -117,13 +164,6 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
   end
 
   describe '.support_bot_id' do
-    before do
-      # Ensure support bot user is created and memoization uses the same id
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-      described_class.clear_memoization(:support_bot_id)
-      described_class.support_bot_id
-    end
-
     subject { described_class.support_bot_id }
 
     it { is_expected.to eq(described_class.support_bot.id) }

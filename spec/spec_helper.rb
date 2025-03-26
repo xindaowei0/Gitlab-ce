@@ -534,13 +534,6 @@ RSpec.configure do |config|
       self.class.use_transactional_tests = true
     end
   end
-
-  config.before(:context) do
-    # Clear support bot user memoization because it's created
-    # a lot of times in our test suite and ids mighht not match any more.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.clear_memoization(:support_bot_id)
-  end
 end
 
 # Disabled because it's causing N+1 queries.
@@ -598,7 +591,7 @@ module UsersInternalAllowExclusiveLease
   extend ActiveSupport::Concern
 
   class_methods do
-    def unique_internal(scope, username, email_pattern, &block)
+    def unique_internal(user_type:, username:, email_pattern:, organization:, &block)
       # this lets skip transaction checks when Users::Internal bots are created in
       # let_it_be blocks during test set-up.
       #
@@ -614,7 +607,7 @@ module UsersInternalAllowExclusiveLease
     # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
     # constraint violations when creating internal users. We're not seeding organizations before all specs for
     # performance.
-    def create_unique_internal(scope, username, email_pattern, &creation_block)
+    def create_unique_internal(user_type:, username:, email_pattern:, organization:, &block)
       Organizations::Organization.first || FactoryBot.create(:organization)
 
       super
