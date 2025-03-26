@@ -62,6 +62,11 @@ RSpec.shared_examples 'cleanup by a loose foreign key' do
   include_context 'for loose foreign keys'
 
   it 'cleans up (delete or nullify) the model' do
+    Gitlab::Database::SharedModel.using_connection(parent.connection) do
+      count = LooseForeignKeys::DeletedRecord.count
+      raise "There was deleted records before that should be cleaned up. Count: #{count}" if count > 0
+    end
+
     parent.delete
 
     expect(find_model).to be_present
