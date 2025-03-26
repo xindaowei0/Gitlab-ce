@@ -8,6 +8,7 @@ RSpec.describe UsersFinder do
 
     let_it_be(:project_bot) { create(:user, :project_bot) }
     let_it_be(:service_account_user) { create(:user, :service_account, username: 'service_account') }
+    let_it_be(:placeholder_user) { create(:user, user_type: :placeholder) }
 
     shared_examples 'executes users finder as normal user' do
       it 'returns searchable users' do
@@ -277,6 +278,18 @@ RSpec.describe UsersFinder do
         users = described_class.new(user, search: normal_user.email).execute
 
         expect(users).to contain_exactly(normal_user)
+      end
+
+      it 'filters for placeholder users when filter is applied' do
+        users = described_class.new(admin_user, filter: 'placeholder').execute
+
+        expect(users).to contain_exactly(placeholder_user)
+      end
+
+      it 'includes placeholder users in normal results' do
+        users = described_class.new(admin_user).execute
+
+        expect(users).to include(placeholder_user)
       end
     end
 

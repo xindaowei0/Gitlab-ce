@@ -9,6 +9,7 @@ RSpec.describe User, feature_category: :system_access do
   let(:bots) { User::BOT_USER_TYPES.map { |type| public_send(type) } }
   let(:non_internal) { User::NON_INTERNAL_USER_TYPES.map { |type| public_send(type) } }
   let(:everyone) { User::USER_TYPES.keys.map { |type| public_send(type) } }
+  let(:placeholders) { User::USER_TYPES.keys.map { |type| public_send(type) } }
 
   specify 'types consistency checks', :aggregate_failures do
     expect(described_class::USER_TYPES.keys)
@@ -72,6 +73,12 @@ RSpec.describe User, feature_category: :system_access do
     describe '.service_accounts' do
       it 'includes only service accounts' do
         expect(described_class.service_accounts).to match_array(service_account)
+      end
+    end
+
+    describe '.placeholders' do
+      it 'includes all placeholder users' do
+        expect(described_class.placeholders).to match_array([placeholder])
       end
     end
 

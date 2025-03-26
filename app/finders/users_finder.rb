@@ -57,6 +57,7 @@ class UsersFinder
     users = by_without_project_bots(users)
     users = by_membership(users)
     users = by_member_source_ids(users)
+    users = by_placeholder_user(users)
 
     order(users)
   end
@@ -232,6 +233,12 @@ class UsersFinder
 
   def user_can_read_group?(group)
     Ability.allowed?(current_user, :read_group, group)
+  end
+
+  def by_placeholder_user(users)
+    return users unless params[:filter] == 'placeholder'
+
+    users.placeholders
   end
 end
 
