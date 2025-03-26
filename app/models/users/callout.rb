@@ -28,7 +28,7 @@ module Users
       registration_enabled_callout: 25,
       new_user_signups_cap_reached: 26,          # EE-only
       unfinished_tag_cleanup_callout: 27,
-      # 28 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146309
+      namespace_user_cap_reached_alert: 28,      # EE-only
       pipeline_needs_banner: 29,
       pipeline_needs_hover_tip: 30,
       web_ide_ci_environments_guidance: 31,
@@ -44,9 +44,9 @@ module Users
       ci_deprecation_warning_for_types_keyword: 41,
       security_training_feature_promotion: 42, # EE-only
       namespace_storage_pre_enforcement_banner: 43, # EE-only
-      ci_minutes_limit_alert_warning_stage: 44,
-      ci_minutes_limit_alert_danger_stage: 45,
-      ci_minutes_limit_alert_exceeded_stage: 46,
+      ci_minutes_limit_alert_warning_stage: 44,  # EE-only
+      ci_minutes_limit_alert_danger_stage: 45,   # EE-only
+      ci_minutes_limit_alert_exceeded_stage: 46, # EE-only
       # 47 and 48 were removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95446
       # 49 was removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/91533
       # because the banner was no longer relevant.

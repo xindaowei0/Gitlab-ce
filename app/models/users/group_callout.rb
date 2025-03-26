@@ -12,13 +12,13 @@ module Users
       invite_members_banner: 1,
       approaching_seat_count_threshold: 2, # EE-only
       namespace_storage_pre_enforcement_banner: 3, # EE-only
-      ci_minutes_limit_alert_warning_stage: 4,
-      ci_minutes_limit_alert_danger_stage: 5,
-      ci_minutes_limit_alert_exceeded_stage: 6,
+      ci_minutes_limit_alert_warning_stage: 4, # EE-only
+      ci_minutes_limit_alert_danger_stage: 5, # EE-only
+      ci_minutes_limit_alert_exceeded_stage: 6, # EE-only
       preview_user_over_limit_free_plan_alert: 7, # EE-only
       user_reached_limit_free_plan_alert: 8, # EE-only
       free_group_limited_alert: 9, # EE-only
-      # 10 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121920
+      namespace_user_cap_reached_alert: 10, # EE-only
       namespace_storage_limit_alert_warning_threshold: 11, # EE-only
       namespace_storage_limit_alert_alert_threshold: 12, # EE-only
       namespace_storage_limit_alert_error_threshold: 13, # EE-only
