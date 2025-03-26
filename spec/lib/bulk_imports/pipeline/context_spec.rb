@@ -110,4 +110,36 @@ RSpec.describe BulkImports::Pipeline::Context, feature_category: :importers do
       it { is_expected.to eq(true) }
     end
   end
+
+  describe '#source_ghost_user_id' do
+    let(:source_system_users) { instance_double(Gitlab::Import::SourceSystemUsers) }
+
+    before do
+      allow(Gitlab::Import::SourceSystemUsers).to receive(:new)
+        .with(bulk_import.configuration)
+        .and_return(source_system_users)
+    end
+
+    context 'when ghost user is found in source instance' do
+      it 'returns the ghost user ID' do
+        expect(source_system_users).to receive(:ghost_user_id).and_return('10')
+
+        expect(subject.source_ghost_user_id).to eq('10')
+      end
+    end
+
+    context 'when ghost user is not found in source instance' do
+      it 'returns nil' do
+        expect(source_system_users).to receive(:ghost_user_id).and_return(nil)
+
+        expect(subject.source_ghost_user_id).to be_nil
+      end
+    end
+
+    it 'memoizes the result' do
+      expect(source_system_users).to receive(:ghost_user_id).once.and_return('10')
+
+      5.times { subject.source_ghost_user_id }
+    end
+  end
 end

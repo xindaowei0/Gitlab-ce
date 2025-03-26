@@ -40,6 +40,10 @@ RSpec.describe Import::BulkImports::SourceUsersMapper, feature_category: :import
 
   subject(:mapper) { described_class.new(context: context) }
 
+  before do
+    allow(context).to receive(:source_ghost_user_id).and_return('')
+  end
+
   describe '#map' do
     it 'returns placeholder user id' do
       expect(mapper.map['101']).to eq(import_source_user_1.placeholder_user_id)
@@ -56,6 +60,22 @@ RSpec.describe Import::BulkImports::SourceUsersMapper, feature_category: :import
         expect(mapper.map['-1']).to eq(nil)
       end
     end
+
+    context 'when source user is a ghost user' do
+      before do
+        # Stub the source_ghost_user_id method to return a specific ID
+        allow(context).to receive(:source_ghost_user_id).and_return('10')
+      end
+
+      it 'returns the destination ghost user ID' do
+        expect(mapper.map['10']).to eq(Users::Internal.ghost.id)
+      end
+
+      it 'handles different formats of the same ID' do
+        # Test that string/integer conversions work properly
+        expect(mapper.map[10]).to eq(Users::Internal.ghost.id)
+      end
+    end
   end
 
   describe '#include?' do
@@ -68,6 +88,20 @@ RSpec.describe Import::BulkImports::SourceUsersMapper, feature_category: :import
     context 'when a source user with the source_user_identifier does not exist' do
       it 'returns false' do
         expect(mapper.include?(-1)).to eq(false)
+      end
+    end
+
+    context 'when a source_user_identifier matches the ghost user ID from source instance' do
+      before do
+        # Stub the source_ghost_user_id method to return a specific ID
+        allow(context).to receive(:source_ghost_user_id).and_return('10')
+      end
+
+      it 'returns true even without a corresponding source user record' do
+        # This is a special case where we map source ghost users directly to destination ghost users
+        # without creating Import::SourceUser records
+        expect(mapper.include?(10)).to eq(true)
+        expect(Import::SourceUser.find_by(source_user_identifier: 10)).to be_nil
       end
     end
   end

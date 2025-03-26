@@ -104,6 +104,7 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
     context 'when importer_user_mapping is enabled' do
       before do
         allow(context).to receive(:importer_user_mapping_enabled?).and_return(true)
+        allow(context).to receive(:source_ghost_user_id).and_return('')
 
         stub_const("#{described_class}::IGNORE_PLACEHOLDER_USER_CREATION", {})
       end
@@ -177,6 +178,24 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a }
 
           expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106])
+        end
+      end
+
+      context 'when relation hash includes attributes from source ghost user' do
+        before do
+          # Set up a ghost user ID in the context to simulate a ghost user from the source instance
+          allow(context).to receive(:source_ghost_user_id).and_return('107')
+        end
+
+        it 'skips creating source user and placeholder user for ghost user references' do
+          # The relation_hash contains ID 107 which matches the source ghost user ID
+          # This test verifies that the code correctly identifies and skips ghost user references
+          # We expect 4 new source users to be created (not 5) because ID 107 should be skipped
+          expect { subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a } }
+          .to change { Import::SourceUser.count }.by(4).and change { User.count }.by(4)
+
+          # Verify that source user with ID 107 (ghost user) was not created
+          expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106 108])
         end
       end
     end
