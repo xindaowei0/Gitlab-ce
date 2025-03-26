@@ -11,6 +11,8 @@ module Gitlab
         SNOWPLOW_NAMESPACE = 'gl'
 
         def initialize
+          @event_eligibility_checker = Gitlab::Tracking::EventEligibilityChecker.new
+
           return unless Feature.enabled?(:snowplow_tracking_post_method, :instance, type: :gitlab_com_derisk) &&
             Feature.enabled?(:snowplow_buffer_events, :instance, type: :gitlab_com_derisk)
 
@@ -20,6 +22,7 @@ module Gitlab
         override :event
         def event(category, action, label: nil, property: nil, value: nil, context: nil)
           return unless enabled?
+          return unless @event_eligibility_checker.eligible?(action)
 
           tracker.track_struct_event(
             category: category,
