@@ -427,6 +427,9 @@ module Gitlab
     # Nokogiri is significantly faster and uses less memory than REXML
     ActiveSupport::XmlMini.backend = 'Nokogiri'
 
+    # Include microseconds to timestamp dumps to preserve same level of precision as PG.
+    ActiveSupport::JSON::Encoding.time_precision = 6
+
     # This middleware needs to precede ActiveRecord::QueryCache and other middlewares that
     # connect to the database.
     config.middleware.insert_after Rails::Rack::Logger, ::Gitlab::Middleware::BasicHealthCheck
