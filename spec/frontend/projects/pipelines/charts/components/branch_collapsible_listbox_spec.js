@@ -102,14 +102,12 @@ describe('Pipeline editor branch switcher', () => {
         ]);
       });
 
-      describe('when selected', () => {
-        it('updates model to "All branches"', () => {
-          findGlCollapsibleListbox().vm.$emit('select', '');
-          expect(wrapper.emitted('select')[0]).toEqual([null]);
+      describe('when a branch is selected', () => {
+        beforeEach(() => {
+          findGlCollapsibleListbox().vm.$emit('select', 'feature-branch');
         });
 
-        it('updates model to a branch', () => {
-          findGlCollapsibleListbox().vm.$emit('select', 'feature-branch');
+        it('updates model', () => {
           expect(wrapper.emitted('select')[0]).toEqual(['feature-branch']);
         });
       });

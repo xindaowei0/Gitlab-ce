@@ -49,6 +49,30 @@ RSpec.describe Projects::MergeRequestsController, feature_category: :source_code
         end
       end
     end
+
+    context 'when diff commits limit is reached' do
+      before do
+        stub_const('MergeRequest::DIFF_COMMITS_LIMIT', 1)
+      end
+
+      it 'displays a warning' do
+        get project_merge_request_path(project, merge_request)
+
+        expect(flash[:alert]).to include('This merge request has reached the maximum limit')
+      end
+
+      context 'when "merge_requests_diff_commits_limit" feature flag is disabled' do
+        before do
+          stub_feature_flags(merge_requests_diff_commits_limit: false)
+        end
+
+        it 'does not display a warning' do
+          get project_merge_request_path(project, merge_request)
+
+          expect(flash[:alert]).to be_blank
+        end
+      end
+    end
   end
 
   describe 'GET #index' do

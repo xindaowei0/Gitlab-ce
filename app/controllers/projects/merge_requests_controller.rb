@@ -410,6 +410,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     end
 
     display_max_limit_warning
+    display_max_diff_commits_limit_warning
 
     respond_to do |format|
       format.html do
@@ -692,6 +693,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     flash[:alert] = format(
       _("This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. " \
         "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_VERSION_LIMIT)
+  end
+
+  def display_max_diff_commits_limit_warning
+    return unless @merge_request.reached_diff_commits_limit?
+
+    flash[:alert] = format(
+      _("This merge request has reached the maximum limit of %{limit} diff commits and cannot be updated further. " \
+        "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_COMMITS_LIMIT)
   end
 
   def diffs_resource
