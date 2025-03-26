@@ -2,8 +2,6 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
 import { __ } from '~/locale';
-import { logError } from '~/lib/logger';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import getRefMixin from '~/repository/mixins/get_ref';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -27,14 +25,12 @@ import {
   showSingleFileEditorForkSuggestion,
   showWebIdeForkSuggestion,
 } from '~/repository/utils/fork_suggestion_utils';
-import { showBlameButton, isUsingLfs } from '~/repository/utils/storage_info_utils';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
 import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
-import applicationInfoQuery from '~/blob/queries/application_info.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
 import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
-import OverflowMenu from 'ee_else_ce/repository/components/header_area/blob_overflow_menu.vue';
 import { TEXT_FILE_TYPE, EMPTY_FILE, DEFAULT_BLOB_INFO } from '../../constants';
+import OverflowMenu from './blob_overflow_menu.vue';
 
 export default {
   i18n: {
@@ -69,39 +65,18 @@ export default {
       skip() {
         return !this.filePath;
       },
-      error(error) {
+      error() {
         createAlert({ message: this.$options.i18n.errorMessage });
-        logError(
-          `Failed to fetch blob controls. See exception details for more information.`,
-          error,
-        );
-        Sentry.captureException(error);
       },
     },
     currentUser: {
       query: userGitpodInfo,
-      error(error) {
+      error() {
         createAlert({ message: this.$options.i18n.errorMessage });
-        logError(
-          `Failed to fetch current user. See exception details for more information.`,
-          error,
-        );
-        Sentry.captureException(error);
-      },
-    },
-    gitpodEnabled: {
-      query: applicationInfoQuery,
-      error(error) {
-        createAlert({ message: this.$options.i18n.errorMessage });
-        logError(
-          `Failed to fetch application info. See exception details for more information.`,
-          error,
-        );
-        Sentry.captureException(error);
       },
     },
   },
-  inject: ['currentRef'],
+  inject: ['currentRef', 'gitpodEnabled'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
@@ -132,7 +107,6 @@ export default {
     return {
       project: {},
       currentUser: {},
-      gitpodEnabled: false,
     };
   },
   computed: {
@@ -151,11 +125,20 @@ export default {
     userPermissions() {
       return this.project?.userPermissions || DEFAULT_BLOB_INFO.userPermissions;
     },
+    storageInfo() {
+      const { storedExternally, externalStorage } = this.blobInfo;
+      return {
+        isExternallyStored: storedExternally,
+        storageType: externalStorage,
+        isLfs: storedExternally && externalStorage === 'lfs',
+      };
+    },
     showBlameButton() {
-      return showBlameButton(this.blobInfo);
+      const { isExternallyStored, isLfs } = this.storageInfo;
+      return !isExternallyStored && !isLfs;
     },
     isUsingLfs() {
-      return isUsingLfs(this.blobInfo);
+      return this.storageInfo.isLfs;
     },
     isBinaryFileType() {
       return (
@@ -261,10 +244,7 @@ export default {
       v-gl-tooltip.html="findFileTooltip"
       :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
-      :class="[
-        $options.buttonClassList,
-        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
-      ]"
+      :class="$options.buttonClassList"
       @click="handleFindFile"
     >
       {{ $options.i18n.findFile }}
@@ -273,10 +253,7 @@ export default {
       v-if="showBlameButton"
       data-testid="blame"
       :href="blobInfo.blamePath"
-      :class="[
-        $options.buttonClassList,
-        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
-      ]"
+      :class="$options.buttonClassList"
       class="js-blob-blame-link"
     >
       {{ $options.i18n.blame }}
@@ -305,8 +282,8 @@ export default {
       :show-pipeline-editor-button="Boolean(blobInfo.pipelineEditorPath)"
       :pipeline-editor-url="blobInfo.pipelineEditorPath"
       :gitpod-url="blobInfo.gitpodBlobUrl"
-      :is-gitpod-enabled-for-instance="gitpodEnabled"
-      :is-gitpod-enabled-for-user="currentUser && currentUser.gitpodEnabled"
+      :show-gitpod-button="gitpodEnabled"
+      :gitpod-enabled="currentUser && currentUser.gitpodEnabled"
       :project-path="projectPath"
       :project-id="projectIdAsNumber"
       :user-preferences-gitpod-path="currentUser && currentUser.preferencesGitpodPath"
@@ -318,6 +295,7 @@ export default {
 
     <overflow-menu
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
+      :user-permissions="userPermissions"
       :project-path="projectPath"
       :is-binary-file-type="isBinaryFileType"
       :override-copy="true"

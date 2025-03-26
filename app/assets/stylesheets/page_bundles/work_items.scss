@@ -105,6 +105,20 @@ $work-item-overview-gap-width: 2rem;
   }
 }
 
+.work-item-field-value {
+  .work-item-overview & {
+    max-width: 65%;
+  }
+
+  // stylelint-disable-next-line gitlab/no-gl-class
+  &.gl-form-select {
+    &:hover,
+    &:focus {
+      box-shadow: $work-item-field-inset-shadow;
+    }
+  }
+}
+
 // There is no props to set the font weight class in GlToggle
 // Here, we are overriding the font weight
 .work-item-dropdown-toggle {
@@ -328,45 +342,11 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   }
 }
 
-.work-item-design-widget-container {
-  container-type: inline-size;
-  container-name: work-item-design-widget;
+.design-list-item {
+  height: 160px;
+  text-decoration: none;
 
-  .work-item-design-grid {
-    @apply gl-grid gl-grid-cols-2;
-  }
-
-  .design-list-item {
-    height: unset;
-  }
-
-  .work-item-design-hidden-xs {
-    @apply gl-hidden;
-  }
-
-  @container work-item-design-widget (min-width: #{$breakpoint-sm}) {
-    .work-item-design-grid {
-      @apply gl-grid-cols-3;
-    }
-    
-    .work-item-design-show-sm {
-      @apply gl-block;
-    }
-
-    .work-item-design-hidden-sm {
-      @apply gl-hidden;
-    }
-  }
-
-  @container work-item-design-widget (min-width: #{$breakpoint-md}) {
-    .work-item-design-grid {
-      @apply gl-grid-cols-4;
-    }
-  }
-
-  @container work-item-design-widget (min-width: #{$breakpoint-xl}) {
-    .work-item-design-grid {
-      @apply gl-grid-cols-6;
-    }
+  &:hover {
+    border-color: var(--gray-400, $gray-400);
   }
 }

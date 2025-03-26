@@ -11,20 +11,28 @@ import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { createAlert } from '~/alert';
 import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
 import { calculateGraphQLPaginationQueryParams } from '~/graphql_shared/utils';
+import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import { OPERATORS_IS } from '~/vue_shared/components/filtered_search_bar/constants';
 import { ACCESS_LEVEL_OWNER_INTEGER } from '~/access_level/constants';
 import {
+  SORT_OPTIONS,
+  SORT_DIRECTION_ASC,
+  SORT_DIRECTION_DESC,
   SORT_OPTION_UPDATED,
   SORT_OPTION_CREATED,
+  FILTERED_SEARCH_TERM_KEY,
+  FILTERED_SEARCH_NAMESPACE,
 } from '~/projects/filtered_search_and_sort/constants';
-import { CUSTOM_DASHBOARD_ROUTE_NAMES } from '~/projects/your_work/constants';
+import {
+  CONTRIBUTED_TAB,
+  CUSTOM_DASHBOARD_ROUTE_NAMES,
+  PROJECT_DASHBOARD_TABS,
+} from '~/projects/your_work/constants';
 import projectCountsQuery from '~/projects/your_work/graphql/queries/project_counts.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-  SORT_DIRECTION_ASC,
-  SORT_DIRECTION_DESC,
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
@@ -32,8 +40,15 @@ import TabView from './tab_view.vue';
 // Will be made more generic to work with groups and projects in future commits
 export default {
   name: 'TabsWithList',
+  PROJECT_DASHBOARD_TABS,
   i18n: {
     projectCountError: __('An error occurred loading the project counts.'),
+  },
+  filteredSearchAndSort: {
+    sortOptions: SORT_OPTIONS,
+    namespace: FILTERED_SEARCH_NAMESPACE,
+    recentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
+    searchTermKey: FILTERED_SEARCH_TERM_KEY,
   },
   components: {
     GlTabs,
@@ -43,43 +58,10 @@ export default {
     FilteredSearchAndSort,
   },
   inject: ['initialSort', 'programmingLanguages'],
-  props: {
-    tabs: {
-      type: Array,
-      required: true,
-    },
-    filteredSearchSupportedTokens: {
-      type: Array,
-      required: false,
-      default() {
-        return [];
-      },
-    },
-    filteredSearchTermKey: {
-      type: String,
-      required: true,
-    },
-    filteredSearchNamespace: {
-      type: String,
-      required: true,
-    },
-    filteredSearchRecentSearchesStorageKey: {
-      type: String,
-      required: true,
-    },
-    sortOptions: {
-      type: Array,
-      required: true,
-    },
-    defaultSortOption: {
-      type: Object,
-      required: true,
-    },
-  },
   data() {
     return {
       activeTabIndex: this.initActiveTabIndex(),
-      counts: this.tabs.reduce((accumulator, tab) => {
+      counts: PROJECT_DASHBOARD_TABS.reduce((accumulator, tab) => {
         return {
           ...accumulator,
           [tab.value]: undefined,
@@ -144,15 +126,13 @@ export default {
             },
           ],
         },
-      ].filter((filteredSearchToken) =>
-        this.filteredSearchSupportedTokens.includes(filteredSearchToken.type),
-      );
+      ];
     },
     sortQuery() {
       return this.$route.query.sort;
     },
     sort() {
-      const sortOptionValues = this.sortOptions.flatMap(({ value }) => [
+      const sortOptionValues = SORT_OPTIONS.flatMap(({ value }) => [
         `${value}_${SORT_DIRECTION_ASC}`,
         `${value}_${SORT_DIRECTION_DESC}`,
       ]);
@@ -165,10 +145,10 @@ export default {
         return this.initialSort;
       }
 
-      return `${this.defaultSortOption.value}_${SORT_DIRECTION_ASC}`;
+      return `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_ASC}`;
     },
     activeSortOption() {
-      return this.sortOptions.find((sortItem) => this.sort.includes(sortItem.value));
+      return SORT_OPTIONS.find((sortItem) => this.sort.includes(sortItem.value));
     },
     isAscending() {
       return this.sort.endsWith(SORT_DIRECTION_ASC);
@@ -192,7 +172,7 @@ export default {
       const filters = pick(this.routeQueryWithoutPagination, [
         FILTERED_SEARCH_TOKEN_LANGUAGE,
         FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
-        this.filteredSearchTermKey,
+        FILTERED_SEARCH_TERM_KEY,
       ]);
 
       // Normalize the property to Number since Vue Router 4 will
@@ -227,7 +207,7 @@ export default {
     initActiveTabIndex() {
       return CUSTOM_DASHBOARD_ROUTE_NAMES.includes(this.$route.name)
         ? 0
-        : this.tabs.findIndex((tab) => tab.value === this.$route.name);
+        : PROJECT_DASHBOARD_TABS.findIndex((tab) => tab.value === this.$route.name);
     },
     onTabUpdate(index) {
       // This return will prevent us overwriting the root `/` and `/dashboard/projects` paths
@@ -236,7 +216,7 @@ export default {
 
       this.activeTabIndex = index;
 
-      const tab = this.tabs[index] || this.tabs[0];
+      const tab = PROJECT_DASHBOARD_TABS[index] || CONTRIBUTED_TAB;
       this.$router.push({ name: tab.value });
     },
     tabCount(tab) {
@@ -290,7 +270,7 @@ export default {
 
 <template>
   <gl-tabs :value="activeTabIndex" @input="onTabUpdate">
-    <gl-tab v-for="tab in tabs" :key="tab.text" lazy>
+    <gl-tab v-for="tab in $options.PROJECT_DASHBOARD_TABS" :key="tab.text" lazy>
       <template #title>
         <div class="gl-flex gl-items-center gl-gap-2" data-testid="projects-dashboard-tab-title">
           <span>{{ tab.text }}</span>
@@ -321,13 +301,15 @@ export default {
       <li class="gl-w-full">
         <filtered-search-and-sort
           class="gl-border-b-0"
-          :filtered-search-namespace="filteredSearchNamespace"
+          :filtered-search-namespace="$options.filteredSearchAndSort.namespace"
           :filtered-search-tokens="filteredSearchTokens"
-          :filtered-search-term-key="filteredSearchTermKey"
-          :filtered-search-recent-searches-storage-key="filteredSearchRecentSearchesStorageKey"
+          :filtered-search-term-key="$options.filteredSearchAndSort.searchTermKey"
+          :filtered-search-recent-searches-storage-key="
+            $options.filteredSearchAndSort.recentSearchesStorageKey
+          "
           :filtered-search-query="$route.query"
           :is-ascending="isAscending"
-          :sort-options="sortOptions"
+          :sort-options="$options.filteredSearchAndSort.sortOptions"
           :active-sort-option="activeSortOption"
           @filter="onFilter"
           @sort-direction-change="onSortDirectionChange"
