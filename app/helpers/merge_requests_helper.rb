@@ -475,6 +475,9 @@ module MergeRequestsHelper
   end
 
   def merge_request_dashboard_data
+    is_author_or_assignee = ::Feature.enabled?(:merge_request_dashboard_author_or_assignee, current_user,
+      type: :gitlab_com_derisk)
+
     {
       tabs: [
         {
@@ -486,7 +489,7 @@ module MergeRequestsHelper
                 id: 'returned_to_you',
                 title: _('Returned to you'),
                 helpContent: _('Reviewers left feedback, or requested changes from you, on these merge requests.'),
-                query: 'assignedMergeRequests',
+                query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[REVIEWED REQUESTED_CHANGES]
                 }
@@ -502,9 +505,16 @@ module MergeRequestsHelper
               },
               {
                 id: 'assigned_to_you',
-                title: _('Assigned to you'),
-                helpContent: _("You're assigned to these merge requests, but they don't have reviewers yet."),
-                query: 'assignedMergeRequests',
+                title: is_author_or_assignee ? _('Your merge requests') : _('Assigned to you'),
+
+                helpContent: if is_author_or_assignee
+                               _("You're authored or assigned to these merge requests, " \
+                                 "but they don't have reviewers yet.")
+                             else
+                               _("You're assigned to these merge requests, but they don't have reviewers yet.")
+                             end,
+
+                query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewerWildcardId: 'NONE'
                 }
@@ -513,7 +523,7 @@ module MergeRequestsHelper
             [
               {
                 id: 'waiting_for_assignee',
-                title: _('Waiting for assignee'),
+                title: is_author_or_assignee ? _('Waiting for author or assignee') : _('Waiting for assignee'),
                 hideCount: true,
                 helpContent: _(
                   'Your assigned merge requests that are waiting for approvals, ' \
@@ -532,7 +542,7 @@ module MergeRequestsHelper
                   'Your assigned merge requests that are waiting for approvals, ' \
                     'and reviews you have requested changes for.'
                 ),
-                query: 'assignedMergeRequests',
+                query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED],
                   not: {
@@ -555,7 +565,7 @@ module MergeRequestsHelper
                 title: _('Approved by others'),
                 hideCount: true,
                 helpContent: _('Includes all merge requests you are assigned to and a reviewer has approved.'),
-                query: 'assignedMergeRequests',
+                query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
                   reviewState: 'APPROVED',
                   not: {

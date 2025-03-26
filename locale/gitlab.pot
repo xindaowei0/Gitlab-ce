@@ -65094,6 +65094,9 @@ msgstr ""
 msgid "Violation"
 msgstr ""
 
+msgid "VirtualRegistry|Virtual registries"
+msgstr ""
+
 msgid "Visibility"
 msgstr ""
 
@@ -65761,6 +65764,9 @@ msgid "Waiting for approvals"
 msgstr ""
 
 msgid "Waiting for assignee"
+msgstr ""
+
+msgid "Waiting for author or assignee"
 msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
@@ -68726,6 +68732,9 @@ msgstr ""
 msgid "You're at the last commit"
 msgstr ""
 
+msgid "You're authored or assigned to these merge requests, but they don't have reviewers yet."
+msgstr ""
+
 msgid "You're not allowed to %{tag_start}edit%{tag_end} files in this project directly. Please fork this project, make your changes there, and submit a merge request."
 msgstr ""
 
@@ -69076,6 +69085,9 @@ msgid "Your membership in %{project_or_group} %{project_or_group_name} will expi
 msgstr ""
 
 msgid "Your membership will expire in %{days_to_expire} days"
+msgstr ""
+
+msgid "Your merge requests"
 msgstr ""
 
 msgid "Your merge requests have a new homepage!"
