@@ -20,6 +20,7 @@ import {
 import { CUSTOM_DASHBOARD_ROUTE_NAMES } from '~/projects/your_work/constants';
 import projectCountsQuery from '~/projects/your_work/graphql/queries/project_counts.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { InternalEvents } from '~/tracking';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
@@ -28,6 +29,8 @@ import {
 } from '../constants';
 import userPreferencesUpdateMutation from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import TabView from './tab_view.vue';
+
+const trackingMixin = InternalEvents.mixin();
 
 // Will be made more generic to work with groups and projects in future commits
 export default {
@@ -42,6 +45,7 @@ export default {
     TabView,
     FilteredSearchAndSort,
   },
+  mixins: [trackingMixin],
   inject: ['initialSort', 'programmingLanguages'],
   props: {
     tabs: {
@@ -74,6 +78,13 @@ export default {
     defaultSortOption: {
       type: Object,
       required: true,
+    },
+    eventTracking: {
+      type: Object,
+      required: false,
+      default() {
+        return {};
+      },
     },
   },
   data() {
@@ -238,6 +249,9 @@ export default {
 
       const tab = this.tabs[index] || this.tabs[0];
       this.$router.push({ name: tab.value });
+      if (this.eventTracking?.tabs) {
+        this.trackEvent(this.eventTracking.tabs, { label: tab.text });
+      }
     },
     tabCount(tab) {
       return this.counts[tab.value];
@@ -258,16 +272,39 @@ export default {
     updateSort(sort) {
       this.pushQuery({ ...this.routeQueryWithoutPagination, sort });
       this.userPreferencesUpdateMutate(sort);
+      if (this.eventTracking?.sort) {
+        this.trackEvent(this.eventTracking.sort, { label: sort });
+      }
     },
     onFilter(filters) {
       const { sort } = this.$route.query;
 
       this.pushQuery({ sort, ...filters });
+
+      if (this.eventTracking.filteredSearch) {
+        Object.entries(this.eventTracking.filteredSearch).forEach(([filter, event]) => {
+          const filterValue = filters[filter];
+
+          if (filterValue) {
+            // Don't track free text search, only filters with pre-set values.
+            if (filter === this.filteredSearchTermKey) {
+              this.trackEvent(event);
+            } else {
+              this.trackEvent(event, { label: filterValue.join(',') });
+            }
+          }
+        });
+      }
     },
     onPageChange(pagination) {
       this.pushQuery(
         calculateGraphQLPaginationQueryParams({ ...pagination, routeQuery: this.$route.query }),
       );
+      if (this.eventTracking?.pagination) {
+        this.trackEvent(this.eventTracking.pagination, {
+          label: pagination.startCursor === null ? 'next' : 'previous',
+        });
+      }
     },
     async userPreferencesUpdateMutate(sort) {
       try {

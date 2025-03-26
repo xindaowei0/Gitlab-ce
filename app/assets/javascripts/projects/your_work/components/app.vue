@@ -11,7 +11,10 @@ import {
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
 } from '~/projects/filtered_search_and_sort/constants';
+import { InternalEvents } from '~/tracking';
 import { PROJECT_DASHBOARD_TABS } from '../constants';
+
+const trackingMixin = InternalEvents.mixin();
 
 export default {
   PROJECT_DASHBOARD_TABS,
@@ -24,9 +27,41 @@ export default {
     FILTERED_SEARCH_TOKEN_LANGUAGE,
     FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
   ],
+  eventTracking: {
+    filteredSearch: {
+      [FILTERED_SEARCH_TERM_KEY]: 'search_on_your_work_projects',
+      [FILTERED_SEARCH_TOKEN_LANGUAGE]: 'filter_by_language_on_your_work_projects',
+      [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: 'filter_by_role_on_your_work_projects',
+    },
+    pagination: 'click_pagination_on_your_work_projects',
+    tabs: 'click_tab_on_your_work_projects',
+    sort: 'click_sort_on_your_work_projects',
+  },
   name: 'YourWorkProjectsApp',
   components: {
     TabsWithList,
+  },
+  mixins: [trackingMixin],
+  methods: {
+    onFilter(filters) {
+      const {
+        [FILTERED_SEARCH_TERM_KEY]: search,
+        [FILTERED_SEARCH_TOKEN_LANGUAGE]: language,
+        [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: role,
+      } = filters;
+
+      if (search) {
+        this.trackEvent('search_on_your_work_projects');
+      }
+
+      if (language) {
+        this.trackEvent('filter_by_language_on_your_work_projects', { label: language });
+      }
+
+      if (role) {
+        this.trackEvent('filter_by_role_on_your_work_projects', { label: role });
+      }
+    },
   },
 };
 </script>
@@ -40,5 +75,7 @@ export default {
     :filtered-search-recent-searches-storage-key="$options.RECENT_SEARCHES_STORAGE_KEY_PROJECTS"
     :sort-options="$options.SORT_OPTIONS"
     :default-sort-option="$options.SORT_OPTION_UPDATED"
+    :event-tracking="$options.eventTracking"
+    @filter="onFilter"
   />
 </template>
