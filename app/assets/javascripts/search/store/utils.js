@@ -8,6 +8,11 @@ import {
   SCOPE_BLOB,
 } from '~/search/sidebar/constants';
 import {
+  SEARCH_SCOPE,
+  USER_HANDLE,
+} from '~/super_sidebar/components/global_search/command_palette/constants';
+
+import {
   MAX_FREQUENT_ITEMS,
   MAX_FREQUENCY,
   SIDEBAR_PARAMS,
@@ -192,6 +197,15 @@ export const injectRegexSearch = (link) => {
   if (isEmpty(queryObject)) {
     return urlObject.pathname;
   }
+  return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
+};
+
+/** @param { string } link */
+export const injectUsersScope = (link) => {
+  const urlObject = new URL(link, getBaseURL());
+  const queryObject = queryToObject(urlObject.search);
+  queryObject.scope = SEARCH_SCOPE[USER_HANDLE];
+
   return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
 };
 
