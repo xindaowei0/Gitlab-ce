@@ -36,6 +36,9 @@ msgstr ""
 msgid " This action will also delete:"
 msgstr ""
 
+msgid " Try to %{action} this file again."
+msgstr ""
+
 msgid " and "
 msgstr ""
 
@@ -2913,9 +2916,6 @@ msgstr ""
 msgid "AccessTokens|Active"
 msgstr ""
 
-msgid "AccessTokens|Active tokens"
-msgstr ""
-
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -2997,37 +2997,16 @@ msgstr ""
 msgid "AccessTokens|Expired"
 msgstr ""
 
-msgid "AccessTokens|Expired tokens"
-msgstr ""
-
 msgid "AccessTokens|Expires"
 msgstr ""
 
 msgid "AccessTokens|Expiring"
 msgstr ""
 
-msgid "AccessTokens|Failed to fetch statistics."
-msgstr ""
-
 msgid "AccessTokens|Failed to revoke token"
 msgstr ""
 
 msgid "AccessTokens|Feed token"
-msgstr ""
-
-msgid "AccessTokens|Filter for active tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for expired tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for revoked tokens"
-msgstr ""
-
-msgid "AccessTokens|Filter for tokens expiring in 2 weeks"
-msgstr ""
-
-msgid "AccessTokens|Filter list"
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token."
@@ -3149,9 +3128,6 @@ msgstr ""
 msgid "AccessTokens|Revoked"
 msgstr ""
 
-msgid "AccessTokens|Revoked tokens"
-msgstr ""
-
 msgid "AccessTokens|Rotate"
 msgstr ""
 
@@ -3210,9 +3186,6 @@ msgid "AccessTokens|Token name"
 msgstr ""
 
 msgid "AccessTokens|Token name is required."
-msgstr ""
-
-msgid "AccessTokens|Tokens expiring in 2 weeks"
 msgstr ""
 
 msgid "AccessTokens|Usage"
@@ -6281,6 +6254,9 @@ msgstr ""
 msgid "Amazon Q"
 msgstr ""
 
+msgid "AmazonQ|:hourglass_flowing_sand: I'm creating unit tests for the selected lines of code. I'll update this comment when I'm done."
+msgstr ""
+
 msgid "AmazonQ|Active cloud connector token not found."
 msgstr ""
 
@@ -6302,9 +6278,6 @@ msgstr ""
 msgid "AmazonQ|Amazon Q will be turned off for all groups, subgroups, and projects, even if they have previously enabled it."
 msgstr ""
 
-msgid "AmazonQ|An error occurred. Please try again later."
-msgstr ""
-
 msgid "AmazonQ|An unexpected error occurred while disconnecting Amazon Q. Please see the browser console log for more details."
 msgstr ""
 
@@ -6317,13 +6290,7 @@ msgstr ""
 msgid "AmazonQ|Are you sure? Removing the ARN will disconnect Amazon Q from GitLab and all related features will stop working."
 msgstr ""
 
-msgid "AmazonQ|Ask GitLab Duo with Amazon Q to suggest a solution for this issue"
-msgstr ""
-
 msgid "AmazonQ|Audience"
-msgstr ""
-
-msgid "AmazonQ|Automatic code reviews can only be enabled when Amazon Q is set to \"On by default\""
 msgstr ""
 
 msgid "AmazonQ|Availability"
@@ -6368,9 +6335,6 @@ msgstr ""
 msgid "AmazonQ|Delete the IAM role."
 msgstr ""
 
-msgid "AmazonQ|Enable automatic code reviews"
-msgstr ""
-
 msgid "AmazonQ|Enter the IAM role's ARN."
 msgstr ""
 
@@ -6396,12 +6360,6 @@ msgid "AmazonQ|GitLab Duo with Amazon Q is ready to go! 🎉"
 msgstr ""
 
 msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services. Amazon Q Developer processes data across all US Regions and makes cross-region API calls when your requests require it."
-msgstr ""
-
-msgid "AmazonQ|I'm creating unit tests for the selected lines of code. I'll update this comment and this merge request when I'm done."
-msgstr ""
-
-msgid "AmazonQ|I'm creating unit tests for this merge request. I'll update this comment when I'm done."
 msgstr ""
 
 msgid "AmazonQ|I'm generating a fix for this review finding. I'll update this comment when I'm done."
@@ -6471,9 +6429,6 @@ msgid "AmazonQ|Sorry, I'm not able to complete the request at this moment. Pleas
 msgstr ""
 
 msgid "AmazonQ|Status"
-msgstr ""
-
-msgid "AmazonQ|Suggest a fix"
 msgstr ""
 
 msgid "AmazonQ|This field is required"
@@ -7138,9 +7093,6 @@ msgstr ""
 msgid "Analytics|Created by GitLab"
 msgstr ""
 
-msgid "Analytics|Custom"
-msgstr ""
-
 msgid "Analytics|Custom dashboards"
 msgstr ""
 
@@ -7172,12 +7124,6 @@ msgid "Analytics|Data explorer"
 msgstr ""
 
 msgid "Analytics|Data table"
-msgstr ""
-
-msgid "Analytics|Date range"
-msgstr ""
-
-msgid "Analytics|Date range %{selected}"
 msgstr ""
 
 msgid "Analytics|Dates and times are displayed in the UTC timezone."
@@ -13371,9 +13317,6 @@ msgstr ""
 msgid "ClusterAgents|Allow configuring agents in receptive mode."
 msgstr ""
 
-msgid "ClusterAgents|Allow configuring agents to be authorized for the entire instance."
-msgstr ""
-
 msgid "ClusterAgents|An error occurred while loading your agent"
 msgstr ""
 
@@ -13477,9 +13420,6 @@ msgid "ClusterAgents|Deprecated"
 msgstr ""
 
 msgid "ClusterAgents|Description"
-msgstr ""
-
-msgid "ClusterAgents|Enable instance level authorization"
 msgstr ""
 
 msgid "ClusterAgents|Enable receptive mode"
@@ -16570,12 +16510,6 @@ msgid "Content could not be displayed: %{reason}. Options to address this: %{opt
 msgstr ""
 
 msgid "Content parsed with %{link}."
-msgstr ""
-
-msgid "ContentEditor|Text style"
-msgstr ""
-
-msgid "ContentEditor|Text style %{active}"
 msgstr ""
 
 msgid "ContentEditor|You have to provide a renderMarkdown function or a custom serializer"
@@ -26225,9 +26159,6 @@ msgstr ""
 msgid "Geo|%{label} should be between 1-999"
 msgstr ""
 
-msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr ""
-
 msgid "Geo|%{timeAgoStr} (%{pendingEvents} events)"
 msgstr ""
 
@@ -26330,9 +26261,6 @@ msgstr ""
 msgid "Geo|Edit your search and try again."
 msgstr ""
 
-msgid "Geo|Error: %{message}"
-msgstr ""
-
 msgid "Geo|Errors:"
 msgstr ""
 
@@ -26405,9 +26333,6 @@ msgstr ""
 msgid "Geo|Last event ID processed"
 msgstr ""
 
-msgid "Geo|Last synced: %{timeAgo}"
-msgstr ""
-
 msgid "Geo|Last time verified"
 msgstr ""
 
@@ -26424,9 +26349,6 @@ msgid "Geo|Make everyone on your team more productive regardless of their locati
 msgstr ""
 
 msgid "Geo|Minimum interval in days"
-msgstr ""
-
-msgid "Geo|Missing on Primary!"
 msgstr ""
 
 msgid "Geo|Model record: %{modelRecordId}"
@@ -26466,9 +26388,6 @@ msgid "Geo|Object Storage replication"
 msgstr ""
 
 msgid "Geo|Offline"
-msgstr ""
-
-msgid "Geo|Pending"
 msgstr ""
 
 msgid "Geo|Primary"
@@ -26517,9 +26436,6 @@ msgid "Geo|Replicating"
 msgstr ""
 
 msgid "Geo|Replication Details"
-msgstr ""
-
-msgid "Geo|Replication information"
 msgstr ""
 
 msgid "Geo|Replication slot WAL"
@@ -26598,12 +26514,6 @@ msgid "Geo|Site name should be between 1 and 255 characters"
 msgstr ""
 
 msgid "Geo|Site's status was updated %{timeAgo}."
-msgstr ""
-
-msgid "Geo|Started"
-msgstr ""
-
-msgid "Geo|Status: %{badge}"
 msgstr ""
 
 msgid "Geo|Storage config"
@@ -28781,9 +28691,6 @@ msgid "GroupSAML|SCIM Token"
 msgstr ""
 
 msgid "GroupSAML|SHA1 fingerprint of the SAML token signing certificate. Get this from your identity provider, where it can also be called \"Thumbprint\"."
-msgstr ""
-
-msgid "GroupSAML|SHA1 or SHA256 fingerprint of the SAML token signing certificate. Get this from your identity provider, where it can also be called \"Thumbprint\"."
 msgstr ""
 
 msgid "GroupSAML|Some branches are inaccessible because your SAML session has expired. To access the branches, select the group’s path to reauthenticate."
@@ -33622,10 +33529,8 @@ msgstr ""
 msgid "Job|%{rawLinkStart}View raw%{rawLinkEnd} or %{fullLinkStart}full log%{fullLinkEnd}."
 msgstr ""
 
-msgid "Job|%{searchLength} result found for %{searchTerm}"
-msgid_plural "Job|%{searchLength} results found for %{searchTerm}"
-msgstr[0] ""
-msgstr[1] ""
+msgid "Job|%{searchLength} results found for %{searchTerm}"
+msgstr ""
 
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr ""
@@ -34447,9 +34352,6 @@ msgid "Last used"
 msgstr ""
 
 msgid "Last used %{last_used_at} ago"
-msgstr ""
-
-msgid "Last used date"
 msgstr ""
 
 msgid "Last week"
@@ -36022,9 +35924,6 @@ msgstr ""
 msgid "MemberRole|Could not update role."
 msgstr ""
 
-msgid "MemberRole|Create member role"
-msgstr ""
-
 msgid "MemberRole|Create role"
 msgstr ""
 
@@ -36065,9 +35964,6 @@ msgid "MemberRole|Direct users assigned"
 msgstr ""
 
 msgid "MemberRole|Dismiss Planner role promotion"
-msgstr ""
-
-msgid "MemberRole|Edit member role"
 msgstr ""
 
 msgid "MemberRole|Edit role"
@@ -43315,25 +43211,19 @@ msgstr ""
 msgid "PipelineSource|Chat"
 msgstr ""
 
-msgid "PipelineSource|Container Registry Push"
-msgstr ""
-
-msgid "PipelineSource|Duo Workflow"
-msgstr ""
-
 msgid "PipelineSource|External"
 msgstr ""
 
 msgid "PipelineSource|External Pull Request"
 msgstr ""
 
-msgid "PipelineSource|External Pull Request Event"
+msgid "PipelineSource|External event"
 msgstr ""
 
 msgid "PipelineSource|Merge Request"
 msgstr ""
 
-msgid "PipelineSource|Merge Request Event"
+msgid "PipelineSource|Merge request"
 msgstr ""
 
 msgid "PipelineSource|On-Demand DAST Scan"
@@ -43348,16 +43238,10 @@ msgstr ""
 msgid "PipelineSource|Pipeline"
 msgstr ""
 
-msgid "PipelineSource|Pipeline Execution Policy Schedule"
-msgstr ""
-
 msgid "PipelineSource|Push"
 msgstr ""
 
 msgid "PipelineSource|Schedule"
-msgstr ""
-
-msgid "PipelineSource|Security Orchestration Policy"
 msgstr ""
 
 msgid "PipelineSource|Trigger"
@@ -43519,9 +43403,6 @@ msgid "Pipelines|Are you sure you want to remove the merge request %{title} from
 msgstr ""
 
 msgid "Pipelines|Are you sure you want to run this pipeline?"
-msgstr ""
-
-msgid "Pipelines|Array values must be in JSON format."
 msgstr ""
 
 msgid "Pipelines|Auto DevOps"
@@ -43699,9 +43580,6 @@ msgid "Pipelines|Scheduled"
 msgstr ""
 
 msgid "Pipelines|Something went wrong while cleaning runners cache."
-msgstr ""
-
-msgid "Pipelines|Start using inputs"
 msgstr ""
 
 msgid "Pipelines|Start with a migration plan"
@@ -44334,9 +44212,6 @@ msgstr ""
 msgid "Please provide a name."
 msgstr ""
 
-msgid "Please provide a shared secret."
-msgstr ""
-
 msgid "Please provide a valid URL."
 msgstr ""
 
@@ -44365,6 +44240,9 @@ msgid "Please select a Jira project"
 msgstr ""
 
 msgid "Please select a valid target branch"
+msgstr ""
+
+msgid "Please select a valid target branch."
 msgstr ""
 
 msgid "Please select and add a member"
@@ -52836,9 +52714,6 @@ msgstr ""
 msgid "SecurityConfiguration|The status of the tools only applies to the default branch and is based on the %{linkStart}latest pipeline%{linkEnd}."
 msgstr ""
 
-msgid "SecurityConfiguration|This project does not contain any archived vulnerabilities yet."
-msgstr ""
-
 msgid "SecurityConfiguration|Toggle Container Scanning for Registry"
 msgstr ""
 
@@ -53003,7 +52878,7 @@ msgstr ""
 msgid "SecurityExclusions|ex: spec/**/*.rb"
 msgstr ""
 
-msgid "SecurityInventory|Add projects to this group to start tracking their security posture."
+msgid "SecurityInventory|Add project to this group to start tracking their security posture."
 msgstr ""
 
 msgid "SecurityInventory|CS"
@@ -53021,7 +52896,7 @@ msgstr ""
 msgid "SecurityInventory|Manage security configuration"
 msgstr ""
 
-msgid "SecurityInventory|No projects found"
+msgid "SecurityInventory|No projects found."
 msgstr ""
 
 msgid "SecurityInventory|SAST"
@@ -53033,10 +52908,7 @@ msgstr ""
 msgid "SecurityInventory|Security inventory"
 msgstr ""
 
-msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
-msgstr ""
-
-msgid "SecurityInventory|View vulnerability report"
+msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
 msgstr ""
 
 msgid "SecurityInventory||An error occurred while fetching subgroups and projects. Please try again."
@@ -54824,9 +54696,6 @@ msgid "Select a target type"
 msgstr ""
 
 msgid "Select a template repository"
-msgstr ""
-
-msgid "Select a valid target branch."
 msgstr ""
 
 msgid "Select action"
@@ -56870,9 +56739,6 @@ msgstr ""
 msgid "SortOptions|Sort by"
 msgstr ""
 
-msgid "SortOptions|Sort by %{selected}"
-msgstr ""
-
 msgid "SortOptions|Sort direction"
 msgstr ""
 
@@ -57286,12 +57152,6 @@ msgstr ""
 msgid "StatusChecks|API to check"
 msgstr ""
 
-msgid "StatusChecks|Edit secret"
-msgstr ""
-
-msgid "StatusChecks|Enter a new value to overwrite the current secret."
-msgstr ""
-
 msgid "StatusChecks|Examples: QA, Security, Performance."
 msgstr ""
 
@@ -57317,9 +57177,6 @@ msgid "StatusCheck|%{failed} failed"
 msgstr ""
 
 msgid "StatusCheck|%{pending} pending"
-msgstr ""
-
-msgid "StatusCheck|A secret is currently configured for this status check."
 msgstr ""
 
 msgid "StatusCheck|API to check"
@@ -57349,6 +57206,9 @@ msgstr ""
 msgid "StatusCheck|Examples: QA, Security."
 msgstr ""
 
+msgid "StatusCheck|External API is already in use by another status check."
+msgstr ""
+
 msgid "StatusCheck|External API is already in use."
 msgstr ""
 
@@ -57358,7 +57218,7 @@ msgstr ""
 msgid "StatusCheck|HMAC Shared Secret"
 msgstr ""
 
-msgid "StatusCheck|Invoke an external API as part of the pipeline."
+msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
 msgid "StatusCheck|Name already exists."
@@ -57373,7 +57233,7 @@ msgstr ""
 msgid "StatusCheck|Please provide a valid URL."
 msgstr ""
 
-msgid "StatusCheck|Provide a shared secret. This secret is used to authenticate requests for a status check using HMAC."
+msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -57400,7 +57260,7 @@ msgstr ""
 msgid "StatusCheck|Target branch"
 msgstr ""
 
-msgid "StatusCheck|The specified external API is already in use by another status check."
+msgid "StatusCheck|There is currently a secret configured for this status check."
 msgstr ""
 
 msgid "StatusCheck|URL parameters are hidden for security reasons. For details of URL parameters, see the configuration for the status check service."
@@ -58935,6 +58795,9 @@ msgstr ""
 msgid "Text added to the body of user deactivation email messages. 1000 character limit."
 msgstr ""
 
+msgid "Text style"
+msgstr ""
+
 msgid "TextEditor|Plain text editor"
 msgstr ""
 
@@ -59605,9 +59468,6 @@ msgid "The user you are trying to approve is not pending approval"
 msgstr ""
 
 msgid "The user you are trying to deactivate has been active in the past %{minimum_inactive_days} days and cannot be deactivated"
-msgstr ""
-
-msgid "The value must be a valid JSON array format: [1,2,3] or [{\"key\": \"value\"}]"
 msgstr ""
 
 msgid "The value must contain only numbers."
@@ -60366,10 +60226,10 @@ msgstr ""
 msgid "This is an experimental feature developed by GitLab Incubation Engineering."
 msgstr ""
 
-msgid "This is really just a warning"
+msgid "This is mandatory and must be defined."
 msgstr ""
 
-msgid "This is required and must be defined."
+msgid "This is really just a warning"
 msgstr ""
 
 msgid "This is some information. %{linkStart}Learn more%{linkEnd}."

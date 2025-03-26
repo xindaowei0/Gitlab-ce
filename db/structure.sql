@@ -3934,20 +3934,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_dd7cb7bd6c9e() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-  row_data JSONB;
-BEGIN
-  row_data := to_jsonb(NEW);
-  IF row_data ? 'semver_patch_convert_to_bigint' THEN
-    NEW."semver_patch_convert_to_bigint" := NEW."semver_patch";
-  END IF;
-  RETURN NEW;
-END;
-$$;
-
 CREATE FUNCTION trigger_de59b81d3044() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -7639,22 +7625,6 @@ CREATE SEQUENCE agent_group_authorizations_id_seq
     CACHE 1;
 
 ALTER SEQUENCE agent_group_authorizations_id_seq OWNED BY agent_group_authorizations.id;
-
-CREATE TABLE agent_organization_authorizations (
-    id bigint NOT NULL,
-    organization_id bigint NOT NULL,
-    agent_id bigint NOT NULL,
-    config jsonb NOT NULL
-);
-
-CREATE SEQUENCE agent_organization_authorizations_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE agent_organization_authorizations_id_seq OWNED BY agent_organization_authorizations.id;
 
 CREATE TABLE agent_project_authorizations (
     id bigint NOT NULL,
@@ -16484,28 +16454,6 @@ CREATE SEQUENCE labels_id_seq
 
 ALTER SEQUENCE labels_id_seq OWNED BY labels.id;
 
-CREATE TABLE ldap_admin_role_links (
-    id bigint NOT NULL,
-    member_role_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    provider text NOT NULL,
-    cn text,
-    filter text,
-    CONSTRAINT check_7f4c5b8292 CHECK ((char_length(filter) <= 255)),
-    CONSTRAINT check_db3fe65cb5 CHECK ((char_length(cn) <= 255)),
-    CONSTRAINT check_f2efc15b43 CHECK ((char_length(provider) <= 255))
-);
-
-CREATE SEQUENCE ldap_admin_role_links_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ldap_admin_role_links_id_seq OWNED BY ldap_admin_role_links.id;
-
 CREATE TABLE ldap_group_links (
     id bigint NOT NULL,
     cn character varying,
@@ -19497,7 +19445,6 @@ CREATE TABLE packages_terraform_module_metadata (
     semver_minor integer,
     semver_patch integer,
     semver_prerelease text,
-    semver_patch_convert_to_bigint bigint,
     CONSTRAINT check_46aa6c883a CHECK ((char_length(semver_prerelease) <= 255)),
     CONSTRAINT chk_rails_49f7b485ae CHECK ((char_length((fields)::text) <= 10485760))
 );
@@ -19681,60 +19628,6 @@ CREATE SEQUENCE personal_access_tokens_id_seq
     CACHE 1;
 
 ALTER SEQUENCE personal_access_tokens_id_seq OWNED BY personal_access_tokens.id;
-
-CREATE TABLE shards (
-    id bigint NOT NULL,
-    name character varying NOT NULL
-);
-
-CREATE TABLE snippet_repositories (
-    snippet_id bigint NOT NULL,
-    shard_id bigint NOT NULL,
-    disk_path character varying(80) NOT NULL,
-    verification_retry_count smallint,
-    verification_retry_at timestamp with time zone,
-    verified_at timestamp with time zone,
-    verification_checksum bytea,
-    verification_failure text,
-    verification_state smallint DEFAULT 0 NOT NULL,
-    verification_started_at timestamp with time zone,
-    snippet_project_id bigint,
-    snippet_organization_id bigint,
-    CONSTRAINT snippet_repositories_verification_failure_text_limit CHECK ((char_length(verification_failure) <= 255))
-);
-
-CREATE TABLE snippets (
-    id bigint NOT NULL,
-    title character varying,
-    content text,
-    author_id bigint NOT NULL,
-    project_id bigint,
-    created_at timestamp without time zone,
-    updated_at timestamp without time zone,
-    file_name character varying,
-    type character varying,
-    visibility_level integer DEFAULT 0 NOT NULL,
-    title_html text,
-    content_html text,
-    cached_markdown_version integer,
-    description text,
-    description_html text,
-    encrypted_secret_token character varying(255),
-    encrypted_secret_token_iv character varying(255),
-    secret boolean DEFAULT false NOT NULL,
-    repository_read_only boolean DEFAULT false NOT NULL,
-    imported_from smallint DEFAULT 0 NOT NULL,
-    organization_id bigint,
-    CONSTRAINT check_82c1d40fab CHECK ((num_nonnulls(organization_id, project_id) = 1))
-);
-
-CREATE VIEW personal_snippets_view AS
- SELECT sn.id,
-    sh.name AS repository_storage,
-    sr.disk_path
-   FROM ((snippets sn
-     JOIN snippet_repositories sr ON (((sn.id = sr.snippet_id) AND ((sn.type)::text = 'PersonalSnippet'::text))))
-     JOIN shards sh ON ((sr.shard_id = sh.id)));
 
 CREATE TABLE pipl_users (
     user_id bigint NOT NULL,
@@ -21180,17 +21073,6 @@ CREATE TABLE project_settings (
     CONSTRAINT check_eaf7cfb6a7 CHECK ((char_length(merge_commit_template) <= 500)),
     CONSTRAINT check_f9df7bcee2 CHECK ((char_length(cube_api_base_url) <= 512))
 );
-
-CREATE VIEW project_snippets_routes_view AS
- SELECT sn.id,
-    sh.name AS repository_storage,
-    sr.disk_path,
-    r.path AS path_with_namespace,
-    r.name AS name_with_namespace
-   FROM (((snippets sn
-     JOIN snippet_repositories sr ON (((sn.id = sr.snippet_id) AND ((sn.type)::text = 'ProjectSnippet'::text))))
-     JOIN shards sh ON ((sr.shard_id = sh.id)))
-     JOIN routes r ON (((r.source_id = sn.project_id) AND ((r.source_type)::text = 'Project'::text))));
 
 CREATE TABLE project_states (
     id bigint NOT NULL,
@@ -22738,6 +22620,11 @@ CREATE TABLE service_desk_settings (
     CONSTRAINT check_57a79552e1 CHECK ((char_length(custom_email) <= 255))
 );
 
+CREATE TABLE shards (
+    id bigint NOT NULL,
+    name character varying NOT NULL
+);
+
 CREATE SEQUENCE shards_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -22817,6 +22704,22 @@ CREATE SEQUENCE smartcard_identities_id_seq
     CACHE 1;
 
 ALTER SEQUENCE smartcard_identities_id_seq OWNED BY smartcard_identities.id;
+
+CREATE TABLE snippet_repositories (
+    snippet_id bigint NOT NULL,
+    shard_id bigint NOT NULL,
+    disk_path character varying(80) NOT NULL,
+    verification_retry_count smallint,
+    verification_retry_at timestamp with time zone,
+    verified_at timestamp with time zone,
+    verification_checksum bytea,
+    verification_failure text,
+    verification_state smallint DEFAULT 0 NOT NULL,
+    verification_started_at timestamp with time zone,
+    snippet_project_id bigint,
+    snippet_organization_id bigint,
+    CONSTRAINT snippet_repositories_verification_failure_text_limit CHECK ((char_length(verification_failure) <= 255))
+);
 
 CREATE TABLE snippet_repository_states (
     id bigint NOT NULL,
@@ -22914,6 +22817,31 @@ CREATE SEQUENCE snippet_user_mentions_id_seq
     CACHE 1;
 
 ALTER SEQUENCE snippet_user_mentions_id_seq OWNED BY snippet_user_mentions.id;
+
+CREATE TABLE snippets (
+    id bigint NOT NULL,
+    title character varying,
+    content text,
+    author_id bigint NOT NULL,
+    project_id bigint,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone,
+    file_name character varying,
+    type character varying,
+    visibility_level integer DEFAULT 0 NOT NULL,
+    title_html text,
+    content_html text,
+    cached_markdown_version integer,
+    description text,
+    description_html text,
+    encrypted_secret_token character varying(255),
+    encrypted_secret_token_iv character varying(255),
+    secret boolean DEFAULT false NOT NULL,
+    repository_read_only boolean DEFAULT false NOT NULL,
+    imported_from smallint DEFAULT 0 NOT NULL,
+    organization_id bigint,
+    CONSTRAINT check_82c1d40fab CHECK ((num_nonnulls(organization_id, project_id) = 1))
+);
 
 CREATE SEQUENCE snippets_id_seq
     START WITH 1
@@ -24582,8 +24510,7 @@ CREATE TABLE vulnerability_exports (
     format smallint DEFAULT 0 NOT NULL,
     group_id bigint,
     organization_id bigint NOT NULL,
-    expires_at timestamp with time zone,
-    send_email boolean DEFAULT false NOT NULL
+    expires_at timestamp with time zone
 );
 
 CREATE SEQUENCE vulnerability_exports_id_seq
@@ -26420,8 +26347,6 @@ ALTER TABLE ONLY agent_activity_events ALTER COLUMN id SET DEFAULT nextval('agen
 
 ALTER TABLE ONLY agent_group_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_group_authorizations_id_seq'::regclass);
 
-ALTER TABLE ONLY agent_organization_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_organization_authorizations_id_seq'::regclass);
-
 ALTER TABLE ONLY agent_project_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_project_authorizations_id_seq'::regclass);
 
 ALTER TABLE ONLY agent_user_access_group_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_user_access_group_authorizations_id_seq'::regclass);
@@ -27063,8 +26988,6 @@ ALTER TABLE ONLY label_links ALTER COLUMN id SET DEFAULT nextval('label_links_id
 ALTER TABLE ONLY label_priorities ALTER COLUMN id SET DEFAULT nextval('label_priorities_id_seq'::regclass);
 
 ALTER TABLE ONLY labels ALTER COLUMN id SET DEFAULT nextval('labels_id_seq'::regclass);
-
-ALTER TABLE ONLY ldap_admin_role_links ALTER COLUMN id SET DEFAULT nextval('ldap_admin_role_links_id_seq'::regclass);
 
 ALTER TABLE ONLY ldap_group_links ALTER COLUMN id SET DEFAULT nextval('ldap_group_links_id_seq'::regclass);
 
@@ -28389,9 +28312,6 @@ ALTER TABLE ONLY agent_activity_events
 ALTER TABLE ONLY agent_group_authorizations
     ADD CONSTRAINT agent_group_authorizations_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY agent_organization_authorizations
-    ADD CONSTRAINT agent_organization_authorizations_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY agent_project_authorizations
     ADD CONSTRAINT agent_project_authorizations_pkey PRIMARY KEY (id);
 
@@ -29624,9 +29544,6 @@ ALTER TABLE ONLY label_priorities
 
 ALTER TABLE ONLY labels
     ADD CONSTRAINT labels_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY ldap_admin_role_links
-    ADD CONSTRAINT ldap_admin_role_links_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ldap_group_links
     ADD CONSTRAINT ldap_group_links_pkey PRIMARY KEY (id);
@@ -33247,10 +33164,6 @@ CREATE UNIQUE INDEX index_agent_group_authorizations_on_agent_id_and_group_id ON
 
 CREATE INDEX index_agent_group_authorizations_on_group_id ON agent_group_authorizations USING btree (group_id);
 
-CREATE UNIQUE INDEX index_agent_organization_authorizations_on_agent_id ON agent_organization_authorizations USING btree (agent_id);
-
-CREATE INDEX index_agent_organization_authorizations_on_organization_id ON agent_organization_authorizations USING btree (organization_id);
-
 CREATE UNIQUE INDEX index_agent_project_authorizations_on_agent_id_and_project_id ON agent_project_authorizations USING btree (agent_id, project_id);
 
 CREATE INDEX index_agent_project_authorizations_on_project_id ON agent_project_authorizations USING btree (project_id);
@@ -35282,8 +35195,6 @@ CREATE INDEX index_labels_on_title_varchar ON labels USING btree (title varchar_
 CREATE INDEX index_labels_on_type_and_project_id ON labels USING btree (type, project_id);
 
 CREATE INDEX index_last_usages_on_last_used_date ON catalog_resource_component_last_usages USING btree (last_used_date);
-
-CREATE INDEX index_ldap_admin_role_links_on_member_role_id ON ldap_admin_role_links USING btree (member_role_id);
 
 CREATE INDEX index_ldap_group_links_on_member_role_id ON ldap_group_links USING btree (member_role_id);
 
@@ -40823,8 +40734,6 @@ CREATE TRIGGER p_ci_pipelines_loose_fk_trigger AFTER DELETE ON p_ci_pipelines RE
 
 CREATE TRIGGER plans_loose_fk_trigger AFTER DELETE ON plans REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
 
-CREATE TRIGGER pool_repositories_loose_fk_trigger AFTER DELETE ON pool_repositories REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records();
-
 CREATE TRIGGER prevent_delete_of_default_organization_before_destroy BEFORE DELETE ON organizations FOR EACH ROW EXECUTE FUNCTION prevent_delete_of_default_organization();
 
 CREATE TRIGGER project_type_ci_runner_machines_loose_fk_trigger AFTER DELETE ON project_type_ci_runner_machines REFERENCING OLD TABLE AS old_table FOR EACH STATEMENT EXECUTE FUNCTION insert_into_loose_foreign_keys_deleted_records_override_table('ci_runner_machines');
@@ -41206,8 +41115,6 @@ CREATE TRIGGER trigger_dbdd61a66a91 BEFORE INSERT OR UPDATE ON agent_activity_ev
 CREATE TRIGGER trigger_dbe374a57cbb BEFORE INSERT OR UPDATE ON status_page_published_incidents FOR EACH ROW EXECUTE FUNCTION trigger_dbe374a57cbb();
 
 CREATE TRIGGER trigger_dc13168b8025 BEFORE INSERT OR UPDATE ON vulnerability_flags FOR EACH ROW EXECUTE FUNCTION trigger_dc13168b8025();
-
-CREATE TRIGGER trigger_dd7cb7bd6c9e BEFORE INSERT OR UPDATE ON packages_terraform_module_metadata FOR EACH ROW EXECUTE FUNCTION trigger_dd7cb7bd6c9e();
 
 CREATE TRIGGER trigger_de59b81d3044 BEFORE INSERT OR UPDATE ON bulk_import_export_batches FOR EACH ROW EXECUTE FUNCTION trigger_de59b81d3044();
 
@@ -41955,9 +41862,6 @@ ALTER TABLE ONLY cluster_agent_url_configurations
 ALTER TABLE ONLY incident_management_issuable_escalation_statuses
     ADD CONSTRAINT fk_4a05518b10 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY agent_organization_authorizations
-    ADD CONSTRAINT fk_4a86e6225d FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY catalog_resource_component_last_usages
     ADD CONSTRAINT fk_4adc9539c0 FOREIGN KEY (catalog_resource_id) REFERENCES catalog_resources(id) ON DELETE CASCADE;
 
@@ -42138,6 +42042,9 @@ ALTER TABLE ONLY dast_profile_schedules
 ALTER TABLE ONLY events
     ADD CONSTRAINT fk_61fbf6ca48 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY group_wiki_repository_states
+    ADD CONSTRAINT fk_621768bf3d FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY vulnerability_reads
     ADD CONSTRAINT fk_62736f638f FOREIGN KEY (vulnerability_id) REFERENCES vulnerabilities(id) ON DELETE CASCADE;
 
@@ -42200,6 +42107,9 @@ ALTER TABLE ONLY organization_cluster_agent_mappings
 
 ALTER TABLE ONLY audit_events_streaming_instance_namespace_filters
     ADD CONSTRAINT fk_6e0be28087 FOREIGN KEY (external_streaming_destination_id) REFERENCES audit_events_instance_external_streaming_destinations(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY projects
+    ADD CONSTRAINT fk_6e5c14658a FOREIGN KEY (pool_repository_id) REFERENCES pool_repositories(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY terraform_state_versions
     ADD CONSTRAINT fk_6e81384d7f FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -44142,9 +44052,6 @@ ALTER TABLE ONLY ci_secure_file_states
 ALTER TABLE ONLY approval_merge_request_rules_groups
     ADD CONSTRAINT fk_rails_5b2ecf6139 FOREIGN KEY (approval_merge_request_rule_id) REFERENCES approval_merge_request_rules(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY agent_organization_authorizations
-    ADD CONSTRAINT fk_rails_5b380e3d6b FOREIGN KEY (agent_id) REFERENCES cluster_agents(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY namespace_limits
     ADD CONSTRAINT fk_rails_5b3f2bc334 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -44171,9 +44078,6 @@ ALTER TABLE ONLY ci_running_builds
 
 ALTER TABLE ONLY merge_request_approval_metrics
     ADD CONSTRAINT fk_rails_5cb1ca73f8 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY ldap_admin_role_links
-    ADD CONSTRAINT fk_rails_5d208a83e7 FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_stages
     ADD CONSTRAINT fk_rails_5d4d96d44b_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES p_ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
@@ -44423,6 +44327,9 @@ ALTER TABLE ONLY terraform_states
 
 ALTER TABLE ONLY software_license_policies
     ADD CONSTRAINT fk_rails_7a7a2a92de FOREIGN KEY (software_license_id) REFERENCES software_licenses(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY project_repositories
+    ADD CONSTRAINT fk_rails_7a810d4121 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_scopes
     ADD CONSTRAINT fk_rails_7a9358853b FOREIGN KEY (strategy_id) REFERENCES operations_strategies(id) ON DELETE CASCADE;
@@ -45095,6 +45002,9 @@ ALTER TABLE ONLY cluster_agent_tokens
 
 ALTER TABLE ONLY requirements_management_test_reports
     ADD CONSTRAINT fk_rails_d1e8b498bf FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY pool_repositories
+    ADD CONSTRAINT fk_rails_d2711daad4 FOREIGN KEY (source_project_id) REFERENCES projects(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY design_management_repository_states
     ADD CONSTRAINT fk_rails_d2a258cc5a FOREIGN KEY (design_management_repository_id) REFERENCES design_management_repositories(id) ON DELETE CASCADE;
