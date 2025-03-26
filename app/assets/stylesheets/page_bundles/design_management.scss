@@ -66,8 +66,7 @@ $design-pin-diameter-sm: 24px;
   height: $design-pin-diameter-sm;
   width: $design-pin-diameter-sm;
   box-sizing: content-box;
-  @apply gl-bg-purple-500 dark:gl-bg-purple-700;
-  color: var(--white, $white);
+  @apply gl-text-neutral-0 gl-bg-purple-500 dark:gl-text-neutral-900 dark:gl-bg-purple-700;
   font-weight: $gl-font-weight-bold;
   border-radius: 50%;
   z-index: 1;
@@ -75,16 +74,16 @@ $design-pin-diameter-sm: 24px;
   border: 0;
 
   &.draft {
-    background-color: var(--orange-500, $orange-500);
+    @apply gl-bg-orange-500 dark:gl-bg-orange-700;
   }
 
   &.resolved {
-    background-color: var(--gray-500, $gray-500);
+    @apply gl-bg-neutral-500 dark:gl-bg-neutral-700;
   }
 
   &.on-image {
     box-shadow: 0 2px 4px var(--gl-color-alpha-dark-8), 0 0 1px var(--gl-color-alpha-dark-24);
-    border: var(--white, $white) 2px solid;
+    @apply gl-border-2 gl-border-solid gl-border-neutral-0 dark:gl-border-neutral-900;
     will-change: transform, box-shadow, opacity;
     // NOTE: verbose transition property required for Safari
     transition: transform $general-hover-transition-duration linear, box-shadow $general-hover-transition-duration linear, opacity $general-hover-transition-duration linear;
