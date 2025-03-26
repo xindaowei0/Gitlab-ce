@@ -89,6 +89,7 @@ export default {
     <gl-badge
       v-if="badges.schedule"
       v-gl-tooltip
+      tabindex="0"
       :title="__('This pipeline was created by a schedule')"
       variant="info"
     >
@@ -105,6 +106,7 @@ export default {
     <gl-badge
       v-if="badges.child"
       v-gl-tooltip
+      tabindex="0"
       :title="__('This is a child pipeline within the parent pipeline')"
       variant="info"
     >
@@ -119,6 +121,7 @@ export default {
     <gl-badge
       v-if="badges.latest"
       v-gl-tooltip
+      tabindex="0"
       :title="__('Latest pipeline for the most recent commit on this ref')"
       variant="success"
     >
@@ -127,6 +130,7 @@ export default {
     <gl-badge
       v-if="badges.mergeTrainPipeline"
       v-gl-tooltip
+      tabindex="0"
       :title="
         s__(
           'Pipelines|This pipeline ran on the contents of the merge request combined with the contents of all other merge requests queued for merging into the target branch.',
@@ -136,15 +140,28 @@ export default {
     >
       {{ s__('Pipelines|merge train') }}
     </gl-badge>
-    <gl-badge v-if="badges.invalid" v-gl-tooltip :title="yamlErrorMessage" variant="danger">
+    <gl-badge
+      v-if="badges.invalid"
+      v-gl-tooltip
+      tabindex="0"
+      :title="yamlErrorMessage"
+      variant="danger"
+    >
       {{ s__('Pipelines|yaml invalid') }}
     </gl-badge>
-    <gl-badge v-if="badges.failed" v-gl-tooltip :title="failureReason" variant="danger">
+    <gl-badge
+      v-if="badges.failed"
+      v-gl-tooltip
+      tabindex="0"
+      :title="failureReason"
+      variant="danger"
+    >
       {{ s__('Pipelines|error') }}
     </gl-badge>
     <gl-badge
       v-if="badges.autoDevops"
       v-gl-tooltip
+      tabindex="0"
       :title="
         __('This pipeline makes use of a predefined CI/CD configuration enabled by Auto DevOps.')
       "
@@ -155,6 +172,7 @@ export default {
     <gl-badge
       v-if="badges.detached"
       v-gl-tooltip
+      tabindex="0"
       :title="
         s__(
           'Pipelines|This pipeline ran on the contents of the merge requests source branch, not the target branch.',
@@ -167,6 +185,7 @@ export default {
     <gl-badge
       v-if="badges.mergedResultsPipeline"
       v-gl-tooltip
+      tabindex="0"
       :title="
         s__(
           'Pipelines|This pipeline ran on the contents of the merge request combined with the contents of the target branch.',
@@ -187,6 +206,7 @@ export default {
     <gl-badge
       v-if="badges.tagPipeline"
       v-gl-tooltip
+      tabindex="0"
       :title="s__('Pipelines|This pipeline ran for a tag.')"
       variant="info"
     >
@@ -195,6 +215,7 @@ export default {
     <gl-badge
       v-if="badges.stuck"
       v-gl-tooltip
+      tabindex="0"
       :title="s__('Pipelines|This pipeline is stuck')"
       variant="warning"
     >

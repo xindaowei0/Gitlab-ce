@@ -385,6 +385,7 @@ export default {
           <div class="gl-inline-block">
             <span
               v-gl-tooltip
+              tabindex="0"
               :title="s__('Pipelines|Total number of jobs for the pipeline')"
               class="gl-ml-2"
               data-testid="total-jobs"
