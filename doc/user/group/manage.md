@@ -286,7 +286,6 @@ For members with `Minimal Access` in the selected group, their `Max Role` and `S
 
 - Tier: Premium, Ultimate
 - Offering: GitLab.com
-- Status: Beta
 
 {{< /details >}}
 
