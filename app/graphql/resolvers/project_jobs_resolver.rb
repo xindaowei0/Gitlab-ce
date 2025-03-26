@@ -47,11 +47,7 @@ module Resolvers
         jobs = ::Ci::BuildNameFinder.new(
           relation: jobs,
           name: args[:name],
-          project: project,
-          params: {
-            before: decode_cursor(args[:before]), after: decode_cursor(args[:after]),
-            asc: args[:last].present?, invert_ordering: true
-          }
+          project: project
         ).execute
       elsif filter_by_sources
         jobs = ::Ci::BuildSourceFinder.new(
