@@ -68,6 +68,10 @@ module Ci
         checksum == remote_checksum
     end
 
+    def successfully_archived?
+      archived_at.present? && (remote_checksum.nil? || remote_checksum_valid?)
+    end
+
     private
 
     def backoff
