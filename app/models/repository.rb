@@ -1185,16 +1185,17 @@ class Repository
     @submodule_links ||= ::Gitlab::SubmoduleLinks.new(self)
   end
 
-  def update_submodule(user, submodule, commit_sha, message:, branch:)
-    with_cache_hooks do
-      raw.update_submodule(
-        user: user,
-        submodule: submodule,
-        commit_sha: commit_sha,
-        branch: branch,
-        message: message
-      )
-    end
+  def update_submodule(user, submodule, commit_sha, branch, message)
+    expected_old_oid = commit(branch)&.sha
+
+    gitaly_operation_client.user_update_submodule(
+      user: user,
+      submodule: submodule,
+      commit_sha: commit_sha,
+      branch: branch,
+      message: message,
+      expected_old_oid: expected_old_oid
+    )
   end
 
   def blob_data_at(sha, path)
