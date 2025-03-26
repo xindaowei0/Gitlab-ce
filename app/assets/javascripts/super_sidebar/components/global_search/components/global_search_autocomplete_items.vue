@@ -70,7 +70,7 @@ export default {
   mixins: [trackingMixin],
   computed: {
     ...mapState(['search', 'loading', 'autocompleteError']),
-    ...mapGetters(['autocompleteGroupedSearchOptions']),
+    ...mapGetters(['autocompleteGroupedSearchOptions', 'scopedSearchOptions']),
     groups() {
       return this.autocompleteGroupedSearchOptions.map((group) => {
         return {

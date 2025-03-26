@@ -700,8 +700,7 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :sign_in_restrictions,
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
-    root_moved_permanently_redirection: [:boolean, { default: false }],
-    session_expire_from_init: [:boolean, { default: false }]
+    root_moved_permanently_redirection: [:boolean, { default: false }]
 
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
 
@@ -843,11 +842,6 @@ class ApplicationSetting < ApplicationRecord
       encode: true
     }
   end
-
-  jsonb_accessor :cluster_agents,
-    organization_cluster_agent_authorization_enabled: [:boolean, { default: false }]
-
-  validates :cluster_agents, json_schema: { filename: 'application_setting_cluster_agents' }
 
   attr_encrypted :external_auth_client_key, encryption_options_base_32_aes_256_gcm
   attr_encrypted :external_auth_client_key_pass, encryption_options_base_32_aes_256_gcm
