@@ -1,5 +1,6 @@
 <script>
 import { GlButton, GlFormSelect } from '@gitlab/ui';
+import Draggable from 'vuedraggable';
 import { __ } from '~/locale';
 import {
   buildPools,
@@ -7,6 +8,10 @@ import {
   getPoolNameForGrouping,
   groupBy,
 } from 'ee_else_ce/work_items/pages/local_board/object_pools';
+import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
+import listQuery from '../../graphql/local_board/get_work_items.query.graphql';
+import { MutationQueue } from './mutation_queue';
+import { MutationJob } from './mutation_job';
 import BoardCard from './board_card.vue';
 
 export default {
@@ -15,10 +20,15 @@ export default {
     GlButton,
     GlFormSelect,
     BoardCard,
+    Draggable,
   },
   props: {
-    workItemListData: {
-      type: Array,
+    queryVariables: {
+      type: Object,
+      required: true,
+    },
+    namespace: {
+      type: String,
       required: true,
     },
   },
@@ -26,13 +36,49 @@ export default {
     return {
       groupBy: 'label',
       hideEmpty: false,
+      workItemListData: [],
+      mutationQueue: new MutationQueue(),
+      groups: [],
     };
+  },
+  apollo: {
+    workItemListData: {
+      query: listQuery,
+      variables() {
+        return this.queryVariables;
+      },
+      update(data) {
+        return data?.[this.namespace].workItems.nodes ?? [];
+      },
+      result() {
+        this.calculateGroups();
+      },
+    },
   },
   computed: {
     pools() {
       return buildPools(this.workItemListData);
     },
-    groups() {
+    groupOptions() {
+      return getGroupOptions();
+    },
+    items() {
+      return this.pools.workItems;
+    },
+    itemIds() {
+      return Object.values(this.items).map((i) => i.id);
+    },
+  },
+  watch: {
+    groupBy() {
+      this.calculateGroups();
+    },
+  },
+  mounted() {
+    this.mutationQueue.work();
+  },
+  methods: {
+    calculateGroups() {
       const poolName = getPoolNameForGrouping(this.groupBy);
       const options = {
         pool: this.pools[poolName],
@@ -46,16 +92,88 @@ export default {
       if (this.groupBy === 'author') {
         options.itemsProperty = 'authored';
       }
-      return groupBy(options);
+      this.groups = groupBy(options);
     },
-    groupOptions() {
-      return getGroupOptions();
-    },
-    items() {
-      return this.pools.workItems;
-    },
-    itemIds() {
-      return Object.values(this.items).map((i) => i.id);
+    dragEnd({ to, from, item, newIndex, oldIndex }) {
+      const toGroupId = to.dataset.groupId;
+      const fromGroupId = from.dataset.groupId;
+      const { itemId } = item.dataset;
+
+      if (toGroupId === fromGroupId) {
+        return;
+      }
+      const removeLabelIds = !toGroupId
+        ? this.pools.workItems[itemId].labels.map((i) => i.id)
+        : [fromGroupId];
+
+      const mutation = async () => {
+        try {
+          const {
+            data: {
+              workItemUpdate: { errors },
+            },
+          } = await this.$apollo.mutate({
+            mutation: updateWorkItemMutation,
+            variables: {
+              input: {
+                id: itemId,
+                labelsWidget: {
+                  addLabelIds: toGroupId && [toGroupId],
+                  removeLabelIds,
+                },
+              },
+            },
+          });
+          return errors.length === 0;
+        } catch {
+          return false;
+        }
+      };
+
+      if (fromGroupId) {
+        this.pools.labels[fromGroupId].workItems = this.pools.labels[fromGroupId].workItems.filter(
+          (id) => id !== itemId,
+        );
+        this.pools.workItems[itemId].labels = this.pools.workItems[itemId].labels.filter(
+          ({ id }) => id !== fromGroupId,
+        );
+      }
+      if (toGroupId) {
+        this.pools.labels[toGroupId].workItems = this.pools.labels[toGroupId].workItems.toSpliced(
+          newIndex,
+          0,
+          itemId,
+        );
+        this.pools.workItems[itemId].labels = [
+          ...this.pools.workItems[itemId].labels,
+          this.pools.labels[toGroupId],
+        ];
+      } else {
+        this.pools.workItems[itemId].labels = [];
+      }
+      const rollback = async () => {
+        if (toGroupId) {
+          this.pools.labels[toGroupId].workItems = this.pools.labels[toGroupId].workItems.filter(
+            (id) => id !== itemId,
+          );
+          this.pools.workItems[itemId].labels = this.pools.workItems[itemId].labels.filter(
+            ({ id }) => id !== toGroupId,
+          );
+        }
+        if (fromGroupId) {
+          this.pools.labels[fromGroupId].workItems = this.pools.labels[
+            fromGroupId
+          ].workItems.toSpliced(oldIndex, 0, itemId);
+          this.pools.workItems[itemId].labels = [
+            ...this.pools.workItems[itemId].labels,
+            this.pools.labels[fromGroupId],
+          ];
+        }
+        this.calculateGroups();
+        return true;
+      };
+      this.mutationQueue.enqueue(new MutationJob(mutation, rollback));
+      this.calculateGroups();
     },
   },
 };
@@ -102,8 +220,12 @@ export default {
                 </h3>
               </header>
               <div class="gl-relative gl-flex gl-h-full gl-min-h-0 gl-flex-col">
-                <ul
+                <draggable
+                  group="board-lists"
                   class="gl-mb-0 gl-h-full gl-w-full gl-list-none gl-overflow-x-hidden gl-p-3 gl-pt-2"
+                  :data-group-id="group.id"
+                  :disabled="groupBy !== 'label'"
+                  @end="dragEnd"
                 >
                   <li v-if="group.items.length === 0" class="p-2 gl-rounded gl-bg-strong gl-p-0">
                     <p>
@@ -111,7 +233,7 @@ export default {
                     </p>
                   </li>
                   <board-card v-for="id in group.items" :key="id" :item="items[id]" />
-                </ul>
+                </draggable>
               </div>
             </div>
           </div>

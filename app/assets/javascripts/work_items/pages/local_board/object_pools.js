@@ -157,11 +157,12 @@ export const groupBy = ({ pool, itemIds, hideEmpty, noneLabel, itemsProperty = '
     groups.push({
       title: i.title,
       items: i[itemsProperty],
+      id: i.id,
     });
     includedItemIds.push(...i[itemsProperty]);
   }
   const notIncluded = subtractArrays(itemIds, includedItemIds);
-  return [{ title: noneLabel, items: notIncluded }, ...groups].filter((g) =>
+  return [{ title: noneLabel, items: notIncluded, id: null }, ...groups].filter((g) =>
     hideEmpty ? g.items.length > 0 : true,
   );
 };

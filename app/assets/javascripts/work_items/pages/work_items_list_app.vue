@@ -808,7 +808,11 @@ export default {
 
   <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
     <div v-if="showLocalBoard">
-      <local-board :work-item-list-data="workItems" @back="showLocalBoard = false" />
+      <local-board
+        :namespace="namespace"
+        :query-variables="queryVariables"
+        @back="showLocalBoard = false"
+      />
     </div>
     <template v-else>
       <work-item-drawer
