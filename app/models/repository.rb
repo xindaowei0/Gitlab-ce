@@ -612,9 +612,8 @@ class Repository
   delegate :branch_names, to: :raw_repository
   cache_method_as_redis_set :branch_names, fallback: []
 
-  delegate :tag_names, to: :raw_repository
-  cache_method_as_redis_set :tag_names, fallback: []
-
+  # delegate :tag_names, to: :raw_repository
+  # cache_method_as_redis_set :tag_names, fallback: []
   delegate :branch_count, :tag_count, :has_visible_content?, to: :raw_repository
   cache_method :branch_count, fallback: 0
   cache_method :tag_count, fallback: 0
@@ -811,6 +810,18 @@ class Repository
     refs = raw_repository.branch_names_contains_sha(sha, limit: adjust_containing_limit(limit: limit, exclude_refs: exclude_refs))
 
     adjust_containing_refs(limit: limit, refs: refs - exclude_refs)
+  end
+
+  def tag_names
+    if Feature.enabled?(:remove_tag_names_cache, project)
+      # Direct Gitaly call without caching
+      raw_repository.tag_names
+    else
+      # Use existing caching mechanism
+      redis_set_cache.fetch(:tag_names) do
+        raw_repository.tag_names
+      end
+    end
   end
 
   def tag_names_contains(sha, limit: 0, exclude_refs: [])

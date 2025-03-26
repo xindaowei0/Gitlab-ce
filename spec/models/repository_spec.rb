@@ -42,6 +42,53 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
+  describe '#tag_names' do
+    let(:tag_names) { %w[v1.0.0 v1.1.0 v2.0.0] }
+
+    # Define raw_repo_double at this level so it's accessible in all contexts
+    let(:raw_repo_double) { instance_double(Gitlab::Git::Repository) }
+
+    before do
+      # Stub the raw_repository method
+      allow(repository).to receive(:raw_repository).and_return(raw_repo_double)
+
+      # Stub necessary methods on the raw_repository double
+      allow(raw_repo_double).to receive(:tag_names).and_return(tag_names)
+      allow(raw_repo_double).to receive(:exists?).and_return(true)
+    end
+
+    context 'when remove_tag_names_cache feature flag is disabled' do
+      before do
+        stub_feature_flags(remove_tag_names_cache: false)
+      end
+
+      it 'caches the tag names in Redis' do
+        # First call should go to raw_repository
+        expect(repository.raw_repository).to receive(:tag_names).once.and_return(tag_names)
+        expect(repository.tag_names).to match_array(tag_names)
+
+        # Second call should use the cache
+        expect(repository.tag_names).to match_array(tag_names)
+      end
+    end
+
+    context 'when remove_tag_names_cache feature flag is enabled' do
+      before do
+        stub_feature_flags(remove_tag_names_cache: project)
+      end
+
+      it 'does not cache the tag names in Redis' do
+        # First call should go to raw_repository
+        expect(repository.raw_repository).to receive(:tag_names).once.and_return(tag_names)
+        expect(repository.tag_names).to match_array(tag_names)
+
+        # Second call should also go to raw_repository (no caching)
+        expect(repository.raw_repository).to receive(:tag_names).once.and_return(tag_names)
+        expect(repository.tag_names).to match_array(tag_names)
+      end
+    end
+  end
+
   describe '#branch_names_contains' do
     subject { repository.branch_names_contains(sample_commit.id, **opts) }
 

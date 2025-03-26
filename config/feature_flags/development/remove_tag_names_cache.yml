@@ -1,0 +1,8 @@
+---
+name: remove_tag_names_cache
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/YOUR_MR_ID
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/526946
+milestone: '17.11'
+type: development
+group: group::source code
+default_enabled: false
