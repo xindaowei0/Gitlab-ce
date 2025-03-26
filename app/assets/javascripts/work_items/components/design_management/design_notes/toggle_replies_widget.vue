@@ -32,9 +32,6 @@ export default {
         ? n__('%d reply', '%d replies', this.replies.length)
         : __('Collapse replies');
     },
-    toggleTextColor() {
-      return this.collapsed ? 'gl-text-link' : 'gl-text-default';
-    },
     authors() {
       return [...new Set(this.replies.map((item) => item.author))];
     },
@@ -60,8 +57,8 @@ export default {
   >
     <gl-button
       category="tertiary"
-      data-testid="toggle-replies-button"
-      class="gl-my-2 gl-mr-3 !gl-p-0"
+      data-testid="toggle-replies-button "
+      class="gl-my-2 gl-mr-3 !gl-p-0 !gl-text-link"
       :icon="iconName"
       :aria-label="toggleText"
       @click="$emit('toggle')"
@@ -84,13 +81,8 @@ export default {
         </template>
       </gl-avatars-inline>
     </template>
-    <gl-button
-      variant="link"
-      data-testid="replies-button"
-      class="toggle-comments-button"
-      @click="$emit('toggle')"
-    >
-      <span :class="toggleTextColor">{{ toggleText }}</span>
+    <gl-button variant="link" data-testid="replies-button" @click="$emit('toggle')">
+      <span>{{ toggleText }}</span>
     </gl-button>
   </li>
 </template>
