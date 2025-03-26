@@ -13,24 +13,12 @@ class RequeueDeleteOrphanedGroups < Gitlab::Database::Migration[2.2]
   BATCH_END_ID = 71487000
 
   def up
-    return unless Gitlab.com_except_jh? && !Gitlab.staging?
-
-    # Clear previous background migration execution from QueueRequeueDeleteOrphanedGroups
-    delete_batched_background_migration(MIGRATION, :namespaces, :id, [])
-
-    queue_batched_background_migration(
-      MIGRATION,
-      :namespaces,
-      :id,
-      job_interval: DELAY_INTERVAL,
-      batch_size: BATCH_SIZE,
-      sub_batch_size: SUB_BATCH_SIZE,
-      batch_min_value: BATCH_START_ID,
-      batch_max_value: BATCH_END_ID
-    )
+    # no-op because there was a bug in the original migration, which has been
+    # fixed by https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185906
   end
 
   def down
-    delete_batched_background_migration(MIGRATION, :namespaces, :id, [])
+    # no-op because there was a bug in the original migration, which has been
+    # fixed by https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185906
   end
 end
