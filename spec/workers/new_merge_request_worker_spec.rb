@@ -3,6 +3,19 @@
 require 'spec_helper'
 
 RSpec.describe NewMergeRequestWorker, feature_category: :code_review_workflow do
+  describe '.perform_for' do
+    let(:user_id) { 123 }
+    let(:merge_request_id) { 456 }
+
+    it 'enqueues the job' do
+      described_class.perform_for(merge_request_id, user_id)
+
+      job = described_class.jobs.first
+
+      expect(job).to include('args' => [merge_request_id, user_id])
+    end
+  end
+
   describe '#perform' do
     let(:worker) { described_class.new }
 

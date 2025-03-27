@@ -16,6 +16,11 @@ class NewMergeRequestWorker
   worker_resource_boundary :cpu
   weight 2
 
+  def self.perform_for(merge_request_id, user_id)
+    # Overridden in EE
+    perform_async(merge_request_id, user_id)
+  end
+
   def perform(merge_request_id, user_id)
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/337182')
 
@@ -31,3 +36,5 @@ class NewMergeRequestWorker
     MergeRequest
   end
 end
+
+NewMergeRequestWorker.prepend_mod

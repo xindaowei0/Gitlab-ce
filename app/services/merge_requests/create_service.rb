@@ -26,7 +26,7 @@ module MergeRequests
       issuable.run_after_commit do
         # Add new items to MergeRequests::AfterCreateService if they can
         # be performed in Sidekiq
-        NewMergeRequestWorker.perform_async(issuable.id, current_user_id)
+        NewMergeRequestWorker.perform_for(issuable.id, current_user_id)
       end
 
       issuable.mark_as_preparing
