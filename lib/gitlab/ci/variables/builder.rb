@@ -38,12 +38,18 @@ module Gitlab
             variables.concat(job.yaml_variables)
             variables.concat(user_variables(job.user))
             variables.concat(job.dependency_variables) if dependencies
+            variables.concat(user_defined_variables(job.options, environment))
+            variables.concat(release_variables)
+          end
+        end
+
+        def user_defined_variables(_options, environment)
+          Gitlab::Ci::Variables::Collection.new.tap do |variables|
             variables.concat(secret_instance_variables)
             variables.concat(secret_group_variables(environment: environment))
             variables.concat(secret_project_variables(environment: environment))
             variables.concat(pipeline.variables)
             variables.concat(pipeline_schedule_variables)
-            variables.concat(release_variables)
           end
         end
 
@@ -96,11 +102,7 @@ module Gitlab
             variables.concat(job_attr[:yaml_variables])
             variables.concat(user_variables(user))
             # job.dependency_variables: No need because dependencies are not in the Seed step.
-            variables.concat(secret_instance_variables)
-            variables.concat(secret_group_variables(environment: environment))
-            variables.concat(secret_project_variables(environment: environment))
-            variables.concat(pipeline.variables)
-            variables.concat(pipeline_schedule_variables)
+            variables.concat(user_defined_variables(job_attr[:options], environment))
             variables.concat(release_variables)
           end
         end
