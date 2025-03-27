@@ -3,6 +3,8 @@
 module Projects
   module ImportExport
     class ExportService < BaseService
+      include Gitlab::InternalEventsTracking
+
       def initialize(*args)
         super
 
@@ -53,6 +55,16 @@ module Projects
 
       def save_all!
         log_info('Project export started')
+
+        track_internal_event(
+          'start_project_export',
+          user: current_user,
+          project: project,
+          namespace: project.namespace,
+          additional_properties: {
+            label: Gitlab::CryptoHelper.aes256_gcm_encrypt(organization_string)
+          }
+        )
 
         if save_exporters && save_export_archive
           log_info('Project successfully exported')
@@ -156,6 +168,13 @@ module Projects
 
       def log_base_data
         @log_base_data ||= Gitlab::ImportExport::LogUtil.exportable_to_log_payload(project)
+      end
+
+      def organization_string
+        organization = project.root_ancestor.organization
+        "instance_id: #{::Gitlab::CurrentSettings.uuid.presence || GITLAB_INSTANCE_UUID_NOT_SET}, " \
+          "organization_name: #{organization.name}, " \
+          "organization_id: #{organization.id}"
       end
     end
   end
