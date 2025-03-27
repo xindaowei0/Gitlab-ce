@@ -21,6 +21,7 @@ module API
 
       params :group_list_params do
         use :statistics_params
+        optional :archived, type: Boolean, desc: 'Limit by archived status'
         optional :skip_groups, type: Array[Integer], coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce, desc: 'Array of group ids to exclude from list'
         optional :all_available, type: Boolean, desc: 'When `true`, returns all accessible groups. When `false`, returns only groups where the user is a member.'
         optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
@@ -59,7 +60,7 @@ module API
         [:all_available,
           :custom_attributes,
           :owned, :min_access_level,
-          :include_parent_descendants, :search, :visibility]
+          :include_parent_descendants, :search, :visibility, :archived]
       end
 
       # This is a separate method so that EE can extend its behaviour, without
@@ -316,6 +317,38 @@ module API
         else
           render_validation_error!(group)
         end
+      end
+
+      desc 'Archive a group' do
+        success code: 201, model: Entities::Group
+        failure [
+          { code: 403, message: 'Unauthenticated' }
+        ]
+        tags %w[groups]
+      end
+      post ':id/archive', feature_category: :groups_and_projects do
+        group = find_group!(params[:id])
+        authorize!(:archive_group, group)
+
+        group.archive!
+
+        present_group_details(params, group, with_projects: params[:with_projects])
+      end
+
+      desc 'Unarchive a group' do
+        success code: 201, model: Entities::Group
+        failure [
+          { code: 403, message: 'Unauthenticated' }
+        ]
+        tags %w[groups]
+      end
+      post ':id/unarchive', feature_category: :groups_and_projects do
+        group = find_group!(params[:id])
+        authorize!(:archive_group, group)
+
+        group.unarchive!
+
+        present_group_details(params, group, with_projects: params[:with_projects])
       end
 
       desc 'Get a single group, with containing projects.' do

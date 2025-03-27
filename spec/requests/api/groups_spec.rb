@@ -2417,6 +2417,106 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     end
   end
 
+  describe "POST /groups/:id/archive" do
+    let_it_be(:group) { create(:group, owners: user1) }
+
+    before do
+      stub_feature_flags(archive_group: true)
+    end
+
+    context 'when unauthenticated' do
+      it 'returns 401' do
+        post api("/groups/#{group.id}/archive")
+
+        expect(response).to have_gitlab_http_status(:unauthorized)
+      end
+    end
+
+    context 'when authenticated as owner' do
+      it 'archives the group', :aggregate_failures do
+        expect_log_keys(caller_id: "POST /api/:version/groups/:id/archive",
+          route: "/api/:version/groups/:id/archive",
+          root_namespace: group.path)
+
+        post api("/groups/#{group.id}/archive", user1)
+
+        expect(response).to have_gitlab_http_status(:created)
+        expect(json_response['id']).to eq(group.id)
+        expect(json_response['archived']).to be true
+      end
+    end
+
+    context 'when authenticated as non-owner' do
+      it 'returns 403' do
+        post api("/groups/#{group.id}/archive", user2)
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(archive_group: false)
+      end
+
+      it 'returns 403' do
+        post api("/groups/#{group.id}/archive", user1)
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+  end
+
+  describe "POST /groups/:id/unarchive" do
+    let_it_be(:group) { create(:group, owners: user1) }
+
+    before do
+      stub_feature_flags(archive_group: true)
+    end
+
+    context 'when unauthenticated' do
+      it 'returns 401' do
+        post api("/groups/#{group.id}/unarchive")
+
+        expect(response).to have_gitlab_http_status(:unauthorized)
+      end
+    end
+
+    context 'when authenticated as owner' do
+      it 'unarchives the group', :aggregate_failures do
+        expect_log_keys(caller_id: "POST /api/:version/groups/:id/unarchive",
+          route: "/api/:version/groups/:id/unarchive",
+          root_namespace: group.path)
+
+        post api("/groups/#{group.id}/unarchive", user1)
+
+        expect(response).to have_gitlab_http_status(:created)
+        expect(json_response['id']).to eq(group.id)
+        expect(json_response['archived']).to be false
+      end
+    end
+
+    context 'when authenticated as non-owner' do
+      it 'returns 403' do
+        post api("/groups/#{group.id}/unarchive", user2)
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(archive_group: false)
+      end
+
+      it 'returns 403' do
+        post api("/groups/#{group.id}/unarchive", user1)
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+  end
+
   describe 'GET /groups/:id/subgroups' do
     let!(:subgroup1) { create(:group, parent: group1) }
     let!(:subgroup2) { create(:group, :private, parent: group1) }

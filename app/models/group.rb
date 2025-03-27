@@ -134,6 +134,19 @@ class Group < Namespace
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
 
+  has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
+  delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
+
+  scope :aimed_for_deletion, ->(date) { joins(:deletion_schedule).where('group_deletion_schedules.marked_for_deletion_on <= ?', date) }
+  scope :not_aimed_for_deletion, -> { where.missing(:deletion_schedule) }
+  scope :with_deletion_schedule, -> { preload(deletion_schedule: :deleting_user) }
+  scope :with_deletion_schedule_only, -> { preload(:deletion_schedule) }
+
+  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
+    joins(:deletion_schedule)
+      .where(group_deletion_schedules: { marked_for_deletion_on: marked_for_deletion_on })
+  end
+
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
 
   # debian_distributions and associated component_files must be destroyed by ruby code in order to properly remove carrierwave uploads
@@ -153,6 +166,8 @@ class Group < Namespace
 
   delegate :require_dpop_for_manage_api_endpoints, :require_dpop_for_manage_api_endpoints=, to: :namespace_settings
   delegate :require_dpop_for_manage_api_endpoints?, to: :namespace_settings
+
+  delegate :archived, :archived=, :archived?, to: :namespace_settings
 
   accepts_nested_attributes_for :variables, allow_destroy: true
   accepts_nested_attributes_for :group_feature, update_only: true
@@ -190,6 +205,9 @@ class Group < Namespace
   after_commit :update_two_factor_requirement
 
   scope :with_users, -> { includes(:users) }
+
+  scope :archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
+  scope :non_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: false }) }
 
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }
 
@@ -489,6 +507,24 @@ class Group < Namespace
         .where(authorized_groups[:id].eq(groups_table[:id]))
         .exists
     end
+  end
+
+  def archive!
+    return false if archived?
+
+    settings = NamespaceSetting.find_or_initialize_by(namespace_id: self.id)
+    settings.update(archived: true)
+  end
+
+  def unarchive!
+    settings = NamespaceSetting.find_by(namespace_id: id)
+    return false unless settings&.archived?
+
+    settings.update(archived: false)
+  end
+
+  def archived?
+    NamespaceSetting.where(namespace_id: id, archived: true).exists?
   end
 
   # Overrides notification_settings has_many association

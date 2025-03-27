@@ -551,6 +551,38 @@ RSpec.describe GroupPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'archive_groups' do
+    before do
+      stub_feature_flags(archive_group: true)
+    end
+
+    context 'when enabled allowed with owner' do
+      let(:current_user) { owner }
+
+      it { is_expected.to be_allowed(:archive_group) }
+    end
+
+    context 'when enabled disallowed with non-owner roles' do
+      where(role: %w[admin maintainer reporter developer guest])
+
+      with_them do
+        let(:current_user) { public_send role }
+
+        it { is_expected.to be_disallowed(:archive_group) }
+      end
+    end
+
+    context 'when disabled disallowed' do
+      before do
+        stub_feature_flags(archive_group: false)
+      end
+
+      let(:current_user) { owner }
+
+      it { is_expected.to be_disallowed(:archive_group) }
+    end
+  end
+
   context 'transfer_projects' do
     shared_examples_for 'allowed to transfer projects' do
       before do
