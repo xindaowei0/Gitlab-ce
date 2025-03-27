@@ -72,7 +72,7 @@ module Enums
 
         # Security reports and license scanning reports are raw artifacts
         # because they used to be fetched by the frontend, but this is not the case anymore.
-        sast: :raw,
+        sast: :gzip,
         secret_detection: :raw,
         dependency_scanning: :raw,
         container_scanning: :raw,
