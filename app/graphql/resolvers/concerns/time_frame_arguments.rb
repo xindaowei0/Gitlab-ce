@@ -3,6 +3,8 @@
 module TimeFrameArguments
   extend ActiveSupport::Concern
 
+  TIMEFRAME_LIMIT_YEARS = 3.5
+
   included do
     argument :timeframe, Types::TimeframeInputType,
       required: false,
@@ -13,5 +15,25 @@ module TimeFrameArguments
     return {} unless args[:timeframe]
 
     args[:timeframe].to_h.transform_keys { |k| :"#{k}_date" }
+  end
+
+  def validate_timeframe_limit!(timeframe)
+    return unless timeframe
+
+    start_date = timeframe[:start]
+    end_date = timeframe[:end]
+
+    return unless start_date && end_date
+
+    start_date = start_date.is_a?(String) ? Date.parse(start_date) : start_date
+    end_date = end_date.is_a?(String) ? Date.parse(end_date) : end_date
+
+    years_difference = (end_date.year - start_date.year) +
+      ((end_date.month - start_date.month).to_f / 12)
+
+    return unless years_difference > TIMEFRAME_LIMIT_YEARS
+
+    raise Gitlab::Graphql::Errors::ArgumentError,
+      format(_('Timeframe cannot exceed %{limit} years for work item queries'), limit: TIMEFRAME_LIMIT_YEARS)
   end
 end
