@@ -89,10 +89,10 @@ By default tests on CI use `info` log level. `debug` level is still available in
 
 ### Running tests
 
-- [Against your GDK environment](../doc/development/testing_guide/end_to_end/running_tests/index.md#against-your-gdk-environment)
-- [Against GitLab in Docker](../doc/development/testing_guide/end_to_end/running_tests/index.md#against-gitlab-in-docker)
-- [Specific types of tests](../doc/development/testing_guide/end_to_end/running_tests/index.md#specific-types-of-tests)
-- [Test configuration](../doc/development/testing_guide/end_to_end/running_tests/index.md#test-configuration)
+- [Against your GDK environment](../doc/development/testing_guide/end_to_end/running_tests/_index.md#against-your-gdk-environment)
+- [Against GitLab in Docker](../doc/development/testing_guide/end_to_end/running_tests/_index.md#against-gitlab-in-docker)
+- [Specific types of tests](../doc/development/testing_guide/end_to_end/running_tests/_index.md#specific-types-of-tests)
+- [Test configuration](../doc/development/testing_guide/end_to_end/running_tests/_index.md#test-configuration)
 
 ### Building a Docker image to test
 
