@@ -14,6 +14,7 @@ module Banzai
           Filter::CodeLanguageFilter,
           Filter::JsonTableFilter, # process before sanitization
           Filter::PlantumlFilter,
+          Filter::PlaceholderFilter,
           # Must always be before the SanitizationFilter/SanitizeLinkFilter to prevent XSS attacks
           Filter::SpacedLinkFilter,
           Filter::SanitizationFilter,

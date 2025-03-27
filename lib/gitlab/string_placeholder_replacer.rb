@@ -20,8 +20,8 @@ module Gitlab
 
       # If the result of the block is nil, then the placeholder is returned
       def replace_placeholders(string, placeholder_regex, &block)
-        string.gsub(/%{(#{placeholder_regex})}/) do |arg|
-          yield($~[1]) || arg
+        string.gsub(/%(\{|%7B)(#{placeholder_regex})(\}|%7D)/) do |arg|
+          yield($~[2]) || arg
         end
       end
     end
