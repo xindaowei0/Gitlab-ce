@@ -72,11 +72,19 @@ module MembershipActions
 
   def approve_access_request
     access_requester = requesters.find(params[:id])
-    Members::ApproveAccessRequestService
+
+    response = Members::ApproveAccessRequestService
       .new(current_user, params)
       .execute(access_requester)
 
-    redirect_to members_page_url
+    if response[:status] == :error
+      redirect_to members_page_url, alert: format(
+        _("Your request for approving access could not be processed: %{error_message}"),
+        error_message: response[:message]
+      )
+    else
+      redirect_to members_page_url
+    end
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
