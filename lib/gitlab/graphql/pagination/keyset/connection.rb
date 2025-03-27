@@ -55,6 +55,9 @@ module Gitlab
           end
 
           def has_next_page
+            start_time = ::Gitlab::Metrics::System.monotonic_time
+            Rails.logger.info("\n\n\n\nhas_next_page start: #{start_time}")
+
             strong_memoize(:has_next_page) do
               if before
                 true
@@ -64,6 +67,9 @@ module Gitlab
                 false
               end
             end
+
+            Rails.logger.info("\n\n\n\nhas_next_page end: #{::Gitlab::Metrics::System.monotonic_time}")
+            Rails.logger.info("\nload items duration: #{::Gitlab::Metrics::System.monotonic_time - start_time}")
           end
           # rubocop: enable Naming/PredicateName
 

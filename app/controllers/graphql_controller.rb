@@ -65,6 +65,9 @@ class GraphqlController < ApplicationController
                introspection_query? ? execute_introspection_query : execute_query
              end
 
+    Rails.logger.info("\n\n\nresolve total duration: #{context[:resolve_duration]}")
+    Rails.logger.info("\n\n\nresolve fields counts: #{context[:resolve_counts]}")
+
     render json: result
   end
 

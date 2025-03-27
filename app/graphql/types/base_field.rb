@@ -29,7 +29,7 @@ module Types
       super(**kwargs, &block)
 
       # We want to avoid the overhead of this in prod
-      extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if Gitlab.dev_or_test_env?
+      # extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if Gitlab.dev_or_test_env?
       extension ::Gitlab::Graphql::Present::FieldExtension
       extension ::Gitlab::Graphql::Authorize::FieldExtension
 
@@ -45,6 +45,18 @@ module Types
       !!value || arguments.values.any? { |argument| argument.type.non_null? }
     end
 
+    def resolve(object, args, query_ctx)
+      start_time = ::Gitlab::Metrics::System.monotonic_time
+      query_ctx[:resolve_duration] ||= 0.0
+      count = query_ctx[:resolve_counts].to_i
+      count += 1
+      query_ctx[:resolve_counts] = count
+
+      resolve_result = super
+      query_ctx[:resolve_duration] += ::Gitlab::Metrics::System.monotonic_time - start_time
+
+      resolve_result
+    end
     # By default fields authorize against the current object, but that is not how our
     # resolvers work - they use declarative permissions to authorize fields
     # manually (so we make them opt in).

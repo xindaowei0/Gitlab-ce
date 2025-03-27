@@ -308,6 +308,8 @@ module Types
       null: true,
       description: 'Work items that belong to the namespace.',
       experiment: { milestone: '16.3' },
+      max_page_size: 2000,
+      skip_type_authorization: [:read_work_item, :read_emoji, :read_milestone, :read_user, :read_label],
       resolver: ::Resolvers::Namespaces::WorkItemsResolver
 
     field :work_item, Types::WorkItemType,

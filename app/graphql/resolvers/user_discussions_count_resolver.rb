@@ -2,20 +2,20 @@
 
 module Resolvers
   class UserDiscussionsCountResolver < BaseResolver
-    include Gitlab::Graphql::Authorize::AuthorizeResource
+    # include Gitlab::Graphql::Authorize::AuthorizeResource
 
     type GraphQL::Types::Int, null: true
 
     def resolve
-      authorize!(object)
+      # authorize!(object)
 
       load_discussions_counts
     end
 
-    def authorized_resource?(object)
-      ability = "read_#{object.class.name.underscore}".to_sym
-      context[:current_user].present? && Ability.allowed?(context[:current_user], ability, object)
-    end
+    # def authorized_resource?(object)
+    #   ability = "read_#{object.class.name.underscore}".to_sym
+    #   context[:current_user].present? && Ability.allowed?(context[:current_user], ability, object)
+    # end
 
     private
 

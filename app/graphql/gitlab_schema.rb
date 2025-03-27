@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 class GitlabSchema < GraphQL::Schema
-  DEFAULT_MAX_COMPLEXITY = 200
-  AUTHENTICATED_MAX_COMPLEXITY = 250
-  ADMIN_MAX_COMPLEXITY = 300
+  DEFAULT_MAX_COMPLEXITY = 2000
+  AUTHENTICATED_MAX_COMPLEXITY = 2500
+  ADMIN_MAX_COMPLEXITY = 3000
   # Current GraphiQL introspection query has complexity of 217.
   # As we cache this specific query we allow it to have a higher complexity.
   INTROSPECTION_MAX_COMPLEXITY = 217

@@ -10,6 +10,7 @@ module Gitlab
     alias_method :extra_logging_enabled?, :enabled?
 
     def configure_bullet?
+      return false
       defined?(::Bullet) && (enabled? || Gitlab.config.bullet.enabled)
     end
   end
