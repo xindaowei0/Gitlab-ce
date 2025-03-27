@@ -39,6 +39,8 @@
   - 1
 - - anti_abuse_ban_duplicate_users
   - 1
+- - anti_abuse_banned_user_project_deletion
+  - 1
 - - anti_abuse_new_abuse_report
   - 1
 - - anti_abuse_spam_abuse_events
@@ -915,8 +917,6 @@
   - 1
 - - security_scan_result_policies_unblock_fail_open_approval_rules
   - 1
-- - security_scan_result_policies_unblock_pending_merge_request_violations
-  - 1
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
@@ -996,8 +996,6 @@
 - - vulnerabilities_namespace_historical_statistics_process_transfer_events
   - 1
 - - vulnerabilities_namespace_historical_statistics_update_traversal_ids
-  - 1
-- - vulnerabilities_namespace_statistics_adjustment
   - 1
 - - vulnerabilities_process_archived_events
   - 1

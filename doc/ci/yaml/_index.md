@@ -1319,7 +1319,7 @@ attached to the job when it [succeeds, fails, or always](#artifactswhen).
 
 The artifacts are sent to GitLab after the job finishes. They are
 available for download in the GitLab UI if the size is smaller than the
-[maximum artifact size](../../user/gitlab_com/_index.md#cicd).
+[maximum artifact size](../../user/gitlab_com/_index.md#gitlab-cicd).
 
 By default, jobs in later stages automatically download all the artifacts created
 by jobs in earlier stages. You can control artifact download behavior in jobs with
@@ -2247,9 +2247,6 @@ from. The specified jobs must all be in earlier stages. You can also set a job t
 When `dependencies` is not defined in a job, all jobs in earlier stages are considered dependent
 and the job fetches all artifacts from those jobs.
 
-To fetch artifacts from a job in the same stage, you must use [`needs:artifacts`](#needsartifacts).
-You should not combine `dependencies` with `needs` in the same job.
-
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
@@ -2304,6 +2301,8 @@ the [stage](#stages) precedence.
 - The job status does not matter. If a job fails or it's a manual job that isn't triggered, no error occurs.
 - If the artifacts of a dependent job are [expired](#artifactsexpire_in) or
   [deleted](../jobs/job_artifacts.md#delete-job-log-and-artifacts), then the job fails.
+- To fetch artifacts from a job in the same stage, you must use [`needs:artifacts`](#needsartifacts).
+  You should not combine `dependencies` with `needs` in the same job.
 
 ### `environment`
 
@@ -5267,7 +5266,7 @@ job:
 
 {{< /history >}}
 
-Use `secrets:token` to explicitly select a token to use when authenticating with the external secrets provider by referencing the token's CI/CD variable.
+Use `secrets:token` to explicitly select a token to use when authenticating with Vault by referencing the token's CI/CD variable.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -5292,9 +5291,7 @@ job:
 
 **Additional details**:
 
-- When the `token` keyword is not set and there is only one token defined, the defined token will automatically be used.
-- If there is more than one token defined, you should specify which token to use by setting the `token` keyword.
-  If you do not specify which token to use, it is not possible to predict which token is used each time the job runs.
+- When the `token` keyword is not set, the first ID token is used to authenticate.
 
 ### `services`
 
