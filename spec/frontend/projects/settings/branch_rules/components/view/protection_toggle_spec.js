@@ -1,6 +1,6 @@
 import { GlToggle, GlIcon, GlSprintf, GlLink } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import ProtectionToggle from '~/projects/settings/branch_rules/components/view/protection_toggle.vue';
+import ProtectionToggle from '~/projects/settings/branch_rules/components/protection_toggle.vue';
 
 describe('ProtectionToggle', () => {
   let wrapper;

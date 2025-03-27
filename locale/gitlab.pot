@@ -5395,6 +5395,9 @@ msgstr ""
 msgid "Admin|Subscription"
 msgstr ""
 
+msgid "Admin|Targeted messages"
+msgstr ""
+
 msgid "Admin|The number of max seats in your namespace exceeds the number of seats in your subscription. On %{qrtlyDate}, quarterly reconciliation occurs and you are automatically billed a prorated amount for the overage. No action is needed from you. If you have a credit card on file, it will be charged. Otherwise, you will receive an invoice. For more information about the timing of the invoicing process, view the documentation."
 msgstr ""
 
@@ -10372,9 +10375,6 @@ msgstr ""
 msgid "BranchRules|%{linkStart}Wildcards%{linkEnd} such as *-stable or production/ are supported"
 msgstr ""
 
-msgid "BranchRules|%{linkStart}Wildcards%{linkEnd} such as *-stable or production/* are supported."
-msgstr ""
-
 msgid "BranchRules|%{total} approval %{subject}"
 msgstr ""
 
@@ -10438,16 +10438,10 @@ msgstr ""
 msgid "BranchRules|Also rejects code pushes that change files listed in CODEOWNERS file."
 msgstr ""
 
-msgid "BranchRules|An error occurred while fetching branches."
-msgstr ""
-
 msgid "BranchRules|Approvals to ensure separation of duties for new merge requests. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "BranchRules|Are you sure you want to delete this branch rule? This action cannot be undone."
-msgstr ""
-
-msgid "BranchRules|Branch"
 msgstr ""
 
 msgid "BranchRules|Branch name or pattern"
@@ -10478,9 +10472,6 @@ msgid "BranchRules|Create protected branch"
 msgstr ""
 
 msgid "BranchRules|Create wildcard"
-msgstr ""
-
-msgid "BranchRules|Create wildcard: %{searchTerm}"
 msgstr ""
 
 msgid "BranchRules|Delete %{statusCheckName}"
@@ -10558,9 +10549,6 @@ msgstr ""
 msgid "BranchRules|No default set until defined by user"
 msgstr ""
 
-msgid "BranchRules|No matching results"
-msgstr ""
-
 msgid "BranchRules|No one"
 msgstr ""
 
@@ -10574,15 +10562,6 @@ msgid "BranchRules|No status checks have been added."
 msgstr ""
 
 msgid "BranchRules|Protect branch"
-msgstr ""
-
-msgid "BranchRules|Protections"
-msgstr ""
-
-msgid "BranchRules|Reject code pushes that change files listed in the CODEOWNERS file."
-msgstr ""
-
-msgid "BranchRules|Require approval from code owners."
 msgstr ""
 
 msgid "BranchRules|Require code owner approval"
@@ -17437,9 +17416,6 @@ msgid "Create a new release"
 msgstr ""
 
 msgid "Create a new repository"
-msgstr ""
-
-msgid "Create a new targeted message"
 msgstr ""
 
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
@@ -24886,9 +24862,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
-msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr ""
 
@@ -24941,9 +24914,6 @@ msgid "Failed to create repository"
 msgstr ""
 
 msgid "Failed to create resources"
-msgstr ""
-
-msgid "Failed to create targeted message."
 msgstr ""
 
 msgid "Failed to create wiki"
@@ -38881,9 +38851,6 @@ msgid "New subgroup"
 msgstr ""
 
 msgid "New tag"
-msgstr ""
-
-msgid "New targeted message"
 msgstr ""
 
 msgid "New test case"
@@ -54850,9 +54817,6 @@ msgstr ""
 msgid "Select a role"
 msgstr ""
 
-msgid "Select a target type"
-msgstr ""
-
 msgid "Select a template repository"
 msgstr ""
 
@@ -58525,9 +58489,6 @@ msgstr ""
 msgid "Target Path"
 msgstr ""
 
-msgid "Target Type"
-msgstr ""
-
 msgid "Target branch"
 msgstr ""
 
@@ -58555,7 +58516,43 @@ msgstr ""
 msgid "Targeted Messages"
 msgstr ""
 
-msgid "Targeted message was successfully created."
+msgid "Targeted message"
+msgstr ""
+
+msgid "TargetedMessages|Create a new targeted message"
+msgstr ""
+
+msgid "TargetedMessages|Edit targeted message"
+msgstr ""
+
+msgid "TargetedMessages|Failed to assign namespaces due to error processing CSV: %{error_message}"
+msgstr ""
+
+msgid "TargetedMessages|Failed to create targeted message: %{error_message}"
+msgstr ""
+
+msgid "TargetedMessages|Failed to update targeted message: %{error_message}"
+msgstr ""
+
+msgid "TargetedMessages|New targeted message"
+msgstr ""
+
+msgid "TargetedMessages|Select a target type"
+msgstr ""
+
+msgid "TargetedMessages|Target Type"
+msgstr ""
+
+msgid "TargetedMessages|Targeted message was successfully created."
+msgstr ""
+
+msgid "TargetedMessages|Targeted message was successfully updated."
+msgstr ""
+
+msgid "TargetedMessages|The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
+msgstr ""
+
+msgid "TargetedMessages|Upload a csv file for targeted namespaces"
 msgstr ""
 
 msgid "Task"
@@ -59280,9 +59277,6 @@ msgid "The following items will NOT be exported:"
 msgstr ""
 
 msgid "The following items will be exported:"
-msgstr ""
-
-msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
 msgstr ""
 
 msgid "The following personal access token was revoked by an administrator, %{username}."
@@ -63262,9 +63256,6 @@ msgstr ""
 msgid "Upload a certificate for your domain with all intermediates"
 msgstr ""
 
-msgid "Upload a csv file for targeted namespaces"
-msgstr ""
-
 msgid "Upload a private key for your certificate"
 msgstr ""
 
@@ -65788,6 +65779,9 @@ msgid "Vulnerability|What is EPSS?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
+msgstr ""
+
+msgid "Vulnerability|circular dependency"
 msgstr ""
 
 msgid "Vulnerability|code_flow"

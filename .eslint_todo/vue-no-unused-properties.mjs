@@ -220,8 +220,6 @@ export default {
     'app/assets/javascripts/projects/commit/components/projects_dropdown.vue',
     'app/assets/javascripts/projects/filtered_search_and_sort/components/filtered_search_and_sort.vue',
     'app/assets/javascripts/projects/new_v2/components/project_destination_select.vue',
-    'app/assets/javascripts/projects/settings/branch_rules/components/edit/protections/merge_protections.vue',
-    'app/assets/javascripts/projects/settings/branch_rules/components/edit/protections/push_protections.vue',
     'app/assets/javascripts/projects/settings/components/branch_rule_modal.vue',
     'app/assets/javascripts/projects/settings/repository/branch_rules/app.vue',
     'app/assets/javascripts/projects/settings_service_desk/components/custom_email_form.vue',

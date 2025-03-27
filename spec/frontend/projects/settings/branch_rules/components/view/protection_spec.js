@@ -1,8 +1,8 @@
 import { GlLink } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import Protection, { i18n } from '~/projects/settings/branch_rules/components/view/protection.vue';
-import ProtectionRow from '~/projects/settings/branch_rules/components/view/protection_row.vue';
+import Protection, { i18n } from '~/projects/settings/branch_rules/components/protection.vue';
+import ProtectionRow from '~/projects/settings/branch_rules/components/protection_row.vue';
 import {
   protectionPropsMock,
   protectionEmptyStatePropsMock,

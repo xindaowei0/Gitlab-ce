@@ -12,15 +12,15 @@ import {
 } from '~/lib/utils/url_utility';
 import { InternalEvents } from '~/tracking';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import branchRulesQuery from 'ee_else_ce/projects/settings/branch_rules/queries/branch_rules_details.query.graphql';
+import branchRulesQuery from 'ee/projects/settings/branch_rules/queries/branch_rules_details.query.graphql';
 import squashOptionQuery from '~/projects/settings/branch_rules/queries/squash_option.query.graphql';
 import { createAlert } from '~/alert';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
-import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mutations/edit_branch_rule.mutation.graphql';
-import { getAccessLevels, getAccessLevelInputFromEdges } from 'ee_else_ce/projects/settings/utils';
+import editBranchRuleMutation from 'ee/projects/settings/branch_rules/mutations/edit_branch_rule.mutation.graphql';
+import { getAccessLevels, getAccessLevelInputFromEdges } from 'ee/projects/settings/utils';
 import {
   BRANCH_RULE_DETAILS_LABEL,
   CHANGED_BRANCH_RULE_TARGET,
@@ -29,10 +29,10 @@ import {
   CHANGED_ALLOW_FORCE_PUSH,
   UNPROTECTED_BRANCH,
   CHANGED_REQUIRE_CODEOWNER_APPROVAL,
-} from 'ee_else_ce/projects/settings/branch_rules/tracking/constants';
-import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
-import editSquashOptionMutation from '../../mutations/edit_squash_option.mutation.graphql';
-import BranchRuleModal from '../../../components/branch_rule_modal.vue';
+} from 'ee/projects/settings/branch_rules/tracking/constants';
+import deleteBranchRuleMutation from '../mutations/branch_rule_delete.mutation.graphql';
+import editSquashOptionMutation from '../mutations/edit_squash_option.mutation.graphql';
+import BranchRuleModal from '../../components/branch_rule_modal.vue';
 import Protection from './protection.vue';
 import AccessLevelsDrawer from './access_levels_drawer.vue';
 import SquashSettingsDrawer from './squash_settings_drawer.vue';
