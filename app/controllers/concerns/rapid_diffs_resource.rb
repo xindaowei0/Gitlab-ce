@@ -18,7 +18,32 @@ module RapidDiffsResource
     }
   end
 
+  def diffs_stats
+    return render_404 unless rapid_diffs_enabled?
+
+    render json: {
+      diffs_stats: compile_diff_stats,
+      overflow: overflow
+    }
+  end
+
   private
+
+  def compile_diff_stats
+    {
+      added_lines: diffs_resource.diff_files.sum(&:added_lines),
+      removed_lines: diffs_resource.diff_files.sum(&:removed_lines),
+      diffs_count: diffs_resource.diff_files.size
+    }
+  end
+
+  def overflow
+    {
+      visible_count: 'diffs_resource.diff_files.sum(&:expanded?)',
+      emailPath: '',
+      diffPath: ''
+    }
+  end
 
   def rapid_diffs_enabled?
     ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
