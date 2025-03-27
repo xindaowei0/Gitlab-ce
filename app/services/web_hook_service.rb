@@ -202,8 +202,10 @@ class WebHookService
   def response_category(response)
     if response.success? || response.redirection?
       :ok
-    else
+    elsif response.internal_server_error?
       :error
+    else
+      :failed
     end
   end
 

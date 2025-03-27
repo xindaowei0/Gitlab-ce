@@ -4996,12 +4996,6 @@ msgstr ""
 msgid "AdminUsers|Delete User %{username}?"
 msgstr ""
 
-msgid "AdminUsers|Delete User '%{name}' and contributions?"
-msgstr ""
-
-msgid "AdminUsers|Delete User '%{name}'?"
-msgstr ""
-
 msgid "AdminUsers|Delete user"
 msgstr ""
 
@@ -5063,9 +5057,6 @@ msgid "AdminUsers|Log in"
 msgstr ""
 
 msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
-msgstr ""
-
-msgid "AdminUsers|Name not matching"
 msgstr ""
 
 msgid "AdminUsers|New user"
@@ -5170,9 +5161,6 @@ msgstr ""
 msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
 msgstr ""
 
-msgid "AdminUsers|To confirm, type %{name}"
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{projectName}"
 msgstr ""
 
@@ -5255,12 +5243,6 @@ msgid "AdminUsers|Without projects"
 msgstr ""
 
 msgid "AdminUsers|Without two-factor authentication"
-msgstr ""
-
-msgid "AdminUsers|You are about to permanently delete the user %{name}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
-msgstr ""
-
-msgid "AdminUsers|You are about to permanently delete the user %{name}. This will delete all issues, merge requests, groups, and projects linked to them. After you %{strongStart}Delete user%{strongEnd}, you cannot undo this action or recover the data."
 msgstr ""
 
 msgid "AdminUsers|You are about to permanently delete the user %{username}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". To avoid data loss, consider using the %{strongStart}block user%{strongEnd} feature instead. Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
@@ -12003,6 +11985,9 @@ msgstr ""
 msgid "Change item type"
 msgstr ""
 
+msgid "Change item's parent to %{parent_ref}."
+msgstr ""
+
 msgid "Change label"
 msgstr ""
 
@@ -12010,6 +11995,9 @@ msgid "Change made by"
 msgstr ""
 
 msgid "Change milestone"
+msgstr ""
+
+msgid "Change parent"
 msgstr ""
 
 msgid "Change path"
@@ -12291,10 +12279,10 @@ msgstr ""
 msgid "Child issues and epics"
 msgstr ""
 
-msgid "Child item removed successfully."
+msgid "Child item removed successfully"
 msgstr ""
 
-msgid "Child items added successfully."
+msgid "Child items added successfully"
 msgstr ""
 
 msgid "Chinese language support using"
@@ -14439,9 +14427,6 @@ msgid "CodeownersValidation|Contains %d syntax error."
 msgid_plural "CodeownersValidation|Contains %d syntax errors."
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "CodeownersValidation|Contains owners which are not accessible within the project"
-msgstr ""
 
 msgid "CodeownersValidation|Contains owners without permission to approve merge requests"
 msgstr ""
@@ -23229,9 +23214,6 @@ msgstr ""
 msgid "Enter confidential issue URL"
 msgstr ""
 
-msgid "Enter duration"
-msgstr ""
-
 msgid "Enter epic URL"
 msgstr ""
 
@@ -25039,9 +25021,6 @@ msgstr ""
 msgid "Failed to load errors from Sentry."
 msgstr ""
 
-msgid "Failed to load file browser. Try reloading the page."
-msgstr ""
-
 msgid "Failed to load group activity metrics. Please try again."
 msgstr ""
 
@@ -25229,9 +25208,6 @@ msgid "Feature Flags"
 msgstr ""
 
 msgid "Feature disabled"
-msgstr ""
-
-msgid "Feature flag"
 msgstr ""
 
 msgid "Feature flag status"
@@ -26670,9 +26646,6 @@ msgid "Geo|There are no %{replicable} to show"
 msgstr ""
 
 msgid "Geo|There was an error deleting the Geo Site"
-msgstr ""
-
-msgid "Geo|There was an error fetching the %{replicableType}. The GraphQL API call to the secondary may have failed."
 msgstr ""
 
 msgid "Geo|There was an error fetching the Geo Settings"
@@ -29850,9 +29823,6 @@ msgid "Hour"
 msgstr ""
 
 msgid "Hour (UTC)"
-msgstr ""
-
-msgid "Hours"
 msgstr ""
 
 msgid "Housekeeping"
@@ -35444,6 +35414,9 @@ msgid "Manual"
 msgstr ""
 
 msgid "Manual Variables"
+msgstr ""
+
+msgid "ManualOrdering|Couldn't save the order of the issues"
 msgstr ""
 
 msgid "ManualVariables|There are no manually-specified variables for this pipeline"
@@ -42544,13 +42517,13 @@ msgstr ""
 msgid "Parent"
 msgstr ""
 
-msgid "Parent item removed successfully."
-msgstr ""
-
-msgid "Parent item set successfully."
-msgstr ""
-
 msgid "Parent pipeline"
+msgstr ""
+
+msgid "Parent removed successfully"
+msgstr ""
+
+msgid "Parent set successfully"
 msgstr ""
 
 msgid "Parse error: Expected `%{expected}`, but got `%{got}`."
@@ -44320,9 +44293,6 @@ msgid "Please enter a number greater than %{number} (from the project settings)"
 msgstr ""
 
 msgid "Please enter a valid URL format, ex: http://www.example.com/home"
-msgstr ""
-
-msgid "Please enter a valid file name."
 msgstr ""
 
 msgid "Please enter a valid hex (#RRGGBB or #RGB) color value"
@@ -48936,7 +48906,7 @@ msgstr ""
 msgid "Remove %{namespace}"
 msgstr ""
 
-msgid "Remove %{parent_ref} as this item's parent item."
+msgid "Remove %{parent_ref} as this item's parent."
 msgstr ""
 
 msgid "Remove Zoom meeting"
@@ -48987,10 +48957,10 @@ msgstr ""
 msgid "Remove change request"
 msgstr ""
 
-msgid "Remove child epic from an epic"
+msgid "Remove child"
 msgstr ""
 
-msgid "Remove child item"
+msgid "Remove child epic from an epic"
 msgstr ""
 
 msgid "Remove customer relation contacts"
@@ -49074,10 +49044,10 @@ msgstr ""
 msgid "Remove number"
 msgstr ""
 
-msgid "Remove parent epic from an epic"
+msgid "Remove parent"
 msgstr ""
 
-msgid "Remove parent item"
+msgid "Remove parent epic from an epic"
 msgstr ""
 
 msgid "Remove priority"
@@ -49087,6 +49057,9 @@ msgid "Remove reference"
 msgstr ""
 
 msgid "Remove reviewer"
+msgstr ""
+
+msgid "Remove runner"
 msgstr ""
 
 msgid "Remove search filter"
@@ -53054,9 +53027,6 @@ msgstr ""
 msgid "SecurityInventory|No projects found"
 msgstr ""
 
-msgid "SecurityInventory|Project vulnerabilities"
-msgstr ""
-
 msgid "SecurityInventory|SAST"
 msgstr ""
 
@@ -53341,9 +53311,6 @@ msgid "SecurityOrchestration|Custom roles"
 msgstr ""
 
 msgid "SecurityOrchestration|Custom scan experiment has ended in 17.3"
-msgstr ""
-
-msgid "SecurityOrchestration|Days of month"
 msgstr ""
 
 msgid "SecurityOrchestration|Default approval settings on this merge request have been overridden by policies based on their rules."
@@ -53814,9 +53781,6 @@ msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with 
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
-msgstr ""
-
-msgid "SecurityOrchestration|Select days"
 msgstr ""
 
 msgid "SecurityOrchestration|Select frameworks"
@@ -54338,6 +54302,9 @@ msgstr ""
 msgid "SecurityReports|Attach to new issue"
 msgstr ""
 
+msgid "SecurityReports|Auto-resolve vulnerabilities that are no longer detected"
+msgstr ""
+
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -54468,6 +54435,9 @@ msgid "SecurityReports|Failed updating vulnerabilities with the following IDs: %
 msgstr ""
 
 msgid "SecurityReports|GitLab Duo (AI)"
+msgstr ""
+
+msgid "SecurityReports|Go to policies"
 msgstr ""
 
 msgid "SecurityReports|Group your vulnerabilities by one of the provided categories. Leave feedback or suggestions in %{feedbackIssueStart}this issue%{feedbackIssueEnd}."
@@ -54701,6 +54671,9 @@ msgid "SecurityReports|This project is reaching the maximum number of vulnerabil
 msgstr ""
 
 msgid "SecurityReports|This selection is required."
+msgstr ""
+
+msgid "SecurityReports|To automatically resolve vulnerabilities when they are no longer detected by automated scanning, use the new auto-resolve option in your vulnerability management policies. From the %{boldStart}Policies%{boldEnd} page, configure a policy by applying the %{boldStart}Auto-resolve%{boldEnd} option and make sure the policy is linked to the appropriate projects. You can also configure the policy to auto-resolve only the vulnerabilities of a specific severity or from specific security scanners. See the %{linkStart}release post%{linkEnd} for details."
 msgstr ""
 
 msgid "SecurityReports|To widen your search, change or remove filters above"
@@ -55159,9 +55132,6 @@ msgstr ""
 msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
-msgid "ServiceAccounts|An error occurred while deleting the service account."
-msgstr ""
-
 msgid "ServiceAccounts|An error occurred while fetching the service accounts."
 msgstr ""
 
@@ -55184,9 +55154,6 @@ msgid "ServiceAccounts|Service Accounts"
 msgstr ""
 
 msgid "ServiceAccounts|Service accounts are non-human accounts that allow interactions between software applications, systems, or services. %{learnMore}"
-msgstr ""
-
-msgid "ServiceAccounts|The service account is being deleted."
 msgstr ""
 
 msgid "ServiceAccount|No more seats are available to create Service Account User"
@@ -55498,9 +55465,6 @@ msgstr ""
 msgid "Set %{epic_ref} as the parent epic."
 msgstr ""
 
-msgid "Set %{parent_ref} as this item's parent item."
-msgstr ""
-
 msgid "Set a default description template to be used for new issues. %{link_start}What are description templates?%{link_end}"
 msgstr ""
 
@@ -55535,9 +55499,6 @@ msgid "Set milestone"
 msgstr ""
 
 msgid "Set parent epic to an epic"
-msgstr ""
-
-msgid "Set parent item"
 msgstr ""
 
 msgid "Set per-user rate limits for imports and exports of projects and groups."
@@ -59937,6 +59898,9 @@ msgstr ""
 msgid "There was an error fetching stage total counts"
 msgstr ""
 
+msgid "There was an error fetching the %{replicableType}"
+msgstr ""
+
 msgid "There was an error fetching the cancelable jobs."
 msgstr ""
 
@@ -60929,9 +60893,6 @@ msgstr ""
 msgid "Time tracking report"
 msgstr ""
 
-msgid "Time unit"
-msgstr ""
-
 msgid "Time until first merge request"
 msgstr ""
 
@@ -61525,6 +61486,9 @@ msgstr ""
 msgid "Todos|Design"
 msgstr ""
 
+msgid "Todos|Directly addressed"
+msgstr ""
+
 msgid "Todos|Done"
 msgstr ""
 
@@ -61753,9 +61717,6 @@ msgid "Todos|Until a specific time and date"
 msgstr ""
 
 msgid "Todos|Until later today"
-msgstr ""
-
-msgid "Todos|Until next week"
 msgstr ""
 
 msgid "Todos|Until tomorrow"
@@ -65139,9 +65100,6 @@ msgstr ""
 msgid "Violation"
 msgstr ""
 
-msgid "VirtualRegistry|Virtual registries"
-msgstr ""
-
 msgid "Visibility"
 msgstr ""
 
@@ -66108,9 +66066,6 @@ msgstr ""
 msgid "Webhooks|Description (optional)"
 msgstr ""
 
-msgid "Webhooks|Disabled"
-msgstr ""
-
 msgid "Webhooks|Do not show sensitive data such as tokens in the UI."
 msgstr ""
 
@@ -66121,6 +66076,12 @@ msgid "Webhooks|Edit system hook"
 msgstr ""
 
 msgid "Webhooks|Enable SSL verification"
+msgstr ""
+
+msgid "Webhooks|Failed to connect"
+msgstr ""
+
+msgid "Webhooks|Fails to connect"
 msgstr ""
 
 msgid "Webhooks|Feature flag events"
@@ -66183,9 +66144,6 @@ msgstr ""
 msgid "Webhooks|Project or group access token events"
 msgstr ""
 
-msgid "Webhooks|Rate limited"
-msgstr ""
-
 msgid "Webhooks|Regular expression"
 msgstr ""
 
@@ -66225,9 +66183,6 @@ msgstr ""
 msgid "Webhooks|Tag push events"
 msgstr ""
 
-msgid "Webhooks|Temporarily disabled"
-msgstr ""
-
 msgid "Webhooks|The URL must be percent-encoded if it contains one or more special characters."
 msgstr ""
 
@@ -66237,10 +66192,10 @@ msgstr ""
 msgid "Webhooks|The secret token is cleared on save unless it is updated."
 msgstr ""
 
-msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failure_count} times consecutively and has been disabled. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
+msgid "Webhooks|The webhook %{help_link_start}failed to connect%{help_link_end} and is scheduled to retry in %{retry_time}. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
 msgstr ""
 
-msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failure_count} times consecutively and is disabled for %{retry_time}. To re-enable the webhook earlier, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
+msgid "Webhooks|The webhook failed to connect and is now disabled. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
 msgstr ""
 
 msgid "Webhooks|Trigger"
@@ -66258,10 +66213,13 @@ msgstr ""
 msgid "Webhooks|Webhook disabled"
 msgstr ""
 
-msgid "Webhooks|Webhook rate limit has been reached"
+msgid "Webhooks|Webhook failed to connect"
 msgstr ""
 
-msgid "Webhooks|Webhook temporarily disabled"
+msgid "Webhooks|Webhook fails to connect"
+msgstr ""
+
+msgid "Webhooks|Webhook rate limit has been reached"
 msgstr ""
 
 msgid "Webhooks|Webhooks for %{root_namespace} are now disabled because they've been triggered more than %{limit} times per minute. These webhooks are re-enabled automatically in the next minute."
@@ -66818,6 +66776,18 @@ msgid "WorkItemCustomField|Type"
 msgstr ""
 
 msgid "WorkItemCustomField|Use on"
+msgstr ""
+
+msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
+msgstr ""
+
+msgid "WorkItemStatus|Set status"
+msgstr ""
+
+msgid "WorkItemStatus|Set status to %{status_name}."
+msgstr ""
+
+msgid "WorkItemStatus|Status set to %{status_name}."
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"
@@ -69135,10 +69105,7 @@ msgstr ""
 msgid "Your namespace has used all the seats in your subscription and users can no longer be invited or added to the namespace."
 msgstr ""
 
-msgid "Your namespace storage is full"
-msgstr ""
-
-msgid "Your namespace storage is full. This merge request cannot be merged."
+msgid "Your namespace storage is full. This merge request cannot be merged. To continue, %{link_start}manage your storage usage%{link_end}."
 msgstr ""
 
 msgid "Your new %{accessTokenType}"
@@ -70043,11 +70010,6 @@ msgid_plural "days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "day of the month"
-msgid_plural "days of the month"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "days"
 msgstr ""
 
@@ -70925,9 +70887,6 @@ msgid "mrWidget|To change this default message, edit the template for merge comm
 msgstr ""
 
 msgid "mrWidget|To change this default message, edit the template for squash commit messages. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "mrWidget|To continue, %{docLinkStart}manage your storage usage%{docLinkEnd}."
 msgstr ""
 
 msgid "mrWidget|View merge train details."
