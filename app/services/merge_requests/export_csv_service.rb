@@ -19,7 +19,7 @@ module MergeRequests
         'URL' => ->(merge_request) { merge_request_url(merge_request) },
         'State' => 'state',
         'Source Branch' => 'source_branch',
-        'Target Branch' => 'target_branch',
+        'Target branch' => 'target_branch',
         'Source Project ID' => 'source_project_id',
         'Target Project ID' => 'target_project_id',
         'Author' => ->(merge_request) { merge_request.author.name },
