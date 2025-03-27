@@ -22,7 +22,6 @@ import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cac
 import { findWidget } from '~/issues/list/utils';
 import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   getDisplayReference,
@@ -69,7 +68,7 @@ import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import WorkItemCrmContacts from './work_item_crm_contacts.vue';
-import WorkItemDates from './work_item_dates.vue';
+import WorkItemDueDates from './work_item_due_dates.vue';
 
 export default {
   components: {
@@ -92,7 +91,7 @@ export default {
     WorkItemProjectsListbox,
     TitleSuggestions,
     WorkItemParent,
-    WorkItemDates,
+    WorkItemDueDates,
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemHealthStatus: () =>
       import('ee_component/work_items/components/work_item_health_status.vue'),
@@ -168,11 +167,6 @@ export default {
       default: null,
     },
     shouldDiscardDraft: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isModal: {
       type: Boolean,
       required: false,
       default: false,
@@ -535,7 +529,6 @@ export default {
 
     this.setNumberOfDiscussionsResolved();
     addShortcutsExtension(ShortcutsWorkItems);
-    new ZenMode(); // eslint-disable-line no-new
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
@@ -844,7 +837,6 @@ export default {
               :description="description"
               :full-path="fullPath"
               :show-buttons-below-field="false"
-              :hide-fullscreen-markdown-button="isModal"
               :work-item-id="workItemId"
               :work-item-iid="workItemIid"
               :work-item-type-name="selectedWorkItemTypeName"
@@ -954,7 +946,7 @@ export default {
               :work-item-type="selectedWorkItemTypeName"
               @error="$emit('error', $event)"
             />
-            <work-item-dates
+            <work-item-due-dates
               v-if="workItemStartAndDueDate"
               class="work-item-attributes-item"
               :can-update="canUpdate"
