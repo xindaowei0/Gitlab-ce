@@ -13,7 +13,7 @@ title: GitLab installation requirements
 
 {{< /details >}}
 
-GitLab has specific installation requirements.
+This page contains information about the system requirements to install GitLab.
 
 ## Storage
 

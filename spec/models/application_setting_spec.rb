@@ -46,7 +46,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.group_shared_groups_api_limit).to eq(60) }
     it { expect(setting.groups_api_limit).to eq(200) }
     it { expect(setting.create_organization_api_limit).to eq(10) }
-    it { expect(setting.organization_cluster_agent_authorization_enabled).to be(false) }
     it { expect(setting.project_api_limit).to eq(400) }
     it { expect(setting.project_invited_groups_api_limit).to eq(60) }
     it { expect(setting.projects_api_limit).to eq(2000) }
@@ -77,8 +76,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it do
       expect(setting.sign_in_restrictions).to eq({
         'disable_password_authentication_for_users_with_sso_identities' => false,
-        'root_moved_permanently_redirection' => false,
-        'session_expire_from_init' => false
+        'root_moved_permanently_redirection' => false
       })
     end
   end

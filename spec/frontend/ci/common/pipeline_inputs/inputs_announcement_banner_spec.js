@@ -36,7 +36,7 @@ describe('InputsAdoptionBanner', () => {
         expect(findBanner().props()).toMatchObject({
           variant: 'introduction',
           buttonLink: '/help/ci/yaml/inputs#define-input-parameters-with-specinputs',
-          buttonText: 'Start using inputs',
+          buttonText: 'Learn more',
         });
       });
     });

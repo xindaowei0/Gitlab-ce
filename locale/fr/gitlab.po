@@ -14,7 +14,7 @@ msgstr ""
 "X-Crowdin-Language: fr\n"
 "X-Crowdin-File: /master/locale/gitlab.pot\n"
 "X-Crowdin-File-ID: 16\n"
-"PO-Revision-Date: 2025-03-25 10:56\n"
+"PO-Revision-Date: 2025-03-24 10:56\n"
 
 msgid " %{start} to %{end}"
 msgstr " %{start} à %{end}"
@@ -6359,8 +6359,8 @@ msgstr "GitLab Duo avec Amazon Q a bien été déconnecté"
 msgid "AmazonQ|GitLab Duo with Amazon Q is ready to go! 🎉"
 msgstr "GitLab Duo avec Amazon Q est prêt ! 🎉"
 
-msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services. Amazon Q Developer processes data across all US Regions and makes cross-region API calls when your requests require it."
-msgstr ""
+msgid "AmazonQ|I understand that by selecting Save changes, GitLab creates a service account for Amazon Q and sends its credentials to AWS. Use of the Amazon Q Developer capabilities as part of GitLab Duo with Amazon Q is governed by the %{helpStart}AWS Customer Agreement%{helpEnd} or other written agreement between you and AWS governing your use of AWS services."
+msgstr "Je comprends qu'en sélectionnant 'Sauvegarder les modifications', GitLab crée un compte de service pour Amazon Q et envoie ses identifiants à AWS. L'utilisation des fonctionnalités Amazon Q Developer dans le cadre de GitLab Duo avec Amazon Q est régie par le %{helpStart}Contrat client AWS%{helpEnd} ou tout autre accord écrit qui vous lie à AWS et régit votre utilisation des services AWS."
 
 msgid "AmazonQ|I'm generating a fix for this review finding. I'll update this comment when I'm done."
 msgstr "Je suis en train de générer une correction pour cette remarque de revue. Je mettrai à jour ce commentaire lorsque j'aurai terminé."
@@ -10732,9 +10732,6 @@ msgstr "Vous êtes sur le point de supprimer définitivement la branche %{branch
 msgid "Branches|You're about to permanently delete the protected branch %{branchName}."
 msgstr "Vous êtes sur le point de supprimer définitivement la branche protégée %{branchName}."
 
-msgid "Branches|default"
-msgstr ""
-
 msgid "Branches|diverged from upstream"
 msgstr "divergeant du dépôt en amont"
 
@@ -15021,9 +15018,6 @@ msgstr "Action"
 msgid "ComplianceFrameworks|Add a GitLab control"
 msgstr ""
 
-msgid "ComplianceFrameworks|Add an external control"
-msgstr ""
-
 msgid "ComplianceFrameworks|Add framework"
 msgstr "Ajouter un cadriciel"
 
@@ -15075,6 +15069,9 @@ msgstr "Contrôles"
 msgid "ComplianceFrameworks|Controls (optional)"
 msgstr "Contrôles (facultatif)"
 
+msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
+msgstr "Les contrôles sont des règles prédéfinies qui sont configurées pour les ressources GitLab."
+
 msgid "ComplianceFrameworks|Create framework"
 msgstr "Créer un cadriciel"
 
@@ -15117,13 +15114,7 @@ msgstr "Erreur lors de la récupération des données de contrôle des exigences
 msgid "ComplianceFrameworks|External"
 msgstr "Externe"
 
-msgid "ComplianceFrameworks|External URL"
-msgstr ""
-
 msgid "ComplianceFrameworks|External control"
-msgstr ""
-
-msgid "ComplianceFrameworks|GitLab controls are pre-defined rules that are configured for GitLab resources. External environmental controls use the API to check the status and details of an external environment."
 msgstr ""
 
 msgid "ComplianceFrameworks|Go to the %{linkStart}compliance center / project page%{linkEnd} to apply projects for this framework."
@@ -15131,9 +15122,6 @@ msgstr "Rendez-vous sur la %{linkStart}page du centre de conformité/du projet%{
 
 msgid "ComplianceFrameworks|Go to the %{linkStart}policy management page%{linkEnd} to scope policies for this framework."
 msgstr "Rendez-vous sur la %{linkStart}page de gestion des stratégies%{linkEnd} afin de définir la portée des stratégies pour ce cadriciel."
-
-msgid "ComplianceFrameworks|HMAC shared secret"
-msgstr ""
 
 msgid "ComplianceFrameworks|Invalid format"
 msgstr "Format non valide"
@@ -15182,9 +15170,6 @@ msgstr "Nom du projet"
 
 msgid "ComplianceFrameworks|Projects"
 msgstr "Projets"
-
-msgid "ComplianceFrameworks|Provide a shared secret to be used when sending a request for an external check to authenticate request using HMAC."
-msgstr ""
 
 msgid "ComplianceFrameworks|Remove control"
 msgstr "Supprimer un contrôle"
@@ -15245,9 +15230,6 @@ msgstr "Pour associer cette stratégie et ce cadriciel, éditez la portée de la
 
 msgid "ComplianceFrameworks|To unlink this policy and framework, edit the policy's scope."
 msgstr "Pour dissocier cette stratégie et ce framework, éditez la portée de la stratégie."
-
-msgid "ComplianceFrameworks|URL to external system."
-msgstr ""
 
 msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try again"
 msgstr "Impossible d'enregistrer ce cadriciel de conformité. Veuillez réessayer"
@@ -20147,9 +20129,6 @@ msgstr "Une erreur s'est produite lors de la récupération des gestionnaires de
 
 msgid "Dependencies|There was an error fetching the projects for this group. Please try again later."
 msgstr "Une erreur s’est produite lors de la récupération des projets de ce groupe. Veuillez réessayer plus tard."
-
-msgid "Dependencies|There was an error fetching the versions for the selected component. Please try again later."
-msgstr ""
 
 msgid "Dependencies|This group exceeds the maximum number of 600 sub-groups. We cannot accurately filter or search the dependency list above this maximum. To view or filter a subset of this information, go to a subgroup's dependency list."
 msgstr "Ce groupe dépasse le nombre maximum de 600 sous-groupes. Nous ne pouvons pas filtrer ou rechercher avec précision la liste des dépendances une fois ce nombre dépassé. Pour afficher ou filtrer un sous-ensemble de ces informations, accédez à la liste des dépendances d'un sous-groupe."
@@ -25093,6 +25072,9 @@ msgstr "Impossible de mettre à jour une exigence de conformité"
 msgid "Failed to update compliance requirement control. Error: %{error_message}"
 msgstr "Échec de la mise à jour du contrôle des exigences de conformité. Erreur : %{error_message}"
 
+msgid "Failed to update environment!"
+msgstr "Échec de la mise à jour de l'environnement !"
+
 msgid "Failed to update framework"
 msgstr "Échec de la mise à jour du cadriciel"
 
@@ -26477,14 +26459,8 @@ msgstr "Site secondaire"
 msgid "Geo|Select groups to replicate"
 msgstr "Sélectionner les groupes à répliquer"
 
-msgid "Geo|Select replicable type"
-msgstr ""
-
 msgid "Geo|Select shards to replicate"
 msgstr "Sélectionnez les shards à répliquer"
-
-msgid "Geo|Selected replicable type"
-msgstr ""
 
 msgid "Geo|Selective (%{syncLabel})"
 msgstr "Sélective (%{syncLabel})"
@@ -33529,10 +33505,8 @@ msgstr "%{boldStart}Pipeline%{boldEnd} %{id} pour %{mrId} avec %{source} vers %{
 msgid "Job|%{rawLinkStart}View raw%{rawLinkEnd} or %{fullLinkStart}full log%{fullLinkEnd}."
 msgstr "%{rawLinkStart}Afficher le journal brut%{rawLinkEnd} ou %{fullLinkStart}complet%{fullLinkEnd}."
 
-msgid "Job|%{searchLength} result found for %{searchTerm}"
-msgid_plural "Job|%{searchLength} results found for %{searchTerm}"
-msgstr[0] ""
-msgstr[1] ""
+msgid "Job|%{searchLength} results found for %{searchTerm}"
+msgstr "%{searchLength} résultats trouvés pour %{searchTerm}"
 
 msgid "Job|Are you sure you want to erase this job log and artifacts?"
 msgstr "Voulez-vous vraiment effacer le job log et les artefacts ?"
@@ -34355,9 +34329,6 @@ msgstr "Dernière utilisation"
 
 msgid "Last used %{last_used_at} ago"
 msgstr "Dernière utilisation il y a %{last_used_at}"
-
-msgid "Last used date"
-msgstr ""
 
 msgid "Last week"
 msgstr "La semaine dernière"
@@ -35908,8 +35879,8 @@ msgstr "Ajout effectué par %{role}"
 msgid "MemberRole|Admin role is assigned to one or more users. Remove role from all users, then delete role."
 msgstr ""
 
-msgid "MemberRole|Are you sure you want to delete this role?"
-msgstr ""
+msgid "MemberRole|Are you sure you want to delete this custom role?"
+msgstr "Voulez-vous vraiment supprimer ce rôle personnalisé ?"
 
 msgid "MemberRole|Base role"
 msgstr "Rôle de base"
@@ -35928,9 +35899,6 @@ msgstr "Impossible de récupérer les autorisations disponibles."
 
 msgid "MemberRole|Could not update role."
 msgstr "Impossible de mettre à jour le rôle."
-
-msgid "MemberRole|Create member role"
-msgstr ""
 
 msgid "MemberRole|Create role"
 msgstr "Créer un rôle"
@@ -35959,11 +35927,11 @@ msgstr "Par défaut"
 msgid "MemberRole|Default roles"
 msgstr "Rôles par défaut"
 
+msgid "MemberRole|Delete custom role?"
+msgstr "Supprimer le rôle personnalisé ?"
+
 msgid "MemberRole|Delete role"
 msgstr "Supprimer le rôle"
-
-msgid "MemberRole|Delete role?"
-msgstr ""
 
 msgid "MemberRole|Description"
 msgstr "Description"
@@ -35973,9 +35941,6 @@ msgstr "Utilisateurs et utilisatrices directs assignés"
 
 msgid "MemberRole|Dismiss Planner role promotion"
 msgstr "Rejeter la promotion du rôle Planificateur"
-
-msgid "MemberRole|Edit member role"
-msgstr ""
 
 msgid "MemberRole|Edit role"
 msgstr "Modifier un rôle"
@@ -38082,11 +38047,11 @@ msgstr "Mon super groupe"
 msgid "My company or team"
 msgstr "Mon entreprise ou mon équipe"
 
-msgid "My reaction"
-msgstr ""
-
 msgid "My topic"
 msgstr "Mon sujet"
+
+msgid "My-Reaction"
+msgstr "Ma réaction"
 
 msgid "N/A"
 msgstr "N/A"
@@ -38765,9 +38730,6 @@ msgstr "Nouveau sujet"
 
 msgid "New users set to external"
 msgstr "Nouveaux utilisateurs configurés sur externe"
-
-msgid "New work item"
-msgstr ""
 
 msgid "New! Suggest changes directly"
 msgstr "Nouveau ! Proposez directement des modifications"
@@ -42883,9 +42845,6 @@ msgstr "Jetons de déclenchement de pipeline"
 msgid "Pipeline triggers"
 msgstr "Déclencheurs de pipeline"
 
-msgid "PipelineCharts|All branches"
-msgstr ""
-
 msgid "PipelineCharts|An error has occurred when retrieving the analytics data"
 msgstr "Une erreur s'est produite lors de la récupération des données analytiques"
 
@@ -43216,17 +43175,11 @@ msgstr "Vous avez dépassé le nombre maximal de planifications de pipelines pou
 msgid "PipelineSource|API"
 msgstr "API"
 
-msgid "PipelineSource|Any source"
+msgid "PipelineSource|Any"
 msgstr ""
 
 msgid "PipelineSource|Chat"
 msgstr "Discussion"
-
-msgid "PipelineSource|Container Registry Push"
-msgstr ""
-
-msgid "PipelineSource|Duo Workflow"
-msgstr ""
 
 msgid "PipelineSource|External"
 msgstr "Externe"
@@ -43234,13 +43187,13 @@ msgstr "Externe"
 msgid "PipelineSource|External Pull Request"
 msgstr "Requête de Tirage Externe"
 
-msgid "PipelineSource|External Pull Request Event"
+msgid "PipelineSource|External event"
 msgstr ""
 
 msgid "PipelineSource|Merge Request"
 msgstr "Requête de Fusion"
 
-msgid "PipelineSource|Merge Request Event"
+msgid "PipelineSource|Merge request"
 msgstr ""
 
 msgid "PipelineSource|On-Demand DAST Scan"
@@ -43255,17 +43208,11 @@ msgstr "Pipeline Parent"
 msgid "PipelineSource|Pipeline"
 msgstr "Pipeline"
 
-msgid "PipelineSource|Pipeline Execution Policy Schedule"
-msgstr ""
-
 msgid "PipelineSource|Push"
 msgstr "Poussée"
 
 msgid "PipelineSource|Schedule"
 msgstr "Planification"
-
-msgid "PipelineSource|Security Orchestration Policy"
-msgstr ""
 
 msgid "PipelineSource|Trigger"
 msgstr "Déclencheur"
@@ -43399,10 +43346,8 @@ msgstr "La liste ne peut afficher que 100 jobs. Pour tous les afficher, %{linkSt
 msgid "Pipelines|\"Hello world\" with GitLab CI"
 msgstr "« Hello world » avec GitLab CI"
 
-msgid "Pipelines|%{counterLabel} more downstream pipeline"
-msgid_plural "Pipelines|%{counterLabel} more downstream pipelines"
-msgstr[0] ""
-msgstr[1] ""
+msgid "Pipelines|%{counterLabel} more downstream pipelines"
+msgstr "%{counterLabel} pipelines downstream de plus"
 
 msgid "Pipelines|Access GitLab University"
 msgstr "Accéder à GitLab University"
@@ -47870,6 +47815,9 @@ msgstr "Déprotéger"
 msgid "ProtectedEnvironments|Users"
 msgstr "Utilisateurs"
 
+msgid "ProtectedEnvironment|%{environment_name} will be writable for developers. Are you sure?"
+msgstr "%{environment_name} sera accessible en écriture aux développeurs. Voulez-vous vraiment continuer ?"
+
 msgid "ProtectedEnvironment|Add new protected environment"
 msgstr "Ajouter un nouvel environnement protégé"
 
@@ -47947,6 +47895,9 @@ msgstr "Sélectionner l'étape d'environnement"
 
 msgid "ProtectedEnvironment|Select groups"
 msgstr "Sélectionner des groupes"
+
+msgid "ProtectedEnvironment|Unprotect"
+msgstr "Retirer la protection"
 
 msgid "ProtectedEnvironment|Users with at least the Developer role can write to unprotected environments. Are you sure you want to unprotect %{environment_name}?"
 msgstr "Les utilisateurs ayant au moins le rôle de développeur peuvent écrire dans les environnements non protégés. Voulez-vous vraiment déprotéger %{environment_name} ?"
@@ -52934,9 +52885,6 @@ msgstr "Inventaire de sécurité"
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group. Data is refreshed and may be upto 24 hours behind."
 msgstr "Visualisez la couverture de sécurité et les vulnérabilités pour tous les projets de ce groupe. Les données sont actualisées, mais peuvent avoir jusqu'à 24 heures de retard."
 
-msgid "SecurityInventory|View vulnerability report"
-msgstr ""
-
 msgid "SecurityInventory||An error occurred while fetching subgroups and projects. Please try again."
 msgstr ""
 
@@ -57790,6 +57738,9 @@ msgstr "Confiance retirée avec succès"
 msgid "Successfully updated %{last_updated_timeago}."
 msgstr "Mise à jour réussie %{last_updated_timeago}."
 
+msgid "Successfully updated the environment."
+msgstr "L'environnement a été mis à jour avec succès."
+
 msgid "Suggest code changes which can be immediately applied in one click. Try it out!"
 msgstr "Proposez des modifications de code qui peuvent être appliquées immédiatement et en un clic. Lancez-vous !"
 
@@ -61354,6 +61305,9 @@ msgstr "Tout effacer"
 msgid "Todos|Could not merge"
 msgstr "Impossible de fusionner"
 
+msgid "Todos|Could not restore to-dos."
+msgstr "Impossible de restaurer les tâches à faire."
+
 msgid "Todos|Design"
 msgstr "Design"
 
@@ -61416,6 +61370,12 @@ msgstr "Priorité du label"
 
 msgid "Todos|Leave feedback"
 msgstr "Laisser un commentaire"
+
+msgid "Todos|Mark all as done"
+msgstr "Tout marquer comme terminé"
+
+msgid "Todos|Mark all as done failed. Try again later."
+msgstr "Le marquage de toutes les tâches comme terminées a échoué. Réessayez plus tard."
 
 msgid "Todos|Mark as done"
 msgstr "Marquer comme terminé(e)"
