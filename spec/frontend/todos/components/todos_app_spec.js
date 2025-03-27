@@ -9,6 +9,7 @@ import setWindowLocation from 'helpers/set_window_location_helper';
 import TodosApp from '~/todos/components/todos_app.vue';
 import TodoItem from '~/todos/components/todo_item.vue';
 import TodosFilterBar from '~/todos/components/todos_filter_bar.vue';
+import TodosMarkAllDoneButton from '~/todos/components/todos_mark_all_done_button.vue';
 import TodosBulkBar from '~/todos/components/todos_bulk_bar.vue';
 import TodosPagination, { CURSOR_CHANGED_EVENT } from '~/todos/components/todos_pagination.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
@@ -34,6 +35,7 @@ describe('TodosApp', () => {
   const createComponent = ({
     todosQueryHandler = todosQuerySuccessHandler,
     todosCountsQueryHandler = todosCountsQuerySuccessHandler,
+    featureFlags = { todosBulkActions: false },
   } = {}) => {
     const mockApollo = createMockApollo();
     mockApollo.defaultClient.setRequestHandler(getTodosQuery, todosQueryHandler);
@@ -41,6 +43,9 @@ describe('TodosApp', () => {
 
     wrapper = shallowMountExtended(TodosApp, {
       apolloProvider: mockApollo,
+      provide: {
+        glFeatures: featureFlags,
+      },
     });
   };
 
@@ -48,6 +53,7 @@ describe('TodosApp', () => {
   const findFirstTodoItem = () => wrapper.findComponent(TodoItem);
   const findGlTabs = () => wrapper.findComponent(GlTabs);
   const findFilterBar = () => wrapper.findComponent(TodosFilterBar);
+  const findMarkAllDoneButton = () => wrapper.findComponent(TodosMarkAllDoneButton);
   const findRefreshButton = () => wrapper.findByTestId('refresh-todos');
   const findPendingTodosCount = () => wrapper.findByTestId('pending-todos-count');
   const findTodoItemListContainer = () => wrapper.findByTestId('todo-item-list-container');
@@ -161,31 +167,15 @@ describe('TodosApp', () => {
     expect(todosCountsQuerySuccessHandler).toHaveBeenLastCalledWith(filters);
   });
 
-  it('resets the pagination when filters change', async () => {
+  it('re-fetches the pending todos count when mark all done button is clicked', async () => {
     createComponent();
-
-    const filters = {
-      groupId: ['1'],
-    };
-
-    const newCursor = { first: 50, after: 'cursor-1' };
-    findPagination().vm.$emit(CURSOR_CHANGED_EVENT, newCursor);
     await waitForPromises();
 
-    expect(todosQuerySuccessHandler).toHaveBeenLastCalledWith(expect.objectContaining(newCursor));
+    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(1);
 
-    findFilterBar().vm.$emit('filters-changed', filters);
-    await waitForPromises();
+    findMarkAllDoneButton().vm.$emit('change');
 
-    expect(todosQuerySuccessHandler).toHaveBeenLastCalledWith({
-      ...filters,
-      state: ['pending'],
-      first: newCursor.first,
-      last: null,
-      after: null,
-      before: null,
-    });
-    expect(todosCountsQuerySuccessHandler).toHaveBeenLastCalledWith(filters);
+    expect(todosCountsQuerySuccessHandler).toHaveBeenCalledTimes(2);
   });
 
   it('refreshes count and list', async () => {
@@ -356,16 +346,26 @@ describe('TodosApp', () => {
 
   describe('bulk selection', () => {
     beforeEach(async () => {
-      createComponent();
+      createComponent({
+        featureFlags: { todosBulkActions: true },
+      });
       await waitForPromises();
     });
 
     const findSelectedTodoItems = () => findTodoItems().filter((item) => item.props('selected'));
     const findSelectAllCheckbox = () => wrapper.findComponent(GlFormCheckbox);
-    const findTodosBulkBarContainer = () => wrapper.findByTestId('todos-bulk-bar-container');
     const findBulkBar = () => wrapper.findComponent(TodosBulkBar);
 
     describe('select all checkbox', () => {
+      it('is not visible when bulk actions feature flag is disabled', async () => {
+        createComponent({
+          featureFlags: { todosBulkActions: false },
+        });
+        await waitForPromises();
+
+        expect(findSelectAllCheckbox().isVisible()).toBe(false);
+      });
+
       it('is not visible on "All" tab', async () => {
         findGlTabs().vm.$emit('input', 3); // All tab
         await nextTick();
@@ -388,21 +388,6 @@ describe('TodosApp', () => {
         expect(findSelectAllCheckbox().attributes()).toMatchObject({
           indeterminate: 'true',
         });
-      });
-
-      it('becomes sticky when items are selected', async () => {
-        const classIsSticky = 'is-sticky';
-
-        expect(findTodosBulkBarContainer().classes()).not.toContain(classIsSticky);
-
-        findFirstTodoItem().vm.$emit(
-          'select-change',
-          todosResponse.data.currentUser.todos.nodes[0].id,
-          true,
-        );
-        await nextTick();
-
-        expect(findTodosBulkBarContainer().classes()).toContain(classIsSticky);
       });
     });
 

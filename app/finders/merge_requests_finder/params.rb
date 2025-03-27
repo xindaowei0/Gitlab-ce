@@ -58,10 +58,18 @@ class MergeRequestsFinder
       end
     end
 
+    def or_review_state
+      or_params[:review_states].map { |state| MergeRequestReviewer.states[state] }
+    end
+
     def not_review_states
       return unless params[:not][:review_states].present?
 
       params[:not][:review_states].map { |state| MergeRequestReviewer.states[state] }
+    end
+
+    def or_params
+      params[:or].to_h.with_indifferent_access
     end
   end
 end

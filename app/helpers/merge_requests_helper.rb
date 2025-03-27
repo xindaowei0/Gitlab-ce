@@ -506,7 +506,10 @@ module MergeRequestsHelper
                 helpContent: _("You're assigned to these merge requests, but they don't have reviewers yet."),
                 query: 'assignedMergeRequests',
                 variables: {
-                  reviewerWildcardId: 'NONE'
+                  or: {
+                    reviewerWildcardId: 'NONE',
+                    reviewStates: %w[BOT_REVIEWED]
+                  }
                 }
               }
             ],
@@ -574,7 +577,7 @@ module MergeRequestsHelper
               id: 'merged_recently',
               title: _('Merged recently'),
               helpContent: _('These merge requests merged after %{date}. You were an assignee or a reviewer.') % {
-                date: l(2.weeks.ago.to_date, format: :long)
+                date: 2.weeks.ago.to_date.to_formatted_s(:long)
               },
               query: 'assigneeOrReviewerMergeRequests',
               variables: {

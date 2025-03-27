@@ -9,6 +9,8 @@ module Types
       description: 'Awaiting review from merge request reviewer.'
     value 'REVIEWED', value: 'reviewed',
       description: 'Merge request reviewer has reviewed.'
+    value 'BOT_REVIEWED', value: 'bot_reviewed',
+      description: 'Merge request bot reviewer has reviewed.'
     value 'REQUESTED_CHANGES', value: 'requested_changes',
       description: 'Merge request reviewer has requested changes.'
     value 'APPROVED', value: 'approved',

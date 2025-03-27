@@ -28,6 +28,10 @@ RSpec.describe GitlabSchema.types['MergeRequestReviewState'] do
       'REVIEW_STARTED' => have_attributes(
         description: 'Merge request reviewer has started a review.',
         value: 'review_started'
+      ),
+      'BOT_REVIEWED' => have_attributes(
+        description: 'Merge request bot reviewer has reviewed.',
+        value: 'bot_reviewed'
       )
     )
   end

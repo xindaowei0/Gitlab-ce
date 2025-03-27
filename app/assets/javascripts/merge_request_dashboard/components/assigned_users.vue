@@ -22,6 +22,11 @@ const REVIEW_STATE_ICONS = {
     backgroundClass: 'gl-bg-status-info',
     foregroundClass: 'gl-fill-status-info',
   },
+  BOT_REVIEWED: {
+    name: 'comment-lines',
+    backgroundClass: 'gl-bg-status-info',
+    foregroundClass: 'gl-fill-status-info',
+  },
   REVIEW_STARTED: {
     name: 'comment-dots',
     backgroundClass: 'gl-bg-status-neutral',
@@ -112,7 +117,7 @@ export default {
           class="js-user-link gl-relative"
           data-testid="assigned-user"
         >
-          <gl-avatar :src="user.avatarUrl" :size="32" class="!gl-bg-subtle" />
+          <gl-avatar :src="user.avatarUrl" :size="32" class="!gl-bg-white" />
           <span
             v-if="reviewStateIcon(user)"
             class="gl-absolute -gl-bottom-2 -gl-left-2 gl-flex gl-h-5 gl-w-5 gl-items-center gl-justify-center gl-rounded-full gl-p-1"
@@ -142,7 +147,7 @@ export default {
 }
 
 .mr-users-list .gl-avatar {
-  outline: 2px solid var(--gl-background-color-subtle);
+  outline: 2px solid var(--white);
   outline-offset: 0;
 }
 </style>

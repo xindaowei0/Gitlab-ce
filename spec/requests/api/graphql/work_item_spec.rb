@@ -52,19 +52,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
   end
 
-  context "for showPlanUpgradePromotion field" do
-    context "when the namespace is in a free plan" do
-      before do
-        post_graphql(query, current_user: current_user)
-      end
-
-      it "returns true" do
-        # For FOSS/ce version the api will always return true
-        expect(work_item_data).to include('showPlanUpgradePromotion' => true)
-      end
-    end
-  end
-
   context 'when the user can read the work item' do
     let(:incoming_email_token) { current_user.incoming_email_token }
     let(:work_item_email) do
@@ -1537,64 +1524,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   'nodes' => containing_exactly(
                     hash_including(
                       'email' => obfuscated_email
-                    )
-                  )
-                }
-              )
-            )
-          )
-        end
-      end
-    end
-
-    describe 'contacts widget' do
-      let(:work_item_fields) do
-        <<~GRAPHQL
-          id
-          widgets {
-            type
-            ... on WorkItemWidgetCrmContacts {
-              contactsAvailable
-              contacts {
-                nodes {
-                  firstName
-                }
-              }
-            }
-          }
-        GRAPHQL
-      end
-
-      context 'when no contacts are available' do
-        it 'returns expected data' do
-          expect(work_item_data).to include(
-            'widgets' => array_including(
-              hash_including(
-                'type' => 'CRM_CONTACTS',
-                'contactsAvailable' => false,
-                'contacts' => {
-                  'nodes' => be_empty
-                }
-              )
-            )
-          )
-        end
-      end
-
-      context 'when contacts are available' do
-        let_it_be(:contact) { create(:contact, group: work_item.project.group) }
-        let_it_be(:issue_contact) { create(:issue_customer_relations_contact, issue: work_item, contact: contact) }
-
-        it 'returns expected data' do
-          expect(work_item_data).to include(
-            'widgets' => array_including(
-              hash_including(
-                'type' => 'CRM_CONTACTS',
-                'contactsAvailable' => true,
-                'contacts' => {
-                  'nodes' => containing_exactly(
-                    hash_including(
-                      'firstName' => contact.first_name
                     )
                   )
                 }

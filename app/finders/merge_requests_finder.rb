@@ -79,6 +79,7 @@ class MergeRequestsFinder < IssuableFinder
     items = by_approvals(items)
     items = by_deployments(items)
     items = by_reviewer(items)
+    items = by_or_reviewer(items)
     items = by_review_state(items)
     items = by_source_project_id(items)
     items = by_resource_event_state(items)
@@ -107,12 +108,6 @@ class MergeRequestsFinder < IssuableFinder
 
     grouping_columns = klass.grouping_columns(params[:sort])
     items.group(grouping_columns) # rubocop:disable CodeReuse/ActiveRecord
-  end
-
-  def by_author(items)
-    MergeRequests::AuthorFilter.new(
-      params: params
-    ).filter(items)
   end
 
   def by_commit(items)
@@ -244,6 +239,16 @@ class MergeRequestsFinder < IssuableFinder
     deploys = deploys.deployed_after(after) if after
 
     items.where_exists(deploys)
+  end
+
+  def by_or_reviewer(items)
+    return items unless params.or_params[:reviewer_wildcard_id] && params.or_params[:review_states]
+
+    if params.or_params[:reviewer_wildcard_id].to_s.downcase == MergeRequestsFinder::Params::FILTER_NONE
+      items.no_review_requested.or(items.review_states(params.or_review_state))
+    else
+      items
+    end
   end
 
   def by_reviewer(items)

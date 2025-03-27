@@ -4,6 +4,7 @@ query requestingReviewCount(
   $reviewStates: [MergeRequestReviewState!]
   $reviewerWildcardId: ReviewerWildcardId
   $mergedAfter: Time
+  $or: UnionedMergeRequestFilterInput
 ) {
   currentUser {
     id
@@ -13,6 +14,7 @@ query requestingReviewCount(
       reviewStates: $reviewStates
       reviewerWildcardId: $reviewerWildcardId
       mergedAfter: $mergedAfter
+      or: $or
     ) {
       count
     }

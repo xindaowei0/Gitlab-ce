@@ -187,7 +187,7 @@ describe('HeaderArea', () => {
         webIdeUrl: headerAppInjected.webIdeUrl,
         gitpodUrl: headerAppInjected.gitpodUrl,
         showWebIdeButton: headerAppInjected.showWebIdeButton,
-        showGitpodButton: headerAppInjected.isGitpodEnabledForInstance,
+        showGitpodButton: headerAppInjected.showGitpodButton,
         currentPath: defaultMockRoute.params.path,
         directoryDownloadLinks: headerAppInjected.downloadLinks,
       });

@@ -10,6 +10,7 @@ query reviewRequests(
   $perPage: Int!
   $afterCursor: String
   $sort: MergeRequestSort = UPDATED_DESC
+  $or: UnionedMergeRequestFilterInput
   $includeMergeabilityChecks: Boolean = false
 ) {
   currentUser {
@@ -20,6 +21,7 @@ query reviewRequests(
       reviewStates: $reviewStates
       mergedAfter: $mergedAfter
       not: $not
+      or: $or
       first: $perPage
       after: $afterCursor
       sort: $sort

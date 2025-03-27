@@ -24,6 +24,11 @@ const REVIEW_STATE_ICONS = {
     iconClass: 'gl-fill-icon-info',
     title: s__('MergeRequest|Reviewer commented'),
   },
+  BOT_REVIEWED: {
+    name: 'comment-lines',
+    iconClass: 'gl-fill-icon-info',
+    title: s__('MergeRequest|Reviewer commented'),
+  },
   UNREVIEWED: {
     name: 'dash-circle',
     iconClass: 'gl-fill-icon-default',
