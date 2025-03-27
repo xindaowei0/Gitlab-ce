@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Configure database settings.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "reindexing_weekend_only": {
+      "type": "boolean",
+      "description": "When enabled, runs reindexing operations only on weekends."
+    },
+    "reindexing_large_tables_disabled": {
+      "type": "boolean",
+      "description": "When enabled, prevents reindexing operations on tables designated as large."
+    },
+    "reindexing_minimum_index_size": {
+      "type": "integer",
+      "minimum": 1073741824,
+      "description": "Minimum size threshold in bytes for indexes to be considered for reindexing."
+    },
+    "reindexing_minimum_relative_bloat_size": {
+      "type": "number",
+      "minimum": 0.2,
+      "description": "Minimum relative bloat ratio (bloat estimate / total size) required for an index to be reindexed."
+    }
+  }
+}

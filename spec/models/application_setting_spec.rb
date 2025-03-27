@@ -73,6 +73,10 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.global_search_users_enabled).to be(true) }
     it { expect(setting.vscode_extension_marketplace).to eq({ "enabled" => false }) }
     it { expect(setting.vscode_extension_marketplace_enabled?).to be(false) }
+    it { expect(setting.reindexing_weekend_only).to be(true) }
+    it { expect(setting.reindexing_large_tables_disabled).to be(true) }
+    it { expect(setting.reindexing_minimum_index_size).to be(1.gigabyte) }
+    it { expect(setting.reindexing_minimum_relative_bloat_size).to be(0.2) }
 
     it do
       expect(setting.sign_in_restrictions).to eq({

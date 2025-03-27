@@ -590,7 +590,11 @@ module ApplicationSettingsHelper
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
       :vscode_extension_marketplace,
-      :vscode_extension_marketplace_enabled
+      :vscode_extension_marketplace_enabled,
+      :reindexing_weekend_only,
+      :reindexing_large_tables_disabled,
+      :reindexing_minimum_index_size,
+      :reindexing_minimum_relative_bloat_size
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits
