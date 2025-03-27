@@ -14,16 +14,10 @@ module Resolvers
       type ::Types::WorkItems::LinkedItemType.connection_type, null: true
 
       def resolve_with_lookahead(**args)
-        apply_lookahead(related_work_items(args))
+        bulk_load_linked_items(args[:filter])
       end
 
       private
-
-      def related_work_items(args)
-        offset_pagination(
-          work_item.linked_work_items(authorize: false, link_type: args[:filter])
-        )
-      end
 
       def work_item
         object.is_a?(Issue) ? WorkItem.find_by_id(object.id) : object.work_item
@@ -32,6 +26,26 @@ module Resolvers
 
       def node_selection(selection = lookahead)
         super.selection(:work_item)
+      end
+
+      def bulk_load_linked_items(link_type)
+        BatchLoader::GraphQL.for(work_item.id).batch(key: work_item.class.name, cache: false) do |ids, loader, _args|
+          items_preload = [:author, :work_item_type, { project: [:route, { namespace: :route }] }]
+          linked_items = apply_lookahead(WorkItem.linked_items_for(ids, preload: items_preload, link_type: link_type))
+
+          grouped_items = linked_items.each_with_object({}) do |item, result|
+            link_source_id = item.issue_link_source_id
+            link_target_id = item.issue_link_target_id
+
+            item_id = [link_source_id, link_target_id].find { |id| ids.include?(id) }
+            next unless item_id
+
+            result[item_id] ||= []
+            result[item_id] << item
+          end
+
+          ids.each { |id| loader.call(id, grouped_items[id] || []) }
+        end
       end
     end
   end
