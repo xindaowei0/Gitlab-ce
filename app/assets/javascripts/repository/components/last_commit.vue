@@ -45,7 +45,9 @@ export default {
         };
       },
       update: (data) => {
-        const lastCommit = data.project?.repository?.paginatedTree?.nodes[0]?.lastCommit;
+        const repository = data.project?.repository;
+        const lastCommit =
+          repository?.lastCommit || repository?.paginatedTree?.nodes[0]?.lastCommit;
         const pipelines = lastCommit?.pipelines?.edges;
 
         return {
