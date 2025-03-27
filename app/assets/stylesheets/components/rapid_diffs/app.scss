@@ -1,5 +1,11 @@
+@use 'constants';
+
 .rd-page-container {
   max-width: none;
+}
+
+.rd-app {
+  --rd-app-sticky-top-with-padding: calc(var(--rd-app-sticky-top, 0) + #{constants.$app-sticky-top-padding});
 }
 
 .rd-app-header {
@@ -31,6 +37,7 @@
 }
 
 .rd-app-sidebar {
+  top: var(--rd-app-sticky-top-with-padding) !important;
   width: 320px;
   flex: none;
   box-sizing: content-box;
