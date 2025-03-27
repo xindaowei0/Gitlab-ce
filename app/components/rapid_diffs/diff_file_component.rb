@@ -33,5 +33,16 @@ module RapidDiffs
 
       Viewers::NoPreviewComponent
     end
+
+    def total_lines
+      return unless @diff_file.text?
+
+      count = 0
+      @diff_file.viewer_hunks.each do |hunk|
+        count += 1 if hunk.header
+        count += @parallel_view ? hunk.parallel_lines.count : hunk.lines.count
+      end
+      count
+    end
   end
 end

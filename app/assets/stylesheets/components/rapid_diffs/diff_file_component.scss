@@ -2,12 +2,20 @@
 @import 'framework/variables';
 
 .rd-diff-file-component {
+  display: block;
   --rd-diff-file-sticky-top-offset: calc(var(--rd-diff-file-sticky-top-padding, 0) + #{constants.$diff-file-sticky-top-margin});
   scroll-margin-top: var(--rd-diff-file-sticky-top-offset);
 }
 
 .rd-diff-file {
   padding-bottom: $gl-padding;
+}
+
+.rd-diff-file {
+  $row-height: constants.$code-row-height-target;
+  --intrinsic-height: calc(#{$file-header-height} + 1px + (#{$row-height} * var(--total-lines)));
+  content-visibility: auto;
+  contain-intrinsic-size: auto 0 auto var(--intrinsic-height);
 
   --rd-diff-file-border-radius: #{calc($gl-border-radius-base - 1px)};
 }
