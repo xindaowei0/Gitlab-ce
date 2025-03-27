@@ -9033,6 +9033,7 @@ CREATE TABLE application_settings (
     secret_push_protection_available boolean DEFAULT false,
     vscode_extension_marketplace jsonb DEFAULT '{}'::jsonb NOT NULL,
     token_prefixes jsonb DEFAULT '{}'::jsonb NOT NULL,
+    git_push_pipeline_limit integer DEFAULT 4 NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -23137,7 +23138,8 @@ CREATE TABLE subscription_add_on_purchases (
     trial boolean DEFAULT false NOT NULL,
     started_at date,
     organization_id bigint NOT NULL,
-    CONSTRAINT check_3313c4d200 CHECK ((char_length(purchase_xid) <= 255))
+    CONSTRAINT check_3313c4d200 CHECK ((char_length(purchase_xid) <= 255)),
+    CONSTRAINT check_d79ce199b3 CHECK ((started_at IS NOT NULL))
 );
 
 CREATE SEQUENCE subscription_add_on_purchases_id_seq

@@ -590,7 +590,8 @@ module ApplicationSettingsHelper
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
       :vscode_extension_marketplace,
-      :vscode_extension_marketplace_enabled
+      :vscode_extension_marketplace_enabled,
+      :git_push_pipeline_limit
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits
