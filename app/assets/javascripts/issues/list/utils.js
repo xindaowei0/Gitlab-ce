@@ -1,11 +1,16 @@
 import produce from 'immer';
-import { TYPENAME_ITERATIONS_CADENCE } from '~/graphql_shared/constants';
+import {
+  TYPENAME_ITERATIONS_CADENCE,
+  TYPENAME_CUSTOM_FIELD,
+  TYPENAME_CUSTOM_FIELD_SELECT_OPTION,
+} from '~/graphql_shared/constants';
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { __, s__ } from '~/locale';
 import {
   FILTERED_SEARCH_TERM,
+  OPERATOR_IS,
   OPERATOR_NOT,
   OPERATOR_OR,
   OPERATOR_AFTER,
@@ -260,26 +265,49 @@ export const getSortOptions = ({
   return sortOptions.filter((x) => x);
 };
 
+const customFieldRegex = /custom-field\[\d+\]/;
+const isCustomField = (name) => customFieldRegex.test(name);
+
+const getUrlParam = (tokenType) => {
+  if (isCustomField(tokenType))
+    return {
+      [OPERATOR_IS]: {
+        [NORMAL_FILTER]: tokenType,
+      },
+    };
+
+  return filtersMap[tokenType][URL_PARAM];
+};
+
 const tokenTypes = Object.keys(filtersMap);
 
 const getUrlParams = (tokenType) =>
-  Object.values(filtersMap[tokenType][URL_PARAM]).flatMap((filterObj) => Object.values(filterObj));
+  Object.values(getUrlParam(tokenType)).flatMap((filterObj) => Object.values(filterObj));
 
 const urlParamKeys = tokenTypes.flatMap(getUrlParams);
 
-const getTokenTypeFromUrlParamKey = (urlParamKey) =>
-  tokenTypes.find((tokenType) => getUrlParams(tokenType).includes(urlParamKey));
+const isFilterableParam = (paramName) => {
+  const isFilterable = isCustomField(paramName) || urlParamKeys.includes(paramName);
+
+  return isFilterable;
+};
+
+const getTokenTypeFromUrlParamKey = (urlParamKey) => {
+  if (isCustomField(urlParamKey)) {
+    return urlParamKey;
+  }
+  return tokenTypes.find((tokenType) => getUrlParams(tokenType).includes(urlParamKey));
+};
 
 const getOperatorFromUrlParamKey = (tokenType, urlParamKey) =>
-  Object.entries(filtersMap[tokenType][URL_PARAM]).find(([, filterObj]) =>
+  Object.entries(getUrlParam(tokenType)).find(([, filterObj]) =>
     Object.values(filterObj).includes(urlParamKey),
   )[0];
 
+//
 export const getFilterTokens = (locationSearch, includeStateToken = false) =>
   Array.from(new URLSearchParams(locationSearch).entries())
-    .filter(
-      ([key]) => urlParamKeys.includes(key) && (includeStateToken || key !== TOKEN_TYPE_STATE),
-    )
+    .filter(([key]) => isFilterableParam(key) && (includeStateToken || key !== TOKEN_TYPE_STATE))
     .map(([key, data]) => {
       const type = getTokenTypeFromUrlParamKey(key);
       const operator = getOperatorFromUrlParamKey(type, key);
@@ -402,8 +430,6 @@ export const convertToApiParams = (filterTokens) => {
   const or = new Map();
 
   filterTokens.filter(isNotEmptySearchToken).forEach((token) => {
-    const filterType = getFilterType(token);
-    const apiField = filtersMap[token.type][API_PARAM][filterType];
     let obj;
     if (token.value.operator === OPERATOR_NOT) {
       obj = not;
@@ -412,6 +438,29 @@ export const convertToApiParams = (filterTokens) => {
     } else {
       obj = params;
     }
+
+    const filterType = getFilterType(token);
+    let apiField;
+
+    if (isCustomField(token.type)) {
+      apiField = 'customField';
+      const customFieldId = token.type.replace('custom-field[', '').replace(']', '');
+
+      const data = [
+        {
+          customFieldId: convertToGraphQLId(TYPENAME_CUSTOM_FIELD, customFieldId),
+          selectedOptionIds: [
+            convertToGraphQLId(TYPENAME_CUSTOM_FIELD_SELECT_OPTION, token.value.data),
+          ],
+        },
+      ];
+
+      obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), data].flat() : data);
+      return;
+    }
+
+    apiField = filtersMap[token.type][API_PARAM][filterType];
+
     const data = formatData(token);
     if (isIterationCadenceIdParam(token.type, token.value.data)) {
       const [iteration, cadence] = data.split('&');
@@ -444,7 +493,13 @@ export const convertToApiParams = (filterTokens) => {
 export const convertToUrlParams = (filterTokens) => {
   const urlParamsMap = filterTokens.filter(isNotEmptySearchToken).reduce((acc, token) => {
     const filterType = getFilterType(token);
-    const urlParam = filtersMap[token.type][URL_PARAM][token.value.operator]?.[filterType];
+
+    let urlParam;
+    if (customFieldRegex.test(token.type)) {
+      urlParam = token.type;
+    } else {
+      urlParam = filtersMap[token.type][URL_PARAM][token.value.operator]?.[filterType];
+    }
     return acc.set(
       urlParam,
       acc.has(urlParam) ? [acc.get(urlParam), token.value.data].flat() : token.value.data,
