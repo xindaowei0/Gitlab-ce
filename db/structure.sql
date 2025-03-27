@@ -18733,6 +18733,43 @@ CREATE TABLE packages_composer_metadata (
     project_id bigint
 );
 
+CREATE TABLE packages_packages (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    name character varying NOT NULL,
+    version character varying,
+    package_type smallint NOT NULL,
+    creator_id bigint,
+    status smallint DEFAULT 0 NOT NULL,
+    last_downloaded_at timestamp with time zone,
+    status_message text
+);
+
+CREATE SEQUENCE packages_packages_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE packages_packages_id_seq OWNED BY packages_packages.id;
+
+CREATE TABLE packages_composer_packages_tables (
+    id bigint DEFAULT nextval('packages_packages_id_seq'::regclass) NOT NULL,
+    project_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    name character varying NOT NULL,
+    version character varying,
+    creator_id bigint,
+    status smallint DEFAULT 0 NOT NULL,
+    last_downloaded_at timestamp with time zone,
+    status_message text,
+    CONSTRAINT check_737cd29692 CHECK ((char_length(status_message) <= 255))
+);
+
 CREATE TABLE packages_conan_file_metadata (
     id bigint NOT NULL,
     package_file_id bigint NOT NULL,
@@ -19330,29 +19367,6 @@ CREATE SEQUENCE packages_package_files_id_seq
     CACHE 1;
 
 ALTER SEQUENCE packages_package_files_id_seq OWNED BY packages_package_files.id;
-
-CREATE TABLE packages_packages (
-    id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    name character varying NOT NULL,
-    version character varying,
-    package_type smallint NOT NULL,
-    creator_id bigint,
-    status smallint DEFAULT 0 NOT NULL,
-    last_downloaded_at timestamp with time zone,
-    status_message text
-);
-
-CREATE SEQUENCE packages_packages_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE packages_packages_id_seq OWNED BY packages_packages.id;
 
 CREATE TABLE packages_protection_rules (
     id bigint NOT NULL,
@@ -23137,7 +23151,8 @@ CREATE TABLE subscription_add_on_purchases (
     trial boolean DEFAULT false NOT NULL,
     started_at date,
     organization_id bigint NOT NULL,
-    CONSTRAINT check_3313c4d200 CHECK ((char_length(purchase_xid) <= 255))
+    CONSTRAINT check_3313c4d200 CHECK ((char_length(purchase_xid) <= 255)),
+    CONSTRAINT check_d79ce199b3 CHECK ((started_at IS NOT NULL))
 );
 
 CREATE SEQUENCE subscription_add_on_purchases_id_seq
@@ -30023,6 +30038,9 @@ ALTER TABLE ONLY packages_cleanup_policies
 ALTER TABLE ONLY packages_composer_metadata
     ADD CONSTRAINT packages_composer_metadata_pkey PRIMARY KEY (package_id);
 
+ALTER TABLE ONLY packages_composer_packages_tables
+    ADD CONSTRAINT packages_composer_packages_tables_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY packages_conan_file_metadata
     ADD CONSTRAINT packages_conan_file_metadata_pkey PRIMARY KEY (id);
 
@@ -32988,6 +33006,24 @@ CREATE INDEX idx_personal_access_tokens_on_previous_personal_access_token_id ON 
 CREATE INDEX idx_pipeline_execution_schedules_on_project_id ON security_pipeline_execution_project_schedules USING btree (project_id);
 
 CREATE INDEX idx_pipeline_execution_schedules_security_policy_id_and_id ON security_pipeline_execution_project_schedules USING btree (security_policy_id, id);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_creator_id ON packages_composer_packages_tables USING btree (creator_id);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_id_and_created_at ON packages_composer_packages_tables USING btree (id, created_at);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_name_and_id ON packages_composer_packages_tables USING btree (name, id);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_name_trigram ON packages_composer_packages_tables USING gin (name gin_trgm_ops);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_project_id_and_created_at ON packages_composer_packages_tables USING btree (project_id, created_at);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_project_id_and_status_and_id ON packages_composer_packages_tables USING btree (project_id, status, id);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_project_id_and_version ON packages_composer_packages_tables USING btree (project_id, version);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_project_id_id ON packages_composer_packages_tables USING btree (project_id, id);
+
+CREATE INDEX idx_pkgs_composer_pkgs_on_project_id_name_version ON packages_composer_packages_tables USING btree (project_id, name, version);
 
 CREATE INDEX idx_pkgs_conan_file_metadata_on_pkg_file_id_when_recipe_file ON packages_conan_file_metadata USING btree (package_file_id) WHERE (conan_file_type = 1);
 
@@ -41841,6 +41877,9 @@ ALTER TABLE ONLY user_project_callouts
 ALTER TABLE ONLY projects_branch_rules_squash_options
     ADD CONSTRAINT fk_33b614a558 FOREIGN KEY (protected_branch_id) REFERENCES protected_branches(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY packages_composer_packages_tables
+    ADD CONSTRAINT fk_341cb58100 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY namespaces
     ADD CONSTRAINT fk_3448c97865 FOREIGN KEY (push_rule_id) REFERENCES push_rules(id) ON DELETE SET NULL;
 
@@ -42596,6 +42635,9 @@ ALTER TABLE ONLY project_control_compliance_statuses
 
 ALTER TABLE ONLY required_code_owners_sections
     ADD CONSTRAINT fk_98c3f48741 FOREIGN KEY (protected_branch_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY packages_composer_packages_tables
+    ADD CONSTRAINT fk_98da6c6326 FOREIGN KEY (creator_id) REFERENCES projects(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY ci_runner_projects
     ADD CONSTRAINT fk_98f08fcaf7 FOREIGN KEY (runner_id) REFERENCES project_type_ci_runners(id) ON DELETE CASCADE;
