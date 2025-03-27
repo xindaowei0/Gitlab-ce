@@ -10,10 +10,6 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
   let_it_be(:policies) { %w[read_containers read_packages] }
 
   shared_examples 'adds project' do |context|
-    before do
-      allow(project).to receive(:job_token_policies_enabled?).and_return(true)
-    end
-
     it 'adds the project to the scope', :aggregate_failures do
       expect { result }.to change { Ci::JobToken::ProjectScopeLink.count }.by(1)
 
@@ -28,9 +24,9 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
       expect(project_link.job_token_policies).to eq(policies)
     end
 
-    context 'when job token policies are disabled' do
+    context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
       before do
-        allow(project).to receive(:job_token_policies_enabled?).and_return(false)
+        stub_feature_flags(add_policies_to_ci_job_token: false)
       end
 
       it 'adds the project to the scope but without the policies', :aggregate_failures do

@@ -456,7 +456,23 @@ RSpec.describe Gitlab::SearchResults, feature_category: :global_search do
           end
         end
 
-        include_examples 'returns users'
+        context 'when users_search_scoped_to_authorized_namespaces_basic_search is enabled' do
+          before do
+            stub_feature_flags(users_search_scoped_to_authorized_namespaces_basic_search: true)
+            stub_feature_flags(users_search_scoped_to_authorized_namespaces_basic_search_by_ids: false)
+          end
+
+          include_examples 'returns users'
+        end
+
+        context 'when users_search_scoped_to_authorized_namespaces_basic_search_by_ids is enabled' do
+          before do
+            stub_feature_flags(users_search_scoped_to_authorized_namespaces_basic_search_by_ids: true)
+            stub_feature_flags(users_search_scoped_to_authorized_namespaces_basic_search: false)
+          end
+
+          include_examples 'returns users'
+        end
       end
     end
   end

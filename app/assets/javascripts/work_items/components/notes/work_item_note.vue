@@ -116,11 +116,6 @@ export default {
       required: false,
       default: false,
     },
-    isGroupWorkItem: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -435,7 +430,6 @@ export default {
             :has-replies="hasReplies"
             :full-path="fullPath"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroupWorkItem"
             class="gl-mt-3"
             @cancelEditing="cancelEditing"
             @toggleResolveDiscussion="$emit('resolve')"
@@ -445,7 +439,6 @@ export default {
             <note-body
               ref="noteBody"
               :note="note"
-              :has-admin-note-permission="hasAdminPermission"
               :has-replies="hasReplies"
               :is-updating="isUpdating"
               @updateNote="updateNote"

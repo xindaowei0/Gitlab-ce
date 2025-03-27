@@ -342,7 +342,7 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
             get_token
 
             expect(response).to have_gitlab_http_status(:not_found)
-            expect(json_response["message"]).to eq("404 #{source_type} Access Token Not Found")
+            expect(response.body).to include("Could not find #{source_type} access token with token_id: #{token_id}")
           end
         end
 
@@ -353,7 +353,7 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
             get_token
 
             expect(response).to have_gitlab_http_status(:not_found)
-            expect(json_response["message"]).to eq("404 #{source_type} Access Token Not Found")
+            expect(response.body).to include("Could not find #{source_type} access token with token_id: #{token_id}")
           end
         end
       end
@@ -416,7 +416,7 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
             delete_token
 
             expect(response).to have_gitlab_http_status(:not_found)
-            expect(json_response["message"]).to eq("404 #{source_type} Access Token Not Found")
+            expect(response.body).to include("Could not find #{source_type} access token with token_id: #{token_id}")
           end
         end
 
@@ -427,7 +427,7 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
             delete_token
 
             expect(response).to have_gitlab_http_status(:not_found)
-            expect(json_response["message"]).to eq("404 #{source_type} Access Token Not Found")
+            expect(response.body).to include("Could not find #{source_type} access token with token_id: #{token_id}")
           end
         end
       end
@@ -480,7 +480,7 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
             it "creates a #{source_type} access token with the default expires_at value", :aggregate_failures do
               freeze_time do
                 create_token
-                expires_at = PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now.getlocal
+                expires_at = PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
 
                 expect(response).to have_gitlab_http_status(:created)
                 expect(json_response["name"]).to eq("test")
@@ -764,7 +764,7 @@ RSpec.describe API::ResourceAccessTokens, feature_category: :system_access do
         end
 
         context 'for admin user', :enable_admin_mode do
-          it 'returns not found' do
+          it 'returns not found', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448693' do
             admin = create(:admin)
             post api(invalid_path, admin)
 

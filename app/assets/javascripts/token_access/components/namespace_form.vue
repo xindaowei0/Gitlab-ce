@@ -1,13 +1,15 @@
 <script>
 import { GlFormGroup, GlButton, GlFormInput } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import addNamespaceMutation from '../graphql/mutations/inbound_add_group_or_project_ci_job_token_scope.mutation.graphql';
 import editNamespaceMutation from '../graphql/mutations/edit_namespace_job_token_scope.mutation.graphql';
 import PoliciesSelector from './policies_selector.vue';
 
 export default {
   components: { GlFormGroup, GlButton, GlFormInput, PoliciesSelector },
-  inject: ['fullPath', 'isJobTokenPoliciesEnabled'],
+  mixins: [glFeatureFlagsMixin()],
+  inject: ['fullPath'],
   props: {
     namespace: {
       type: Object,
@@ -53,7 +55,7 @@ export default {
 
         const variables = { projectPath: this.fullPath, targetPath: this.targetPath };
 
-        if (this.isJobTokenPoliciesEnabled) {
+        if (this.glFeatures.addPoliciesToCiJobToken) {
           variables.defaultPermissions = this.defaultPermissions;
           variables.jobTokenPolicies = this.defaultPermissions ? [] : this.jobTokenPolicies;
         }
@@ -104,7 +106,7 @@ export default {
     </gl-form-group>
 
     <policies-selector
-      v-if="isJobTokenPoliciesEnabled"
+      v-if="glFeatures.addPoliciesToCiJobToken"
       :is-default-permissions-selected="defaultPermissions"
       :job-token-policies="jobTokenPolicies"
       :disabled="isSaving"
