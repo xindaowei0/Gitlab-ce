@@ -78,12 +78,16 @@ module Gitlab
       end
 
       def deduplicate_ci_taggings(bad_tag_ids, tag_remap)
-        tagging_models = [::Ci::BuildTag, ::Ci::RunnerTagging]
+        tagging_models = {
+          ::Ci::BuildTag => [:build_id, :partition_id], ::Ci::RunnerTagging => [:runner_id, :runner_type]
+        }
 
-        tagging_models.each do |tagging_model|
+        tagging_models.each_pair do |tagging_model, (foreign_key, partition_key)|
           tagging_model.include EachBatch
 
           bad_tag_ids.each do |bad_tag_id|
+            delete_duplicate_taggings(bad_tag_id, foreign_key, partition_key, tagging_model)
+
             tagging_model.where(tag_id: bad_tag_id).each_batch(of: TAGGING_BATCH_SIZE) do |batch|
               batch.update_all(tag_id: tag_remap.fetch(bad_tag_id)) unless dry_run
             end
@@ -92,6 +96,28 @@ module Gitlab
               "Updated tag_id #{bad_tag_id} on #{tagging_model.table_name} records to #{tag_remap.fetch(bad_tag_id)}"
             )
           end
+        end
+      end
+
+      def delete_duplicate_taggings(bad_tag_id, foreign_key, partition_key, tagging_model)
+        tagged_model_ids_with_duplicate_taggings_sql = <<~SQL
+          SELECT id FROM (
+            SELECT id, ROW_NUMBER() OVER(PARTITION BY tag_id, #{foreign_key}, #{partition_key} ORDER BY id) as rn
+            FROM #{tagging_model.table_name}
+            WHERE tag_id = #{bad_tag_id}
+          ) t
+          WHERE (t.rn > 1)
+        SQL
+
+        if dry_run
+          tagging_model.connection.exec_query(<<~SQL)
+            #{tagged_model_ids_with_duplicate_taggings_sql}
+          SQL
+        else
+          tagging_model.connection.exec_query(<<~SQL)
+            DELETE FROM #{tagging_model.table_name}
+            WHERE id IN (#{tagged_model_ids_with_duplicate_taggings_sql})
+          SQL
         end
       end
     end
