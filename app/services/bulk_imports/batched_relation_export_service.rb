@@ -4,7 +4,7 @@ module BulkImports
   class BatchedRelationExportService
     include Gitlab::Utils::StrongMemoize
 
-    BATCH_SIZE = 1000
+    BATCH_SIZE = 3 # Resuced batch size to ensure there's multiple batches
     BATCH_CACHE_KEY = 'bulk_imports/batched_relation_export/%{export_id}/%{batch_id}'
     CACHE_DURATION = 4.hours
 

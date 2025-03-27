@@ -10403,7 +10403,15 @@ CREATE TABLE bulk_import_configurations (
     encrypted_access_token text,
     encrypted_access_token_iv text,
     created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
+    updated_at timestamp with time zone NOT NULL,
+    offline boolean DEFAULT false NOT NULL,
+    export_prefix text,
+    bucket text,
+    offline_entities_mapping jsonb,
+    encrypted_object_storage_credentials jsonb,
+    encrypted_object_storage_credentials_iv jsonb,
+    CONSTRAINT check_77e06e64bf CHECK ((char_length(export_prefix) <= 255)),
+    CONSTRAINT check_81ceeed4c6 CHECK ((char_length(bucket) <= 255))
 );
 
 CREATE SEQUENCE bulk_import_configurations_id_seq

@@ -30,13 +30,32 @@ module BulkImports
           "#{relation}.ndjson.gz"
         end
 
+        def offline_file_key(context)
+          filename = if context.extra[:batch_number]
+                       "#{relation}/batch_#{context.extra[:batch_number]}.ndjson.gz"
+                     else
+                       "#{relation}.ndjson.gz"
+                     end
+
+          context.full_file_key(filename)
+        end
+
         def download_service(context)
-          @download_service ||= BulkImports::FileDownloadService.new(
-            configuration: context.configuration,
-            relative_url: context.entity.relation_download_url_path(relation, context.extra[:batch_number]),
-            tmpdir: tmpdir,
-            filename: filename
-          )
+          if context.offline?
+            @download_service ||= BulkImports::OfflineFileDownloadService.new(
+              configuration: context.configuration,
+              file_key: offline_file_key(context),
+              tmpdir: tmpdir,
+              filename: filename
+            )
+          else
+            @download_service ||= BulkImports::FileDownloadService.new(
+              configuration: context.configuration,
+              relative_url: context.entity.relation_download_url_path(relation, context.extra[:batch_number]),
+              tmpdir: tmpdir,
+              filename: filename
+            )
+          end
         end
 
         def decompression_service

@@ -91,7 +91,9 @@ module BulkImports
           source_version: client.instance_version,
           source_enterprise: client.instance_enterprise
         )
-        bulk_import.create_configuration!(credentials.slice(:url, :access_token))
+        # bulk_import.create_credentials!(credentials.slice(:url, :access_token))
+        # For offline imports POC of tree NDJSON relations, allow all credentials passed
+        bulk_import.create_credentials!(credentials)
 
         Array.wrap(params).each do |entity_params|
           track_access_level(entity_params)

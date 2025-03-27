@@ -8,6 +8,7 @@ module BulkImports
       attr_reader :tracker
 
       delegate :source_xid, :entity_type, to: :entity
+      delegate :offline?, to: :configuration
 
       def initialize(tracker, extra = {})
         @tracker = tracker
@@ -56,6 +57,10 @@ module BulkImports
 
       def importer_user_mapping_enabled?
         Import::BulkImports::EphemeralData.new(bulk_import_id).importer_user_mapping_enabled?
+      end
+
+      def full_file_key(filename)
+        configuration.build_file_key(filename, entity.source_full_path)
       end
     end
   end

@@ -120,6 +120,105 @@ module API
         end
       end
 
+      desc 'Start a new offline GitLab Migration'
+      params do
+        requires :s3_configuration, type: Hash, desc: 'AWS or S3-compatible object storage configuration' do
+          requires :aws_access_key_id, type: String, desc: 'S3-compatible access key ID'
+          requires :aws_secret_access_key, type: String, desc: 'S3-compatible secret access key'
+          requires :region, type: String, desc: 's3-compatible object storage region'
+          optional :endpoint, type: String, desc: 'Object storage location endpoint if not AWS'
+          optional :path_style,
+            type: Boolean,
+            default: false,
+            desc: 'Use host/bucket/object style paths instead of bucket.host/object.'
+        end
+        requires :configuration, type: Hash, desc: 'Configuration for offline imports regardless of provider' do
+          requires :bucket, type: String, desc: 'Name of the object storage bucket where export data is stored'
+          requires :export_prefix, type: String, desc: 'Prefix (folder) to use when fetching export data'
+          requires :offline_entities_mapping, type: Hash, desc: 'For testing only, not normally passed via params'
+          # url and access_token will not be needed for offline imports, but are here to fetch
+          # non-tree relations and API-based relations for testing.
+          requires :url, type: String, desc: 'Source GitLab instance URL'
+          requires :access_token, type: String, desc: 'Access token to the source GitLab instance'
+        end
+        requires :entities, type: Array, desc: 'List of entities to import' do
+          requires :source_type,
+            type: String,
+            desc: 'Source entity type',
+            values: %w[group_entity project_entity]
+          requires :source_full_path,
+            type: String,
+            desc: 'Relative path of the source entity to import',
+            source_full_path: true,
+            documentation: { example: "'source/full/path' not 'https://example.com/source/full/path'" }
+          requires :destination_namespace,
+            type: String,
+            desc: 'Destination namespace for the entity',
+            destination_namespace_path: true,
+            documentation: { example: "'destination_namespace' or 'destination/namespace'" }
+          optional :destination_slug,
+            type: String,
+            desc: 'Destination slug for the entity',
+            destination_slug_path: true,
+            documentation: { example: "'destination_slug' not 'destination/slug'" }
+          optional :destination_name,
+            type: String,
+            desc: 'Deprecated: Use :destination_slug instead. Destination slug for the entity',
+            destination_slug_path: true,
+            documentation: { example: "'destination_slug' not 'destination/slug'" }
+          optional :migrate_projects,
+            type: Boolean,
+            default: true,
+            desc: 'Indicates group migration should include nested projects'
+          optional :migrate_memberships,
+            type: Boolean,
+            default: true,
+            desc: 'The option to migrate memberships or not'
+
+          mutually_exclusive :destination_slug, :destination_name
+          at_least_one_of :destination_slug, :destination_name
+        end
+      end
+      post 'offline' do
+        # In the full implementation of offline imports, entities mapping would need to be fetched from object storage
+        # as well and wouldn't be passed as a param. We'll likely create an offline CreateService that hasn't been
+        # written yet. For now, this endpoint runs an online direct transfer, but adds offline config to the
+        # BulkImport::Configuration record. The ndjson_extractor fetches tree relations from the object storage location
+        # in configuration instead of fetching them via API request. All other pipelines that don't use ndjson_extractor
+        # remain the same.
+        check_rate_limit!(:bulk_import, scope: current_user)
+
+        params[:entities].each do |entity|
+          if entity[:destination_name]
+            entity[:destination_slug] ||= entity[:destination_name]
+            entity.delete(:destination_name)
+          end
+        end
+
+        set_current_organization
+
+        # In the future, we'll set provider according to which params are passed
+        object_storage_config = {
+          offline: true,
+          object_storage_credentials: {
+            provider: 'AWS'
+          }.merge(params[:s3_configuration])
+        }
+
+        response = ::BulkImports::CreateService.new(
+          current_user,
+          params[:entities],
+          params[:configuration].merge(object_storage_config),
+          fallback_organization: Current.organization
+        ).execute
+
+        if response.success?
+          present response.payload, with: Entities::BulkImport
+        else
+          render_api_error!(response.message, response.http_status)
+        end
+      end
+
       desc 'List all GitLab Migrations' do
         detail 'This feature was introduced in GitLab 14.1.'
         is_array true
