@@ -4838,7 +4838,7 @@ PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_finished_build_ch_sync_events (
     build_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 2 NOT NULL,
     build_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL,
     project_id bigint NOT NULL
@@ -4848,7 +4848,7 @@ PARTITION BY LIST (partition);
 CREATE TABLE p_ci_finished_pipeline_ch_sync_events (
     pipeline_id bigint NOT NULL,
     project_namespace_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 2 NOT NULL,
     pipeline_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL
 )
@@ -7597,6 +7597,25 @@ CREATE SEQUENCE activity_pub_releases_subscriptions_id_seq
     CACHE 1;
 
 ALTER SEQUENCE activity_pub_releases_subscriptions_id_seq OWNED BY activity_pub_releases_subscriptions.id;
+
+CREATE TABLE admin_roles (
+    id bigint NOT NULL,
+    name character varying NOT NULL,
+    description text,
+    permissions text NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    CONSTRAINT check_a8c6d1de58 CHECK ((char_length(description) <= 255))
+);
+
+CREATE SEQUENCE admin_roles_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE admin_roles_id_seq OWNED BY admin_roles.id;
 
 CREATE TABLE agent_activity_events (
     id bigint NOT NULL,
@@ -26423,6 +26442,8 @@ ALTER TABLE ONLY achievements ALTER COLUMN id SET DEFAULT nextval('achievements_
 
 ALTER TABLE ONLY activity_pub_releases_subscriptions ALTER COLUMN id SET DEFAULT nextval('activity_pub_releases_subscriptions_id_seq'::regclass);
 
+ALTER TABLE ONLY admin_roles ALTER COLUMN id SET DEFAULT nextval('admin_roles_id_seq'::regclass);
+
 ALTER TABLE ONLY agent_activity_events ALTER COLUMN id SET DEFAULT nextval('agent_activity_events_id_seq'::regclass);
 
 ALTER TABLE ONLY agent_group_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_group_authorizations_id_seq'::regclass);
@@ -28389,6 +28410,9 @@ ALTER TABLE ONLY achievements
 
 ALTER TABLE ONLY activity_pub_releases_subscriptions
     ADD CONSTRAINT activity_pub_releases_subscriptions_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY admin_roles
+    ADD CONSTRAINT admin_roles_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY agent_activity_events
     ADD CONSTRAINT agent_activity_events_pkey PRIMARY KEY (id);
@@ -33237,6 +33261,10 @@ CREATE UNIQUE INDEX index_add_on_purchases_on_add_on_id_and_namespace_id_not_nul
 CREATE UNIQUE INDEX index_add_on_purchases_on_add_on_id_and_namespace_id_null ON subscription_add_on_purchases USING btree (subscription_add_on_id) WHERE (namespace_id IS NULL);
 
 CREATE INDEX index_add_on_purchases_on_organization_id ON subscription_add_on_purchases USING btree (organization_id);
+
+CREATE UNIQUE INDEX index_admin_roles_on_name ON admin_roles USING btree (name);
+
+CREATE INDEX index_admin_roles_on_permissions ON admin_roles USING btree (permissions);
 
 CREATE INDEX index_agent_activity_events_on_agent_id_and_recorded_at_and_id ON agent_activity_events USING btree (agent_id, recorded_at, id);
 
