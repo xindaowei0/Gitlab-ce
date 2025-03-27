@@ -6,7 +6,7 @@ import htmlSnippetsShow from 'test_fixtures/snippets/show.html';
 import { Mousetrap } from '~/lib/mousetrap';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import GLForm from '~/gl_form';
-import * as utils from '~/lib/utils/common_utils';
+import * as utils from '~/lib/utils/jquery_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import ZenMode from '~/zen_mode';
 
@@ -118,10 +118,10 @@ describe('ZenMode', () => {
     });
 
     it('restores the scroll position', () => {
-      jest.spyOn(utils, 'scrollToElement');
+      jest.spyOn(utils, 'scrollToElementWithJQuery');
       exitZen();
 
-      expect(utils.scrollToElement).toHaveBeenCalled();
+      expect(utils.scrollToElementWithJQuery).toHaveBeenCalled();
     });
   });
 

@@ -8,7 +8,7 @@ import Dropzone from 'dropzone';
 import $ from 'jquery';
 import { Mousetrap } from '~/lib/mousetrap';
 import 'mousetrap/plugins/pause/mousetrap-pause';
-import { scrollToElement } from '~/lib/utils/common_utils';
+import { scrollToElementWithJQuery } from './lib/utils/jquery_utils';
 
 Dropzone.autoDiscover = false;
 
@@ -78,7 +78,7 @@ export default class ZenMode {
     if (this.active_textarea) {
       Mousetrap.unpause();
       this.active_textarea.closest('.zen-backdrop').removeClass('fullscreen');
-      scrollToElement(this.active_textarea, { duration: 0, offset: -100 });
+      scrollToElementWithJQuery(this.active_textarea, { duration: 0, offset: -100 });
       this.active_textarea.attr('style', this.storedStyle);
 
       autosize(this.active_textarea);

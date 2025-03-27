@@ -16,7 +16,8 @@ import { initPrefetchLinks } from '~/lib/utils/navigation_utility';
 import { logHelloDeferred } from 'jh_else_ce/lib/logger/hello_deferred';
 import initAlertHandler from './alert_handler';
 import initLayoutNav from './layout_nav';
-import { handleLocationHash, addSelectOnFocusBehaviour } from './lib/utils/common_utils';
+import { handleLocationHash } from './lib/utils/common_utils';
+import { addSelectOnFocusBehaviour } from './lib/utils/jquery_utils';
 import { localTimeAgo } from './lib/utils/datetime/timeago_utility';
 import { getLocationHash, visitUrl, mergeUrlParams } from './lib/utils/url_utility';
 

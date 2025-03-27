@@ -2,7 +2,7 @@ import autosize from 'autosize';
 import $ from 'jquery';
 import { isEmpty } from 'lodash';
 import GfmAutoComplete, { defaultAutocompleteConfig } from 'ee_else_ce/gfm_auto_complete';
-import { disableButtonIfEmptyField } from '~/lib/utils/common_utils';
+import { disableButtonIfEmptyField } from '~/lib/utils/jquery_utils';
 import dropzoneInput from './dropzone_input';
 import { addMarkdownListeners, removeMarkdownListeners } from './lib/utils/text_markdown';
 
