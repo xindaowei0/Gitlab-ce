@@ -37,7 +37,7 @@ class GroupClusterablePresenter < ClusterablePresenter
 
   override :sidebar_text
   def sidebar_text
-    s_('ClusterIntegration|Adding a Kubernetes cluster to your group will automatically share the cluster across all your projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster.')
+    s_('ClusterIntegration|Connect your group to Kubernetes using GitLab Agent. Share your project agent with the group to enable Kubernetes integrations across multiple projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster.')
   end
 
   override :learn_more_link
