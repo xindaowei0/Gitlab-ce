@@ -122,6 +122,10 @@ FactoryBot.define do
       user_type { :service_account }
       skip_confirmation { true }
       email { "#{User::SERVICE_ACCOUNT_PREFIX}_#{generate(:username)}@#{User::NOREPLY_EMAIL_DOMAIN}" }
+
+      after(:create) do |user|
+        create(:personal_access_token, user: user)
+      end
     end
 
     trait :migration_bot do
