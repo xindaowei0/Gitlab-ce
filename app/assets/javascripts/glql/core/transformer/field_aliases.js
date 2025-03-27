@@ -1,5 +1,3 @@
-import { glqlWorkItemsFeatureFlagEnabled } from '../../utils/feature_flags';
-
 const fieldAliases = {
   assignee: 'assignees',
   closed: 'closedAt',
@@ -16,7 +14,7 @@ const fieldAliases = {
   approver: 'approvedBy',
 };
 
-if (glqlWorkItemsFeatureFlagEnabled()) {
+if (gon.features?.glqlWorkItems) {
   Object.assign(fieldAliases, {
     epic: 'parent',
     start: 'startDate',

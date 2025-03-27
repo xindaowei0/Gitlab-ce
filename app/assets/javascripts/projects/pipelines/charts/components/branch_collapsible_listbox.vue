@@ -99,8 +99,7 @@ export default {
   },
   methods: {
     onSelect(branch) {
-      const allBranchesSelected = branch === '';
-      this.$emit(this.$options.model.event, allBranchesSelected ? null : branch);
+      this.$emit(this.$options.model.event, branch);
     },
     onSearch(newSearchTerm) {
       this.searchTerm = newSearchTerm.trim();
