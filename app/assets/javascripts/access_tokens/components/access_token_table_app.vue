@@ -46,8 +46,7 @@ export default {
   i18n: {
     button: {
       revoke: s__('AccessTokens|Revoke'),
-      revokeAriaLabel: (name) =>
-        sprintf(s__('AccessTokens|Revoke %{name}'), { name }, false).trim(),
+      revokeAriaLabel: (name) => sprintf(s__('AccessTokens|Revoke %{name}'), { name }).trim(),
       rotate: s__('AccessTokens|Rotate'),
     },
     emptyDateField: __('Never'),
@@ -217,14 +216,10 @@ export default {
       }
     },
     modalMessage(tokenName, action) {
-      return sprintf(
-        this.$options.i18n.modal.message[action],
-        {
-          accessTokenType: this.accessTokenType,
-          tokenName,
-        },
-        false,
-      );
+      return sprintf(this.$options.i18n.modal.message[action], {
+        accessTokenType: this.accessTokenType,
+        tokenName,
+      });
     },
     sortingChanged(aRow, bRow, key) {
       if (['createdAt', 'lastUsedAt', 'expiresAt'].includes(key)) {

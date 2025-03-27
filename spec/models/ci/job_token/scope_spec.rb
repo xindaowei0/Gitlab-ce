@@ -237,10 +237,6 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
     let_it_be(:allowed_policy) { ::Ci::JobToken::Policies::POLICIES.first }
     let(:accessed_project) { create_inbound_accessible_project_for_policies(target_project, [allowed_policy]) }
 
-    before do
-      allow(accessed_project).to receive(:job_token_policies_enabled?).and_return(true)
-    end
-
     shared_examples 'capturing job token policies' do
       it 'captures job token policies' do
         expect(::Ci::JobToken::Authorization).to receive(:capture_job_token_policies).with(policies)
@@ -315,9 +311,9 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
         it_behaves_like 'capturing job token policies'
       end
 
-      context 'when job token policies are disabled' do
+      context 'when the `add_policies_to_ci_job_token` flag is disabled' do
         before do
-          allow(accessed_project).to receive(:job_token_policies_enabled?).and_return(false)
+          stub_feature_flags(add_policies_to_ci_job_token: false)
         end
 
         it { is_expected.to be(true) }
