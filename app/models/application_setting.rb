@@ -504,6 +504,11 @@ class ApplicationSetting < ApplicationRecord
     pass: :external_auth_client_key_pass,
     if: ->(setting) { setting.external_auth_client_cert.present? }
 
+  jsonb_accessor :ci_pipeline_settings,
+    ci_job_live_trace_enabled: [:boolean, { default: false }]
+
+  validate :validate_object_storage_for_live_trace_configuration, if: -> { saved_change_to_ci_pipeline_settings? }
+
   validates :default_ci_config_path,
     format: { without: %r{(\.{2}|\A/)}, message: N_('cannot include leading slash or directory traversal.') },
     length: { maximum: 255 },
@@ -951,6 +956,13 @@ class ApplicationSetting < ApplicationRecord
     previous_changes.key?('performance_bar_allowed_group_id')
   }
   after_commit :reset_deletion_warning_redis_key, if: :should_reset_inactive_project_deletion_warning?
+
+  def validate_object_storage_for_live_trace_configuration
+    # TODO figure out and implement validation for this
+    # if live trace enabled object storage must be enabled
+    # do we care if it is on and this setting is false??
+    true
+  end
 
   def validate_grafana_url
     validate_url(parsed_grafana_url, :grafana_url, GRAFANA_URL_ERROR_MESSAGE)
