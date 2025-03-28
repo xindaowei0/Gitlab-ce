@@ -52,6 +52,13 @@ module Ci
         )
       end
 
+      scope :with_topics, ->(topics) do
+        joins(project: :project_topics)
+          .joins('INNER JOIN topics ON project_topics.topic_id = topics.id')
+          .where(topics: { name: topics })
+          .distinct
+      end
+
       # The usage counts are updated daily by Ci::Catalog::Resources::AggregateLast30DayUsageWorker
       scope :order_by_last_30_day_usage_count_desc, -> { reorder(last_30_day_usage_count: :desc) }
       scope :order_by_last_30_day_usage_count_asc, -> { reorder(last_30_day_usage_count: :asc) }
