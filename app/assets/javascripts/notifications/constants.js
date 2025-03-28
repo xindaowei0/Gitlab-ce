@@ -56,6 +56,14 @@ export const i18n = {
     reopen_issue: s__('NotificationEvent|Issue is reopened'),
     reopen_merge_request: s__('NotificationEvent|Merge request is reopened'),
     merge_when_pipeline_succeeds: s__('NotificationEvent|Merge request is set to auto-merge'),
+
+    service_account_failed_pipeline: s__('NotificationEvent|Pipeline by Service Account fails'),
+    service_account_fixed_pipeline: s__(
+      'NotificationEvent|Pipeline by Service Account is fixed',
+    ),
+    service_account_success_pipeline: s__(
+      'NotificationEvent|Pipeline by Service Account is successful',
+    ),
     success_pipeline: s__('NotificationEvent|Pipeline is successful'),
     approver: s__('NotificationEvent|You are added as an approver on a merge request'),
   },
