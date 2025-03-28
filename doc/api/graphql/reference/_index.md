@@ -22317,10 +22317,10 @@ Input for pipeline creation.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="ciinputspecdefault"></a>`default` | [`CiInputsValueInputType`](#ciinputsvalueinputtype) | Default value for the input, if provided. |
+| <a id="ciinputspecdefault"></a>`default` | [`CiInputsValueType`](#ciinputsvaluetype) | Default value for the input, if provided. |
 | <a id="ciinputspecdescription"></a>`description` | [`String`](#string) | Description of the input. |
 | <a id="ciinputspecname"></a>`name` | [`String!`](#string) | Name of the input. |
-| <a id="ciinputspecoptions"></a>`options` | [`CiInputsValueInputType`](#ciinputsvalueinputtype) | Possible values that the input can take, if provided. |
+| <a id="ciinputspecoptions"></a>`options` | [`CiInputsValueType`](#ciinputsvaluetype) | Possible values that the input can take, if provided. |
 | <a id="ciinputspecregex"></a>`regex` | [`String`](#string) | Regular expression pattern that the input value must match if provided. |
 | <a id="ciinputspecrequired"></a>`required` | [`Boolean!`](#boolean) | Indicates whether the input is required. |
 | <a id="ciinputspectype"></a>`type` | [`CiInputType!`](#ciinputtype) | Input data type. |
@@ -22334,7 +22334,7 @@ CI input saved for a pipeline schedule.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="ciinputsfieldname"></a>`name` | [`String!`](#string) | Name of the input. |
-| <a id="ciinputsfieldvalue"></a>`value` | [`CiInputsValueInputType`](#ciinputsvalueinputtype) | Value of the input. |
+| <a id="ciinputsfieldvalue"></a>`value` | [`CiInputsValueType`](#ciinputsvaluetype) | Value of the input. |
 
 ### `CiInstanceVariable`
 
@@ -45396,7 +45396,7 @@ A `CiCatalogResourcesVersionID` is a global ID. It is encoded as a string.
 
 An example `CiCatalogResourcesVersionID` is: `"gid://gitlab/Ci::Catalog::Resources::Version/1"`.
 
-### `CiInputsValueInputType`
+### `CiInputsValueType`
 
 Value for a CI input. Can be a string, array, number, or boolean.
 
@@ -47795,7 +47795,7 @@ Attributes for defining an input.
 | <a id="ciinputsinputtypedestroy"></a>`destroy` | [`Boolean`](#boolean) | Set to `true` to delete the input. |
 | <a id="ciinputsinputtypeid"></a>`id` {{< icon name="warning-solid" >}} | [`CiPipelineScheduleInputID`](#cipipelinescheduleinputid) | **Deprecated:** **Status**: Experiment. Introduced in GitLab 17.11. |
 | <a id="ciinputsinputtypename"></a>`name` | [`String!`](#string) | Name of the input. |
-| <a id="ciinputsinputtypevalue"></a>`value` | [`CiInputsValueInputType!`](#ciinputsvalueinputtype) | Value of the input. |
+| <a id="ciinputsinputtypevalue"></a>`value` | [`CiInputsValueType!`](#ciinputsvaluetype) | Value of the input. |
 
 ### `CiVariableInput`
 

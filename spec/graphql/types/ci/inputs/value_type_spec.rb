@@ -2,8 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['CiInputsValueInputType'], feature_category: :pipeline_composition do
-  specify { expect(described_class.graphql_name).to eq('CiInputsValueInputType') }
+RSpec.describe GitlabSchema.types['CiInputsValueType'], feature_category: :pipeline_composition do
+  specify { expect(described_class.graphql_name).to eq('CiInputsValueType') }
 
   describe '.coerce_input' do
     subject(:coerce_input) { described_class.coerce_isolated_input(value) }
