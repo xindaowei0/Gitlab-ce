@@ -17,7 +17,7 @@ module Types
           field :include_path, GraphQL::Types::String, null: true,
             description: 'Path used to include the component.'
 
-          field :inputs, [Types::Ci::Catalog::Resources::Components::InputType], null: true,
+          field :inputs, [Types::Ci::Inputs::SpecType], null: true,
             description: 'Inputs for the component.'
 
           def inputs

@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
+# This class represents a single CI inputs definition from a CI Header `spec:inputs` section.
+
 module Types
   module Ci
     module Inputs
-      class InputSpecType < BaseObject # rubocop:disable Graphql/AuthorizeTypes -- Authorization checked upstream
+      class SpecType < BaseObject # rubocop:disable Graphql/AuthorizeTypes -- Authorization checked upstream
         graphql_name 'CiInputSpec'
 
         description 'Input for pipeline creation'
