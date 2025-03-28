@@ -111,7 +111,7 @@ You can use your own hostname to access your GitLab Dedicated instance. Instead 
 Add a custom hostname to:
 
 - Increase control over branding
-- Avoid having to migrate away from an existing domain already configured for a GitLab Self-Managed instance
+- Avoid having to migrate away from an existing domain already configured for a self-managed instance
 
 When you add a custom hostname:
 
@@ -256,7 +256,7 @@ Features behind flags that are disabled by default are not ready for production 
 
 When a feature becomes generally available and the flag is enabled or removed, the feature becomes available in
 GitLab Dedicated in the same GitLab version. GitLab Dedicated follows its own
-[release schedule](maintenance.md) for version deployments.
+[release schedule](../gitlab_dedicated/maintenance.md) for version deployments.
 
 ## Migrate to GitLab Dedicated
 

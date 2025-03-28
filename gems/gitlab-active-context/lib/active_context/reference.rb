@@ -13,13 +13,11 @@ module ActiveContext
       end
 
       def instantiate(string)
-        collection_id, routing, *args = deserialize_string(string)
-        new(collection_id: collection_id, routing: routing, args: args)
+        new(*deserialize_string(string))
       end
 
-      def serialize(collection_id:, routing:, data:)
-        args = serialize_data(data)
-        new(collection_id: collection_id, routing: routing, args: args.values).serialize
+      def serialize(collection_id, routing, data)
+        new(collection_id, routing, *serialize_data(data)).serialize
       end
 
       def serialize_data
@@ -37,11 +35,11 @@ module ActiveContext
 
     attr_reader :collection_id, :collection, :routing, :serialized_args
 
-    def initialize(collection_id:, routing:, args: [])
+    def initialize(collection_id, routing, *serialized_args)
       @collection_id = collection_id.to_i
       @collection = ActiveContext::CollectionCache.fetch(@collection_id)
       @routing = routing
-      @serialized_args = Array(args)
+      @serialized_args = serialized_args
       init
     end
 
@@ -50,14 +48,14 @@ module ActiveContext
     end
 
     def serialize
-      self.class.join_delimited([collection_id, routing, *serialized_attributes].compact)
+      self.class.join_delimited([collection_id, routing, serialize_arguments].flatten.compact)
     end
 
     def init
       raise NotImplementedError
     end
 
-    def serialized_attributes
+    def serialize_arguments
       raise NotImplementedError
     end
 
@@ -79,10 +77,6 @@ module ActiveContext
 
     def partition_number
       collection.partition_for(routing)
-    end
-
-    def partition
-      "#{partition_name}#{ActiveContext.adapter.separator}#{partition_number}"
     end
   end
 end

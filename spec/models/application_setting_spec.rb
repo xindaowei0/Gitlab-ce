@@ -46,7 +46,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.group_shared_groups_api_limit).to eq(60) }
     it { expect(setting.groups_api_limit).to eq(200) }
     it { expect(setting.create_organization_api_limit).to eq(10) }
-    it { expect(setting.organization_cluster_agent_authorization_enabled).to be(false) }
     it { expect(setting.project_api_limit).to eq(400) }
     it { expect(setting.project_invited_groups_api_limit).to eq(60) }
     it { expect(setting.projects_api_limit).to eq(2000) }
@@ -77,8 +76,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it do
       expect(setting.sign_in_restrictions).to eq({
         'disable_password_authentication_for_users_with_sso_identities' => false,
-        'root_moved_permanently_redirection' => false,
-        'session_expire_from_init' => false
+        'root_moved_permanently_redirection' => false
       })
     end
   end
@@ -1781,18 +1779,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
 
   describe '#vscode_extension_marketplace' do
     let(:invalid_custom) { { enabled: false, preset: "custom", custom_values: {} } }
-    let(:invalid_custom_urls) do
-      {
-        enabled: true,
-        preset: "custom",
-        custom_values: {
-          item_url: "abc",
-          service_url: "def",
-          resource_url_template: "ghi"
-        }
-      }
-    end
-
+    let(:valid_open_vsx) { { enabled: true, preset: "open_vsx" } }
     let(:valid_custom) do
       {
         enabled: false,
@@ -1805,20 +1792,15 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       }
     end
 
-    let(:valid_open_vsx) { { enabled: true, preset: "open_vsx" } }
-    let(:valid_open_vsx_with_custom) { valid_custom.merge(valid_open_vsx) }
-
     # valid json
     it { is_expected.to allow_value({}).for(:vscode_extension_marketplace) }
-    it { is_expected.to allow_value(valid_open_vsx).for(:vscode_extension_marketplace) }
-    it { is_expected.to allow_value(valid_open_vsx_with_custom).for(:vscode_extension_marketplace) }
+    it { is_expected.to allow_value({ enabled: true, preset: "open_vsx" }).for(:vscode_extension_marketplace) }
     it { is_expected.to allow_value(valid_custom).for(:vscode_extension_marketplace) }
 
     # invalid json
     it { is_expected.not_to allow_value({ enabled: false, preset: "foo" }).for(:vscode_extension_marketplace) }
     it { is_expected.not_to allow_value({ enabled: true, preset: "custom" }).for(:vscode_extension_marketplace) }
     it { is_expected.not_to allow_value(invalid_custom).for(:vscode_extension_marketplace) }
-    it { is_expected.not_to allow_value(invalid_custom_urls).for(:vscode_extension_marketplace) }
   end
 
   describe '#vscode_extension_marketplace_enabled' do
