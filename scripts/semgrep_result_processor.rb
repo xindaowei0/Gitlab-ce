@@ -12,12 +12,14 @@ class SemgrepResultProcessor
 
   ALLOWED_PROJECT_DIRS = %w[/builds/gitlab-org/gitlab].freeze
   ALLOWED_API_URLS = %w[https://gitlab.com/api/v4].freeze
+  ROTATION_MANAGEMENT_PROJECT_ID = 60770027
+
   UNIQUE_COMMENT_RULES_IDS = %w[builds.sast-custom-rules.appsec-pings.glappsec_ci-job-token builds.sast-custom-rules.secure-coding-guidelines.ruby.glappsec_insecure-regex].freeze
   APPSEC_HANDLE = "@gitlab-com/gl-security/appsec"
 
-  MESSAGE_SCG_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding, which is a potential violation of [GitLab's secure coding guidelines](https://docs.gitlab.com/development/secure_coding_guidelines/).".freeze
-  MESSAGE_S1_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding. This MR potentially reintroduces code from a past S1 issue.".freeze
-  MESSAGE_PING_APPSEC = "#{APPSEC_HANDLE} please review this finding.".freeze
+  MESSAGE_SCG_PING_APPSEC = " please review this finding, which is a potential violation of [GitLab's secure coding guidelines](https://docs.gitlab.com/development/secure_coding_guidelines/)."
+  MESSAGE_S1_PING_APPSEC = " please review this finding. This MR potentially reintroduces code from a past S1 issue."
+  MESSAGE_PING_APPSEC = " please review this finding."
 
   MESSAGE_FOOTER = <<~FOOTER
 
@@ -127,6 +129,52 @@ class SemgrepResultProcessor
     end
   end
 
+  def get_appsec_eng_on_triage_rotation
+    url = "#{ENV['CI_API_V4_URL']}/projects/#{ROTATION_MANAGEMENT_PROJECT_ID}/issues"
+
+    query_params = {
+      state: "opened",
+      labels: "AppSecWorkType::TriageRotation,AppSecWorkflow::in-progress",
+      per_page: 10,
+      sort: "asc"
+    }
+
+    full_url = "#{url}?#{URI.encode_www_form(query_params)}"
+    uri = URI.parse(full_url)
+    request = Net::HTTP::Get.new(uri)
+    request["PRIVATE-TOKEN"] = ENV['CUSTOM_SAST_RULES_BOT_PAT']
+
+    response = Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == 'https') do |http|
+      http.request(request)
+    end
+
+    return unless response.is_a?(Net::HTTPSuccess)
+
+    begin
+      issues = JSON.parse(response.body)
+      issues.dig(0, "assignees", 0, "username")
+    rescue JSON::ParserError => e
+      puts "\n[!] Error parsing JSON response"
+      puts "> Error: #{e.message}"
+      nil
+    end
+  end
+
+  def ping_message(check_id)
+    handle = get_appsec_eng_on_triage_rotation || APPSEC_HANDLE.delete("@")
+    message = "\n@#{handle}"
+
+    message += if check_id&.start_with?("builds.sast-custom-rules.secure-coding-guidelines")
+                 MESSAGE_SCG_PING_APPSEC
+               elsif check_id&.start_with?("builds.sast-custom-rules.s1")
+                 MESSAGE_S1_PING_APPSEC
+               else
+                 MESSAGE_PING_APPSEC
+               end
+
+    message
+  end
+
   def create_inline_comments(path_line_message_dict)
     base_sha, head_sha, start_sha = populate_commits_from_versions
 
@@ -138,13 +186,7 @@ class SemgrepResultProcessor
       message = finding[:message]
       check_id = finding[:check_id]
       uri = URI.parse("#{ENV['CI_API_V4_URL']}/projects/#{ENV['CI_MERGE_REQUEST_PROJECT_ID']}/merge_requests/#{ENV['CI_MERGE_REQUEST_IID']}/discussions")
-      suffix = if check_id&.start_with?("builds.sast-custom-rules.secure-coding-guidelines")
-                 "\n#{MESSAGE_SCG_PING_APPSEC}"
-               elsif check_id&.start_with?("builds.sast-custom-rules.s1")
-                 "\n#{MESSAGE_S1_PING_APPSEC}"
-               else
-                 "\n#{MESSAGE_PING_APPSEC}"
-               end
+      suffix = ping_message(check_id)
 
       message_from_bot = "#{message_header}\n#{message}#{suffix}\n#{MESSAGE_FOOTER}"
 

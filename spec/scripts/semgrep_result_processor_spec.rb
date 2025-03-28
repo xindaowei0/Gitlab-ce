@@ -373,7 +373,7 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
       allow(http).to receive(:request).and_return(failed_response)
       allow(processor).to receive(:post_comment)
 
-      expect(http).to receive(:request).twice
+      expect(http).to receive(:request).exactly(4)
       expect { processor.create_inline_comments(path_line_message_dict) }
         .to output(/Failed to post inline comment with status code 400: Bad Request\. Posting normal comment instead\./)
               .to_stdout
@@ -418,6 +418,174 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
       allow(Net::HTTP).to receive(:post).and_return(Net::HTTPBadRequest.new(nil, 400, 'Bad Request'))
 
       expect { processor.send(:post_comment, 'Example comment') }.to raise_error(SystemExit)
+    end
+  end
+
+  describe '#ping_message' do
+    let(:ping_message) { processor.ping_message(check_id) }
+    let(:triage_engineer) { nil }
+    let(:appsec_handle) { described_class::APPSEC_HANDLE }
+
+    before do
+      allow(processor).to receive(:get_appsec_eng_on_triage_rotation).and_return(triage_engineer)
+    end
+
+    context 'when check_id starts with "builds.sast-custom-rules.secure-coding-guidelines"' do
+      let(:check_id) { 'builds.sast-custom-rules.secure-coding-guidelines.ruby.some_rule' }
+
+      it 'returns the SCG ping message' do
+        expect(ping_message).to eq(
+          "\n#{appsec_handle} please review this finding, which is a potential violation of " \
+            "[GitLab's secure coding guidelines](https://docs.gitlab.com/development/secure_coding_guidelines/)."
+        )
+      end
+    end
+
+    context 'when check_id starts with "builds.sast-custom-rules.s1"' do
+      let(:check_id) { 'builds.sast-custom-rules.s1.rule_name' }
+
+      it 'returns the S1 ping message' do
+        expect(ping_message).to eq(
+          "\n#{appsec_handle} please review this finding. This MR potentially reintroduces code from a past S1 issue."
+        )
+      end
+    end
+
+    context 'when check_id has a different prefix' do
+      let(:check_id) { 'builds.sast-custom-rules.some-other-prefix.rule_name' }
+
+      it 'returns the generic ping message' do
+        expect(ping_message).to eq("\n#{appsec_handle} please review this finding.")
+      end
+    end
+
+    context 'when check_id is nil' do
+      let(:check_id) { nil }
+
+      it 'returns the generic ping message' do
+        expect(ping_message).to eq("\n#{appsec_handle} please review this finding.")
+      end
+    end
+
+    context 'when triage engineer is available' do
+      let(:check_id) { 'builds.sast-custom-rules.some-other-prefix.rule_name' }
+      let(:triage_engineer) { 'engineer-username' }
+
+      it 'uses the triage engineer username instead of the team handle' do
+        expect(ping_message).to eq("\n@#{triage_engineer} please review this finding.")
+      end
+    end
+  end
+
+  describe '#get_appsec_eng_on_triage_rotation' do
+    let(:engineer_on_rotation) { processor.get_appsec_eng_on_triage_rotation }
+
+    let(:rotation_mgmt_project_id) { described_class::ROTATION_MANAGEMENT_PROJECT_ID }
+    let(:api_url) { 'https://gitlab.com/api/v4' }
+    let(:issues_endpoint) { "#{api_url}/projects/#{rotation_mgmt_project_id}/issues" }
+    let(:query_params) do
+      {
+        state: "opened",
+        labels: "AppSecWorkType::TriageRotation,AppSecWorkflow::in-progress",
+        per_page: 10,
+        sort: "asc"
+      }
+    end
+
+    before do
+      stub_env('CI_API_V4_URL', api_url)
+      stub_env('CUSTOM_SAST_RULES_BOT_PAT', 'gl-pat-123')
+      # Reset any previous stubs
+      WebMock.reset!
+    end
+
+    context 'when API request is successful' do
+      let(:response_body) do
+        [
+          {
+            'assignees' => [{ 'username' => 'test-user' }]
+          }
+        ].to_json
+      end
+
+      before do
+        stub_request(:get, issues_endpoint)
+          .with(query: query_params)
+          .to_return(status: 200, body: response_body, headers: { 'Content-Type' => 'application/json' })
+      end
+
+      it 'returns the username of the assigned user' do
+        expect(engineer_on_rotation).to eq('test-user')
+      end
+    end
+
+    context 'when API request returns no issues' do
+      before do
+        stub_request(:get, issues_endpoint)
+          .with(query: query_params)
+          .to_return(status: 200, body: [].to_json, headers: { 'Content-Type' => 'application/json' })
+      end
+
+      it 'returns nil' do
+        expect(engineer_on_rotation).to be_nil
+      end
+    end
+
+    context 'when API request returns empty assignees' do
+      before do
+        stub_request(:get, issues_endpoint)
+          .with(query: query_params)
+          .to_return(
+            status: 200,
+            body: [{ 'assignees' => [] }].to_json,
+            headers: { 'Content-Type' => 'application/json' }
+          )
+      end
+
+      it 'returns nil' do
+        expect(engineer_on_rotation).to be_nil
+      end
+    end
+
+    context 'when API request fails' do
+      before do
+        stub_request(:get, issues_endpoint)
+          .with(query: query_params)
+          .to_return(status: 400, body: 'Bad Request', headers: { 'Content-Type' => 'text/plain' })
+      end
+
+      it 'returns nil' do
+        expect(engineer_on_rotation).to be_nil
+      end
+    end
+
+    context 'when JSON parsing fails' do
+      before do
+        stub_request(:get, issues_endpoint)
+          .with(query: query_params)
+          .to_return(status: 200, body: 'Not valid JSON', headers: { 'Content-Type' => 'application/json' })
+      end
+
+      it 'returns nil and logs the error' do
+        expect { engineer_on_rotation }.to output(/Error parsing JSON response/).to_stdout
+        expect(engineer_on_rotation).to be_nil
+      end
+    end
+
+    context 'when issue has unexpected structure' do
+      before do
+        stub_request(:get, issues_endpoint)
+          .with(query: query_params)
+          .to_return(
+            status: 200,
+            body: [{ title: 'Issue with no assignees field' }].to_json,
+            headers: { 'Content-Type' => 'application/json' }
+          )
+      end
+
+      it 'returns nil' do
+        expect(engineer_on_rotation).to be_nil
+      end
     end
   end
 end
