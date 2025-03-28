@@ -113,12 +113,23 @@ module Gitlab
 
       return arguments unless fingerprint.present? && algorithm.nil?
 
-      algorithm = AuthHelper.certificate_fingerprint_algorithm(fingerprint)
+      algorithm = detect_fingerprint_algorithm(fingerprint)
 
       return arguments unless algorithm.present?
 
       arguments['idp_cert_fingerprint_algorithm'] = algorithm
       arguments
+    end
+
+    def detect_fingerprint_algorithm(fingerprint)
+      case fingerprint.scan(/[0-9A-Fa-f]{2}/i).length
+      when 20
+        # v2.x will change to RubySaml::XML::SHA1
+        XMLSecurity::Document::SHA1
+      when 32
+        # v2.x will change to RubySaml::XML::SHA256
+        XMLSecurity::Document::SHA256
+      end
     end
 
     def provider_defaults(provider)

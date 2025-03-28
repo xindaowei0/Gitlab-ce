@@ -56,7 +56,7 @@ fragment MergeRequestDashboardFragment on MergeRequest {
   mergedAt
   createdAt
   updatedAt
-  mergeabilityChecks {
+  mergeabilityChecks @include(if: $includeMergeabilityChecks) {
     status
   }
   ...MergeRequestApprovalFragment

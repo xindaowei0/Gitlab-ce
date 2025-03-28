@@ -54,10 +54,10 @@ export default {
   },
   i18n,
   configuringReviewAppsPath: helpPagePath('ci/review_apps/_index.md', {
-    anchor: 'configure-review-apps',
+    anchor: 'configuring-review-apps',
   }),
   reviewAppsExamplesPath: helpPagePath('ci/review_apps/_index.md', {
-    anchor: 'example-implementations',
+    anchor: 'review-apps-examples',
   }),
 };
 </script>

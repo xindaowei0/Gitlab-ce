@@ -12,21 +12,12 @@ query getWorkItems(
   $assigneeWildcardId: AssigneeWildcardId
   $assigneeUsernames: [String!]
   $authorUsername: String
-  $closedAfter: Time
-  $closedBefore: Time
   $confidential: Boolean
-  $createdAfter: Time
-  $createdBefore: Time
-  $dueAfter: Time
-  $dueBefore: Time
   $labelName: [String!]
   $milestoneTitle: [String!]
   $milestoneWildcardId: MilestoneWildcardId
   $myReactionEmoji: String
-  $subscribed: SubscriptionStatus
   $types: [IssueType!]
-  $updatedAfter: Time
-  $updatedBefore: Time
   $in: [IssuableSearchableField!]
   $not: NegatedWorkItemFilterInput
   $or: UnionedWorkItemFilterInput
@@ -34,6 +25,10 @@ query getWorkItems(
   $beforeCursor: String
   $firstPageSize: Int
   $lastPageSize: Int
+  $createdAfter: Time
+  $createdBefore: Time
+  $closedAfter: Time
+  $closedBefore: Time
 ) {
   group(fullPath: $fullPath) @include(if: $isGroup) {
     id
@@ -47,21 +42,12 @@ query getWorkItems(
       assigneeUsernames: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
       authorUsername: $authorUsername
-      closedAfter: $closedAfter
-      closedBefore: $closedBefore
       confidential: $confidential
-      createdAfter: $createdAfter
-      createdBefore: $createdBefore
-      dueBefore: $dueBefore
-      dueAfter: $dueAfter
       labelName: $labelName
       milestoneTitle: $milestoneTitle
       milestoneWildcardId: $milestoneWildcardId
       myReactionEmoji: $myReactionEmoji
-      subscribed: $subscribed
       types: $types
-      updatedAfter: $updatedAfter
-      updatedBefore: $updatedBefore
       in: $in
       not: $not
       or: $or
@@ -69,6 +55,10 @@ query getWorkItems(
       before: $beforeCursor
       first: $firstPageSize
       last: $lastPageSize
+      createdAfter: $createdAfter
+      createdBefore: $createdBefore
+      closedAfter: $closedAfter
+      closedBefore: $closedBefore
     ) {
       pageInfo {
         ...PageInfo
@@ -118,21 +108,12 @@ query getWorkItems(
       assigneeUsernames: $assigneeUsernames
       assigneeWildcardId: $assigneeWildcardId
       authorUsername: $authorUsername
-      closedAfter: $closedAfter
-      closedBefore: $closedBefore
       confidential: $confidential
-      createdAfter: $createdAfter
-      createdBefore: $createdBefore
-      dueBefore: $dueBefore
-      dueAfter: $dueAfter
       labelName: $labelName
       milestoneTitle: $milestoneTitle
       milestoneWildcardId: $milestoneWildcardId
       myReactionEmoji: $myReactionEmoji
-      subscribed: $subscribed
       types: $types
-      updatedAfter: $updatedAfter
-      updatedBefore: $updatedBefore
       in: $in
       not: $not
       or: $or
@@ -140,6 +121,10 @@ query getWorkItems(
       before: $beforeCursor
       first: $firstPageSize
       last: $lastPageSize
+      createdAfter: $createdAfter
+      createdBefore: $createdBefore
+      closedAfter: $closedAfter
+      closedBefore: $closedBefore
     ) {
       pageInfo {
         ...PageInfo

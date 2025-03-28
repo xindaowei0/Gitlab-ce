@@ -34,56 +34,7 @@ module Gitlab
     ].freeze
 
     MIGRATED_INTEGRATIONS = %w[
-      amazon_q
-      apple_app_store
-      asana
-      assembla
-      bamboo
-      beyond_identity
-      bugzilla
-      buildkite
-      campfire
-      clickup
-      confluence
-      custom_issue_tracker
-      datadog
-      diffblue_cover
-      discord
-      drone_ci
-      emails_on_push
-      ewm
-      external_wiki
-      git_guardian
-      github
-      gitlab_slack_application
-      google_play
-      hangouts_chat
-      harbor
-      irker
-      jenkins
-      jira
-      jira_cloud_app
-      matrix
-      mattermost
-      mattermost_slash_commands
-      microsoft_teams
-      packagist
-      phorge
-      pipelines_email
       pivotaltracker
-      prometheus
-      pumble
-      pushover
-      redmine
-      slack
-      slack_slash_commands
-      squash_tm
-      teamcity
-      telegram
-      unify_circuit
-      webex_teams
-      youtrack
-      zentao
     ].freeze
 
     class << self

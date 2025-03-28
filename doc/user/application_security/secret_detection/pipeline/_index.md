@@ -53,7 +53,7 @@ Different features are available in different [GitLab tiers](https://about.gitla
 
 Pipeline secret detection is optimized to balance coverage and run time.
 Only the current state of the repository and future commits are scanned for secrets.
-To identify secrets already present in the repository's history, run an historic scan once
+To identify secrets already present in the repository's history, run a historic scan once
 after enabling pipeline secret detection. Scan results are available only after the pipeline is completed.
 
 Exactly what is scanned for secrets depends on the type of pipeline,
@@ -71,7 +71,7 @@ By default, when you run a pipeline:
 
 To override the default behavior, use the [available CI/CD variables](configure.md#available-cicd-variables).
 
-### Historic scan
+### Full history pipeline secret detection
 
 By default, pipeline secret detection scans only the current state of the Git repository. Any secrets
 contained in the repository's history are not detected. Run a historic scan to check for secrets from
@@ -79,7 +79,7 @@ all commits and branches in the Git repository.
 
 You should do a historic scan only once, after enabling pipeline secret detection. Historic scans
 can take a long time, especially for larger repositories with lengthy Git histories. After
-completing an initial historic scan, use only standard pipeline secret detection as part of your
+completing an initial full history scan, use only standard pipeline secret detection as part of your
 pipeline.
 
 ### Advanced vulnerability tracking
@@ -213,18 +213,6 @@ For more information, see:
 - [Report file schema](https://gitlab.com/gitlab-org/security-products/security-report-schemas/-/blob/master/dist/secret-detection-report-format.json)
 - [Example report file](https://gitlab.com/gitlab-org/security-products/analyzers/secrets/-/blob/master/qa/expect/secrets/gl-secret-detection-report.json)
 
-## Remediate a leaked secret
-
-When a secret is detected, you should rotate it immediately. GitLab attempts to
-[automatically revoke](../automatic_response.md) some types of leaked secrets. For those that are not
-automatically revoked, you must do so manually.
-
-[Purging a secret from the repository's history](../../../project/repository/repository_size.md#purge-files-from-repository-history)
-does not fully address the leak. The original secret remains in any existing forks or
-clones of the repository.
-
-For instructions on how to respond to a leaked secret, select the vulnerability in the vulnerability report.
-
 ## FIPS-enabled images
 
 {{< history >}}
@@ -335,5 +323,17 @@ before_script:
 ```
 
 For more information about this issue, see [issue 465974](https://gitlab.com/gitlab-org/gitlab/-/issues/465974).
+
+## Warnings
+
+### Responding to a leaked secret
+
+When a secret is detected, you should rotate it immediately. GitLab attempts to
+[automatically revoke](../automatic_response.md) some types of leaked secrets. For those that are not
+automatically revoked, you must do so manually.
+
+[Purging a secret from the repository's history](../../../project/repository/repository_size.md#purge-files-from-repository-history)
+does not fully address the leak. The original secret remains in any existing forks or
+clones of the repository.
 
 <!-- markdownlint-enable MD025 -->
