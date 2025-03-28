@@ -71,7 +71,6 @@ Amazon Q can analyze Java 8 or 11 code and determine the necessary Java changes 
 Prerequisites:
 
 - You must [have a runner and a CI/CD pipeline configured for your project](../../ci/_index.md).
-- Your `pom.xml` file must have a [source and target](https://maven.apache.org/plugins/maven-compiler-plugin/examples/set-compiler-source-and-target.html).
 
 To upgrade Java:
 
@@ -126,24 +125,12 @@ Amazon Q can reply to these comments with suggested fixes.
 
 Amazon Q proposes fixes for the issue in the comment.
 
-### Generate unit tests
+### Create test coverage
 
 Generate new unit tests while you're having your merge request reviewed.
 Amazon Q surfaces any missing unit test coverage in the proposed code changes.
 
-To generate unit tests for all code changes:
-
-1. Open your merge request.
-1. On the **Overview** tab, in a comment, type `/q test`.
-1. Select **Comment**.
-
-Amazon Q populates a comment with the suggested tests.
-
-### Create test coverage for selected lines
-
-Generate new unit tests for specific lines of code in your merge request.
-
-To create test coverage for selected lines:
+To create test coverage:
 
 1. Open your merge request.
 1. On the **Changes** tab, select the lines you want to test.

@@ -70,7 +70,7 @@ Supported configuration formats:
 
   {{< alert type="note" >}}
 
-  IaC scanning can analyze Azure Resource Manager templates in JSON format.
+IaC scanning can analyze Azure Resource Manager templates in JSON format.
   If you write templates in [Bicep](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview),
   you must use the [Bicep CLI](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/bicep-cli) to
   convert your Bicep files into JSON before IaC scanning can analyze them.
@@ -85,7 +85,7 @@ Supported configuration formats:
 
   {{< alert type="note" >}}
 
-  Terraform modules in a custom registry are not scanned for vulnerabilities.
+Terraform modules in a custom registry are not scanned for vulnerabilities.
   For more information about the proposed feature, see [issue 357004](https://gitlab.com/gitlab-org/gitlab/-/issues/357004).
 
   {{< /alert >}}
@@ -239,7 +239,7 @@ Prerequisites:
    registry.gitlab.com/security-products/kics:5
    ```
 
-   The IaC analyzer's image is [periodically updated](../detect/vulnerability_scanner_maintenance.md)
+   The IaC analyzer's image is [periodically updated](../_index.md#vulnerability-scanner-maintenance)
    so you should periodically update the local copy.
 
 1. Set the CI/CD variable `SECURE_ANALYZERS_PREFIX` to the local Docker container registry.

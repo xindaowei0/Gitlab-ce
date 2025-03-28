@@ -43,7 +43,8 @@ module API
         Gitlab::GrapeLogging::Loggers::CorrelationIdLogger.new,
         Gitlab::GrapeLogging::Loggers::ContextLogger.new,
         Gitlab::GrapeLogging::Loggers::ContentLogger.new,
-        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new
+        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new,
+        Gitlab::GrapeLogging::Loggers::ResponseLogger.new
       ]
 
     allow_access_with_scope :api
@@ -124,26 +125,26 @@ module API
     after { Gitlab::I18n.use_default_locale }
 
     rescue_from Gitlab::Access::AccessDeniedError do
-      error!({ 'message' => '403 Forbidden' }, 403)
+      rack_response({ 'message' => '403 Forbidden' }.to_json, 403)
     end
 
     rescue_from ActiveRecord::RecordNotFound do
-      error!({ 'message' => '404 Not found' }, 404)
+      rack_response({ 'message' => '404 Not found' }.to_json, 404)
     end
 
     rescue_from(
       ::ActiveRecord::StaleObjectError,
       ::Gitlab::ExclusiveLeaseHelpers::FailedToObtainLockError
     ) do
-      error!({ 'message' => '409 Conflict: Resource lock' }, 409)
+      rack_response({ 'message' => '409 Conflict: Resource lock' }.to_json, 409)
     end
 
     rescue_from UploadedFile::InvalidPathError do |e|
-      error!({ 'message' => e.message }, 400)
+      rack_response({ 'message' => e.message }.to_json, 400)
     end
 
     rescue_from ObjectStorage::RemoteStoreError do |e|
-      error!({ 'message' => e.message }, 500)
+      rack_response({ 'message' => e.message }.to_json, 500)
     end
 
     # Retain 405 error rather than a 500 error for Grape 0.15.0+.
@@ -157,15 +158,15 @@ module API
     end
 
     rescue_from MovedPermanentlyError do |e|
-      error!(e.message, 301, { 'Location' => e.location_url })
+      rack_response(e.message, 301, { 'Location' => e.location_url })
     end
 
     rescue_from Gitlab::Auth::TooManyIps do |e|
-      error!({ 'message' => '403 Forbidden' }, 403)
+      rack_response({ 'message' => '403 Forbidden' }.to_json, 403)
     end
 
     rescue_from Gitlab::Git::ResourceExhaustedError do |exception|
-      error!({ 'message' => exception.message }, 503, exception.headers)
+      rack_response({ 'message' => exception.message }.to_json, 503, exception.headers)
     end
 
     rescue_from :all do |exception|
@@ -183,7 +184,7 @@ module API
 
     rescue_from RateLimitedService::RateLimitedError do |exception|
       exception.log_request(context.request, context.current_user)
-      error!({ 'message' => { 'error' => exception.message } }, 429, exception.headers)
+      rack_response({ 'message' => { 'error' => exception.message } }.to_json, 429, exception.headers)
     end
 
     format :json
@@ -219,7 +220,6 @@ module API
         mount ::API::Appearance
         mount ::API::Applications
         mount ::API::Avatar
-        mount ::API::AwardEmoji
         mount ::API::Badges
         mount ::API::Branches
         mount ::API::BulkImports
@@ -238,7 +238,6 @@ module API
         mount ::API::ClusterDiscovery
         mount ::API::Clusters::AgentTokens
         mount ::API::Clusters::Agents
-        mount ::API::CargoProjectPackages
         mount ::API::Commits
         mount ::API::CommitStatuses
         mount ::API::ComposerPackages
@@ -273,7 +272,6 @@ module API
         mount ::API::GroupExport
         mount ::API::GroupImport
         mount ::API::GroupPackages
-        mount ::API::GroupPlaceholderReassignments
         mount ::API::GroupVariables
         mount ::API::HelmPackages
         mount ::API::ImportBitbucket
@@ -361,6 +359,10 @@ module API
         mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
+        mount ::API::VirtualRegistries::Packages::Maven::Registries
+        mount ::API::VirtualRegistries::Packages::Maven::Upstreams
+        mount ::API::VirtualRegistries::Packages::Maven::Cache::Entries
+        mount ::API::VirtualRegistries::Packages::Maven::Endpoints
         mount ::API::WebCommits
         mount ::API::Wikis
 
@@ -369,6 +371,7 @@ module API
 
       # Keep in alphabetical order
       mount ::API::Admin::Sidekiq
+      mount ::API::AwardEmoji
       mount ::API::Boards
       mount ::API::Ci::Pipelines
       mount ::API::Ci::PipelineSchedules

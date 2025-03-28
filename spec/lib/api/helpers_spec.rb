@@ -288,9 +288,6 @@ RSpec.describe API::Helpers, feature_category: :shared do
           allow(helper).to receive(:route_authentication_setting).and_return({})
           allow(helper).to receive(:route_setting).with(:authorization).and_return(job_token_policies: job_token_policy)
           allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
-          allow_next_found_instance_of(Project) do |project|
-            allow(project).to receive(:job_token_policies_enabled?).and_return(true)
-          end
         end
 
         subject(:find_project!) { helper.find_project!(project.id) }
@@ -330,11 +327,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             it { is_expected.to eq project }
           end
 
-          context 'when the project feature is publicly accessible' do
-            let_it_be(:project) { create(:project, :public, :builds_enabled) }
-
+          context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
             before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(allow_public_access_for_enabled_project_features: :builds)
+              stub_feature_flags(add_policies_to_ci_job_token: false)
             end
 
             it { is_expected.to eq project }
@@ -350,11 +345,9 @@ RSpec.describe API::Helpers, feature_category: :shared do
             find_project!
           end
 
-          context 'when job token policies are disabled' do
+          context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
             before do
-              allow_next_found_instance_of(Project) do |project|
-                allow(project).to receive(:job_token_policies_enabled?).and_return(false)
-              end
+              stub_feature_flags(add_policies_to_ci_job_token: false)
             end
 
             it { is_expected.to eq project }

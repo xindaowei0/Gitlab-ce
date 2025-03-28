@@ -7,7 +7,7 @@ title: Metadata
 
 Each documentation Markdown page contains YAML front matter.
 All values in the metadata are treated as strings and are used for the
-documentation website only.
+docs website only.
 
 ## Stage and group metadata
 
@@ -69,7 +69,7 @@ The `title` metadata:
 
 The `description` tag:
 
-- Is used to populate text on the documentation home page.
+- Is used to populate text on the docs home page.
 - Is shown in social media previews.
 - Can be used in search result snippets.
 
@@ -84,7 +84,7 @@ See the Google [Best practices for creating quality meta descriptions](https://d
 ## Avoid pages being added to global navigation
 
 If a specific page shouldn't be added to the global navigation (have an entry added to
-[`navigation.yaml`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/en-us/navigation.yaml), add
+[`navigation.yaml`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/navigation.yaml), add
 the following to the page's metadata:
 
 ```yaml
@@ -145,7 +145,7 @@ When you update the `codeowners.rake` file:
   CodeOwnerRule.new('Group Name', '@writer1 @writer2'),
   ```
 
-  - To assign different writers in a group to documentation in different directories, use the `path` parameter to specify a directory:
+  - To assign different writers within a group to docs in different directories, use the `path` parameter to specify a directory:
 
     ```ruby
     CodeOwnerRule.new('Group Name', ->(path) { path.start_with?('/doc/user') ? '@writer1' : '@writer2' }),

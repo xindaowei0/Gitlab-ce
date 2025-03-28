@@ -31,32 +31,12 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
     end
   end
 
-  shared_examples 'post_successful_interval_event_tracking' do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { 'use_admin_token_api' }
-      let(:user) { api_user }
-      let(:namespace) { api_user.namespace }
-      let(:project) { nil }
-      subject(:track_event) { post_token }
-    end
-  end
-
-  shared_examples 'delete_successful_interval_event_tracking' do
-    it_behaves_like 'internal event tracking' do
-      let(:event) { 'use_admin_token_api' }
-      let(:user) { api_user }
-      let(:namespace) { api_user.namespace }
-      let(:project) { nil }
-      subject(:track_event) { delete_token }
-    end
-  end
-
-  let_it_be(:admin) { create(:admin, :with_namespace) }
+  let_it_be(:admin) { create(:admin) }
   let_it_be(:project) { create(:project) }
   let_it_be(:group) { create(:group) }
   let_it_be(:url) { '/admin/token' }
   let(:api_user) { admin }
-  let_it_be(:user) { create(:user, :with_namespace) }
+  let(:user) { create(:user) }
 
   let_it_be(:project_bot) { create(:user, :project_bot) }
   let_it_be(:group_bot) { create(:user, :project_bot) }
@@ -72,7 +52,7 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
   let(:cluster_agent_token) { create(:cluster_agent_token, token_encrypted: nil) }
   let(:runner_authentication_token) { create(:ci_runner, registration_type: :authenticated_user) }
   let(:impersonation_token) { create(:personal_access_token, :impersonation, user: user) }
-  let_it_be(:ci_trigger) { create(:ci_trigger, project: project) }
+  let(:ci_trigger) { create(:ci_trigger) }
   let(:ci_build) { create(:ci_build, status: :running) }
   let(:feature_flags_client) { create(:operations_feature_flags_client) }
 
@@ -89,7 +69,7 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             [ref(:personal_access_token), lazy { personal_access_token.token }],
             [ref(:group_deploy_token), lazy { group_deploy_token.token }],
             [ref(:project_deploy_token), lazy { project_deploy_token.token }],
-            [ref(:user), lazy { user.reload.feed_token }],
+            [ref(:user), lazy { user.feed_token }],
             [ref(:user), lazy { user.incoming_email_token }],
             [ref(:oauth_application), lazy { oauth_application.plaintext_secret }],
             [ref(:cluster_agent_token), lazy { cluster_agent_token.token }],
@@ -107,8 +87,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             expect(response).to have_gitlab_http_status(:ok)
             expect(json_response['id']).to eq(token.id)
           end
-
-          it_behaves_like 'post_successful_interval_event_tracking'
         end
       end
 
@@ -122,8 +100,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['job']['id']).to eq(ci_build.id)
         end
-
-        it_behaves_like 'post_successful_interval_event_tracking'
       end
 
       context 'with _gitlab_session' do
@@ -144,18 +120,16 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             expect(response).to have_gitlab_http_status(:ok)
             expect(json_response['id']).to eq(user.id)
           end
-
-          it_behaves_like 'post_successful_interval_event_tracking'
         end
 
         context 'with an unknown session' do
-          let(:session_id) { 'unknown' }
+          let(:session_id) { '_gitlab_session=unknown' }
 
           it_behaves_like 'returning response status', :not_found
         end
 
         context 'with an empty session' do
-          let(:session_id) { '' }
+          let(:plaintext) { "_gitlab_session=" }
 
           it_behaves_like 'returning response status', :not_found
         end
@@ -192,16 +166,10 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
               expect(response).to have_gitlab_http_status(:no_content)
               expect(token.reload.revoked?).to be_truthy
             end
-
-            it_behaves_like 'delete_successful_interval_event_tracking'
           end
         end
 
         context 'when the token can be reset' do
-          before do
-            user.reload
-          end
-
           where(:token, :plaintext_attribute, :changed_attribute) do
             [
               [ref(:user), :feed_token, :feed_token],
@@ -218,8 +186,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
 
               expect(response).to have_gitlab_http_status(:no_content)
             end
-
-            it_behaves_like 'delete_successful_interval_event_tracking'
           end
         end
       end
@@ -231,66 +197,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
           expect { delete_token }.to change { user.reload.incoming_email_token }
 
           expect(response).to have_gitlab_http_status(:no_content)
-        end
-
-        it_behaves_like 'delete_successful_interval_event_tracking'
-      end
-
-      context 'when the token is a ci pipeline trigger token' do
-        let(:plaintext) { ci_trigger.token }
-
-        it 'expires the trigger token' do
-          expect { delete_token }.to change { ci_trigger.reload.expired? }
-          expect(response).to have_gitlab_http_status(:no_content)
-        end
-
-        context 'when expiring the token fails' do
-          before do
-            errors = ActiveModel::Errors.new(ci_trigger).tap { |e| e.add(:base, 'Some error') }
-            allow(ci_trigger).to receive_messages(update: false, errors: errors)
-            allow(::Ci::Trigger).to receive(:find_by_token).with(plaintext).and_return(ci_trigger)
-          end
-
-          it_behaves_like 'returning response status', :bad_request
-
-          it 'returns the error message' do
-            delete_token
-            expect(response.body).to include('Some error')
-          end
-        end
-      end
-
-      context 'with _gitlab_session' do
-        let(:session_id) { 'session_id' }
-        let(:plaintext) { "_gitlab_session=#{session_id}" }
-
-        context 'with a valid session in ActiveSession' do
-          before do
-            rack_session = Rack::Session::SessionId.new(session_id)
-            allow(ActiveSession).to receive(:sessions_from_ids)
-              .with([rack_session.private_id]).and_return([{ 'warden.user.user.key' => [[user.id],
-                user.authenticatable_salt] }])
-          end
-
-          it 'deletes the session' do
-            delete_token
-
-            expect(response).to have_gitlab_http_status(:no_content)
-          end
-
-          it_behaves_like 'delete_successful_interval_event_tracking'
-        end
-
-        context 'with an unknown session' do
-          let(:session_id) { 'unknown' }
-
-          it_behaves_like 'returning response status', :not_found
-        end
-
-        context 'with an empty session' do
-          let(:plaintext) { "_gitlab_session=" }
-
-          it_behaves_like 'returning response status', :not_found
         end
       end
 

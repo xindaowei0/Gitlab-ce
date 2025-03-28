@@ -111,7 +111,7 @@ upload:
 
 {{< alert type="note" >}}
 
-When requesting a package, GitLab considers only the most recent packages up to the configured limit (default is 1000 packages, configurable by administrators).
+When requesting a package, GitLab considers only the 1000 most recent packages created.
 For each package, only the most recent package file is returned.
 
 {{< /alert >}}
@@ -146,6 +146,8 @@ Check the [Sidekiq log](../../../administration/logs/_index.md#sidekiqlog)
 for any related errors. If you see `Validation failed: Version is invalid`, it means that the
 version in your `Chart.yaml` file does not follow [Helm Chart versioning specifications](https://helm.sh/docs/topics/charts/#charts-and-versioning).
 To fix the error, use the correct version syntax and upload the chart again.
+
+Support for providing better error messages for package processing errors in the UI is proposed in issue [330515](https://gitlab.com/gitlab-org/gitlab/-/issues/330515).
 
 ### `helm push` results in an error
 

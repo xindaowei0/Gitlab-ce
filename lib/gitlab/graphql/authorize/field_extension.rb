@@ -20,6 +20,15 @@ module Gitlab
             nodes
           end
 
+          def active?
+            # some scalar types (such as integers) do not respond to :authorized?
+            return false unless @type.respond_to?(:authorized?)
+
+            auth = @type.try(:authorization)
+
+            auth.nil? || auth.any?
+          end
+
           private
 
           def perform_before_authorize_action(nodes)
@@ -53,39 +62,22 @@ module Gitlab
           value
         end
 
-        private
-
         def redact_connection(conn, context)
-          type = @field.type.unwrap.node_type
-          return unless has_authorization?(type)
+          redactor = Redactor.new(@field.type.unwrap.node_type, context, @field.resolver)
+          return unless redactor.active?
 
-          redactor = Redactor.new(type, context, @field.resolver)
           conn.redactor = redactor if conn.respond_to?(:redactor=)
         end
 
         def redact_list(list, context)
-          type = @field.type.unwrap
-          return unless has_authorization?(type)
-
-          Redactor
-            .new(type, context, @field.resolver)
-            .redact(list)
-        end
-
-        def has_authorization?(type)
-          # some scalar types (such as integers) do not respond to :authorized?
-          return false unless type.respond_to?(:authorized?)
-
-          auth = type.try(:authorization)
-          auth.nil? || auth.any?
+          redactor = Redactor.new(@field.type.unwrap, context, @field.resolver)
+          redactor.redact(list) if redactor.active?
         end
 
         def set_skip_type_authorization(context)
-          skip_type_authorization = [@field.skip_type_authorization, context[:skip_type_authorization]]
-
-          skip_type_authorization.flatten!
-          skip_type_authorization.compact!
-          skip_type_authorization.uniq!
+          skip_type_authorization = Array.wrap(
+            [@field.skip_type_authorization, context[:skip_type_authorization]]
+          ).flatten.compact.uniq
 
           context.scoped_set!(:skip_type_authorization, skip_type_authorization) if skip_type_authorization.any?
         end

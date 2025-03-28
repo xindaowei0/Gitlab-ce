@@ -20,14 +20,6 @@ RSpec.describe ProjectAccessTokens::RotateService, feature_category: :system_acc
         expect(new_token.expires_at).to eq(1.week.from_now.to_date)
         expect(new_token.user).to eq(token.user)
       end
-
-      it_behaves_like 'internal event tracking' do
-        let(:event) { 'rotate_prat' }
-        let(:category) { described_class.name }
-        let(:user) { token.user }
-        let(:namespace) { project.namespace }
-        subject(:track_event) { response }
-      end
     end
 
     context 'when user tries to rotate token with different access level' do

@@ -59,7 +59,7 @@ export default {
     },
     errorPackageStyle() {
       return {
-        'gl-text-danger': this.errorStatusRow,
+        'gl-text-red-500': this.errorStatusRow,
         'gl-font-normal': this.errorStatusRow,
       };
     },
@@ -68,8 +68,8 @@ export default {
         {
           text: this.$options.i18n.deletePackage,
           action: () => this.$emit('delete'),
-          variant: 'danger',
           extraAttrs: {
+            class: '!gl-text-red-500',
             'data-testid': 'action-delete',
           },
         },
@@ -118,7 +118,7 @@ export default {
       </div>
     </template>
     <template #left-secondary>
-      <div v-if="errorStatusRow" class="gl-text-danger">
+      <div v-if="errorStatusRow" class="gl-text-red-500">
         <gl-icon
           v-gl-tooltip="{ title: $options.i18n.erroredPackageText }"
           name="warning"

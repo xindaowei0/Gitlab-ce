@@ -13,15 +13,12 @@ title: GitLab Git Large File Storage (LFS) Administration
 
 {{< /details >}}
 
-With Git Large File Storage (LFS), you can store large files in a Git repository without
-increasing its size or impacting performance. You can enable or disable LFS, configure local
-or remote storage for LFS objects, and migrate objects between storage types.
-
+This page contains information about configuring Git LFS on GitLab Self-Managed.
 For user documentation about Git LFS, see [Git Large File Storage](../../topics/git/lfs/_index.md).
 
 Prerequisites:
 
-- Users must install [Git LFS client](https://git-lfs.com/) version 1.0.1 or later.
+- Users need to install [Git LFS client](https://git-lfs.com/) version 1.0.1 or later.
 
 ## Enable or disable LFS
 
@@ -215,7 +212,7 @@ processing is done in the background and requires **no downtime**.
    sudo -u git -H bundle exec rake gitlab:lfs:migrate RAILS_ENV=production
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -291,7 +288,7 @@ processing is done in the background and requires **no downtime**.
    sudo find /home/git/gitlab/shared/lfs-objects -type f | grep -v tmp | wc -l
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -402,10 +399,7 @@ To migrate back to local storage:
 
 {{< alert type="warning" >}}
 
-This feature is affected by [a known issue](https://github.com/git-lfs/git-lfs/issues/5880)
-(resolved in [Git LFS 3.6.0](https://github.com/git-lfs/git-lfs/blob/main/CHANGELOG.md#360-20-november-2024)).
-If you clone a repository with multiple Git LFS objects using the pure SSH protocol,
-the client might crash due to a `nil` pointer reference.
+This feature is affected by [a known issue](https://github.com/git-lfs/git-lfs/issues/5880). If you clone a repository with multiple Git LFS objects using the pure SSH protocol, the client might crash due to a `nil` pointer reference.
 
 {{< /alert >}}
 

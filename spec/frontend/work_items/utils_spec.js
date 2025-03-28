@@ -1,10 +1,10 @@
 import {
   NEW_WORK_ITEM_IID,
-  STATE_CLOSED,
-  STATE_OPEN,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  STATE_OPEN,
+  STATE_CLOSED,
+  WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
@@ -36,8 +36,6 @@ import {
   getItems,
   canRouterNav,
   formatSelectOptionForCustomField,
-  preserveDetailsState,
-  getParentGroupName,
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { TYPE_EPIC } from '~/issues/constants';
@@ -70,13 +68,6 @@ describe('autocompleteDataSources', () => {
         '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
       iterations:
         '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
-      contacts:
-        '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=2',
-      snippets:
-        '/foobar/project/group/-/autocomplete_sources/snippets?type=WorkItem&work_item_type_id=2',
-      vulnerabilities:
-        '/foobar/project/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=2',
-      wikis: '/foobar/project/group/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=2',
     });
   });
 
@@ -91,11 +82,6 @@ describe('autocompleteDataSources', () => {
       epics: '/foobar/project/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
       milestones: '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
       iterations: '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
-      contacts: '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&type_id=2',
-      snippets: '/foobar/project/group/-/autocomplete_sources/snippets?type=WorkItem&type_id=2',
-      vulnerabilities:
-        '/foobar/project/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&type_id=2',
-      wikis: '/foobar/project/group/-/autocomplete_sources/wikis?type=WorkItem&type_id=2',
     });
   });
 
@@ -123,9 +109,6 @@ describe('autocompleteDataSources', () => {
         '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
       iterations:
         '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
-      vulnerabilities:
-        '/foobar/groups/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=2',
-      wikis: '/foobar/groups/group/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=2',
     });
   });
 
@@ -146,9 +129,6 @@ describe('autocompleteDataSources', () => {
       epics: '/foobar/groups/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
       milestones: '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
       iterations: '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
-      vulnerabilities:
-        '/foobar/groups/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&type_id=2',
-      wikis: '/foobar/groups/group/-/autocomplete_sources/wikis?type=WorkItem&type_id=2',
     });
   });
 });
@@ -420,59 +400,5 @@ describe('formatSelectOptionForCustomField', () => {
     };
 
     expect(formatSelectOptionForCustomField(data)).toEqual(result);
-  });
-});
-
-describe('getParentGroupName', () => {
-  it('returns parent group name from namespace', () => {
-    const namespaceFullName = 'Flightjs / Flight';
-    expect(getParentGroupName(namespaceFullName)).toEqual('Flightjs');
-  });
-});
-
-describe('preserveDetailsState', () => {
-  const descriptionHtml = '<details><summary>Test</summary><p>Content</p></details>';
-  let element;
-
-  beforeEach(() => {
-    element = document.createElement('div');
-  });
-
-  it('returns null when there are no open details elements', () => {
-    element.innerHTML = '<details><summary>Test</summary><p>Content</p></details>';
-
-    expect(preserveDetailsState(element, descriptionHtml)).toBe(null);
-  });
-
-  it('returns null when number of details elements does not match', () => {
-    element.innerHTML = '<details open><summary>Test</summary><p>Content</p></details>';
-    const newDescriptionHtml =
-      '<details><summary>Test</summary><p>Content</p></details><details><summary>Test 2</summary><p>Content 2</p></details>';
-
-    expect(preserveDetailsState(element, newDescriptionHtml)).toBe(null);
-  });
-
-  it('preserves open state of details elements', () => {
-    element.innerHTML = '<details open><summary>Test</summary><p>Content</p></details>';
-
-    expect(preserveDetailsState(element, descriptionHtml)).toBe(
-      '<details open="true"><summary>Test</summary><p>Content</p></details>',
-    );
-  });
-
-  it('handles multiple details elements', () => {
-    element.innerHTML = `
-      <details open><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `;
-    const newDescriptionHtml = `
-      <details><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `;
-
-    expect(preserveDetailsState(element, newDescriptionHtml)).toBe(`
-      <details open="true"><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `);
   });
 });

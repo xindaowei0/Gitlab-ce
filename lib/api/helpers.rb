@@ -631,9 +631,7 @@ module API
     end
 
     def render_api_error!(message, status)
-      error_message = message.is_a?(ActiveModel::Errors) ? message.to_hash : message
-
-      render_structured_api_error!({ 'message' => error_message }, status)
+      render_structured_api_error!({ 'message' => message }, status)
     end
 
     def render_structured_api_error!(hash, status)
@@ -677,7 +675,7 @@ module API
           '500 Internal Server Error'
         end
 
-      error!({ 'message' => response_message }, 500)
+      rack_response({ 'message' => response_message }.to_json, 500)
     end
 
     # project helpers
@@ -1038,8 +1036,8 @@ module API
 
     def job_token_policies_authorized?(project)
       return true unless current_user&.from_ci_job_token?
+      return true unless Feature.enabled?(:add_policies_to_ci_job_token, project)
       return true if skip_job_token_policies?
-      return true if publicly_accessible_feature?(project)
 
       current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)
     end
@@ -1070,19 +1068,6 @@ module API
       return false unless respond_to?(:route_setting)
 
       route_setting(:authorization).try(:fetch, :skip_job_token_policies, false)
-    end
-
-    def publicly_accessible_feature?(project)
-      return false unless respond_to?(:route_setting)
-      return false unless project.public? || project.internal?
-      return false unless project&.project_feature
-
-      project_features = Array(route_setting(:authorization).try(:fetch, :allow_public_access_for_enabled_project_features, nil))
-      return false if project_features.empty?
-
-      project_features.all? do |project_feature|
-        project.project_feature.access_level(project_feature) >= ProjectFeature::ENABLED
-      end
     end
   end
 end

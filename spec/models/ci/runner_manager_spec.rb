@@ -116,22 +116,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
         end
       end
     end
-
-    context 'when runner has runtime features' do
-      it 'is valid' do
-        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: true })
-
-        expect(runner_manager).to be_valid
-      end
-    end
-
-    context 'when runner has an runtime features' do
-      it 'is invalid' do
-        runner_manager = build(:ci_runner_machine, runtime_features: { cancelable: 1 })
-
-        expect(runner_manager).not_to be_valid
-      end
-    end
   end
 
   describe 'status scopes', :freeze_time do
@@ -505,7 +489,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
         ip_address: '8.8.8.8',
         architecture: '18-bit',
         config: { gpus: "all" },
-        runtime_features: { cancelable: true },
         executor: executor,
         version: version
       }
@@ -669,7 +652,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
                           .and change { runner_manager.reload.read_attribute(:architecture) }
                           .and change { runner_manager.reload.read_attribute(:config) }
                           .and change { runner_manager.reload.read_attribute(:executor_type) }
-                          .and change { runner_manager.reload.read_attribute(:runtime_features) }
     end
   end
 
@@ -687,20 +669,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       end
 
       it { is_expected.to contain_exactly existing_build }
-    end
-  end
-
-  describe '#supports_after_script_on_cancel?' do
-    let(:runner_manager) { build_stubbed(:ci_runner_machine) }
-
-    subject { runner_manager.supports_after_script_on_cancel? }
-
-    it { is_expected.to be false }
-
-    context 'when the feature is available' do
-      let(:runner_manager) { build_stubbed(:ci_runner_machine, :cancel_gracefully_feature) }
-
-      it { is_expected.to be true }
     end
   end
 end

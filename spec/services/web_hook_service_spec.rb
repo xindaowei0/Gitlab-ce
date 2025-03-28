@@ -260,7 +260,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
         # which tests that we can serialize the data to the DB correctly.
         service = described_class.new(project_hook, data, :push_hooks, force: true)
 
-        expect { service.execute }.to change { ::WebHookLog.count }.by(1)
+        expect { service.execute }.to change(::WebHookLog, :count).by(1)
       end
     end
 
@@ -481,7 +481,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
           expect(service_instance.execute).to have_attributes(
             status: :error,
             message: 'Error while parsing rendered custom webhook template: quoted string not terminated ' \
-                     '(after test) at line 1, column 16 [parse.c:377] in \'{"test":"oldrev}'
+                     '(after test) at line 1, column 16 [parse.c:379] in \'{"test":"oldrev}'
           )
           expect { service_instance.execute }.not_to raise_error
         end
@@ -604,11 +604,11 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
         end
 
         it 'queues LogExecutionWorker correctly, resulting in a log record (integration-style test)', :sidekiq_inline do
-          expect { service_instance.execute }.to change { ::WebHookLog.count }.by(1)
+          expect { service_instance.execute }.to change(::WebHookLog, :count).by(1)
         end
 
         it 'does not log in the service itself' do
-          expect { service_instance.execute }.not_to change { ::WebHookLog.count }
+          expect { service_instance.execute }.not_to change(::WebHookLog, :count)
         end
       end
 
@@ -627,7 +627,7 @@ RSpec.describe WebHookService, :request_store, :clean_gitlab_redis_shared_state,
                   response_status: 400
                 ).deep_stringify_keys
               ),
-              'error',
+              'failed',
               ''
             )
 
