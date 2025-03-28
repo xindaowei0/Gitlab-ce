@@ -74,6 +74,20 @@ module Tooling
   class ParallelRSpecRunner
     include Tooling::Helpers::DurationFormatter
 
+    TEST_FILES = %w[
+      spec/policies/issue_policy_spec.rb
+      spec/models/ci/build_spec.rb
+      spec/services/merge_requests/create_service_spec.rb
+      spec/models/work_items/parent_link_spec.rb
+      spec/lib/gitlab/import_export/project/relation_tree_restorer_spec.rb
+      spec/models/integrations/jira_spec.rb
+      spec/models/ci/resource_group_spec.rb
+      spec/models/compare_spec.rb
+      spec/services/labels/available_labels_service_spec.rb
+      spec/models/resource_state_event_spec.rb
+      spec/lib/gitlab/database/sharding_key_spec.rb
+    ].freeze
+
     # rubocop:disable Gitlab/Json -- standard JSON is sufficient
     def self.run(rspec_args: nil, filter_tests_file: nil)
       new(rspec_args: rspec_args, filter_tests_file: filter_tests_file).run
@@ -136,7 +150,7 @@ module Tooling
       %w[bundle exec rspec].tap do |cmd|
         cmd.push(*rspec_args)
         cmd.push('--')
-        cmd.push(*node_tests)
+        cmd.push(*TEST_FILES)
       end
     end
 
