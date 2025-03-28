@@ -17844,9 +17844,6 @@ msgstr ""
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
 msgstr ""
 
-msgid "Created by %{job}"
-msgstr ""
-
 msgid "Created by me"
 msgstr ""
 
@@ -43006,6 +43003,9 @@ msgstr ""
 msgid "Pipeline triggers"
 msgstr ""
 
+msgid "Pipeline: "
+msgstr ""
+
 msgid "PipelineCharts|All branches"
 msgstr ""
 
@@ -45987,6 +45987,9 @@ msgid "Project was created and assigned as security policy project, but failed a
 msgstr ""
 
 msgid "Project was not found or you do not have permission to add this project to Security Dashboards."
+msgstr ""
+
+msgid "Project: "
 msgstr ""
 
 msgid "Project:Branches: %{source_project_path}:%{source_branch} to %{target_project_path}:%{target_branch}"
@@ -57323,6 +57326,9 @@ msgid "Status was retried."
 msgstr ""
 
 msgid "Status:"
+msgstr ""
+
+msgid "Status: "
 msgstr ""
 
 msgid "Status: %{status}"

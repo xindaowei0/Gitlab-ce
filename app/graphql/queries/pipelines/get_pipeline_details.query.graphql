@@ -17,6 +17,7 @@ fragment LinkedPipelineData on Pipeline {
   __typename
   id
   iid
+  name
   path
   cancelable
   retryable
