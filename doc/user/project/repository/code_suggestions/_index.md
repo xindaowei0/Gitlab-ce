@@ -21,7 +21,7 @@ title: Code Suggestions
 - [Introduced support for Code Generation](https://gitlab.com/gitlab-org/gitlab/-/issues/415583) in GitLab 16.3.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.7.
 - Subscription changed to require GitLab Duo Pro on February 15, 2024.
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+- Changed to require GitLab Duo add-on in GitLab 17.6 and later (before 17.6, Premium and Ultimate User can use code suggestion without GitLab Duo add-on).
 - [Introduced support for Fireworks AI-hosted Qwen2.5 code completion model](https://gitlab.com/groups/gitlab-org/-/epics/15850) in GitLab 17.6, with a flag named `fireworks_qwen_code_completion`.
 
 {{< /history >}}
