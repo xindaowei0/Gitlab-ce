@@ -2,30 +2,30 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure GitLab Duo on a GitLab Self-Managed instance
+title: Configure GitLab Duo on a self-managed instance
 ---
 
 {{< details >}}
 
-- Offering: GitLab Self-Managed
+- Offering: GitLab Self-Managed, GitLab Dedicated
+- Tier: Premium, Ultimate
 
 {{< /details >}}
 
 GitLab Duo is powered by large language models (LLMs), with data sent through an AI gateway.
-To use GitLab Duo on a GitLab Self-Managed instance, you can do either of the following:
+To use GitLab Duo on a self-managed instance, you can do either of the following:
 
-- Use the GitLab AI vendor models and the cloud-based AI gateway that’s hosted by
-  GitLab. This is the default option.
-- [Use GitLab Duo Self-Hosted to self-host the AI gateway, with a supported self-hosted LLM](../../administration/gitlab_duo_self_hosted/_index.md#set-up-a-gitlab-duo-self-hosted-infrastructure).
+- Use the LLMs and the cloud-based AI gateway that's hosted by GitLab. This is the default option.
+- [Use LLMs from the supported list and self-host the AI gateway and LLMs](../../administration/gitlab_duo_self_hosted/_index.md#set-up-a-gitlab-duo-self-hosted-infrastructure).
   This option provides full control over your data and security.
 
 {{< alert type="note" >}}
 
-You must have an Ultimate subscription with the GitLab Duo Enterprise add-on to use GitLab Duo Self-Hosted.
+You must have an Ultimate license with GitLab Duo Enterprise add-on to use GitLab Duo Self-Hosted.
 
 {{< /alert >}}
 
-This page focuses on how to configure a GitLab Self-Managed instance if you're using the default, GitLab-hosted option.
+This page focuses on how to configure a self-managed instance if you're using the default, GitLab-hosted option.
 
 ## Prerequisites
 

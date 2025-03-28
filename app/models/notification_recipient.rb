@@ -169,8 +169,7 @@ class NotificationRecipient
   def default_project
     return if @target.nil?
     return @target if @target.is_a?(Project)
-
-    @target.project if @target.respond_to?(:project)
+    return @target.project if @target.respond_to?(:project)
   end
 
   def find_notification_setting

@@ -569,8 +569,6 @@ create_access_levels:
 - protected_tag
 - group
 - deploy_key
-squash_option:
-- protected_branch
 container_repositories:
 - project
 - name
@@ -767,7 +765,6 @@ project:
 - error_tracking_setting
 - gitlab_slack_application_integration
 - github_integration
-- amazon_q_integration
 - git_guardian_integration
 - protected_environments
 - mirror_user
@@ -1239,7 +1236,6 @@ vulnerability_finding:
   - feedbacks
   - finding_evidence
   - security_findings
-  - finding_token_status
 scanner:
   - findings
   - security_findings

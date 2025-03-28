@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Software Supply Chain Security
+group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Namespaces API
 ---
@@ -33,7 +33,7 @@ GET /namespaces
 
 | Attribute        | Type    | Required | Description |
 | ---------------- | ------- | -------- | ----------- |
-| `search`         | string  | no       | Returns only namespaces that contain the specified value in their name or path. |
+| `search`         | string  | no       | Only returns namespaces accessible by the current user. |
 | `owned_only`     | boolean | no       | If `true`, only returns namespaces by the current user. |
 | `top_level_only` | boolean | no       | In GitLab 16.8 and later, if `true`, only returns top-level namespaces. |
 

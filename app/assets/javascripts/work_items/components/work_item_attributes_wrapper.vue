@@ -20,7 +20,6 @@ import {
   WIDGET_TYPE_CRM_CONTACTS,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_MAP,
-  WIDGET_TYPE_CUSTOM_FIELDS,
 } from '../constants';
 import { findHierarchyWidgetDefinition } from '../utils';
 import workItemParticipantsQuery from '../graphql/work_item_participants.query.graphql';
@@ -32,7 +31,7 @@ import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
 import WorkItemTimeTracking from './work_item_time_tracking.vue';
 import WorkItemCrmContacts from './work_item_crm_contacts.vue';
-import WorkItemDates from './work_item_dates.vue';
+import WorkItemDueDates from './work_item_due_dates.vue';
 
 export default {
   ListType,
@@ -44,7 +43,7 @@ export default {
     WorkItemParent,
     WorkItemTimeTracking,
     WorkItemCrmContacts,
-    WorkItemDates,
+    WorkItemDueDates,
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
@@ -189,13 +188,10 @@ export default {
       return this.workItemHierarchy?.hasParent;
     },
     workItemCrmContacts() {
-      return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS);
-    },
-    customFields() {
-      return this.isWidgetPresent(WIDGET_TYPE_CUSTOM_FIELDS)?.customFieldValues;
+      return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS) && this.glFeatures.workItemsAlpha;
     },
     showWorkItemCustomFields() {
-      return this.glFeatures.customFieldsFeature && this.customFields;
+      return this.glFeatures.customFieldsFeature;
     },
   },
   methods: {
@@ -249,7 +245,7 @@ export default {
       :work-item-type="workItemType"
       @error="$emit('error', $event)"
     />
-    <work-item-dates
+    <work-item-due-dates
       v-if="workItemStartAndDueDate"
       class="work-item-attributes-item"
       :can-update="canUpdateMetadata"
@@ -321,7 +317,6 @@ export default {
       v-if="showWorkItemCustomFields"
       :work-item-id="workItem.id"
       :work-item-type="workItemType"
-      :custom-fields="customFields"
       :full-path="fullPath"
       :can-update="canUpdateMetadata"
       :is-group="isGroup"

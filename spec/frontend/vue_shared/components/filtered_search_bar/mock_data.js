@@ -407,9 +407,8 @@ export const tokenValuePlain = {
 };
 
 export const mockHistoryItems = [
-  [tokenValueAuthor, tokenValueLabel, tokenValueMilestone],
-  [tokenValueAuthor],
-  'duo',
+  [tokenValueAuthor, tokenValueLabel, tokenValueMilestone, 'duo'],
+  [tokenValueAuthor, 'si'],
 ];
 
 export const mockSortOptions = [

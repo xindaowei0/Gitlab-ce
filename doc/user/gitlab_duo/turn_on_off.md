@@ -19,12 +19,6 @@ GitLab Duo features that are generally available are automatically turned on for
   [you must also assign seats](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats)
   to the users you want to have access.
 
-{{< alert type="note" >}}
-
-To turn on GitLab Duo Self-Hosted, see [Configure GitLab to access GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/configure_duo_features.md).
-
-{{< /alert >}}
-
 ## Turn off GitLab Duo features
 
 You can turn off GitLab Duo for a group, project, or instance.
@@ -326,7 +320,7 @@ To turn on GitLab Duo experiment and beta features for an instance:
 
 To enable GitLab Duo beta and experimental features for GitLab versions
 where GitLab Duo Chat is not yet generally available, see the
-[GitLab Duo Chat documentation](../gitlab_duo_chat/turn_on_off.md#for-gitlab-self-managed).
+[GitLab Duo Chat documentation](../gitlab_duo_chat/turn_on_off.md#for-self-managed).
 
 {{< /tab >}}
 

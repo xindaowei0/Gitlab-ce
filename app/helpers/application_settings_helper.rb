@@ -367,7 +367,6 @@ module ApplicationSettingsHelper
       :minimum_password_length,
       :mirror_available,
       :notify_on_unknown_sign_in,
-      :organization_cluster_agent_authorization_enabled,
       :pages_domain_verification_enabled,
       :password_authentication_enabled_for_web,
       :password_authentication_enabled_for_git,
@@ -400,7 +399,6 @@ module ApplicationSettingsHelper
       :restricted_visibility_levels,
       :rsa_key_restriction,
       :session_expire_delay,
-      :session_expire_from_init,
       :shared_runners_enabled,
       :shared_runners_text,
       :sign_in_restrictions,
@@ -468,7 +466,6 @@ module ApplicationSettingsHelper
       :unique_ips_limit_time_window,
       :usage_ping_enabled,
       :usage_ping_features_enabled,
-      :use_clickhouse_for_analytics,
       :user_default_external,
       :user_show_add_ssh_key_message,
       :user_default_internal_regex,
@@ -590,8 +587,7 @@ module ApplicationSettingsHelper
       :global_search_users_enabled,
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
-      :vscode_extension_marketplace,
-      :vscode_extension_marketplace_enabled
+      :vscode_extension_marketplace
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits
@@ -693,15 +689,10 @@ module ApplicationSettingsHelper
     # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
     return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
 
-    presets = ::WebIde::ExtensionMarketplacePreset.all.map do |preset|
-      preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
-    end
-
     {
       title: _('VS Code Extension Marketplace'),
       description: vscode_extension_marketplace_settings_description,
       view_model: {
-        presets: presets,
         initialSettings: @application_setting.vscode_extension_marketplace || {}
       }
     }

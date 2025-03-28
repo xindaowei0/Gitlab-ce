@@ -19,7 +19,6 @@ const presentersByObjectType = {
   MergeRequest: IssuablePresenter,
   Issue: IssuablePresenter,
   Epic: IssuablePresenter,
-  WorkItem: IssuablePresenter,
   Milestone: MilestonePresenter,
   MergeRequestAuthor: UserPresenter,
   MergeRequestReviewer: UserPresenter,
@@ -34,7 +33,6 @@ const presentersByFieldName = {
   state: StatePresenter,
   description: HtmlPresenter,
   descriptionHtml: HtmlPresenter,
-  lastComment: HtmlPresenter,
 };
 
 const presentersByDisplayType = {
