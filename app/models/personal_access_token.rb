@@ -139,6 +139,8 @@ class PersonalAccessToken < ApplicationRecord
   end
 
   def self.max_expiration_lifetime_in_days
+    return Float::INFINITY unless Gitlab::CurrentSettings.require_personal_access_token_expiry?
+
     if ::Feature.enabled?(:buffered_token_expiration_limit) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- Group setting but checked at user
       MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS_BUFFERED
     else
