@@ -22,7 +22,6 @@ import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cac
 import { findWidget } from '~/issues/list/utils';
 import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ZenMode from '~/zen_mode';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   getDisplayReference,
@@ -61,6 +60,8 @@ import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.qu
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 import WorkItemProjectsListbox from './work_item_links/work_item_projects_listbox.vue';
+import WorkItemListbox from './shared/work_item_listbox.vue';
+import WorkItemGroupsListbox from './work_item_links/work_item_groups_listbox.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemDescription from './work_item_description.vue';
 import WorkItemAssignees from './work_item_assignees.vue';
@@ -90,6 +91,8 @@ export default {
     WorkItemLoading,
     WorkItemCrmContacts,
     WorkItemProjectsListbox,
+    WorkItemListbox,
+    WorkItemGroupsListbox,
     TitleSuggestions,
     WorkItemParent,
     WorkItemDates,
@@ -99,7 +102,7 @@ export default {
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
   },
-  inject: ['fullPath', 'groupPath'],
+  inject: ['fullPath', 'groupPath',],
   i18n: {
     suggestionTitle: s__('WorkItem|Similar items'),
     similarWorkItemHelpText: s__(
@@ -535,7 +538,6 @@ export default {
 
     this.setNumberOfDiscussionsResolved();
     addShortcutsExtension(ShortcutsWorkItems);
-    new ZenMode(); // eslint-disable-line no-new
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
@@ -791,14 +793,43 @@ export default {
         {{ error }}
       </gl-alert>
       <h1 v-if="!hideFormTitle" class="page-title gl-text-xl gl-pb-5">{{ titleText }}</h1>
-      <div class="gl-flex gl-items-center gl-gap-4">
+      <div class="gl-flex gl-items-center gl-gl-gap-6">
+
         <gl-form-group
+          v-if="isGroup"
+          class="gl-max-w-26 gl-flex-grow gl-mr-4"
+          :label="__('Group')"
+          :description="$options.i18n.projectValidationMessage"
+        >
+          <work-item-groups-listbox
+            v-model="selectedGroupFullPath"
+            :full-path="fullPath"
+            :current-group-name="fullName"
+            :is-group="isGroup"
+            @error="$emit('error', $event)"
+          />
+        </gl-form-group>
+
+
+        <!-- <gl-form-group
           v-if="showProjectSelector"
           class="gl-max-w-26 gl-flex-grow"
           :label="__('Project')"
         >
           <work-item-projects-listbox
             v-model="selectedProjectFullPath"
+            :full-path="fullPath"
+            :is-group="isGroup"
+          />
+        </gl-form-group> -->
+
+        <gl-form-group
+          v-else
+          class="gl-max-w-26 gl-flex-grow gl-mr-4"
+          :label="__('Group/project')"
+          :description="$options.i18n.projectValidationMessage"
+        >
+          <work-item-listbox
             :full-path="fullPath"
             :is-group="isGroup"
           />
