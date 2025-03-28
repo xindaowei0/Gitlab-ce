@@ -55,6 +55,7 @@ import {
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEM_TYPE_VALUE_INCIDENT,
   WORK_ITEM_TYPE_VALUE_EPIC,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -346,6 +347,14 @@ export default {
         return false;
       }
 
+      // Hide Parent widget on Epic or Issue creation accroding to license permissions
+      if (
+        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_ISSUE ||
+        this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_EPIC
+      ) {
+        if (!this.validateAllowedParentTypes(this.selectedWorkItemTypeName).length) return false;
+      }
+
       return Boolean(this.workItemHierarchy);
     },
     workItemCrmContacts() {
@@ -558,6 +567,14 @@ export default {
     },
     updateTitle(newValue) {
       this.workItemTitle = newValue;
+    },
+    validateAllowedParentTypes(selectedWorkItemType) {
+      return (
+        this.workItemTypes
+          ?.find((type) => type.name === selectedWorkItemType)
+          ?.widgetDefinitions.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY)
+          .allowedParentTypes.nodes || []
+      );
     },
     isWidgetSupported(widgetType) {
       const widgetDefinitions =
