@@ -177,6 +177,12 @@ export default {
     showCompactCodeDropdown() {
       return this.glFeatures.directoryCodeDropdownUpdates;
     },
+    isLocked() {
+      return false;
+    },
+    lockIconTooltip() {
+      return this.isTreeView ? __('Locked directory') : __('Locked file');
+    },
   },
   methods: {
     onInput(selectedRef) {
@@ -232,7 +238,7 @@ export default {
     >
       <h1
         v-if="!isReadmeView && !isProjectOverview"
-        class="gl-mt-0 gl-flex-1 gl-break-words gl-text-size-h1 sm:gl-my-0"
+        class="gl-mt-0 gl-inline-flex gl-flex-1 gl-items-center gl-gap-3 gl-break-words gl-text-size-h1 sm:gl-my-0"
         data-testid="repository-heading"
       >
         <file-icon
@@ -240,9 +246,19 @@ export default {
           :folder="isTreeView"
           opened
           aria-hidden="true"
-          class="gl-mr-3 gl-inline-flex"
+          class="gl-inline-flex"
           :class="{ 'gl-text-gray-700': isTreeView }"
         />{{ directoryName }}
+        <gl-button
+          v-if="glFeatures.repositoryLockInformation && isLocked"
+          v-gl-tooltip
+          :title="lockIconTooltip"
+          :aria-label="lockIconTooltip"
+          category="tertiary"
+          variant="default"
+          icon="lock"
+          size=""
+        />
       </h1>
 
       <!-- Tree controls -->
