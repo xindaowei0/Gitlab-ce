@@ -23,12 +23,12 @@ import {
   TODO_WAIT_BEFORE_RELOAD,
   TABS_INDICES,
 } from '~/todos/constants';
-import { setGlobalTodoCount, userCounts } from '~/super_sidebar/user_counts_manager';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
 import TodoItem from './todo_item.vue';
 import TodosEmptyState from './todos_empty_state.vue';
 import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
+import TodosMarkAllDoneButton from './todos_mark_all_done_button.vue';
 import TodosBulkBar from './todos_bulk_bar.vue';
 import TodosPagination from './todos_pagination.vue';
 
@@ -44,6 +44,7 @@ export default {
     TodosEmptyState,
     TodosFilterBar,
     TodoItem,
+    TodosMarkAllDoneButton,
     TodosBulkBar,
     TodosPagination,
   },
@@ -71,6 +72,7 @@ export default {
       pageInfo: {},
       todos: [],
       currentTab: TABS_INDICES.pending,
+      pendingTodosCount: '-',
       queryFilterValues: {
         groupId: [],
         projectId: [],
@@ -114,24 +116,17 @@ export default {
         this.needsRefresh = false;
       },
     },
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties -- The query is not tied to an internal state property
-    refreshPendingCount: {
+    pendingTodosCount: {
       query: getPendingTodosCount,
       variables() {
         return this.queryFilterValues;
       },
-      manual: true,
-      result({ loading, data }) {
-        if (!loading) {
-          setGlobalTodoCount(data?.currentUser?.todos?.count);
-        }
+      update({ currentUser: { todos: { count } } = {} }) {
+        return count;
       },
     },
   },
   computed: {
-    pendingTodosCount() {
-      return userCounts.todos;
-    },
     statusByTab() {
       return STATUS_BY_TAB[this.currentTab];
     },
@@ -146,6 +141,9 @@ export default {
       const { sort: _, ...filters } = this.queryFilterValues;
       return Object.values(filters).some((value) => value.length > 0);
     },
+    isOnDoneTab() {
+      return this.currentTab === TABS_INDICES.done;
+    },
     isOnSnoozedTab() {
       return this.currentTab === TABS_INDICES.snoozed;
     },
@@ -158,7 +156,13 @@ export default {
     showEmptyState() {
       return this.isOnFirstPage && !this.isLoading && this.todos.length === 0;
     },
+    showMarkAllAsDone() {
+      if (this.glFeatures.todosBulkActions) return false;
+
+      return this.currentTab === TABS_INDICES.pending && !this.showEmptyState;
+    },
     showSelectAll() {
+      if (!this.glFeatures.todosBulkActions) return false;
       if (this.isOnAllTab) return false;
 
       return !(this.showEmptyState || this.isLoadingWithSpinner);
@@ -229,14 +233,6 @@ export default {
     updateCursor(cursor) {
       this.cursor = cursor;
     },
-    resetPagination() {
-      this.cursor = {
-        first: this.cursor.first || this.cursor.last,
-        after: null,
-        last: null,
-        before: null,
-      };
-    },
     tabChanged(tabIndex) {
       if (tabIndex === this.currentTab) {
         return;
@@ -249,8 +245,13 @@ export default {
       });
       this.currentTab = tabIndex;
 
-      this.resetPagination();
-
+      // Use the previous page size, but fetch the first N of the new tab
+      this.cursor = {
+        first: this.cursor.first || this.cursor.last,
+        after: null,
+        last: null,
+        before: null,
+      };
       this.syncActiveTabToUrl();
     },
     syncActiveTabToUrl() {
@@ -270,7 +271,6 @@ export default {
     },
     handleFiltersChanged(data) {
       this.alert?.dismiss();
-      this.resetPagination();
       this.queryFilterValues = { ...data };
     },
     handleVisibilityChanged() {
@@ -294,7 +294,7 @@ export default {
       this.updateAllQueries(false);
     },
     updateCounts() {
-      return this.$apollo.queries.refreshPendingCount.refetch();
+      return this.$apollo.queries.pendingTodosCount.refetch();
     },
     async updateAllQueries(showLoading = true) {
       this.$root.$emit('bv::hide::tooltip', 'todo-refresh-btn');
@@ -374,6 +374,12 @@ export default {
       </gl-tabs>
 
       <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
+        <todos-mark-all-done-button
+          v-show="showMarkAllAsDone"
+          :filters="queryFilterValues"
+          @change="updateAllQueries"
+        />
+
         <gl-button
           id="todo-refresh-btn"
           v-gl-tooltip.hover
@@ -391,12 +397,7 @@ export default {
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <div
-          v-show="showSelectAll"
-          data-testid="todos-bulk-bar-container"
-          class="todos-bulk-bar gl-border-b gl-z-2 gl-flex gl-items-baseline gl-gap-2 gl-bg-default gl-px-5 gl-py-3"
-          :class="{ 'is-sticky': selectedIds.length }"
-        >
+        <div v-show="showSelectAll" class="gl-flex gl-items-baseline gl-gap-2 gl-px-5 gl-py-3">
           <gl-form-checkbox
             v-model="selectAllChecked"
             data-testid="todos-select-all"

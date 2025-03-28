@@ -108,9 +108,6 @@
 .if-merge-request-labels-run-all-e2e: &if-merge-request-labels-run-all-e2e
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-e2e/'
 
-.if-merge-request-labels-run-search-tests: &if-merge-request-labels-run-search-tests
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-search-tests/'
-
 .if-merge-request-labels-run-observability-e2e-tests-main-branch: &if-merge-request-labels-run-observability-e2e-tests-main-branch
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-observability-e2e-tests-main-branch/'
 
@@ -800,14 +797,11 @@
 
 .rails:rules:run-search-tests:
   rules:
-    - <<: *if-merge-request-labels-run-search-tests
-      changes: *ci-patterns
-    - <<: *if-merge-request-labels-group-global-search
-      changes: *ci-patterns
-    - <<: *if-merge-request-labels-run-search-tests
-      changes: *search-backend-patterns
+    - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
     - <<: *if-merge-request-labels-group-global-search
       changes: *search-backend-patterns
+    - <<: *if-merge-request-labels-group-global-search
+      changes: *ci-patterns
 
 .rails:rules:ee-and-foss-default-rules:
   rules:
@@ -1279,10 +1273,6 @@
   rules:
     - <<: *if-default-refs
       changes: *docs-deprecations-and-removals-patterns
-
-.docs:rules:rubocop-docs-site:
-  rules:
-    - <<: *if-dot-com-ee-schedule-default-branch-maintenance
 
 ##################
 # GraphQL rules  #

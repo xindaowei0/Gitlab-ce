@@ -1,7 +1,17 @@
-import { GlForm, GlToggle, GlFormTextarea, GlTab, GlLink, GlModal } from '@gitlab/ui';
+import {
+  GlForm,
+  GlFormSelect,
+  GlFormInput,
+  GlToggle,
+  GlFormTextarea,
+  GlTab,
+  GlLink,
+  GlModal,
+} from '@gitlab/ui';
+import { mount, shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { mountExtended } from 'helpers/vue_test_utils_helper';
+import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import MappingBuilder from '~/alerts_settings/components/alert_mapping_builder.vue';
 import AlertsSettingsForm from '~/alerts_settings/components/alerts_settings_form.vue';
@@ -30,6 +40,7 @@ describe('AlertsSettingsForm', () => {
   });
 
   const createComponent = async ({
+    mountFn = mount,
     props = {},
     multiIntegrations = true,
     currentIntegration = null,
@@ -48,29 +59,31 @@ describe('AlertsSettingsForm', () => {
       mockResolvers,
     );
 
-    wrapper = mountExtended(AlertsSettingsForm, {
-      apolloProvider,
-      propsData: {
-        loading: false,
-        canAddIntegration: true,
-        ...props,
-      },
-      provide: {
-        multiIntegrations,
-      },
-      mocks: {
-        $toast: {
-          show: mockToastShow,
+    wrapper = extendedWrapper(
+      mountFn(AlertsSettingsForm, {
+        apolloProvider,
+        propsData: {
+          loading: false,
+          canAddIntegration: true,
+          ...props,
         },
-      },
-    });
+        provide: {
+          multiIntegrations,
+        },
+        mocks: {
+          $toast: {
+            show: mockToastShow,
+          },
+        },
+      }),
+    );
 
     await waitForPromises();
   };
 
   const findForm = () => wrapper.findComponent(GlForm);
-  const findSelect = () => wrapper.find('select');
-  const findNameField = () => wrapper.findByTestId('integration-name-field');
+  const findSelect = () => wrapper.findComponent(GlFormSelect);
+  const findFormFields = () => wrapper.findAllComponents(GlFormInput);
   const findFormToggle = () => wrapper.findComponent(GlToggle);
   const findSamplePayloadSection = () => wrapper.findByTestId('sample-payload-section');
   const findResetPayloadModal = () => wrapper.findComponent(GlModal);
@@ -89,7 +102,7 @@ describe('AlertsSettingsForm', () => {
 
   const enableIntegration = (index, value = '') => {
     if (value !== '') {
-      findNameField().setValue(value);
+      findFormFields().at(index).setValue(value);
     }
 
     findFormToggle().vm.$emit('change', true);
@@ -108,19 +121,19 @@ describe('AlertsSettingsForm', () => {
       expect(findForm().exists()).toBe(true);
       expect(findSelect().exists()).toBe(true);
       expect(findMultiSupportText().exists()).toBe(false);
-      expect(findNameField().exists()).toBe(false);
+      expect(findFormFields()).toHaveLength(0);
     });
 
     it('shows the rest of the form when the dropdown is used', async () => {
       await selectOptionAtIndex(1);
 
-      expect(findNameField().exists()).toBe(true);
+      expect(findFormFields().at(0).isVisible()).toBe(true);
     });
 
     it('disables the dropdown and shows help text when multi integrations are not supported', async () => {
-      await createComponent({ props: { canAddIntegration: false } });
+      await createComponent({ mountFn: shallowMount, props: { canAddIntegration: false } });
 
-      expect(findSelect().attributes('disabled')).toBe('disabled');
+      expect(findSelect().attributes('disabled')).toBeDefined();
       expect(findMultiSupportText().exists()).toBe(true);
     });
 
@@ -128,7 +141,7 @@ describe('AlertsSettingsForm', () => {
       await createComponent();
       await selectOptionAtIndex(2);
 
-      expect(findNameField().exists()).toBe(false);
+      expect(findFormFields()).toHaveLength(0);
     });
 
     it('verify pricing link url', async () => {
@@ -446,13 +459,13 @@ describe('AlertsSettingsForm', () => {
 
     it('should not be able to submit when HTTP integration form is invalid', async () => {
       await selectOptionAtIndex(1);
-      await findNameField().vm.$emit('input', '');
+      await findFormFields().at(0).vm.$emit('input', '');
       expect(findSubmitButton().attributes('disabled')).toBeDefined();
     });
 
     it('should be able to submit when HTTP integration  form is valid', async () => {
       await selectOptionAtIndex(1);
-      await findNameField().vm.$emit('input', 'Name');
+      await findFormFields().at(0).vm.$emit('input', 'Name');
       expect(findSubmitButton().attributes('disabled')).toBe(undefined);
     });
 
@@ -466,7 +479,7 @@ describe('AlertsSettingsForm', () => {
       const currentIntegration = { type: typeSet.http, name: 'Existing integration' };
       await createComponent({ currentIntegration });
 
-      await findNameField().vm.$emit('input', 'Updated name');
+      await findFormFields().at(0).vm.$emit('input', 'Updated name');
       expect(findSubmitButton().attributes('disabled')).toBe(undefined);
     });
 
