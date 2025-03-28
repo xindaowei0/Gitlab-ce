@@ -7,6 +7,7 @@ import { initFileBrowser } from '~/rapid_diffs/app/init_file_browser';
 import { StreamingError } from '~/rapid_diffs/streaming_error';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warning';
+import { initNoChanges } from '~/rapid_diffs/app/init_no_changes';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
 
@@ -18,6 +19,12 @@ class RapidDiffsFacade {
   }
 
   init() {
+    const emptyEl = document.querySelector('#js-diffs-empty');
+    if (emptyEl) {
+      initNoChanges(emptyEl);
+      return;
+    }
+
     this.#registerCustomElements();
     const { reloadStreamUrl, metadataEndpoint, diffFilesEndpoint } =
       document.querySelector('[data-rapid-diffs]').dataset;

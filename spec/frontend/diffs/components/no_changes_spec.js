@@ -88,4 +88,18 @@ describe('Diff no changes empty state', () => {
       },
     );
   });
+
+  it.each`
+    sourceBranch          | targetBranch
+    ${''}                | ${TEST_TARGET_BRANCH}
+    ${TEST_SOURCE_BRANCH}| ${''}
+  `('does not render message when source=$sourceBranch and target=$targetBranch', ({ sourceBranch, targetBranch }) => {
+    store.getters.getNoteableData = {
+      source_branch: sourceBranch,
+      target_branch: targetBranch,
+    };
+
+    const wrapper = createComponent(mount);
+    expect(findMessage(wrapper).exists()).toBe(false);
+  });
 });

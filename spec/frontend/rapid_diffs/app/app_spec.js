@@ -10,11 +10,13 @@ import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warn
 import { initFileBrowser } from '~/rapid_diffs/app/init_file_browser';
 import { StreamingError } from '~/rapid_diffs/streaming_error';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
+import { initNoChanges } from '~/rapid_diffs/app/init_no_changes';
 
 jest.mock('~/mr_notes/stores');
 jest.mock('~/rapid_diffs/app/view_settings');
 jest.mock('~/rapid_diffs/app/init_hidden_files_warning');
 jest.mock('~/rapid_diffs/app/init_file_browser');
+jest.mock('~/rapid_diffs/app/init_no_changes');
 
 describe('Rapid Diffs App', () => {
   let app;
@@ -66,5 +68,13 @@ describe('Rapid Diffs App', () => {
     createApp();
     app.reloadDiffs();
     expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload');
+  });
+
+  it('initializes no changes when #js-diffs-empty is present', () => {
+    setHTMLFixture('<div id="js-diffs-empty"></div>');
+    createApp();
+    app.init();
+
+    expect(initNoChanges).toHaveBeenCalledWith(document.querySelector('#js-diffs-empty'));
   });
 });
