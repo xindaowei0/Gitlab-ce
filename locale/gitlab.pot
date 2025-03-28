@@ -35992,6 +35992,9 @@ msgstr ""
 msgid "Member Projects"
 msgstr ""
 
+msgid "Member approval events"
+msgstr ""
+
 msgid "Member guidelines"
 msgstr ""
 
@@ -62658,6 +62661,9 @@ msgid "URL is required"
 msgstr ""
 
 msgid "URL is triggered for each branch updated to the repository"
+msgstr ""
+
+msgid "URL is triggered when a member promotion request is queued, approved, or denied"
 msgstr ""
 
 msgid "URL is triggered when a merge request is created, updated, or merged"
