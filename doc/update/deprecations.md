@@ -244,23 +244,6 @@ See the corresponding [deprecation announcement](https://docs.gitlab.com/update/
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Enforce keyset pagination on audit event API
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.8</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/382338).
-
-</div>
-
-The Audit Event APIs for instances, groups, and projects currently support optional keyset pagination. In GitLab 18.0
-we will enforce keyset pagination on these APIs.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### GitLab Self-Managed certificate-based integration with Kubernetes
 
 <div class="deprecation-notes">
@@ -627,7 +610,8 @@ the GitLab 18.0 release:
 
 - GitLab Advanced SAST: version 1
 - Container Scanning: version 7
-- Gemnasium: version 5
+- Dependency Scanning: version 0
+- Gemnasium: [all versions](https://gitlab.com/gitlab-org/gitlab/-/issues/501308)
 - DAST: version 5
 - DAST API: version 4
 - Fuzz API: version 4
@@ -1036,6 +1020,23 @@ upgrading to 18.0 to avoid disruptions to your CI/CD pipelines.
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### Enforce keyset pagination on audit event API
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.8</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/382338).
+
+</div>
+
+The Audit Event APIs for instances, groups, and projects currently support optional keyset pagination. In GitLab 18.0
+we will enforce keyset pagination on these APIs.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### Fix typo in user profile visibility updated audit event type
 
 <div class="deprecation-notes">
@@ -1121,14 +1122,14 @@ See also how to [prevent your runner registration workflow from breaking](https:
 
 </div>
 
-<div class="deprecation " data-milestone="18.0">
+<div class="deprecation breaking-change" data-milestone="18.0">
 
 ### GitLab Runner support for Alpine versions
 
 <div class="deprecation-notes">
 
 - Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/38369).
 
 </div>

@@ -4,6 +4,9 @@ module ActiveContext
   class Reference
     extend Concerns::ReferenceUtils
     extend Concerns::Preprocessor
+    include Preprocessors::Chunking
+    include Preprocessors::Embeddings
+    include Preprocessors::Preload
 
     DELIMITER = '|'
 
@@ -35,13 +38,15 @@ module ActiveContext
       end
     end
 
-    attr_reader :collection_id, :collection, :routing, :serialized_args
+    attr_reader :collection_id, :collection, :routing, :serialized_args, :ref_version
+    attr_writer :documents
 
     def initialize(collection_id:, routing:, args: [])
       @collection_id = collection_id.to_i
       @collection = ActiveContext::CollectionCache.fetch(@collection_id)
       @routing = routing
       @serialized_args = Array(args)
+      @ref_version = Time.now.to_i
       init
     end
 
@@ -61,7 +66,27 @@ module ActiveContext
       raise NotImplementedError
     end
 
-    def as_indexed_json
+    def documents
+      @documents ||= []
+    end
+
+    def jsons
+      docs = documents.presence || as_indexed_jsons
+
+      if respond_to?(:shared_attributes)
+        base = shared_attributes
+        docs = docs.map { |doc| base.merge(doc) }
+      end
+
+      docs.map do |json|
+        json.merge(
+          ref_id: identifier,
+          ref_version: ref_version
+        )
+      end
+    end
+
+    def as_indexed_jsons
       raise NotImplementedError
     end
 

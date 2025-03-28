@@ -183,12 +183,7 @@ class Project < ApplicationRecord
 
   alias_attribute :title, :name
 
-  ## marked_for_deletion_at is deprecated in our v5 REST API in favor of marked_for_deletion_on
-  ## https://docs.gitlab.com/ee/api/projects.html#removals-in-api-v5
-  alias_attribute :marked_for_deletion_on, :marked_for_deletion_at
-
   # Relations
-  belongs_to :deleting_user, foreign_key: 'marked_for_deletion_by_user_id', class_name: 'User'
   belongs_to :pool_repository
   belongs_to :creator, class_name: 'User'
   belongs_to :organization, class_name: 'Organizations::Organization'
@@ -409,12 +404,7 @@ class Project < ApplicationRecord
   has_many :lfs_objects, -> { distinct }, through: :lfs_objects_projects
   has_many :lfs_file_locks
   has_many :project_group_links
-  has_many :invited_groups, through: :project_group_links, source: :group do
-    def with_developer_access
-      where(project_group_links: { group_access: [Gitlab::Access::DEVELOPER..Gitlab::Access::OWNER] })
-    end
-  end
-
+  has_many :invited_groups, through: :project_group_links, source: :group
   has_many :todos
   has_many :notification_settings, as: :source, dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
@@ -559,7 +549,6 @@ class Project < ApplicationRecord
   end
 
   with_options to: :ci_cd_settings, allow_nil: true do
-    delegate :allow_composite_identities_to_run_pipelines, :allow_composite_identities_to_run_pipelines=
     delegate :group_runners_enabled, :group_runners_enabled=
     delegate :keep_latest_artifact, :keep_latest_artifact=
     delegate :restrict_user_defined_variables, :restrict_user_defined_variables=
@@ -661,11 +650,6 @@ class Project < ApplicationRecord
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
   scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
   scope :not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
-  scope :aimed_for_deletion, ->(date) { where('marked_for_deletion_at <= ?', date).without_deleted }
-  scope :with_deleting_user, -> { includes(:deleting_user) }
-  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
-    where(marked_for_deletion_at: marked_for_deletion_on)
-  end
 
   scope :with_storage_feature, ->(feature) do
     where(arel_table[:storage_version].gteq(HASHED_STORAGE_FEATURES[feature]))
@@ -1087,6 +1071,15 @@ class Project < ApplicationRecord
         'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
       ).where('projects.creator_id = banned_users.user_id')
         .where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
+
+  scope :with_active_owners, -> do
+    where_exists(
+      User.active.human.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = users.id'
+      ).where('project_authorizations.project_id = projects.id')
         .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
     )
   end
@@ -3555,7 +3548,8 @@ class Project < ApplicationRecord
   end
 
   def job_token_policies_enabled?
-    namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
+    Feature.enabled?(:add_policies_to_ci_job_token, self) ||
+      namespace.root_ancestor.namespace_settings&.job_token_policies_enabled?
   end
   strong_memoize_attr :job_token_policies_enabled?
 
@@ -3797,7 +3791,7 @@ class Project < ApplicationRecord
   end
 
   def sync_project_namespace?
-    (changes.keys & Namespaces::ProjectNamespace::SYNCED_ATTRIBUTES).any? && project_namespace.present?
+    (changes.keys & %w[name path namespace_id namespace visibility_level shared_runners_enabled]).any? && project_namespace.present?
   end
 
   def reload_project_namespace_details

@@ -44,26 +44,6 @@ module Gitlab
       buildkite
       campfire
       clickup
-      confluence
-      custom_issue_tracker
-      datadog
-      diffblue_cover
-      discord
-      drone_ci
-      emails_on_push
-      ewm
-      external_wiki
-      git_guardian
-      github
-      gitlab_slack_application
-      google_play
-      hangouts_chat
-      harbor
-      irker
-      jenkins
-      jira
-      jira_cloud_app
-      matrix
       mattermost
       mattermost_slash_commands
       microsoft_teams

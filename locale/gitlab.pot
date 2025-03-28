@@ -3934,10 +3934,7 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Add self-hosted model"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users accomplish tasks like generate commit messages and merge request descriptions, without Chat. %{linkStart}Learn more.%{linkEnd}"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration, using Chat. %{linkStart}Learn more.%{linkEnd}"
+msgid "AdminAIPoweredFeatures|An AI assistant that provides real-time guidance helping users understand code, generate tests, and boost collaboration. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
@@ -3968,9 +3965,6 @@ msgid "AdminAIPoweredFeatures|Model"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Model name"
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Other GitLab Duo features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Select a self-hosted model"
@@ -5002,12 +4996,6 @@ msgstr ""
 msgid "AdminUsers|Delete User %{username}?"
 msgstr ""
 
-msgid "AdminUsers|Delete User '%{name}' and contributions?"
-msgstr ""
-
-msgid "AdminUsers|Delete User '%{name}'?"
-msgstr ""
-
 msgid "AdminUsers|Delete user"
 msgstr ""
 
@@ -5069,9 +5057,6 @@ msgid "AdminUsers|Log in"
 msgstr ""
 
 msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
-msgstr ""
-
-msgid "AdminUsers|Name not matching"
 msgstr ""
 
 msgid "AdminUsers|New user"
@@ -5176,9 +5161,6 @@ msgstr ""
 msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
 msgstr ""
 
-msgid "AdminUsers|To confirm, type %{name}"
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{projectName}"
 msgstr ""
 
@@ -5261,12 +5243,6 @@ msgid "AdminUsers|Without projects"
 msgstr ""
 
 msgid "AdminUsers|Without two-factor authentication"
-msgstr ""
-
-msgid "AdminUsers|You are about to permanently delete the user %{name}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
-msgstr ""
-
-msgid "AdminUsers|You are about to permanently delete the user %{name}. This will delete all issues, merge requests, groups, and projects linked to them. After you %{strongStart}Delete user%{strongEnd}, you cannot undo this action or recover the data."
 msgstr ""
 
 msgid "AdminUsers|You are about to permanently delete the user %{username}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". To avoid data loss, consider using the %{strongStart}block user%{strongEnd} feature instead. Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
@@ -5399,9 +5375,6 @@ msgid "Admin|Spam logs"
 msgstr ""
 
 msgid "Admin|Subscription"
-msgstr ""
-
-msgid "Admin|Targeted messages"
 msgstr ""
 
 msgid "Admin|The number of max seats in your namespace exceeds the number of seats in your subscription. On %{qrtlyDate}, quarterly reconciliation occurs and you are automatically billed a prorated amount for the overage. No action is needed from you. If you have a credit card on file, it will be charged. Otherwise, you will receive an invoice. For more information about the timing of the invoicing process, view the documentation."
@@ -17448,6 +17421,9 @@ msgstr ""
 msgid "Create a new repository"
 msgstr ""
 
+msgid "Create a new targeted message"
+msgstr ""
+
 msgid "Create a personal access token on your account to pull or push via %{protocol}."
 msgstr ""
 
@@ -18926,9 +18902,6 @@ msgstr ""
 msgid "DastProfiles|Debug messages"
 msgstr ""
 
-msgid "DastProfiles|Default log level"
-msgstr ""
-
 msgid "DastProfiles|Define how long to wait for updates to the DOM before checking a page is stable. Defaults to `500ms`."
 msgstr ""
 
@@ -19218,9 +19191,6 @@ msgid "DastProfiles|Selector that, when no longer visible on the page, indicates
 msgstr ""
 
 msgid "DastProfiles|Set the Docker registry base address from which to download the analyzer."
-msgstr ""
-
-msgid "DastProfiles|Set the default level for the file log. See [SECURE_LOG_LEVEL](../troubleshooting.md#secure_log_level)."
 msgstr ""
 
 msgid "DastProfiles|Set to `false` to disable caching. Default: `true`. **Note:** Disabling cache can cause OOM events or DAST job timeouts."
@@ -20566,12 +20536,6 @@ msgid "DeployTokens|Allows read and write access to the package registry."
 msgstr ""
 
 msgid "DeployTokens|Allows read, write and delete access to the package registry."
-msgstr ""
-
-msgid "DeployTokens|Allows read, write, and delete access to container images through the dependency proxy."
-msgstr ""
-
-msgid "DeployTokens|Allows read-only access to container images through the dependency proxy."
 msgstr ""
 
 msgid "DeployTokens|Allows read-only access to registry images."
@@ -22480,37 +22444,37 @@ msgstr ""
 msgid "Duration (min)"
 msgstr ""
 
-msgid "Duration|%s day"
+msgid "Duration|1 day"
 msgid_plural "Duration|%s days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Duration|%s hour"
+msgid "Duration|1 hour"
 msgid_plural "Duration|%s hours"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Duration|%s minute"
+msgid "Duration|1 minute"
 msgid_plural "Duration|%s minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Duration|%s month"
+msgid "Duration|1 month"
 msgid_plural "Duration|%s months"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Duration|%s second"
+msgid "Duration|1 second"
 msgid_plural "Duration|%s seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Duration|%s week"
+msgid "Duration|1 week"
 msgid_plural "Duration|%s weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Duration|%s year"
+msgid "Duration|1 year"
 msgid_plural "Duration|%s years"
 msgstr[0] ""
 msgstr[1] ""
@@ -23245,9 +23209,6 @@ msgid "Enter confidential epic URL"
 msgstr ""
 
 msgid "Enter confidential issue URL"
-msgstr ""
-
-msgid "Enter duration"
 msgstr ""
 
 msgid "Enter epic URL"
@@ -24904,6 +24865,9 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
+msgid "Failed to assign namespaces due to error processing CSV: %{error_message}"
+msgstr ""
+
 msgid "Failed to assign the framework to the project"
 msgstr ""
 
@@ -24956,6 +24920,9 @@ msgid "Failed to create repository"
 msgstr ""
 
 msgid "Failed to create resources"
+msgstr ""
+
+msgid "Failed to create targeted message."
 msgstr ""
 
 msgid "Failed to create wiki"
@@ -25049,9 +25016,6 @@ msgid "Failed to load error details from Sentry."
 msgstr ""
 
 msgid "Failed to load errors from Sentry."
-msgstr ""
-
-msgid "Failed to load file browser. Try reloading the page."
 msgstr ""
 
 msgid "Failed to load group activity metrics. Please try again."
@@ -25241,9 +25205,6 @@ msgid "Feature Flags"
 msgstr ""
 
 msgid "Feature disabled"
-msgstr ""
-
-msgid "Feature flag"
 msgstr ""
 
 msgid "Feature flag status"
@@ -26682,9 +26643,6 @@ msgid "Geo|There are no %{replicable} to show"
 msgstr ""
 
 msgid "Geo|There was an error deleting the Geo Site"
-msgstr ""
-
-msgid "Geo|There was an error fetching the %{replicableType}. The GraphQL API call to the secondary may have failed."
 msgstr ""
 
 msgid "Geo|There was an error fetching the Geo Settings"
@@ -29862,9 +29820,6 @@ msgid "Hour"
 msgstr ""
 
 msgid "Hour (UTC)"
-msgstr ""
-
-msgid "Hours"
 msgstr ""
 
 msgid "Housekeeping"
@@ -33631,7 +33586,7 @@ msgstr ""
 msgid "Jobs|Raw text search is not currently supported for the jobs filtered search feature. Please use the available search tokens."
 msgstr ""
 
-msgid "Jobs|Search or filter jobs…"
+msgid "Jobs|Search or filter jobs..."
 msgstr ""
 
 msgid "Jobs|Stage"
@@ -35456,6 +35411,9 @@ msgid "Manual"
 msgstr ""
 
 msgid "Manual Variables"
+msgstr ""
+
+msgid "ManualOrdering|Couldn't save the order of the issues"
 msgstr ""
 
 msgid "ManualVariables|There are no manually-specified variables for this pipeline"
@@ -38893,6 +38851,9 @@ msgid "New subgroup"
 msgstr ""
 
 msgid "New tag"
+msgstr ""
+
+msgid "New targeted message"
 msgstr ""
 
 msgid "New test case"
@@ -43183,10 +43144,10 @@ msgstr ""
 msgid "PipelineEditor|Validate pipeline under simulated conditions"
 msgstr ""
 
-msgid "PipelineEditor|Validating pipeline… It can take up to a minute."
+msgid "PipelineEditor|Validating pipeline... It can take up to a minute."
 msgstr ""
 
-msgid "PipelineEditor|Waiting for CI content to load…"
+msgid "PipelineEditor|Waiting for CI content to load..."
 msgstr ""
 
 msgid "PipelineGraph|Are you sure you want to retry %{jobName}?"
@@ -51080,7 +51041,7 @@ msgstr ""
 msgid "Runners|Save the Terraform script to a file"
 msgstr ""
 
-msgid "Runners|Search description…"
+msgid "Runners|Search description..."
 msgstr ""
 
 msgid "Runners|Security or compatibility upgrades are recommended."
@@ -53063,9 +53024,6 @@ msgstr ""
 msgid "SecurityInventory|No projects found"
 msgstr ""
 
-msgid "SecurityInventory|Project vulnerabilities"
-msgstr ""
-
 msgid "SecurityInventory|SAST"
 msgstr ""
 
@@ -53352,9 +53310,6 @@ msgstr ""
 msgid "SecurityOrchestration|Custom scan experiment has ended in 17.3"
 msgstr ""
 
-msgid "SecurityOrchestration|Days of month"
-msgstr ""
-
 msgid "SecurityOrchestration|Default approval settings on this merge request have been overridden by policies based on their rules."
 msgstr ""
 
@@ -53392,9 +53347,6 @@ msgid "SecurityOrchestration|Direct"
 msgstr ""
 
 msgid "SecurityOrchestration|Don't show the alert anymore"
-msgstr ""
-
-msgid "SecurityOrchestration|Drag with a mouse to adjust editor's width"
 msgstr ""
 
 msgid "SecurityOrchestration|Edge case settings"
@@ -53826,9 +53778,6 @@ msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with 
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
-msgstr ""
-
-msgid "SecurityOrchestration|Select days"
 msgstr ""
 
 msgid "SecurityOrchestration|Select frameworks"
@@ -54862,6 +54811,9 @@ msgstr ""
 msgid "Select a role"
 msgstr ""
 
+msgid "Select a target type"
+msgstr ""
+
 msgid "Select a template repository"
 msgstr ""
 
@@ -55168,9 +55120,6 @@ msgstr ""
 msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
-msgid "ServiceAccounts|An error occurred while deleting the service account."
-msgstr ""
-
 msgid "ServiceAccounts|An error occurred while fetching the service accounts."
 msgstr ""
 
@@ -55193,9 +55142,6 @@ msgid "ServiceAccounts|Service Accounts"
 msgstr ""
 
 msgid "ServiceAccounts|Service accounts are non-human accounts that allow interactions between software applications, systems, or services. %{learnMore}"
-msgstr ""
-
-msgid "ServiceAccounts|The service account is being deleted."
 msgstr ""
 
 msgid "ServiceAccount|No more seats are available to create Service Account User"
@@ -58534,6 +58480,9 @@ msgstr ""
 msgid "Target Path"
 msgstr ""
 
+msgid "Target Type"
+msgstr ""
+
 msgid "Target branch"
 msgstr ""
 
@@ -58561,43 +58510,7 @@ msgstr ""
 msgid "Targeted Messages"
 msgstr ""
 
-msgid "Targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Create a new targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Edit targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Failed to assign namespaces due to error processing CSV: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|Failed to create targeted message: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|Failed to update targeted message: %{error_message}"
-msgstr ""
-
-msgid "TargetedMessages|New targeted message"
-msgstr ""
-
-msgid "TargetedMessages|Select a target type"
-msgstr ""
-
-msgid "TargetedMessages|Target Type"
-msgstr ""
-
-msgid "TargetedMessages|Targeted message was successfully created."
-msgstr ""
-
-msgid "TargetedMessages|Targeted message was successfully updated."
-msgstr ""
-
-msgid "TargetedMessages|The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
-msgstr ""
-
-msgid "TargetedMessages|Upload a csv file for targeted namespaces"
+msgid "Targeted message was successfully created."
 msgstr ""
 
 msgid "Task"
@@ -59324,6 +59237,9 @@ msgstr ""
 msgid "The following items will be exported:"
 msgstr ""
 
+msgid "The following namespace ids were invalid and have been ignored: %{invalid_ids_message}"
+msgstr ""
+
 msgid "The following personal access token was revoked by an administrator, %{username}."
 msgstr ""
 
@@ -59974,6 +59890,9 @@ msgid "There was an error fetching projects"
 msgstr ""
 
 msgid "There was an error fetching stage total counts"
+msgstr ""
+
+msgid "There was an error fetching the %{replicableType}"
 msgstr ""
 
 msgid "There was an error fetching the cancelable jobs."
@@ -60968,9 +60887,6 @@ msgstr ""
 msgid "Time tracking report"
 msgstr ""
 
-msgid "Time unit"
-msgstr ""
-
 msgid "Time until first merge request"
 msgstr ""
 
@@ -61079,72 +60995,72 @@ msgstr ""
 msgid "TimeTracking|View time tracking report"
 msgstr ""
 
-msgid "Timeago|%s day ago"
+msgid "Timeago|1 day ago"
 msgid_plural "Timeago|%s days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s day remaining"
+msgid "Timeago|1 day remaining"
 msgid_plural "Timeago|%s days remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s hour ago"
+msgid "Timeago|1 hour ago"
 msgid_plural "Timeago|%s hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s hour remaining"
+msgid "Timeago|1 hour remaining"
 msgid_plural "Timeago|%s hours remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s minute ago"
+msgid "Timeago|1 minute ago"
 msgid_plural "Timeago|%s minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s minute remaining"
+msgid "Timeago|1 minute remaining"
 msgid_plural "Timeago|%s minutes remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s month ago"
+msgid "Timeago|1 month ago"
 msgid_plural "Timeago|%s months ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s month remaining"
+msgid "Timeago|1 month remaining"
 msgid_plural "Timeago|%s months remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s second ago"
+msgid "Timeago|1 second ago"
 msgid_plural "Timeago|%s seconds ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s second remaining"
+msgid "Timeago|1 second remaining"
 msgid_plural "Timeago|%s seconds remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s week ago"
+msgid "Timeago|1 week ago"
 msgid_plural "Timeago|%s weeks ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s week remaining"
+msgid "Timeago|1 week remaining"
 msgid_plural "Timeago|%s weeks remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s year ago"
+msgid "Timeago|1 year ago"
 msgid_plural "Timeago|%s years ago"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|%s year remaining"
+msgid "Timeago|1 year remaining"
 msgid_plural "Timeago|%s years remaining"
 msgstr[0] ""
 msgstr[1] ""
@@ -61152,37 +61068,37 @@ msgstr[1] ""
 msgid "Timeago|Past due"
 msgstr ""
 
-msgid "Timeago|in %s day"
+msgid "Timeago|in 1 day"
 msgid_plural "Timeago|in %s days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|in %s hour"
+msgid "Timeago|in 1 hour"
 msgid_plural "Timeago|in %s hours"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|in %s minute"
+msgid "Timeago|in 1 minute"
 msgid_plural "Timeago|in %s minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|in %s month"
+msgid "Timeago|in 1 month"
 msgid_plural "Timeago|in %s months"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|in %s second"
+msgid "Timeago|in 1 second"
 msgid_plural "Timeago|in %s seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|in %s week"
+msgid "Timeago|in 1 week"
 msgid_plural "Timeago|in %s weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Timeago|in %s year"
+msgid "Timeago|in 1 year"
 msgid_plural "Timeago|in %s years"
 msgstr[0] ""
 msgstr[1] ""
@@ -61564,6 +61480,9 @@ msgstr ""
 msgid "Todos|Design"
 msgstr ""
 
+msgid "Todos|Directly addressed"
+msgstr ""
+
 msgid "Todos|Done"
 msgstr ""
 
@@ -61792,9 +61711,6 @@ msgid "Todos|Until a specific time and date"
 msgstr ""
 
 msgid "Todos|Until later today"
-msgstr ""
-
-msgid "Todos|Until next week"
 msgstr ""
 
 msgid "Todos|Until tomorrow"
@@ -63299,6 +63215,9 @@ msgid "Upload New File"
 msgstr ""
 
 msgid "Upload a certificate for your domain with all intermediates"
+msgstr ""
+
+msgid "Upload a csv file for targeted namespaces"
 msgstr ""
 
 msgid "Upload a private key for your certificate"
@@ -65826,9 +65745,6 @@ msgstr ""
 msgid "Vulnerability|What is code flow?"
 msgstr ""
 
-msgid "Vulnerability|circular dependency"
-msgstr ""
-
 msgid "Vulnerability|code_flow"
 msgstr ""
 
@@ -66147,9 +66063,6 @@ msgstr ""
 msgid "Webhooks|Description (optional)"
 msgstr ""
 
-msgid "Webhooks|Disabled"
-msgstr ""
-
 msgid "Webhooks|Do not show sensitive data such as tokens in the UI."
 msgstr ""
 
@@ -66160,6 +66073,12 @@ msgid "Webhooks|Edit system hook"
 msgstr ""
 
 msgid "Webhooks|Enable SSL verification"
+msgstr ""
+
+msgid "Webhooks|Failed to connect"
+msgstr ""
+
+msgid "Webhooks|Fails to connect"
 msgstr ""
 
 msgid "Webhooks|Feature flag events"
@@ -66222,9 +66141,6 @@ msgstr ""
 msgid "Webhooks|Project or group access token events"
 msgstr ""
 
-msgid "Webhooks|Rate limited"
-msgstr ""
-
 msgid "Webhooks|Regular expression"
 msgstr ""
 
@@ -66264,9 +66180,6 @@ msgstr ""
 msgid "Webhooks|Tag push events"
 msgstr ""
 
-msgid "Webhooks|Temporarily disabled"
-msgstr ""
-
 msgid "Webhooks|The URL must be percent-encoded if it contains one or more special characters."
 msgstr ""
 
@@ -66276,10 +66189,10 @@ msgstr ""
 msgid "Webhooks|The secret token is cleared on save unless it is updated."
 msgstr ""
 
-msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failure_count} times consecutively and has been disabled. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
+msgid "Webhooks|The webhook %{help_link_start}failed to connect%{help_link_end} and is scheduled to retry in %{retry_time}. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
 msgstr ""
 
-msgid "Webhooks|The webhook has %{help_link_start}failed%{help_link_end} %{failure_count} times consecutively and is disabled for %{retry_time}. To re-enable the webhook earlier, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
+msgid "Webhooks|The webhook failed to connect and is now disabled. To re-enable the webhook, see %{strong_start}Recent events%{strong_end} for more information about the error, then test your settings."
 msgstr ""
 
 msgid "Webhooks|Trigger"
@@ -66297,10 +66210,13 @@ msgstr ""
 msgid "Webhooks|Webhook disabled"
 msgstr ""
 
-msgid "Webhooks|Webhook rate limit has been reached"
+msgid "Webhooks|Webhook failed to connect"
 msgstr ""
 
-msgid "Webhooks|Webhook temporarily disabled"
+msgid "Webhooks|Webhook fails to connect"
+msgstr ""
+
+msgid "Webhooks|Webhook rate limit has been reached"
 msgstr ""
 
 msgid "Webhooks|Webhooks for %{root_namespace} are now disabled because they've been triggered more than %{limit} times per minute. These webhooks are re-enabled automatically in the next minute."
@@ -69174,10 +69090,7 @@ msgstr ""
 msgid "Your namespace has used all the seats in your subscription and users can no longer be invited or added to the namespace."
 msgstr ""
 
-msgid "Your namespace storage is full"
-msgstr ""
-
-msgid "Your namespace storage is full. This merge request cannot be merged."
+msgid "Your namespace storage is full. This merge request cannot be merged. To continue, %{link_start}manage your storage usage%{link_end}."
 msgstr ""
 
 msgid "Your new %{accessTokenType}"
@@ -70082,11 +69995,6 @@ msgid_plural "days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "day of the month"
-msgid_plural "days of the month"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "days"
 msgstr ""
 
@@ -70964,9 +70872,6 @@ msgid "mrWidget|To change this default message, edit the template for merge comm
 msgstr ""
 
 msgid "mrWidget|To change this default message, edit the template for squash commit messages. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "mrWidget|To continue, %{docLinkStart}manage your storage usage%{docLinkEnd}."
 msgstr ""
 
 msgid "mrWidget|View merge train details."

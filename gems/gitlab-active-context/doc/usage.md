@@ -85,7 +85,7 @@ Class methods required:
 Instance methods required:
 
 - `init`: reads from `serialized_args`
-- `as_indexed_json`: a hash containing the data representation of the object
+- `as_indexed_jsons`: an array of hashes containing the data representation of the object
 - `operation`: determines the operation which can be one of `index`, `upsert` or `delete`
 - `identifier`: unique identifier
 
@@ -132,14 +132,14 @@ module Ai
           [identifier]
         end
 
-        def as_indexed_json
-          {
+        def as_indexed_jsons
+          [{
             id: identifier,
             issue_id: identifier,
             namespace_id: database_record.project.id,
             traversal_ids: database_record.project.elastic_namespace_ancestry,
             embeddings: embedding
-          }
+          }]
         end
 
         def model_klass
@@ -194,11 +194,11 @@ module Ai
           blob.data ? :upsert : :delete
         end
 
-        def as_indexed_json
-          {
+        def as_indexed_jsons
+          [{
             project_id: project_id,
             embeddings: embedding
-          }
+          }]
         end
       end
     end
