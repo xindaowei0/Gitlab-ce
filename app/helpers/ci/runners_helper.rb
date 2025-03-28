@@ -126,6 +126,35 @@ module Ci
       }
     end
 
+    def project_shared_runners_settings_data(project_runners, project)
+      data = {
+        can_create_runner: can?(current_user, :create_runner, project).to_s,
+        can_create_runner_group: can?(current_user, :create_runner, project.group).to_s,
+        can_register_runner_group: can?(current_user, :register_group_runners, project.group).to_s,
+        allow_registration_token: project.namespace.allow_runner_registration_token?.to_s,
+        registration_token: project.runners_token,
+        project_group: project.group.to_s,
+        group_runners_enabled: project.group_runners_enabled.to_s,
+        toggle_group_runners_project_runners_path: toggle_group_runners_project_runners_path(project),
+        group_runners_path: group_runners_path(project.group),
+        new_project_runner_path: new_project_runner_path(project),
+        project_runners_actions: project_runners.map do |runner|
+          {
+            id: "gid://gitlab/Ci::Runner/#{runner.id}",
+            runnerBelongsToOneProject: runner.belongs_to_one_project?,
+            projectRunnerProjectPath: project_runner_project_path(project, project.runner_projects.find_by_runner_id(runner)),
+            editUrl: edit_project_runner_path(project, runner),
+            pauseUrl: pause_project_runner_path(project, runner),
+            resumeUrl: resume_project_runner_path(project, runner),
+            projectUrl: project_runner_path(project, runner)
+          }
+        end.to_json
+      }
+      data.merge!(toggle_shared_runners_settings_data(project))
+
+      data
+    end
+
     def toggle_shared_runners_settings_data(project)
       data = {
         is_enabled: project.shared_runners_enabled?.to_s,
