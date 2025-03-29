@@ -23,6 +23,11 @@ export default {
       required: false,
       default: null,
     },
+    floatingResize: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     const treeWidth =
@@ -33,6 +38,10 @@ export default {
 
     return {
       treeWidth,
+      newWidth: null,
+      cachedHeight: null,
+      cachedTop: null,
+      floating: false,
     };
   },
   computed: {
@@ -44,31 +53,68 @@ export default {
     ...mapMutations('diffs', {
       setCurrentDiffFile: types.SET_CURRENT_DIFF_FILE,
     }),
-    cacheTreeListWidth(size) {
-      setCookie(TREE_LIST_WIDTH_STORAGE_KEY, size);
-    },
     onFileClick(file) {
       this.setCurrentDiffFile(file.fileHash);
       this.$emit('clickFile', file);
+    },
+    onResizeStart() {
+      if (!this.floatingResize) return;
+      this.floating = true;
+      this.newWidth = this.treeWidth;
+      const { height, top } = this.$el.getBoundingClientRect();
+      this.cachedHeight = height;
+      this.cachedTop = top;
+    },
+    onResizeEnd(size) {
+      setCookie(TREE_LIST_WIDTH_STORAGE_KEY, size);
+      if (!this.floatingResize) return;
+      this.floating = false;
+      this.cachedHeight = null;
+      this.newWidth = null;
+      this.cachedTop = null;
+      this.treeWidth = size;
+    },
+    onSizeUpdate(value) {
+      if (this.floating) {
+        this.newWidth = value;
+      } else {
+        this.treeWidth = value;
+      }
     },
   },
 };
 </script>
 
 <template>
-  <div :style="{ width: `${treeWidth}px` }" class="rd-app-sidebar diff-tree-list">
-    <panel-resizer
-      :size.sync="treeWidth"
-      :start-size="treeWidth"
-      :min-size="$options.minTreeWidth"
-      :max-size="$options.maxTreeWidth"
-      side="right"
-      @resize-end="cacheTreeListWidth"
-    />
-    <tree-list
-      :hide-file-stats="hideFileStats"
-      :loaded-files="loadedFiles"
-      @clickFile="onFileClick"
-    />
+  <div
+    data-testid="file-browser-tree"
+    :style="{ width: `${treeWidth}px`, height: cachedHeight ? `${cachedHeight}px` : undefined }"
+    class="rd-app-sidebar diff-tree-list"
+    :class="floating ? 'diff-tree-list-floating' : undefined"
+  >
+    <div
+      data-testid="file-browser-floating-wrapper"
+      class="diff-tree-list-floating-wrapper"
+      :style="{
+        width: newWidth ? `${newWidth}px` : undefined,
+        top: cachedTop ? `${cachedTop}px` : undefined,
+      }"
+    >
+      <panel-resizer
+        class="diff-tree-list-resizer"
+        :start-size="treeWidth"
+        :min-size="$options.minTreeWidth"
+        :max-size="$options.maxTreeWidth"
+        side="right"
+        @update:size="onSizeUpdate"
+        @resize-start="onResizeStart"
+        @resize-end="onResizeEnd"
+      />
+      <tree-list
+        :hide-file-stats="hideFileStats"
+        :loaded-files="loadedFiles"
+        @clickFile="onFileClick"
+      />
+    </div>
   </div>
 </template>
