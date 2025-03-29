@@ -103,8 +103,8 @@ export const blobControlsDataMock = {
           canModifyBlob: true,
           canModifyBlobWithWebIde: true,
           forkAndViewPath: 'fork/view/path',
-          editBlobPath: 'https://edit/blob/path/file.js',
-          ideEditPath: 'https://ide/blob/path/file.js',
+          editBlobPath: 'edit/blob/path/file.js',
+          ideEditPath: 'ide/blob/path/file.js',
           pipelineEditorPath: 'pipeline/editor/path/file.yml',
           gitpodBlobUrl: 'gitpod/blob/url/file.js',
           simpleViewer: {
@@ -241,11 +241,11 @@ export const headerAppInjected = {
   isReadmeView: false,
   isFork: false,
   needsToFork: true,
-  isGitpodEnabledForUser: false,
+  gitpodEnabled: false,
   isBlob: true,
   showEditButton: true,
   showWebIdeButton: true,
-  isGitpodEnabledForInstance: false,
+  showGitpodButton: false,
   showPipelineEditorUrl: true,
   webIdeUrl: 'https://gitlab.com/project/-/ide/',
   editUrl: 'https://gitlab.com/project/-/edit/main/',
@@ -279,5 +279,3 @@ export const currentUserDataMock = {
   preferencesGitpodPath: 'preferences/gitpod/path',
   profileEnableGitpodPath: 'profile/enable/gitpod/path',
 };
-
-export const applicationInfoMock = { gitpodEnabled: true };

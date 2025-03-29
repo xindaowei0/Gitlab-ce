@@ -491,8 +491,8 @@ For more information, see the history.
 
 {{< /alert >}}
 
-You can use the extension marketplace to search and
-[manage extensions](../project/web_ide/_index.md#manage-extensions) for the [Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/_index.md).
+You can use the [extension marketplace](../project/web_ide/_index.md#extension-marketplace) to search and
+manage extensions for the [Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/_index.md).
 For third-party extensions, you must enable the marketplace in user preferences.
 
 Prerequisites:
@@ -506,7 +506,7 @@ To enable the extension marketplace for the Web IDE and workspaces:
 1. Select **Preferences**.
 1. Go to the **Integrations** section.
 1. Select the **Enable extension marketplace** checkbox.
-1. In the third-party extension acknowledgment, select **I understand**.
+1. In the third-party extension acknowledgement, select **I understand**.
 1. Select **Save changes**.
 
 <!-- ## Troubleshooting
