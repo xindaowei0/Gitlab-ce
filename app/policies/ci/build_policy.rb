@@ -122,6 +122,10 @@ module Ci
 
     rule { can_read_project_build & ~artifacts_none }.enable :read_job_artifacts
     rule { ~artifacts_public & ~project_developer }.prevent :read_job_artifacts
+
+    rule { can_read_project_build }.policy do
+      enable :read_build_metadata
+    end
   end
 end
 

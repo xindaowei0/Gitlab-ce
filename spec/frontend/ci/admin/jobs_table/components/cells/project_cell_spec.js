@@ -1,5 +1,5 @@
 import { GlLink } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
+import { mount } from '@vue/test-utils';
 import ProjectCell from '~/ci/admin/jobs_table/components/cells/project_cell.vue';
 import { mockAllJobsNodes } from 'jest/ci/jobs_mock_data';
 
@@ -11,7 +11,7 @@ describe('Project cell', () => {
   const findProjectLink = () => wrapper.findComponent(GlLink);
 
   const createComponent = (props = {}) => {
-    wrapper = shallowMount(ProjectCell, {
+    wrapper = mount(ProjectCell, {
       propsData: {
         ...props,
       },

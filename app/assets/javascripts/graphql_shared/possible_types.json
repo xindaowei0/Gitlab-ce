@@ -27,6 +27,10 @@
     "AbuseReportNote",
     "Note"
   ],
+  "CiJobInterface": [
+    "CiJob",
+    "CiJobMinimalAccess"
+  ],
   "CiJobTokenScopeTarget": [
     "CiJobTokenAccessibleGroup",
     "CiJobTokenAccessibleProject"
@@ -107,6 +111,10 @@
     "GoogleCloudLoggingConfigurationType",
     "InstanceGoogleCloudLoggingConfigurationType"
   ],
+  "GroupInterface": [
+    "Group",
+    "GroupMinimalAccess"
+  ],
   "Issuable": [
     "Epic",
     "Issue",
@@ -166,6 +174,14 @@
   "PendingMemberInterface": [
     "PendingGroupMember",
     "PendingProjectMember"
+  ],
+  "PipelineInterface": [
+    "Pipeline",
+    "PipelineMinimalAccess"
+  ],
+  "ProjectInterface": [
+    "Project",
+    "ProjectMinimalAccess"
   ],
   "Registrable": [
     "CiSecureFileRegistry",

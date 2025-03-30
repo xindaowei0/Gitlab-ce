@@ -11,6 +11,7 @@ module Types
     expose_permissions Types::PermissionTypes::Project
 
     implements Types::TodoableInterface
+    implements ::Types::Projects::ProjectInterface
 
     field :id, GraphQL::Types::ID,
       null: false,
@@ -879,10 +880,6 @@ module Types
     end
 
     markdown_field :description_html, null: true
-
-    def avatar_url
-      object.avatar_url(only_path: false)
-    end
 
     def jobs_enabled
       object.feature_available?(:builds, context[:current_user])

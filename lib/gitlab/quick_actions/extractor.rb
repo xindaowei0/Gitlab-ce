@@ -94,7 +94,8 @@ module Gitlab
         # use a markdown based pipeline to grab possible paragraphs that might
         # contain quick actions. This ensures they are not in HTML blocks, quote blocks,
         # or code blocks.
-        possible_paragraphs = Banzai.render_result(content, { pipeline: :quick_action })[:quick_action_paragraphs]
+        pipeline = Banzai::Pipeline::QuickActionPipeline
+        possible_paragraphs = pipeline.call(content, {})[:quick_action_paragraphs]
 
         if possible_paragraphs.present?
           content_lines = content.lines
