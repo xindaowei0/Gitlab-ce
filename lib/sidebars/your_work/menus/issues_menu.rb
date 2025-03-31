@@ -33,13 +33,14 @@ module Sidebars
 
         override :has_pill?
         def has_pill?
-          true
+          pill_count > 0
         end
 
-        override :pill_count_field
-        def pill_count_field
-          "assigned_issues"
+        override :pill_count
+        def pill_count
+          context.current_user.assigned_open_issues_count
         end
+        strong_memoize_attr :pill_count
       end
     end
   end

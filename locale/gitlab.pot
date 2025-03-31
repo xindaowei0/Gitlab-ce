@@ -6635,9 +6635,6 @@ msgstr ""
 msgid "An error occurred fetching the dropdown data."
 msgstr ""
 
-msgid "An error occurred fetching the pipeline status."
-msgstr ""
-
 msgid "An error occurred fetching the project authors."
 msgstr ""
 
@@ -8837,9 +8834,6 @@ msgid "Authenticate"
 msgstr ""
 
 msgid "Authenticate user SSH keys without requiring additional configuration. Performance of GitLab can be improved by using the GitLab database instead. %{link_start}How do I configure authentication using the GitLab database? %{link_end}"
-msgstr ""
-
-msgid "Authenticate with Docker Hub"
 msgstr ""
 
 msgid "Authenticate with GitHub"
@@ -14575,12 +14569,6 @@ msgstr ""
 msgid "ColorMode|Light"
 msgstr ""
 
-msgid "ColorPicker|Enter any hex color or choose one of the suggested colors below."
-msgstr ""
-
-msgid "ColorPicker|Enter any hex color."
-msgstr ""
-
 msgid "ColorWidget|An error occurred while updating color."
 msgstr ""
 
@@ -15051,9 +15039,6 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Compliance framework ID"
 msgstr ""
 
-msgid "ComplianceFrameworksReport|Controls"
-msgstr ""
-
 msgid "ComplianceFrameworksReport|Copy ID"
 msgstr ""
 
@@ -15088,9 +15073,6 @@ msgid "ComplianceFrameworksReport|Policies"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Remove as default framework"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Requirements"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Set as default framework"
@@ -17911,6 +17893,9 @@ msgid "Created on:"
 msgstr ""
 
 msgid "Creates a branch and a merge request to resolve this issue."
+msgstr ""
+
+msgid "Creates a reminder to-do item after the specified time period."
 msgstr ""
 
 msgid "Creates branch '%{branch_name}' and a merge request to resolve this issue."
@@ -21871,9 +21856,6 @@ msgstr ""
 msgid "Do you want to remove this deploy key?"
 msgstr ""
 
-msgid "Docker Hub pull rate limits begin April 1, 2025 and might affect CI/CD pipelines that pull Docker images. To prevent pipeline failures, configure the GitLab Dependency Proxy to authenticate with Docker Hub."
-msgstr ""
-
 msgid "Dockerfile"
 msgstr ""
 
@@ -23245,6 +23227,12 @@ msgid "Enter admin mode"
 msgstr ""
 
 msgid "Enter an integer number between 0 and 100"
+msgstr ""
+
+msgid "Enter any color or choose one of the suggested colors below."
+msgstr ""
+
+msgid "Enter any color."
 msgstr ""
 
 msgid "Enter at least three characters to search"
@@ -24744,6 +24732,9 @@ msgstr ""
 msgid "ExtensionMarketplace|Use Open VSX extension registry"
 msgstr ""
 
+msgid "External"
+msgstr ""
+
 msgid "External URL"
 msgstr ""
 
@@ -24751,6 +24742,9 @@ msgid "External User:"
 msgstr ""
 
 msgid "External authorization denied access to this project"
+msgstr ""
+
+msgid "External pull request event"
 msgstr ""
 
 msgid "External storage URL"
@@ -25180,7 +25174,7 @@ msgstr ""
 msgid "Failed to set iteration on this issue. Please try again."
 msgstr ""
 
-msgid "Failed to sign in using smart card authentication."
+msgid "Failed to signing using smartcard authentication"
 msgstr ""
 
 msgid "Failed to toggle the to-do status for the design."
@@ -26273,9 +26267,6 @@ msgstr ""
 msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
 msgstr ""
 
-msgid "Geo|%{noBoldStart}Next verification retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
-msgstr ""
-
 msgid "Geo|%{timeAgoStr} (%{pendingEvents} events)"
 msgstr ""
 
@@ -26313,9 +26304,6 @@ msgid "Geo|Allowed Geo IP should be between 1 and 255 characters"
 msgstr ""
 
 msgid "Geo|Allowed Geo IP should contain valid IP addresses"
-msgstr ""
-
-msgid "Geo|Checksum: %{verificationChecksum}"
 msgstr ""
 
 msgid "Geo|Checksummed"
@@ -26385,9 +26373,6 @@ msgid "Geo|Error: %{message}"
 msgstr ""
 
 msgid "Geo|Errors:"
-msgstr ""
-
-msgid "Geo|Expected checksum: %{verificationChecksum}"
 msgstr ""
 
 msgid "Geo|External URL"
@@ -26463,9 +26448,6 @@ msgid "Geo|Last synced: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Last time verified"
-msgstr ""
-
-msgid "Geo|Last verified: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Learn more about Geo"
@@ -26666,9 +26648,6 @@ msgstr ""
 msgid "Geo|Storage config"
 msgstr ""
 
-msgid "Geo|Succeeded"
-msgstr ""
-
 msgid "Geo|Synced"
 msgstr ""
 
@@ -26766,9 +26745,6 @@ msgid "Geo|Verification failed - %{error}"
 msgstr ""
 
 msgid "Geo|Verification information"
-msgstr ""
-
-msgid "Geo|Verification started: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Verification status"
@@ -33535,12 +33511,6 @@ msgstr ""
 msgid "JobSource|Chat"
 msgstr ""
 
-msgid "JobSource|Container Registry Push"
-msgstr ""
-
-msgid "JobSource|Duo Workflow"
-msgstr ""
-
 msgid "JobSource|External"
 msgstr ""
 
@@ -33562,28 +33532,16 @@ msgstr ""
 msgid "JobSource|Pipeline"
 msgstr ""
 
-msgid "JobSource|Pipeline Execution Policy"
-msgstr ""
-
-msgid "JobSource|Pipeline Execution Policy Schedule"
-msgstr ""
-
 msgid "JobSource|Push"
-msgstr ""
-
-msgid "JobSource|Scan Execution Policy"
 msgstr ""
 
 msgid "JobSource|Schedule"
 msgstr ""
 
-msgid "JobSource|Security Orchestration Policy"
+msgid "JobSource|Security Policy"
 msgstr ""
 
 msgid "JobSource|Trigger"
-msgstr ""
-
-msgid "JobSource|Unknown"
 msgstr ""
 
 msgid "JobSource|Web"
@@ -36082,9 +36040,6 @@ msgstr ""
 msgid "MemberRole|Added from %{role}"
 msgstr ""
 
-msgid "MemberRole|Admin role"
-msgstr ""
-
 msgid "MemberRole|Admin role is assigned to one or more users. Remove role from all users, then delete role."
 msgstr ""
 
@@ -36107,12 +36062,6 @@ msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
 msgid "MemberRole|Could not update role."
-msgstr ""
-
-msgid "MemberRole|Create a role to manage member permissions for groups and projects."
-msgstr ""
-
-msgid "MemberRole|Create a role to manage permissions in the Admin area."
 msgstr ""
 
 msgid "MemberRole|Create admin role"
@@ -36217,9 +36166,6 @@ msgstr ""
 msgid "MemberRole|Manage which actions users can take with %{linkStart}roles and permissions%{linkEnd}."
 msgstr ""
 
-msgid "MemberRole|Member role"
-msgstr ""
-
 msgid "MemberRole|Name"
 msgstr ""
 
@@ -36266,6 +36212,9 @@ msgid "MemberRole|Role successfully deleted."
 msgstr ""
 
 msgid "MemberRole|Role type"
+msgstr ""
+
+msgid "MemberRole|Roles"
 msgstr ""
 
 msgid "MemberRole|Roles and permissions"
@@ -36695,6 +36644,9 @@ msgid "Merge request dependencies"
 msgstr ""
 
 msgid "Merge request dependencies must be merged."
+msgstr ""
+
+msgid "Merge request event"
 msgstr ""
 
 msgid "Merge request events"
@@ -40632,6 +40584,12 @@ msgstr ""
 msgid "On-call schedules"
 msgstr ""
 
+msgid "On-demand DAST scan"
+msgstr ""
+
+msgid "On-demand DAST validation"
+msgstr ""
+
 msgid "On-demand scans run outside of the DevOps cycle and find vulnerabilities in your projects"
 msgstr ""
 
@@ -42599,6 +42557,9 @@ msgid "Parent item removed successfully."
 msgstr ""
 
 msgid "Parent item set successfully."
+msgstr ""
+
+msgid "Parent pipeline"
 msgstr ""
 
 msgid "Parse error: Expected `%{expected}`, but got `%{got}`."
@@ -48957,6 +48918,9 @@ msgstr ""
 msgid "Remind later"
 msgstr ""
 
+msgid "Reminder set."
+msgstr ""
+
 msgid "Remote"
 msgstr ""
 
@@ -52196,6 +52160,9 @@ msgstr ""
 msgid "Scanner profile not found for given parameters"
 msgstr ""
 
+msgid "Schedule"
+msgstr ""
+
 msgid "Schedule a new pipeline"
 msgstr ""
 
@@ -52760,6 +52727,9 @@ msgid "Security dashboard"
 msgstr ""
 
 msgid "Security inventory"
+msgstr ""
+
+msgid "Security orchestration policy"
 msgstr ""
 
 msgid "Security policy"
@@ -53422,9 +53392,6 @@ msgid "SecurityOrchestration|Direct"
 msgstr ""
 
 msgid "SecurityOrchestration|Don't show the alert anymore"
-msgstr ""
-
-msgid "SecurityOrchestration|Drag with a mouse to adjust editor's width"
 msgstr ""
 
 msgid "SecurityOrchestration|Edge case settings"
@@ -55676,6 +55643,9 @@ msgid "Set to 0 to disable timeout."
 msgstr ""
 
 msgid "Set to auto-merge"
+msgstr ""
+
+msgid "Set to-do reminder"
 msgstr ""
 
 msgid "Set up"
@@ -65982,6 +65952,9 @@ msgstr ""
 msgid "We've noticed an unusually high storage usage on %{strong_start}%{project_name}%{strong_end}"
 msgstr ""
 
+msgid "Web"
+msgstr ""
+
 msgid "Web IDE"
 msgstr ""
 
@@ -66881,18 +66854,6 @@ msgid "WorkItemCustomField|Type"
 msgstr ""
 
 msgid "WorkItemCustomField|Use on"
-msgstr ""
-
-msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
-msgstr ""
-
-msgid "WorkItemStatus|Set status"
-msgstr ""
-
-msgid "WorkItemStatus|Set status to %{status_name}."
-msgstr ""
-
-msgid "WorkItemStatus|Status set to %{status_name}."
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"
