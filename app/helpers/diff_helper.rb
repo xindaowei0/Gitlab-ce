@@ -347,7 +347,7 @@ module DiffHelper
   end
 
   def hide_whitespace?
-    params[:w] == '1'
+    current_user.nil? || !current_user.show_whitespace_in_diffs
   end
 
   def toggle_whitespace_link(url, options)

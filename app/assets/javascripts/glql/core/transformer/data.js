@@ -25,11 +25,7 @@ const transformForDataSource = (data) => {
 };
 
 const transformField = (data, field) => {
-  if (field.transform)
-    return {
-      ...data,
-      nodes: data.nodes.map((node) => field.transform(node)),
-    };
+  if (field.transform) return field.transform(data);
   return data;
 };
 

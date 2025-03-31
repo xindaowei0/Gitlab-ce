@@ -318,6 +318,9 @@ export default {
     'app/assets/javascripts/vue_shared/components/source_viewer/components/chunk.vue',
     'app/assets/javascripts/vue_shared/components/upload_dropzone/upload_dropzone.vue',
     'app/assets/javascripts/vue_shared/components/user_select/user_select.vue',
+    'app/assets/javascripts/vue_shared/issuable/list/components/issuable_item.vue',
+    'app/assets/javascripts/vue_shared/issuable/list/components/issuable_list_root.vue',
+    'app/assets/javascripts/vue_shared/issuable/show/components/issuable_header.vue',
     'app/assets/javascripts/webhooks/components/form_custom_header_item.vue',
     'app/assets/javascripts/work_items/components/create_work_item.vue',
     'app/assets/javascripts/work_items/components/design_management/design_notes/design_discussion.vue',
@@ -561,7 +564,10 @@ export default {
     'ee/app/assets/javascripts/work_items/components/work_item_development/work_item_development_ff_item.vue',
     'ee/app/assets/javascripts/work_items/components/work_item_health_status.vue',
     'ee/app/assets/javascripts/work_items/components/work_item_iteration.vue',
-    'ee/app/assets/javascripts/work_items/components/work_item_links/work_item_rolled_up_health_status.vue'
+    'ee/app/assets/javascripts/work_items/components/work_item_links/work_item_rolled_up_health_status.vue',
+    'ee/app/assets/javascripts/workspaces/common/components/workspaces_list/workspaces_table.vue',
+    'ee/app/assets/javascripts/workspaces/dropdown_group/components/workspace_dropdown_item.vue',
+    'ee/app/assets/javascripts/workspaces/user/pages/list.vue',
   ],
   rules: {
     'vue/no-unused-properties': 'off',

@@ -523,16 +523,6 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :author_or_assignee, ->(user, review_states = nil) do
-    authored = where(author_id: user)
-    authored = authored.review_states(review_states) if review_states
-
-    assigned = joins(:merge_request_assignees).where(merge_request_assignees: { user_id: user })
-    assigned = assigned.review_states(review_states) if review_states
-
-    from("(#{from_union([authored, assigned], remove_duplicates: true).to_sql}) merge_requests")
-  end
-
   scope :without_hidden, -> {
     if Feature.enabled?(:hide_merge_requests_from_banned_users)
       where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
@@ -2489,10 +2479,9 @@ class MergeRequest < ApplicationRecord
     Gitlab::MergeRequests::LockedSet.remove(self.id)
   end
 
-  def first_diffs_slice(limit)
+  def first_diffs_slice(limit, diff_options = {})
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-
-    diff.paginated_diffs(1, limit).diff_files
+    diff.paginated_diffs(1, limit, diff_options).diff_files
   end
 
   def squash_option
