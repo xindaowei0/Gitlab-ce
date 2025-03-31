@@ -2,7 +2,8 @@
 
 module QA
   RSpec.describe 'Create', product_group: :remote_development, feature_category: :web_ide do
-    describe 'Upload a file in Web IDE' do
+    # Dialog box interfering in live environments https://gitlab.com/gitlab-org/gitlab/-/issues/527274
+    describe 'Upload a file in Web IDE', :skip_live_env do
       include_context "Web IDE test prep"
       let(:file_path) { File.absolute_path(File.join('qa', 'fixtures', 'web_ide', file_name)) }
       let(:project) { create(:project, :with_readme, name: 'webide-upload-file-project') }
