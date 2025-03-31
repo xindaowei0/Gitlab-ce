@@ -20,8 +20,8 @@ class MergeRequest::DiffCommitUser < ApplicationRecord
   end
 
   # Creates a new row, or returns an existing one if a row already exists.
-  def self.find_or_create(name, email)
-    find_or_create_by!(name: name, email: email)
+  def self.find_or_create(name, email, organization_id)
+    find_or_create_by!(name: name, email: email, organization_id: organization_id)
   rescue ActiveRecord::RecordNotUnique
     retry
   end
@@ -59,7 +59,7 @@ class MergeRequest::DiffCommitUser < ApplicationRecord
   #
   # The return value is a Hash that maps these tuples to instances of this
   # model.
-  def self.bulk_find_or_create(pairs)
+  def self.bulk_find_or_create(pairs, organization_id)
     mapping = {}
     create = []
 
@@ -71,16 +71,16 @@ class MergeRequest::DiffCommitUser < ApplicationRecord
     end
 
     pairs.each do |(name, email)|
-      create << { name: name, email: email } unless mapping[[name, email]]
+      create << { name: name, email: email, organization_id: organization_id } unless mapping[[name, email]]
     end
 
     return mapping if create.empty?
 
     # Sometimes we may need to insert new users into the table. We do this in
     # bulk, so we only need one INSERT for all missing users.
-    insert_all(create, returning: %w[id name email]).each do |row|
+    insert_all(create, returning: %w[id name email organization_id]).each do |row|
       mapping[[row['name'], row['email']]] =
-        new(id: row['id'], name: row['name'], email: row['email'])
+        new(id: row['id'], name: row['name'], email: row['email'], organization_id: row['organization_id'])
     end
 
     # It's possible for (name, email) pairs to be inserted concurrently,

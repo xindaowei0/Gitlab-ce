@@ -39,9 +39,9 @@ class MergeRequestDiffCommit < ApplicationRecord
 
   # Deprecated; use `bulk_insert!` from `BulkInsertSafe` mixin instead.
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
-  def self.create_bulk(merge_request_diff_id, commits, skip_commit_data: false)
+  def self.create_bulk(merge_request_diff_id, commits, organization_id, skip_commit_data: false)
     commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
-    users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
+    users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples, organization_id)
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
       sha = commit_hash.delete(:id)
