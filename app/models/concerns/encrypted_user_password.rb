@@ -89,11 +89,25 @@ module EncryptedUserPassword
       if BCRYPT_STRATEGY == password_strategy
         return true if Feature.disabled?(:increase_password_storage_stretches) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- required to enable FFing a Class method, which is required to FF the Stretches config
         return true if bcrypt_password_matches_current_stretches?
+
+        if new_record?
+          # Cannot call update_column on a new (unsaved) record.
+          update_attribute(:password, password)
+        else
+          # If we got here, it's time to update the password WF.
+          # Because we get some password_change emails even when
+          # skip_password_change_notification! is set and update_attribute is used,
+          # using update_column here to skip calling even the save method.
+          update_column(:encrypted_password, Devise::Encryptor.digest(self.class, password))
+        end
+
+        return
       elsif PBKDF2_SHA512_STRATEGY == password_strategy
         return true if pbkdf2_password_matches_salt_length?
       end
     end
 
+    # This code applies only to the PBKDF branch
     # We do not want to send a "your password changed" notification on stretch update
     skip_password_change_notification!
     update_attribute(:password, password)
