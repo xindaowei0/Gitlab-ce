@@ -2,6 +2,7 @@
 import { GlSprintf, GlIcon } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
+import { mapState } from 'pinia';
 import { IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { sprintf, __ } from '~/locale';
 import {
@@ -9,6 +10,7 @@ import {
   getEndLineNumber,
   getLineClasses,
 } from '~/notes/components/multiline_comment_utils';
+import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import resolvedStatusMixin from '../mixins/resolved_status';
 
 export default {
@@ -28,7 +30,7 @@ export default {
     },
   },
   computed: {
-    ...mapGetters('diffs', ['getDiffFileByHash']),
+    ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
     ...mapGetters(['getDiscussion']),
     iconName() {
       return this.isDiffDiscussion || this.draft.line_code ? 'doc-text' : 'comment';
