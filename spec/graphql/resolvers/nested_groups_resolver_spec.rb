@@ -136,5 +136,93 @@ RSpec.describe Resolvers::NestedGroupsResolver, feature_category: :groups_and_pr
         end
       end
     end
+
+    context 'when sorting results' do
+      subject { resolve(described_class, obj: group, args: params, ctx: { current_user: user }) }
+
+      context 'when sorting by name' do
+        context 'in ascending order' do
+          let(:params) { { sort: 'NAME_ASC' } }
+
+          it 'sorts the groups by name in ascending order' do
+            is_expected.to eq(
+              [
+                subgroup1,
+                subgroup2
+              ]
+            )
+          end
+        end
+
+        context 'in descending order' do
+          let(:params) { { sort: 'NAME_DESC' } }
+
+          it 'sorts the groups by name in descending order' do
+            is_expected.to eq(
+              [
+                subgroup2,
+                subgroup1
+              ]
+            )
+          end
+        end
+      end
+
+      context 'when sorting by path' do
+        context 'in ascending order' do
+          let(:params) { { sort: 'PATH_ASC' } }
+
+          it 'sorts the groups by path in ascending order' do
+            is_expected.to eq(
+              [
+                subgroup1,
+                subgroup2
+              ]
+            )
+          end
+        end
+
+        context 'in descending order' do
+          let(:params) { { sort: 'PATH_DESC' } }
+
+          it 'sorts the groups by path in descending order' do
+            is_expected.to eq(
+              [
+                subgroup2,
+                subgroup1
+              ]
+            )
+          end
+        end
+      end
+
+      context 'when sorting by ID' do
+        context 'in ascending order' do
+          let(:params) { { sort: 'ID_ASC' } }
+
+          it 'sorts the groups by ID in ascending order' do
+            is_expected.to eq(
+              [
+                subgroup1,
+                subgroup2
+              ]
+            )
+          end
+        end
+
+        context 'in descending order' do
+          let(:params) { { sort: 'ID_DESC' } }
+
+          it 'sorts the groups by ID in descending order' do
+            is_expected.to eq(
+              [
+                subgroup2,
+                subgroup1
+              ]
+            )
+          end
+        end
+      end
+    end
   end
 end
