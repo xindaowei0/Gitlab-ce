@@ -3,7 +3,6 @@ import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
 import { __ } from '~/locale';
 import { logError } from '~/lib/logger';
-import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import getRefMixin from '~/repository/mixins/get_ref';
@@ -27,17 +26,13 @@ import { updateElementsVisibility } from '~/repository/utils/dom';
 import {
   showSingleFileEditorForkSuggestion,
   showWebIdeForkSuggestion,
-  isIdeTarget,
-  forkSuggestionForSelectedEditor,
 } from '~/repository/utils/fork_suggestion_utils';
-import { showBlameButton, isUsingLfs } from '~/repository/utils/storage_info_utils';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
 import userGitpodInfo from '~/repository/queries/user_gitpod_info.query.graphql';
 import applicationInfoQuery from '~/blob/queries/application_info.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
 import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
 import OverflowMenu from 'ee_else_ce/repository/components/header_area/blob_overflow_menu.vue';
-import ForkSuggestionModal from '~/repository/components/header_area/fork_suggestion_modal.vue';
 import { TEXT_FILE_TYPE, EMPTY_FILE, DEFAULT_BLOB_INFO } from '../../constants';
 
 export default {
@@ -53,7 +48,6 @@ export default {
     OpenMrBadge,
     GlButton,
     OverflowMenu,
-    ForkSuggestionModal,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
   },
   directives: {
@@ -138,7 +132,6 @@ export default {
       project: {},
       currentUser: {},
       gitpodEnabled: false,
-      isForkSuggestionModalVisible: false,
     };
   },
   computed: {
@@ -157,11 +150,20 @@ export default {
     userPermissions() {
       return this.project?.userPermissions || DEFAULT_BLOB_INFO.userPermissions;
     },
+    storageInfo() {
+      const { storedExternally, externalStorage } = this.blobInfo;
+      return {
+        isExternallyStored: storedExternally,
+        storageType: externalStorage,
+        isLfs: storedExternally && externalStorage === 'lfs',
+      };
+    },
     showBlameButton() {
-      return showBlameButton(this.blobInfo);
+      const { isExternallyStored, isLfs } = this.storageInfo;
+      return !isExternallyStored && !isLfs;
     },
     isUsingLfs() {
-      return isUsingLfs(this.blobInfo);
+      return this.storageInfo.isLfs;
     },
     isBinaryFileType() {
       return (
@@ -253,23 +255,6 @@ export default {
     onCopy() {
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
     },
-    onShowForkSuggestion() {
-      this.isForkSuggestionModalVisible = true;
-    },
-    onEdit(target) {
-      const { ideEditPath, editBlobPath } = this.blobInfo;
-      const showForkSuggestionForSelectedEditor = forkSuggestionForSelectedEditor(
-        target,
-        this.shouldShowWebIdeForkSuggestion,
-        this.shouldShowSingleFileEditorForkSuggestion,
-      );
-
-      if (showForkSuggestionForSelectedEditor) {
-        this.isForkSuggestionModalVisible = true;
-      } else {
-        visitUrl(isIdeTarget(target) ? ideEditPath : editBlobPath);
-      }
-    },
   },
 };
 </script>
@@ -284,10 +269,7 @@ export default {
       v-gl-tooltip.html="findFileTooltip"
       :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
-      :class="[
-        $options.buttonClassList,
-        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
-      ]"
+      :class="$options.buttonClassList"
       @click="handleFindFile"
     >
       {{ $options.i18n.findFile }}
@@ -296,10 +278,7 @@ export default {
       v-if="showBlameButton"
       data-testid="blame"
       :href="blobInfo.blamePath"
-      :class="[
-        $options.buttonClassList,
-        { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
-      ]"
+      :class="$options.buttonClassList"
       class="js-blob-blame-link"
     >
       {{ $options.i18n.blame }}
@@ -336,13 +315,7 @@ export default {
       :user-profile-enable-gitpod-path="currentUser && currentUser.profileEnableGitpodPath"
       is-blob
       disable-fork-modal
-      @edit="onEdit"
-    />
-    <fork-suggestion-modal
-      v-if="!isLoadingRepositoryBlob"
-      :visible="isForkSuggestionModalVisible"
-      :fork-path="blobInfo.forkAndViewPath"
-      @hide="isForkSuggestionModalVisible = false"
+      v-on="$listeners"
     />
 
     <overflow-menu
@@ -353,7 +326,6 @@ export default {
       :is-empty-repository="project.repository.empty"
       :is-using-lfs="isUsingLfs"
       @copy="onCopy"
-      @showForkSuggestion="onShowForkSuggestion"
     />
   </div>
 </template>

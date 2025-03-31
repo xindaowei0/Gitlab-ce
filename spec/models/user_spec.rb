@@ -997,14 +997,12 @@ RSpec.describe User, feature_category: :user_profile do
           expect(user.errors.messages[:email].first).to eq(expected_error)
         end
 
-        it 'allows example@test.com if user is placeholder, import user or security policy bot' do
+        it 'allows example@test.com if user is placeholder or import user' do
           placeholder_user = build(:user, :placeholder, email: "example@test.com")
           import_user = build(:user, :import_user, email: "example@test.com")
-          security_policy_bot = build(:user, :security_policy_bot, email: "example@test.com")
 
           expect(placeholder_user).to be_valid
           expect(import_user).to be_valid
-          expect(security_policy_bot).to be_valid
         end
 
         it 'does not allow user to update email to a non-allowlisted domain' do
@@ -1014,14 +1012,12 @@ RSpec.describe User, feature_category: :user_profile do
             .to raise_error(StandardError, 'Validation failed: Email is not allowed. Please use your regular email address. Check with your administrator.')
         end
 
-        it 'allows placeholder, import users and security policy bot to update email to a non-allowlisted domain' do
+        it 'allows placeholder and import users to update email to a non-allowlisted domain' do
           placeholder_user = create(:user, :placeholder, email: "info@test.example.com")
           import_user = create(:user, :import_user, email: "info2@test.example.com")
-          security_policy_bot = create(:user, :security_policy_bot, email: "info3@test.example.com")
 
           expect(placeholder_user.update!(email: "test@notexample.com")).to eq(true)
           expect(import_user.update!(email: "test2@notexample.com")).to eq(true)
-          expect(security_policy_bot.update!(email: "test3@notexample.com")).to eq(true)
         end
       end
 
@@ -1178,16 +1174,6 @@ RSpec.describe User, feature_category: :user_profile do
             user = build(:user, email: 'info@test.com')
 
             expect(user).to be_valid
-          end
-
-          it 'allows placeholder, import users and security policy bot to bypass email restrictions' do
-            placeholder_user = build(:user, :placeholder, email: "info+1@test.com")
-            import_user = build(:user, :import_user, email: "info+1@test.com")
-            security_policy_bot = build(:user, :security_policy_bot, email: "info+1@test.com")
-
-            expect(placeholder_user).to be_valid
-            expect(import_user).to be_valid
-            expect(security_policy_bot).to be_valid
           end
 
           context 'when created_by_id is set' do
@@ -1859,55 +1845,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       it 'does not affect the confirmed status' do
         expect { user.emails.confirmed.destroy_all }.not_to change { user.confirmed? } # rubocop: disable Cop/DestroyAll
-      end
-    end
-
-    context 'when after_update_commit :update_default_organization_user on default organization' do
-      let_it_be(:default_organization) { create(:organization, :default) }
-
-      context 'when user is changed to an instance admin' do
-        let_it_be(:user) { create(:user) }
-
-        it 'changes user to owner in the organization' do
-          expect(default_organization.owner?(user)).to be(false)
-
-          user.update!(admin: true)
-
-          expect(default_organization.owner?(user)).to be(true)
-        end
-
-        context 'when non admin attribute is updated' do
-          it 'does not change the organization_user' do
-            expect(default_organization.owner?(user)).to be(false)
-
-            expect { user.update!(name: 'Bob') }.not_to change { Organizations::OrganizationUser.count }
-            expect(default_organization.owner?(user)).to be(false)
-          end
-        end
-      end
-
-      context 'when user is changed from admin to regular user' do
-        # Can't change access of the last organization owner therefore we need to create two admins
-        let_it_be(:user1) { create(:admin) }
-        let_it_be(:user2) { create(:admin) }
-
-        it 'changes user to default access_level in organization' do
-          user2.update!(admin: false)
-
-          expect(default_organization.owner?(user2)).to be(false)
-          expect(default_organization.user?(user2)).to be(true)
-        end
-      end
-
-      context 'when user did not already exist in the default organization' do
-        let_it_be(:user) { create(:user, :without_default_org) }
-
-        it 'changes user to owner in the organization' do
-          expect(default_organization.user?(user)).to be(false)
-
-          expect { user.update!(admin: true) }.to change { Organizations::OrganizationUser.count }
-          expect(default_organization.owner?(user)).to be(true)
-        end
       end
     end
 

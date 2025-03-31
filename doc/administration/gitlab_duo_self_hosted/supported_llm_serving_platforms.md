@@ -128,26 +128,6 @@ Examples:
      --tokenizer <path-to-model>/Mixtral-8x7B-Instruct-v0.1
    ```
 
-#### Disable request logging to reduce latency
-
-When running vLLM in production, you can significantly reduce latency by using the `--disable-log-requests` flag to disable request logging.
-
-{{< alert type="note" >}}
-
-Use this flag only when you do not need detailed request logging.
-
-{{< /alert >}}
-
-Disabling request logging minimizes the overhead introduced by verbose logs, especially under high load, and can help improve performance levels.
-
-```shell
-vllm serve <path-to-model>/<model-version> \
---served_model_name <choose-a-name-for-the-model>  \
---disable-log-requests
-```
-
-This change has been observed to notably improve response times in internal benchmarks.
-
 ## For cloud-hosted model deployments
 
 1. [AWS Bedrock](https://aws.amazon.com/bedrock/).
@@ -161,16 +141,3 @@ This change has been observed to notably improve response times in internal benc
    Provides access to OpenAI's powerful models, enabling developers to integrate advanced AI capabilities into their applications with robust security and scalable infrastructure.
    - [Working with Azure OpenAI models](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/working-with-models?tabs=powershell)
    - [Azure OpenAI Service models](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure%2Cglobal-standard%2Cstandard-chat-completions)
-
-## Use multiple models and platforms
-
-With GitLab Duo Self-Hosted, you can use multiple models and platforms in the same GitLab instance.
-
-For example, you can configure one feature to use Azure OpenAI, and another feature to use AWS Bedrock or self-hosted models served with vLLM.
-
-This setup gives you flexibility to choose the best model and platform for each use case. Models must be supported and served through a compatible platform.
-
-For more information on setting up different providers, see:
-
-- [Configure GitLab Duo Self-Hosted features](configure_duo_features.md)
-- [Supported GitLab Duo Self-Hosted models and hardware requirements](supported_models_and_hardware_requirements.md)

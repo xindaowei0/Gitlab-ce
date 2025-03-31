@@ -383,16 +383,15 @@ export default {
           <header-badges :pipeline="pipeline" />
 
           <div class="gl-inline-block">
-            <button
+            <span
               v-gl-tooltip
               :title="s__('Pipelines|Total number of jobs for the pipeline')"
-              class="gl-ml-2 !gl-cursor-default gl-rounded-base gl-border-none gl-bg-transparent gl-p-0"
+              class="gl-ml-2"
+              data-testid="total-jobs"
             >
-              <span data-testid="total-jobs">
-                <gl-icon name="pipeline" />
-                {{ totalJobsText }}
-              </span>
-            </button>
+              <gl-icon name="pipeline" />
+              {{ totalJobsText }}
+            </span>
             <span
               v-if="showComputeMinutes"
               v-gl-tooltip

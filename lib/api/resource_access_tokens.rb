@@ -51,7 +51,9 @@ module API
 
           token = find_token(resource, params[:token_id])
 
-          next not_found!("#{source_type} Access Token") if token.nil?
+          if token.nil?
+            next not_found!("Could not find #{source_type} access token with token_id: #{params[:token_id]}")
+          end
 
           resource.members.load
           present token, with: Entities::ResourceAccessToken, resource: resource
@@ -74,7 +76,9 @@ module API
           resource = find_source(source_type, params[:id])
           token = find_token(resource, params[:token_id])
 
-          next not_found!("#{source_type} Access Token") if token.nil?
+          if token.nil?
+            next not_found!("Could not find #{source_type} access token with token_id: #{params[:token_id]}")
+          end
 
           service = ::ResourceAccessTokens::RevokeService.new(
             current_user,

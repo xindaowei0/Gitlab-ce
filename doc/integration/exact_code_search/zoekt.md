@@ -47,11 +47,8 @@ The following installation methods are supported for Zoekt:
 - [Zoekt chart](https://docs.gitlab.com/charts/charts/gitlab/gitlab-zoekt/)
   (as a standalone chart or subchart of the GitLab Helm chart)
 - [GitLab Operator](https://docs.gitlab.com/operator/) (with `gitlab-zoekt.install=true`)
-
-The following installation methods are available for testing, not for production use:
-
 - [Docker Compose](https://gitlab.com/gitlab-org/gitlab-zoekt-indexer/-/tree/main/example/docker-compose)
-- [Ansible playbook](https://gitlab.com/gitlab-org/search-team/code-search/ansible-gitlab-zoekt)
+- [Ansible playbook](https://gitlab.com/johnmason/ansible-gitlab-zoekt) (experiment)
 
 ## Enable exact code search
 
@@ -75,39 +72,13 @@ Prerequisites:
 - You must have administrator access to the instance.
 
 Indexing performance depends on the CPU and memory limits on the Zoekt indexer nodes.
-To check indexing status:
+To check indexing status, in the Rails console, run the following command:
 
-   {{< tabs >}}
-
-   {{< tab title="GitLab 17.10 and later" >}}
-
-   Run this Rake task:
-
-   ```shell
-   gitlab-rake gitlab:zoekt:info
-   ```
-
-   To have the data refresh automatically every 10 seconds, run this task instead:
-
-   ```shell
-   gitlab-rake "gitlab:zoekt:info[10]"
-   ```
-
-   {{< /tab >}}
-
-   {{< tab title="GitLab 17.9 and earlier" >}}
-
-   In a [Rails console](../../administration/operations/rails_console.md#starting-a-rails-console-session), run these commands:
-
-   ```ruby
-   Search::Zoekt::Index.group(:state).count
-   Search::Zoekt::Repository.group(:state).count
-   Search::Zoekt::Task.group(:state).count
-   ```
-
-  {{< /tab >}}
-
-   {{< /tabs >}}
+```ruby
+Search::Zoekt::Index.group(:state).count
+Search::Zoekt::Repository.group(:state).count
+Search::Zoekt::Task.group(:state).count
+```
 
 ## Delete offline nodes automatically
 
@@ -254,7 +225,7 @@ To resolve this issue, ensure Silent Mode is disabled.
 In `application_json.log`, you might get the following error:
 
 ```plaintext
-connections to all backends failing; last error: UNKNOWN: ipv4:1.2.3.4:5678: Trying to connect an http1.x server
+connections to all backends failing; last error: UNKNOWN: ipv4:1.2.3.4:5678: Trying to connect an http1.x server 
 ```
 
 To resolve this issue, check if you're using any proxies.
