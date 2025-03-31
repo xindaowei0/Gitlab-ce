@@ -1643,6 +1643,46 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         it { is_expected.to match_array([subgroup, subsubgroup]) }
       end
     end
+
+    describe '.active' do
+      let_it_be(:active_group) { create(:group) }
+      let_it_be(:archived_group) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
+      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
+
+      subject { described_class.active }
+
+      it 'returns active groups' do
+        is_expected.to include(active_group)
+      end
+
+      it 'does not return archived groups' do
+        is_expected.not_to include(archived_group)
+      end
+
+      it 'does not return marked for deletion groups' do
+        is_expected.not_to include(marked_for_deletion_group)
+      end
+    end
+
+    describe '.inactive' do
+      let_it_be(:active_group) { create(:group) }
+      let_it_be(:archived_group) { create(:group, namespace_settings: create(:namespace_settings, archived: true)) }
+      let_it_be(:marked_for_deletion_group) { create(:group_with_deletion_schedule) }
+
+      subject { described_class.inactive }
+
+      it 'returns archived groups' do
+        is_expected.to include(archived_group)
+      end
+
+      it 'returns marked for deletion groups' do
+        is_expected.to include(marked_for_deletion_group)
+      end
+
+      it 'does not return active groups' do
+        is_expected.not_to include(active_group)
+      end
+    end
   end
 
   describe '.project_creation_levels_for_user' do
@@ -2499,6 +2539,48 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         expect(subject).not_to include(pending_developer)
         expect(subject).not_to include(pending_maintainer)
         expect(subject).to include(inactive_developer)
+      end
+    end
+  end
+
+  describe 'archive and unarchive' do
+    let_it_be(:group) { create(:group) }
+
+    describe '#archive!' do
+      context 'when group is not archived' do
+        it 'archives the group' do
+          expect(group.archive!).to be true
+        end
+      end
+
+      context 'when group is already archived' do
+        before do
+          NamespaceSetting.update!(namespace_id: group.id, archived: true)
+        end
+
+        it 'returns false' do
+          expect(group.archive!).to be false
+        end
+      end
+    end
+
+    describe '#unarchive!' do
+      context 'when group is archived' do
+        before do
+          NamespaceSetting.update!(namespace_id: group.id, archived: true)
+        end
+
+        it 'unarchives the group' do
+          expect(group.unarchive!).to be true
+        end
+      end
+
+      context 'when group is not archived' do
+        it 'returns false when not archived' do
+          NamespaceSetting.update!(namespace_id: group.id, archived: false)
+
+          expect(group.unarchive!).to be false
+        end
       end
     end
   end
