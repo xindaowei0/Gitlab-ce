@@ -57,138 +57,148 @@ describe('OrganizationSwitcher', () => {
     wrapper.findAllByTestId('disclosure-dropdown-item').at(index);
   const showDropdown = () => wrapper.findComponent(GlDisclosureDropdown).vm.$emit('shown');
 
-  beforeEach(() => {
-    window.gon.current_organization = currentOrganization;
-  });
-
   afterEach(() => {
     mockApollo = null;
     window.gon = {};
   });
 
-  it('renders disclosure dropdown with current organization selected', () => {
-    createComponent();
+  describe('when window.gon.current_organization is not defined', () => {
+    it('renders nothing', () => {
+      createComponent();
 
-    const toggleButton = wrapper.findByTestId('toggle-button');
-    const dropdownItem = findDropdownItemByIndex(0);
-
-    expect(toggleButton.text()).toContain(currentOrganization.name);
-    expect(toggleButton.findComponent(GlAvatar).props()).toMatchObject({
-      src: currentOrganization.avatar_url,
-      entityId: currentOrganization.id,
-      entityName: currentOrganization.name,
-    });
-    expect(dropdownItem.text()).toContain(currentOrganization.name);
-    expect(dropdownItem.findComponent(GlAvatar).props()).toMatchObject({
-      src: currentOrganization.avatar_url,
-      entityId: currentOrganization.id,
-      entityName: currentOrganization.name,
+      expect(wrapper.html()).toBe('');
     });
   });
 
-  it('does not call GraphQL query', () => {
-    createComponent();
+  describe('when window.gon.current_organization is defined', () => {
+    beforeEach(() => {
+      window.gon.current_organization = currentOrganization;
+    });
 
-    expect(successHandler).not.toHaveBeenCalled();
-  });
+    it('renders disclosure dropdown with current organization selected', () => {
+      createComponent();
 
-  describe('when dropdown is shown', () => {
-    describe('when `organizationSwitching` feature flag is enabled', () => {
-      beforeEach(() => {
-        window.gon.features = {
-          organizationSwitching: true,
-        };
+      const toggleButton = wrapper.findByTestId('toggle-button');
+      const dropdownItem = findDropdownItemByIndex(0);
+
+      expect(toggleButton.text()).toContain(currentOrganization.name);
+      expect(toggleButton.findComponent(GlAvatar).props()).toMatchObject({
+        src: currentOrganization.avatar_url,
+        entityId: currentOrganization.id,
+        entityName: currentOrganization.name,
       });
+      expect(dropdownItem.text()).toContain(currentOrganization.name);
+      expect(dropdownItem.findComponent(GlAvatar).props()).toMatchObject({
+        src: currentOrganization.avatar_url,
+        entityId: currentOrganization.id,
+        entityName: currentOrganization.name,
+      });
+    });
 
-      it('calls GraphQL query and renders organizations that are available to switch to', async () => {
-        createComponent();
-        showDropdown();
+    it('does not call GraphQL query', () => {
+      createComponent();
 
-        expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+      expect(successHandler).not.toHaveBeenCalled();
+    });
 
-        await waitForPromises();
-
-        expect(findDropdownItemByIndex(1).text()).toContain(firstOrganization.name);
-        expect(findDropdownItemByIndex(1).element.firstChild.getAttribute('href')).toBe(
-          firstOrganization.webUrl,
-        );
-        expect(findDropdownItemByIndex(1).findComponent(GlAvatar).props()).toMatchObject({
-          src: firstOrganization.avatarUrl,
-          entityId: getIdFromGraphQLId(firstOrganization.id),
-          entityName: firstOrganization.name,
+    describe('when dropdown is shown', () => {
+      describe('when `organizationSwitching` feature flag is enabled', () => {
+        beforeEach(() => {
+          window.gon.features = {
+            organizationSwitching: true,
+          };
         });
 
-        expect(findDropdownItemByIndex(2).text()).toContain(secondOrganization.name);
-        expect(findDropdownItemByIndex(2).element.firstChild.getAttribute('href')).toBe(
-          secondOrganization.webUrl,
-        );
-        expect(findDropdownItemByIndex(2).findComponent(GlAvatar).props()).toMatchObject({
-          src: secondOrganization.avatarUrl,
-          entityId: getIdFromGraphQLId(secondOrganization.id),
-          entityName: secondOrganization.name,
-        });
-      });
+        it('calls GraphQL query and renders organizations that are available to switch to', async () => {
+          createComponent();
+          showDropdown();
 
-      describe('when there are no organizations to switch to', () => {
-        beforeEach(async () => {
-          createComponent(
-            jest.fn().mockResolvedValue({
-              data: {
-                currentUser: {
-                  id: 'gid://gitlab/User/1',
-                  organizations: {
-                    nodes: [],
-                    pageInfo: pageInfoEmpty,
+          expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+
+          await waitForPromises();
+
+          expect(findDropdownItemByIndex(1).text()).toContain(firstOrganization.name);
+          expect(findDropdownItemByIndex(1).element.firstChild.getAttribute('href')).toBe(
+            firstOrganization.webUrl,
+          );
+          expect(findDropdownItemByIndex(1).findComponent(GlAvatar).props()).toMatchObject({
+            src: firstOrganization.avatarUrl,
+            entityId: getIdFromGraphQLId(firstOrganization.id),
+            entityName: firstOrganization.name,
+          });
+
+          expect(findDropdownItemByIndex(2).text()).toContain(secondOrganization.name);
+          expect(findDropdownItemByIndex(2).element.firstChild.getAttribute('href')).toBe(
+            secondOrganization.webUrl,
+          );
+          expect(findDropdownItemByIndex(2).findComponent(GlAvatar).props()).toMatchObject({
+            src: secondOrganization.avatarUrl,
+            entityId: getIdFromGraphQLId(secondOrganization.id),
+            entityName: secondOrganization.name,
+          });
+        });
+
+        describe('when there are no organizations to switch to', () => {
+          beforeEach(async () => {
+            createComponent(
+              jest.fn().mockResolvedValue({
+                data: {
+                  currentUser: {
+                    id: 'gid://gitlab/User/1',
+                    organizations: {
+                      nodes: [],
+                      pageInfo: pageInfoEmpty,
+                    },
                   },
                 },
-              },
+              }),
+            );
+            showDropdown();
+            await waitForPromises();
+          });
+
+          it('renders empty message', () => {
+            expect(findDropdownItemByIndex(1).text()).toBe(
+              'No organizations available to switch to.',
+            );
+          });
+        });
+
+        describe('when there is an error fetching organizations', () => {
+          beforeEach(async () => {
+            createComponent(jest.fn().mockRejectedValue());
+            showDropdown();
+            await waitForPromises();
+          });
+
+          it('renders empty message', () => {
+            expect(findDropdownItemByIndex(1).text()).toBe(
+              'No organizations available to switch to.',
+            );
+          });
+        });
+      });
+
+      describe('when `organizationSwitching` feature flag is disabled', () => {
+        beforeEach(() => {
+          createComponent();
+          showDropdown();
+        });
+
+        it('does not call GraphQL query', () => {
+          expect(successHandler).not.toHaveBeenCalled();
+        });
+
+        it('displays not supported message and docs link', () => {
+          expect(wrapper.text()).toContain(
+            'Switching between organizations is not currently supported.',
+          );
+          expect(wrapper.findComponent(GlLink).attributes('href')).toBe(
+            helpPagePath('user/organization/_index.md', {
+              anchor: 'switch-organizations',
             }),
           );
-          showDropdown();
-          await waitForPromises();
         });
-
-        it('renders empty message', () => {
-          expect(findDropdownItemByIndex(1).text()).toBe(
-            'No organizations available to switch to.',
-          );
-        });
-      });
-
-      describe('when there is an error fetching organizations', () => {
-        beforeEach(async () => {
-          createComponent(jest.fn().mockRejectedValue());
-          showDropdown();
-          await waitForPromises();
-        });
-
-        it('renders empty message', () => {
-          expect(findDropdownItemByIndex(1).text()).toBe(
-            'No organizations available to switch to.',
-          );
-        });
-      });
-    });
-
-    describe('when `organizationSwitching` feature flag is disabled', () => {
-      beforeEach(() => {
-        createComponent();
-        showDropdown();
-      });
-
-      it('does not call GraphQL query', () => {
-        expect(successHandler).not.toHaveBeenCalled();
-      });
-
-      it('displays not supported message and docs link', () => {
-        expect(wrapper.text()).toContain(
-          'Switching between organizations is not currently supported.',
-        );
-        expect(wrapper.findComponent(GlLink).attributes('href')).toBe(
-          helpPagePath('user/organization/_index.md', {
-            anchor: 'switch-organizations',
-          }),
-        );
       });
     });
   });

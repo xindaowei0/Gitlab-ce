@@ -129,7 +129,13 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown :items="items" class="gl-block" placement="bottom" @shown="onShown">
+  <gl-disclosure-dropdown
+    v-if="currentOrganization"
+    :items="items"
+    class="gl-block"
+    placement="bottom"
+    @shown="onShown"
+  >
     <template #toggle>
       <button
         class="user-bar-button organization-switcher-button gl-flex gl-w-full gl-items-center gl-gap-3 gl-rounded-base gl-border-none gl-p-3 gl-text-left gl-leading-1"
