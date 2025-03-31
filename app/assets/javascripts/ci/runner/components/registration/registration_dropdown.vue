@@ -118,7 +118,6 @@ export default {
     v-if="state !== $options.REGISTRATION_TOKEN_HIDDEN"
     ref="runnerRegistrationDropdown"
     :toggle-text="actionText"
-    toggle-class="!gl-px-3"
     variant="default"
     category="tertiary"
     v-bind="$attrs"
