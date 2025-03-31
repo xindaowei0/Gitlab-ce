@@ -95,7 +95,7 @@ trigger-omnibus:
     ee: $EE
   trigger:
     project: gitlab-org/build/omnibus-gitlab-mirror
-    branch: $TRIGGER_BRANCH
+    branch: mcelicalderonG-master-patch-30207
     strategy: depend
 
 trigger-omnibus as-if-foss:
