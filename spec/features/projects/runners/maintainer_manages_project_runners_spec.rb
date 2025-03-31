@@ -12,7 +12,6 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
   end
 
   before do
-    stub_feature_flags(vue_project_runners_settings: false)
     sign_in(user)
   end
 
@@ -57,7 +56,7 @@ RSpec.describe 'Maintainer manages project runners', feature_category: :fleet_vi
       visit project_runners_path(project)
 
       within_testid 'assigned_project_runners' do
-        click_on 'Delete runner'
+        click_on 'Remove runner'
       end
 
       expect(page).not_to have_content(project_runner.display_name)

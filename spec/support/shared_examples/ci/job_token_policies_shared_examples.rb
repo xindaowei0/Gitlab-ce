@@ -13,13 +13,16 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
   end
 
   context 'when authenticating with a CI job token from another project' do
-    let(:source_project) { project.reload }
+    let(:source_project) { project }
     let(:job_user) { user }
     let(:target_job) { create(:ci_build, :running, user: job_user) }
     let(:allowed_policies) { Array(policies) }
     let(:default_permissions) { false }
     let(:skip_allowlist_creation) { false }
-    let(:job_token_policies_enabled) { true }
+    let!(:features_state) do
+      source_project.project_feature.attributes
+        .slice(*::ProjectFeature::FEATURES.map { |feature| "#{feature}_access_level" })
+    end
 
     let!(:allowlist) do
       create(:ci_job_token_project_scope_link,
@@ -34,10 +37,11 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
     before do
       # Make all project features private
       enable_project_features(source_project, nil)
-      # Enable fine-grained job token permissions
-      namespace_settings = source_project.root_ancestor.namespace_settings ||
-        source_project.root_ancestor.build_namespace_settings
-      namespace_settings.update!(job_token_policies_enabled:)
+    end
+
+    after do
+      # Reinstate the initial project features
+      source_project.project_feature.update!(features_state)
     end
 
     subject(:do_request) do
@@ -52,7 +56,10 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
       # This test makes sure that endpoints for which we want to enable job token permissions
       # are denied access when an allowlist entry is missing.
       let(:allowlist) { nil }
-      let(:job_token_policies_enabled) { false }
+
+      before do
+        stub_feature_flags(add_policies_to_ci_job_token: false)
+      end
 
       it 'denies access' do
         expect(do_request).to have_gitlab_http_status(:forbidden)
@@ -93,7 +100,11 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
       end
 
       context 'when job token policies are disabled' do
-        let(:job_token_policies_enabled) { false }
+        before do
+          allow_next_found_instance_of(Project) do |project|
+            allow(project).to receive(:job_token_policies_enabled?).and_return(false)
+          end
+        end
 
         it { is_expected.to have_gitlab_http_status(expected_success_status) }
 
@@ -102,11 +113,21 @@ RSpec.shared_examples 'enforcing job token policies' do |policies, expected_succ
     end
 
     context 'when the source project is public and the target job user is not a member of the source project' do
+      let(:original_visibility_level) { source_project.visibility_level }
       let(:job_user) { create(:user) }
 
       # Make sure the source_project is public.
       before do
-        source_project.update!(visibility_level: ::Gitlab::VisibilityLevel::PUBLIC)
+        if original_visibility_level != ::Gitlab::VisibilityLevel::PUBLIC
+          source_project.update!(visibility_level: ::Gitlab::VisibilityLevel::PUBLIC)
+        end
+      end
+
+      # If the source_project wasn't public, reset the visibility to it's original level
+      after do
+        if original_visibility_level != ::Gitlab::VisibilityLevel::PUBLIC
+          source_project.update!(visibility_level: original_visibility_level)
+        end
       end
 
       context 'when policies are not allowed, but the specified project features allow public access',

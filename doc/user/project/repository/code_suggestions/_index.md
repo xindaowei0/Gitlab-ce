@@ -145,28 +145,26 @@ For use cases and best practices, follow the [GitLab Duo examples documentation]
 
 ## The context Code Suggestions is aware of
 
-Code Suggestions is aware of the context you're working in.
+Code Suggestions uses the following information about your development environment as context to enrich suggestions:
 
-| Context | Description | Default status |
-|---------|-------------|----------------|
-| Current file content <sup>1</sup> | The file open in your IDE, including the content before and after the cursor in that file. | Always included. |
-| Filename and extension | The name and extension of the current file. | Always included. |
-| [Open tab files](#using-open-files-as-context) | Files open in tabs in your IDE. These files give GitLab Duo more information about the standards and practices in your code project. | Optional, but on by default. |
-| [Imported files](#using-imported-files-as-context) | Files imported in the current opened file. These imported files give GitLab Duo more information about the classes and methods used in the current file. | Optional and off by default. |
-
-**Footnotes:**
-
-1. Code completion is aware of all [supported languages](supported_extensions.md#supported-languages-by-ide).
-   Code generation is aware of files in these languages only:
-   Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, TypeScript (`.ts` and `.tsx` files), Vue, and YAML.
+- The file open in your IDE, including the content before and after the cursor in that file.
+- The filename and extension.
+- (Optional) Files open in tabs in your IDE. These files give GitLab Duo more information about the standards and practices in your code project. On by default. To manage tabs as context, see [Using open files as context](#using-open-files-as-context).
+- (Optional) Files imported in the current opened file. These imported files give GitLab Duo more information about the classes and methods used in the current file. Off by default. To manage imported files as context, see [Using imported files as context](#using-imported-files-as-context).
+- Code suggestion functionality uses content from the [supported languages](supported_extensions.md#supported-languages).
+- Code generation functionality uses content from the following languages:
+  - Go
+  - Java
+  - JavaScript
+  - Kotlin
+  - Python
+  - Ruby
+  - Rust
+  - TypeScript (`.ts` and `.tsx` files)
+  - Vue
+  - YAML
 
 For more information, see [epic 57](https://gitlab.com/groups/gitlab-org/editor-extensions/-/epics/57).
-
-### Enhanced suggestions
-
-For the following languages, Code Suggestions uses [files open in tabs as context](_index.md#use-files-open-in-tabs-as-context)
-and [Repository X-Ray](repository_xray.md) to deliver more accurate, context-aware suggestions:
-C, C#, C++, Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, PHP, and TypeScript.
 
 ### Using open files as context
 
@@ -189,12 +187,11 @@ For more information, see the history.
 
 {{< /alert >}}
 
-Prerequisites:
+{{< alert type="note" >}}
 
-- JetBrains extension version 3.6.5 or later.
-- Neovim extension version 1.1.0 or later.
-- Visual Studio extension version 0.51.0 or later.
-- VS Code extension version 6.2.2 or later.
+GitLab recently refactored the Open Tabs internal logic for Duo Code Suggestions. Users who want to use Open Tabs must update their Editor Extensions version to 7.17.1 or later to restore functionality.
+
+{{< /alert >}}
 
 If tab as context is on, Code Suggestions uses the files open in tabs in your IDE as context. These files give GitLab Duo more information about the standards and practices in your code project.
 
@@ -362,7 +359,7 @@ Prerequisites:
 1. Expand **GitLab Duo features**.
 1. Under **Connection method**, choose an option:
    - To minimize latency for code completion requests, select **Direct connections**.
-   - To disable direct connections for all users, select **Indirect connections through the GitLab Self-Managed instance**.
+   - To disable direct connections for all users, select **Indirect connections through the GitLab self-managed instance**.
 1. Select **Save changes**.
 
 {{< /tab >}}

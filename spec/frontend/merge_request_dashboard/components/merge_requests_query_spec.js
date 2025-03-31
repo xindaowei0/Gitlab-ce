@@ -21,7 +21,6 @@ describe('Merge requests query component', () => {
 
   function createComponent(
     props = { query: 'reviewRequestedMergeRequests', variables: { state: 'opened' } },
-    mergeRequests = [createMockMergeRequest({ title: 'reviewer' })],
   ) {
     reviewerQueryMock = jest.fn().mockResolvedValue({
       data: {
@@ -35,7 +34,7 @@ describe('Merge requests query component', () => {
               startCursor: null,
               endCursor: null,
             },
-            nodes: mergeRequests,
+            nodes: [createMockMergeRequest({ title: 'reviewer' })],
           },
         },
       },
@@ -98,6 +97,7 @@ describe('Merge requests query component', () => {
       perPage: 20,
       state: 'opened',
       sort: 'UPDATED_DESC',
+      includeMergeabilityChecks: false,
     });
   });
 
@@ -110,6 +110,7 @@ describe('Merge requests query component', () => {
       perPage: 20,
       state: 'opened',
       sort: 'UPDATED_DESC',
+      includeMergeabilityChecks: false,
     });
   });
 
@@ -146,10 +147,7 @@ describe('Merge requests query component', () => {
 
   describe('when refetching', () => {
     it('refetches merge requests with eventHub emit event and query type matches', async () => {
-      createComponent(
-        { query: 'reviewRequestedMergeRequests', variables: { state: 'opened' } },
-        [],
-      );
+      createComponent();
 
       await waitForPromises();
 
@@ -158,7 +156,6 @@ describe('Merge requests query component', () => {
       await waitForPromises();
 
       expect(reviewerQueryMock.mock.calls).toHaveLength(2);
-      expect(reviewerQueryMock.mock.calls[1][0]).toEqual(expect.objectContaining({ perPage: 20 }));
     });
 
     it('does not refetch merge requests with eventHub emit event and query type does not matches', async () => {

@@ -9,23 +9,29 @@ title: Document features deployed behind feature flags
 GitLab uses [feature flags](../feature_flags/_index.md) to roll
 out the deployment of its own features.
 
-{{< alert type="note" >}}
-
-The developer who changes the state of a feature flag is responsible for
-updating the documentation.
-
-{{< /alert >}}
+When the state of a feature flag changes, the developer who made the change
+**must update the documentation**.
 
 ## When to document features behind a feature flag
 
-Before a feature flag is enabled for all customers in an environment (GitLab Self-Managed, GitLab.com, or GitLab Dedicated),
-the feature must be documented.
+Every feature introduced to the codebase, even if it's behind a disabled flag,
+must be documented. For more information, see
+[the discussion that led to this decision](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/47917#note_459984428). [Experiment and beta](../../policy/development_stages_support.md) features are usually behind a flag and must also be documented. For more information, see [Document experiment or beta features](experiment_beta.md).
 
-For all other features behind flags, the PM or EM for the group determines whether or not
-to document the feature.
+When the feature is [implemented in multiple merge requests](../feature_flags/_index.md#feature-flags-in-gitlab-development),
+discuss the plan with your technical writer.
 
-Even when a flag is not documented alongside the feature, it is
-[automatically documented on a central page](../../user/feature_flags.md).
+You can create a documentation issue and delay the documentation if the feature:
+
+- Is far-reaching (makes changes across many areas of GitLab), like navigation changes.
+- Includes many MRs.
+- Affects more than a few documentation pages.
+- Is not fully functional if the feature flag is enabled for testing.
+
+The PM, EM, and writer should make sure the documentation work is assigned and scheduled.
+
+Every feature flag in the codebase is [in the documentation](../../user/feature_flags.md),
+even when the feature is not fully functional or otherwise documented.
 
 ## How to add feature flag documentation
 
@@ -42,7 +48,7 @@ When documenting the [offerings](styleguide/availability_details.md#offering), f
 ## Add history text
 
 When the state of a flag changes (for example, from disabled by default to enabled by default), add the change to the
-[history](styleguide/availability_details.md#history).
+[history](../documentation/styleguide/availability_details.md#history).
 
 Possible history entries are:
 

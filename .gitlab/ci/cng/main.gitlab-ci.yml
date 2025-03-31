@@ -20,7 +20,7 @@ include:
   needs:
     # We need this job because we need its `cached-assets-hash.txt` artifact, so that we can pass the assets image tag to the downstream CNG pipeline.
     - pipeline: $PARENT_PIPELINE_ID
-      job: compile-production-assets
+      job: build-assets-image
   variables:
     BUILD_ENV: build.env
     CNG_PROJECT_PATH: "${CI_PROJECT_NAMESPACE}/$[[ inputs.cng_path ]]"
@@ -84,7 +84,6 @@ include:
     # skip short lived dev image signing and verification to save time
     SKIP_IMAGE_SIGNING: "true"
     SKIP_IMAGE_VERIFICATION: "true"
-    SKIP_IMAGE_TAGGING: "${SKIP_IMAGE_TAGGING}"
     # set specific arch list
     ARCH_LIST: "${ARCH_LIST}"
     # use larger runner for complex rails build jobs
