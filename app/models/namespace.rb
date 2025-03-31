@@ -21,6 +21,9 @@ class Namespace < ApplicationRecord
   include UseSqlFunctionForPrimaryKeyLookups
   include SafelyChangeColumnDefault
   include Todoable
+  include DeletableNamespace
+
+  extend Gitlab::Utils::Override
 
   ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
@@ -188,7 +191,7 @@ class Namespace < ApplicationRecord
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
   delegate :add_creator, :deleted_at, :deleted_at=,
-    to: :namespace_details
+    to: :namespace_details, allow_nil: true
   delegate :resource_access_token_notify_inherited,
     :resource_access_token_notify_inherited=,
     :lock_resource_access_token_notify_inherited,
@@ -765,9 +768,12 @@ class Namespace < ApplicationRecord
     Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
-  def deleted?
+  # Overriding of DeletableNamespace methods
+  override :self_deletion_in_progress?
+  def self_deletion_in_progress?
     !!deleted_at
   end
+  # Overriding of DeletableNamespace methods
 
   def uploads_sharding_key
     { namespace_id: id }

@@ -49,6 +49,7 @@ class Project < ApplicationRecord
   include Importable
   include SafelyChangeColumnDefault
   include Todoable
+  include DeletableNamespace
 
   columns_changing_default :organization_id
 
@@ -3362,8 +3363,13 @@ class Project < ApplicationRecord
       end
   end
 
-  def pending_delete_or_hidden?
-    pending_delete? || hidden?
+  # Overriding of DeletableNamespace methods
+  # TODO: Replace calls to #pending_delete? with #self_deletion_in_progress?
+  alias_attribute :self_deletion_in_progress, :pending_delete
+  # Overriding of DeletableNamespace methods
+
+  def self_deletion_in_progress_or_hidden?
+    self_deletion_in_progress? || hidden?
   end
 
   def created_and_owned_by_banned_user?

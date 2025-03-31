@@ -935,10 +935,6 @@ class Group < Namespace
     import_export_upload_by_user(user)&.export_archive_exists?
   end
 
-  def adjourned_deletion?
-    false
-  end
-
   def execute_hooks(data, hooks_scope)
     # NOOP
     # TODO: group hooks https://gitlab.com/gitlab-org/gitlab/-/issues/216904
