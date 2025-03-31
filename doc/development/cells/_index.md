@@ -18,7 +18,7 @@ Below are available schemas related to Cells and Organizations:
 | `gitlab_main_cell_local` | For tables in the `main:` database that are related to features that is distinct for each cell. For example, `zoekt_nodes`, or `shards`. These cell-local tables should not have any foreign key references from/to organization tables. |
 | `gitlab_ci` | Use for all tables in the `ci:` database that are for an Organization. For example, `ci_pipelines` and `ci_builds` |
 | `gitlab_ci_cell_local` | For tables in the `ci:` database that are related to features that is distinct for each cell. For example, `instance_type_ci_runners`, or `ci_cost_settings`. These cell-local tables should not have any foreign key references from/to organization tables. |
-| `gitlab_main_application_setting` | Upcoming schema, related to Cluster settings. For example, `application_settings`. |
+| `gitlab_main_cluster_setting` | Upcoming schema, related to Cluster settings. For example, `application_settings`. |
 | `gitlab_main_user` | Upcoming schema, related to Users. For example, `users`. |
 
 ## Choose either the `gitlab_main_cell` or `gitlab_main_clusterwide` schema

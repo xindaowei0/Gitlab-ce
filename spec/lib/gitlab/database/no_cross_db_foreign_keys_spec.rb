@@ -32,7 +32,17 @@ RSpec.describe 'cross-database foreign keys' do
       'snippet_repositories.snippet_id',
       'snippet_repositories.snippet_organization_id',
       'snippet_repositories.snippet_project_id',
-      'upload_states.upload_id'
+      'upload_states.upload_id',
+      'application_settings.web_ide_oauth_application_id',
+      'ai_settings.amazon_q_oauth_application_id',
+      'ai_settings.duo_workflow_oauth_application_id',
+      'ai_settings.duo_workflow_service_account_user_id',
+      'ai_settings.amazon_q_service_account_user_id',
+      'targeted_message_dismissals.targeted_message_id',
+      'user_broadcast_message_dismissals.broadcast_message_id',
+      'targeted_message_namespaces.targeted_message_id',
+      'plan_limits.plan_id',
+      'term_agreements.term_id'
     ]
 
     keys << if ::Gitlab.next_rails?
