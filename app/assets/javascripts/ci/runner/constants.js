@@ -74,6 +74,8 @@ export const I18N_DELETE = s__('Runners|Delete');
 export const I18N_DELETE_RUNNER = s__('Runners|Delete runner');
 export const I18N_DELETED_TOAST = s__('Runners|Runner %{name} was deleted');
 
+export const I18N_DISABLE_RUNNER_PROJECT = s__('Runners|Disable for this project');
+
 // List
 export const I18N_CREATOR = s__('Runners|Creator');
 export const I18N_LOCKED_RUNNER_DESCRIPTION = s__(

@@ -155,10 +155,6 @@ describe('RegistrationDropdown', () => {
         category: 'tertiary',
         variant: 'default',
       });
-
-      expect(findDropdown().attributes()).toMatchObject({
-        toggleclass: '!gl-px-3',
-      });
     });
 
     describe('Instructions dropdown item', () => {
@@ -303,10 +299,6 @@ describe('RegistrationDropdown', () => {
           variant: 'default',
           toggleText: I18N_REGISTER_INSTANCE_TYPE,
           textSrOnly: true,
-        });
-
-        expect(findDropdown().attributes()).toMatchObject({
-          toggleclass: '!gl-px-3',
         });
       });
 

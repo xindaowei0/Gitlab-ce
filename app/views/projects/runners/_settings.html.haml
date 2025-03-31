@@ -1,7 +1,7 @@
 = render 'shared/runners/runner_description'
 
 - if Feature.enabled?(:vue_project_runners_settings, @project)
-  #js-project-runners-settings
+  #js-project-runners-settings{ data: project_shared_runners_settings_data(@project_runners, @project) }
 - else
   .row
     .col-sm-6

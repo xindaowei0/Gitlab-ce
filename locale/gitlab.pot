@@ -23045,6 +23045,9 @@ msgstr ""
 msgid "Enable group runners"
 msgstr ""
 
+msgid "Enable group runners for this project"
+msgstr ""
+
 msgid "Enable header and footer in emails"
 msgstr ""
 
@@ -50336,6 +50339,9 @@ msgstr[1] ""
 msgid "Runners|%{linkStart}Create a new runner%{linkEnd} to get started."
 msgstr ""
 
+msgid "Runners|%{linkStart}These runners%{linkEnd} are available to all groups and projects."
+msgstr ""
+
 msgid "Runners|%{linkStart}View available zones%{linkEnd}. Must have the format %{format}. Example: %{example}."
 msgstr ""
 
@@ -50612,6 +50618,9 @@ msgstr ""
 msgid "Runners|Details"
 msgstr ""
 
+msgid "Runners|Disable for this project"
+msgstr ""
+
 msgid "Runners|Don't see what you are looking for? See the full list of options, including a fully customizable option %{linkStart}here%{linkEnd}."
 msgstr ""
 
@@ -50855,10 +50864,16 @@ msgstr ""
 msgid "Runners|No description"
 msgstr ""
 
+msgid "Runners|No instance runners found."
+msgstr ""
+
 msgid "Runners|No jobs have been run by group runners assigned to this group in the past 3 hours."
 msgstr ""
 
 msgid "Runners|No jobs have been run by instance runners in the past 3 hours."
+msgstr ""
+
+msgid "Runners|No project runners found."
 msgstr ""
 
 msgid "Runners|No spot. Default choice for Windows Shell executor."
@@ -51283,6 +51298,9 @@ msgstr[1] ""
 msgid "Runners|This group currently has no stale runners."
 msgstr ""
 
+msgid "Runners|This group does not have any group runners yet."
+msgstr ""
+
 msgid "Runners|This may not be needed if you manage your runner as a %{linkStart}system or user service%{linkEnd}."
 msgstr ""
 
@@ -51302,6 +51320,9 @@ msgid "Runners|To install Runner in a container follow the instructions describe
 msgstr ""
 
 msgid "Runners|To register new runners, contact your administrator."
+msgstr ""
+
+msgid "Runners|To register them, go to the %{linkStart}group's Runners page%{linkEnd}."
 msgstr ""
 
 msgid "Runners|To register them, go to the %{link_start}group's Runners page%{link_end}."
