@@ -1593,6 +1593,26 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
+    context 'Placeholder user scopes' do
+      let_it_be(:active_user_1) { create(:user) }
+      let_it_be(:active_user_2) { create(:user) }
+      let_it_be(:ghost_user) { create(:user, :ghost) }
+      let_it_be(:placeholder_user_1) { create(:user, :placeholder) }
+      let_it_be(:placeholder_user_2) { create(:user, :placeholder) }
+
+      describe '.placeholder' do
+        it 'returns only placeholder users' do
+          expect(described_class.placeholder).to match_array([placeholder_user_1, placeholder_user_2])
+        end
+      end
+
+      describe '.without_placeholder' do
+        it 'returns no placeholder users' do
+          expect(described_class.without_placeholder).to match_array([active_user_1, active_user_2, ghost_user])
+        end
+      end
+    end
+
     describe '.for_todos' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:user2) { create(:user) }
