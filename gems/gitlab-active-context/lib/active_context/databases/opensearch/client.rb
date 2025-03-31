@@ -18,12 +18,19 @@ module ActiveContext
           @options = options
         end
 
-        def search(collection:, query:)
+        def search(user:, collection:, query:)
           raise ArgumentError, "Expected Query object, you used #{query.class}" unless query.is_a?(ActiveContext::Query)
 
           es_query = Processor.transform(query)
-          res = client.search(index: collection, body: es_query)
-          QueryResult.new(res)
+          result = client.search(index: collection.collection_name, body: es_query)
+          query_result = QueryResult.new(result: result, collection: collection, user: user)
+          unauthorized_results = query_result.unauthorized
+
+          if unauthorized_results.any?
+            ::ActiveContext::Logger.warn(message: 'Redacted unauthorized results', count: unauthorized_results.count)
+          end
+
+          query_result.authorized
         end
 
         def client

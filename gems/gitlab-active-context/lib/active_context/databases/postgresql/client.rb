@@ -21,11 +21,19 @@ module ActiveContext
           setup_connection_pool
         end
 
-        def search(_query)
-          with_connection do |conn|
-            res = conn.execute('SELECT * FROM pg_stat_activity')
-            QueryResult.new(res)
+        def search(user:, collection:, _query:)
+          result = with_connection do |conn|
+            conn.execute('SELECT * FROM pg_stat_activity')
           end
+
+          query_result = QueryResult.new(result: result, collection: collection, user: user)
+          unauthorized_results = query_result.unauthorized
+
+          if unauthorized_results.any?
+            ::ActiveContext::Logger.warn(message: 'Redacted unauthorized results', count: unauthorized_results.count)
+          end
+
+          query_result.authorized
         end
 
         def bulk_process(operations)
