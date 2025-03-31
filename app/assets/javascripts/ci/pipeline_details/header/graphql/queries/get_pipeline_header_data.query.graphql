@@ -12,13 +12,6 @@ query getPipelineHeaderData($fullPath: ID!, $iid: ID!) {
         updatePipeline
         cancelPipeline
       }
-      detailedStatus {
-        id
-        detailsPath
-        icon
-        group
-        text
-      }
       errorMessages {
         nodes {
           id

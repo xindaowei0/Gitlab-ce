@@ -7,9 +7,10 @@ import { __, n__, sprintf, formatNumber } from '~/locale';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { reportToSentry } from '~/ci/utils';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import PipelineCiStatus from '~/vue_shared/components/ci_status/pipeline_ci_status.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { LOAD_FAILURE, POST_FAILURE, DELETE_FAILURE, DEFAULT } from '../constants';
 import cancelPipelineMutation from '../graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '../graphql/mutations/delete_pipeline.mutation.graphql';
@@ -29,7 +30,6 @@ export default {
   pipelineRetry: 'pipelineRetry',
   finishedStatuses: ['FAILED', 'SUCCESS', 'CANCELED'],
   components: {
-    CiIcon,
     ClipboardButton,
     GlAlert,
     GlIcon,
@@ -38,6 +38,7 @@ export default {
     GlSprintf,
     HeaderActions,
     HeaderBadges,
+    PipelineCiStatus,
     TimeAgoTooltip,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
@@ -54,6 +55,7 @@ export default {
     [DELETE_FAILURE]: __('An error occurred while deleting the pipeline.'),
     [DEFAULT]: __('An unknown error occurred.'),
   },
+  mixins: [glFeatureFlagMixin()],
   inject: {
     graphqlResourceEtag: {
       default: '',
@@ -225,6 +227,9 @@ export default {
     isMergeTrainPipeline() {
       return this.pipeline.mergeRequestEventType === MERGE_TRAIN_EVENT_TYPE;
     },
+    showRealTimePipelineStatus() {
+      return this.glFeatures.ciPipelineStatusRealtime;
+    },
   },
   methods: {
     reportFailure(errorType, errorMessages = []) {
@@ -328,7 +333,13 @@ export default {
           {{ commitTitle }}
         </h3>
         <div>
-          <ci-icon :status="detailedStatus" show-status-text :show-link="false" class="gl-mb-3" />
+          <pipeline-ci-status
+            :pipeline-id="pipeline.id"
+            :project-full-path="paths.fullProject"
+            :can-subscribe="showRealTimePipelineStatus"
+            show-status-text
+            class="gl-mb-3"
+          />
           <div class="gl-mb-3 gl-ml-2 gl-inline-block gl-h-6">
             <gl-link
               v-if="user"

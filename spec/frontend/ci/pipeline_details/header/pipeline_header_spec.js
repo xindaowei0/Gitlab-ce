@@ -6,7 +6,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import PipelineHeader from '~/ci/pipeline_details/header/pipeline_header.vue';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import PipelineCiStatus from '~/vue_shared/components/ci_status/pipeline_ci_status.vue';
 import cancelPipelineMutation from '~/ci/pipeline_details/graphql/mutations/cancel_pipeline.mutation.graphql';
 import deletePipelineMutation from '~/ci/pipeline_details/graphql/mutations/delete_pipeline.mutation.graphql';
 import retryPipelineMutation from '~/ci/pipeline_details/graphql/mutations/retry_pipeline.mutation.graphql';
@@ -56,7 +56,7 @@ describe('Pipeline header', () => {
     .mockResolvedValue(pipelineDeleteMutationResponseFailed);
 
   const findAlert = () => wrapper.findComponent(GlAlert);
-  const findStatus = () => wrapper.findComponent(CiIcon);
+  const findStatus = () => wrapper.findComponent(PipelineCiStatus);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findBadges = () => wrapper.findComponent(HeaderBadges);
   const findHeaderActions = () => wrapper.findComponent(HeaderActions);
@@ -87,6 +87,9 @@ describe('Pipeline header', () => {
     paths: {
       pipelinesPath: '/namespace/my-project/-/pipelines',
       fullProject: '/namespace/my-project',
+    },
+    glFeatures: {
+      ciPipelineStatusRealtime: true,
     },
   };
 
@@ -123,6 +126,15 @@ describe('Pipeline header', () => {
 
     it('displays pipeline status', () => {
       expect(findStatus().exists()).toBe(true);
+    });
+
+    it('passes correct props to pipeline status', () => {
+      expect(findStatus().props()).toStrictEqual({
+        canSubscribe: true,
+        pipelineId: 'gid://gitlab/Ci::Pipeline/5',
+        projectFullPath: '/namespace/my-project',
+        showStatusText: true,
+      });
     });
 
     it('displays pipeline name', () => {

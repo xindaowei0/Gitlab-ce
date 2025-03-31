@@ -27,6 +27,11 @@ export default {
       type: String,
       required: true,
     },
+    showStatusText: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     // Pass a feature flag value from the related view to this prop
     // to ensure skipping the subscription is possible based on the flags value.
     canSubscribe: {
@@ -104,7 +109,7 @@ export default {
 </script>
 <template>
   <gl-loading-icon v-if="isLoading" />
-  <div v-else>
-    <ci-icon v-if="status" :status="status" />
-  </div>
+  <span v-else>
+    <ci-icon v-if="status" :status="status" :show-status-text="showStatusText" />
+  </span>
 </template>
