@@ -253,4 +253,15 @@ def previous_artifacts(project, ref, builds_with_artifacts)
   end
 end
 
+def compact_code_dropdown_data(project, ref)
+  archive_prefix = ref ? "#{project.path}-#{ref.tr('/', '-')}" : ''
+  {
+    ssh_url: ssh_enabled? ? ssh_clone_url_to_repo(@project) : '',
+    http_url: http_enabled? ? http_clone_url_to_repo(@project) : '',
+    xcode_url: show_xcode_link?(project) ? xcode_uri_to_repo(project) : '',
+    web_ide_button_options: web_ide_button_data({ blob: nil }).merge(fork_modal_options(project, nil)).to_json,
+    directory_download_links: !project.empty_repo? ? download_links(project, ref, archive_prefix).to_json : ''
+  }
+end
+
 TreeHelper.prepend_mod_with('TreeHelper')

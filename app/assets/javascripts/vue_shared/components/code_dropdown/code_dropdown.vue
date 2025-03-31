@@ -175,13 +175,13 @@ export default {
     </gl-disclosure-dropdown-group>
     <gl-disclosure-dropdown-group :group="ideGroup" bordered @action="closeDropdown" />
     <gl-disclosure-dropdown-group
-      v-if="directoryDownloadLinks"
+      v-if="directoryDownloadLinks.length"
       :group="sourceCodeGroup"
       bordered
       @action="closeDropdown"
     />
     <gl-disclosure-dropdown-group
-      v-if="currentPath && directoryDownloadLinks"
+      v-if="currentPath && directoryDownloadLinks.length"
       :group="directoryDownloadLinksGroup"
       bordered
       @action="closeDropdown"

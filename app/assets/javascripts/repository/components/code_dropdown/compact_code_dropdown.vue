@@ -62,7 +62,12 @@ export default {
       required: false,
       default: true,
     },
-    showGitpodButton: {
+    isGitpodEnabledForInstance: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    isGitpodEnabledForUser: {
       type: Boolean,
       required: false,
       default: false,
@@ -96,6 +101,9 @@ export default {
         },
       };
     },
+    computedShowGitpodButton() {
+      return this.isGitpodEnabledForInstance && this.isGitpodEnabledForUser && this.gitpodUrl;
+    },
     gitPodAction() {
       return {
         text: __('GitPod'),
@@ -113,7 +121,7 @@ export default {
       const actions = [];
 
       if (this.showWebIdeButton) actions.push(this.webIdeAction);
-      if (this.showGitpodButton) actions.push(this.gitPodAction);
+      if (this.computedShowGitpodButton) actions.push(this.gitPodAction);
 
       if (this.httpUrl || this.sshUrl) {
         actions.push(this.createIdeGroup(__('Visual Studio Code'), VSCODE_BASE_URL));

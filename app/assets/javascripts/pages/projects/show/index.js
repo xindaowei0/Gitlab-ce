@@ -14,6 +14,7 @@ import EmptyProject from '~/pages/projects/show/empty_project';
 import initHeaderApp from '~/repository/init_header_app';
 import initWebIdeLink from '~/pages/projects/shared/web_ide_link';
 import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
+import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import { initHomePanel } from '../home_panel';
 
 // Project show page loads different overview content based on user preferences
@@ -70,7 +71,11 @@ const initCodeDropdown = () => {
 
   if (!codeDropdownEl) return false;
 
-  const { sshUrl, httpUrl, kerberosUrl } = codeDropdownEl.dataset;
+  const { sshUrl, httpUrl, kerberosUrl, xcodeUrl, webIdeButtonOptions, directoryDownloadLinks } =
+    codeDropdownEl.dataset;
+
+  const { gitpodEnabled, showWebIdeButton, showGitpodButton, webIdeUrl, gitpodUrl } =
+    convertObjectPropsToCamelCase(webIdeButtonOptions ? JSON.parse(webIdeButtonOptions) : {});
 
   const CodeDropdownComponent =
     gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
@@ -85,6 +90,13 @@ const initCodeDropdown = () => {
           sshUrl,
           httpUrl,
           kerberosUrl,
+          xcodeUrl,
+          webIdeUrl,
+          gitpodUrl,
+          showWebIdeButton,
+          isGitpodEnabledForInstance: parseBoolean(showGitpodButton),
+          isGitpodEnabledForUser: parseBoolean(gitpodEnabled),
+          directoryDownloadLinks: directoryDownloadLinks ? JSON.parse(directoryDownloadLinks) : [],
         },
       });
     },
