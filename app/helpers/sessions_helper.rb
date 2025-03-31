@@ -12,8 +12,19 @@ module SessionsHelper
     Gitlab::Utils::Email.obfuscated_email(email)
   end
 
+  def session_expire_modal_data
+    session_timeout = Gitlab::Redis::Sessions.with do |redis|
+      current_session = ActiveSession.list(current_user).find do |active_session|
+        active_session if active_session.current?(session)
+      end
+
+      redis.pttl(ActiveSession.key_name(current_user.id, current_session.session_private_id))
+    end
+    { session_timeout: session_timeout }
+  end
+
   def remember_me_enabled?
-    Gitlab::CurrentSettings.remember_me_enabled? &&
+    !Gitlab::CurrentSettings.session_expire_from_init && Gitlab::CurrentSettings.remember_me_enabled? &&
       (
         Feature.enabled?(:session_expire_from_init, :instance) &&
           !Gitlab::CurrentSettings.session_expire_from_init

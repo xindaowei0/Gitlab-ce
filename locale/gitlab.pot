@@ -55556,6 +55556,12 @@ msgstr ""
 msgid "Session ID"
 msgstr ""
 
+msgid "SessionExpire|Your session has expired"
+msgstr ""
+
+msgid "SessionExpire|Your session has expired. Please, reload the page and sign in again, if necessary."
+msgstr ""
+
 msgid "Session|There was a error loading the user verification challenge. Refresh to try again."
 msgstr ""
 
