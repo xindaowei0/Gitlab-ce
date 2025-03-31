@@ -280,4 +280,50 @@ RSpec.describe BulkImport, type: :model, feature_category: :importers do
       it { expect(finished_bulk_import.namespaces_with_unassigned_placeholders).to include(group) }
     end
   end
+
+  describe '#schedule_configuration_purge' do
+    context 'when configuration exists' do
+      let(:bulk_import) { create(:bulk_import, :with_configuration) }
+
+      it 'schedules purge worker with default delay' do
+        expect(BulkImports::ConfigurationPurgeWorker).to receive(:perform_in).with(24.hours, bulk_import.id)
+
+        bulk_import.schedule_configuration_purge
+      end
+
+      it 'accepts custom delay value' do
+        expect(BulkImports::ConfigurationPurgeWorker).to receive(:perform_in).with(48.hours, bulk_import.id)
+
+        bulk_import.schedule_configuration_purge(48.hours)
+      end
+    end
+
+    context 'when configuration does not exist' do
+      let(:bulk_import) { create(:bulk_import) }
+
+      it 'does not schedule any job' do
+        expect(BulkImports::ConfigurationPurgeWorker).not_to receive(:perform_in)
+
+        bulk_import.schedule_configuration_purge
+      end
+    end
+  end
+
+  describe '#purge_configuration!' do
+    context 'when configuration exists' do
+      let(:bulk_import) { create(:bulk_import, :with_configuration) }
+
+      it 'destroys the configuration' do
+        expect { bulk_import.purge_configuration! }.to change { bulk_import.reload.configuration }.to(nil)
+      end
+    end
+
+    context 'when configuration does not exist' do
+      let(:bulk_import) { create(:bulk_import) }
+
+      it 'does nothing' do
+        expect { bulk_import.purge_configuration! }.not_to change { BulkImports::Configuration.count }
+      end
+    end
+  end
 end

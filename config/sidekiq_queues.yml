@@ -155,6 +155,8 @@
   - 1
 - - bulk_import
   - 1
+- - bulk_imports_configuration_purge
+  - 1
 - - bulk_imports_entity
   - 1
 - - bulk_imports_export_request

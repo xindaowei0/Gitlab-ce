@@ -55,6 +55,7 @@ class BulkImport < ApplicationRecord
     after_transition any => [:finished, :failed, :timeout] do |bulk_import|
       bulk_import.update_has_failures
       bulk_import.send_completion_notification
+      bulk_import.schedule_configuration_purge
     end
     after_transition any => [:canceled] do |bulk_import|
       bulk_import.run_after_commit do
@@ -133,5 +134,17 @@ class BulkImport < ApplicationRecord
     source_uri = URI.parse(configuration.url.to_s)
 
     source_uri.host == Settings.gitlab.host
+  end
+
+  def schedule_configuration_purge(delay = 24.hours)
+    return unless configuration
+
+    BulkImports::ConfigurationPurgeWorker.perform_in(delay, id)
+  end
+
+  def purge_configuration!
+    return unless configuration
+
+    configuration.destroy!
   end
 end

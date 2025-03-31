@@ -3125,6 +3125,16 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: bulk_imports_configuration_purge
+  :worker_name: BulkImports::ConfigurationPurgeWorker
+  :feature_category: :importers
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: bulk_imports_entity
   :worker_name: BulkImports::EntityWorker
   :feature_category: :importers
