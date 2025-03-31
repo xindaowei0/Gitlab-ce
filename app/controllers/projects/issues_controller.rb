@@ -31,6 +31,8 @@ class Projects::IssuesController < Projects::ApplicationController
     SET_ISSUABLES_INDEX_ONLY_ACTIONS.include?(c.action_name.to_sym) && !index_html_request? && params[:search].present?
   }
 
+  before_action :redirect_to_work_item_index, only: :index
+
   # Allow write(create) issue
   before_action :authorize_create_issue!, only: [:new, :create]
 
@@ -469,6 +471,13 @@ class Projects::IssuesController < Projects::ApplicationController
     return unless use_work_items_path?(issue) && !show_work_item?
 
     redirect_to project_work_item_path(project, issue.iid, params: request.query_parameters)
+  end
+
+  def redirect_to_work_item_index
+    return unless index_html_request? && ::Feature.enabled?(:work_item_planning_view, project.group)
+
+    params = request.query_parameters.except("type").merge('type[]' => 'issue')
+    redirect_to project_work_items_path(project, params: params)
   end
 
   def require_incident_for_incident_routes
