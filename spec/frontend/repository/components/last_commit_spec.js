@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -7,22 +7,21 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import LastCommit from '~/repository/components/last_commit.vue';
 import CommitInfo from '~/repository/components/commit_info.vue';
 import SignatureBadge from '~/commit/components/signature_badge.vue';
-import PipelineCiStatus from '~/vue_shared/components/ci_status/pipeline_ci_status.vue';
 import eventHub from '~/repository/event_hub';
 import pathLastCommitQuery from 'shared_queries/repository/path_last_commit.query.graphql';
-import projectPathQuery from '~/repository/queries/project_path.query.graphql';
 import { FORK_UPDATED_EVENT } from '~/repository/constants';
+import { refMock } from '../mock_data';
 
 let wrapper;
 let commitData;
 let mockResolver;
 
+const findPipeline = () => wrapper.find('.js-commit-pipeline');
 const findLastCommitLabel = () => wrapper.findByTestId('last-commit-id-label');
-const findHistoryButton = () => wrapper.findByTestId('last-commit-history');
 const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
 const findStatusBox = () => wrapper.findComponent(SignatureBadge);
 const findCommitInfo = () => wrapper.findComponent(CommitInfo);
-const findPipeline = () => wrapper.findComponent(PipelineCiStatus);
+const findHistoryButton = () => wrapper.findByTestId('last-commit-history');
 
 const defaultPipelineEdges = [
   {
@@ -30,6 +29,15 @@ const defaultPipelineEdges = [
     node: {
       __typename: 'Pipeline',
       id: 'gid://gitlab/Ci::Pipeline/167',
+      detailedStatus: {
+        __typename: 'DetailedStatus',
+        id: 'id',
+        detailsPath: 'https://test.com/pipeline',
+        icon: 'status_running',
+        tooltip: 'failed',
+        text: 'failed',
+        group: 'failed',
+      },
     },
   },
 ];
@@ -81,7 +89,7 @@ const createCommitData = ({ pipelineEdges = defaultPipelineEdges, signature = nu
   };
 };
 
-const createComponent = (data = {}) => {
+const createComponent = async (data = {}) => {
   Vue.use(VueApollo);
 
   const currentPath = 'path';
@@ -89,25 +97,20 @@ const createComponent = (data = {}) => {
   commitData = createCommitData(data);
   mockResolver = jest.fn().mockResolvedValue(commitData);
 
-  const apolloProvider = createMockApollo([[pathLastCommitQuery, mockResolver]]);
-
-  apolloProvider.clients.defaultClient.cache.writeQuery({
-    query: projectPathQuery,
-    data: {
-      projectPath: 'gitlab-org/gitlab-foss',
-    },
-  });
-
   wrapper = shallowMountExtended(LastCommit, {
-    apolloProvider,
+    apolloProvider: createMockApollo([[pathLastCommitQuery, mockResolver]]),
     propsData: { currentPath, historyUrl: '/history' },
-    provide: {
-      glFeatures: {
-        ciPipelineStatusRealtime: false,
-      },
+    mixins: [{ data: () => ({ ref: refMock }) }],
+    stubs: {
+      SignatureBadge,
     },
   });
+
+  await waitForPromises();
+  await nextTick();
 };
+
+beforeEach(() => createComponent());
 
 afterEach(() => {
   mockResolver = null;
@@ -128,61 +131,39 @@ describe('Repository last commit component', () => {
     expect(findLoadingIcon().exists()).toBe(loading);
   });
 
-  it('renders a CommitInfo component', async () => {
-    createComponent();
-
-    await waitForPromises();
-
+  it('renders a CommitInfo component', () => {
     const commit = { ...commitData.project?.repository.paginatedTree.nodes[0].lastCommit };
 
     expect(findCommitInfo().props().commit).toMatchObject(commit);
   });
 
-  it('renders commit widget', async () => {
-    createComponent();
-
-    await waitForPromises();
-
+  it('renders commit widget', () => {
     expect(wrapper.element).toMatchSnapshot();
   });
 
-  it('renders short commit ID', async () => {
-    createComponent();
-
-    await waitForPromises();
-
+  it('renders short commit ID', () => {
     expect(findLastCommitLabel().text()).toBe('12345678');
   });
 
-  it('renders History button with correct href', async () => {
-    createComponent();
-
-    await waitForPromises();
-
+  it('renders History button with correct href', () => {
     expect(findHistoryButton().exists()).toBe(true);
     expect(findHistoryButton().attributes('href')).toContain('/history');
   });
 
   it('hides pipeline components when pipeline does not exist', async () => {
     createComponent({ pipelineEdges: [] });
-
     await waitForPromises();
 
     expect(findPipeline().exists()).toBe(false);
   });
 
-  it('renders pipeline components when pipeline exists', async () => {
-    createComponent();
-
-    await waitForPromises();
-
+  it('renders pipeline components when pipeline exists', () => {
     expect(findPipeline().exists()).toBe(true);
   });
 
   describe('created', () => {
     it('binds `epicsListScrolled` event listener via eventHub', () => {
       jest.spyOn(eventHub, '$on').mockImplementation(() => {});
-
       createComponent();
 
       expect(eventHub.$on).toHaveBeenCalledWith(FORK_UPDATED_EVENT, expect.any(Function));
@@ -192,9 +173,7 @@ describe('Repository last commit component', () => {
   describe('beforeDestroy', () => {
     it('unbinds `epicsListScrolled` event listener via eventHub', () => {
       jest.spyOn(eventHub, '$off').mockImplementation(() => {});
-
       createComponent();
-
       wrapper.destroy();
 
       expect(eventHub.$off).toHaveBeenCalledWith(FORK_UPDATED_EVENT, expect.any(Function));
@@ -207,13 +186,11 @@ describe('Repository last commit component', () => {
       gpgKeyPrimaryKeyid: 'xxx',
       verificationStatus: 'VERIFIED',
     };
-
     createComponent({
       signature: {
         ...signatureResponse,
       },
     });
-
     await waitForPromises();
 
     expect(findStatusBox().props()).toMatchObject({ signature: signatureResponse });

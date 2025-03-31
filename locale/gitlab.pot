@@ -6635,9 +6635,6 @@ msgstr ""
 msgid "An error occurred fetching the dropdown data."
 msgstr ""
 
-msgid "An error occurred fetching the pipeline status."
-msgstr ""
-
 msgid "An error occurred fetching the project authors."
 msgstr ""
 
@@ -25180,7 +25177,7 @@ msgstr ""
 msgid "Failed to set iteration on this issue. Please try again."
 msgstr ""
 
-msgid "Failed to sign in using smart card authentication."
+msgid "Failed to signing using smartcard authentication"
 msgstr ""
 
 msgid "Failed to toggle the to-do status for the design."
