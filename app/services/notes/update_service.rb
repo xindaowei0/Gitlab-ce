@@ -55,6 +55,15 @@ module Notes
         end
       end
 
+      if note.noteable_type == 'WikiPage::Meta'
+        track_internal_event(
+          'update_wiki_page_note',
+          project: project,
+          namespace: note.noteable_type.namespace,
+          user: current_user
+        )
+      end
+
       note
     end
 
