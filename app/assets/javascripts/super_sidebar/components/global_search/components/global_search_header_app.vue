@@ -1,6 +1,6 @@
 <script>
-import { GlModalDirective, GlTooltipDirective, GlIcon, GlButton } from '@gitlab/ui';
-import { __, s__, sprintf } from '~/locale';
+import { GlModalDirective, GlIcon, GlButton } from '@gitlab/ui';
+import { s__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { InternalEvents } from '~/tracking';
 import {
@@ -21,21 +21,14 @@ export default {
     GlButton,
   },
   i18n: {
-    searchBtnText: __('Search or go to…'),
-    searchKbdHelp: sprintf(
-      s__('GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search'),
-      { kbdOpen: '<kbd>', kbdClose: '</kbd>' },
-      false,
-    ),
+    searchBtnText: s__('GlobalSearch|Type / to search...'),
   },
   directives: {
-    GlTooltip: GlTooltipDirective,
     GlModal: GlModalDirective,
   },
   mixins: [glFeatureFlagsMixin(), trackingMixin],
   data() {
     return {
-      searchTooltip: this.$options.i18n.searchKbdHelp,
       isNarrowScreen: false,
     };
   },
@@ -50,12 +43,6 @@ export default {
     handleNarrowScreenChange({ matches }) {
       this.isNarrowScreen = matches;
     },
-    hideSearchTooltip() {
-      this.searchTooltip = '';
-    },
-    showSearchTooltip() {
-      this.searchTooltip = this.$options.i18n.searchKbdHelp;
-    },
   },
 };
 </script>
@@ -63,11 +50,10 @@ export default {
 <template>
   <div
     v-if="glFeatures.searchButtonTopRight"
-    :class="{ 'border-0 gl-max-w-26 gl-rounded-base': !isNarrowScreen }"
+    :class="{ 'border-0 gl-rounded-base': !isNarrowScreen }"
   >
     <gl-button
       id="super-sidebar-search"
-      v-gl-tooltip.bottom.html="searchTooltip"
       v-gl-modal="$options.SEARCH_MODAL_ID"
       class="focus:!gl-focus"
       :title="$options.i18n.searchBtnText"
@@ -75,14 +61,18 @@ export default {
       :class="
         isNarrowScreen
           ? 'shadow-none bg-transparent gl-border gl-w-6 !gl-p-0'
-          : 'user-bar-button gl-w-full !gl-justify-start !gl-pr-7'
+          : 'user-bar-button gl-w-full !gl-justify-start !gl-pr-15'
       "
       data-testid="super-sidebar-search-button"
       @click="trackEvent('click_search_button_to_activate_command_palette', { label: 'top_right' })"
     >
       <gl-icon name="search" />
-      <span v-if="!isNarrowScreen">{{ $options.i18n.searchBtnText }}</span>
+      <span v-if="!isNarrowScreen">
+        {{ s__('GlobalSearch|Type') }}
+        <kbd>/</kbd>
+        {{ s__('GlobalSearch|to search...') }}
+      </span>
     </gl-button>
-    <search-modal @shown="hideSearchTooltip" @hidden="showSearchTooltip" />
+    <search-modal />
   </div>
 </template>
