@@ -9,26 +9,24 @@ RSpec.describe Gitlab::Git::MergeBase do
 
   subject(:merge_base) { described_class.new(repository, refs) }
 
-  shared_context 'existing refs with a merge base' do
+  shared_context 'existing refs with a merge base', :existing_refs do
     let(:refs) do
       %w[304d257dcb821665ab5110318fc58a007bd104ed 0031876facac3f2b2702a0e53a26e89939a42209]
     end
   end
 
-  shared_context 'when passing a missing ref' do
+  shared_context 'when passing a missing ref', :missing_ref do
     let(:refs) do
       %w[304d257dcb821665ab5110318fc58a007bd104ed aaaa]
     end
   end
 
-  shared_context 'when passing refs that do not have a common ancestor' do
+  shared_context 'when passing refs that do not have a common ancestor', :no_common_ancestor do
     let(:refs) { ['304d257dcb821665ab5110318fc58a007bd104ed', TestEnv::BRANCH_SHA['orphaned-branch']] }
   end
 
   describe '#sha' do
-    context 'when the refs exist' do
-      include_context 'existing refs with a merge base'
-
+    context 'when the refs exist', :existing_refs do
       it 'returns the SHA of the merge base' do
         expect(merge_base.sha).not_to be_nil
       end
@@ -40,9 +38,7 @@ RSpec.describe Gitlab::Git::MergeBase do
       end
     end
 
-    context 'when passing a missing ref' do
-      include_context 'when passing a missing ref'
-
+    context 'when passing a missing ref', :missing_ref do
       it 'does not call merge_base on the repository but raises an error' do
         expect(repository).not_to receive(:merge_base)
 
@@ -50,12 +46,8 @@ RSpec.describe Gitlab::Git::MergeBase do
       end
     end
 
-    context 'when the refs do not have a common ancestor' do
-      include_context 'when passing refs that do not have a common ancestor'
-
-      it 'returns `nil`' do
-        expect(merge_base.sha).to be_nil
-      end
+    it 'returns `nil` when the refs do not have a common ancestor', :no_common_ancestor do
+      expect(merge_base.sha).to be_nil
     end
 
     it 'returns a merge base when passing 2 branch names' do
@@ -72,9 +64,7 @@ RSpec.describe Gitlab::Git::MergeBase do
   end
 
   describe '#commit' do
-    context 'for existing refs with a merge base' do
-      include_context 'existing refs with a merge base'
-
+    context 'for existing refs with a merge base', :existing_refs do
       it 'finds the commit for the merge base' do
         expect(merge_base.commit).to be_a(Commit)
       end
@@ -86,20 +76,14 @@ RSpec.describe Gitlab::Git::MergeBase do
       end
     end
 
-    context 'when there is no sha' do
-      include_context 'when passing refs that do not have a common ancestor'
+    it 'does not try to find the commit when there is no sha', :no_common_ancestor do
+      expect(repository).not_to receive(:commit_by)
 
-      it 'does not try to find the commit' do
-        expect(repository).not_to receive(:commit_by)
-
-        merge_base.commit
-      end
+      merge_base.commit
     end
   end
 
-  describe '#unknown_refs' do
-    include_context 'when passing a missing ref'
-
+  describe '#unknown_refs', :missing_ref do
     it 'returns the refs passed that are not part of the repository' do
       expect(merge_base.unknown_refs).to contain_exactly('aaaa')
     end
