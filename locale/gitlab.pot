@@ -43121,6 +43121,9 @@ msgstr ""
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr ""
 
+msgid "PipelineCharts|ClickHouse can provide a more comprehensive pipelines analytics for your project. %{linkStart}See how to enable Clickhouse for analytics%{linkEnd}."
+msgstr ""
+
 msgid "PipelineCharts|Failure rate"
 msgstr ""
 
@@ -43152,6 +43155,9 @@ msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr ""
 
 msgid "PipelineCharts|Total pipeline runs"
+msgstr ""
+
+msgid "PipelineCharts|Try ClickHouse for advanced analytics"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
@@ -57075,9 +57081,6 @@ msgstr ""
 msgid "Source (branch or tag)"
 msgstr ""
 
-msgid "Source Branch"
-msgstr ""
-
 msgid "Source IP:"
 msgstr ""
 
@@ -58638,9 +58641,6 @@ msgid "Take a look at the documentation to discover all of GitLab’s capabiliti
 msgstr ""
 
 msgid "Target"
-msgstr ""
-
-msgid "Target Branch"
 msgstr ""
 
 msgid "Target Path"
@@ -61718,7 +61718,7 @@ msgstr ""
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
-msgid "Todos|Issue or Epic"
+msgid "Todos|Issue"
 msgstr ""
 
 msgid "Todos|It's how you always know what to work on next."

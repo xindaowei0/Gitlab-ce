@@ -4,6 +4,7 @@ import { mergeUrlParams, updateHistory, getParameterValues } from '~/lib/utils/u
 import { __, s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import ClickhouseHelpPopover from './clickhouse_help_popover.vue';
 import PipelinesDashboard from './pipelines_dashboard.vue';
 import PipelinesDashboardClickhouse from './pipelines_dashboard_clickhouse.vue';
 
@@ -13,6 +14,7 @@ export default {
   components: {
     GlTabs,
     GlTab,
+    ClickhouseHelpPopover,
   },
   mixins: [InternalEvents.mixin(), glFeatureFlagsMixin()],
   inject: {
@@ -24,6 +26,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    clickHouseEnabledForAnalytics: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     const tabs = [
@@ -31,9 +37,10 @@ export default {
         key: 'pipelines',
         event: 'p_analytics_ci_cd_pipelines',
         title: __('Pipelines'),
-        componentIs: this.glFeatures?.ciImprovedProjectPipelineAnalytics
-          ? PipelinesDashboardClickhouse
-          : PipelinesDashboard,
+        componentIs:
+          this.clickHouseEnabledForAnalytics && this.glFeatures?.ciImprovedProjectPipelineAnalytics
+            ? PipelinesDashboardClickhouse
+            : PipelinesDashboard,
         lazy: true,
       },
     ];
