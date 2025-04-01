@@ -5,6 +5,7 @@
   window: 1
   reporter: gonzoyumo
   stage: secure
+  check_impact: "Use the [Advanced Search Deprecations](https://gitlab.com/gitlab-com/cs-tools/gitlab-cs-tools/deprecation-migration-tools/advanced-search-deprecations) finder"
   issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/439301
   impact: low
   scope: project
