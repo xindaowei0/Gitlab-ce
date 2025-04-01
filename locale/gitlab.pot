@@ -2990,6 +2990,9 @@ msgstr ""
 msgid "AccessTokens|Created"
 msgstr ""
 
+msgid "AccessTokens|Created date"
+msgstr ""
+
 msgid "AccessTokens|Description"
 msgstr ""
 
@@ -3107,6 +3110,9 @@ msgid "AccessTokens|Keep this token secret. Anyone who has it can create issues 
 msgstr ""
 
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
+msgstr ""
+
+msgid "AccessTokens|Last used date"
 msgstr ""
 
 msgid "AccessTokens|Last used:"
@@ -4986,12 +4992,6 @@ msgstr ""
 msgid "AdminUsers|Could not load user group counts. Please refresh the page to try again."
 msgstr ""
 
-msgid "AdminUsers|Create"
-msgstr ""
-
-msgid "AdminUsers|Create service account"
-msgstr ""
-
 msgid "AdminUsers|Deactivate"
 msgstr ""
 
@@ -5020,12 +5020,6 @@ msgid "AdminUsers|Delete user"
 msgstr ""
 
 msgid "AdminUsers|Delete user and contributions"
-msgstr ""
-
-msgid "AdminUsers|Edit"
-msgstr ""
-
-msgid "AdminUsers|Edit service account"
 msgstr ""
 
 msgid "AdminUsers|Export permissions as CSV (max 100,000 users)"
@@ -5218,9 +5212,6 @@ msgid "AdminUsers|Unblock"
 msgstr ""
 
 msgid "AdminUsers|Unblock user %{username}?"
-msgstr ""
-
-msgid "AdminUsers|Unique username that can be called for usage across GitLab"
 msgstr ""
 
 msgid "AdminUsers|Unlock user %{username}?"
@@ -17948,7 +17939,16 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+msgid "CredentialsInventory|Active"
+msgstr ""
+
+msgid "CredentialsInventory|Created date"
+msgstr ""
+
 msgid "CredentialsInventory|Deleted user"
+msgstr ""
+
+msgid "CredentialsInventory|Expiration date"
 msgstr ""
 
 msgid "CredentialsInventory|Expired"
@@ -17958,6 +17958,12 @@ msgid "CredentialsInventory|GPG Keys"
 msgstr ""
 
 msgid "CredentialsInventory|GPG keys"
+msgstr ""
+
+msgid "CredentialsInventory|Inactive"
+msgstr ""
+
+msgid "CredentialsInventory|Last used date"
 msgstr ""
 
 msgid "CredentialsInventory|No credentials found"
@@ -17982,6 +17988,9 @@ msgid "CredentialsInventory|SSH keys"
 msgstr ""
 
 msgid "CredentialsInventory|Search or filter credentials…"
+msgstr ""
+
+msgid "CredentialsInventory|State"
 msgstr ""
 
 msgid "CredentialsInventory|Type"
@@ -21299,9 +21308,6 @@ msgid "DevOps adoption"
 msgstr ""
 
 msgid "Developer"
-msgstr ""
-
-msgid "Developer (default)"
 msgstr ""
 
 msgid "Development widget is not enabled for this work item type"
@@ -41994,9 +42000,6 @@ msgstr ""
 msgid "PackageRegistry|Deleting this package while request forwarding is enabled for the project can pose a security risk. Do you want to delete %{name} version %{version} anyway? %{docLinkStart}What are the risks?%{docLinkEnd}"
 msgstr ""
 
-msgid "PackageRegistry|Developer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Duplicate packages"
 msgstr ""
 
@@ -42105,9 +42108,6 @@ msgstr ""
 msgid "PackageRegistry|Machine learning model"
 msgstr ""
 
-msgid "PackageRegistry|Maintainer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
@@ -42121,9 +42121,6 @@ msgid "PackageRegistry|Maven Command"
 msgstr ""
 
 msgid "PackageRegistry|Maven XML"
-msgstr ""
-
-msgid "PackageRegistry|Minimum access level for delete"
 msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
@@ -46245,10 +46242,10 @@ msgstr ""
 msgid "ProjectNew|Push project from command line"
 msgstr ""
 
-msgid "ProjectNew|What does this command do?"
+msgid "ProjectNew|What do you want to create?"
 msgstr ""
 
-msgid "ProjectNew|Where do you want to create the new project?"
+msgid "ProjectNew|What does this command do?"
 msgstr ""
 
 msgid "ProjectNew|You can also create a project from the command line"
@@ -47267,6 +47264,12 @@ msgstr[1] ""
 msgid "ProjectsNew|(optional)"
 msgstr ""
 
+msgid "ProjectsNew|A personal project"
+msgstr ""
+
+msgid "ProjectsNew|A project within a group"
+msgstr ""
+
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -47361,12 +47364,6 @@ msgid "ProjectsNew|Import projects from Gitea"
 msgstr ""
 
 msgid "ProjectsNew|Import repositories from Bitbucket Server"
-msgstr ""
-
-msgid "ProjectsNew|In one of your groups"
-msgstr ""
-
-msgid "ProjectsNew|In your personal namespace"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"
@@ -47478,9 +47475,6 @@ msgid "ProjectsNew|You can always change your URL later"
 msgstr ""
 
 msgid "ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator."
-msgstr ""
-
-msgid "ProjectsNew|You have no groups. Create a new one or join an existing group."
 msgstr ""
 
 msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
@@ -54531,12 +54525,6 @@ msgstr ""
 msgid "SecurityReports|Error parsing security reports"
 msgstr ""
 
-msgid "SecurityReports|Export"
-msgstr ""
-
-msgid "SecurityReports|Export as CSV"
-msgstr ""
-
 msgid "SecurityReports|Failed to get security report information. Please reload the page or try again later."
 msgstr ""
 
@@ -54699,9 +54687,6 @@ msgstr ""
 msgid "SecurityReports|Select status"
 msgstr ""
 
-msgid "SecurityReports|Send as CSV to email"
-msgstr ""
-
 msgid "SecurityReports|Severity"
 msgstr ""
 
@@ -54741,9 +54726,6 @@ msgid "SecurityReports|The following SBOM reports could not be parsed. Therefore
 msgstr ""
 
 msgid "SecurityReports|The following security reports contain one or more vulnerability findings that could not be parsed and were not recorded. To investigate a report, download the artifacts in the job output. Ensure the security report conforms to the relevant %{helpPageLinkStart}JSON schema%{helpPageLinkEnd}."
-msgstr ""
-
-msgid "SecurityReports|The report is being generated and will be sent to your email."
 msgstr ""
 
 msgid "SecurityReports|The security report for this pipeline has %{helpPageLinkStart}expired%{helpPageLinkEnd}. Re-run the pipeline to generate a new security report."
@@ -55241,12 +55223,6 @@ msgstr ""
 msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
-msgid "ServiceAccounts|An error occurred creating the service account."
-msgstr ""
-
-msgid "ServiceAccounts|An error occurred updating the service account."
-msgstr ""
-
 msgid "ServiceAccounts|An error occurred while deleting the service account."
 msgstr ""
 
@@ -55275,12 +55251,6 @@ msgid "ServiceAccounts|Service accounts are non-human accounts that allow intera
 msgstr ""
 
 msgid "ServiceAccounts|The service account is being deleted."
-msgstr ""
-
-msgid "ServiceAccounts|The service account was created."
-msgstr ""
-
-msgid "ServiceAccounts|The service account was updated."
 msgstr ""
 
 msgid "ServiceAccount|No more seats are available to create Service Account User"
@@ -60804,6 +60774,9 @@ msgstr ""
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
 msgstr ""
 
+msgid "This project is hidden because its creator has been banned"
+msgstr ""
+
 msgid "This project is licensed under the %{strong_start}%{license_name}%{strong_end}."
 msgstr ""
 
@@ -61652,6 +61625,9 @@ msgstr ""
 msgid "Todos|Due today"
 msgstr ""
 
+msgid "Todos|Epic"
+msgstr ""
+
 msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
 
@@ -61685,7 +61661,7 @@ msgstr ""
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
-msgid "Todos|Issue or Epic"
+msgid "Todos|Issue"
 msgstr ""
 
 msgid "Todos|It's how you always know what to work on next."
@@ -61889,6 +61865,9 @@ msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr ""
 
 msgid "Todos|Wiki page"
+msgstr ""
+
+msgid "Todos|Work item"
 msgstr ""
 
 msgid "Todos|You"
