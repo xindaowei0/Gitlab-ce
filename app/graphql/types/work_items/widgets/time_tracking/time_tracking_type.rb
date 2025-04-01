@@ -11,6 +11,10 @@ module Types
 
           implements ::Types::WorkItems::WidgetInterface
 
+          field :human_readable_attributes, ::Types::WorkItems::Widgets::TimeTracking::HumanReadableAttributesType,
+            null: true, resolver_method: :object,
+            description: 'Human-readable attributes.'
+
           field :time_estimate, GraphQL::Types::Int,
             null: true,
             description: 'Time estimate of the work item.'
