@@ -183,6 +183,7 @@ export default {
     'hasAnyIssues',
     'hasAnyProjects',
     'hasBlockedIssuesFeature',
+    'hasCustomFieldsFeature',
     'hasIssuableHealthStatusFeature',
     'hasIssueDateFilterFeature',
     'hasIssueWeightsFeature',
@@ -853,7 +854,7 @@ export default {
         sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
       }
 
-      const tokens = getFilterTokens(window.location.search);
+      const tokens = getFilterTokens(window.location.search, false, this.hasCustomFieldsFeature);
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
 
       if (this.apiFilterParams) {
