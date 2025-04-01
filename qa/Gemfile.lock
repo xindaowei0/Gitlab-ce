@@ -84,7 +84,7 @@ GEM
       faraday-net_http (>= 2.0, < 3.2)
     faraday-net_http (3.1.0)
       net-http
-    faraday-retry (2.3.0)
+    faraday-retry (2.2.1)
       faraday (~> 2.0)
     ffi (1.17.0)
     ffi-compiler (1.0.1)
@@ -345,7 +345,7 @@ GEM
       diff-lcs (~> 1.3)
       parser (>= 3.1.0)
     uri (0.13.0)
-    warning (1.5.0)
+    warning (1.4.0)
     websocket (1.2.10)
     wisper (2.0.1)
     xpath (3.2.0)
@@ -363,7 +363,7 @@ DEPENDENCIES
   deprecation_toolkit (~> 2.2.2)
   factory_bot (~> 6.5.1)
   faker (~> 3.5, >= 3.5.1)
-  faraday-retry (~> 2.3)
+  faraday-retry (~> 2.2, >= 2.2.1)
   fog-core (= 2.1.0)
   fog-google (~> 1.24, >= 1.24.1)
   gitlab-orchestrator!
@@ -391,7 +391,7 @@ DEPENDENCIES
   selenium-webdriver (= 4.30.1)
   slack-notifier (~> 2.4)
   terminal-table (~> 3.0.2)
-  warning (~> 1.5)
+  warning (~> 1.4)
   zeitwerk (~> 2.7, >= 2.7.2)
 
 BUNDLED WITH

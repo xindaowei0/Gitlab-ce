@@ -1177,6 +1177,9 @@ msgstr ""
 msgid "%{owner} %{created_date} ago."
 msgstr ""
 
+msgid "%{path} on %{ref}"
+msgstr ""
+
 msgid "%{percentage}%%"
 msgstr ""
 
@@ -1767,10 +1770,8 @@ msgstr ""
 msgid "+ %{numberOfHiddenAssignees} more"
 msgstr ""
 
-msgid "+ %{n} more deployment"
-msgid_plural "+ %{n} more deployments"
-msgstr[0] ""
-msgstr[1] ""
+msgid "+ %{n} more deployments"
+msgstr ""
 
 msgid "+%d more"
 msgid_plural "+%d more"
@@ -2336,9 +2337,6 @@ msgstr ""
 msgid "AI|Apply AI-generated description"
 msgstr ""
 
-msgid "AI|Auto Review"
-msgstr ""
-
 msgid "AI|Autocomplete"
 msgstr ""
 
@@ -2349,9 +2347,6 @@ msgid "AI|Creating an MR from a public project will publicly expose the vulnerab
 msgstr ""
 
 msgid "AI|Description is required"
-msgstr ""
-
-msgid "AI|Enable Auto Review"
 msgstr ""
 
 msgid "AI|Explain or Resolve with AI"
@@ -2439,9 +2434,6 @@ msgid "AI|Use GitLab Duo to provide insights about the vulnerability and suggest
 msgstr ""
 
 msgid "AI|What does the selected code mean?"
-msgstr ""
-
-msgid "AI|When a merge request is created, automatically starts an Amazon Q review"
 msgstr ""
 
 msgid "AI|Write a brief description and have AI fill in the details."
@@ -2948,13 +2940,13 @@ msgstr ""
 msgid "AccessTokens|Are you sure you want to revoke the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to revoke the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
+msgid "AccessTokens|Are you sure you want to revoke the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to rotate the token %{tokenName}? This action cannot be undone. Any tools that rely on this access token will stop working."
+msgid "AccessTokens|Are you sure you want to rotate the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure?"
@@ -2988,6 +2980,9 @@ msgid "AccessTokens|Create token"
 msgstr ""
 
 msgid "AccessTokens|Created"
+msgstr ""
+
+msgid "AccessTokens|Created date"
 msgstr ""
 
 msgid "AccessTokens|Description"
@@ -3109,6 +3104,9 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
+msgid "AccessTokens|Last used date"
+msgstr ""
+
 msgid "AccessTokens|Last used:"
 msgstr ""
 
@@ -3148,7 +3146,7 @@ msgstr ""
 msgid "AccessTokens|Revoke %{name}"
 msgstr ""
 
-msgid "AccessTokens|Revoke the token '%{tokenName}'?"
+msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
 msgstr ""
 
 msgid "AccessTokens|Revoked"
@@ -3160,7 +3158,7 @@ msgstr ""
 msgid "AccessTokens|Rotate"
 msgstr ""
 
-msgid "AccessTokens|Rotate the token '%{tokenName}'?"
+msgid "AccessTokens|Rotate the token \"%{tokenName}\"?"
 msgstr ""
 
 msgid "AccessTokens|Scopes"
@@ -4884,7 +4882,13 @@ msgstr ""
 msgid "AdminUsers|Access level"
 msgstr ""
 
+msgid "AdminUsers|Access summary for %{userType} user"
+msgstr ""
+
 msgid "AdminUsers|Access the API"
+msgstr ""
+
+msgid "AdminUsers|Access to their groups and projects."
 msgstr ""
 
 msgid "AdminUsers|Activate"
@@ -4941,6 +4945,9 @@ msgstr ""
 msgid "AdminUsers|Banned"
 msgstr ""
 
+msgid "AdminUsers|Based on member role in groups and projects. %{linkStart}Learn more about member roles.%{linkEnd}"
+msgstr ""
+
 msgid "AdminUsers|Be added to groups and projects"
 msgstr ""
 
@@ -4971,6 +4978,9 @@ msgstr ""
 msgid "AdminUsers|Cannot unblock LDAP blocked users"
 msgstr ""
 
+msgid "AdminUsers|Change access"
+msgstr ""
+
 msgid "AdminUsers|Cohorts"
 msgstr ""
 
@@ -4983,13 +4993,16 @@ msgstr ""
 msgid "AdminUsers|Confirm user %{username}?"
 msgstr ""
 
+msgid "AdminUsers|Could not load custom admin roles."
+msgstr ""
+
 msgid "AdminUsers|Could not load user group counts. Please refresh the page to try again."
 msgstr ""
 
-msgid "AdminUsers|Create"
+msgid "AdminUsers|Create admin role to populate this list."
 msgstr ""
 
-msgid "AdminUsers|Create service account"
+msgid "AdminUsers|Custom admin roles"
 msgstr ""
 
 msgid "AdminUsers|Deactivate"
@@ -5002,6 +5015,9 @@ msgid "AdminUsers|Deactivated"
 msgstr ""
 
 msgid "AdminUsers|Deactivating a user has the following effects:"
+msgstr ""
+
+msgid "AdminUsers|Define user access to groups, projects, resources, and the Admin area."
 msgstr ""
 
 msgid "AdminUsers|Delete User %{username} and contributions?"
@@ -5022,12 +5038,6 @@ msgstr ""
 msgid "AdminUsers|Delete user and contributions"
 msgstr ""
 
-msgid "AdminUsers|Edit"
-msgstr ""
-
-msgid "AdminUsers|Edit service account"
-msgstr ""
-
 msgid "AdminUsers|Export permissions as CSV (max 100,000 users)"
 msgstr ""
 
@@ -5043,7 +5053,19 @@ msgstr ""
 msgid "AdminUsers|For more information, please refer to the %{link_start}user account deletion documentation.%{link_end}"
 msgstr ""
 
+msgid "AdminUsers|Full access to all groups, projects, users, features, and the Admin area."
+msgstr ""
+
+msgid "AdminUsers|Full access to all groups, projects, users, features, and the Admin area. You cannot remove your own administrator access."
+msgstr ""
+
+msgid "AdminUsers|Full read and write access"
+msgstr ""
+
 msgid "AdminUsers|Group Managed Account"
+msgstr ""
+
+msgid "AdminUsers|Groups and project settings"
 msgstr ""
 
 msgid "AdminUsers|Here are some helpful links to help you manage your instance:"
@@ -5085,6 +5107,9 @@ msgstr ""
 msgid "AdminUsers|Manage (accept/reject) pending user sign ups"
 msgstr ""
 
+msgid "AdminUsers|May be directly added to groups and projects. %{linkStart}Learn more about auditor role.%{linkEnd}"
+msgstr ""
+
 msgid "AdminUsers|Name not matching"
 msgstr ""
 
@@ -5118,6 +5143,12 @@ msgstr ""
 msgid "AdminUsers|Reactivating a user will:"
 msgstr ""
 
+msgid "AdminUsers|Read access to all groups and projects."
+msgstr ""
+
+msgid "AdminUsers|Read-only access to all groups and projects. No access to the Admin area by default."
+msgstr ""
+
 msgid "AdminUsers|Regular"
 msgstr ""
 
@@ -5133,10 +5164,16 @@ msgstr ""
 msgid "AdminUsers|Rejected users:"
 msgstr ""
 
+msgid "AdminUsers|Requires at least Maintainer role in specific groups and projects."
+msgstr ""
+
 msgid "AdminUsers|Reset link will be generated and sent to the user. User will be forced to set the password on first sign in."
 msgstr ""
 
 msgid "AdminUsers|Restore user access to the account, including web, Git and API."
+msgstr ""
+
+msgid "AdminUsers|Review and set Admin area access with a custom admin role."
 msgstr ""
 
 msgid "AdminUsers|Role Promotions"
@@ -5220,9 +5257,6 @@ msgstr ""
 msgid "AdminUsers|Unblock user %{username}?"
 msgstr ""
 
-msgid "AdminUsers|Unique username that can be called for usage across GitLab"
-msgstr ""
-
 msgid "AdminUsers|Unlock user %{username}?"
 msgstr ""
 
@@ -5230,6 +5264,9 @@ msgid "AdminUsers|Untrust user"
 msgstr ""
 
 msgid "AdminUsers|User administration"
+msgstr ""
+
+msgid "AdminUsers|User type"
 msgstr ""
 
 msgid "AdminUsers|User will not be able to access git repositories"
@@ -6358,7 +6395,7 @@ msgstr ""
 msgid "AmazonQ|An unexpected error occurred while submitting the form. Please see the browser console log for more details."
 msgstr ""
 
-msgid "AmazonQ|Apply changes to this merge request based on the comments"
+msgid "AmazonQ|Apply changes to this merge request based on the comments (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Are you sure? Removing the ARN will disconnect Amazon Q from GitLab and all related features will stop working."
@@ -6388,22 +6425,25 @@ msgstr ""
 msgid "AmazonQ|Configure GitLab Duo with Amazon Q"
 msgstr ""
 
+msgid "AmazonQ|Configure GitLab Duo with Amazon Q (Beta)"
+msgstr ""
+
 msgid "AmazonQ|Copy to clipboard"
 msgstr ""
 
-msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions"
+msgid "AmazonQ|Create a merge request to incorporate Amazon Q suggestions (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Create an identity provider for this GitLab instance within AWS using the following values. %{helpStart}Learn more%{helpEnd}."
 msgstr ""
 
-msgid "AmazonQ|Create fixes for review findings"
+msgid "AmazonQ|Create fixes for review findings (Beta)"
 msgstr ""
 
-msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files"
+msgid "AmazonQ|Create unit tests for selected lines of code in Java or Python files (Beta)"
 msgstr ""
 
-msgid "AmazonQ|Create unit tests for this merge request"
+msgid "AmazonQ|Create unit tests for this merge request (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Delete the IAM identity provider created for AI gateway."
@@ -6496,7 +6536,7 @@ msgstr ""
 msgid "AmazonQ|Remove IAM role's ARN"
 msgstr ""
 
-msgid "AmazonQ|Review merge request for code quality and security issues"
+msgid "AmazonQ|Review merge request for code quality and security issues (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Save changes"
@@ -6526,7 +6566,7 @@ msgstr ""
 msgid "AmazonQ|To completely remove GitLab Duo with Amazon Q, update the following in AWS:"
 msgstr ""
 
-msgid "AmazonQ|Upgrade Java Maven application to Java 17"
+msgid "AmazonQ|Upgrade Java Maven application to Java 17 (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
@@ -6589,13 +6629,13 @@ msgstr ""
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
 msgstr ""
 
+msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
+msgstr ""
+
 msgid "An administrator added this OAuth application "
 msgstr ""
 
 msgid "An administrator changed the password for your GitLab account on %{link_to}."
-msgstr ""
-
-msgid "An administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
 msgid "An alert has been resolved in %{project_path}."
@@ -6647,9 +6687,6 @@ msgid "An error occurred fetching the approvers for the new rule."
 msgstr ""
 
 msgid "An error occurred fetching the dropdown data."
-msgstr ""
-
-msgid "An error occurred fetching the pipeline status."
 msgstr ""
 
 msgid "An error occurred fetching the project authors."
@@ -12966,9 +13003,6 @@ msgstr ""
 msgid "Clear templates search input"
 msgstr ""
 
-msgid "Clear the date to create access tokens without expiration."
-msgstr ""
-
 msgid "Clear this checkbox to use a personal access token instead."
 msgstr ""
 
@@ -14996,13 +15030,7 @@ msgstr ""
 msgid "Compliance Center Export|Export chain of custody report of a specific commit as a CSV file (limited to 15MB)."
 msgstr ""
 
-msgid "Compliance Center Export|Export compliance status report"
-msgstr ""
-
 msgid "Compliance Center Export|Export contents of the compliance frameworks report as a CSV file."
-msgstr ""
-
-msgid "Compliance Center Export|Export contents of the compliance status report as a CSV file."
 msgstr ""
 
 msgid "Compliance Center Export|Export contents of the standards adherence report as a CSV file."
@@ -17951,7 +17979,16 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+msgid "CredentialsInventory|Active"
+msgstr ""
+
+msgid "CredentialsInventory|Created date"
+msgstr ""
+
 msgid "CredentialsInventory|Deleted user"
+msgstr ""
+
+msgid "CredentialsInventory|Expiration date"
 msgstr ""
 
 msgid "CredentialsInventory|Expired"
@@ -17961,6 +17998,12 @@ msgid "CredentialsInventory|GPG Keys"
 msgstr ""
 
 msgid "CredentialsInventory|GPG keys"
+msgstr ""
+
+msgid "CredentialsInventory|Inactive"
+msgstr ""
+
+msgid "CredentialsInventory|Last used date"
 msgstr ""
 
 msgid "CredentialsInventory|No credentials found"
@@ -17985,6 +18028,9 @@ msgid "CredentialsInventory|SSH keys"
 msgstr ""
 
 msgid "CredentialsInventory|Search or filter credentials…"
+msgstr ""
+
+msgid "CredentialsInventory|State"
 msgstr ""
 
 msgid "CredentialsInventory|Type"
@@ -21304,9 +21350,6 @@ msgstr ""
 msgid "Developer"
 msgstr ""
 
-msgid "Developer (default)"
-msgstr ""
-
 msgid "Development widget is not enabled for this work item type"
 msgstr ""
 
@@ -22165,9 +22208,6 @@ msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr ""
 
 msgid "DuoChat|GitLab Duo Chat"
-msgstr ""
-
-msgid "DuoChat|GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "DuoChat|Give feedback"
@@ -25191,7 +25231,7 @@ msgstr ""
 msgid "Failed to set iteration on this issue. Please try again."
 msgstr ""
 
-msgid "Failed to sign in using smart card authentication."
+msgid "Failed to signing using smartcard authentication"
 msgstr ""
 
 msgid "Failed to toggle the to-do status for the design."
@@ -26965,12 +27005,6 @@ msgstr ""
 msgid "GitLab Duo"
 msgstr ""
 
-msgid "GitLab Duo Chat"
-msgstr ""
-
-msgid "GitLab Duo Chat with Amazon Q"
-msgstr ""
-
 msgid "GitLab Duo Pro seats"
 msgstr ""
 
@@ -27508,7 +27542,7 @@ msgstr ""
 msgid "GlobalSearch|%{count} default results provided. Use the up and down arrow keys to navigate search results list."
 msgstr ""
 
-msgid "GlobalSearch|%{lessButtonStart}Show less%{lessButtonEnd} - Showing %{showingMatches} of %{fileMatches} results. %{fileLinkStart}Open the file to view all results.%{fileLinkEnd}"
+msgid "GlobalSearch|%{lessButtonStart}Show less%{lessButtonEnd} - Too many matches found. Showing %{showingMatches} chunks out of %{fileMatches} results. %{fileLinkStart}Open the file to view all.%{fileLinkEnd}"
 msgstr ""
 
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is disabled since %{ref_elem} is not the default branch. %{docs_link}"
@@ -27763,10 +27797,8 @@ msgstr ""
 msgid "GlobalSearch|Settings"
 msgstr ""
 
-msgid "GlobalSearch|Show 1 more result"
-msgid_plural "GlobalSearch|Show %d more results"
-msgstr[0] ""
-msgstr[1] ""
+msgid "GlobalSearch|Show %{matches} more matches"
+msgstr ""
 
 msgid "GlobalSearch|Show less"
 msgstr ""
@@ -34705,9 +34737,6 @@ msgid "LearnGitLab|Add code owners"
 msgstr ""
 
 msgid "LearnGitLab|Analyze your application for vulnerabilities with DAST"
-msgstr ""
-
-msgid "LearnGitLab|Assign a GitLab Duo seat to your colleagues"
 msgstr ""
 
 msgid "LearnGitLab|Complete these tasks first so you can enjoy GitLab's features to their fullest:"
@@ -41997,9 +42026,6 @@ msgstr ""
 msgid "PackageRegistry|Deleting this package while request forwarding is enabled for the project can pose a security risk. Do you want to delete %{name} version %{version} anyway? %{docLinkStart}What are the risks?%{docLinkEnd}"
 msgstr ""
 
-msgid "PackageRegistry|Developer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Duplicate packages"
 msgstr ""
 
@@ -42108,9 +42134,6 @@ msgstr ""
 msgid "PackageRegistry|Machine learning model"
 msgstr ""
 
-msgid "PackageRegistry|Maintainer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
@@ -42124,9 +42147,6 @@ msgid "PackageRegistry|Maven Command"
 msgstr ""
 
 msgid "PackageRegistry|Maven XML"
-msgstr ""
-
-msgid "PackageRegistry|Minimum access level for delete"
 msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
@@ -46248,10 +46268,10 @@ msgstr ""
 msgid "ProjectNew|Push project from command line"
 msgstr ""
 
-msgid "ProjectNew|What does this command do?"
+msgid "ProjectNew|What do you want to create?"
 msgstr ""
 
-msgid "ProjectNew|Where do you want to create the new project?"
+msgid "ProjectNew|What does this command do?"
 msgstr ""
 
 msgid "ProjectNew|You can also create a project from the command line"
@@ -47270,6 +47290,12 @@ msgstr[1] ""
 msgid "ProjectsNew|(optional)"
 msgstr ""
 
+msgid "ProjectsNew|A personal project"
+msgstr ""
+
+msgid "ProjectsNew|A project within a group"
+msgstr ""
+
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -47364,12 +47390,6 @@ msgid "ProjectsNew|Import projects from Gitea"
 msgstr ""
 
 msgid "ProjectsNew|Import repositories from Bitbucket Server"
-msgstr ""
-
-msgid "ProjectsNew|In one of your groups"
-msgstr ""
-
-msgid "ProjectsNew|In your personal namespace"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"
@@ -47481,9 +47501,6 @@ msgid "ProjectsNew|You can always change your URL later"
 msgstr ""
 
 msgid "ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator."
-msgstr ""
-
-msgid "ProjectsNew|You have no groups. Create a new one or join an existing group."
 msgstr ""
 
 msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
@@ -54534,12 +54551,6 @@ msgstr ""
 msgid "SecurityReports|Error parsing security reports"
 msgstr ""
 
-msgid "SecurityReports|Export"
-msgstr ""
-
-msgid "SecurityReports|Export as CSV"
-msgstr ""
-
 msgid "SecurityReports|Failed to get security report information. Please reload the page or try again later."
 msgstr ""
 
@@ -54702,9 +54713,6 @@ msgstr ""
 msgid "SecurityReports|Select status"
 msgstr ""
 
-msgid "SecurityReports|Send as CSV to email"
-msgstr ""
-
 msgid "SecurityReports|Severity"
 msgstr ""
 
@@ -54744,9 +54752,6 @@ msgid "SecurityReports|The following SBOM reports could not be parsed. Therefore
 msgstr ""
 
 msgid "SecurityReports|The following security reports contain one or more vulnerability findings that could not be parsed and were not recorded. To investigate a report, download the artifacts in the job output. Ensure the security report conforms to the relevant %{helpPageLinkStart}JSON schema%{helpPageLinkEnd}."
-msgstr ""
-
-msgid "SecurityReports|The report is being generated and will be sent to your email."
 msgstr ""
 
 msgid "SecurityReports|The security report for this pipeline has %{helpPageLinkStart}expired%{helpPageLinkEnd}. Re-run the pipeline to generate a new security report."
@@ -55244,12 +55249,6 @@ msgstr ""
 msgid "ServiceAccounts|Add Service Account"
 msgstr ""
 
-msgid "ServiceAccounts|An error occurred creating the service account."
-msgstr ""
-
-msgid "ServiceAccounts|An error occurred updating the service account."
-msgstr ""
-
 msgid "ServiceAccounts|An error occurred while deleting the service account."
 msgstr ""
 
@@ -55278,12 +55277,6 @@ msgid "ServiceAccounts|Service accounts are non-human accounts that allow intera
 msgstr ""
 
 msgid "ServiceAccounts|The service account is being deleted."
-msgstr ""
-
-msgid "ServiceAccounts|The service account was created."
-msgstr ""
-
-msgid "ServiceAccounts|The service account was updated."
 msgstr ""
 
 msgid "ServiceAccount|No more seats are available to create Service Account User"
@@ -60807,6 +60800,9 @@ msgstr ""
 msgid "This project is archived and read-only. To resume pull mirroring, unarchive the project."
 msgstr ""
 
+msgid "This project is hidden because its creator has been banned"
+msgstr ""
+
 msgid "This project is licensed under the %{strong_start}%{license_name}%{strong_end}."
 msgstr ""
 
@@ -61655,6 +61651,9 @@ msgstr ""
 msgid "Todos|Due today"
 msgstr ""
 
+msgid "Todos|Epic"
+msgstr ""
+
 msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
 
@@ -61688,7 +61687,7 @@ msgstr ""
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
-msgid "Todos|Issue or Epic"
+msgid "Todos|Issue"
 msgstr ""
 
 msgid "Todos|It's how you always know what to work on next."
@@ -61892,6 +61891,9 @@ msgid "Todos|When to-do items are snoozed, they will appear here."
 msgstr ""
 
 msgid "Todos|Wiki page"
+msgstr ""
+
+msgid "Todos|Work item"
 msgstr ""
 
 msgid "Todos|You"
@@ -63812,7 +63814,7 @@ msgstr ""
 msgid "Use .gitlab-ci.yml"
 msgstr ""
 
-msgid "Use Amazon Q to streamline development workflow and project upgrades"
+msgid "Use Amazon Q to streamline development workflow and project upgrades (Beta)"
 msgstr ""
 
 msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
@@ -64266,9 +64268,6 @@ msgid "UserMapping|Placeholder %{name} (@%{username}) was kept as a placeholder.
 msgstr ""
 
 msgid "UserMapping|Placeholder deleted"
-msgstr ""
-
-msgid "UserMapping|Placeholder top-level group:"
 msgstr ""
 
 msgid "UserMapping|Placeholder user"
@@ -66933,18 +66932,6 @@ msgid "WorkItemCustomField|Type"
 msgstr ""
 
 msgid "WorkItemCustomField|Use on"
-msgstr ""
-
-msgid "WorkItemStatus|%{status_name} is not a valid status for this item."
-msgstr ""
-
-msgid "WorkItemStatus|Set status"
-msgstr ""
-
-msgid "WorkItemStatus|Set status to %{status_name}."
-msgstr ""
-
-msgid "WorkItemStatus|Status set to %{status_name}."
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"

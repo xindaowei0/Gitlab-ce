@@ -32,10 +32,4 @@ RSpec.describe GitlabSchema.types['ContainerProtectionTagRule'], feature_categor
 
     it { is_expected.to have_nullable_graphql_type(Types::ContainerRegistry::Protection::TagRuleAccessLevelEnum) }
   end
-
-  describe 'immutable' do
-    subject { described_class.fields['immutable'] }
-
-    it { is_expected.to have_non_null_graphql_type(GraphQL::Types::Boolean) }
-  end
 end

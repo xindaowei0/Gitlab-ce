@@ -125,7 +125,8 @@ html {
   padding-left: $gl-padding;
   padding-right: $gl-padding;
   box-shadow: none;
-  @apply gl-bg-subtle gl-border-l;
+  background-color: $gray-10;
+  border-left: 1px solid $gray-100;
 
   @include media-breakpoint-down(sm) {
     min-width: unset;
