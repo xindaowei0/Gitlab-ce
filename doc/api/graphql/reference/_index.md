@@ -270,6 +270,18 @@ Returns [`[SlashCommand!]`](#slashcommand).
 | ---- | ---- | ----------- |
 | <a id="queryaislashcommandsurl"></a>`url` | [`String!`](#string) | URL of the page the user is currently on. |
 
+### `Query.analyzerProjectStatus`
+
+Analyzer status for the given project.
+
+Returns [`[AnalyzerProjectStatus!]`](#analyzerprojectstatus).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="queryanalyzerprojectstatusprojectids"></a>`projectIds` | [`[ProjectID!]!`](#projectid) | IDs of projects to fetch analyzer statuses. |
+
 ### `Query.auditEventDefinitions`
 
 Definitions for all audit events available on the instance.
@@ -20926,6 +20938,19 @@ Stores Amazon S3 configurations for audit event streaming.
 | <a id="amazons3configurationtypegroup"></a>`group` | [`Group!`](#group) | Group the configuration belongs to. |
 | <a id="amazons3configurationtypeid"></a>`id` | [`ID!`](#id) | ID of the configuration. |
 | <a id="amazons3configurationtypename"></a>`name` | [`String!`](#string) | Name of the external destination to send audit events to. |
+
+### `AnalyzerProjectStatus`
+
+Analyzer status (success/fail) for projects.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="analyzerprojectstatusanalyzertype"></a>`analyzerType` | [`String!`](#string) | Analyzer type. |
+| <a id="analyzerprojectstatuslastcall"></a>`lastCall` | [`Time!`](#time) | Last time analyzer was called. |
+| <a id="analyzerprojectstatusprojectid"></a>`projectId` | [`Int!`](#int) | Project ID. |
+| <a id="analyzerprojectstatusstatus"></a>`status` | [`String!`](#string) | Analyzer status. |
 
 ### `AncestorType`
 
