@@ -44,6 +44,7 @@ module Projects
 
             if send_deletion_warning_email?(deletion_warning_email_sent_on, project)
               send_notification(project, admin_bot)
+              log_audit_event(project, admin_bot)
             elsif deletion_warning_email_sent_on && delete_due_to_inactivity?(deletion_warning_email_sent_on)
               Gitlab::InactiveProjectsDeletionWarningTracker.new(project.id).reset
               delete_project(project, admin_bot)
@@ -66,7 +67,7 @@ module Projects
     end
 
     def send_deletion_warning_email?(deletion_warning_email_sent_on, project)
-      deletion_warning_email_sent_on.blank?
+      deletion_warning_email_sent_on.blank? && !project.self_deletion_scheduled?
     end
 
     def delete_due_to_inactivity?(deletion_warning_email_sent_on)
@@ -78,11 +79,27 @@ module Projects
     end
 
     def delete_project(project, user)
-      ::Projects::DestroyService.new(project, user, {}).async_execute
+      if project.delayed_deletion_available?
+        ::Projects::MarkForDeletionService.new(project, user, {}).execute
+      else
+        ::Projects::DestroyService.new(project, user, {}).async_execute
+      end
     end
 
     def send_notification(project, user)
       ::Projects::InactiveProjectsDeletionNotificationWorker.perform_async(project.id, deletion_date)
+    end
+
+    def log_audit_event(project, user)
+      audit_context = {
+        name: 'inactive_project_scheduled_for_deletion',
+        author: user,
+        scope: project,
+        target: project,
+        message: "Project is scheduled to be deleted on #{deletion_date} due to inactivity."
+      }
+
+      ::Gitlab::Audit::Auditor.audit(audit_context)
     end
 
     def over_time?
