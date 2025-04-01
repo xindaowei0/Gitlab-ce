@@ -11,12 +11,17 @@ module Snippets
     def initialize(user, snippet)
       @current_user = user
       @snippet = snippet
-      @repository = snippet.repository
+
+      @repository = if snippet.nil?
+                      nil
+                    else
+                      snippet.repository
+                    end
     end
 
     def execute
       if snippet.nil?
-        return service_response_error('No snippet found.', 404)
+        return ServiceResponse.error(message: "snippet not found", reason: INVALID_REPOSITORY)
       end
 
       check_branch_count!
