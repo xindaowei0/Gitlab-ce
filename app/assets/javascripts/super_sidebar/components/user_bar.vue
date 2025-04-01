@@ -151,10 +151,10 @@ export default {
       />
     </div>
     <organization-switcher v-if="glFeatures.uiForOrganizations && isLoggedIn" />
-    <div v-if="sidebarData.is_logged_in" class="gl-flex gl-justify-between gl-gap-2">
+    <div v-if="sidebarData.is_logged_in" class="gl-flex gl-justify-between dark:gl-gap-[1px]">
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.issues"
-        class="dashboard-shortcuts-issues gl-basis-1/3"
+        class="dashboard-shortcuts-issues -gl-mr-[1px] gl-basis-1/3 gl-rounded-r-none dark:gl-mr-0"
         icon="issues"
         :count="userCounts.assigned_issues"
         :href="sidebarData.issues_dashboard_path"
@@ -173,7 +173,7 @@ export default {
       >
         <counter
           v-gl-tooltip:super-sidebar.bottom="mrMenuShown ? '' : $options.i18n.mergeRequests"
-          class="gl-w-full"
+          class="gl-w-full gl-rounded-none"
           :class="{
             'js-merge-request-dashboard-shortcut': !sidebarData.merge_request_menu,
           }"
@@ -189,7 +189,7 @@ export default {
       </component>
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.todoList"
-        class="shortcuts-todos js-todos-count gl-basis-1/3"
+        class="shortcuts-todos js-todos-count -gl-ml-[1px] gl-basis-1/3 gl-rounded-l-none dark:gl-ml-0"
         icon="todo-done"
         :count="userCounts.todos"
         :href="sidebarData.todos_dashboard_path"
