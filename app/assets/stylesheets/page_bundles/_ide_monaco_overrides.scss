@@ -103,7 +103,7 @@
 
     .margin {
       background-color: $white;
-      @apply gl-border-r;
+      border-right: 1px solid $gray-100;
 
       .line-insert {
         border-right: 1px solid $line-added-dark;
