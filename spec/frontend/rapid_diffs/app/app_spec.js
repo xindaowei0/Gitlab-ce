@@ -10,11 +10,13 @@ import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warn
 import { initFileBrowser } from '~/rapid_diffs/app/init_file_browser';
 import { StreamingError } from '~/rapid_diffs/streaming_error';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
+import { fixWebComponentsStreamingOnSafari } from '~/rapid_diffs/app/safari_fix';
 
 jest.mock('~/mr_notes/stores');
 jest.mock('~/rapid_diffs/app/view_settings');
 jest.mock('~/rapid_diffs/app/init_hidden_files_warning');
 jest.mock('~/rapid_diffs/app/init_file_browser');
+jest.mock('~/rapid_diffs/app/safari_fix');
 
 describe('Rapid Diffs App', () => {
   let app;
@@ -53,6 +55,7 @@ describe('Rapid Diffs App', () => {
     expect(window.customElements.get('streaming-error')).toBe(StreamingError);
     await res();
     expect(initHiddenFilesWarning).toHaveBeenCalled();
+    expect(fixWebComponentsStreamingOnSafari).toHaveBeenCalled();
     expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata');
   });
 

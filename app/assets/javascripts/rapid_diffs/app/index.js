@@ -9,6 +9,7 @@ import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { initHiddenFilesWarning } from '~/rapid_diffs/app/init_hidden_files_warning';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
+import { fixWebComponentsStreamingOnSafari } from '~/rapid_diffs/app/safari_fix';
 
 // This facade interface joins together all the bits and pieces of Rapid Diffs: DiffFile, Settings, File browser, etc.
 // It's a unified entrypoint for Rapid Diffs and all external communications should happen through this interface.
@@ -19,8 +20,9 @@ class RapidDiffsFacade {
 
   init() {
     this.#registerCustomElements();
-    const { reloadStreamUrl, metadataEndpoint, diffFilesEndpoint } =
-      document.querySelector('[data-rapid-diffs]').dataset;
+    const root = document.querySelector('[data-rapid-diffs]');
+    fixWebComponentsStreamingOnSafari(root, this.DiffFileImplementation);
+    const { reloadStreamUrl, metadataEndpoint, diffFilesEndpoint } = root.dataset;
     useDiffsView(pinia).metadataEndpoint = metadataEndpoint;
     useDiffsView(pinia)
       .loadMetadata()
