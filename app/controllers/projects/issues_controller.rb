@@ -55,6 +55,7 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
+    push_frontend_feature_flag(:work_item_related_vulnerabilities, project)
   end
 
   before_action only: [:index, :show] do

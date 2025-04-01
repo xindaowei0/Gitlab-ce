@@ -27,6 +27,7 @@ import DesignWidget from '~/work_items/components/design_management/design_manag
 import DesignUploadButton from '~/work_items/components//design_management/upload_button.vue';
 import WorkItemCreateBranchMergeRequestSplitButton from '~/work_items/components/work_item_development/work_item_create_branch_merge_request_split_button.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
+import WorkItemVulnerability from 'ee_component/work_items/components/work_item_vulnerabilities.vue';
 import uploadDesignMutation from '~/work_items/components/design_management/graphql/upload_design.mutation.graphql';
 import { i18n, STATE_CLOSED, WIDGET_TYPE_MILESTONE } from '~/work_items/constants';
 import workItemByIdQuery from '~/work_items/graphql/work_item_by_id.query.graphql';
@@ -153,6 +154,7 @@ describe('WorkItemDetail component', () => {
     mutationHandler,
     error = undefined,
     workItemsAlphaEnabled = false,
+    relatedVulnerabilitiesEnabled = true,
     hasSubepicsFeature = true,
     router = true,
     modalIsGroup = null,
@@ -190,6 +192,7 @@ describe('WorkItemDetail component', () => {
       provide: {
         glFeatures: {
           workItemsAlpha: workItemsAlphaEnabled,
+          workItemRelatedVulnerabilities: relatedVulnerabilitiesEnabled,
         },
         hasSubepicsFeature,
         fullPath: 'group/project',
@@ -1029,6 +1032,40 @@ describe('WorkItemDetail component', () => {
       findWorkItemDesigns().vm.$emit('dismissError');
       await nextTick();
       expect(findWorkItemDesigns().props('uploadError')).toBe(null);
+    });
+  });
+
+  describe('vulnerabilities widget', () => {
+    const findVulnerabilityWidget = () => wrapper.findComponent(WorkItemVulnerability);
+    beforeEach(async () => {
+      createComponent();
+      await waitForPromises();
+    });
+
+    it('shows vulnerability widget', () => {
+      expect(findVulnerabilityWidget().exists()).toBe(true);
+    });
+
+    it('does not show vulnerability widget if there are no related vulnerabilities', async () => {
+      const noRelatedVulnerabilitiesResponse = workItemByIidResponseFactory({
+        canUpdate: true,
+        canDelete: true,
+        vulnerabilitiesWidgetPresent: false,
+      });
+
+      createComponent({
+        handler: jest.fn().mockResolvedValue(noRelatedVulnerabilitiesResponse),
+      });
+      await waitForPromises();
+      expect(findVulnerabilityWidget().exists()).toBe(false);
+    });
+
+    it('does not show vulnerability widget if feature flag is disabled', async () => {
+      createComponent({
+        relatedVulnerabilitiesEnabled: false,
+      });
+      await waitForPromises();
+      expect(findVulnerabilityWidget().exists()).toBe(false);
     });
   });
 

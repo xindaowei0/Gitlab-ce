@@ -40,6 +40,7 @@ import {
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
+  WIDGET_TYPE_VULNERABILITIES,
   STATE_OPEN,
   WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_ITERATION,
@@ -136,6 +137,8 @@ export default {
     WorkItemDrawer,
     WorkItemDevelopment,
     WorkItemCreateBranchMergeRequestSplitButton,
+    WorkItemVulnerabilities: () =>
+      import('ee_component/work_items/components/work_item_vulnerabilities.vue'),
   },
   mixins: [glFeatureFlagMixin(), trackingMixin],
   inject: [
@@ -434,6 +437,9 @@ export default {
     workItemMilestone() {
       return this.findWidget(WIDGET_TYPE_MILESTONE)?.milestone;
     },
+    hasRelatedVulnerabilities() {
+      return this.findWidget(WIDGET_TYPE_VULNERABILITIES)?.relatedVulnerabilities?.nodes.length > 0;
+    },
     workItemBodyClass() {
       return {
         'gl-pt-5': !this.updateError && !this.isModal,
@@ -455,6 +461,9 @@ export default {
     },
     showWorkItemTree() {
       return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
+    },
+    showWorkItemVulnerabilities() {
+      return this.glFeatures.workItemRelatedVulnerabilities && this.hasRelatedVulnerabilities;
     },
     titleClassHeader() {
       return {
@@ -1214,6 +1223,9 @@ export default {
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
             />
+
+            <work-item-vulnerabilities v-if="showWorkItemVulnerabilities" />
+
             <work-item-notes
               v-if="workItemNotes"
               :full-path="workItemFullPath"

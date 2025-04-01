@@ -1487,6 +1487,7 @@ export const workItemResponseFactory = ({
   descriptionHtml = '<p data-sourcepos="1:1-1:19" dir="auto">some <strong>great</strong> text</p>',
   developmentWidgetPresent = false,
   customFieldsWidgetPresent = true,
+  vulnerabilitiesWidgetPresent = true,
   customFieldValues = null,
   movedToWorkItemUrl = null,
   duplicatedToWorkItemUrl = null,
@@ -1831,6 +1832,31 @@ export const workItemResponseFactory = ({
           : { type: 'MOCK TYPE' },
         customFieldsWidgetPresent
           ? customFieldsWidgetResponseFactory(customFieldValues)
+          : { type: 'MOCK TYPE' },
+        vulnerabilitiesWidgetPresent
+          ? {
+              type: 'VULNERABILITIES',
+              __typename: 'WorkItemWidgetVulnerabilities',
+              relatedVulnerabilities: {
+                nodes: [
+                  {
+                    id: 'gid://gitlab/Vulnerability/1',
+                    state: 'DETECTED',
+                    severity: 'MEDIUM',
+                    name: 'Uncontrolled Resource Consumption',
+                    __typename: 'Vulnerability',
+                  },
+                  {
+                    id: 'gid://gitlab/Vulnerability/2',
+                    state: 'DETECTED',
+                    severity: 'MEDIUM',
+                    name: "URL Redirection to Untrusted Site ('Open Redirect')",
+                    __typename: 'Vulnerability',
+                  },
+                ],
+                __typename: 'VulnerabilityConnection',
+              },
+            }
           : { type: 'MOCK TYPE' },
       ],
     },
