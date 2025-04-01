@@ -1,6 +1,13 @@
 <script>
-import { GlBadge, GlPopover, GlSkeletonLoader } from '@gitlab/ui';
+import {
+  GlBadge,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownItem,
+  GlSkeletonLoader,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
+import { visitUrl } from '~/lib/utils/url_utility';
 import getOpenMrCountForBlobPath from '~/repository/queries/open_mr_count.query.graphql';
 import getOpenMrsForBlobPath from '~/repository/queries/open_mrs.query.graphql';
 import { nDaysBefore } from '~/lib/utils/datetime/date_calculation_utility';
@@ -14,10 +21,12 @@ const OPEN_MR_AGE_LIMIT_DAYS = 30;
 export default {
   components: {
     GlBadge,
-    GlPopover,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownItem,
     GlSkeletonLoader,
     MergeRequestListItem,
   },
+  directives: { GlTooltip: GlTooltipDirective },
   inject: ['currentRef'],
   props: {
     projectPath: {
@@ -33,12 +42,18 @@ export default {
     return {
       openMrsCount: null,
       openMrs: [],
-      isPopoverOpen: false,
+      isDropdownOpen: false,
     };
   },
   computed: {
+    badgeTitle() {
+      return s__('OpenMrBadge|Merge requests open in the past 30 days targeting this file');
+    },
     openMRsCountText() {
-      return sprintf(s__('OpenMrBadge|%{count} open'), { count: this.openMrsCount });
+      return sprintf(s__('OpenMrBadge|%{count} Open'), { count: this.openMrsCount });
+    },
+    toggleText() {
+      return s__('OpenMrBadge|A list of open merge requests');
     },
     createdAfter() {
       const lookbackDate = nDaysBefore(new Date(), OPEN_MR_AGE_LIMIT_DAYS - 1, { utc: true });
@@ -82,7 +97,7 @@ export default {
         return this.queryVariables;
       },
       skip() {
-        return !this.isPopoverOpen;
+        return !this.isDropdownOpen;
       },
       update: (data) => data?.project?.mergeRequests?.nodes || [],
       error(error) {
@@ -94,34 +109,64 @@ export default {
       },
     },
   },
+  methods: {
+    handleMergeRequestClick(webUrl) {
+      visitUrl(webUrl);
+    },
+  },
 };
 </script>
 
 <template>
   <div id="open-mr-badge">
-    <gl-badge v-if="showBadge" variant="success" icon="merge-request">
-      {{ openMRsCountText }}
-    </gl-badge>
-    <gl-popover
-      target="open-mr-badge"
-      boundary="viewport"
-      placement="bottomleft"
-      @show.once="isPopoverOpen = true"
-      @hide.once="isPopoverOpen = false"
+    <gl-disclosure-dropdown
+      v-if="showBadge"
+      :toggle-text="toggleText"
+      :fluid-width="true"
+      :loading="isLoading"
+      placement="bottom-end"
+      text-sr-only
+      @shown="isDropdownOpen = true"
+      @hidden="isDropdownOpen = false"
     >
-      <gl-skeleton-loader v-if="!openMrs.length || isLoading" :height="15">
-        <rect width="250" height="15" rx="4" />
-      </gl-skeleton-loader>
-      <ul v-else class="flex-column gl-m-0 gl-flex gl-list-none gl-gap-4 gl-p-0">
-        <li
-          v-for="(mergeRequest, index) in openMrs"
-          :key="mergeRequest.iid"
-          class="gl-p-0"
-          :class="{ 'gl-border-t gl-pt-4': index !== 0 }"
+      <template #toggle>
+        <gl-badge
+          v-gl-tooltip.hover
+          data-testid="open-mr-badge"
+          variant="success"
+          icon="merge-request"
+          :active="isDropdownOpen"
+          href="#"
+          :title="badgeTitle"
+          :aria-label="badgeTitle"
         >
-          <merge-request-list-item :merge-request="mergeRequest" />
-        </li>
-      </ul>
-    </gl-popover>
+          {{ openMRsCountText }}
+        </gl-badge>
+      </template>
+
+      <template #header>
+        <div class="gl-border-b-2 gl-border-gray-100 gl-p-4 gl-font-bold gl-border-b-solid">
+          {{ s__('OpenMrBadge|Open merge requests') }}
+          <gl-badge>{{ openMrsCount }}</gl-badge>
+        </div>
+      </template>
+
+      <div v-if="!openMrs.length || isLoading" class="px-4 py-2">
+        <gl-skeleton-loader :height="15">
+          <rect width="250" height="15" rx="4" />
+        </gl-skeleton-loader>
+      </div>
+      <div v-else class="gl-max-w-48">
+        <gl-disclosure-dropdown-item
+          v-for="mergeRequest in openMrs"
+          :key="mergeRequest.iid"
+          @action="handleMergeRequestClick(mergeRequest.webUrl)"
+        >
+          <template #list-item>
+            <merge-request-list-item :merge-request="mergeRequest" />
+          </template>
+        </gl-disclosure-dropdown-item>
+      </div>
+    </gl-disclosure-dropdown>
   </div>
 </template>
