@@ -1813,6 +1813,9 @@ msgstr ""
 msgid "- Add or remove a user."
 msgstr ""
 
+msgid "- Available to run jobs."
+msgstr ""
+
 msgid "- Create or close an issue."
 msgstr ""
 
@@ -1828,6 +1831,9 @@ msgid "- Go to the Activity page for %{project_name}."
 msgstr ""
 
 msgid "- List the visible events for %{project_name} using the Events API %{events_api_link}."
+msgstr ""
+
+msgid "- Not available to run jobs."
 msgstr ""
 
 msgid "- Push code to the repository."
@@ -2571,9 +2577,6 @@ msgid "AWS Access Key"
 msgstr ""
 
 msgid "AWS OpenSearch IAM credentials"
-msgstr ""
-
-msgid "AWS Role ARN"
 msgstr ""
 
 msgid "AWS Secret Access Key"
@@ -6586,13 +6589,13 @@ msgstr ""
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
 msgstr ""
 
+msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
+msgstr ""
+
 msgid "An administrator added this OAuth application "
 msgstr ""
 
 msgid "An administrator changed the password for your GitLab account on %{link_to}."
-msgstr ""
-
-msgid "An administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
 msgid "An alert has been resolved in %{project_path}."
@@ -8499,12 +8502,6 @@ msgstr ""
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
 msgstr ""
 
-msgid "Assigned (Active)"
-msgstr ""
-
-msgid "Assigned (Inactive)"
-msgstr ""
-
 msgid "Assigned issues"
 msgstr ""
 
@@ -9979,9 +9976,6 @@ msgid "Blame|Newer"
 msgstr ""
 
 msgid "Blame|Older"
-msgstr ""
-
-msgid "Blob"
 msgstr ""
 
 msgid "BlobViewer|Copy contents"
@@ -12972,9 +12966,6 @@ msgstr ""
 msgid "Clear templates search input"
 msgstr ""
 
-msgid "Clear the date to create access tokens without expiration."
-msgstr ""
-
 msgid "Clear this checkbox to use a personal access token instead."
 msgstr ""
 
@@ -13816,6 +13807,9 @@ msgstr ""
 msgid "ClusterIntegration|Add Kubernetes cluster"
 msgstr ""
 
+msgid "ClusterIntegration|Adding a Kubernetes cluster to your group will automatically share the cluster across all your projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
+msgstr ""
+
 msgid "ClusterIntegration|Adding a Kubernetes cluster will automatically share the cluster across all projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
 msgstr ""
 
@@ -13895,9 +13889,6 @@ msgid "ClusterIntegration|Connect a Kubernetes cluster"
 msgstr ""
 
 msgid "ClusterIntegration|Connect your cluster to GitLab through %{linkStart}cluster certificates%{linkEnd}."
-msgstr ""
-
-msgid "ClusterIntegration|Connect your group to a Kubernetes cluster with the GitLab agent and share the connection across multiple projects. Use review apps, deploy your applications, and easily run your pipelines for all projects using the same cluster."
 msgstr ""
 
 msgid "ClusterIntegration|Connection Error"
@@ -15176,7 +15167,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Cancel"
 msgstr ""
 
-msgid "ComplianceFrameworks|Choose a GitLab control"
+msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -15308,9 +15299,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Optional"
 msgstr ""
 
-msgid "ComplianceFrameworks|Please enter a valid URL"
-msgstr ""
-
 msgid "ComplianceFrameworks|Policies"
 msgstr ""
 
@@ -15351,9 +15339,6 @@ msgid "ComplianceFrameworks|Save changes to the framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Saved changes to compliance framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|Secret token is required"
 msgstr ""
 
 msgid "ComplianceFrameworks|Select policies to enforce on all projects scoped to this framework."
@@ -21316,9 +21301,6 @@ msgstr ""
 msgid "Developer"
 msgstr ""
 
-msgid "Developer (default)"
-msgstr ""
-
 msgid "Development widget is not enabled for this work item type"
 msgstr ""
 
@@ -21865,9 +21847,6 @@ msgid "Display milestones"
 msgstr ""
 
 msgid "Display name"
-msgstr ""
-
-msgid "Display preferences"
 msgstr ""
 
 msgid "Display progress of child issues"
@@ -28625,6 +28604,9 @@ msgstr ""
 msgid "Group requires separate account"
 msgstr ""
 
+msgid "Group runners"
+msgstr ""
+
 msgid "Group runners can be managed with the %{link}."
 msgstr ""
 
@@ -30456,12 +30438,6 @@ msgid "If this was a mistake you can %{leave_link_start}leave the %{source_type}
 msgstr ""
 
 msgid "If this was a mistake you can leave the %{source_type}."
-msgstr ""
-
-msgid "If this was a mistake, you can %{link_start}retain the group%{link_end} before %{deletion_date}."
-msgstr ""
-
-msgid "If this was a mistake, you can retain the group before %{deletion_date}: %{retention_url}"
 msgstr ""
 
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
@@ -38314,9 +38290,6 @@ msgstr ""
 msgid "My reaction"
 msgstr ""
 
-msgid "My reviews and assigned"
-msgstr ""
-
 msgid "My topic"
 msgstr ""
 
@@ -39080,9 +39053,6 @@ msgid "Next scan"
 msgstr ""
 
 msgid "Next step"
-msgstr ""
-
-msgid "Next step in review workflow"
 msgstr ""
 
 msgid "Next unresolved thread"
@@ -42021,9 +41991,6 @@ msgstr ""
 msgid "PackageRegistry|Deleting this package while request forwarding is enabled for the project can pose a security risk. Do you want to delete %{name} version %{version} anyway? %{docLinkStart}What are the risks?%{docLinkEnd}"
 msgstr ""
 
-msgid "PackageRegistry|Developer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Duplicate packages"
 msgstr ""
 
@@ -42132,9 +42099,6 @@ msgstr ""
 msgid "PackageRegistry|Machine learning model"
 msgstr ""
 
-msgid "PackageRegistry|Maintainer (default)"
-msgstr ""
-
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
@@ -42148,9 +42112,6 @@ msgid "PackageRegistry|Maven Command"
 msgstr ""
 
 msgid "PackageRegistry|Maven XML"
-msgstr ""
-
-msgid "PackageRegistry|Minimum access level for delete"
 msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
@@ -44381,6 +44342,9 @@ msgid "Please confirm the request by accessing %{url} through a web browser."
 msgstr ""
 
 msgid "Please confirm your email address"
+msgstr ""
+
+msgid "Please contact an admin to create runners."
 msgstr ""
 
 msgid "Please contact your GitLab administrator if you think this is an error."
@@ -49889,9 +49853,6 @@ msgstr ""
 msgid "Required only if you are not using role instance credentials."
 msgstr ""
 
-msgid "Required only if you are using AssumeRole for authorization across accounts."
-msgstr ""
-
 msgid "Requirement"
 msgstr ""
 
@@ -50176,12 +50137,6 @@ msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Reviewer (Active)"
-msgstr ""
-
-msgid "Reviewer (Inactive)"
-msgstr ""
-
 msgid "Reviewer commented"
 msgstr ""
 
@@ -50198,9 +50153,6 @@ msgid "Reviewing"
 msgstr ""
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
-msgstr ""
-
-msgid "Reviews"
 msgstr ""
 
 msgid "Revoke"
@@ -50523,7 +50475,7 @@ msgstr ""
 msgid "Runners|Available"
 msgstr ""
 
-msgid "Runners|Available instance runners"
+msgid "Runners|Available instance runners: %{count}"
 msgstr ""
 
 msgid "Runners|Available to all projects"
@@ -50732,7 +50684,7 @@ msgstr ""
 msgid "Runners|Group area › Runners"
 msgstr ""
 
-msgid "Runners|Group runners"
+msgid "Runners|How do runners pick up jobs?"
 msgstr ""
 
 msgid "Runners|How is this calculated?"
@@ -50772,6 +50724,9 @@ msgid "Runners|Install the %{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} an
 msgstr ""
 
 msgid "Runners|Instance"
+msgstr ""
+
+msgid "Runners|Instance runners"
 msgstr ""
 
 msgid "Runners|Instance runners are disabled in the group settings."
@@ -50991,9 +50946,6 @@ msgstr ""
 msgid "Runners|Platform"
 msgstr ""
 
-msgid "Runners|Please contact an admin to create runners."
-msgstr ""
-
 msgid "Runners|Project"
 msgstr ""
 
@@ -51046,6 +50998,9 @@ msgid "Runners|Register a runner"
 msgstr ""
 
 msgid "Runners|Register an instance runner"
+msgstr ""
+
+msgid "Runners|Register as many runners as you want. You can register runners as separate users, on separate servers, and on your local machine."
 msgstr ""
 
 msgid "Runners|Register runner"
@@ -51159,6 +51114,9 @@ msgstr ""
 msgid "Runners|Runners"
 msgstr ""
 
+msgid "Runners|Runners are either:"
+msgstr ""
+
 msgid "Runners|Runners are grouped when they have the same authentication token. This happens when you re-use a runner configuration in more than one runner manager. %{linkStart}How does this work?%{linkEnd}"
 msgstr ""
 
@@ -51253,6 +51211,9 @@ msgid "Runners|System ID"
 msgstr ""
 
 msgid "Runners|Tags"
+msgstr ""
+
+msgid "Runners|Tags control which type of jobs a runner can handle. By tagging a runner, you make sure runners only handle the jobs they are equipped to run."
 msgstr ""
 
 msgid "Runners|The %{boldStart}runner authentication token%{boldEnd} %{token} displays here %{boldStart}for a short time only%{boldEnd}. After you register the runner, this token is stored in the %{codeStart}config.toml%{codeEnd} and cannot be accessed again from the UI."
@@ -51469,7 +51430,13 @@ msgstr ""
 msgid "Runners|Zone must have the right format."
 msgstr ""
 
+msgid "Runners|active"
+msgstr ""
+
 msgid "Runners|group"
+msgstr ""
+
+msgid "Runners|paused"
 msgstr ""
 
 msgid "Runners|project"
@@ -57066,6 +57033,9 @@ msgstr ""
 msgid "Source (branch or tag)"
 msgstr ""
 
+msgid "Source Branch"
+msgstr ""
+
 msgid "Source IP:"
 msgstr ""
 
@@ -58628,6 +58598,9 @@ msgstr ""
 msgid "Target"
 msgstr ""
 
+msgid "Target Branch"
+msgstr ""
+
 msgid "Target Path"
 msgstr ""
 
@@ -60155,9 +60128,6 @@ msgid "There was an error syncing project %{name}"
 msgstr ""
 
 msgid "There was an error updating the Maintenance Mode Settings"
-msgstr ""
-
-msgid "There was an error updating your display preferences."
 msgstr ""
 
 msgid "There was an error when reseting email token."
@@ -61703,7 +61673,7 @@ msgstr ""
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
-msgid "Todos|Issue"
+msgid "Todos|Issue or Epic"
 msgstr ""
 
 msgid "Todos|It's how you always know what to work on next."
@@ -65257,9 +65227,6 @@ msgstr ""
 msgid "View users statistics"
 msgstr ""
 
-msgid "View your group: %{group_url}"
-msgstr ""
-
 msgid "Viewed"
 msgstr ""
 
@@ -67861,9 +67828,6 @@ msgstr ""
 msgid "WorkItem|ticket"
 msgstr ""
 
-msgid "Workflow"
-msgstr ""
-
 msgid "Workspaces"
 msgstr ""
 
@@ -69234,9 +69198,6 @@ msgid "Your free group is now limited to %d member"
 msgid_plural "Your free group is now limited to %d members"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Your group %{group_name} has been marked for deletion and will be removed in %{days}."
-msgstr ""
 
 msgid "Your instance has %{remaining_user_count} users remaining of the %{total_user_count} in your subscription. When there are no more seats, users cannot be invited or added to the instance."
 msgstr ""
@@ -71216,12 +71177,6 @@ msgstr ""
 msgid "must belong to same project of the work item."
 msgstr ""
 
-msgid "must belong to the compliance requirement."
-msgstr ""
-
-msgid "must belong to the same namespace."
-msgstr ""
-
 msgid "must contain only a discord user ID."
 msgstr ""
 
@@ -71625,9 +71580,6 @@ msgid "should be greater than or equal to %{access} inherited membership from gr
 msgstr ""
 
 msgid "should have length between 16 to 24 characters."
-msgstr ""
-
-msgid "should have the compliance requirement's framework applied to it."
 msgstr ""
 
 msgid "should use only one of: %{requirements}"

@@ -1374,10 +1374,10 @@
     core-js "^3.29.1"
     mitt "^3.0.1"
 
-"@gitlab/duo-ui@^8.9.1":
-  version "8.9.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-8.9.1.tgz#06508884ab09cfcd7fb828b1f3b1256d5a9a4cbb"
-  integrity sha512-/R+2jDeSg+x2ijAzp4NGVbuy4t9yfC0EKAmB3DE5JAQBDaKYaeFBfJo7Z+UCCtGAY+jGa2coMwpnIJaTiEPlVA==
+"@gitlab/duo-ui@^8.7.8":
+  version "8.7.8"
+  resolved "https://registry.yarnpkg.com/@gitlab/duo-ui/-/duo-ui-8.7.8.tgz#7ce67a8126db9578d97c15234ec8b32f438cbd55"
+  integrity sha512-ma+Mk0cmbiZfdYVBTq+BvxDoKXJMjjXQKs1vSfICO4d9u2EHSgJpe4zUPYJWZ3Oc8GoC9ygzVqCz+1GDQCj4Jw==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
@@ -1441,10 +1441,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.126.0.tgz#1c0bb95c11de808b78afd05dc95aca258c3b39f0"
   integrity sha512-7X8uzitNn7NDcVy+FVCw8npMNEUpLGHTO5Z+BJZqVILj/FD+0WveYdPxAEVa9hXYQn5qXWM0ZAknzB9LM6Id8w==
 
-"@gitlab/ui@111.10.1":
-  version "111.10.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-111.10.1.tgz#3229d7ed3a79256be407859e3ef973c98e37bee0"
-  integrity sha512-jYYFk/Srywa714tLKcSj6DlO/UziBBwQywfczorkoMiU7feykrVGJNFBFztUOeyf8S6nfce72AAbDDFFIKB0pA==
+"@gitlab/ui@111.9.1":
+  version "111.9.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-111.9.1.tgz#df6d5a6fc9359189f241e801ce85675dbc6a2b5f"
+  integrity sha512-PUqRP38IMre06TV1do+7brIMvzLROiAZXa42oQU9VkVcfAZ88NNi3chkifTHP/sMTRfYni2Ooj9gvV8DBax6LQ==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
