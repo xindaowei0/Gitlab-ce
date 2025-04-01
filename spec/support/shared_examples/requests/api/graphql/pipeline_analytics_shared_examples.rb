@@ -118,6 +118,77 @@ RSpec.shared_examples 'pipeline analytics graphql query' do |resource|
               'other' => '0'
             )
           end
+
+          context 'when ref exists as a virtual ref' do
+            let_it_be(:merge_request) do
+              create(:merge_request, source_project: project, source_branch: 'my-mr-branch-ref',
+                target_branch: 'main')
+            end
+
+            let(:ref) { merge_request.source_branch }
+
+            it 'returns empty' do
+              expect(aggregate).to eq(
+                'label' => nil,
+                'all' => '0',
+                'success' => '0',
+                'failed' => '0',
+                'other' => '0'
+              )
+            end
+
+            context 'when pipeline on merge request with matching source branch exists' do
+              let(:mr_pipeline) do
+                create_pipeline(:failed, 5.minutes.before(Time.utc(2024, 5, 11)), 2.minutes,
+                  "refs/#{Repository::REF_MERGE_REQUEST}/#{merge_request.iid}/head",
+                  'merge_request_event')
+              end
+
+              before do
+                insert_ci_pipelines_to_click_house([mr_pipeline])
+              end
+
+              it 'returns matched pipeline' do
+                expect(aggregate).to eq(
+                  'label' => nil,
+                  'all' => '1',
+                  'success' => '0',
+                  'failed' => '1',
+                  'other' => '0'
+                )
+              end
+
+              context 'when FF is disabled' do
+                before do
+                  stub_feature_flags(include_virtual_refs_in_pipeline_refs_filter: false)
+                end
+
+                it 'returns empty' do
+                  expect(aggregate).to eq(
+                    'label' => nil,
+                    'all' => '0',
+                    'success' => '0',
+                    'failed' => '0',
+                    'other' => '0'
+                  )
+                end
+              end
+
+              context 'when source does not include MERGE_REQUEST_EVENT' do
+                let(:source) { :PUSH }
+
+                it 'returns empty' do
+                  expect(aggregate).to eq(
+                    'label' => nil,
+                    'all' => '0',
+                    'success' => '0',
+                    'failed' => '0',
+                    'other' => '0'
+                  )
+                end
+              end
+            end
+          end
         end
 
         context 'when source is specified' do
