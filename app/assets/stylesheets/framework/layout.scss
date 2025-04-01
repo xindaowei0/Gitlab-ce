@@ -4,6 +4,10 @@ html {
   }
 }
 
+body {
+  overflow-y: scroll;
+}
+
 .container-fluid {
   &.limit-container-width {
     .flash-container.sticky {
