@@ -62,7 +62,8 @@ $work-item-overview-gap-width: 2rem;
     // allow the main content area to shrink
     // grid items have "max-width: auto" so without the minmax the content can
     // spill outside of the overview container
-    grid-template-columns: minmax(0, 1fr) $work-item-overview-right-sidebar-width;
+
+    grid-template-columns: minmax(70%, 1fr) minmax(13rem, $work-item-overview-right-sidebar-width);
     column-gap: $work-item-overview-gap-width;
   }
 }
@@ -368,6 +369,22 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   @container work-item-design-widget (min-width: #{$breakpoint-xl}) {
     .work-item-design-grid {
       @apply gl-grid-cols-6;
+    }
+  }
+}
+
+.time-tracking-container {
+  container-type: inline-size;
+  container-name: time-tracking;
+
+
+  @container time-tracking (max-width: #{calc($work-item-overview-right-sidebar-width - 3rem)}) {
+    .time-tracking-body {
+      @apply gl-block;
+    }
+    
+    .time-tracking-progress {
+      @apply gl-my-2 gl-mx-0;
     }
   }
 }

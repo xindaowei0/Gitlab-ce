@@ -113,7 +113,7 @@ export default {
 </script>
 
 <template>
-  <div data-testid="work-item-time-tracking">
+  <div data-testid="work-item-time-tracking" class="time-tracking-container">
     <div class="gl-flex gl-items-center gl-justify-between">
       <h3 class="gl-heading-5 !gl-mb-2">
         {{ __('Time tracking') }}
@@ -131,48 +131,54 @@ export default {
       />
     </div>
 
-    <div class="gl-flex gl-items-center gl-gap-2 gl-text-sm" data-testid="time-tracking-body">
+    <div
+      class="time-tracking-body gl-flex gl-items-center gl-gap-2"
+      data-testid="time-tracking-body"
+    >
       <template v-if="totalTimeSpent || timeEstimate">
-        <span class="gl-text-subtle">{{ s__('TimeTracking|Spent') }}</span>
-        <gl-button
-          v-if="canUpdate"
-          v-gl-modal="timeTrackingModalId"
-          v-gl-tooltip="s__('TimeTracking|View time tracking report')"
-          variant="link"
-          class="!gl-text-sm"
-          data-testid="view-time-spent-button"
-        >
-          {{ humanTotalTimeSpent }}
-        </gl-button>
-        <template v-else>
-          {{ humanTotalTimeSpent }}
-        </template>
+        <div class="gl-flex gl-items-center gl-gap-2">
+          <span class="gl-text-subtle">{{ s__('TimeTracking|Spent') }}</span>
+          <gl-button
+            v-if="canUpdate"
+            v-gl-modal="timeTrackingModalId"
+            v-gl-tooltip="s__('TimeTracking|View time tracking report')"
+            variant="link"
+            data-testid="view-time-spent-button"
+          >
+            {{ humanTotalTimeSpent }}
+          </gl-button>
+          <template v-else>
+            {{ humanTotalTimeSpent }}
+          </template>
+        </div>
         <template v-if="timeEstimate">
           <gl-progress-bar
             v-gl-tooltip="progressBarTooltipText"
-            class="gl-mx-2 gl-grow"
+            class="time-tracking-progress gl-mx-2 gl-grow"
             :value="timeRemainingPercent"
             :variant="progressBarVariant"
           />
-          <span class="gl-text-subtle">{{ s__('TimeTracking|Estimate') }}</span>
-          <gl-button
-            v-if="canUpdate"
-            v-gl-modal="setTimeEstimateModalId"
-            v-gl-tooltip="s__('TimeTracking|Set estimate')"
-            variant="link"
-            class="!gl-text-sm"
-            data-testid="set-estimate-button"
-          >
-            {{ humanTimeEstimate }}
-          </gl-button>
-          <template v-else>
-            {{ humanTimeEstimate }}
-          </template>
+
+          <div class="gl-text-right">
+            <span class="gl-text-subtle">{{ s__('TimeTracking|Estimate') }}</span>
+            <gl-button
+              v-if="canUpdate"
+              v-gl-modal="setTimeEstimateModalId"
+              v-gl-tooltip="s__('TimeTracking|Set estimate')"
+              variant="link"
+              data-testid="set-estimate-button"
+            >
+              {{ humanTimeEstimate }}
+            </gl-button>
+            <template v-else>
+              {{ humanTimeEstimate }}
+            </template>
+          </div>
         </template>
         <gl-button
           v-else-if="canUpdate"
           v-gl-modal="setTimeEstimateModalId"
-          class="gl-ml-auto !gl-text-sm"
+          class="gl-ml-auto"
           variant="link"
           data-testid="add-estimate-button"
         >
@@ -184,7 +190,7 @@ export default {
           <template #estimate="{ content }">
             <gl-button
               v-gl-modal="setTimeEstimateModalId"
-              class="gl-align-baseline !gl-text-sm"
+              class="gl-align-baseline"
               variant="link"
               data-testid="add-estimate-button"
             >
@@ -194,7 +200,7 @@ export default {
           <template #timeSpent="{ content }">
             <gl-button
               v-gl-modal="createTimelogModalId"
-              class="gl-align-baseline !gl-text-sm"
+              class="gl-align-baseline"
               variant="link"
               data-testid="add-time-spent-button"
             >
