@@ -170,6 +170,24 @@ RSpec.describe 'PipelineScheduleUpdate', feature_category: :continuous_integrati
           )
       end
 
+      context 'when an input value cannot be parsed' do
+        let(:pipeline_schedule_parameters) do
+          {
+            inputs: [
+              { name: 'input_for_update', value: '- yaml\n- array' }
+            ]
+          }
+        end
+
+        it 'returns an error describing why the value could not be parsed' do
+          post_graphql_mutation(mutation, current_user: current_user)
+
+          expect(response).to have_gitlab_http_status(:success)
+
+          expect(mutation_response['errors']).to contain_exactly('')
+        end
+      end
+
       context 'when ci_inputs_for_pipelines is disabled' do
         before do
           stub_feature_flags(ci_inputs_for_pipelines: false)
