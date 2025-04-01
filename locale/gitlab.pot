@@ -8502,12 +8502,6 @@ msgstr ""
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
 msgstr ""
 
-msgid "Assigned (Active)"
-msgstr ""
-
-msgid "Assigned (Inactive)"
-msgstr ""
-
 msgid "Assigned issues"
 msgstr ""
 
@@ -16109,6 +16103,9 @@ msgstr ""
 msgid "Container registry is not enabled on this GitLab instance. Ask an administrator to enable it in order for Auto DevOps to work."
 msgstr ""
 
+msgid "Container scanning"
+msgstr ""
+
 msgid "ContainerRegistry| Please visit the %{linkStart}administration settings%{linkEnd} to enable this feature."
 msgstr ""
 
@@ -20318,6 +20315,9 @@ msgstr ""
 msgid "Dependency list"
 msgstr ""
 
+msgid "Dependency scanning"
+msgstr ""
+
 msgid "DependencyListExport|License Identifiers"
 msgstr ""
 
@@ -21864,9 +21864,6 @@ msgstr ""
 msgid "Display name"
 msgstr ""
 
-msgid "Display preferences"
-msgstr ""
-
 msgid "Display progress of child issues"
 msgstr ""
 
@@ -22560,6 +22557,9 @@ msgid "During this process, you’ll be asked for URLs from GitLab’s side. Use
 msgstr ""
 
 msgid "Dynamic Application Security Testing (DAST)"
+msgstr ""
+
+msgid "Dynamic application security testing (DAST)"
 msgstr ""
 
 msgid "E-mail:"
@@ -31385,6 +31385,9 @@ msgstr ""
 msgid "Infrastructure as Code (IaC) Scanning"
 msgstr ""
 
+msgid "Infrastructure as code scanning (IaC)"
+msgstr ""
+
 msgid "InfrastructureRegistry|Copy Terraform Command"
 msgstr ""
 
@@ -34526,6 +34529,9 @@ msgid "Last name"
 msgstr ""
 
 msgid "Last repository check (%{last_check_timestamp}) failed. See the 'repocheck.log' file for error messages."
+msgstr ""
+
+msgid "Last scan:"
 msgstr ""
 
 msgid "Last seen"
@@ -38308,9 +38314,6 @@ msgstr ""
 msgid "My reaction"
 msgstr ""
 
-msgid "My reviews and assigned"
-msgstr ""
-
 msgid "My topic"
 msgstr ""
 
@@ -39074,9 +39077,6 @@ msgid "Next scan"
 msgstr ""
 
 msgid "Next step"
-msgstr ""
-
-msgid "Next step in review workflow"
 msgstr ""
 
 msgid "Next unresolved thread"
@@ -50170,12 +50170,6 @@ msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Reviewer (Active)"
-msgstr ""
-
-msgid "Reviewer (Inactive)"
-msgstr ""
-
 msgid "Reviewer commented"
 msgstr ""
 
@@ -50192,9 +50186,6 @@ msgid "Reviewing"
 msgstr ""
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
-msgstr ""
-
-msgid "Reviews"
 msgstr ""
 
 msgid "Revoke"
@@ -52583,6 +52574,9 @@ msgid "Secret"
 msgstr ""
 
 msgid "Secret Detection"
+msgstr ""
+
+msgid "Secret detection"
 msgstr ""
 
 msgid "Secret push protection"
@@ -57431,6 +57425,9 @@ msgstr ""
 msgid "Static Application Security Testing (SAST)"
 msgstr ""
 
+msgid "Static application security testing (SAST)"
+msgstr ""
+
 msgid "Statistics"
 msgstr ""
 
@@ -60172,9 +60169,6 @@ msgstr ""
 msgid "There was an error updating the Maintenance Mode Settings"
 msgstr ""
 
-msgid "There was an error updating your display preferences."
-msgstr ""
-
 msgid "There was an error when reseting email token."
 msgstr ""
 
@@ -62072,6 +62066,27 @@ msgid "Tool"
 msgstr ""
 
 msgid "Tool Coverage"
+msgstr ""
+
+msgid "ToolCoverageDetails|Basic SAST"
+msgstr ""
+
+msgid "ToolCoverageDetails|Container scanning (standard)"
+msgstr ""
+
+msgid "ToolCoverageDetails|Container scanning for registry"
+msgstr ""
+
+msgid "ToolCoverageDetails|GitLab Advanced SAST"
+msgstr ""
+
+msgid "ToolCoverageDetails|Manage configuration"
+msgstr ""
+
+msgid "ToolCoverageDetails|Pipeline secret detection"
+msgstr ""
+
+msgid "ToolCoverageDetails|Secret push protection"
 msgstr ""
 
 msgid "Topic %{source_topic} was successfully merged into topic %{target_topic}."
@@ -67871,9 +67886,6 @@ msgid "WorkItem|the following items"
 msgstr ""
 
 msgid "WorkItem|ticket"
-msgstr ""
-
-msgid "Workflow"
 msgstr ""
 
 msgid "Workspaces"
