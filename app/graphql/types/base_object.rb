@@ -42,6 +42,13 @@ module Types
       )
     end
 
+    def initialize(object, context)
+      presenter_class = self.class.presenter_class
+      object = presenter_class.new(object, current_user: context[:current_user]) if presenter_class.present?
+
+      super
+    end
+
     def current_user
       context[:current_user]
     end
