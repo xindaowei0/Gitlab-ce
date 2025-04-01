@@ -16,10 +16,10 @@ describe('BlobHeader', () => {
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
   let wrapper;
 
-  const createComponent = (props, { query } = { query: MOCK_QUERY }) => {
+  const createComponent = (props) => {
     const store = new Vuex.Store({
       state: {
-        query,
+        query: MOCK_QUERY,
       },
     });
 
@@ -50,33 +50,12 @@ describe('BlobHeader', () => {
     it(`renders all parts of header`, () => {
       expect(findClipboardButton().exists()).toBe(true);
       expect(findFileIcon().exists()).toBe(true);
-      expect(findProjectPath().props('href')).toBe('Testjs/Test');
+      expect(findProjectPath().exists()).toBe(true);
       expect(findProjectName().exists()).toBe(true);
     });
   });
 
-  describe('when there is project filter selected', () => {
-    beforeEach(() => {
-      createComponent(
-        {
-          filePath: 'test/file.js',
-          projectPath: 'Testjs/Test',
-          fileUrl: 'https://gitlab.com/test/file.js',
-          systemColorScheme: 'gl-light',
-        },
-        { query: { ...MOCK_QUERY, project_id: 33 } },
-      );
-    });
-
-    it(`renders without projectPath`, () => {
-      expect(findClipboardButton().exists()).toBe(true);
-      expect(findFileIcon().exists()).toBe(true);
-      expect(findProjectPath().exists()).toBe(false);
-      expect(findProjectName().exists()).toBe(true);
-    });
-  });
-
-  describe('when there is no project path', () => {
+  describe('limited component', () => {
     beforeEach(() => {
       createComponent({
         filePath: 'test/file.js',

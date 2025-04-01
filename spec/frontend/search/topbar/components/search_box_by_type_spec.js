@@ -6,16 +6,16 @@ import { mount, shallowMount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
 import ClearIcon from '~/search/topbar/components/clear_icon_button.vue';
-import GlobalSearchInput from '~/search/topbar/components/global_search_input.vue';
+import SearchBoxByType from '~/search/topbar/components/search_box_by_type.vue';
 
-const modelEvent = GlobalSearchInput.model.event;
+const modelEvent = SearchBoxByType.model.event;
 const newValue = 'new value';
 
 describe('search box by type component', () => {
   let wrapper;
 
   const createComponent = ({ listeners, ...propsData }, mountFn = shallowMount) => {
-    wrapper = mountFn(GlobalSearchInput, { propsData, listeners });
+    wrapper = mountFn(SearchBoxByType, { propsData, listeners });
   };
 
   const findClearIcon = () => wrapper.findComponent(ClearIcon);
@@ -132,9 +132,7 @@ describe('search box by type component', () => {
 
         createComponent({ debounce }, mount);
 
-        const input = findInput();
-        input.element.value = newValue;
-        input.trigger('input');
+        findInput().setValue(newValue);
       });
 
       it(`emits a ${modelEvent} after the debounce delay`, () => {
@@ -153,9 +151,7 @@ describe('search box by type component', () => {
     beforeEach(() => {
       createComponent({ lazy: true }, mount);
 
-      const input = findInput();
-      input.element.value = newValue;
-      input.trigger('input');
+      findInput().setValue(newValue);
     });
 
     it.each(['change', 'blur'])(`emits ${modelEvent} event after input's %s event`, (event) => {

@@ -11,7 +11,10 @@ module ActiveContext
       extend ActiveSupport::Concern
 
       def perform(*args)
-        return false unless ActiveContext::Config.indexing_enabled?
+        unless ActiveContext::Config.indexing_enabled?
+          log "#{self.class} indexing disabled. Execution is skipped."
+          return false
+        end
 
         if args.empty?
           enqueue_all_shards

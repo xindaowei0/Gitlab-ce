@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlDisclosureDropdownItem } from '@gitlab/ui';
+import { GlDisclosureDropdownGroup } from '@gitlab/ui';
 import PermalinkDropdownItem from '~/repository/components/header_area/permalink_dropdown_item.vue';
 import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -16,7 +16,9 @@ const relativePermalinkPath =
 describe('PermalinkDropdownItem', () => {
   let wrapper;
 
-  const mockToastShow = jest.fn();
+  const $toast = {
+    show: jest.fn(),
+  };
 
   const createComponent = (props = {}) => {
     wrapper = shallowMountExtended(PermalinkDropdownItem, {
@@ -24,15 +26,16 @@ describe('PermalinkDropdownItem', () => {
         permalinkPath: relativePermalinkPath,
         ...props,
       },
-      mocks: {
-        $toast: {
-          show: mockToastShow,
-        },
+      stubs: {
+        GlDisclosureDropdownGroup,
       },
+      mocks: { $toast },
     });
   };
 
-  const findPermalinkLinkDropdown = () => wrapper.findComponent(GlDisclosureDropdownItem);
+  const findDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
+
+  const findPermalinkLinkDropdown = () => wrapper.findByTestId('permalink');
 
   beforeEach(() => {
     lineState.currentLineNumber = null;
@@ -40,6 +43,7 @@ describe('PermalinkDropdownItem', () => {
   });
 
   it('renders correctly', () => {
+    expect(findDropdownGroup().exists()).toBe(true);
     expect(findPermalinkLinkDropdown().exists()).toBe(true);
   });
 
@@ -61,11 +65,9 @@ describe('PermalinkDropdownItem', () => {
   });
 
   describe('handles onCopyPermalink correctly', () => {
-    it('shows toast when dropdown item is clicked', async () => {
+    it('shows toast when dropdown item is clicked', () => {
       findPermalinkLinkDropdown().vm.$emit('action');
-      await nextTick();
-
-      expect(mockToastShow).toHaveBeenCalledWith('Permalink copied to clipboard.');
+      expect($toast.show).toHaveBeenCalledWith('Permalink copied to clipboard.');
     });
 
     it('triggers copy permalink when shortcut is used', async () => {
@@ -75,7 +77,7 @@ describe('PermalinkDropdownItem', () => {
       await nextTick();
 
       expect(clickSpy).toHaveBeenCalled();
-      expect(mockToastShow).toHaveBeenCalledWith('Permalink copied to clipboard.');
+      expect($toast.show).toHaveBeenCalledWith('Permalink copied to clipboard.');
     });
   });
 

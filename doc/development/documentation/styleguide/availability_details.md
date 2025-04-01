@@ -52,13 +52,6 @@ For example:
 - `GitLab Self-Managed`
 - `GitLab Self-Managed, GitLab Dedicated`
 
-{{< alert type="note" >}}
-
-If you have reviewed a page and it specifically doesn't apply to GitLab Dedicated,
-[assign metadata](../metadata.md#indicate-gitlab-dedicated-support).
-
-{{< /alert >}}
-
 ### Tier
 
 For tier, choose one:
@@ -105,7 +98,7 @@ In addition:
 - Ensure that the output generates properly.
 - Ensure the version history begins with `-`.
 - If possible, include a link to the related issue. If there is no related issue, link to a merge request, or epic.
-- Do not link to [confidential issues](_index.md#confidential-or-restricted-access-links).
+- Do not link to [confidential issues](../styleguide/_index.md#confidential-or-restricted-access-links).
 - Do not link to the pricing page. Do not include the subscription tier.
 
 #### Updated features
@@ -231,8 +224,6 @@ For example, if a feature applies to one tier for GitLab.com and a different ava
 
 In this case, do any or all of the following:
 
-- Use [metadata](../metadata.md#indicate-lack-of-product-availability-details)
-  to indicate that the page has been reviewed and does not need availability details.
 - Use a [`type="note"`](_index.md#note) alert box to describe the availability details.
 - Add availability details under other topic titles where this information makes more sense.
 - Do not add availability details under the H1.

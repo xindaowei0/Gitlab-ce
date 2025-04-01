@@ -467,7 +467,7 @@ export default {
       'goToFile',
     ]),
     ...mapActions('findingsDrawer', ['setDrawer']),
-    ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility']),
+    ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility', 'toggleFileBrowserVisibility']),
     closeDrawer() {
       this.setDrawer({});
     },
@@ -737,6 +737,10 @@ export default {
         this.trackEvent(types[event.name]);
       }
     },
+    fileTreeToggled() {
+      this.toggleFileBrowserVisibility();
+      this.adjustView();
+    },
     isDiffViewActive(item) {
       return this.virtualScrollCurrentIndex >= 0 && this.currentDiffFileId === item.file_hash;
     },
@@ -786,8 +790,8 @@ export default {
         class="files gl-mt-2 gl-flex"
       >
         <diffs-file-tree
-          v-if="renderFileTree"
-          class="gl-px-5"
+          :visible="renderFileTree"
+          @toggled="fileTreeToggled"
           @clickFile="goToFile({ path: $event.path })"
         />
         <div class="col-12 col-md-auto diff-files-holder">
