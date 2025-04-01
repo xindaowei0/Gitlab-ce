@@ -43,6 +43,7 @@ describe('HeaderArea', () => {
   const findFileIcon = () => wrapper.findComponent(FileIcon);
   const findRepositoryOverflowMenu = () => wrapper.findComponent(RepositoryOverflowMenu);
   const findBlobControls = () => wrapper.findComponent(BlobControls);
+  const findTreeControls = () => wrapper.findByTestId('tree-controls-container');
 
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
@@ -67,6 +68,10 @@ describe('HeaderArea', () => {
         $route: {
           ...defaultMockRoute,
           ...route,
+          params: {
+            ...defaultMockRoute.params,
+            ...(route.params || {}),
+          },
         },
       },
     });
@@ -90,6 +95,13 @@ describe('HeaderArea', () => {
 
   it('renders PageHeading component', () => {
     expect(findPageHeading().exists()).toBe(true);
+  });
+
+  describe('showTreeControls', () => {
+    it('should not render tree controls for blob view', () => {
+      wrapper = createComponent({}, { name: 'blobPathDecoded' });
+      expect(findTreeControls().exists()).toBe(false);
+    });
   });
 
   describe('when rendered for tree view', () => {
@@ -199,7 +211,11 @@ describe('HeaderArea', () => {
       });
 
       it('renders RepositoryOverflowMenu component with correct props when on ref different than default branch', () => {
-        wrapper = createComponent({}, 'treePathDecoded', { comparePath: 'test/project/compare' });
+        wrapper = createComponent(
+          {},
+          { name: 'treePathDecoded' },
+          { comparePath: 'test/project/compare' },
+        );
         expect(findRepositoryOverflowMenu().exists()).toBe(true);
         expect(findRepositoryOverflowMenu().props('comparePath')).toBe(
           headerAppInjected.comparePath,
@@ -209,6 +225,18 @@ describe('HeaderArea', () => {
   });
 
   describe('when rendered for blob view', () => {
+    describe('showBlobControls', () => {
+      it('should not render blob controls when filePath does not exist', () => {
+        wrapper = createComponent({}, { name: 'blobPathDecoded', params: { path: null } });
+        expect(findBlobControls().exists()).toBe(false);
+      });
+
+      it('should not render blob controls when route name is not blobPathDecoded', () => {
+        wrapper = createComponent({}, { name: 'blobPath', params: { path: '/some/file.js' } });
+        expect(findBlobControls().exists()).toBe(false);
+      });
+    });
+
     it('renders BlobControls component with correct props', () => {
       wrapper = createComponent({ refType: 'branch' });
       expect(findBlobControls().exists()).toBe(true);
