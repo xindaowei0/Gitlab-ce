@@ -3332,6 +3332,34 @@ Input type: `BranchRuleUpdateInput`
 | <a id="mutationbranchruleupdateclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationbranchruleupdateerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 
+### `Mutation.bulkAddComplianceFrameworks`
+
+Assign given compliance frameworks to all projects under a group.
+
+{{< details >}}
+**Introduced** in GitLab 17.11.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `BulkAddComplianceFrameworksInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationbulkaddcomplianceframeworksclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationbulkaddcomplianceframeworkscomplianceframeworkids"></a>`complianceFrameworkIds` | [`[ComplianceManagementFrameworkID!]!`](#compliancemanagementframeworkid) | IDs of compliance frameworks to add to each project. |
+| <a id="mutationbulkaddcomplianceframeworksgroupid"></a>`groupId` | [`GroupID!`](#groupid) | ID of the group containing projects. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationbulkaddcomplianceframeworksclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationbulkaddcomplianceframeworkserrors"></a>`errors` | [`[String!]!`](#string) | Number of projects successfully updated. |
+| <a id="mutationbulkaddcomplianceframeworksfailedprojects"></a>`failedProjects` | [`[String!]`](#string) | List of projects that failed to update. |
+| <a id="mutationbulkaddcomplianceframeworkssuccesscount"></a>`successCount` | [`Int`](#int) | Errors encountered during the operation. |
+
 ### `Mutation.bulkDestroyJobArtifacts`
 
 {{< details >}}
@@ -3379,6 +3407,34 @@ Input type: `BulkEnableDevopsAdoptionNamespacesInput`
 | <a id="mutationbulkenabledevopsadoptionnamespacesclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationbulkenabledevopsadoptionnamespacesenablednamespaces"></a>`enabledNamespaces` | [`[DevopsAdoptionEnabledNamespace!]`](#devopsadoptionenablednamespace) | Enabled namespaces after mutation. |
 | <a id="mutationbulkenabledevopsadoptionnamespaceserrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
+
+### `Mutation.bulkRemoveComplianceFrameworks`
+
+Remove given compliance frameworks from all projects under a group.
+
+{{< details >}}
+**Introduced** in GitLab 17.11.
+**Status**: Experiment.
+{{< /details >}}
+
+Input type: `BulkRemoveComplianceFrameworksInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationbulkremovecomplianceframeworksclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationbulkremovecomplianceframeworkscomplianceframeworkids"></a>`complianceFrameworkIds` | [`[ComplianceManagementFrameworkID!]!`](#compliancemanagementframeworkid) | IDs of compliance frameworks to remove from each project. |
+| <a id="mutationbulkremovecomplianceframeworksgroupid"></a>`groupId` | [`GroupID!`](#groupid) | ID of the group containing projects. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationbulkremovecomplianceframeworksclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationbulkremovecomplianceframeworkserrors"></a>`errors` | [`[String!]!`](#string) | Number of projects successfully updated. |
+| <a id="mutationbulkremovecomplianceframeworksfailedprojects"></a>`failedProjects` | [`[String!]`](#string) | List of projects that failed to update. |
+| <a id="mutationbulkremovecomplianceframeworkssuccesscount"></a>`successCount` | [`Int`](#int) | Errors encountered during the operation. |
 
 ### `Mutation.bulkRunnerDelete`
 

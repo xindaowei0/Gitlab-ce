@@ -39337,6 +39337,12 @@ msgstr ""
 msgid "No more seats in subscription"
 msgstr ""
 
+msgid "No more than %{max_frameworks} compliance frameworks can be added at the same time."
+msgstr ""
+
+msgid "No more than %{max_frameworks} compliance frameworks can be removed at the same time."
+msgstr ""
+
 msgid "No more than %{max_frameworks} compliance frameworks can be updated at the same time."
 msgstr ""
 
