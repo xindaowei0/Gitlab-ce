@@ -47,6 +47,11 @@ export default {
       required: false,
       default: '',
     },
+    statusIconClass: {
+      type: String,
+      required: false,
+      default: '',
+    },
     blocked: {
       type: Boolean,
       required: false,
@@ -185,12 +190,7 @@ export default {
           {{ serviceDeskReplyTo }}
         </template>
         <template #author>
-          <gl-link
-            class="js-user-link gl-font-bold"
-            :href="author.webUrl"
-            :data-user-id="authorId"
-            data-testid="issue-author"
-          >
+          <gl-link class="js-user-link gl-font-bold" :href="author.webUrl" :data-user-id="authorId">
             <span :class="[{ 'gl-hidden': !isAuthorExternal }, 'sm:gl-inline']">
               {{ author.name }}
             </span>

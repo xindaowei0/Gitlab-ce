@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative 'helpers/reviewer_roulette'
-require_relative './helpers/postgres_ai'
 
 module Keeps
   # This is an implementation of ::Gitlab::Housekeeper::Keep.
@@ -41,29 +40,18 @@ module Keeps
       database_entries.each do |entry|
         connection = Gitlab::Database.schemas_to_base_models[entry.gitlab_schema]&.first&.connection
         next unless connection
-        next unless table_has_data?(entry.table_name)
 
-        table_classification = fetch_table_classification(entry.table_name)
-        next unless table_classification
+        with_shared_connection(connection) do
+          table_size = Gitlab::Database::PostgresTableSize.by_table_name(entry.table_name)
+          next unless table_size
 
-        table_sizes[entry.table_name] = table_classification
+          table_sizes[table_size.table_name] = table_size.size_classification
+        end
       end
 
       table_sizes
     end
     strong_memoize_attr :table_sizes
-
-    def table_has_data?(table_name)
-      result = postgres_ai.table_has_data?(table_name)
-
-      Gitlab::Utils.to_boolean(result.first.fetch('exists'))
-    end
-
-    def fetch_table_classification(table_name)
-      result = postgres_ai.fetch_postgres_table_size(table_name)
-
-      result.first.fetch('classification')
-    end
 
     def database_entries
       @database_entries ||= Gitlab::Database::Dictionary.entries
@@ -75,7 +63,6 @@ module Keeps
       database_entries.each do |entry|
         next unless entry.table_size != table_sizes[entry.table_name]
         next if table_sizes[entry.table_name].nil?
-        next if entry.gitlab_schema == 'gitlab_internal'
 
         tables_to_update[entry.table_name] = table_sizes[entry.table_name]
       end
@@ -178,16 +165,16 @@ module Keeps
       [self.class.name.demodulize, Date.current.iso8601, SecureRandom.alphanumeric]
     end
 
+    def with_shared_connection(connection, &block)
+      Gitlab::Database::SharedModel.using_connection(connection, &block)
+    end
+
     def reviewer(role)
       roulette.random_reviewer_for(role)
     end
 
     def roulette
       @roulette ||= Keeps::Helpers::ReviewerRoulette.new
-    end
-
-    def postgres_ai
-      @postgres_ai ||= Keeps::Helpers::PostgresAi.new
     end
   end
 end

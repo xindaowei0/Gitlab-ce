@@ -69,8 +69,6 @@ en:
       read_repository: Allows read-only access to the repository
       write_repository: Allows read-write access to the repository
       read_registry: Grants permission to read container registry images
-      read_virtual_registry: Grants read-only access to container images through the dependency proxy.
-      write_virtual_registry: Grants read, write, and delete access to container images through the dependency proxy.
       read_observability: Allows read-only access to GitLab Observability
       write_observability: Allows read-write access to GitLab Observability
       openid: Authenticate using OpenID Connect
@@ -83,7 +81,6 @@ en:
       k8s_proxy: Grants permission to perform Kubernetes API calls using the agent for Kubernetes.
       ai_features: Access to API endpoints needed for GitLab Duo features
       read_service_ping: Grant access to download Service Ping payload via API when authenticated as an admin user
-      self_rotate: Grants permission for token to rotate itself
       user:*: Grants access only if both the token owner and user:<id> has access to the resource.
     scope_desc:
       api: Grants complete read/write access to the API, including all groups and projects, the container registry, the dependency proxy, and the package registry.
@@ -93,8 +90,6 @@ en:
       write_repository: Grants read-write access to repositories on private projects using Git-over-HTTP (not using the API).
       read_registry: Grants read-only access to container registry images on private projects.
       write_registry: Grants write access to container registry images on private projects. You need both read and write access to push images.
-      read_virtual_registry: Grants read-only access to container images through the dependency proxy in private projects.
-      write_virtual_registry: Grants read, write, and delete access to container images through the dependency proxy in private projects.
       read_observability: Grants read-only access to GitLab Observability.
       write_observability: Grants write access to GitLab Observability.
       ai_features: Grants access to GitLab Duo related API endpoints.
@@ -107,7 +102,6 @@ en:
       manage_runner: Grants access to manage the runners.
       k8s_proxy: Grants permission to perform Kubernetes API calls using the agent for Kubernetes.
       read_service_ping: Grant access to download Service Ping payload via API when authenticated as an admin user
-      self_rotate: Grants permission for token to rotate itself.
     group_access_token_scope_desc:
       api: Grants complete read and write access to the scoped group and related project API, including the container registry, the dependency proxy, and the package registry.
       read_api: Grants read access to the scoped group and related project API, including the package registry.
@@ -116,8 +110,6 @@ en:
       write_repository: Grants read and write access (pull and push) to all repositories within a group.
       read_registry: Grants read access (pull) to the container registry images if any project within a group is private and authorization is required.
       write_registry: Grants write access (push) to the container registry. You need both read and write access to push images.
-      read_virtual_registry: Grants read-only access (pull) to container images through the dependency proxy if any project in a group is private and authorization is required.
-      write_virtual_registry: Grants read (pull), write (push), and delete access to container images through the dependency proxy if any project in a group is private and authorization is required.
       read_observability: Grants read-only access to GitLab Observability.
       write_observability: Grants write access to GitLab Observability.
       ai_features: Grants permission to perform API actions for GitLab Duo. This scope is designed to work with the GitLab Duo Plugin for JetBrains. For all other extensions, see scope requirements.
@@ -129,7 +121,6 @@ en:
       create_runner: Grants permission to create runners in a group.
       manage_runner: Grants access to manage the runners in a group.
       k8s_proxy: Grants permission to perform Kubernetes API calls using the agent for Kubernetes in a group.
-      self_rotate: Grants permission for token to rotate itself.
     project_access_token_scope_desc:
       api: Grants complete read and write access to the scoped project API, including the container registry, the dependency proxy, and the package registry.
       read_api: Grants read access to the scoped project API, including the Package Registry.
@@ -143,7 +134,6 @@ en:
       manage_runner: Grants access to manage the runners.
       k8s_proxy: Grants permission to perform Kubernetes API calls using the agent for Kubernetes.
       ai_features: Grants access to GitLab Duo related API endpoints.
-      self_rotate: Grants permission for token to rotate itself.
     flash:
       applications:
         create:

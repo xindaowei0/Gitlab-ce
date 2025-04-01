@@ -16,20 +16,19 @@ module Issues
           project: [:project_feature, :group]
         },
         :author,
-        :work_item_type
+        ::Gitlab::Issues::TypeAssociationGetter.call
       ]
     end
 
     def preloads
       {
-        reference: { namespace: [{ parent: :route }, :route] },
         alert_management_alert: [:alert_management_alert],
         assignees: [:assignees],
         participants: Issue.participant_includes,
         timelogs: [:timelogs],
         customer_relations_contacts: { customer_relations_contacts: [:group] },
         escalation_status: [:incident_management_issuable_escalation_status],
-        type: :work_item_type
+        type: ::Gitlab::Issues::TypeAssociationGetter.call
       }
     end
   end

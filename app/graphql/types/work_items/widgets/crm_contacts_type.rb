@@ -10,22 +10,13 @@ module Types
         graphql_name 'WorkItemWidgetCrmContacts'
         description 'Represents CRM contacts widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
         field :contacts,
-          ::Types::CustomerRelations::ContactType.connection_type,
+          Types::CustomerRelations::ContactType.connection_type,
           null: true,
           description: 'Collection of CRM contacts associated with the work item.',
           method: :customer_relations_contacts
-
-        field :contacts_available,
-          GraphQL::Types::Boolean,
-          null: false,
-          description: 'Indicates whether contacts are available to be associated with the work item.'
-
-        def contacts_available
-          object.work_item.namespace.crm_group&.contacts&.exists? || false
-        end
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

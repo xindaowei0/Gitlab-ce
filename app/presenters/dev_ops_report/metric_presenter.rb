@@ -28,7 +28,7 @@ module DevOpsReport
           description: 'created per active user',
           feature: 'milestones',
           blog: 'http://conversationaldevelopment.com/shorten-cycle/',
-          docs: help_page_path('user/project/milestones/_index.md')
+          docs: help_page_path('user/project/milestones/index.md')
         ),
         Card.new(
           metric: metric,
@@ -44,7 +44,7 @@ module DevOpsReport
           description: 'per active user',
           feature: 'merge_requests',
           blog: 'https://8thlight.com/blog/uncle-bob/2013/02/01/The-Humble-Craftsman.html',
-          docs: help_page_path('user/project/merge_requests/_index.md')
+          docs: help_page_path('user/project/merge_requests/index.md')
         ),
         Card.new(
           metric: metric,
@@ -52,7 +52,7 @@ module DevOpsReport
           description: 'created per active user',
           feature: 'ci_pipelines',
           blog: 'https://martinfowler.com/bliki/ContinuousDelivery.html',
-          docs: help_page_path('ci/_index.md')
+          docs: help_page_path('ci/index.md')
         ),
         Card.new(
           metric: metric,
@@ -60,7 +60,7 @@ module DevOpsReport
           description: 'created per active user',
           feature: 'environments',
           blog: 'https://about.gitlab.com/2016/08/26/ci-deployment-and-environments/',
-          docs: help_page_path('ci/environments/_index.md')
+          docs: help_page_path('ci/environments/index.md')
         ),
         Card.new(
           metric: metric,
@@ -82,7 +82,7 @@ module DevOpsReport
           description: 'issues created per active user',
           feature: 'service_desk_issues',
           blog: 'http://blogs.forrester.com/kate_leggett/17-01-30-top_trends_for_customer_service_in_2017_operations_become_smarter_and_more_strategic',
-          docs: 'https://docs.gitlab.com/user/project/service_desk/'
+          docs: 'https://docs.gitlab.com/ee/user/project/service_desk.html'
         )
       ]
     end

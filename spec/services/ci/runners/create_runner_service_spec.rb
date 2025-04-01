@@ -132,10 +132,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     end
 
     it { is_expected.to be_error }
-
-    it 'does not track runner creation' do
-      expect { execute }.not_to trigger_internal_events('create_ci_runner')
-    end
   end
 
   shared_examples 'it can return an error' do
@@ -150,29 +146,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
 
       it 'returns error message' do
         expect(execute.errors).not_to be_empty
-      end
-    end
-  end
-
-  shared_examples 'runner creation transaction behavior' do
-    context 'when runner save fails' do
-      before do
-        allow_next_instance_of(Ci::Runner) do |r|
-          r.errors.add(:base, "Runner validation failed")
-          allow(r).to receive(:save!).and_raise(ActiveRecord::RecordInvalid.new(r))
-        end
-      end
-
-      it 'returns error response with runner validation messages' do
-        response = execute
-
-        expect(response).to be_error
-        expect(response.reason).to eq(:save_error)
-        expect(response.message).to include("Runner validation failed")
-      end
-
-      it 'does not create any records', :aggregate_failures do
-        expect { execute }.not_to change { Ci::Runner.count }
       end
     end
   end
@@ -201,19 +174,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       context 'when admin mode is enabled', :enable_admin_mode do
         it_behaves_like 'it can create a runner'
         it_behaves_like 'it can return an error'
-        it_behaves_like 'runner creation transaction behavior'
-
-        it 'tracks internal events', :clean_gitlab_redis_shared_state do
-          expect { execute }
-            .to trigger_internal_events('create_ci_runner')
-            .with(user: current_user, additional_properties: {
-              label: expected_type,
-              property: 'authenticated_user'
-            }).and increment_usage_metrics(
-              'redis_hll_counters.count_distinct_user_id_from_create_ci_runner_monthly',
-              'redis_hll_counters.count_distinct_user_id_from_create_ci_runner_weekly'
-            )
-        end
 
         it 'does not track runner creation with maintenance note' do
           expect { execute }.not_to trigger_internal_events('set_runner_maintenance_note')
@@ -269,19 +229,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       let(:current_user) { group_owner }
 
       it_behaves_like 'it can create a runner'
-      it_behaves_like 'runner creation transaction behavior'
-
-      it 'tracks internal events', :clean_gitlab_redis_shared_state do
-        expect { execute }
-          .to trigger_internal_events('create_ci_runner')
-          .with(namespace: group, user: current_user, additional_properties: {
-            label: expected_type,
-            property: 'authenticated_user'
-          }).and increment_usage_metrics(
-            'redis_hll_counters.count_distinct_namespace_id_from_create_ci_runner_monthly',
-            'redis_hll_counters.count_distinct_namespace_id_from_create_ci_runner_weekly'
-          )
-      end
 
       it 'populates sharding_key_id correctly' do
         expect(runner.sharding_key_id).to eq(group.id)
@@ -334,7 +281,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       let(:current_user) { group_owner }
 
       it_behaves_like 'it can create a runner'
-      it_behaves_like 'runner creation transaction behavior'
 
       it 'populates sharding_key_id correctly' do
         expect(runner.sharding_key_id).to eq(project.id)
@@ -368,18 +314,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
         end
 
         it_behaves_like 'it can create a runner'
-
-        it 'tracks internal events', :clean_gitlab_redis_shared_state do
-          expect { execute }
-            .to trigger_internal_events('create_ci_runner')
-            .with(project: project, user: current_user, additional_properties: {
-              label: expected_type,
-              property: 'authenticated_user'
-            }).and increment_usage_metrics(
-              'redis_hll_counters.count_distinct_project_id_from_create_ci_runner_monthly',
-              'redis_hll_counters.count_distinct_project_id_from_create_ci_runner_weekly'
-            )
-        end
       end
     end
 

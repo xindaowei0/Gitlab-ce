@@ -8,6 +8,7 @@ import { getParameterByName } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   FORM_TYPES,
+  WORK_ITEMS_TREE_TEXT,
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -16,7 +17,7 @@ import {
   CHILD_ITEMS_ANCHOR,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_HIERARCHY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   DETAIL_VIEW_QUERY_PARAM_NAME,
@@ -32,7 +33,6 @@ import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
-import WorkItemToggleClosedItems from '../shared/work_item_toggle_closed_items.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -41,6 +41,7 @@ import WorkItemRolledUpCount from './work_item_rolled_up_count.vue';
 
 export default {
   FORM_TYPES,
+  WORK_ITEMS_TREE_TEXT,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
@@ -53,7 +54,6 @@ export default {
     WorkItemMoreActions,
     WorkItemRolledUpData,
     WorkItemRolledUpCount,
-    WorkItemToggleClosedItems,
   },
   inject: ['hasSubepicsFeature'],
   provide() {
@@ -119,16 +119,6 @@ export default {
       required: false,
       default: null,
     },
-    parentIteration: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    parentMilestone: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -163,6 +153,7 @@ export default {
       },
       update({ workItem = {} }) {
         const { children } = findHierarchyWidgets(workItem.widgets);
+        this.$emit('childrenLoaded', Boolean(children?.count));
         this.workItem = workItem;
         return children || {};
       },
@@ -173,6 +164,7 @@ export default {
         if (this.hasNextPage && this.children.length === 0) {
           this.fetchNextPage();
         }
+        this.checkDrawerParams();
       },
     },
     workItemTypes: {
@@ -266,7 +258,7 @@ export default {
       return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
     showTaskWeight() {
-      return this.workItemType !== WORK_ITEM_TYPE_NAME_EPIC;
+      return this.workItemType !== WORK_ITEM_TYPE_VALUE_EPIC;
     },
     allowedChildrenByType() {
       return this.workItemTypes.reduce((acc, type) => {
@@ -279,36 +271,9 @@ export default {
         return acc;
       }, {});
     },
-    displayableChildrenCount() {
-      const filterClosed = getItems(this.showClosed);
-      return filterClosed(this.children)?.length;
-    },
     hasAllChildItemsHidden() {
-      return this.displayableChildrenCount === 0;
-    },
-    showClosedItemsButton() {
-      if (this.hasNextPage) return false;
-
-      return !this.showClosed && this.children?.length > this.displayableChildrenCount;
-    },
-    closedChildrenCount() {
-      return Math.max(0, this.children.length - this.displayableChildrenCount);
-    },
-    toggleClosedItemsClasses() {
-      return {
-        '!gl-pl-6': this.hasIndirectChildren,
-        '!gl-px-3 gl-pb-3 gl-pt-2': !this.hasAllChildItemsHidden,
-      };
-    },
-  },
-  watch: {
-    'workItem.id': {
-      // we only want to open the drawer on initial widget load and not from drawer widget
-      handler(newValue, oldValue) {
-        if (!oldValue && newValue && !this.isDrawer) {
-          this.checkDrawerParams();
-        }
-      },
+      const filterClosed = getItems(this.showClosed);
+      return filterClosed(this.children).length === 0;
     },
   },
   mounted() {
@@ -397,7 +362,7 @@ export default {
 <template>
   <crud-component
     ref="workItemTree"
-    :title="s__('WorkItem|Child items')"
+    :title="$options.WORK_ITEMS_TREE_TEXT.title"
     :anchor-id="widgetName"
     :is-loading="isLoadingChildren && !fetchNextPageInProgress"
     is-collapsible
@@ -459,8 +424,6 @@ export default {
         :children-type="childType"
         :children-ids="childrenIds"
         :parent-confidential="confidential"
-        :parent-iteration="parentIteration"
-        :parent-milestone="parentMilestone"
         @error="error = $event"
         @success="hideAddForm"
         @cancel="hideAddForm"
@@ -470,11 +433,7 @@ export default {
     </template>
 
     <template v-if="showEmptyMessage" #empty>
-      {{
-        s__(
-          'WorkItem|No child items are currently assigned. Use child items to break down work into smaller parts.',
-        )
-      }}
+      {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
     </template>
 
     <template #default>
@@ -520,16 +479,6 @@ export default {
         data-testid="work-item-no-child-items-open"
       >
         {{ $options.i18n.noChildItemsOpen }}
-      </div>
-
-      <div>
-        <work-item-toggle-closed-items
-          v-if="showClosedItemsButton"
-          :class="toggleClosedItemsClasses"
-          data-testid="work-item-show-closed"
-          :number-of-closed-items="closedChildrenCount"
-          @show-closed="toggleShowClosed"
-        />
       </div>
     </template>
   </crud-component>

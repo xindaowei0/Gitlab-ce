@@ -42,10 +42,10 @@ RSpec.describe 'CiJobTokenScopeAddGroupOrProject', feature_category: :continuous
             fullPath
           }
           target {
-            ... on CiJobTokenAccessibleProject {
+            ... on Project {
               fullPath
             }
-            ... on CiJobTokenAccessibleGroup {
+            ... on Group {
               fullPath
             }
           }
@@ -82,12 +82,6 @@ RSpec.describe 'CiJobTokenScopeAddGroupOrProject', feature_category: :continuous
 
       expect(mutation_response['errors'])
       .to contain_exactly(::Ci::JobTokenScope::EditScopeValidations::TARGET_DOES_NOT_EXIST)
-    end
-  end
-
-  before do
-    allow_next_found_instance_of(Project) do |project|
-      allow(project).to receive(:job_token_policies_enabled?).and_return(true)
     end
   end
 

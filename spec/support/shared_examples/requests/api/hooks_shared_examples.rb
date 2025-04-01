@@ -223,7 +223,7 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
 
       context 'the hook is disabled' do
         before do
-          hook.update!(recent_failures: hook.class::TEMPORARILY_DISABLED_FAILURE_THRESHOLD + 1)
+          hook.update!(recent_failures: hook.class::EXCEEDED_FAILURE_THRESHOLD)
         end
 
         it "has the correct alert status", :aggregate_failures do
@@ -237,7 +237,7 @@ RSpec.shared_examples 'web-hook API endpoints' do |prefix|
 
       context 'the hook is backed-off' do
         before do
-          WebHooks::AutoDisabling::TEMPORARILY_DISABLED_FAILURE_THRESHOLD.times { hook.backoff! }
+          WebHooks::AutoDisabling::FAILURE_THRESHOLD.times { hook.backoff! }
           hook.backoff!
         end
 
@@ -890,7 +890,7 @@ RSpec.shared_examples 'resend web-hook event endpoint' do
       post api("#{hook_uri}/events/#{log.id}/resend", user, admin_mode: user.admin?), params: {}
 
       expect(response).to have_gitlab_http_status(:unprocessable_entity)
-      expect(json_response['message']).to eq('The hook URL has changed. This log entry cannot be retried.')
+      expect(json_response['message']).to eq('The hook URL has changed, and this log entry cannot be retried')
     end
   end
 end

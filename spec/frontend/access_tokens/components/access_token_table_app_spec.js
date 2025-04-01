@@ -1,16 +1,13 @@
-import { GlButton, GlModal, GlPagination, GlTable } from '@gitlab/ui';
+import { GlButton, GlPagination, GlTable } from '@gitlab/ui';
 import MockAdapter from 'axios-mock-adapter';
 import { nextTick } from 'vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import AccessTokenTableApp from '~/access_tokens/components/access_token_table_app.vue';
 import { EVENT_SUCCESS, PAGE_SIZE } from '~/access_tokens/components/constants';
-import { createAlert, VARIANT_DANGER } from '~/alert';
 import axios from '~/lib/utils/axios_utils';
-import { HTTP_STATUS_OK, HTTP_STATUS_UNPROCESSABLE_ENTITY } from '~/lib/utils/http_status';
+import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { sprintf } from '~/locale';
 import DomElementListener from '~/vue_shared/components/dom_element_listener.vue';
-
-jest.mock('~/alert');
 
 describe('~/access_tokens/components/access_token_table_app', () => {
   let wrapper;
@@ -20,11 +17,10 @@ describe('~/access_tokens/components/access_token_table_app', () => {
   const accessTokenTypePlural = 'personal access tokens';
   const noActiveTokensMessage = 'This user has no active personal access tokens.';
   const showRole = false;
-  const tokenNameWithHtmlEntities = "John's & ¥200<>";
 
   const defaultActiveAccessTokens = [
     {
-      name: tokenNameWithHtmlEntities,
+      name: 'a',
       description: 'Test description',
       scopes: ['api'],
       created_at: '2021-05-01T00:00:00.000Z',
@@ -63,6 +59,9 @@ describe('~/access_tokens/components/access_token_table_app', () => {
         initialActiveAccessTokens: defaultActiveAccessTokens,
         noActiveTokensMessage,
         showRole,
+        glFeatures: {
+          patIp: true,
+        },
         ...props,
       },
     });
@@ -75,15 +74,9 @@ describe('~/access_tokens/components/access_token_table_app', () => {
     await nextTick();
   };
 
-  const triggerTokenRotation = async () => {
-    await wrapper.findAllComponents(GlButton).at(1).trigger('click');
-    await wrapper.findComponent(GlModal).vm.$emit('primary');
-    await axios.waitForAll();
-  };
-
   const findTable = () => wrapper.findComponent(GlTable);
-  const findHeaders = () => findTable().findAll('thead th > div > span');
-  const findCells = () => findTable().findAll('tbody td, tbody th');
+  const findHeaders = () => findTable().findAll('th > div > span');
+  const findCells = () => findTable().findAll('td');
   const findPagination = () => wrapper.findComponent(GlPagination);
 
   beforeEach(() => {
@@ -108,7 +101,6 @@ describe('~/access_tokens/components/access_token_table_app', () => {
   afterEach(() => {
     wrapper?.destroy();
     mockAxios.restore();
-    createAlert.mockClear();
   });
 
   describe.each`
@@ -183,7 +175,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       const assistiveElement = lastUsed.find('.gl-sr-only');
       expect(anchor.exists()).toBe(true);
       expect(anchor.attributes('href')).toBe(
-        '/help/user/profile/personal_access_tokens.md#view-token-usage-information',
+        '/help/user/profile/personal_access_tokens.md#view-the-time-at-and-ips-where-a-token-was-last-used',
       );
       expect(assistiveElement.text()).toBe('The last time a token was used');
     });
@@ -197,7 +189,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       const assistiveElement = lastUsedIPs.find('.gl-sr-only');
       expect(anchor.exists()).toBe(true);
       expect(anchor.attributes('href')).toBe(
-        '/help/user/profile/personal_access_tokens.md#view-token-usage-information',
+        '/help/user/profile/personal_access_tokens.md#view-the-time-at-and-ips-where-a-token-was-last-used',
       );
       expect(assistiveElement.text()).toBe(
         'The last five distinct IP addresses from where the token was used',
@@ -212,7 +204,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       expect(cells).toHaveLength(18);
 
       // First row
-      expect(cells.at(0).text()).toBe(tokenNameWithHtmlEntities);
+      expect(cells.at(0).text()).toBe('a');
       expect(cells.at(1).text()).toBe('Test description');
       expect(cells.at(2).text()).toBe('api');
       expect(cells.at(3).text()).not.toBe('Never');
@@ -223,24 +215,24 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       let buttons = cells.at(8).findAllComponents(GlButton);
       expect(buttons).toHaveLength(2);
       expect(buttons.at(0).attributes()).toMatchObject({
-        'aria-label': sprintf(
-          'Revoke %{tokenName}',
-          { tokenName: tokenNameWithHtmlEntities },
-          false,
-        ),
-        title: 'Revoke',
+        'aria-label': 'Revoke',
         'data-testid': 'revoke-button',
         href: '/-/user_settings/personal_access_tokens/1/revoke',
         'data-confirm': sprintf(
           'Are you sure you want to revoke the %{accessTokenType} "%{tokenName}"? This action cannot be undone. Any tools that rely on this access token will stop working.',
-          { accessTokenType, tokenName: tokenNameWithHtmlEntities },
-          false,
+          { accessTokenType, tokenName: 'a' },
         ),
       });
       expect(buttons.at(0).props('category')).toBe('tertiary');
       expect(buttons.at(1).attributes()).toMatchObject({
         'aria-label': 'Rotate',
         'data-testid': 'rotate-button',
+        href: '/-/user_settings/personal_access_tokens/1/rotate',
+        'data-confirm': sprintf(
+          'Are you sure you want to rotate the %{accessTokenType} "%{tokenName}"? This action cannot be undone. Any tools that rely on this access token will stop working.',
+          { accessTokenType, tokenName: 'a' },
+        ),
+        'data-remote': '', // this attribute is necessary for the correct functioning of the button
       });
       expect(buttons.at(1).props('category')).toBe('tertiary');
 
@@ -258,51 +250,10 @@ describe('~/access_tokens/components/access_token_table_app', () => {
         '/-/user_settings/personal_access_tokens/2/revoke',
       );
       expect(buttons.at(0).props('category')).toBe('tertiary');
+      expect(buttons.at(1).attributes('href')).toBe(
+        '/-/user_settings/personal_access_tokens/2/rotate',
+      );
       expect(buttons.at(1).props('category')).toBe('tertiary');
-    });
-
-    it('updates the table after a token is rotated', async () => {
-      const rotatePath = '/-/user_settings/personal_access_tokens/1/rotate';
-      mockAxios.onPut(rotatePath).reply(HTTP_STATUS_OK, {
-        new_token: 'new_token',
-        active_access_tokens: defaultActiveAccessTokens,
-        total: 1,
-      });
-      createComponent({ backendPagination });
-
-      await triggerTokenRotation();
-
-      expect(mockAxios.history.put).toHaveLength(1);
-      expect(mockAxios.history.put[0]).toMatchObject({
-        url: rotatePath,
-      });
-      const cells = findCells();
-      expect(cells).toHaveLength(16);
-      expect(cells.at(0).text()).toBe(tokenNameWithHtmlEntities);
-      expect(cells.at(8).text()).toBe('b');
-      expect(createAlert).not.toHaveBeenCalled();
-    });
-
-    it('shows error if token fails to be rotated', async () => {
-      const revokePath = '/-/user_settings/personal_access_tokens/1/rotate';
-      mockAxios.onPut(revokePath).reply(HTTP_STATUS_UNPROCESSABLE_ENTITY, {
-        active_access_tokens: defaultActiveAccessTokens,
-        total: defaultActiveAccessTokens.length,
-        message: 'Token already revoked',
-      });
-      createComponent({ backendPagination });
-
-      await triggerTokenRotation();
-
-      expect(mockAxios.history.put).toHaveLength(1);
-      expect(mockAxios.history.put[0]).toMatchObject({
-        url: revokePath,
-      });
-
-      expect(createAlert).toHaveBeenCalledWith({
-        message: 'Token already revoked',
-        variant: VARIANT_DANGER,
-      });
     });
 
     describe('when revoke_path and rotate_path are', () => {
@@ -376,7 +327,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       const cells = findCells();
 
       // First and second rows
-      expect(cells.at(0).text()).toBe(tokenNameWithHtmlEntities);
+      expect(cells.at(0).text()).toBe('a');
       expect(cells.at(9).text()).toBe('b');
 
       const headers = findHeaders();
@@ -384,8 +335,8 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       await headers.at(0).trigger('click');
 
       // First and second rows have swapped
-      expect(cells.at(0).text()).toBe(tokenNameWithHtmlEntities);
-      expect(cells.at(9).text()).toBe('b');
+      expect(cells.at(0).text()).toBe('b');
+      expect(cells.at(9).text()).toBe('a');
     });
 
     it('sorts rows by date', async () => {
@@ -457,7 +408,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       const cells = findCells();
 
       // First and second rows
-      expect(cells.at(0).text()).toBe(tokenNameWithHtmlEntities);
+      expect(cells.at(0).text()).toBe('a');
       expect(cells.at(9).text()).toBe('b');
 
       const headers = findHeaders();
@@ -465,7 +416,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
       await headers.at(0).trigger('click');
 
       // First and second rows are not swapped
-      expect(cells.at(0).text()).toBe(tokenNameWithHtmlEntities);
+      expect(cells.at(0).text()).toBe('a');
       expect(cells.at(9).text()).toBe('b');
     });
 

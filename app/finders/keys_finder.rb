@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 class KeysFinder
   delegate :find, :find_by_id, to: :execute
 
@@ -18,10 +17,6 @@ class KeysFinder
   def execute
     keys = by_key_type
     keys = by_users(keys)
-    keys = by_created_before(keys)
-    keys = by_created_after(keys)
-    keys = by_expires_before(keys)
-    keys = by_expires_after(keys)
     keys = sort(keys)
 
     by_fingerprint(keys)
@@ -47,30 +42,6 @@ class KeysFinder
     return keys unless params[:users]
 
     keys.for_user(params[:users])
-  end
-
-  def by_created_before(keys)
-    return keys unless params[:created_before]
-
-    keys.created_before(params[:created_before])
-  end
-
-  def by_created_after(keys)
-    return keys unless params[:created_after]
-
-    keys.created_after(params[:created_after])
-  end
-
-  def by_expires_before(keys)
-    return keys unless params[:expires_before]
-
-    keys.expires_before(params[:expires_before])
-  end
-
-  def by_expires_after(keys)
-    return keys unless params[:expires_after]
-
-    keys.expires_after(params[:expires_after])
   end
 
   def by_fingerprint(keys)

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class Import::GitlabGroupsController < ApplicationController
-  include SafeFormatHelper
   include WorkhorseAuthorization
 
   before_action :check_import_rate_limit!, only: %i[create]
@@ -21,7 +20,7 @@ class Import::GitlabGroupsController < ApplicationController
         visibility_level: closest_allowed_visibility_level,
         import_export_upload: ImportExportUpload.new(import_file: group_params[:file], user: current_user)
       )
-      .with_defaults(organization_id: Current.organization&.id)
+      .with_defaults(organization_id: Current.organization_id)
 
     response = ::Groups::CreateService.new(current_user, group_data).execute
 
@@ -31,15 +30,16 @@ class Import::GitlabGroupsController < ApplicationController
       if Groups::ImportExport::ImportService.new(group: group, user: current_user).async_execute
         redirect_to(
           group_path(group),
-          notice: safe_format(s_("GroupImport|Group '%{group_name}' is being imported."), group_name: group.name)
+          notice: s_("GroupImport|Group '%{group_name}' is being imported.") % { group_name: group.name }
         )
       else
         redirect_to group_path(group), alert: _("Group import could not be scheduled")
       end
     else
       redirect_to new_group_path(anchor: 'import-group-pane'),
-        alert: safe_format(s_("GroupImport|Group could not be imported: %{errors}"),
-          errors: group.errors.full_messages.to_sentence)
+        alert: s_("GroupImport|Group could not be imported: %{errors}") % {
+          errors: group.errors.full_messages.to_sentence
+        }
     end
   end
 

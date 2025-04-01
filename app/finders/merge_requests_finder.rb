@@ -93,7 +93,6 @@ class MergeRequestsFinder < IssuableFinder
     items = by_negated_reviewer(items)
     items = by_negated_approved_by(items)
     items = by_negated_target_branch(items)
-    items = by_negated_review_states(items)
     by_negated_source_branch(items)
   end
 
@@ -107,12 +106,6 @@ class MergeRequestsFinder < IssuableFinder
 
     grouping_columns = klass.grouping_columns(params[:sort])
     items.group(grouping_columns) # rubocop:disable CodeReuse/ActiveRecord
-  end
-
-  def by_author(items)
-    MergeRequests::AuthorFilter.new(
-      params: params
-    ).filter(items)
   end
 
   def by_commit(items)
@@ -265,12 +258,6 @@ class MergeRequestsFinder < IssuableFinder
     return items if params.reviewer_id? || params.reviewer_username?
 
     items.review_states(params.review_state)
-  end
-
-  def by_negated_review_states(items)
-    return items unless params.not_review_states.present?
-
-    items.no_review_states(params.not_review_states)
   end
 
   def by_negated_reviewer(items)

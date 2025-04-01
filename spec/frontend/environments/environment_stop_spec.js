@@ -5,8 +5,8 @@ import VueApollo from 'vue-apollo';
 import setEnvironmentToStopMutation from '~/environments/graphql/mutations/set_environment_to_stop.mutation.graphql';
 import isEnvironmentStoppingQuery from '~/environments/graphql/queries/is_environment_stopping.query.graphql';
 import StopComponent from '~/environments/components/environment_stop.vue';
+import eventHub from '~/environments/event_hub';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import waitForPromises from 'helpers/wait_for_promises';
 import { resolvedEnvironment } from './graphql/mock_data';
 
 describe('Stop Component', () => {
@@ -24,7 +24,7 @@ describe('Stop Component', () => {
 
   const findButton = () => wrapper.findComponent(GlButton);
 
-  describe('default', () => {
+  describe('eventHub', () => {
     beforeEach(() => {
       createWrapper();
     });
@@ -33,74 +33,48 @@ describe('Stop Component', () => {
       expect(findButton().exists()).toBe(true);
       expect(wrapper.attributes('title')).toEqual('Stop environment');
     });
+
+    it('emits requestStopEnvironment in the event hub when button is clicked', () => {
+      jest.spyOn(eventHub, '$emit');
+      findButton().vm.$emit('click');
+      expect(eventHub.$emit).toHaveBeenCalledWith('requestStopEnvironment', wrapper.vm.environment);
+    });
   });
 
   describe('graphql', () => {
     Vue.use(VueApollo);
     let mockApollo;
-    const resolvers = {
-      Query: {
-        isEnvironmentStopping: () => true,
-      },
-    };
 
-    const createWrapperWithApollo = () => {
-      createWrapper({ environment: resolvedEnvironment }, { apolloProvider: mockApollo });
-    };
-
-    it('queries for environment stopping state', () => {
-      mockApollo = createMockApollo([], resolvers);
-      jest.spyOn(mockApollo.defaultClient, 'watchQuery');
-
-      createWrapperWithApollo();
-
-      expect(mockApollo.defaultClient.watchQuery).toHaveBeenCalledWith({
+    beforeEach(() => {
+      mockApollo = createMockApollo();
+      mockApollo.clients.defaultClient.writeQuery({
         query: isEnvironmentStoppingQuery,
         variables: { environment: resolvedEnvironment },
+        data: { isEnvironmentStopping: true },
       });
+
+      createWrapper(
+        { graphql: true, environment: resolvedEnvironment },
+        { apolloProvider: mockApollo },
+      );
+    });
+
+    it('should render a button to stop the environment', () => {
+      expect(findButton().exists()).toBe(true);
+      expect(wrapper.attributes('title')).toEqual('Stop environment');
     });
 
     it('sets the environment to stop on click', () => {
-      mockApollo = createMockApollo();
       jest.spyOn(mockApollo.defaultClient, 'mutate');
-
-      createWrapperWithApollo();
-
       findButton().vm.$emit('click');
-
       expect(mockApollo.defaultClient.mutate).toHaveBeenCalledWith({
         mutation: setEnvironmentToStopMutation,
         variables: { environment: resolvedEnvironment },
       });
     });
 
-    describe('when the environment is currently stopping', () => {
-      beforeEach(async () => {
-        mockApollo = createMockApollo([], resolvers);
-
-        createWrapperWithApollo();
-        await waitForPromises();
-      });
-
-      it('should render a button with a loading icon and a correct title', () => {
-        const button = findButton();
-
-        expect(button.props('loading')).toBe(true);
-        expect(wrapper.attributes('title')).toBe('Stopping environment');
-      });
-    });
-  });
-
-  describe('when the environment is in stopping state', () => {
-    beforeEach(() => {
-      createWrapper({ environment: { ...resolvedEnvironment, state: 'stopping' } });
-    });
-
-    it('should render a button with a loading icon and a correct title', () => {
-      const button = findButton();
-
-      expect(button.props('loading')).toBe(true);
-      expect(wrapper.attributes('title')).toBe('Stopping environment');
+    it('should show a loading icon if the environment is currently stopping', () => {
+      expect(findButton().props('loading')).toBe(true);
     });
   });
 });

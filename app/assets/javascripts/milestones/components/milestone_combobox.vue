@@ -4,11 +4,13 @@ import { debounce, isEqual } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
 import { s__, __, sprintf } from '~/locale';
+import createStore from '../stores';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
 export default {
   name: 'MilestoneCombobox',
+  store: createStore(),
   components: {
     GlCollapsibleListbox,
     GlBadge,
@@ -48,8 +50,8 @@ export default {
     unselect: __('Unselect'),
   },
   computed: {
-    ...mapState('milestoneCombobox', ['matches', 'selectedMilestones']),
-    ...mapGetters('milestoneCombobox', ['isLoading']),
+    ...mapState(['matches', 'selectedMilestones']),
+    ...mapGetters(['isLoading']),
     allMilestones() {
       const { groupMilestones, projectMilestones } = this.matches || {};
       const milestones = [];
@@ -123,7 +125,7 @@ export default {
     this.fetchMilestones();
   },
   methods: {
-    ...mapActions('milestoneCombobox', [
+    ...mapActions([
       'setProjectId',
       'setGroupId',
       'setGroupMilestonesAvailable',

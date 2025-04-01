@@ -120,37 +120,37 @@ $diff-file-header: 41px;
       line-height: 0;
 
       img {
-        border: 1px solid var(--gl-background-color-default);
+        border: 1px solid $white;
         background-image: linear-gradient(45deg,
-        var(--gl-border-color-default) 25%,
+        $border-color 25%,
         transparent 25%,
         transparent 75%,
-        var(--gl-border-color-default) 75%,
-        var(--gl-border-color-default) 100%),
+        $border-color 75%,
+        $border-color 100%),
           linear-gradient(45deg,
-        var(--gl-border-color-default) 25%,
+        $border-color 25%,
         transparent 25%,
         transparent 75%,
-        var(--gl-border-color-default) 75%,
-        var(--gl-border-color-default) 100%);
+        $border-color 75%,
+        $border-color 100%);
         background-size: 10px 10px;
         background-position: 0 0, 5px 5px;
         max-width: 100%;
       }
 
       &.deleted {
-        border: 1px solid var(--gl-status-danger-icon-color);
+        border: 1px solid $deleted;
       }
 
       &.added {
-        border: 1px solid var(--gl-status-success-icon-color);
+        border: 1px solid $added;
       }
     }
 
     .image-info {
       font-size: 12px;
       margin: 5px 0 0;
-      @apply gl-text-subtle;
+      color: $diff-image-info-color;
     }
 
     .view.swipe {
@@ -318,7 +318,8 @@ $diff-file-header: 41px;
     }
 
     li {
-      @apply gl-text-subtle gl-border-l;
+      color: $diff-view-modes-color;
+      border-left: 1px solid $diff-view-modes-border;
       padding: 0 12px 0 16px;
       cursor: pointer;
 
@@ -347,12 +348,12 @@ $diff-file-header: 41px;
 
   .diff-file-container {
     .frame.deleted {
-      border: 1px solid var(--gl-status-danger-icon-color);
+      border: 1px solid $deleted;
       background-color: inherit;
     }
 
     .frame.added {
-      border: 1px solid var(--gl-status-success-icon-color);
+      border: 1px solid $added;
       background-color: inherit;
     }
 
@@ -407,8 +408,13 @@ $diff-file-header: 41px;
 }
 
 .code .diff-grid-row.line_holder.diff-tr .diff-td.commented:not(.hll) {
-  --highlight-border-color: #{$gl-color-blue-300};
-  background-color: $gl-color-blue-50;
+  --highlight-border-color: #{$blue-300};
+  background-color: $blue-50;
+
+  .gl-dark & {
+    --highlight-border-color: #{$blue-600};
+    background-color: $blue-900;
+  }
 }
 
 .diff-table.code,
@@ -865,17 +871,18 @@ table.code {
   }
 }
 
-.diff-file.linked-file {
-  border-color: var(--blue-200);
+.diff-file.linked-file .file-title {
+  background-color: $blue-50;
+  border-color: $blue-200;
+}
 
-  .file-title {
-    @apply gl-bg-feedback-info;
-  }
+.diff-file.linked-file .diff-content {
+  border-color: $blue-200;
 }
 
 // This is not inside page_bundles because then it won't receive a proper color value for the dark theme
 .diff-file-row.is-active.is-linked {
-  @apply gl-bg-feedback-info;
+  background-color: $blue-50;
 }
 
 .collapsed-file-warning {

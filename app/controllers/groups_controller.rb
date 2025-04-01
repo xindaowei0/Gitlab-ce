@@ -9,12 +9,14 @@ class GroupsController < Groups::ApplicationController
   include RecordUserLastActivity
   include SendFileUpload
   include FiltersEvents
+  include Recaptcha::Adapters::ControllerMethods
   extend ::Gitlab::Utils::Override
 
   respond_to :html
 
   prepend_before_action(only: [:show, :issues]) { authenticate_sessionless_user!(:rss) }
   prepend_before_action(only: [:issues_calendar]) { authenticate_sessionless_user!(:ics) }
+  prepend_before_action :check_captcha, only: :create, if: -> { captcha_enabled? }
 
   before_action :authenticate_user!, only: [:new, :create]
   before_action :group, except: [:index, :new, :create]
@@ -24,6 +26,7 @@ class GroupsController < Groups::ApplicationController
   before_action :authorize_view_edit_page!, only: :edit
   before_action :authorize_remove_group!, only: :destroy
   before_action :authorize_create_group!, only: [:new]
+  before_action :load_recaptcha, only: [:new], if: -> { captcha_required? }
 
   before_action :group_projects, only: [:projects, :activity, :issues, :merge_requests]
   before_action :event_filter, only: [:activity]
@@ -46,6 +49,8 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
   end
 
+  helper_method :captcha_required?
+
   skip_cross_project_access_check :index, :new, :create, :edit, :update, :destroy, :projects
   # When loading show as an atom feed, we render events that could leak cross
   # project information
@@ -55,7 +60,7 @@ class GroupsController < Groups::ApplicationController
 
   feature_category :groups_and_projects, [
     :index, :new, :create, :show, :edit, :update,
-    :destroy, :details, :transfer, :activity
+    :destroy, :details, :transfer, :activity, :projects
   ]
   feature_category :team_planning, [:issues, :issues_calendar, :preview_markdown]
   feature_category :code_review_workflow, [:merge_requests, :unfoldered_environment_names]
@@ -66,7 +71,7 @@ class GroupsController < Groups::ApplicationController
 
   urgency :low, [:issues, :issues_calendar, :preview_markdown]
   # TODO: Set #show to higher urgency after resolving https://gitlab.com/gitlab-org/gitlab/-/issues/334795
-  urgency :low, [:merge_requests, :show, :create, :new, :update, :destroy, :edit, :activity]
+  urgency :low, [:merge_requests, :show, :create, :new, :update, :projects, :destroy, :edit, :activity]
 
   def index
     redirect_to(current_user ? dashboard_groups_path : explore_groups_path)
@@ -81,7 +86,7 @@ class GroupsController < Groups::ApplicationController
   def create
     response = Groups::CreateService.new(
       current_user,
-      group_params.merge(organization_id: Current.organization&.id)
+      group_params.merge(organization_id: Current.organization_id)
     ).execute
     @group = response[:group]
 
@@ -149,8 +154,6 @@ class GroupsController < Groups::ApplicationController
     @badge_api_endpoint = expose_path(api_v4_groups_badges_path(id: @group.id))
   end
 
-  def merge_requests; end
-
   def projects
     @projects = @group.projects.with_statistics.page(params[:page])
   end
@@ -181,18 +184,10 @@ class GroupsController < Groups::ApplicationController
 
   def destroy
     Groups::DestroyService.new(@group, current_user).async_execute
-    message = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
-    respond_to do |format|
-      format.html do
-        flash[:toast] = message
-        redirect_to root_path, status: :found
-      end
+    flash[:toast] = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
 
-      format.json do
-        render json: { message: message }
-      end
-    end
+    redirect_to root_path, status: :found
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
@@ -344,6 +339,24 @@ class GroupsController < Groups::ApplicationController
 
   private
 
+  def load_recaptcha
+    Gitlab::Recaptcha.load_configurations!
+  end
+
+  def check_captcha
+    return if group_params[:parent_id].present? # Only require for top-level groups
+
+    load_recaptcha
+
+    return if verify_recaptcha
+
+    flash[:alert] = _('There was an error with the reCAPTCHA. Please solve the reCAPTCHA again.')
+    flash.delete :recaptcha_error
+    @group = Group.new(group_params)
+    add_gon_variables
+    render action: 'new'
+  end
+
   def successful_creation_hooks
     update_user_setup_for_company
   end
@@ -367,6 +380,14 @@ class GroupsController < Groups::ApplicationController
   override :has_project_list?
   def has_project_list?
     %w[details show index].include?(action_name)
+  end
+
+  def captcha_enabled?
+    helpers.recaptcha_enabled? && Feature.enabled?(:recaptcha_on_top_level_group_creation, type: :ops)
+  end
+
+  def captcha_required?
+    captcha_enabled? && !params[:parent_id]
   end
 end
 

@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe Users::BannedUser, feature_category: :user_management do
   let_it_be(:user) { create(:user, :banned, email: 'user+1@example.org') }
-  let(:banned_user) { user.banned_user }
 
   describe 'relationships' do
     it { is_expected.to belong_to(:user) }
@@ -30,7 +29,7 @@ RSpec.describe Users::BannedUser, feature_category: :user_management do
 
       it 'returns banned user records with confirmed email matching the given email' do
         results = described_class.by_detumbled_email('USER+2@EXAMPLE.ORG')
-        expect(results).to contain_exactly(banned_user)
+        expect(results).to contain_exactly(user.banned_user)
       end
 
       context 'when passed email is nil' do

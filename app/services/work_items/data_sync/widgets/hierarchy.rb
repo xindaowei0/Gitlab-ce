@@ -17,19 +17,15 @@ module WorkItems
           handle_children
         end
 
-        def post_move_cleanup
-          # Cleanup children linked to moved item when that is an issue because we are currently creating those
-          # child items in the destination namespace anyway. If we decide to relink child items for Issue WIT
-          # then we should not be deleting them here.
-          work_item.child_links.each { |child_link| child_link.work_item.destroy! } if work_item.work_item_type.issue?
-
-          # cleanup parent link
-          work_item.parent_link&.destroy!
-        end
+        # Nothing to delete as we relink existing child links to the new parent in `relink_children_to_target_work_item`
+        def post_move_cleanup; end
 
         private
 
         def handle_parent
+          # TBD: this will be replaced with the more detailed implementation of the hierarchy(parent) widget sync.
+          # see: - https://gitlab.com/gitlab-org/gitlab/-/issues/501211
+          #      - https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176013
           return unless work_item.parent_link.present?
 
           parent_link_attributes = work_item.parent_link.attributes.except("id").tap do |attributes|
@@ -42,13 +38,14 @@ module WorkItems
         end
 
         def handle_children
-          # We only support moving child items for the issue work item type for now
-          return move_children if work_item.work_item_type.issue?
-
           # Relink child items to the new work item first. This will be used for any work item type other than issue.
-          # For issue work item type we actually move the child items(tasks) to
+          # For issue work item type we will relink child items, but then also actually move the child items(tasks) to
           # the destination namespace. This is to keep feature parity with existing move functionality on issue.
           relink_children_to_target_work_item
+
+          # We only support moving child items for the issue work item type for now
+          issue_type = WorkItems::Type.default_issue_type
+          move_children if issue_type.id == work_item.work_item_type.id
         end
 
         def relink_children_to_target_work_item
@@ -71,14 +68,15 @@ module WorkItems
         def move_children
           # We iterate over "new work item" child links now, because we have relinked child items from moved work item
           # to the new work item in `relink_children_to_target_work_item`.
-          work_item.child_links.each do |link|
+          target_work_item.child_links.each do |link|
+            execution_arguments = { parent_work_item_id: target_work_item.id, skip_work_item_type_check: true }
+
             # This is going to be moved to an async worker. This is planned as a follow-up up iteration for a bunch of
             # other work item association data. The async implementation for move will be tracked in:
             # https://gitlab.com/groups/gitlab-org/-/epics/15934
             ::WorkItems::DataSync::MoveService.new(
-              work_item: link.work_item, target_namespace: target_work_item.namespace, current_user: current_user,
-              params: { parent_work_item_id: target_work_item.id, skip_work_item_type_check: true }
-            ).execute
+              work_item: link.work_item, target_namespace: target_work_item.namespace, current_user: current_user
+            ).execute(**execution_arguments)
           end
         end
       end

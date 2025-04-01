@@ -5,10 +5,8 @@ import { mapState, mapGetters } from 'vuex';
 import { __, s__ } from '~/locale';
 import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql';
 import { SCOPE_BLOB, SEARCH_TYPE_ZOEKT } from '~/search/sidebar/constants/index';
-import { parseBoolean } from '~/lib/utils/common_utils';
 import { DEFAULT_FETCH_CHUNKS } from '../constants';
 import { RECEIVE_NAVIGATION_COUNT } from '../../store/mutation_types';
-import EmptyResult from './result_empty.vue';
 import StatusBar from './status_bar.vue';
 
 import ZoektBlobResults from './zoekt_blob_results.vue';
@@ -25,7 +23,6 @@ export default {
     ZoektBlobResults,
     StatusBar,
     GlAlert,
-    EmptyResult,
   },
   data() {
     return {
@@ -47,9 +44,7 @@ export default {
           projectId: this.query.project_id && `gid://gitlab/Project/${this.query.project_id}`,
           page: this.currentPage,
           chunkCount: DEFAULT_FETCH_CHUNKS,
-          regex: parseBoolean(this.query.regex),
-          includeArchived: parseBoolean(this.query.include_archived),
-          includeForked: parseBoolean(this.query.include_forked),
+          regex: this.query.regex ? JSON.parse(this.query.regex) : false,
         };
       },
       result({ data }) {
@@ -98,14 +93,12 @@ export default {
       {{ $options.i18n.blobDataFetchError }}
     </gl-alert>
     <section v-else-if="isBlobScope && isZoektSearch">
-      <status-bar v-if="!isLoading && !hasError" :blob-search="blobSearch" />
+      <status-bar :blob-search="blobSearch" :has-results="hasResults" :is-loading="isLoading" />
       <zoekt-blob-results
-        v-if="hasResults"
         :blob-search="blobSearch"
         :has-results="hasResults"
         :is-loading="isLoading"
       />
-      <empty-result v-if="!hasResults && !isLoading" />
     </section>
   </div>
 </template>

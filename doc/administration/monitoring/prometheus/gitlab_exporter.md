@@ -2,28 +2,23 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab exporter
 ---
 
-{{< details >}}
+# GitLab exporter
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-{{< /details >}}
-
-Monitor your GitLab instance's performance metrics with
-[GitLab exporter](https://gitlab.com/gitlab-org/ruby/gems/gitlab-exporter).
-For a Linux package installation, GitLab exporter takes metrics from Redis and the database
-and provides insights into bottlenecks, resource consumption patterns, and potential areas for optimization.
+The [GitLab exporter](https://gitlab.com/gitlab-org/ruby/gems/gitlab-exporter) enables you to
+measure various GitLab metrics pulled from Redis and the database in Linux package
+instances.
 
 For self-compiled installations, you must install and configure it yourself.
 
-## Enable GitLab exporter
-
 To enable the GitLab exporter in a Linux package instance:
 
-1. [Enable Prometheus](_index.md#configuring-prometheus).
+1. [Enable Prometheus](index.md#configuring-prometheus).
 1. Edit `/etc/gitlab/gitlab.rb`.
 1. Add, or find and uncomment, the following line, making sure it's set to `true`:
 

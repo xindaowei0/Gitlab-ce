@@ -12,6 +12,11 @@ export default {
       required: true,
     },
   },
+  data() {
+    return {
+      isLoading: false,
+    };
+  },
   computed: {
     dueDate() {
       if (!this.todo?.targetEntity?.dueDate) {
@@ -50,8 +55,8 @@ export default {
     <span
       v-if="formattedDueDate"
       :class="{
-        'gl-text-danger': showDueDateAsError,
-        'gl-text-warning': showDueDateAsWarning,
+        'gl-text-red-500': showDueDateAsError,
+        'gl-text-orange-500': showDueDateAsWarning,
       }"
       >{{ formattedDueDate }}</span
     >

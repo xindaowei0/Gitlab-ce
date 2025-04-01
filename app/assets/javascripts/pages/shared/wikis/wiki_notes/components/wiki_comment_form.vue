@@ -9,7 +9,7 @@ import createWikiPageNoteMuatation from '~/wikis/graphql/notes/create_wiki_page_
 import updateWikiPageMutation from '~/wikis/graphql/notes/update_wiki_page_note.mutation.graphql';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
 import { COMMENT_FORM } from '~/notes/i18n';
-import { __ } from '~/locale';
+import { __, sprintf } from '~/locale';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import * as constants from '~/notes/constants';
@@ -145,13 +145,15 @@ export default {
         return this.$emit('cancel');
       }
 
-      const msg = this.isEdit
-        ? __('Are you sure you want to cancel editing this comment?')
-        : __('Are you sure you want to cancel creating this comment?');
+      const actionText = this.isEdit ? 'editing' : 'creating';
+
+      const msg = sprintf(__('Are you sure you want to cancel %{actionText} this comment?'), {
+        actionText,
+      });
 
       const confirmed = await confirmAction(msg, {
-        primaryBtnText: __('Discard changes'),
-        cancelBtnText: this.isEdit ? __('Continue editing') : __('Continue creating'),
+        primaryBtnText: __('Discard Changes'),
+        cancelBtnText: sprintf(__('continue %{actionText}'), { actionText }),
       });
 
       if (confirmed) {
@@ -274,6 +276,7 @@ export default {
                 :autofocus="replyOrEdit"
                 :render-markdown-path="markdownPreviewPath"
                 :markdown-docs-path="markdownDocsPath"
+                :add-spacing-classes="false"
                 :form-field-props="formFieldProps"
                 :autosave-key="autosaveKey"
                 :disabled="isSubmitting"

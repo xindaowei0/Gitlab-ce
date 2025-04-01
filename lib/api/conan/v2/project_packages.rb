@@ -4,11 +4,9 @@ module API
   module Conan
     module V2
       class ProjectPackages < ::API::Base
-        MAX_FILES_COUNT = 1000
-
         before do
           if Feature.disabled?(:conan_package_revisions_support, Feature.current_request)
-            not_found!("'conan_package_revisions_support' feature flag is disabled")
+            render_api_error!("'conan_package_revisions_support' feature flag is disabled", :not_found)
           end
         end
 
@@ -37,135 +35,32 @@ module API
                 check_username_channel
               end
 
-              namespace 'latest' do
-                desc 'Get the latest revision' do
-                  detail 'This feature was introduced in GitLab 17.11'
-                  success code: 200, model: ::API::Entities::Packages::Conan::RecipeRevision
-                  failure [
-                    { code: 400, message: 'Bad Request' },
-                    { code: 401, message: 'Unauthorized' },
-                    { code: 403, message: 'Forbidden' },
-                    { code: 404, message: 'Not Found' }
-                  ]
-                  tags %w[conan_packages]
-                end
-                route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
-                route_setting :authorization, job_token_policies: :read_packages,
-                  allow_public_access_for_enabled_project_features: :package_registry
-                get urgency: :low do
-                  not_found!('Package') unless package
+              desc 'Download recipe files' do
+                detail 'This feature was introduced in GitLab 17.8'
+                success code: 200
+                failure [
+                  { code: 400, message: 'Bad Request' },
+                  { code: 401, message: 'Unauthorized' },
+                  { code: 403, message: 'Forbidden' },
+                  { code: 404, message: 'Not Found' }
+                ]
+                tags %w[conan_packages]
+                hidden true
+              end
 
-                  revision = package.conan_recipe_revisions.order_by_id_desc.first
-
-                  not_found!('Revision') unless revision.present?
-
-                  present revision, with: ::API::Entities::Packages::Conan::RecipeRevision
+              params do
+                with(type: String) do
+                  requires :recipe_revision, regexp: Gitlab::Regex.conan_revision_regex_v2,
+                    desc: 'Recipe revision', documentation: { example: 'df28fd816be3a119de5ce4d374436b25' }
+                  requires :file_name, type: String, desc: 'Package file name', values: CONAN_FILES,
+                    documentation: { example: 'conanfile.py' }
                 end
               end
-              namespace 'revisions' do
-                params do
-                  requires :recipe_revision, type: String, regexp: Gitlab::Regex.conan_revision_regex_v2,
-                    desc: 'Recipe revision', documentation: { example: 'df28fd816be3a119de5ce4d374436b25' }
-                end
-                namespace ':recipe_revision' do
-                  namespace 'files' do
-                    desc 'List recipe files' do
-                      detail 'This feature was introduced in GitLab 17.11'
-                      success code: 200, model: ::API::Entities::Packages::Conan::RecipeFilesList
-                      failure [
-                        { code: 400, message: 'Bad Request' },
-                        { code: 401, message: 'Unauthorized' },
-                        { code: 403, message: 'Forbidden' },
-                        { code: 404, message: 'Not Found' }
-                      ]
-                      tags %w[conan_packages]
-                    end
-                    route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
-                    route_setting :authorization, job_token_policies: :read_packages,
-                      allow_public_access_for_enabled_project_features: :package_registry
-                    get urgency: :low do
-                      not_found!('Package') unless package
 
-                      files = ::Packages::Conan::PackageFilesFinder
-                        .new(package, conan_file_type: :recipe_file, recipe_revision: params[:recipe_revision])
-                        .execute
-                        .limit(MAX_FILES_COUNT)
-                        .select(:file_name)
+              route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
 
-                      not_found!('Recipe files') if files.empty?
-
-                      present({ files: }, with: ::API::Entities::Packages::Conan::RecipeFilesList)
-                    end
-
-                    params do
-                      requires :file_name, type: String, desc: 'Package file name', values: CONAN_FILES,
-                        documentation: { example: 'conanfile.py' }
-                    end
-                    namespace ':file_name', requirements: FILE_NAME_REQUIREMENTS do
-                      desc 'Download recipe files' do
-                        detail 'This feature was introduced in GitLab 17.8'
-                        success code: 200
-                        failure [
-                          { code: 400, message: 'Bad Request' },
-                          { code: 401, message: 'Unauthorized' },
-                          { code: 403, message: 'Forbidden' },
-                          { code: 404, message: 'Not Found' }
-                        ]
-                        tags %w[conan_packages]
-                      end
-                      route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
-                      route_setting :authorization, job_token_policies: :read_packages,
-                        allow_public_access_for_enabled_project_features: :package_registry
-                      get urgency: :low do
-                        download_package_file(:recipe_file)
-                      end
-
-                      desc 'Upload recipe package files' do
-                        detail 'This feature was introduced in GitLab 17.10'
-                        success code: 200
-                        failure [
-                          { code: 400, message: 'Bad Request' },
-                          { code: 401, message: 'Unauthorized' },
-                          { code: 403, message: 'Forbidden' },
-                          { code: 404, message: 'Not Found' }
-                        ]
-                        tags %w[conan_packages]
-                      end
-
-                      params do
-                        requires :file, type: ::API::Validations::Types::WorkhorseFile,
-                          desc: 'The package file to be published (generated by Multipart middleware)',
-                          documentation: { type: 'file' }
-                      end
-
-                      route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
-                      route_setting :authorization, job_token_policies: :admin_packages
-
-                      put urgency: :low do
-                        upload_package_file(:recipe_file)
-                      end
-
-                      desc 'Workhorse authorize the conan recipe file' do
-                        detail 'This feature was introduced in GitLab 17.10'
-                        success code: 200
-                        failure [
-                          { code: 400, message: 'Bad Request' },
-                          { code: 401, message: 'Unauthorized' },
-                          { code: 403, message: 'Forbidden' },
-                          { code: 404, message: 'Not Found' }
-                        ]
-                        tags %w[conan_packages]
-                      end
-
-                      route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
-                      route_setting :authorization, job_token_policies: :admin_packages
-
-                      put 'authorize', urgency: :low do
-                        authorize_workhorse!(subject: project, maximum_size: project.actual_limits.conan_max_file_size)
-                      end
-                    end
-                  end
-                end
+              get 'revisions/:recipe_revision/files/:file_name', requirements: FILE_NAME_REQUIREMENTS do
+                render_api_error!('Not supported', :not_found)
               end
             end
           end

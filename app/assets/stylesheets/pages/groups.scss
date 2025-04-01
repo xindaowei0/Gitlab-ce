@@ -28,6 +28,16 @@
   @apply gl-text-subtle;
 }
 
+.card {
+  .shared_runners_limit_under_quota {
+    @apply gl-text-success;
+  }
+
+  .shared_runners_limit_over_quota {
+    color: $red-500;
+  }
+}
+
 .group-list-tree {
   .folder-toggle-wrap {
     font-size: 0;
@@ -62,7 +72,7 @@
     }
 
     &:first-child {
-      @apply gl-border-t;
+      border-top: 1px solid $gray-100;
     }
   }
 

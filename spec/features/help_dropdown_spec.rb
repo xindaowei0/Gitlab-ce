@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe "Help Dropdown", :js, feature_category: :shared do
-  include VersionCheckHelpers
-
   let_it_be(:user) { create(:user) }
   let_it_be(:admin) { create(:admin) }
 
@@ -31,7 +29,9 @@ RSpec.describe "Help Dropdown", :js, feature_category: :shared do
         sign_in(admin)
         enable_admin_mode!(admin)
 
-        stub_version_check({ "severity" => severity })
+        allow_next_instance_of(VersionCheck) do |instance|
+          allow(instance).to receive(:response).and_return({ "severity" => severity })
+        end
         visit root_path
       end
 
@@ -42,7 +42,7 @@ RSpec.describe "Help Dropdown", :js, feature_category: :shared do
           expect(page).to have_text('Your GitLab version')
           expect(page).to have_text("#{Gitlab.version_info.major}.#{Gitlab.version_info.minor}")
 
-          within page.find_link(href: help_page_path('update/_index.md')) do
+          within page.find_link(href: help_page_path('update/index.md')) do
             expect(page).to have_selector(".badge-#{severity}", text: ui_text)
           end
         end

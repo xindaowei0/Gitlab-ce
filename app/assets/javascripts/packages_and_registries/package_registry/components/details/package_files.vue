@@ -466,11 +466,10 @@ export default {
           >
             <gl-disclosure-dropdown-item
               data-testid="delete-file"
-              variant="danger"
               @action="handleFileDelete([item])"
             >
               <template #list-item>
-                {{ $options.i18n.deleteFile }}
+                <span class="gl-text-red-500">{{ $options.i18n.deleteFile }}</span>
               </template>
             </gl-disclosure-dropdown-item>
           </gl-disclosure-dropdown>
@@ -478,7 +477,7 @@ export default {
 
         <template #row-details="{ item }">
           <div
-            class="gl-flex gl-grow gl-flex-col gl-rounded-base gl-bg-subtle gl-shadow-inner-1-gray-100"
+            class="gl-flex gl-grow gl-flex-col gl-rounded-base gl-bg-gray-10 gl-shadow-inner-1-gray-100"
           >
             <file-sha
               v-if="item.fileSha256"

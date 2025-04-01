@@ -27,14 +27,14 @@ module Ci
           return unless job.persisted?
           return unless key
 
-          payload = build_payload(job)
+          scopes = job.scoped_user ? { scoped_user_id: job.scoped_user.id } : {}
 
           ::Authn::Tokens::Jwt.rsa_encode(
             subject: job,
             signing_key: key,
             expire_time: expire_time(job),
             token_prefix: token_prefix,
-            custom_payload: payload)
+            custom_payload: scopes)
         end
 
         def decode(token)
@@ -46,22 +46,6 @@ module Ci
             subject_type: subject_type,
             token_prefix: token_prefix)
           new(jwt) if jwt
-        end
-
-        def build_payload(job)
-          base_payload = { scoped_user_id: job.scoped_user&.id }.compact_blank
-          base_payload.merge(routable_payload(job))
-        end
-
-        # Creating routing information for routable tokens https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/routable_tokens/
-        def routable_payload(job)
-          {
-            c: Gitlab.config.cell.id,
-            o: job.project.organization_id,
-            u: job.user_id,
-            p: job.project_id,
-            g: job.project.group&.id
-          }.compact_blank.transform_values { |id| id.to_s(36) }
         end
 
         def token_prefix
@@ -103,32 +87,6 @@ module Ci
         User.find_by_id(scoped_user_id) if scoped_user_id
       end
       strong_memoize_attr :scoped_user
-
-      def cell_id
-        decode(@jwt.payload['c'])
-      end
-
-      def organization_id
-        decode(@jwt.payload['o'])
-      end
-
-      def project_id
-        decode(@jwt.payload['p'])
-      end
-
-      def user_id
-        decode(@jwt.payload['u'])
-      end
-
-      def group_id
-        decode(@jwt.payload['g'])
-      end
-
-      private
-
-      def decode(encoded_value)
-        encoded_value&.to_i(36)
-      end
     end
   end
 end

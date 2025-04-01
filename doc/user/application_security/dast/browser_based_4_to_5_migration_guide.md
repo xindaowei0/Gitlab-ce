@@ -2,16 +2,13 @@
 stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrating from the DAST version 4 browser-based analyzer to DAST version 5
 ---
 
-{{< history >}}
+# Migrating from the DAST version 4 browser-based analyzer to DAST version 5
 
-- The [DAST proxy-based analyzer](proxy-based.md) was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/430966) in GitLab 16.6 and removed in 17.0.
+> - The [DAST proxy-based analyzer](proxy-based.md) was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/430966) in GitLab 16.6 and removed in 17.0.
 
-{{< /history >}}
-
-[DAST version 5](browser/_index.md) replaces DAST version 4. This document serves as a guide to
+[DAST version 5](browser/index.md) replaces DAST version 4. This document serves as a guide to
 migrate from the DAST version 4 browser-based analyzer to DAST version 5.
 
 Follow this migration guide if all the following conditions apply:
@@ -83,7 +80,7 @@ Follow the progress of the remaining check in the epic [Remaining active checks 
 ## Changes to CI/CD variables
 
 The following table outlines migration actions required for each browser-based analyzer DAST version 4 CI/CD variable.
-See [configuration](browser/configuration/_index.md) for more information on configuring the browser-based analyzer.
+See [configuration](browser/configuration/index.md) for more information on configuring the browser-based analyzer.
 
 | DAST version 4 CI/CD variable               | Required action    | Notes                                         |
 |:--------------------------------------------|:-------------------|:----------------------------------------------|
@@ -147,4 +144,4 @@ See [configuration](browser/configuration/_index.md) for more information on con
 | `DAST_TARGET_AVAILABILITY_TIMEOUT`          | Rename             | To `DAST_TARGET_CHECK_TIMEOUT`                |
 | `DAST_USERNAME`                             | Rename             | To `DAST_AUTH_USERNAME`                       |
 | `DAST_USERNAME_FIELD`                       | Rename             | To `DAST_AUTH_USERNAME_FIELD`                 |
-| `DAST_WEBSITE`                              | Rename             | To `DAST_TARGET_URL`<br/>GitLab Self-Managed: Upgrade your instance to version 17.0 or newer before removing `DAST_WEBSITE`. This variable is required if you use the `DAST.gitlab-ci.yml` file included with pre-17.0 versions of GitLab. |
+| `DAST_WEBSITE`                              | Rename             | To `DAST_TARGET_URL`<br/>Self-managed: Upgrade your instance to version 17.0 or newer before removing `DAST_WEBSITE`. This variable is required if you use the `DAST.gitlab-ci.yml` file included with pre-17.0 versions of GitLab. |

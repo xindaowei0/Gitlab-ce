@@ -1,8 +1,8 @@
 <script>
 import { debounce } from 'lodash';
-import { mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapState, mapGetters } from 'vuex';
 import { contentTop } from '~/lib/utils/common_utils';
-import { useBatchComments } from '~/batch_comments/store';
 
 const MAX_ITEMS_ON_NARROW_SCREEN = 8;
 // Should be enough for the very long titles (10+ lines) on the max smallest screen
@@ -28,7 +28,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(useBatchComments, ['reviewBarRendered', 'draftsCount']),
+    ...mapState('batchComments', ['reviewBarRendered']),
+    ...mapGetters('batchComments', ['draftsCount']),
     reviewBarEnabled() {
       return this.draftsCount > 0;
     },
@@ -63,9 +64,7 @@ export default {
 
     window.addEventListener('resize', this.debouncedHeightCalc, { passive: true });
     window.addEventListener('scroll', this.debouncedRecordScroll, { passive: true });
-    if (window.mrTabs) {
-      window.mrTabs?.eventHub?.$on('MergeRequestTabChange', this.onTabChange);
-    }
+    window.mrTabs.eventHub.$on('MergeRequestTabChange', this.onTabChange);
 
     this.calculateScrollerHeight();
   },
@@ -74,9 +73,7 @@ export default {
     this.mediaQueryMatch = null;
     window.removeEventListener('resize', this.debouncedHeightCalc, { passive: true });
     window.removeEventListener('scroll', this.debouncedRecordScroll, { passive: true });
-    if (window.mrTabs) {
-      window.mrTabs.eventHub.$off('MergeRequestTabChange', this.onTabChange);
-    }
+    window.mrTabs.eventHub.$off('MergeRequestTabChange', this.onTabChange);
   },
   methods: {
     recordScroll() {

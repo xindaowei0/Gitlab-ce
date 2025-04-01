@@ -99,6 +99,11 @@ export default {
       required: false,
       default: false,
     },
+    shouldScrollToNote: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     discussion: {
       type: Object,
       required: false,
@@ -266,6 +271,12 @@ export default {
         this.$el.scrollIntoView();
       }
     });
+  },
+
+  mounted() {
+    if (this.isTarget && this.shouldScrollToNote) {
+      this.$el.scrollIntoView({ duration: 0 });
+    }
   },
 
   methods: {
@@ -494,6 +505,7 @@ export default {
             <slot name="note-header-info"></slot>
           </template>
           <span v-if="commit" v-safe-html="actionText"></span>
+          <span v-else-if="note.created_at" class="gl-hidden sm:gl-inline">&middot;</span>
         </note-header>
         <note-actions
           :author="author"

@@ -38,6 +38,11 @@ export default {
       type: Object,
       required: true,
     },
+    hideDefaultActions: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     hideViewerSwitcher: {
       type: Boolean,
       required: false,
@@ -116,6 +121,9 @@ export default {
     };
   },
   computed: {
+    showDefaultActions() {
+      return !this.hideDefaultActions;
+    },
     showWebIdeLink() {
       return !this.blob.archived && this.blob.editBlobPath;
     },
@@ -173,7 +181,7 @@ export default {
       <table-of-contents v-if="glFeatures.blobOverflowMenu" class="gl-pr-2" />
 
       <web-ide-link
-        v-if="!glFeatures.blobOverflowMenu && showWebIdeLink"
+        v-if="showWebIdeLink"
         :show-edit-button="!isBinary"
         :button-variant="editButtonVariant"
         class="sm:!gl-ml-0"
@@ -184,8 +192,8 @@ export default {
         :show-pipeline-editor-button="Boolean(blob.pipelineEditorPath)"
         :pipeline-editor-url="blob.pipelineEditorPath"
         :gitpod-url="blob.gitpodBlobUrl"
-        :is-gitpod-enabled-for-instance="gitpodEnabled"
-        :is-gitpod-enabled-for-user="currentUser && currentUser.gitpodEnabled"
+        :show-gitpod-button="gitpodEnabled"
+        :gitpod-enabled="currentUser && currentUser.gitpodEnabled"
         :project-path="projectPath"
         :project-id="projectIdAsNumber"
         :user-preferences-gitpod-path="currentUser && currentUser.preferencesGitpodPath"
@@ -198,6 +206,7 @@ export default {
       <slot name="actions"></slot>
 
       <default-actions
+        v-if="showDefaultActions"
         :raw-path="blob.externalStorageUrl || blob.rawPath"
         :active-viewer="viewer"
         :has-render-error="hasRenderError"

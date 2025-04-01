@@ -582,7 +582,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
   describe '#vue_blob_header_app_data' do
     let_it_be(:project) { create(:project) }
     let_it_be(:blob) { fake_blob(path: 'README.md') }
-    let(:ref) { 'feature' }
+    let(:ref) { 'main' }
     let(:ref_type) { :branch }
     let(:breadcrumb_data) { { title: 'README.md', 'is-last': true } }
 
@@ -596,7 +596,6 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
     it 'returns data related to blob header' do
       expect(helper.vue_blob_header_app_data(project, blob, ref)).to include({
         blob_path: blob.path,
-        is_binary: blob.binary?,
         breadcrumbs: breadcrumb_data,
         escaped_ref: ref,
         history_link: project_commits_path(project, ref),
@@ -605,8 +604,7 @@ RSpec.describe BlobHelper, feature_category: :source_code_management do
         project_path: project.full_path,
         project_short_path: project.path,
         ref_type: ref_type.to_s,
-        ref: ref,
-        root_ref: project.repository.root_ref
+        ref: ref
       })
     end
   end

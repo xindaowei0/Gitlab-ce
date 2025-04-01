@@ -1,15 +1,12 @@
+import { GlAnimatedSidebarIcon } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
-import Vue, { nextTick } from 'vue';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
+import { nextTick } from 'vue';
 import getDiffWithCommit from 'test_fixtures/merge_request_diffs/with_commit.json';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import { trimText } from 'helpers/text_helper';
 import CompareVersionsComponent from '~/diffs/components/compare_versions.vue';
 import store from '~/mr_notes/stores';
-import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
 jest.mock('~/mr_notes/stores', () => jest.requireActual('helpers/mocks/mr_notes/stores'));
@@ -21,8 +18,6 @@ beforeEach(() => {
   setWindowLocation(TEST_HOST);
 });
 
-Vue.use(PiniaVuePlugin);
-
 describe('CompareVersions', () => {
   let wrapper;
   const targetBranchName = 'tmp-wine-dev';
@@ -33,9 +28,6 @@ describe('CompareVersions', () => {
       store.state.diffs.commit = { ...store.state.diffs.commit, ...commitArgs };
     }
 
-    const pinia = createTestingPinia();
-    // force Vue 2 mode by eager store creation
-    useFileBrowser();
     wrapper = mount(CompareVersionsComponent, {
       propsData: {
         toggleFileTreeVisible: true,
@@ -44,7 +36,6 @@ describe('CompareVersions', () => {
       mocks: {
         $store: store,
       },
-      pinia,
     });
   };
   const findCompareSourceDropdown = () => wrapper.find('.mr-version-dropdown');
@@ -89,8 +80,12 @@ describe('CompareVersions', () => {
       createWrapper({ createCommit: false });
     });
 
-    it('should render file browser toggle', () => {
-      expect(wrapper.findComponent(FileBrowserToggle).exists()).toBe(true);
+    it('should render Tree List toggle button with correct attribute values', () => {
+      const treeListBtn = wrapper.find('.js-toggle-tree-list');
+
+      expect(treeListBtn.exists()).toBe(true);
+      expect(treeListBtn.attributes('aria-label')).toBe('Hide file browser');
+      expect(treeListBtn.findComponent(GlAnimatedSidebarIcon).exists()).toBe(true);
     });
 
     it('should render comparison dropdowns with correct values', () => {
@@ -102,6 +97,13 @@ describe('CompareVersions', () => {
       expect(sourceDropdown.find('a p').html()).toContain('latest version');
       expect(targetDropdown.find('button').html()).toContain(targetBranchName);
     });
+  });
+
+  it('should not render Tree List toggle button when a prop is false', () => {
+    createWrapper({ props: { toggleFileTreeVisible: false } });
+    const treeListBtn = wrapper.find('.js-toggle-tree-list');
+
+    expect(treeListBtn.exists()).toBe(false);
   });
 
   describe('commit', () => {

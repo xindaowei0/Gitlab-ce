@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Predefined system of user roles
 ---
+
+# Predefined system of user roles
 
 ## Instance
 
@@ -39,12 +40,9 @@ The visibility level of a group can be changed only if all subgroups and
 sub-projects have the same or lower visibility level. For example, a group can be set
 to internal only if all subgroups and projects are internal or private.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you migrate an existing group to a lower visibility level, that action does not migrate subgroups
 in the same way. This is a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/22406).
-
-{{< /alert >}}
 
 Visibility levels can be found in the `Gitlab::VisibilityLevel` module.
 
@@ -80,7 +78,6 @@ module):
 - No access (`0`)
 - [Minimal access](../../user/permissions.md#users-with-minimal-access) (`5`)
 - Guest (`10`)
-- Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
 - Maintainer (`40`)
@@ -95,11 +92,8 @@ can still view the groups and their entities (like epics).
 Project membership (where the group membership is already taken into account)
 is stored in the `project_authorizations` table.
 
-{{< alert type="note" >}}
-
+NOTE:
 Projects in personal namespaces have a maximum role of Owner.
-
-{{< /alert >}}
 
 #### Guest role
 

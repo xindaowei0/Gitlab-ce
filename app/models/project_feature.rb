@@ -151,8 +151,6 @@ class ProjectFeature < ApplicationRecord
     end
   end
 
-  # This method checks whether access control is enabled on project level,
-  # to include the access setting from ancestors, use project.public_pages?
   def public_pages?
     return true unless Gitlab.config.pages.access_control
 

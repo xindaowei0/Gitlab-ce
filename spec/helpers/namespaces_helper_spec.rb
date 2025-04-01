@@ -25,7 +25,7 @@ RSpec.describe NamespacesHelper, feature_category: :groups_and_projects do
       :group,
       :private,
       parent: admin_group,
-      project_creation_level: ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS
+      project_creation_level: ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS
     )
   end
 
@@ -150,19 +150,19 @@ RSpec.describe NamespacesHelper, feature_category: :groups_and_projects do
       context 'when attribute is nil' do
         let(:attribute) { nil }
 
-        it { is_expected.to be_nil }
+        it { is_expected.to be nil }
       end
 
       context 'when project is nil' do
         let(:project) { nil }
 
-        it { is_expected.to be_nil }
+        it { is_expected.to be nil }
       end
 
       context 'when settings_path_helper is nil' do
         let(:settings_path_helper) { nil }
 
-        it { is_expected.to be_nil }
+        it { is_expected.to be nil }
       end
 
       where(:locked_by_ancestor, :locked_by_application_setting, :locked_by_project, :expected_result) do
