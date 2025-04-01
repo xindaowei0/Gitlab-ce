@@ -226,7 +226,6 @@ RSpec.configure do |config|
   config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
-  config.include_context 'with STI disabled', type: :model
 
   include StubFeatureFlags
   include StubSnowplow

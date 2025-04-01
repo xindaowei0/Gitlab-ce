@@ -420,11 +420,11 @@ module Ci
       when 'instance_type'
         ::User.find_by_id(creator_id)
       when 'group_type'
-        runner_namespaces.first&.namespace
+        ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        # If runner projects are not yet saved (e.g. when calculating `routable_token`), use in-memory collection
-        candidates = persisted? ? runner_projects.order(:id) : runner_projects
-        candidates.first&.project
+        owner_project = ::Project.find_by_id(sharding_key_id)
+
+        owner_project || fallback_owner_project
       end
     end
     strong_memoize_attr :owner
