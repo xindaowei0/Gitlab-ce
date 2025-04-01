@@ -164,3 +164,6 @@ ignores:
   - "doc/architecture"
 customRules:
   - "./doc/.markdownlint/rules/unnecessary_traversal.js"
+outputFormatters:
+  -
+    - "markdownlint-cli2-formatter-codequality"

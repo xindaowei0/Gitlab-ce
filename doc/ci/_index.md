@@ -79,7 +79,7 @@ For more information, see:
 
 - [Pipeline editor](pipeline_editor/_index.md), which you use to edit your configuration
 - [Visualize your pipeline](pipeline_editor/_index.md#visualize-ci-configuration)
-- [Pipelines](pipelines/_index.md)
+- [Pipelines](../ci/pipelines/_index.md)
 
 ## Step 4: Use CI/CD variables as part of jobs
 
