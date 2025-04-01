@@ -16929,6 +16929,55 @@ CREATE SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq
 
 ALTER SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq OWNED BY merge_request_cleanup_schedules.merge_request_id;
 
+CREATE TABLE merge_request_commits_metadata (
+    authored_date timestamp without time zone,
+    committed_date timestamp without time zone,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    commit_author_id bigint NOT NULL,
+    committer_id bigint NOT NULL,
+    sha bytea NOT NULL,
+    message text,
+    trailers jsonb DEFAULT '{}'::jsonb NOT NULL
+)
+PARTITION BY RANGE (project_id);
+
+CREATE SEQUENCE merge_request_commits_metadata_commit_author_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_commits_metadata_commit_author_id_seq OWNED BY merge_request_commits_metadata.commit_author_id;
+
+CREATE SEQUENCE merge_request_commits_metadata_committer_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_commits_metadata_committer_id_seq OWNED BY merge_request_commits_metadata.committer_id;
+
+CREATE SEQUENCE merge_request_commits_metadata_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_commits_metadata_id_seq OWNED BY merge_request_commits_metadata.id;
+
+CREATE SEQUENCE merge_request_commits_metadata_project_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_commits_metadata_project_id_seq OWNED BY merge_request_commits_metadata.project_id;
+
 CREATE TABLE merge_request_context_commit_diff_files (
     sha bytea NOT NULL,
     relative_order integer NOT NULL,
@@ -27169,6 +27218,14 @@ ALTER TABLE ONLY merge_request_blocks ALTER COLUMN id SET DEFAULT nextval('merge
 
 ALTER TABLE ONLY merge_request_cleanup_schedules ALTER COLUMN merge_request_id SET DEFAULT nextval('merge_request_cleanup_schedules_merge_request_id_seq'::regclass);
 
+ALTER TABLE ONLY merge_request_commits_metadata ALTER COLUMN id SET DEFAULT nextval('merge_request_commits_metadata_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_request_commits_metadata ALTER COLUMN project_id SET DEFAULT nextval('merge_request_commits_metadata_project_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_request_commits_metadata ALTER COLUMN commit_author_id SET DEFAULT nextval('merge_request_commits_metadata_commit_author_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_request_commits_metadata ALTER COLUMN committer_id SET DEFAULT nextval('merge_request_commits_metadata_committer_id_seq'::regclass);
+
 ALTER TABLE ONLY merge_request_context_commits ALTER COLUMN id SET DEFAULT nextval('merge_request_context_commits_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_request_diff_commit_users ALTER COLUMN id SET DEFAULT nextval('merge_request_diff_commit_users_id_seq'::regclass);
@@ -29759,6 +29816,9 @@ ALTER TABLE ONLY merge_request_blocks
 
 ALTER TABLE ONLY merge_request_cleanup_schedules
     ADD CONSTRAINT merge_request_cleanup_schedules_pkey PRIMARY KEY (merge_request_id);
+
+ALTER TABLE ONLY merge_request_commits_metadata
+    ADD CONSTRAINT merge_request_commits_metadata_pkey PRIMARY KEY (id, project_id);
 
 ALTER TABLE ONLY merge_request_context_commit_diff_files
     ADD CONSTRAINT merge_request_context_commit_diff_files_pkey PRIMARY KEY (merge_request_context_commit_id, relative_order);
@@ -34451,6 +34511,10 @@ CREATE UNIQUE INDEX index_cycle_analytics_stage_event_hashes_on_org_id_sha_256 O
 
 CREATE INDEX index_d58435d85e ON project_type_ci_runner_machines USING btree (executor_type);
 
+CREATE INDEX p_ci_pipelines_trigger_id_id_desc_idx ON ONLY p_ci_pipelines USING btree (trigger_id, id DESC);
+
+CREATE INDEX index_d8ae6ea3f3 ON ci_pipelines USING btree (trigger_id, id DESC);
+
 CREATE UNIQUE INDEX index_daily_build_group_report_results_unique_columns ON ci_daily_build_group_report_results USING btree (project_id, ref_path, date, group_name);
 
 CREATE INDEX index_dast_pre_scan_verification_steps_on_project_id ON dast_pre_scan_verification_steps USING btree (project_id);
@@ -35506,6 +35570,8 @@ CREATE INDEX index_merge_request_blocks_on_project_id ON merge_request_blocks US
 CREATE UNIQUE INDEX index_merge_request_cleanup_schedules_on_merge_request_id ON merge_request_cleanup_schedules USING btree (merge_request_id);
 
 CREATE INDEX index_merge_request_cleanup_schedules_on_status ON merge_request_cleanup_schedules USING btree (status);
+
+CREATE UNIQUE INDEX index_merge_request_commits_metadata_on_project_id_and_sha ON ONLY merge_request_commits_metadata USING btree (project_id, sha);
 
 CREATE INDEX index_merge_request_context_commit_diff_files_on_project_id ON merge_request_context_commit_diff_files USING btree (project_id);
 
@@ -40486,6 +40552,8 @@ ALTER INDEX p_ci_stages_pipeline_id_name_partition_id_idx ATTACH PARTITION index
 ALTER INDEX p_ci_stages_project_id_idx ATTACH PARTITION index_ci_stages_on_project_id;
 
 ALTER INDEX index_ci_runner_machines_on_executor_type ATTACH PARTITION index_d58435d85e;
+
+ALTER INDEX p_ci_pipelines_trigger_id_id_desc_idx ATTACH PARTITION index_d8ae6ea3f3;
 
 ALTER INDEX p_ci_builds_user_id_name_idx ATTACH PARTITION index_partial_ci_builds_on_user_id_name_parser_features;
 
