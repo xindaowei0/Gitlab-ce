@@ -168,11 +168,21 @@ module WebHooks
       end
 
       def decrypt_url_was
-        self.class.decrypt_url(encrypted_url_was, iv: Base64.decode64(encrypted_url_iv_was))
+        options = {
+          key: dynamic_encryption_key_for_operation(attr_encrypted_attributes[:url][:key], :decrypting),
+          iv: Base64.decode64(encrypted_url_iv_was)
+        }
+
+        self.class.attr_decrypt(:url, encrypted_url_was, options)
       end
 
       def url_variables_were
-        self.class.decrypt_url_variables(encrypted_url_variables_was, iv: encrypted_url_variables_iv_was)
+        options = {
+          key: dynamic_encryption_key_for_operation(attr_encrypted_attributes[:url_variables][:key], :decrypting),
+          iv: encrypted_url_variables_iv_was
+        }
+
+        self.class.attr_decrypt(:url_variables, encrypted_url_variables_was, options)
       end
 
       def initialize_url_variables
