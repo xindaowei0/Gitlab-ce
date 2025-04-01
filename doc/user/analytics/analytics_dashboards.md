@@ -238,8 +238,7 @@ After you save a visualization, you can add it to a new or existing custom dashb
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab.com
 - Status: Experiment
 
