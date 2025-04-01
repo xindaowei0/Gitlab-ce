@@ -58,6 +58,9 @@ config/bounded_contexts.yml @fabiopitino @grzesiek @stanhu @cwoolley-gitlab @tku
 /spec/frontend_integration/
 /ee/spec/frontend_integration/
 
+[Data Seeder] @gl-dx
+/ee/db/seeds/
+
 [Clickhouse] @gitlab-org/maintainers/clickhouse
 /db/click_house/
 /ee/db/click_house/
@@ -71,7 +74,6 @@ config/bounded_contexts.yml @fabiopitino @grzesiek @stanhu @cwoolley-gitlab @tku
 /ee/db/docs/
 /ee/db/embedding/
 /ee/db/geo/
-/ee/db/seeds/
 /db/gitlab_schemas/
 /ee/db/gitlab_schemas/
 /db/*migrate/
