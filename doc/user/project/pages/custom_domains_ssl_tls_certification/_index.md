@@ -83,7 +83,7 @@ according to the type of domain you want to use with your Pages site:
 - [For subdomains](#for-subdomains), `subdomain.example.com`.
 - [For both](#for-both-root-and-subdomains).
 
-You can [configure IPv6 on GitLab Self-Managed instances](../../../../administration/pages/_index.md#advanced-configuration),
+You can [configure IPv6 on self-managed instances](../../../../administration/pages/_index.md#advanced-configuration),
 but IPv6 is not currently configured for Pages on GitLab.com.
 Follow [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/214718) for details.
 
@@ -133,6 +133,8 @@ Subdomains (`subdomain.example.com`) require:
 Whether it's a user or a project website, the DNS record
 should point to your Pages domain (`namespace.gitlab.io`),
 without any path.
+
+![DNS `CNAME` record pointing to GitLab.com project](img/dns_cname_record_example_v9_0.png)
 
 ##### For both root and subdomains
 

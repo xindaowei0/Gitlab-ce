@@ -12,23 +12,8 @@ title: Migrate projects and groups by using file exports
 
 {{< /details >}}
 
-File exports give you a portable package of your GitLab data that works in offline environments.
-This migration method preserves most project data, including
-repositories, issues, merge requests, and comments.
-
-Use file exports to:
-
-- Migrate between offline environments.
-- Move specific projects without their entire group structure.
-
-[Direct transfer](../../group/import/_index.md) remains the recommended migration method for most situations.
-
-{{< alert type="note" >}}
-
-You should not use project export files to back up your data.
-Using project export files for backups does not always work, and not all items are exported.
-
-{{< /alert >}}
+Migrating groups and projects by using [direct transfer](../../group/import/_index.md) is recommended. However, in some
+situations, you might need to migrate groups and project by using file exports.
 
 ## Known issues
 
@@ -38,8 +23,6 @@ Using project export files for backups does not always work, and not all items a
   [troubleshooting documentation](import_export_troubleshooting.md#error-pgquerycanceled-error-canceling-statement-due-to-statement-timeout).
 - In GitLab 17.0, 17.1, and 17.2, imported epics and work items are mapped
   to the importing user rather than the original author.
-- For merge requests, only the latest diff is preserved during import or export.
-  After importing or exporting a project, only the latest diff version and the latest pipeline in merge requests are visible.
 
 ## Migrate projects by uploading an export file
 
@@ -49,7 +32,7 @@ then imported into another GitLab instance.
 ### Preserving user contributions
 
 The requirements for preserving user contribution depends on whether you're migrating to GitLab.com or to a GitLab
-Self-Managed instance.
+self-managed instance.
 
 #### When migrating from GitLab Self-Managed to GitLab.com
 
@@ -337,7 +320,7 @@ To help avoid abuse, by default, users are rate limited to:
 | Request type    | Limit                           |
 |:----------------|:--------------------------------|
 | Export          | 6 projects per minute           |
-| Download export | 1 download per project per minute |
+| Download export | 1 download per group per minute |
 | Import          | 6 projects per minute           |
 
 ## Migrate groups by uploading an export file (deprecated)

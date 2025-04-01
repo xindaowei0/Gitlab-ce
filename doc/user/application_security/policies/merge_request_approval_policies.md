@@ -73,10 +73,7 @@ following when implementing a merge request approval policy:
   manual jobs are run, the policy re-evaluates the merge request's jobs.
 - For a merge request approval policy that evaluates the results of security scanners, all specified
   scanners must have output a security report. If not, approvals are enforced to minimize the risk
-  of vulnerabilities being introduced. This behavior can affect:
-  - New projects where security scans are not yet established.
-  - Branches created before the security scans were configured.
-  - Projects with inconsistent scanner configurations between branches.
+  of vulnerabilities being introduced.
 - The pipeline must produce artifacts for all enabled scanners, for both the source and target
   branches. If not, there's no basis for comparison and so the policy can't be evaluated. You should
   use a scan execution policy to enforce this requirement.
@@ -85,38 +82,6 @@ following when implementing a merge request approval policy:
 - Security scanners specified in a policy must be configured and enabled in the projects on which
   the policy is enforced. If not, the merge request approval policy cannot be evaluated and the
   corresponding approvals are required.
-
-## Best practices for using security scanners with merge request approval policies
-
-When you create a new project, you can enforce both merge request approval policies and security scans on that project. However, incorrectly configured security scanners can affect the merge request approval policies.
-
-There are multiple ways to configure security scans in new projects:
-
-- In the project's CI/CD configuration by adding the scanners to the initial `.gitlab-ci.yml` configuration file.
-- In a scan execution policy to enforce that pipelines run specific security scanners.
-- In a pipeline execution policy to control which jobs must run in pipelines.
-
-For simple use cases, you can use the project's CI/CD configuration. For a comprehensive security strategy, consider combining merge request approval policies with the other policy types. 
-
-To minimize unnecessary approval requirements and ensure accurate security evaluations:
-
-- **Run security scans on your default branch first**: Before creating feature branches, ensure security scans have run successfully on your default branch.
-- **Use consistent scanner configuration**: Run the same scanners in both source and target branches, preferably in a single pipeline.
-- **Verify that scans produce artifacts**: Ensure that scans complete successfully and produce artifacts for comparison.
-- **Keep branches synchronized**: Regularly merge changes from the default branch into feature branches.
-- **Consider pipeline configurations**: For new projects, include security scanners in your initial `.gitlab-ci.yml` configuration.
-
-### Verify security scanners before you apply merge request approval policies
-
-By implementing your security scans in your new project before you apply a merge request approval policy, you can ensure security scanners run consistently before relying on merge request approval policies, which helps avoid situations where merge requests are blocked due to missing security scans.
-
-To create and verify your security scanners and merge request approval policies together, use this recommended workflow:
-
-1. Create the project.
-1. Configure security scanners using the `.gitlab-ci.yml` configuration, a scan execution policy, or a pipeline execution policy.
-1. Wait for the initial pipeline to complete on the default branch. Resolve any issues and rerun the pipeline to ensure it completes successfully before you continue.
-1. Create merge requests using feature branches with the same security scanners configured. Again, ensure that the security scanners complete sucessfully.
-1. Apply your merge request approval policies.
 
 ## Merge request with multiple pipelines
 
@@ -292,7 +257,6 @@ the defined policy.
 - [Added](https://gitlab.com/groups/gitlab-org/-/epics/12319) support for up to five separate `require_approval` actions in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `multiple_approval_actions`.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505374) in GitLab 17.8. Feature flag `multiple_approval_actions` removed.
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13550) support to specify custom roles as `role_approvers` in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `security_policy_custom_roles`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505742) in GitLab 17.10. Feature flag `security_policy_custom_roles` removed.
 
 {{< /history >}}
 
@@ -400,28 +364,11 @@ On GitLab Self-Managed, by default the `fallback_behavior` field is available. T
 
 ## `policy_tuning`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/498624) support for use in pipeline execution policies in GitLab 17.10 [with a flag](../../../administration/feature_flags.md) named `unblock_rules_using_pipeline_execution_policies`. Enabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of support for pipeline execution policies is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
-
 | Field  | Type     | Required | Possible values    | Description                                                                                                          |
 |--------|----------|----------|--------------------|----------------------------------------------------------------------------------------------------------------------|
-| `unblock_rules_using_execution_policies` | `boolean` | false    | `true`, `false` | When enabled, approval rules do not block merge requests when a scan is required by a scan execution policy or a pipeline execution policy but a required scan artifact is missing from the target branch. This option only works when the project or group has an existing scan execution policy or pipeline execution policy with matching scanners. |
+| `unblock_rules_using_execution_policies` | `boolean` | false    | `true`, `false` | When enabled, approval rules become optional when scan artifacts are missing from the target branch and a scan is required by a scan execution policy. This option only works with an existing scan execution policy that has matching scanners. |
 
-### Examples
-
-#### Example of `policy_tuning` with a scan execution policy
-
-You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](_index.md#security-policy-project):
+### Example `policy.yml` in a security policy project that uses `policy_tuning`
 
 ```yaml
 scan_execution_policy:
@@ -463,63 +410,6 @@ approval_policy:
   policy_tuning:
     unblock_rules_using_execution_policies: true
 ```
-
-#### Example of `policy_tuning` with a pipeline execution policy
-
-{{< alert type="warning" >}}
-
-This feature does not work with pipeline execution policies created before GitLab 17.10.
-To use this feature with older pipeline execution policies, copy, delete, and recreate the policies.
-For more information, see [Recreate pipeline execution policies created before GitLab 17.10](#recreate-pipeline-execution-policies-created-before-gitlab-1710).
-
-{{< /alert >}}
-
-You can use this example in a `.gitlab/security-policies/policy.yml` file stored in a
-[security policy project](_index.md#security-policy-project):
-
-```yaml
----
-pipeline_execution_policy:
-- name: Enforce dependency scanning
-  description: ''
-  enabled: true
-  pipeline_config_strategy: inject_policy
-  content:
-    include:
-    - project: my-group/pipeline-execution-ci-project
-      file: policy-ci.yml
-      ref: main # optional
-```
-
-The linked pipeline execution policy CI/CD configuration in `policy-ci.yml`:
-
-```yaml
-include:
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
-```
-
-##### Recreate pipeline execution policies created before GitLab 17.10
-
-Pipeline execution policies created before GitLab 17.10 do not contain the data required
-to use the `policy_tuning` feature. To use this feature with older pipeline execution policies,
-copy and delete the old policies, then recreate them.
-
-<i class="fa-youtube-play" aria-hidden="true"></i>
-For a video walkthrough, see [Security policies: Recreate a pipeline execution policy for use with `policy_tuning`](https://youtu.be/XN0jCQWlk1A).
-<!-- Video published on 2025-03-07 -->
-
-To recreate a pipeline execution policy:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Policies**.
-1. Select the pipeline execution policy you want to recreate.
-1. On the right sidebar, select the **YAML** tab and copy the contents of the entire policy file.
-1. Next to the policies table, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}), and select **Delete**.
-1. Merge the generated merge request.
-1. Go back to **Secure > Policies** and select **New policy**.
-1. In the **Pipeline execution policy** section, select **Select policy**.
-1. In the **.YAML mode**, paste the contents of the old policy.
-1. Select **Update via merge request** and merge the generated merge request.
 
 ## Policy scope schema
 
@@ -779,27 +669,6 @@ To resolve these issues:
 - Consider using [`fallback_behavior`](#fallback_behavior) with `open` to prevent invalid or unenforceable rules in a policy from requiring approval.
 - Consider using the [`policy tuning`](#policy_tuning) setting `unblock_rules_using_execution_policies` to address scenarios where security scan artifacts are missing, and scan execution policies are enforced. When enabled, this setting makes approval rules optional when scan artifacts are missing from the target branch and a scan is required by a scan execution policy. This feature only works with an existing scan execution policy that has matching scanners. It offers flexibility in the merge request process when certain security scans cannot be performed due to missing artifacts.
 
-### `Target: none` in security bot comments
-
-If you see `Target: none` in security bot comments, it means GitLab couldn't find a security report for the target branch. To resolve this:
-
-1. Run a pipeline on the target branch that includes the required security scanners.
-1. Ensure the pipeline completes successfully and produces security reports.
-1. Re-run the pipeline on the source branch. Creating a new commit also triggers the pipeline to re-run
-
-#### Security bot messages
-
-When the target branch has no security scans:
-
-- The security bot may list all vulnerabilities found in the source branch.
-- Some of the vulnerabilities might already exist in the target branch, but without a target branch scan, GitLab cannot determine which ones are new.
-
-Potential solutions:
-
-1. **Manual approvals**: Temporarily approve merge requests manually for new projects until security scans are established.
-1. **Targeted policies**: Create separate policies for new projects with different approval requirements.
-1. **Fallback behavior**: Consider using `fail: open` for policies on new projects, but be aware this may allow users to merge vulnerabilities even if scans fail.
-
 ### Support request for debugging of merge request approval policy
 
 GitLab.com users may submit a [support ticket](https://about.gitlab.com/support/) titled "Merge request approval policy debugging". Provide the following details:
@@ -843,7 +712,6 @@ If you notice any inconsistencies in your merge request approval rules, you can 
 
 - Unassign and then reassign the security policy project to the affected group or project.
 - Alternatively, you can update a policy to trigger that policy to resynchronize for the affected group or project.
-- Confirm that the syntax of the YAML file in the security policy project is valid.
 
 These actions help ensure that your merge request approval policies are correctly applied and consistent across all merge requests.
 

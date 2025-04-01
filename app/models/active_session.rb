@@ -76,8 +76,7 @@ class ActiveSession
       session_private_id = request.session.id.private_id
       client = Gitlab::SafeDeviceDetector.new(request.user_agent)
       timestamp = Time.current
-      key = key_name(user.id, session_private_id)
-      expiry = expiry_time(key)
+      expiry = Settings.gitlab['session_expire_delay'] * 60
 
       active_user_session = new(
         ip_address: request.remote_ip,
@@ -95,7 +94,7 @@ class ActiveSession
       Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
         redis.pipelined do |pipeline|
           pipeline.setex(
-            key,
+            key_name(user.id, session_private_id),
             expiry,
             active_user_session.dump
           )
@@ -170,26 +169,6 @@ class ActiveSession
     "#{Gitlab::Redis::Sessions::SESSION_NAMESPACE}:#{session_id}"
   end
 
-  def self.expiry_time(key)
-    # initialize to defaults
-    ttl = Settings.gitlab['session_expire_delay'] * 60
-
-    return ttl unless Feature.enabled?(:session_expire_from_init, :instance) &&
-      Gitlab::CurrentSettings.session_expire_from_init
-
-    # If we're initializing a session, there won't already be a session
-    # Only use current session TTL if we have expire session from init enabled
-    Gitlab::Redis::Sessions.with do |redis|
-      # redis returns -2 if the key doesn't exist, -1 if no TTL
-      ttl_expire = redis.ttl(key)
-
-      # for new sessions, return default ttl, otherwise, keep same ttl
-      ttl = ttl_expire if ttl_expire > -1
-    end
-
-    ttl
-  end
-
   def self.key_name(user_id, session_id = '*')
     "#{Gitlab::Redis::Sessions::USER_SESSIONS_NAMESPACE}::v2:#{user_id}:#{session_id}"
   end
@@ -230,7 +209,9 @@ class ActiveSession
       session_keys.each_slice(SESSION_BATCH_SIZE).flat_map do |session_keys_batch|
         Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
           raw_sessions = if Gitlab::Redis::ClusterUtil.cluster?(redis)
-                           Gitlab::Redis::ClusterUtil.batch_get(session_keys_batch, redis)
+                           redis.with_readonly_pipeline do
+                             Gitlab::Redis::ClusterUtil.batch_get(session_keys_batch, redis)
+                           end
                          else
                            redis.mget(session_keys_batch)
                          end
@@ -282,7 +263,9 @@ class ActiveSession
     found = Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
       entry_keys = session_ids.map { |session_id| key_name(user_id, session_id) }
       entries = if Gitlab::Redis::ClusterUtil.cluster?(redis)
-                  Gitlab::Redis::ClusterUtil.batch_get(entry_keys, redis)
+                  redis.with_readonly_pipeline do
+                    Gitlab::Redis::ClusterUtil.batch_get(entry_keys, redis)
+                  end
                 else
                   redis.mget(entry_keys)
                 end
@@ -297,7 +280,9 @@ class ActiveSession
     fallbacks = Gitlab::Instrumentation::RedisClusterValidator.allow_cross_slot_commands do
       entry_keys = missing.map { |session_id| key_name_v1(user_id, session_id) }
       entries = if Gitlab::Redis::ClusterUtil.cluster?(redis)
-                  Gitlab::Redis::ClusterUtil.batch_get(entry_keys, redis)
+                  redis.with_readonly_pipeline do
+                    Gitlab::Redis::ClusterUtil.batch_get(entry_keys, redis)
+                  end
                 else
                   redis.mget(entry_keys)
                 end

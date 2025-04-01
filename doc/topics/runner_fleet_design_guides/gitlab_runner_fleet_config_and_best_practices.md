@@ -116,11 +116,8 @@ Complete the following steps to identify the compute and RAM resources needed:
 
    This script runs a detached container with the image built. The container ID is then used to collect its `CPU` and `Memory` usage until the container exits upon successful completion. The metrics collected are saved in a file called `metrics.log`.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    In the example, the CI/CD job is short-lived, so the sleep between each container poll is set to one second. Adjust this value to better suit your needs.
-
-   {{< /alert >}}
 
 1. Analyze the `metrics.log` file to identify the peak usage of the test container.
 
@@ -485,7 +482,7 @@ tests:
   script:
   - command_1
   - command_2
-  # ...
+...
   - command_n
   tags:
     - my-custom-tag
@@ -505,7 +502,7 @@ tests:
   script:
   - cpu_intensive_command_1
   - cpu_intensive_command_2
-  # ...
+...
   - cpu_intensive_command_n
   tags:
     - my-custom-tag

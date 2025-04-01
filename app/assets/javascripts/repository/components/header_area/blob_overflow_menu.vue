@@ -2,38 +2,26 @@
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
 import { __ } from '~/locale';
-import { createAlert } from '~/alert';
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
-import { DEFAULT_BLOB_INFO } from '~/repository/constants';
-import BlobButtonGroup from 'ee_else_ce/repository/components/header_area/blob_button_group.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
-import BlobDeleteFileGroup from './blob_delete_file_group.vue';
-import BlobRepositoryActionsGroup from './blob_repository_actions_group.vue';
+import BlobButtonGroup from './blob_button_group.vue';
 
 export const i18n = {
-  dropdownLabel: __('File actions'),
-  dropdownTooltip: __('Actions'),
-  fetchError: __('An error occurred while fetching lock information, please try again.'),
+  dropdownLabel: __('Actions'),
 };
 
 export default {
-  name: 'CEBlobOverflowMenu',
   i18n,
   components: {
-    BlobRepositoryActionsGroup,
     GlDisclosureDropdown,
     BlobDefaultActionsGroup,
     BlobButtonGroup,
-    BlobDeleteFileGroup,
   },
   directives: {
     GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
-  inject: ['blobInfo', 'currentRef'],
+  inject: ['blobInfo'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? {}),
@@ -44,7 +32,12 @@ export default {
       type: String,
       required: true,
     },
-    isBinaryFileType: {
+    isBinary: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    isEmpty: {
       type: Boolean,
       required: false,
       default: false,
@@ -64,49 +57,13 @@ export default {
       required: false,
       default: false,
     },
-    eeCanModifyFile: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeCanLock: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-    eeIsLocked: {
-      type: Boolean,
-      required: false,
-      default: undefined,
-    },
-  },
-  apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
-    projectInfo: {
-      query: projectInfoQuery,
-      variables() {
-        return {
-          projectPath: this.projectPath,
-        };
-      },
-      update({ project }) {
-        this.userPermissions = project?.userPermissions;
-      },
-      error() {
-        createAlert({ message: this.$options.i18n.fetchError });
-      },
-    },
   },
   data() {
     return {
-      userPermissions: DEFAULT_BLOB_INFO.userPermissions,
       isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
-    isLoading() {
-      return this.$apollo?.queries.projectInfo.loading;
-    },
     activeViewerType() {
       if (this.$route?.query?.plain !== '1') {
         const richViewer = document.querySelector('.blob-viewer[data-type="rich"]');
@@ -124,15 +81,6 @@ export default {
     hasRenderError() {
       return Boolean(this.viewer.renderError);
     },
-    canModifyFile() {
-      return this.eeCanModifyFile !== undefined ? this.eeCanModifyFile : true;
-    },
-    canLock() {
-      return this.eeCanLock !== undefined ? this.eeCanLock : false;
-    },
-    isLocked() {
-      return this.eeIsLocked !== undefined ? this.eeIsLocked : false;
-    },
   },
   methods: {
     onCopy() {
@@ -140,52 +88,31 @@ export default {
         this.$emit('copy');
       }
     },
-    onShowForkSuggestion() {
-      this.$emit('showForkSuggestion');
-    },
   },
 };
 </script>
 <template>
   <gl-disclosure-dropdown
-    v-gl-tooltip-directive.hover="$options.i18n.dropdownTooltip"
+    v-gl-tooltip-directive.hover="$options.i18n.dropdownLabel"
     no-caret
     icon="ellipsis_v"
     data-testid="default-actions-container"
     :toggle-text="$options.i18n.dropdownLabel"
     text-sr-only
-    class="gl-mr-0"
-    category="tertiary"
   >
-    <blob-repository-actions-group :permalink-path="blobInfo.permalinkPath" />
     <blob-button-group
       v-if="isLoggedIn && !blobInfo.archived"
-      :current-ref="currentRef"
+      :is-empty-repository="isEmptyRepository"
       :project-path="projectPath"
       :is-using-lfs="isUsingLfs"
-      :user-permissions="userPermissions"
-      :is-loading="isLoading"
-      :can-lock="canLock"
-      :is-replace-disabled="!canModifyFile"
-      :is-locked="isLocked"
-      @showForkSuggestion="onShowForkSuggestion"
     />
     <blob-default-actions-group
       :active-viewer-type="activeViewerType"
       :has-render-error="hasRenderError"
-      :is-binary-file-type="isBinaryFileType"
-      :is-empty="isEmptyRepository"
+      :is-binary="isBinary"
+      :is-empty="isEmpty"
       :override-copy="overrideCopy"
       @copy="onCopy"
-    />
-    <blob-delete-file-group
-      v-if="isLoggedIn && !blobInfo.archived"
-      :current-ref="currentRef"
-      :is-empty-repository="isEmptyRepository"
-      :is-using-lfs="isUsingLfs"
-      :user-permissions="userPermissions"
-      :disabled="!canModifyFile"
-      @showForkSuggestion="onShowForkSuggestion"
     />
   </gl-disclosure-dropdown>
 </template>

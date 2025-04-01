@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_category: :runner do
   include StubGitlabCalls
-  include ::TokenAuthenticatableMatchers
 
   let_it_be(:organization, freeze: true) { create_default(:organization) }
   let_it_be(:group) { create(:group) }
@@ -1272,7 +1271,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         context 'and owner project is deleted' do
           before do
             owner_project.destroy!
-            project_runner.clear_memoization(:owner)
           end
 
           it { is_expected.to eq other_project }
@@ -1810,173 +1808,67 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     context 'when registered via command-line' do
       let_it_be(:runner) { create(:ci_runner) }
 
-      specify { expect(runner.token).to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       specify { expect(runner.token).not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
       it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
-      it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
+      it { is_expected.not_to start_with('t1_') }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-    end
-
-    context 'when legacy token' do
-      context 'with legacy partition prefix' do
-        let_it_be(:runner) { create(:ci_runner, token: 't1_deadbeaf') }
-
-        it { is_expected.to eq('deadbeaf') }
-      end
-
-      context 'with runner token prefix and legacy partition prefix' do
-        let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user, token: 'glrt-t1_deadbeaf') }
-
-        it { is_expected.to eq('deadbeaf') }
-      end
-
-      context 'without prefix' do
-        let_it_be(:runner) { create(:ci_runner, token: 'deadbeaf') }
-
-        it { is_expected.to eq('deadbeaf') }
-      end
     end
 
     context 'when creating new runner via UI' do
       let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
 
       specify { expect(runner.token).to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-      specify { expect(runner.token).not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
-      it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
+      it { is_expected.not_to start_with('t1_') }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
     end
   end
 
-  it_behaves_like 'TokenAuthenticatable' do
-    let(:token_field) { :token }
-  end
-
   describe '#token' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:creator) { create(:user) }
+    subject(:token) { runner.token }
+
+    let(:runner_type) { :instance_type }
     let(:attrs) { {} }
-    let(:token_owner_record) do
-      create(:ci_runner, runner_type: runner_type, registration_type: registration_type, creator: creator, **attrs)
-    end
-
-    subject(:token) { token_owner_record.token }
-
-    include_context 'with token authenticatable routable token context'
-
-    shared_examples 'an encrypted non-routable token' do |prefix|
-      context 'when :routable_runner_token feature flag is disabled' do
-        before do
-          stub_feature_flags(routable_runner_token: false)
-        end
-
-        it_behaves_like 'an encrypted token' do
-          let(:expected_token) { token }
-          let(:expected_token_payload) { devise_token }
-          let(:expected_token_prefix) { prefix }
-          let(:expected_encrypted_token) { token_owner_record.token_encrypted }
-        end
-      end
-    end
-
-    shared_examples 'an encrypted routable token for resource' do |prefix|
-      let(:routing_payload) do
-        {
-          c: 1,
-          **(resource.is_a?(Group) ? { g: resource.id.to_s(36) } : { p: resource.id.to_s(36) }),
-          o: resource.organization_id.to_s(36),
-          u: creator.id.to_s(36),
-          t: described_class.runner_types[runner_type].to_s(36)
-        }.sort.to_h
-      end
-
-      let(:expected_routing_payload) do
-        routing_payload.map { |pairs| pairs.join(':') }.join("\n")
-      end
-
-      context 'when :routable_runner_token feature flag is enabled for the resource' do
-        before do
-          stub_feature_flags(routable_runner_token: resource)
-        end
-
-        it_behaves_like 'an encrypted routable token' do
-          let(:expected_token) { token }
-          let(:expected_random_bytes) { random_bytes }
-          let(:expected_token_prefix) { prefix }
-          let(:expected_encrypted_token) { token_owner_record.token_encrypted }
-        end
-      end
-
-      it_behaves_like 'an encrypted routable token' do
-        let(:expected_token) { token }
-        let(:expected_random_bytes) { random_bytes }
-        let(:expected_token_prefix) { prefix }
-        let(:expected_encrypted_token) { token_owner_record.token_encrypted }
-      end
-    end
-
-    shared_examples 'an instance runner encrypted token' do |prefix|
-      let(:runner_type) { :instance_type }
-
-      it_behaves_like 'an encrypted non-routable token', prefix
-
-      it_behaves_like 'an encrypted token' do
-        let(:expected_token) { token }
-        let(:expected_token_payload) { devise_token }
-        let(:expected_token_prefix) { prefix }
-        let(:expected_encrypted_token) { token_owner_record.token_encrypted }
-      end
-    end
-
-    shared_examples 'a group runner encrypted token' do |prefix|
-      let(:runner_type) { :group_type }
-      let(:attrs) { { groups: [group], sharding_key_id: group.id } }
-
-      it_behaves_like 'an encrypted non-routable token', prefix
-      it_behaves_like 'an encrypted routable token for resource', prefix do
-        let(:resource) { group }
-      end
-    end
-
-    shared_examples 'a project runner encrypted token' do |prefix|
-      let(:runner_type) { :project_type }
-      let(:attrs) { { projects: [project], sharding_key_id: project.id } }
-
-      it_behaves_like 'an encrypted non-routable token', prefix
-      it_behaves_like 'an encrypted routable token for resource', prefix do
-        let(:resource) { project }
-      end
-    end
+    let(:runner) { create(:ci_runner, runner_type, registration_type: registration_type, **attrs) }
 
     context 'when runner is registered' do
       let(:registration_type) { :registration_token }
 
-      context 'when runner is instance type' do
-        it_behaves_like 'an instance runner encrypted token', described_class::REGISTRATION_RUNNER_TOKEN_PREFIX
-      end
+      it { is_expected.not_to start_with('glrt-') }
+      it { is_expected.to start_with('t1_') }
 
       context 'when runner is group type' do
-        it_behaves_like 'a group runner encrypted token', described_class::REGISTRATION_RUNNER_TOKEN_PREFIX
+        let(:runner_type) { :group_type }
+        let(:attrs) { { groups: [group] } }
+
+        it { is_expected.to start_with('t2_') }
       end
 
       context 'when runner is project type' do
-        it_behaves_like 'a project runner encrypted token', described_class::REGISTRATION_RUNNER_TOKEN_PREFIX
+        let(:runner_type) { :project_type }
+        let(:attrs) { { projects: [project] } }
+
+        it { is_expected.to start_with('t3_') }
       end
     end
 
     context 'when runner is created via UI' do
       let(:registration_type) { :authenticated_user }
 
-      context 'when runner is instance type' do
-        it_behaves_like 'an instance runner encrypted token', described_class::CREATED_RUNNER_TOKEN_PREFIX
-      end
+      it { is_expected.to start_with('glrt-t1_') }
 
       context 'when runner is group type' do
-        it_behaves_like 'a group runner encrypted token', described_class::CREATED_RUNNER_TOKEN_PREFIX
+        let(:runner_type) { :group_type }
+        let(:attrs) { { groups: [group] } }
+
+        it { is_expected.to start_with('glrt-t2_') }
       end
 
       context 'when runner is project type' do
-        it_behaves_like 'a project runner encrypted token', described_class::CREATED_RUNNER_TOKEN_PREFIX
+        let(:runner_type) { :project_type }
+        let(:attrs) { { projects: [project] } }
+
+        it { is_expected.to start_with('glrt-t3_') }
       end
     end
   end
@@ -2276,124 +2168,29 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
-  describe '#registration_available?', :freeze_time do
-    subject { runner.registration_available? }
+  describe '#gitlab_hosted?' do
+    using RSpec::Parameterized::TableSyntax
 
-    let(:runner) { build(:ci_runner, *runner_traits, registration_type: registration_type) }
+    subject(:runner) { build_stubbed(:ci_runner) }
 
-    context 'with runner created in UI' do
-      let(:registration_type) { :authenticated_user }
-
-      context 'with runner created within registration deadline' do
-        let(:runner_traits) { [:online, :created_before_registration_deadline] + extra_runner_traits }
-
-        context 'with runner creation not finished' do
-          let(:extra_runner_traits) { [:unregistered] }
-
-          it { is_expected.to be_truthy }
-        end
-
-        context 'with runner creation finished' do
-          let(:extra_runner_traits) { [] }
-
-          it { is_expected.to be_falsy }
-        end
-      end
-
-      context 'with runner created almost too long ago' do
-        let(:runner_traits) { [:unregistered, :created_before_registration_deadline] }
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'with runner created too long ago' do
-        let(:runner_traits) { [:unregistered, :created_after_registration_deadline] }
-
-        it { is_expected.to be_falsy }
-      end
+    where(:saas, :runner_type, :expected_value) do
+      true  | :instance_type | true
+      true  | :group_type    | false
+      true  | :project_type  | false
+      false | :instance_type | false
+      false | :group_type    | false
+      false | :project_type  | false
     end
 
-    context 'with runner registered from command line' do
-      let(:registration_type) { :registration_token }
-
-      context 'with runner created within registration deadline' do
-        let(:runner_traits) { [:created_before_registration_deadline] }
-
-        it { is_expected.to be_falsy }
-      end
-    end
-  end
-
-  describe '#dot_com_gitlab_hosted?' do
-    subject(:dot_com_gitlab_hosted) { runner.dot_com_gitlab_hosted? }
-
-    let(:runner) { build(:ci_runner, **runner_factory_params) }
-    let(:runner_type) { :instance_type }
-
-    before do
-      allow(Gitlab).to receive(:com?).and_return(is_gitlab_com)
-    end
-
-    context 'when on gitlab.com' do
-      let(:is_gitlab_com) { true }
-
-      context 'with an instance runner' do
-        let(:runner_factory_params) { { runner_type: :instance_type } }
-
-        it { is_expected.to be true }
+    with_them do
+      before do
+        allow(Gitlab).to receive(:com?).and_return(saas)
+        runner.runner_type = runner_type
       end
 
-      context 'with a group runner' do
-        let(:runner_factory_params) { { groups: [group], runner_type: :group_type } }
-
-        it { is_expected.to be false }
+      it 'returns the correct value based on saas and runner type' do
+        expect(runner.gitlab_hosted?).to eq(expected_value)
       end
-
-      context 'with a project runner' do
-        let(:runner_factory_params) { { projects: [project], runner_type: :project_type } }
-
-        it { is_expected.to be false }
-      end
-    end
-
-    context 'when not on gitlab.com' do
-      let(:is_gitlab_com) { false }
-
-      context 'with an instance runner' do
-        let(:runner_factory_params) { { runner_type: :instance_type } }
-
-        it { is_expected.to be false }
-      end
-    end
-  end
-
-  describe '#dedicated_gitlab_hosted?' do
-    let(:runner) { create(:ci_runner) }
-
-    subject(:is_hosted) { runner.dedicated_gitlab_hosted? }
-
-    specify { expect(is_hosted).to be false }
-  end
-
-  describe '#partition_id' do
-    subject(:partition) { runner.partition_id }
-
-    context 'with an instance runner' do
-      let(:runner) { build(:ci_runner, :instance) }
-
-      it { is_expected.to be(1) }
-    end
-
-    context 'with a group runner' do
-      let(:runner) { build(:ci_runner, :group, groups: [group]) }
-
-      it { is_expected.to be(2) }
-    end
-
-    context 'with a project runner' do
-      let(:runner) { build(:ci_runner, :project, projects: [project]) }
-
-      it { is_expected.to be(3) }
     end
   end
 

@@ -93,7 +93,7 @@ Color CSS utility classes (e.g. `color` and `background-color`) use colors defin
 [src/tokens/build/tailwind/tokens.cjs](https://gitlab.com/gitlab-org/gitlab-ui/-/blob/7c0fb4b07a0f0d0a58dd0137831412dbf53ea498/src/tokens/build/tailwind/tokens.cjs).
 See [https://gitlab-org.gitlab.io/frontend/tailwind-documentation/text-color](https://gitlab-org.gitlab.io/frontend/tailwind-documentation/text-color) for available CSS utility classes.
 
-**Example:** `gl-text-subtle` is `color: var(--gl-text-color-subtle, #626168);`
+**Example:** `gl-text-red-500` is `color: var(--red-500, #dd2b0e);`
 
 #### Building the Tailwind CSS bundle
 
@@ -283,12 +283,12 @@ The reason for this is that IDE extensions might only be able to detect conflict
 the CSS Classes are in one line:
 
 ```css
-// ✅ Conflict detected: 'gl-bg-subtle' applies the same CSS properties as 'gl-bg-default'.(cssConflict)
-@apply gl-bg-default gl-bg-subtle;
+// ✅ Conflict detected: 'gl-bg-black' applies the same CSS properties as 'gl-bg-white'.(cssConflict)
+@apply gl-bg-white gl-bg-black;
 
 // ❌ No conflict detected
-@apply gl-bg-default;
-@apply gl-bg-subtle;
+@apply gl-bg-white;
+@apply gl-bg-black;
 ```
 
 The exception to this rule is when working with `!important`. Since `!important` applies to

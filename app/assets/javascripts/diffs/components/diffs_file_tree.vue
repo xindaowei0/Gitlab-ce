@@ -1,9 +1,8 @@
 <script>
-// eslint-disable-next-line no-restricted-imports
-import { mapMutations } from 'vuex';
+import { Mousetrap } from '~/lib/mousetrap';
+import { keysFor, MR_TOGGLE_FILE_BROWSER } from '~/behaviors/shortcuts/keybindings';
 import PanelResizer from '~/vue_shared/components/panel_resizer.vue';
 import { getCookie, setCookie } from '~/lib/utils/common_utils';
-import * as types from '~/diffs/store/mutation_types';
 import {
   INITIAL_TREE_WIDTH,
   MIN_TREE_WIDTH,
@@ -18,10 +17,9 @@ export default {
   minTreeWidth: MIN_TREE_WIDTH,
   maxTreeWidth: window.innerWidth / 2,
   props: {
-    loadedFiles: {
-      type: Object,
-      required: false,
-      default: null,
+    visible: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
@@ -40,23 +38,25 @@ export default {
       return this.treeWidth <= TREE_HIDE_STATS_WIDTH;
     },
   },
+  mounted() {
+    Mousetrap.bind(keysFor(MR_TOGGLE_FILE_BROWSER), this.toggle);
+  },
+  beforeDestroy() {
+    Mousetrap.unbind(keysFor(MR_TOGGLE_FILE_BROWSER), this.toggle);
+  },
   methods: {
-    ...mapMutations('diffs', {
-      setCurrentDiffFile: types.SET_CURRENT_DIFF_FILE,
-    }),
+    toggle() {
+      this.$emit('toggled');
+    },
     cacheTreeListWidth(size) {
       setCookie(TREE_LIST_WIDTH_STORAGE_KEY, size);
-    },
-    onFileClick(file) {
-      this.setCurrentDiffFile(file.fileHash);
-      this.$emit('clickFile', file);
     },
   },
 };
 </script>
 
 <template>
-  <div :style="{ width: `${treeWidth}px` }" class="rd-app-sidebar diff-tree-list">
+  <div v-if="visible" :style="{ width: `${treeWidth}px` }" class="diff-tree-list gl-px-5">
     <panel-resizer
       :size.sync="treeWidth"
       :start-size="treeWidth"
@@ -65,10 +65,6 @@ export default {
       side="right"
       @resize-end="cacheTreeListWidth"
     />
-    <tree-list
-      :hide-file-stats="hideFileStats"
-      :loaded-files="loadedFiles"
-      @clickFile="onFileClick"
-    />
+    <tree-list :hide-file-stats="hideFileStats" @clickFile="$emit('clickFile', $event)" />
   </div>
 </template>

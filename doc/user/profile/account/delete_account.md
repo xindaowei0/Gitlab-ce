@@ -44,7 +44,7 @@ On GitLab.com, it takes seven days from when you delete your own account to when
 
   {{< alert type="note" >}}
 
-  After the seven day time period is finished, any user can create a user account with that previously used username. Therefore, you should not assume that you will be able to create a new account with that username after the seven days, because it might be taken.
+After the seven day time period is finished, any user can create a user account with that previously used username. Therefore, you should not assume that you will be able to create a new account with that username after the seven days, because it might be taken.
 
   {{< /alert >}}
 
@@ -151,7 +151,7 @@ User approvals are associated with a user ID. Other user contributions do not ha
 
 {{< /alert >}}
 
-## Delete the root account on a GitLab Self-Managed instance
+## Delete the root account on a self-managed instance
 
 {{< details >}}
 
@@ -177,7 +177,7 @@ Before you delete the root account:
 
 Prerequisites:
 
-- You must be an administrator for the GitLab Self-Managed instance.
+- You must be an administrator for the self-managed instance.
 
 To delete the root account:
 

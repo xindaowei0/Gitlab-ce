@@ -63,11 +63,15 @@ export default {
   configHelpLink: helpPagePath('user/clusters/agent/install/_index', {
     anchor: 'create-an-agent-configuration-file',
   }),
-  inject: ['isGroup'],
   props: {
     agents: {
       required: true,
       type: Array,
+    },
+    defaultBranchName: {
+      default: '.noBranch',
+      required: false,
+      type: String,
     },
     maxAgents: {
       default: null,
@@ -118,23 +122,12 @@ export default {
           tdClass,
           thClass,
         },
-        ...(this.isGroup
-          ? [
-              {
-                key: 'project',
-                label: this.$options.i18n.projectLabel,
-                tdClass,
-                thClass,
-              },
-            ]
-          : [
-              {
-                key: 'configuration',
-                label: this.$options.i18n.configurationLabel,
-                tdClass,
-                thClass,
-              },
-            ]),
+        {
+          key: 'configuration',
+          label: this.$options.i18n.configurationLabel,
+          tdClass,
+          thClass,
+        },
         {
           key: 'options',
           label: '',
@@ -395,16 +388,6 @@ export default {
         </span>
       </template>
 
-      <template #cell(project)="{ item }">
-        <gl-link
-          v-if="item.project"
-          :href="item.project.webUrl"
-          data-testid="cluster-agent-project-link"
-        >
-          {{ item.project.fullPath }}
-        </gl-link>
-      </template>
-
       <template #cell(options)="{ item }">
         <gl-disclosure-dropdown
           :toggle-text="$options.i18n.actions"
@@ -418,6 +401,7 @@ export default {
               v-if="action.name === 'delete-agent'"
               :key="action.name"
               :agent="item"
+              :default-branch-name="defaultBranchName"
             />
             <gl-disclosure-dropdown-item
               v-else

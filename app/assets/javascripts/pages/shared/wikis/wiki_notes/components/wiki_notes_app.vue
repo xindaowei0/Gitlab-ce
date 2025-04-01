@@ -1,7 +1,6 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
 import { cloneDeep } from 'lodash';
-import { produce } from 'immer';
 import { __ } from '~/locale';
 import wikiPageQuery from '~/wikis/graphql/wiki_page.query.graphql';
 import SkeletonNote from '~/vue_shared/components/notes/skeleton_note.vue';
@@ -70,14 +69,6 @@ export default {
     isLoading() {
       return this.$apollo.queries.wikiPage.loading;
     },
-    queryData() {
-      const { defaultClient: cache } = this.$apollo.provider.clients;
-
-      return cache.readQuery({
-        query: wikiPageQuery,
-        variables: this.queryVariables,
-      });
-    },
   },
   mounted() {
     eventHub.$on(EVENT_EDIT_WIKI_START, () => {
@@ -95,9 +86,23 @@ export default {
     removePlaceholder() {
       this.placeholderNote = {};
     },
+    async updateDiscussions(discussion) {
+      this.discussions = [
+        ...this.discussions,
+        {
+          ...discussion,
+          replyId: discussion.id,
+          resolvable: false,
+          resolved: false,
+          resolvedAt: null,
+          resolvedBy: null,
+        },
+      ];
+    },
     getDiscussionKey(key, stringModifier) {
       return [key, stringModifier].join('-');
     },
+
     handleDeleteNote(noteId, discussionId) {
       const discussionIndex = this.discussions.findIndex(
         (discussion) => discussion.id === discussionId,
@@ -105,74 +110,15 @@ export default {
 
       if (discussionIndex === -1) return;
 
-      const discussion = this.discussions[discussionIndex];
-      const isLastNote = discussion.notes.nodes.length === 1;
-
-      // Update local state
-      if (isLastNote) {
-        // Remove entire discussion if it's the last note
+      if (this.discussions[discussionIndex].notes.nodes.length === 1) {
         this.discussions = this.discussions.filter(({ id }) => id !== discussionId);
       } else {
-        // Remove only the specific note
-        this.discussions[discussionIndex].notes.nodes = discussion.notes.nodes.filter(
+        const updatedNotes = this.discussions[discussionIndex].notes.nodes.filter(
           ({ id }) => id !== noteId,
         );
+
+        this.discussions[discussionIndex].notes.nodes = updatedNotes;
       }
-
-      this.updateCache({ discussionId, noteId, isLastNote });
-    },
-
-    updateCache({ discussion, discussionId, noteId, isLastNote }) {
-      if (!this.$apollo.provider) return;
-      const { defaultClient: cache } = this.$apollo.provider.clients;
-
-      const queryData = cache.readQuery({
-        query: wikiPageQuery,
-        variables: this.queryVariables,
-      });
-
-      if (!queryData) return;
-
-      let data;
-      if (discussion) {
-        data = produce(queryData, (draft) => {
-          draft.wikiPage.discussions.nodes.push({
-            ...discussion,
-            replyId: null,
-            resolvable: false,
-            resolved: false,
-            resolvedAt: null,
-            resolvedBy: null,
-          });
-        });
-      } else {
-        data = produce(queryData, (draft) => {
-          const cachedDiscussionIndex = draft.wikiPage.discussions.nodes.findIndex(
-            (d) => d.id === discussionId,
-          );
-
-          if (cachedDiscussionIndex === -1) return;
-
-          if (isLastNote) {
-            // Remove entire discussion if it's the last note
-            draft.wikiPage.discussions.nodes = draft.wikiPage.discussions.nodes.filter(
-              (d) => d.id !== discussionId,
-            );
-          } else {
-            // Remove only the specific note
-            draft.wikiPage.discussions.nodes[cachedDiscussionIndex].notes.nodes =
-              draft.wikiPage.discussions.nodes[cachedDiscussionIndex].notes.nodes.filter(
-                (note) => note.id !== noteId,
-              );
-          }
-        });
-      }
-
-      cache.writeQuery({
-        query: wikiPageQuery,
-        variables: this.queryVariables,
-        data,
-      });
     },
   },
 };
@@ -188,7 +134,7 @@ export default {
           :note-id="noteableId"
           @creating-note:start="setPlaceHolderNote"
           @creating-note:done="removePlaceholder"
-          @creating-note:success="(discussion) => updateCache({ discussion })"
+          @creating-note:success="updateDiscussions"
         />
       </template>
       <template v-if="placeholderNote.body" #place-holder-note>

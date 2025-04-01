@@ -43,7 +43,8 @@ module API
         Gitlab::GrapeLogging::Loggers::CorrelationIdLogger.new,
         Gitlab::GrapeLogging::Loggers::ContextLogger.new,
         Gitlab::GrapeLogging::Loggers::ContentLogger.new,
-        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new
+        Gitlab::GrapeLogging::Loggers::UrgencyLogger.new,
+        Gitlab::GrapeLogging::Loggers::ResponseLogger.new
       ]
 
     allow_access_with_scope :api
@@ -219,7 +220,6 @@ module API
         mount ::API::Appearance
         mount ::API::Applications
         mount ::API::Avatar
-        mount ::API::AwardEmoji
         mount ::API::Badges
         mount ::API::Branches
         mount ::API::BulkImports
@@ -238,7 +238,6 @@ module API
         mount ::API::ClusterDiscovery
         mount ::API::Clusters::AgentTokens
         mount ::API::Clusters::Agents
-        mount ::API::CargoProjectPackages
         mount ::API::Commits
         mount ::API::CommitStatuses
         mount ::API::ComposerPackages
@@ -273,7 +272,6 @@ module API
         mount ::API::GroupExport
         mount ::API::GroupImport
         mount ::API::GroupPackages
-        mount ::API::GroupPlaceholderReassignments
         mount ::API::GroupVariables
         mount ::API::HelmPackages
         mount ::API::ImportBitbucket
@@ -322,6 +320,7 @@ module API
         mount ::API::ProjectJobTokenScope
         mount ::API::ProjectPackages
         mount ::API::ProjectPackagesProtectionRules
+        mount ::API::ProjectRepositoryStorageMoves
         mount ::API::ProjectSnapshots
         mount ::API::ProjectSnippets
         mount ::API::ProjectStatistics
@@ -340,6 +339,7 @@ module API
         mount ::API::RpmProjectPackages
         mount ::API::RubygemPackages
         mount ::API::Snippets
+        mount ::API::SnippetRepositoryStorageMoves
         mount ::API::Statistics
         mount ::API::Submodules
         mount ::API::Suggestions
@@ -359,6 +359,10 @@ module API
         mount ::API::Users
         mount ::API::UserCounts
         mount ::API::UserRunners
+        mount ::API::VirtualRegistries::Packages::Maven::Registries
+        mount ::API::VirtualRegistries::Packages::Maven::Upstreams
+        mount ::API::VirtualRegistries::Packages::Maven::Cache::Entries
+        mount ::API::VirtualRegistries::Packages::Maven::Endpoints
         mount ::API::WebCommits
         mount ::API::Wikis
 
@@ -367,6 +371,7 @@ module API
 
       # Keep in alphabetical order
       mount ::API::Admin::Sidekiq
+      mount ::API::AwardEmoji
       mount ::API::Boards
       mount ::API::Ci::Pipelines
       mount ::API::Ci::PipelineSchedules
@@ -381,14 +386,12 @@ module API
       mount ::API::NotificationSettings
       mount ::API::ProjectEvents
       mount ::API::ProjectMilestones
-      mount ::API::ProjectRepositoryStorageMoves
       mount ::API::ProtectedTags
       mount ::API::ResourceLabelEvents
       mount ::API::ResourceStateEvents
       mount ::API::Search
       mount ::API::Settings
       mount ::API::SidekiqMetrics
-      mount ::API::SnippetRepositoryStorageMoves
       mount ::API::Subscriptions
       mount ::API::Tags
       mount ::API::Templates

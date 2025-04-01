@@ -8,18 +8,12 @@ import {
   SCOPE_BLOB,
 } from '~/search/sidebar/constants';
 import {
-  SEARCH_SCOPE,
-  USER_HANDLE,
-} from '~/super_sidebar/components/global_search/command_palette/constants';
-
-import {
   MAX_FREQUENT_ITEMS,
   MAX_FREQUENCY,
   SIDEBAR_PARAMS,
   NUMBER_FORMATING_OPTIONS,
   REGEX_PARAM,
   LS_REGEX_HANDLE,
-  SEARCH_WINDOW_TITLE,
 } from './constants';
 
 function extractKeys(object, keyList) {
@@ -120,6 +114,7 @@ export const mergeById = (inflatedData, storedData) => {
 
 export const isSidebarDirty = (currentQuery, urlQuery) => {
   return SIDEBAR_PARAMS.some((param) => {
+    // userAddParam ensures we don't get a false dirty from null !== undefined
     const userAddedParam = !urlQuery[param] && currentQuery[param];
     const userChangedExistingParam = urlQuery[param] && urlQuery[param] !== currentQuery[param];
 
@@ -191,21 +186,12 @@ export const addCountOverLimit = (count = '') => {
 export const injectRegexSearch = (link) => {
   const urlObject = new URL(link, getBaseURL());
   const queryObject = queryToObject(urlObject.search);
-  if (loadDataFromLS(LS_REGEX_HANDLE) && (queryObject?.project_id || queryObject?.group_id)) {
+  if (loadDataFromLS(LS_REGEX_HANDLE) && (queryObject.project_id || queryObject.group_id)) {
     queryObject[REGEX_PARAM] = true;
   }
   if (isEmpty(queryObject)) {
     return urlObject.pathname;
   }
-  return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
-};
-
-/** @param { string } link */
-export const injectUsersScope = (link) => {
-  const urlObject = new URL(link, getBaseURL());
-  const queryObject = queryToObject(urlObject.search);
-  queryObject.scope = SEARCH_SCOPE[USER_HANDLE];
-
   return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
 };
 
@@ -233,22 +219,3 @@ export const skipBlobESCount = (state, itemScope) =>
     state.zoektAvailable &&
     itemScope === SCOPE_BLOB
   );
-
-export const buildDocumentTitle = (title) => {
-  const prevTitle = document.title;
-
-  if (prevTitle.includes(SEARCH_WINDOW_TITLE)) {
-    if (prevTitle.startsWith(SEARCH_WINDOW_TITLE)) {
-      return `${title} · ${SEARCH_WINDOW_TITLE}`;
-    }
-
-    if (prevTitle.trim().startsWith(` · ${SEARCH_WINDOW_TITLE}`.trim())) {
-      return `${title} · ${SEARCH_WINDOW_TITLE}`;
-    }
-
-    const pattern = new RegExp(`^.*?(?= · ${SEARCH_WINDOW_TITLE})`);
-    return prevTitle.replace(pattern, title);
-  }
-  // If pattern not found, return the original
-  return title;
-};

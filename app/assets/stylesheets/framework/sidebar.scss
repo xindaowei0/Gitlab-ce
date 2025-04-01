@@ -244,7 +244,7 @@
   @apply gl-transition-width;
   height: $toggle-sidebar-height;
   padding: 0 $gl-padding;
-  @apply gl-bg-subtle;
+  background-color: $gray-10;
   border: 0;
   @apply gl-text-subtle;
   display: flex;
@@ -252,7 +252,7 @@
   @apply gl-border-b;
 
   &:hover {
-    @apply gl-bg-strong;
+    background-color: $gray-100;
     @apply gl-text-default;
   }
 }
@@ -340,7 +340,7 @@
     color: inherit;
 
     &:hover {
-      @apply gl-text-link;
+      color: $blue-800;
     }
   }
 

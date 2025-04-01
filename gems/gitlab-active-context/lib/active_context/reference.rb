@@ -9,20 +9,20 @@ module ActiveContext
 
     class << self
       def deserialize(string)
-        ref_klass(string)&.instantiate(string)
+        ref_klass = ref_klass(string)
+
+        if ref_klass
+          ref_klass.instantiate(string)
+        else
+          Search::Elastic::Reference.deserialize(string)
+        end
       end
 
       def instantiate(string)
-        collection_id, routing, *args = deserialize_string(string)
-        new(collection_id: collection_id, routing: routing, args: args)
+        new(*deserialize_string(string))
       end
 
-      def serialize(collection_id:, routing:, data:)
-        args = serialize_data(data)
-        new(collection_id: collection_id, routing: routing, args: args.values).serialize
-      end
-
-      def serialize_data
+      def serialize
         raise NotImplementedError
       end
 
@@ -35,29 +35,11 @@ module ActiveContext
       end
     end
 
-    attr_reader :collection_id, :collection, :routing, :serialized_args
-
-    def initialize(collection_id:, routing:, args: [])
-      @collection_id = collection_id.to_i
-      @collection = ActiveContext::CollectionCache.fetch(@collection_id)
-      @routing = routing
-      @serialized_args = Array(args)
-      init
-    end
-
     def klass
       self.class.klass
     end
 
     def serialize
-      self.class.join_delimited([collection_id, routing, *serialized_attributes].compact)
-    end
-
-    def init
-      raise NotImplementedError
-    end
-
-    def serialized_attributes
       raise NotImplementedError
     end
 
@@ -69,20 +51,16 @@ module ActiveContext
       raise NotImplementedError
     end
 
+    def partition_name
+      raise NotImplementedError
+    end
+
     def identifier
       raise NotImplementedError
     end
 
-    def partition_name
-      collection.name
-    end
-
-    def partition_number
-      collection.partition_for(routing)
-    end
-
-    def partition
-      "#{partition_name}#{ActiveContext.adapter.separator}#{partition_number}"
+    def routing
+      nil
     end
   end
 end

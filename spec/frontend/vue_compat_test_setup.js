@@ -82,14 +82,7 @@ if (global.document) {
   }).mount(document.createElement('div'));
 
   Vue.configureCompat(compatConfig);
-  installVTUCompat(
-    VTU,
-    {
-      ...fullCompatConfig,
-      WRAPPER_SET_VALUE_DOES_NOT_TRIGGER_CHANGE: false,
-    },
-    compatH,
-  );
+  installVTUCompat(VTU, fullCompatConfig, compatH);
 
   jest.mock('vue', () => {
     const actualVue = jest.requireActual('vue');
@@ -105,7 +98,7 @@ if (global.document) {
       RouterLinkStub: {
         ...actualVTU.RouterLinkStub,
         render() {
-          const { default: defaultSlot } = this.$scopedSlots ?? {};
+          const { default: defaultSlot } = this.$slots ?? {};
           const defaultSlotFn =
             defaultSlot && typeof defaultSlot !== 'function' ? () => defaultSlot : defaultSlot;
           return actualVTU.RouterLinkStub.render.call({
@@ -129,9 +122,7 @@ if (global.document) {
     MountingPortal: {
       template: '<h1>MOUNTING-PORTAL</h1>',
     },
-    Wormhole: {
-      hasTarget: jest.fn(),
-    },
+    Wormhole: {},
   }));
 
   VTU.config.global.renderStubDefaultSlot = true;

@@ -6,8 +6,6 @@ import {
   SCHEDULE_SOURCE,
   MERGE_TRAIN_EVENT_TYPE,
   MERGED_RESULT_EVENT_TYPE,
-  PIPELINE_TYPE_BRANCH,
-  PIPELINE_TYPE_TAG,
 } from '../constants';
 
 export default {
@@ -39,12 +37,6 @@ export default {
     isMergedResultsPipeline() {
       return this.mergeRequestEventType === MERGED_RESULT_EVENT_TYPE;
     },
-    isBranchPipeline() {
-      return this.pipeline.type === PIPELINE_TYPE_BRANCH;
-    },
-    isTagPipeline() {
-      return this.pipeline.type === PIPELINE_TYPE_TAG;
-    },
     isDetachedPipeline() {
       return this.mergeRequestEventType === DETACHED_EVENT_TYPE;
     },
@@ -72,8 +64,6 @@ export default {
         latest: this.pipeline.latest,
         mergeTrainPipeline: this.isMergeTrainPipeline,
         mergedResultsPipeline: this.isMergedResultsPipeline,
-        branchPipeline: this.isBranchPipeline,
-        tagPipeline: this.isTagPipeline,
         detached: this.isDetachedPipeline,
         failed: Boolean(this.failureReason),
         autoDevops: this.isAutoDevopsPipeline,
@@ -81,63 +71,50 @@ export default {
       };
     },
   },
-  buttonClass: '!gl-cursor-default gl-rounded-pill gl-border-none gl-bg-transparent gl-p-0',
 };
 </script>
 
 <template>
   <div class="gl-mb-3 gl-inline-block">
-    <button
+    <gl-badge
       v-if="badges.schedule"
       v-gl-tooltip
       :title="__('This pipeline was created by a schedule')"
-      :class="$options.buttonClass"
-      data-testid="badges-scheduled"
+      variant="info"
     >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|Scheduled') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ s__('Pipelines|Scheduled') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.trigger"
       v-gl-tooltip
       :title="__('This pipeline was created by an API call authenticated with a trigger token')"
-      :class="$options.buttonClass"
-      data-testid="badges-trigger-token"
+      variant="info"
     >
-      <gl-badge variant="info">
-        {{ __('trigger token') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ __('trigger token') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.child"
       v-gl-tooltip
       :title="__('This is a child pipeline within the parent pipeline')"
-      :class="$options.buttonClass"
-      data-testid="badges-child-pipeline"
+      variant="info"
     >
-      <gl-badge variant="info">
-        <gl-sprintf :message="s__('Pipelines|Child pipeline (%{linkStart}parent%{linkEnd})')">
-          <template #link="{ content }">
-            <gl-link :href="triggeredByPath" target="_blank">
-              {{ content }}
-            </gl-link>
-          </template>
-        </gl-sprintf>
-      </gl-badge>
-    </button>
-    <button
+      <gl-sprintf :message="s__('Pipelines|Child pipeline (%{linkStart}parent%{linkEnd})')">
+        <template #link="{ content }">
+          <gl-link :href="triggeredByPath" target="_blank">
+            {{ content }}
+          </gl-link>
+        </template>
+      </gl-sprintf>
+    </gl-badge>
+    <gl-badge
       v-if="badges.latest"
       v-gl-tooltip
-      :title="__('Latest pipeline for the most recent commit on this ref')"
-      :class="$options.buttonClass"
-      data-testid="badges-latest"
+      :title="__('Latest pipeline for the most recent commit on this branch')"
+      variant="success"
     >
-      <gl-badge variant="success">
-        {{ s__('Pipelines|latest') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ s__('Pipelines|latest') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.mergeTrainPipeline"
       v-gl-tooltip
       :title="
@@ -145,49 +122,27 @@ export default {
           'Pipelines|This pipeline ran on the contents of the merge request combined with the contents of all other merge requests queued for merging into the target branch.',
         )
       "
-      :class="$options.buttonClass"
-      data-testid="badges-merge-train"
+      variant="info"
     >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|merge train') }}
-      </gl-badge>
-    </button>
-    <button
-      v-if="badges.invalid"
-      v-gl-tooltip
-      :title="yamlErrorMessage"
-      :class="$options.buttonClass"
-      data-testid="badges-invalid"
-    >
-      <gl-badge variant="danger">
-        {{ s__('Pipelines|yaml invalid') }}
-      </gl-badge>
-    </button>
-    <button
-      v-if="badges.failed"
-      v-gl-tooltip
-      :title="failureReason"
-      :class="$options.buttonClass"
-      data-testid="badges-failed"
-    >
-      <gl-badge variant="danger">
-        {{ s__('Pipelines|error') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ s__('Pipelines|merge train') }}
+    </gl-badge>
+    <gl-badge v-if="badges.invalid" v-gl-tooltip :title="yamlErrorMessage" variant="danger">
+      {{ s__('Pipelines|yaml invalid') }}
+    </gl-badge>
+    <gl-badge v-if="badges.failed" v-gl-tooltip :title="failureReason" variant="danger">
+      {{ s__('Pipelines|error') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.autoDevops"
       v-gl-tooltip
       :title="
         __('This pipeline makes use of a predefined CI/CD configuration enabled by Auto DevOps.')
       "
-      :class="$options.buttonClass"
-      data-testid="badges-auto-devops"
+      variant="info"
     >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|Auto DevOps') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ s__('Pipelines|Auto DevOps') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.detached"
       v-gl-tooltip
       :title="
@@ -195,14 +150,11 @@ export default {
           'Pipelines|This pipeline ran on the contents of the merge requests source branch, not the target branch.',
         )
       "
-      :class="$options.buttonClass"
-      data-testid="badges-merge-request"
+      variant="info"
     >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|merge request') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ s__('Pipelines|merge request') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.mergedResultsPipeline"
       v-gl-tooltip
       :title="
@@ -210,45 +162,17 @@ export default {
           'Pipelines|This pipeline ran on the contents of the merge request combined with the contents of the target branch.',
         )
       "
-      :class="$options.buttonClass"
-      data-testid="badges-merged-results"
+      variant="info"
     >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|merged results') }}
-      </gl-badge>
-    </button>
-    <button
-      v-if="badges.branchPipeline"
-      v-gl-tooltip
-      :title="s__('Pipelines|This pipeline ran for a branch.')"
-      :class="$options.buttonClass"
-      data-testid="badges-branch"
-    >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|branch') }}
-      </gl-badge>
-    </button>
-    <button
-      v-if="badges.tagPipeline"
-      v-gl-tooltip
-      :title="s__('Pipelines|This pipeline ran for a tag.')"
-      :class="$options.buttonClass"
-      data-testid="badges-tag"
-    >
-      <gl-badge variant="info">
-        {{ s__('Pipelines|tag') }}
-      </gl-badge>
-    </button>
-    <button
+      {{ s__('Pipelines|merged results') }}
+    </gl-badge>
+    <gl-badge
       v-if="badges.stuck"
       v-gl-tooltip
       :title="s__('Pipelines|This pipeline is stuck')"
-      :class="$options.buttonClass"
-      data-testid="badges-stuck"
+      variant="warning"
     >
-      <gl-badge variant="warning">
-        {{ s__('Pipelines|stuck') }}
-      </gl-badge>
-    </button>
+      {{ s__('Pipelines|stuck') }}
+    </gl-badge>
   </div>
 </template>

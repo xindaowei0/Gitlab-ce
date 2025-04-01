@@ -16,21 +16,21 @@ RSpec.shared_examples 'streaming audit event model' do
       allow(streamer).to receive(:streamable?).and_return(true)
     end
 
-    context 'when using json' do
-      it 'enqueues a streaming worker with json params' do
-        expect(AuditEvents::AuditEventStreamingWorker)
-          .to receive(:perform_async)
-          .with('custom_event', nil, kind_of(String))
+    it 'enqueues a streaming worker' do
+      expect(AuditEvents::AuditEventStreamingWorker)
+        .to receive(:perform_async)
+        .with('custom_event', nil, kind_of(String))
 
-        audit_event.stream_to_external_destinations(event_name: event_name, use_json: true)
-      end
+      audit_event.stream_to_external_destinations(event_name: event_name, use_json: true)
     end
 
-    context 'when not using json' do
-      it 'enqueues a streaming worker with id and model class' do
-        expect(AuditEvents::AuditEventStreamingWorker)
-          .to receive(:perform_async)
-          .with('custom_event', audit_event.id, nil, audit_event.class.name)
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(stream_audit_events_from_new_tables: false)
+      end
+
+      it 'does not enqueue worker' do
+        expect(AuditEvents::AuditEventStreamingWorker).not_to receive(:perform_async)
 
         audit_event.stream_to_external_destinations(event_name: event_name)
       end
@@ -43,19 +43,6 @@ RSpec.shared_examples 'streaming audit event model' do
 
       it 'does not enqueue worker' do
         expect(AuditEvents::AuditEventStreamingWorker).not_to receive(:perform_async)
-
-        audit_event.stream_to_external_destinations(event_name: event_name)
-      end
-    end
-
-    context 'when silent mode is enabled' do
-      before do
-        stub_application_setting(silent_mode_enabled: true)
-      end
-
-      it 'does not enqueue worker' do
-        expect(AuditEvents::AuditEventStreamingWorker).not_to receive(:perform_async)
-        expect(Gitlab::HTTP).not_to receive(:post)
 
         audit_event.stream_to_external_destinations(event_name: event_name)
       end

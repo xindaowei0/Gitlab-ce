@@ -17,18 +17,15 @@ module ActiveContext
         attr_reader :connection_pool, :options
 
         def initialize(options)
-          @options = options.with_indifferent_access
+          @options = options
           setup_connection_pool
         end
 
-        def search(collection:, query:)
-          raise ArgumentError, "Expected Query object, you used #{query.class}" unless query.is_a?(ActiveContext::Query)
-
-          sql = Processor.transform(collection, query)
-          res = with_connection do |conn|
-            conn.execute(sql)
+        def search(_query)
+          with_connection do |conn|
+            res = conn.execute('SELECT * FROM pg_stat_activity')
+            QueryResult.new(res)
           end
-          QueryResult.new(res)
         end
 
         def bulk_process(operations)

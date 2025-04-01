@@ -21,7 +21,7 @@ title: Container registry metadata database
 
 The metadata database enables many new registry features, including
 online garbage collection, and increases the efficiency of many registry operations.
-The work on the GitLab Self-Managed release of the registry metadata database feature
+The work on the self-managed release of the registry metadata database feature
 is tracked in [epic 5521](https://gitlab.com/groups/gitlab-org/-/epics/5521).
 
 By default, the container registry uses object storage to persist metadata
@@ -32,7 +32,7 @@ By using a database to store this data, many new features are possible, includin
 which removes old data automatically with zero downtime.
 
 This database works in conjunction with the object storage already used by the registry, but does not replace object storage.
-You must continue to maintain an object storage solution even after migrating to the metadata database.
+You must continue to maintain an object storage solution even after migrating to a metadata database.
 
 For Helm Charts installations, see [Manage the container registry metadata database](https://docs.gitlab.com/charts/charts/registry/metadata_database.html#create-the-database)
 in the Helm Charts documentation.
@@ -68,10 +68,6 @@ Follow the instructions that match your situation:
 
 ### Before you start
 
-- All database connection values are placeholders. You must create, verify your ability to
-  connect to, and manage a new PostgreSQL database for the registry before completing any step.
-  - See the full [database configuration](https://gitlab.com/gitlab-org/container-registry/-/blob/master/docs/configuration.md?ref_type=heads#database).
-  - See [epic 17005](https://gitlab.com/groups/gitlab-org/-/epics/17005) for progress towards automatic registry database provisioning and management.
 - After you enable the database, you must continue to use it. The database is
   now the source of the registry metadata, disabling it after this point
   causes the registry to lose visibility on all images written to it while
@@ -94,34 +90,34 @@ To enable the database:
    ```ruby
    registry['database'] = {
      'enabled' => false,
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name',
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. [Apply database migrations](#apply-database-migrations).
+1. [Apply schema migrations](#apply-schema-migrations).
 1. Enable the database by editing `/etc/gitlab/gitlab.rb` and setting `enabled` to `true`:
 
    ```ruby
    registry['database'] = {
      'enabled' => true,
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name',
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
    ```
 
@@ -165,15 +161,15 @@ and your registry contains a relatively small amount of data.
    ```ruby
    registry['database'] = {
      'enabled' => false, # Must be false!
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name'
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
    ```
 
@@ -187,7 +183,7 @@ and your registry contains a relatively small amount of data.
    ## Object Storage - Container Registry
    registry['storage'] = {
      'gcs' => {
-       'bucket' => '<my-company-container-registry>',
+       'bucket' => "my-company-container-registry",
        'chunksize' => 5242880
      },
      'maintenance' => {
@@ -199,7 +195,7 @@ and your registry contains a relatively small amount of data.
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. [Apply database migrations](#apply-database-migrations) if you have not done so.
+1. [Apply schema migrations](#apply-schema-migrations) if you have not done so.
 1. Run the following command:
 
    ```shell
@@ -213,21 +209,21 @@ and your registry contains a relatively small amount of data.
    ```ruby
    registry['database'] = {
      'enabled' => true, # Must be enabled now!
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name',
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
 
    ## Object Storage - Container Registry
    registry['storage'] = {
      'gcs' => {
-       'bucket' => '<my-company-container-registry>',
+       'bucket' => "my-company-container-registry",
        'chunksize' => 5242880
      },
      'maintenance' => {
@@ -274,20 +270,20 @@ If you must halt the operation, you have to restart this step.
    ```ruby
    registry['database'] = {
      'enabled' => false, # Must be false!
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name'
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-1. [Apply database migrations](#apply-database-migrations) if you have not done so.
+1. [Apply schema migrations](#apply-schema-migrations) if you have not done so.
 1. Run the first step to begin the migration:
 
    ```shell
@@ -318,7 +314,7 @@ Allow enough time for downtime while step two is being executed.
    ## Object Storage - Container Registry
    registry['storage'] = {
      'gcs' => {
-       'bucket' => '<my-company-container-registry>',
+       'bucket' => "my-company-container-registry",
        'chunksize' => 5242880
      },
      'maintenance' => {
@@ -343,21 +339,21 @@ Allow enough time for downtime while step two is being executed.
    ```ruby
    registry['database'] = {
      'enabled' => true, # Must be set to true!
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name',
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
 
    ## Object Storage - Container Registry
    registry['storage'] = {
      'gcs' => {
-       'bucket' => '<my-company-container-registry>',
+       'bucket' => "my-company-container-registry",
        'chunksize' => 5242880
      },
      'maintenance' => { # This section can be removed.
@@ -393,50 +389,43 @@ delay ensures that online garbage collection does not interfere with image pushe
 Check out the [monitor online garbage collection](#online-garbage-collection-monitoring) section
 to see how to monitor the progress and health of the online garbage collector.
 
-## Database migrations
+## Manage schema migrations
 
-The container registry supports two types of migrations:
+Use the following commands to run the schema migrations for the Container registry metadata database.
+The registry must be enabled and the configuration section must have the database section filled.
 
-- **Regular schema migrations**: Changes to the database structure that must run before deploying new application code. These should be fast (no more than a few minutes) to avoid deployment delays.
+### Apply schema migrations
 
-- **Post-deployment migrations**: Changes to the database structure that can run while the application is running. Used for longer operations like creating indexes on large tables, avoiding startup delays and extended upgrade downtimes.
-
-By default, the registry applies both regular schema and post-deployment migrations simultaneously. To reduce downtime during upgrades, you can skip post-deployment migrations and apply them manually after the application starts.
-
-### Apply database migrations
-
-To apply both regular schema and post-deployment migrations before the application starts:
-
-1. Run database migrations:
+1. Run the registry database schema migrations
 
    ```shell
    sudo gitlab-ctl registry-database migrate up
    ```
 
-To skip post-deployment migrations:
-
-1. Run regular schema migrations only:
-
-   ```shell
-   sudo gitlab-ctl registry-database migrate up --skip-post-deployment
-   ```
-
-   As an alternative to the `--skip-post-deployment` flag, you can also set the `SKIP_POST_DEPLOYMENT_MIGRATIONS` environment variable to `true`:
-
-   ```shell
-   SKIP_POST_DEPLOYMENT_MIGRATIONS=true sudo gitlab-ctl registry-database migrate up
-   ```
-
-1. After starting the application, apply any pending post-deployment migrations:
-
-   ```shell
-   sudo gitlab-ctl registry-database migrate up
-   ```
+1. The registry must stop if it's running. Type `y` to confirm and wait for the process to finish.
 
 {{< alert type="note" >}}
 
 The `migrate up` command offers some extra flags that can be used to control how the migrations are applied.
 Run `sudo gitlab-ctl registry-database migrate up --help` for details.
+
+{{< /alert >}}
+
+### Undo schema migrations
+
+You can undo schema migrations in case anything goes wrong, but this is a non-recoverable action.
+If you pushed new images while the database was in use, they will no longer be accessible
+after this.
+
+1. Undo the registry database schema migrations:
+
+   ```shell
+   sudo gitlab-ctl registry-database migrate down
+   ```
+
+{{< alert type="note" >}}
+
+The `migrate down` command offers some extra flags. Run `sudo gitlab-ctl registry-database migrate down --help` for details.
 
 {{< /alert >}}
 
@@ -597,30 +586,6 @@ Use separate database instances on each site because:
 1. The container registry requires write access to its database at both sites.
 1. Homogeneous setups ensure the greatest parity between Geo sites.
 
-## Revert to object storage metadata
-
-You can revert your registry to use object storage metadata after completing a migration.
-
-{{< alert type="warning" >}}
-
-When you revert to object storage metadata, any container images, tags, or repositories
-added or deleted between the migration completion and this revert operation are not available.
-
-{{< /alert >}}
-
-To revert to object storage metadata:
-
-1. Restore a [backup](../backup_restore/backup_gitlab.md#container-registry) taken before the migration.
-1. Add the following configuration to your `/etc/gitlab/gitlab.rb` file:
-
-   ```ruby
-   registry['database'] = {
-     'enabled' => false,
-   }
-   ```
-
-1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
-
 ## Troubleshooting
 
 ### Error: `there are pending database migrations`
@@ -632,7 +597,7 @@ the registry fails to start with the following error message:
 FATA[0000] configuring application: there are pending database migrations, use the 'registry database migrate' CLI command to check and apply them
 ```
 
-To fix this issue, follow the steps to [apply database migrations](#apply-database-migrations).
+To fix this issue, follow the steps to [apply schema migrations](#apply-schema-migrations).
 
 ### Error: `offline garbage collection is no longer possible`
 
@@ -652,7 +617,7 @@ You must either:
 
 ### Error: `cannot execute <STATEMENT> in a read-only transaction`
 
-The registry could fail to [apply database migrations](#apply-database-migrations)
+The registry could fail to [apply schema migrations](#apply-schema-migrations)
 with the following error message:
 
 ```shell
@@ -693,7 +658,7 @@ If either of these values is set to `on`, you must disable it:
    ```
 
 1. Restart your Postgres server to apply these settings.
-1. Try to [apply database migrations](#apply-database-migrations) again, if applicable.
+1. Try to [apply schema migrations](#apply-schema-migrations) again, if applicable.
 1. Restart the registry `sudo gitlab-ctl restart registry`.
 
 ### Error: `cannot import all repositories while the tags table has entries`
@@ -723,15 +688,15 @@ You must truncate the table manually on your PostgreSQL instance:
    ```ruby
    registry['database'] = {
      'enabled' => false,
-     'host' => '<registry_database_host_placeholder_change_me>',
-     'port' => 5432, # Default, but set to the port of your database instance if it differs.
-     'user' => '<registry_database_username_placeholder_change_me>',
-     'password' => '<registry_database_placeholder_change_me>',
-     'dbname' => '<registry_database_name_placeholder_change_me>',
+     'host' => 'localhost',
+     'port' => 5432,
+     'user' => 'registry-database-user',
+     'password' => 'registry-database-password',
+     'dbname' => 'registry-database-name',
      'sslmode' => 'require', # See the PostgreSQL documentation for additional information https://www.postgresql.org/docs/current/libpq-ssl.html.
-     'sslcert' => '</path/to/cert.pem>',
-     'sslkey' => '</path/to/private.key>',
-     'sslrootcert' => '</path/to/ca.pem>'
+     'sslcert' => '/path/to/cert.pem',
+     'sslkey' => '/path/to/private.key',
+     'sslrootcert' => '/path/to/ca.pem'
    }
    ```
 

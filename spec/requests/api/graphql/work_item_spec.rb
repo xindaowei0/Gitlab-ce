@@ -52,19 +52,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
   end
 
-  context "for showPlanUpgradePromotion field" do
-    context "when the namespace is in a free plan" do
-      before do
-        post_graphql(query, current_user: current_user)
-      end
-
-      it "returns true" do
-        # For FOSS/ce version the api will always return true
-        expect(work_item_data).to include('showPlanUpgradePromotion' => true)
-      end
-    end
-  end
-
   context 'when the user can read the work item' do
     let(:incoming_email_token) { current_user.incoming_email_token }
     let(:work_item_email) do
@@ -91,7 +78,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         'reference' => work_item.to_reference,
         'createNoteEmail' => work_item_email,
         'archived' => false,
-        'userPermissions' => hash_including(
+        'userPermissions' => {
           'readWorkItem' => true,
           'updateWorkItem' => true,
           'deleteWorkItem' => false,
@@ -105,7 +92,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           'cloneWorkItem' => true,
           'reportSpam' => false,
           'summarizeComments' => false
-        ),
+        },
         'project' => hash_including('id' => project.to_gid.to_s, 'fullPath' => project.full_path)
       )
     end
@@ -804,64 +791,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           )
         end
       end
-
-      context 'when filtering' do
-        context 'when selecting widgets' do
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets(onlyTypes: [DESCRIPTION]) {
-                type
-              }
-            GRAPHQL
-          end
-
-          it 'only returns selected widgets' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_gid.to_s,
-              'widgets' => [{
-                'type' => 'DESCRIPTION'
-              }]
-            )
-          end
-        end
-
-        context 'when excluding widgets' do
-          let(:work_item_fields) do
-            <<~GRAPHQL
-              id
-              widgets(exceptTypes: [DESCRIPTION]) {
-                type
-              }
-            GRAPHQL
-          end
-
-          it 'does not return excluded widgets' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_gid.to_s,
-              'widgets' => [
-                { "type" => "ASSIGNEES" },
-                { "type" => "AWARD_EMOJI" },
-                { "type" => "CRM_CONTACTS" },
-                { "type" => "CURRENT_USER_TODOS" },
-                { "type" => "DESIGNS" },
-                { "type" => "DEVELOPMENT" },
-                { "type" => "EMAIL_PARTICIPANTS" },
-                { "type" => "ERROR_TRACKING" },
-                { "type" => "HIERARCHY" },
-                { "type" => "LABELS" },
-                { "type" => "LINKED_ITEMS" },
-                { "type" => "MILESTONE" },
-                { "type" => "NOTES" },
-                { "type" => "NOTIFICATIONS" },
-                { "type" => "PARTICIPANTS" },
-                { "type" => "START_AND_DUE_DATE" },
-                { "type" => "TIME_TRACKING" }
-              ]
-            )
-          end
-        end
-      end
     end
 
     describe 'notes widget' do
@@ -872,20 +801,12 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetNotes {
-                discussions(filter: ALL_NOTES, first: 10) {
+                discussions(filter: ONLY_COMMENTS, first: 10) {
                   nodes {
                     id
-                    resolvable
-                    resolvedBy {
-                      username
-                    }
-                    userPermissions {
-                      resolveNote
-                    }
                     notes {
                       nodes {
                         id
-                        system
                         body
                         maxAccessLevelOfAuthor
                         authorIsContributor
@@ -901,12 +822,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     }
                   }
                 }
-                notes(last: 1) {
-                  nodes {
-                    id
-                    body
-                  }
-                }
               }
             }
           GRAPHQL
@@ -916,52 +831,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
         before_all do
           create(:award_emoji, awardable: note, name: 'rocket', user: developer)
-        end
-
-        context 'when fetching resolvable notes data' do
-          context 'with system notes' do
-            let_it_be(:comment1) { create(:discussion_note_on_issue, project: work_item.project, noteable: work_item) }
-            let_it_be(:comment2) { create(:note, discussion_id: comment1.discussion_id) }
-            let_it_be(:sys_note1) { create(:system_note, project: work_item.project, noteable: work_item) }
-            let_it_be(:sys_note2) { create(:resource_state_event, user: developer, issue: work_item, state: :closed) }
-
-            it 'returns resolve note permission' do
-              all_widgets = graphql_dig_at(work_item_data, :widgets)
-              notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-              discussions = graphql_dig_at(notes_widget['discussions'], :nodes)
-
-              expect(discussions).to include(
-                hash_including(
-                  'id' => note.discussion.to_global_id.to_s,
-                  'resolvable' => false,
-                  'userPermissions' => {
-                    'resolveNote' => true
-                  }
-                ),
-                hash_including(
-                  'id' => comment1.discussion.to_global_id.to_s,
-                  'resolvable' => true,
-                  'userPermissions' => {
-                    'resolveNote' => true
-                  }
-                ),
-                hash_including(
-                  'id' => sys_note1.discussion.to_global_id.to_s,
-                  'resolvable' => false,
-                  'userPermissions' => {
-                    'resolveNote' => false
-                  }
-                ),
-                hash_including(
-                  'id' => sys_note2.work_item_synthetic_system_note.discussion.to_global_id.to_s,
-                  'resolvable' => false,
-                  'userPermissions' => {
-                    'resolveNote' => false
-                  }
-                )
-              )
-            end
-          end
         end
 
         it 'returns award emoji data' do
@@ -992,21 +861,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
 
           expect(notes).to contain_exactly(
             hash_including('maxAccessLevelOfAuthor' => 'Developer', 'authorIsContributor' => false)
-          )
-        end
-
-        it 'can return the latest note' do
-          latest_note = create(:note, project: work_item.project, noteable: work_item, note: 'Last note')
-
-          post_graphql(query, current_user: developer)
-
-          all_widgets = graphql_dig_at(work_item_data, :widgets)
-          notes_widget = all_widgets.find { |x| x['type'] == 'NOTES' }
-          note = graphql_dig_at(notes_widget['notes'], :nodes).first
-
-          expect(note).to include(
-            'id' => latest_note.to_gid.to_s,
-            'body' => latest_note.note
           )
         end
 
@@ -1601,61 +1455,34 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       end
     end
 
-    describe 'contacts widget' do
+    describe 'custom status widget' do
+      let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
+      let_it_be(:global_id) { task_work_item.to_global_id }
       let(:work_item_fields) do
         <<~GRAPHQL
           id
           widgets {
             type
-            ... on WorkItemWidgetCrmContacts {
-              contactsAvailable
-              contacts {
-                nodes {
-                  firstName
-                }
-              }
+            ... on WorkItemWidgetCustomStatus {
+              id
+              name
+              iconName
             }
           }
         GRAPHQL
       end
 
-      context 'when no contacts are available' do
-        it 'returns expected data' do
-          expect(work_item_data).to include(
-            'widgets' => array_including(
-              hash_including(
-                'type' => 'CRM_CONTACTS',
-                'contactsAvailable' => false,
-                'contacts' => {
-                  'nodes' => be_empty
-                }
-              )
+      it 'returns mock custom status data' do
+        expect(work_item_data).to include(
+          'widgets' => array_including(
+            hash_including(
+              'type' => 'CUSTOM_STATUS',
+              'id' => 'gid://gitlab/WorkItems::Widgets::CustomStatus/10',
+              'name' => 'Custom Status',
+              'iconName' => 'custom_status icon'
             )
           )
-        end
-      end
-
-      context 'when contacts are available' do
-        let_it_be(:contact) { create(:contact, group: work_item.project.group) }
-        let_it_be(:issue_contact) { create(:issue_customer_relations_contact, issue: work_item, contact: contact) }
-
-        it 'returns expected data' do
-          expect(work_item_data).to include(
-            'widgets' => array_including(
-              hash_including(
-                'type' => 'CRM_CONTACTS',
-                'contactsAvailable' => true,
-                'contacts' => {
-                  'nodes' => containing_exactly(
-                    hash_including(
-                      'firstName' => contact.first_name
-                    )
-                  )
-                }
-              )
-            )
-          )
-        end
+        )
       end
     end
 
