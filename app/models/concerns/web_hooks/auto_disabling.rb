@@ -84,6 +84,7 @@ module WebHooks
     def temporarily_disabled?
       return false unless auto_disabling_enabled?
 
+      # TODO: Possible fix 1
       disabled_until.present? && disabled_until >= Time.current &&
         recent_failures.between?(TEMPORARILY_DISABLED_FAILURE_THRESHOLD + 1, PERMANENTLY_DISABLED_FAILURE_THRESHOLD)
     end
