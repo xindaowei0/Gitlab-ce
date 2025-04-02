@@ -40,15 +40,15 @@ For a click-through demo, see [Compliance frameworks](https://gitlab.navattic.co
 
 You can create, edit, or delete a compliance framework from a compliance framework report. For more information, see:
 
-- [Create a new compliance framework](compliance_center/compliance_frameworks_report.md#create-a-new-compliance-framework).
-- [Edit a compliance framework](compliance_center/compliance_frameworks_report.md#edit-a-compliance-framework).
-- [Delete a compliance framework](compliance_center/compliance_frameworks_report.md#delete-a-compliance-framework).
+- [Create a new compliance framework](../compliance/compliance_center/compliance_frameworks_report.md#create-a-new-compliance-framework).
+- [Edit a compliance framework](../compliance/compliance_center/compliance_frameworks_report.md#edit-a-compliance-framework).
+- [Delete a compliance framework](../compliance/compliance_center/compliance_frameworks_report.md#delete-a-compliance-framework).
 
 You can create, edit, or delete a compliance framework from a compliance projects report. For more information, see:
 
-- [Create a new compliance framework](compliance_center/compliance_projects_report.md#create-a-new-compliance-framework).
-- [Edit a compliance framework](compliance_center/compliance_projects_report.md#edit-a-compliance-framework).
-- [Delete a compliance framework](compliance_center/compliance_projects_report.md#delete-a-compliance-framework).
+- [Create a new compliance framework](../compliance/compliance_center/compliance_projects_report.md#create-a-new-compliance-framework).
+- [Edit a compliance framework](../compliance/compliance_center/compliance_projects_report.md#edit-a-compliance-framework).
+- [Delete a compliance framework](../compliance/compliance_center/compliance_projects_report.md#delete-a-compliance-framework).
 
 Subgroups and projects have access to all compliance frameworks created on their top-level group. However, compliance frameworks cannot be created, edited,
 or deleted at the subgroup or project level. Project owners can choose a framework to apply to their projects.
@@ -64,7 +64,7 @@ or deleted at the subgroup or project level. Project owners can choose a framewo
 You can apply multiple compliance frameworks to a project but cannot apply compliance frameworks to projects in personal namespaces.
 
 To apply a compliance framework to a project, apply the compliance framework through the
-[Compliance projects report](compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
+[Compliance projects report](../compliance/compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
 
 You can use the [GraphQL API](../../api/graphql/reference/_index.md#mutationprojectupdatecomplianceframeworks) to apply one or many
 compliance frameworks to a project.
@@ -88,7 +88,7 @@ A compliance framework that is set to default has a **default** label.
 
 ### Set and remove a default by using the compliance center
 
-To set as default (or remove the default) from [compliance projects report](compliance_center/compliance_projects_report.md):
+To set as default (or remove the default) from [compliance projects report](../compliance/compliance_center/compliance_projects_report.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.
@@ -97,7 +97,7 @@ To set as default (or remove the default) from [compliance projects report](comp
 1. Select **Set as default**.
 1. Select **Save changes**.
 
-To set as default (or remove the default) from [compliance framework report](compliance_center/compliance_frameworks_report.md):
+To set as default (or remove the default) from [compliance framework report](../compliance/compliance_center/compliance_frameworks_report.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.
@@ -109,48 +109,4 @@ To set as default (or remove the default) from [compliance framework report](com
 ## Remove a compliance framework from a project
 
 To remove a compliance framework from one or multiple project in a group, remove the compliance framework through the
-[Compliance projects report](compliance_center/compliance_projects_report.md#remove-a-compliance-framework-from-projects-in-a-group).
-
-## Import and export compliance frameworks
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16499) in GitLab 17.11.
-
-{{< /history >}}
-
-Download existing compliance frameworks as JSON files and upload new frameworks from JSON templates.
-
-A library of JSON templates is available from the
-[Compliance Adherence Templates](https://gitlab.com/gitlab-org/software-supply-chain-security/compliance/engineering/compliance-adherence-templates) project.
-Use these templates to quickly adopt predefined compliance frameworks.
-
-### Export a compliance framework as a JSON file
-
-With this feature, you can share and back up compliance frameworks.
-
-To export a compliance framework from the compliance center:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Frameworks** tab.
-1. Locate the compliance framework you wish to export.
-1. Select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
-1. Select **Export as JSON file**.
-
-The JSON file is downloaded to your local system.
-
-### Import a compliance framework from a JSON file
-
-With this feature, you can use shared or backed up compliance frameworks.
-
-To import a compliance framework by using a JSON template:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Secure > Compliance center**.
-1. On the page, select the **Frameworks** tab.
-1. Select **New framework**.
-1. Select **Import framework**.
-1. In the dialog that appears, select the JSON file from your local system.
-
-If the import is successful, the new compliance framework appears in the list. Any errors are displayed for correction.
+[Compliance projects report](../compliance/compliance_center/compliance_projects_report.md#remove-a-compliance-framework-from-projects-in-a-group).

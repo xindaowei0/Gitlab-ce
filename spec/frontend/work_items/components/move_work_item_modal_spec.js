@@ -140,17 +140,14 @@ describe('MoveWorkItemModal', () => {
 
   describe('project search', () => {
     it('fetches projects when dropdown is shown', () => {
-      expect(searchProjectsSuccessHandler).toHaveBeenCalledWith({ search: '', sort: 'stars_desc' });
+      expect(searchProjectsSuccessHandler).toHaveBeenCalled();
     });
 
     it('updates projects list when search is performed', async () => {
       findDropdown().vm.$emit('search', 'test');
       await nextTick();
 
-      expect(searchProjectsSuccessHandler).toHaveBeenCalledWith({
-        search: 'test',
-        sort: 'similarity',
-      });
+      expect(searchProjectsSuccessHandler).toHaveBeenCalledWith({ search: 'test' });
     });
 
     it('filters out current project from results', () => {

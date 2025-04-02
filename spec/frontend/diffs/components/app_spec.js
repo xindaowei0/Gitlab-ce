@@ -659,26 +659,52 @@ describe('diffs/components/app', () => {
     });
 
     describe('File browser', () => {
-      it('should render file browser when files are present', () => {
+      it('should always render diffs file tree', () => {
+        createComponent({});
+        expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(true);
+      });
+
+      it('should pass visible to file tree as true when files are present', () => {
         createComponent({
-          props: { shouldShow: true },
           extendStore: ({ state }) => {
             state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
           },
         });
-        expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(true);
+        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
       });
 
-      it('should not render file browser without files', async () => {
-        createComponent({ props: { shouldShow: true } });
+      it('should pass visible to file tree as false without files', () => {
+        createComponent({});
+        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
+      });
+
+      it('should hide file tree when toggled', async () => {
+        createComponent({
+          extendStore: ({ state }) => {
+            state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+          },
+        });
+        wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
         await nextTick();
-        expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(false);
+        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
+      });
+
+      it('should show file tree when toggled', async () => {
+        createComponent({
+          extendStore: ({ state }) => {
+            state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+          },
+        });
+        wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
+        await nextTick();
+        wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
+        await nextTick();
+        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
       });
 
       it('should handle clickFile events', () => {
         const file = { path: '111.js' };
         createComponent({
-          props: { shouldShow: true },
           extendStore: ({ state }) => {
             state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
           },

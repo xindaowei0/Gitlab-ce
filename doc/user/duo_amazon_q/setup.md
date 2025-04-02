@@ -8,7 +8,6 @@ title: Set up GitLab Duo with Amazon Q
 {{< details >}}
 
 - Tier: Ultimate
-- Add-on: GitLab Duo with Amazon Q
 - Offering: GitLab Self-Managed
 - Status: Preview/Beta
 
@@ -23,7 +22,7 @@ title: Set up GitLab Duo with Amazon Q
 
 {{< alert type="note" >}}
 
-If you have a GitLab Duo Pro or Duo Enterprise add-on, this feature is not available.
+If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 {{< /alert >}}
 
@@ -199,6 +198,37 @@ Now add the Amazon Q service account user as a member of your project.
 1. For **Username, name, or email address**, select **Amazon Q Service**.
 1. For **Select a role**, select **Developer**.
 1. Select **Invite**.
+
+### Configure the AI gateway
+
+Now configure your AI gateway.
+
+1. On your GitLab instance, in a Rails console, configure your AI gateway URL.
+
+   The default settings should work for the production setup. Be sure that `GITLAB_LICENSE_MODE`, `CUSTOMER_PORTAL_URL`, and `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` are NOT set.
+
+   If `ai_gateway_url` is set in the database, update it to point to the AI Gateway production endpoint:
+
+   ```ruby
+   Ai::Setting.instance.update!(ai_gateway_url: "https://cloud.gitlab.com/ai")
+   ```
+
+   For staging, your `/etc/gitlab/gitlab.rb` should have:
+
+   ```ruby
+   gitlab_rails['env'] = {
+     "GITLAB_LICENSE_MODE" => "test",
+     "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com",
+   }
+   ```
+
+   For staging, your Rails console should have:
+
+   ```ruby
+   Ai::Setting.instance.update!(ai_gateway_url: "https://cloud.staging.gitlab.com/ai")
+   ```
+
+1. Run `gitlab-ctl reconfigure` for these changes to take effect.
 
 ## Turn off GitLab Duo with Amazon Q
 

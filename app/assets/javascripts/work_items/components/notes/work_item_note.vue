@@ -116,11 +116,6 @@ export default {
       required: false,
       default: false,
     },
-    isGroupWorkItem: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -378,7 +373,9 @@ export default {
             :note-url="noteUrl"
             :is-internal-note="note.internal"
             :email-participant="externalAuthor"
-          />
+          >
+            <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
+          </note-header>
           <div class="gl-inline-flex">
             <note-actions
               v-if="!isEditing"
@@ -433,7 +430,6 @@ export default {
             :has-replies="hasReplies"
             :full-path="fullPath"
             :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-            :is-group-work-item="isGroupWorkItem"
             class="gl-mt-3"
             @cancelEditing="cancelEditing"
             @toggleResolveDiscussion="$emit('resolve')"
@@ -443,7 +439,6 @@ export default {
             <note-body
               ref="noteBody"
               :note="note"
-              :has-admin-note-permission="hasAdminPermission"
               :has-replies="hasReplies"
               :is-updating="isUpdating"
               @updateNote="updateNote"

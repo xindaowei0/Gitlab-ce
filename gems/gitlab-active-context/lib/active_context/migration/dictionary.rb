@@ -25,10 +25,8 @@ module ActiveContext
       end
 
       # Returns all migrations sorted by version
-      def migrations(versions_only: false)
-        migrations = @migrations.sort_by { |version, _| version }
-
-        migrations.map { |m| versions_only ? m.first : m.last }
+      def migrations
+        @migrations.sort_by { |version, _| version }.map(&:last)
       end
 
       # Find a specific migration by version

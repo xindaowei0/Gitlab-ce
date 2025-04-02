@@ -26,13 +26,7 @@ This guide helps non-Python developers get started with Python quickly and effic
       curl --silent --show-error --location "https://install.python-poetry.org" | python3 -
      ```
 
-   - Poetry can also be installed with Mise:
-
-      ```shell
-       mise install poetry
-      ```
-
-   - Make sure to read the Poetry installation [guide](https://python-poetry.org/docs/) for full installation details
+   - Make sure to ready the Poetry installation [guide](https://python-poetry.org/docs/) for full installation details
 
    - Once installed, create a new Python project with Poetry:
 
@@ -118,7 +112,7 @@ Refer to [Track and Propose Sessions for Python Learning Group](https://gitlab.c
 
 ### Communication
 
-- Stay updated by following the [learning group issue](https://gitlab.com/gitlab-org/gitlab/-/issues/517449)
+- Stay updated by following the [learning group issue](<https://gitlab.com/gitlab-org/gitlab/-/issues/517449>)
 - Join the discussion on Slack: **#python_getting_started**
 
 ---

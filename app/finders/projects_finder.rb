@@ -30,7 +30,6 @@
 #     not_aimed_for_deletion: boolean
 #     full_paths: string[]
 #     organization: Scope the groups to the Organizations::Organization
-#     current_organization: Organizations::Organization - The current organization from the request
 #     language: int
 #     language_name: string
 #
@@ -58,6 +57,10 @@ class ProjectsFinder < UnionFinder
       else
         init_collection
       end
+
+    if Feature.enabled?(:hide_projects_of_banned_users)
+      collection = without_created_and_owned_by_banned_user(collection)
+    end
 
     use_cte = params.delete(:use_cte)
     collection = Project.wrap_with_cte(collection) if use_cte
@@ -203,7 +206,7 @@ class ProjectsFinder < UnionFinder
 
     topics = params[:topic].instance_of?(String) ? params[:topic].split(',') : params[:topic]
     topics.map(&:strip).uniq.reject(&:empty?).each do |topic|
-      items = items.with_topic_by_name_and_organization_id(topic, topic_organization_ids)
+      items = items.with_topic_by_name(topic)
     end
 
     items
@@ -212,7 +215,7 @@ class ProjectsFinder < UnionFinder
   def by_topic_id(items)
     return items unless params[:topic_id].present?
 
-    topic = Projects::Topic.find_by_id_and_organization_id(params[:topic_id], topic_organization_ids)
+    topic = Projects::Topic.find_by(id: params[:topic_id]) # rubocop: disable CodeReuse/ActiveRecord
     return Project.none unless topic
 
     items.with_topic(topic)
@@ -296,15 +299,10 @@ class ProjectsFinder < UnionFinder
     { min_access_level: params[:min_access_level] }
   end
 
-  # Returns the available organizations to filter topics
-  def topic_organization_ids
-    @topic_organization_ids ||= begin
-      organization_ids = []
-      organization_ids << current_user.organization_ids if current_user
-      organization_ids << params[:organization].id if params[:organization]
-      organization_ids << params[:current_organization].id if params[:current_organization]
-      organization_ids.flatten.uniq.compact
-    end
+  def without_created_and_owned_by_banned_user(projects)
+    return projects if current_user&.can?(:admin_all_resources)
+
+    projects.without_created_and_owned_by_banned_user
   end
 end
 

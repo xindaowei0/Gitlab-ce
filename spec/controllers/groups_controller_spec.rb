@@ -24,7 +24,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
   before do
     enable_admin_mode!(admin_with_admin_mode)
-    stub_feature_flags(downtier_delayed_deletion: false)
   end
 
   shared_examples 'member with ability to create subgroups' do
@@ -675,7 +674,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       it 'does not allow to path of the group to be changed' do
         post :update, params: { id: group.to_param, group: { path: 'new_path' } }
 
-        expect(assigns(:group).errors[:base].first).to match(/Docker images in their container registry/)
+        expect(assigns(:group).errors[:base].first).to match(/Docker images in their Container Registry/)
         expect(response).to have_gitlab_http_status(:ok)
       end
     end
@@ -1056,7 +1055,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       end
 
       it 'does not allow the group to be transferred' do
-        expect(controller).to set_flash[:alert].to match(/Docker images in their container registry/)
+        expect(controller).to set_flash[:alert].to match(/Docker images in their Container Registry/)
         expect(response).to redirect_to(edit_group_path(group))
       end
     end

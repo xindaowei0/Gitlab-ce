@@ -11,10 +11,6 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
   let(:allowlist) { described_class.new(source_project, direction: direction) }
   let(:direction) { :outbound }
 
-  before do
-    allow(source_project).to receive(:job_token_policies_enabled?).and_return(true)
-  end
-
   describe '#projects' do
     subject(:projects) { allowlist.projects }
 
@@ -104,9 +100,9 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
           expect(project_link.job_token_policies).to eq(policies)
         end
 
-        context 'when job token policies are disabled' do
+        context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
           before do
-            allow(source_project).to receive(:job_token_policies_enabled?).and_return(false)
+            stub_feature_flags(add_policies_to_ci_job_token: false)
           end
 
           it 'adds the project scope link but with empty job token policies' do
@@ -156,9 +152,9 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
       expect(group_link.job_token_policies).to eq(policies)
     end
 
-    context 'when job token policies are disabled' do
+    context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
       before do
-        allow(source_project).to receive(:job_token_policies_enabled?).and_return(false)
+        stub_feature_flags(add_policies_to_ci_job_token: false)
       end
 
       it 'adds the group scope link but with empty job token policies' do
@@ -332,9 +328,9 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
       expect(project_link.job_token_policies).to eq(policies)
     end
 
-    context 'when job token policies are disabled' do
+    context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
       before do
-        allow(source_project).to receive(:job_token_policies_enabled?).and_return(false)
+        stub_feature_flags(add_policies_to_ci_job_token: false)
       end
 
       it 'adds the project scope link but with empty job token policies' do
@@ -376,9 +372,9 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
       expect(group_link.autopopulated).to be true
     end
 
-    context 'when job token policies are disabled' do
+    context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
       before do
-        allow(source_project).to receive(:job_token_policies_enabled?).and_return(false)
+        stub_feature_flags(add_policies_to_ci_job_token: false)
       end
 
       it 'adds the group scope link but with empty job token policies' do
