@@ -259,6 +259,12 @@ include:
     - .rspec-base
     - .use-pg16-es7-ee
 
+.rspec-ee-base-pg16-opensearchlatest:
+  extends:
+    - .rspec-base
+    - .use-pg16-opensearchlatest-ee
+    - .rails:rules:run-search-tests
+
 .rspec-ee-base-pg16-es8:
   extends:
     - .rspec-base

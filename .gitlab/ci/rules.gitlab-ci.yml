@@ -192,6 +192,9 @@
 .if-default-branch-schedule-nightly: &if-default-branch-schedule-nightly
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
 
+.if-default-branch-schedule-weekly: &if-default-branch-schedule-weekly
+  if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "weekly"'
+
 .if-ruby-branch-schedule-nightly: &if-ruby-branch-schedule-nightly
   if: '$CI_COMMIT_BRANCH == "ruby-next" && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
 
@@ -1107,6 +1110,8 @@
   rules:
     - !reference [".qa:rules:e2e-test-never-run", rules]
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
+      when: never
+    - <<: *if-default-branch-schedule-weekly  # already executed in the 2-hourly schedule
       when: never
     - <<: *if-default-branch-refs
     - <<: *if-merge-request-labels-run-all-e2e
@@ -2541,6 +2546,12 @@
       when: never
     - <<: *if-default-branch-schedule-nightly
 
+.rails:rules:default-branch-schedule-weekly--code-backstage-default-rules:
+  rules:
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-branch-schedule-weekly
+
 .rails:rules:default-branch-schedule-nightly--code-backstage:
   rules:
     - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-default-rules", rules]
@@ -2550,6 +2561,12 @@
     - <<: *if-not-ee
       when: never
     - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-default-rules", rules]
+
+.rails:rules:default-branch-schedule-weekly--code-backstage-ee-only:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - !reference [".rails:rules:default-branch-schedule-weekly--code-backstage-default-rules", rules]
 
 .rails:rules:rspec-feature-flags:
   rules:
