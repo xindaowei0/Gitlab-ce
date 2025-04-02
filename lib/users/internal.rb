@@ -126,10 +126,14 @@ module Users
         end
       end
 
-      # rubocop:enable CodeReuse/ActiveRecord
-
       def bot_avatar(image:)
         Rails.root.join('lib', 'assets', 'images', 'bot_avatars', image).open
+      end
+
+      def for_organization(organization)
+        @organization = organization
+
+        self
       end
 
       private
@@ -137,13 +141,22 @@ module Users
       # NOTE: This method is patched in spec/spec_helper.rb to allow use of exclusive lease in RSpec's
       # :before_all scope to keep the specs DRY.
       def unique_internal(scope, username, email_pattern, &block)
+        if @organization
+          scope = scope.joins(:organization_users).where(organization_users: { organization: @organization })
+        end
+
         scope.first || create_unique_internal(scope, username, email_pattern, &block)
       end
 
       def create_unique_internal(scope, username, email_pattern, &creation_block)
         # Since we only want a single one of these in an instance, we use an
         # exclusive lease to ensure than this block is never run concurrently.
-        lease_key = "user:unique_internal:#{username}"
+        lease_key = if @organization
+                      "user:unique_internal:#{@organization.id}:#{username}"
+                    else
+                      "user:unique_internal:#{username}"
+                    end
+
         lease = Gitlab::ExclusiveLease.new(lease_key, timeout: 1.minute.to_i)
 
         uuid = lease.try_obtain
@@ -174,16 +187,18 @@ module Users
           &creation_block
         )
 
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/442780
-        organization = ::Organizations::Organization.first
-        user.assign_personal_namespace(organization)
-        user.organizations << organization
+        user_organization = @organization || Organizations::Organization.first
+        user.assign_personal_namespace(user_organization)
+        user.organizations << user_organization
 
         Users::UpdateService.new(user, user: user).execute(validate: false)
         user
       ensure
+        @organization = nil
         Gitlab::ExclusiveLease.cancel(lease_key, uuid)
       end
+
+      # rubocop:enable CodeReuse/ActiveRecord
     end
   end
 end
