@@ -55,7 +55,7 @@ module Gitlab
         types Issue
         condition do
           current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target) &&
-            quick_action_target.project&.boards&.count == 1
+            quick_action_target.project.boards.count == 1
         end
         command :board_move do |target_list_name|
           labels = find_labels(target_list_name)
@@ -452,7 +452,7 @@ module Gitlab
       def can_be_moved_or_cloned?
         return true unless quick_action_target.is_a?(WorkItem) && quick_action_target.work_item_type.epic?
 
-        container.work_item_move_and_clone_flag_enabled?
+        ::Feature.enabled?(:work_item_move_and_clone, container)
       end
     end
   end

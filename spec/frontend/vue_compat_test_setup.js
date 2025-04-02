@@ -82,14 +82,7 @@ if (global.document) {
   }).mount(document.createElement('div'));
 
   Vue.configureCompat(compatConfig);
-  installVTUCompat(
-    VTU,
-    {
-      ...fullCompatConfig,
-      WRAPPER_SET_VALUE_DOES_NOT_TRIGGER_CHANGE: false,
-    },
-    compatH,
-  );
+  installVTUCompat(VTU, fullCompatConfig, compatH);
 
   jest.mock('vue', () => {
     const actualVue = jest.requireActual('vue');

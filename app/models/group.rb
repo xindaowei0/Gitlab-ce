@@ -22,7 +22,6 @@ class Group < Namespace
   include Importable
   include IdInOrdered
   include Members::Enumerable
-  include Namespaces::AdjournedDeletable
 
   extend ::Gitlab::Utils::Override
 
@@ -936,6 +935,10 @@ class Group < Namespace
     import_export_upload_by_user(user)&.export_archive_exists?
   end
 
+  def adjourned_deletion?
+    false
+  end
+
   def execute_hooks(data, hooks_scope)
     # NOOP
     # TODO: group hooks https://gitlab.com/gitlab-org/gitlab/-/issues/216904
@@ -1033,10 +1036,6 @@ class Group < Namespace
       Gitlab::CurrentSettings.group_runner_token_expiration_interval&.seconds,
       group_interval
     ].compact.min
-  end
-
-  def work_item_move_and_clone_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_move_and_clone, type: :wip)
   end
 
   def work_items_feature_flag_enabled?
@@ -1169,10 +1168,6 @@ class Group < Namespace
 
   def delete_organizations
     CustomerRelations::Organization.where(group_id: id).delete_all
-  end
-
-  def cluster_agents
-    ::Clusters::Agent.for_projects(all_projects)
   end
 
   private

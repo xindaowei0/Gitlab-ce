@@ -20,7 +20,7 @@ import {
   NEW_WORK_ITEM_IID,
 } from '~/work_items/constants';
 import { ASC, DESC } from '~/notes/constants';
-import { autocompleteDataSources, findNotesWidget, markdownPreviewPath } from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
   updateCacheAfterCreatingNote,
   updateCacheAfterDeletingNote,
@@ -310,7 +310,8 @@ export default {
         };
       },
       update(data) {
-        return findNotesWidget(data.workspace?.workItem)?.discussions || [];
+        const widgets = data.workspace?.workItem?.widgets;
+        return widgets?.find((widget) => widget.type === 'NOTES')?.discussions || [];
       },
       skip() {
         return !this.workItemIid;

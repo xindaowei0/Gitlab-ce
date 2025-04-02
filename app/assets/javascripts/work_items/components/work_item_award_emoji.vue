@@ -11,8 +11,7 @@ import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 import projectWorkItemAwardEmojiQuery from '../graphql/award_emoji.query.graphql';
 import updateAwardEmojiMutation from '../graphql/update_award_emoji.mutation.graphql';
-import { DEFAULT_PAGE_SIZE_EMOJIS } from '../constants';
-import { findAwardEmojiWidget } from '../utils';
+import { WIDGET_TYPE_AWARD_EMOJI, DEFAULT_PAGE_SIZE_EMOJIS } from '../constants';
 
 export default {
   defaultAwards: [EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN],
@@ -83,7 +82,8 @@ export default {
         };
       },
       update(data) {
-        return findAwardEmojiWidget(data.workspace?.workItem).awardEmoji || {};
+        const widgets = data.workspace?.workItem?.widgets;
+        return widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI).awardEmoji || {};
       },
       skip() {
         return !this.workItemIid;
@@ -180,7 +180,8 @@ export default {
       const sourceData = cache.readQuery(query);
 
       const newData = produce(sourceData, (draftState) => {
-        const widgetAwardEmoji = findAwardEmojiWidget(draftState.workspace.workItem);
+        const { widgets } = draftState.workspace.workItem;
+        const widgetAwardEmoji = widgets.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
         widgetAwardEmoji.awardEmoji.nodes = this.getAwardEmojiNodes(name, toggledOn);
       });
 

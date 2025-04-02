@@ -7,10 +7,6 @@ ai_conversation_messages:
   - table: ai_conversation_threads
     column: thread_id
     on_delete: async_delete
-analyzer_project_statuses:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 application_settings:
   - table: push_rules
     column: push_rule_id
@@ -299,10 +295,6 @@ dependency_list_exports:
     on_delete: async_delete
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-deployment_approvals:
-  - table: ci_builds
-    column: ci_build_id
     on_delete: async_delete
 deployment_clusters:
   - table: clusters
