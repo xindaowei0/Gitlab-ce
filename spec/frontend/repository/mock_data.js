@@ -54,19 +54,18 @@ export const userPermissionsMock = {
   forkProject: true,
   downloadCode: true,
   createMergeRequestIn: true,
+  adminPathLocks: true,
   __typename: 'ProjectPermissions',
 };
 
-export const getProjectMockWithOverrides = ({ userPermissionsOverride = {} } = {}) => ({
+export const projectMock = {
   __typename: 'Project',
   id: 'gid://gitlab/Project/7',
-  userPermissions: { ...userPermissionsMock, ...userPermissionsOverride },
+  userPermissions: userPermissionsMock,
   repository: {
     empty: false,
   },
-});
-
-export const projectMock = getProjectMockWithOverrides();
+};
 
 export const propsMock = { path: 'some_file.js', projectPath: 'some/path' };
 
@@ -104,8 +103,8 @@ export const blobControlsDataMock = {
           canModifyBlob: true,
           canModifyBlobWithWebIde: true,
           forkAndViewPath: 'fork/view/path',
-          editBlobPath: 'https://edit/blob/path/file.js',
-          ideEditPath: 'https://ide/blob/path/file.js',
+          editBlobPath: 'edit/blob/path/file.js',
+          ideEditPath: 'ide/blob/path/file.js',
           pipelineEditorPath: 'pipeline/editor/path/file.yml',
           gitpodBlobUrl: 'gitpod/blob/url/file.js',
           simpleViewer: {

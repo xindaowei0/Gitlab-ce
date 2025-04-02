@@ -5,7 +5,7 @@ import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import { createAlert } from '~/alert';
 import { getCookie, isMetaClick, parseBoolean, scrollToElement } from '~/lib/utils/common_utils';
-import { parseUrlPathname, visitUrl } from '~/lib/utils/url_utility';
+import { parseUrlPathname, visitUrl, getParameterByName } from '~/lib/utils/url_utility';
 import createEventHub from '~/helpers/event_hub_factory';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import BlobForkSuggestion from './blob/blob_fork_suggestion';
@@ -191,7 +191,7 @@ export const pageBundles = {
 };
 
 export default class MergeRequestTabs {
-  constructor({ action, setUrl, stubLocation, createRapidDiffsApp } = {}) {
+  constructor({ action, setUrl, stubLocation } = {}) {
     const containers = document.querySelectorAll('.content-wrapper .container-fluid');
     this.contentWrapper = containers[containers.length - 1];
     this.mergeRequestTabs = document.querySelector('.merge-request-tabs-container');
@@ -210,7 +210,7 @@ export default class MergeRequestTabs {
     this.pageLayout = document.querySelector('.layout-page');
     this.expandSidebar = document.querySelectorAll('.js-expand-sidebar, .js-sidebar-toggle');
     this.paddingTop = 16;
-    this.actionRegex = /\/(commits|diffs|pipelines|reports(?:\/[^/]+)?)(\.html)?\/?$/;
+    this.actionRegex = /\/(commits|diffs|pipelines|reports(\/(.*))?)(\.html)?\/?$/;
 
     this.scrollPositions = {};
 
@@ -221,7 +221,7 @@ export default class MergeRequestTabs {
     this.diffsClass = null;
     this.commitsLoaded = false;
     this.isFixedLayoutPreferred = this.contentWrapper.classList.contains('container-limited');
-    this.createRapidDiffsApp = createRapidDiffsApp;
+    this.isRapidDiffs = getParameterByName('rapid_diffs') === 'true';
     this.rapidDiffsApp = null;
     this.eventHub = createEventHub();
     this.loadedPages = { [action]: true };
@@ -448,7 +448,7 @@ export default class MergeRequestTabs {
     if (
       this.currentAction !== 'show' &&
       this.currentAction !== 'new' &&
-      !newStatePathname.endsWith(`/${this.currentAction}`)
+      !/reports\/(.*)$/.test(pathname)
     ) {
       newStatePathname += `/${this.currentAction}`;
     }
@@ -532,9 +532,12 @@ export default class MergeRequestTabs {
 
   // Initialize the Changes tab
   async startDiffs(options = {}) {
-    if (this.createRapidDiffsApp) {
+    if (this.isRapidDiffs) {
       if (!this.rapidDiffsApp) {
-        this.rapidDiffsApp = this.createRapidDiffsApp();
+        const { createRapidDiffsApp } = await import('~/rapid_diffs/app');
+
+        this.rapidDiffsApp = createRapidDiffsApp();
+
         this.rapidDiffsApp.reloadDiffs();
         this.rapidDiffsApp.init();
       }

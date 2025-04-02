@@ -5,11 +5,9 @@ import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { logError } from '~/lib/logger';
-import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { InternalEvents } from '~/tracking';
 import WebIdeLink from 'ee_else_ce/vue_shared/components/web_ide_link.vue';
 import { resetShortcutsForTests } from '~/behaviors/shortcuts';
 import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
@@ -23,7 +21,6 @@ import applicationInfoQuery from '~/blob/queries/application_info.query.graphql'
 import createRouter from '~/repository/router';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import OpenMrBadge from '~/repository/components/header_area/open_mr_badge.vue';
-import ForkSuggestionModal from '~/repository/components/header_area/fork_suggestion_modal.vue';
 import {
   blobControlsDataMock,
   refMock,
@@ -37,13 +34,6 @@ jest.mock('~/behaviors/shortcuts/shortcuts_blob');
 jest.mock('~/blob/blob_line_permalink_updater');
 jest.mock('~/alert');
 jest.mock('~/lib/logger');
-jest.mock('~/lib/utils/url_utility', () => ({
-  ...jest.requireActual('~/lib/utils/url_utility'),
-  visitUrl: jest.fn(),
-}));
-jest.mock('~/lib/utils/common_utils', () => ({
-  isLoggedIn: jest.fn().mockReturnValue(true),
-}));
 jest.mock('~/sentry/sentry_browser_wrapper');
 
 describe('Blob controls component', () => {
@@ -123,9 +113,9 @@ describe('Blob controls component', () => {
         refType: 'heads',
         ...props,
       },
-      mixins: [{ data: () => ({ ref: refMock }) }, glFeatureFlagMixin(), InternalEvents.mixin()],
+      mixins: [{ data: () => ({ ref: refMock }) }, glFeatureFlagMixin()],
       stubs: {
-        WebIdeLink,
+        WebIdeLink: false,
       },
     });
 
@@ -137,7 +127,6 @@ describe('Blob controls component', () => {
   const findBlameButton = () => wrapper.findByTestId('blame');
   const findPermalinkButton = () => wrapper.findByTestId('permalink');
   const findWebIdeLink = () => wrapper.findComponent(WebIdeLink);
-  const findForkSuggestionModal = () => wrapper.findComponent(ForkSuggestionModal);
   const findOverflowMenu = () => wrapper.findComponent(OverflowMenu);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
@@ -233,9 +222,9 @@ describe('Blob controls component', () => {
     });
 
     it('triggers a `focusSearchFile` shortcut when the findFile button is clicked', () => {
+      const findFileButton = findFindButton();
       jest.spyOn(Shortcuts, 'focusSearchFile').mockResolvedValue();
-
-      findFindButton().vm.$emit('click');
+      findFileButton.vm.$emit('click');
 
       expect(Shortcuts.focusSearchFile).toHaveBeenCalled();
     });
@@ -246,11 +235,7 @@ describe('Blob controls component', () => {
 
       findFindButton().vm.$emit('click');
 
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_find_file_button_on_repository_pages',
-        {},
-        undefined,
-      );
+      expect(trackEventSpy).toHaveBeenCalledWith('click_find_file_button_on_repository_pages');
     });
   });
 
@@ -280,14 +265,6 @@ describe('Blob controls component', () => {
       await createComponent({}, { storedExternally: false, externalStorage: null });
 
       expect(findBlameButton().exists()).toBe(true);
-    });
-
-    it('calls trackEvent method when clicked on blame button', () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-      findBlameButton().vm.$emit('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith('click_blame_control_on_blob_page', {}, undefined);
     });
   });
 
@@ -320,8 +297,8 @@ describe('Blob controls component', () => {
       it('renders the WebIdeLink component with the correct props', () => {
         expect(findWebIdeLink().props()).toMatchObject({
           showEditButton: false,
-          editUrl: 'https://edit/blob/path/file.js',
-          webIdeUrl: 'https://ide/blob/path/file.js',
+          editUrl: 'edit/blob/path/file.js',
+          webIdeUrl: 'ide/blob/path/file.js',
           needsToFork: false,
           needsToForkWithWebIde: false,
           showPipelineEditorButton: true,
@@ -356,73 +333,6 @@ describe('Blob controls component', () => {
         });
 
         expect(findWebIdeLink().exists()).toBe(false);
-      });
-
-      describe('when can modify blob', () => {
-        it('redirects to WebIDE to edit the file', async () => {
-          findWebIdeLink().vm.$emit('edit', 'ide');
-          await nextTick();
-
-          expect(visitUrl).toHaveBeenCalledWith('https://ide/blob/path/file.js');
-          expect(findForkSuggestionModal().props('visible')).toBe(false);
-        });
-
-        it('redirects to single file editor to edit the file', async () => {
-          findWebIdeLink().vm.$emit('edit', 'simple');
-          await nextTick();
-
-          expect(visitUrl).toHaveBeenCalledWith('https://edit/blob/path/file.js');
-          expect(findForkSuggestionModal().props('visible')).toBe(false);
-        });
-      });
-
-      describe('when user cannot modify blob', () => {
-        it('changes ForkSuggestionModal visibility', async () => {
-          const blobControlsForForkResolver = jest.fn().mockResolvedValue({
-            data: {
-              project: {
-                ...blobControlsDataMock,
-                userPermissions: {
-                  ...blobControlsDataMock.userPermissions,
-                  pushCode: false,
-                  createMergeRequestIn: true,
-                },
-                repository: {
-                  ...blobControlsDataMock.repository,
-                  blobs: {
-                    ...blobControlsDataMock.repository.blobs,
-                    nodes: [
-                      {
-                        ...blobControlsDataMock.repository.blobs.nodes[0],
-                        canModifyBlob: false,
-                        canModifyBlobWithWebIde: false,
-                      },
-                    ],
-                  },
-                },
-              },
-            },
-          });
-          await createComponent({
-            blobControlsResolver: blobControlsForForkResolver,
-            glFeatures: { blobOverflowMenu: true },
-          });
-
-          findWebIdeLink().vm.$emit('edit', 'simple');
-          await nextTick();
-
-          expect(findForkSuggestionModal().props('visible')).toBe(true);
-        });
-      });
-    });
-
-    describe('ForkSuggestionModal component', () => {
-      it('renders ForkSuggestionModal', () => {
-        expect(findForkSuggestionModal().exists()).toBe(true);
-        expect(findForkSuggestionModal().props()).toMatchObject({
-          visible: false,
-          forkPath: 'fork/view/path',
-        });
       });
     });
 
@@ -459,13 +369,6 @@ describe('Blob controls component', () => {
         findOverflowMenu().vm.$emit('copy');
 
         expect(navigator.clipboard.writeText).toHaveBeenCalledWith('Example raw text content');
-      });
-
-      it('changes ForkSuggestionModal visibility when receives showForkSuggestion event', async () => {
-        findOverflowMenu().vm.$emit('showForkSuggestion');
-        await nextTick();
-
-        expect(findForkSuggestionModal().props('visible')).toBe(true);
       });
     });
   });

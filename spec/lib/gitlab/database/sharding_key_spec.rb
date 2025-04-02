@@ -100,7 +100,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'dast_profiles_pipelines.project_id', # LFK already present on dast_profiles and will cascade delete
       'dast_scanner_profiles_builds.project_id', # LFK already present on dast_scanner_profiles and will cascade delete
       'vulnerability_finding_links.project_id', # LFK already present on vulnerability_occurrence with cascade delete
-      'vulnerability_occurrence_identifiers.project_id', # LFK present on vulnerability_occurrence with cascade delete
       'secret_detection_token_statuses.project_id',
       # LFK already present on vulnerability_occurrence with cascade delete.
       'ldap_group_links.group_id',
@@ -262,8 +261,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517823",
       "ai_duo_chat_events" => "https://gitlab.com/gitlab-org/gitlab/-/issues/516140",
       "fork_networks" => "https://gitlab.com/gitlab-org/gitlab/-/issues/522958",
-      "merge_request_diff_commit_users" => "https://gitlab.com/gitlab-org/gitlab/-/issues/526725",
-      "subscription_seat_assignments" => "https://gitlab.com/gitlab-org/gitlab/-/issues/526769",
       # All the tables below related to uploads are part of the same work to
       # add sharding key to the table
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",

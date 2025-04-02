@@ -33,7 +33,7 @@
 #     current_organization: Organizations::Organization - The current organization from the request
 #     language: int
 #     language_name: string
-#     active: boolean - Whether to include projects that are not archived.
+#
 class ProjectsFinder < UnionFinder
   include CustomAttributesFilter
   include UpdatedAtFilter
@@ -58,6 +58,10 @@ class ProjectsFinder < UnionFinder
       else
         init_collection
       end
+
+    if Feature.enabled?(:hide_projects_of_banned_users)
+      collection = without_created_and_owned_by_banned_user(collection)
+    end
 
     use_cte = params.delete(:use_cte)
     collection = Project.wrap_with_cte(collection) if use_cte
@@ -88,7 +92,6 @@ class ProjectsFinder < UnionFinder
     collection = by_topics(collection)
     collection = by_topic_id(collection)
     collection = by_search(collection)
-    collection = by_active(collection)
     collection = by_archived(collection)
     collection = by_custom_attributes(collection)
     collection = by_not_aimed_for_deletion(collection)
@@ -291,24 +294,16 @@ class ProjectsFinder < UnionFinder
     items.in_organization(organization)
   end
 
-  def by_active(items)
-    return items if params[:active].nil?
-
-    params[:active] ? active(items) : inactive(items)
-  end
-
-  def active(items)
-    items.non_archived
-  end
-
-  def inactive(items)
-    items.archived
-  end
-
   def finder_params
     return {} unless min_access_level?
 
     { min_access_level: params[:min_access_level] }
+  end
+
+  def without_created_and_owned_by_banned_user(projects)
+    return projects if current_user&.can?(:admin_all_resources)
+
+    projects.without_created_and_owned_by_banned_user
   end
 
   # Returns the available organizations to filter topics

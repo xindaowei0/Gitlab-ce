@@ -16,8 +16,9 @@ export default {
       },
       variables() {
         return {
-          perPage: PER_PAGE,
           ...this.variables,
+          includeMergeabilityChecks: this.showMergeChecksSuccess,
+          perPage: PER_PAGE,
         };
       },
       error() {
@@ -64,6 +65,7 @@ export default {
       },
     },
   },
+  inject: { showMergeChecksSuccess: { default: false } },
   props: {
     query: {
       type: String,
@@ -71,8 +73,7 @@ export default {
     },
     variables: {
       type: Object,
-      required: false,
-      default: () => ({}),
+      required: true,
     },
     hideCount: {
       type: Boolean,
@@ -137,8 +138,6 @@ export default {
       }
     },
     async loadMore() {
-      this.loading = true;
-
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
           ...this.variables,

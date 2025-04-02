@@ -523,16 +523,6 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :author_or_assignee, ->(user, review_states = nil) do
-    authored = where(author_id: user)
-    authored = authored.review_states(review_states) if review_states
-
-    assigned = joins(:merge_request_assignees).where(merge_request_assignees: { user_id: user })
-    assigned = assigned.review_states(review_states) if review_states
-
-    from("(#{from_union([authored, assigned], remove_duplicates: true).to_sql}) merge_requests")
-  end
-
   scope :without_hidden, -> {
     if Feature.enabled?(:hide_merge_requests_from_banned_users)
       where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
@@ -1637,7 +1627,7 @@ class MergeRequest < ApplicationRecord
     visible_notes = user.can?(:read_internal_note, project) ? notes : notes.not_internal
 
     messages = [title, description, *visible_notes.pluck(:note)]
-    messages += commits(load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, target_project)).map(&:safe_message) if merge_request_diff.persisted?
+    messages += commits.map(&:safe_message) if merge_request_diff.persisted?
 
     ext = Gitlab::ReferenceExtractor.new(project, user)
     ext.analyze(messages.join("\n"))
@@ -2411,6 +2401,10 @@ class MergeRequest < ApplicationRecord
 
   def prepared?
     prepared_at.present?
+  end
+
+  def prepare
+    NewMergeRequestWorker.perform_async(id, author_id)
   end
 
   def check_for_spam?(*)

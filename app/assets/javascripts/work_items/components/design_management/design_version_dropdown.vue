@@ -87,7 +87,7 @@ export default {
         path: this.$route.path,
         query: {
           // Retain any existing page params and only append/override `version`.
-          ...queryToObject(window.location.search, { specialOperators: true }),
+          ...queryToObject(window.location.search),
           version: this.findVersionId(versionId),
         },
       });
@@ -113,7 +113,6 @@ export default {
 <template>
   <gl-collapsible-listbox
     is-check-centered
-    class="gl-z-1"
     :items="allVersionsList"
     :toggle-text="dropdownText"
     :selected="designsVersion"
