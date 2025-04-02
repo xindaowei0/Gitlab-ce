@@ -3885,13 +3885,7 @@ msgstr ""
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr ""
 
-msgid "AdherenceReport|No statuses found."
-msgstr ""
-
 msgid "AdherenceReport|Show old report"
-msgstr ""
-
-msgid "AdherenceReport|There was an error loading adherence report."
 msgstr ""
 
 msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
@@ -14493,9 +14487,6 @@ msgstr ""
 msgid "CodeownersValidation|Entries with spaces"
 msgstr ""
 
-msgid "CodeownersValidation|Group needs at least Developer access to the project for its members to approve merge requests"
-msgstr ""
-
 msgid "CodeownersValidation|Hide errors"
 msgstr ""
 
@@ -15569,15 +15560,10 @@ msgstr ""
 msgid "ComplianceReport|and %{count} more"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence| Standards adherence export"
+msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|%d control"
-msgid_plural "ComplianceStandardsAdherence|%d controls"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "ComplianceStandardsAdherence|%{failedCount}/%{totalCount} failed"
+msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|A rule is configured to prevent author approved merge requests."
@@ -15634,12 +15620,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Fix suggestions"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Framework"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Group by"
 msgstr ""
 
@@ -15662,9 +15642,6 @@ msgid "ComplianceStandardsAdherence|Have a valid rule that prevents users from a
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|How to fix"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Last scanned"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
@@ -15692,12 +15669,6 @@ msgid "ComplianceStandardsAdherence|None"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Other compliance frameworks applied to %{linkStart}%{projectName}%{linkEnd}"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Passed"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Pending"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Prevent authors as approvers"
@@ -20239,9 +20210,6 @@ msgstr ""
 msgid "Dependencies|Export as CSV"
 msgstr ""
 
-msgid "Dependencies|Export as CycloneDX (JSON)"
-msgstr ""
-
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
@@ -21339,10 +21307,10 @@ msgstr ""
 msgid "DevOps Adoption"
 msgstr ""
 
-msgid "DevOps adoption"
+msgid "DevOps Reports"
 msgstr ""
 
-msgid "DevOps adoption gives you an overview of what development, security, and operations features your organization has adopted, and which groups are using these features."
+msgid "DevOps adoption"
 msgstr ""
 
 msgid "Developer"
@@ -26641,9 +26609,6 @@ msgid "Geo|Replication slot WAL"
 msgstr ""
 
 msgid "Geo|Replication slots"
-msgstr ""
-
-msgid "Geo|Replication status"
 msgstr ""
 
 msgid "Geo|Replication summary"
@@ -31975,7 +31940,7 @@ msgstr ""
 msgid "Interval"
 msgstr ""
 
-msgid "Introducing your DevOps adoption analytics"
+msgid "Introducing Your DevOps Reports"
 msgstr ""
 
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
@@ -38946,9 +38911,6 @@ msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "New issue look"
-msgstr ""
-
 msgid "New issue title"
 msgstr ""
 
@@ -39400,9 +39362,6 @@ msgid "No parallel deployments"
 msgstr ""
 
 msgid "No parent group"
-msgstr ""
-
-msgid "No pending comments"
 msgstr ""
 
 msgid "No phone number data for matching"
@@ -57796,9 +57755,6 @@ msgstr ""
 msgid "Submit the current review."
 msgstr ""
 
-msgid "Submit your review"
-msgstr ""
-
 msgid "Submit/save changes"
 msgstr ""
 
@@ -66513,9 +66469,6 @@ msgstr ""
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
 
-msgid "We’ve introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "What are some examples?"
 msgstr ""
 
@@ -66962,9 +66915,6 @@ msgid "Work items"
 msgstr ""
 
 msgid "WorkItemCustomFields|Failed to load custom fields."
-msgstr ""
-
-msgid "WorkItemCustomFields|Options could not be loaded for field: %{customFieldName}. Please try again."
 msgstr ""
 
 msgid "WorkItemCustomFields|Options could not be loaded for field: %{dropdownLabel}. Please try again."
@@ -69115,6 +69065,9 @@ msgstr ""
 msgid "Your Contributed Projects (default)"
 msgstr ""
 
+msgid "Your DevOps Reports give an overview of how you are using GitLab from a feature perspective. Use them to view how you compare with other organizations, and how your teams compare against each other."
+msgstr ""
+
 msgid "Your Free top-level group, %{group_name}, has more than %{free_users_limit} users and uses more than %{free_storage_limit} of data. After usage limits are applied to Free top-level groups, projects in this group will be in a %{read_only_link_start}read-only state%{link_end}. To ensure that your group does not become read-only, you should contact a user with the Owner role for this group to upgrade to a paid tier, or manage your usage. %{faq_link_start}Learn more%{link_end} about the upcoming storage limits."
 msgstr ""
 
@@ -69391,9 +69344,6 @@ msgid "Your requirements will be imported in the background. After it's finished
 msgstr ""
 
 msgid "Your resource access tokens will expire in %{days_to_expire} or less"
-msgstr ""
-
-msgid "Your review"
 msgstr ""
 
 msgid "Your search didn't match any commits. Try a different query."

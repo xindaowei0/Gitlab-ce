@@ -22,7 +22,7 @@ import {
   DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../../constants';
 import {
-  findHierarchyWidget,
+  findHierarchyWidgets,
   getDefaultHierarchyChildrenCount,
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
@@ -162,7 +162,7 @@ export default {
         return !this.workItemId;
       },
       update({ workItem = {} }) {
-        const { children } = findHierarchyWidget(workItem);
+        const { children } = findHierarchyWidgets(workItem.widgets);
         this.workItem = workItem;
         return children || {};
       },
@@ -241,7 +241,7 @@ export default {
     },
     hasIndirectChildren() {
       return this.children
-        .map((child) => findHierarchyWidget(child) || {})
+        .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
     },
     isLoadingChildren() {
