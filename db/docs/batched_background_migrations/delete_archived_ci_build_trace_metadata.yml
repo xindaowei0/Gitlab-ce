@@ -1,0 +1,12 @@
+---
+migration_job_name: DeleteArchivedCiBuildTraceMetadata
+description: |
+  p_ci_build_trace_metadata is used to keep track of CI job trace archival attempts.
+  Once the trace is successfully archived, we no longer need to keep this data.
+  We recenly implemented a process to delete records of newly archived traces.
+  This BBM is for cleaning up the existing/old archived records.
+feature_category: ci_scaling
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186629
+milestone: '17.11'
+queued_migration_version: 20250401221611
+finalized_by: # version of the migration that finalized this BBM
