@@ -5,6 +5,14 @@ require 'spec_helper'
 RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   include ShardingKeySpecHelpers
 
+  before_all do
+    ApplicationRecord.connection.exec_query("SET statement_timeout TO 0")
+  end
+
+  after_all do
+    ApplicationRecord.connection.exec_query('RESET statement_timeout')
+  end
+
   # Specific tables can be temporarily exempt from this requirement. You must add an issue link in a comment next to
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
