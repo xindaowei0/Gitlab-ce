@@ -297,25 +297,34 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 
-    organization_id_columns = ApplicationRecord.connection.select_rows(sql)
-    checks = organization_id_columns.reject { |column| work_in_progress[column[0]] }
-    messages = checks.filter_map do |check|
-      table_name, *violations = check
+    # This block is a temporary measure to try and find the cause of
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/527615
+    Gitlab::Database::WithLockRetries.new(
+      connection: ApplicationRecord.connection,
+      logger: Logger.new($stdout)
+    ).run(raise_on_exhaustion: true) do
+      organization_id_columns = ApplicationRecord.connection.select_rows(sql)
 
-      violations.delete_if do |v|
-        (v == 'nullable / not null constraint missing' && has_null_check_constraint?(table_name, 'organization_id')) ||
-          (v == 'no foreign key' && has_lfk.call(loose_foreign_keys.fetch(table_name, {})))
+      checks = organization_id_columns.reject { |column| work_in_progress[column[0]] }
+      messages = checks.filter_map do |check|
+        table_name, *violations = check
+
+        violations.delete_if do |v|
+          (v == 'nullable / not null constraint missing' && has_null_check_constraint?(table_name,
+            'organization_id')) ||
+            (v == 'no foreign key' && has_lfk.call(loose_foreign_keys.fetch(table_name, {})))
+        end
+
+        "  #{table_name} - #{violations.compact.join(', ')}" if violations.any?
       end
 
-      "  #{table_name} - #{violations.compact.join(', ')}" if violations.any?
+      expect(messages).to be_empty, "Expected all organization_id columns to be not nullable, have no default, " \
+        "and have a validated foreign key, but the following tables do not meet this criteria:" \
+        "\n#{messages.join("\n")}\n\n" \
+        "If this is a work in progress, please create an issue under " \
+        "https://gitlab.com/groups/gitlab-org/-/epics/11670, " \
+        "and add the table to the work in progress list in this test."
     end
-
-    expect(messages).to be_empty, "Expected all organization_id columns to be not nullable, have no default, " \
-      "and have a validated foreign key, but the following tables do not meet this criteria:" \
-      "\n#{messages.join("\n")}\n\n" \
-      "If this is a work in progress, please create an issue under " \
-      "https://gitlab.com/groups/gitlab-org/-/epics/11670, " \
-      "and add the table to the work in progress list in this test."
   end
 
   it 'only allows `allowed_to_be_missing_sharding_key` to include tables that are missing a sharding_key',
