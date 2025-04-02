@@ -400,6 +400,18 @@ describe('date_format_utility.js', () => {
     });
   });
 
+  describe('toISOStringWithoutMilliseconds', () => {
+    it('should format a Date object into ISO string without milliseconds', () => {
+      const date = new Date('2020-01-29:00:00');
+      const isoString = date.toISOString();
+      const isoStringWithoutMilliseconds = utils.toISOStringWithoutMilliseconds(date);
+
+      expect(isoString).not.toBe(isoStringWithoutMilliseconds);
+      expect(isoString).toBe('2020-01-29T00:00:00.000Z');
+      expect(isoStringWithoutMilliseconds).toBe('2020-01-29T00:00:00Z');
+    });
+  });
+
   describe('prettyTime methods', () => {
     // eslint-disable-next-line max-params
     const assertTimeUnits = (obj, minutes, hours, days, weeks) => {
