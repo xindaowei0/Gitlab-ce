@@ -657,6 +657,22 @@ rspec:merge-auto-explain-logs:
     paths:
       - auto_explain/
 
+upload-auto-explain-logs:
+  stage: post-test
+  needs:
+    - rspec:merge-auto-explain-logs
+  allow_failure: true
+  extends:
+      - .rails:rules:db:upload-auto-explain-logs
+  script:
+      - |
+        if [[ -f "$RSPEC_AUTO_EXPLAIN_LOG_PATH" ]]; then
+          source scripts/gitlab_component_helpers.sh
+          create_and_upload_auto_explain_package
+        else
+          echo "Auto-explain log file not found. Skipping upload."
+        fi
+
 # EE/FOSS: default refs (MRs, default branch, schedules) jobs #
 #######################################################
 
