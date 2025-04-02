@@ -100,7 +100,7 @@ RSpec.describe Gitlab::Ci::Variables::Collection::Item, feature_category: :ci_va
       end
 
       with_them do
-        subject { Gitlab::Ci::Variables::Collection::Item.possible_var_reference?(value) }
+        subject { described_class.possible_var_reference?(value) }
 
         it { is_expected.to eq(result) }
       end
@@ -108,7 +108,7 @@ RSpec.describe Gitlab::Ci::Variables::Collection::Item, feature_category: :ci_va
   end
 
   describe '#depends_on' do
-    let(:item) { Gitlab::Ci::Variables::Collection::Item.new(**variable) }
+    let(:item) { described_class.new(**variable) }
 
     subject { item.depends_on }
 
