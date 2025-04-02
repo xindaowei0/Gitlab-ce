@@ -40,57 +40,63 @@ module ClickHouse
     def where(conditions)
       validate_condition_type!(conditions)
 
-      deep_clone.tap do |new_instance|
-        if conditions.is_a?(Arel::Nodes::Node)
-          new_instance.conditions << conditions
-        else
-          add_conditions_to(new_instance, conditions)
-        end
+      new_instance = deep_clone
+
+      if conditions.is_a?(Arel::Nodes::Node)
+        new_instance.conditions << conditions
+      else
+        add_conditions_to(new_instance, conditions)
       end
+
+      new_instance
     end
 
     def select(*fields)
-      deep_clone.tap do |new_instance|
-        existing_fields = new_instance.manager.projections.filter_map do |projection|
-          if projection.is_a?(Arel::Attributes::Attribute)
-            projection.name.to_s
-          elsif projection.to_s == '*'
-            nil
-          end
-        end
+      new_instance = deep_clone
 
-        new_projections = (existing_fields + fields).map do |field|
-          if field.is_a?(Symbol)
-            field.to_s
-          else
-            field
-          end
-        end
-
-        new_instance.manager.projections = new_projections.uniq.map do |field|
-          if field.is_a?(Arel::Expressions)
-            field
-          else
-            new_instance.table[field.to_s]
-          end
+      existing_fields = new_instance.manager.projections.filter_map do |projection|
+        if projection.is_a?(Arel::Attributes::Attribute)
+          projection.name.to_s
+        elsif projection.to_s == '*'
+          nil
         end
       end
+
+      new_projections = (existing_fields + fields).map do |field|
+        if field.is_a?(Symbol)
+          field.to_s
+        else
+          field
+        end
+      end
+
+      new_instance.manager.projections = new_projections.uniq.map do |field|
+        if field.is_a?(Arel::Expressions)
+          field
+        else
+          new_instance.table[field.to_s]
+        end
+      end
+      new_instance
     end
 
     def order(field, direction = :asc)
       validate_order_direction!(direction)
 
-      deep_clone.tap do |new_instance|
-        table_field = new_instance.table[field]
-        new_order = direction.to_s.casecmp('desc') == 0 ? table_field.desc : table_field.asc
-        new_instance.manager.order(new_order)
-      end
+      new_instance = deep_clone
+
+      new_order = new_instance.table[field].public_send(direction.to_s.downcase) # rubocop:disable GitlabSecurity/PublicSend
+      new_instance.manager.order(new_order)
+
+      new_instance
     end
 
     def group(*columns)
-      deep_clone.tap do |new_instance|
-        new_instance.manager.group(*columns)
-      end
+      new_instance = deep_clone
+
+      new_instance.manager.group(*columns)
+
+      new_instance
     end
 
     def limit(count)
@@ -131,10 +137,10 @@ module ClickHouse
     end
 
     def deep_clone
-      self.class.new(table.name).tap do |new_instance|
-        new_instance.manager = manager.clone
-        new_instance.conditions = conditions.map(&:clone)
-      end
+      new_instance = self.class.new(table.name)
+      new_instance.manager = manager.clone
+      new_instance.conditions = conditions.map(&:clone)
+      new_instance
     end
 
     def apply_conditions!
