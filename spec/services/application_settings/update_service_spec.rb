@@ -553,5 +553,14 @@ RSpec.describe ApplicationSettings::UpdateService, feature_category: :shared do
         subject.execute
       end
     end
+
+    context 'when enable_expanded_logging is set' do
+      let(:params) { { enabled_expanded_logging: true } }
+
+      it "updates enabled_instance_verbose_ai_logs" do
+        expect { subject.execute }.to change { ::Ai::Setting.instance.enabled_instance_verbose_ai_logs? }
+                                        .from(false).to(true)
+      end
+    end
   end
 end

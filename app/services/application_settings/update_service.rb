@@ -47,6 +47,10 @@ module ApplicationSettings
         params[:usage_stats_set_by_user_id] = current_user.id
       end
 
+      if params.key?(:enabled_expanded_logging)
+        params[:enabled_instance_verbose_ai_logs] = @params.delete(:enabled_expanded_logging)
+      end
+
       @application_setting.assign_attributes(params.except(:auto_approve_pending_users))
 
       if invalidate_markdown_cache?
