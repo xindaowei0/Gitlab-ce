@@ -33,8 +33,6 @@
   - 1
 - - analytics_code_review_metrics
   - 1
-- - analytics_code_suggestions_usage_backfill
-  - 1
 - - analytics_devops_adoption_create_snapshot
   - 1
 - - analytics_usage_trends_counter_job
@@ -258,8 +256,6 @@
 - - compliance_management_pipl_update_user_country_access_logs
   - 1
 - - compliance_management_pipl_user_paid_status_check
-  - 1
-- - compliance_management_project_compliance_evaluator
   - 1
 - - compliance_management_project_framework_export_mailer
   - 1
@@ -918,8 +914,6 @@
 - - security_scan_result_policies_sync_project
   - 1
 - - security_scan_result_policies_unblock_fail_open_approval_rules
-  - 1
-- - security_scan_result_policies_unblock_pending_merge_request_violations
   - 1
 - - security_scans
   - 2

@@ -461,12 +461,6 @@ Gitlab/EventStoreSubscriber:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-# See https://gitlab.com/gitlab-org/gitlab/-/issues/496562
-Gitlab/Ai/OrderConstants:
-  Enabled: true
-  Include:
-   - 'ee/lib/ai/context/dependencies/config_files/constants.rb'
-
 Gitlab/DocumentationLinks/HardcodedUrl:
   Enabled: true
   Exclude:
@@ -613,8 +607,8 @@ Gitlab/HardDeleteCalls:
     - 'app/services/projects/destroy_service.rb'
     - 'app/workers/group_destroy_worker.rb'
     - 'app/workers/project_destroy_worker.rb'
-    - 'app/services/namespaces/groups/adjourned_deletion_service.rb'
-    - 'app/services/projects/adjourned_deletion_service.rb'
+    - 'ee/app/services/namespaces/groups/adjourned_deletion_service.rb'
+    - 'ee/app/services/projects/adjourned_deletion_service.rb'
 
 Gitlab/PolicyRuleBoolean:
   Enabled: true
@@ -1188,8 +1182,6 @@ Search/NamespacedClass:
     - 'lib/gitlab/usage/metrics/instrumentations/**/*.rb'
     - 'ee/lib/gitlab/usage/metrics/instrumentations/**/*.rb'
     - 'lib/gitlab/sidekiq_middleware/pause_control/strategies/zoekt.rb'
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
 
 SidekiqLoadBalancing/WorkerDataConsistency:
   Enabled: true
@@ -1264,12 +1256,6 @@ Gitlab/TokenWithoutPrefix:
     - 'lib/**/*'
     - 'ee/app/**/*'
     - 'ee/lib/**/*'
-
-Rake/TopLevelMethodDefinition:
-  Enabled: true
-  Include:
-    - 'lib/tasks/**/*.rake'
-    - 'ee/lib/tasks/**/*.rake'
 
 Rails/StrongParams:
   Enabled: true

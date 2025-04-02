@@ -15,7 +15,9 @@ module Types
 
         value 'MAVEN',
           value: 'maven',
-          description: 'Packages of the Maven format.'
+          experiment: { milestone: '17.9' },
+          description: 'Packages of the Maven format. ' \
+            'Available only when feature flag `packages_protected_packages_maven` is enabled.'
 
         value 'NPM',
           value: 'npm',

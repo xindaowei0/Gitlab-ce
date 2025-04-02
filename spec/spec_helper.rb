@@ -108,8 +108,7 @@ RSpec.configure do |config|
     # We fail early if we detect a PG::QueryCanceled error
     #
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/402915
-    exception = example.exception
-    if exception && exception.message.include?('PG::QueryCanceled')
+    if example.exception && example.exception.message.include?('PG::QueryCanceled')
       ENV['RSPEC_BYPASS_SYSTEM_EXIT_PROTECTION'] = 'true'
 
       warn
@@ -125,11 +124,6 @@ RSpec.configure do |config|
       warn "********************************************************************************************"
       warn "********************************************************************************************"
       warn "********************************************************************************************"
-      warn
-      warn exception.message
-      warn Gitlab::ExceptionLogFormatter.find_sql(exception)
-      warn
-      warn exception.backtrace.join("\n")
       warn
 
       exit 3
@@ -226,7 +220,6 @@ RSpec.configure do |config|
   config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
-  config.include_context 'with STI disabled', type: :model
 
   include StubFeatureFlags
   include StubSnowplow
@@ -355,10 +348,6 @@ RSpec.configure do |config|
       # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
       # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
       stub_feature_flags(your_work_groups_vue: false)
-
-      # New issue page can cause tests to fail if they link to issue or issue list page
-      # Default false while we make it compatible
-      stub_feature_flags(work_item_view_for_issues: false)
     else
       unstub_all_feature_flags
     end

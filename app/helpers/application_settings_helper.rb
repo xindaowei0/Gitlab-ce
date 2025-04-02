@@ -468,7 +468,6 @@ module ApplicationSettingsHelper
       :unique_ips_limit_time_window,
       :usage_ping_enabled,
       :usage_ping_features_enabled,
-      :use_clickhouse_for_analytics,
       :user_default_external,
       :user_show_add_ssh_key_message,
       :user_default_internal_regex,
@@ -590,7 +589,6 @@ module ApplicationSettingsHelper
       :global_search_users_enabled,
       :global_search_issues_enabled,
       :global_search_merge_requests_enabled,
-      :global_search_block_anonymous_searches_enabled,
       :vscode_extension_marketplace,
       :vscode_extension_marketplace_enabled
     ].tap do |settings|
