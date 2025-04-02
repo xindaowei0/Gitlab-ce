@@ -5,6 +5,7 @@ import { s__ } from '~/locale';
 
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
+import RunnerCreateFormNew from '~/ci/runner/components/runner_create_form_new.vue';
 import { INSTANCE_TYPE } from '../constants';
 import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
 
@@ -12,7 +13,13 @@ export default {
   name: 'AdminNewRunnerApp',
   components: {
     RunnerCreateForm,
+    RunnerCreateFormNew,
     PageHeading,
+  },
+  inject: {
+    ifNewFormFeatureFlagEnabled: {
+      default: false,
+    },
   },
   methods: {
     onSaved(runner) {
@@ -31,7 +38,8 @@ export default {
 </script>
 
 <template>
-  <div>
+  <runner-create-form-new v-if="ifNewFormFeatureFlagEnabled" />
+  <div v-else>
     <page-heading :heading="s__('Runners|New instance runner')">
       <template #description>
         {{

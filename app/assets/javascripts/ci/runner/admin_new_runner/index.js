@@ -19,6 +19,9 @@ export const initAdminNewRunner = (selector = '#js-admin-new-runner') => {
   return new Vue({
     el,
     apolloProvider,
+    provide: {
+      ifNewFormFeatureFlagEnabled: gon.features.newRunnerCreateForm,
+    },
     render(h) {
       return h(AdminNewRunnerApp);
     },

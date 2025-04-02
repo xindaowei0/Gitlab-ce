@@ -94,6 +94,7 @@ module Gitlab
       push_frontend_feature_flag(:new_project_creation_form, current_user, type: :wip)
       push_frontend_feature_flag(:work_items_client_side_boards, current_user)
       push_frontend_feature_flag(:glql_work_items, current_user, type: :wip)
+      push_frontend_feature_flag(:new_runner_create_form, current_user, type: :wip)
     end
 
     # Exposes the state of a feature flag to the frontend code.
