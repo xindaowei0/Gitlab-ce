@@ -72,11 +72,11 @@ module MembershipActions
 
   def approve_access_request
     access_requester = requesters.find(params[:id])
-    Members::ApproveAccessRequestService
-      .new(current_user, params)
-      .execute(access_requester)
-
-    redirect_to members_page_url
+    # Members::ApproveAccessRequestService
+    #   .new(current_user, params)
+    #   .execute(access_requester)
+    #
+    # redirect_to members_page_url
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

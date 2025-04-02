@@ -5,6 +5,8 @@ module Members
     def execute(access_requester, skip_authorization: false, skip_log_audit_event: false)
       validate_access!(access_requester) unless skip_authorization
 
+      return unless seat_available?(access_requester)
+
       access_requester.access_level = params[:access_level] if params[:access_level]
       access_requester.accept_request(current_user)
 
@@ -28,6 +30,10 @@ module Members
           cannot_assign_owner_responsibilities_to_member_in_project?(access_requester)
         raise Gitlab::Access::AccessDeniedError
       end
+    end
+
+    def seat_available?(_access_requester)
+      true
     end
 
     def can_approve_access_requester?(access_requester)
