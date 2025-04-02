@@ -7,7 +7,7 @@ module Db
             (::AbuseReport.default_per_page + 3).times do |i|
               reported_user =
                 ::User.create!(
-                  username: "reported_user_#{i}",
+                  username: "reported_user_#{FFaker::Internet.unique.user_name}",
                   name: FFaker::Name.name,
                   email: FFaker::Internet.email,
                   confirmed_at: DateTime.now,
