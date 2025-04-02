@@ -5,6 +5,12 @@ module AutoMerge
     include Gitlab::Utils::StrongMemoize
     include MergeRequests::AssignsMergeParams
 
+    AvailabilityCheck = Struct.new(:unavailable_reason, :unsuccessful_check) do
+      def available?
+        unavailable_reason.nil?
+      end
+    end
+
     def execute(merge_request)
       ApplicationRecord.transaction do
         register_auto_merge_parameters!(merge_request)
@@ -58,13 +64,30 @@ module AutoMerge
 
     def available_for?(merge_request)
       strong_memoize("available_for_#{merge_request.id}") do
-        merge_request.can_be_merged_by?(current_user) &&
-          merge_request.mergeability_checks_pass?(**skippable_available_for_checks(merge_request)) &&
-          yield
+        availability_details(merge_request).available?
       end
     end
 
     private
+
+    def availability_details(merge_request)
+      strong_memoize("availability_details_#{merge_request.id}") do
+        next AvailabilityCheck.new(unavailable_reason: :forbidden) unless merge_request.can_be_merged_by?(current_user)
+
+        mergeability_checks = merge_request.execute_merge_checks(
+          MergeRequest.all_mergeability_checks,
+          params: skippable_available_for_checks(merge_request),
+          execute_all: false
+        )
+
+        unless mergeability_checks.success?
+          next AvailabilityCheck.new(unavailable_reason: :mergeability_checks_failed,
+            unsuccessful_check: mergeability_checks.payload[:unsuccessful_check])
+        end
+
+        block_given? ? yield : AvailabilityCheck.new(unavailable_reason: nil)
+      end
+    end
 
     def skippable_available_for_checks(merge_request)
       merge_request.skipped_mergeable_checks(

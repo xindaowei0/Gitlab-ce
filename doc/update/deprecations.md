@@ -486,27 +486,6 @@ For updates and details about this deprecation, follow [this epic](https://gitla
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Pipeline execution policies `inject_ci` strategy replaced by `inject_policy`
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.11</span>
-- End of Support in GitLab <span class="milestone">19.0</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/475152).
-
-</div>
-
-With the introduction of [custom stages](https://gitlab.com/gitlab-org/gitlab/-/issues/475152) in pipeline execution policies (available in GitLab 17.9), we've introduced the configuration option `inject_policy` to replace the deprecated `inject_ci`.
-
-This new strategy allows for a graceful rollout of the custom stages functionality for users with existing pipeline execution policies that use the `inject_ci` strategy.
-
-To prepare for the 19.0 removal, update all pipeline execution policies that use `inject_ci` to use `inject_policy` instead.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### Pipeline subscriptions
 
 <div class="deprecation-notes">
@@ -1473,8 +1452,10 @@ In 18.0, GitLab is updating the [pipeline variable restrictions](https://docs.gi
 As a result of this change, the ability to use pipeline CI/CD variables will be restricted for all users by default.
 If necessary, you can manually update this setting with a minimum role that is allowed to use pipeline variables, though it's recommended to keep this as restricted as possible.
 
-You can already start using a more secure-by-default experience for pipeline variables by raising the minimum role to the recommended [Owner only, or no one](https://docs.gitlab.com/ci/variables/#restrict-pipeline-variables).
-Starting in 17.7, this is the default for all new projects in new namespaces on GitLab.com.
+You can already start using a more secure-by-default experience for pipeline variables by enabling the current setting with the Project settings API, to increase the allowed role to Maintainers and above.
+You can also raise the minimum role to the recommended [Owner only, or no one](https://docs.gitlab.com/ci/variables/#restrict-pipeline-variables).
+Starting in 17.7, this will be the default for all new projects in new namespaces on GitLab.com.
+We also plan to make this easier to manage by adding an option to control this from the project settings UI.
 
 </div>
 
@@ -1860,14 +1841,14 @@ In 18.0 we are removing the `duoProAssignedUsersCount` GraphQL field. Users may 
 
 </div>
 
-<div class="deprecation " data-milestone="18.0">
+<div class="deprecation breaking-change" data-milestone="18.0">
 
 ### Rename `setPreReceiveSecretDetection` GraphQL mutation to `setSecretPushProtection`
 
 <div class="deprecation-notes">
 
 - Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/514414).
 
 </div>

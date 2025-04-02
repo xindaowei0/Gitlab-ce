@@ -7,8 +7,7 @@ import * as getters from './getters';
 export const useBatchComments = defineStore('batchComments', {
   syncWith: {
     store: mrNotes,
-    name: 'batchComments',
-    namespaced: true,
+    namespace: 'batchComments',
   },
   state() {
     return {

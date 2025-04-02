@@ -32,8 +32,13 @@ module AutoMerge
       end
     end
 
-    def available_for?(_merge_request)
-      false
+    # availability_details are responsible for validating whether the service is available_for a merge request and sets
+    # an unavailable_reason if it is not
+    # this service is not available for merge requests, so it will always return false.
+    def availability_details(merge_request)
+      super do
+        AvailabilityCheck.new(unavailable_reason: :default)
+      end
     end
 
     private
