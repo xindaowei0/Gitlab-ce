@@ -1300,6 +1300,13 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     describe 'development widget' do
       let_it_be_with_reload(:merge_request1) { create(:merge_request, source_project: project) }
       let_it_be_with_reload(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feat2') }
+      let_it_be(:closing_mr1) { create(:merge_request, source_project: project, target_branch: "feat3") }
+      let_it_be(:closing_mr2) { create(:merge_request, source_project: project, target_branch: "feat4") }
+
+      let_it_be(:merge_requests_closing_issues) do
+        create(:merge_requests_closing_issues, issue: work_item, merge_request: closing_mr1)
+        create(:merge_requests_closing_issues, issue: work_item, merge_request: closing_mr2)
+      end
 
       context 'when fetching related merge requests' do
         let(:work_item_fields) do
@@ -1308,6 +1315,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetDevelopment {
+                closingMergeRequests{
+                  count
+                  nodes {
+                    mergeRequest {
+                      id
+                      iid
+                    }
+                  }
+                }
                 relatedMergeRequests {
                   nodes {
                     id
@@ -1341,11 +1357,22 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
+                  'closingMergeRequests' => {
+                    'count' => 2,
+                    'nodes' => array_including(
+                      hash_including(
+                        'mergeRequest' => hash_including('id' => closing_mr1.to_gid.to_s, 'iid' => closing_mr1.iid.to_s)
+                      ),
+                      hash_including(
+                        'mergeRequest' => hash_including('id' => closing_mr2.to_gid.to_s, 'iid' => closing_mr2.iid.to_s)
+                      )
+                    )
+                  },
                   'relatedMergeRequests' => {
-                    'nodes' => [
+                    'nodes' => array_including(
                       hash_including('id' => merge_request2.to_gid.to_s, 'iid' => merge_request2.iid.to_s),
                       hash_including('id' => merge_request1.to_gid.to_s, 'iid' => merge_request1.iid.to_s)
-                    ]
+                    )
                   }
                 )
               )
