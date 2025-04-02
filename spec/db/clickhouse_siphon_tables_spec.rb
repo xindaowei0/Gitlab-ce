@@ -30,19 +30,24 @@ RSpec.describe 'ClickHouse siphon tables', :click_house, feature_category: :data
   def matching_field_names_and_type?(pg_table, ch_table)
     ch_table_fields = ch_table_fields_hash_for(ch_table)
 
+    # rubocop: disable Layout/LineLength -- long link
+    more_info = "See https://docs.gitlab.com/development/database/clickhouse/clickhouse_within_gitlab/#planned-siphon-integration for more information."
+    # rubocop: enable Layout/LineLength
+
     pg_table_fields_array_for(pg_table).each do |field_name, type_id|
       next if skip_fields.include?(field_name)
 
       ch_field_type = ch_table_fields[field_name]
 
       unless ch_field_type.present?
-        raise "Postgres field '#{field_name}' of table '#{pg_table}' is not present in ClickHouse"
+        raise "Postgres field '#{field_name}' of table '#{pg_table}' is not present in ClickHouse. #{more_info}"
       end
 
       next if ch_field_type.include?(pg_type_map[type_id])
 
       raise("Postgres field '#{field_name}' of table #{pg_table} does not  " \
-        "have the same correspondent type in ClickHouse. Expected #{ch_field_type}, got #{pg_type_map[type_id]}"
+        "have the same correspondent type in ClickHouse. Expected #{ch_field_type}, got #{pg_type_map[type_id]}. " \
+        "#{more_info}"
            )
     end
 

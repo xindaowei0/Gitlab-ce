@@ -143,3 +143,35 @@ Files: `config.xml`
     </rule>
 </query_masking_rules>
 ```
+
+## Planned Siphon Integration
+
+To simplify data synchronization between PostgreSQL and ClickHouse, we plan to use [Siphon](https://gitlab.com/gitlab-org/analytics-section/siphon) as the data delivery mechanism. Siphon leverages logical replication to capture data changes, which are then applied to the ClickHouse database.
+
+Siphon is currently in its MVP phase, and a set of tables from the `main` PostgreSQL database has been selected for synchronization with ClickHouse. To ensure accurate data flow, it's essential that the ClickHouse database schemas remain up to date.
+
+Tables included in the MVP:
+
+- `namespaces`
+- `projects`
+- `events`
+- `issues`
+- `merge_requests`
+- `namespace_details`
+- `bulk_import_entities`
+- `milestones`
+- `notes`
+
+More information about the MVP can be found in our [architecture document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/siphon/).
+
+An automated RSpec test checks for schema consistency and will fail if the ClickHouse schema becomes outdated. For example:
+
+> `Postgres field 'migrate_banned_contributions' of table 'bulk_import_entities' is not present in ClickHouse`
+
+To resolve this issue, you can:
+
+- **Quick fix**: Add the table name to the `skip_tables` variable in the failing test file (`spec/db/clickhouse_siphon_tables_spec.rb`).
+  - Engineers working on Siphon will update the ClickHouse schema before rollout.
+- **Permanent fix**: Update the ClickHouse table schema (`siphon_$your_table_name`) to reflect the latest changes (e.g., adding or removing a column).
+
+If you're unsure about what to do, feel free to reach out to the `@gitlab-org/clickhouse` group for guidance.
