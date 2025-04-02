@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Deleting a container registry tag protection rule', :aggregate_failures, feature_category: :container_registry do
+RSpec.describe Mutations::ContainerRegistry::Protection::TagRule::Delete, :aggregate_failures, feature_category: :container_registry do
   include ContainerRegistryHelpers
   include GraphqlHelpers
 
@@ -20,6 +20,8 @@ RSpec.describe 'Deleting a container registry tag protection rule', :aggregate_f
   before do
     stub_gitlab_api_client_to_support_gitlab_api(supported: true)
   end
+
+  specify { expect(described_class).to require_graphql_authorizations(:destroy_protection_tag_rule) }
 
   subject(:post_graphql_mutation_request) do
     post_graphql_mutation(mutation, current_user: current_user)

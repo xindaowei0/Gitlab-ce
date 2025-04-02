@@ -10,7 +10,7 @@ module Mutations
             'roles can modify container image tags matching a specified pattern. ' \
             'Available only when feature flag `container_registry_protected_tags` is enabled.'
 
-          authorize :admin_container_image
+          authorize :destroy_protection_tag_rule
 
           argument :id,
             ::Types::GlobalIDType[::ContainerRegistry::Protection::TagRule],

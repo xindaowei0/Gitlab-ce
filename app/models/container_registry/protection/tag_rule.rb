@@ -65,6 +65,16 @@ module ContainerRegistry
         minimum_access_level_for_push.nil? && minimum_access_level_for_delete.nil?
       end
 
+      def can_be_deleted?(user)
+        return false if user.nil?
+        return true if user.can_admin_all_resources?
+
+        user_access_level = user.max_member_access_for_project(project_id)
+        minimum_level_to_delete_rule = immutable? ? :owner : :maintainer
+
+        Gitlab::Access.sym_options_with_admin[minimum_level_to_delete_rule] <= user_access_level
+      end
+
       private
 
       def validate_access_levels
