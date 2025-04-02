@@ -116,7 +116,7 @@ module QA
 
               labels.each do |label|
                 within_element('base-dropdown-menu') do
-                  fill_element('input[type=search]', label)
+                  fill_element('input[type=search]', label.title)
                   find('[data-testid^="listbox-item-"]').click
                 end
               end
