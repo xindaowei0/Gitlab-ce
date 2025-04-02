@@ -5586,7 +5586,13 @@ msgstr ""
 msgid "AiPowered|Always off"
 msgstr ""
 
+msgid "AiPowered|Amazon Q Setup"
+msgstr ""
+
 msgid "AiPowered|Assign seats"
+msgstr ""
+
+msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -5698,6 +5704,9 @@ msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
+msgstr ""
+
+msgid "AiPowered|View configuration"
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
@@ -27025,6 +27034,9 @@ msgid "GitLab Duo Pro seats"
 msgstr ""
 
 msgid "GitLab Duo features"
+msgstr ""
+
+msgid "GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "GitLab Enterprise Edition"
