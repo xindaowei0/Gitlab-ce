@@ -273,6 +273,8 @@ module Integrations
           # who cannot use the GitLab for Slack app.
           disabled = Gitlab::CurrentSettings.slack_app_enabled ? ['slack_slash_commands'] : ['gitlab_slack_application']
           disabled += ['jira_cloud_app'] unless Gitlab::CurrentSettings.jira_connect_application_key.present?
+          # Prometheus has been disabled for a while. We're disabling it as its existence in the codebase is blocking.
+          disabled += ['prometheus']
           disabled
         end
 

@@ -252,7 +252,7 @@ RSpec.describe Projects::Settings::IntegrationsController, feature_category: :in
 
       it 'returns 404' do
         put :test, params: project_params(service: { active: 'true' })
-        # because remove_monitor_metrics feature flag is enabled
+
         expect(response).to have_gitlab_http_status(:not_found)
       end
     end
@@ -428,7 +428,6 @@ RSpec.describe Projects::Settings::IntegrationsController, feature_category: :in
         let_it_be(:integration) { create(:prometheus_integration, project: project) }
 
         it 'returns 404' do
-          # because remove_monitor_metrics feature flag is enabled
           expect(response).to have_gitlab_http_status(:not_found)
         end
       end
