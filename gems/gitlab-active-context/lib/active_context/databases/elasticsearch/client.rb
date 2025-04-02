@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-
+# ActiveContext::Migration::Dictionary.migrations.last.new.migrate!
 module ActiveContext
   module Databases
     module Elasticsearch
@@ -42,7 +42,9 @@ module ActiveContext
             randomize_hosts: true,
             retry_on_failure: options[:retry_on_failure] || NO_RETRY,
             log: options[:debug],
-            debug: options[:debug]
+            debug: options[:debug],
+            # tgao
+            api_key: 'cmtMMjhwVUJMYzVaOWdzcEsxVlg6aVgwYmg3M2ZUa1dDRm51VGZHOFF4UQ=='
           }.compact
         end
       end

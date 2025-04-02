@@ -39,10 +39,12 @@ module ActiveContext
       private
 
       def load_migrations
+        debugger
         migration_files.each do |file|
           version, name = parse_migration_file(file)
           version_constant = :"V#{version}"
 
+          debugger
           # Only define the module if it doesn't exist
           if ActiveContext::Migration.const_defined?(version_constant)
             migration_module = ActiveContext::Migration.const_get(version_constant, false)

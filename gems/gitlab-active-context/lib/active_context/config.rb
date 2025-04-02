@@ -1,4 +1,7 @@
 # frozen_string_literal: true
+# tgao
+# ActiveContext.configure
+# Ai::ActiveContext::Connection.create!(name: "elastic", adapter_class: "ActiveContext::Databases::Elasticsearch::Adapter", options: ::Gitlab::CurrentSettings.elasticsearch_config, active: true)
 
 module ActiveContext
   class Config
@@ -58,6 +61,8 @@ module ActiveContext
 
     def config
       struct = Cfg.new
+      # tgao
+      debugger
       @config_block.call(struct)
       struct
     end
