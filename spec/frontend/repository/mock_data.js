@@ -54,19 +54,18 @@ export const userPermissionsMock = {
   forkProject: true,
   downloadCode: true,
   createMergeRequestIn: true,
+  adminPathLocks: true,
   __typename: 'ProjectPermissions',
 };
 
-export const getProjectMockWithOverrides = ({ userPermissionsOverride = {} } = {}) => ({
+export const projectMock = {
   __typename: 'Project',
   id: 'gid://gitlab/Project/7',
-  userPermissions: { ...userPermissionsMock, ...userPermissionsOverride },
+  userPermissions: userPermissionsMock,
   repository: {
     empty: false,
   },
-});
-
-export const projectMock = getProjectMockWithOverrides();
+};
 
 export const propsMock = { path: 'some_file.js', projectPath: 'some/path' };
 

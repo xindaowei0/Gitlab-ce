@@ -84,11 +84,6 @@ export default {
     mergeRequestMenuComponent() {
       return this.sidebarData.merge_request_menu ? 'merge-request-menu' : 'div';
     },
-    shouldShowOrganizationSwitcher() {
-      return (
-        this.glFeatures.uiForOrganizations && this.isLoggedIn && window.gon.current_organization
-      );
-    },
   },
   created() {
     Object.assign(userCounts, this.sidebarData.user_counts);
@@ -155,7 +150,7 @@ export default {
         data-testid="stop-impersonation-btn"
       />
     </div>
-    <organization-switcher v-if="shouldShowOrganizationSwitcher" />
+    <organization-switcher v-if="glFeatures.uiForOrganizations && isLoggedIn" />
     <div v-if="sidebarData.is_logged_in" class="gl-flex gl-justify-between gl-gap-2">
       <counter
         v-gl-tooltip:super-sidebar.bottom="$options.i18n.issues"
