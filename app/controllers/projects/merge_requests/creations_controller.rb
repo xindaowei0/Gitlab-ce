@@ -33,9 +33,20 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   end
 
   def create
-    @merge_request = ::MergeRequests::CreateService
-      .new(project: project, current_user: current_user, params: merge_request_params)
-      .execute
+    if Feature.enabled?(:v2_approval_rules, project, type: :beta)
+      v2_approval_rules_attributes = {
+        v2_approval_rules_attributes: merge_request_params[:approval_rules_attributes] || {}
+      }
+
+      @merge_request = ::MergeRequests::CreateService
+                         .new(project: project, current_user: current_user,
+                           params: merge_request_params.merge(v2_approval_rules_attributes))
+                         .execute
+    else
+      @merge_request = ::MergeRequests::CreateService
+                         .new(project: project, current_user: current_user, params: merge_request_params)
+                         .execute
+    end
 
     if @merge_request.valid?
       incr_count_webide_merge_request
