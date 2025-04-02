@@ -52,6 +52,17 @@ class Projects::ApplicationController < ApplicationController
     access_denied! unless can?(current_user, action, project)
   end
 
+  def authorize_modify_security_policy!
+    return if can?(current_user, :modify_security_policy, project)
+
+    if project.security_orchestration_policy_configuration.present?
+      message = 'You need the Developer, Maintainer or Owner role in the project or group.'
+      access_denied!(message, 403)
+    else
+      access_denied!
+    end
+  end
+
   def check_project_feature_available!(feature)
     render_404 unless project.feature_available?(feature, current_user)
   end
