@@ -7107,9 +7107,6 @@ msgstr ""
 msgid "Analytics| Last updated: %{recordedAt}"
 msgstr ""
 
-msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
-msgstr ""
-
 msgid "Analytics|A dashboard with that name already exists."
 msgstr ""
 
@@ -8289,6 +8286,9 @@ msgid "Are you sure you want to remove %{email}?"
 msgstr ""
 
 msgid "Are you sure you want to remove %{topic_name}?"
+msgstr ""
+
+msgid "Are you sure you want to remove the attachment?"
 msgstr ""
 
 msgid "Are you sure you want to remove the license?"
@@ -11907,9 +11907,6 @@ msgid "Cannot make the epic confidential if it contains non-confidential child e
 msgstr ""
 
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
-msgstr ""
-
-msgid "Cannot mark group for deletion: feature not supported"
 msgstr ""
 
 msgid "Cannot mark the %{work_item_type} as duplicate of itself."
@@ -20070,6 +20067,9 @@ msgstr ""
 msgid "Delete the pipeline"
 msgstr ""
 
+msgid "Delete this attachment"
+msgstr ""
+
 msgid "Delete this epic and release all child items?"
 msgstr ""
 
@@ -20237,9 +20237,6 @@ msgid "Dependencies|Error exporting the dependency list. Please reload the page.
 msgstr ""
 
 msgid "Dependencies|Export as CSV"
-msgstr ""
-
-msgid "Dependencies|Export as CycloneDX (JSON)"
 msgstr ""
 
 msgid "Dependencies|Export as JSON"
@@ -21339,10 +21336,10 @@ msgstr ""
 msgid "DevOps Adoption"
 msgstr ""
 
-msgid "DevOps adoption"
+msgid "DevOps Reports"
 msgstr ""
 
-msgid "DevOps adoption gives you an overview of what development, security, and operations features your organization has adopted, and which groups are using these features."
+msgid "DevOps adoption"
 msgstr ""
 
 msgid "Developer"
@@ -31975,7 +31972,7 @@ msgstr ""
 msgid "Interval"
 msgstr ""
 
-msgid "Introducing your DevOps adoption analytics"
+msgid "Introducing Your DevOps Reports"
 msgstr ""
 
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
@@ -35076,9 +35073,6 @@ msgid "Limit the size of Sidekiq jobs stored in Redis."
 msgstr ""
 
 msgid "Limiting mode"
-msgstr ""
-
-msgid "Limits how many API requests an IP address can make to artifact manager endpoints within a 15-second window."
 msgstr ""
 
 msgid "Line"
@@ -48641,6 +48635,15 @@ msgstr ""
 msgid "Re-request review"
 msgstr ""
 
+msgid "Reachability|Not available"
+msgstr ""
+
+msgid "Reachability|Not found"
+msgstr ""
+
+msgid "Reachability|Yes"
+msgstr ""
+
 msgid "Read documentation"
 msgstr ""
 
@@ -52517,13 +52520,7 @@ msgstr ""
 msgid "SearchError|A problem has occurred"
 msgstr ""
 
-msgid "SearchError|No results found"
-msgstr ""
-
 msgid "SearchError|To resolve the problem, check the query syntax and try again."
-msgstr ""
-
-msgid "SearchError|To resolve the problem, check the query syntax and try again. %{linkStart}What is the supported syntax%{linkEnd}"
 msgstr ""
 
 msgid "SearchResults|Showing %{count} %{scope} for %{term_element}"
@@ -53207,9 +53204,6 @@ msgstr ""
 msgid "SecurityInventory|Security inventory"
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}%%"
-msgstr ""
-
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
 msgstr ""
 
@@ -53844,9 +53838,6 @@ msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} approver actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} rule schedules"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
@@ -54732,6 +54723,9 @@ msgid "SecurityReports|Project was not found or you do not have permission to ad
 msgstr ""
 
 msgid "SecurityReports|Projects added"
+msgstr ""
+
+msgid "SecurityReports|Reachable:"
 msgstr ""
 
 msgid "SecurityReports|Remove project from dashboard"
@@ -61349,9 +61343,6 @@ msgstr ""
 msgid "Timeago|right now"
 msgstr ""
 
-msgid "Timeframe cannot exceed %{limit} years for work item queries"
-msgstr ""
-
 msgid "Timeline"
 msgstr ""
 
@@ -65334,15 +65325,6 @@ msgstr ""
 msgid "Violation"
 msgstr ""
 
-msgid "VirtualRegistries|API endpoints rate limit"
-msgstr ""
-
-msgid "VirtualRegistries|Configure Virtual Registries settings."
-msgstr ""
-
-msgid "VirtualRegistries|Virtual Registries"
-msgstr ""
-
 msgid "VirtualRegistry|Virtual registries"
 msgstr ""
 
@@ -65452,9 +65434,6 @@ msgid "Vulnerabilities|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Vulnerabilities|Vulnerability report export"
-msgstr ""
-
-msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
 msgstr ""
 
 msgid "Vulnerability"
@@ -69145,6 +69124,9 @@ msgstr ""
 msgid "Your Contributed Projects (default)"
 msgstr ""
 
+msgid "Your DevOps Reports give an overview of how you are using GitLab from a feature perspective. Use them to view how you compare with other organizations, and how your teams compare against each other."
+msgstr ""
+
 msgid "Your Free top-level group, %{group_name}, has more than %{free_users_limit} users and uses more than %{free_storage_limit} of data. After usage limits are applied to Free top-level groups, projects in this group will be in a %{read_only_link_start}read-only state%{link_end}. To ensure that your group does not become read-only, you should contact a user with the Owner role for this group to upgrade to a paid tier, or manage your usage. %{faq_link_start}Learn more%{link_end} about the upcoming storage limits."
 msgstr ""
 
@@ -71278,12 +71260,6 @@ msgstr ""
 msgid "must be owned by the user's enterprise group"
 msgstr ""
 
-msgid "must be present when package revision exists"
-msgstr ""
-
-msgid "must be present when recipe revision exists"
-msgstr ""
-
 msgid "must be set for a project namespace"
 msgstr ""
 
@@ -71303,9 +71279,6 @@ msgid "must belong to same project of the work item."
 msgstr ""
 
 msgid "must belong to the compliance requirement."
-msgstr ""
-
-msgid "must belong to the same compliance requirement."
 msgstr ""
 
 msgid "must belong to the same namespace."
@@ -71333,9 +71306,6 @@ msgid "must match %{association}.project_id"
 msgstr ""
 
 msgid "must match one of the following file types: %{extension_list}"
-msgstr ""
-
-msgid "must match the bulk import organization's ID"
 msgstr ""
 
 msgid "must match the parent organization's ID"

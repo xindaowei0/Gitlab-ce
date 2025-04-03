@@ -1,8 +1,7 @@
 <script>
 import { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
-import { mapState as mapVuexState, mapGetters as mapVuexGetters } from 'vuex';
-import { mapState, mapActions } from 'pinia';
+import { mapState, mapGetters, mapActions } from 'vuex';
 import { s__, __, sprintf } from '~/locale';
 import { createAlert } from '~/alert';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
@@ -14,7 +13,6 @@ import MultilineCommentForm from '~/notes/components/multiline_comment_form.vue'
 import { commentLineOptions, formatLineRange } from '~/notes/components/multiline_comment_utils';
 import NoteForm from '~/notes/components/note_form.vue';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import {
   DIFF_NOTE_TYPE,
   INLINE_DIFF_LINES_KEY,
@@ -70,17 +68,14 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
-      'diffViewType',
-      'showSuggestPopover',
-      'getDiffFileByHash',
-      'diffLines',
-    ]),
-    ...mapVuexState({
+    ...mapState({
+      diffViewType: ({ diffs }) => diffs.diffViewType,
+      showSuggestPopover: ({ diffs }) => diffs.showSuggestPopover,
       noteableData: ({ notes }) => notes.noteableData,
       selectedCommentPosition: ({ notes }) => notes.selectedCommentPosition,
     }),
-    ...mapVuexGetters([
+    ...mapGetters('diffs', ['getDiffFileByHash', 'diffLines']),
+    ...mapGetters([
       'isLoggedIn',
       'noteableType',
       'getNoteableData',
@@ -191,7 +186,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions(useLegacyDiffs, [
+    ...mapActions('diffs', [
       'cancelCommentForm',
       'saveDiffDiscussion',
       'setSuggestPopoverDismissed',
