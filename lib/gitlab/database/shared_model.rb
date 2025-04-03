@@ -3,7 +3,7 @@
 module Gitlab
   module Database
     # This abstract class is used for models which need to exist in multiple de-composed databases.
-    class SharedModel < ActiveRecord::Base
+    class SharedModel < ApplicationRecord
       include IgnorableColumns
 
       self.abstract_class = true
