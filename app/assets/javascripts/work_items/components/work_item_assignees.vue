@@ -129,11 +129,10 @@ export default {
     searchUsers() {
       // when there is no search text, then we show selected users first
       // followed by participants, then all other users
+      const alphabetizedUsers = unionBy(this.users, this.participants, 'id').sort(
+        sortNameAlphabetically,
+      );
       if (this.searchKey === '') {
-        const alphabetizedUsers = unionBy(this.users, this.participants, 'id').sort(
-          sortNameAlphabetically,
-        );
-
         if (alphabetizedUsers.length === 0) {
           return [];
         }
@@ -169,7 +168,7 @@ export default {
         ];
       }
 
-      return this.users.map((user) => ({
+      return alphabetizedUsers.map((user) => ({
         ...user,
         value: user?.id,
         text: user?.name,

@@ -40,6 +40,16 @@ describe('WorkItemAssignees component', () => {
     participantsWidgetPresent: false,
   });
 
+  const mockParticipant = {
+    __typename: 'UserCore',
+    id: 'gid://gitlab/User/5',
+    avatarUrl: '/avatar2',
+    name: 'rookie',
+    username: 'rookie',
+    webUrl: 'rookie',
+    webPath: '/rookie',
+  };
+
   const findInviteMembersTrigger = () => wrapper.findComponent(InviteMembersTrigger);
   const findAssignSelfButton = () => wrapper.findByTestId('assign-self');
   const findSidebarDropdownWidget = () => wrapper.findComponent(WorkItemSidebarDropdownWidget);
@@ -81,6 +91,7 @@ describe('WorkItemAssignees component', () => {
     allowsMultipleAssignees = false,
     canInviteMembers = false,
     canUpdate = true,
+    participants = [mockParticipant],
   } = {}) => {
     const apolloProvider = createMockApollo(
       [
@@ -116,6 +127,7 @@ describe('WorkItemAssignees component', () => {
         canUpdate,
         canInviteMembers,
         isGroup: false,
+        participants,
       },
       apolloProvider,
     });
