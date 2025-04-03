@@ -16,9 +16,9 @@ RSpec.describe Gitlab::SidekiqCluster do # rubocop:disable RSpec/SpecFilePathFor
       expect(Bundler).to receive(:with_original_env).and_call_original.twice
 
       expect(Process).to receive(:spawn).ordered.with({
-          "ENABLE_SIDEKIQ_CLUSTER" => "1",
-          "SIDEKIQ_WORKER_ID" => "0"
-        },
+        "ENABLE_SIDEKIQ_CLUSTER" => "1",
+        "SIDEKIQ_WORKER_ID" => "0"
+      },
         "bundle", "exec", "sidekiq", "-c20", "-eproduction", "-t25", "-gqueues:foo", "-rfoo/bar", "-qfoo,1", process_options
       ).and_return(1)
       expect(Process).to receive(:detach).ordered.with(1)
@@ -26,7 +26,7 @@ RSpec.describe Gitlab::SidekiqCluster do # rubocop:disable RSpec/SpecFilePathFor
       expect(Process).to receive(:spawn).ordered.with({
         "ENABLE_SIDEKIQ_CLUSTER" => "1",
         "SIDEKIQ_WORKER_ID" => "1"
-        },
+      },
         "bundle", "exec", "sidekiq", "-c20", "-eproduction", "-t25", "-gqueues:bar,baz", "-rfoo/bar", "-qbar,1", "-qbaz,1", process_options
       ).and_return(2)
       expect(Process).to receive(:detach).ordered.with(2)
@@ -54,7 +54,8 @@ RSpec.describe Gitlab::SidekiqCluster do # rubocop:disable RSpec/SpecFilePathFor
   describe '.start_sidekiq' do
     let(:first_worker_id) { 0 }
     let(:options) do
-      { env: :production, directory: 'foo/bar', worker_id: first_worker_id, timeout: 10, dryrun: false, concurrency: 20 }
+      { env: :production, directory: 'foo/bar', worker_id: first_worker_id, timeout: 10, dryrun: false,
+        concurrency: 20 }
     end
 
     let(:env) { { "ENABLE_SIDEKIQ_CLUSTER" => "1", "SIDEKIQ_WORKER_ID" => first_worker_id.to_s } }

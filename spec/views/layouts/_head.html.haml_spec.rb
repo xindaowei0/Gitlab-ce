@@ -55,7 +55,9 @@ RSpec.describe 'layouts/_head' do
   end
 
   it 'adds selected syntax highlight stylesheet' do
-    allow_any_instance_of(PreferencesHelper).to receive(:user_color_scheme).and_return("solarised-light")
+    allow_next_instance_of(PreferencesHelper) do |instance|
+      allow(instance).to receive(:user_color_scheme).and_return("solarised-light")
+    end
 
     render
 
@@ -68,7 +70,7 @@ RSpec.describe 'layouts/_head' do
         render
         expect(rendered).to include(
           "<link rel=\"apple-touch-icon\" type=\"image/x-icon\" " \
-          "href=\"/assets/apple-touch-icon-b049d4bc0dd9626f31db825d61880737befc7835982586d015bded10b4435460.png\" />"
+            "href=\"/assets/apple-touch-icon-b049d4bc0dd9626f31db825d61880737befc7835982586d015bded10b4435460.png\" />"
         )
       end
     end
@@ -83,11 +85,11 @@ RSpec.describe 'layouts/_head' do
 
         expect(rendered).to include(
           "<link rel=\"apple-touch-icon\" type=\"image/x-icon\" " \
-          "href=\"#{appearance.pwa_icon_path}?width=192\" />\n" \
-          "<link rel=\"apple-touch-icon\" type=\"image/x-icon\" " \
-          "href=\"#{appearance.pwa_icon_path}?width=192\" sizes=\"192x192\" />\n" \
-          "<link rel=\"apple-touch-icon\" type=\"image/x-icon\" " \
-          "href=\"#{appearance.pwa_icon_path}?width=512\" sizes=\"512x512\" />"
+            "href=\"#{appearance.pwa_icon_path}?width=192\" />\n" \
+            "<link rel=\"apple-touch-icon\" type=\"image/x-icon\" " \
+            "href=\"#{appearance.pwa_icon_path}?width=192\" sizes=\"192x192\" />\n" \
+            "<link rel=\"apple-touch-icon\" type=\"image/x-icon\" " \
+            "href=\"#{appearance.pwa_icon_path}?width=512\" sizes=\"512x512\" />"
         )
       end
     end
@@ -104,7 +106,8 @@ RSpec.describe 'layouts/_head' do
     end
   end
 
-  context 'when an asset_host is set and snowplow url is set', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/346542' do
+  context 'when an asset_host is set and snowplow url is set',
+    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/346542' do
     let(:asset_host) { 'http://test.host' }
     let(:snowplow_collector_hostname) { 'www.snow.plow' }
 
@@ -133,10 +136,10 @@ RSpec.describe 'layouts/_head' do
 
     before do
       stub_config(extra: {
-                    matomo_url: matomo_host,
-                    matomo_site_id: 12345,
-                    matomo_disable_cookies: false
-                  })
+        matomo_url: matomo_host,
+        matomo_site_id: 12345,
+        matomo_disable_cookies: false
+      })
     end
 
     it 'add a Matomo Javascript' do
@@ -161,7 +164,9 @@ RSpec.describe 'layouts/_head' do
   end
 
   def stub_helper_with_safe_string(method)
-    allow_any_instance_of(PageLayoutHelper).to receive(method)
-      .and_return(%q(foo" http-equiv="refresh).html_safe)
+    allow_next_instance_of(PageLayoutHelper) do |instance|
+      allow(instance).to receive(method)
+          .and_return(%q(foo" http-equiv="refresh).html_safe)
+    end
   end
 end

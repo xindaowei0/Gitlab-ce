@@ -134,7 +134,9 @@ module KubernetesHelpers
     WebMock.stub_request(:get, deployments_url).to_return(response || kube_deployments_response)
   end
 
-  def stub_kubeclient_ingresses(namespace, status: nil, method: :get, resource_path: "", response: kube_ingresses_response)
+  def stub_kubeclient_ingresses(
+    namespace, status: nil, method: :get, resource_path: "",
+    response: kube_ingresses_response)
     stub_kubeclient_discover(service.api_url)
     ingresses_url = service.api_url + "/apis/networking.k8s.io/v1/namespaces/#{namespace}/ingresses#{resource_path}"
     response = { status: status } if status
@@ -150,9 +152,9 @@ module KubernetesHelpers
 
   def stub_server_min_version(min_version)
     response = kube_response({
-                               major: "1", # not used, just added here to be a bit more realistic purposes
-                               minor: min_version.to_s
-                             })
+      major: "1", # not used, just added here to be a bit more realistic purposes
+      minor: min_version.to_s
+    })
 
     WebMock.stub_request(:get, service.api_url + '/version')
       .with(
@@ -253,12 +255,14 @@ module KubernetesHelpers
   end
 
   def stub_kubeclient_delete_role_binding(api_url, name, namespace: 'default')
-    WebMock.stub_request(:delete, api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
+    WebMock.stub_request(:delete,
+      api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
       .to_return(kube_response({}))
   end
 
   def stub_kubeclient_put_role_binding(api_url, name, namespace: 'default')
-    WebMock.stub_request(:put, api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
+    WebMock.stub_request(:put,
+      api_url + "/apis/rbac.authorization.k8s.io/v1/namespaces/#{namespace}/rolebindings/#{name}")
       .to_return(kube_response({}))
   end
 
@@ -543,7 +547,9 @@ module KubernetesHelpers
 
   # This is a partial response, it will have many more elements in reality but
   # these are the ones we care about at the moment
-  def kube_pod(name: "kube-pod", container_name: "container-0", environment_slug: "production", namespace: "project-namespace", project_slug: "project-path-slug", status: "Running", track: nil)
+  def kube_pod(
+    name: "kube-pod", container_name: "container-0", environment_slug: "production",
+    namespace: "project-namespace", project_slug: "project-path-slug", status: "Running", track: nil)
     {
       "metadata" => {
         "name" => name,
@@ -656,7 +662,9 @@ module KubernetesHelpers
     }
   end
 
-  def kube_deployment(name: "kube-deployment", environment_slug: "production", project_slug: "project-path-slug", track: nil, replicas: 3)
+  def kube_deployment(
+    name: "kube-deployment", environment_slug: "production", project_slug: "project-path-slug",
+    track: nil, replicas: 3)
     {
       "metadata" => {
         "name" => name,
@@ -676,7 +684,9 @@ module KubernetesHelpers
     }
   end
 
-  def knative_06_service(name: 'kubetest', namespace: 'default', domain: 'example.com', description: 'a knative service', environment: 'production', cluster_id: 9)
+  def knative_06_service(
+    name: 'kubetest', namespace: 'default', domain: 'example.com',
+    description: 'a knative service', environment: 'production', cluster_id: 9)
     { "apiVersion" => "serving.knative.dev/v1alpha1",
       "kind" => "Service",
       "metadata" =>
@@ -735,7 +745,9 @@ module KubernetesHelpers
       "podcount" => 0 }
   end
 
-  def knative_07_service(name: 'kubetest', namespace: 'default', domain: 'example.com', description: 'a knative service', environment: 'production', cluster_id: 5)
+  def knative_07_service(
+    name: 'kubetest', namespace: 'default', domain: 'example.com',
+    description: 'a knative service', environment: 'production', cluster_id: 5)
     { "apiVersion" => "serving.knative.dev/v1alpha1",
       "kind" => "Service",
       "metadata" =>
@@ -759,12 +771,12 @@ module KubernetesHelpers
           },
           "spec" => {
             "containers" => [{
-                               "env" =>
-                                 [{ "name" => "timestamp", "value" => "2019-10-22 21:19:12" }],
-                               "image" => "image_name",
-                               "name" => "user-container",
-                               "resources" => {}
-                             }],
+              "env" =>
+                [{ "name" => "timestamp", "value" => "2019-10-22 21:19:12" }],
+              "image" => "image_name",
+              "name" => "user-container",
+              "resources" => {}
+            }],
             "timeoutSeconds" => 300
           }
         },
@@ -786,7 +798,9 @@ module KubernetesHelpers
       "podcount" => 0 }
   end
 
-  def knative_09_service(name: 'kubetest', namespace: 'default', domain: 'example.com', description: 'a knative service', environment: 'production', cluster_id: 5)
+  def knative_09_service(
+    name: 'kubetest', namespace: 'default', domain: 'example.com',
+    description: 'a knative service', environment: 'production', cluster_id: 5)
     { "apiVersion" => "serving.knative.dev/v1alpha1",
       "kind" => "Service",
       "metadata" =>
@@ -810,12 +824,12 @@ module KubernetesHelpers
           },
           "spec" => {
             "containers" => [{
-                               "env" =>
-                                 [{ "name" => "timestamp", "value" => "2019-10-22 21:19:12" }],
-                               "image" => "image_name",
-                               "name" => "user-container",
-                               "resources" => {}
-                             }],
+              "env" =>
+                [{ "name" => "timestamp", "value" => "2019-10-22 21:19:12" }],
+              "image" => "image_name",
+              "name" => "user-container",
+              "resources" => {}
+            }],
             "timeoutSeconds" => 300
           }
         },
@@ -837,7 +851,9 @@ module KubernetesHelpers
       "podcount" => 0 }
   end
 
-  def knative_05_service(name: 'kubetest', namespace: 'default', domain: 'example.com', description: 'a knative service', environment: 'production', cluster_id: 8)
+  def knative_05_service(
+    name: 'kubetest', namespace: 'default', domain: 'example.com',
+    description: 'a knative service', environment: 'production', cluster_id: 8)
     { "apiVersion" => "serving.knative.dev/v1alpha1",
       "kind" => "Service",
       "metadata" =>

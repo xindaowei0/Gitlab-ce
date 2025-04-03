@@ -34,10 +34,10 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
   shared_examples 'logging an error response' do |message: 'could not delete tags', extra_log: {}|
     it 'logs an error message' do
       log_data = {
-          service_class: 'Projects::ContainerRepository::DeleteTagsService',
-          message: message,
-          container_repository_id: repository.id,
-          project_id: repository.project_id
+        service_class: 'Projects::ContainerRepository::DeleteTagsService',
+        message: message,
+        container_repository_id: repository.id,
+        project_id: repository.project_id
       }
 
       log_data.merge!(extra_log) if extra_log.any?
@@ -85,7 +85,9 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
       before do
         expect(::Projects::ContainerRepository::Gitlab::DeleteTagsService).not_to receive(:new)
         expect(::Projects::ContainerRepository::ThirdParty::DeleteTagsService).not_to receive(:new)
-        expect_any_instance_of(ContainerRegistry::Client).not_to receive(:delete_repository_tag_by_digest)
+        expect_next_instance_of(ContainerRegistry::Client) do |instance|
+          expect(instance).not_to receive(:delete_repository_tag_by_digest)
+        end
       end
 
       context 'when no params are specified' do
@@ -108,7 +110,8 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
         allow(repository.client).to receive(:supports_tag_delete?).and_return(true)
       end
 
-      it_behaves_like 'calling the correct delete tags service', ::Projects::ContainerRepository::Gitlab::DeleteTagsService
+      it_behaves_like 'calling the correct delete tags service',
+        ::Projects::ContainerRepository::Gitlab::DeleteTagsService
 
       it_behaves_like 'handling invalid params'
 
@@ -132,7 +135,8 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
 
         it { is_expected.to include(status: :error, message: 'error while deleting tags') }
 
-        it_behaves_like 'logging an error response', message: 'error while deleting tags', extra_log: { deleted_tags_count: 0 }
+        it_behaves_like 'logging an error response', message: 'error while deleting tags',
+          extra_log: { deleted_tags_count: 0 }
       end
     end
   end
@@ -158,7 +162,8 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
           allow(repository.client).to receive(:supports_tag_delete?).and_return(false)
         end
 
-        it_behaves_like 'calling the correct delete tags service', ::Projects::ContainerRepository::ThirdParty::DeleteTagsService
+        it_behaves_like 'calling the correct delete tags service',
+          ::Projects::ContainerRepository::ThirdParty::DeleteTagsService
 
         it_behaves_like 'handling invalid params'
       end
