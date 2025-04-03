@@ -79,6 +79,17 @@ gdk-instance:
     - .with-parallel
   variables:
     QA_SCENARIO: Test::Instance::All
+  rules:
+    - if: true
+      when: never
+
+gdk-instance-with-cells:
+  extends:
+    - .gdk-qa-base
+    - .with-parallel
+  variables:
+    WITH_CELLS: "true"
+    QA_SCENARIO: Test::Instance::Cell
 
 gdk-instance-ff-inverse:
   extends: gdk-instance

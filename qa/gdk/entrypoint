@@ -11,6 +11,15 @@ if [[ "${WITH_LOAD_BALANCER}" == "true" ]]; then
   gdk reconfigure
 fi
 
+if [[ "${WITH_CELLS}" == "true" ]]; then
+  echo "Enabling Cells"
+  gdk config set cells.enabled true
+  gdk config set cells.instance_count 1
+  gdk reconfigure
+  gdk cells up
+  gdk cells start
+fi
+
 if [[ "${QA_GITALY_TRANSACTIONS_ENABLED}" == "true" ]]; then
   gdk config set gitaly.transactions.enabled true
   gdk config set praefect.enabled false
