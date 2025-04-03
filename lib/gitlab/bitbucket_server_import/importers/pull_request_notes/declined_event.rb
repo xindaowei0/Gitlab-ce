@@ -39,7 +39,19 @@ module Gitlab
             # however, we need to wrap the `user_id` with `User` model so that the downstream logic can work properly
             user = User.new(id: user_id)
 
-            SystemNoteService.change_status(merge_request, merge_request.target_project, user, 'closed', nil)
+            SystemNoteService.change_status(
+              merge_request,
+              merge_request.target_project,
+              user,
+              'closed',
+              nil
+            )
+            push_reference(
+              project,
+              merge_request.resource_state_events.last,
+              :user_id,
+              declined_event[:decliner_username]
+            )
 
             event = record_event(user_id)
             push_reference(project, event, :author_id, declined_event[:decliner_username])
