@@ -394,16 +394,19 @@ export const createBranchMRApiPathHelper = {
       `/${fullPath}/-/issues/${workItemIid}/can_create_branch`,
     );
   },
-  createBranch(fullPath) {
-    return joinPaths(gon.relative_url_root || '', `/${fullPath}/-/branches`);
+  createBranch({ fullPath, workItemIid, sourceBranch, targetBranch }) {
+    return joinPaths(
+      gon.relative_url_root || '',
+      `/${fullPath}/-/branches?branch_name=${targetBranch}&format=json&issue_iid=${workItemIid}&ref=${sourceBranch}`,
+    );
   },
   createMR({ fullPath, workItemIid, sourceBranch, targetBranch }) {
     let url = joinPaths(
       gon.relative_url_root || '',
-      `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${encodeURIComponent(sourceBranch)}`,
+      `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${sourceBranch}`,
     );
     if (targetBranch) {
-      url += `&merge_request%5Btarget_branch%5D=${encodeURIComponent(targetBranch)}`;
+      url += `&merge_request%5Btarget_branch%5D=${targetBranch}`;
     }
     return url;
   },
