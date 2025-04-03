@@ -56,7 +56,7 @@ Use the **file browser** to view a list of files changed in a merge request:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
-1. Select **Show file browser** ({{< icon name="file-tree" >}}) or press <kbd>F</kbd> to show
+1. Select **Show file browser** ({{< icon name="file-tree" >}}) or press <kbd>E</kbd> to show
    the file tree.
    - For a tree view that shows nesting, select **Tree view** ({{< icon name="file-tree" >}}).
    - For a file list without nesting, select **List view** ({{< icon name="list-bulleted" >}}).
@@ -69,9 +69,9 @@ To view the diff of changes included in a merge request:
 1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. If the merge request changes many files, you can jump directly to a specific file:
-   1. Select **Show file browser** ({{< icon name="file-tree" >}}) or press <kbd>F</kbd> to show the file tree.
+   1. Select **Show file browser** ({{< icon name="file-tree" >}}) or press <kbd>E</kbd> to show the file tree.
    1. Select the file you want to view.
-   1. To hide the file browser, select **Show file browser** or press <kbd>F</kbd> again.
+   1. To hide the file browser, select **Show file browser** or press <kbd>E</kbd> again.
 
 GitLab collapses files with many changes to improve performance, and displays the message:
 **Some changes are not shown**. To view the changes for that file, select **Expand file**.

@@ -461,7 +461,7 @@ export const MR_GO_TO_FILE = {
 export const MR_TOGGLE_FILE_BROWSER = {
   id: 'mergeRequests.toggleFileBrowser',
   description: __('Toggle file browser'),
-  defaultKeys: ['f'],
+  defaultKeys: ['e'],
   customizable: false,
 };
 
