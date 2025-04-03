@@ -42,22 +42,22 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-center gl-py-5">
-    <gl-link :href="href" data-testid="item-avatar" class="gl-mr-3 !gl-no-underline">
+  <li class="!gl-flex gl-items-center gl-gap-3">
+    <gl-link :href="href" data-testid="item-avatar" class="!gl-no-underline">
       <gl-avatar
         :shape="$options.AVATAR_SHAPE_OPTION_RECT"
         :entity-name="name"
         :alt="name"
         :src="avatarUrl"
-        :size="48"
+        :size="32"
       />
     </gl-link>
     <div>
-      <div class="gl-mb-1">
+      <div class="gl-flex gl-items-center gl-gap-2">
         <gl-link :href="href" class="gl-font-bold !gl-text-default">{{ fullName }}</gl-link>
         <gl-badge v-if="isOwner" variant="info">{{ s__('Runners|Owner') }}</gl-badge>
       </div>
-      <div v-if="description">{{ description }}</div>
+      <p v-if="description" class="gl-mb-0 gl-text-sm gl-text-subtle">{{ description }}</p>
     </div>
-  </div>
+  </li>
 </template>
