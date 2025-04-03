@@ -15,7 +15,7 @@ module SessionsHelper
   def remember_me_enabled?
     Gitlab::CurrentSettings.remember_me_enabled? &&
       (
-        Feature.enabled?(:session_expire_from_init, :instance) &&
+        Feature.disabled?(:session_expire_from_init, :instance) ||
           !Gitlab::CurrentSettings.session_expire_from_init
       )
   end
