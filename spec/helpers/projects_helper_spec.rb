@@ -1967,10 +1967,89 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#delete_immediately_message' do
-    subject { helper.delete_immediately_message(project) }
+    subject(:message) { helper.delete_immediately_message(project) }
 
-    it 'returns correct message' do
-      expect(subject).to eq "This action will permanently delete this project, including all its resources."
+    before do
+      allow(project).to receive(:adjourned_deletion?).and_return(allowed)
+    end
+
+    describe 'when adjourned deletion is not available' do
+      let(:allowed) { false }
+
+      it 'returns correct message' do
+        expect(message).to eq "This action will permanently delete this project, including all its resources."
+      end
+    end
+
+    describe 'when adjourned deletion is available' do
+      let(:allowed) { true }
+
+      it 'returns correct message' do
+        deletion_date = helper.permanent_deletion_date_formatted(Date.current)
+
+        expect(message).to eq "This project is scheduled for deletion on <strong>#{deletion_date}</strong>. " \
+          "This action will permanently delete this project, including all its resources, " \
+          "<strong>immediately</strong>. This action cannot be undone."
+      end
+    end
+  end
+
+  describe '#project_delete_delayed_button_data', time_travel_to: '2025-02-02' do
+    let(:base_button_data) do
+      {
+        restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+        delayed_deletion_date: '2025-02-09',
+        form_path: project_path(project),
+        confirm_phrase: project.path_with_namespace,
+        name_with_namespace: project.name_with_namespace,
+        is_fork: 'false',
+        is_security_policy_project: "false",
+        issues_count: '0',
+        merge_requests_count: '0',
+        forks_count: '0',
+        stars_count: '0'
+      }
+    end
+
+    before do
+      stub_application_setting(deletion_adjourned_period: 7)
+    end
+
+    describe 'with default button text' do
+      subject(:data) { helper.project_delete_delayed_button_data(project) }
+
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data.merge(button_text: 'Delete project'))
+      end
+    end
+
+    describe 'with custom button text' do
+      subject(:data) { helper.project_delete_delayed_button_data(project, 'Delete project immediately') }
+
+      it 'returns expected hash' do
+        expect(data).to match(base_button_data.merge(button_text: 'Delete project immediately'))
+      end
+    end
+
+    describe 'when it is a security policy project' do
+      subject(:data) { helper.project_delete_delayed_button_data(project, is_security_policy_project: true) }
+
+      it 'returns expected hash' do
+        expect(data).to match({
+          button_text: 'Delete project',
+          restore_help_path: help_page_path('user/project/working_with_projects.md', anchor: 'restore-a-project'),
+          delayed_deletion_date: '2025-02-09',
+          form_path: project_path(project),
+          confirm_phrase: project.path_with_namespace,
+          name_with_namespace: project.name_with_namespace,
+          is_fork: 'false',
+          is_security_policy_project: "true",
+          issues_count: '0',
+          merge_requests_count: '0',
+          forks_count: '0',
+          stars_count: '0'
+        })
+      end
     end
   end
 
