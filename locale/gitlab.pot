@@ -66150,6 +66150,9 @@ msgstr ""
 msgid "We've detected unusual activity"
 msgstr ""
 
+msgid "We've introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
+msgstr ""
+
 msgid "We've noticed an unusually high storage usage on %{project_name}"
 msgstr ""
 

@@ -1,6 +1,11 @@
 import Vue from 'vue';
 
-export const staticBreadcrumbs = Vue.observable({});
+export const staticBreadcrumbs = Vue.observable({ items: [] });
+
+export const addBreadcrumbItems = (items = []) => {
+  const newItems = [...staticBreadcrumbs.items.slice(0, -1), ...items];
+  staticBreadcrumbs.items = newItems;
+};
 
 export const injectVueAppBreadcrumbs = (
   router,

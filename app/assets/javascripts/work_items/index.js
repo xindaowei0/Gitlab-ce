@@ -6,14 +6,15 @@ import { WORKSPACE_GROUP } from '~/issues/constants';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
+import { addBreadcrumbItems } from '~/lib/utils/breadcrumbs';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { __ } from '~/locale';
 import { NEW_ISSUE_FEEDBACK_PROMPT_EXPIRY } from '~/work_items/constants';
 import App from './components/app.vue';
-import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import activeDiscussionQuery from './components/design_management/graphql/client/active_design_discussion.query.graphql';
 import { createRouter } from './router';
+import { getWorkItemBreadcrumbs } from './utils/get_work_item_breadcrumbs';
+import { ROUTES } from './constants';
 
 Vue.use(VueApollo);
 
@@ -76,7 +77,32 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     breadcrumbParams.listPath = issuesListPath;
   }
 
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
+  // Function to update breadcrumbs
+  const updateBreadcrumbs = () => {
+    addBreadcrumbItems(
+      getWorkItemBreadcrumbs({
+        routeName: router.currentRoute.name,
+        routeQuery: router.currentRoute.query,
+        routeParams: router.currentRoute.params,
+        routePath: router.currentRoute.path,
+        glFeatures: gon.features,
+        workItemType: listWorkItemType,
+        listPath: breadcrumbParams.listPath,
+        isGroup,
+      }),
+    );
+  };
+
+  // Initial breadcrumbs and route change handling
+  router.onReady(() => {
+    updateBreadcrumbs();
+    // Set up route change handler after initial load
+    router.afterEach((to) => {
+      if (to.name === ROUTES.workItem || to.name === ROUTES.new) {
+        updateBreadcrumbs();
+      }
+    });
+  });
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -95,7 +121,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
     feedback.feedbackIssue = 'https://gitlab.com/gitlab-org/gitlab/-/issues/523713';
     feedback.feedbackIssueText = __('Provide feedback on the experience');
     feedback.content = __(
-      'We’ve introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?',
+      "We've introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?",
     );
     feedback.title = __('New issue look');
     feedback.featureName = 'work_item_epic_feedback';
