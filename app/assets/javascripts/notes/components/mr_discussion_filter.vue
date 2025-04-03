@@ -160,7 +160,7 @@ export default {
         @select="select"
       >
         <template #toggle>
-          <gl-button class="!gl-rounded-br-none !gl-rounded-tr-none">
+          <gl-button class="!gl-rounded-br-none !gl-rounded-tr-none !gl-border-r-0">
             <gl-sprintf :message="selectedFilterText">
               <template #strong="{ content }">
                 <strong>{{ content }}</strong>
