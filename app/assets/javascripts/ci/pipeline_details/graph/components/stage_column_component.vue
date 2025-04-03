@@ -1,20 +1,18 @@
 <script>
-import { escape, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import ActionComponent from '~/ci/common/private/job_action_component.vue';
-import { reportToSentry } from '~/ci/utils';
 import { __, s__, sprintf } from '~/locale';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { sanitize } from '~/lib/dompurify';
+import { FAILED_STATUS } from '~/ci/constants';
 import RootGraphLayout from './root_graph_layout.vue';
-import JobGroupDropdown from './job_group_dropdown.vue';
-import JobItem from './job_item.vue';
+import StageColumnComponentJobs from './stage_column_component_jobs.vue';
 
 export default {
   components: {
     ActionComponent,
-    JobGroupDropdown,
-    JobItem,
     RootGraphLayout,
+    StageColumnComponentJobs,
   },
   i18n: {
     confirmationModal: {
@@ -76,17 +74,6 @@ export default {
       required: true,
     },
   },
-  jobClasses: [
-    'gl-p-3',
-    'gl-border-0',
-    '!gl-rounded-base',
-    'hover:gl-bg-strong',
-    'dark:hover:gl-bg-gray-200',
-    'focus:gl-bg-strong',
-    'dark:focus:gl-bg-gray-200',
-    'hover:gl-text-strong',
-    'focus:gl-text-strong',
-  ],
   data() {
     return {
       showConfirmationModal: false,
@@ -103,46 +90,20 @@ export default {
     hasAction() {
       return !isEmpty(this.action);
     },
-    showStageName() {
-      return !this.isStageView;
-    },
     withConfirmationModal() {
       return this.action.confirmationMessage !== null;
     },
-    confirmationTitle() {
-      return sprintf(this.$options.i18n.confirmationModal.title, {
-        stageName: this.name,
-      });
+    jobs() {
+      return this.groups.filter((group) => group.status.group !== FAILED_STATUS);
+    },
+    failedJobs() {
+      return this.groups.filter((group) => group.status.group === FAILED_STATUS);
     },
   },
   mounted() {
     this.$emit('updateMeasurements');
   },
   methods: {
-    getGroupId(group) {
-      return group.name;
-    },
-    groupId(group) {
-      return `ci-badge-${escape(group.name)}`;
-    },
-    isFadedOut(jobName) {
-      return this.highlightedJobs.length > 1 && !this.highlightedJobs.includes(jobName);
-    },
-    isParallel(group) {
-      return group.jobs[0].name !== group.name;
-    },
-    singleJobExists(group) {
-      const firstJobDefined = Boolean(group.jobs?.[0]);
-
-      if (!firstJobDefined) {
-        reportToSentry('stage_column_component', 'undefined_job_hunt');
-      }
-
-      return group.size === 1 && firstJobDefined;
-    },
-    showActionConfirmationModal() {
-      this.showConfirmationModal = true;
-    },
     executePendingAction() {
       this.shouldTriggerActionClick = true;
     },
@@ -198,36 +159,41 @@ export default {
       </div>
     </template>
     <template #jobs>
-      <div
-        v-for="group in groups"
-        :id="groupId(group)"
-        :key="getGroupId(group)"
-        data-testid="stage-column-group"
-        class="gl-pipeline-job-width gl-relative gl-mb-2 gl-whitespace-normal"
-        @mouseenter="$emit('jobHover', group.name)"
-        @mouseleave="$emit('jobHover', '')"
-      >
-        <div v-if="isParallel(group)" :class="{ 'gl-opacity-3': isFadedOut(group.name) }">
-          <job-group-dropdown
-            :group="group"
-            :stage-name="showStageName ? group.stageName : ''"
-            :pipeline-id="pipelineId"
-            :css-class-job-name="$options.jobClasses"
-          />
+      <div v-if="failedJobs.length > 0" class="gl-border-b gl-px-2">
+        <div class="gl-mb-2 gl-pl-4 gl-text-sm gl-font-bold gl-text-strong">
+          {{ s__('Pipelines|Failed jobs') }}
         </div>
-        <job-item
-          v-else-if="singleJobExists(group)"
-          :job="group.jobs[0]"
+
+        <stage-column-component-jobs
+          :groups="failedJobs"
+          :pipeline-id="pipelineId"
+          :highlighted-jobs="highlightedJobs"
+          :is-stage-view="isStageView"
           :job-hovered="jobHovered"
+          :pipeline-expanded="pipelineExpanded"
           :skip-retry-modal="skipRetryModal"
           :source-job-hovered="sourceJobHovered"
-          :pipeline-expanded="pipelineExpanded"
-          :pipeline-id="pipelineId"
-          :stage-name="showStageName ? group.stageName : ''"
-          :css-class-job-name="$options.jobClasses"
-          :class="[{ 'gl-opacity-3': isFadedOut(group.name) }, 'gl-duration-slow gl-ease-ease']"
-          @pipelineActionRequestComplete="$emit('refreshPipelineGraph')"
+          @refreshPipelineGraph="$emit('refreshPipelineGraph')"
           @setSkipRetryModal="$emit('setSkipRetryModal')"
+          @jobHover="$emit('jobHover')"
+          @updateMeasurements="$emit('updateMeasurements')"
+        />
+      </div>
+
+      <div class="gl-px-2">
+        <stage-column-component-jobs
+          :groups="jobs"
+          :pipeline-id="pipelineId"
+          :highlighted-jobs="highlightedJobs"
+          :is-stage-view="isStageView"
+          :job-hovered="jobHovered"
+          :pipeline-expanded="pipelineExpanded"
+          :skip-retry-modal="skipRetryModal"
+          :source-job-hovered="sourceJobHovered"
+          @refreshPipelineGraph="$emit('refreshPipelineGraph')"
+          @setSkipRetryModal="$emit('setSkipRetryModal')"
+          @jobHover="$emit('jobHover')"
+          @updateMeasurements="$emit('updateMeasurements')"
         />
       </div>
     </template>
