@@ -6,6 +6,8 @@ module Types
     class TreeType < BaseObject
       graphql_name 'Tree'
 
+      present_using TreePresenter
+
       # Complexity 10 as it triggers a Gitaly call on each render
       field :last_commit, Types::Repositories::CommitType,
         null: true, complexity: 10, calls_gitaly: true, resolver: Resolvers::LastCommitResolver,
@@ -22,17 +24,9 @@ module Types
         description: 'Blobs of the tree.',
         calls_gitaly: true
 
-      def trees
-        Gitlab::Graphql::Representation::TreeEntry.decorate(object.trees, object.repository)
-      end
-
-      def submodules
-        Gitlab::Graphql::Representation::SubmoduleTreeEntry.decorate(object.submodules, object)
-      end
-
-      def blobs
-        Gitlab::Graphql::Representation::TreeEntry.decorate(object.blobs, object.repository)
-      end
+      field :permalink_path, GraphQL::Types::String, null: true,
+        description: 'Web path to tree permalink.',
+        calls_gitaly: true
     end
     # rubocop: enable Graphql/AuthorizeTypes
   end
