@@ -35,7 +35,7 @@ module WorkItems
 
         next unless widget_filter
 
-        items = widget_filter.filter(items, params)
+        items = widget_filter.filter(items, params, parent)
       end
 
       items
