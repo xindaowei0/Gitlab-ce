@@ -8,7 +8,6 @@ module Gitlab
       SAMPLING_INTERVAL = 3.seconds
 
       SINGLE_TASKS = [
-        Sos::PlatformConfigInfo,
         Sos::ArSchemaDump,
         Sos::DbStatsActivity
       ].freeze
@@ -19,7 +18,7 @@ module Gitlab
       ].freeze
 
       def self.run(output_file)
-        Output.writing(output_file, mode: :zip) do |output|
+        Output.writing(output_file, mode: :directory) do |output|
           Gitlab::Database::EachDatabase.each_connection(include_shared: false) do |conn, name|
             SINGLE_TASKS.each do |t|
               t.new(conn, name, output).run

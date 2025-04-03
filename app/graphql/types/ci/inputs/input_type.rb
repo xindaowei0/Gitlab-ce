@@ -1,15 +1,17 @@
 # frozen_string_literal: true
 
-# This class represents a GraphQL `Input` object that allows users to set CI inputs values when running a pipeline or
-# configuring a pipeline schedule. The `Inputs` namespace refers to CI inputs, and the `InputType` class name refers to
-# a GraphQL `Input` object.
-
 module Types
   module Ci
     module Inputs
       class InputType < BaseInputObject
-        graphql_name 'CiInputsInput'
+        graphql_name 'CiInputsInputType'
         description 'Attributes for defining an input.'
+
+        argument :id,
+          ::Types::GlobalIDType[::Ci::PipelineScheduleInput],
+          required: false,
+          description: 'Global ID of the input. Only needed when updating an input.',
+          experiment: { milestone: '17.11' }
 
         argument :name,
           GraphQL::Types::String,
@@ -17,7 +19,7 @@ module Types
           description: 'Name of the input.'
 
         argument :value,
-          Inputs::ValueType,
+          Inputs::ValueInputType,
           required: true,
           description: 'Value of the input.'
 

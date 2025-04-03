@@ -30,7 +30,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to belong_to(:project_namespace).class_name('Namespaces::ProjectNamespace').with_foreign_key('project_namespace_id').inverse_of(:project) }
     it { is_expected.to belong_to(:creator).class_name('User') }
     it { is_expected.to belong_to(:pool_repository) }
-    it { is_expected.to belong_to(:deleting_user) }
     it { is_expected.to have_many(:users) }
     it { is_expected.to have_many(:maintainers).through(:project_members).source(:user).conditions(members: { access_level: Gitlab::Access::MAINTAINER }) }
     it { is_expected.to have_many(:owners_and_maintainers).through(:project_members).source(:user).conditions(members: { access_level: Gitlab::Access::MAINTAINER }) }
@@ -139,7 +138,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:releases) }
     it { is_expected.to have_many(:lfs_objects_projects) }
     it { is_expected.to have_many(:project_group_links) }
-    it { is_expected.to have_many(:invited_groups).through(:project_group_links).source(:group) }
     it { is_expected.to have_many(:notification_settings).dependent(:delete_all) }
     it { is_expected.to have_many(:forked_to_members).class_name('ForkNetworkMember') }
     it { is_expected.to have_many(:forks).through(:forked_to_members) }
@@ -653,20 +651,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           expect(index_of_has_many_notes_association).to be < index_of_issuable_included_association
         end
       end
-    end
-
-    describe '#invited_groups.with_developer_access' do
-      let_it_be(:project) { create(:project) }
-      let_it_be(:guest_group) { create(:project_group_link, :guest, project: project).group }
-      let_it_be(:planner_group) { create(:project_group_link, :planner, project: project).group }
-      let_it_be(:reporter_group) { create(:project_group_link, :reporter, project: project).group }
-      let_it_be(:maintainer_group) { create(:project_group_link, :maintainer, project: project).group }
-      let_it_be(:developer_group) { create(:project_group_link, project: project).group }
-      let_it_be(:owner_group) { create(:project_group_link, :owner, project: project).group }
-
-      subject { project.invited_groups.with_developer_access }
-
-      it { is_expected.to contain_exactly(developer_group, maintainer_group, owner_group) }
     end
   end
 
@@ -2430,32 +2414,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     context 'descending' do
       it { expect(described_class.sorted_by_storage_size_desc).to eq([project_2, project_3, project_1]) }
-    end
-  end
-
-  describe '.not_aimed_for_deletion' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:delayed_deletion_project) { create(:project, marked_for_deletion_at: Date.current) }
-
-    it do
-      expect(described_class.not_aimed_for_deletion).to contain_exactly(project)
-    end
-  end
-
-  describe '.by_marked_for_deletion_on' do
-    let_it_be(:project) { create(:project) }
-    let_it_be(:marked_for_deletion_project) { create(:project, marked_for_deletion_at: Date.parse('2024-01-01')) }
-
-    context 'when marked_for_deletion_on is present' do
-      it 'return projects marked for deletion' do
-        expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(marked_for_deletion_project)
-      end
-    end
-
-    context 'when marked_for_deletion_on is not present' do
-      it 'return projects not marked for deletion' do
-        expect(described_class.by_marked_for_deletion_on(nil)).to contain_exactly(project)
-      end
     end
   end
 
@@ -9529,6 +9487,153 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '.without_created_and_owned_by_banned_user' do
+    let_it_be(:other_project) { create(:project) }
+
+    subject(:results) { described_class.without_created_and_owned_by_banned_user }
+
+    context 'when project creator is not banned' do
+      let_it_be(:project_of_active_user) { create(:project, creator: create(:user)) }
+
+      it 'includes the project' do
+        expect(results).to match_array([other_project, project_of_active_user])
+      end
+    end
+
+    context 'when project creator is banned' do
+      let_it_be(:banned_user) { create(:user, :banned) }
+      let_it_be(:project_of_banned_user) { create(:project, creator: banned_user) }
+
+      context 'when project creator is also an owner' do
+        let_it_be(:project_auth) do
+          project = project_of_banned_user
+          create(:project_authorization, :owner, user: project.creator, project: project)
+        end
+
+        it 'excludes the project' do
+          expect(results).to match_array([other_project])
+        end
+      end
+
+      context 'when project creator is not an owner' do
+        it 'includes the project' do
+          expect(results).to match_array([other_project, project_of_banned_user])
+        end
+      end
+    end
+  end
+
+  describe '.with_created_and_owned_by_banned_user' do
+    let_it_be(:other_project) { create(:project) }
+
+    subject(:results) { described_class.with_created_and_owned_by_banned_user }
+
+    context 'when project creator is not banned' do
+      let_it_be(:project_of_active_user) { create(:project, creator: create(:user)) }
+
+      it 'does not include the project' do
+        expect(results).to be_empty
+      end
+    end
+
+    context 'when project creator is banned' do
+      let_it_be(:banned_user) { create(:user, :banned) }
+      let_it_be(:project_of_banned_user) { create(:project, creator: banned_user) }
+
+      context 'when project creator is also an owner' do
+        let_it_be(:project_auth) do
+          project = project_of_banned_user
+          create(:project_authorization, :owner, user: project.creator, project: project)
+        end
+
+        it 'includes the banned user project' do
+          expect(results).to match_array([project_of_banned_user])
+        end
+      end
+
+      context 'when project creator is not an owner' do
+        it 'does not include the project' do
+          expect(results).not_to be_present
+        end
+      end
+    end
+  end
+
+  describe '.with_active_owners' do
+    subject(:results) { described_class.with_active_owners }
+
+    context 'when the project owner is active' do
+      let_it_be(:project) { create(:project) }
+
+      it 'includes the project' do
+        expect(results).to match_array([project])
+      end
+    end
+
+    context 'when the project owner is banned' do
+      let_it_be(:project) { create(:project) }
+
+      before_all do
+        project.owners.first.ban!
+      end
+
+      it 'does not include the project' do
+        expect(results).not_to be_present
+      end
+
+      context 'when the project has another active owner' do
+        before do
+          project.add_owner(create(:user))
+        end
+
+        it 'includes the project' do
+          expect(results).to match_array([project])
+        end
+      end
+
+      context 'when the project has an active owner that is not human' do
+        before do
+          project.add_owner(create(:user, :project_bot))
+        end
+
+        it 'does not include the project' do
+          expect(results).not_to be_present
+        end
+      end
+    end
+  end
+
+  describe '#created_and_owned_by_banned_user?' do
+    subject { project.created_and_owned_by_banned_user? }
+
+    context 'when creator is banned' do
+      let_it_be(:creator) { create(:user, :banned) }
+      let_it_be(:project) { create(:project, creator: creator) }
+
+      it { is_expected.to eq false }
+
+      context 'when creator is an owner' do
+        let_it_be(:project_auth) do
+          create(:project_authorization, :owner, user: project.creator, project: project)
+        end
+
+        it { is_expected.to eq true }
+      end
+    end
+
+    context 'when creator is not banned' do
+      let_it_be(:project) { create(:project) }
+
+      it { is_expected.to eq false }
+    end
+
+    context 'when there is no creator' do
+      let_it_be(:project) { build_stubbed(:project, creator: nil) }
+
+      it { is_expected.to eq false }
+    end
+  end
+
   it_behaves_like 'something that has web-hooks' do
     let_it_be_with_reload(:object) { create(:project) }
 
@@ -9697,23 +9802,8 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   context 'with loose foreign key on projects.creator_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :marked_for_deletion_by_user_id }
       let_it_be(:parent) { create(:user) }
       let_it_be(:model) { create(:project, creator: parent) }
-    end
-
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :creator_id }
-      let_it_be(:parent) { create(:user) }
-      let_it_be(:model) { create(:project, creator: parent) }
-    end
-  end
-
-  context 'with loose foreign key on projects.marked_for_deletion_by_user_id' do
-    it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :marked_for_deletion_by_user_id }
-      let_it_be(:parent) { create(:user) }
-      let_it_be(:model) { create(:project, deleting_user: parent) }
     end
   end
 

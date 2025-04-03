@@ -24,6 +24,7 @@ export default {
     GlLoadingIcon,
     GlKeysetPagination,
   },
+  inject: ['programmingLanguages'],
   props: {
     tab: {
       required: true,
@@ -49,15 +50,10 @@ export default {
     },
     timestampType: {
       type: String,
-      required: false,
-      default: undefined,
+      required: true,
       validator(value) {
         return TIMESTAMP_TYPES.includes(value);
       },
-    },
-    programmingLanguages: {
-      type: Array,
-      required: true,
     },
   },
   data() {

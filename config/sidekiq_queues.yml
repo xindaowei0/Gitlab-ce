@@ -33,8 +33,6 @@
   - 1
 - - analytics_code_review_metrics
   - 1
-- - analytics_code_suggestions_usage_backfill
-  - 1
 - - analytics_devops_adoption_create_snapshot
   - 1
 - - analytics_usage_trends_counter_job
@@ -258,8 +256,6 @@
 - - compliance_management_pipl_update_user_country_access_logs
   - 1
 - - compliance_management_pipl_user_paid_status_check
-  - 1
-- - compliance_management_project_compliance_evaluator
   - 1
 - - compliance_management_project_framework_export_mailer
   - 1
@@ -521,6 +517,8 @@
   - 1
 - - invalid_gpg_signature_update
   - 2
+- - issuable_create_reminder
+  - 1
 - - issuable_export_csv
   - 1
 - - issuable_label_links_destroy

@@ -1,7 +1,8 @@
-- if Feature.enabled?(:vue_project_runners_settings, @project)
-  #js-project-runners-settings
-- else
-  .gl-flex.gl-flex-col.gl-gap-5.gl-mt-5
+= render 'shared/runners/runner_description'
+
+.row
+  .col-sm-6
     = render 'projects/runners/project_runners'
-    = render 'projects/runners/group_runners'
+  .col-sm-6
     = render 'projects/runners/shared_runners'
+    = render 'projects/runners/group_runners'

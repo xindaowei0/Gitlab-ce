@@ -26,12 +26,12 @@ import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_
 import {
   sprintfWorkItem,
   BASE_ALLOWED_CREATE_TYPES,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_KEY_RESULT,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_MAP,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '../graphql/update_work_item_notifications.mutation.graphql';
@@ -256,7 +256,7 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
-        return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_NAME_KEY_RESULT;
+        return !this.canUpdateMetadata || this.workItemType !== WORK_ITEM_TYPE_VALUE_KEY_RESULT;
       },
     },
   },
@@ -289,7 +289,7 @@ export default {
       };
     },
     newRelatedItemLabel() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
         ? sprintfWorkItem(s__('WorkItem|New related %{workItemType}'), this.workItemType)
         : s__('WorkItem|New related item');
     },
@@ -304,24 +304,17 @@ export default {
       return sprintfWorkItem(message, this.workItemType);
     },
     canPromoteToObjective() {
-      return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_NAME_KEY_RESULT;
+      return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_VALUE_KEY_RESULT;
     },
     confidentialItem() {
       return {
-        text: this.confidentialItemText,
-        extraAttrs: { disabled: this.isParentConfidential },
+        text: this.isConfidential
+          ? this.$options.i18n.disableConfidentiality
+          : this.$options.i18n.enableConfidentiality,
+        extraAttrs: {
+          disabled: this.isParentConfidential,
+        },
       };
-    },
-    confidentialItemText() {
-      return this.isConfidential
-        ? this.$options.i18n.disableConfidentiality
-        : this.$options.i18n.enableConfidentiality;
-    },
-    confidentialItemIcon() {
-      return this.isConfidential ? 'eye' : 'eye-slash';
-    },
-    confidentialItemIconVariant() {
-      return this.isParentConfidential ? 'current' : 'subtle';
     },
     confidentialTooltip() {
       return this.isParentConfidential ? this.$options.i18n.confidentialParentTooltip : '';
@@ -329,11 +322,8 @@ export default {
     lockDiscussionText() {
       return this.isDiscussionLocked ? __('Unlock discussion') : __('Lock discussion');
     },
-    lockDiscussionIcon() {
-      return this.isDiscussionLocked ? 'lock-open' : 'lock';
-    },
     objectiveWorkItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === WORK_ITEM_TYPE_NAME_OBJECTIVE).id;
+      return this.workItemTypes.find((type) => type.name === WORK_ITEM_TYPE_VALUE_OBJECTIVE).id;
     },
     showDropdownTooltip() {
       return !this.isDropdownVisible ? this.$options.i18n.moreActions : '';
@@ -354,7 +344,7 @@ export default {
       };
     },
     isEpic() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC;
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC;
     },
     confidentialityToggledText() {
       return this.isConfidential
@@ -371,8 +361,8 @@ export default {
 
       if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
         return BASE_ALLOWED_CREATE_TYPES.concat(
-          WORK_ITEM_TYPE_NAME_KEY_RESULT,
-          WORK_ITEM_TYPE_NAME_OBJECTIVE,
+          WORK_ITEM_TYPE_VALUE_KEY_RESULT,
+          WORK_ITEM_TYPE_VALUE_OBJECTIVE,
         );
       }
 
@@ -382,7 +372,7 @@ export default {
       return WORK_ITEM_TYPE_VALUE_MAP[this.workItemType];
     },
     showMoveButton() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE && this.canMove;
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE && this.canMove;
     },
     toggleSidebarLabel() {
       return this.showSidebar ? s__('WorkItem|Hide sidebar') : s__('WorkItem|Show sidebar');
@@ -555,20 +545,12 @@ export default {
           <template #list-item>
             <gl-toggle
               :value="subscribedToNotifications"
+              :label="$options.i18n.notifications"
               label-position="left"
               data-testid="notifications-toggle"
               class="work-item-dropdown-toggle gl-justify-between"
               @change="toggleNotifications($event)"
-            >
-              <template #label>
-                <span :title="$options.i18n.notifications" class="gl-flex gl-gap-3 gl-pt-1">
-                  <gl-icon name="notifications" variant="subtle" />
-                  <span class="gl-max-w-[154px] gl-truncate">{{
-                    $options.i18n.notifications
-                  }}</span>
-                </span>
-              </template>
-            </gl-toggle>
+            />
           </template>
         </gl-disclosure-dropdown-item>
         <gl-dropdown-divider />
@@ -593,10 +575,7 @@ export default {
         data-testid="new-related-work-item"
         @action="isCreateWorkItemModalVisible = true"
       >
-        <template #list-item>
-          <gl-icon name="plus" class="gl-mr-2" variant="subtle" />
-          {{ newRelatedItemLabel }}
-        </template>
+        <template #list-item>{{ newRelatedItemLabel }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -604,10 +583,7 @@ export default {
         data-testid="promote-action"
         @action="promoteToObjective"
       >
-        <template #list-item>
-          <gl-icon name="level-up" class="gl-mr-2" variant="subtle" />
-          {{ __('Promote to objective') }}
-        </template>
+        <template #list-item>{{ __('Promote to objective') }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -615,10 +591,7 @@ export default {
         data-testid="change-type-action"
         @action="showChangeTypeModal"
       >
-        <template #list-item>
-          <gl-icon name="issue-type-issue" class="gl-mr-2" variant="subtle" />
-          {{ $options.i18n.changeWorkItemType }}
-        </template>
+        <template #list-item>{{ $options.i18n.changeWorkItemType }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -626,10 +599,7 @@ export default {
         data-testid="move-action"
         @action="isMoveWorkItemModalVisible = true"
       >
-        <template #list-item>
-          <gl-icon name="long-arrow" class="gl-mr-2" variant="subtle" />
-          {{ __('Move') }}
-        </template>
+        <template #list-item>{{ __('Move') }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -638,8 +608,7 @@ export default {
         @action="toggleDiscussionLock"
       >
         <template #list-item>
-          <gl-loading-icon v-if="isLockDiscussionUpdating" class="gl-mr-2" inline />
-          <gl-icon :name="lockDiscussionIcon" class="gl-mr-2" variant="subtle" />
+          <gl-loading-icon v-if="isLockDiscussionUpdating" class="gl-mr-1" inline />
           {{ lockDiscussionText }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -650,16 +619,7 @@ export default {
         :item="confidentialItem"
         data-testid="confidentiality-toggle-action"
         @action="handleToggleWorkItemConfidentiality"
-      >
-        <template #list-item>
-          <gl-icon
-            :name="confidentialItemIcon"
-            class="gl-mr-2"
-            :variant="confidentialItemIconVariant"
-          />
-          {{ confidentialItemText }}
-        </template>
-      </gl-disclosure-dropdown-item>
+      />
 
       <gl-disclosure-dropdown-item
         data-testid="copy-reference-action"
@@ -667,10 +627,7 @@ export default {
         class="shortcut-copy-reference"
         @action="copyToClipboard(workItemReference, $options.i18n.referenceCopied)"
       >
-        <template #list-item>
-          <gl-icon name="copy-to-clipboard" class="gl-mr-2" variant="subtle" />
-          {{ $options.i18n.copyReference }}
-        </template>
+        <template #list-item>{{ $options.i18n.copyReference }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -679,10 +636,7 @@ export default {
         :data-clipboard-text="workItemCreateNoteEmail"
         @action="copyToClipboard(workItemCreateNoteEmail, $options.i18n.emailAddressCopied)"
       >
-        <template #list-item>
-          <gl-icon name="copy-to-clipboard" class="gl-mr-2" variant="subtle" />
-          {{ i18n.copyCreateNoteEmail }}
-        </template>
+        <template #list-item>{{ i18n.copyCreateNoteEmail }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-dropdown-divider />
@@ -692,10 +646,7 @@ export default {
         data-testid="report-abuse-action"
         @action="handleToggleReportAbuseModal"
       >
-        <template #list-item>
-          <gl-icon name="review-warning" class="gl-mr-2" variant="subtle" />
-          {{ $options.i18n.reportAbuse }}
-        </template>
+        <template #list-item>{{ $options.i18n.reportAbuse }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -711,10 +662,7 @@ export default {
           @action="handleDelete"
         >
           <template #list-item>
-            <span>
-              <gl-icon name="remove" class="gl-mr-2" variant="current" />
-              {{ i18n.deleteWorkItem }}
-            </span>
+            <span class="gl-text-danger">{{ i18n.deleteWorkItem }}</span>
           </template>
         </gl-disclosure-dropdown-item>
       </template>
@@ -738,21 +686,10 @@ export default {
           <template #list-item>
             <gl-toggle
               :value="truncationEnabled"
+              :label="s__('WorkItem|Truncate descriptions')"
               label-position="left"
               class="work-item-dropdown-toggle gl-justify-between"
-            >
-              <template #label>
-                <span
-                  :title="s__('WorkItem|Truncate descriptions')"
-                  class="gl-flex gl-gap-3 gl-pt-1"
-                >
-                  <gl-icon name="text-description" variant="subtle" />
-                  <span class="gl-max-w-[154px] gl-truncate">{{
-                    s__('WorkItem|Truncate descriptions')
-                  }}</span>
-                </span>
-              </template>
-            </gl-toggle>
+            />
           </template>
         </gl-disclosure-dropdown-item>
         <gl-disclosure-dropdown-item
@@ -762,10 +699,7 @@ export default {
         >
           <template #list-item>
             <div class="gl-flex gl-items-center gl-justify-between">
-              <span>
-                <gl-icon name="sidebar-right" class="gl-mr-2" variant="subtle" />
-                {{ toggleSidebarLabel }}
-              </span>
+              <span>{{ toggleSidebarLabel }}</span>
               <kbd v-if="toggleSidebarKeys" class="flat">{{ toggleSidebarKeys }}</kbd>
             </div>
           </template>
@@ -776,7 +710,6 @@ export default {
     <gl-modal
       ref="modal"
       modal-id="work-item-confirm-delete"
-      data-testid="work-item-confirm-delete"
       :title="i18n.deleteWorkItem"
       :ok-title="i18n.deleteWorkItem"
       ok-variant="danger"

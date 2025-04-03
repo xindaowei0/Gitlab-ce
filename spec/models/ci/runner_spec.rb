@@ -515,12 +515,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '#assign_to' do
-    subject(:assign_to) do
-      runner.assign_to(project).tap do
-        # Ensure we're recomputing the owner value
-        runner.clear_memoization(:owner)
-      end
-    end
+    subject(:assign_to) { runner.assign_to(project) }
 
     context 'with instance runner' do
       let(:runner) { create(:ci_runner, :instance) }
@@ -545,7 +540,9 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let_it_be_with_reload(:fallback_owner_project) { create(:project, group: group) }
 
       let(:associated_projects) { [owner_project, fallback_owner_project] }
-      let(:runner) { create(:ci_runner, :project, projects: associated_projects) }
+      let(:runner) { create(:ci_runner, :project, projects: associated_projects, tag_list: %w[tag1 tag2]) }
+      let(:runner_manager) { create(:ci_runner_machine, runner: runner) }
+      let(:runner_taggings) { runner.taggings }
 
       it 'assigns runner to project' do
         expect(assign_to).to be_truthy
@@ -554,41 +551,53 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         expect(runner.project_ids).to contain_exactly(project.id, owner_project.id, fallback_owner_project.id)
       end
 
-      it 'does not change owner' do
-        expect { assign_to }.not_to change { runner.reload.owner }.from(owner_project)
+      it 'does not change sharding_key_id or owner' do
+        expect { assign_to }
+          .to not_change { runner.reload.sharding_key_id }.from(owner_project.id)
+          .and not_change { runner.owner }.from(owner_project)
+          .and not_change { runner_manager.reload.sharding_key_id }.from(owner_project.id)
+          .and not_change { runner.taggings.pluck(:sharding_key_id).uniq }.from([owner_project.id])
       end
 
-      context 'when owner project does not exist' do
+      context 'when sharding_key_id does not point to an existing project' do
         subject(:assign_to) do
-          owner_project.destroy!.then do |project|
-            runner.runner_projects.where(project_id: project.id).delete_all
-            runner.reload
-            runner.clear_memoization(:owner)
-          end
+          owner_project.destroy!
 
           runner.assign_to(project)
         end
 
-        it 'changes owner to fallback owner project' do
-          expect { assign_to }.to change { runner.owner }.from(owner_project).to(fallback_owner_project)
+        it 'changes sharding_key_id and owner to fallback owner project' do
+          expect { assign_to }
+            .to change { runner.reload.sharding_key_id }.from(owner_project.id).to(fallback_owner_project.id)
+            .and change { runner.owner }.from(owner_project).to(fallback_owner_project)
+            .and change { runner_manager.reload.sharding_key_id }.to(fallback_owner_project.id)
+            .and change { runner.taggings.pluck(:sharding_key_id).uniq }.to([fallback_owner_project.id])
         end
 
         context 'and fallback does not exist' do
           let(:associated_projects) { [owner_project] }
 
-          it 'changes owner to nil' do
-            expect { assign_to }.to change { runner.owner }.to(nil)
+          it 'does not change sharding_key_id or owner' do
+            expect { assign_to }
+              .to not_change { runner.reload.sharding_key_id }.from(owner_project.id)
+              .and not_change { runner.owner }.from(owner_project)
+              .and not_change { runner_manager.reload.sharding_key_id }.from(owner_project.id)
+              .and not_change { runner.taggings.pluck(:sharding_key_id).uniq }.from([owner_project.id])
 
-            expect(runner.errors[:assign_to]).to contain_exactly('Taking over an orphaned project runner is not allowed')
+            expect(runner.errors[:assign_to]).to contain_exactly('Runner is orphaned and no fallback owner exists')
           end
         end
       end
 
       context 'when runner is not associated with any projects' do
-        let(:runner) { create(:ci_runner, :project, :without_projects) }
+        let(:runner) { create(:ci_runner, :project, :without_projects, tag_list: %w[tag1 tag2]) }
 
         it 'does not allow taking over project runner' do
-          expect { assign_to }.not_to change { runner.owner }.from(nil)
+          expect { assign_to }
+            .to not_change { runner.reload.sharding_key_id }
+            .and not_change { runner.owner }
+            .and not_change { runner_manager.reload.sharding_key_id }
+            .and not_change { runner.taggings.pluck(:sharding_key_id).uniq }
 
           expect(runner.errors[:assign_to]).to contain_exactly('Taking over an orphaned project runner is not allowed')
         end
@@ -1263,23 +1272,13 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         context 'and owner project is deleted' do
           before do
             owner_project.destroy!
+            project_runner.clear_memoization(:owner)
           end
 
-          it { is_expected.to eq owner_project }
-
-          it "changes when corresponding runner project is deleted" do
-            project_runner.runner_projects.where(project_id: owner_project.id).delete_all
-            project_runner.reload.clear_memoization(:owner)
-
-            expect(project_runner.owner).to eq other_project
-          end
+          it { is_expected.to eq other_project }
+          it { is_expected.not_to eq projects.last }
 
           context 'and projects are associated in different order' do
-            before do
-              project_runner.runner_projects.where(project_id: owner_project.id).delete_all
-              project_runner.reload.clear_memoization(:owner)
-            end
-
             let(:associated_projects) { [owner_project, projects.last, other_project] }
 
             it 'is not sensitive to project ID order' do
@@ -1791,33 +1790,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     describe '#owner' do
       subject(:owner) { runner.owner }
 
-      context 'with runner assigned to group' do
-        let(:owner_group) { create(:group) }
-        let(:runner) { create(:ci_runner, :group, groups: [owner_group]) }
+      let_it_be_with_refind(:runner) { create(:ci_runner, :group, groups: [group]) }
 
-        it { is_expected.to eq owner_group }
+      it { is_expected.to eq group }
 
-        context 'and owner group is deleted' do
-          before do
-            owner_group.destroy!
-          end
-
-          it { is_expected.to eq owner_group }
-
-          it "becomes nil when corresponding runner namespace is deleted" do
-            runner.runner_namespaces.where(namespace_id: group.id).delete_all
-            runner.clear_memoization(:owner)
-            runner.reload
-
-            is_expected.to be_nil
-          end
+      context 'when sharding_key_id points to non-existing group' do
+        before do
+          runner.update_columns(sharding_key_id: non_existing_record_id)
         end
-      end
 
-      context 'with runner assigned to child_group' do
-        let(:runner) { child_group_runner }
-
-        it { is_expected.to eq child_group }
+        it { is_expected.to be_nil }
       end
     end
   end
@@ -1828,40 +1810,18 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     context 'when registered via command-line' do
       let_it_be(:runner) { create(:ci_runner) }
 
-      specify { expect(runner.token).to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       specify { expect(runner.token).not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
       it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
-      it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
+      it { is_expected.not_to start_with('t1_') }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-    end
-
-    context 'when legacy token' do
-      context 'with legacy partition prefix' do
-        let_it_be(:runner) { create(:ci_runner, token: 't1_deadbeaf') }
-
-        it { is_expected.to eq('deadbeaf') }
-      end
-
-      context 'with runner token prefix and legacy partition prefix' do
-        let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user, token: 'glrt-t1_deadbeaf') }
-
-        it { is_expected.to eq('deadbeaf') }
-      end
-
-      context 'without prefix' do
-        let_it_be(:runner) { create(:ci_runner, token: 'deadbeaf') }
-
-        it { is_expected.to eq('deadbeaf') }
-      end
     end
 
     context 'when creating new runner via UI' do
       let_it_be(:runner) { create(:ci_runner, registration_type: :authenticated_user) }
 
       specify { expect(runner.token).to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
-      specify { expect(runner.token).not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
       it { is_expected.to match(/[0-9a-zA-Z_-]{8}/) }
-      it { is_expected.not_to start_with(described_class::REGISTRATION_RUNNER_TOKEN_PREFIX) }
+      it { is_expected.not_to start_with('t1_') }
       it { is_expected.not_to start_with(described_class::CREATED_RUNNER_TOKEN_PREFIX) }
     end
   end
@@ -1898,28 +1858,12 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
 
     shared_examples 'an encrypted routable token for resource' do |prefix|
-      let(:resource_payload) do
-        case resource
-        when Group
-          { g: resource.id.to_s(36), o: resource.organization_id.to_s(36) }
-        when Project
-          { p: resource.id.to_s(36), o: resource.organization_id.to_s(36) }
-        else
-          {}
-        end
-      end
-
-      let(:routing_payload) do
-        {
-          c: 1,
-          u: creator.id.to_s(36),
-          t: described_class.runner_types[runner_type].to_s(36),
-          **resource_payload
-        }.sort.to_h
-      end
-
       let(:expected_routing_payload) do
-        routing_payload.map { |pairs| pairs.join(':') }.join("\n")
+        if resource.is_a?(Group)
+          "c:1\ng:#{resource.id.to_s(36)}\no:#{resource.organization_id.to_s(36)}\nu:#{creator.id.to_s(36)}"
+        else
+          "c:1\no:#{resource.organization_id.to_s(36)}\np:#{resource.id.to_s(36)}\nu:#{creator.id.to_s(36)}"
+        end
       end
 
       context 'when :routable_runner_token feature flag is enabled for the resource' do
@@ -1947,8 +1891,12 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:runner_type) { :instance_type }
 
       it_behaves_like 'an encrypted non-routable token', prefix
-      it_behaves_like 'an encrypted routable token for resource', prefix do
-        let(:resource) { nil }
+
+      it_behaves_like 'an encrypted token' do
+        let(:expected_token) { token }
+        let(:expected_token_payload) { devise_token }
+        let(:expected_token_prefix) { prefix }
+        let(:expected_encrypted_token) { token_owner_record.token_encrypted }
       end
     end
 
@@ -1976,15 +1924,15 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:registration_type) { :registration_token }
 
       context 'when runner is instance type' do
-        it_behaves_like 'an instance runner encrypted token', described_class::REGISTRATION_RUNNER_TOKEN_PREFIX
+        it_behaves_like 'an instance runner encrypted token', 't1_'
       end
 
       context 'when runner is group type' do
-        it_behaves_like 'a group runner encrypted token', described_class::REGISTRATION_RUNNER_TOKEN_PREFIX
+        it_behaves_like 'a group runner encrypted token', 't2_'
       end
 
       context 'when runner is project type' do
-        it_behaves_like 'a project runner encrypted token', described_class::REGISTRATION_RUNNER_TOKEN_PREFIX
+        it_behaves_like 'a project runner encrypted token', 't3_'
       end
     end
 
@@ -1992,15 +1940,15 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:registration_type) { :authenticated_user }
 
       context 'when runner is instance type' do
-        it_behaves_like 'an instance runner encrypted token', described_class::CREATED_RUNNER_TOKEN_PREFIX
+        it_behaves_like 'an instance runner encrypted token', 'glrt-t1_'
       end
 
       context 'when runner is group type' do
-        it_behaves_like 'a group runner encrypted token', described_class::CREATED_RUNNER_TOKEN_PREFIX
+        it_behaves_like 'a group runner encrypted token', 'glrt-t2_'
       end
 
       context 'when runner is project type' do
-        it_behaves_like 'a project runner encrypted token', described_class::CREATED_RUNNER_TOKEN_PREFIX
+        it_behaves_like 'a project runner encrypted token', 'glrt-t3_'
       end
     end
   end
@@ -2397,28 +2345,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     subject(:is_hosted) { runner.dedicated_gitlab_hosted? }
 
     specify { expect(is_hosted).to be false }
-  end
-
-  describe '#partition_id' do
-    subject(:partition) { runner.partition_id }
-
-    context 'with an instance runner' do
-      let(:runner) { build(:ci_runner, :instance) }
-
-      it { is_expected.to be(1) }
-    end
-
-    context 'with a group runner' do
-      let(:runner) { build(:ci_runner, :group, groups: [group]) }
-
-      it { is_expected.to be(2) }
-    end
-
-    context 'with a project runner' do
-      let(:runner) { build(:ci_runner, :project, projects: [project]) }
-
-      it { is_expected.to be(3) }
-    end
   end
 
   describe 'status scopes', :freeze_time do

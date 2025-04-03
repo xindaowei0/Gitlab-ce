@@ -5,6 +5,8 @@ module ProjectsHelper
   include CompareHelper
   include Gitlab::Allowable
 
+  BANNED = 'banned'
+
   def project_incident_management_setting
     @project_incident_management_setting ||= @project.incident_management_setting ||
       @project.build_incident_management_setting
@@ -571,7 +573,7 @@ module ProjectsHelper
       project_avatar: project.avatar_url,
       project_name: project.name,
       project_id: project.id,
-      project_visibility_level: Gitlab::VisibilityLevel.string_level(project.visibility_level)
+      project_visibility_level: visibility_level_name(project)
     }.merge(
       dropdown_attributes,
       fork_button_attributes,
@@ -670,6 +672,10 @@ module ProjectsHelper
   end
 
   def visibility_level_content(project, css_class: nil, icon_css_class: nil, icon_variant: nil)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      return hidden_resource_icon(project, css_class: css_class, variant: icon_variant)
+    end
+
     title = visibility_icon_description(project)
     container_class = [
       'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
@@ -718,7 +724,9 @@ module ProjectsHelper
   def dashboard_projects_app_data
     {
       initial_sort: project_list_sort_by,
-      programming_languages: programming_languages
+      programming_languages: programming_languages,
+      empty_state_projects_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
+      empty_state_search_svg_path: image_path('illustrations/empty-state/empty-search-md.svg')
     }.to_json
   end
 
@@ -783,6 +791,14 @@ module ProjectsHelper
       stars_count: number_with_delimiter(project.star_count),
       button_text: button_text.presence || _('Delete project')
     }
+  end
+
+  def visibility_level_name(project)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      BANNED
+    else
+      Gitlab::VisibilityLevel.string_level(project.visibility_level)
+    end
   end
 
   def can_admin_project_clusters?(project)

@@ -28,13 +28,9 @@ export default {
   },
   computed: {
     alertInfoMessage() {
-      return sprintf(
-        this.$options.i18n.alertInfoMessage,
-        {
-          accessTokenType: this.accessTokenType,
-        },
-        false,
-      );
+      return sprintf(this.$options.i18n.alertInfoMessage, {
+        accessTokenType: this.accessTokenType,
+      });
     },
     alertDangerTitle() {
       return n__(
@@ -54,13 +50,7 @@ export default {
       };
     },
     label() {
-      return sprintf(
-        this.$options.i18n.label,
-        {
-          accessTokenType: this.accessTokenType,
-        },
-        false,
-      );
+      return sprintf(this.$options.i18n.label, { accessTokenType: this.accessTokenType });
     },
     isNameOrScopesSet() {
       const urlParams = new URLSearchParams(window.location.search);

@@ -16,13 +16,13 @@ import {
   CHILD_ITEMS_ANCHOR,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_HIERARCHY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../../constants';
 import {
-  findHierarchyWidget,
+  findHierarchyWidgets,
   getDefaultHierarchyChildrenCount,
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
@@ -162,7 +162,7 @@ export default {
         return !this.workItemId;
       },
       update({ workItem = {} }) {
-        const { children } = findHierarchyWidget(workItem);
+        const { children } = findHierarchyWidgets(workItem.widgets);
         this.workItem = workItem;
         return children || {};
       },
@@ -241,7 +241,7 @@ export default {
     },
     hasIndirectChildren() {
       return this.children
-        .map((child) => findHierarchyWidget(child) || {})
+        .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
     },
     isLoadingChildren() {
@@ -266,7 +266,7 @@ export default {
       return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
     showTaskWeight() {
-      return this.workItemType !== WORK_ITEM_TYPE_NAME_EPIC;
+      return this.workItemType !== WORK_ITEM_TYPE_VALUE_EPIC;
     },
     allowedChildrenByType() {
       return this.workItemTypes.reduce((acc, type) => {
@@ -310,12 +310,6 @@ export default {
         }
       },
     },
-  },
-  created() {
-    window.addEventListener('popstate', this.checkDrawerParams);
-  },
-  beforeDestroy() {
-    window.removeEventListener('popstate', this.checkDrawerParams);
   },
   mounted() {
     this.showLabels = getToggleFromLocalStorage(this.showLabelsLocalStorageKey);
@@ -382,7 +376,6 @@ export default {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
       if (!queryParam) {
-        this.$emit('show-modal', { modalWorkItem: null });
         return;
       }
 

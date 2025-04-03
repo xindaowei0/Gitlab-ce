@@ -22,7 +22,6 @@ class Group < Namespace
   include Importable
   include IdInOrdered
   include Members::Enumerable
-  include Namespaces::AdjournedDeletable
 
   extend ::Gitlab::Utils::Override
 
@@ -134,19 +133,6 @@ class Group < Namespace
   has_one :dependency_proxy_image_ttl_policy, class_name: 'DependencyProxy::ImageTtlGroupPolicy'
   has_many :dependency_proxy_blobs, class_name: 'DependencyProxy::Blob'
   has_many :dependency_proxy_manifests, class_name: 'DependencyProxy::Manifest'
-
-  has_one :deletion_schedule, class_name: 'GroupDeletionSchedule'
-  delegate :deleting_user, :marked_for_deletion_on, to: :deletion_schedule, allow_nil: true
-
-  scope :aimed_for_deletion, ->(date) { joins(:deletion_schedule).where('group_deletion_schedules.marked_for_deletion_on <= ?', date) }
-  scope :not_aimed_for_deletion, -> { where.missing(:deletion_schedule) }
-  scope :with_deletion_schedule, -> { preload(deletion_schedule: :deleting_user) }
-  scope :with_deletion_schedule_only, -> { preload(:deletion_schedule) }
-
-  scope :by_marked_for_deletion_on, ->(marked_for_deletion_on) do
-    joins(:deletion_schedule)
-      .where(group_deletion_schedules: { marked_for_deletion_on: marked_for_deletion_on })
-  end
 
   has_one :harbor_integration, class_name: 'Integrations::Harbor'
 
@@ -936,6 +922,10 @@ class Group < Namespace
     import_export_upload_by_user(user)&.export_archive_exists?
   end
 
+  def adjourned_deletion?
+    false
+  end
+
   def execute_hooks(data, hooks_scope)
     # NOOP
     # TODO: group hooks https://gitlab.com/gitlab-org/gitlab/-/issues/216904
@@ -1033,10 +1023,6 @@ class Group < Namespace
       Gitlab::CurrentSettings.group_runner_token_expiration_interval&.seconds,
       group_interval
     ].compact.min
-  end
-
-  def work_item_move_and_clone_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_item_move_and_clone, type: :wip)
   end
 
   def work_items_feature_flag_enabled?
@@ -1169,10 +1155,6 @@ class Group < Namespace
 
   def delete_organizations
     CustomerRelations::Organization.where(group_id: id).delete_all
-  end
-
-  def cluster_agents
-    ::Clusters::Agent.for_projects(all_projects)
   end
 
   private
