@@ -24,6 +24,14 @@ RSpec.describe Groups::MarkForDeletionService, feature_category: :groups_and_pro
           expect(result).to eq({ status: :success })
         end
 
+        it 'calls send_group_deletion_notification when successful' do
+          service = described_class.new(group, user, {})
+
+          expect(service).to receive(:send_group_deletion_notification)
+
+          service.execute(licensed: licensed)
+        end
+
         it 'logs the event' do
           allow(Gitlab::AppLogger).to receive(:info).and_call_original
           expect(Gitlab::AppLogger).to receive(:info).with(
@@ -45,6 +53,14 @@ RSpec.describe Groups::MarkForDeletionService, feature_category: :groups_and_pro
 
           it 'returns error' do
             expect(result).to eq({ status: :error, message: 'error message' })
+          end
+
+          it 'does not call send_group_deletion_notification' do
+            service = described_class.new(group, user, {})
+
+            expect(service).not_to receive(:send_group_deletion_notification)
+
+            service.execute(licensed: licensed)
           end
         end
 
