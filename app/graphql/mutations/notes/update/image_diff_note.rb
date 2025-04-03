@@ -32,7 +32,7 @@ module Mutations
               'body or position arguments are required'
           end
 
-          super
+          super(**args)
         end
 
         private
@@ -44,7 +44,7 @@ module Mutations
         end
 
         def note_params(note, args)
-          super.merge(
+          super(note, args).merge(
             position: position_params(note, args)
           ).compact
         end

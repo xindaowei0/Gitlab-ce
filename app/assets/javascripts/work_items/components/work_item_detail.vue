@@ -530,11 +530,7 @@ export default {
       return this.workItem?.namespace?.fullName || '';
     },
     contextualViewEnabled() {
-      return (
-        gon.current_user_use_work_items_view ||
-        this.workItemsAlphaEnabled ||
-        this.glFeatures?.workItemViewForIssues
-      );
+      return gon.current_user_use_work_items_view || this.workItemsAlphaEnabled;
     },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
@@ -631,11 +627,6 @@ export default {
       document.title = s__('404|Not found');
     },
     openContextualView({ event, modalWorkItem }) {
-      if (!modalWorkItem) {
-        this.activeChildItem = null;
-        return;
-      }
-
       if (
         !this.contextualViewEnabled ||
         modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||

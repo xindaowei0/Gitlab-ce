@@ -1,61 +1,119 @@
 import Vue from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import LastCommit from '~/repository/components/last_commit.vue';
 import CommitInfo from '~/repository/components/commit_info.vue';
 import SignatureBadge from '~/commit/components/signature_badge.vue';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import PipelineCiStatus from '~/vue_shared/components/ci_status/pipeline_ci_status.vue';
 import eventHub from '~/repository/event_hub';
 import pathLastCommitQuery from 'shared_queries/repository/path_last_commit.query.graphql';
-import pipelineCiStatusUpdatedSubscription from '~/graphql_shared/subscriptions/pipeline_ci_status_updated.subscription.graphql';
+import projectPathQuery from '~/repository/queries/project_path.query.graphql';
 import { FORK_UPDATED_EVENT } from '~/repository/constants';
-import { mockPipelineStatusUpdatedResponse, createCommitData } from '../mock_data';
 
-Vue.use(VueApollo);
+let wrapper;
+let commitData;
+let mockResolver;
 
-const { bindInternalEventDocument } = useMockInternalEventsTracking();
+const findLastCommitLabel = () => wrapper.findByTestId('last-commit-id-label');
+const findHistoryButton = () => wrapper.findByTestId('last-commit-history');
+const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
+const findStatusBox = () => wrapper.findComponent(SignatureBadge);
+const findCommitInfo = () => wrapper.findComponent(CommitInfo);
+const findPipeline = () => wrapper.findComponent(PipelineCiStatus);
 
-describe('Repository last commit component', () => {
-  let wrapper;
-  let commitData;
-  let mockResolver;
-  let apolloProvider;
+const defaultPipelineEdges = [
+  {
+    __typename: 'PipelineEdge',
+    node: {
+      __typename: 'Pipeline',
+      id: 'gid://gitlab/Ci::Pipeline/167',
+    },
+  },
+];
 
-  const findLastCommitLabel = () => wrapper.findByTestId('last-commit-id-label');
-  const findHistoryButton = () => wrapper.findByTestId('last-commit-history');
-  const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findStatusBox = () => wrapper.findComponent(SignatureBadge);
-  const findCommitInfo = () => wrapper.findComponent(CommitInfo);
-  const findPipelineStatus = () => wrapper.findComponent(CiIcon);
-
-  const subscriptionHandler = jest.fn().mockResolvedValue(mockPipelineStatusUpdatedResponse);
-
-  const createComponent = (data = {}, pipelineSubscriptionHandler = subscriptionHandler) => {
-    const currentPath = 'path';
-
-    commitData = createCommitData(data);
-    mockResolver = jest.fn().mockResolvedValue(commitData);
-
-    apolloProvider = createMockApollo([
-      [pathLastCommitQuery, mockResolver],
-      [pipelineCiStatusUpdatedSubscription, pipelineSubscriptionHandler],
-    ]);
-
-    wrapper = shallowMountExtended(LastCommit, {
-      apolloProvider,
-      propsData: { currentPath, historyUrl: '/history' },
-      provide: {
-        glFeatures: {
-          ciPipelineStatusRealtime: true,
+const createCommitData = ({ pipelineEdges = defaultPipelineEdges, signature = null }) => {
+  return {
+    data: {
+      project: {
+        __typename: 'Project',
+        id: 'gid://gitlab/Project/6',
+        repository: {
+          __typename: 'Repository',
+          paginatedTree: {
+            __typename: 'TreeConnection',
+            nodes: [
+              {
+                __typename: 'Tree',
+                lastCommit: {
+                  __typename: 'Commit',
+                  id: 'gid://gitlab/CommitPresenter/123456789',
+                  sha: '123456789',
+                  title: 'Commit title',
+                  titleHtml: 'Commit title',
+                  descriptionHtml: '',
+                  message: '',
+                  webPath: '/commit/123',
+                  authoredDate: '2019-01-01',
+                  authorName: 'Test',
+                  authorGravatar: 'https://test.com',
+                  author: {
+                    __typename: 'UserCore',
+                    id: 'gid://gitlab/User/1',
+                    name: 'Test',
+                    avatarUrl: 'https://test.com',
+                    webPath: '/test',
+                  },
+                  signature,
+                  pipelines: {
+                    __typename: 'PipelineConnection',
+                    edges: pipelineEdges,
+                  },
+                },
+              },
+            ],
+          },
         },
       },
-    });
+    },
   };
+};
 
+const createComponent = (data = {}) => {
+  Vue.use(VueApollo);
+
+  const currentPath = 'path';
+
+  commitData = createCommitData(data);
+  mockResolver = jest.fn().mockResolvedValue(commitData);
+
+  const apolloProvider = createMockApollo([[pathLastCommitQuery, mockResolver]]);
+
+  apolloProvider.clients.defaultClient.cache.writeQuery({
+    query: projectPathQuery,
+    data: {
+      projectPath: 'gitlab-org/gitlab-foss',
+    },
+  });
+
+  wrapper = shallowMountExtended(LastCommit, {
+    apolloProvider,
+    propsData: { currentPath, historyUrl: '/history' },
+    provide: {
+      glFeatures: {
+        ciPipelineStatusRealtime: false,
+      },
+    },
+  });
+};
+
+afterEach(() => {
+  mockResolver = null;
+});
+
+describe('Repository last commit component', () => {
   it.each`
     loading  | label
     ${true}  | ${'shows'}
@@ -96,24 +154,13 @@ describe('Repository last commit component', () => {
     expect(findLastCommitLabel().text()).toBe('12345678');
   });
 
-  describe('history button', () => {
-    beforeEach(async () => {
-      await createComponent();
-    });
+  it('renders History button with correct href', async () => {
+    createComponent();
 
-    it('renders History button with correct href', () => {
-      expect(findHistoryButton().attributes('href')).toContain('/history');
-    });
+    await waitForPromises();
 
-    it('should call trackEvent method when clicked on history button', () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-      findHistoryButton().vm.$emit('click');
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_history_control_on_blob_page',
-        {},
-        undefined,
-      );
-    });
+    expect(findHistoryButton().exists()).toBe(true);
+    expect(findHistoryButton().attributes('href')).toContain('/history');
   });
 
   it('hides pipeline components when pipeline does not exist', async () => {
@@ -121,7 +168,7 @@ describe('Repository last commit component', () => {
 
     await waitForPromises();
 
-    expect(findPipelineStatus().exists()).toBe(false);
+    expect(findPipeline().exists()).toBe(false);
   });
 
   it('renders pipeline components when pipeline exists', async () => {
@@ -129,7 +176,7 @@ describe('Repository last commit component', () => {
 
     await waitForPromises();
 
-    expect(findPipelineStatus().exists()).toBe(true);
+    expect(findPipeline().exists()).toBe(true);
   });
 
   describe('created', () => {
@@ -170,17 +217,5 @@ describe('Repository last commit component', () => {
     await waitForPromises();
 
     expect(findStatusBox().props()).toMatchObject({ signature: signatureResponse });
-  });
-
-  describe('subscription', () => {
-    it('calls subscription with correct variables', async () => {
-      createComponent();
-
-      await waitForPromises();
-
-      expect(subscriptionHandler).toHaveBeenCalledWith({
-        pipelineId: 'gid://gitlab/Ci::Pipeline/167',
-      });
-    });
   });
 });

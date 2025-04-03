@@ -12,7 +12,7 @@ import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 
 import { WORK_ITEM_TYPE_NAME_OBJECTIVE, WORK_ITEM_TYPE_NAME_EPIC } from '../../constants';
-import { findHierarchyWidget, findHierarchyWidgetChildren, getItems } from '../../utils';
+import { findHierarchyWidgetChildren, getItems, findHierarchyWidgets } from '../../utils';
 import {
   addHierarchyChild,
   removeHierarchyChild,
@@ -146,7 +146,7 @@ export default {
       return this.canReorder ? options : {};
     },
     parentHeirarchyWidget() {
-      return findHierarchyWidget(this.parent);
+      return findHierarchyWidgets(this.parent.widgets);
     },
     disableList() {
       return this.disableContent || this.updateInProgress;
@@ -404,7 +404,7 @@ export default {
               cache.writeQuery({
                 ...queryArgs,
                 data: produce(sourceData, (draftState) => {
-                  const hierarchyWidget = findHierarchyWidget(draftState?.workItem);
+                  const hierarchyWidget = findHierarchyWidgets(draftState?.workItem.widgets);
                   hierarchyWidget.children.nodes = findHierarchyWidgetChildren(parentWorkItem);
                 }),
               });

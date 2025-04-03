@@ -217,7 +217,7 @@ Prerequisites:
 
 {{< details >}}
 
-- Tier: Premium, Ultimate
+- Tier: Premium
 - Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}

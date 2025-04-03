@@ -231,7 +231,7 @@ describe('WorkItemActions component', () => {
     expect(findDropdownItemsActual()).toEqual([
       {
         testId: 'notifications-toggle-form',
-        text: 'Notifications',
+        text: '',
       },
       {
         divider: true,
@@ -289,7 +289,7 @@ describe('WorkItemActions component', () => {
       },
       {
         testId: 'truncation-toggle-action',
-        text: 'Truncate descriptions',
+        text: '',
       },
       {
         testId: 'sidebar-toggle-action',
