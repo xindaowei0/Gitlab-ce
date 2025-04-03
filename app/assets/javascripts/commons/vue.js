@@ -2,10 +2,13 @@ import Vue from 'vue';
 import GlFeatureFlagsPlugin from '~/vue_shared/gl_feature_flags_plugin';
 import GlAbilitiesPlugin from '~/vue_shared/gl_abilities_plugin';
 import Translate from '~/vue_shared/translate';
+import GlLicensedFeaturesPlugin from 'ee/vue_shared/gl_licensed_features_plugin';
 
 if (process.env.NODE_ENV !== 'production') {
   Vue.config.productionTip = false;
 }
+
+Vue.use(GlLicensedFeaturesPlugin);
 
 Vue.use(GlFeatureFlagsPlugin);
 Vue.use(GlAbilitiesPlugin);
