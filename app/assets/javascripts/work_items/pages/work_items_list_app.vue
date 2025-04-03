@@ -258,9 +258,7 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      if (gon.current_user_use_work_items_view || this.glFeatures.workItemViewForIssues) {
-        return true;
-      }
+      if (gon.current_user_use_work_items_view) return true;
       return this.isEpicsList ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
     },
     isEpicsList() {
@@ -579,10 +577,6 @@ export default {
     this.updateData(this.initialSort);
     this.addStateToken();
     this.autocompleteCache = new AutocompleteCache();
-    window.addEventListener('popstate', this.checkDrawerParams);
-  },
-  beforeDestroy() {
-    window.removeEventListener('popstate', this.checkDrawerParams);
   },
   methods: {
     handleToggle(item) {
@@ -736,7 +730,9 @@ export default {
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      this.filterTokens = getFilterTokens(window.location.search, !this.withTabs);
+      this.filterTokens = getFilterTokens(window.location.search, {
+        includeStateToken: !this.withTabs,
+      });
       if (!this.hasStateToken && this.state === STATUS_ALL) {
         this.filterTokens = this.filterTokens.filter(
           (filterToken) => filterToken.type !== TOKEN_TYPE_STATE,
@@ -760,7 +756,6 @@ export default {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
       if (!queryParam) {
-        this.activeItem = null;
         return;
       }
 

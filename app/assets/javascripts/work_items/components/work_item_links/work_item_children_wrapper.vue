@@ -11,8 +11,8 @@ import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 import { sortableStart, sortableEnd } from '~/sortable/utils';
 
-import { WORK_ITEM_TYPE_NAME_OBJECTIVE, WORK_ITEM_TYPE_NAME_EPIC } from '../../constants';
-import { findHierarchyWidget, findHierarchyWidgetChildren, getItems } from '../../utils';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC } from '../../constants';
+import { findHierarchyWidgetChildren, getItems, findHierarchyWidgets } from '../../utils';
 import {
   addHierarchyChild,
   removeHierarchyChild,
@@ -146,7 +146,7 @@ export default {
       return this.canReorder ? options : {};
     },
     parentHeirarchyWidget() {
-      return findHierarchyWidget(this.parent);
+      return findHierarchyWidgets(this.parent.widgets);
     },
     disableList() {
       return this.disableContent || this.updateInProgress;
@@ -233,7 +233,7 @@ export default {
       });
     },
     prefetchWorkItem({ iid }) {
-      if (this.workItemType !== WORK_ITEM_TYPE_NAME_OBJECTIVE) {
+      if (this.workItemType !== WORK_ITEM_TYPE_VALUE_OBJECTIVE) {
         this.prefetch = setTimeout(
           () => this.addWorkItemQuery({ iid }),
           DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
@@ -404,7 +404,7 @@ export default {
               cache.writeQuery({
                 ...queryArgs,
                 data: produce(sourceData, (draftState) => {
-                  const hierarchyWidget = findHierarchyWidget(draftState?.workItem);
+                  const hierarchyWidget = findHierarchyWidgets(draftState?.workItem.widgets);
                   hierarchyWidget.children.nodes = findHierarchyWidgetChildren(parentWorkItem);
                 }),
               });
@@ -499,7 +499,9 @@ export default {
 
       // Check if current item is an Epic
       if (
-        [WORK_ITEM_TYPE_NAME_EPIC, WORK_ITEM_TYPE_NAME_OBJECTIVE].includes(item?.workItemType.name)
+        [WORK_ITEM_TYPE_VALUE_EPIC, WORK_ITEM_TYPE_VALUE_OBJECTIVE].includes(
+          item?.workItemType.name,
+        )
       ) {
         const { top, left } = originalEvent.target.getBoundingClientRect();
 

@@ -1813,6 +1813,9 @@ msgstr ""
 msgid "- Add or remove a user."
 msgstr ""
 
+msgid "- Available to run jobs."
+msgstr ""
+
 msgid "- Create or close an issue."
 msgstr ""
 
@@ -1828,6 +1831,9 @@ msgid "- Go to the Activity page for %{project_name}."
 msgstr ""
 
 msgid "- List the visible events for %{project_name} using the Events API %{events_api_link}."
+msgstr ""
+
+msgid "- Not available to run jobs."
 msgstr ""
 
 msgid "- Push code to the repository."
@@ -2571,9 +2577,6 @@ msgid "AWS Access Key"
 msgstr ""
 
 msgid "AWS OpenSearch IAM credentials"
-msgstr ""
-
-msgid "AWS Role ARN"
 msgstr ""
 
 msgid "AWS Secret Access Key"
@@ -3885,13 +3888,7 @@ msgstr ""
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr ""
 
-msgid "AdherenceReport|No statuses found."
-msgstr ""
-
 msgid "AdherenceReport|Show old report"
-msgstr ""
-
-msgid "AdherenceReport|There was an error loading adherence report."
 msgstr ""
 
 msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
@@ -8288,6 +8285,9 @@ msgstr ""
 msgid "Are you sure you want to remove %{topic_name}?"
 msgstr ""
 
+msgid "Are you sure you want to remove the attachment?"
+msgstr ""
+
 msgid "Are you sure you want to remove the license?"
 msgstr ""
 
@@ -8500,12 +8500,6 @@ msgid "Assigned %{assignee_users_sentence}."
 msgstr ""
 
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
-msgstr ""
-
-msgid "Assigned (Active)"
-msgstr ""
-
-msgid "Assigned (Inactive)"
 msgstr ""
 
 msgid "Assigned issues"
@@ -11906,9 +11900,6 @@ msgstr ""
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr ""
 
-msgid "Cannot mark group for deletion: feature not supported"
-msgstr ""
-
 msgid "Cannot mark the %{work_item_type} as duplicate of itself."
 msgstr ""
 
@@ -14493,9 +14484,6 @@ msgstr ""
 msgid "CodeownersValidation|Entries with spaces"
 msgstr ""
 
-msgid "CodeownersValidation|Group needs at least Developer access to the project for its members to approve merge requests"
-msgstr ""
-
 msgid "CodeownersValidation|Hide errors"
 msgstr ""
 
@@ -15185,7 +15173,7 @@ msgstr ""
 msgid "ComplianceFrameworks|Cancel"
 msgstr ""
 
-msgid "ComplianceFrameworks|Choose a GitLab control"
+msgid "ComplianceFrameworks|Choose a standard control"
 msgstr ""
 
 msgid "ComplianceFrameworks|Compliance framework created"
@@ -15317,9 +15305,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Optional"
 msgstr ""
 
-msgid "ComplianceFrameworks|Please enter a valid URL"
-msgstr ""
-
 msgid "ComplianceFrameworks|Policies"
 msgstr ""
 
@@ -15360,9 +15345,6 @@ msgid "ComplianceFrameworks|Save changes to the framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|Saved changes to compliance framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|Secret token is required"
 msgstr ""
 
 msgid "ComplianceFrameworks|Select policies to enforce on all projects scoped to this framework."
@@ -15569,15 +15551,10 @@ msgstr ""
 msgid "ComplianceReport|and %{count} more"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence| Standards adherence export"
+msgid "ComplianceStandardsAdherenceV2|New Report Placeholder"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|%d control"
-msgid_plural "ComplianceStandardsAdherence|%d controls"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "ComplianceStandardsAdherence|%{failedCount}/%{totalCount} failed"
+msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|A rule is configured to prevent author approved merge requests."
@@ -15634,12 +15611,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Filter by"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Fix suggestions"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Framework"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Group by"
 msgstr ""
 
@@ -15662,9 +15633,6 @@ msgid "ComplianceStandardsAdherence|Have a valid rule that prevents users from a
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|How to fix"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Last scanned"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Merge request approval rules"
@@ -15692,12 +15660,6 @@ msgid "ComplianceStandardsAdherence|None"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Other compliance frameworks applied to %{linkStart}%{projectName}%{linkEnd}"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Passed"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Pending"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Prevent authors as approvers"
@@ -20067,6 +20029,9 @@ msgstr ""
 msgid "Delete the pipeline"
 msgstr ""
 
+msgid "Delete this attachment"
+msgstr ""
+
 msgid "Delete this epic and release all child items?"
 msgstr ""
 
@@ -20234,9 +20199,6 @@ msgid "Dependencies|Error exporting the dependency list. Please reload the page.
 msgstr ""
 
 msgid "Dependencies|Export as CSV"
-msgstr ""
-
-msgid "Dependencies|Export as CycloneDX (JSON)"
 msgstr ""
 
 msgid "Dependencies|Export as JSON"
@@ -21336,10 +21298,10 @@ msgstr ""
 msgid "DevOps Adoption"
 msgstr ""
 
-msgid "DevOps adoption"
+msgid "DevOps Reports"
 msgstr ""
 
-msgid "DevOps adoption gives you an overview of what development, security, and operations features your organization has adopted, and which groups are using these features."
+msgid "DevOps adoption"
 msgstr ""
 
 msgid "Developer"
@@ -21894,9 +21856,6 @@ msgid "Display milestones"
 msgstr ""
 
 msgid "Display name"
-msgstr ""
-
-msgid "Display preferences"
 msgstr ""
 
 msgid "Display progress of child issues"
@@ -26640,9 +26599,6 @@ msgstr ""
 msgid "Geo|Replication slots"
 msgstr ""
 
-msgid "Geo|Replication status"
-msgstr ""
-
 msgid "Geo|Replication summary"
 msgstr ""
 
@@ -28657,6 +28613,9 @@ msgstr ""
 msgid "Group requires separate account"
 msgstr ""
 
+msgid "Group runners"
+msgstr ""
+
 msgid "Group runners can be managed with the %{link}."
 msgstr ""
 
@@ -30490,12 +30449,6 @@ msgstr ""
 msgid "If this was a mistake you can leave the %{source_type}."
 msgstr ""
 
-msgid "If this was a mistake, you can %{link_start}retain the group%{link_end} before %{deletion_date}."
-msgstr ""
-
-msgid "If this was a mistake, you can retain the group before %{deletion_date}: %{retention_url}"
-msgstr ""
-
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr ""
 
@@ -31972,7 +31925,7 @@ msgstr ""
 msgid "Interval"
 msgstr ""
 
-msgid "Introducing your DevOps adoption analytics"
+msgid "Introducing Your DevOps Reports"
 msgstr ""
 
 msgid "Invalid 'schemaVersion' '%{schema_version}'"
@@ -35073,9 +35026,6 @@ msgid "Limit the size of Sidekiq jobs stored in Redis."
 msgstr ""
 
 msgid "Limiting mode"
-msgstr ""
-
-msgid "Limits how many API requests an IP address can make to artifact manager endpoints within a 15-second window."
 msgstr ""
 
 msgid "Line"
@@ -38349,9 +38299,6 @@ msgstr ""
 msgid "My reaction"
 msgstr ""
 
-msgid "My reviews and assigned"
-msgstr ""
-
 msgid "My topic"
 msgstr ""
 
@@ -38946,9 +38893,6 @@ msgid_plural "New issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "New issue look"
-msgstr ""
-
 msgid "New issue title"
 msgstr ""
 
@@ -39118,9 +39062,6 @@ msgid "Next scan"
 msgstr ""
 
 msgid "Next step"
-msgstr ""
-
-msgid "Next step in review workflow"
 msgstr ""
 
 msgid "Next unresolved thread"
@@ -39400,9 +39341,6 @@ msgid "No parallel deployments"
 msgstr ""
 
 msgid "No parent group"
-msgstr ""
-
-msgid "No pending comments"
 msgstr ""
 
 msgid "No phone number data for matching"
@@ -44422,6 +44360,9 @@ msgid "Please confirm the request by accessing %{url} through a web browser."
 msgstr ""
 
 msgid "Please confirm your email address"
+msgstr ""
+
+msgid "Please contact an admin to create runners."
 msgstr ""
 
 msgid "Please contact your GitLab administrator if you think this is an error."
@@ -49930,9 +49871,6 @@ msgstr ""
 msgid "Required only if you are not using role instance credentials."
 msgstr ""
 
-msgid "Required only if you are using AssumeRole for authorization across accounts."
-msgstr ""
-
 msgid "Requirement"
 msgstr ""
 
@@ -50217,12 +50155,6 @@ msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Reviewer (Active)"
-msgstr ""
-
-msgid "Reviewer (Inactive)"
-msgstr ""
-
 msgid "Reviewer commented"
 msgstr ""
 
@@ -50239,9 +50171,6 @@ msgid "Reviewing"
 msgstr ""
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
-msgstr ""
-
-msgid "Reviews"
 msgstr ""
 
 msgid "Revoke"
@@ -50564,7 +50493,7 @@ msgstr ""
 msgid "Runners|Available"
 msgstr ""
 
-msgid "Runners|Available instance runners"
+msgid "Runners|Available instance runners: %{count}"
 msgstr ""
 
 msgid "Runners|Available to all projects"
@@ -50773,7 +50702,7 @@ msgstr ""
 msgid "Runners|Group area › Runners"
 msgstr ""
 
-msgid "Runners|Group runners"
+msgid "Runners|How do runners pick up jobs?"
 msgstr ""
 
 msgid "Runners|How is this calculated?"
@@ -50813,6 +50742,9 @@ msgid "Runners|Install the %{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} an
 msgstr ""
 
 msgid "Runners|Instance"
+msgstr ""
+
+msgid "Runners|Instance runners"
 msgstr ""
 
 msgid "Runners|Instance runners are disabled in the group settings."
@@ -51032,9 +50964,6 @@ msgstr ""
 msgid "Runners|Platform"
 msgstr ""
 
-msgid "Runners|Please contact an admin to create runners."
-msgstr ""
-
 msgid "Runners|Project"
 msgstr ""
 
@@ -51087,6 +51016,9 @@ msgid "Runners|Register a runner"
 msgstr ""
 
 msgid "Runners|Register an instance runner"
+msgstr ""
+
+msgid "Runners|Register as many runners as you want. You can register runners as separate users, on separate servers, and on your local machine."
 msgstr ""
 
 msgid "Runners|Register runner"
@@ -51200,6 +51132,9 @@ msgstr ""
 msgid "Runners|Runners"
 msgstr ""
 
+msgid "Runners|Runners are either:"
+msgstr ""
+
 msgid "Runners|Runners are grouped when they have the same authentication token. This happens when you re-use a runner configuration in more than one runner manager. %{linkStart}How does this work?%{linkEnd}"
 msgstr ""
 
@@ -51294,6 +51229,9 @@ msgid "Runners|System ID"
 msgstr ""
 
 msgid "Runners|Tags"
+msgstr ""
+
+msgid "Runners|Tags control which type of jobs a runner can handle. By tagging a runner, you make sure runners only handle the jobs they are equipped to run."
 msgstr ""
 
 msgid "Runners|The %{boldStart}runner authentication token%{boldEnd} %{token} displays here %{boldStart}for a short time only%{boldEnd}. After you register the runner, this token is stored in the %{codeStart}config.toml%{codeEnd} and cannot be accessed again from the UI."
@@ -51510,7 +51448,13 @@ msgstr ""
 msgid "Runners|Zone must have the right format."
 msgstr ""
 
+msgid "Runners|active"
+msgstr ""
+
 msgid "Runners|group"
+msgstr ""
+
+msgid "Runners|paused"
 msgstr ""
 
 msgid "Runners|project"
@@ -53198,9 +53142,6 @@ msgstr ""
 msgid "SecurityInventory|Security inventory"
 msgstr ""
 
-msgid "SecurityInventory|Tool coverage: %{coverage}%%"
-msgstr ""
-
 msgid "SecurityInventory|View security coverage and vulnerabilities for all the projects in this group."
 msgstr ""
 
@@ -53835,9 +53776,6 @@ msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} actions"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} approver actions"
-msgstr ""
-
-msgid "SecurityOrchestration|Policy exceeds the maximum of %{limit} rule schedules"
 msgstr ""
 
 msgid "SecurityOrchestration|Policy has reached the maximum of %{actionsCount} %{actions}"
@@ -57113,6 +57051,9 @@ msgstr ""
 msgid "Source (branch or tag)"
 msgstr ""
 
+msgid "Source Branch"
+msgstr ""
+
 msgid "Source IP:"
 msgstr ""
 
@@ -57800,9 +57741,6 @@ msgid "Submit search"
 msgstr ""
 
 msgid "Submit the current review."
-msgstr ""
-
-msgid "Submit your review"
 msgstr ""
 
 msgid "Submit/save changes"
@@ -58676,6 +58614,9 @@ msgid "Take a look at the documentation to discover all of GitLab’s capabiliti
 msgstr ""
 
 msgid "Target"
+msgstr ""
+
+msgid "Target Branch"
 msgstr ""
 
 msgid "Target Path"
@@ -60205,9 +60146,6 @@ msgid "There was an error syncing project %{name}"
 msgstr ""
 
 msgid "There was an error updating the Maintenance Mode Settings"
-msgstr ""
-
-msgid "There was an error updating your display preferences."
 msgstr ""
 
 msgid "There was an error when reseting email token."
@@ -61753,7 +61691,7 @@ msgstr ""
 msgid "Todos|Isn't an empty To-Do List beautiful?"
 msgstr ""
 
-msgid "Todos|Issue"
+msgid "Todos|Issue or Epic"
 msgstr ""
 
 msgid "Todos|It's how you always know what to work on next."
@@ -65307,9 +65245,6 @@ msgstr ""
 msgid "View users statistics"
 msgstr ""
 
-msgid "View your group: %{group_url}"
-msgstr ""
-
 msgid "Viewed"
 msgstr ""
 
@@ -65320,15 +65255,6 @@ msgid "Violates security policy"
 msgstr ""
 
 msgid "Violation"
-msgstr ""
-
-msgid "VirtualRegistries|API endpoints rate limit"
-msgstr ""
-
-msgid "VirtualRegistries|Configure Virtual Registries settings."
-msgstr ""
-
-msgid "VirtualRegistries|Virtual Registries"
 msgstr ""
 
 msgid "VirtualRegistry|Virtual registries"
@@ -65440,9 +65366,6 @@ msgid "Vulnerabilities|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Vulnerabilities|Vulnerability report export"
-msgstr ""
-
-msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
 msgstr ""
 
 msgid "Vulnerability"
@@ -66531,9 +66454,6 @@ msgstr ""
 msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
 
-msgid "We’ve introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "What are some examples?"
 msgstr ""
 
@@ -66980,9 +66900,6 @@ msgid "Work items"
 msgstr ""
 
 msgid "WorkItemCustomFields|Failed to load custom fields."
-msgstr ""
-
-msgid "WorkItemCustomFields|Options could not be loaded for field: %{customFieldName}. Please try again."
 msgstr ""
 
 msgid "WorkItemCustomFields|Options could not be loaded for field: %{dropdownLabel}. Please try again."
@@ -67927,9 +67844,6 @@ msgid "WorkItem|the following items"
 msgstr ""
 
 msgid "WorkItem|ticket"
-msgstr ""
-
-msgid "Workflow"
 msgstr ""
 
 msgid "Workspaces"
@@ -69133,6 +69047,9 @@ msgstr ""
 msgid "Your Contributed Projects (default)"
 msgstr ""
 
+msgid "Your DevOps Reports give an overview of how you are using GitLab from a feature perspective. Use them to view how you compare with other organizations, and how your teams compare against each other."
+msgstr ""
+
 msgid "Your Free top-level group, %{group_name}, has more than %{free_users_limit} users and uses more than %{free_storage_limit} of data. After usage limits are applied to Free top-level groups, projects in this group will be in a %{read_only_link_start}read-only state%{link_end}. To ensure that your group does not become read-only, you should contact a user with the Owner role for this group to upgrade to a paid tier, or manage your usage. %{faq_link_start}Learn more%{link_end} about the upcoming storage limits."
 msgstr ""
 
@@ -69300,9 +69217,6 @@ msgid_plural "Your free group is now limited to %d members"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Your group %{group_name} has been marked for deletion and will be removed in %{days}."
-msgstr ""
-
 msgid "Your instance has %{remaining_user_count} users remaining of the %{total_user_count} in your subscription. When there are no more seats, users cannot be invited or added to the instance."
 msgstr ""
 
@@ -69409,9 +69323,6 @@ msgid "Your requirements will be imported in the background. After it's finished
 msgstr ""
 
 msgid "Your resource access tokens will expire in %{days_to_expire} or less"
-msgstr ""
-
-msgid "Your review"
 msgstr ""
 
 msgid "Your search didn't match any commits. Try a different query."
@@ -71266,12 +71177,6 @@ msgstr ""
 msgid "must be owned by the user's enterprise group"
 msgstr ""
 
-msgid "must be present when package revision exists"
-msgstr ""
-
-msgid "must be present when recipe revision exists"
-msgstr ""
-
 msgid "must be set for a project namespace"
 msgstr ""
 
@@ -71288,15 +71193,6 @@ msgid "must belong to same project of its requirement object."
 msgstr ""
 
 msgid "must belong to same project of the work item."
-msgstr ""
-
-msgid "must belong to the compliance requirement."
-msgstr ""
-
-msgid "must belong to the same compliance requirement."
-msgstr ""
-
-msgid "must belong to the same namespace."
 msgstr ""
 
 msgid "must contain only a discord user ID."
@@ -71702,9 +71598,6 @@ msgid "should be greater than or equal to %{access} inherited membership from gr
 msgstr ""
 
 msgid "should have length between 16 to 24 characters."
-msgstr ""
-
-msgid "should have the compliance requirement's framework applied to it."
 msgstr ""
 
 msgid "should use only one of: %{requirements}"

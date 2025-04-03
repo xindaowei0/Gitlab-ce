@@ -321,6 +321,11 @@ export const filterVariables = ({ filters, issuableType, filterInfo, filterField
       return [remappedKey, v, negated];
     })
     .filter(([k, , negated]) => {
+      // TODO
+      if (k.startsWith('custom-field')) {
+        return true;
+      }
+
       // remove unsupported filters (+ check if the filters support negation)
       const supported = filterFields[issuableType].includes(k);
       if (supported) {
@@ -335,6 +340,22 @@ export const filterVariables = ({ filters, issuableType, filterInfo, filterField
       const newVal = transform ? transform(v) : v;
 
       return [k, newVal, negated];
+    })
+    .map(([k, v, negated]) => {
+      let newK = k;
+      let newV = v;
+      // if the filter is for a custom field
+      if (k.startsWith('custom-field')) {
+        newV = [
+          {
+            customFieldId: convertToGraphQLId('Issuable::CustomField', k),
+            selectedOptionIds: [convertToGraphQLId('Issuable::CustomFieldSelectOption', v)],
+          },
+        ];
+        newK = 'customField';
+      }
+
+      return [newK, newV, negated];
     })
     .reduce(
       (acc, [k, v, negated]) => {

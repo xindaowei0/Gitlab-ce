@@ -91,6 +91,7 @@ function mountBoardApp(el) {
       rootPath,
       fullPath,
       groupPath: wiGroupPath,
+      hasCustomFieldsFeature: true,
       initialFilterParams,
       boardBaseUrl: el.dataset.boardBaseUrl,
       boardType,

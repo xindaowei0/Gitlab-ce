@@ -23,14 +23,14 @@ import {
   STATE_OPEN,
   STATE_CLOSED,
   LINKED_CATEGORIES_MAP,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
 } from '~/work_items/constants';
 import {
   isAssigneesWidget,
-  findLabelsWidget,
+  isLabelsWidget,
   findLinkedItemsWidget,
   canRouterNav,
 } from '~/work_items/utils';
@@ -122,14 +122,14 @@ export default {
     },
     isIncident() {
       return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        this.issuable.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT ||
         this.issuable?.type === WORK_ITEM_TYPE_ENUM_INCIDENT
       );
     },
     isServiceDeskIssue() {
       return (
         (this.issuable?.type === WORK_ITEM_TYPE_ENUM_ISSUE ||
-          this.issuable.workItemType?.name === WORK_ITEM_TYPE_NAME_ISSUE) &&
+          this.issuable.workItemType?.name === WORK_ITEM_TYPE_VALUE_ISSUE) &&
         this.issuable?.author?.username === SUPPORT_BOT_USERNAME
       );
     },
@@ -158,7 +158,7 @@ export default {
       return (
         this.issuable.labels?.nodes ||
         this.issuable.labels ||
-        findLabelsWidget(this.issuable)?.labels.nodes ||
+        this.issuable.widgets?.find(isLabelsWidget)?.labels.nodes ||
         []
       );
     },
@@ -266,8 +266,8 @@ export default {
         // incidents and Service Desk issues
         !this.isIncident &&
         !this.isServiceDeskIssue &&
-        (this.glFeatures.workItemViewForIssues ||
-          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view
       );
     },
     hiddenIssuableTitle() {
@@ -289,7 +289,8 @@ export default {
     },
     scopedLabel(label) {
       const allowsScopedLabels =
-        this.hasScopedLabelsFeature || findLabelsWidget(this.issuable)?.allowsScopedLabels;
+        this.hasScopedLabelsFeature ||
+        this.issuable.widgets?.find(isLabelsWidget)?.allowsScopedLabels;
       return allowsScopedLabels && isScopedLabel(label);
     },
     labelTitle(label) {

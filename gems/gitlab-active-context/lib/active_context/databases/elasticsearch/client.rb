@@ -6,7 +6,7 @@ module ActiveContext
       class Client
         include ActiveContext::Databases::Concerns::Client
 
-        delegate :bulk, :delete_by_query, to: :client
+        delegate :bulk, to: :client
 
         OPEN_TIMEOUT = 5
         NO_RETRY = 0
