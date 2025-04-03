@@ -30734,6 +30734,9 @@ msgstr ""
 msgid "ImportProjects|All organizations"
 msgstr ""
 
+msgid "ImportProjects|Are you sure you want to import the project to a personal namespace?"
+msgstr ""
+
 msgid "ImportProjects|Blocked import URL: %{message}"
 msgstr ""
 
@@ -30747,6 +30750,9 @@ msgid "ImportProjects|Cancelling project import failed: %{reason}"
 msgstr ""
 
 msgid "ImportProjects|Collaborated"
+msgstr ""
+
+msgid "ImportProjects|Continue import"
 msgstr ""
 
 msgid "ImportProjects|Error importing repository %{project_safe_import_url} into %{project_full_path} - %{message}"
@@ -30803,7 +30809,13 @@ msgstr ""
 msgid "ImportProjects|To import collaborators, or if your project has Git LFS files, you must use a classic personal access token with %{codeStart}read:org%{codeEnd} scope. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "ImportProjects|To map contributions to actual users, import the project to a group instead."
+msgstr ""
+
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
+msgstr ""
+
+msgid "ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user called \"Import User\" and they cannot be reassigned."
 msgstr ""
 
 msgid "Imported"

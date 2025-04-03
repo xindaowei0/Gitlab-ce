@@ -1,8 +1,17 @@
 <script>
-import { GlIcon, GlBadge, GlFormInput, GlButton, GlLink, GlTooltip, GlSprintf } from '@gitlab/ui';
+import {
+  GlIcon,
+  GlBadge,
+  GlFormInput,
+  GlButton,
+  GlLink,
+  GlTooltip,
+  GlSprintf,
+  GlModal,
+} from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
-import { __ } from '~/locale';
+import { __, s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import ImportTargetDropdown from '../../components/import_target_dropdown.vue';
@@ -23,6 +32,7 @@ export default {
     GlLink,
     GlTooltip,
     GlSprintf,
+    GlModal,
   },
   inject: {
     userNamespace: {
@@ -48,6 +58,7 @@ export default {
   data() {
     return {
       isSelectedForReimport: false,
+      showMembershipsModal: false,
     };
   },
 
@@ -61,7 +72,7 @@ export default {
 
     showMembershipsWarning() {
       const userNamespaceSelected = this.importTarget.targetNamespace === this.userNamespace;
-      return this.isImportNotStarted && userNamespaceSelected;
+      return (this.isImportNotStarted || this.isSelectedForReimport) && userNamespaceSelected;
     },
 
     isFinished() {
@@ -152,6 +163,8 @@ export default {
   membershipsHelpPath: helpPagePath('user/project/import/_index', {
     anchor: 'user-contribution-and-membership-mapping',
   }),
+  actionPrimary: { text: s__('ImportProjects|Continue import') },
+  actionCancel: { text: __('Cancel') },
 };
 </script>
 
@@ -239,10 +252,38 @@ export default {
         v-if="isImportNotStarted || isFinished"
         type="button"
         data-testid="import-button"
-        @click="handleImportRepo()"
+        @click="showMembershipsWarning ? (showMembershipsModal = true) : handleImportRepo()"
       >
         {{ importButtonText }}
       </gl-button>
+      <gl-modal
+        v-if="showMembershipsWarning"
+        v-model="showMembershipsModal"
+        :title="
+          s__('ImportProjects|Are you sure you want to import the project to a personal namespace?')
+        "
+        :action-primary="$options.actionPrimary"
+        :action-cancel="$options.actionCancel"
+        @primary="handleImportRepo"
+      >
+        <p>
+          {{
+            s__(
+              'ImportProjects|When you import to a personal namespace, all contributions are assigned to a single non-functional user called "Import User" and they cannot be reassigned.',
+            )
+          }}
+          <gl-link :href="$options.membershipsHelpPath" target="_blank">{{
+            __('Learn more.')
+          }}</gl-link>
+        </p>
+        <p>
+          {{
+            s__(
+              'ImportProjects|To map contributions to actual users, import the project to a group instead.',
+            )
+          }}
+        </p>
+      </gl-modal>
       <span class="gl-ml-3 gl-inline-flex gl-gap-3">
         <help-popover
           v-show="showMembershipsWarning"
