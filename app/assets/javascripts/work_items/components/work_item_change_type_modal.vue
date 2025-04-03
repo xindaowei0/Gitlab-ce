@@ -8,6 +8,7 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 
 import {
+  NAME_TO_TEXT_MAP,
   WIDGET_TYPE_HIERARCHY,
   ALLOWED_CONVERSION_TYPES,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -148,7 +149,7 @@ export default {
             return ALLOWED_CONVERSION_TYPES.includes(item.name);
           })
           ?.map((item) => ({
-            text: item.name,
+            text: NAME_TO_TEXT_MAP[item.name],
             value: item.id,
           })) || []
       );
