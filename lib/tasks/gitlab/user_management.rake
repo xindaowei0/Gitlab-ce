@@ -18,5 +18,38 @@ namespace :gitlab do
         puts Rainbow("Something went wrong").red
       end
     end
+
+    desc "GitLab | User management | Check status of user password salts on FIPS systems"
+    task :fips_check_salts do
+      unless Gitlab::FIPS.enabled?
+        puts Rainbow('This command is only available on FIPS instances')
+        exit
+      end
+
+      unmigrated_users = []
+
+      User.active.each do |user|
+        hash = user.encrypted_password
+        salt_len = Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512
+          .split_digest(hash)[:salt].length
+
+        unmigrated_users << user.username if salt_len < 64
+      end
+
+      msg = "Found #{unmigrated_users.length} users with unmigrated salts."
+
+      if unmigrated_users.empty
+        puts Rainbow(msg).green
+      else
+        msg += <<~MSG
+        Salts are migrated on sign in.
+
+        Users with unmigrated salts:
+        #{unmigrated_users.join("\n")}
+        MSG
+
+        puts Rainbow(msg).red
+      end
+    end
   end
 end

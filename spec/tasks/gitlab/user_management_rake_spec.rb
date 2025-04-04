@@ -93,4 +93,36 @@ RSpec.describe 'gitlab:user_management tasks', :silence_stdout, feature_category
       end
     end
   end
+
+  describe "fips_check_salts", :fips_mode do
+    subject(:run_rake) { run_rake_task('gitlab:user_management:fips_check_salts') }
+
+    let(:unmigrated_hash) do
+       Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512.digest(
+         User.random_password, 20_000, Devise.friendly_token(16))
+    end
+
+    let(:migrated_hash) do
+       Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512.digest(
+         User.random_password, 20_000, Devise.friendly_token(64))
+    end
+
+    before do
+      expect(User).to receive(:active).and_return([
+        create(:user, username: 'test1', encrypted_password: unmigrated_hash),
+        create(:user, username: 'test2', encrypted_password: migrated_hash)
+      ])
+    end
+
+    it 'detects unmigrated hashed' do
+      expect { run_rake }.to output(
+      <<~MSG
+      Found 1 active user(s) with unmigrated salts.
+
+      Users with unmigrated salts:
+      test1
+      MSG
+      ).to_stdout
+    end
+  end
 end
