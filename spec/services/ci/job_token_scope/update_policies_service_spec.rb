@@ -12,10 +12,6 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
     described_class.new(project, current_user).execute(target, default_permissions, policies)
   end
 
-  before do
-    allow(project).to receive(:job_token_policies_enabled?).and_return(true)
-  end
-
   describe '#execute' do
     shared_examples 'when user is not logged in' do
       let(:current_user) { nil }
@@ -116,9 +112,9 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
             expect(project_link.job_token_policies).to eq(%w[read_containers read_packages])
           end
 
-          context 'when job token policies are disabled' do
+          context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
             before do
-              allow(project).to receive(:job_token_policies_enabled?).and_return(false)
+              stub_feature_flags(add_policies_to_ci_job_token: false)
             end
 
             it 'does not update the policies' do
@@ -172,9 +168,9 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
             expect(group_link.job_token_policies).to eq(%w[read_containers read_packages])
           end
 
-          context 'when job token policies are disabled' do
+          context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
             before do
-              allow(project).to receive(:job_token_policies_enabled?).and_return(false)
+              stub_feature_flags(add_policies_to_ci_job_token: false)
             end
 
             it 'does not update the policies' do

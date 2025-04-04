@@ -44,8 +44,7 @@ RSpec.describe 'Deleting a container registry tag protection rule', :aggregate_f
         'id' => container_protection_rule.to_global_id.to_s,
         'tagNamePattern' => container_protection_rule.tag_name_pattern,
         'minimumAccessLevelForDelete' => container_protection_rule.minimum_access_level_for_delete.upcase,
-        'minimumAccessLevelForPush' => container_protection_rule.minimum_access_level_for_push.upcase,
-        'immutable' => container_protection_rule.immutable?
+        'minimumAccessLevelForPush' => container_protection_rule.minimum_access_level_for_push.upcase
       }
     )
   end
@@ -65,5 +64,6 @@ RSpec.describe 'Deleting a container registry tag protection rule', :aggregate_f
   end
 
   include_examples 'when user does not have permission'
+  include_examples 'when feature flag container_registry_protected_tags is disabled'
   include_examples 'when the GitLab API is not supported'
 end

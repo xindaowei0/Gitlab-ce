@@ -2,18 +2,16 @@
 import { GlAlert, GlSprintf } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { __, s__ } from '~/locale';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 
 export default {
   name: 'InputsAdoptionBanner',
-  components: { GlAlert, GlSprintf, UserCalloutDismisser },
+  components: { GlAlert, GlSprintf },
   inputsDocsPath: helpPagePath('ci/yaml/inputs'),
   inject: ['canViewPipelineEditor', 'pipelineEditorPath'],
-  props: {
-    featureName: {
-      type: String,
-      required: true,
-    },
+  data() {
+    return {
+      isAlertVisible: true,
+    };
   },
   computed: {
     showPipelineEditorButton() {
@@ -30,31 +28,32 @@ export default {
       };
     },
   },
+  methods: {
+    closeAlert() {
+      this.isAlertVisible = false;
+    },
+  },
 };
 </script>
 
 <template>
-  <user-callout-dismisser :feature-name="featureName">
-    <template #default="{ dismiss, shouldShowCallout }">
-      <gl-alert
-        v-if="shouldShowCallout"
-        variant="tip"
-        class="gl-my-4"
-        v-bind="alertProps"
-        @dismiss="dismiss"
-      >
-        <gl-sprintf
-          :message="
-            s__(
-              'Pipelines|Using %{codeStart}inputs%{codeEnd} to control pipeline behavior offers improved security and flexibility. Consider updating your pipelines to use %{codeStart}inputs%{codeEnd} instead.',
-            )
-          "
-        >
-          <template #code="{ content }">
-            <code>{{ content }}</code>
-          </template>
-        </gl-sprintf>
-      </gl-alert>
-    </template>
-  </user-callout-dismisser>
+  <gl-alert
+    v-if="isAlertVisible"
+    variant="tip"
+    class="gl-my-4"
+    v-bind="alertProps"
+    @dismiss="closeAlert"
+  >
+    <gl-sprintf
+      :message="
+        s__(
+          'Pipelines|Using %{codeStart}inputs%{codeEnd} to control pipeline behavior offers improved security and flexibility. Consider updating your pipelines to use %{codeStart}inputs%{codeEnd} instead.',
+        )
+      "
+    >
+      <template #code="{ content }">
+        <code>{{ content }}</code>
+      </template>
+    </gl-sprintf>
+  </gl-alert>
 </template>

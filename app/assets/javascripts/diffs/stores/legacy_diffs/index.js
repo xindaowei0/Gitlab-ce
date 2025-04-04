@@ -8,8 +8,7 @@ import * as getters from './getters';
 export const useLegacyDiffs = defineStore('legacyDiffs', {
   syncWith: {
     store: mrNotes,
-    name: 'diffs',
-    namespaced: true,
+    namespace: 'diffs',
   },
   state() {
     return {
@@ -51,7 +50,7 @@ export const useLegacyDiffs = defineStore('legacyDiffs', {
       defaultSuggestionCommitMessage: '',
       mrReviews: {},
       latestDiff: true,
-      virtualScrollerDisabled: false,
+      disableVirtualScroller: false,
       linkedFileHash: null,
     };
   },
