@@ -7,6 +7,12 @@ const markdownToAst = (markdown) => {
   return unified().use(remarkParse).parse(markdown);
 };
 
+export const transformMarkdown = (markdown) => {
+  // ensure 3 newlines after all quick actions so that
+  // any reference style links after it get correctly parsed
+  return markdown.replace(/^\/(.+?)\n/gm, '/$1\n\n\n');
+};
+
 /**
  * Extracts link reference definitions from a markdown string.
  * This is useful for preserving reference definitions when
@@ -44,7 +50,7 @@ export default ({ render }) => {
      * @returns {{ document: ProseMirror.Node }}
      */
     deserialize: async ({ schema, markdown }) => {
-      const html = markdown ? (await render(markdown)).body : '<p></p>';
+      const html = markdown ? (await render(transformMarkdown(markdown))).body : '<p></p>';
       const parser = new DOMParser();
       const { body } = parser.parseFromString(`<body>${html}</body>`, 'text/html');
 
