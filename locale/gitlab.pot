@@ -640,21 +640,12 @@ msgstr ""
 msgid "%{board_target} not found"
 msgstr ""
 
-msgid "%{boldStart}Created by:%{boldEnd} %{value}"
-msgstr ""
-
 msgid "%{boldStart}Merge blocked:%{boldEnd} %{count} check failed"
 msgid_plural "%{boldStart}Merge blocked:%{boldEnd} %{count} checks failed"
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "%{boldStart}Merge with caution%{boldEnd}: Override added"
-msgstr ""
-
-msgid "%{boldStart}Pipeline:%{boldEnd} %{value}"
-msgstr ""
-
-msgid "%{boldStart}Project:%{boldEnd} %{value}"
 msgstr ""
 
 msgid "%{boldStart}Ready to be merged with caution%{boldEnd}: Override added"
@@ -664,9 +655,6 @@ msgid "%{boldStart}Ready to merge by members who can write to the target branch.
 msgstr ""
 
 msgid "%{boldStart}Ready to merge!%{boldEnd}"
-msgstr ""
-
-msgid "%{boldStart}Status:%{boldEnd} %{value}"
 msgstr ""
 
 msgid "%{bold_start}%{count}%{bold_end} issue"
@@ -1613,9 +1601,6 @@ msgid "%{user} created an epic: %{epic_link}"
 msgstr ""
 
 msgid "%{user} user’s menu"
-msgstr ""
-
-msgid "%{value} /day"
 msgstr ""
 
 msgid "%{value} is a reserved name"
@@ -6667,6 +6652,9 @@ msgstr ""
 msgid "An error occurred fetching the dropdown data."
 msgstr ""
 
+msgid "An error occurred fetching the pipeline status."
+msgstr ""
+
 msgid "An error occurred fetching the project authors."
 msgstr ""
 
@@ -7117,9 +7105,6 @@ msgid "AnalyticsDashboards|Failed to load namespace metadata."
 msgstr ""
 
 msgid "Analytics| Last updated: %{recordedAt}"
-msgstr ""
-
-msgid "Analytics|%{linkStart}Learn more%{linkEnd} about managing and interacting with analytics dashboards."
 msgstr ""
 
 msgid "Analytics|A dashboard with that name already exists."
@@ -11049,20 +11034,14 @@ msgstr ""
 msgid "BulkImport| %{host} is running outdated GitLab version (v%{version})"
 msgstr ""
 
-msgid "BulkImport|%{count} placeholder user matched to user."
-msgid_plural "BulkImport|%{count} placeholder users matched to users."
-msgstr[0] ""
-msgstr[1] ""
+msgid "BulkImport|%{count} placeholder users matched to users."
+msgstr ""
 
-msgid "BulkImport|%{count} placeholder user not matched to user."
-msgid_plural "BulkImport|%{count} placeholder users not matched to users."
-msgstr[0] ""
-msgstr[1] ""
+msgid "BulkImport|%{count} placeholder users not matched to users."
+msgstr ""
 
-msgid "BulkImport|%{count} placeholder user skipped."
-msgid_plural "BulkImport|%{count} placeholder users skipped."
-msgstr[0] ""
-msgstr[1] ""
+msgid "BulkImport|%{count} placeholder users skipped."
+msgstr ""
 
 msgid "BulkImport|%{feature} (require v%{version})"
 msgstr ""
@@ -15470,12 +15449,6 @@ msgstr ""
 msgid "ComplianceFramework|No compliance frameworks are set up yet"
 msgstr ""
 
-msgid "ComplianceManagement|Framework"
-msgstr ""
-
-msgid "ComplianceManagement|Requirement"
-msgstr ""
-
 msgid "ComplianceReport|Apply frameworks to selected projects"
 msgstr ""
 
@@ -15667,9 +15640,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|Framework"
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|Frameworks"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|Group by"
 msgstr ""
 
@@ -15749,9 +15719,6 @@ msgid "ComplianceStandardsAdherence|Raw text search is not currently supported. 
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Requirement"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Requirements"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|SAST scan"
@@ -16172,9 +16139,6 @@ msgid "Container registry images"
 msgstr ""
 
 msgid "Container registry is not enabled on this GitLab instance. Ask an administrator to enable it in order for Auto DevOps to work."
-msgstr ""
-
-msgid "Container scanning"
 msgstr ""
 
 msgid "ContainerRegistry| Please visit the %{linkStart}administration settings%{linkEnd} to enable this feature."
@@ -17966,6 +17930,9 @@ msgid "Created at"
 msgstr ""
 
 msgid "Created branch '%{branch_name}' and a merge request to resolve this issue."
+msgstr ""
+
+msgid "Created by %{job}"
 msgstr ""
 
 msgid "Created by me"
@@ -20245,6 +20212,9 @@ msgstr ""
 msgid "Dependencies|+%{remainingLicensesCount} more"
 msgstr ""
 
+msgid "Dependencies|All"
+msgstr ""
+
 msgid "Dependencies|Component"
 msgstr ""
 
@@ -20365,6 +20335,9 @@ msgstr ""
 msgid "Dependencies|Vulnerabilities"
 msgstr ""
 
+msgid "Dependencies|Vulnerable components"
+msgstr ""
+
 msgid "Dependencies|unknown"
 msgstr ""
 
@@ -20375,9 +20348,6 @@ msgid "Dependency Scanning"
 msgstr ""
 
 msgid "Dependency list"
-msgstr ""
-
-msgid "Dependency scanning"
 msgstr ""
 
 msgid "DependencyListExport|License Identifiers"
@@ -22622,9 +22592,6 @@ msgid "During this process, you’ll be asked for URLs from GitLab’s side. Use
 msgstr ""
 
 msgid "Dynamic Application Security Testing (DAST)"
-msgstr ""
-
-msgid "Dynamic application security testing (DAST)"
 msgstr ""
 
 msgid "E-mail:"
@@ -24998,9 +24965,6 @@ msgstr ""
 msgid "Failed to assign a user because no user was found."
 msgstr ""
 
-msgid "Failed to assign the framework to project %{project_name}"
-msgstr ""
-
 msgid "Failed to assign the framework to the project"
 msgstr ""
 
@@ -25226,9 +25190,6 @@ msgstr ""
 msgid "Failed to remove mirror."
 msgstr ""
 
-msgid "Failed to remove the framework from project %{project_name}"
-msgstr ""
-
 msgid "Failed to remove the pipeline schedule"
 msgstr ""
 
@@ -25344,9 +25305,6 @@ msgid "Feature disabled"
 msgstr ""
 
 msgid "Feature flag"
-msgstr ""
-
-msgid "Feature flag `custom_admin_roles` is not enabled for the instance"
 msgstr ""
 
 msgid "Feature flag status"
@@ -30535,13 +30493,7 @@ msgstr ""
 msgid "If this was a mistake, you can %{link_start}retain the group%{link_end} before %{deletion_date}."
 msgstr ""
 
-msgid "If this was a mistake, you can %{link_start}retain the project%{link_end} before %{deletion_date}."
-msgstr ""
-
 msgid "If this was a mistake, you can retain the group before %{deletion_date}: %{retention_url}"
-msgstr ""
-
-msgid "If this was a mistake, you can retain the project before %{deletion_date}: %{retention_url}"
 msgstr ""
 
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
@@ -31469,9 +31421,6 @@ msgid "Infrastructure"
 msgstr ""
 
 msgid "Infrastructure as Code (IaC) Scanning"
-msgstr ""
-
-msgid "Infrastructure as code scanning (IaC)"
 msgstr ""
 
 msgid "InfrastructureRegistry|Copy Terraform Command"
@@ -39877,6 +39826,9 @@ msgstr ""
 msgid "NotificationEvent|Merge request is reopened"
 msgstr ""
 
+msgid "NotificationEvent|Merge request is set to auto-merge"
+msgstr ""
+
 msgid "NotificationEvent|Merge request receives a push"
 msgstr ""
 
@@ -41214,9 +41166,6 @@ msgid "Only SSH"
 msgstr ""
 
 msgid "Only accessible by %{membersPageLinkStart}project members%{membersPageLinkEnd}. Membership must be explicitly granted."
-msgstr ""
-
-msgid "Only admin custom roles can be assigned"
 msgstr ""
 
 msgid "Only effective when remote storage is enabled. Set to 0 for no size limit."
@@ -52565,13 +52514,7 @@ msgstr ""
 msgid "SearchError|A problem has occurred"
 msgstr ""
 
-msgid "SearchError|No results found"
-msgstr ""
-
 msgid "SearchError|To resolve the problem, check the query syntax and try again."
-msgstr ""
-
-msgid "SearchError|To resolve the problem, check the query syntax and try again. %{linkStart}What is the supported syntax%{linkEnd}"
 msgstr ""
 
 msgid "SearchResults|Showing %{count} %{scope} for %{term_element}"
@@ -52672,9 +52615,6 @@ msgid "Secret"
 msgstr ""
 
 msgid "Secret Detection"
-msgstr ""
-
-msgid "Secret detection"
 msgstr ""
 
 msgid "Secret push protection"
@@ -57526,9 +57466,6 @@ msgstr ""
 msgid "Static Application Security Testing (SAST)"
 msgstr ""
 
-msgid "Static application security testing (SAST)"
-msgstr ""
-
 msgid "Statistics"
 msgstr ""
 
@@ -61401,9 +61338,6 @@ msgid "Timeago|just now"
 msgstr ""
 
 msgid "Timeago|right now"
-msgstr ""
-
-msgid "Timeframe cannot exceed %{limit} years for work item queries"
 msgstr ""
 
 msgid "Timeline"
@@ -65374,9 +65308,6 @@ msgid "View users statistics"
 msgstr ""
 
 msgid "View your group: %{group_url}"
-msgstr ""
-
-msgid "View your project: %{project_url}"
 msgstr ""
 
 msgid "Viewed"
@@ -69453,9 +69384,6 @@ msgstr ""
 msgid "Your profile"
 msgstr ""
 
-msgid "Your project %{project_name} has been marked for deletion and will be removed in %{days}."
-msgstr ""
-
 msgid "Your projects"
 msgstr ""
 
@@ -70312,9 +70240,6 @@ msgid "created by"
 msgstr ""
 
 msgid "created pipeline for commit %{linkStart}%{shortId}%{linkEnd}"
-msgstr ""
-
-msgid "custom_roles licensed feature must be available"
 msgstr ""
 
 msgid "daily"
