@@ -35,10 +35,12 @@ module Banzai
         allowlist[:attributes]['li'] = %w[id]
         allowlist[:transformers].push(self.class.remove_id_attributes)
 
-        # Remove any `class` property not required for `a`, `div`, or `p`
+        # Remove any `class` property not required for these elements
         allowlist[:attributes]['a'].push('class')
         allowlist[:attributes]['div'] = %w[class]
         allowlist[:attributes]['p'] = %w[class]
+        allowlist[:attributes]['span'] = %w[class]
+        allowlist[:attributes]['code'] = %w[class]
         allowlist[:transformers].push(self.class.remove_unsafe_classes)
 
         # Allow section elements with data-footnotes attribute
@@ -78,6 +80,10 @@ module Banzai
               node.remove_attribute('class') if remove_div_class?(node)
             when 'p'
               node.remove_attribute('class') if remove_p_class?(node)
+            when 'span'
+              node.remove_attribute('class') if remove_span_class?(node)
+            when 'code'
+              node.remove_attribute('class') if remove_code_class?(node)
             end
           end
         end
@@ -96,6 +102,15 @@ module Banzai
 
         def remove_p_class?(node)
           node['class'] != 'markdown-alert-title'
+        end
+
+        def remove_span_class?(node)
+          node['class'] != 'idiff left right deletion' &&
+            node['class'] != 'idiff left right addition'
+        end
+
+        def remove_code_class?(node)
+          node['class'] != 'idiff'
         end
 
         def remove_id_attributes
