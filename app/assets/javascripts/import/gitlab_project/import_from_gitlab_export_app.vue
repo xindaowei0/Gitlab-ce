@@ -250,7 +250,7 @@ export default {
               </span>
             </div>
             <div v-else class="gl-flex gl-items-center gl-justify-center gl-gap-3 gl-text-center">
-              <gl-animated-upload-icon :is-on="animateUploadIcon" />
+              <gl-animated-upload-icon :is-on="animateUploadIcon" class="gl-button-icon" />
               <span>{{ __('Drop or upload file to attach') }}</span>
             </div>
             <input

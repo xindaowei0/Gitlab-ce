@@ -222,13 +222,13 @@ describe('Upload dropzone component', () => {
   it('applies correct classes when displaying as a standalone item', () => {
     createComponent({ props: { displayAsCard: false } });
     expect(findDropzoneArea().classes()).not.toContain('gl-flex-col');
-    expect(findIcon().classes()).toEqual(['gl-mr-3']);
+    expect(findIcon().classes()).toEqual(['gl-button-icon', 'gl-mr-3']);
   });
 
   it('applies correct classes when displaying in card mode', () => {
     createComponent({ props: { displayAsCard: true } });
     expect(findDropzoneArea().classes()).toContain('gl-flex-col');
-    expect(findIcon().classes()).toEqual(['gl-mb-3']);
+    expect(findIcon().classes()).toEqual(['gl-button-icon', 'gl-mb-3']);
   });
 
   it('animates icon on hover', async () => {

@@ -13,7 +13,7 @@ exports[`Upload dropzone component correctly overrides description and drop mess
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -68,7 +68,7 @@ exports[`Upload dropzone component when dragging renders correct template when d
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -125,7 +125,7 @@ exports[`Upload dropzone component when dragging renders correct template when d
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -182,7 +182,7 @@ exports[`Upload dropzone component when dragging renders correct template when d
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -239,7 +239,7 @@ exports[`Upload dropzone component when dragging renders correct template when d
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -296,7 +296,7 @@ exports[`Upload dropzone component when dragging renders correct template when d
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -353,7 +353,7 @@ exports[`Upload dropzone component when dragging with design upload overlay enab
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p
@@ -387,6 +387,7 @@ exports[`Upload dropzone component when dragging with design upload overlay enab
         data-testid="design-upload-overlay"
       >
         <gl-animated-upload-icon-stub
+          class="gl-button-icon"
           ison="true"
           name="upload"
           variant="current"
@@ -415,7 +416,7 @@ exports[`Upload dropzone component when no slot provided renders default dropzon
       data-testid="dropzone-area"
     >
       <gl-animated-upload-icon-stub
-        class="gl-mb-3"
+        class="gl-button-icon gl-mb-3"
         variant="current"
       />
       <p

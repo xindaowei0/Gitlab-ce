@@ -149,7 +149,7 @@ export default {
       </span>
 
       <span class="gl-text-right gl-text-subtle">
-        <gl-animated-chevron-right-down-icon :is-on="isExpanded" />
+        <gl-animated-chevron-right-down-icon :is-on="isExpanded" class="gl-button-icon" />
       </span>
     </button>
 

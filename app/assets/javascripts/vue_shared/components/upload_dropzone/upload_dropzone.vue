@@ -225,6 +225,7 @@ export default {
           <gl-animated-upload-icon
             :is-on="animateUploadIcon || hideUploadTextOnDragging"
             :class="iconStyles.class"
+            class="gl-button-icon"
           />
           <p
             v-if="!hideUploadTextOnDragging || !dragging"
@@ -274,7 +275,7 @@ export default {
             class="gl-absolute gl-bottom-6 gl-flex gl-items-center gl-rounded-base gl-bg-blue-950 gl-px-3 gl-py-2 gl-text-white"
             data-testid="design-upload-overlay"
           >
-            <gl-animated-upload-icon :is-on="true" name="upload" />
+            <gl-animated-upload-icon :is-on="true" name="upload" class="gl-button-icon" />
             <span class="gl-ml-2">{{ uploadDesignOverlayText }}</span>
           </div>
         </template>
