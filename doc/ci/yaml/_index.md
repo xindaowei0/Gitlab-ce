@@ -6105,7 +6105,7 @@ The description displays with [the prefilled variable name when running a pipeli
 
 **Supported values**:
 
-- A string. You can use Markdown.
+- A string.
 
 **Example of `variables:description`**:
 

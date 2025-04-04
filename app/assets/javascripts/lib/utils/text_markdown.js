@@ -592,20 +592,11 @@ export function insertMarkdownText({
   }
 }
 
-export function updateText({
-  textArea,
-  tag,
-  cursorOffset,
-  blockTag,
-  wrap,
-  select,
-  tagContent,
-  replaceText = false,
-}) {
+export function updateText({ textArea, tag, cursorOffset, blockTag, wrap, select, tagContent }) {
   const $textArea = $(textArea);
   textArea = $textArea.get(0);
   const text = $textArea.val();
-  const selected = replaceText ? '' : selectedText(text, textArea) || tagContent;
+  const selected = selectedText(text, textArea) || tagContent;
   textArea.focus();
   insertMarkdownText({
     textArea,
