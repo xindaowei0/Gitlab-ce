@@ -3963,7 +3963,16 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|Apply to all code-specific sub-features"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Apply to all sub-features"
+msgstr ""
+
 msgid "AdminAIPoweredFeatures|Assists developers by providing real-time code completions and recommendations. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Batch Update"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|Code Suggestions"
