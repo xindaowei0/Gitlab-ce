@@ -1068,6 +1068,42 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
           end
         end
       end
+
+      context 'when user is admin' do
+        let(:current_user) { admin }
+
+        before do
+          ci_cd_settings = project.ci_cd_settings
+          ci_cd_settings.pipeline_variables_minimum_override_role = minimum_role
+          ci_cd_settings.restrict_user_defined_variables = true
+          ci_cd_settings.save!
+          enable_admin_mode!(current_user)
+        end
+
+        context 'when minimum override role is developer' do
+          let(:minimum_role) { :developer }
+
+          it { is_expected.to be_allowed(:set_pipeline_variables) }
+        end
+
+        context 'when minimum override role is maintainer' do
+          let(:minimum_role) { :maintainer }
+
+          it { is_expected.to be_allowed(:set_pipeline_variables) }
+        end
+
+        context 'when minimum override role is owner' do
+          let(:minimum_role) { :owner }
+
+          it { is_expected.to be_allowed(:set_pipeline_variables) }
+        end
+
+        context 'when minimum override role is no_one_allowed' do
+          let(:minimum_role) { :no_one_allowed }
+
+          it { is_expected.to be_disallowed(:set_pipeline_variables) }
+        end
+      end
     end
 
     shared_examples 'set_pipeline_variables only on restrict_user_defined_variables' do
