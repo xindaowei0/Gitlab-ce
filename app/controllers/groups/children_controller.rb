@@ -31,41 +31,64 @@ module Groups
 
       respond_to do |format|
         format.json do
-          serializer = GroupChildSerializer
-                         .new(current_user: current_user)
-                         .with_pagination(request, response)
-          serializer.expand_hierarchy(parent) if params[:filter].present?
-          render json: serializer.represent(@children)
+          render json: serialize_children(parent)
         end
       end
     end
 
     protected
 
+    def serialize_children(parent)
+      serializer = GroupChildSerializer
+        .new(current_user: current_user)
+        .with_pagination(request, response)
+
+      if expand_hierarchy_to_loaded_ancestors?
+        serializer.expand_hierarchy
+      elsif expand_hierarchy_to_parent?
+        serializer.expand_hierarchy(parent)
+      end
+
+      serializer.represent(@children, { skip_non_preloaded_ancestors: expand_hierarchy_to_loaded_ancestors? })
+    end
+
     def setup_children(parent)
       @children = GroupDescendantsFinder.new(
         current_user: current_user,
         parent_group: parent,
-        params: safe_params
+        params: sanitized_params
       ).execute
     end
 
     private
+
+    def expand_hierarchy_to_parent?
+      sanitized_params[:filter] && sanitized_params[:active] != false
+    end
+
+    def expand_hierarchy_to_loaded_ancestors?
+      sanitized_params[:active] == false
+    end
 
     override :has_project_list?
     def has_project_list?
       true
     end
 
-    def group_descendants_params
-      @group_descendants_params ||= params.to_unsafe_h.compact
+    def sanitized_params
+      @sanitized_params ||= safe_params.merge(
+        archived: Gitlab::Utils.to_boolean(params[:archived]) || params[:archived],
+        active: Gitlab::Utils.to_boolean(params[:active])
+      )
     end
 
     def validate_per_page
-      return unless group_descendants_params.key?(:per_page)
+      per_page = params.to_unsafe_h.compact[:per_page]
+
+      return if per_page.nil?
 
       per_page = begin
-        Integer(group_descendants_params[:per_page])
+        Integer(unsafe_params[:per_page])
       rescue ArgumentError, TypeError
         0
       end

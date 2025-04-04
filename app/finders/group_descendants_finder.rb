@@ -15,17 +15,17 @@
 #     Supports all params that the `ProjectsFinder` and `GroupProjectsFinder`
 #     support.
 #
+#     active: boolean - filters for descendants that are neither archived or marked_for_deletion
 #     filter: string - is aliased to `search` for consistency with the frontend
-#     archived: string - `only` or `true`.
-#                        `non_archived` is passed to the `ProjectFinder`s if none
-#                        was given.
 class GroupDescendantsFinder
+  include Gitlab::Utils::StrongMemoize
+
   attr_reader :current_user, :parent_group, :params
 
   def initialize(parent_group:, current_user: nil, params: {})
     @current_user = current_user
     @parent_group = parent_group
-    @params = params.reverse_merge(non_archived: params[:archived].blank?, not_aimed_for_deletion: true)
+    @params = params
   end
 
   def execute
@@ -35,13 +35,15 @@ class GroupDescendantsFinder
     all_required_elements = Kaminari.paginate_array(children, total_count: paginator.total_count)
                                     .page(page)
 
-    preloaded_ancestors = []
-    if params[:filter]
-      preloaded_ancestors |= ancestors_of_filtered_subgroups
-      preloaded_ancestors |= ancestors_of_filtered_projects
+    preload_hierarchies = []
+    if filter_inactive?
+      preload_hierarchies |= intermediary_groups_of_descendants
+    elsif params[:filter]
+      preload_hierarchies |= ancestors_of_matched_subgroups
+      preload_hierarchies |= ancestors_of_matched_projects
     end
 
-    all_required_elements.concat(preloaded_ancestors - children)
+    all_required_elements.concat(preload_hierarchies - children)
   end
 
   private
@@ -59,27 +61,16 @@ class GroupDescendantsFinder
   end
 
   def direct_child_groups
-    GroupsFinder.new(current_user, parent: parent_group, all_available: true).execute # rubocop: disable CodeReuse/Finder
+    GroupsFinder # rubocop: disable CodeReuse/Finder
+      .new(current_user, parent: parent_group, all_available: true, active: params[:active])
+      .execute
   end
 
-  # rubocop: disable CodeReuse/ActiveRecord
   def all_visible_descendant_groups
-    groups_table = Group.arel_table
-    visible_to_user = groups_table[:visibility_level]
-                      .in(Gitlab::VisibilityLevel.levels_for_user(current_user))
-
-    if current_user
-      authorized_groups = GroupsFinder.new(current_user, all_available: false) # rubocop: disable CodeReuse/Finder
-        .execute.arel.as('authorized')
-      authorized_to_user = groups_table.project(1).from(authorized_groups)
-        .where(authorized_groups[:id].eq(groups_table[:id]))
-        .exists
-      visible_to_user = visible_to_user.or(authorized_to_user)
-    end
-
-    parent_group.descendants.where(visible_to_user)
+    descendants = parent_group.descendants
+    descendants = by_visible_to_users(descendants)
+    by_active(descendants)
   end
-  # rubocop: enable CodeReuse/ActiveRecord
 
   def subgroups_matching_filter
     all_visible_descendant_groups
@@ -97,10 +88,13 @@ class GroupDescendantsFinder
   # So when searching 'project', on the 'subgroup' page we want to preload
   # 'nested-group' but not 'subgroup' or 'root'
   def ancestors_of_groups(base_for_ancestors)
-    Group.id_in(base_for_ancestors).self_and_ancestors(upto: parent_group.id)
+    groups = Group.id_in(base_for_ancestors)
+    groups = by_active(groups)
+
+    groups.self_and_ancestors(upto: parent_group.id)
   end
 
-  def ancestors_of_filtered_projects
+  def ancestors_of_matched_projects
     # rubocop:disable Database/AvoidUsingPluckWithoutLimit, CodeReuse/ActiveRecord -- Limit of 100 max per page is defined in kaminari config
     groups_to_load_ancestors_of = paginated_projects_without_direct_descendents.pluck(:namespace_id)
     # rubocop:enable Database/AvoidUsingPluckWithoutLimit, CodeReuse/ActiveRecord
@@ -108,15 +102,41 @@ class GroupDescendantsFinder
       .with_selects_for_list(archived: params[:archived])
   end
 
-  def ancestors_of_filtered_subgroups
+  def ancestors_of_matched_subgroups
     ancestors_of_groups(paginated_subgroups_without_direct_descendents)
       .with_selects_for_list(archived: params[:archived])
+  end
+
+  def descendants_of_groups(base_for_ancestors)
+    groups = Group.id_in(base_for_ancestors)
+    groups = by_active(groups)
+
+    groups.self_and_descendants
+  end
+
+  def descendants_of_matched_subgroups
+    descendants_of_groups(paginated_subgroups_without_direct_descendents)
+      .with_selects_for_list(archived: params[:archived])
+  end
+
+  def intermediary_groups_of_descendants
+    # To find the intermediary groups, we filter for groups that appears as both a descendant and ancestor
+    # of any of the matched subgroups/projects. For example:
+
+    # Descendants of A:     A -> B -> C -> D
+    # Ancestors of C:       C -> B -> A
+    #
+    # B must be an intermediary group of A and C as it appears as both a descendant and ancestor.
+    intermediary_groups = []
+    intermediary_groups |= descendants_of_matched_subgroups & ancestors_of_matched_subgroups
+    intermediary_groups |= descendants_of_matched_subgroups & ancestors_of_matched_projects
+    intermediary_groups.uniq
   end
 
   def subgroups
     # When filtering subgroups, we want to find all matches within the tree of
     # descendants to show to the user
-    groups = if params[:filter]
+    groups = if params[:filter] || filter_inactive?
                subgroups_matching_filter
              else
                direct_child_groups
@@ -145,7 +165,7 @@ class GroupDescendantsFinder
   end
 
   def projects
-    projects = if params[:filter]
+    projects = if params[:filter] || filter_inactive?
                  projects_matching_filter
                else
                  direct_child_projects
@@ -165,6 +185,7 @@ class GroupDescendantsFinder
       .paginated_first_collection(page)
       .reject { |item| item.parent_id == parent_group.id }
   end
+  strong_memoize_attr :paginated_subgroups_without_direct_descendents
 
   def paginated_projects_without_direct_descendents
     # We remove direct descendants (ie. item.namespace_id == parent_group.id) as we already have their parent
@@ -176,5 +197,34 @@ class GroupDescendantsFinder
 
   def page
     params[:page].to_i
+  end
+
+  # rubocop: disable CodeReuse/ActiveRecord -- creates a custom query for optimization
+  def by_visible_to_users(descendants)
+    groups_table = Group.arel_table
+    visible_to_user = groups_table[:visibility_level]
+                        .in(Gitlab::VisibilityLevel.levels_for_user(current_user))
+
+    if current_user
+      authorized_groups = GroupsFinder.new(current_user, all_available: false) # rubocop: disable CodeReuse/Finder
+                            .execute.arel.as('authorized')
+      authorized_to_user = groups_table.project(1).from(authorized_groups)
+                             .where(authorized_groups[:id].eq(groups_table[:id]))
+                             .exists
+      visible_to_user = visible_to_user.or(authorized_to_user)
+    end
+
+    descendants.where(visible_to_user)
+  end
+  # rubocop: enable CodeReuse/ActiveRecord
+
+  def by_active(descendants)
+    return descendants if params[:active].nil?
+
+    params[:active] ? descendants.active : descendants.inactive
+  end
+
+  def filter_inactive?
+    params[:active] == false
   end
 end

@@ -205,6 +205,16 @@ class Group < Namespace
 
   scope :with_users, -> { includes(:users) }
 
+  scope :archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: true }) }
+  scope :non_archived, -> { joins(:namespace_settings).where(namespace_settings: { archived: false }) }
+
+  scope :active, -> { non_archived.not_aimed_for_deletion }
+  scope :inactive, -> do
+    joins(:namespace_settings)
+      .left_joins(:deletion_schedule)
+      .where('namespace_settings.archived = TRUE OR group_deletion_schedules.group_id IS NOT NULL')
+  end
+
   scope :with_non_archived_projects, -> { includes(:non_archived_projects) }
 
   scope :with_non_invite_group_members, -> { includes(:non_invite_group_members) }
