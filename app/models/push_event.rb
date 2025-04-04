@@ -113,6 +113,7 @@ class PushEvent < Event
   end
 
   def validate_push_action
+    # binding.pry
     return if pushed_action?
 
     errors.add(:action, "the action #{action.inspect} is not valid")

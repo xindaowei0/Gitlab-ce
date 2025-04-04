@@ -1,0 +1,10 @@
+---
+table_name: ci_pipeline_chains
+classes:
+- Ci::PipelineChain
+feature_categories:
+- todo
+description: TODO
+introduced_by_url: TODO
+milestone: '17.10'
+gitlab_schema: gitlab_ci

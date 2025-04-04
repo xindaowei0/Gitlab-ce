@@ -6,6 +6,7 @@ module Git
 
     def execute
       changes = params[:changes]
+      # binding.pry
 
       process_changes_by_action(:branch, changes.branch_changes)
       process_changes_by_action(:tag, changes.tag_changes)

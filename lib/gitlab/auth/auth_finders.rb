@@ -507,6 +507,8 @@ module Gitlab
       def find_user_for_git_or_lfs_request
         return unless git_or_lfs_request?
 
+        # binding.pry
+
         find_user_from_lfs_token || find_user_from_basic_auth_password
       end
 

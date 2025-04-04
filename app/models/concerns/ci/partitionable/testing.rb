@@ -29,6 +29,7 @@ module Ci
         Ci::RunnerManagerBuild
         Ci::PipelineArtifact
         Ci::PipelineChatData
+        Ci::PipelineChain
         Ci::PipelineConfig
         Ci::PipelineMessage
         Ci::PipelineMetadata

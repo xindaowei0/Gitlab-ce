@@ -24,6 +24,7 @@ class PushEventPayloadService
   #
   # Returns an instance of PushEventPayload.
   def execute
+    # binding.pry
     @event.build_push_event_payload(
       commit_count: commit_count,
       action: action,

@@ -48,17 +48,18 @@ func infoRefsReader(stream infoRefsClient) io.Reader {
 }
 
 // ReceivePack performs a receive pack operation with Git configuration options.
-func (client *SmartHTTPClient) ReceivePack(ctx context.Context, repo *gitalypb.Repository, glID string, glUsername string, glRepository string, gitConfigOptions []string, clientRequest io.Reader, clientResponse io.Writer, gitProtocol string) error {
+func (client *SmartHTTPClient) ReceivePack(ctx context.Context, repo *gitalypb.Repository, glID string, glUsername string, glRepository string, glPipelineId string, gitConfigOptions []string, clientRequest io.Reader, clientResponse io.Writer, gitProtocol string) error {
 	stream, err := client.PostReceivePack(ctx)
 	if err != nil {
 		return err
 	}
 
 	rpcRequest := &gitalypb.PostReceivePackRequest{
-		Repository:       repo,
-		GlId:             glID,
-		GlUsername:       glUsername,
-		GlRepository:     glRepository,
+		Repository:   repo,
+		GlId:         glID,
+		GlUsername:   glUsername,
+		GlRepository: glRepository,
+		// GlPipelineId:     glPipelineId,
 		GitConfigOptions: gitConfigOptions,
 		GitProtocol:      gitProtocol,
 	}

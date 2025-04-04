@@ -92,6 +92,8 @@ module Gitlab
 
         raise IpBlocked if !skip_rate_limit?(login: login) && rate_limiter.banned?
 
+        # binding.pry
+
         # `user_with_password_for_git` should be the last check
         # because it's the most expensive, especially when LDAP
         # is enabled.
@@ -371,13 +373,16 @@ module Gitlab
 
         build = find_build_by_token(password)
         return unless build
+
+        # binding.pry
         return unless build.project.builds_enabled?
 
         if build.user
           return unless build.user.can_log_in_with_non_expired_password? || bot_user_can_read_project?(build.user, build.project)
 
+          auth_context = { authentication_method: :ci_job_token, authentication_method_id: build.id }
           # If user is assigned to build, use restricted credentials of user
-          Gitlab::Auth::Result.new(build.user, build.project, :build, build_authentication_abilities)
+          Gitlab::Auth::Result.new(build.user, build.project, :build, build_authentication_abilities, auth_context)
         else
           # Otherwise use generic CI credentials (backward compatibility)
           Gitlab::Auth::Result.new(nil, build.project, :ci, build_authentication_abilities)

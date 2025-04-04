@@ -53,6 +53,7 @@ module Ci
       validate_running_job!(job, allow_canceling)
       validate_job_not_erased!(job)
       validate_project_presence!(job)
+      validate_non_recursive_job(job)
 
       log_successful_job_auth(job)
 
@@ -69,6 +70,15 @@ module Ci
 
     def validate_project_presence!(job)
       raise DeletedProjectError, 'Project has been deleted!' if job.project.nil? || job.project.pending_delete?
+    end
+
+    def validate_non_recursive_job(job)
+      chain = Ci::PipelineChain.by_sha(job.sha).first
+      raise MaxPipelineLengthError, 'Pipline reached maxium recursive pipeline' if chain&.max_length?
+
+      # binding.pry
+      # Ci::PipelineChain.find_or_create_by(pipeline: job.pipeline, ancestor_pipeline_ids: [])
+      # binding.pry
     end
 
     def log_successful_job_auth(job)

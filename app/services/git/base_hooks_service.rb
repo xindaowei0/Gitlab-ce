@@ -9,6 +9,7 @@ module Git
     PROCESS_COMMIT_LIMIT = 100
 
     def execute
+      # binding.pry
       create_events
       create_pipelines
       execute_project_hooks

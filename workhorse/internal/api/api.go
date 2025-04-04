@@ -155,6 +155,8 @@ type Response struct {
 	// 'git push' and 'git pull'
 	GL_REPOSITORY string // nolint:stylecheck,revive // used as env variable
 
+	GL_PIPELINE_ID string
+
 	// Id of the requested project
 	ProjectID int
 
