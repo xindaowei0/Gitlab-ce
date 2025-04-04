@@ -11,8 +11,9 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
   let(:original_project_path) { project.path }
   let(:original_project_name) { project.name }
   let(:licensed) { false }
+  let(:service) { described_class.new(project, user) }
 
-  subject(:result) { described_class.new(project, user).execute(licensed: licensed) }
+  subject(:result) { service.execute(licensed: licensed) }
 
   context 'with downtier_delayed_deletion feature flag enabled' do
     context 'when marking project for deletion' do
@@ -47,6 +48,12 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
 
         result
       end
+
+      it 'sends project deletion notification' do
+        expect(service).to receive(:send_project_deletion_notification)
+
+        result
+      end
     end
 
     context 'when marking project for deletion once again' do
@@ -58,6 +65,14 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
         expect(result[:status]).to eq(:success)
         expect(project.marked_for_deletion_at).to eq(marked_for_deletion_at.to_date)
       end
+
+      it 'does not send project deletion notification' do
+        project.update!(marked_for_deletion_at: marked_for_deletion_at)
+
+        expect(service).not_to receive(:send_project_deletion_notification)
+
+        result
+      end
     end
   end
 
@@ -66,7 +81,8 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
       stub_feature_flags(downtier_delayed_deletion: false)
     end
 
-    it 'returns an error response' do
+    it 'returns an error response and does not send notification' do
+      expect(service).not_to receive(:send_project_deletion_notification)
       expect(result).to eq(status: :error, message: 'Cannot mark project for deletion: feature not supported')
     end
 
@@ -76,6 +92,18 @@ RSpec.describe Projects::MarkForDeletionService, feature_category: :groups_and_p
       it 'is successful' do
         expect(result[:status]).to eq(:success)
       end
+
+      it 'sends project deletion notification' do
+        expect(service).to receive(:send_project_deletion_notification)
+
+        result
+      end
+    end
+  end
+
+  describe '#send_project_deletion_notification' do
+    it 'is a no-op in the base service' do
+      expect { service.send(:send_project_deletion_notification) }.not_to raise_error
     end
   end
 end

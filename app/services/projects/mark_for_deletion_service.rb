@@ -16,6 +16,7 @@ module Projects
 
       if result[:status] == :success
         log_event
+        send_project_deletion_notification
 
         ## Trigger root statistics refresh, to skip project_statistics of
         ## projects marked for deletion
@@ -26,6 +27,9 @@ module Projects
     end
 
     private
+
+    # overridden in EE
+    def send_project_deletion_notification; end
 
     def log_event
       log_info("User #{current_user.id} marked project #{project.full_path} for deletion")
