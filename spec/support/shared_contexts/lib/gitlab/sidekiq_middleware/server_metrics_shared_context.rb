@@ -69,6 +69,8 @@ RSpec.shared_context 'server metrics call' do
   let(:monotonic_time_duration) { monotonic_time_after - monotonic_time_before }
 
   let(:queue_duration_for_job) { 0.01 }
+  let(:buffering_duration_for_job) { 10 }
+  let(:total_queue_duration_for_job) { queue_duration_for_job + buffering_duration_for_job }
 
   let(:db_duration) { 3 }
   let(:gitaly_duration) { 4 }
@@ -96,6 +98,7 @@ RSpec.shared_context 'server metrics call' do
 
     allow(Gitlab::Metrics::System).to receive(:monotonic_time).and_return(monotonic_time_before, monotonic_time_after)
     allow(Gitlab::InstrumentationHelper).to receive(:queue_duration_for_job).with(job).and_return(queue_duration_for_job)
+    allow(Gitlab::InstrumentationHelper).to receive(:buffering_duration_for_job).with(job).and_return(buffering_duration_for_job)
     allow(ActiveRecord::LogSubscriber).to receive(:runtime).and_return(db_duration * 1000)
 
     job[:instrumentation] = instrumentation

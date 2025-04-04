@@ -118,6 +118,8 @@ module Gitlab
 
       def instrument
         @queue_duration = ::Gitlab::InstrumentationHelper.queue_duration_for_job(job)
+        buffer_duration = ::Gitlab::InstrumentationHelper.buffering_duration_for_job(job)
+        @queue_duration += buffer_duration if !queue_duration.nil? && !buffer_duration.nil?
 
         @metrics[:sidekiq_jobs_queue_duration_seconds]&.observe(labels, queue_duration) if queue_duration
 

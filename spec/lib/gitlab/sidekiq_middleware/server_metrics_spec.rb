@@ -155,7 +155,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
         it 'sets queue specific metrics' do
           expect(running_jobs_metric).to receive(:increment).with(labels, -1)
           expect(running_jobs_metric).to receive(:increment).with(labels, 1)
-          expect(queue_duration_seconds).to receive(:observe).with(labels, queue_duration_for_job) if queue_duration_for_job
+          expect(queue_duration_seconds).to receive(:observe).with(labels, total_queue_duration_for_job) if queue_duration_for_job
           expect(user_execution_seconds_metric).to receive(:observe).with(labels_with_job_status, thread_cputime_duration)
           expect(db_seconds_metric).to receive(:observe).with(labels_with_job_status, db_duration)
           expect(gitaly_seconds_metric).to receive(:observe).with(labels_with_job_status, gitaly_duration)
@@ -187,7 +187,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
                                                         :urgency,
                                                         :external_dependencies,
                                                         :queue,
-                                                        :destination_shard_redis), queue_duration_for_job)
+                                                        :destination_shard_redis),
+                                                        total_queue_duration_for_job)
           end
 
           subject.call(worker, job, :test) { nil }
@@ -274,6 +275,25 @@ RSpec.describe Gitlab::SidekiqMiddleware::ServerMetrics, feature_category: :shar
 
           it 'does not set the queue_duration_seconds histogram' do
             expect(queue_duration_seconds).not_to receive(:observe)
+
+            subject.call(worker, job, :test) { nil }
+          end
+        end
+
+        context 'when buffering_duration is nil' do
+          include_context 'server metrics call'
+
+          let(:buffering_duration_for_job) { nil }
+
+          it 'records queueing apdex with queue_duration only' do
+            expect(Gitlab::Metrics::SidekiqSlis).to receive(:record_queueing_apdex)
+                                                      .with(labels.slice(:worker,
+                                                        :feature_category,
+                                                        :urgency,
+                                                        :external_dependencies,
+                                                        :queue,
+                                                        :destination_shard_redis),
+                                                        queue_duration_for_job)
 
             subject.call(worker, job, :test) { nil }
           end
