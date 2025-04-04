@@ -10,14 +10,16 @@ RSpec.describe Gitlab::Tracking::EventEligibilityChecker, feature_category: :ser
 
     subject { checker.eligible?(event_name) }
 
-    where(:event_name, :product_usage_data_enabled, :result) do
-      'perform_completion_worker' | true  | true
-      'perform_completion_worker' | false | true
-      'some_other_event'          | true  | true
-      'some_other_event'          | false | false
+    where(:event_name, :product_usage_data_enabled, :dot_com, :result) do
+      'perform_completion_worker' | true  | false | true
+      'perform_completion_worker' | false | false | true
+      'some_other_event'          | true  | false | true
+      'some_other_event'          | false | false | false
+      'some_other_event'          | false | true | true
     end
 
     before do
+      allow(Gitlab).to receive(:com?).and_return(dot_com)
       allow(Gitlab::CurrentSettings).to receive(:product_usage_data_enabled?).and_return(product_usage_data_enabled)
     end
 

@@ -7,8 +7,12 @@ module Gitlab
         perform_completion_worker
       ].freeze
 
+      def initialize
+        @accept_all_events = Gitlab.com? || product_usage_data_enabled?
+      end
+
       def eligible?(event)
-        product_usage_data_enabled? || duo_event?(event)
+        @accept_all_events || duo_event?(event)
       end
 
       private
