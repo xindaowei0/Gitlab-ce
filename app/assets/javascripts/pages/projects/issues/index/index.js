@@ -2,7 +2,6 @@ import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { mountIssuesListApp, mountJiraIssuesListApp } from '~/issues/list';
 import { initWorkItemsRoot } from '~/work_items';
-import { NEW_ISSUE_FEEDBACK_PROMPT_EXPIRY } from '~/work_items/constants';
 import { __ } from '~/locale';
 
 mountIssuesListApp();
@@ -21,7 +20,6 @@ if (gon.features.workItemViewForIssues) {
   );
   feedback.title = __('New issue look');
   feedback.featureName = 'work_item_epic_feedback';
-  feedback.expiry = NEW_ISSUE_FEEDBACK_PROMPT_EXPIRY;
 }
 
 if (gon.features.workItemsViewPreference || gon.features.workItemViewForIssues) {

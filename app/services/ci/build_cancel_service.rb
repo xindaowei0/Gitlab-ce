@@ -5,7 +5,7 @@ module Ci
     def initialize(build, user, force = false)
       @build = build
       @user = user
-      @force = force
+      @force = force && Feature.enabled?(:force_cancel_build, user)
     end
 
     def execute

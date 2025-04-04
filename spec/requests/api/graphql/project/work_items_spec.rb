@@ -510,7 +510,9 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
         post_graphql(query, current_user: current_user)
       end
 
-      [item1, item2].each do |item|
+      item3 = create(:work_item, project: project, discussion_locked: true, title: 'item1', labels: [label1])
+
+      [item1, item2, item3].each do |item|
         create(:work_item_link, source: item, target: related_items[1], link_type: 'relates_to')
         create(:work_item_link, source: item, target: related_items[2], link_type: 'relates_to')
       end
@@ -1048,28 +1050,6 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
 
         it 'returns items without the reaction emoji' do
           expect(item_ids).to contain_exactly(item2.to_global_id.to_s, confidential_item.to_global_id.to_s)
-        end
-      end
-    end
-
-    context 'when filtering by types' do
-      let(:item_filter_params) { { types: [:TASK] } }
-
-      let_it_be(:task) { create(:work_item, :task, project: project) }
-
-      before do
-        post_graphql(query, current_user: current_user)
-      end
-
-      it 'returns items with selected types' do
-        expect(item_ids).to contain_exactly(task.to_global_id.to_s)
-      end
-
-      context 'when using NOT' do
-        let(:item_filter_params) { { not: { types: [:ISSUE] } } }
-
-        it 'returns items without selected types' do
-          expect(item_ids).to contain_exactly(task.to_global_id.to_s)
         end
       end
     end
