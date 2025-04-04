@@ -29,7 +29,7 @@ function setupMrNotesState(notesDataset, diffsDataset = {}) {
   store.dispatch('setNoteableData', noteableData);
   store.dispatch('setUserData', currentUserData);
   store.dispatch('setTargetNoteHash', getLocationHash());
-  store.dispatch('setEndpoints', endpoints);
+  useMrNotes(pinia).setEndpoints(endpoints);
   store.dispatch('diffs/setBaseConfig', {
     endpoint: diffsDataset.endpoint,
     endpointMetadata: diffsDataset.endpointMetadata,
@@ -54,20 +54,25 @@ export function initMrStateLazyLoad() {
   useNotes(pinia);
   useLegacyDiffs(pinia);
   useBatchComments(pinia).$patch({ isMergeRequest: true });
-  useMrNotes(pinia);
-
-  store.dispatch('setActiveTab', window.mrTabs.getCurrentAction());
+  useMrNotes(pinia).setActiveTab(window.mrTabs.getCurrentAction());
   window.mrTabs.eventHub.$on('MergeRequestTabChange', (value) =>
-    store.dispatch('setActiveTab', value),
+    useMrNotes(pinia).setActiveTab(value),
   );
 
   const discussionsEl = document.getElementById('js-vue-mr-discussions');
   const diffsEl = document.getElementById('js-diffs-app');
 
+  // Pinia doesn't have granular state subscriptions, we have to emulate it :(
+  let previousActiveTab;
   let stop = () => {};
-  stop = store.watch(
-    (state) => state.page.activeTab,
-    (activeTab) => {
+  stop = useMrNotes(pinia).$subscribe(
+    (mutation, state) => {
+      const { activeTab } = state;
+
+      if (activeTab === previousActiveTab) return;
+
+      previousActiveTab = activeTab;
+
       setupMrNotesState(discussionsEl.dataset, diffsEl?.dataset);
 
       // prevent loading MR state on commits and pipelines pages
