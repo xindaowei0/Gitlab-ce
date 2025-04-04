@@ -24,6 +24,18 @@ def process_deprecations
   end
 end
 
+# TODO: This produces correct results for some titles and comes close for others,
+# but it needs to match exactly what Hugo does when creating anchors from headings.
+def to_hugo_anchor(title)
+  result = title.downcase
+  result = result.gsub(/[^a-z0-9\s\-_]/, '')
+  result = result.gsub(/[\s_]+/, '-')
+  result = result.gsub(/\A-+|-+\z/, '')
+  result = result.gsub(/-+/, '-')
+
+  result
+end
+
 def generate_markdown_file
   File.open(OUTPUT_FILE, 'w') do |file|
     write_metadata(file)
@@ -68,7 +80,7 @@ def write_windows_content(file)
     WINDOW
 
     data[:changes].each do |deprecation|
-      file.puts "| [#{deprecation[:title]}](#{deprecation[:issue_url]}) | #{deprecation[:impact]&.capitalize} | " \
+      file.puts "| [#{deprecation[:title]}](https://docs.gitlab.com/update/deprecations/\##{to_hugo_anchor(deprecation[:title])}) | #{deprecation[:impact]&.capitalize} | " \
         "#{deprecation[:stage]&.capitalize} | #{deprecation[:scope]&.capitalize} | #{deprecation[:check_impact]} |"
     end
 
