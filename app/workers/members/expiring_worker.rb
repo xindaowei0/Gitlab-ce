@@ -22,7 +22,7 @@ module Members
 
       expiring_members = Member.active.where(users: { user_type: :human }).expiring_and_not_notified(limit_date) # rubocop: disable CodeReuse/ActiveRecord
 
-      expiring_members.each_batch(of: BATCH_LIMIT) do |members|
+      expiring_members.each_batch(of: BATCH_LIMIT, column: :expires_at, order: :asc) do |members|
         members.pluck_primary_key.each do |member_id|
           Members::ExpiringEmailNotificationWorker.perform_async(member_id)
         end
