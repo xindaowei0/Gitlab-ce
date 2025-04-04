@@ -89,7 +89,7 @@ export default {
 <template>
   <div>
     <div class="gl-pt-4">
-      <dl class="runner-details-grid-template gl-mb-0 gl-grid">
+      <dl class="runner-details-grid-template gl-mb-0 gl-grid gl-gap-x-5 gl-gap-y-1">
         <runner-detail :label="s__('Runners|Description')" :value="runner.description" />
         <runner-detail
           :label="s__('Runners|Last contact')"
@@ -137,7 +137,7 @@ export default {
         </runner-detail>
 
         <runner-maintenance-note-detail
-          class="gl-border-t-1 gl-border-t-default gl-pt-4 gl-border-t-solid"
+          class="gl-border-t gl-pt-4"
           :value="runner.maintenanceNoteHtml"
         />
 
