@@ -437,7 +437,7 @@ In this example:
 
 **Related topics**:
 
-- [Set input values when using `include`](../inputs/_index.md#set-input-values-when-using-include).
+- [Set input values when using `include`](inputs.md#set-input-values-when-using-include).
 
 #### `include:rules`
 
@@ -952,7 +952,7 @@ scan-website:
 
 **Related topics**:
 
-- [Define input parameters with `spec:inputs`](../inputs/_index.md#define-input-parameters-with-specinputs).
+- [Define input parameters with `spec:inputs`](inputs.md#define-input-parameters-with-specinputs).
 
 ##### `spec:inputs:default`
 
@@ -1116,7 +1116,7 @@ in a header section.
 
 **Supported values**: Can be one of:
 
-- `array`, to accept an [array](../inputs/_index.md#array-type) of inputs.
+- `array`, to accept an [array](inputs.md#array-type) of inputs.
 - `string`, to accept string inputs (default when not defined).
 - `number`, to only accept numeric inputs.
 - `boolean`, to only accept `true` or `false` inputs.
@@ -1319,7 +1319,7 @@ attached to the job when it [succeeds, fails, or always](#artifactswhen).
 
 The artifacts are sent to GitLab after the job finishes. They are
 available for download in the GitLab UI if the size is smaller than the
-[maximum artifact size](../../user/gitlab_com/_index.md#cicd).
+[maximum artifact size](../../user/gitlab_com/_index.md#gitlab-cicd).
 
 By default, jobs in later stages automatically download all the artifacts created
 by jobs in earlier stages. You can control artifact download behavior in jobs with
@@ -1351,10 +1351,10 @@ link outside it.
   - In GitLab Runner 12.10 and earlier, [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
 - For [GitLab Pages job](#pages):
   - In [GitLab 17.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/428018),
-    the [`pages.publish`](#pagespublish) path is automatically appended to `artifacts:paths`,
+    the [`pages:pages.publish`](#pagespagespublish) path is automatically appended to `artifacts:paths`,
     so you don't need to specify it again.
   - In [GitLab 17.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/428018),
-    when the [`pages.publish`](#pagespublish) path is not specified,
+    when the [`pages:pages.publish`](#pagespagespublish) path is not specified,
     the `public` directory is automatically appended to `artifacts:paths`.
 
 CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
@@ -1465,7 +1465,7 @@ job:
   them fail with a [`could not retrieve the needed artifacts` error](../jobs/job_artifacts_troubleshooting.md#error-message-this-job-could-not-start-because-it-could-not-retrieve-the-needed-artifacts).
   Set the expiry time to be longer, or use [`dependencies`](#dependencies) in later jobs
   to ensure they don't try to fetch expired artifacts.
-- `artifacts:expire_in` doesn't affect GitLab Pages deployments. To configure Pages deployments' expiry, use [`pages.expire_in`](#pagesexpire_in).
+- `artifacts:expire_in` doesn't affect GitLab Pages deployments. To configure Pages deployments' expiry, use [`pages:pages.expire_in`](#pagespagesexpire_in).
 
 #### `artifacts:expose_as`
 
@@ -2247,9 +2247,6 @@ from. The specified jobs must all be in earlier stages. You can also set a job t
 When `dependencies` is not defined in a job, all jobs in earlier stages are considered dependent
 and the job fetches all artifacts from those jobs.
 
-To fetch artifacts from a job in the same stage, you must use [`needs:artifacts`](#needsartifacts).
-You should not combine `dependencies` with `needs` in the same job.
-
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
 **Supported values**:
@@ -2304,6 +2301,8 @@ the [stage](#stages) precedence.
 - The job status does not matter. If a job fails or it's a manual job that isn't triggered, no error occurs.
 - If the artifacts of a dependent job are [expired](#artifactsexpire_in) or
   [deleted](../jobs/job_artifacts.md#delete-job-log-and-artifacts), then the job fails.
+- To fetch artifacts from a job in the same stage, you must use [`needs:artifacts`](#needsartifacts).
+  You should not combine `dependencies` with `needs` in the same job.
 
 ### `environment`
 
@@ -3593,57 +3592,13 @@ uploads static content to GitLab. The content is then published as a website.
 
 You must:
 
-- Define `pages: true` to publish a directory named `public`
-- Alternatively, define [`pages.publish`](#pagespublish) if want to use a different content directory.
+- Define [`artifacts`](#artifacts) with a path to the content directory, which is
+  `public` by default.
+- Use [`pages.publish`](#pagespagespublish) if want to use a different content directory.
 
-**Keyword type**: Job keyword or Job name (deprecated). You can use it only as part of a job.
-
-**Supported Values**:
-
-- A boolean. Uses the default configuration when set to `true`
-- A hash of configuration options, see the following sections for details.
+**Keyword type**: Job name.
 
 **Example of `pages`**:
-
-```yaml
-create-pages:
-  stage: deploy
-  script:
-    - mv my-html-content public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  environment: production
-```
-
-This example renames the `my-html-content/` directory to `public/`.
-This directory is exported as an artifact and published with GitLab Pages.
-
-**Example using a configuration hash**:
-
-```yaml
-create-pages:
-  stage: deploy
-  script:
-    - echo "nothing to do here"
-  pages:  # specifies that this is a Pages job and publishes the default public directory
-    publish: my-html-content
-    expire_in: "1 week"
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  environment: production
-```
-
-This example does not move the directory, but uses the `publish` property directly.
-It also configures the pages deployment to be unpublished after a week.
-
-**Deprecated: Use `pages` as a job name**
-
-Using `pages` as a job name results in the same behavior as specifying
-the Pages property `pages: true`. This method is available for backwards compatibility,
-but might not receive all future improvements to the Pages job configuration.
-
-**Example using `pages` as a job name**:
 
 ```yaml
 pages:  # specifies that this is a Pages job and publishes the default public directory
@@ -3655,28 +3610,17 @@ pages:  # specifies that this is a Pages job and publishes the default public di
   environment: production
 ```
 
-To use `pages` as a job name without triggering a Pages deployment, set the `pages`
-property to false:
+This example renames the `my-html-content/` directory to `public/`.
+This directory is exported as an artifact and published with GitLab Pages.
 
-```yaml
-pages:
-  stage: deploy
-  script:
-    - mv my-html-content public
-  pages: false # this job will not trigger a Pages deployment
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  environment: production
-```
-
-#### `pages.publish`
+#### `pages:pages.publish`
 
 {{< history >}}
 
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415821) in GitLab 16.1.
 - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
 - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
-- [Appended](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `pages.publish` path automatically to `artifacts:paths` in GitLab 17.10.
+- [Appended](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `pages:pages.publish` path automatically to `artifacts:paths` in GitLab 17.10.
 
 {{< /history >}}
 
@@ -3693,7 +3637,7 @@ this path is automatically appended to [`artifacts:paths`](#artifactspaths).
 **Example of `pages.publish`**:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - npx @11ty/eleventy --input=path/to/eleventy/root --output=dist
@@ -3711,7 +3655,7 @@ as an artifact and published with GitLab Pages.
 It is also possible to use variables in the `pages.publish` field. For example:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - mkdir -p $CUSTOM_FOLDER/$CUSTOM_PATH
@@ -3725,9 +3669,7 @@ create-pages:
     CUSTOM_SUBFOLDER: "custom_subfolder"
 ```
 
-The publish path specified must be relative to the build root.
-
-#### `pages.path_prefix`
+#### `pages:pages.path_prefix`
 
 {{< details >}}
 
@@ -3763,7 +3705,7 @@ Leading and trailing hyphens or periods are not permitted.
 **Example of `pages.path_prefix`**:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - echo "Pages accessible through ${CI_PAGES_URL}/${CI_COMMIT_BRANCH}"
@@ -3773,7 +3715,7 @@ create-pages:
 
 In this example, a different pages deployment is created for each branch.
 
-#### `pages.expire_in`
+#### `pages:pages.expire_in`
 
 {{< details >}}
 
@@ -3811,10 +3753,10 @@ Valid values include:
 - `3 weeks and 2 days`
 - `never`
 
-**Example of `pages.expire_in`**:
+**Example of `pages:pages.expire_in`**:
 
 ```yaml
-create-pages:
+pages:
   stage: deploy
   script:
     - echo "Pages accessible through ${CI_PAGES_URL}"
@@ -5267,7 +5209,7 @@ job:
 
 {{< /history >}}
 
-Use `secrets:token` to explicitly select a token to use when authenticating with the external secrets provider by referencing the token's CI/CD variable.
+Use `secrets:token` to explicitly select a token to use when authenticating with Vault by referencing the token's CI/CD variable.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -5292,9 +5234,7 @@ job:
 
 **Additional details**:
 
-- When the `token` keyword is not set and there is only one token defined, the defined token will automatically be used.
-- If there is more than one token defined, you should specify which token to use by setting the `token` keyword.
-  If you do not specify which token to use, it is not possible to predict which token is used each time the job runs.
+- When the `token` keyword is not set, the first ID token is used to authenticate.
 
 ### `services`
 
@@ -5713,7 +5653,7 @@ Use `trigger:include` to declare that a job is a "trigger job" which starts a
 Additionally, use:
 
 - `trigger:include:artifact` to trigger a [dynamic child pipeline](../pipelines/downstream_pipelines.md#dynamic-child-pipelines).
-- `trigger:include:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+- `trigger:include:inputs` to set the [inputs](inputs.md) when the downstream pipeline configuration
   uses [`spec:inputs`](#specinputs).
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
@@ -5816,7 +5756,7 @@ successfully complete before starting.
 
 {{</history >}}
 
-Use `trigger:inputs` to set the [inputs](../inputs/_index.md) when the downstream pipeline configuration
+Use `trigger:inputs` to set the [inputs](inputs.md) when the downstream pipeline configuration
 uses [`spec:inputs`](#specinputs).
 
 **Example of `trigger:inputs`**:

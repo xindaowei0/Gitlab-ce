@@ -323,7 +323,7 @@ export default {
       const noteId = (hash && hash.startsWith('note_') && hash.replace(/^note_/, '')) ?? null;
 
       if (noteId) {
-        const discussion = this.discussions.find((d) => d.notes?.some(({ id }) => id === noteId));
+        const discussion = this.discussions.find((d) => d.notes.some(({ id }) => id === noteId));
 
         if (discussion) {
           this.expandDiscussion({ discussionId: discussion.id });
@@ -366,7 +366,6 @@ export default {
       :notes-filters="notesFilters"
       :notes-filter-value="notesFilterValue"
       :ai-loading="aiLoading"
-      :noteable-type="noteableType"
       @set-ai-loading="setAiLoading"
     />
     <ai-summary v-if="aiLoading !== null" :ai-loading="aiLoading" @set-ai-loading="setAiLoading" />

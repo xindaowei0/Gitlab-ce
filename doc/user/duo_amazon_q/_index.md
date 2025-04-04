@@ -8,7 +8,6 @@ title: GitLab Duo with Amazon Q
 {{< details >}}
 
 - Tier: Ultimate
-- Add-on: GitLab Duo with Amazon Q
 - Offering: GitLab Self-Managed
 - Status: Preview/Beta
 
@@ -23,7 +22,7 @@ title: GitLab Duo with Amazon Q
 
 {{< alert type="note" >}}
 
-If you have a GitLab Duo Pro or Duo Enterprise add-on, this feature is not available.
+If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 {{< /alert >}}
 
@@ -72,7 +71,6 @@ Amazon Q can analyze Java 8 or 11 code and determine the necessary Java changes 
 Prerequisites:
 
 - You must [have a runner and a CI/CD pipeline configured for your project](../../ci/_index.md).
-- Your `pom.xml` file must have a [source and target](https://maven.apache.org/plugins/maven-compiler-plugin/examples/set-compiler-source-and-target.html).
 
 To upgrade Java:
 
@@ -153,23 +151,6 @@ To create test coverage for selected lines:
 
 - If the merge request includes a test file, it is updated with the suggested tests.
 - If the merge request does not include a test file, Amazon Q populates a comment with the suggested tests.
-
-## Additional supported features
-
-In addition, these features are available on GitLab Duo with Amazon Q.
-
-| Feature                                                                                                                                | GitLab version |
-|----------------------------------------------------------------------------------------------------------------------------------------|----------------|
-| [GitLab Duo Chat](../../user/gitlab_duo_chat/_index.md)                                                                                | GitLab 17.11 and later |
-| [Code Suggestions](../../user/project/repository/code_suggestions/_index.md)                                                           | GitLab 17.11 and later |
-| [Code Explanation](../../user/project/repository/code_explain.md)                                                                      | GitLab 17.11 and later |
-| [Test Generation](../../user/gitlab_duo_chat/examples.md#write-tests-in-the-ide)                                                       | GitLab 17.11 and later |
-| [Refactor Code](../../user/gitlab_duo_chat/examples.md#refactor-code-in-the-ide)                                                       | GitLab 17.11 and later |
-| [Fix Code](../../user/gitlab_duo_chat/examples.md#fix-code-in-the-ide)                                                                 | GitLab 17.11 and later |
-| [Root Cause Analysis](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis)                   | GitLab 17.11 and later |
-| [Discussion Summary](../../user/discussions/_index.md#summarize-issue-discussions-with-duo-chat)                                       | GitLab 17.11 and later |
-| [Vulnerability Explanation](../../user/application_security/vulnerabilities/_index.md#explaining-a-vulnerability)                      | GitLab 17.11 and later |
-| [Vulnerability Resolution](../../user/application_security/vulnerabilities/_index.md#vulnerability-resolution)                         | GitLab 17.11 and later |
 
 ## Related topics
 

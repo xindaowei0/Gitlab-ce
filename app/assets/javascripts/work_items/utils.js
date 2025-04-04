@@ -8,20 +8,17 @@ import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import {
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
-  WIDGET_TYPE_AWARD_EMOJI,
-  WIDGET_TYPE_COLOR,
-  WIDGET_TYPE_CURRENT_USER_TODOS,
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_DESIGNS,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_HIERARCHY,
   WIDGET_TYPE_LABELS,
-  WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_START_AND_DUE_DATE,
-  WIDGET_TYPE_TIME_TRACKING,
   WIDGET_TYPE_WEIGHT,
+  WIDGET_TYPE_AWARD_EMOJI,
+  WIDGET_TYPE_LINKED_ITEMS,
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -34,57 +31,47 @@ import {
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
 
+export const isHealthStatusWidget = (widget) => widget.type === WIDGET_TYPE_HEALTH_STATUS;
+
+export const isLabelsWidget = (widget) => widget.type === WIDGET_TYPE_LABELS;
+
 export const isMilestoneWidget = (widget) => widget.type === WIDGET_TYPE_MILESTONE;
 
 export const isNotesWidget = (widget) => widget.type === WIDGET_TYPE_NOTES;
 
-export const findAwardEmojiWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
+export const isStartAndDueDateWidget = (widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE;
 
-export const findColorWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_COLOR);
+export const isWeightWidget = (widget) => widget.type === WIDGET_TYPE_WEIGHT;
 
-export const findCurrentUserTodosWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_CURRENT_USER_TODOS);
+export const findHierarchyWidgets = (widgets) =>
+  widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
 
 export const findDescriptionWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DESCRIPTION);
 
-export const findDesignsWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_DESIGNS);
-
-export const findHealthStatusWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_HEALTH_STATUS);
-
-export const findHierarchyWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
-
-export const findLabelsWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LABELS);
-
 export const findLinkedItemsWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
-
-export const findMilestoneWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_MILESTONE);
+  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
 
 export const findNotesWidget = (workItem) =>
   workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_NOTES);
 
 export const findStartAndDueDateWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE);
+  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE);
 
-export const findTimeTrackingWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_TIME_TRACKING);
-
-export const findWeightWidget = (workItem) =>
-  workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_WEIGHT);
+export const findAwardEmojiWidget = (workItem) =>
+  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
 
 export const findHierarchyWidgetChildren = (workItem) =>
-  findHierarchyWidget(workItem)?.children?.nodes || [];
+  findHierarchyWidgets(workItem?.widgets)?.children?.nodes || [];
 
 export const findHierarchyWidgetAncestors = (workItem) =>
-  findHierarchyWidget(workItem)?.ancestors?.nodes || [];
+  findHierarchyWidgets(workItem?.widgets)?.ancestors?.nodes || [];
+
+export const findDesignWidget = (widgets) =>
+  widgets?.find((widget) => widget.type === WIDGET_TYPE_DESIGNS);
+
+export const findMilestoneWidget = (widgets) =>
+  widgets?.find((widget) => widget.type === WIDGET_TYPE_MILESTONE);
 
 export const convertTypeEnumToName = (workItemTypeEnum) =>
   Object.keys(WORK_ITEM_TYPE_VALUE_MAP).find(
@@ -137,102 +124,64 @@ const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemType
   return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
 };
 
-export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => {
-  const sources = {
-    labels: autocompleteSourcesPath({
-      autocompleteType: 'labels',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    members: autocompleteSourcesPath({
-      autocompleteType: 'members',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    commands: autocompleteSourcesPath({
-      autocompleteType: 'commands',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    issues: autocompleteSourcesPath({
-      autocompleteType: 'issues',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    mergeRequests: autocompleteSourcesPath({
-      autocompleteType: 'merge_requests',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    epics: autocompleteSourcesPath({
-      autocompleteType: 'epics',
-      fullPath,
-      iid,
-      workItemTypeId,
-      isGroup,
-    }),
-    milestones: autocompleteSourcesPath({
-      autocompleteType: 'milestones',
-      fullPath,
-      iid,
-      workItemTypeId,
-      isGroup,
-    }),
-    iterations: autocompleteSourcesPath({
-      autocompleteType: 'iterations',
-      fullPath,
-      iid,
-      workItemTypeId,
-      isGroup,
-    }),
-    vulnerabilities: autocompleteSourcesPath({
-      autocompleteType: 'vulnerabilities',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    wikis: autocompleteSourcesPath({
-      autocompleteType: 'wikis',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-  };
-
-  // contacts and snippets are only available in project scope
-  const projectOnlySources = {
-    contacts: autocompleteSourcesPath({
-      autocompleteType: 'contacts',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-    snippets: autocompleteSourcesPath({
-      autocompleteType: 'snippets',
-      fullPath,
-      iid,
-      isGroup,
-      workItemTypeId,
-    }),
-  };
-
-  if (isGroup) return sources;
-
-  return { ...sources, ...projectOnlySources };
-};
+export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => ({
+  labels: autocompleteSourcesPath({
+    autocompleteType: 'labels',
+    fullPath,
+    iid,
+    isGroup,
+    workItemTypeId,
+  }),
+  members: autocompleteSourcesPath({
+    autocompleteType: 'members',
+    fullPath,
+    iid,
+    isGroup,
+    workItemTypeId,
+  }),
+  commands: autocompleteSourcesPath({
+    autocompleteType: 'commands',
+    fullPath,
+    iid,
+    isGroup,
+    workItemTypeId,
+  }),
+  issues: autocompleteSourcesPath({
+    autocompleteType: 'issues',
+    fullPath,
+    iid,
+    isGroup,
+    workItemTypeId,
+  }),
+  mergeRequests: autocompleteSourcesPath({
+    autocompleteType: 'merge_requests',
+    fullPath,
+    iid,
+    isGroup,
+    workItemTypeId,
+  }),
+  epics: autocompleteSourcesPath({
+    autocompleteType: 'epics',
+    fullPath,
+    iid,
+    workItemTypeId,
+    isGroup,
+  }),
+  milestones: autocompleteSourcesPath({
+    autocompleteType: 'milestones',
+    fullPath,
+    iid,
+    workItemTypeId,
+    isGroup,
+  }),
+  iterations: autocompleteSourcesPath({
+    autocompleteType: 'iterations',
+    fullPath,
+    iid,
+    workItemTypeId,
+    isGroup,
+  }),
+});
 
 export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {
   const domain = gon.relative_url_root || '';
@@ -394,18 +343,17 @@ export const createBranchMRApiPathHelper = {
       `/${fullPath}/-/issues/${workItemIid}/can_create_branch`,
     );
   },
-  createBranch(fullPath) {
-    return joinPaths(gon.relative_url_root || '', `/${fullPath}/-/branches`);
+  createBranch({ fullPath, workItemIid, sourceBranch, targetBranch }) {
+    return joinPaths(
+      gon.relative_url_root || '',
+      `/${fullPath}/-/branches?branch_name=${targetBranch}&format=json&issue_iid=${workItemIid}&ref=${sourceBranch}`,
+    );
   },
   createMR({ fullPath, workItemIid, sourceBranch, targetBranch }) {
-    let url = joinPaths(
+    return joinPaths(
       gon.relative_url_root || '',
-      `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${encodeURIComponent(sourceBranch)}`,
+      `/${fullPath}/-/merge_requests/new?merge_request%5Bissue_iid%5D=${workItemIid}&merge_request%5Bsource_branch%5D=${sourceBranch}&merge_request%5Btarget_branch%5D=${targetBranch}`,
     );
-    if (targetBranch) {
-      url += `&merge_request%5Btarget_branch%5D=${encodeURIComponent(targetBranch)}`;
-    }
-    return url;
   },
   getRefs({ fullPath }) {
     return joinPaths(gon.relative_url_root || '', `/${fullPath}/refs?search=`);

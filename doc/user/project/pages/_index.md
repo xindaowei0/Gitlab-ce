@@ -72,10 +72,9 @@ For more information, see:
 To use GitLab Pages, you must create a project in GitLab to upload your website's
 files to. These projects can be either public, internal, or private.
 
-By default, GitLab deploys your website from a specific folder called `public` in your
-repository.
-You can also [set a custom folder to be deployed with Pages](introduction.md#customize-the-default-folder).
-When you create a new project in GitLab, a [repository](../repository/_index.md) becomes available automatically.
+GitLab always deploys your website from a specific folder called `public` in your
+repository. When you create a new project in GitLab, a [repository](../repository/_index.md)
+becomes available automatically.
 
 To deploy your site, GitLab uses its built-in tool called [GitLab CI/CD](../../../ci/_index.md)
 to build your site and publish it to the GitLab Pages server. The sequence of
@@ -116,7 +115,7 @@ and adapt for your own needs:
 - [Building a new GitLab docs site with Nanoc, GitLab CI, and GitLab Pages](https://about.gitlab.com/blog/2016/12/07/building-a-new-gitlab-docs-site-with-nanoc-gitlab-ci-and-gitlab-pages/).
 - [Publish code coverage reports with GitLab Pages](https://about.gitlab.com/blog/2016/11/03/publish-code-coverage-report-with-gitlab-pages/).
 
-## Administer GitLab Pages for GitLab Self-Managed instances
+## Administer GitLab Pages for self-managed instances
 
 If you are running a GitLab Self-Managed instance,
 [follow the administration steps](../../../administration/pages/_index.md) to configure Pages.
@@ -213,10 +212,10 @@ Prerequisites:
 {{< /history >}}
 
 You can configure your Pages deployments to be automatically deleted after
-a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/_index.md#pagesexpire_in):
+a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/_index.md#pagespagesexpire_in):
 
 ```yaml
-create-pages:
+deploy-pages:
   stage: deploy
   script:
     - ...

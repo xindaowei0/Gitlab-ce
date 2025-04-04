@@ -8,7 +8,7 @@ import {
   DEFAULT_DROPDOWN_DATE_RANGES,
   NUMBER_OF_DAYS_SELECTED,
 } from '~/analytics/shared/constants';
-import { s__, sprintf } from '~/locale';
+import { __ } from '~/locale';
 
 export default {
   name: 'DateRangesDropdown',
@@ -116,13 +116,12 @@ export default {
     },
   },
   customDateRangeItem: {
-    text: s__('Analytics|Custom'),
+    text: __('Custom'),
     value: DATE_RANGE_CUSTOM_VALUE,
   },
   i18n: {
     daysSelected: NUMBER_OF_DAYS_SELECTED,
-    label: s__('Analytics|Date range'),
-    ariaLabel: (selected) => sprintf(s__('Analytics|Date range %{selected}'), { selected }),
+    label: __('Date range'),
   },
 };
 </script>
@@ -139,7 +138,7 @@ export default {
         <gl-button
           v-gl-tooltip="$options.i18n.label"
           data-testid="selected-date-range"
-          :aria-label="$options.i18n.ariaLabel(selectedValue)"
+          :aria-label="`${$options.i18n.label} ${selectedValue}`"
           :title="$options.i18n.label"
           button-text-classes="gl-mr-[-4px]"
           >{{ $options.i18n.label }}

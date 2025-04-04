@@ -13,10 +13,10 @@ cache-workhorse:
       function cache_workhorse() {
         source scripts/gitlab_component_helpers.sh
         gitlab_workhorse_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }
-        scripts/setup-test-env
-        select_gitlab_workhorse_essentials
-        create_gitlab_workhorse_package
-        upload_gitlab_workhorse_package
+        run_timed_command "scripts/setup-test-env"
+        run_timed_command "select_gitlab_workhorse_essentials"
+        run_timed_command "create_gitlab_workhorse_package"
+        run_timed_command "upload_gitlab_workhorse_package"
       }
 
       run_with_custom_exit_code cache_workhorse
@@ -34,7 +34,23 @@ cache-workhorse:
   stage: prepare
   variables:
     WEBPACK_REPORT: "false"
-    GLCI_PUSH_CACHED_ASSETS: "true"
+  script:
+    - |
+      function cache_assets() {
+        yarn_install_script
+
+        # GITLAB_ASSETS_HASH must be defined before loading scripts/gitlab_component_helpers.sh
+        export GITLAB_ASSETS_HASH=$(bundle exec rake gitlab:assets:hash_sum)
+        source scripts/gitlab_component_helpers.sh
+
+        gitlab_assets_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }
+        assets_compile_script
+        echo -n "${GITLAB_ASSETS_HASH}" > "cached-assets-hash.txt"
+        run_timed_command "create_gitlab_assets_package"
+        run_timed_command "upload_gitlab_assets_package"
+      }
+
+      run_with_custom_exit_code cache_assets
 
 cache-assets:test:
   extends: .cache-assets-base

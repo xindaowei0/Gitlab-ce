@@ -24,7 +24,7 @@ class Projects::JobsController < Projects::ApplicationController
   before_action :verify_proxy_request!, only: :proxy_websocket_authorize
   before_action :reject_if_build_artifacts_size_refreshing!, only: [:erase]
   before_action :push_filter_by_name, only: [:index]
-  before_action :push_populate_and_use_build_source_table, only: [:index]
+  before_action :push_force_cancel_build, only: [:cancel, :show]
   layout 'project'
 
   feature_category :continuous_integration
@@ -49,9 +49,7 @@ class Projects::JobsController < Projects::ApplicationController
             {
               # Pipeline will show all failed builds by default if not using disable_failed_builds
               disable_coverage: true,
-              disable_failed_builds: true,
-              # By default, :source is not exposed in the JobEntity. We want to expose it for this endpoint
-              enable_source: true
+              disable_failed_builds: true
             },
             BuildDetailsEntity
           )
@@ -111,7 +109,11 @@ class Projects::JobsController < Projects::ApplicationController
   end
 
   def cancel
-    service_response = Ci::BuildCancelService.new(@build, current_user, force_param).execute
+    service_response = if Feature.enabled?(:force_cancel_build, current_user)
+                         Ci::BuildCancelService.new(@build, current_user, force_param).execute
+                       else
+                         Ci::BuildCancelService.new(@build, current_user).execute
+                       end
 
     if service_response.success?
       destination = continue_params[:to].presence || builds_project_pipeline_path(@project, @build.pipeline.id)
@@ -299,8 +301,8 @@ class Projects::JobsController < Projects::ApplicationController
     push_frontend_feature_flag(:fe_search_build_by_name, @project)
   end
 
-  def push_populate_and_use_build_source_table
-    push_frontend_feature_flag(:populate_and_use_build_source_table, @project)
+  def push_force_cancel_build
+    push_frontend_feature_flag(:force_cancel_build, current_user)
   end
 end
 

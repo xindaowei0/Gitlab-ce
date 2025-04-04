@@ -8,8 +8,7 @@ title: Configure GitLab to access GitLab Duo Self-Hosted
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a GitLab Duo Enterprise trial on a paid Ultimate subscription](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
@@ -44,19 +43,13 @@ To configure your GitLab instance to access the available self-hosted models in 
 1. Under **Local AI Gateway URL**, enter your AI Gateway URL.
 1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
-If your AI gateway URL points to a local network or private IP address (for example, `172.31.x.x` or internal hostnames like `ip-172-xx-xx-xx.region.compute.internal`), GitLab might block the request for security reasons. To allow requests to this address, [add the address to the IP allowlist](../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
-
-{{< /alert >}}
-
 ## Configure the self-hosted model
 
 Prerequisites:
 
 - You must be an administrator.
 - You must have an Ultimate license.
-- You must have a GitLab Duo Enterprise license add-on.
+- You must have a Duo Enterprise license add-on.
 
 To configure a self-hosted model:
 
@@ -93,7 +86,7 @@ Prerequisites:
 
 - You must be an administrator.
 - You must have an Ultimate license.
-- You must have a GitLab Duo Enterprise license add-on.
+- You must have a Duo Enterprise license add-on.
 
 To enable self-hosted [beta](../../policy/development_stages_support.md#beta) models and features:
 
@@ -117,7 +110,7 @@ Prerequisites:
 
 - You must be an administrator.
 - You must have an Ultimate license.
-- You must have a GitLab Duo Enterprise license add-on.
+- You must have a Duo Enterprise license add-on.
 
 ### View configured features
 
@@ -147,15 +140,11 @@ Configure the GitLab Duo feature and sub-feature to send queries to the configur
 
 When configuring GitLab Duo Chat sub-features, if you do not select a specific self-hosted model for a sub-feature, that sub-feature automatically falls back to using the self-hosted model configured for **General Chat**. This ensures all Chat functionality works even if you have not explicitly configured each sub-feature with its own self-hosted model.
 
-### Self-host the GitLab documentation
-
-If your setup of GitLab Duo Self-Hosted stops you from accessing the GitLab documentation at `docs.gitlab.com`, you can self-host the documentation instead. For more information, see how to [host the GitLab product documentation](../../administration/docs_self_host.md).
-
-### Disable GitLab Duo features
+### Disabling GitLab Duo features
 
 To disable a feature, you must explicitly select **Disabled** when configuring a feature or sub-feature.
 
-- Not choosing a model for a sub-feature is insufficient.
+- Not choosing a model for a sub-feature is insufficient. 
 - For Chat sub-features, not selecting a model causes that sub-feature to [fall back to using the model configured for **General Chat**](#gitlab-duo-chat-sub-feature-fall-back-configuration).
 
 To disable a GitLab Duo feature or sub-feature:

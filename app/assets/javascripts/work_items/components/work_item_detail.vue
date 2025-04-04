@@ -11,7 +11,6 @@ import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-searc
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, __ } from '~/locale';
-import { InternalEvents } from '~/tracking';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
@@ -32,19 +31,19 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_DESIGNS,
   WORK_ITEM_REFERENCE_CHAR,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
   STATE_OPEN,
   WIDGET_TYPE_ERROR_TRACKING,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -96,8 +95,6 @@ const defaultWorkspacePermissions = {
   moveDesign: false,
 };
 
-const trackingMixin = InternalEvents.mixin();
-
 export default {
   name: 'WorkItemDetail',
   i18n,
@@ -137,7 +134,7 @@ export default {
     WorkItemDevelopment,
     WorkItemCreateBranchMergeRequestSplitButton,
   },
-  mixins: [glFeatureFlagMixin(), trackingMixin],
+  mixins: [glFeatureFlagMixin()],
   inject: [
     'fullPath',
     'reportAbusePath',
@@ -363,7 +360,7 @@ export default {
     hasParent() {
       const { workItemType, parentWorkItem, hasSubepicsFeature } = this;
 
-      if (workItemType === WORK_ITEM_TYPE_NAME_EPIC) {
+      if (workItemType === WORK_ITEM_TYPE_VALUE_EPIC) {
         return Boolean(hasSubepicsFeature && parentWorkItem);
       }
 
@@ -449,7 +446,7 @@ export default {
       return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_EPIC
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
         ? this.findWidget(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpicsFeature
         : this.findWidget(WIDGET_TYPE_LINKED_ITEMS);
     },
@@ -530,11 +527,7 @@ export default {
       return this.workItem?.namespace?.fullName || '';
     },
     contextualViewEnabled() {
-      return (
-        gon.current_user_use_work_items_view ||
-        this.workItemsAlphaEnabled ||
-        this.glFeatures?.workItemViewForIssues
-      );
+      return gon.current_user_use_work_items_view || this.workItemsAlphaEnabled;
     },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
@@ -631,14 +624,9 @@ export default {
       document.title = s__('404|Not found');
     },
     openContextualView({ event, modalWorkItem }) {
-      if (!modalWorkItem) {
-        this.activeChildItem = null;
-        return;
-      }
-
       if (
         !this.contextualViewEnabled ||
-        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_NAME_INCIDENT ||
+        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT ||
         this.isDrawer
       ) {
         return;
@@ -852,18 +840,12 @@ export default {
     },
     handleToggleSidebar() {
       this.showSidebar = !this.showSidebar;
-      this.trackEvent('change_work_item_sidebar_visibility', {
-        label: this.showSidebar.toString(), // New sidebar visibility
-      });
     },
     handleTruncationEnabled() {
       this.truncationEnabled = !this.truncationEnabled;
-      this.trackEvent('change_work_item_description_truncation', {
-        label: this.truncationEnabled.toString(), // New user truncation setting
-      });
     },
   },
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
   noAccessSvg,
 };

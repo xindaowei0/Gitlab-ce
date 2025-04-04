@@ -501,7 +501,7 @@ curl --request DELETE \
 
 The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
 and is planned for removal in v5 of the API.
-In GitLab 17.4 or later, if [the new look for epics](../user/group/epics/epic_work_items.md) is enabled, use the
+In GitLab 17.4 or later, if your administrator [enabled the new look for epics](../user/group/epics/epic_work_items.md), use the
 [Work Items API](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/) instead. For more information, see the [guide how to migrate your existing APIs](graphql/epic_work_items_api_migration_guide.md).
 This change is a breaking change.
 
@@ -1375,14 +1375,15 @@ Parameters:
 | `position[position_type]` | string         | yes (if `position*` is supplied) | Type of the position reference. Allowed values: `text`, `image`, or `file`. `file` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423046) in GitLab 16.4. |
 | `created_at`              | string         | no                               | Date time string, ISO 8601 formatted, such as `2016-03-11T03:45:40Z`. Requires administrator or project/group owner rights. |
 | `position`                | hash           | no                               | Position when creating a diff note. |
-| `position[new_path]`      | string         | no                               | File path after change. |
-| `position[new_line]`      | integer        | no                               | Line number after change. |
-| `position[old_path]`      | string         | no                               | File path before change. |
-| `position[old_line]`      | integer        | no                               | Line number before change. |
-| `position[height]`        | integer        | no                               | For `image` diff notes, image height. |
-| `position[width]`         | integer        | no                               | For `image` diff notes, image width. |
-| `position[x]`             | integer        | no                               | For `image` diff notes, X coordinate. |
-| `position[y]`             | integer        | no                               | For `image` diff notes, Y coordinate. |
+
+| `position[new_path]`      | string         | no       | File path after change. |
+| `position[new_line]`      | integer        | no       | Line number after change. |
+| `position[old_path]`      | string         | no       | File path before change. |
+| `position[old_line]`      | integer        | no       | Line number before change. |
+| `position[height]`        | integer        | no       | For `image` diff notes, image height. |
+| `position[width]`         | integer        | no       | For `image` diff notes, image width. |
+| `position[x]`             | integer        | no       | For `image` diff notes, X coordinate. |
+| `position[y]`             | integer        | no       | For `image` diff notes, Y coordinate. |
 
 ```shell
 curl --request POST \

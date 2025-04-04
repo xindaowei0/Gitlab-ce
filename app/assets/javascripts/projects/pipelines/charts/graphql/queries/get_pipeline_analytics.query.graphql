@@ -2,12 +2,11 @@ query getPipelineAnalytics(
   $fullPath: ID!
   $fromTime: Time!
   $toTime: Time!
-  $source: CiPipelineSources
-  $branch: String
+  $source: CiPipelineCiSources
 ) {
   project(fullPath: $fullPath) {
     id
-    pipelineAnalytics(fromTime: $fromTime, toTime: $toTime, source: $source, ref: $branch) {
+    pipelineAnalytics(fromTime: $fromTime, toTime: $toTime, source: $source) {
       aggregate {
         count
         successCount: count(status: SUCCESS)
