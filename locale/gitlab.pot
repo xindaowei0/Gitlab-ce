@@ -31399,9 +31399,6 @@ msgstr ""
 msgid "Includes LFS objects. It can be overridden per group, or per project. Set to 0 for no limit."
 msgstr ""
 
-msgid "Includes all merge requests you are assigned to and a reviewer has approved."
-msgstr ""
-
 msgid "Includes an MVC structure to help you get started"
 msgstr ""
 
@@ -36854,6 +36851,9 @@ msgid "Merge requests are a place to propose changes you've made to a project an
 msgstr ""
 
 msgid "Merge requests can't be merged if the status checks did not succeed or are still running."
+msgstr ""
+
+msgid "Merge requests you authored or are assigned to, without reviewers."
 msgstr ""
 
 msgid "Merge train pipelines continue without the merged changes."
@@ -50627,9 +50627,6 @@ msgstr ""
 msgid "Runners|Before you begin"
 msgstr ""
 
-msgid "Runners|Can run untagged jobs"
-msgstr ""
-
 msgid "Runners|Capacity of 1 enables warm HA through Auto Scaling group re-spawn. Capacity of 2 enables hot HA because the service is available even when a node is lost. Capacity of 3 or more enables hot HA and manual scaling of runner fleet."
 msgstr ""
 
@@ -50899,9 +50896,6 @@ msgstr ""
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr ""
 
-msgid "Runners|Locked to this project"
-msgstr ""
-
 msgid "Runners|Machine type"
 msgstr ""
 
@@ -51101,9 +51095,6 @@ msgstr ""
 msgid "Runners|Project › CI/CD Settings › Runners"
 msgstr ""
 
-msgid "Runners|Property Name"
-msgstr ""
-
 msgid "Runners|Protected"
 msgstr ""
 
@@ -51164,16 +51155,10 @@ msgstr ""
 msgid "Runners|Resume accepting jobs"
 msgstr ""
 
-msgid "Runners|Revision"
-msgstr ""
-
 msgid "Runners|Run the following command to enable the required services and create a service account with the required permissions. Only do this once for each Google Cloud project. You might be prompted to sign in to Google."
 msgstr ""
 
 msgid "Runners|Runner"
-msgstr ""
-
-msgid "Runners|Runner #%{runner_id}"
 msgstr ""
 
 msgid "Runners|Runner %{name} was deleted"
@@ -51495,9 +51480,6 @@ msgstr ""
 msgid "Runners|Use the runner on pipelines for protected branches only."
 msgstr ""
 
-msgid "Runners|Value"
-msgstr ""
-
 msgid "Runners|Version"
 msgstr ""
 
@@ -51559,15 +51541,6 @@ msgid "Runners|Zone is required."
 msgstr ""
 
 msgid "Runners|Zone must have the right format."
-msgstr ""
-
-msgid "Runners|group"
-msgstr ""
-
-msgid "Runners|project"
-msgstr ""
-
-msgid "Runners|shared"
 msgstr ""
 
 msgid "Runner|1 day selected"
@@ -65952,6 +65925,9 @@ msgstr ""
 msgid "Vulnerability|Request/Response"
 msgstr ""
 
+msgid "Vulnerability|Resolve the vulnerability in these dependencies to see additional paths. GitLab shows a maximum of 20 dependency paths per vulnerability."
+msgstr ""
+
 msgid "Vulnerability|Scanner:"
 msgstr ""
 
@@ -66076,6 +66052,9 @@ msgid "Waiting for approvals"
 msgstr ""
 
 msgid "Waiting for assignee"
+msgstr ""
+
+msgid "Waiting for author or assignee"
 msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
@@ -69310,9 +69289,6 @@ msgstr ""
 msgid "Your applications"
 msgstr ""
 
-msgid "Your assigned merge requests that are waiting for approvals, and reviews you have requested changes for."
-msgstr ""
-
 msgid "Your authorized applications"
 msgstr ""
 
@@ -69411,7 +69387,16 @@ msgstr ""
 msgid "Your membership will expire in %{days_to_expire} days"
 msgstr ""
 
+msgid "Your merge requests"
+msgstr ""
+
 msgid "Your merge requests have a new homepage!"
+msgstr ""
+
+msgid "Your merge requests that are waiting for approvals."
+msgstr ""
+
+msgid "Your merge requests with approvals by all assigned reviewers."
 msgstr ""
 
 msgid "Your name"
@@ -69484,6 +69469,9 @@ msgid "Your resource access tokens will expire in %{days_to_expire} or less"
 msgstr ""
 
 msgid "Your review"
+msgstr ""
+
+msgid "Your reviews you've requested changes for or commented on."
 msgstr ""
 
 msgid "Your search didn't match any commits. Try a different query."
