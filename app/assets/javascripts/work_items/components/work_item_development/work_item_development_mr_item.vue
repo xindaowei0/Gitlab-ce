@@ -44,6 +44,10 @@ export default {
       required: false,
       default: false,
     },
+    workItemFullPath: {
+      type: String,
+      required: true,
+    },
   },
   computed: {
     assignees() {
@@ -75,8 +79,12 @@ export default {
       }
       return '';
     },
-    projectPath() {
-      return `${this.itemContent.project.namespace.path}/${this.itemContent.project.name}`;
+    reference() {
+      const mrFullPath = `${this.itemContent.project.namespace.path}/${this.itemContent.project.path}`;
+      if (mrFullPath !== this.workItemFullPath) {
+        return `${this.itemContent.project.path}${this.itemContent.reference}`;
+      }
+      return this.itemContent.reference;
     },
     detailedStatus() {
       return this.itemContent?.headPipeline?.detailedStatus;
@@ -87,8 +95,8 @@ export default {
     branchName() {
       return this.itemContent?.sourceBranch;
     },
-    mrReference() {
-      return this.itemContent?.reference;
+    fullReferenceWithPath() {
+      return `${this.itemContent.project.namespace.path}/${this.itemContent.project.path}${this.itemContent?.reference}`;
     },
     isMRClosed() {
       return this.itemContent.state === STATUS_CLOSED;
@@ -144,7 +152,14 @@ export default {
       <div class="item-info-area gl-mt-1 gl-flex gl-shrink-0 gl-grow gl-gap-3">
         <div class="item-meta gl-flex gl-grow gl-flex-wrap-reverse gl-gap-3 sm:gl-justify-between">
           <div class="item-path-area item-path-id gl-flex gl-flex-wrap gl-items-center gl-gap-3">
-            <span class="gl-font-sm gl-text-subtle"> !{{ itemContent.iid }} </span>
+            <span
+              v-gl-tooltip
+              :title="fullReferenceWithPath"
+              class="gl-font-sm gl-text-subtle"
+              data-testid="mr-reference"
+            >
+              {{ reference }}
+            </span>
             <item-milestone
               v-if="milestone"
               :milestone="milestone"
@@ -203,8 +218,8 @@ export default {
 
       <gl-disclosure-dropdown-item
         data-testid="mr-copy-reference"
-        :data-clipboard-text="mrReference"
-        @action="copyToClipboard(mrReference, __('Copied reference.'))"
+        :data-clipboard-text="fullReferenceWithPath"
+        @action="copyToClipboard(fullReferenceWithPath, __('Copied reference.'))"
       >
         <template #list-item>{{ __('Copy reference') }}</template>
       </gl-disclosure-dropdown-item>

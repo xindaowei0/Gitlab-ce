@@ -998,6 +998,7 @@ export const workItemDevelopmentMRNodes = [
       project: {
         name: 'Flight',
         id: 'gid://gitlab/Project/1',
+        path: 'flight',
         namespace: {
           path: 'flightjs',
           __typename: 'Namespace',
