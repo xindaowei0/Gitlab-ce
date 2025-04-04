@@ -157,8 +157,10 @@ module Gitlab
         hash[:scoped_user] = -> { scoped_user&.username } if include_scoped_user?
         hash[:scoped_user_id] = -> { scoped_user&.id } if include_scoped_user?
         hash[:project] = -> { project_path } if include_project?
+        hash[:project_id] = -> { project_id } if include_project?
         hash[:organization_id] = -> { organization&.id } if set_values.include?(:organization)
         hash[:root_namespace] = -> { root_namespace_path } if include_namespace?
+        hash[:root_namespace_id] = -> { root_namespace_id } if include_namespace?
         hash[:client_id] = -> { client } if include_client?
         hash[:pipeline_id] = -> { job&.pipeline_id } if set_values.include?(:job)
         hash[:job_id] = -> { job&.id } if set_values.include?(:job)
@@ -204,6 +206,11 @@ module Gitlab
       associated_routable&.full_path
     end
 
+    def project_id
+      associated_routable = project || runner_project || job_project
+      associated_routable&.id
+    end
+
     def username
       associated_user = user || job_user
       associated_user&.username
@@ -217,6 +224,11 @@ module Gitlab
     def root_namespace_path
       associated_routable = namespace || project || runner_project || runner_group || job_project
       associated_routable&.full_path_components&.first
+    end
+
+    def root_namespace_id
+      associated_routable = namespace || project || runner_project || runner_group || job_project
+      associated_routable&.id
     end
 
     def include_namespace?

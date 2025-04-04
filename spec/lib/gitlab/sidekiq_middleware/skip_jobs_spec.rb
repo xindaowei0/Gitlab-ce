@@ -27,6 +27,7 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
   describe '#call' do
     context 'with worker not opted for database health check' do
       let(:metric) { instance_double(Prometheus::Client::Counter, increment: true) }
+      let(:gauge) { instance_double(Prometheus::Client::Gauge, increment: true) }
 
       shared_examples 'runs the job normally' do
         it 'yields control' do
@@ -66,7 +67,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
             worker: "TestWorker",
             action: "dropped",
             reason: "feature_flag",
-            feature_category: "scalability"
+            feature_category: "scalability",
+            actor: "global"
           })
 
           subject.call(TestWorker.new, job, queue) { nil }
@@ -102,7 +104,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
             worker: "TestWorker",
             action: "deferred",
             reason: "feature_flag",
-            feature_category: "scalability"
+            feature_category: "scalability",
+            actor: "global"
           })
 
           subject.call(TestWorker.new, job, queue) { nil }
@@ -122,7 +125,11 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
           stub_feature_flags("drop_sidekiq_jobs_#{TestWorker.name}": drop_ff)
           stub_feature_flags("run_sidekiq_jobs_#{TestWorker.name}": run_ff)
           allow(Gitlab::Metrics).to receive(:counter).and_call_original
-          allow(Gitlab::Metrics).to receive(:counter).with(described_class::COUNTER, anything).and_return(metric)
+          allow(Gitlab::Metrics).to receive(:counter).with(described_class::SKIPPED_JOBS_COUNTER, anything)
+                                                     .and_return(metric)
+          allow(Gitlab::Metrics).to receive(:gauge).and_call_original
+          allow(Gitlab::Metrics).to receive(:gauge).with(described_class::DEFERRED_JOBS, anything)
+                                                     .and_return(gauge)
         end
 
         where(:drop_ff, :run_ff, :resulting_behavior) do
@@ -140,7 +147,8 @@ RSpec.describe Gitlab::SidekiqMiddleware::SkipJobs, feature_category: :scalabili
       describe 'using current_request actor', :request_store do
         before do
           allow(Gitlab::Metrics).to receive(:counter).and_call_original
-          allow(Gitlab::Metrics).to receive(:counter).with(described_class::COUNTER, anything).and_return(metric)
+          allow(Gitlab::Metrics).to receive(:counter).with(described_class::SKIPPED_JOBS_COUNTER,
+            anything).and_return(metric)
         end
 
         context 'with drop_sidekiq_jobs FF' do

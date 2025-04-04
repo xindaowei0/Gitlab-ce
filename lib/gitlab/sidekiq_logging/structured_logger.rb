@@ -97,8 +97,11 @@ module Gitlab
 
         payload['message'] = "#{message}: #{job_status}: #{payload['duration_s']} sec"
         payload['job_status'] = job_status
+
         payload['job_deferred_by'] = job['deferred_by'] if job['deferred']
         payload['deferred_count'] = job['deferred_count'] if job['deferred']
+        payload['deferred_by_actor'] = job['deferred_by_actor'] if job['deferred_by_actor']
+        payload['dropped_by_actor'] = job['dropped_by_actor'] if job['dropped_by_actor']
 
         Gitlab::ExceptionLogFormatter.format!(job_exception, payload) if job_exception
 
