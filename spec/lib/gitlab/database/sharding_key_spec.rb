@@ -226,25 +226,39 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     end
   end
 
-  it 'ensures all organization_id columns are not nullable, have no default, and have a foreign key',
-    quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/527615' do
+  it 'ensures all organization_id columns are not nullable, have no default, and have a foreign key' do
     loose_foreign_keys = Gitlab::Database::LooseForeignKeys.definitions.group_by(&:from_table)
 
     sql = <<~SQL
-      SELECT c.table_name,
-        CASE WHEN c.column_default IS NOT NULL THEN 'has default' ELSE NULL END,
-        CASE WHEN c.is_nullable::boolean THEN 'nullable / not null constraint missing' ELSE NULL END,
-        CASE WHEN fk.name IS NULL THEN 'no foreign key' ELSE
-          CASE WHEN fk.is_valid THEN NULL ELSE 'foreign key exist but it is not validated' END
-        END
-      FROM information_schema.columns c
-      LEFT JOIN postgres_foreign_keys fk
-      ON fk.constrained_table_name = c.table_name AND fk.constrained_columns = '{organization_id}' and fk.referenced_columns = '{id}'
-      WHERE c.column_name = 'organization_id'
-        AND (fk.referenced_table_name = 'organizations' OR fk.referenced_table_name IS NULL)
-        AND (c.column_default IS NOT NULL OR c.is_nullable::boolean OR fk.name IS NULL OR NOT fk.is_valid)
-        AND (c.table_schema = 'public')
-      ORDER BY c.table_name;
+      SELECT
+        c.table_name,
+        CASE WHEN c.column_default IS NOT NULL THEN 'has default' ELSE NULL END AS default_status,
+        CASE WHEN c.is_nullable::boolean THEN 'nullable / not null constraint missing' ELSE NULL END AS nullable_status,
+        CASE
+          WHEN fk.name IS NULL THEN 'no foreign key'
+          WHEN NOT fk.is_valid THEN 'foreign key exist but it is not validated'
+          ELSE NULL
+        END AS foreign_key_status
+      FROM
+        information_schema.columns c
+      LEFT JOIN
+        postgres_foreign_keys fk ON (
+          fk.constrained_table_name = c.table_name
+          AND fk.constrained_columns = '{organization_id}'
+          AND fk.referenced_columns = '{id}'
+          AND (fk.referenced_table_name = 'organizations' OR fk.referenced_table_name IS NULL)
+        )
+      WHERE
+        c.column_name = 'organization_id'
+        AND c.table_schema = 'public'
+        AND (
+          c.column_default IS NOT NULL
+          OR c.is_nullable::boolean
+          OR fk.name IS NULL
+          OR NOT fk.is_valid
+        )
+        ORDER BY
+          c.table_name;
     SQL
 
     # To add a table to this list, create an issue under https://gitlab.com/groups/gitlab-org/-/epics/11670.
