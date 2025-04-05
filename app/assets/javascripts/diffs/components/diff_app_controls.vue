@@ -55,6 +55,11 @@ export default {
       required: false,
       default: false,
     },
+    rapidDiffsEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     expandButtonInfo() {
@@ -130,9 +135,11 @@ export default {
       :show-whitespace="showWhitespace"
       :view-diffs-file-by-file="viewDiffsFileByFile"
       :diff-view-type="diffViewType"
+      :rapid-diffs-enabled="rapidDiffsEnabled"
       @updateDiffViewType="$emit('updateDiffViewType', $event)"
       @toggleWhitespace="$emit('toggleWhitespace', $event)"
       @toggleFileByFile="$emit('toggleFileByFile', $event)"
+      @toggleRapidDiffs="$emit('toggleRapidDiffs', $event)"
     />
   </div>
 </template>

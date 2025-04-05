@@ -11,6 +11,7 @@ import {
 import { Mousetrap } from '~/lib/mousetrap';
 
 const DEFAULT_PROPS = {
+  hasChanges: true,
   diffsCount: '5',
   addedLines: 10,
   removedLines: 5,
@@ -134,5 +135,18 @@ describe('DiffAppControls', () => {
   it('hides non-existent diff stats', () => {
     createComponent({ hasChanges: true, diffsCount: '' });
     expect(wrapper.findComponent(DiffStats).exists()).toBe(false);
+  });
+
+  describe('Rapid Diffs', () => {
+    it('provides enabled prop', () => {
+      createComponent({ rapidDiffsEnabled: true });
+      expect(wrapper.findComponent(SettingsDropdown).props('rapidDiffsEnabled')).toBe(true);
+    });
+
+    it('handles setting update', () => {
+      createComponent();
+      wrapper.findComponent(SettingsDropdown).vm.$emit('toggleRapidDiffs');
+      expect(wrapper.emitted('toggleRapidDiffs')).toEqual([[]]);
+    });
   });
 });

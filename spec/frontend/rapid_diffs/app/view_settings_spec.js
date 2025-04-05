@@ -7,9 +7,11 @@ import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { DiffFile } from '~/rapid_diffs/diff_file';
 import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/events';
+import { setRapidDiffsEnabled } from '~/rapid_diffs/app/utils';
 
 const streamUrl = '/stream';
 
+jest.mock('~/rapid_diffs/app/utils');
 jest.mock('~/diffs/components/diff_app_controls.vue', () => ({
   props: jest.requireActual('~/diffs/components/diff_app_controls.vue').default.props,
   render(h) {
@@ -114,5 +116,11 @@ describe('View settings', () => {
     initViewSettings({ pinia, streamUrl });
     await getVueInstance().$emit('toggleWhitespace', false);
     expect(useDiffsView().updateShowWhitespace).toHaveBeenCalledWith(false);
+  });
+
+  it('toggles Rapid Diffs', async () => {
+    initViewSettings({ pinia, streamUrl });
+    await getVueInstance().$emit('toggleRapidDiffs');
+    expect(setRapidDiffsEnabled).toHaveBeenCalledWith(false);
   });
 });

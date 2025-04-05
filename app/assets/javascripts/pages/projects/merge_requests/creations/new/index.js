@@ -7,6 +7,16 @@ import initPipelines from '~/commit/pipelines/pipelines_bundle';
 import MergeRequest from '~/merge_request';
 import CompareApp from '~/merge_requests/components/compare_app.vue';
 import { __ } from '~/locale';
+import { setRapidDiffsEnabled } from '~/rapid_diffs/app/utils';
+
+const initRapidDiffsToggle = () => {
+  if (!window.gon?.features?.rapidDiffs) return;
+
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.js-rapid-diffs-toggle')) return;
+    setRapidDiffsEnabled(true);
+  });
+};
 
 const mrNewCompareNode = document.querySelector('.js-merge-request-new-compare');
 if (mrNewCompareNode) {
@@ -123,3 +133,5 @@ if (mrNewCompareNode) {
   initPipelines();
   initMarkdownEditor();
 }
+
+initRapidDiffsToggle();

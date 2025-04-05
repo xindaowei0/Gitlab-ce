@@ -29,10 +29,12 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
     conditions: -> { after_push_link? }
 
   def new
+    push_frontend_feature_flag(:rapid_diffs, current_user)
     define_new_vars
   end
 
   def create
+    push_frontend_feature_flag(:rapid_diffs, current_user)
     @merge_request = ::MergeRequests::CreateService
       .new(project: project, current_user: current_user, params: merge_request_params)
       .execute
@@ -51,6 +53,7 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
   end
 
   def pipelines
+    push_frontend_feature_flag(:rapid_diffs, current_user)
     @pipelines = Ci::PipelinesForMergeRequestFinder.new(@merge_request, current_user).execute
 
     Gitlab::PollingInterval.set_header(response, interval: 10_000)
@@ -64,6 +67,8 @@ class Projects::MergeRequests::CreationsController < Projects::MergeRequests::Ap
 
   def rapid_diffs
     return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+
+    push_frontend_feature_flag(:rapid_diffs, current_user)
 
     merge_request = { source_branch: @merge_request.source_branch, target_branch: @merge_request.target_branch }
     @show_whitespace_default = current_user.nil? || current_user.show_whitespace_in_diffs

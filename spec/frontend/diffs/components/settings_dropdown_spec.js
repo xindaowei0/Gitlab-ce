@@ -3,7 +3,9 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import SettingsDropdown from '~/diffs/components/settings_dropdown.vue';
 
 const defaultProps = {
+  showWhitespace: false,
   diffViewType: 'inline',
+  viewDiffsFileByFile: false,
 };
 
 describe('Diff settings dropdown component', () => {
@@ -12,13 +14,15 @@ describe('Diff settings dropdown component', () => {
   const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
   const findWhitespaceCheckbox = () => wrapper.findByTestId('show-whitespace');
   const findFileByFileCheckbox = () => wrapper.findByTestId('file-by-file');
+  const findRapidDiffsToggle = () => wrapper.findByTestId('rapid-diffs-toggle');
 
-  const createComponent = (propsData) => {
+  const createComponent = (propsData, provide) => {
     wrapper = shallowMountExtended(SettingsDropdown, {
       propsData: {
         ...defaultProps,
         ...propsData,
       },
+      provide,
     });
   };
 
@@ -86,5 +90,25 @@ describe('Diff settings dropdown component', () => {
         expect(wrapper.emitted('toggleFileByFile')).toEqual([[eventValue]]);
       },
     );
+  });
+
+  describe('Rapid Diffs', () => {
+    const provision = { glFeatures: { rapidDiffs: true } };
+
+    it('shows toggle', () => {
+      createComponent(undefined, provision);
+      expect(findRapidDiffsToggle().exists()).toBe(true);
+    });
+
+    it('sets toggle as enabled', () => {
+      createComponent({ rapidDiffsEnabled: true }, provision);
+      expect(findRapidDiffsToggle().attributes('checked')).toBe('true');
+    });
+
+    it('toggles', () => {
+      createComponent({ rapidDiffsEnabled: true }, provision);
+      findRapidDiffsToggle().vm.$emit('input', false);
+      expect(wrapper.emitted('toggleRapidDiffs')).toEqual([[]]);
+    });
   });
 });

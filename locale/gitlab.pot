@@ -48863,6 +48863,12 @@ msgstr ""
 msgid "Random"
 msgstr ""
 
+msgid "Rapid Diffs"
+msgstr ""
+
+msgid "Rapid Diffs provide a much improved diffs experience"
+msgstr ""
+
 msgid "RapidDiffs|Diff line"
 msgstr ""
 
@@ -63009,6 +63015,9 @@ msgid "Trusted"
 msgstr ""
 
 msgid "Trusted applications are automatically authorized on GitLab OAuth flow. It's highly recommended for the security of users that trusted applications have the confidential setting set to true."
+msgstr ""
+
+msgid "Try Rapid Diffs"
 msgstr ""
 
 msgid "Try adjusting the filters, or creating an issue or merge request to collect more data"

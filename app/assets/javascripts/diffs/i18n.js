@@ -33,6 +33,9 @@ export const SETTINGS_DROPDOWN = {
   whitespace: __('Show whitespace changes'),
   fileByFile: __('Show one file at a time'),
   preferences: __('Preferences'),
+  rapidDiffs: __('Rapid Diffs'),
+  rapidDiffsTitle: __('Rapid Diffs provide a much improved diffs experience'),
+  new: __('New'),
 };
 
 export const CONFLICT_TEXT = {

@@ -1,6 +1,13 @@
 <script>
-import { GlCollapsibleListbox, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
+import {
+  GlCollapsibleListbox,
+  GlFormCheckbox,
+  GlTooltip,
+  GlBadge,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import { __ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { PARALLEL_DIFF_VIEW_TYPE, INLINE_DIFF_VIEW_TYPE } from '../constants';
 import { SETTINGS_DROPDOWN } from '../i18n';
 
@@ -11,7 +18,12 @@ export default {
     GlCollapsibleListbox,
     GlFormCheckbox,
     GlTooltip,
+    GlBadge,
   },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     showWhitespace: {
       type: Boolean,
@@ -24,6 +36,11 @@ export default {
     viewDiffsFileByFile: {
       type: Boolean,
       required: true,
+    },
+    rapidDiffsEnabled: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   methods: {
@@ -74,6 +91,23 @@ export default {
             @input="$emit('toggleFileByFile', $event)"
           >
             {{ $options.i18n.fileByFile }}
+          </gl-form-checkbox>
+          <gl-form-checkbox
+            v-if="glFeatures.rapidDiffs"
+            data-testid="rapid-diffs-toggle"
+            class="gl-mt-2"
+            :checked="rapidDiffsEnabled"
+            @input="$emit('toggleRapidDiffs')"
+          >
+            <span class="-gl-mt-2 gl-inline-flex gl-items-center">
+              {{ $options.i18n.rapidDiffs }}
+              <gl-badge
+                v-gl-tooltip="$options.i18n.rapidDiffsTitle"
+                class="gl-ml-2"
+                variant="info"
+                >{{ $options.i18n.new }}</gl-badge
+              >
+            </span>
           </gl-form-checkbox>
         </div>
       </template>

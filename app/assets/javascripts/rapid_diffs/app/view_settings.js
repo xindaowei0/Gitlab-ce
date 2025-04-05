@@ -6,6 +6,7 @@ import DiffAppControls from '~/diffs/components/diff_app_controls.vue';
 import { DiffFile } from '~/rapid_diffs/diff_file';
 import { COLLAPSE_FILE, EXPAND_FILE } from '~/rapid_diffs/events';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
+import { setRapidDiffsEnabled } from '~/rapid_diffs/app/utils';
 
 const collapseAllFiles = () => {
   DiffFile.getAll().forEach((file) => file.trigger(COLLAPSE_FILE));
@@ -43,10 +44,14 @@ const initSettingsApp = (el, pinia) => {
           addedLines: this.diffStats?.addedLines,
           removedLines: this.diffStats?.removedLines,
           diffsCount: this.diffStats?.diffsCount,
+          rapidDiffsEnabled: true,
         },
         on: {
           updateDiffViewType: this.updateViewType,
           toggleWhitespace: this.updateShowWhitespace,
+          toggleRapidDiffs: () => {
+            setRapidDiffsEnabled(false);
+          },
           expandAllFiles,
           collapseAllFiles,
         },
