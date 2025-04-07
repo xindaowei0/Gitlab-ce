@@ -10,7 +10,6 @@ import {
   GlSprintf,
   GlIcon,
 } from '@gitlab/ui';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { createAlert } from '~/alert';
 import { clearDraft } from '~/lib/utils/autosave';
 import { isMetaEnterKeyPair } from '~/lib/utils/common_utils';
@@ -54,10 +53,9 @@ import {
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
   WORK_ITEM_TYPE_NAME_MAP,
-  NAME_TO_ENUM_MAP,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WIDGET_TYPE_CUSTOM_FIELDS,
+  WORK_ITEM_TYPE_VALUE_MAP,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -100,10 +98,7 @@ export default {
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
-    WorkItemCustomFields: () =>
-      import('ee_component/work_items/components/work_item_custom_fields.vue'),
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'groupPath'],
   i18n: {
     suggestionTitle: s__('WorkItem|Similar items'),
@@ -280,7 +275,7 @@ export default {
         }
 
         const selectedWorkItemType = this.workItemTypes?.find(
-          (workItemType) => NAME_TO_ENUM_MAP[workItemType.name] === this.workItemTypeName,
+          (workItemType) => WORK_ITEM_TYPE_VALUE_MAP[workItemType.name] === this.workItemTypeName,
         );
 
         if (selectedWorkItemType) {
@@ -347,7 +342,7 @@ export default {
       // detail view instead. Since the legacy view doesn't support setting a parent
       // we need to hide this attribute here until the migration has been finished.
       // https://gitlab.com/gitlab-org/gitlab/-/issues/502823
-      if (this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_INCIDENT) {
+      if (this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_INCIDENT) {
         return false;
       }
 
@@ -380,7 +375,7 @@ export default {
       return this.selectedWorkItemType?.iconName;
     },
     selectedWorkItemTypeEnum() {
-      return NAME_TO_ENUM_MAP[this.selectedWorkItemTypeName];
+      return WORK_ITEM_TYPE_VALUE_MAP[this.selectedWorkItemTypeName];
     },
     formOptions() {
       const options = [...this.workItemTypesForSelect];
@@ -509,13 +504,7 @@ export default {
       );
     },
     shouldDatesRollup() {
-      return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_NAME_EPIC;
-    },
-    workItemCustomFields() {
-      return findWidget(WIDGET_TYPE_CUSTOM_FIELDS, this.workItem)?.customFieldValues ?? null;
-    },
-    showWorkItemCustomFields() {
-      return this.glFeatures.customFieldsFeature && this.workItemCustomFields;
+      return this.selectedWorkItemTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
     },
   },
   watch: {
@@ -992,16 +981,6 @@ export default {
               class="work-item-attributes-item"
               :work-item="workItem"
               :full-path="fullPath"
-              :can-update="canUpdate"
-              @error="$emit('error', $event)"
-            />
-            <work-item-custom-fields
-              v-if="showWorkItemCustomFields"
-              :work-item-id="workItemId"
-              :work-item-type="selectedWorkItemTypeName"
-              :custom-fields="workItemCustomFields"
-              :full-path="fullPath"
-              :is-group="isGroup"
               :can-update="canUpdate"
               @error="$emit('error', $event)"
             />

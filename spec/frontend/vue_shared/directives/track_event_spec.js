@@ -1,5 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
-import Vue, { nextTick } from 'vue';
+import { defineComponent, nextTick } from 'vue';
 import Tracking from '~/tracking';
 import TrackEvent from '~/vue_shared/directives/track_event';
 
@@ -10,7 +10,7 @@ describe('TrackEvent directive', () => {
 
   const clickButton = () => wrapper.find('button').trigger('click');
 
-  const DummyTrackComponent = Vue.component('DummyTrackComponent', {
+  const DummyTrackComponent = defineComponent({
     directives: {
       TrackEvent,
     },
@@ -34,22 +34,27 @@ describe('TrackEvent directive', () => {
     template: '<button v-track-event="{ category, action, label }"></button>',
   });
 
-  const mountComponent = ({ propsData = {} } = {}) => {
+  const mountComponent = ({ props = {} } = {}) => {
     wrapper = shallowMount(DummyTrackComponent, {
-      propsData,
+      props, // Using props consistently for Vue 3
     });
   };
 
-  it('does not track the event if required arguments are not provided', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('does not track the event if required arguments are not provided', async () => {
     mountComponent();
-    clickButton();
+    await nextTick();
+    await clickButton();
 
     expect(Tracking.event).not.toHaveBeenCalled();
   });
 
   it('tracks event on click if tracking info provided', async () => {
     mountComponent({
-      propsData: {
+      props: {
         category: 'Tracking',
         action: 'click_trackable_btn',
         label: 'Trackable Info',
@@ -57,7 +62,7 @@ describe('TrackEvent directive', () => {
     });
 
     await nextTick();
-    clickButton();
+    await clickButton();
 
     expect(Tracking.event).toHaveBeenCalledWith('Tracking', 'click_trackable_btn', {
       label: 'Trackable Info',

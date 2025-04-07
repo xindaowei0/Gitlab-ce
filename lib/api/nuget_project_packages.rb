@@ -125,7 +125,7 @@ module API
           }
         ).execute
 
-        render_api_error!(response.message, response.reason) if response.error?
+        bad_request!(response.message) if response.error?
       end
 
       def extracted_metadata

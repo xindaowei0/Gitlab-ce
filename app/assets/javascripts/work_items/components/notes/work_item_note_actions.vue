@@ -57,6 +57,10 @@ export default {
       type: Boolean,
       required: true,
     },
+    noteId: {
+      type: String,
+      required: true,
+    },
     showAwardEmoji: {
       type: Boolean,
       required: false,
@@ -107,6 +111,11 @@ export default {
       default: '',
     },
     canResolve: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    resolvable: {
       type: Boolean,
       required: false,
       default: false,
@@ -250,7 +259,7 @@ export default {
     <gl-button
       v-if="showEdit"
       v-gl-tooltip
-      data-testid="note-edit-button"
+      data-testid="note-actions-edit"
       data-track-action="click_button"
       data-track-label="edit_button"
       category="tertiary"

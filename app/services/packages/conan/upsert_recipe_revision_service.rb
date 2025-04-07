@@ -27,7 +27,8 @@ module Packages
       attr_reader :package, :revision
 
       def recipe_revision
-        package.conan_recipe_revisions.build(
+        ::Packages::Conan::RecipeRevision.new(
+          package_id: package.id,
           revision: revision,
           project_id: package.project_id
         )

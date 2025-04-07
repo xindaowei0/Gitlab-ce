@@ -154,6 +154,8 @@ module ContainerRegistry
     end
 
     def protection_rule
+      return if Feature.disabled?(:container_registry_protected_tags, project)
+
       result = nil
       project.container_registry_protection_tag_rules.each do |rule|
         next unless Gitlab::UntrustedRegexp.new(rule.tag_name_pattern).match?(name)
@@ -178,7 +180,7 @@ module ContainerRegistry
       return true if protection_rule.immutable?
       return false if user.can_admin_all_resources?
 
-      max_access = repository.project.team.max_member_access(user.id)
+      max_access = user.max_member_access_for_project(repository.project_id)
       protection_rule.delete_restricted?(max_access)
     end
 
