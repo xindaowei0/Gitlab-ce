@@ -85,7 +85,7 @@ module Gitlab
         end
 
         def emitter
-          @emitter ||= SnowplowTracker::AsyncEmitter.new(
+          @emitter ||= SnowplowLoggingEmitter.new(
             endpoint: hostname,
             options: emitter_options
           )
