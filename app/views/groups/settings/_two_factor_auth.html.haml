@@ -18,4 +18,4 @@
   .form-group
     = f.gitlab_ui_checkbox_component :allow_mfa_for_subgroups,
         _('Subgroups can set up their own two-factor authentication rules'),
-        checkbox_options: { checked: group.namespace_settings&.allow_mfa_for_subgroups }
+        checkbox_options: { checked: group.namespace_settings.allow_mfa_for_subgroups }

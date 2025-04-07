@@ -84,7 +84,7 @@ module NamespaceSettings
       want_participate = Gitlab::Utils.to_boolean(settings_params[:early_access_program_participant])
       return unless want_participate
 
-      not_participant = !group.namespace_settings&.early_access_program_participant
+      not_participant = !group.namespace_settings.early_access_program_participant
       settings_params[:early_access_program_joined_by_id] = current_user.id if not_participant
     end
 

@@ -40,7 +40,7 @@ module NamespacesHelper
     }
 
     if locked_by_ancestor
-      ancestor_namespace = group.namespace_settings&.public_send("#{attribute}_locked_ancestor")&.namespace # rubocop:disable GitlabSecurity/PublicSend
+      ancestor_namespace = group.namespace_settings.public_send(:"#{attribute}_locked_ancestor")&.namespace # rubocop:disable GitlabSecurity/PublicSend
 
       if ancestor_namespace
         tooltip_data[:ancestor_namespace] = {

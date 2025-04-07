@@ -965,7 +965,7 @@ class Group < Namespace
   end
 
   def default_branch_name
-    namespace_settings&.default_branch_name
+    namespace_settings.default_branch_name
   end
 
   def access_level_roles

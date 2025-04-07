@@ -724,15 +724,15 @@ class Namespace < ApplicationRecord
     return ::Gitlab::CurrentSettings.enabled_git_access_protocol unless ::Gitlab::CurrentSettings.enabled_git_access_protocol.blank?
 
     # Otherwise we use the stored setting on the group
-    namespace_settings&.enabled_git_access_protocol
+    namespace_settings.enabled_git_access_protocol
   end
 
   def all_ancestors_have_runner_registration_enabled?
-    namespace_settings&.all_ancestors_have_runner_registration_enabled?
+    namespace_settings.all_ancestors_have_runner_registration_enabled?
   end
 
   def allow_runner_registration_token?
-    !!namespace_settings&.allow_runner_registration_token?
+    !!namespace_settings.allow_runner_registration_token?
   end
 
   def pages_access_control_trie(namespaces = self_and_descendants)
