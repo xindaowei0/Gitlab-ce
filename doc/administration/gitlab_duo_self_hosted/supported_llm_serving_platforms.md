@@ -8,8 +8,7 @@ title: GitLab Duo Self-Hosted supported platforms
 
 {{< details >}}
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
+- Tier: Ultimate with GitLab Duo Enterprise - [Start a GitLab Duo Enterprise trial on a paid Ultimate subscription](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 - Offering: GitLab Self-Managed
 
 {{< /details >}}
@@ -24,7 +23,7 @@ title: GitLab Duo Self-Hosted supported platforms
 
 {{< /history >}}
 
-There are multiple platforms available to host your self-hosted Large Language Models (LLMs). Each platform has unique features and benefits that can cater to different needs. The following documentation summarises the currently supported options. If the platform you want to use is not in this documentation, provide feedback in the [platform request issue (issue 526144)](https://gitlab.com/gitlab-org/gitlab/-/issues/526144).
+There are multiple platforms available to host your self-hosted Large Language Models (LLMs). Each platform has unique features and benefits that can cater to different needs. The following documentation summarises the currently supported options:
 
 ## For self-hosted model deployments
 
@@ -162,16 +161,3 @@ This change has been observed to notably improve response times in internal benc
    Provides access to OpenAI's powerful models, enabling developers to integrate advanced AI capabilities into their applications with robust security and scalable infrastructure.
    - [Working with Azure OpenAI models](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/working-with-models?tabs=powershell)
    - [Azure OpenAI Service models](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=python-secure%2Cglobal-standard%2Cstandard-chat-completions)
-
-## Use multiple models and platforms
-
-With GitLab Duo Self-Hosted, you can use multiple models and platforms in the same GitLab instance.
-
-For example, you can configure one feature to use Azure OpenAI, and another feature to use AWS Bedrock or self-hosted models served with vLLM.
-
-This setup gives you flexibility to choose the best model and platform for each use case. Models must be supported and served through a compatible platform.
-
-For more information on setting up different providers, see:
-
-- [Configure GitLab Duo Self-Hosted features](configure_duo_features.md)
-- [Supported GitLab Duo Self-Hosted models and hardware requirements](supported_models_and_hardware_requirements.md)

@@ -33,7 +33,7 @@ Sign in with an existing Amazon account or create a new one.
 
 ## Create a Kubernetes cluster
 
-To create a new cluster on Amazon EKS:
+To create an new cluster on Amazon EKS:
 
 - Follow the steps in [Create an Amazon EKS cluster](../../../user/infrastructure/clusters/connect/new_eks_cluster.md).
 
@@ -46,7 +46,7 @@ those projects provide a bare-bones application built on some well-known framewo
 
 {{< alert type="warning" >}}
 
-Create the application project in the group hierarchy at the same level or below the project for cluster management. Otherwise, it fails to [authorize the agent](../../../user/clusters/agent/ci_cd_workflow.md#authorize-agent-access).
+Create the application project in the group hierarchy at the same level or below the project for cluster management. Otherwise, it fails to [authorize the agent](../../../user/clusters/agent/ci_cd_workflow.md#authorize-the-agent).
 
 {{< /alert >}}
 

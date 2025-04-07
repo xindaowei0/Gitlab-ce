@@ -10,7 +10,6 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
   let(:diff_view) { 'inline' }
   let(:update_user_endpoint) { '/update_user' }
   let(:metadata_endpoint) { '/metadata' }
-  let(:diff_files_endpoint) { '/diff_files_metadata' }
 
   it "renders diffs slice" do
     render_component
@@ -23,7 +22,6 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
     expect(app).not_to be_nil
     expect(app['data-reload-stream-url']).to eq(reload_stream_url)
     expect(app['data-metadata-endpoint']).to eq(metadata_endpoint)
-    expect(app['data-diff-files-endpoint']).to eq(diff_files_endpoint)
   end
 
   it "renders view settings" do
@@ -90,22 +88,7 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
     expect(vc_test_controller.view_context.content_for?(:startup_js)).not_to be_nil
   end
 
-  context "when there are no diffs" do
-    let(:diffs_slice) { [] }
-
-    it "renders empty state component" do
-      render_component
-      expect(page).to have_text("There are no changes")
-    end
-
-    it "does not render empty state when lazy is true" do
-      instance = create_instance(lazy: true)
-      render_inline(instance)
-      expect(page).not_to have_text("There are no changes")
-    end
-  end
-
-  def create_instance(lazy: false)
+  def create_instance
     described_class.new(
       diffs_slice:,
       stream_url:,
@@ -113,9 +96,7 @@ RSpec.describe RapidDiffs::AppComponent, type: :component, feature_category: :co
       show_whitespace:,
       diff_view:,
       update_user_endpoint:,
-      metadata_endpoint:,
-      diff_files_endpoint:,
-      lazy:
+      metadata_endpoint:
     )
   end
 

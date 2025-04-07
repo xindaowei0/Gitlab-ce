@@ -212,18 +212,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
-    describe '.not_only_reviewer' do
-      subject(:merge_requests) { described_class.not_only_reviewer(user1) }
-
-      it { expect(merge_requests).to match_array([merge_request2]) }
-    end
-
-    describe '.no_review_requested_or_only_user' do
-      subject(:merge_requests) { described_class.no_review_requested_or_only_user(user1) }
-
-      it { expect(merge_requests).to match_array([merge_request1, merge_request3, merge_request4]) }
-    end
-
     describe '.by_blob_path' do
       let(:path) { 'bar/branch-test.txt' }
 
@@ -1339,28 +1327,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       create(:note, noteable: merge_request, note: "See #{issue_referenced_in_mr_note.to_reference}")
       create(:note, :internal, noteable: merge_request, note: issue_referenced_in_internal_mr_note.to_reference)
-    end
-
-    context 'feature flag: more_commits_from_gitaly' do
-      let_it_be(:user) { create(:user, guest_of: project) }
-
-      it 'loads commits from Gitaly' do
-        expect(merge_request).to receive(:commits).with(load_from_gitaly: true).and_call_original
-
-        related_issues
-      end
-
-      context 'when "more_commits_from_gitaly" is disabled' do
-        before do
-          stub_feature_flags(more_commits_from_gitaly: false)
-        end
-
-        it 'loads commits from DB' do
-          expect(merge_request).to receive(:commits).with(load_from_gitaly: false).and_call_original
-
-          related_issues
-        end
-      end
     end
 
     context 'for guest' do
@@ -6537,6 +6503,15 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns true' do
         expect(merge_request.prepared?).to be_truthy
       end
+    end
+  end
+
+  describe 'prepare' do
+    it 'calls NewMergeRequestWorker' do
+      expect(NewMergeRequestWorker).to receive(:perform_async)
+        .with(subject.id, subject.author_id)
+
+      subject.prepare
     end
   end
 

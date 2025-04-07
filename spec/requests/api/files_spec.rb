@@ -108,33 +108,14 @@ RSpec.describe API::Files, feature_category: :source_code_management do
     subject(:file_action) { nil }
 
     let(:expected_status) { nil }
-    let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
 
     context 'when authenticated with a token that has the ai_workflows scope' do
-      before do
-        allow(Ability).to receive(:allowed?).and_call_original
-        allow(Ability).to receive(:allowed?).with(user, :duo_workflow, project)
-                                          .and_return(true)
-      end
+      let(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
 
       it 'is successful' do
         file_action
 
         expect(response).to have_gitlab_http_status(expected_status)
-      end
-
-      context 'when the user does not have duo_workflow permission for the project' do
-        before do
-          allow(Ability).to receive(:allowed?).and_call_original
-          allow(Ability).to receive(:allowed?).with(user, :duo_workflow, project)
-                                            .and_return(false)
-        end
-
-        it 'returns a forbidden error' do
-          file_action
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
       end
     end
   end

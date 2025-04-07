@@ -35,8 +35,8 @@ describe('InputsAdoptionBanner', () => {
       it('sets the correct props', () => {
         expect(findBanner().props()).toMatchObject({
           variant: 'introduction',
-          buttonLink: '/help/ci/inputs/_index.md#define-input-parameters-with-specinputs',
-          buttonText: 'Start using inputs',
+          buttonLink: '/help/ci/yaml/inputs#define-input-parameters-with-specinputs',
+          buttonText: 'Learn more',
         });
       });
     });

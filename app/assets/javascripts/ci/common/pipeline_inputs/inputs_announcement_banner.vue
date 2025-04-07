@@ -6,7 +6,7 @@ import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser
 export default {
   name: 'InputsAnnouncementBanner',
   components: { GlBanner, UserCalloutDismisser },
-  inputDocLink: helpPagePath('ci/inputs/_index.md', {
+  inputDocLink: helpPagePath('ci/yaml/inputs', {
     anchor: 'define-input-parameters-with-specinputs',
   }),
 };
@@ -20,7 +20,7 @@ export default {
         class="gl-mb-4 gl-mt-2"
         :title="s__('Pipelines|Pipeline inputs now available!')"
         variant="introduction"
-        :button-text="s__('Pipelines|Start using inputs')"
+        :button-text="__('Learn more')"
         :button-link="$options.inputDocLink"
         @close="dismiss"
       >

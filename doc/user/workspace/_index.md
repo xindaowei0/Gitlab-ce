@@ -139,7 +139,7 @@ components:
     attributes:
       gl/inject-editor: true
     container:
-      image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:20250321073701-golang-1.23-node-23.9-yarn-1.22-ruby-3.4.2-rust-1.85-docker-27.5.1@sha256:a059826e65f0bc0ee2f3fdfd62f16a108c5b99b24b4656734cd6b8f4631389ad"
+      image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:20250303043223-golang-1.23-docker-27.5.1@sha256:98f36ddf5d7ac53d95a270f5791ab7f50132a4cc87676e22f4f632678d8e15e1"
 ```
 
 A GitLab default devfile might not be suitable for all development environments configurations.
@@ -266,12 +266,11 @@ For more information, see [GitLab Workflow extension for VS Code](https://gitlab
 
 {{< /history >}}
 
-The VS Code Extension Marketplace provides you with access to extensions that enhance the
-functionality of your workspace.
+You can use the
+[extension marketplace](../project/web_ide/_index.md#extension-marketplace) in workspaces
+when it is [enabled](../profile/preferences.md#integrate-with-the-extension-marketplace).
 
-You can use the [extension marketplace](../project/web_ide/_index.md#manage-extensions) in your
-workspace Web IDE. The extension marketplace connects to the [Open VSX Registry](https://open-vsx.org/).
-For more information, see [Configure VS Code Extension Marketplace](../../administration/settings/vscode_extension_marketplace.md).
+The extension marketplace connects to the [Open VSX Registry](https://open-vsx.org/).
 
 ## Personal access token
 

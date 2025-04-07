@@ -320,9 +320,9 @@ export const sortedFrequentItems = [
 ];
 
 export const sidebarDataCountResponse = ({
-  openIssuesCount = 8,
-  openMergeRequestsCount = 236456,
-} = {}) => {
+  openIssuesCount = null,
+  openMergeRequestsCount = null,
+}) => {
   return {
     data: {
       namespace: {

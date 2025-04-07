@@ -15,9 +15,11 @@ import {
 import Tracking from '~/tracking';
 import {
   TODO_TARGET_TYPE_ISSUE,
+  TODO_TARGET_TYPE_WORK_ITEM,
   TODO_TARGET_TYPE_MERGE_REQUEST,
   TODO_TARGET_TYPE_DESIGN,
   TODO_TARGET_TYPE_ALERT,
+  TODO_TARGET_TYPE_EPIC,
   TODO_TARGET_TYPE_SSH_KEY,
   TODO_TARGET_TYPE_WIKI_PAGE,
   TODO_ACTION_TYPE_ASSIGNED,
@@ -66,6 +68,11 @@ export const TARGET_TYPES = [
     title: s__('Todos|Issue'),
   },
   {
+    id: 'WorkItem',
+    value: TODO_TARGET_TYPE_WORK_ITEM,
+    title: s__('Todos|Work item'),
+  },
+  {
     id: 'MergeRequest',
     value: TODO_TARGET_TYPE_MERGE_REQUEST,
     title: s__('Todos|Merge request'),
@@ -79,6 +86,12 @@ export const TARGET_TYPES = [
     id: 'AlertManagement::Alert',
     value: TODO_TARGET_TYPE_ALERT,
     title: s__('Todos|Alert'),
+  },
+  {
+    // eslint-disable-next-line @gitlab/require-i18n-strings
+    id: 'Epic',
+    value: TODO_TARGET_TYPE_EPIC,
+    title: s__('Todos|Epic'),
   },
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
@@ -104,7 +117,7 @@ export const ACTION_TYPES = [
   },
   {
     id: '2',
-    value: `${TODO_ACTION_TYPE_MENTIONED};${TODO_ACTION_TYPE_DIRECTLY_ADDRESSED}`,
+    value: TODO_ACTION_TYPE_MENTIONED,
     title: s__('Todos|Mentioned'),
   },
   {
@@ -126,6 +139,11 @@ export const ACTION_TYPES = [
     id: '6',
     value: TODO_ACTION_TYPE_UNMERGEABLE,
     title: s__('Todos|Unmergeable'),
+  },
+  {
+    id: '7',
+    value: TODO_ACTION_TYPE_DIRECTLY_ADDRESSED,
+    title: s__('Todos|Directly addressed'),
   },
   {
     id: '8',
@@ -224,11 +242,7 @@ const FILTERS = [
       return value;
     },
     toUrlValueResolver: (value) => {
-      const { id } = ACTION_TYPES.find((option) => {
-        // For combined values like "mentioned;directly_addressed" use their first value's id for the URL
-        const optionMainValue = option.value.split(';')[0];
-        return optionMainValue === value;
-      });
+      const { id } = ACTION_TYPES.find((option) => option.value === value);
       return id;
     },
   },
@@ -327,7 +341,7 @@ export default {
       return Object.fromEntries(
         FILTERS.map(({ apiParam, tokenType }) => {
           const selectedValue = this.filterTokens.find((token) => token.type === tokenType);
-          return [apiParam, selectedValue ? selectedValue.value.data.split(';') : []];
+          return [apiParam, selectedValue ? [selectedValue.value.data] : []];
         }),
       );
     },

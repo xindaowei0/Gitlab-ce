@@ -78,7 +78,7 @@ describe('Commit references component', () => {
   });
 
   it('renders an empty message when there is no tipping and containing refs', () => {
-    createComponent({ tippingRefs: [] });
+    createComponent({ tippingRefs: [], hasContainingRefs: false });
     expect(findEmptyMessage().exists()).toBe(true);
   });
 

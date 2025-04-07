@@ -132,9 +132,7 @@ describe('search box by type component', () => {
 
         createComponent({ debounce }, mount);
 
-        const input = findInput();
-        input.element.value = newValue;
-        input.trigger('input');
+        findInput().setValue(newValue);
       });
 
       it(`emits a ${modelEvent} after the debounce delay`, () => {
@@ -153,9 +151,7 @@ describe('search box by type component', () => {
     beforeEach(() => {
       createComponent({ lazy: true }, mount);
 
-      const input = findInput();
-      input.element.value = newValue;
-      input.trigger('input');
+      findInput().setValue(newValue);
     });
 
     it.each(['change', 'blur'])(`emits ${modelEvent} event after input's %s event`, (event) => {

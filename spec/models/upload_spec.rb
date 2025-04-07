@@ -86,11 +86,14 @@ RSpec.describe Upload do
     let_it_be(:project) { create(:project) }
 
     describe '.for_model_type_and_id' do
-      let(:snippet_uploads) { create_list(:upload, 2, :personal_snippet_upload) }
+      let(:avatar_uploads) { create_list(:upload, 2) }
+      let(:attachment_uploads) { create_list(:upload, 2, :attachment_upload) }
 
       it 'returns records matching the given model_type and ids' do
-        expect(described_class.for_model_type_and_id(Snippet, snippet_uploads.first.model_id))
-          .to contain_exactly(snippet_uploads.first)
+        model_ids = [avatar_uploads, attachment_uploads].map { |uploads| uploads.first.model_id }
+
+        expect(described_class.for_model_type_and_id(Note, model_ids))
+          .to contain_exactly(attachment_uploads.first)
       end
     end
 
