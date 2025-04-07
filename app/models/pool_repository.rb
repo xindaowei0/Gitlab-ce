@@ -42,6 +42,10 @@ class PoolRepository < ApplicationRecord
       transition all => :obsolete
     end
 
+    event :reset! do
+      transition all - [:scheduled] => :none, unless: :pool_exists?
+    end
+
     state all - [:ready] do
       def joinable?
         false
@@ -106,6 +110,10 @@ class PoolRepository < ApplicationRecord
       source_project&.repository&.raw,
       source_project&.full_path
     )
+  end
+
+  def pool_exists?
+    object_pool&.exists? || false
   end
 
   def inspect

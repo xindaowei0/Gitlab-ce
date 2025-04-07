@@ -135,4 +135,56 @@ RSpec.describe PoolRepository, feature_category: :source_code_management do
       let_it_be(:model) { create(:pool_repository, source_project: parent) }
     end
   end
+
+  context 'with state machine' do
+    subject!(:pool_repository) { create(:pool_repository) }
+
+    it { is_expected.to have_states :none, :scheduled, :ready, :failed, :obsolete }
+    it { is_expected.to handle_events :schedule, when: :none }
+    it { is_expected.to handle_events :mark_ready, when: :scheduled }
+    it { is_expected.to handle_events :mark_ready, when: :failed }
+    it { is_expected.to handle_events :mark_failed, :mark_obsolete, :reset! }
+
+    it 'starts as none' do
+      expect(pool_repository.state?(:none)).to be_truthy
+    end
+  end
+
+  describe '#reset!' do
+    subject(:pool_repository) { create(:pool_repository, :ready) }
+
+    context 'when object_pool exists' do
+      it 'allows resetting when object_pool doesnt exists' do
+        expect { pool_repository.reset! }.to not_change { pool_repository.state }
+      end
+    end
+
+    it 'does not reset when object_pool doesnt exist' do
+      pool_repository.object_pool.delete
+
+      expect { pool_repository.reset! }.to change { pool_repository.state }.from('ready').to('none')
+    end
+
+    context 'when object_pool is already scheduled' do
+      subject(:pool_repository) { create(:pool_repository, :scheduled) }
+
+      it 'does not reset' do
+        expect { pool_repository.reset! }.to not_change { pool_repository.state }
+      end
+    end
+  end
+
+  describe '#pool_exists?' do
+    subject(:pool_repository) { create(:pool_repository, :ready) }
+
+    it 'returns true when object_pool repository exists' do
+      expect(pool_repository.pool_exists?).to be_truthy
+    end
+
+    it 'returns false when object_pool repository doesnt exist' do
+      pool_repository.object_pool.delete
+
+      expect(pool_repository.pool_exists?).to be_falsey
+    end
+  end
 end
