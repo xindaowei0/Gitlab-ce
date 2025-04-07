@@ -32,6 +32,12 @@ RSpec.describe RuboCop::Cop::Gitlab::FeatureFlagKeyDynamic, feature_category: :s
       RUBY
     end
 
+    it 'does not register an offense when there are no arguments' do
+      expect_no_offenses(<<~RUBY)
+        Feature.enabled?
+      RUBY
+    end
+
     it 'does not register an offense when using a literal symbol' do
       expect_no_offenses(<<~RUBY)
         Feature.enabled?(:some_flag)
