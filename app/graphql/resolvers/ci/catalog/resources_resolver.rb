@@ -29,7 +29,11 @@ module Resolvers
           required: false,
           description: 'Filter catalog resources by project topic names.'
 
-        def resolve_with_lookahead(scope:, search: nil, sort: nil, verification_level: nil, topics: nil)
+        argument :owners, [GraphQL::Types::String],
+          required: false,
+          description: 'Filter catalog resources by project owners.'
+
+        def resolve_with_lookahead(scope:, search: nil, sort: nil, verification_level: nil, topics: nil, owners: nil)
           apply_lookahead(
             ::Ci::Catalog::Listing
               .new(context[:current_user])
@@ -38,7 +42,8 @@ module Resolvers
                 search: search,
                 scope: scope,
                 verification_level: verification_level,
-                topics: topics
+                topics: topics,
+                owners: owners
               )
           )
         end

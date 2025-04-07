@@ -61,6 +61,16 @@ module Ci
           .distinct
       end
 
+      scope :with_owners, ->(owner_ids) do
+        joins(project: :namespace)
+          .where(
+            '(namespaces.type IS NULL AND namespaces.owner_id IN (?)) OR ' \
+              '(namespaces.type = \'Group\' AND namespaces.id IN (?))',
+            owner_ids, owner_ids
+          )
+          .distinct
+      end
+
       # The usage counts are updated daily by Ci::Catalog::Resources::AggregateLast30DayUsageWorker
       scope :order_by_last_30_day_usage_count_desc, -> { reorder(last_30_day_usage_count: :desc) }
       scope :order_by_last_30_day_usage_count_asc, -> { reorder(last_30_day_usage_count: :asc) }
