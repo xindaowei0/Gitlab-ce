@@ -3,6 +3,7 @@ package senddata
 import (
 	"net/http"
 
+	"github.com/davecgh/go-spew/spew"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/headers"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper"
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/helper/nginx"
@@ -88,6 +89,7 @@ func (s *sendDataResponseWriter) tryInject() bool {
 	}
 
 	for _, injecter := range s.injecters {
+		spew.Dump(injecter)
 		if injecter.Match(header) {
 			s.hijacked = true
 			nginx.DisableResponseBuffering(s.rw)

@@ -3,6 +3,7 @@ package sendurl
 
 import (
 	"fmt"
+	"context"
 	"io"
 	"net/http"
 	"os"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
+	icontext "gitlab.com/gitlab-org/gitlab/workhorse/internal/context"
 
 	"gitlab.com/gitlab-org/labkit/mask"
 
@@ -126,8 +128,10 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 		fail.Request(w, r, fmt.Errorf("SendURL: URL is empty"))
 		return
 	}
+	ctx := context.WithValue(r.Context(), icontext.ExternalDependencyKey, "true")
 
-	newReq, err := e.createNewRequest(w, r, &params)
+	//handler = context.InjectKey(handler, )
+	newReq, err := e.createNewRequest(w, r.WithContext(ctx), &params)
 	if err != nil {
 		return // Error handling is done in createNewRequest
 	}
@@ -168,13 +172,16 @@ func (e *entry) createNewRequest(w http.ResponseWriter, r *http.Request, params 
 		fail.Request(w, r, fmt.Errorf("SendURL: NewRequest: %v", err))
 		return nil, err
 	}
+
 	newReq = newReq.WithContext(r.Context())
 
 	for _, header := range rangeHeaderKeys {
+		fmt.Printf("creating req with header: %q\n", header)
 		newReq.Header[header] = r.Header[header]
 	}
 
 	for key, values := range params.Header {
+		fmt.Printf("param.Headers key: %q val: %+v\n", key, values)
 		for _, value := range values {
 			newReq.Header.Add(key, value)
 		}

@@ -6,6 +6,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	icontext "gitlab.com/gitlab-org/gitlab/workhorse/internal/context"
 
 	"gitlab.com/gitlab-org/labkit/metrics"
 )
@@ -28,15 +29,22 @@ var (
 
 	buildHandler = metrics.NewHandlerFactory(
 		metrics.WithNamespace(namespace),
-		metrics.WithLabels("route", "route_id", "backend_id"))
+		metrics.WithLabels("route", "route_id", "backend_id", "external_dependency", "object_storage"))
 )
 
 func instrumentRoute(next http.Handler, _ string, metadata routeMetadata) http.Handler {
-	return buildHandler(next, metrics.WithLabelValues(
+	h := buildHandler(next, metrics.WithLabelValues(
 		map[string]string{
 			"route":      metadata.regexpStr,
 			"route_id":   metadata.routeID,
-			"backend_id": string(metadata.backendID)}))
+			"backend_id": string(metadata.backendID)}),
+		metrics.WithLabelFromContext(
+			icontext.ExternalDependency, icontext.ExtractKey(icontext.ExternalDependencyKey)),
+		metrics.WithLabelFromContext(
+			icontext.ObjectStorage, icontext.ExtractKey(icontext.ObjectStorageKey)),
+	)
+
+	return h
 }
 
 func instrumentGeoProxyRoute(next http.Handler, _ string, metadata routeMetadata) http.Handler {

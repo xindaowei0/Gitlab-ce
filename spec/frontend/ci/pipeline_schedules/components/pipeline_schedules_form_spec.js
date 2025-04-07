@@ -38,8 +38,6 @@ jest.mock('~/lib/utils/url_utility', () => ({
   queryToObject: jest.fn().mockReturnValue({ id: '1' }),
 }));
 
-const preventDefault = jest.fn();
-
 const {
   data: {
     project: {
@@ -289,7 +287,8 @@ describe('Pipeline schedules form', () => {
       findPipelineVariables().vm.$emit('update-variables', updatedVariables);
       findPipelineInputsForm().vm.$emit('update-inputs', updatedInputs);
 
-      findForm().vm.$emit('submit', { preventDefault });
+      findSubmitButton().vm.$emit('click');
+
       await waitForPromises();
 
       expect(createMutationHandlerSuccess).toHaveBeenCalledWith({
@@ -312,7 +311,7 @@ describe('Pipeline schedules form', () => {
       createComponent({
         requestHandlers: [[createPipelineScheduleMutation, createMutationHandlerFailed]],
       });
-      findForm().vm.$emit('submit', { preventDefault });
+      findSubmitButton().vm.$emit('click');
 
       await waitForPromises();
 
@@ -328,7 +327,7 @@ describe('Pipeline schedules form', () => {
 
       await waitForPromises();
 
-      findForm().vm.$emit('submit', { preventDefault });
+      await findSubmitButton().vm.$emit('click');
 
       expect(createMutationHandlerSuccess).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -438,7 +437,7 @@ describe('Pipeline schedules form', () => {
       findPipelineVariables().vm.$emit('update-variables', updatedVariables);
       findPipelineInputsForm().vm.$emit('update-inputs', updatedInputs);
 
-      findForm().vm.$emit('submit', { preventDefault });
+      findSubmitButton().vm.$emit('click');
 
       await waitForPromises();
 
@@ -467,7 +466,7 @@ describe('Pipeline schedules form', () => {
 
       await waitForPromises();
 
-      findForm().vm.$emit('submit', { preventDefault });
+      findSubmitButton().vm.$emit('click');
 
       await waitForPromises();
 
@@ -484,7 +483,7 @@ describe('Pipeline schedules form', () => {
 
       await waitForPromises();
 
-      findForm().vm.$emit('submit', { preventDefault });
+      await findSubmitButton().vm.$emit('click');
 
       expect(updateMutationHandlerSuccess).toHaveBeenCalledWith(
         expect.objectContaining({
