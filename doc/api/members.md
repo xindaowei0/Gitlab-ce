@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group and project members API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact with group and project members.
 
@@ -31,7 +28,7 @@ in the `Gitlab::Access` module as `access_level`.
 
 ## Known issues
 
-- The `group_saml_identity` attribute is only visible to group owners for [SSO-enabled groups](../user/group/saml_sso/_index.md).
+- The `group_saml_identity` attribute is only visible to group owners for [SSO-enabled groups](../user/group/saml_sso/index.md).
 - The `email` attribute is only visible to group owners for [enterprise users](../user/enterprise_user/_index.md)
   of the group when an API request is sent to the group itself, or that group's subgroups or projects.
 
@@ -116,13 +113,9 @@ Example response:
 
 ## List all members of a group or project including inherited and invited members
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to return members of the invited private group if the current user is a member of the shared group or project in GitLab 16.10 [with a flag](../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-- Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
-- Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to return members of the invited private group if the current user is a member of the shared group or project in GitLab 16.10 [with a flag](../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
+> - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+> - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
 Gets a list of group or project members viewable by the authenticated user, including inherited members, invited users, and permissions through ancestor groups.
 
@@ -136,13 +129,10 @@ Members from an invited group are returned if either:
 - The requester is also a member of the invited group.
 - The requester is a member of the shared group or project.
 
-{{< alert type="note" >}}
-
+NOTE:
 The invited group members have shared membership in the shared group or project.
 This means that if the requester is a member of a shared group or project, but not a member of an invited private group,
 then using this endpoint the requester can get all the shared group or project members, including the invited private group members.
-
-{{< /alert >}}
 
 This function takes pagination parameters `page` and `per_page` to restrict the list of users.
 
@@ -287,24 +277,17 @@ Example response:
 
 ## Get a member of a group or project, including inherited and invited members
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/17744) in GitLab 12.4.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to return members of the invited private group if the current user is a member of the shared group or project in GitLab 16.10 [with a flag](../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
-- Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/17744) in GitLab 12.4.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to return members of the invited private group if the current user is a member of the shared group or project in GitLab 16.10 [with a flag](../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+> - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
 Gets a member of a group or project, including members inherited or invited through ancestor groups. See the corresponding [endpoint to list all inherited members](#list-all-members-of-a-group-or-project-including-inherited-and-invited-members) for details.
 
-{{< alert type="note" >}}
-
+NOTE:
 The invited group members have shared membership in the shared group or project.
 This means that if the requester is a member of a shared group or project, but not a member of an invited private group,
 then using this endpoint the requester can get all the shared group or project members, including the invited private group members.
-
-{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/members/all/:user_id
@@ -504,17 +487,10 @@ Example response:
 
 ## List indirect memberships for a billable member of a group
 
-{{< details >}}
+DETAILS:
+**Status:** Experiment
 
-- Status: Experiment
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386583) in GitLab 16.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386583) in GitLab 16.11.
 
 Gets a list of indirect memberships for a billable member of a group.
 
@@ -565,11 +541,7 @@ Example response:
 
 ## Remove a billable member from a group
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217851) in GitLab 13.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217851) in GitLab 13.10.
 
 Removes a billable member from a group and its subgroups and projects.
 
@@ -577,11 +549,9 @@ The user does not need to be a group member to qualify for removal.
 For example, if the user was added directly to a project in the group, you can
 still use this API to remove them.
 
-{{< alert type="note" >}}
-
+NOTE:
 Member removal is handled asynchronously, so the changes complete within a few minutes.
-
-{{< /alert >}}
+Asynchronous removal is being rolled out, and may not become available to all groups at the same time.
 
 ```plaintext
 DELETE /groups/:id/billable_members/:user_id
@@ -599,11 +569,7 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Change membership state of a user in a group
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86705) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86705) in GitLab 15.0.
 
 Changes the membership state of a user in a group.
 
@@ -686,11 +652,8 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
-
-{{< /alert >}}
 
 To enable **Manage Non-Billable Promotions**,
 you must first enable the `enable_member_promotion_management` application setting.
@@ -781,11 +744,8 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If [administrator approval for role promotions](../administration/settings/sign_up_restrictions.md#turn-on-administrator-approval-for-role-promotions) is turned on, membership requests that promote existing users into a billable role require administrator approval.
-
-{{< /alert >}}
 
 To enable **Manage non-billable promotions**,
 you must first enable the `enable_member_promotion_management` application setting.

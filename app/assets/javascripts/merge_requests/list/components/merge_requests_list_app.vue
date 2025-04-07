@@ -50,8 +50,6 @@ import {
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TITLE_ENVIRONMENT,
-  TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TITLE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -127,7 +125,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
-    autocompleteAwardEmojisPath: { default: '' },
+    autocompleteAwardEmojisPat: { default: '' },
     fullPath: { default: '' },
     hasAnyMergeRequests: { default: false },
     hasScopedLabelsFeature: { default: false },
@@ -451,26 +449,6 @@ export default {
           token: DateToken,
           operators: OPERATORS_IS,
         },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: __('Explicitly subscribed'),
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: __('Explicitly unsubscribed'),
-            },
-          ],
-        },
       ].filter(Boolean);
     },
     showPaginationControls() {
@@ -480,11 +458,7 @@ export default {
       );
     },
     sortOptions() {
-      return getSortOptions({
-        hasManualSort: false,
-        hasMergedDate: this.state === STATUS_MERGED,
-        hasDueDate: false,
-      });
+      return getSortOptions({ hasManualSort: false, hasMergedDate: this.state === STATUS_MERGED });
     },
     tabCounts() {
       const { openedMergeRequests, closedMergeRequests, mergedMergeRequests, allMergeRequests } =
@@ -761,9 +735,6 @@ export default {
         target_branch: mergeRequest.targetBranch,
       });
     },
-    handleDismissAlert() {
-      this.mergeRequestsError = null;
-    },
   },
   STATUS_OPEN,
 };
@@ -801,7 +772,6 @@ export default {
       @sort="handleSort"
       @filter="handleFilter"
       @update-legacy-bulk-edit="handleUpdateLegacyBulkEdit"
-      @dismiss-alert="handleDismissAlert"
     >
       <template #nav-actions>
         <div class="gl-flex gl-gap-3">

@@ -17,8 +17,8 @@ import {
   I18N_WORK_ITEM_ERROR_UPDATING,
   sprintfWorkItem,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  NAME_TO_ENUM_MAP,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_VALUE_MAP,
 } from '../constants';
 import { isReference, findHierarchyWidgetDefinition, newWorkItemId } from '../utils';
 
@@ -34,7 +34,6 @@ export default {
     workItemsFetchError: s__(
       'WorkItem|Something went wrong while fetching items. Please try again.',
     ),
-    searchPlaceholder: s__('WorkItem|Search or paste URL'),
   },
   components: {
     GlLink,
@@ -93,7 +92,7 @@ export default {
   },
   computed: {
     isIssue() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE;
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE;
     },
     isLoading() {
       return (
@@ -193,7 +192,7 @@ export default {
       update(data) {
         return (
           findHierarchyWidgetDefinition(data.workItem)?.allowedParentTypes?.nodes.map(
-            (el) => NAME_TO_ENUM_MAP[el.name],
+            (el) => WORK_ITEM_TYPE_VALUE_MAP[el.name],
           ) || []
         );
       },
@@ -205,45 +204,38 @@ export default {
       this.searchStarted = true;
     },
     async updateParent() {
-      try {
-        if (this.parent?.id === this.localSelectedItem) return;
+      if (this.parent?.id === this.localSelectedItem) return;
 
-        this.updateInProgress = true;
+      this.updateInProgress = true;
 
-        if (this.workItemId === newWorkItemId(this.workItemType)) {
-          const visibleWorkItems = this.workItemsByReference.concat(this.workspaceWorkItems);
-
-          this.$apollo
-            .mutate({
-              mutation: updateNewWorkItemMutation,
-              variables: {
-                input: {
-                  fullPath: this.fullPath,
-                  parent:
-                    this.localSelectedItem && visibleWorkItems.length
-                      ? {
-                          ...visibleWorkItems?.find(({ id }) => id === this.localSelectedItem),
-                          webUrl: this.parentWebUrl ?? null,
-                        }
-                      : null,
-                  workItemType: this.workItemType,
-                },
+      if (this.workItemId === newWorkItemId(this.workItemType)) {
+        this.$apollo
+          .mutate({
+            mutation: updateNewWorkItemMutation,
+            variables: {
+              input: {
+                fullPath: this.fullPath,
+                parent: this.localSelectedItem
+                  ? {
+                      ...this.availableWorkItems?.find(({ id }) => id === this.localSelectedItem),
+                      webUrl: this.parentWebUrl ?? null,
+                    }
+                  : null,
+                workItemType: this.workItemType,
               },
-            })
-            .catch((error) => {
-              this.$emit(
-                'error',
-                sprintfWorkItem(I18N_WORK_ITEM_ERROR_UPDATING, this.workItemType),
-              );
-              Sentry.captureException(error);
-            })
-            .finally(() => {
-              this.searchStarted = false;
-              this.updateInProgress = false;
-            });
-          return;
-        }
+            },
+          })
+          .catch((error) => {
+            Sentry.captureException(error);
+          })
+          .finally(() => {
+            this.searchStarted = false;
+            this.updateInProgress = false;
+          });
+        return;
+      }
 
+      try {
         const {
           data: {
             workItemUpdate: { errors },
@@ -315,7 +307,6 @@ export default {
     :update-in-progress="updateInProgress"
     :reset-button-label="$options.i18n.unAssign"
     :toggle-dropdown-text="listboxText"
-    :search-placeholder="$options.i18n.searchPlaceholder"
     data-testid="work-item-parent"
     @dropdownShown="onListboxShown"
     @dropdownHidden="onListboxHide"

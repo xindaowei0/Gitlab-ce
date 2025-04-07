@@ -258,9 +258,6 @@ module ApplicationSettingsHelper
       :authorized_keys_enabled,
       :auto_devops_enabled,
       :auto_devops_domain,
-      :autocomplete_users_limit,
-      :autocomplete_users_unauthenticated_limit,
-      :ci_job_live_trace_enabled,
       :concurrent_github_import_jobs_limit,
       :concurrent_bitbucket_import_jobs_limit,
       :concurrent_bitbucket_server_import_jobs_limit,
@@ -285,7 +282,6 @@ module ApplicationSettingsHelper
       :disable_admin_oauth_scopes,
       :disable_feed_token,
       :disable_password_authentication_for_users_with_sso_identities,
-      :root_moved_permanently_redirection,
       :disabled_oauth_sign_in_sources,
       :domain_denylist,
       :domain_denylist_enabled,
@@ -308,7 +304,6 @@ module ApplicationSettingsHelper
       :email_confirmation_setting,
       :enabled_git_access_protocol,
       :enforce_ci_inbound_job_token_scope_enabled,
-      :enforce_email_subaddress_restrictions,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,
@@ -368,14 +363,12 @@ module ApplicationSettingsHelper
       :minimum_password_length,
       :mirror_available,
       :notify_on_unknown_sign_in,
-      :organization_cluster_agent_authorization_enabled,
       :pages_domain_verification_enabled,
       :password_authentication_enabled_for_web,
       :password_authentication_enabled_for_git,
       :performance_bar_allowed_group_path,
       :performance_bar_enabled,
       :personal_access_token_prefix,
-      :instance_token_prefix,
       :kroki_enabled,
       :kroki_url,
       :kroki_formats,
@@ -401,10 +394,8 @@ module ApplicationSettingsHelper
       :restricted_visibility_levels,
       :rsa_key_restriction,
       :session_expire_delay,
-      :session_expire_from_init,
       :shared_runners_enabled,
       :shared_runners_text,
-      :sign_in_restrictions,
       :signup_enabled,
       :silent_mode_enabled,
       :slack_app_enabled,
@@ -469,7 +460,6 @@ module ApplicationSettingsHelper
       :unique_ips_limit_time_window,
       :usage_ping_enabled,
       :usage_ping_features_enabled,
-      :use_clickhouse_for_analytics,
       :user_default_external,
       :user_show_add_ssh_key_message,
       :user_default_internal_regex,
@@ -562,13 +552,6 @@ module ApplicationSettingsHelper
       :user_contributed_projects_api_limit,
       :user_projects_api_limit,
       :user_starred_projects_api_limit,
-      :users_api_limit_followers,
-      :users_api_limit_following,
-      :users_api_limit_status,
-      :users_api_limit_ssh_keys,
-      :users_api_limit_ssh_key,
-      :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
       :gitlab_dedicated_instance,
       :gitlab_environment_toolkit_instance,
       :ci_max_includes,
@@ -590,17 +573,13 @@ module ApplicationSettingsHelper
       :global_search_snippet_titles_enabled,
       :global_search_users_enabled,
       :global_search_issues_enabled,
-      :global_search_merge_requests_enabled,
-      :global_search_block_anonymous_searches_enabled,
-      :vscode_extension_marketplace,
-      :vscode_extension_marketplace_enabled
+      :global_search_merge_requests_enabled
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
-        settings << :helm_max_packages_count
       end
     end
   end
@@ -689,29 +668,6 @@ module ApplicationSettingsHelper
       after_sign_up_text: @application_setting[:after_sign_up_text].to_s,
       pending_user_count: pending_user_count
     }
-  end
-
-  def vscode_extension_marketplace_settings_view
-    # NOTE: This is intentionally not scoped to a specific actor since it affects instance-level settings.
-    return unless Feature.enabled?(:vscode_extension_marketplace_settings, nil)
-
-    presets = ::WebIde::ExtensionMarketplacePreset.all.map do |preset|
-      preset.to_h.deep_transform_keys { |key| key.to_s.camelize(:lower) }
-    end
-
-    {
-      title: _('VS Code Extension Marketplace'),
-      description: vscode_extension_marketplace_settings_description,
-      view_model: {
-        presets: presets,
-        initialSettings: @application_setting.vscode_extension_marketplace || {}
-      }
-    }
-  end
-
-  def vscode_extension_marketplace_settings_description
-    # NOTE: description is overridden in EE
-    _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.')
   end
 end
 

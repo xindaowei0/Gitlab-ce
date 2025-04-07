@@ -5,29 +5,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Service account users API
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact with service accounts. For more information, see [Service accounts](../user/profile/service_accounts.md).
 
 ## List all service account users
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- List all service account users [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
-
-{{< /history >}}
+> - List all service account users [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
 
 Lists all service account users.
 
@@ -73,12 +63,8 @@ Example response:
 
 ## Create a service account user
 
-{{< history >}}
-
-- Create a service account user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406782) in GitLab 16.1
-- Username and name attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
-
-{{< /history >}}
+> - Create a service account user was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406782) in GitLab 16.1
+> - Username and name attributes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
 
 Creates a service account user.
 
@@ -116,12 +102,6 @@ Example response:
 ```
 
 ### Specify a custom email address
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178689) in GitLab 17.9.
-
-{{< /history >}}
 
 You can specify a custom email address at service account creation to receive
 notifications on this service account's actions.

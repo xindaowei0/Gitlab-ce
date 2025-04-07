@@ -6,24 +6,14 @@ description: Test cases in GitLab can help your teams create testing scenarios i
 title: Test cases
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+Test cases in GitLab can help your teams create testing scenarios in their existing development platform.
 
-{{< /details >}}
-
-Test cases integrate test planning directly into your GitLab workflows.
-Teams can:
-
-- Document test scenarios in the same platform where they manage code.
-- Track test requirements alongside development tasks.
-- Share test plans across implementation and testing teams.
-- Manage test case visibility with confidential settings.
-- Archive and reopen test cases as needed.
-
-Teams use test cases to streamline collaboration between development and testing teams,
-which eliminates the need for external test planning tools.
+Now your Implementation and Testing teams can collaborate better, as they no longer have to
+use external test planning tools, which require additional overhead, context switching, and expense.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 To learn how to use issues and epics to manage your requirements and testing needs
@@ -31,13 +21,15 @@ while integrating with your development workflows, see
 [Streamline Software Development: Integrating Requirements, Testing, and Development Workflows](https://www.youtube.com/watch?v=wbfWM4y2VmM).
 <!-- Video published on 2024-02-21 -->
 
+NOTE:
+[Requirements](../../user/project/requirements/index.md) and test cases are being
+[migrated to work items](https://gitlab.com/groups/gitlab-org/-/epics/5171).
+[Issue 323790](https://gitlab.com/gitlab-org/gitlab/-/issues/323790) proposes to link requirements to test cases.
+For more information, see [Product Stage Direction - Plan](https://about.gitlab.com/direction/plan/).
+
 ## Create a test case
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 Prerequisites:
 
@@ -72,11 +64,7 @@ To view a test case:
 
 ## Edit a test case
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 You can edit a test case's title and description.
 
@@ -89,18 +77,14 @@ Prerequisites:
 To edit a test case:
 
 1. [View a test case](#view-a-test-case).
-1. Select **Edit title and description** ({{< icon name="pencil" >}}).
+1. Select **Edit title and description** (**{pencil}**).
 1. Edit the test case's title or description.
 1. Select **Save changes**.
 
 ## Make a test case confidential
 
-{{< history >}}
-
-- Introduced for [new](https://gitlab.com/gitlab-org/gitlab/-/issues/422121) and [existing](https://gitlab.com/gitlab-org/gitlab/-/issues/422120) test cases in GitLab 16.5.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
+> - Introduced for [new](https://gitlab.com/gitlab-org/gitlab/-/issues/422121) and [existing](https://gitlab.com/gitlab-org/gitlab/-/issues/422120) test cases in GitLab 16.5.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 If you're working on a test case that contains private information, you can make it confidential.
 
@@ -118,11 +102,7 @@ or editing an existing one.
 
 ## Archive a test case
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 When you want to stop using a test case, you can archive it. You can [reopen an archived test case](#reopen-an-archived-test-case) later.
 
@@ -140,11 +120,7 @@ To view archived test cases:
 
 ## Reopen an archived test case
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 If you decide to start using an archived test case again, you can reopen it.
 

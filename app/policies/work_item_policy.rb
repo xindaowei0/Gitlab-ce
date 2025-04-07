@@ -27,27 +27,13 @@ class WorkItemPolicy < IssuePolicy
     enable :admin_parent_link
   end
 
-  rule { can?(:admin_work_item) & supports_move_and_clone }.policy do
-    enable :move_work_item
-    enable :clone_work_item
-  end
-
-  rule { is_incident & ~can?(:reporter_access) }.policy do
-    prevent :update_work_item
-    prevent :admin_work_item
-  end
-
-  rule { is_incident & ~can?(:owner_access) }.policy do
-    prevent :delete_work_item
+  # IMPORTANT: keep the prevent rules as last rules defined in the policy, as these are based on
+  # all abilities defined up to this point.
+  rule { group_issue & ~group_level_issues_license_available }.policy do
+    prevent(*::WorkItemPolicy.ability_map.map.keys)
   end
 
   rule { can_report_spam }.enable :report_spam
-
-  # IMPORTANT: keep the prevent rules as last rules defined in the policy, as these are based on
-  # all abilities defined up to this point.
-  rule { ~work_item_type_available }.policy do
-    prevent(*::WorkItemPolicy.ability_map.map.keys)
-  end
 end
 
 WorkItemPolicy.prepend_mod

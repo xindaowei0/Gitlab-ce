@@ -5,17 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group wikis
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If you use GitLab groups to manage multiple projects, some of your documentation
-might span multiple groups. You can create group wikis, instead of [project wikis](_index.md),
+might span multiple groups. You can create group wikis, instead of [project wikis](index.md),
 to ensure all group members have the correct access permissions to contribute.
-Group wikis are similar to [project wikis](_index.md), with a few limitations:
+Group wikis are similar to [project wikis](index.md), with a few limitations:
 
 - [Git LFS](../../../topics/git/lfs/_index.md) is not supported.
 - Changes to group wikis don't show up in the [group's activity feed](../../group/manage.md#group-activity-analytics).
@@ -61,11 +58,7 @@ All files in the wiki are available in this Git repository.
 
 ## Configure group wiki visibility
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/208412) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/208412) in GitLab 15.0.
 
 Wikis are enabled by default in GitLab. Group [administrators](../../permissions.md)
 can enable or disable a group wiki through the group settings.

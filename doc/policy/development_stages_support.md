@@ -1,8 +1,8 @@
 ---
 stage: Systems
 group: Distribution
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Support details.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Support for features in different stages of development
 ---
 
@@ -61,7 +61,6 @@ Both types are production-ready, but have different scopes.
 Limited availability features:
 
 - Are ready for production use at a reduced scale.
-- Can be initially available on one or more GitLab platforms (GitLab.com, GitLab Self-Managed, GitLab Dedicated).
 - Might initially be free, then become paid when generally available.
 - Might be offered at a discount before becoming generally available.
 - Might have commercial terms that change for new contracts when generally available.
@@ -75,7 +74,6 @@ Generally available features:
 - Are ready for production use at any scale.
 - Are [fully supported](https://about.gitlab.com/support/statement-of-support/) and documented.
 - Have a complete user experience aligned with GitLab design standards.
-- Must be available on all GitLab platforms (GitLab.com, GitLab Self-Managed, GitLab Dedicated).
 
 ## Development guidelines
 
@@ -96,10 +94,10 @@ In addition to the [experiment details](#experiment) for users, experiments shou
   but a group or project setting in the UI is not.
 - Link out to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/) in the opt-in.
 - Have documentation that reflects that the feature is subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
-- Have [UI that reflects the experiment status](https://design.gitlab.com/usability/feature-management/#highlighting-feature-versions).
+- Have [UI that reflects the experiment status](https://design.gitlab.com/usability/feature-management#highlighting-feature-versions).
 - Have a feedback issue to engage with internal and external users.
 - Not be announced in a release post.
-- Be promoted in the user interface through [discovery moments](https://design.gitlab.com/usability/feature-management/#discovery-moments),
+- Be promoted in the user interface through [discovery moments](https://design.gitlab.com/usability/feature-management#discovery-moments),
   if needed.
 
 All experimental features that [meet the review criteria](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/#criteria-for-starting-a-production-readiness-review)
@@ -112,12 +110,12 @@ In addition to the [beta details](#beta) for users, beta features should:
 
 - Not be required or necessary for most features.
 - Have documentation that reflects the beta status.
-- Have [UI that reflects the beta status](https://design.gitlab.com/usability/feature-management/#highlighting-feature-versions).
+- Have [UI that reflects the beta status](https://design.gitlab.com/usability/feature-management#highlighting-feature-versions).
 - Have a feedback issue to engage with internal and external users.
 - Be behind a feature flag that is on by default.
 - Be behind a toggle that is off by default.
 - Be announced in a release post that reflects the beta status, if desired.
-- Be promoted in the user interface through [discovery moments](https://design.gitlab.com/usability/feature-management/#discovery-moments),
+- Be promoted in the user interface through [discovery moments](https://design.gitlab.com/usability/feature-management#discovery-moments),
   if needed.
 
 All beta features that [meet the review criteria](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/readiness/#criteria-for-starting-a-production-readiness-review)

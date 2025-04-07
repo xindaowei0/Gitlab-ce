@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: CI/CD Jobs
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 CI/CD jobs are the fundamental elements of a [GitLab CI/CD pipeline](../pipelines/_index.md).
 Jobs are configured in the `.gitlab-ci.yml` file with a list of commands to execute
@@ -217,23 +214,13 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 
 ### View all jobs in a project
 
-{{< details >}}
+DETAILS:
+**Offering:** GitLab.com, GitLab Self-Managed
 
-- Offering: GitLab.com, GitLab Self-Managed
+> - Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and GitLab Self-Managed in GitLab 17.3 [with flags](../../administration/feature_flags.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
 
-{{< /details >}}
-
-{{< history >}}
-
-- Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and GitLab Self-Managed in GitLab 17.3 [with flags](../../administration/feature_flags.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
 
 Filtering jobs by name is an [experiment](../../policy/development_stages_support.md). For more information about the development of this feature, see [issue 387547](https://gitlab.com/gitlab-org/gitlab/-/issues/387547).
 
@@ -242,44 +229,7 @@ To view the full list of jobs that ran in a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Jobs**.
 
-You can filter the list by [job status](#view-jobs-in-a-pipeline), [job name](#job-names) and [job source](#available-job-sources).
-
-### View the source of a job
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181159) job source in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `populate_and_use_build_source_table`. Enabled by default.
-- [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/11796) on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.11.
-
-{{< /history >}}
-
-GitLab CI/CD jobs now include a source attribute that indicates the action that initially triggered a CI/CD job. Use this attribute to track how a job was initiated or filter job runs based on the specific sources.
-
-#### Available job sources
-
-The source attribute can have the following values:
-
-– `api`: Job initiated by a REST call to the Jobs API.
-– `chat`: Job initiated by a chat command using GitLab ChatOps.
-– `container_registry_push`: Job initiated by container registry push.
-– `duo_workflow`: Job initiated by GitLab Duo Workflow.
-– `external`: Job initiated by an event in an external repository integrated with GitLab. This does not include pull request events.
-– `external_pull_request_event`: Job initiated by a pull request event in an external repository.
-– `merge_request_event`: Job initiated by a merge request event.
-– `ondemand_dast_scan`:Job initiated by an on-demand DAST scan.
-– `ondemand_dast_validation`: Job initiated by an on-demand DAST validation.
-– `parent_pipeline`: Job initiated by a parent pipeline
-– `pipeline`: Job initiated by a user manually running a pipeline.
-– `pipeline_execution_policy`: Job initiated by a triggered pipeline execution policy.
-– `pipeline_execution_policy_schedule`: Job initiated by a scheduled pipeline execution policy.
-– `push`: Job initiated by a code push.
-– `scan_execution_policy`: Job initiated by a scan execution policy.
-– `schedule`: Job initiated by a scheduled pipeline.
-– `security_orchestration_policy`: Job initiated by a security orchestration policy.
-– `trigger`: Job initiated by another job or pipeline.
-– `unknown` – Job initiated by an unknown source.
-– `web` – Job initiated by a user from the GitLab UI.
-– `webide` – Job initiated by a user from the Web IDE.
+You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-names).
 
 ### Group similar jobs together in pipeline views
 
@@ -333,145 +283,6 @@ evaluates the job names: `([\b\s:]+((\[.*\])|(\d+[\s:\/\\]+\d+))){1,3}\s*\z`.
 One or more `: [...]`, `X Y`, `X/Y`, or `X\Y` sequences are removed from the **end**
 of job names only. Matching substrings found at the beginning or in the middle of
 job names are not removed.
-
-## Retry a job
-
-You can retry a job after it completes, regardless of its final state (failed, success, or canceled).
-
-When you retry a job:
-
-- A new job instance is created with a new job ID.
-- The job runs with the same parameters and variables as the original job.
-- If the job produces artifacts, new artifacts are created and stored.
-
-Prerequisites:
-
-- You must have at least the Developer role for the project.
-
-To retry a job from a merge request:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. From your merge request, do one of the following:
-   - In the pipeline widget, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
-   - Select the **Pipelines** tab, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
-
-To retry a job from the job log:
-
-1. Go to the job's log page.
-1. In the upper-right corner, select **Run again** ({{< icon name="retry" >}}).
-
-To retry a job from a pipeline:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build > Pipelines**.
-1. Find the pipeline that contains the job you want to retry.
-1. From the pipeline graph, next to the job you want to retry, select **Run again** ({{< icon name="retry" >}}).
-
-### Retry all failed or canceled jobs in a pipeline
-
-If a pipeline has multiple failed or canceled jobs, you can retry all of them at once:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Do one of the following:
-   - Select **Build > Pipelines**.
-   - Go to a merge request and select the **Pipelines** tab.
-1. For the pipeline with failed or canceled jobs, select **Retry all failed or canceled jobs** ({{< icon name="retry" >}}).
-
-## Cancel a job
-
-You can cancel a CI/CD job depending on its current state and the runner's capabilities.
-
-When you cancel a job, what happens next depends on the job state and runner capabilities:
-
-- For a `pending` job (not yet executing), the job is canceled immediately.
-- For a `running` job:
-  - If the runner supports graceful cancellation, the job enters the `canceling` state.
-    The runner can complete its [`after_script`](../yaml/_index.md#after_script) before the job is marked as `canceled`.
-  - If the runner doesn't support graceful cancellation, the job moves to the `canceled` state immediately.
-
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-stateDiagram-v2
-    accTitle: CI/CD job state transitions
-    accDescr: Shows possible state transitions for CI/CD jobs, including cancellation paths.
-
-    direction TB
-    state if_graceful <>
-    [*] --> pending: Job created
-    pending --> canceled: Cancel requested
-    canceled --> [*]
-    pending --> running: Runner picks up job
-    running --> success: Job succeeds
-    success --> [*]
-    running --> failed: Job fails
-    failed --> [*]
-    running --> if_graceful: Cancel requested
-    if_graceful --> canceling: Runner supports graceful cancellation
-    if_graceful --> canceled: Runner doesn't support graceful cancellation
-    canceling --> canceled: Graceful cancellation complete
-    note right of if_graceful: Does the runner support graceful cancellation?
-```
-
-Prerequisites:
-
-- You must have at least the Developer role for the project,
-  or the [minimum role required to cancel a pipeline or job](../pipelines/settings.md#restrict-roles-that-can-cancel-pipelines-or-jobs).
-
-To cancel a job from a merge request:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. From your merge request, do one of the following:
-   - In the pipeline widget, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
-   - Select the **Pipelines** tab, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
-
-To cancel a job from the job log:
-
-1. Go to the job's log page.
-1. In the upper-right corner, select **Cancel** ({{< icon name="cancel" >}}).
-
-To cancel a job from a pipeline:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build > Pipelines**.
-1. Find the pipeline that contains the job you want to cancel.
-1. From the pipeline graph, next to the job you want to cancel, select **Cancel** ({{< icon name="cancel" >}}).
-
-### Cancel all running jobs in a pipeline
-
-You can cancel all jobs in a running pipeline at once.
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Do one of the following:
-   - Select **Build > Pipelines**.
-   - Go to a merge request and select the **Pipelines** tab.
-1. For the pipeline you want to cancel, select **Cancel the running pipeline** ({{< icon name="cancel" >}}).
-
-### Force cancel a job
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467107) as an [experiment](../../policy/development_stages_support.md) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `force_cancel_build`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/519313) in GitLab 17.11. Feature flag `force_cancel_build` removed.
-
-{{< /history >}}
-
-If a job is stuck in the `canceling` state, you can force it to the `canceled` state.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
-To force cancel a job:
-
-- From the job log, select **Force cancel**.
-
-{{< alert type="warning" >}}
-
-When you force cancel a job, the [job token](ci_job_token.md) is revoked.
-If the runner is still trying to execute the job, it loses access to GitLab.
-The runner aborts the job without waiting for `after_script` to complete.
-
-{{< /alert >}}
 
 ## Troubleshoot a failed job
 

@@ -907,6 +907,14 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
             it { is_expected.to be_falsey }
           end
+
+          context 'when lfs_misconfiguration_banner feature flag is disabled' do
+            before do
+              stub_feature_flags(lfs_misconfiguration_banner: false)
+            end
+
+            it { is_expected.to be_falsey }
+          end
         end
       end
 
@@ -939,28 +947,23 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
-  describe '#push_project_breadcrumbs' do
-    subject { helper.push_project_breadcrumbs(project) }
+  describe '#project_title' do
+    subject { helper.project_title(project) }
 
-    it 'enqueues the elements in the breadcrumb schema list in the correct order' do
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner)).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil).ordered
+    it 'enqueues the elements in the breadcrumb schema list' do
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner))
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil)
 
       subject
     end
 
     context 'with malicious owner name' do
-      let(:malicious_owner_name) { 'a<a class="fixed-top" href=/api/v4' }
-
       before do
-        allow_any_instance_of(User).to receive(:name).and_return(malicious_owner_name)
+        allow_any_instance_of(User).to receive(:name).and_return('a<a class="fixed-top" href=/api/v4')
       end
 
       it 'escapes the malicious owner name' do
-        expect(helper).not_to receive(:push_to_schema_breadcrumb).with(malicious_owner_name, user_path(project.owner))
-        expect(helper).to receive(:push_to_schema_breadcrumb).with('a', user_path(project.owner))
-
-        subject
+        expect(subject).not_to include('<a class="fixed-top" href="/api/v4"></a>')
       end
     end
   end
@@ -992,7 +995,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         containerRegistryEnabled: !!project.container_registry_enabled,
         lfsEnabled: !!project.lfs_enabled,
         emailsEnabled: project.emails_enabled?,
-        extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
         showDefaultAwardEmojis: project.show_default_award_emojis?,
         securityAndComplianceAccessLevel: project.security_and_compliance_access_level,
         containerRegistryAccessLevel: project.project_feature.container_registry_access_level,
@@ -1291,6 +1293,28 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       subject { helper.home_panel_data_attributes }
 
       it { is_expected.to include(expected) }
+    end
+  end
+
+  describe '#visibility_level_name' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:banned_user, :feature_flag_enabled, :expected) do
+      true  | true  | 'banned'
+      false | false | 'private'
+      true  | false | 'private'
+      false | true  | 'private'
+    end
+
+    with_them do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: feature_flag_enabled)
+        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(banned_user)
+      end
+
+      subject { visibility_level_name(project) }
+
+      it { is_expected.to eq(expected) }
     end
   end
 
@@ -1805,7 +1829,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
 
         expect(helper).to receive(:visibility_level_icon)
-          .with(anything, options: { class: 'extra-icon-class', variant: nil })
+          .with(anything, options: { class: 'extra-icon-class' })
           .and_return(icon)
         result = helper.visibility_level_content(project, css_class: 'extra-class', icon_css_class: 'extra-icon-class')
         expect(result).to eq(expected_result)
@@ -1813,6 +1837,35 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     it_behaves_like 'returns visibility level content_tag'
+
+    context 'when project creator is banned' do
+      let(:hidden_resource_icon) { '<svg>fake hidden resource icon</svg>' }
+
+      before do
+        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+        allow(helper).to receive(:hidden_resource_icon).and_return(hidden_resource_icon)
+      end
+
+      it 'returns hidden resource icon' do
+        expect(helper.visibility_level_content(project)).to eq hidden_resource_icon
+      end
+    end
+
+    context 'with hide_projects_of_banned_users feature flag disabled' do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: false)
+      end
+
+      it_behaves_like 'returns visibility level content_tag'
+
+      context 'when project creator is banned' do
+        before do
+          allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+        end
+
+        it_behaves_like 'returns visibility level content_tag'
+      end
+    end
   end
 
   describe '#hidden_issue_icon' do
@@ -1929,7 +1982,9 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
         {
           'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular
+          'programming_languages' => ProgrammingLanguage.most_popular,
+          'empty_state_projects_svg_path' => helper.image_path('illustrations/empty-state/empty-projects-md.svg'),
+          'empty_state_search_svg_path' => helper.image_path('illustrations/empty-state/empty-search-md.svg')
         }
       )
     end

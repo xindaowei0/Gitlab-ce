@@ -5,19 +5,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configure OpenID Connect with GCP Workload Identity Federation
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 `CI_JOB_JWT_V2` was [deprecated in GitLab 15.9](../../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated)
 and is scheduled to be removed in GitLab 17.0. Use [ID tokens](../../yaml/_index.md#id_tokens) instead.
-
-{{< /alert >}}
 
 This tutorial demonstrates authenticating to Google Cloud from a GitLab CI/CD job
 using a JSON Web Token (JWT) token and Workload Identity Federation. This configuration
@@ -31,12 +25,9 @@ This tutorial assumes you have a Google Cloud account and a Google Cloud project
 Your account must have at least the **Workload Identity Pool Admin** permission
 on the Google Cloud project.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you would prefer to use a Terraform module and a CI/CD template instead of this tutorial,
 see [How OIDC can simplify authentication of GitLab CI/CD pipelines with Google Cloud](https://about.gitlab.com/blog/2023/06/28/introduction-of-oidc-modules-for-integration-between-google-cloud-and-gitlab-ci/).
-
-{{< /alert >}}
 
 To complete this tutorial:
 
@@ -88,13 +79,6 @@ inside the Workload Identity Pool created in the previous step, using the follow
   using Common Expression Language (CEL).
 
   You must map every attribute that you want to use for permission granting. For example, if you want to map permissions in the next step based on the user's email address, you must map `attribute.user_email` to `assertion.user_email`.
-
-{{< alert type="warning" >}}
-
-For projects hosted on GitLab.com, GCP requires you to
-[limit access to only tokens issued by your GitLab group](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines#gitlab-saas_2).
-
-{{< /alert >}}
 
 ## Grant permissions for Service Account impersonation
 

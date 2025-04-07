@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Wiki settings
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Adjust the wiki settings of your GitLab instance.
 
@@ -33,11 +30,8 @@ This setting is not available through the [**Admin** area settings](../settings/
 To configure this setting, use either the Rails console
 or the [Application settings API](../../api/settings.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 The value of the limit must be in bytes. The minimum value is 1024 bytes.
-
-{{< /alert >}}
 
 #### Through the Rails console
 
@@ -90,11 +84,7 @@ read the documentation on [reducing repository size](../../user/project/reposito
 
 ## Allow URI includes for AsciiDoc
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348687) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348687) in GitLab 16.1.
 
 Include directives import content from separate pages or external URLs,
 and display them as part of the content of the current document. To enable
@@ -139,6 +129,6 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Related topics
 
-- [User documentation for wikis](../../user/project/wiki/_index.md)
+- [User documentation for wikis](../../user/project/wiki/index.md)
 - [Project wikis API](../../api/wikis.md)
 - [Group wikis API](../../api/group_wikis.md)

@@ -5,13 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Migrating from the DAST proxy-based analyzer to DAST version 5
 ---
 
-{{< history >}}
+> - The [DAST proxy-based analyzer](proxy-based.md) was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/430966) in GitLab 16.6 and removed in 17.0.
 
-- The [DAST proxy-based analyzer](proxy-based.md) was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/430966) in GitLab 16.6 and removed in 17.0.
-
-{{< /history >}}
-
-[DAST version 5](browser/_index.md) replaces the proxy-based analyzer with a browser-based analyzer. This document serves as a guide to
+[DAST version 5](browser/index.md) replaces the proxy-based analyzer with a browser-based analyzer. This document serves as a guide to
 migrate from the proxy-based analyzer to DAST version 5.
 
 Follow this migration guide if all the following conditions apply:
@@ -103,7 +99,7 @@ Changes to make:
 
 - Use `DAST_CHECKS_TO_RUN` instead of `DAST_ONLY_INCLUDE_RULES`. Change the IDs used to GitLab DAST vulnerability check IDs.
 - Use `DAST_CHECKS_TO_EXCLUDE` instead of `DAST_EXCLUDE_RULES`. Change the IDs used to GitLab DAST vulnerability check IDs.
-- See [vulnerability check](browser/checks/_index.md) documentation for descriptions and IDs of GitLab DAST vulnerability checks.
+- See [vulnerability check](browser/checks/index.md) documentation for descriptions and IDs of GitLab DAST vulnerability checks.
 - CI/CD variables `DAST_AGGREGATE_VULNERABILITIES` and `DAST_MAX_URLS_PER_VULNERABILITY` are no longer supported.
 
 ### Why migrating produces different vulnerabilities
@@ -138,7 +134,7 @@ See the DAST version 5 [troubleshooting](browser/troubleshooting.md) documentati
 ## Changes to CI/CD variables
 
 The following table outlines migration actions required for each proxy-based analyzer CI/CD variable.
-See [configuration](browser/configuration/_index.md) for more information on configuring DAST version 5.
+See [configuration](browser/configuration/index.md) for more information on configuring DAST version 5.
 
 | Proxy-based analyzer CI/CD variable  | Required action          | Notes                                                                                    |
 |:-------------------------------------|:-------------------------|:-----------------------------------------------------------------------------------------|
@@ -170,7 +166,7 @@ See [configuration](browser/configuration/_index.md) for more information on con
 | `DAST_TARGET_AVAILABILITY_TIMEOUT`   | Change                   | To `DAST_TARGET_CHECK_TIMEOUT` using a duration. For example, instead of `60`, use `60s` |
 | `DAST_USE_AJAX_SPIDER`               | Remove                   | Not supported                                                                            |
 | `DAST_XML_REPORT`                    | Remove                   | Not supported                                                                            |
-| `DAST_WEBSITE`                              | Rename             | To `DAST_TARGET_URL`<br/>GitLab Self-Managed: Upgrade your instance to version 17.0 or newer before removing `DAST_WEBSITE`. This variable is required if you use the `DAST.gitlab-ci.yml` file included with pre-17.0 versions of GitLab. |
+| `DAST_WEBSITE`                              | Rename             | To `DAST_TARGET_URL`<br/>Self-managed: Upgrade your instance to version 17.0 or newer before removing `DAST_WEBSITE`. This variable is required if you use the `DAST.gitlab-ci.yml` file included with pre-17.0 versions of GitLab. |
 | `DAST_ZAP_CLI_OPTIONS`               | Remove                   | Not supported                                                                            |
 | `DAST_ZAP_LOG_CONFIGURATION`         | Remove                   | Not supported                                                                            |
 | `SECURE_ANALYZERS_PREFIX`            | None                     | Supported                                                                                |

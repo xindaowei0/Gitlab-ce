@@ -16,7 +16,7 @@ module Gitlab
           weight: 'Weight',
           health_status: 'Health status',
           progress: 'Progress',
-          verification_status: 'Verification status',
+          status: 'Status',
           requirement_legacy: 'Requirement legacy',
           test_reports: 'Test reports',
           notifications: 'Notifications',
@@ -30,10 +30,8 @@ module Gitlab
           development: 'Development',
           crm_contacts: 'CRM contacts',
           email_participants: 'Email participants',
-          status: 'Status',
-          custom_fields: 'Custom fields',
-          error_tracking: 'Error tracking',
-          vulnerabilities: 'Vulnerabilities'
+          custom_status: 'Custom status',
+          custom_fields: 'Custom fields'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -47,7 +45,6 @@ module Gitlab
             :designs,
             :development,
             :email_participants,
-            :error_tracking,
             :health_status,
             :hierarchy,
             :iteration,
@@ -59,7 +56,6 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            :vulnerabilities,
             [:weight, { editable: true, rollup: false }]
           ],
           incident: [
@@ -102,7 +98,7 @@ module Gitlab
             :notifications,
             :participants,
             :requirement_legacy,
-            :verification_status,
+            :status,
             :test_reports,
             :time_tracking
           ],
@@ -125,7 +121,7 @@ module Gitlab
             :start_and_due_date,
             :time_tracking,
             [:weight, { editable: true, rollup: false }],
-            :status
+            :custom_status
           ],
           objective: [
             :assignees,
@@ -171,12 +167,11 @@ module Gitlab
             :hierarchy,
             :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
             :start_and_due_date,
-            :verification_status,
+            :status,
             :time_tracking,
             [:weight, { editable: false, rollup: true }]
           ],
@@ -211,7 +206,7 @@ module Gitlab
           base_types = ::WorkItems::Type::BASE_TYPES.map do |type, attributes|
             attributes
               .slice(:name, :icon_name, :id)
-              .merge(created_at: current_time, updated_at: current_time, base_type: type)
+              .merge(created_at: current_time, updated_at: current_time, base_type: type, correct_id: attributes[:id])
           end
 
           ::WorkItems::Type.upsert_all(

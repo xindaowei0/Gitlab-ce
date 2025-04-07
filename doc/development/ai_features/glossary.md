@@ -69,7 +69,7 @@ Altering an existing model using a supervised learning process that utilizes a d
 
 ### Foundational Model
 
-A general purpose LLM trained using a generic objective, typically next token prediction. These models are capable and flexible, and can be adjusted to solved many domain-specific tasks (through finetuning or prompt engineering). This means that these general purpose models are ideal to serve as the foundation of many downstream models. Examples of foundational models are: GPT-4o, Claude 3.7 Sonnet.
+A general purpose LLM trained using a generic objective, typically next token prediction. These models are capable and flexible, and can be adjusted to solved many domain-specific tasks (through finetuning or prompt engineering). This means that these general purpose models are ideal to serve as the foundation of many downstream models. Examples of foundational models are: GPT-4o, Claude 3.5 Sonnet.
 
 ### Frozen Model
 
@@ -133,7 +133,7 @@ A mechanism used to take an input (such as a user question) into a system, retri
 
 ### Self-hosted model
 
-A LLM hosted externally to GitLab by an organisation and interacting with GitLab AI features. See also the [style guide reference](../../development/documentation/styleguide/word_list.md#self-hosted-model).
+A LLM hosted externally to GitLab by an organisation and interacting with GitLab AI features.
 
 ### Similarity Score
 
@@ -145,7 +145,7 @@ Logic that performs a specific LLM-related task; each tool has a description and
 
 ### Unit Primitive
 
-GitLab-specific term that refers to the fundamental logical feature that a permission or access scope can control. Examples: [`duo_chat`](../../user/gitlab_duo_chat/_index.md) and [`code_suggestions`](../../api/code_suggestions.md). These features are both currently part of the GitLab Duo Pro license but we are building the concept of a Unit Primitive around each Duo feature so that Duo features are easily composable into different groupings to accommodate potential future product packaging needs.
+GitLab-specific term that refers to the fundamental logical feature that a permission or access scope can control. Examples: [`duo_chat`](../../user/gitlab_duo_chat.md) and [`code_suggestions`](../../api/code_suggestions.md). These features are both currently part of the GitLab Duo Pro license but we are building the concept of a Unit Primitive around each Duo feature so that Duo features are easily composable into different groupings to accommodate potential future product packaging needs.
 
 ### Word-Level Metrics
 
@@ -160,7 +160,7 @@ system prompt that explains how an LLM should interpret user input from GitLab D
 list of tool descriptions. Using this information, the agent determines which tool to use to answer a user's question.
 The agent may decide that no tools are required and answer the question directly.
 If a tool is used, the answer from the tool is fed back to the zero-shot agent to evaluate if the answer is
-sufficient or if an additional tool must be used to answer the question.
+sufficient or if an additional tool must be used to answer the question. 
 
 [Code](https://gitlab.com/gitlab-org/gitlab/-/blob/6b747cbd7c6a71145a8bfb8201db3c857b5aed6a/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb).
 

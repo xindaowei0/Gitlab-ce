@@ -5,8 +5,6 @@ info: For assistance with this tutorial, see https://handbook.gitlab.com/handboo
 title: 'Tutorial: Use GitLab to run an Agile iteration'
 ---
 
-<!-- vale gitlab_base.FutureTense = NO -->
-
 To run an Agile development iteration in GitLab, you use multiple GitLab features
 that work together.
 
@@ -24,7 +22,7 @@ After you've created these core components, you can begin running your iteration
 ## Create a group
 
 Iteration cadences are created at the group level, so start by
-[creating one](../../user/group/_index.md#create-a-group) if you don't have one already.
+[creating one](../../user/group/index.md#create-a-group) if you don't have one already.
 
 You use groups to manage one or more related projects at the same time.
 You add your users as members in the group, and assign them a role. Roles determine
@@ -33,20 +31,20 @@ Membership automatically cascades down to all subgroups and projects.
 
 ## Create a project
 
-Now [create one or more projects](../../user/project/_index.md) in your group.
+Now [create one or more projects](../../user/project/index.md) in your group.
 There are several different ways to create a project. A project contains
 your code and pipelines, but also the issues that are used for planning your upcoming code changes.
 
 ## Set up an iteration cadence
 
 Before you start creating epics or issues, create an
-[iteration cadence](../../user/group/iterations/_index.md#iteration-cadences).
+[iteration cadence](../../user/group/iterations/index.md#iteration-cadences).
 Iteration cadences contain the individual, sequential iteration timeboxes for planning and reporting
 on your issues.
 
 When creating an iteration cadence, you can decide whether to automatically manage the iterations or
 disable the automated scheduling to
-[manually manage the iterations](../../user/group/iterations/_index.md#create-an-iteration-manually).
+[manually manage the iterations](../../user/group/iterations/index.md#create-an-iteration-manually).
 
 Similar to membership, iterations cascade down your group, subgroup, and project hierarchy. If your team has multiple groups and projects, create the iteration cadence in the top-most shared group:
 
@@ -73,9 +71,9 @@ or epic such as `type::feature`, `type::defect`, and `type::maintenance`.
 
 ## Create your epics and issues
 
-Now you can get started planning your iterations. Start by creating [epics](../../user/group/epics/_index.md)
+Now you can get started planning your iterations. Start by creating [epics](../../user/group/epics/index.md)
 in the group where you created your iteration cadence,
-then create child [issues](../../user/project/issues/_index.md) in one or more of your projects.
+then create child [issues](../../user/project/issues/index.md) in one or more of your projects.
 Add labels to each as needed.
 
 ## Create an issue board
@@ -93,7 +91,7 @@ the "Open" list into iteration lists to schedule them for upcoming iterations.
 To visualize the workflow for issues in the current iteration, create another issue board called
 "Current Iteration." When you're creating the board:
 
-1. Select **Configure board** ({{< icon name="settings" >}}).
+1. Select **Configure board** (**{settings}**).
 1. Next to **Iteration**, select **Edit**.
 1. From the dropdown list, select **Current iteration**.
 1. Select **Save changes**.

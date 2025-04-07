@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configure GitLab running in a Docker container
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This container uses the official Linux package, so you can use
 the unique configuration file `/etc/gitlab/gitlab.rb` to configure the instance.
@@ -41,7 +38,7 @@ context of a running container.
       [SMTP settings](https://docs.gitlab.com/omnibus/settings/smtp.html). The GitLab Docker image
       doesn't have an SMTP server pre-installed.
 
-   1. If desired [enable HTTPS](https://docs.gitlab.com/omnibus/settings/ssl/).
+   1. If desired [enable HTTPS](https://docs.gitlab.com/omnibus/settings/ssl/index.html).
 
 1. Save the file and restart the container to reconfigure GitLab:
 
@@ -66,7 +63,7 @@ The settings contained in `GITLAB_OMNIBUS_CONFIG` aren't written to the
 settings, separate them with a colon (`;`).
 
 The following example sets the external URL, enables LFS, and starts
-the container with a [minimal shm size required for Prometheus](troubleshooting.md#devshm-mount-not-having-enough-space-in-docker-container):
+the container with a [minimal shm size required for Prometheus](../docker/troubleshooting.md#devshm-mount-not-having-enough-space-in-docker-container):
 
 ```shell
 sudo docker run --detach \
@@ -138,13 +135,10 @@ port `2424`:
      gitlab/gitlab-ee:<version>-ee.0
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    The format to publish ports is `hostPort:containerPort`. Read more in the
    Docker documentation about
    [exposing incoming ports](https://docs.docker.com/network/#published-ports).
-
-   {{< /alert >}}
 
 1. Enter the running container:
 

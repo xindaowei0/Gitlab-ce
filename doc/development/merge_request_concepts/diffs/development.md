@@ -1,8 +1,8 @@
 ---
 stage: Create
 group: Code Review
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-description: Developer documentation for the backend design and flow of merge request diffs.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
+description: "Developer documentation for the backend design and flow of merge request diffs."
 title: Merge request diffs development guide
 ---
 
@@ -17,13 +17,10 @@ can change often. The code better explains these details. The components
 mentioned here are the major parts of the application for how merge request diffs
 are generated, stored, and returned to users.
 
-{{< alert type="note" >}}
-
+NOTE:
 This page is a living document. Update it accordingly when the parts
 of the codebase touched in this document are changed or removed, or when new components
 are added.
-
-{{< /alert >}}
 
 ## Data model
 

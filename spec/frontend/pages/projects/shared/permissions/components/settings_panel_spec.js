@@ -15,7 +15,6 @@ import {
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
 } from '~/visibility_level/constants';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
 
 const defaultProps = {
   currentSettings: {
@@ -45,7 +44,6 @@ const defaultProps = {
     packagesEnabled: true,
     showDefaultAwardEmojis: true,
     warnAboutPotentiallyUnwantedCharacters: true,
-    extendedPratExpiryWebhooksExecute: false,
   },
   isGitlabCom: true,
   canAddCatalogResource: false,
@@ -54,7 +52,7 @@ const defaultProps = {
   allowedVisibilityOptions: [0, 10, 20],
   visibilityHelpPath: '/help/public_access/public_access',
   registryAvailable: false,
-  registryHelpPath: '/help/user/packages/container_registry/_index',
+  registryHelpPath: '/help/user/packages/container_registry/index',
   lfsAvailable: true,
   lfsHelpPath: '/help/topics/git/lfs/index',
   lfsObjectsExist: false,
@@ -64,7 +62,7 @@ const defaultProps = {
   pagesAccessControlForced: false,
   pagesHelpPath: '/help/user/project/pages/introduction#gitlab-pages-access-control',
   packagesAvailable: false,
-  packagesHelpPath: '/help/user/packages/_index',
+  packagesHelpPath: '/help/user/packages/index',
   requestCveAvailable: true,
   confirmationPhrase: 'my-fake-project',
   showVisibilityConfirmModal: false,
@@ -152,10 +150,6 @@ describe('Settings Panel', () => {
   const findWarnAboutPuc = () =>
     wrapper.find(
       'input[name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"]',
-    );
-  const findExtendedPratExpiryWebhooksExecute = () =>
-    wrapper.find(
-      'input[name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"]',
     );
   const findConfirmDangerButton = () => wrapper.findComponent(ConfirmDanger);
   const findEnvironmentsSettings = () => wrapper.findComponent({ ref: 'environments-settings' });
@@ -825,24 +819,6 @@ describe('Settings Panel', () => {
     });
   });
 
-  describe('Setting to allow webhook execution for extended intervals', () => {
-    it('should have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is enabled', () => {
-      wrapper = mountComponent({
-        glFeatures: { extendedExpiryWebhookExecutionSetting: true },
-      });
-
-      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(true);
-    });
-
-    it('should not have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is disabled', () => {
-      wrapper = mountComponent({
-        glFeatures: { extendedExpiryWebhookExecutionSetting: false },
-      });
-
-      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(false);
-    });
-  });
-
   describe('Analytics', () => {
     it('should show the analytics toggle', () => {
       wrapper = mountComponent();
@@ -914,79 +890,7 @@ describe('Settings Panel', () => {
         helpPath: '/help/user/ai_features',
         helpText: 'Use AI-powered features in this project.',
         label: 'GitLab Duo',
-        labelFor: null,
         locked: false,
-      });
-    });
-
-    describe('Auto review settings', () => {
-      it('hides auto review toggle within Duo settings when Amazon Q is not available', () => {
-        wrapper = mountComponent({ amazonQAvailable: false });
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        expect(autoReviewToggle.exists()).toBe(false);
-      });
-
-      it('shows auto review toggle within Duo settings', () => {
-        wrapper = mountComponent({ amazonQAvailable: true });
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        expect(autoReviewToggle.exists()).toBe(true);
-      });
-
-      it('disables auto review toggle when Duo features are locked', () => {
-        wrapper = mountComponent({
-          amazonQAvailable: true,
-          duoFeaturesLocked: true,
-        });
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        expect(autoReviewToggle.props('disabled')).toBe(true);
-      });
-
-      it('disables auto review toggle when Duo features are not enabled', () => {
-        wrapper = mountComponent({
-          amazonQAvailable: true,
-          currentSettings: { duoFeaturesEnabled: false },
-        });
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        expect(autoReviewToggle.props('disabled')).toBe(true);
-      });
-
-      it('enables auto review toggle when Amazon Q and Duo features are enabled', () => {
-        wrapper = mountComponent({
-          amazonQAvailable: true,
-          currentSettings: { duoFeaturesEnabled: true },
-        });
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        expect(autoReviewToggle.props('disabled')).toBe(false);
-      });
-
-      it('updates the hidden input value when toggled', async () => {
-        wrapper = mountComponent(
-          {
-            amazonQAvailable: true,
-            amazonQAutoReviewEnabled: true,
-            currentSettings: {
-              duoFeaturesEnabled: true,
-              autoReviewEnabled: true,
-            },
-          },
-          mountExtended,
-        );
-        const findHiddenInput = () =>
-          wrapper.find('input[name="project[amazon_q_auto_review_enabled]"]');
-
-        expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(true);
-
-        const autoReviewToggle = wrapper.findByTestId('amazon_q_auto_review_enabled');
-        await autoReviewToggle.vm.$emit('change', false);
-
-        // Vue 3 returns an empty string, while Vue 2 returns 'false'
-        // That's why we parse a boolean to verify the value both for Vue 2 and Vue 3
-        expect(parseBoolean(findHiddenInput().attributes('value'))).toBe(false);
       });
     });
 
@@ -1055,10 +959,9 @@ describe('Settings Panel', () => {
 
       expect(findDuoSettings().exists()).toBe(true);
       expect(findDuoSettings().props()).toEqual({
-        helpPath: '/help/user/duo_amazon_q/_index.md',
+        helpPath: '/help/user/duo_amazon_q/index.md',
         helpText: 'This project can use Amazon Q.',
         label: 'Amazon Q',
-        labelFor: null,
         locked: false,
       });
     });

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Incoming email
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab has several features based on receiving incoming email messages:
 
@@ -22,7 +19,7 @@ GitLab has several features based on receiving incoming email messages:
 - [New merge request by email](../user/project/merge_requests/creating_merge_requests.md#by-sending-an-email):
   allow GitLab users to create a new merge request by sending an email to a
   user-specific email address.
-- [Service Desk](../user/project/service_desk/_index.md): provide email support to
+- [Service Desk](../user/project/service_desk/index.md): provide email support to
   your customers through GitLab.
 
 ## Requirements
@@ -49,15 +46,12 @@ Gmail, Google Apps, Yahoo! Mail, Outlook.com, and iCloud, as well as the
 Microsoft Exchange Server [does not support sub-addressing](#microsoft-exchange-server),
 and Microsoft Office 365 [does not support sub-addressing by default](#microsoft-office-365).
 
-{{< alert type="note" >}}
-
+NOTE:
 If your provider or server supports email sub-addressing, we recommend using it.
 A dedicated email address only supports Reply by Email functionality.
 A catch-all mailbox supports the same features as sub-addressing,
 but sub-addressing is still preferred because only one email address is used,
 leaving a catch-all available for other purposes beyond GitLab.
-
-{{< /alert >}}
 
 ### Catch-all mailbox
 
@@ -77,14 +71,10 @@ this method only supports replies, and not the other features of incoming email.
 
 ## Accepted headers
 
-{{< history >}}
-
-- Accepting `Cc` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348572) in GitLab 16.5.
-- Accepting `X-Original-To` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149874) in GitLab 17.0.
-- Accepting `X-Forwarded-To` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/168716) in GitLab 17.6.
-- Accepting `X-Delivered-To` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170221) in GitLab 17.6.
-
-{{< /history >}}
+> - Accepting `Cc` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348572) in GitLab 16.5.
+> - Accepting `X-Original-To` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/149874) in GitLab 17.0.
+> - Accepting `X-Forwarded-To` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/168716) in GitLab 17.6.
+> - Accepting `X-Delivered-To` headers [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170221) in GitLab 17.6.
 
 Email is processed correctly when a configured email address is present in one of the following headers
 (sorted in the order they are checked):
@@ -100,7 +90,7 @@ Email is processed correctly when a configured email address is present in one o
 
 The `References` header is also accepted, however it is used specifically to relate email responses to existing discussion threads. It is not used for creating issues by email.
 
-In GitLab 14.6 and later, [Service Desk](../user/project/service_desk/_index.md)
+In GitLab 14.6 and later, [Service Desk](../user/project/service_desk/index.md)
 also checks accepted headers.
 
 Usually, the `To` field contains the email address of the primary receiver.
@@ -138,11 +128,8 @@ To set up a basic Postfix mail server with IMAP access on Ubuntu, follow the
 
 ### Security concerns
 
-{{< alert type="warning" >}}
-
+WARNING:
 Be careful when choosing the domain used for receiving incoming email.
-
-{{< /alert >}}
 
 For example, suppose your top-level company domain is `hooli.com`.
 All employees in your company have an email address at that domain through Google
@@ -168,8 +155,7 @@ Alternatively, use a dedicated domain for GitLab email communications such as
 See GitLab issue [#30366](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/30366)
 for a real-world example of this exploit.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Use a mail server that has been configured to reduce
 spam.
 A Postfix mail server that is running on a default configuration, for example,
@@ -179,12 +165,8 @@ If the sender's address is spoofed, the reject notice is delivered to the spoofe
 `FROM` address, which can cause the mail server's IP or domain to appear on a block
 list.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Users can use the incoming email features without having to use two-factor authentication (2FA) to authenticate themselves first. This applies even if you have [enforced two-factor authentication](../security/two_factor_authentication.md) for your instance.
-{{< /alert >}}
 
 ### Linux package installations
 
@@ -223,12 +205,8 @@ Reply by email should now be working.
    gem install gitlab-mail_room
    ```
 
-   {{< alert type="note" >}}
-
-   This step is necessary to avoid thread deadlocks and to support the latest MailRoom features. See
+   NOTE: This step is necessary to avoid thread deadlocks and to support the latest MailRoom features. See
    [this explanation](../development/emails.md#mailroom-gem-updates) for more details.
-
-   {{< /alert >}}
 
 1. Find the `incoming_email` section in `config/gitlab.yml`, enable the feature
    and fill in the details for your specific IMAP server and email account (see [examples](#configuration-examples) below).
@@ -393,11 +371,8 @@ incoming_email:
 
 Example configuration for Gmail/Google Workspace. Assumes mailbox `gitlab-incoming@gmail.com`.
 
-{{< alert type="note" >}}
-
+NOTE:
 `incoming_email_email` cannot be a Gmail alias account.
-
-{{< /alert >}}
 
 Example for Linux package installations:
 
@@ -555,7 +530,7 @@ incoming_email:
     ssl: true
 
     # If you are using Microsoft Graph instead of IMAP, set this to false to retain
-    # messages in the inbox because deleted messages are auto-expunged after some time.
+    # messages in the inbox since deleted messages are auto-expunged after some time.
     delete_after_delivery: true
 
     # Whether to expunge (permanently remove) messages from the mailbox when they are marked as deleted after delivery
@@ -564,12 +539,9 @@ incoming_email:
 
 ##### Dedicated email address
 
-{{< alert type="note" >}}
-
+NOTE:
 Supports [Reply by Email](reply_by_email.md) only.
-Cannot support [Service Desk](../user/project/service_desk/_index.md).
-
-{{< /alert >}}
+Cannot support [Service Desk](../user/project/service_desk/index.md).
 
 Assumes the dedicated email address `incoming@exchange.example.com`.
 
@@ -622,7 +594,7 @@ incoming_email:
     ssl: true
 
     # If you are using Microsoft Graph instead of IMAP, set this to false to retain
-    # messages in the inbox because deleted messages are auto-expunged after some time.
+    # messages in the inbox since deleted messages are auto-expunged after some time.
     delete_after_delivery: true
 
     # Whether to expunge (permanently remove) messages from the mailbox when they are marked as deleted after delivery
@@ -635,13 +607,10 @@ Example configurations for Microsoft Office 365 with IMAP enabled.
 
 ##### Sub-addressing mailbox
 
-{{< alert type="note" >}}
-
+NOTE:
 As of September 2020 sub-addressing support
 [has been added to Office 365](https://support.microsoft.com/en-us/office/uservoice-pages-430e1a78-e016-472a-a10f-dc2a3df3450a). This feature is not
 enabled by default, and must be enabled through PowerShell.
-
-{{< /alert >}}
 
 This series of PowerShell commands enables [sub-addressing](#email-sub-addressing)
 at the organization level in Office 365. This allows all mailboxes in the organization
@@ -649,14 +618,14 @@ to receive sub-addressed mail.
 
 To enable sub-addressing:
 
-1. Download and install the `ExchangeOnlineManagement` module from the [PowerShell gallery](https://www.powershellgallery.com/packages/ExchangeOnlineManagement/3.7.1).
+1. Download and install the `ExchangeOnlineManagement` module from the [PowerShell gallery](https://www.powershellgallery.com/packages/ExchangeOnlineManagement/2.0.5).
 1. In PowerShell, run the following commands:
 
    ```powershell
    Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
    Import-Module ExchangeOnlineManagement
    Connect-ExchangeOnline
-   Set-OrganizationConfig -DisablePlusAddressInRecipients $false
+   Set-OrganizationConfig -AllowPlusAddressInRecipients $true
    Disconnect-ExchangeOnline
    ```
 
@@ -782,12 +751,9 @@ incoming_email:
 
 ##### Dedicated email address
 
-{{< alert type="note" >}}
-
+NOTE:
 Supports [Reply by Email](reply_by_email.md) only.
-Cannot support [Service Desk](../user/project/service_desk/_index.md).
-
-{{< /alert >}}
+Cannot support [Service Desk](../user/project/service_desk/index.md).
 
 This example for Linux package installations assumes the dedicated email address `incoming@office365.example.com`:
 
@@ -869,11 +835,7 @@ This example for Linux package installations assumes you're using the following 
 
 ##### Configure Microsoft Graph
 
-{{< history >}}
-
-- Alternative Azure deployments [introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/5978) in GitLab 14.9.
-
-{{< /history >}}
+> - Alternative Azure deployments [introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/5978) in GitLab 14.9.
 
 ```ruby
 gitlab_rails['incoming_email_enabled'] = true
@@ -917,11 +879,7 @@ The Microsoft Graph API is not yet supported in self-compiled installations. See
 
 ### Use encrypted credentials
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108279) in GitLab 15.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108279) in GitLab 15.9.
 
 Instead of having the incoming email credentials stored in plaintext in the configuration files, you can optionally
 use an encrypted file for the incoming email credentials.
@@ -936,9 +894,9 @@ The supported configuration items for the encrypted file are:
 - `user`
 - `password`
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. If initially your incoming email configuration in `/etc/gitlab/gitlab.rb` looked like:
 
@@ -967,16 +925,12 @@ The supported configuration items for the encrypted file are:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 Use a Kubernetes secret to store the incoming email password. For more information,
 read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secrets.html#imap-password-for-incoming-emails).
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. If initially your incoming email configuration in `docker-compose.yml` looked like:
 
@@ -1014,9 +968,7 @@ read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secre
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. If initially your incoming email configuration in `/home/git/gitlab/config/gitlab.yml` looked like:
 
@@ -1051,9 +1003,7 @@ read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secre
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Troubleshooting
 
@@ -1066,9 +1016,9 @@ This issue was fixed in 16.6.1. See [issue 432257](https://gitlab.com/gitlab-org
 The workaround is to run the following commands in your GitLab installation
 to patch the affected files:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 curl --output /tmp/mailroom.patch --url "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137279.diff"
@@ -1076,9 +1026,7 @@ patch -p1 -d /opt/gitlab/embedded/service/gitlab-rails < /tmp/mailroom.patch
 gitlab-ctl restart mailroom
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 curl --output /tmp/mailroom.patch --url "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137279.diff"
@@ -1087,9 +1035,7 @@ patch -p1 < /tmp/mailroom.patch
 gitlab-ctl restart mailroom
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Incoming emails are rejected by providers with email address limit
 

@@ -5,16 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Perform fuzz testing in GitLab'
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-<!-- vale gitlab_base.FutureTense = NO -->
-
-[Coverage-guided fuzz testing](../../user/application_security/coverage_fuzzing/_index.md#coverage-guided-fuzz-testing-process) sends unexpected, malformed, or random data to your application, and then monitors
+[Coverage-guided fuzz testing](../../user/application_security/coverage_fuzzing/index.md#coverage-guided-fuzz-testing-process) sends unexpected, malformed, or random data to your application, and then monitors
 your application for unstable behaviors and crashes.
 
 This helps you discover bugs and potential security issues that other QA processes may miss.
@@ -42,7 +37,7 @@ project template:
 1. [Fork the project template](../../user/project/repository/forking_workflow.md).
 1. When forking the project template:
    - Name the forked project `fuzz-testing-demo`.
-   - Select an appropriate [namespace](../../user/namespace/_index.md).
+   - Select an appropriate [namespace](../../user/namespace/index.md).
    - Set [project visibility](../../user/public_access.md) to **Private**.
 
 You have successfully forked the `fuzz-testing` project template. Before you can
@@ -249,4 +244,4 @@ To create the `my-tools.js` file:
 Congratulations, you've successfully run a fuzz test and fixed the identified
 security vulnerabilities!
 
-For more information, see [coverage-guided fuzz testing](../../user/application_security/coverage_fuzzing/_index.md).
+For more information, see [coverage-guided fuzz testing](../../user/application_security/coverage_fuzzing/index.md).

@@ -706,14 +706,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
       expect(find_personal_access_token).to be_nil
     end
 
-    it 'returns nil if PAT looks like a build token' do
-      set_header('SCRIPT_NAME', nil)
-      set_header('PATH_INFO', '/api/v4/jobs/1')
-      set_header(described_class::PRIVATE_TOKEN_HEADER, "#{::Ci::Build::TOKEN_PREFIX}ABCD")
-
-      expect(find_personal_access_token).to be_nil
-    end
-
     it 'returns exception if invalid personal_access_token' do
       set_header(described_class::PRIVATE_TOKEN_HEADER, 'invalid_token')
 
@@ -1098,96 +1090,6 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_reason']).to eq('impersonation_disabled')
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{personal_access_token.id}")
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_requested_scopes']).to be_nil
-        end
-      end
-    end
-  end
-
-  describe '#validate_and_save_access_token!' do
-    context 'when token is a personal access token' do
-      let(:personal_access_token) { create(:personal_access_token, user: user) }
-
-      before do
-        allow_any_instance_of(described_class).to receive(:access_token).and_return(personal_access_token)
-      end
-
-      context 'when reset_token is true' do
-        it 'reloads the access token before validation' do
-          expect(personal_access_token).to receive(:reload)
-
-          validate_and_save_access_token!(reset_token: true)
-        end
-
-        it 'uses the reloaded token for validation' do
-          allow(personal_access_token).to receive(:reload) do
-            personal_access_token.expires_at = 1.day.ago
-          end
-
-          expect { validate_and_save_access_token!(reset_token: true) }.to raise_error(Gitlab::Auth::ExpiredError)
-        end
-      end
-
-      context 'when reset_token is false' do
-        it 'does not reload the access token before validation' do
-          expect(personal_access_token).not_to receive(:reload)
-
-          validate_and_save_access_token!(reset_token: false)
-        end
-      end
-
-      context 'when reset_token is not specified' do
-        it 'does not reload the access token before validation' do
-          expect(personal_access_token).not_to receive(:reload)
-
-          validate_and_save_access_token!
-        end
-      end
-    end
-
-    context 'when token is a OAuth access token' do
-      let!(:oauth_access_token) { create(:oauth_access_token, resource_owner: user) }
-
-      before do
-        allow_any_instance_of(described_class).to receive(:access_token).and_return(oauth_access_token)
-      end
-
-      it 'includes the OAuth application ID in the token info' do
-        validate_and_save_access_token!(reset_token: true)
-
-        expect(::Current.token_info).to match(a_hash_including({
-          token_application_id: oauth_access_token.application_id
-        }))
-      end
-
-      context 'when reset_token is true' do
-        it 'reloads the access token before validation' do
-          expect(oauth_access_token).to receive(:reload)
-
-          validate_and_save_access_token!(reset_token: true)
-        end
-
-        it 'uses the reloaded token for validation' do
-          allow(oauth_access_token).to receive(:reload) do
-            allow(oauth_access_token).to receive(:expired?).and_return(true)
-          end
-
-          expect { validate_and_save_access_token!(reset_token: true) }.to raise_error(Gitlab::Auth::ExpiredError)
-        end
-      end
-
-      context 'when reset_token is false' do
-        it 'does not reload the access token before validation' do
-          expect(oauth_access_token).not_to receive(:reload)
-
-          validate_and_save_access_token!(reset_token: false)
-        end
-      end
-
-      context 'when reset_token is not specified' do
-        it 'does not reload the access token before validation' do
-          expect(oauth_access_token).not_to receive(:reload)
-
-          validate_and_save_access_token!
         end
       end
     end

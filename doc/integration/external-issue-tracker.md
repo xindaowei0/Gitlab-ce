@@ -5,14 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: External issue trackers
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-GitLab has its own [issue tracker](../user/project/issues/_index.md),
+GitLab has its own [issue tracker](../user/project/issues/index.md),
 but you can also configure an external issue tracker per GitLab project.
 You can then use:
 
@@ -51,7 +48,7 @@ You can configure any of the following external issue trackers:
 - [ClickUp](../user/project/integrations/clickup.md)
 - [Custom issue tracker](../user/project/integrations/custom_issue_tracker.md)
 - [Engineering Workflow Management (EWM)](../user/project/integrations/ewm.md)
-- [Jira](jira/_index.md)
+- [Jira](jira/index.md)
 - [Phorge](../user/project/integrations/phorge.md)
 - [Redmine](../user/project/integrations/redmine.md)
 - [YouTrack](../user/project/integrations/youtrack.md)

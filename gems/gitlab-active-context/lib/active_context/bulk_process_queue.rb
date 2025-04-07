@@ -34,7 +34,7 @@ module ActiveContext
           'queue' => queue,
           'message' => 'bulk_indexing_start',
           'meta.indexing.redis_set' => set_key,
-          'meta.indexing.refs_count' => specs.count,
+          'meta.indexing.records_count' => specs.count,
           'meta.indexing.first_score' => first_score,
           'meta.indexing.last_score' => last_score
         )
@@ -48,7 +48,7 @@ module ActiveContext
 
       refs = deserialize_all(specs_buffer)
 
-      Reference.preprocess_references(refs).each do |ref|
+      Reference.preload(refs).each do |ref| # rubocop: disable Rails/FindEach -- not ActiveRecord
         bulk_processor.process(ref)
       end
 
@@ -59,7 +59,7 @@ module ActiveContext
       logger.info(
         'class' => self.class.name,
         'message' => 'bulk_indexer_flushed',
-        'meta.indexing.flushing_duration_s' => flushing_duration_s
+        'meta.indexing.search_flushing_duration_s' => flushing_duration_s
       )
 
       # Re-enqueue any failures so they are retried
@@ -73,7 +73,7 @@ module ActiveContext
           'class' => self.class.name,
           'message' => 'bulk_indexing_end',
           'meta.indexing.redis_set' => set_key,
-          'meta.indexing.refs_count' => count,
+          'meta.indexing.records_count' => count,
           'meta.indexing.first_score' => first_score,
           'meta.indexing.last_score' => last_score,
           'meta.indexing.failures_count' => @failures.count,

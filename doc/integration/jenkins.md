@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Jenkins
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 > [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/246756) to GitLab Free in 13.7.
 
@@ -55,7 +52,7 @@ To configure a Jenkins integration with GitLab:
    - [Create a project access token](../user/project/settings/project_access_tokens.md#create-a-project-access-token)
      to use the token at the project level only. For instance, you can revoke
      the token in a project without affecting Jenkins integrations in other projects.
-   - [Create a group access token](../user/group/settings/group_access_tokens.md#create-a-group-access-token)
+   - [Create a group access token](../user/group/settings/group_access_tokens.md#create-a-group-access-token-using-ui)
      to use the token for all Jenkins integrations in all projects of that group.
 
 1. Set the access token scope to **API**.
@@ -67,7 +64,7 @@ Install and configure the Jenkins plugin to authorize the connection to GitLab.
 
 1. On the Jenkins server, select **Manage Jenkins > Manage Plugins**.
 1. Select the **Available** tab. Search for `gitlab-plugin` and select it to install.
-   See the [Jenkins GitLab documentation](https://plugins.jenkins.io/gitlab-plugin/)
+   See the [Jenkins GitLab documentation](https://wiki.jenkins.io/display/JENKINS/GitLab+Plugin)
    for other ways to install the plugin.
 1. Select **Manage Jenkins > Configure System**.
 1. In the **GitLab** section, select **Enable authentication for '/project' end-point**.
@@ -77,6 +74,8 @@ Install and configure the Jenkins plugin to authorize the connection to GitLab.
    and select **Add**.
 1. Enter the GitLab server's URL in **GitLab host URL**.
 1. To test the connection, select **Test Connection**.
+
+   ![Jenkins plugin configuration](img/jenkins_gitlab_plugin_config_v8_3.png)
 
 For more information, see
 [Jenkins-to-GitLab authentication](https://github.com/jenkinsci/gitlab-plugin#jenkins-to-gitlab-authentication).
@@ -140,7 +139,7 @@ with your Jenkins server URL and authentication information.
    - Merge request
    - Tag push
 1. Enter the **Jenkins server URL**.
-1. Optional. Clear the **Enable SSL verification** checkbox to disable [SSL verification](../user/project/integrations/_index.md#ssl-verification).
+1. Optional. Clear the **Enable SSL verification** checkbox to disable [SSL verification](../user/project/integrations/index.md#ssl-verification).
 1. Enter the **Project name**.
    The project name should be URL-friendly, where spaces are replaced with underscores. To ensure
    the project name is valid, copy it from your browser's address bar while viewing the Jenkins

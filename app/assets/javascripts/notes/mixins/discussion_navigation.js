@@ -1,8 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters, mapActions as mapVuexActions, mapState } from 'vuex';
-import { mapActions } from 'pinia';
+import { mapGetters, mapActions, mapState } from 'vuex';
 import { scrollToElement, contentTop } from '~/lib/utils/common_utils';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 
 function isOverviewPage() {
   return window.mrTabs?.currentAction === 'show';
@@ -95,8 +93,8 @@ export default {
     }),
   },
   methods: {
-    ...mapVuexActions(['expandDiscussion', 'setCurrentDiscussionId']),
-    ...mapActions(useLegacyDiffs, ['scrollToFile', 'disableVirtualScroller']),
+    ...mapActions(['expandDiscussion', 'setCurrentDiscussionId']),
+    ...mapActions('diffs', ['scrollToFile', 'disableVirtualScroller']),
 
     async jumpToNextDiscussion(scrollOptions) {
       await this.disableVirtualScroller();

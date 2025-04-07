@@ -1,8 +1,8 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Debugging tips for fixing problems in Git.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Debugging tips for fixing problems in Git."
 title: Troubleshooting Git
 ---
 
@@ -131,11 +131,8 @@ instructions in the [SSH troubleshooting](../../user/ssh_troubleshooting.md#pass
 If you're a GitLab administrator with server access, you can also prevent
 session timeouts by configuring SSH `keep-alive` on the client or the server.
 
-{{< alert type="note" >}}
-
+NOTE:
 Configuring both the client and the server is unnecessary.
-
-{{< /alert >}}
 
 **To configure SSH on the client side**:
 
@@ -299,7 +296,7 @@ This problem is common in Git itself, due to its inability to handle large files
 - The existence of large files in the repository.
 
 If this error occurs when cloning a large repository, you can
-[decrease the cloning depth](../../user/project/repository/monorepos/_index.md#shallow-cloning) to a value of `1`. For example:
+[decrease the cloning depth](../../user/project/repository/monorepos/index.md#shallow-cloning) to a value of `1`. For example:
 
 This approach doesn't resolve the underlying cause, but you can successfully clone the repository.
 To decrease the cloning depth to `1`, run:
@@ -311,8 +308,8 @@ To decrease the cloning depth to `1`, run:
 
 ## Password expired error on Git fetch with SSH for LDAP user
 
-If `git fetch` returns this `HTTP 403 Forbidden` error on GitLab Self-Managed,
-the password expiration date (`users.password_expires_at`) for this user in the
+If `git fetch` returns this `HTTP 403 Forbidden` error on a self-managed instance of
+GitLab, the password expiration date (`users.password_expires_at`) for this user in the
 GitLab database is a date in the past:
 
 ```plaintext
@@ -456,5 +453,5 @@ If your IP address has been blocked, a corresponding log entry exists in the
 ```
 
 The failed authentication ban limits differ depending if you are using a
-[GitLab Self-Managed](../../security/rate_limits.md#failed-authentication-ban-for-git-and-container-registry)
-or [GitLab SaaS](../../user/gitlab_com/_index.md#ip-blocks).
+[self-managed instance](../../security/rate_limits.md#failed-authentication-ban-for-git-and-container-registry)
+or [GitLab.com](../../user/gitlab_com/_index.md#ip-blocks).

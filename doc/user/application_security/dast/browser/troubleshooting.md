@@ -1,8 +1,8 @@
 ---
-type: reference, howto
 stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+type: reference, howto
 title: Troubleshooting
 ---
 
@@ -90,7 +90,7 @@ Log messages have the format `[time] [log level] [log module] [message] [additio
 
 For example, the following log entry has level `INFO`, is part of the `CRAWL` log module, has the message `Crawled path` and the additional properties `nav_id` and `path`.
 
-```plaintext
+```txt
 2021-04-21T00:34:04.000 INF CRAWL Crawled path nav_id=0cc7fd path="LoadURL [https://my.site.com:8090]"
 ```
 
@@ -157,38 +157,6 @@ The modules that can be configured for logging are as follows:
 | `WEBGW`    | Used to log messages sent to the target application when running active checks.                   |
 | `SCOPE`    | Used to log messages related to [scope management](configuration/customize_settings.md#managing-scope). |
 
-### SECURE_LOG_LEVEL
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/524632) in GitLab 17.11.
-
-{{< /history >}}
-
-As a simpler alternative to configuring log modules with `DAST_LOG_FILE_CONFIG`, you can set `SECURE_LOG_LEVEL`:
-
-- To any of the [supported log levels](#log-levels). 
-  When you do this, the specified level becomes the default log level in the log file for all modules.
-- To `debug` or `trace` to enable the [auth report](configuration/authentication.md#configure-the-authentication-report).
-- To `trace` to enable [DevTools logging](#chromium-devtools-logging).
-
-For example:
-
-```yaml
-include:
-  - template: DAST.gitlab-ci.yml
-
-dast:
-  variables:
-    SECURE_LOG_LEVEL: "trace"
-    # is equivalent to:
-    # DAST_LOG_FILE_CONFIG: "loglevel:trace"
-    # DAST_LOG_DEVTOOLS_CONFIG: "Default:messageAndBody,truncate:2000" 
-    # DAST_AUTH_REPORT: "true"
-```
-
-Settings from `DAST_LOG_FILE_CONFIG`, `DAST_LOG_DEVTOOLS_CONFIG`, `DAST_AUTH_REPORT` override the settings from `SECURE_LOG_LEVEL`.
-
 ### Example - log crawled paths
 
 Set the log module `CRAWL` to `DEBUG` to log navigation paths found during the crawl phase of the scan. This is useful for understanding
@@ -217,12 +185,9 @@ For example, the following output shows that four anchor links we discovered dur
 
 ## Chromium DevTools logging
 
-{{< alert type="warning" >}}
-
+WARNING:
 Logging DevTools messages is a security risk. The output contains secrets such as usernames, passwords and authentication tokens.
 The output is uploaded to the GitLab server and may be visible in job logs.
-
-{{< /alert >}}
 
 The DAST Browser-based scanner orchestrates a Chromium browser using the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/).
 Logging DevTools messages helps provide transparency into what the browser is doing. For example, if selecting a button does not work, a DevTools message might show that the cause is a CORS error in a browser console log.

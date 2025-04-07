@@ -14,8 +14,6 @@ fragment WorkItem on WorkItem {
   webUrl
   reference(full: true)
   createNoteEmail
-  movedToWorkItemUrl
-  duplicatedToWorkItemUrl
   project {
     id
   }
@@ -34,16 +32,52 @@ fragment WorkItem on WorkItem {
     iconName
   }
   userPermissions {
-    adminParentLink
-    adminWorkItemLink
-    createNote
     deleteWorkItem
-    markNoteAsInternal
-    moveWorkItem
-    reportSpam
-    setWorkItemMetadata
-    summarizeComments
     updateWorkItem
+    adminParentLink
+    setWorkItemMetadata
+    createNote
+    adminWorkItemLink
+    markNoteAsInternal
+    reportSpam
+  }
+  mockWidgets @client {
+    type
+    customFieldValues {
+      ... on LocalWorkItemNumberFieldValue {
+        id
+        customField {
+          id
+          fieldType
+          name
+        }
+        value
+      }
+
+      ... on LocalWorkItemTextFieldValue {
+        id
+        customField {
+          id
+          fieldType
+          name
+        }
+        value
+      }
+
+      ... on LocalWorkItemSelectFieldValue {
+        id
+        customField {
+          id
+          fieldType
+          name
+          selectOptions
+        }
+        selectedOptions {
+          id
+          value
+        }
+      }
+    }
   }
   widgets {
     ...WorkItemWidgets

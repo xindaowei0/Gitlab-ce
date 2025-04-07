@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Protected tags API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ## Valid access levels
 
@@ -22,11 +19,7 @@ These access levels are recognized:
 
 ## List protected tags
 
-{{< history >}}
-
-- Deploy key information [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116846) in GitLab 16.0.
-
-{{< /history >}}
+> - Deploy key information [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116846) in GitLab 16.0.
 
 Gets a list of [protected tags](../user/project/protected_tags.md) from a project.
 This function takes pagination parameters `page` and `per_page` to restrict the list of protected tags.
@@ -103,11 +96,7 @@ Example response:
 
 ## Protect repository tags
 
-{{< history >}}
-
-- `deploy_key_id` configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166866) in GitLab 17.5.
-
-{{< /history >}}
+> - `deploy_key_id` configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166866) in GitLab 17.5.
 
 Protects a single repository tag, or several project repository
 tags, using a wildcard protected tag.
@@ -217,5 +206,5 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 ## Related topics
 
 - [Tags API](tags.md) for all tags
-- [Tags](../user/project/repository/tags/_index.md) user documentation
+- [Tags](../user/project/repository/tags/index.md) user documentation
 - [Protected tags](../user/project/protected_tags.md) user documentation

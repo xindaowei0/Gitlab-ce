@@ -153,11 +153,8 @@ can schedule helps mitigate the risk of overwhelming the system, which could lea
 
 This guidance applies both to .com and self-managed customers. A single worker scheduling thousands of jobs can easily disrupt the normal functioning of an SM instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 If Sidekiq only has 20 threads and the limit for a specific job is 200 then it will never be able to hit this 200 concurrency so it will not be limited.
-
-{{< /alert >}}
 
 ### Static Concurrency Limit
 
@@ -179,11 +176,8 @@ Alternatively, you can set a fixed limit directly:
 concurrency_limit -> { 250 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Keep in mind that using a static limit means any updates or changes require merging an MR and waiting for the next deployment to take effect.
-
-{{< /alert >}}
 
 ### Instance-Configurable Concurrency Limit
 
@@ -193,7 +187,7 @@ If you want to allow instance administrators to control the concurrency limit:
 concurrency_limit -> { ApplicationSetting.current.some_feature_concurrent_sidekiq_jobs }
 ```
 
-This approach also allows having separate limits for .com and GitLab Self-Managed instances. To achieve this, you can:
+This approach also allows having separate limits for .com and self-managed instances. To achieve this, you can:
 
 1. Create a migration to add the configuration option with a default set to the self-managed limit.
 1. In the same MR, ship a migration to update the limit for .com only.
@@ -214,11 +208,8 @@ To determine an appropriate limit, you can use this PromQL query as a guide in [
 )
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The [concurrency limit may be momentarily exceeded](https://gitlab.com/gitlab-org/gitlab/-/issues/490936#note_2172737349) and should not be relied on as a strict limit.
-
-{{< /alert >}}
 
 ## Deferring Sidekiq workers
 
@@ -378,31 +369,6 @@ As we are [moving towards using `sidekiq-cluster` in Free](https://gitlab.com/gi
 workers do not need to have weights specified. They can use the
 default weight, which is 1.
 
-## Job parameters
-
-Based on [Sidekiq's recommended best practices](https://github.com/sidekiq/sidekiq/wiki/Best-Practices#1-make-your-job-parameters-small-and-simple), parameters should be small and simple.
-
-For a hash passed as a worker parameter, the keys should be strings and the values
-should be of native JSON types. If these expectations are not met in Sidekiq versions 7.0 and later,
-[exceptions are raised](https://github.com/sidekiq/sidekiq/blob/main/docs/7.0-Upgrade.md#strict-arguments).
-We have disabled these exceptions
-[and only display warnings](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161262)
-in development and test mode, to enable us to upgrade to this version.
-
-Going forward, developers should ensure that the keys and values in worker parameters are of native JSON types.
-
-You are encouraged to add a test for code generating worker parameters. For example, this custom
-RSpec matcher `param_containing_valid_native_json_types` (defined in `SidekiqJSONMatcher`)
-tests the parameter expected to be an array of hashes:
-
-```ruby
- it 'passes a valid JSON parameter to MyWorker#perform_async' do
-  expect(MyWorker).to receive(:perform_async).with(param_containing_valid_native_json_types)
-
-  method_calling_worker_perform_sync
-end
-```
-
 ## Tests
 
 Each Sidekiq worker must be tested using RSpec, just like any other class. These
@@ -413,41 +379,3 @@ tests should be placed in `spec/workers`.
 The application should minimise interaction with of any `Sidekiq.redis` and Sidekiq [APIs](https://github.com/mperham/sidekiq/blob/main/lib/sidekiq/api.rb). Such interactions in generic application logic should be abstracted to a [Sidekiq middleware](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/gitlab/sidekiq_middleware) for re-use across teams. By decoupling application logic from Sidekiq datastore, it allows for greater freedom when horizontally scaling the GitLab background processing setup.
 
 Some exceptions to this rule would be migration-related logic or administration operations.
-
-## Job duration limit
-
-In general it is best-practice for Sidekiq jobs to run for short durations.
-
-Although there is no specific hard limit for job duration, there are two special considerations for long running jobs:
-
-1. Job durations above our [`urgency` attribute](worker_attributes.md#job-urgency) thresholds contribute negatively to
-   [Sidekiq Apdex](../application_slis/sidekiq_execution.md) and can impact error budgets.
-1. Deploys interrupt long-running jobs. On GitLab.com, deploys can happen several times a day, which can [effectively limit the length a job can run](#effect-of-deploys-on-job-duration).
-
-### Effect of deploys on job duration
-
-During a deploy, Sidekiq is given a `TERM` signal. Jobs are given 25 seconds to finish, after which they are
-interrupted and forced to stop. The 25 second grace period is the
-[Sidekiq default](https://github.com/sidekiq/sidekiq/blob/ba51d286d821777fbe87ea0eff8b04f212aeadf5/lib/sidekiq/config.rb#L18) but can be
-[configured through the charts](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/blob/d2bb7cca2130cd9859e5d40e5bd90f5ef061d422/vendor/charts/gitlab/gprd/charts/gitlab/charts/sidekiq/values.yaml#L291).
-
-If a job is forced to stop a certain number of times (3 times by default, configurable
-through `max_retries_after_interruption`), they are permanently killed. This happens through
-our [`sidekiq-reliable-fetch` gem](https://gitlab.com/gitlab-org/gitlab/-/blob/master/vendor/gems/sidekiq-reliable-fetch/README.md).
-
-This effectively puts a limit on the length of time a job can run
-to a span of `max_retries_after_interruption` deploys, or 3 deploys by default.
-
-### Tips for handling jobs with long durations
-
-Instead of having one big job, it's better to have many small jobs.
-
-To decide if a worker needs to be split up and parallelized we can look at the runtime of jobs in the logs.
-If the 99th percentile of the job duration is lower than the target for that shard based on the configured
-[urgency](worker_attributes.md#job-urgency), there is no need to break up the job.
-
-When breaking up long running jobs into many smaller jobs, do take into account downstream dependencies.
-For example, if we schedule thousands of jobs that all need to write to the primary database, this
-could create contention on connections to the primary database causing other Sidekiq jobs on the shard to
-have to wait to obtain a connection. To circumvent this, we can consider specifying a
-[concurrency limit](worker_attributes.md#concurrency-limit).

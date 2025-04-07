@@ -5,13 +5,12 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { getBaseURL } from '~/lib/utils/url_utility';
+import { getBaseURL, getParameterByName } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { getDraft, clearDraft } from '~/lib/utils/autosave';
 import { findWidget } from '~/issues/list/utils';
 import {
-  findCurrentUserTodosWidget,
-  findHierarchyWidget,
+  findHierarchyWidgets,
   findHierarchyWidgetChildren,
   findNotesWidget,
   getNewWorkItemAutoSaveKey,
@@ -35,9 +34,9 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   WIDGET_TYPE_CRM_CONTACTS,
   NEW_WORK_ITEM_IID,
+  WIDGET_TYPE_CURRENT_USER_TODOS,
   WIDGET_TYPE_LINKED_ITEMS,
   STATE_CLOSED,
-  WIDGET_TYPE_CUSTOM_FIELDS,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import workItemByIdQuery from './work_item_by_id.query.graphql';
@@ -150,13 +149,7 @@ function updateNoteAwardEmojiCache(currentNotes, note, callback) {
 
 export const updateCacheAfterAddingAwardEmojiToNote = (currentNotes, note) => {
   return updateNoteAwardEmojiCache(currentNotes, note, (n, awardEmoji) => {
-    if (
-      !n.awardEmoji.nodes.some(
-        (emoji) => emoji.name === awardEmoji.name && emoji.user.id === awardEmoji.user.id,
-      )
-    ) {
-      n.awardEmoji.nodes.push(awardEmoji);
-    }
+    n.awardEmoji.nodes.push(awardEmoji);
   });
 };
 
@@ -183,7 +176,7 @@ export const addHierarchyChild = ({ cache, id, workItem, atIndex = null }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const widget = findHierarchyWidget(draftState?.workItem);
+      const widget = findHierarchyWidgets(draftState?.workItem.widgets);
       widget.hasChildren = true;
       const children = findHierarchyWidgetChildren(draftState?.workItem) || [];
       const existingChild = children.find((child) => child.id === workItem?.id);
@@ -216,7 +209,7 @@ export const addHierarchyChildren = ({ cache, id, workItem, childrenIds }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const widget = findHierarchyWidget(draftState?.workItem);
+      const widget = findHierarchyWidgets(draftState?.workItem.widgets);
       const newChildren = findHierarchyWidgetChildren(workItem);
 
       const existingChildren = findHierarchyWidgetChildren(draftState?.workItem);
@@ -252,7 +245,7 @@ export const removeHierarchyChild = ({ cache, id, workItem }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const widget = findHierarchyWidget(draftState?.workItem);
+      const widget = findHierarchyWidgets(draftState?.workItem.widgets);
       const children = findHierarchyWidgetChildren(draftState?.workItem);
       const index = children.findIndex((child) => child.id === workItem.id);
       if (index >= 0) children.splice(index, 1);
@@ -296,7 +289,11 @@ export const updateWorkItemCurrentTodosWidget = ({ cache, fullPath, iid, todos }
   }
 
   const newData = produce(sourceData, (draftState) => {
-    const widgetCurrentUserTodos = findCurrentUserTodosWidget(draftState.workspace.workItem);
+    const { widgets } = draftState.workspace.workItem;
+    const widgetCurrentUserTodos = widgets.find(
+      (widget) => widget.type === WIDGET_TYPE_CURRENT_USER_TODOS,
+    );
+
     widgetCurrentUserTodos.currentUserTodos.nodes = todos;
   });
 
@@ -324,7 +321,6 @@ export const setNewWorkItemCache = async (
     WIDGET_TYPE_HEALTH_STATUS,
     WIDGET_TYPE_LINKED_ITEMS,
     WIDGET_TYPE_COLOR,
-    WIDGET_TYPE_CUSTOM_FIELDS,
     WIDGET_TYPE_HIERARCHY,
     WIDGET_TYPE_TIME_TRACKING,
     WIDGET_TYPE_PARTICIPANTS,
@@ -339,8 +335,6 @@ export const setNewWorkItemCache = async (
   const availableWidgets = widgetDefinitions?.flatMap((i) => i.type) || [];
   const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
-  const isValidWorkItemTitle = workItemTitle.trim().length > 0;
-  const isValidWorkItemDescription = workItemDescription.trim().length > 0;
 
   const widgets = [];
 
@@ -352,10 +346,13 @@ export const setNewWorkItemCache = async (
   const draftDescriptionWidget =
     findWidget(WIDGET_TYPE_DESCRIPTION, draftData?.workspace?.workItem) || {};
   const draftDescription = draftDescriptionWidget?.description || null;
+  const isWorkItemToResolveDiscussion = getParameterByName(
+    'merge_request_to_resolve_discussions_of',
+  );
 
   widgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
-    description: isValidWorkItemDescription ? workItemDescription : draftDescription,
+    description: isWorkItemToResolveDiscussion ? workItemDescription : draftDescription,
     descriptionHtml: '',
     lastEditedAt: null,
     lastEditedBy: null,
@@ -439,7 +436,6 @@ export const setNewWorkItemCache = async (
         widgets.push({
           type: 'MILESTONE',
           milestone: null,
-          projectMilestone: false,
           __typename: 'WorkItemWidgetMilestone',
         });
       }
@@ -518,18 +514,6 @@ export const setNewWorkItemCache = async (
           __typename: 'WorkItemWidgetTimeTracking',
         });
       }
-
-      if (widgetName === WIDGET_TYPE_CUSTOM_FIELDS) {
-        const customFieldsWidgetData = widgetDefinitions.find(
-          (definition) => definition.type === WIDGET_TYPE_CUSTOM_FIELDS,
-        );
-
-        widgets.push({
-          type: WIDGET_TYPE_CUSTOM_FIELDS,
-          customFieldValues: customFieldsWidgetData?.customFieldValues ?? [],
-          __typename: 'WorkItemWidgetCustomFields',
-        });
-      }
     }
   });
 
@@ -578,7 +562,7 @@ export const setNewWorkItemCache = async (
           id: newWorkItemId(workItemType),
           iid: NEW_WORK_ITEM_IID,
           archived: false,
-          title: isValidWorkItemTitle ? workItemTitle : draftTitle,
+          title: isWorkItemToResolveDiscussion ? workItemTitle : draftTitle,
           state: 'OPEN',
           description: null,
           confidential: false,
@@ -588,9 +572,6 @@ export const setNewWorkItemCache = async (
           webUrl: `${baseURL}/groups/gitlab-org/-/work_items/new`,
           reference: '',
           createNoteEmail: null,
-          movedToWorkItemUrl: null,
-          duplicatedToWorkItemUrl: null,
-          promotedToEpicUrl: null,
           project: null,
           namespace: {
             id: newWorkItemPath,
@@ -615,16 +596,14 @@ export const setNewWorkItemCache = async (
             __typename: 'WorkItemType',
           },
           userPermissions: {
-            adminParentLink: true,
-            adminWorkItemLink: true,
-            createNote: true,
             deleteWorkItem: true,
-            markNoteAsInternal: true,
-            moveWorkItem: true,
-            reportSpam: true,
-            setWorkItemMetadata: true,
-            summarizeComments: true,
             updateWorkItem: true,
+            adminParentLink: true,
+            setWorkItemMetadata: true,
+            createNote: true,
+            adminWorkItemLink: true,
+            markNoteAsInternal: true,
+            reportSpam: true,
             __typename: 'WorkItemPermissions',
           },
           widgets,
@@ -637,16 +616,14 @@ export const setNewWorkItemCache = async (
 };
 
 export const optimisticUserPermissions = {
-  adminParentLink: false,
-  adminWorkItemLink: false,
-  createNote: false,
   deleteWorkItem: false,
-  markNoteAsInternal: false,
-  moveWorkItem: false,
-  reportSpam: false,
-  setWorkItemMetadata: false,
-  summarizeComments: false,
   updateWorkItem: false,
+  adminParentLink: false,
+  setWorkItemMetadata: false,
+  createNote: false,
+  adminWorkItemLink: false,
+  markNoteAsInternal: false,
+  reportSpam: false,
   __typename: 'WorkItemPermissions',
 };
 
@@ -667,7 +644,7 @@ export const updateCountsForParent = ({ cache, parentId, workItemType, isClosing
   }
 
   const updatedParent = produce(parent, (draft) => {
-    const hierarchyWidget = findHierarchyWidget(draft.workItem);
+    const hierarchyWidget = findHierarchyWidgets(draft.workItem.widgets);
 
     const counts = hierarchyWidget.rolledUpCountsByType.find(
       (i) => i.workItemType.name === workItemType,

@@ -68,12 +68,9 @@ The steps required are:
          examples of methods to look out for.
    1. Add a post-deployment migration to fix the existing records.
 
-     {{< alert type="note" >}}
-
+     NOTE:
      Depending on the size of the table, a background migration for cleanup could be required in the next release.
      See the [`NOT NULL` constraints on large tables](not_null_constraints.md#not-null-constraints-on-large-tables) section for more information.
-
-     {{< /alert >}}
 
 1. Release `N.M+1` (next release)
 
@@ -91,12 +88,9 @@ Considering a given release milestone, such as 13.0.
 After checking our production database, we know that there are `epics` with `NULL` descriptions,
 so we cannot add and validate the constraint in one step.
 
-{{< alert type="note" >}}
-
+NOTE:
 Even if we did not have any epic with a `NULL` description, another instance of GitLab could have
 such records, so we would follow the same process either way.
-
-{{< /alert >}}
 
 #### Prevent new invalid records (current release)
 
@@ -138,7 +132,7 @@ class CleanupEpicsWithNullDescription < Gitlab::Database::Migration[2.1]
 
   disable_ddl_transaction!
 
-  class Epic < MigrationRecord
+  class Epic < ActiveRecord::Base
     include EachBatch
 
     self.table_name = 'epics'
@@ -229,7 +223,8 @@ scheduled after the background migration has completed, which could be several r
          queue_batched_background_migration(
            MIGRATION,
            :merge_request_diffs,
-           :id
+           :id,
+           job_interval: DELAY_INTERVAL
          )
        end
 
@@ -340,12 +335,9 @@ scheduled after the background migration has completed, which could be several r
      end
      ```
 
-     {{< alert type="note" >}}
-
+     NOTE:
      `prepare_partitioned_async_check_constraint_validation` only validates the existing `NOT VALID` check constraint asynchronously for all the partitions.
      It doesn't create or validate the check constraint for the partitioned table.
-
-     {{< /alert >}}
 
 1. **Optional.** If the constraint was validated asynchronously, validate the `NOT NULL` constraint once validation is complete:
    - Use [Database Lab](database_lab.md) to check if the validation was successful.
@@ -439,16 +431,6 @@ CREATE TABLE labels (
 
 ## Dropping a `NOT NULL` constraint on a column in an existing table
 
-Dropping a `NOT NULL` constraint from an existing database column requires a multistep migration process:
-
-1. A schema migration to drop the `NOT NULL` constraint.
-1. A separate data migration to ensure data integrity after a potential rollback. This migration may:
-   - Remove invalid records.
-   - Update invalid records with a default value.
-
-Multiple migrations are required as combining data modifications (DML) and schema changes (DDL) in a single migration is not
-allowed.
-
 ### Dropping a `NOT NULL` constraint with a check constraint on the column
 
 First, please verify there's a constraint in place on the column. You can do this in several ways:
@@ -466,57 +448,23 @@ CREATE TABLE labels (
 
 #### Example
 
-{{< alert type="note" >}}
-
-The milestone number is just an example. Please use the correct version.
-
-{{< /alert >}}
-
 ```ruby
 # frozen_string_literal: true
-
-class DropNotNullConstraintFromLabelsProjectView< Gitlab::Database::Migration[2.2]
+class DropNotNullConstraintFromTableColumn< Gitlab::Database::Migration[2.2]
   disable_ddl_transaction!
   milestone '16.7'
 
   def up
-    remove_not_null_constraint :labels, :project_view
+    remove_not_null_constraint :table_name, :column_name
   end
 
   def down
-    add_not_null_constraint :labels, :project_view
+    add_not_null_constraint :table_name, :column_name
   end
 end
 ```
 
-```ruby
-# frozen_string_literal: true
-
-class CleanupRecordsWithNullProjectViewValuesFromLabels < Gitlab::Database::Migration[2.2]
-  disable_ddl_transaction!
-  milestone '16.7'
-
-  BATCH_SIZE = 1000
-
-  class Label < MigrationRecord
-    include EachBatch
-
-    self.table_name = 'labels'
-  end
-
-  def up
-    # no-op - this migration is required to allow a rollback of `DropNotNullConstraintFromLabelsProjectView`
-  end
-
-  def down
-    Label.each_batch(of: BATCH_SIZE) do |relation|
-      relation.
-        where('project_view IS NULL').
-        delete_all
-    end
-  end
-end
-```
+<b>NOTE:</b> The milestone number is just an example. Please use the correct version.
 
 ### Dropping a `NOT NULL` constraint without a check constraint on the column
 
@@ -533,56 +481,22 @@ CREATE TABLE labels (
 
 #### Example
 
-{{< alert type="note" >}}
-
-The milestone number is just an example. Please use the correct version.
-
-{{< /alert >}}
-
 ```ruby
 # frozen_string_literal: true
-
-class DropNotNullConstraintFromLabelsProjectsLimit < Gitlab::Database::Migration[2.2]
+class DropNotNullConstraintFromTableColumn < Gitlab::Database::Migration[2.2]
   milestone '16.7'
 
   def up
-    change_column_null :labels, :projects_limit, true
+    change_column_null :table_name, :column_name, true
   end
 
   def down
-    change_column_null :labels, :projects_limit, false
+    change_column_null :table_name, :column_name, false
   end
 end
 ```
 
-```ruby
-# frozen_string_literal: true
-
-class CleanupRecordsWithNullProjectsLimitValuesFromLabels < Gitlab::Database::Migration[2.2]
-  disable_ddl_transaction!
-  milestone '16.7'
-
-  BATCH_SIZE = 1000
-
-  class Label < MigrationRecord
-    include EachBatch
-
-    self.table_name = 'labels'
-  end
-
-  def up
-    # no-op - this migration is required to allow a rollback of `DropNotNullConstraintFromLabelsProjectsLimit`
-  end
-
-  def down
-    Label.each_batch(of: BATCH_SIZE) do |relation|
-      relation.
-        where('projects_limit IS NULL').
-        delete_all
-    end
-  end
-end
-```
+<b>NOTE:</b> The milestone number is just an example. Please use the correct version.
 
 ### Dropping a `NOT NULL` constraint on a partition table
 

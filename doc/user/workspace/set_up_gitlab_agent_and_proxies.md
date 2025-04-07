@@ -2,23 +2,20 @@
 stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Create a GitLab workspaces proxy to authenticate and authorize workspaces in your cluster.
+description: "Create a GitLab workspaces proxy to authenticate and authorize workspaces in your cluster."
 title: 'Tutorial: Set up GitLab agent and proxies'
 ---
 
 This tutorial shows you how to:
 
 - Set up the GitLab agent so users can create and manage workspaces in a project.
-- Set up the GitLab workspaces proxy to authenticate and authorize [workspaces](_index.md)
+- Set up the GitLab workspaces proxy to authenticate and authorize [workspaces](index.md)
   in your cluster.
 
-{{< alert type="note" >}}
-
+NOTE:
 You must complete the setup steps in this tutorial before you can configure a GitLab agent to support workspaces.
 After completing the tutorial, use [GitLab agent configuration](gitlab_agent_configuration.md) to configure
 your GitLab agent.
-
-{{< /alert >}}
 
 ## Before you begin
 
@@ -88,8 +85,8 @@ To allow your GitLab agent in a group and its subgroups:
 Grant users with at least the Developer role for the workspace and agent projects
 the necessary permissions to create and manage workspaces. You can:
 
-- [Add users to a project](../project/members/_index.md#add-users-to-a-project)
-- [Add users to a group](../group/_index.md#add-users-to-a-group)
+- [Add users to a project](../project/members/index.md#add-users-to-a-project)
+- [Add users to a group](../group/index.md#add-users-to-a-group)
 
 ## Generate TLS certificates
 
@@ -160,13 +157,10 @@ To generate certificates manually:
      --work-dir ~/.certbot/work
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You must renew your certificates when they expire.
 For example, Let's Encrypt certificates expire after three months.
 To automatically renew certificates, see [`cert-manager`](https://cert-manager.io/docs/).
-
-{{< /alert >}}
 
 ## Register a GitLab OAuth application
 

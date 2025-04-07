@@ -1,5 +1,5 @@
 import { parseBoolean, getCookie } from '~/lib/utils/common_utils';
-import store from '~/mr_notes/stores';
+import mrNotes from '~/mr_notes/stores';
 import { getLocationHash, getParameterValues } from '~/lib/utils/url_utility';
 import eventHub from '~/notes/event_hub';
 import { initReviewBar } from '~/batch_comments';
@@ -8,13 +8,8 @@ import { initOverviewTabCounter } from '~/mr_notes/init_count';
 import { getDerivedMergeRequestInformation } from '~/diffs/utils/merge_request';
 import { getReviewsForMergeRequest } from '~/diffs/utils/file_reviews';
 import { DIFF_VIEW_COOKIE_NAME, INLINE_DIFF_VIEW_TYPE } from '~/diffs/constants';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useBatchComments } from '~/batch_comments/store';
-import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { pinia } from '~/pinia/instance';
 
-function setupMrNotesState(notesDataset, diffsDataset = {}) {
+function setupMrNotesState(store, notesDataset, diffsDataset) {
   const noteableData = JSON.parse(notesDataset.noteableData);
   noteableData.noteableType = notesDataset.noteableType;
   noteableData.targetType = notesDataset.targetType;
@@ -49,13 +44,7 @@ function setupMrNotesState(notesDataset, diffsDataset = {}) {
   });
 }
 
-export function initMrStateLazyLoad() {
-  // Pinia stores must be initialized manually during migration, otherwise they won't sync with Vuex
-  useNotes(pinia);
-  useLegacyDiffs(pinia);
-  useBatchComments(pinia).$patch({ isMergeRequest: true });
-  useMrNotes(pinia);
-
+export function initMrStateLazyLoad(store = mrNotes) {
   store.dispatch('setActiveTab', window.mrTabs.getCurrentAction());
   window.mrTabs.eventHub.$on('MergeRequestTabChange', (value) =>
     store.dispatch('setActiveTab', value),
@@ -68,7 +57,7 @@ export function initMrStateLazyLoad() {
   stop = store.watch(
     (state) => state.page.activeTab,
     (activeTab) => {
-      setupMrNotesState(discussionsEl.dataset, diffsEl?.dataset);
+      setupMrNotesState(store, discussionsEl.dataset, diffsEl.dataset);
 
       // prevent loading MR state on commits and pipelines pages
       // this is due to them having a shared controller with the Overview page

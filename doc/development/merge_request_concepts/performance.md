@@ -1,7 +1,7 @@
 ---
 stage: none
 group: unassigned
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 title: Merge Request Performance Guidelines
 ---
 
@@ -207,11 +207,8 @@ with the `MATERIALIZED` keyword. By default CTEs are inlined then [optimized by 
 When building CTE statements, use the `Gitlab::SQL::CTE` class.
 By default, this `Gitlab::SQL::CTE` class forces materialization through adding the `MATERIALIZED` keyword.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Upgrading to GitLab 14.0 requires PostgreSQL 12 or later.
-
-{{< /alert >}}
 
 ## Cached Queries
 

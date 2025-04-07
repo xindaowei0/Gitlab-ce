@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting Sidekiq
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Sidekiq is the background job processor GitLab uses to asynchronously run
 tasks. When things go wrong it can be difficult to troubleshoot. These
@@ -234,7 +231,7 @@ function in Rugged. In the stack, we can see `rev_parse` is being called by the 
 in [containerized environments](https://rbspy.github.io/using-rbspy/index.html#containers).
 It requires at least the `SYS_PTRACE` capability, otherwise it terminates with a `permission denied` error.
 
-{{< tabs >}}
+::Tabs
 
 ::: TabTitle Kubernetes
 
@@ -245,27 +242,23 @@ securityContext:
       - SYS_PTRACE
 ```
 
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 docker run --cap-add SYS_PTRACE [...]
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker Compose" >}}
+:::TabTitle Docker Compose
 
 ```yaml
 services:
   ruby_container_name:
-    # ...
+    ...
     cap_add:
       - SYS_PTRACE
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Process profiling with `perf`
 

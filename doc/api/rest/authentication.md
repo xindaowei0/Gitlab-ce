@@ -1,8 +1,8 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Programmatic interaction with GitLab.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: REST API authentication
 ---
 
@@ -40,12 +40,9 @@ status code of `401`:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Deploy tokens can't be used with the GitLab public API. For details, see
-[Deploy Tokens](../../user/project/deploy_tokens/_index.md).
-
-{{< /alert >}}
+[Deploy Tokens](../../user/project/deploy_tokens/index.md).
 
 ## OAuth 2.0 tokens
 
@@ -66,13 +63,10 @@ curl --header "Authorization: Bearer OAUTH-TOKEN" "https://gitlab.example.com/ap
 
 Read more about [GitLab as an OAuth 2.0 provider](../oauth2.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 All OAuth access tokens are valid for two hours after they are created. You can use the
 `refresh_token` parameter to refresh tokens. See [OAuth 2.0 token](../oauth2.md) documentation for
 how to request a new access token using a refresh token.
-
-{{< /alert >}}
 
 ## Personal/project/group access tokens
 
@@ -147,9 +141,9 @@ either the `private_token` parameter or the `PRIVATE-TOKEN` header.
 
 By default, impersonation is enabled. To disable impersonation:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit the `/etc/gitlab/gitlab.rb` file:
 
@@ -160,9 +154,7 @@ By default, impersonation is enabled. To disable impersonation:
 1. Save the file, and then [reconfigure](../../administration/restart_gitlab.md#reconfigure-a-linux-package-installation)
    GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the `config/gitlab.yml` file:
 
@@ -174,9 +166,7 @@ By default, impersonation is enabled. To disable impersonation:
 1. Save the file, and then [restart](../../administration/restart_gitlab.md#self-compiled-installations)
    GitLab for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To re-enable impersonation, remove this configuration and reconfigure GitLab (Linux package
 installations) or restart GitLab (self-compiled installations).
@@ -188,7 +178,7 @@ authenticated as an administrator with an OAuth or personal access token that ha
 The API requests are executed with the permissions of the impersonated user.
 
 As an [administrator](../../user/permissions.md), pass the `sudo` parameter either by using query
-string or a header with an ID or username (case-insensitive) of the user you want to perform the
+string or a header with an ID or username (case insensitive) of the user you want to perform the
 operation as. If passed as a header, the header name must be `Sudo`.
 
 If a non administrative access token is provided, GitLab returns an error message with a status code

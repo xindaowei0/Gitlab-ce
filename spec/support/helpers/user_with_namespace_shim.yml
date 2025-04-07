@@ -65,6 +65,7 @@
 - ee/spec/features/pending_project_memberships_spec.rb
 - ee/spec/features/profiles/account_spec.rb
 - ee/spec/features/profiles/password_spec.rb
+- ee/spec/features/profiles/usage_quotas_spec.rb
 - ee/spec/features/profiles/user_visits_profile_spec.rb
 - ee/spec/features/profiles/user_visits_public_profile_spec.rb
 - ee/spec/features/projects/active_tabs_spec.rb
@@ -246,6 +247,7 @@
 - ee/spec/services/ee/projects/remove_paid_features_service_spec.rb
 - ee/spec/services/ee/users/destroy_service_spec.rb
 - ee/spec/services/ee/users/migrate_records_to_ghost_user_service_spec.rb
+- ee/spec/services/epic_issues/create_service_spec.rb
 - ee/spec/services/epics/create_service_spec.rb
 - ee/spec/services/epics/issue_promote_service_spec.rb
 - ee/spec/services/epics/transfer_service_spec.rb

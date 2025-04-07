@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Gitaly timeouts
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 [Gitaly](../gitaly/_index.md) provides two types of configurable timeouts:
 
@@ -39,11 +36,7 @@ Different call timeouts are available for different Gitaly operations.
 
 ## Configure the negotiation timeouts
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5574) in GitLab 16.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5574) in GitLab 16.5.
 
 You might need to increase the negotiation timeout:
 
@@ -57,9 +50,9 @@ You can configure negotiation timeouts for:
 
 To configure these timeouts:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb`:
 
@@ -72,9 +65,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml`:
 
@@ -84,9 +75,7 @@ upload_pack_negotiation = "10m"
 upload_archive_negotiation = "20m"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 For the values, use the format of [`ParseDuration`](https://pkg.go.dev/time#ParseDuration) in Go.
 

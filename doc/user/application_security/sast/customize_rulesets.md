@@ -5,18 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Customize rulesets
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Enabled](https://gitlab.com/gitlab-org/security-products/analyzers/ruleset/-/merge_requests/18) support for specifying ambiguous passthrough refs in GitLab 16.2.
-
-{{< /history >}}
+> - [Enabled](https://gitlab.com/gitlab-org/security-products/analyzers/ruleset/-/merge_requests/18) support for specifying ambiguous passthrough refs in GitLab 16.2.
 
 You can customize the behavior of our SAST analyzers by [defining a ruleset configuration file](#create-the-configuration-file) in the
 repository being scanned. There are two kinds of customization:
@@ -35,14 +28,14 @@ You can disable predefined rules for any SAST analyzer.
 
 When you disable a rule:
 
-- Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report).
+- Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](index.md#download-a-sast-report).
 - Findings for the disabled rule no longer appear in the [pipeline security tab](../vulnerability_report/pipeline.md).
-- Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/_index.md#activity-filter) in the [vulnerability report](../vulnerability_report/_index.md).
+- Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/index.md#activity-filter) in the [vulnerability report](../vulnerability_report/index.md).
 
 The Semgrep-based analyzer handles disabled rules differently:
 
 - To improve performance, the Semgrep-based analyzer doesn't scan for disabled rules at all.
-- If you disable a rule in the Semgrep-based analyzer, existing vulnerability findings for that rule are [automatically resolved](_index.md#automatic-vulnerability-resolution) after you merge the `sast-ruleset.toml` file to the default branch.
+- If you disable a rule in the Semgrep-based analyzer, existing vulnerability findings for that rule are [automatically resolved](index.md#automatic-vulnerability-resolution) after you merge the `sast-ruleset.toml` file to the default branch.
 
 See the [Schema](#schema) and [Examples](#examples) sections for information on how
 to configure this behavior.
@@ -52,7 +45,7 @@ to configure this behavior.
 You can override certain attributes of predefined rules for any SAST analyzer. This
 can be useful when adapting SAST to your existing workflow or tools. For example, you
 might want to override the severity of a vulnerability based on organizational policy,
-or choose a different message to display in the vulnerability report.
+or choose a different message to display in the Vulnerability Report.
 
 See the [Schema](#schema) and [Examples](#examples) sections for information on how
 to configure this behavior.
@@ -82,11 +75,7 @@ To create the ruleset configuration file:
 
 ## Specify a remote configuration file
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393452) in 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393452) in 16.1.
 
 You can set a [CI/CD variable](../../../ci/variables/_index.md) to use a ruleset configuration file that's stored outside of the current repository.
 This can help you apply the same rules across multiple projects.
@@ -99,13 +88,10 @@ optional authentication, and optional Git SHA. The variable uses the following f
 [<AUTH_USER>[:<AUTH_PASSWORD>]@]<PROJECT_PATH>[@<GIT_SHA>]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If a project has a `.gitlab/sast-ruleset.toml` file committed, that local configuration takes precedence and the file from `SAST_RULESET_GIT_REFERENCE` isn't used.
 
-{{< /alert >}}
-
-The following example [enables SAST](_index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file.
+The following example [enables SAST](index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file.
 In this example, the file is committed on the default branch of `example-ruleset-project` at the path `.gitlab/sast-ruleset.toml`.
 
 ```yaml
@@ -164,11 +150,8 @@ differ based on the kind of configuration you're making.
 
 #### `interpolate`
 
-{{< alert type="warning" >}}
-
+WARNING:
 To reduce the risk of leaking secrets, use this feature with caution.
-
-{{< /alert >}}
 
 The example below shows a configuration that uses the `$GITURL` environment variable to access a
 private repository. The variable contains a username and token (for example `https://user:token@url`), so
@@ -216,7 +199,7 @@ rule that you wish to modify.
 | `value` | The value of the identifier used by the predefined rule. |
 
 You can look up the correct values for `type` and `value` by viewing the
-[`gl-sast-report.json`](_index.md#download-a-sast-report) produced by the analyzer.
+[`gl-sast-report.json`](index.md#download-a-sast-report) produced by the analyzer.
 You can download this file as a job artifact from the analyzer's CI job.
 
 For example, the snippet below shows a finding from a `semgrep` rule with three
@@ -278,12 +261,9 @@ The `[$analyzer.ruleset.override]` section allows you to override attributes of 
 | `name` | The name of the rule. |
 | `severity` | The severity of the rule. Valid options are: `Critical`, `High`, `Medium`, `Low`, `Unknown`, `Info`) |
 
-{{< alert type="note" >}}
-
+NOTE:
 While `message` is populated by the analyzers, it has been [deprecated](https://gitlab.com/gitlab-org/security-products/analyzers/report/-/blob/1d86d5f2e61dc38c775fb0490ee27a45eee4b8b3/vulnerability.go#L22)
 in favor of `name` and `description`.
-
-{{< /alert >}}
 
 Configuration example:
 
@@ -298,11 +278,8 @@ Configuration example:
 
 ### The `[[$analyzer.passthrough]]` section
 
-{{< alert type="note" >}}
-
+NOTE:
 Passthrough configurations are available for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) only.
-
-{{< /alert >}}
 
 The `[[$analyzer.passthrough]]` section allows you to build a custom configuration for an analyzer. You
 can define up to 20 of these sections per analyzer. Passthroughs are composed into a _passthrough chain_
@@ -334,13 +311,10 @@ The size of the configuration generated by a single passthrough is limited to 10
 | `git`  | Pull the configuration from a remote Git repository. |
 | `url`  | Fetch the configuration using HTTP. |
 
-{{< alert type="warning" >}}
-
+WARNING:
 When using the `raw` passthrough with a YAML snippet, it's recommended to format all indentation
 in the `sast-ruleset.toml` file as spaces. The YAML specification mandates spaces over tabs, and the
 analyzer fails to parse your custom ruleset unless the indentation is represented accordingly.
-
-{{< /alert >}}
 
 ## Examples
 
@@ -353,8 +327,8 @@ The following example disables rules based on different criteria:
 - An GitLab Advanced SAST rule ID, which identifies a specific detection strategy used in GitLab Advanced SAST.
 - An associated Semgrep rule ID, which is included in GitLab Advanced SAST findings for compatibility. This additional metadata allows findings to be automatically transitioned when both analyzers create similar findings in the same location.
 
-These identifiers are shown in the [vulnerability details](../vulnerabilities/_index.md) of each vulnerability.
-You can also see each identifier and its associated `type` in the [downloadable SAST report artifact](_index.md#download-a-sast-report).
+These identifiers are shown in the [vulnerability details](../vulnerabilities/index.md) of each vulnerability.
+You can also see each identifier and its associated `type` in the [downloadable SAST report artifact](index.md#download-a-sast-report).
 
 ```toml
 [gitlab-advanced-sast]
@@ -616,7 +590,7 @@ rules:
 
 ### Specify a private remote configuration
 
-The following example [enables SAST](_index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file. The file is:
+The following example [enables SAST](index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file. The file is:
 
 - Downloaded from a private project that requires authentication, by using a [Group Access Token](../../group/settings/group_access_tokens.md) securely stored within a CI variable.
 - Checked out at a specific Git commit SHA instead of the default branch.

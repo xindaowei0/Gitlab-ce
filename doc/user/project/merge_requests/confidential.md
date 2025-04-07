@@ -2,16 +2,13 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: How to create a merge request for a confidential issue without leaking information publicly.
+description: "How to create a merge request for a confidential issue without leaking information publicly."
 title: Merge requests for confidential issues
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Merge requests in a public repository are also public, even when you create a
 merge request for a [confidential issue](../issues/confidential_issues.md).
@@ -37,17 +34,14 @@ Users with the Developer role for the upstream public repository inherit those u
 permissions in your downstream private fork without action by you. These users can
 immediately push code to branches in your private fork to help fix the confidential issue.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Your private fork might expose confidential information if you create it in a different
 namespace than the upstream repository. The two namespaces might not contain the same users.
-
-{{< /alert >}}
 
 Prerequisites:
 
 - You have the Owner or Maintainer role for the public repository, as you need one
-  of these roles to [create a subgroup](../../group/subgroups/_index.md).
+  of these roles to [create a subgroup](../../group/subgroups/index.md).
 - You have [forked](../repository/forking_workflow.md) the public repository.
 - Your fork has a **Visibility level** of _Private_.
 

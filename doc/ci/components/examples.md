@@ -5,12 +5,9 @@ info: This page is maintained by Developer Relations, author @dnsmichi, see http
 title: CI/CD component examples
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ## Test a component
 
@@ -182,7 +179,7 @@ spec:
         - relaxed
 ---
 
-.my-component:cache_mode:default:
+.my-component:enable_special_caching:false:
   extends: null
 
 .my-component:cache_mode:aggressive:
@@ -244,12 +241,9 @@ compile:
       - mybinaries
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You can also start with migrating one job, instead of all jobs. Follow the instructions below,
 and only migrate the `build` CI/CD job in the first iteration.
-
-{{< /alert >}}
 
 The CI/CD template migration involves the following steps:
 
@@ -260,11 +254,11 @@ The CI/CD template migration involves the following steps:
    - The `compile` job runs `go build` and should be renamed to `build`.
 1. Define optimization strategies for better pipeline efficiency.
    - The `stage` job attribute should be configurable to allow different CI/CD pipeline consumers.
-   - The `image` key uses a hardcoded image tag `latest`. Add [`golang_version` as input](../inputs/_index.md)
+   - The `image` key uses a hardcoded image tag `latest`. Add [`golang_version` as input](../yaml/inputs.md)
      with `latest` as default value for more flexible and reusable pipelines. The input must match
      the Docker Hub image tag values.
    - The `compile` job builds the binaries into a hard-coded target directory `mybinaries`,
-     which can be enhanced with a dynamic [input](../inputs/_index.md) and default value `mybinaries`.
+     which can be enhanced with a dynamic [input](../yaml/inputs.md) and default value `mybinaries`.
 1. Create a template [directory structure](_index.md#directory-structure) for the new component,
    based on one template for each job.
 
@@ -395,7 +389,7 @@ The CI/CD template migration involves the following steps:
      ```
 
    - Create a `main.go` file with a main function, printing `Hello, CI/CD component` for example.
-     You can use code comments to generate Go code using [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md).
+     Tip: Use code comments to generate Go code using [GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/index.md).
 
      ```go
      // Specify the package, import required packages

@@ -8,7 +8,6 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
   describe '#search' do
     let(:opensearch_client) { instance_double(OpenSearch::Client) }
     let(:search_response) { { 'hits' => { 'total' => 5, 'hits' => [] } } }
-    let(:query) { ActiveContext::Query.filter(project_id: 1) }
 
     before do
       allow(client).to receive(:client).and_return(opensearch_client)
@@ -17,11 +16,11 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
 
     it 'calls search on the Opensearch client' do
       expect(opensearch_client).to receive(:search)
-      client.search(collection: 'test', query: query)
+      client.search('query')
     end
 
     it 'returns a QueryResult object' do
-      result = client.search(collection: 'test', query: query)
+      result = client.search('query')
       expect(result).to be_a(ActiveContext::Databases::Opensearch::QueryResult)
     end
   end
@@ -30,21 +29,6 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
     it 'returns an instance of OpenSearch::Client' do
       expect(OpenSearch::Client).to receive(:new).with(client.send(:opensearch_config))
       client.client
-    end
-  end
-
-  describe '#opensearch_config' do
-    it 'returns correct configuration hash' do
-      config = client.send(:opensearch_config)
-
-      expect(config).to include(
-        urls: options[:url],
-        randomize_hosts: true
-      )
-      expect(config[:transport_options][:request]).to include(
-        timeout: options[:client_request_timeout],
-        open_timeout: described_class::OPEN_TIMEOUT
-      )
     end
   end
 
@@ -92,6 +76,17 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
       it 'returns nil' do
         expect(client.aws_credentials).to be_nil
       end
+    end
+  end
+
+  describe '#prefix' do
+    it 'returns default prefix when not specified' do
+      expect(client.prefix).to eq('gitlab_active_context')
+    end
+
+    it 'returns configured prefix' do
+      client = described_class.new(options.merge(prefix: 'custom'))
+      expect(client.prefix).to eq('custom')
     end
   end
 end

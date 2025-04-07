@@ -52,9 +52,7 @@ export default {
       return this.$apollo.queries.descriptionTemplates.loading;
     },
     toggleText() {
-      return (
-        (this.selectedTemplateValue && this.template?.name) || s__('WorkItem|Choose a template')
-      );
+      return this.template?.name || s__('WorkItem|Choose a template');
     },
     hasTemplates() {
       return this.descriptionTemplates.length > 0;
@@ -69,7 +67,7 @@ export default {
       if (this.template.name && this.template.projectId === null) {
         const closestMatch = this.items
           .flatMap((group) => group.options)
-          .find((option) => option.text.toLowerCase() === this.template.name.toLowerCase());
+          .find((option) => option.text === this.template.name);
         return closestMatch?.value;
       }
       return undefined;
@@ -139,18 +137,10 @@ export default {
     size="small"
     :selected="selectedTemplateValue"
     :loading="loading"
-    data-testid="template-dropdown"
     searchable
-    block
-    class="gl-w-30"
     @select="handleSelect"
     @search="handleSearch"
   >
-    <template #list-item="{ item }">
-      <span class="gl-break-words" data-testid="template-item">
-        {{ item.text }}
-      </span>
-    </template>
     <template #footer>
       <div class="gl-border-t gl-border-t-dropdown gl-p-2 gl-pt-0">
         <gl-button

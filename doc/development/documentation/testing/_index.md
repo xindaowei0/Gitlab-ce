@@ -18,6 +18,7 @@ Merge requests containing changes to Markdown (`.md`) files run these CI/CD jobs
   - [`lint-docs.sh`](#tests-in-lint-docsh) script: Miscellaneous tests, including
     [`mermaidlint`](#mermaid-chart-linting) to check for invalid Mermaid charts.
 - `docs-lint links`: Checks the validity of [relative links](links.md#run-the-relative-link-test-locally) in the documentation suite.
+- `ui-docs-links lint`: Checks links to documentation [from `.haml` files](links.md#run-haml-lint-tests).
 - `rubocop-docs`: Checks links to documentation [from `.rb` files](links.md#run-rubocop-tests).
 - `eslint-docs`: Checks links to documentation [from `.js` and `.vue` files](links.md#run-eslint-tests).
 - `docs-lint redirects`: Checks for deleted or renamed documentation files without [redirects](../redirects.md).
@@ -41,26 +42,20 @@ The tests in
 look for page content problems that Vale and markdownlint cannot test for.
 The `docs-lint markdown` job fails if any of these `lint-doc.sh` tests fail:
 
-- Curl (`curl`) commands [must use long-form options (`--header`)](../restful_api_styleguide.md#curl-commands)
-  instead of short options, like `-h`.
-- Documentation pages [must contain front matter](../metadata.md#stage-and-group-metadata)
-  indicating ownership of the page.
+- Curl (`curl`) commands must use long-form options (`--header`) instead of short options, like `-h`.
+- Documentation pages must contain front matter indicating ownership of the page.
+- Non-standard Unicode space characters (NBSP, NNBSP, ZWSP) must not be used in documentation,
+  because they can cause irregularities in search indexing and grepping.
 - `CHANGELOG.md` must not contain duplicate versions.
-- Files in the `doc/` directory must not be executable.
-- [Filenames and directories must](../site_architecture/folder_structure.md#work-with-directories-and-files):
-  - Use `_index.md` instead of `README.md`
-  - Use underscores instead of dashes.
-  - Be lower case.
-- Image filenames must [specify the version they were added in](../styleguide/_index.md#image-requirements).
+- No files in the `doc/` directory may be executable.
+- Use `index.md` instead of `README.md`.
+- Directories and filenames must use underscores instead of dashes.
+- Directories and filenames must be in lower case.
 - Mermaid charts must render without errors.
 
 ### Mermaid chart linting
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144328) in GitLab 16.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144328) in GitLab 16.10.
 
 [Mermaid](https://mermaid.js.org/) builds charts and diagrams from code.
 
@@ -225,17 +220,17 @@ synchronized to the other projects. In each of the [supported projects](#support
 ## Update linting images
 
 Lint tests run in CI/CD pipelines using images from the
-`docs-gitlab-com` [container registry](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/container_registry).
+`gitlab-docs` [container registry](https://gitlab.com/gitlab-org/gitlab-docs/container_registry).
 
-If a new version of a dependency is released (like a new version of Vale), we
+If a new version of a dependency is released (like a new version of Ruby), we
 should update the images to use the newer version. Then, we can update the configuration
 files in each of our documentation projects to point to the new image.
 
 To update the linting images:
 
-1. In `docs-gitlab-com`, open a merge request to update `.gitlab-ci.yml` to use the new tooling
-   version. ([Example MR](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/merge_requests/341))
-1. When merged, start a `Build docker images pipeline (Manual)` [scheduled pipeline](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/pipeline_schedules).
+1. In `gitlab-docs`, open a merge request to update `.gitlab-ci.yml` to use the new tooling
+   version. ([Example MR](https://gitlab.com/gitlab-org/gitlab-docs/-/merge_requests/2571))
+1. When merged, start a `Build docker images manually` [scheduled pipeline](https://gitlab.com/gitlab-org/gitlab-docs/-/pipeline_schedules).
 1. Go the pipeline you started, and wait for the relevant `test:image` job to complete,
    for example `test:image:docs-lint-markdown`. If the job:
    - Passes, start the relevant `image:` job, for example, `image:docs-lint-markdown`.
@@ -289,7 +284,7 @@ To match the versions of `markdownlint-cli2` and `vale` used in the GitLab proje
 
 - For projects managed with `asdf`, the `.tool-versions` file in the project. For example, the
   [`.tool-versions` file in the `gitlab` project](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.tool-versions).
-- The [versions used (see `variables:` section)](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/.gitlab-ci.yml)
+- The [versions used (see `variables:` section)](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/.gitlab-ci.yml)
   when building the `image:docs-lint-markdown` Docker image containing these tools for CI/CD.
 
 Versions set in these two locations should be the same.

@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :package_registry do
   let_it_be(:project) { create(:project) }
-  let_it_be(:user) { create(:user, developer_of: [project]) }
+  let_it_be(:user) { create(:user) }
 
   let(:app_name) { 'my-app' }
   let(:path) { "sandbox/test/app/#{app_name}" }
@@ -266,16 +266,16 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
       let(:params) { super().merge(path: '/') }
 
       it_behaves_like 'returning an error',
-        with_message: "Validation failed: Name can't be blank, Name is invalid, " \
-                      "Maven metadatum app group can't be blank, Maven metadatum app group is invalid, " \
-                      "Maven metadatum app name can't be blank, Maven metadatum app name is invalid"
+        with_message: "Validation failed: Maven metadatum app group can't be blank, " \
+                      "Maven metadatum app group is invalid, Maven metadatum app name can't be blank, " \
+                      "Maven metadatum app name is invalid, Name can't be blank, Name is invalid"
     end
 
     context 'with parallel execution' do
       it 'only creates one package' do
         expect do
           with_threads { described_class.new(project, user, params).execute }
-        end.to change { Packages::Maven::Package.count }.by(1)
+        end.to change { Packages::Package.maven.count }.by(1)
       end
 
       context 'when CreatePackageService responds with a name_taken error' do

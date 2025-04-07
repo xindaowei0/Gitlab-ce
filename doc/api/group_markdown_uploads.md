@@ -5,23 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group Markdown uploads API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Markdown uploads are [files uploaded to a group](../security/user_file_uploads.md)
 that can be referenced in Markdown text in an epic or a wiki page.
 
 ## List uploads
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
 
 Get all uploads of the group sorted by `created_at` in descending order.
 
@@ -68,11 +61,7 @@ Example response:
 
 ## Download an uploaded file by ID
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
 
 You must have at least the Maintainer role to use this endpoint.
 
@@ -97,11 +86,7 @@ If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the upl
 
 ## Download an uploaded file by secret and filename
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164441) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164441) in GitLab 17.4.
 
 You must have at least the Guest role to use this endpoint.
 
@@ -127,11 +112,7 @@ If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the upl
 
 ## Delete an uploaded file by ID
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
 
 You must have at least the Maintainer role to use this endpoint.
 
@@ -156,11 +137,7 @@ If successful, returns [`204`](rest/troubleshooting.md#status-codes) status code
 
 ## Delete an uploaded file by secret and filename
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164441) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164441) in GitLab 17.4.
 
 You must have at least the Maintainer role to use this endpoint.
 

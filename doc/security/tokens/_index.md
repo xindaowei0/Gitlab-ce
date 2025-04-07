@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab token overview
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This document lists tokens used in GitLab, their purpose and, where
 applicable, security guidance.
@@ -141,7 +138,7 @@ when group access tokens are nearly expired.
 
 ## Deploy tokens
 
-[Deploy tokens](../../user/project/deploy_tokens/_index.md) allow you
+[Deploy tokens](../../user/project/deploy_tokens/index.md) allow you
 to clone, push, and pull packages and container registry images of a
 project without a user and a password. Deploy tokens cannot be used
 with the GitLab API.
@@ -151,7 +148,7 @@ the Maintainer role.
 
 ## Deploy keys
 
-[Deploy keys](../../user/project/deploy_keys/_index.md) allow read-only
+[Deploy keys](../../user/project/deploy_keys/index.md) allow read-only
 or read-write access to your repositories by importing an SSH public key
 into your GitLab instance. Deploy keys cannot be used with the
 GitLab API or the registry.
@@ -195,19 +192,12 @@ You can use the runners API to [rotate or revoke a runner authentication token](
 
 ## Runner registration tokens (deprecated)
 
-{{< alert type="warning" >}}
-
-The option to pass runner registration tokens and support for certain configuration arguments are
-[deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/380872) in GitLab 15.6 and is planned for removal in GitLab 20.0.
-Use the [runner creation workflow](https://docs.gitlab.com/runner/register/#register-with-a-runner-authentication-token)
-to generate an authentication token to register runners. This process provides full
-traceability of runner ownership and enhances your runner fleet's security.
-This change is a breaking change. GitLab has implemented a new
+WARNING:
+The ability to pass a runner registration token has been [deprecated](../../ci/runners/new_creation_workflow.md) and is
+planned for removal in GitLab 18.0, along with support for certain configuration arguments. This change is a breaking change. GitLab has implemented a new
 [GitLab Runner token architecture](../../ci/runners/new_creation_workflow.md), which introduces
 a new method for registering runners and eliminates the
 runner registration token.
-
-{{< /alert >}}
 
 Runner registration tokens are used to
 [register](https://docs.gitlab.com/runner/register/) a
@@ -317,16 +307,16 @@ This table shows default scopes per token. For some tokens, you can limit scopes
 
 | Token name                  | API access                         | Registry access                    | Repository access |
 |-----------------------------|------------------------------------|------------------------------------|-------------------|
-| Personal access token       | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
-| OAuth 2.0 token             | {{< icon name="check-circle" >}} Yes             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
-| Impersonation token         | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
-| Project access token        | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> |
-| Group access token          | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> |
-| Deploy token                | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
-| Deploy key                  | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
-| Runner registration token   | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
-| Runner authentication token | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
-| Job token                   | {{< icon name="check-circle-dashed" >}} Limited<sup>4</sup> | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes |
+| Personal access token       | **{check-circle}** Yes             | **{check-circle}** Yes             | **{check-circle}** Yes |
+| OAuth 2.0 token             | **{check-circle}** Yes             | **{dotted-circle}** No             | **{check-circle}** Yes |
+| Impersonation token         | **{check-circle}** Yes             | **{check-circle}** Yes             | **{check-circle}** Yes |
+| Project access token        | **{check-circle}** Yes<sup>1</sup> | **{check-circle}** Yes<sup>1</sup> | **{check-circle}** Yes<sup>1</sup> |
+| Group access token          | **{check-circle}** Yes<sup>2</sup> | **{check-circle}** Yes<sup>2</sup> | **{check-circle}** Yes<sup>2</sup> |
+| Deploy token                | **{dotted-circle}** No             | **{check-circle}** Yes             | **{check-circle}** Yes |
+| Deploy key                  | **{dotted-circle}** No             | **{dotted-circle}** No             | **{check-circle}** Yes |
+| Runner registration token   | **{dotted-circle}** No             | **{dotted-circle}** No             | **{check-circle-dashed}** Limited<sup>3</sup> |
+| Runner authentication token | **{dotted-circle}** No             | **{dotted-circle}** No             | **{check-circle-dashed}** Limited<sup>3</sup> |
+| Job token                   | **{check-circle-dashed}** Limited<sup>4</sup> | **{dotted-circle}** No  | **{check-circle}** Yes |
 
 **Footnotes:**
 
@@ -349,7 +339,7 @@ The following table shows the prefixes for each type of token.
 | Project access token              | `glpat-`           |
 | Group access token                | `glpat-`           |
 | Deploy token                      | `gldt-` ([Added in GitLab 16.7](https://gitlab.com/gitlab-org/gitlab/-/issues/376752)) |
-| Runner authentication token       | `glrt-` or `glrtr-` if created via registration token |
+| Runner authentication token       | `glrt-`            |
 | CI/CD Job token                   | `glcbt-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426137) in GitLab 16.8 behind a feature flag named `prefix_ci_build_tokens`. Disabled by default.) <br /> &bull; ([Generally available](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17299) in GitLab 16.9. Feature flag `prefix_ci_build_tokens` removed.) |
 | Trigger token                     | `glptt-`           |
 | Feed token                        | `glft-`            |

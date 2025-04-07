@@ -43,14 +43,6 @@ module Gitlab
           }
         }
 
-        if repo_type == Gitlab::GlRepository::PROJECT
-          project = repository.container
-          root_namespace = project&.root_namespace
-
-          attrs[:ProjectID] = project.id if project
-          attrs[:RootNamespaceID] = root_namespace.id if root_namespace
-        end
-
         # Custom option for git-receive-pack command
         receive_max_input_size = Gitlab::CurrentSettings.receive_max_input_size.to_i
         if receive_max_input_size > 0
@@ -82,9 +74,7 @@ module Gitlab
         ]
       end
 
-      def send_git_archive(
-        repository, ref:, format:, append_sha:, path: nil, include_lfs_blobs: true,
-        exclude_paths: [])
+      def send_git_archive(repository, ref:, format:, append_sha:, path: nil, include_lfs_blobs: true)
         format ||= 'tar.gz'
         format = format.downcase
 
@@ -98,13 +88,11 @@ module Gitlab
 
         raise "Repository or ref not found" if metadata.empty?
 
-        params = send_git_archive_params(repository, metadata, path, archive_format(format), include_lfs_blobs,
-          exclude_paths)
+        params = send_git_archive_params(repository, metadata, path, archive_format(format), include_lfs_blobs)
 
         # If present, DisableCache must be a Boolean. Otherwise
         # workhorse ignores it.
         params['DisableCache'] = true if git_archive_cache_disabled?
-        params['UseArchiveCleaner'] = git_archive_cache_cleaner_enabled?
         params['GitalyServer'] = gitaly_server_hash(repository)
 
         [
@@ -365,10 +353,6 @@ module Gitlab
         ENV['WORKHORSE_ARCHIVE_CACHE_DISABLED'].present? || Feature.enabled?(:workhorse_archive_cache_disabled)
       end
 
-      def git_archive_cache_cleaner_enabled?
-        ENV["WORKHORSE_ARCHIVE_CACHE_CLEANER_DISABLED"].blank?
-      end
-
       def archive_format(format)
         case format
         when "tar.bz2", "tbz", "tbz2", "tb2", "bz2"
@@ -382,10 +366,9 @@ module Gitlab
         end
       end
 
-      def send_git_archive_params(repository, metadata, path, format, include_lfs_blobs, exclude_paths)
+      def send_git_archive_params(repository, metadata, path, format, include_lfs_blobs)
         {
           'ArchivePath' => metadata['ArchivePath'],
-          'StoragePath' => metadata['StoragePath'],
           'GetArchiveRequest' => encode_binary(
             Gitaly::GetArchiveRequest.new(
               repository: repository.gitaly_repository,
@@ -393,8 +376,7 @@ module Gitlab
               prefix: metadata['ArchivePrefix'],
               format: format,
               path: Gitlab::EncodingHelper.encode_binary(path.presence || ""),
-              include_lfs_blobs: include_lfs_blobs,
-              exclude: exclude_paths.map { |exclude_path| Gitlab::EncodingHelper.encode_binary(exclude_path) }
+              include_lfs_blobs: include_lfs_blobs
             ).to_proto
           )
         }

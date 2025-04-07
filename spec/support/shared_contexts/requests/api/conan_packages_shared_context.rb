@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-RSpec.shared_context 'with conan api setup' do
+RSpec.shared_context 'conan api setup' do
   include PackagesManagerApiSpecHelpers
   include HttpBasicAuthHelpers
 
   let_it_be_with_reload(:project) { create(:project) }
   let_it_be(:user) { create(:user, developer_of: [project]) }
   let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
+  let_it_be(:base_secret) { SecureRandom.base64(64) }
   let_it_be(:deploy_token) do
     create(:deploy_token, read_package_registry: true, write_package_registry: true)
   end
@@ -17,7 +18,10 @@ RSpec.shared_context 'with conan api setup' do
 
   let_it_be(:job, freeze: true) { create(:ci_build, :running, user: user, project: project) }
 
-  let(:conan_package_reference) { package.conan_package_references.first.reference }
+  let_it_be(:conan_package_reference) { '1234567890abcdef1234567890abcdef12345678' }
+  let_it_be_with_reload(:package) do
+    create(:conan_package, project: project, package_references: [conan_package_reference])
+  end
 
   let(:job_token) { job.token }
   let(:auth_token) { personal_access_token.token }
@@ -29,7 +33,7 @@ RSpec.shared_context 'with conan api setup' do
   let(:jwt_secret) do
     OpenSSL::HMAC.hexdigest(
       OpenSSL::Digest.new('SHA256'),
-      ::Gitlab::Encryption::KeyProvider[:db_key_base].encryption_key.secret,
+      base_secret,
       Gitlab::ConanToken::HMAC_KEY
     )
   end
@@ -37,9 +41,13 @@ RSpec.shared_context 'with conan api setup' do
   let(:snowplow_gitlab_standard_context) do
     { user: user, project: project, namespace: project.namespace, property: 'i_package_conan_user' }
   end
+
+  before do
+    allow(Settings).to receive(:attr_encrypted_db_key_base).and_return(base_secret)
+  end
 end
 
-RSpec.shared_context 'for conan recipe endpoints' do
+RSpec.shared_context 'conan recipe endpoints' do
   include PackagesManagerApiSpecHelpers
   include HttpBasicAuthHelpers
 
@@ -47,7 +55,7 @@ RSpec.shared_context 'for conan recipe endpoints' do
   let(:headers) { build_token_auth_header(jwt.encoded) }
 end
 
-RSpec.shared_context 'for conan file download endpoints' do
+RSpec.shared_context 'conan file download endpoints' do
   include PackagesManagerApiSpecHelpers
   include HttpBasicAuthHelpers
 
@@ -55,12 +63,11 @@ RSpec.shared_context 'for conan file download endpoints' do
   let(:headers) { build_token_auth_header(jwt.encoded) }
   let(:recipe_path) { package.conan_recipe_path }
   let(:package_file) { package.package_files.find_by(file_name: 'conaninfo.txt') }
-  let(:recipe_file) { package.package_files.find_by!(file_name: 'conanfile.py') }
-  let(:package_file_metadata) { package_file.conan_file_metadatum }
-  let(:recipe_file_metadata) { recipe_file.conan_file_metadatum }
+  let(:recipe_file) { package.package_files.find_by(file_name: 'conanfile.py') }
+  let(:metadata) { package_file.conan_file_metadatum }
 end
 
-RSpec.shared_context 'for conan file upload endpoints' do
+RSpec.shared_context 'conan file upload endpoints' do
   include PackagesManagerApiSpecHelpers
   include WorkhorseHelpers
   include HttpBasicAuthHelpers

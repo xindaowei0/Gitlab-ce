@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Set up Postfix for incoming email
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This document takes you through the steps of setting up a basic Postfix mail
 server with IMAP authentication on Ubuntu, to be used with [incoming email](incoming_email.md).
@@ -97,11 +94,8 @@ The instructions make the assumption that you are using the email address `incom
    quit
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    The `.` is a literal period on its own line.
-
-   {{< /alert >}}
 
    If you receive an error after entering `rcpt to: incoming@localhost`
    then your Postfix `my_network` configuration is not correct. The error will
@@ -281,11 +275,8 @@ Courier, which we install later to add IMAP authentication, requires mailboxes t
       quit
       ```
 
-      {{< alert type="note" >}}
-
+      NOTE:
       The `.` is a literal period on its own line.
-
-      {{< /alert >}}
 
    1. Check if the `incoming` user received the email:
 

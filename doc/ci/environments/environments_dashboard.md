@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Environments Dashboard
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The Environments Dashboard provides a cross-project
 environment-based view that lets you see the big picture
@@ -47,7 +44,7 @@ To add a project to the dashboard:
 Once added, you can see a summary of each project's environment operational
 health, including the latest commit, pipeline status, and deployment time.
 
-The Environments and [Operations](../../user/operations_dashboard/_index.md)
+The Environments and [Operations](../../user/operations_dashboard/index.md)
 dashboards share the same list of projects. When you add or remove a
 project from one, GitLab adds or removes the project from the other.
 

@@ -5,25 +5,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Parsing GitLab logs with `jq`
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 We recommend using log aggregation and search tools like Kibana and Splunk whenever possible,
 but if they are not available you can still quickly parse
-[GitLab logs](_index.md) in JSON format
+[GitLab logs](../logs/_index.md) in JSON format
 using [`jq`](https://stedolan.github.io/jq/).
 
-{{< alert type="note" >}}
-
+NOTE:
 Specifically for summarizing error events and basic usage statistics,
 the GitLab Support Team provides the specialised
 [`fast-stats` tool](https://gitlab.com/gitlab-com/support/toolbox/fast-stats/#when-to-use-it).
-
-{{< /alert >}}
 
 ## What is JQ?
 
@@ -34,7 +28,7 @@ include use cases targeted for parsing GitLab log files.
 
 The examples listed below address their respective log files by
 their relative Linux package installation paths and default filenames.
-Find the respective full paths in the [GitLab logs sections](_index.md#production_jsonlog).
+Find the respective full paths in the [GitLab logs sections](../logs/_index.md#production_jsonlog).
 
 ### Compressed logs
 
@@ -203,7 +197,7 @@ You can also use `fast-stats top` (see top of page) to extract performance stati
 ### Parsing `gitlab-rails/importer.log`
 
 To troubleshoot [project imports](../raketasks/project_import_export.md) or
-[migrations](../../user/project/import/_index.md), run this command:
+[migrations](../../user/project/import/index.md), run this command:
 
 ```shell
 jq 'select(.project_path == "<namespace>/<project>").error_messages' importer.log

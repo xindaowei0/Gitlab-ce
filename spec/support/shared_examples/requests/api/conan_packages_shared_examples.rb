@@ -22,7 +22,7 @@ RSpec.shared_examples 'conan ping endpoint' do
   end
 end
 
-RSpec.shared_examples 'conan search endpoint' do |scope: :project|
+RSpec.shared_examples 'conan search endpoint' do
   using RSpec::Parameterized::TableSyntax
 
   subject { json_response['results'] }
@@ -43,14 +43,10 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
       it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
-    context 'when using a * wildcard' do
+    context 'returns packages using a * wildcard' do
       let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-      if scope == :project
-        it { is_expected.to contain_exactly(package.conan_recipe) }
-      else
-        it { is_expected.to be_blank }
-      end
+      it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
     context 'does not return non-matching packages' do
@@ -67,10 +63,7 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
       end
 
       it { expect(response).to have_gitlab_http_status(:bad_request) }
-
-      it 'returns an error message' do
-        expect(json_response['message']).to eq('400 Bad request - Search term length must be less than 200 characters.')
-      end
+      it { expect(json_response['message']).to eq('400 Bad request - Search term length must be less than 200 characters.') }
     end
 
     context 'returns error when search term has too many wildcards' do
@@ -81,39 +74,32 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
       end
 
       it { expect(response).to have_gitlab_http_status(:bad_request) }
-
-      it 'returns an error message' do
-        expect(json_response['message']).to eq('400 Bad request - Too many wildcards in search term. Maximum is 5.')
-      end
+      it { expect(json_response['message']).to eq('400 Bad request - Too many wildcards in search term. Maximum is 5.') }
     end
   end
 
   context 'with a private project' do
     let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-    before do
-      project.update!(visibility: 'private')
+    where(:role, :packages_visible) do
+      :maintainer | true
+      :developer  | true
+      :reporter   | true
+      :guest      | true
+      :anonymous  | false
     end
 
-    context 'with anonymous access' do
+    with_them do
       before do
+        project.update!(visibility: 'private')
         project.team.truncate
         user.project_authorizations.delete_all
+        project.add_member(user, role) unless role == :anonymous
 
         get api(url), params: params, headers: headers
       end
 
-      it { is_expected.to be_blank }
-    end
-
-    context 'with a guest role' do
-      before do
-        project.add_guest(user)
-
-        get api(url), params: params, headers: headers
-      end
-
-      if scope == :project
+      if params[:packages_visible]
         it { is_expected.to contain_exactly(package.conan_recipe) }
       else
         it { is_expected.to be_blank }
@@ -379,8 +365,7 @@ end
 RSpec.shared_examples 'empty recipe for not found package' do
   context 'with invalid recipe url' do
     let(:recipe_path) do
-      format('aa/bb/%{project}/ccc',
-        project: ::Packages::Conan::Metadatum.package_username_from(full_path: project.full_path))
+      'aa/bb/%{project}/ccc' % { project: ::Packages::Conan::Metadatum.package_username_from(full_path: project.full_path) }
     end
 
     let(:presenter) { double('::Packages::Conan::PackagePresenter') }
@@ -399,7 +384,8 @@ RSpec.shared_examples 'empty recipe for not found package' do
           project,
           any_args
         ).and_return(presenter)
-      allow(presenter).to receive_messages(recipe_snapshot: {}, package_snapshot: {})
+      allow(presenter).to receive(:recipe_snapshot) { {} }
+      allow(presenter).to receive(:package_snapshot) { {} }
 
       subject
 
@@ -426,14 +412,13 @@ end
 
 RSpec.shared_examples 'recipe download_urls' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
 
   it_behaves_like 'enforcing read_packages job token policy'
 
   it 'returns the download_urls for the recipe files' do
     expected_response = {
-      'conanfile.py' => "#{base_url_with_recipe_path}/0/export/conanfile.py",
-      'conanmanifest.txt' => "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+      'conanfile.py' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanfile.py",
+      'conanmanifest.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
     }
 
     subject
@@ -446,15 +431,14 @@ end
 
 RSpec.shared_examples 'package download_urls' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
 
   it_behaves_like 'enforcing read_packages job token policy'
 
   it 'returns the download_urls for the package files' do
     expected_response = {
-      'conaninfo.txt' => "#{base_url_with_recipe_path}/0/package/#{conan_package_reference}/0/conaninfo.txt",
-      'conanmanifest.txt' => "#{base_url_with_recipe_path}/0/package/#{conan_package_reference}/0/conanmanifest.txt",
-      'conan_package.tgz' => "#{base_url_with_recipe_path}/0/package/#{conan_package_reference}/0/conan_package.tgz"
+      'conaninfo.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/#{conan_package_reference}/0/conaninfo.txt",
+      'conanmanifest.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/#{conan_package_reference}/0/conanmanifest.txt",
+      'conan_package.tgz' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/#{conan_package_reference}/0/conan_package.tgz"
     }
 
     subject
@@ -553,7 +537,6 @@ end
 
 RSpec.shared_examples 'recipe upload_urls endpoint' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
 
   let(:params) do
     { 'conanfile.py': 24,
@@ -570,8 +553,8 @@ RSpec.shared_examples 'recipe upload_urls endpoint' do
     subject
 
     expected_response = {
-      'conanfile.py': "#{base_url_with_recipe_path}/0/export/conanfile.py",
-      'conanmanifest.txt': "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+      'conanfile.py': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanfile.py",
+      'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
     }
 
     expect(response.body).to eq(expected_response.to_json)
@@ -588,9 +571,9 @@ RSpec.shared_examples 'recipe upload_urls endpoint' do
       subject
 
       expected_response = {
-        'conan_sources.tgz': "#{base_url_with_recipe_path}/0/export/conan_sources.tgz",
-        'conan_export.tgz': "#{base_url_with_recipe_path}/0/export/conan_export.tgz",
-        'conanmanifest.txt': "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+        'conan_sources.tgz': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conan_sources.tgz",
+        'conan_export.tgz': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conan_export.tgz",
+        'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
       }
 
       expect(response.body).to eq(expected_response.to_json)
@@ -607,7 +590,7 @@ RSpec.shared_examples 'recipe upload_urls endpoint' do
       subject
 
       expected_response = {
-        'conanmanifest.txt': "#{base_url_with_recipe_path}/0/export/conanmanifest.txt"
+        'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanmanifest.txt"
       }
 
       expect(response.body).to eq(expected_response.to_json)
@@ -617,7 +600,6 @@ end
 
 RSpec.shared_examples 'package upload_urls endpoint' do
   let(:recipe_path) { package.conan_recipe_path }
-  let(:base_url_with_recipe_path) { "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}" }
 
   let(:params) do
     { 'conaninfo.txt': 24,
@@ -633,9 +615,9 @@ RSpec.shared_examples 'package upload_urls endpoint' do
 
   it 'returns a set of upload urls for the files requested' do
     expected_response = {
-      'conaninfo.txt': "#{base_url_with_recipe_path}/0/package/123456789/0/conaninfo.txt",
-      'conanmanifest.txt': "#{base_url_with_recipe_path}/0/package/123456789/0/conanmanifest.txt",
-      'conan_package.tgz': "#{base_url_with_recipe_path}/0/package/123456789/0/conan_package.tgz"
+      'conaninfo.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conaninfo.txt",
+      'conanmanifest.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conanmanifest.txt",
+      'conan_package.tgz': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conan_package.tgz"
     }
 
     subject
@@ -651,7 +633,7 @@ RSpec.shared_examples 'package upload_urls endpoint' do
 
     it 'returns upload urls only for the valid requested files' do
       expected_response = {
-        'conaninfo.txt': "#{base_url_with_recipe_path}/0/package/123456789/0/conaninfo.txt"
+        'conaninfo.txt': "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conaninfo.txt"
       }
 
       subject
@@ -797,7 +779,6 @@ RSpec.shared_examples 'recipe file download endpoint' do
   it_behaves_like 'an internal project with packages'
   it_behaves_like 'a private project with packages'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
 end
 
 RSpec.shared_examples 'package file download endpoint' do
@@ -806,7 +787,6 @@ RSpec.shared_examples 'package file download endpoint' do
   it_behaves_like 'an internal project with packages'
   it_behaves_like 'a private project with packages'
   it_behaves_like 'handling empty values for username and channel'
-  it_behaves_like 'package not found'
 
   context 'tracking the conan_package.tgz download' do
     let(:package_file) { package.package_files.find_by(file_name: ::Packages::Conan::FileMetadatum::PACKAGE_BINARY) }
@@ -906,13 +886,13 @@ RSpec.shared_examples 'protected package main example' do
   end
 end
 
-RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: false|
+RSpec.shared_examples 'workhorse recipe file upload endpoint' do
   let(:file_name) { 'conanfile.py' }
   let(:params) { { file: temp_file(file_name) } }
 
   subject(:request) do
     workhorse_finalize(
-      api(url),
+      url,
       method: :put,
       file_key: :file,
       params: params,
@@ -930,17 +910,15 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do |revision: fals
   it_behaves_like 'handling empty values for username and channel'
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
-
-  it { expect { request }.to change { Packages::Conan::RecipeRevision.count }.by(1) } if revision
 end
 
-RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: false|
+RSpec.shared_examples 'workhorse package file upload endpoint' do
   let(:file_name) { 'conaninfo.txt' }
   let(:params) { { file: temp_file(file_name) } }
 
   subject(:request) do
     workhorse_finalize(
-      api(url),
+      url,
       method: :put,
       file_key: :file,
       params: params,
@@ -957,16 +935,6 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do |revision: fal
   it_behaves_like 'handling empty values for username and channel'
   it_behaves_like 'handling validation error for package'
   it_behaves_like 'protected package main example'
-
-  if revision
-    it 'creates a recipe and package revision' do
-      expect { request }
-        .to change { Packages::Conan::RecipeRevision.count }.by(1)
-        .and change { Packages::Conan::PackageRevision.count }.by(1)
-    end
-  end
-
-  it { expect { request }.to change { Packages::Conan::PackageReference.count }.by(1) }
 
   context 'tracking the conan_package.tgz upload' do
     let(:file_name) { ::Packages::Conan::FileMetadatum::PACKAGE_BINARY }
@@ -1037,23 +1005,13 @@ RSpec.shared_examples 'uploads a package file' do
 
         package_file = project.packages.last.package_files.reload.last
         expect(package_file.file_name).to eq(params[:file].original_filename)
-        expect(package_file.conan_file_metadatum.recipe_revision_value).to eq(recipe_revision)
-        expect(package_file.conan_file_metadatum.package_reference_value).to eq(
-          package_file.conan_file_metadatum.package_file? ? conan_package_reference : nil
-        )
-        expect(package_file.conan_file_metadatum.package_revision_value).to eq(
-          package_file.conan_file_metadatum.package_file? ? package_revision : nil
-        )
       end
 
       context 'with existing package' do
-        let!(:existing_package) do
-          create(:conan_package, name: recipe_path_name, version: recipe_path_version, project: project)
-        end
+        let!(:existing_package) { create(:conan_package, name: recipe_path_name, version: recipe_path_version, project: project) }
 
         before do
-          existing_package.conan_metadatum.update!(package_username: recipe_path_username,
-            package_channel: recipe_path_channel)
+          existing_package.conan_metadatum.update!(package_username: recipe_path_username, package_channel: recipe_path_channel)
         end
 
         it 'does not create a new package' do
@@ -1084,7 +1042,7 @@ RSpec.shared_examples 'uploads a package file' do
       end
 
       let(:tmp_object) do
-        fog_connection.directories.new(key: 'packages').files.create( # rubocop:disable Rails/SaveBang -- Method #create! is undefined for class Fog::AWS::Storage::Files
+        fog_connection.directories.new(key: 'packages').files.create( # rubocop:disable Rails/SaveBang
           key: "tmp/uploads/#{file_name}",
           body: 'content'
         )
@@ -1208,32 +1166,14 @@ RSpec.shared_examples 'conan FIPS mode' do
   end
 end
 
+RSpec.shared_examples 'enforcing read_packages job token policy' do
+  it_behaves_like 'enforcing job token policies', :read_packages do
+    let(:headers) { job_basic_auth_header(target_job) }
+  end
+end
+
 RSpec.shared_examples 'enforcing admin_packages job token policy' do
   it_behaves_like 'enforcing job token policies', :admin_packages do
     let(:headers_with_token) { job_basic_auth_header(target_job).merge(workhorse_headers) }
-  end
-end
-
-RSpec.shared_examples 'accept get request on private project with access to package registry for everyone' do
-  subject { get api(url) }
-
-  before do
-    project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-  end
-
-  it_behaves_like 'returning response status', :ok
-end
-
-RSpec.shared_examples 'package not found' do
-  context 'when package does not exist' do
-    let(:recipe_path) { "missing/0.1.0/#{project.full_path.tr('/', '+')}/stable" }
-
-    it 'returns 404 not found' do
-      subject
-
-      expect(response).to have_gitlab_http_status(:not_found)
-      expect(json_response['message']).to eq('404 Package Not Found')
-    end
   end
 end

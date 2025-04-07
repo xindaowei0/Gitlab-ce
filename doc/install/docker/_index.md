@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Install GitLab in a Docker container
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 To run GitLab in a Docker container, use a GitLab image, which contains all of the
 necessary services in a single container.
@@ -25,4 +22,4 @@ Find the GitLab official Docker images at:
 - [Configure GitLab running in a Docker container](configuration.md)
 - [Back up GitLab running in a Docker container](backup.md)
 - [Upgrade GitLab running in a Docker container](upgrade.md)
-- [Troubleshooting GitLab running in a Docker container](troubleshooting.md)
+- [Troubleshooting GitLab running in a Docker container](../docker/troubleshooting.md)

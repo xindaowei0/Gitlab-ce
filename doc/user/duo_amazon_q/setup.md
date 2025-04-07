@@ -5,27 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Set up GitLab Duo with Amazon Q
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
+**Status:** Preview/Beta
 
-- Tier: Ultimate
-- Add-on: GitLab Duo with Amazon Q
-- Offering: GitLab Self-Managed
-- Status: Preview/Beta
+> - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
+> - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
-- Feature flag `amazon_q_integration` removed in GitLab 17.8.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
-If you have a GitLab Duo Pro or Duo Enterprise add-on, this feature is not available.
-
-{{< /alert >}}
+NOTE:
+If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
@@ -46,13 +35,12 @@ To set up GitLab Duo with Amazon Q, you must:
 
 - You must have GitLab Self-Managed:
   - On GitLab 17.8 or later.
-  - On an instance in AWS. The instance must allow incoming network access to Amazon Q services originating from these IP addresses:
-    - `34.228.181.128`
-    - `44.219.176.187`
-    - `54.226.244.221`
+  - On an instance in AWS.
   - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
     For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
   - With an Ultimate subscription that is synchronized with GitLab. (No trial access.)
+- GitLab Duo features [must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
+  (Experimental and beta features are off by default.)
 
 ### Create an IAM identity provider
 
@@ -81,11 +69,8 @@ Now, create an AWS identity provider:
 Next, you must create an IAM role that trusts the IAM identity provider and can
 access Amazon Q.
 
-{{< alert type="note" >}}
-
+NOTE:
 After you set up the IAM role, you cannot change the AWS account that's associated with the role.
-
-{{< /alert >}}
 
 1. In the AWS IAM console, select **Access Management > Roles > Create role**.
 1. Select **Web identity**.
@@ -176,7 +161,6 @@ Prerequisites:
 1. Under **IAM role's ARN**, paste the ARN.
 1. To determine which groups and projects can use GitLab Duo with Amazon Q, choose an option:
    - To turn it on for the instance, but let groups and projects turn it off, select **On by default**.
-     - Optional. To configure Amazon Q to automatically review code in merge requests, select **Have Amazon Q review code in merge requests automatically**.
    - To turn it off for the instance, but let groups and projects turn it on, select **Off by default**.
    - To turn it off for the instance, and to prevent groups or projects from ever turning it on, select **Always off**.
 
@@ -201,6 +185,32 @@ Now add the Amazon Q service account user as a member of your project.
 1. For **Username, name, or email address**, select **Amazon Q Service**.
 1. For **Select a role**, select **Developer**.
 1. Select **Invite**.
+
+### Configure the AI gateway
+
+Now configure your AI gateway.
+
+1. On your GitLab instance, in `/etc/gitlab/gitlab.rb`, in production mode, your `gitlab_rails['env']` configuration should look like:
+
+   ```ruby
+   gitlab_rails['env'] = {
+     "AI_GATEWAY_URL" => "https://ai-gateway-panda.runway.gitlab.net"
+   }
+   ```
+
+   Be sure that `GITLAB_LICENSE_MODE`, `CUSTOMER_PORTAL_URL`, and `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` are NOT set.
+
+   For staging, your `/etc/gitlab/gitlab.rb` should have:
+
+   ```ruby
+   gitlab_rails['env'] = {
+     "GITLAB_LICENSE_MODE" => "test",
+     "CUSTOMER_PORTAL_URL" => "https://customers.staging.gitlab.com",
+     "AI_GATEWAY_URL" => "https://ai-gateway-panda.staging.runway.gitlab.net"
+   }
+   ```
+
+1. Run `gitlab-ctl reconfigure` for these changes to take effect.
 
 ## Turn off GitLab Duo with Amazon Q
 
@@ -249,8 +259,3 @@ To turn off GitLab Duo with Amazon Q for a project:
 1. Select **Settings > General**.
 1. Under **Amazon Q**, turn the toggle off.
 1. Select **Save changes**.
-
-## Troubleshooting
-
-If you experience issues connecting GitLab to Amazon Q,
-ensure your GitLab installation meets [all the prerequisites](#prerequisites).

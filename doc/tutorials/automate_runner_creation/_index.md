@@ -14,14 +14,11 @@ To automate runner creation and registration:
 1. [Automate GitLab Runner installation and registration](#automate-runner-installation-and-registration).
 1. [View runners with the same configuration](#view-runners-with-the-same-configuration).
 
-{{< alert type="note" >}}
-
+NOTE:
 The instructions in this tutorial describe runner creation and registration
 with runner authentication tokens, which have replaced the deprecated registration
 method that uses registration tokens. For more information, see
 [The new runner registration workflow](../../ci/runners/new_creation_workflow.md#the-new-runner-registration-workflow).
-
-{{< /alert >}}
 
 ## Before you begin
 
@@ -45,18 +42,11 @@ to store the token, like HashiCorp Vault or the Keeper Secrets Manager Terraform
 
 ### Create a personal access token
 
-{{< history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) the maximum allowable lifetime limit to an increased value of 400 days in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) the maximum allowable lifetime limit to an increased value of 400 days in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
 For more information, see the history.
-
-{{< /alert >}}
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -71,26 +61,16 @@ For more information, see the history.
 
 ### Create a project or group access token
 
-{{< history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) the maximum allowable lifetime limit to an increased value of 400 days in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) the maximum allowable lifetime limit to an increased value of 400 days in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
 For more information, see the history.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Project access tokens are treated as [internal users](../../administration/internal_users.md).
 If an internal user creates a project access token, that token is able to access
 all projects that have visibility level set to [Internal](../../user/public_access.md).
-
-{{< /alert >}}
 
 To create a project access token:
 
@@ -106,7 +86,7 @@ To create a project access token:
    - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
 
    - An instance-wide [maximum lifetime](../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens)
-     setting can limit the maximum allowable lifetime on GitLab Self-Managed instances.
+     setting can limit the maximum allowable lifetime on self-managed instances.
 1. From the **Select a role** dropdown list:
    - For the project access token, select **Maintainer**.
    - For the group access token, select **Owner**.
@@ -143,9 +123,9 @@ REST endpoint to create a runner:
 
 1. Use `curl` to invoke the endpoint to create a runner:
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Project" >}}
+   :::TabTitle Project
 
    ```shell
    curl --silent --request POST --url "https://gitlab.example.com/api/v4/user/runners"
@@ -156,9 +136,7 @@ REST endpoint to create a runner:
      --header "PRIVATE-TOKEN: <project_access_token>"
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Group" >}}
+   :::TabTitle Group
 
    ```shell
    curl --silent --request POST --url "https://gitlab.example.com/api/v4/user/runners"
@@ -169,9 +147,7 @@ REST endpoint to create a runner:
      --header "PRIVATE-TOKEN: <group_access_token>"
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Shared" >}}
+   :::TabTitle Shared
 
    ```shell
    curl --silent --request POST --url "https://gitlab.example.com/api/v4/user/runners"
@@ -181,9 +157,7 @@ REST endpoint to create a runner:
      --header "PRIVATE-TOKEN: <personal_access_token>"
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
 1. Save the returned `token` value in a secure location or your secrets management
    solution. The `token` value is returned only once in the API response.
@@ -219,7 +193,7 @@ generates randomly and stores in your local file system.
 Here's an example of an automation workflow you can use to register and deploy your
 runners to Google Compute Engine:
 
-1. Use [Terraform infrastructure as code](../../user/infrastructure/iac/_index.md)
+1. Use [Terraform infrastructure as code](../../user/infrastructure/iac/index.md)
    to install the runner application to a virtual machine hosted on Google Cloud
    Platform (GCP).
 1. In the [GCP Terraform provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/compute_instance),

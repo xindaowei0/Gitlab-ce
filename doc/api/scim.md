@@ -5,24 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: SCIM API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98354) in GitLab 15.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/98354) in GitLab 15.5.
 
 Use this API to manage SCIM identities in groups.
 
 Prerequisites:
 
-- You must enable [Group SSO](../user/group/saml_sso/_index.md).
+- You must enable [Group SSO](../user/group/saml_sso/index.md).
 - You must enable [SCIM for Group SSO](../user/group/saml_sso/scim_setup.md).
 
 This API differs from the [internal group SCIM API](../development/internal_api/_index.md#group-scim-api) and the [instance SCIM API](../development/internal_api/_index.md#instance-scim-api):
@@ -39,11 +32,7 @@ This API differs from the [internal group SCIM API](../development/internal_api/
 
 ## Get SCIM identities for a group
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
 
 ```plaintext
 GET /groups/:id/scim/identities
@@ -85,11 +74,7 @@ curl --location --request GET "https://gitlab.example.com/api/v4/groups/33/scim/
 
 ## Get a single SCIM identity
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123591) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123591) in GitLab 16.1.
 
 ```plaintext
 GET /groups/:id/scim/:uid
@@ -120,11 +105,7 @@ Example response:
 
 ## Update `extern_uid` field for a SCIM identity
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
 
 Fields that can be updated are:
 
@@ -153,11 +134,7 @@ curl --location --request PATCH "https://gitlab.example.com/api/v4/groups/33/sci
 
 ## Delete a single SCIM identity
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423592) in GitLab 16.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423592) in GitLab 16.5.
 
 ```plaintext
 DELETE /groups/:id/scim/:uid

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Deploy to Amazon Elastic Container Service
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This step-by-step guide helps you deploy a project hosted on GitLab.com to
 the Amazon [Elastic Container Service (ECS)](https://aws.amazon.com/ecs/).
@@ -45,7 +42,7 @@ For the first step here, you create a demo application from a project template.
 Use a GitLab project template to get started. As the name suggests, these projects provide a
 bare-bones application built on some well-known frameworks.
 
-1. In GitLab on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. In GitLab on the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create from template**, where you can choose from a Ruby on Rails, Spring, or
    NodeJS Express project. For this guide, use the Ruby on Rails template.
 1. Give your project a name. In this example, it's named `ecs-demo`. Make it public so that you can
@@ -61,7 +58,7 @@ container registry.
 [ECS](https://aws.amazon.com/ecs/) is a container orchestration service, meaning that you must
 provide a containerized application image during the infrastructure build. To do so, you can use
 GitLab [Auto Build](../../../topics/autodevops/stages.md#auto-build)
-and [Container Registry](../../../user/packages/container_registry/_index.md).
+and [Container Registry](../../../user/packages/container_registry/index.md).
 
 1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.
 1. Select **Set up CI/CD**. It brings you to a `.gitlab-ci.yml`
@@ -75,12 +72,12 @@ and [Container Registry](../../../user/packages/container_registry/_index.md).
    ```
 
 1. Select **Commit Changes**. It automatically triggers a new pipeline. In this pipeline, the `build`
-   job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/_index.md).
+   job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/index.md).
 
 1. Visit **Deploy > Container Registry**. Make sure the application image has been
    pushed.
 
-   ![A containerized application image in the GitLab container registry.](img/registry_v13_10.png)
+   ![A containerized application image in the container registry.](img/registry_v13_10.png)
 
 Now you have a containerized application image that can be pulled from AWS. Next, you define the
 spec of how this application image is used in AWS.
@@ -96,7 +93,7 @@ is a specification about how the application image is started by an [ECS service
 1. Go to **ECS > Task Definitions** on [AWS console](https://aws.amazon.com/).
 1. Select **Create new Task Definition**.
 
-   ![Task definitions page with a 'Create new task definition' button.](img/ecs-task-definitions_v13_10.png)
+   ![The task definitions page.](img/ecs-task-definitions_v13_10.png)
 
 1. Choose **EC2** as the launch type. Select **Next Step**.
 1. Set `ecs_demo` to **Task Definition Name**.
@@ -106,11 +103,11 @@ is a specification about how the application image is started by an [ECS service
 1. Set `registry.gitlab.com/<your-namespace>/ecs-demo/master:latest` to **Image**.
    Alternatively, you can copy and paste the image path from the [GitLab container registry page](#push-a-containerized-application-image-to-gitlab-container-registry).
 
-   ![Container name and image fields completed.](img/container-name_v13_10.png)
+   ![Completed container name and image fields.](img/container-name_v13_10.png)
 
 1. Add a port mapping. Set `80` to **Host Port** and `5000` to **Container port**.
 
-   ![Port mappings fields completed.](img/container-port-mapping_v13_10.png)
+   ![A container port mappings entry.](img/container-port-mapping_v13_10.png)
 
 1. Select **Create**.
 
@@ -133,7 +130,7 @@ It's also associated with EC2 or Fargate as the computation resource.
 1. Select **Create**.
 1. Make sure that the ECS cluster has been successfully created.
 
-   ![ECS cluster created successfully with all instances running.](img/ecs-launch-status_v13_10.png)
+   ![A successfully created ECS cluster](img/ecs-launch-status_v13_10.png)
 
 Now you can register an ECS service to the ECS cluster in the next step.
 
@@ -157,12 +154,12 @@ is a daemon to create an application container based on the [ECS task definition
 1. Set `ecs_demo` to **Service name**.
 1. Set `1` to **Desired tasks**.
 
-   ![Services page with all inputs completed.](img/service-parameter_v13_10.png)
+   ![A completed Services page.](img/service-parameter_v13_10.png)
 
 1. Select **Deploy**.
 1. Make sure that the created service is active.
 
-   ![An active service running with tasks.](img/service-running_v13_10.png)
+   ![An active service running.](img/service-running_v13_10.png)
 
 The AWS console UI changes from time to time. If you can't find a relevant component in the
 instructions, select the closest one.
@@ -203,11 +200,8 @@ create a deployer user on AWS:
 1. Select **Create user**.
 1. Take note of the **Access key ID** and **Secret access key** of the created user.
 
-{{< alert type="note" >}}
-
+NOTE:
 Do not share the secret access key in a public place. You must save it in a secure place.
-
-{{< /alert >}}
 
 ### Setup credentials in GitLab to let pipeline jobs access to ECS
 
@@ -239,16 +233,13 @@ Change a file in the project and see if it's reflected in the demo application o
 1. [Access the running application on the ECS cluster](#view-the-demo-application). You should see
    this:
 
-   ![Application running on ECS with a confirmation message.](img/view-running-app-2_v13_10.png)
+   ![A "You're on ECS!" message from a running application.](img/view-running-app-2_v13_10.png)
 
 Congratulations! You successfully set up continuous deployment to ECS.
 
-{{< alert type="note" >}}
-
+NOTE:
 ECS deploy jobs wait for the rollout to complete before exiting. To disable this behavior,
 set `CI_AWS_ECS_WAIT_FOR_ROLLOUT_COMPLETE_DISABLED` to a non-empty value.
-
-{{< /alert >}}
 
 ## Set up review apps
 
@@ -264,18 +255,18 @@ Only one Review App at a time can be deployed because this service is shared by 
 
 ### Configure SAST
 
-To use [SAST](../../../user/application_security/sast/_index.md) with ECS, add the following to your `.gitlab-ci.yml` file:
+To use [SAST](../../../user/application_security/sast/index.md) with ECS, add the following to your `.gitlab-ci.yml` file:
 
 ```yaml
 include:
    - template: Jobs/SAST.gitlab-ci.yml
 ```
 
-For more details and configuration options, see the [SAST documentation](../../../user/application_security/sast/_index.md#configuration).
+For more details and configuration options, see the [SAST documentation](../../../user/application_security/sast/index.md#configuration).
 
 ### Configure DAST
 
-To use [DAST](../../../user/application_security/dast/_index.md) on non-default branches, [set up review apps](#set-up-review-apps)
+To use [DAST](../../../user/application_security/dast/index.md) on non-default branches, [set up review apps](#set-up-review-apps)
 and add the following to your `.gitlab-ci.yml` file:
 
 ```yaml
@@ -297,7 +288,7 @@ include:
   - template: Jobs/DAST-Default-Branch-Deploy.gitlab-ci.yml
 ```
 
-For more details and configuration options, see the [DAST documentation](../../../user/application_security/dast/_index.md).
+For more details and configuration options, see the [DAST documentation](../../../user/application_security/dast/index.md).
 
 ## Further reading
 

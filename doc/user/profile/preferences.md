@@ -5,32 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Profile preferences
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can update your preferences to change the look and feel of GitLab.
-
-## Change the appearance
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28252) in GitLab 13.1.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/524846) from experiment to beta in GitLab 17.11.
-
-{{< /history >}}
-
-You can change the visual appearance of the interface to be light, dark, or automatically update based on device preferences.
-
-To change the appearance:
-
-1. On the left sidebar, select your avatar.
-1. Select **Preferences**.
-1. In the **Appearance** section, select an option.
-1. Select **Save changes**.
 
 ## Change the color theme
 
@@ -44,13 +23,19 @@ To change the color theme:
 1. Select **Preferences**.
 1. In the **Color theme** section, select a theme.
 
+### Dark mode
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28252) in GitLab 13.1 as an [experiment](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28252).
+
+Dark mode makes elements on the GitLab UI stand out on a dark background.
+
+- To turn on Dark mode, Select **Preferences > Color theme > Dark Mode**.
+
+Dark mode works only with the **Dark** Syntax highlighting theme. You can report and view issues, send feedback, and track progress in [epic 2092](https://gitlab.com/groups/gitlab-org/-/epics/2902).
+
 ## Change the syntax highlighting theme
 
-{{< history >}}
-
-- Changing the default syntax highlighting theme for authenticated and unauthenticated users [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25129) in GitLab 15.1.
-
-{{< /history >}}
+> - Changing the default syntax highlighting theme for authenticated and unauthenticated users [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25129) in GitLab 15.1.
 
 Syntax highlighting is a feature in code editors and IDEs. The highlighter assigns a color to each type of code, such as strings and comments.
 
@@ -100,11 +85,7 @@ To change the layout width of your UI:
 
 ### Set the default text editor
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423104) in GitLab 17.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423104) in GitLab 17.7.
 
 You can set a default editor for editing content in GitLab.
 If you do not choose a default text editor, your last used choice is preserved.
@@ -118,21 +99,14 @@ If you do not choose a default text editor, your last used choice is preserved.
 
 ### Choose your home organization
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419079) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `ui_for_organizations`. Disabled by default.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419079) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `ui_for_organizations`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag. For more information, see the history.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
-{{< /alert >}}
-
-If you are a member of two or more [organizations](../organization/_index.md), you can choose a home organization.
+If you are a member of two or more [organizations](../organization/index.md), you can choose a home organization.
 This is the organization you are in by default when you first sign in to GitLab.
 
 To choose your home organization:
@@ -145,14 +119,12 @@ To choose your home organization:
 
 ### Choose your homepage
 
-{{< history >}}
+> - [Homepage options changed](https://gitlab.com/groups/gitlab-org/-/epics/13066) in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `your_work_projects_vue`. Disabled by default.
 
-- [Homepage options changed](https://gitlab.com/groups/gitlab-org/-/epics/13066) in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `your_work_projects_vue`. Disabled by default.
-- [Homepage option changes generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/465889) in GitLab 17.10. Feature flag `your_work_projects_vue` removed.
+FLAG:
+When the `your_work_projects_vue` feature flag is enabled, the **Your Contributed Projects** view becomes the default option, and an additional **Member Projects** option is available in the dropdown list. For more information, see the history.
 
-{{< /history >}}
-
-Control what page you view when you select the GitLab logo ({{< icon name="tanuki" >}}). You can set your homepage to be Your Contributed Projects (default), Your Groups, Your Activity, and other content.
+Control what page you view when you select the GitLab logo (**{tanuki}**). You can set your homepage to be Your Projects (default), Your Groups, Your Activity, and other content.
 
 To choose your homepage view:
 
@@ -169,7 +141,7 @@ You can change the main content on your group overview page. Your group overview
 - Details Dashboard (default), which includes an overview of group activities and projects.
 - Security Dashboard, which might include group security policies and other security topics.
 
-For more information, view [Groups](../group/_index.md).
+For more information, view [Groups](../group/index.md).
 
 To change the default content on your group overview page:
 
@@ -217,7 +189,7 @@ You can view changes to whitespace in diffs.
 
 To view diffs on the Web IDE, follow these steps:
 
-1. On the left sidebar, select **Source Control** ({{< icon name="branch" >}}).
+1. On the left sidebar, select **Source Control** (**{branch}**).
 1. Under the **Changes** tab, select your file.
 
 ### Show whitespace changes in diffs
@@ -339,11 +311,7 @@ To use exact times on the GitLab UI:
 
 ### Customize time format
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15206) in GitLab 16.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15206) in GitLab 16.6.
 
 You can customize the format used to display times of activities on your group and project overview pages and user
 profiles. You can display times as:
@@ -363,28 +331,18 @@ To customize the time format:
 
 ## Disable exact code search
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
+**Status:** Beta
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/388519) in GitLab 16.6.
+> - Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105049) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 15.9 [with flags](../../administration/feature_flags.md) named `index_code_with_zoekt` and `search_code_with_zoekt`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/388519) in GitLab 16.6.
-- Feature flags `index_code_with_zoekt` and `search_code_with_zoekt` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148378) in GitLab 17.1.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is in [beta](../../policy/development_stages_support.md#beta) and subject to change without notice.
 For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epics/9404).
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -401,11 +359,7 @@ To disable [exact code search](../search/exact_code_search.md) in user preferenc
 
 ## User identities in CI job JSON web tokens
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387537) in GitLab 16.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387537) in GitLab 16.0.
 
 CI/CD jobs generate JSON web tokens, which can include a list of your external identities.
 Instead of making separate API calls to get individual accounts, you can find your user identities in a single authentication token.
@@ -415,11 +369,7 @@ To enable including external identities, see [Token payload](../../ci/secrets/id
 
 ## Control follower engagement
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325558) in GitLab 16.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325558) in GitLab 16.0.
 
 Turn off the ability to follow or be followed by other GitLab users. By default, your user profile, including your name and profile photo, is public in the **Following** tabs of other users. When you deactivate this setting:
 
@@ -470,39 +420,21 @@ You must be the administrator of the GitLab instance to configure GitLab with So
 
 ### Integrate with the extension marketplace
 
-{{< details >}}
+DETAILS:
+**Offering:** GitLab.com
 
-- Offering: GitLab.com
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 17.0 [with flags](../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
+> - Feature flag `web_ide_oauth` [enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163181) and feature flag `web_ide_extensions_marketplace` [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.4.
+> - Feature flag `web_ide_oauth` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167464) in GitLab 17.5.
+> - Enabled by default for [workspaces](../workspace/index.md) in GitLab 17.6. Workspaces do not require any feature flags for the extension marketplace to be available.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161819) as a [beta](../../policy/development_stages_support.md#beta) in GitLab 17.0 [with flags](../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
-- `web_ide_oauth` [enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163181) in GitLab 17.4.
-- `web_ide_extensions_marketplace` [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.4.
-- `web_ide_oauth` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167464) in GitLab 17.5.
-- Enabled by default for [workspaces](../workspace/_index.md) in GitLab 17.6. Workspaces do not require any feature flags for the extension marketplace to be available.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/508996) the `vscode_extension_marketplace_settings` [feature flag](../../administration/feature_flags.md) in GitLab 17.10. Disabled by default.
-- `web_ide_extensions_marketplace` and `vscode_extension_marketplace_settings` [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.11.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
-{{< /alert >}}
-
-You can use the extension marketplace to search and
-[manage extensions](../project/web_ide/_index.md#manage-extensions) for the [Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/_index.md).
+You can use the [extension marketplace](../project/web_ide/index.md#extension-marketplace) to search and
+manage extensions for the [Web IDE](../project/web_ide/index.md) and [workspaces](../workspace/index.md).
 For third-party extensions, you must enable the marketplace in user preferences.
-
-Prerequisites:
-
-- In the **Admin** area, a GitLab administrator must
-  [enable the extension marketplace](../../administration/settings/vscode_extension_marketplace.md).
 
 To enable the extension marketplace for the Web IDE and workspaces:
 
@@ -510,8 +442,11 @@ To enable the extension marketplace for the Web IDE and workspaces:
 1. Select **Preferences**.
 1. Go to the **Integrations** section.
 1. Select the **Enable extension marketplace** checkbox.
-1. In the third-party extension acknowledgment, select **I understand**.
+1. In the third-party extension acknowledgement, select **I understand**.
 1. Select **Save changes**.
+
+NOTE:
+This preferences checkbox will always be available, even if the feature flags are disabled.
 
 <!-- ## Troubleshooting
 

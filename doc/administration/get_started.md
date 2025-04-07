@@ -1,17 +1,14 @@
 ---
 stage: none
 group: Tutorials
-info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 description: Administration overview.
+info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 title: Get started administering GitLab
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Get started with GitLab administration. Configure your organization and its authentication, then secure, monitor,
 and back up GitLab.
@@ -35,7 +32,7 @@ Authentication is the first step in making your installation secure.
 Organize your environment by configuring your groups and projects.
 
 - [Projects](../user/project/working_with_projects.md): Designate a home for your files and code or track and organize issues in a business category.
-- [Groups](../user/group/_index.md): Organize a collection of users or projects. Use these groups to quickly assign people and projects.
+- [Groups](../user/group/index.md): Organize a collection of users or projects. Use these groups to quickly assign people and projects.
 - [Roles](../user/permissions.md): Define user access and visibility for your projects and groups.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
@@ -43,11 +40,11 @@ Watch an overview of [groups and projects](https://www.youtube.com/watch?v=cqb2m
 
 Get started:
 
-- Create a [project](../user/project/_index.md).
-- Create a [group](../user/group/_index.md#create-a-group).
-- [Add members](../user/group/_index.md#add-users-to-a-group) to the group.
-- Create a [subgroup](../user/group/subgroups/_index.md#create-a-subgroup).
-- [Add members](../user/group/subgroups/_index.md#subgroup-membership) to the subgroup.
+- Create a [project](../user/project/index.md).
+- Create a [group](../user/group/index.md#create-a-group).
+- [Add members](../user/group/index.md#add-users-to-a-group) to the group.
+- Create a [subgroup](../user/group/subgroups/index.md#create-a-subgroup).
+- [Add members](../user/group/subgroups/index.md#subgroup-membership) to the subgroup.
 - Enable [external authorization control](settings/external_authorization.md#configuration).
 
 **More resources**
@@ -55,16 +52,16 @@ Get started:
 - [Run multiple Agile teams](https://www.youtube.com/watch?v=VR2r1TJCDew).
 - [Sync group memberships by using LDAP](auth/ldap/ldap_synchronization.md#group-sync).
 - Manage user access with inherited permissions. Use up to 20 levels of subgroups to organize both teams and projects.
-  - [Inherited membership](../user/project/members/_index.md#membership-types).
-  - [Example](../user/group/subgroups/_index.md).
+  - [Inherited membership](../user/project/members/index.md#membership-types).
+  - [Example](../user/group/subgroups/index.md).
 
 ## Import projects
 
 You may need to import projects from external sources like GitHub, Bitbucket, or another instance of GitLab. Many external sources can be imported into GitLab.
 
-- Review the [GitLab projects documentation](../user/project/_index.md).
-- Consider [repository mirroring](../user/project/repository/mirror/_index.md)—an [alternative to project migrations](../ci/ci_cd_for_external_repos/_index.md).
-- Check out our [migration index](../user/project/import/_index.md) for documentation on common migration paths.
+- Review the [GitLab projects documentation](../user/project/index.md).
+- Consider [repository mirroring](../user/project/repository/mirror/index.md)—an [alternative to project migrations](../ci/ci_cd_for_external_repos/_index.md).
+- Check out our [migration index](../user/project/import/index.md) for documentation on common migration paths.
 - Schedule your project exports with our [import/export API](../api/project_import_export.md#schedule-an-export).
 
 ### Popular project imports
@@ -173,14 +170,6 @@ All backups are encrypted. After 90 days, backups are deleted.
 
 For more information about GitLab SaaS backups, see our [Backup FAQ page](https://handbook.gitlab.com/handbook/engineering/infrastructure/faq/#gitlabcom-backups).
 
-{{< alert type="note" >}}
-
-You should not use [direct transfer](../user/group/import/_index.md) or
-[project export files](../user/project/settings/import_export.md) to back up your data.
-Using project export files for backups does not always work, and not all items are exported.
-
-{{< /alert >}}
-
 ### Alternative backup strategies
 
 In some situations the Rake task for backups may not be the most optimal solution. Here are some
@@ -203,12 +192,9 @@ It is common for a VM snapshot to require you to power down the server.
 
 #### Option 2: GitLab Geo
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Geo provides local, read-only instances of your GitLab instances.
 
@@ -245,7 +231,7 @@ If you use GitLab SaaS, you have several channels with which to get support and 
 
 To get assistance for GitLab SaaS:
 
-- Access [GitLab Docs](../_index.md) for self-service support.
+- Access [GitLab Docs](../index.md) for self-service support.
 - Join the [GitLab Forum](https://forum.gitlab.com/) for community support.
 - Gather [your subscription information](https://about.gitlab.com/support/#for-self-managed-users) before submitting a ticket.
 - Submit a support ticket for:
@@ -287,7 +273,7 @@ You can make changes to your default rate limits from the **Admin** area. For mo
 
 ### GitLab SaaS-specific block and error responses
 
-- [403 forbidden error](../user/gitlab_com/_index.md#rate-limits-on-gitlabcom): If the error occurs for all GitLab SaaS requests, look for an automated process that could have triggered a block. For more assistance, contact GitLab support with your error details, including the affected IP address.
+- [403 forbidden error](../user/gitlab_com/_index.md#gitlabcom-specific-rate-limits): If the error occurs for all GitLab SaaS requests, look for an automated process that could have triggered a block. For more assistance, contact GitLab support with your error details, including the affected IP address.
 - [HAProxy API throttle](../user/gitlab_com/_index.md#haproxy): GitLab SaaS responds with HTTP status code 429 to API requests that exceed 10 requests per second, per IP address.
 - [Protected paths throttle](../user/gitlab_com/_index.md#protected-paths-throttle): GitLab SaaS responds with HTTP status code 429 to POST requests at protected paths that exceed 10 requests per minute, per IP address.
 - [Git and container registry failed authentication ban](../user/gitlab_com/_index.md#git-and-container-registry-failed-authentication-ban): GitLab SaaS responds with HTTP status code 403 for one hour if it receives 30 failed authentication requests in three minutes from a single IP address.

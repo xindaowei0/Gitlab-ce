@@ -187,7 +187,7 @@ module Gitlab
         ::Ci::Runner.find_by_token(token.to_s) || raise(UnauthorizedError)
       end
 
-      def validate_and_save_access_token!(scopes: [], save_auth_context: true, reset_token: false)
+      def validate_and_save_access_token!(scopes: [], save_auth_context: true)
         # return early if we've already authenticated via a job token
         return if @current_authenticated_job.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
@@ -195,12 +195,6 @@ module Gitlab
         return if @current_authenticated_deploy_token.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
         return unless access_token
-
-        # Originally, we tried to use `reset` here to follow the rubocop rule introduced by
-        # gitlab-org/gitlab-foss#60218, but this caused a NoMethodError for OAuth tokens,
-        # leading to incident 18980 (see gitlab-com/gl-infra/production#18988).
-        # We're using reload instead and disabling the rubocop rule to prevent similar incidents.
-        access_token.reload if reset_token # rubocop:disable Cop/ActiveRecordAssociationReload
 
         case AccessTokenValidationService.new(access_token, request: request).validate(scopes: scopes)
         when AccessTokenValidationService::INSUFFICIENT_SCOPE
@@ -230,22 +224,12 @@ module Gitlab
 
       private
 
-      def extract_personal_access_token
-        current_request.params[PRIVATE_TOKEN_PARAM].presence ||
-          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
-          parsed_oauth_token
-      end
-
       def save_current_token_in_env
-        token_info = {
+        ::Current.token_info = {
           token_id: access_token.id,
           token_type: access_token.class.to_s,
           token_scopes: access_token.scopes.map(&:to_sym)
         }
-
-        token_info[:token_application_id] = access_token.application_id if access_token.respond_to?(:application_id)
-
-        ::Current.token_info = token_info
       end
 
       def save_auth_failure_in_application_context(access_token, cause, requested_scopes)
@@ -300,13 +284,11 @@ module Gitlab
       end
 
       def find_personal_access_token
-        token = extract_personal_access_token
+        token =
+          current_request.params[PRIVATE_TOKEN_PARAM].presence ||
+          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
+          parsed_oauth_token
         return unless token
-
-        # The runner sends the job token for PUT /api/jobs/:id in the PRIVATE-TOKEN header
-        # and the token JSON parameter. Ignore this personal access token so
-        # that the job token can be authenticated.
-        return if api_request? && token.start_with?(::Ci::Build::TOKEN_PREFIX)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         PersonalAccessToken.find_by_token(token.to_s) || raise(UnauthorizedError)

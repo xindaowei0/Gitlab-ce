@@ -92,9 +92,9 @@ Expires: 2022-02-05
 Administrators can control PAT generation with SSH.
 To configure PAT settings in GitLab Shell:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit the `/etc/gitlab/gitlab.rb` file.
 1. Add or modify the following configuration:
@@ -109,9 +109,7 @@ To configure PAT settings in GitLab Shell:
 
 1. Save the file and [Restart GitLab](../../administration/restart_gitlab.md).
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Edit the `values.yaml` file:
 
@@ -134,9 +132,7 @@ To configure PAT settings in GitLab Shell:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit the `docker-compose.yaml` file:
 
@@ -157,9 +153,7 @@ To configure PAT settings in GitLab Shell:
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the `/home/git/gitlab-shell/config.yml` file:
 
@@ -183,13 +177,8 @@ To configure PAT settings in GitLab Shell:
    sudo service gitlab-shell restart
    ```
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 These settings only affect PAT generation with SSH and do not
 impact PATs created through the web interface.
-
-{{< /alert >}}

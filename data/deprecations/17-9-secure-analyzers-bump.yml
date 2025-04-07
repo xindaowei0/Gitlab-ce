@@ -18,7 +18,7 @@
     must update your CI/CD job definition to either remove the pinned version or update
     the latest major version.
 
-    Users of GitLab 17.0 to GitLab 17.11 will continue to experience analyzer updates until the
+    Users of GitLab 17.0 to GitLab 15.11 will continue to experience analyzer updates until the
     release of GitLab 18.0, after which all newly fixed bugs and released features will be
     released only in the new major version of the analyzers.
 
@@ -30,13 +30,14 @@
 
     - GitLab Advanced SAST: version 1
     - Container Scanning: version 7
-    - Gemnasium: version 5
+    - Dependency Scanning: version 0
+    - Gemnasium: [all versions](https://gitlab.com/gitlab-org/gitlab/-/issues/501308)
     - DAST: version 5
     - DAST API: version 4
     - Fuzz API: version 4
     - IaC Scanning: version 5
     - Pipeline Secret Detection: version 6
-    - Static Application Security Testing (SAST): version 5 of [all analyzers](https://docs.gitlab.com/user/application_security/sast/analyzers/)
+    - Static Application Security Testing (SAST): version 5 of [all analyzers](https://docs.gitlab.com/ee/user/application_security/sast/analyzers/)
       - `kics`
       - `kubesec`
       - `pmd-apex`

@@ -21,7 +21,7 @@ import SourceViewer from '~/vue_shared/components/source_viewer/source_viewer.vu
 import TooLargeViewer from '~/repository/components/blob_viewers/too_large_viewer.vue';
 import LfsViewer from '~/repository/components/blob_viewers/lfs_viewer.vue';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
+import projectInfoQuery from '~/repository/queries/project_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
 import getRefMixin from '~/repository/mixins/get_ref';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -36,13 +36,12 @@ import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constant
 import {
   simpleViewerMock,
   richViewerMock,
+  projectMock,
   userPermissionsMock,
   propsMock,
   axiosMockResponse,
   FILE_SIZE_3MB,
-  projectMock,
-  getProjectMockWithOverrides,
-} from 'ee_else_ce_jest/repository/mock_data';
+} from '../mock_data';
 
 jest.mock('~/repository/components/blob_viewers');
 jest.mock('~/lib/utils/url_utility');
@@ -95,14 +94,15 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
     },
   };
 
-  const projectInfo = getProjectMockWithOverrides({
-    userPermissionsOverride: {
+  const projectInfo = {
+    ...projectMock,
+    userPermissions: {
       pushCode,
       forkProject,
       downloadCode,
       createMergeRequestIn,
     },
-  });
+  };
 
   projectInfoMockResolver = jest.fn().mockResolvedValue({
     data: { project: projectInfo },
@@ -440,27 +440,6 @@ describe('Blob content viewer component', () => {
 
         await waitForPromises();
         expect(loadViewer).toHaveBeenCalledWith('text', false, expectedTooLarge);
-      },
-    );
-
-    it.each`
-      language  | size    | tooLarge | renderError    | expectedTooLarge
-      ${'nyan'} | ${null} | ${true}  | ${null}        | ${true}
-      ${'nyan'} | ${null} | ${false} | ${'collapsed'} | ${true}
-      ${'nyan'} | ${null} | ${false} | ${'too_large'} | ${true}
-      ${'nyan'} | ${null} | ${false} | ${null}        | ${false}
-    `(
-      'correctly handles file size limits when language=$language, size=$size, tooLarge=$tooLarge, renderError=$renderError',
-      async ({ tooLarge, renderError, expectedTooLarge }) => {
-        await createComponent({
-          blob: {
-            ...richViewerMock,
-            richViewer: { ...richViewerMock.richViewer, tooLarge, renderError },
-          },
-        });
-
-        await waitForPromises();
-        expect(loadViewer).toHaveBeenCalledWith('markup', false, expectedTooLarge);
       },
     );
   });

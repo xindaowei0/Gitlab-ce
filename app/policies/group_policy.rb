@@ -35,14 +35,16 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   end
 
   desc "User owns the group's organization"
-  condition(:organization_owner) { owns_organization?(@subject.organization) }
+  condition(:organization_owner) do
+    owns_group_organization?
+  end
 
   rule { admin | organization_owner }.enable :admin_organization
 
   with_options scope: :subject, score: 0
   condition(:request_access_enabled) { @subject.request_access_enabled }
 
-  condition(:create_projects_disabled) do
+  condition(:create_projects_disabled, scope: :subject) do
     next true if @user.nil?
 
     visibility_levels = if @user.can_admin_all_resources?
@@ -59,7 +61,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     Group.prevent_project_creation?(user, @subject.project_creation_level) || allowed_visibility_levels.empty?
   end
 
-  condition(:create_subgroup_disabled) do
+  condition(:create_subgroup_disabled, scope: :subject) do
     Gitlab::VisibilityLevel.allowed_levels_for_user(@user, @subject).empty?
   end
 
@@ -72,7 +74,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   end
 
   condition(:developer_project_creation_level, scope: :subject) do
-    @subject.project_creation_level == ::Gitlab::Access::DEVELOPER_PROJECT_ACCESS
+    @subject.project_creation_level == ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS
   end
 
   condition(:maintainer_can_create_group, scope: :subject) do
@@ -192,7 +194,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_work_item
     enable :read_namespace
     enable :read_upload
-    enable :read_group_metadata
   end
 
   rule { ~achievements_enabled }.policy do
@@ -213,8 +214,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { can?(:owner_access) }.policy do
     enable :destroy_user_achievement
-    enable :set_issue_created_at
-    enable :set_issue_updated_at
   end
 
   rule { ~public_group & ~has_access }.prevent :read_counts
@@ -257,7 +256,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_crm_organization
     enable :read_crm_contact
     enable :read_confidential_issues
-    enable :read_ci_cd_analytics
   end
 
   rule { maintainer }.policy do
@@ -409,9 +407,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     # ability to read, approve or reject member access requests of other users
     enable :admin_member_access_request
     enable :read_member_access_request
-
-    # ability to activate group members
-    enable :activate_group_member
   end
 
   rule { support_bot & has_project_with_service_desk_enabled }.policy do
@@ -484,6 +479,21 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   def resource_access_token_creation_allowed?
     resource_access_token_create_feature_available? && group.root_ancestor.namespace_settings.resource_access_token_creation_allowed?
   end
+
+  # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
+  def owns_group_organization?
+    return false unless @user
+    return false unless user_is_user?
+    return false unless @subject.organization
+    # Ensure admins can't bypass admin mode.
+    return false if @user.admin? && !can?(:admin)
+
+    # Load the owners with a single query.
+    @subject.organization
+            .owner_user_ids
+            .include?(@user.id)
+  end
+  # rubocop:enable Cop/UserAdmin
 end
 
 GroupPolicy.prepend_mod_with('GroupPolicy')

@@ -5,29 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Protected container tags
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
+**Status:** Experiment
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Experiment
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/505455) as an [experiment](../../../policy/development_stages_support.md) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `container_registry_protected_tags`. Disabled by default.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/505455) as an [experiment](../../../policy/development_stages_support.md) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `container_registry_protected_tags`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/505455) in GitLab 17.10.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/524076) in GitLab 17.11. Feature flag `container_registry_protected_tags` removed.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
 
 Control who can push and delete container tags in your project.
 
@@ -94,7 +82,7 @@ To delete a protection rule:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Packages and registries**.
 1. Expand **Container registry**.
-1. Under **Protected container tags**, next to the protection rule you want to delete, select **Delete** ({{< icon name="remove" >}}).
+1. Under **Protected container tags**, next to the protection rule you want to delete, select **Delete** (**{remove}**).
 1. When prompted for confirmation, select **Delete**.
 
 The protection rule is deleted and matching tags are no longer protected.
@@ -104,7 +92,7 @@ The protection rule is deleted and matching tags are no longer protected.
 Rule changes rely on JWT tokens to propagate between services. As a result, changes to protection rules and user access roles might take effect only after current JWT tokens expire. The delay equals the [configured token duration](../../../administration/packages/container_registry.md#increase-token-duration):
 
 - Default: 5 minutes
-- GitLab.com: [15 minutes](../../gitlab_com/_index.md#container-registry)
+- GitLab.com: [15 minutes](../../gitlab_com/_index.md#gitlab-container-registry)
 
 Most container registry clients (including Docker, the GitLab UI, and the API) request a new token for each operation, but custom clients might retain a token for its full validity period.
 
@@ -117,13 +105,3 @@ To ensure tag protection, direct manifest deletion requests are only allowed whe
 
 - Tag protection is disabled
 - The user has permission to delete any protected tags
-
-## Deleting container images
-
-You cannot [delete container images](../../packages/container_registry/delete_container_registry_images.md) if all the following conditions are true:
-
-- The container image has tags.
-- The project has container registry tag protection rules.
-- Your access level is lower than the `minimum_access_delete_level` defined in any of the rules.
-
-This restriction applies regardless of whether the rule patterns match the container image tags.

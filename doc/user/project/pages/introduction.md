@@ -5,25 +5,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Pages settings
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+This document is a user guide to explore the options and settings
+GitLab Pages offers.
 
-{{< /details >}}
+To familiarize yourself with GitLab Pages first:
 
-GitLab Pages offers configuration options to customize your static site's deployment and presentation.
-With Pages settings, you can:
-
-- Serve custom error pages for 403 and 404 responses.
-- Configure URL redirects through `_redirects` files.
-- Deploy pages from any branch using CI/CD rules.
-- Serve pre-compressed assets for faster page loads.
-- Customize the folder from which your site is published.
-- Generate and manage unique domains for your sites.
-
-This guide explains the settings and configuration options available for your GitLab Pages sites.
-For an introduction to Pages, see [GitLab Pages](_index.md).
+- Read an [introduction to GitLab Pages](index.md).
+- Learn [how to get started with Pages](index.md#getting-started).
+- Learn how to enable GitLab Pages
+  across your GitLab instance on the [administrator documentation](../../../administration/pages/_index.md).
 
 ## GitLab Pages requirements
 
@@ -90,12 +84,12 @@ work as long as you don't redirect HTTP to HTTPS.
 
 You must host your GitLab Pages website in a project. This project can be
 [private, internal, or public](../../public_access.md) and belong
-to a [group](../../group/_index.md) or [subgroup](../../group/subgroups/_index.md).
+to a [group](../../group/index.md) or [subgroup](../../group/subgroups/index.md).
 
-For [group websites](getting_started_part_one.md#user-and-group-website-examples),
+For [group websites](../pages/getting_started_part_one.md#user-and-group-website-examples),
 the group must be at the top level and not a subgroup.
 
-For [project websites](getting_started_part_one.md#project-website-examples),
+For [project websites](../pages/getting_started_part_one.md#project-website-examples),
 you can create your project first and access it under `http(s)://namespace.example.io/project-path`.
 
 ## Specific configuration options for Pages
@@ -104,7 +98,7 @@ Learn how to set up GitLab CI/CD for specific use cases.
 
 ### `.gitlab-ci.yml` for plain HTML websites
 
-Suppose your repository contained the following files:
+Supposed your repository contained the following files:
 
 ```plaintext
 ├── index.html
@@ -119,17 +113,20 @@ directory of the project to the `public/` directory. The `.public` workaround
 is so `cp` doesn't also copy `public/` to itself in an infinite loop:
 
 ```yaml
-create-pages:
+deploy-pages:
   script:
     - mkdir .public
     - cp -r * .public
     - mv .public public
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
 
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
 
 ### `.gitlab-ci.yml` for a static site generator
 
@@ -160,12 +157,15 @@ Below is a copy of `.gitlab-ci.yml` where the most significant line is the last
 one, specifying to execute everything in the `pages` branch:
 
 ```yaml
-create-pages:
+deploy-pages:
   image: ruby:2.6
   script:
     - gem install jekyll
     - jekyll build -d public/
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   rules:
     - if: '$CI_COMMIT_REF_NAME == "pages"'
 ```
@@ -174,7 +174,7 @@ See an example that has different files in the [`main` branch](https://gitlab.co
 and the source files for Jekyll are in a [`pages` branch](https://gitlab.com/pages/jekyll-branched/tree/pages) which
 also includes `.gitlab-ci.yml`.
 
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
 
 ### Serving compressed assets
 
@@ -209,7 +209,7 @@ This can be achieved by including a `script:` command like this in your
 `.gitlab-ci.yml` pages job:
 
 ```yaml
-create-pages:
+deploy-pages:
   # Other directives
   script:
     # Build the public/ directory first
@@ -222,7 +222,7 @@ By pre-compressing the files and including both versions in the artifact, Pages
 can serve requests for both compressed and uncompressed content without
 needing to compress files on-demand.
 
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
 
 ### Resolving ambiguous URLs
 
@@ -267,64 +267,39 @@ for both the `/data` and `/data/` URL paths.
 
 ## Customize the default folder
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
+> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
-- [Appended](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `pages.publish` path automatically to `artifacts:paths` in GitLab 17.10.
+By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
+that contains the static files of your site needs to have the name `public`.
 
-{{< /history >}}
-
-By default, Pages looks for a folder named `public` in your build files to publish it.
-
-To change that folder name to any other value, add a `pages.publish` property to your
+To change that folder name to any other value, add a `publish` property to your
 `deploy-pages` job configuration in `.gitlab-ci.yml`.
 
 The following example publishes a folder named `dist` instead:
 
 ```yaml
-create-pages:
+deploy-pages:
   script:
     - npm run build
-  pages:  # specifies that this is a Pages job
-    publish: dist
-```
-
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
-
-To use variables in the `pages.publish` field, see [`pages.publish`](../../../ci/yaml/_index.md#pagespublish).
-
-Pages uses artifacts to store the files of your site, so the value from
-`pages.publish` is automatically appended to [`artifacts:paths`](../../../ci/yaml/_index.md#artifactspaths).
-The above example is equivalent to:
-
-```yaml
-create-pages:
-  script:
-    - npm run build
-  pages:
-    publish: dist
+  pages: true  # specifies that this is a Pages job
   artifacts:
     paths:
       - dist
+  publish: dist
 ```
 
-{{< alert type="warning" >}}
+If you're using a folder name other than `public`you must specify
+the directory to be deployed with Pages both as an artifact, and under the
+`publish` property. The reason you need both is that you can define multiple paths
+as artifacts, and GitLab doesn't know which one you want to deploy.
 
-The top-level `publish` keyword was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/519499) in GitLab 17.9 and must now be nested under the `pages` keyword.
-
-{{< /alert >}}
+The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
 
 ## Regenerate unique domain for GitLab Pages
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481746) in GitLab 17.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481746) in GitLab 17.7.
 
 You can regenerate the unique domain for your GitLab Pages site.
 
@@ -334,7 +309,7 @@ If anyone tries to access the old URL, they'll receive a `404` error.
 Prerequisites
 
 - You must have at least the Maintainer role for the project.
-- The **Use unique domain** setting [must be enabled](_index.md#unique-domains) in your project's Pages settings.
+- The **Use unique domain** setting [must be enabled](index.md#unique-domains) in your project's Pages settings.
 
 To regenerate a unique domain for your GitLab Pages site:
 
@@ -379,20 +354,23 @@ Safari requires the web server to support the [Range request header](https://dev
 HTTP Range requests, you should use the following two variables in your `.gitlab-ci.yml` file:
 
 ```yaml
-create-pages:
+deploy-pages:
   stage: deploy
   variables:
     FF_USE_FASTZIP: "true"
     ARTIFACT_COMPRESSION_LEVEL: "fastest"
   script:
     - echo "Deploying pages"
-  pages: true  # specifies that this is a Pages job and publishes the default public directory
+  pages: true  # specifies that this is a Pages job
+  artifacts:
+    paths:
+      - public
   environment: production
 ```
 
 The `FF_USE_FASTZIP` variable enables the [feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags) which is needed for [`ARTIFACT_COMPRESSION_LEVEL`](../../../ci/runners/configure_runners.md#artifact-and-cache-settings).
 
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
 
 ### `401` error when accessing private GitLab Pages sites in multiple browser tabs
 

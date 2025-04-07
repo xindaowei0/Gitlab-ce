@@ -69,7 +69,7 @@ in his book, "The Art of Agile."
 
 ### Synchronous retrospectives
 
-It can be helpful to review the [iteration report](../../user/group/iterations/_index.md#iteration-report)
+It can be helpful to review the [iteration report](../../user/group/iterations/index.md#iteration-report)
 during retrospectives.
 
 To review an iteration report for a completed iteration:
@@ -123,12 +123,9 @@ For example, if you set the goal to deliver four to ten user stories per iterati
 with a point value greater than three into two or more smaller stories.
 Ideally, your team should work toward splitting or combining stories until they weigh one or two.
 
-{{< alert type="note" >}}
-
+NOTE:
 Stakeholders should never use story points to measure the team's performance or
 [compare one team to another](https://towardsdatascience.com/why-story-points-are-a-horrible-metric-for-software-engineers-421bc8971f11).
-
-{{< /alert >}}
 
 ## Velocity and volatility
 
@@ -293,7 +290,7 @@ If you're experiencing high volatility, you can explore the following:
 1. Understand where you have process bottlenecks.
 
    You can create a
-   [custom value stream analytics report](../../user/group/value_stream_analytics/_index.md#create-a-value-stream-with-custom-stages)
+   [custom value stream analytics report](../../user/group/value_stream_analytics/index.md#create-a-value-stream-with-custom-stages)
    that mirrors the workflow stages that a story progresses through in a sprint.
    This report can help focus discussions in your retrospectives on the specific workflow stages
    that take the longest during your sprint cycles.

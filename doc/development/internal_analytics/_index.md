@@ -64,11 +64,8 @@ It can either be accessed directly via SQL in Snowflake for [ad-hoc analyses](ht
 [Tableau](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/tableau/), which has access to Snowflake.
 Both platforms need an access request ([Snowflake](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/#warehouse-access), [Tableau](https://handbook.gitlab.com/handbook/business-technology/data-team/platform/tableau/#tableau-online-access)).
 
-{{< alert type="note" >}}
-
+NOTE:
 To track user interactions in the browser, Do-Not-Track (DNT) needs to be disabled. DNT is disabled by default for most browsers.
-
-{{< /alert >}}
 
 ### Tableau
 
@@ -114,7 +111,7 @@ AND app_id='gitlab' -- use gitlab for production events and gitlab-staging for e
 GROUP BY 1 ORDER BY 1 desc
 ```
 
-For a list of other metrics tables refer to the [Data Models Cheat Sheet](https://handbook.gitlab.com/handbook/product/groups/product-analysis/data-model-cheat-sheet/#commonly-used-data-models).
+For a list of other metrics tables refer to the [Data Models Cheat Sheet](https://handbook.gitlab.com/handbook/product/product-analysis/data-model-cheat-sheet/#commonly-used-data-models).
 
 #### Querying metrics
 
@@ -130,7 +127,7 @@ WHERE metrics_path = 'counts.users_visiting_dashboard_weekly' --set to metric of
 ORDER BY ping_created_at DESC
 ```
 
-For a list of other metrics tables refer to the [Data Models Cheat Sheet](https://handbook.gitlab.com/handbook/product/groups/product-analysis/data-model-cheat-sheet/#commonly-used-data-models).
+For a list of other metrics tables refer to the [Data Models Cheat Sheet](https://handbook.gitlab.com/handbook/product/product-analysis/data-model-cheat-sheet/#commonly-used-data-models).
 
 ### Product Analytics
 
@@ -143,7 +140,7 @@ The [Product Analytics group's dashboard](https://gitlab.com/gitlab-org/analytic
 
 ## Data availability
 
-For GitLab there is an essential difference in analytics setup between GitLab.com and GitLab Self-Managed or GitLab Dedicated instances.
+For GitLab there is an essential difference in analytics setup between GitLab.com and self-managed or GitLab Dedicated instances.
 
 ### Self-Managed and Dedicated
 
@@ -180,7 +177,7 @@ The following diagram illustrates the process:
 ## Data flow
 
 On SaaS event records are directly sent to a collection system, called Snowplow, and imported into our data warehouse.
-GitLab Self-Managed and GitLab Dedicated instances record event counts locally. Every week, a process called Service Ping sends the current
+Self-managed and GitLab Dedicated instances record event counts locally. Every week, a process called Service Ping sends the current
 values for all pre-defined and active metrics to our data warehouse. For GitLab.com, metrics are calculated directly in the data warehouse.
 
 The following chart aims to illustrate this data flow:
@@ -212,7 +209,7 @@ flowchart LR;
 
 ## Data Privacy
 
-GitLab only receives event counts or similarly aggregated information from GitLab Self-Managed instances. User identifiers for individual events on the SaaS version of GitLab are [pseudonymized](https://metrics.gitlab.com/identifiers/).
+GitLab only receives event counts or similarly aggregated information from self-managed instances. User identifiers for individual events on the SaaS version of GitLab are [pseudonymized](https://metrics.gitlab.com/identifiers/).
 An exact description on what kind of data is being collected through the Internal Analytics system is given in our [handbook](https://handbook.gitlab.com/handbook/legal/privacy/customer-product-usage-information/).
 
 ## Contribution guidelines

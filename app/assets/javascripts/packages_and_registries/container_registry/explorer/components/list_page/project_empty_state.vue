@@ -27,16 +27,16 @@ export default {
     copyBuildTitle: COPY_BUILD_TITLE,
     copyPushTitle: COPY_PUSH_TITLE,
     introText: s__(
-      `ContainerRegistry|With the container registry, every project can have its own space to store its Docker images. %{docLinkStart}More Information%{docLinkEnd}`,
+      `ContainerRegistry|With the Container Registry, every project can have its own space to store its Docker images. %{docLinkStart}More Information%{docLinkEnd}`,
     ),
     notLoggedInMessage: s__(
-      `ContainerRegistry|If you are not already logged in, you need to authenticate to the container registry by using your GitLab username and password. If you have %{twofaDocLinkStart}Two-Factor Authentication%{twofaDocLinkEnd} enabled, use a %{personalAccessTokensDocLinkStart}personal access token%{personalAccessTokensDocLinkEnd} instead of a password.`,
+      `ContainerRegistry|If you are not already logged in, you need to authenticate to the Container Registry by using your GitLab username and password. If you have %{twofaDocLinkStart}Two-Factor Authentication%{twofaDocLinkEnd} enabled, use a %{personalAccessTokensDocLinkStart}personal access token%{personalAccessTokensDocLinkEnd} instead of a password.`,
     ),
     addImageText: s__(
       'ContainerRegistry|You can add an image to this registry with the following commands:',
     ),
   },
-  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/_index'),
+  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/index'),
   twoFactorAuthHelpUrl: helpPagePath('user/profile/account/two_factor_authentication'),
   personalAccessTokensHelpUrl: helpPagePath('user/profile/personal_access_tokens'),
 };
@@ -75,7 +75,6 @@ export default {
           :value="dockerLoginCommand"
           readonly
           type="text"
-          :aria-label="s__('ContainerRegistry|Docker login command')"
           class="!gl-font-monospace"
         />
         <template #append>
@@ -94,7 +93,6 @@ export default {
           :value="dockerBuildCommand"
           readonly
           type="text"
-          :aria-label="s__('ContainerRegistry|Docker build command')"
           class="!gl-font-monospace"
         />
         <template #append>
@@ -106,13 +104,7 @@ export default {
         </template>
       </gl-form-input-group>
       <gl-form-input-group>
-        <gl-form-input
-          :value="dockerPushCommand"
-          readonly
-          type="text"
-          :aria-label="s__('ContainerRegistry|Docker push command')"
-          class="!gl-font-monospace"
-        />
+        <gl-form-input :value="dockerPushCommand" readonly type="text" class="!gl-font-monospace" />
         <template #append>
           <clipboard-button
             :text="dockerPushCommand"

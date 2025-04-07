@@ -82,30 +82,45 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#push_group_breadcrumbs' do
+  describe '#group_title' do
     let_it_be(:group) { create(:group) }
     let_it_be(:nested_group) { create(:group, parent: group) }
     let_it_be(:deep_nested_group) { create(:group, parent: nested_group) }
     let_it_be(:very_deep_nested_group) { create(:group, parent: deep_nested_group) }
 
-    subject { helper.push_group_breadcrumbs(very_deep_nested_group) }
+    subject { helper.group_title(very_deep_nested_group) }
 
-    it 'enqueues the elements in the breadcrumb schema list in the correct order' do
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(group.name, group_path(group), nil).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(nested_group.name, group_path(nested_group), nil).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(deep_nested_group.name, group_path(deep_nested_group), nil).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(very_deep_nested_group.name, group_path(very_deep_nested_group), nil).ordered
+    context 'traversal queries' do
+      shared_examples 'correct ancestor order' do
+        it 'outputs the groups in the correct order' do
+          expect(subject)
+            .to match(%r{<li.*><a.*>#{deep_nested_group.name}.*</li>.*<a.*>#{very_deep_nested_group.name}</a>}m)
+        end
+      end
+
+      before do
+        very_deep_nested_group.reload # make sure traversal_ids are reloaded
+      end
+
+      include_examples 'correct ancestor order'
+    end
+
+    it 'enqueues the elements in the breadcrumb schema list' do
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(group.name, group_path(group), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(nested_group.name, group_path(nested_group), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(deep_nested_group.name, group_path(deep_nested_group), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(very_deep_nested_group.name, group_path(very_deep_nested_group), nil)
 
       subject
     end
 
     it 'avoids N+1 queries' do
       control = ActiveRecord::QueryRecorder.new do
-        helper.push_group_breadcrumbs(nested_group)
+        helper.group_title(nested_group)
       end
 
       expect do
-        helper.push_group_breadcrumbs(very_deep_nested_group)
+        helper.group_title(very_deep_nested_group)
       end.not_to exceed_query_limit(control)
     end
   end
@@ -739,18 +754,18 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
     let_it_be(:group) { create(:group, path: "foo") }
 
     fake_form_id = "fake_form_id"
-    where(:prevent_delete_response, :is_button_disabled, :form_value_id, :permanently_remove, :button_text, :has_security_policy_project) do
-      true      | "true"      | nil           |  false  | "Delete" | true
-      true      | "true"      | fake_form_id  |  true   | nil | false
-      false     | "true" | nil | false | "Delete group" | true
-      false     | "false" | fake_form_id | true | nil | false
+    where(:prevent_delete_response, :is_button_disabled, :form_value_id, :permanently_remove, :button_text) do
+      true      | "true"      | nil           |  false  | "Delete"
+      true      | "true"      | fake_form_id  |  true   | nil
+      false     | "false"     | nil           |  false  | "Delete group"
+      false     | "false"     | fake_form_id  |  true   | nil
     end
 
     with_them do
       it "returns expected parameters" do
         allow(group).to receive(:linked_to_subscription?).and_return(prevent_delete_response)
 
-        expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text, has_security_policy_project: has_security_policy_project)
+        expected = helper.group_confirm_modal_data(group: group, remove_form_id: form_value_id, button_text: button_text)
         expect(expected).to eq({
           button_text: button_text.nil? ? "Delete group" : button_text,
           confirm_danger_message: remove_group_message(group, permanently_remove),

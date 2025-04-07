@@ -7,21 +7,17 @@ import * as getters from './getters';
 export const useBatchComments = defineStore('batchComments', {
   syncWith: {
     store: mrNotes,
-    name: 'batchComments',
-    namespaced: true,
+    namespace: 'batchComments',
   },
   state() {
     return {
+      withBatchComments: true,
       isDraftsFetched: false,
       drafts: [],
       isPublishing: false,
       currentlyPublishingDrafts: [],
       shouldAnimateReviewButton: false,
       reviewBarRendered: false,
-      isMergeRequest: false,
-      drawerOpened: false,
-      // TODO: this gets populated from the sidebar_reviewers.vue, we should have a separate store for this
-      isReviewer: false,
     };
   },
   actions: {

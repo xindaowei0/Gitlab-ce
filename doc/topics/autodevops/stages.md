@@ -5,27 +5,21 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Stages of Auto DevOps
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The following sections describe the stages of [Auto DevOps](_index.md).
 Read them carefully to understand how each one works.
 
 ## Auto Build
 
-{{< alert type="note" >}}
-
+NOTE:
 Auto Build is not supported if Docker in Docker is not available for your GitLab Runners, like in OpenShift clusters. The OpenShift support in GitLab is tracked [in a dedicated epic](https://gitlab.com/groups/gitlab-org/-/epics/2068).
-
-{{< /alert >}}
 
 Auto Build creates a build of the application using an existing `Dockerfile` or
 Heroku buildpacks. The resulting Docker image is pushed to the
-[Container Registry](../../user/packages/container_registry/_index.md), and tagged
+[Container Registry](../../user/packages/container_registry/index.md), and tagged
 with the commit SHA or tag.
 
 ### Auto Build using a Dockerfile
@@ -66,13 +60,10 @@ language:
 For the requirements of other languages and frameworks, read the
 [Heroku buildpacks documentation](https://devcenter.heroku.com/articles/buildpacks#officially-supported-buildpacks).
 
-{{< alert type="note" >}}
-
+NOTE:
 Auto Test still uses Herokuish, as test suite detection is not
 yet part of the Cloud Native Buildpack specification. For more information, see
 [issue 212689](https://gitlab.com/gitlab-org/gitlab/-/issues/212689).
-
-{{< /alert >}}
 
 #### Mount volumes into the build container
 
@@ -125,14 +116,11 @@ tests, it's up to you to add them.
 
 <!-- vale gitlab_base.Spelling = NO -->
 
-{{< alert type="note" >}}
-
+NOTE:
 Not all buildpacks supported by [Auto Build](#auto-build) are supported by Auto Test.
 Auto Test uses [Herokuish](https://gitlab.com/gitlab-org/gitlab/-/issues/212689), *not*
 Cloud Native Buildpacks, and only buildpacks that implement the
 [Testpack API](https://devcenter.heroku.com/articles/testpack-api) are supported.
-
-{{< /alert >}}
 
 <!-- vale gitlab_base.Spelling = YES -->
 
@@ -166,11 +154,7 @@ might want to use a [custom buildpack](customize.md#custom-buildpacks).
 
 ## Auto Code Quality
 
-{{< history >}}
-
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/212499) from GitLab Starter to GitLab Free in 13.2.
-
-{{< /history >}}
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/212499) from GitLab Starter to GitLab Free in 13.2.
 
 Auto Code Quality uses the
 [Code Quality image](https://gitlab.com/gitlab-org/ci-cd/codequality) to run
@@ -181,12 +165,8 @@ out. The merge request widget also displays any
 
 ## Auto SAST
 
-{{< history >}}
-
-- Introduced in [GitLab Ultimate](https://about.gitlab.com/pricing/) 10.3.
-- Select functionality made available in all tiers beginning in 13.1
-
-{{< /history >}}
+> - Introduced in [GitLab Ultimate](https://about.gitlab.com/pricing/) 10.3.
+> - Select functionality made available in all tiers beginning in 13.1
 
 Static Application Security Testing (SAST) runs static
 analysis on the current code, and checks for potential security issues. The
@@ -197,7 +177,7 @@ download and check out. The merge request widget also displays any security
 warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
 For more information, see
-[Static Application Security Testing (SAST)](../../user/application_security/sast/_index.md).
+[Static Application Security Testing (SAST)](../../user/application_security/sast/index.md).
 
 ## Auto Secret Detection
 
@@ -208,16 +188,13 @@ After creating the report, it's uploaded as an artifact which you can later
 download and evaluate. The merge request widget also displays any security
 warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
-For more information, see [Secret Detection](../../user/application_security/secret_detection/_index.md).
+For more information, see [Secret Detection](../../user/application_security/secret_detection/index.md).
 
 ## Auto Dependency Scanning
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Dependency Scanning runs analysis on the project's dependencies and checks for potential security issues.
 The Auto Dependency Scanning stage is skipped on licenses other than
@@ -227,7 +204,7 @@ After creating the report, it's uploaded as an artifact which you can later down
 check out. The merge request widget displays any security warnings detected,
 
 For more information, see
-[Dependency Scanning](../../user/application_security/dependency_scanning/_index.md).
+[Dependency Scanning](../../user/application_security/dependency_scanning/index.md).
 
 ## Auto Container Scanning
 
@@ -239,7 +216,7 @@ After creating the report, it's uploaded as an artifact which you can later down
 check out. The merge request displays any detected security issues.
 
 For more information, see
-[Container Scanning](../../user/application_security/container_scanning/_index.md).
+[Container Scanning](../../user/application_security/container_scanning/index.md).
 
 ## Auto Review Apps
 
@@ -271,24 +248,18 @@ for the environment.
 used. Previous versions of GitLab had a Tiller installed in the project
 namespace.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Your apps should *not* be manipulated outside of Helm (using Kubernetes directly).
 This can cause confusion with Helm not detecting the change and subsequent
 deploys with Auto DevOps can undo your changes. Also, if you change something
 and want to undo it by deploying again, Helm may not detect that anything changed
 in the first place, and thus not realize that it needs to re-apply the old configuration.
 
-{{< /alert >}}
-
 ## Auto DAST
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Dynamic Application Security Testing (DAST) uses the popular open source tool
 [OWASP ZAProxy](https://github.com/zaproxy/zaproxy) to analyze the current code
@@ -301,26 +272,23 @@ licenses other than [Ultimate](https://about.gitlab.com/pricing/).
 - On feature branches, DAST scans the [review app](#auto-review-apps).
 
 After the DAST scan completes, any security warnings are displayed
-on the [Security Dashboard](../../user/application_security/security_dashboard/_index.md)
+on the [Security Dashboard](../../user/application_security/security_dashboard/index.md)
 and the merge request widget.
 
 For more information, see
-[Dynamic Application Security Testing (DAST)](../../user/application_security/dast/_index.md).
+[Dynamic Application Security Testing (DAST)](../../user/application_security/dast/index.md).
 
 ### Overriding the DAST target
 
 To use a custom target instead of the auto-deployed review apps,
 set a `DAST_WEBSITE` CI/CD variable to the URL for DAST to scan.
 
-{{< alert type="warning" >}}
-
-If [DAST Full Scan](../../user/application_security/dast/browser/_index.md) is
+WARNING:
+If [DAST Full Scan](../../user/application_security/dast/browser/index.md) is
 enabled, GitLab strongly advises **not**
 to set `DAST_WEBSITE` to any staging or production environment. DAST Full Scan
 actively attacks the target, which can take down your application and lead to
 data loss or corruption.
-
-{{< /alert >}}
 
 ### Skipping Auto DAST
 
@@ -334,12 +302,9 @@ You can skip DAST jobs:
 
 ## Auto Browser Performance Testing
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Auto [Browser Performance Testing](../../ci/testing/browser_performance_testing.md)
 measures the browser performance of a web page with the
@@ -360,12 +325,9 @@ Any browser performance differences between the source and target branches are a
 
 ## Auto Load Performance Testing
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Auto [Load Performance Testing](../../ci/testing/load_performance_testing.md)
 measures the server performance of an application with the
@@ -409,19 +371,16 @@ for the environment.
 used. Previous versions of GitLab had a Tiller installed in the project
 namespace.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Your apps should *not* be manipulated outside of Helm (using Kubernetes directly).
 This can cause confusion with Helm not detecting the change and subsequent
 deploys with Auto DevOps can undo your changes. Also, if you change something
 and want to undo it by deploying again, Helm may not detect that anything changed
 in the first place, and thus not realize that it needs to re-apply the old configuration.
 
-{{< /alert >}}
-
 ### GitLab deploy tokens
 
-[GitLab Deploy Tokens](../../user/project/deploy_tokens/_index.md#gitlab-deploy-token)
+[GitLab Deploy Tokens](../../user/project/deploy_tokens/index.md#gitlab-deploy-token)
 are created for internal and private projects when Auto DevOps is enabled, and the
 Auto DevOps settings are saved. You can use a Deploy Token for permanent access to
 the registry. After you manually revoke the GitLab Deploy Token, it isn't
@@ -430,23 +389,17 @@ automatically created.
 If the GitLab Deploy Token can't be found, `CI_REGISTRY_PASSWORD` is
 used.
 
-{{< alert type="note" >}}
-
+NOTE:
 `CI_REGISTRY_PASSWORD` is only valid during deployment. Kubernetes can
 successfully pull the container image during deployment, but if the image must
 be pulled again, such as after pod eviction, Kubernetes cannot do so
 as it attempts to fetch the image using `CI_REGISTRY_PASSWORD`.
 
-{{< /alert >}}
-
 ### Kubernetes 1.16+
 
-{{< alert type="warning" >}}
-
+WARNING:
 The default value for the `deploymentApiVersion` setting was changed from
 `extensions/v1beta` to `apps/v1`.
-
-{{< /alert >}}
 
 In Kubernetes 1.16 and later, a number of
 [APIs were removed](https://kubernetes.io/blog/2019/07/18/api-deprecations-in-1-16/),
@@ -461,12 +414,9 @@ To use Auto Deploy on a Kubernetes 1.16+ cluster:
    `AUTO_DEVOPS_POSTGRES_CHANNEL` set to `1`, follow the
    [guide to upgrade PostgreSQL](upgrading_postgresql.md).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Follow the [guide to upgrading PostgreSQL](upgrading_postgresql.md)
 to back up and restore your database before opting into version `2`.
-
-{{< /alert >}}
 
 ### Migrations
 
@@ -574,4 +524,4 @@ for updates.
 
 This stage is enabled by default. You can disable it by adding the
 `CODE_INTELLIGENCE_DISABLED` CI/CD variable. Read more about
-[disabling Auto DevOps jobs](cicd_variables.md#job-skipping-variables).
+[disabling Auto DevOps jobs](../autodevops/cicd_variables.md#job-skipping-variables).

@@ -5,40 +5,31 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configure Gitaly
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Configure Gitaly in one of two ways:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add or change the
    [Gitaly settings](https://gitlab.com/gitlab-org/gitaly/-/blob/master/config.toml.example).
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Configure the [Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/).
 1. [Upgrade your Helm release](https://docs.gitlab.com/charts/installation/deployment.html).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitaly/config.toml` and add or change the [Gitaly settings](https://gitlab.com/gitlab-org/gitaly/blob/master/config.toml.example).
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 The following configuration options are also available:
 
@@ -64,17 +55,12 @@ this default configuration used by:
 However, Gitaly can be deployed to its own server, which can benefit GitLab installations that span
 multiple machines.
 
-{{< alert type="note" >}}
-
+NOTE:
 When configured to run on their own servers, Gitaly servers must be
 [upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 [Disk requirements](_index.md#disk-requirements) apply to Gitaly nodes.
-{{< /alert >}}
 
 The process for setting up Gitaly on its own server is:
 
@@ -114,13 +100,10 @@ the default ports for HTTP and HTTPs communication.
 
 ![Two Gitaly servers and a GitLab Rails exchanging information.](img/gitaly_network_v13_9.png)
 
-{{< alert type="warning" >}}
-
+WARNING:
 Gitaly servers must not be exposed to the public internet as Gitaly network traffic is unencrypted
 by default. The use of firewall is highly recommended to restrict access to the Gitaly server.
 Another option is to [use TLS](tls_support.md).
-
-{{< /alert >}}
 
 In the following sections, we describe how to configure two Gitaly servers with secret token
 `abc123secret`:
@@ -164,9 +147,9 @@ Gitaly and GitLab use two shared secrets for authentication:
 - _Gitaly token_: used to authenticate gRPC requests to Gitaly.
 - _GitLab Shell token_: used for authentication callbacks from GitLab Shell to the GitLab internal API.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. To configure the _Gitaly token_, edit `/etc/gitlab/gitlab.rb`:
 
@@ -207,9 +190,7 @@ Gitaly and GitLab use two shared secrets for authentication:
      sudo gitlab-ctl reconfigure
      ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Copy `/home/git/gitlab/.gitlab_shell_secret` from the Gitaly client to the same path on the
    Gitaly servers (and any other Gitaly clients).
@@ -231,9 +212,7 @@ Gitaly and GitLab use two shared secrets for authentication:
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Configure Gitaly server
 
@@ -247,9 +226,9 @@ Updates to example must be made at:
 
 Configure Gitaly server.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -344,9 +323,7 @@ Configure Gitaly server.
    - For GitLab 15.3 and later, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml`.
    - For GitLab 15.2 and earlier, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly-hooks check /var/opt/gitlab/gitaly/config.toml`.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitaly/config.toml`:
 
@@ -394,30 +371,22 @@ Configure Gitaly server.
    - For GitLab 15.3 and later, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly check /var/opt/gitlab/gitaly/config.toml`.
    - For GitLab 15.2 and earlier, run `sudo -u git -- /opt/gitlab/embedded/bin/gitaly-hooks check /var/opt/gitlab/gitaly/config.toml`.
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 If directly copying repository data from a GitLab server to Gitaly, ensure that the metadata file,
 default path `/var/opt/gitlab/git-data/repositories/.gitaly-metadata`, is not included in the transfer.
 Copying this file causes GitLab to use the direct disk access to repositories hosted on the Gitaly server,
 leading to `Error creating pipeline` and `Commit not found` errors, or stale data.
-
-{{< /alert >}}
 
 ### Configure Gitaly clients
 
 As the final step, you must update Gitaly clients to switch from using local Gitaly service to use
 the Gitaly servers you just configured.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab requires a `default` repository storage to be configured.
 [Read more about this limitation](#gitlab-requires-a-default-repository-storage).
-
-{{< /alert >}}
 
 This can be risky because anything that prevents your Gitaly clients from reaching the Gitaly
 servers causes all Gitaly requests to fail. For example, any sort of network, firewall, or name
@@ -439,9 +408,9 @@ server (with `gitaly_address`) unless you use
 
 Configure Gitaly clients in one of two ways. These instructions are for unencrypted connections but you can also enable [TLS support](tls_support.md):
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -475,9 +444,7 @@ Configure Gitaly clients in one of two ways. These instructions are for unencryp
    sudo gitlab-ctl tail gitaly
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -505,20 +472,15 @@ Configure Gitaly clients in one of two ways. These instructions are for unencryp
    tail -f /home/git/gitlab/log/gitaly.log
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 When you tail the Gitaly logs on your Gitaly server, you should see requests coming in. One sure way
 to trigger a Gitaly request is to clone a repository from GitLab over HTTP or HTTPS.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you have [server hooks](../server_hooks.md) configured, either per repository or globally, you
 must move these to the Gitaly servers. If you have multiple Gitaly servers, copy your server hooks
 to all Gitaly servers.
-
-{{< /alert >}}
 
 #### Mixed configuration
 
@@ -579,8 +541,7 @@ reconfigure the GitLab application servers to remove the `default` storage becau
 
 To work around the limitation:
 
-1. Define an additional storage location on the new Gitaly service and configure the additional storage to be `default`. The storage location must have a
-   Gitaly service running and available to avoid issues with database migrations that expect working storages.
+1. Define an additional storage location on the new Gitaly service and configure the additional storage to be `default`.
 1. In the [**Admin** area](../repository_storage_paths.md#configure-where-new-repositories-are-stored), set `default` to a weight of zero
    to prevent repositories being stored there.
 
@@ -596,9 +557,9 @@ a valid configuration (some machines much act as Gitaly servers).
 
 Disable Gitaly on a GitLab server in one of two ways:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -608,9 +569,7 @@ Disable Gitaly on a GitLab server in one of two ways:
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/etc/default/gitlab`:
 
@@ -620,53 +579,133 @@ Disable Gitaly on a GitLab server in one of two ways:
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
-
-## Change the Gitaly listening interface
-
-You can change the interface that Gitaly listens on. You might change the listening interface when you have an external service that must communicate with Gitaly. For example,
-[exact code search](../../integration/exact_code_search/zoekt.md) that uses Zoekt when exact code search is enabled but the actual service is running on another server.
-
-The `gitaly_token` must be a secret string because `gitaly_token` is used for authentication with the Gitaly service.
-This secret can be generated with `openssl rand -base64 24` to generate a random 32 character string.
-
-For example, to change the Gitaly listening interface to `0.0.0.0:8075`:
-
-```ruby
-# /etc/gitlab/gitlab.rb
-# Add a shared token for Gitaly authentication
-gitlab_shell['secret_token'] = 'your_secure_token_here'
-gitlab_rails['gitaly_token'] = 'your_secure_token_here'
-
-# Gitaly configuration
-gitaly['gitlab_secret'] = 'your_secure_token_here'
-gitaly['configuration'] = {
-  listen_addr: '0.0.0.0:8075',
-  auth: {
-    token: 'your_secure_token_here',
-  },
-  storage: [
-    {
-      name: 'default',
-      path: '/var/opt/gitlab/git-data/repositories',
-    },
-  ]
-}
-
-# Tell Rails where to find Gitaly
-gitlab_rails['repositories_storages'] = {
-  'default' => { 'gitaly_address' => 'tcp://ip_address_here:8075' },
-}
-
-# Internal API URL (important for multi-server setups)
-gitlab_rails['internal_api_url'] = 'http://ip_address_here'
-```
+::EndTabs
 
 ## Control groups
 
-For information on control groups, see [Cgroups](cgroups.md).
+WARNING:
+Enabling limits on your environment should be done with caution and only
+in select circumstances, such as to protect against unexpected traffic.
+When reached, limits _do_ result in disconnects that negatively impact users.
+For consistent and stable performance, you should first explore other options such as
+adjusting node specifications, and [reviewing large repositories](../../user/project/repository/monorepos/index.md) or workloads.
+
+When enabling cgroups for memory, you should ensure that no swap is configured on the Gitaly nodes as
+processes may switch to using that instead of being terminated. This situation could lead to notably compromised
+performance.
+
+You can use control groups (cgroups) in Linux to impose limits on how much memory and CPU can be consumed by Gitaly processes.
+See the [`cgroups` Linux man page](https://man7.org/linux/man-pages/man7/cgroups.7.html) for more information.
+cgroups can help protect the system against unexpected resource exhaustion because of over consumption of memory and CPU.
+
+Some Git operations can consume notable resources up to the point of exhaustion in situations such as:
+
+- Unexpectedly high traffic.
+- Operations running against large repositories that don't follow best practices.
+
+As a hard protection, it's possible to use cgroups that configure the kernel to terminate these operations before they hog up all system resources
+and cause instability.
+
+Gitaly has built-in cgroups control. When configured, Gitaly assigns Git processes to a cgroup based on the repository
+the Git command is operating in. These cgroups are called repository cgroups. Each repository cgroup:
+
+- Has a memory and CPU limit.
+- Contains the Git processes for a single repository.
+- Uses a consistent hash to ensure a Git process for a given repository always ends up in the same cgroup.
+
+When a repository cgroup reaches its:
+
+- Memory limit, the kernel looks through the processes for a candidate to kill.
+- CPU limit, processes are not killed, but the processes are prevented from consuming more CPU than allowed.
+
+NOTE:
+When these limits are reached, performance may be reduced and users may be disconnected.
+
+### Configure repository cgroups
+
+> - This method of configuring repository cgroups was introduced in GitLab 15.1.
+> - `cpu_quota_us`[introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/5422) in GitLab 15.10.
+> - `max_cgroups_per_repo` [introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/5689) in GitLab 16.7.
+> - Documentation for the legacy method was [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176694) in GitLab 17.8.
+
+To configure repository cgroups in Gitaly, use the following settings for `gitaly['configuration'][:cgroups]` in `/etc/gitlab/gitlab.rb`:
+
+- `mountpoint` is where the parent cgroup directory is mounted. Defaults to `/sys/fs/cgroup`.
+- `hierarchy_root` is the parent cgroup under which Gitaly creates groups, and
+  is expected to be owned by the user and group Gitaly runs as. A Linux package installation
+  creates the set of directories `mountpoint/<cpu|memory>/hierarchy_root`
+  when Gitaly starts.
+- `memory_bytes` is the total memory limit that is imposed collectively on all
+  Git processes that Gitaly spawns. 0 implies no limit.
+- `cpu_shares` is the CPU limit that is imposed collectively on all Git
+  processes that Gitaly spawns. 0 implies no limit. The maximum is 1024 shares,
+  which represents 100% of CPU.
+- `cpu_quota_us` is the [`cfs_quota_us`](https://docs.kernel.org/scheduler/sched-bwc.html#management)
+  to throttle the cgroups' processes if they exceed this quota value. We set
+  `cfs_period_us` to `100ms` so 1 core is `100000`. 0 implies no limit.
+- `repositories.count` is the number of cgroups in the cgroups pool. Each time a new Git
+  command is spawned, Gitaly assigns it to one of these cgroups based
+  on the repository the command is for. A circular hashing algorithm assigns
+  Git commands to these cgroups, so a Git command for a repository is
+  always assigned to the same cgroup.
+- `repositories.memory_bytes` is the total memory limit imposed on all Git processes contained in a repository cgroup.
+  0 implies no limit. This value cannot exceed that of the top level `memory_bytes`.
+- `repositories.cpu_shares` is the CPU limit that is imposed on all Git processes contained in a repository cgroup.
+  0 implies no limit. The maximum is 1024 shares, which represents 100% of CPU.
+  This value cannot exceed that of the top level`cpu_shares`.
+- `repositories.cpu_quota_us` is the [`cfs_quota_us`](https://docs.kernel.org/scheduler/sched-bwc.html#management)
+  that is imposed on all Git processes contained in a repository cgroup. A Git
+  process can't use more then the given quota. We set
+  `cfs_period_us` to `100ms` so 1 core is `100000`. 0 implies no limit.
+- `repositories.max_cgroups_per_repo` is the number of repository cgroups that Git processes
+  targeting a specific repository can be distributed across. This enables more conservative
+  CPU and memory limits to be configured for repository cgroups while still allowing for
+  bursty workloads. For instance, with a `max_cgroups_per_repo` of `2` and a `memory_bytes`
+  limit of 10 GB, independent Git operations against a specific repository can consume up
+  to 20 GB of memory.
+
+For example (not necessarily recommended settings):
+
+```ruby
+# in /etc/gitlab/gitlab.rb
+gitaly['configuration'] = {
+  # ...
+  cgroups: {
+    mountpoint: '/sys/fs/cgroup',
+    hierarchy_root: 'gitaly',
+    memory_bytes: 64424509440, # 60 GB
+    cpu_shares: 1024,
+    cpu_quota_us: 400000 # 4 cores
+    repositories: {
+      count: 1000,
+      memory_bytes: 32212254720, # 20 GB
+      cpu_shares: 512,
+      cpu_quota_us: 200000, # 2 cores
+      max_cgroups_per_repo: 2
+    },
+  },
+}
+```
+
+### Configuring oversubscription
+
+In the previous example:
+
+- The top level memory limit is capped at 60 GB.
+- Each of the 1000 cgroups in the repositories pool is capped at 20 GB.
+
+This configuration leads to oversubscription. Each cgroup in the pool has a much larger capacity than 1/1000th
+of the top-level memory limit.
+
+This strategy has two main benefits:
+
+- It gives the host protection from overall memory starvation (OOM), because the memory limit of the top-level cgroup
+  can be set to a threshold smaller than the host's capacity. Processes outside of that cgroup are not at risk of OOM.
+- It allows each individual cgroup in the pool to burst up to a generous upper
+  bound (in this example 20 GB) that is smaller than the limit of the parent cgroup,
+  but substantially larger than 1/N of the parent's limit. In this example, up
+  to 3 child cgroups can concurrently burst up to their max. In general, all
+  1000 cgroups would use much less than the 20 GB.
 
 ## Background repository optimization
 
@@ -674,18 +713,15 @@ Empty directories and unneeded configuration settings may accumulate in a reposi
 slow down Git operations. Gitaly can schedule a daily background task with a maximum duration
 to clean up these items and improve performance.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Background repository optimization is an experimental feature and may place significant load on the host while running.
 Make sure to schedule this during off-peak hours and keep the duration short (for example, 30-60 minutes).
 
-{{< /alert >}}
-
 Configure background repository optimization in one of two ways:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and add:
 
@@ -702,9 +738,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and add:
 
@@ -716,9 +750,7 @@ duration = '30m'
 storages = ["default"]
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Rotate Gitaly authentication token
 
@@ -764,7 +796,7 @@ gitaly['configuration'] = {
 After you have made this change, your [Prometheus query](#verify-authentication-monitoring)
 should return something like:
 
-```promql
+```prometheus
 {enforced="false",status="would be ok"}  4424.985419441742
 ```
 
@@ -823,18 +855,15 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Without completing this step, you have **no Gitaly authentication**.
-
-{{< /alert >}}
 
 ### Verify authentication is enforced
 
 Refresh your [Prometheus query](#verify-authentication-monitoring). You should now see a similar
 result as you did at the start. For example:
 
-```promql
+```prometheus
 {enforced="true",status="ok"}  4424.985419441742
 ```
 
@@ -842,12 +871,9 @@ result as you did at the start. For example:
 
 ## Pack-objects cache
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 [Gitaly](_index.md), the service that provides storage for Git
 repositories, can be configured to cache a short rolling window of Git
@@ -932,12 +958,9 @@ should be:
 - On a disk with enough IO bandwidth. If the cache disk runs out of IO bandwidth, all
   fetches, and probably the entire server, slows down.
 
-{{< alert type="warning" >}}
-
+WARNING:
 All existing data in the specified directory will be removed.
 Take care not to use a directory with existing data.
-
-{{< /alert >}}
 
 By default, the cache storage directory is set to a subdirectory of the first Gitaly storage
 defined in the configuration file.
@@ -982,11 +1005,7 @@ the deleted file have closed it.
 
 #### Minimum key occurrences `min_occurrences`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/2222) in GitLab 15.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/2222) in GitLab 15.11.
 
 The `min_occurrences` setting controls how often an identical request
 must occur before we create a new cache entry. The default value is `1`,
@@ -1005,11 +1024,7 @@ the cache hit rate.
 
 ### Observe the cache
 
-{{< history >}}
-
-- Logs for pack-objects caching was [changed](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/5719) in GitLab 16.0.
-
-{{< /history >}}
+> - Logs for pack-objects caching was [changed](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/5719) in GitLab 16.0.
 
 You can observe the cache [using metrics](monitoring.md#pack-objects-cache) and in the following logged information. These logs are part of the gRPC logs and can
 be discovered when a call is executed.
@@ -1098,22 +1113,15 @@ Configure the `cat-file` cache in the [Gitaly configuration file](reference.md).
 
 ## Configure commit signing for GitLab UI commits
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/19185) in GitLab 15.4.
+> - Displaying **Verified** badge for signed GitLab UI commits [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124218) in GitLab 16.3 [with a flag](../feature_flags.md) named `gitaly_gpg_signing`. Disabled by default.
+> - Verifying the signatures using multiple keys specified in `rotated_signing_keys` option [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6163) in GitLab 16.3.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6876) on GitLab Self-Managed and GitLab Dedicated in GitLab 17.0.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/19185) in GitLab 15.4.
-- Displaying **Verified** badge for signed GitLab UI commits [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124218) in GitLab 16.3 [with a flag](../feature_flags.md) named `gitaly_gpg_signing`. Disabled by default.
-- Verifying the signatures using multiple keys specified in `rotated_signing_keys` option [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6163) in GitLab 16.3.
-- [Enabled by default](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6876) on GitLab Self-Managed and GitLab Dedicated in GitLab 17.0.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 On GitLab Self-Managed, by default this feature is available. To hide the feature,
 an administrator can [disable the feature flag](../feature_flags.md) named `gitaly_gpg_signing`.
 On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
-
-{{< /alert >}}
 
 By default, Gitaly doesn't sign commits made using GitLab UI. For example, commits made using:
 
@@ -1121,11 +1129,15 @@ By default, Gitaly doesn't sign commits made using GitLab UI. For example, commi
 - Web IDE.
 - Merge requests.
 
-When you enable commit signing in Gitaly:
+You can configure Gitaly to sign commits made with the GitLab UI.
 
-- GitLab signs all commits made through the UI.
-- The signature verifies the committer's identity, not the author's identity.
-- You can configure Gitaly to reflect that a commit has been committed by your instance by setting `committer_email` and `committer_name`. For example, on GitLab.com these configuration options are set to `noreply@gitlab.com` and `GitLab`.
+By default, Gitaly sets the author of a commit as the committer. In this case,
+it is harder to [Verify commits locally](../../user/project/repository/signed_commits/ssh.md#verify-commits-locally)
+because the signature belongs to neither the author nor the committer of the commit.
+
+You can configure Gitaly to reflect that a commit has been committed by your instance by
+setting `committer_email` and `committer_name`. For example, on GitLab.com these configuration options are
+set to `noreply@gitlab.com` and `GitLab`.
 
 `rotated_signing_keys` is a list of keys to use for verification only. Gitaly tries to verify a web commit using the configured `signing_key`, and then uses
 the rotated keys one by one until it succeeds. Set the `rotated_signing_keys` option when either:
@@ -1135,9 +1147,9 @@ the rotated keys one by one until it succeeds. Set the `rotated_signing_keys` op
 
 Configure Gitaly to sign commits made with the GitLab UI in one of two ways:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. [Create a GPG key](../../user/project/repository/signed_commits/gpg.md#create-a-gpg-key)
    and export it, or [create an SSH key](../../user/ssh.md#generate-an-ssh-key-pair). For optimal performance, use an EdDSA key.
@@ -1154,7 +1166,7 @@ Configure Gitaly to sign commits made with the GitLab UI in one of two ways:
    ssh-keygen -t ed25519 -f signing_key.ssh
    ```
 
-1. On the Gitaly nodes, copy the key into `/etc/gitlab/gitaly/` and ensure the `git` user has permissions to read the file.
+1. On the Gitaly nodes, copy the key into `/etc/gitlab/gitaly/`.
 1. Edit `/etc/gitlab/gitlab.rb` and configure `gitaly['git']['signing_key']`:
 
    ```ruby
@@ -1173,9 +1185,7 @@ Configure Gitaly to sign commits made with the GitLab UI in one of two ways:
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. [Create a GPG key](../../user/project/repository/signed_commits/gpg.md#create-a-gpg-key)
    and export it, or [create an SSH key](../../user/ssh.md#generate-an-ssh-key-pair). For optimal performance, use an EdDSA key.
@@ -1205,17 +1215,11 @@ Configure Gitaly to sign commits made with the GitLab UI in one of two ways:
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Generate configuration using an external command
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4828) in GitLab 15.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4828) in GitLab 15.11.
 
 You can generate parts of the Gitaly configuration using an external command. You might do this:
 
@@ -1237,9 +1241,9 @@ JSON.generate({"gitlab": {"http_settings": {"password": `aws get-secret-value --
 
 You must then make the script path known to Gitaly in one of two ways:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `config_command`:
 
@@ -1249,9 +1253,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `config_command`:
 
@@ -1259,9 +1261,7 @@ Edit `/home/git/gitaly/config.toml` and configure `config_command`:
 config_command = "/path/to/config_command"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 After configuration, Gitaly executes the command on startup and parses its
 standard output as JSON. The resulting configuration is then merged back into
@@ -1274,14 +1274,10 @@ Gitaly fails to start up if either:
 
 ## Configure server-side backups
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4941) in GitLab 16.3.
-- Server-side support for restoring a specified backup instead of the latest backup [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132188) in GitLab 16.6.
-- Server-side support for creating incremental backups [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6475) in GitLab 16.6.
-- Server-side support added to Helm chart installations in GitLab 17.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4941) in GitLab 16.3.
+> - Server-side support for restoring a specified backup instead of the latest backup [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132188) in GitLab 16.6.
+> - Server-side support for creating incremental backups [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6475) in GitLab 16.6.
+> - Server-side support added to Helm chart installations in GitLab 17.0.
 
 Repository backups can be configured so that the Gitaly node that hosts each
 repository is responsible for creating the backup and streaming it to
@@ -1298,9 +1294,9 @@ After configuring server-side backups, you can
 How you configure Azure Blob storage for backups depends on the type of installation you have. For self-compiled installations, you must set
 the `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_KEY` environment variables outside of GitLab.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -1316,16 +1312,12 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/#server-side-backups).
+[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -1334,9 +1326,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "azblob://<bucket>"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure Google Cloud storage
 
@@ -1350,9 +1340,9 @@ For more information, see [Application Default Credentials](https://cloud.google
 
 The destination bucket is configured using the `go_cloud_url` option.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -1367,16 +1357,12 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/#server-side-backups).
+[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -1385,9 +1371,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "gs://<bucket>"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure S3 storage
 
@@ -1401,9 +1385,9 @@ For more information, see [AWS Session documentation](https://docs.aws.amazon.co
 
 The destination bucket and region are configured using the `go_cloud_url` option.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -1419,16 +1403,12 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/#server-side-backups).
+[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -1437,9 +1417,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "s3://<bucket>?region=us-west-1"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Configure S3-compatible servers
 
@@ -1452,16 +1430,14 @@ The following parameters are supported:
 - `disabledSSL`: A value of `true` disables SSL.
 - `s3ForcePathStyle`: A value of `true` forces path-style addressing.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/#server-side-backups).
+[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
-{{< /tab >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -1477,9 +1453,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -1488,6 +1462,4 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "s3://<bucket>?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

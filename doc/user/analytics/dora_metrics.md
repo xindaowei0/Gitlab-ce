@@ -5,45 +5,27 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: DevOps Research and Assessment (DORA) metrics
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+The [DevOps Research and Assessment (DORA)](https://cloud.google.com/blog/products/devops-sre/using-the-four-keys-to-measure-your-devops-performance)
+team has identified four metrics that measure DevOps performance.
+Using these metrics helps improve DevOps efficiency and communicate performance to business stakeholders, which can accelerate business results.
 
-{{< /details >}}
+DORA includes four key metrics, divided into two core areas of DevOps:
 
-[DevOps Research and Assessment (DORA)](https://cloud.google.com/blog/products/devops-sre/using-the-four-keys-to-measure-your-devops-performance) metrics
-deliver evidence-based insights about your DevOps performance.
-These four key measurements demonstrate how fast your team delivers changes
-and how well those changes perform in production.
-When tracked consistently, DORA metrics highlight improvement opportunities
-across your software delivery process.
+- [Deployment frequency](#deployment-frequency) and [Lead time for changes](#lead-time-for-changes) measure team *velocity*.
+- [Change failure rate](#change-failure-rate) and [Time to restore service](#time-to-restore-service) measure *stability*.
 
-Use DORA metrics for strategic decision-making, to justify process improvement investments to stakeholders,
-or to compare your team's performance against industry benchmarks to identify competitive advantages.
-
-The four DORA metrics measure two critical aspects of DevOps:
-
-- **Velocity metrics** track how quickly your organization delivers software:
-  - [Deployment frequency](#deployment-frequency): How often code is deployed to production
-  - [Lead time for changes](#lead-time-for-changes): How long it takes code to reach production
-
-- **Stability metrics** measure your software's reliability:
-  - [Change failure rate](#change-failure-rate): How often deployments cause production failures
-  - [Time to restore service](#time-to-restore-service): How quickly service recovers after failures
-
-The dual focus on velocity and stability metrics helps leaders find the optimal balance between speed and quality in their delivery workflows.
+For software leaders, tracking velocity alongside quality metrics ensures they're not sacrificing quality for speed.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video explanation, see [DORA metrics: User analytics](https://www.youtube.com/watch?v=jYQSH4EY6_U) and [GitLab speed run: DORA metrics](https://www.youtube.com/watch?v=1BrcMV6rCDw).
 
 ## Deployment frequency
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394712) fix for the frequency calculation formula for `all` and `monthly` intervals in GitLab 16.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394712) fix for the frequency calculation formula for `all` and `monthly` intervals in GitLab 16.0.
 
 Deployment frequency is the frequency of successful deployments to production over the given date range (hourly, daily, weekly, monthly, or yearly).
 
@@ -52,13 +34,10 @@ High deployment frequency means you can get feedback sooner and iterate faster t
 
 ### Deployment frequency forecasting
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Experiment
 
 Deployment frequency forecasting (formerly named Value stream forecasting) uses a statistical forecasting model to predict productivity metrics and identify anomalies across the software development lifecycle.
 This information can help you improve planning and decision-making for your product and teams.
@@ -73,15 +52,12 @@ GitLab calculates the deployment frequency from the number of finished deploymen
 
 The calculation takes into account the production `environment tier` or the environments named `production/prod`. The environment must be part of the production deployment tier for its deployment information to appear on the graphs.
 
-You can configure DORA metrics for different environments by specifying `other` under the `environment_tiers` parameter in the [`.gitlab/insights.yml` file](../project/insights/_index.md#insights-configuration-file).
+You can configure DORA metrics for different environments by specifying `other` under the `environment_tiers` parameter in the [`.gitlab/insights.yml` file](../project/insights/index.md#insights-configuration-file).
 
-{{< alert type="note" >}}
-
+NOTE:
 Deployment frequency is calculated as the **average (mean)**, unlike the other DORA metrics that use the median, which is preferred because it provides a more accurate and reliable view of performance.
 This difference is because deployment frequency was added to GitLab prior to adopting the DORA framework, and the calculation of this metric remained unchanged when it was incorporated into other reports.
 [Issue 499591](https://gitlab.com/gitlab-org/gitlab/-/issues/499591) proposes offering the option to customize the calculation method for each metric, choosing between mean and median.
-
-{{< /alert >}}
 
 ### How to improve deployment frequency
 
@@ -168,26 +144,16 @@ The first step is to benchmark the quality and stability, between groups and pro
 
 ## DORA custom calculation rules
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
+**Status:** Experiment
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-- Status: Experiment
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96561) in GitLab 15.4 [with a flag](../../administration/feature_flags.md) named `dora_configuration`. Disabled by default. This feature is an [experiment](../../policy/development_stages_support.md).
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96561) in GitLab 15.4 [with a flag](../../administration/feature_flags.md) named `dora_configuration`. Disabled by default. This feature is an [experiment](../../policy/development_stages_support.md).
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
-
-{{< /alert >}}
 
 This feature is an [experiment](../../policy/development_stages_support.md).
 To join the list of users testing this feature, [here is a suggested test flow](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96561#steps-to-check-on-localhost).
@@ -257,9 +223,9 @@ and use it to automatically:
 
 DORA metrics are displayed in the following analytics features:
 
-- [Value Streams Dashboard](value_streams_dashboard.md) includes the [DORA metrics comparison panel](value_streams_dashboard.md#devsecops-metrics-comparison) and [DORA Performers score panel](value_streams_dashboard.md#dora-performers-score).
+- [Value Streams Dashboard](value_streams_dashboard.md) includes the [DORA metrics comparison panel](value_streams_dashboard.md#devsecops-metrics-comparison-panels) and [DORA Performers score panel](value_streams_dashboard.md#dora-performers-score-panel).
 - [CI/CD analytics charts](ci_cd_analytics.md) show the history of DORA metrics over time.
-- [Insights reports](../project/insights/_index.md) provide the option to create custom charts with [DORA query parameters](../project/insights/_index.md#dora-query-parameters).
+- [Insights reports](../project/insights/index.md) provide the option to create custom charts with [DORA query parameters](../project/insights/index.md#dora-query-parameters).
 - [GraphQL API](../../api/graphql/reference/_index.md) (with the interactive [GraphQL explorer](../../api/graphql/_index.md#interactive-graphql-explorer)) and [REST API](../../api/dora/metrics.md) support the retrieval of metrics data.
 
 ## Project and group availability
@@ -279,7 +245,7 @@ The following table provides an overview of the DORA metrics' availability in pr
 
 The following table provides an overview of the DORA metrics' data aggregation in different charts.
 
-| Metric name | Measured values | Data aggregation in the [Value Streams Dashboard](value_streams_dashboard.md) | Data aggregation in [CI/CD analytics charts](ci_cd_analytics.md) | Data aggregation in [Custom insights reporting](../project/insights/_index.md#dora-query-parameters) |
+| Metric name | Measured values | Data aggregation in the [Value Streams Dashboard](value_streams_dashboard.md) | Data aggregation in [CI/CD analytics charts](ci_cd_analytics.md) | Data aggregation in [Custom insights reporting](../project/insights/index.md#dora-query-parameters) |
 |---------------------------|-------------------|-----------------------------------------------------|------------------------|----------|
 | Deployment frequency | Number of successful deployments | daily average per month | daily average | `day` (default) or `month` |
 | Lead time for changes | Number of seconds to successfully deliver a commit into production | daily median per month | median time |  `day` (default) or `month` |

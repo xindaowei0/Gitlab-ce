@@ -1,19 +1,16 @@
 ---
 stage: GitLab Dedicated
 group: US Public Sector Services
-info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://handbook.gitlab.com/handbook/security/security-assurance/security-compliance/fedramp-compliance/#gitlabs-fedramp-initiative). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
+info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
 title: NIST 800-53 compliance
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 This page provides a reference for GitLab administrators
-who want to configure GitLab Self-Managed instances to meet applicable
+who want to configure self-managed instances to meet applicable
 NIST 800-53 controls. GitLab does not provide specific configuration
 guidance because of the variety of requirements an administrator might have.
 Before you deploy a GitLab instance that meets the NIST 800-53 security controls,
@@ -35,7 +32,7 @@ Before you handle government data, you should:
 
 ## Compliance features
 
-GitLab offers several [compliance features](../administration/compliance/compliance_features.md) you can use to automate critical controls and workflows in GitLab. Before you make configurations aligned with NIST 800-53, you should enable these foundational features.
+GitLab offers several [compliance features](../administration/compliance.md) you can use to automate critical controls and workflows in GitLab. Before you make configurations aligned with NIST 800-53, you should enable these foundational features.
 
 ## Configuration by control family
 
@@ -58,18 +55,18 @@ enforce security policies. GitLab includes a suite of security tools
 that you can incorporate into the development of customer applications,
 including but not limited to:
 
-- [Security configuration](../user/application_security/configuration/_index.md)
-- [Container Scanning](../user/application_security/container_scanning/_index.md)
-- [Dependency Scanning](../user/application_security/dependency_scanning/_index.md)
-- [Static Application Security Testing](../user/application_security/sast/_index.md)
-- [Infrastructure as Code (IaC) Scanning](../user/application_security/iac_scanning/_index.md)
-- [Secret Detection](../user/application_security/secret_detection/_index.md)
-- [Dynamic Application Security Testing (DAST)](../user/application_security/dast/_index.md)
-- [API fuzzing](../user/application_security/api_fuzzing/_index.md)
-- [Coverage-guided fuzz testing](../user/application_security/coverage_fuzzing/_index.md)
+- [Security configuration](../user/application_security/configuration/index.md)
+- [Container Scanning](../user/application_security/container_scanning/index.md)
+- [Dependency Scanning](../user/application_security/dependency_scanning/index.md)
+- [Static Application Security Testing](../user/application_security/sast/index.md)
+- [Infrastructure as Code (IaC) Scanning](../user/application_security/iac_scanning/index.md)
+- [Secret Detection](../user/application_security/secret_detection/index.md)
+- [Dynamic Application Security Testing (DAST)](../user/application_security/dast/index.md)
+- [API fuzzing](../user/application_security/api_fuzzing/index.md)
+- [Coverage-guided fuzz testing](../user/application_security/coverage_fuzzing/index.md)
 
-Beyond the CI/CD pipeline, GitLab provides [detailed guidance on how to configure releases](../user/project/releases/_index.md).
-Releases can be created with a CI/CD pipeline and take a snapshot of any branch of source code in a repository. Instructions for creating releases are included in [Create a Release](../user/project/releases/_index.md#create-a-release).
+Beyond the CI/CD pipeline, GitLab provides [detailed guidance on how to configure releases](../user/project/releases/index.md).
+Releases can be created with a CI/CD pipeline and take a snapshot of any branch of source code in a repository. Instructions for creating releases are included in [Create a Release](../user/project/releases/index.md#create-a-release).
 An important consideration for NIST 800-53 or
 FedRAMP compliance is that released code may need to be signed to verify
 authenticity of code and satisfy requirements in the System and Information Integrity (SI) control family.
@@ -121,7 +118,7 @@ access. At the project level, the following roles are supported
 - Owner
 
 Additional details on [project level permissions](../user/permissions.md#project-members-permissions)
-can be found in the documentation. GitLab also supports [custom roles](../user/custom_roles/_index.md)
+can be found in the documentation. GitLab also supports [custom roles](../user/custom_roles.md)
 for customers that have unique permission requirements.
 
 GitLab also supports the following user types for unique use cases:
@@ -174,7 +171,7 @@ requirements:
 
 - [Credentials inventory](../administration/credentials_inventory.md)
   enables administrators to review all secrets used in a GitLab
-  GitLab Self-Managed instance in one place. A consolidated view of
+  self-managed instance in one place. A consolidated view of
   credentials, tokens, and keys may assist with satisfying
   requirements such as reviewing passwords or rotating credentials.
 
@@ -435,7 +432,7 @@ inventories. GitLab cannot directly track underlying hardware, however,
 it can generate software inventories via container and dependency
 scanning. GitLab outlines the [dependencies that container scanning and dependency scanning can detect](../user/application_security/comparison_dependency_and_container_scanning.md).
 GitLab offers additional documentation around generating dependency
-lists, which can be used in [software component inventories](../user/application_security/dependency_list/_index.md).
+lists, which can be used in [software component inventories](../user/application_security/dependency_list/index.md).
 Software Bill of Materials support is covered further down in this
 document, under Supply Chain Risk Management.
 
@@ -459,7 +456,7 @@ organizational needs prior to establishing a contingency plan.
 **Selecting a GitLab Architecture**
 
 GitLab provides extensive documentation on the architectures supported
-in a GitLab Self-Managed instance. GitLab supports the following cloud service
+in a self-managed instance. GitLab supports the following cloud service
 providers:
 
 - [Azure](../install/azure/_index.md)
@@ -496,7 +493,7 @@ including:
 
 - [Container Registry](../administration/backup_restore/backup_gitlab.md#container-registry)
 
-- [Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#backing-up-redis-data)
+- [Redis](https://redis.io../s/management/persistence/#backing-up-redis-data)
 
 - [Configuration Files](../administration/backup_restore/backup_gitlab.md#storing-configuration-files)
 
@@ -593,23 +590,23 @@ NIST 800-53 requires continuous monitoring for vulnerabilities and flaw
 remediation. In addition to infrastructure scanning, compliance
 frameworks like FedRAMP have scoped in containers and DAST scans into
 monthly reporting requirements. GitLab provides security
-[tooling that can support container scanning](../user/application_security/container_scanning/_index.md),
+[tooling that can support container scanning](../user/application_security/container_scanning/index.md),
 including [Trivy](https://github.com/aquasecurity/trivy)
 and [Grype](https://github.com/anchore/grype) scanners.
-Additionally, GitLab provides [dependency scanning functionality](../user/application_security/dependency_scanning/_index.md).
+Additionally, GitLab provides [dependency scanning functionality](../user/application_security/dependency_scanning/index.md).
 Dynamic Application Security Testing (DAST) in GitLab can be used to
-satisfy web application scanning requirements. [GitLab DAST](../user/application_security/dast/_index.md)
+satisfy web application scanning requirements. [GitLab DAST](../user/application_security/dast/index.md)
 can be configured to run in a pipeline and produce vulnerability reports
 for running web applications.
 
 Additional security features that may be used to secure and manage
 application code include:
 
-- [Static Application Security Testing (SAST)](../user/application_security/sast/_index.md)
+- [Static Application Security Testing (SAST)](../user/application_security/sast/index.md)
 
-- [Secret Detection](../user/application_security/secret_detection/_index.md)
+- [Secret Detection](../user/application_security/secret_detection/index.md)
 
-- [API Security](../user/application_security/api_security/_index.md)
+- [API Security](../user/application_security/api_security/index.md)
 
 #### Patch Management
 
@@ -619,7 +616,7 @@ available guidance, which can assist with [planning an upgrade](../update/plan_y
 [upgrading without downtime](../update/zero_downtime.md),
 and other [upgrade paths](../update/upgrade_paths.md).
 
-[Security dashboards](../user/application_security/security_dashboard/_index.md)
+[Security dashboards](../user/application_security/security_dashboard/index.md)
 can be configured to track vulnerability data over time, which you can use to identify
 trends in vulnerability management programs.
 
@@ -652,7 +649,7 @@ environment to confirm FIPS-validated ciphers are enforced.
 
 #### Security Alerts, Advisories, and Directives
 
-GitLab maintains an [advisory database](../user/application_security/gitlab_advisory_database/_index.md)
+GitLab maintains an [advisory database](../user/application_security/gitlab_advisory_database/index.md)
 for tracking security vulnerabilities related to software and
 dependencies. GitLab is a CVE Numbering Authority (CNA). Follow this
 page for generating [CVE ID Requests](../user/application_security/cve_id_request.md).

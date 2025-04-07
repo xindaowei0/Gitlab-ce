@@ -5,27 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Bundle URIs
 ---
 
-{{< details >}}
+DETAILS:
+**Status:** Experiment
 
-- Status: Experiment
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8939) in GitLab 17.0 [with a flag](../feature_flags.md) named `gitaly_bundle_uri`. Disabled by default.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8939) in GitLab 17.0 [with a flag](../feature_flags.md) named `gitaly_bundle_uri`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 On GitLab Self-Managed, by default this feature is not available.
 To make it available, an administrator can [enable the feature flag](../feature_flags.md)
 named `gitaly_bundle_uri`.
 On GitLab.com and GitLab Dedicated, this feature is not available. This feature
 is not ready for production use.
-
-{{< /alert >}}
 
 Gitaly supports Git [bundle URIs](https://git-scm.com/docs/bundle-uri). Bundle
 URIs are locations where Git can download one or more bundles to bootstrap the
@@ -66,9 +56,9 @@ installation you have. For self-compiled installations, you must set the
 `AZURE_STORAGE_ACCOUNT` and `AZURE_STORAGE_KEY` environment variables outside of
 GitLab.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `bundle_uri.go_cloud_url`:
 
@@ -84,9 +74,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -95,9 +83,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "azblob://<bucket>"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure Google Cloud storage
 
@@ -114,9 +100,9 @@ For more information, see
 
 The destination bucket is configured using the `go_cloud_url` option.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -131,9 +117,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -142,9 +126,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "gs://<bucket>"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure S3 storage
 
@@ -160,9 +142,9 @@ For more information, see
 
 The destination bucket and region are configured using the `go_cloud_url` option.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -178,9 +160,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -189,9 +169,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "s3://<bucket>?region=us-west-1"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Configure S3-compatible servers
 
@@ -205,9 +183,9 @@ The following parameters are supported:
 - `disabledSSL`: A value of `true` disables SSL.
 - `s3ForcePathStyle`: A value of `true` forces path-style addressing.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
 
@@ -223,9 +201,7 @@ gitaly['configuration'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
@@ -234,9 +210,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 go_cloud_url = "s3://<bucket>?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Generating bundles
 

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Testing PHP projects
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This guide covers basic building instructions for PHP projects.
 
@@ -169,14 +166,14 @@ Finally, push to GitLab and let the tests begin!
 
 ### Test against different PHP versions in Shell builds
 
-The [phpenv](https://github.com/phpenv/phpenv) project allows you to manage different versions of PHP
+The [phpenv](https://github.com/phpenv/phpenv) project allows you to easily manage different versions of PHP
 each with its own configuration. This is especially useful when testing PHP projects
 with the Shell executor.
 
 You have to install it on your build machine under the `gitlab-runner`
 user following [the upstream installation guide](https://github.com/phpenv/phpenv#installation).
 
-Using phpenv also allows you to configure the PHP environment with:
+Using phpenv also allows to easily configure the PHP environment with:
 
 ```shell
 phpenv config-add my_config.ini
@@ -192,7 +189,7 @@ phpenv config-add my_config.ini
 
 ### Install custom extensions
 
-Because this is a pretty bare installation of the PHP environment, you may need
+Since this is a pretty bare installation of the PHP environment, you may need
 some extensions that are not currently present on the build machine.
 
 To install additional extensions, execute:
@@ -257,6 +254,19 @@ a `service`.
 
 This functionality is covered in [the CI services](../services/_index.md)
 documentation.
+
+## Testing things locally
+
+With GitLab Runner 1.0 you can also test any changes locally. From your
+terminal execute:
+
+```shell
+# Check using docker executor
+gitlab-runner exec docker test:app
+
+# Check using shell executor
+gitlab-runner exec shell test:app
+```
 
 ## Example project
 

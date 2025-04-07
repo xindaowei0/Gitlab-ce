@@ -25,15 +25,11 @@ that we cannot use PostgreSQL schema due to complex migration procedures. Instea
 the concept of application-level classification.
 Each table of GitLab needs to have a `gitlab_schema` assigned:
 
-| Schema | Description | Notes |
+| Database | Description | Notes |
 | -------- | ----------- | ------- |
-| `gitlab_main`| All tables that are being stored in the `main:` database. | Currently, this is being replaced with `gitlab_main_cell`, for the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. |
-| `gitlab_main_cell` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_clusterwide_setting` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_clusterwide` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
-| `gitlab_main_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
+| `gitlab_main`| All tables that are being stored in the `main:` database. | Currently, this is being replaced with `gitlab_main_cell`, for the purpose of building the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. `gitlab_main_cell` schema describes all tables that are local to a cell in a GitLab installation. For example, `projects` and `groups` |
+| `gitlab_main_clusterwide` | All tables where all rows, or a subset of rows needs to be present across the cluster, in the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture. For example, `users` and `application_settings`.| For the [Cells 1.0 architecture](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/iterations/cells-1.0/), there are no real clusterwide tables as each cell will have its own database. In effect, these tables will still be stored locally in each cell. |
 | `gitlab_ci` | All CI tables that are being stored in the `ci:` database (for example, `ci_pipelines`, `ci_builds`) | |
-| `gitlab_ci_cell_local` | See [Cells / Organizations schemas](../cells/_index.md#available-cells--organization-schemas) | |
 | `gitlab_geo` | All Geo tables that are being stored in the `geo:` database (for example, like `project_registry`, `secondary_usage_data`) | |
 | `gitlab_shared` | All application tables that contain data across all decomposed databases (for example, `loose_foreign_keys_deleted_records`) for models that inherit from `Gitlab::Database::SharedModel`. | |
 | `gitlab_internal` | All internal tables of Rails and PostgreSQL (for example, `ar_internal_metadata`, `schema_migrations`, `pg_*`) | |
@@ -59,7 +55,7 @@ This content has been moved to a
 ### Defining a sharding key for all cell-local tables
 
 This content has been moved to a
-[new location](../cells/_index.md#defining-a-sharding-key-for-all-organizational-tables)
+[new location](../cells/_index.md#defining-a-sharding-key-for-all-cell-local-tables)
 
 ### The impact of `gitlab_schema`
 
@@ -108,13 +104,10 @@ Read [Migrations for Multiple Databases](migrations_for_multiple_databases.md).
 
 By default, GDK is configured to run with multiple databases.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Switching back-and-forth between single and multiple databases in
 the same development instance is discouraged. Any data in the `ci`
 database will not be accessible in single database mode. For single database, you should use a separate development instance.
-
-{{< /alert >}}
 
 To configure GDK to use a single database:
 
@@ -133,9 +126,9 @@ To configure GDK to use a single database:
 To switch back to using multiple databases, set `gitlab.rails.databases.ci.enabled` to `true` and run `gdk reconfigure`.
 
 <!--
-The `validate_cross_joins!` method in `spec/support/database/prevent_cross_joins.rb` references
-the following heading in the code, so if you make a change to this heading, make sure to update
-the corresponding documentation URL used in `spec/support/database/prevent_cross_joins.rb`.
+NOTE: The `validate_cross_joins!` method in `spec/support/database/prevent_cross_joins.rb` references
+      the following heading in the code, so if you make a change to this heading, make sure to update
+      the corresponding documentation URL used in `spec/support/database/prevent_cross_joins.rb`.
 -->
 
 ### Removing joins between `ci` and non `ci` tables
@@ -543,11 +536,8 @@ class Group < Namespace
 end
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Overriding an association can have unintended consequences and may even lead to data loss, as we noticed in [issue 424307](https://gitlab.com/gitlab-org/gitlab/-/issues/424307). Do not override existing ActiveRecord associations to mark a cross-join as allowed, as in the example below.
-
-{{< /alert >}}
 
 ```ruby
 class Group < Namespace
@@ -795,14 +785,6 @@ There are two processes that automatically lock tables:
 - The `Database::MonitorLockedTablesWorker` locks tables if needed.
   This can be disabled by the `lock_tables_in_monitoring` feature flag.
 
-`Gitlab::Database::MigrationHelpers::AutomaticLockWritesOnTables` compares the list of tables before and after each database migration runs. Then
-it locks the newly added tables on the relevant database. This does not
-cover all cases. Because some migrations need
-to re-create the tables within the same transactional migration. For example: To convert standard unpartitioned tables into partitioned tables.
-See [this example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184636).
-Such migrations leave the re-created tables unlocked. But the daily cron job of `Database::MonitorLockedTablesWorker` takes care of
-alerting about this on Slack, and then automatically locks these tables for writes.
-
 ### Manually lock tables
 
 If you need to manually lock a table, use a database migration.
@@ -842,20 +824,14 @@ For this purpose, GitLab provides two Rake tasks, one for each database:
 - `gitlab:db:truncate_legacy_tables:main` will truncate the CI tables in Main database.
 - `gitlab:db:truncate_legacy_tables:ci` will truncate the Main tables in CI database.
 
-{{< alert type="note" >}}
-
+NOTE:
 These tasks can only be run when the tables in the database are
 [locked for writes](#locking-writes-on-the-tables-that-dont-belong-to-the-database-schemas).
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The examples in this section use `DRY_RUN=true`. This ensures no data is actually
 truncated. GitLab highly recommends to have a backup available before you run any of
 these tasks without `DRY_RUN=true`.
-
-{{< /alert >}}
 
 These tasks have the option to see what they do without actually changing the
 data:

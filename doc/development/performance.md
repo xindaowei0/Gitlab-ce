@@ -33,7 +33,7 @@ This document describes various guidelines to ensure good and consistent perform
   - [GitLab performance monitoring](../administration/monitoring/performance/_index.md)
   - [Development department performance indicators](https://handbook.gitlab.com/handbook/engineering/development/performance-indicators/)
   - [Service measurement](service_measurement.md)
-- GitLab Self-Managed administration and customer-focused:
+- Self-managed administration and customer-focused:
   - [File system performance benchmarking](../administration/operations/filesystem_benchmarking.md)
   - [Sidekiq performance troubleshooting](../administration/sidekiq/sidekiq_troubleshooting.md)
 
@@ -190,7 +190,7 @@ exercises the troublesome code path, then run it using the `bin/rspec-stackprof`
 helper, for example:
 
 ```shell
-$ bin/rspec-stackprof --limit=10 spec/policies/project_policy_spec.rb
+$ LIMIT=10 bin/rspec-stackprof spec/policies/project_policy_spec.rb
 
 8/8 |====== 100 ======>| Time: 00:00:18
 
@@ -256,13 +256,10 @@ Currently supported profiling targets are:
 - Puma worker
 - Sidekiq
 
-{{< alert type="note" >}}
-
+NOTE:
 The Puma master process is not supported.
 Sending SIGUSR2 to it triggers restarts. In the case of Puma,
 take care to only send the signal to Puma workers.
-
-{{< /alert >}}
 
 This can be done via `pkill -USR2 puma:`. The `:` distinguishes between `puma
 4.3.3.gitlab.2 ...` (the master process) from `puma: cluster worker 0: ...` (the
@@ -294,7 +291,7 @@ qcachegrind project_policy_spec.callgrind # Mac
 ```
 
 You can also generate and view the resultant flame graph. To view a flame graph that
-`bin/rspec-stackprof` creates, you must add the `--raw=true` option when running
+`bin/rspec-stackprof` creates, you must set the `RAW` environment variable to `true` when running
 `bin/rspec-stackprof`.
 
 It might take a while to generate based on the output file size:
@@ -956,7 +953,7 @@ Assuming you are working with ActiveRecord models, you might also find these lin
 
 ### Examples
 
-You may find some useful examples in [this snippet](https://gitlab.com/gitlab-org/gitlab-foss/-/snippets/33946).
+You may find some useful examples in [this snippet](https://gitlab.com/gitlab-org/gitlab-foss/snippets/33946).
 
 ## ExclusiveLease
 

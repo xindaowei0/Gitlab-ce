@@ -1,7 +1,7 @@
 ---
 stage: none
 group: none
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 title: Get started extending GitLab
 ---
 
@@ -24,7 +24,7 @@ These integrations cover a variety of areas, including:
 
 For more information, see:
 
-- [The list of integrations](../../integration/_index.md)
+- [The list of integrations](../../integration/index.md)
 
 ## Step 2: Set up webhooks
 

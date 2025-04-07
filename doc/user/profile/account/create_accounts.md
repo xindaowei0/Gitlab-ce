@@ -1,32 +1,23 @@
 ---
 stage: Fulfillment
 group: Provision
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Create user accounts in GitLab.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Create users
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-User accounts form the foundation of GitLab collaboration. Every person who needs access to your GitLab
-projects requires an account. User accounts control access permissions, track contributions, and maintain
-security across your instance.
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 You can create user accounts in GitLab in different ways:
 
-- Self-registration for teams who value autonomy
-- Admin-driven creation for controlled onboarding
-- Authentication integration for enterprise environments
-- Console access for automation and bulk operations
+- Direct users to create their own account.
+- Create accounts for other users manually.
+- Configure authentication integrations.
+- Create users through the Rails console.
 
-You can also use the [users API endpoint](../../../api/users.md#create-a-user) to automatically create users.
-
-Choose the right method based on your organization's size, security requirements, and workflows.
+If you want to automate user creation, you should use the [users API endpoint](../../../api/users.md#create-a-user).
 
 ## Create users on sign-in page
 
@@ -73,27 +64,24 @@ Users are created when they:
 
 - Sign in for the first time with:
   - [LDAP](../../../administration/auth/ldap/_index.md)
-  - [Group SAML](../../group/saml_sso/_index.md)
+  - [Group SAML](../../group/saml_sso/index.md)
   - An [OmniAuth provider](../../../integration/omniauth.md) that has the setting `allow_single_sign_on` turned on
 - Are provisioned through [SCIM](../../group/saml_sso/scim_setup.md) in the identity provider.
 
 ## Create users through the Rails console
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions.
 Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 To create a user through the Rails console:
 
 1. [Start a Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session).
 1. Run the command according to your GitLab version:
 
-  {{< tabs >}}
+  ::Tabs
 
-  {{< tab title="16.10 and earlier" >}}
+  :::TabTitle 16.10 and earlier
 
   ```ruby
   u = User.new(username: 'test_user', email: 'test@example.com', name: 'Test User', password: 'password', password_confirmation: 'password')
@@ -102,9 +90,7 @@ To create a user through the Rails console:
   u.save!
   ```
 
-  {{< /tab >}}
-
-  {{< tab title="16.11 through 17.6" >}}
+  :::TabTitle 16.11 through 17.6
 
   ```ruby
   u = User.new(username: 'test_user', email: 'test@example.com', name: 'Test User', password: 'password', password_confirmation: 'password')
@@ -113,9 +99,7 @@ To create a user through the Rails console:
   u.save!
   ```
 
-  {{< /tab >}}
-
-  {{< tab title="17.7 and later" >}}
+  :::TabTitle 17.7 and later
 
   ```ruby
   u = Users::CreateService.new(nil,
@@ -129,6 +113,4 @@ To create a user through the Rails console:
   ).execute
   ```
 
-  {{< /tab >}}
-
-  {{< /tabs >}}
+  ::EndTabs

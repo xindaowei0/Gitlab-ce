@@ -2,38 +2,35 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use the Web Editor to create, upload, and edit text files directly in the GitLab UI.
+description: "Use the Web Editor to create, upload, and edit text files directly in the GitLab UI."
 title: Web Editor
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+You can use the Web Editor directly in the GitLab UI without
+cloning repositories locally or using the command line.
 
-{{< /details >}}
+Use the Web Editor to:
 
-The Web Editor is a browser-based tool for making changes to your GitLab repositories without
-local setup. You can:
-
-- Edit single files and view live Markdown previews.
-- Create new files and directories.
-- Upload and replace files.
-- Create branches and tags for version control.
-- [Lock files](../file_lock.md#lock-a-file-or-directory) to prevent concurrent editing conflicts.
+- Edit single files without a local development environment.
+- Create or upload new files.
+- Replace a file with another file.
+- Create new directories.
+- Create a branch or tag.
+- [Lock a file or a directory](../file_lock.md#lock-a-file-or-a-directory).
 - Contribute to projects without setting up Git locally.
 
-GitLab uses your [primary email address](../../profile/_index.md#change-the-email-displayed-on-your-commits)
+GitLab uses your [primary email address](../../profile/index.md#change-the-email-displayed-on-your-commits)
 for Web Editor commits.
 
-For changes to multiple files, use the [Web IDE](../web_ide/_index.md).
+For changes to multiple files, use the [Web IDE](../web_ide/index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 To manage files in a [protected branch](branches/protected.md),
 you must have the appropriate [permissions](../../permissions.md).
-
-{{< /alert >}}
 
 ## Manage files
 
@@ -45,7 +42,7 @@ To create a text file in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the directory where you want to create the new file.
-1. Next to the directory name, select the plus icon ({{< icon name="plus" >}}) > **New file**.
+1. Next to the directory name, select the plus icon (**{plus}**) > **New file**.
 1. Next to the branch name, enter a filename and extension. For example, `my_file.md`.
 1. Add content to your file.
 1. Select **Commit changes**.
@@ -73,7 +70,7 @@ To create a text file from a template in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the directory where you want to create the new file.
-1. Next to the directory name, select the plus icon ({{< icon name="plus" >}}) > **New file**.
+1. Next to the directory name, select the plus icon (**{plus}**) > **New file**.
 1. In **Filename**, enter a name that GitLab provides a template for:
    - `.gitignore`
    - `.gitlab-ci.yml`
@@ -111,22 +108,15 @@ To edit a text file in the Web Editor:
      1. Select **Commit changes**.
      1. Fill out the fields and select **Create merge request**.
 
-{{< alert type="note" >}}
-
+NOTE:
 If someone edits and commits changes to the same file while your are editing,
 you can't commit your changes. The following error message is displayed:
 `Someone edited the file the same time you did. Please check out the file and
 make sure your change will not unintentionally remove theirs.`
 
-{{< /alert >}}
-
 #### Markdown preview
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378966) in GitLab 15.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378966) in GitLab 15.6.
 
 To preview a Markdown file in the Web Editor:
 
@@ -173,7 +163,7 @@ To upload a file in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the directory where you want to upload the file.
-1. Next to the directory name, select the plus icon ({{< icon name="plus" >}}) > **Upload file**.
+1. Next to the directory name, select the plus icon (**{plus}**) > **Upload file**.
 1. Drop or upload the file your want to add.
 1. In the **Commit message** field, enter a reason for the commit.
 1. Choose one of the following options:
@@ -219,14 +209,11 @@ To delete a file in the Web Editor:
      1. Ensure the **Create a merge request for this change** checkbox is selected.
      1. Select **Commit changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 If someone edits and commits changes to the same file while your are editing,
 you can't commit your changes. The following error message is displayed:
 `Someone edited the file the same time you did. Please check out the file and
 make sure your change will not unintentionally remove theirs.`
-
-{{< /alert >}}
 
 ### Replace a file
 
@@ -270,7 +257,7 @@ To create a directory in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the directory where you want to create the new directory.
-1. Next to the directory name, select the plus icon ({{< icon name="plus" >}}) > **New directory**.
+1. Next to the directory name, select the plus icon (**{plus}**) > **New directory**.
 1. In the **Directory name** field, enter your directory name.
 1. In **Commit message**, enter a reason for the commit.
 1. Choose between the following options:
@@ -295,17 +282,17 @@ To create a directory in the Web Editor:
 To create a [branch](branches/_index.md) in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Next to the repository name, select the plus icon ({{< icon name="plus" >}}) > **New branch**.
+1. Next to the repository name, select the plus icon (**{plus}**) > **New branch**.
 1. Complete the fields.
 1. Select **Create branch**.
 
 ## Create a tag
 
-You can create [tags](tags/_index.md) to mark milestones such as
+You can create [tags](tags/index.md) to mark milestones such as
 production releases and release candidates. To create a tag in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Next to the repository name, select the plus icon ({{< icon name="plus" >}}) > **New tag**.
+1. Next to the repository name, select the plus icon (**{plus}**) > **New tag**.
 1. Complete the fields.
 1. Select **Create tag**.
 
@@ -315,4 +302,4 @@ production releases and release candidates. To create a tag in the Web Editor:
 - [Branches](branches/_index.md)
   - [Default branch](branches/default.md)
   - [Protected branches](branches/protected.md)
-- [Web IDE](../web_ide/_index.md)
+- [Web IDE](../web_ide/index.md)

@@ -1,8 +1,8 @@
 ---
 stage: none
 group: unassigned
-info: 'See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines'
-description: GitLab development guidelines - testing best practices.
+info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
+description: "GitLab development guidelines - testing best practices."
 title: Testing best practices
 ---
 
@@ -108,11 +108,7 @@ SILENCE_DEPRECATIONS=1 bin/rspec spec/models/project_spec.rb
 
 ### Test order
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93137) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93137) in GitLab 15.4.
 
 All new spec files are run in [random order](https://gitlab.com/gitlab-org/gitlab/-/issues/337399)
 to surface flaky tests that are dependent on test order.
@@ -387,19 +383,13 @@ Instead, you can use `stub_method` to stub the method:
   end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `stub_method` does not work when used in conjunction with `let_it_be_with_refind`. This is because `stub_method` will stub a method on an instance and `let_it_be_with_refind` will create a new instance of the object for each run.
-
-{{< /alert >}}
 
 `stub_method` does not support method existence and method arity checks.
 
-{{< alert type="warning" >}}
-
+WARNING:
 `stub_method` is supposed to be used in factories only. It's strongly discouraged to be used elsewhere. Consider using [RSpec mocks](https://rspec.info/features/3-12/rspec-mocks/) if available.
-
-{{< /alert >}}
 
 #### Stubbing member access level
 
@@ -418,12 +408,9 @@ it 'allows admin_project ability' do
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Refrain from using this stub helper if the test code relies on persisting
 `project_authorizations` or `Member` records. Use `Project#add_member` or `Group#add_member` instead.
-
-{{< /alert >}}
 
 #### Additional profiling metrics
 
@@ -581,12 +568,9 @@ Use the coverage reports to ensure your tests cover 100% of your code.
 
 ### System / Feature tests
 
-{{< alert type="note" >}}
-
+NOTE:
 Before writing a new system test,
 [consider this guide around their use](testing_levels.md#white-box-tests-at-the-system-level-formerly-known-as-system--feature-tests)
-
-{{< /alert >}}
 
 - Feature specs should be named `ROLE_ACTION_spec.rb`, such as
   `user_changes_password_spec.rb`.
@@ -889,13 +873,10 @@ you can follow.
 
 Use `rubocop_spec_helper` for RuboCop related specs.
 
-{{< alert type="warning" >}}
-
+WARNING:
 To verify that code and its specs are well-isolated from Rails, run the spec
 individually via `bin/rspec`. Don't use `bin/spring rspec` as it loads
 `spec_helper` automatically.
-
-{{< /alert >}}
 
 #### Maintaining fast_spec_helper specs
 
@@ -931,12 +912,9 @@ so we need to set some guidelines for their use going forward:
 
 ### Common test setup
 
-{{< alert type="note" >}}
-
+NOTE:
 `let_it_be` and `before_all` do not work with DatabaseCleaner's deletion strategy. This includes migration specs, Rake task specs, and specs that have the `:delete` RSpec metadata tag.
 For more information, see [issue 420379](https://gitlab.com/gitlab-org/gitlab/-/issues/420379).
-
-{{< /alert >}}
 
 In some cases, there is no need to recreate the same object for tests
 again for each example. For example, a project and a guest of that project
@@ -1199,8 +1177,7 @@ In most specs, the Rails cache is actually an in-memory store. This is replaced
 between specs, so calls to `Rails.cache.read` and `Rails.cache.write` are safe.
 However, if a spec makes direct Redis calls, it should mark itself with the
 `:clean_gitlab_redis_cache`, `:clean_gitlab_redis_shared_state` or
-`:clean_gitlab_redis_queues` traits depending on
-[which Redis instance](../../development/redis.md#gitlabrediscachesharedstatequeues) is being used.
+`:clean_gitlab_redis_queues` traits as appropriate.
 
 #### Background jobs / Sidekiq
 
@@ -1365,13 +1342,10 @@ Most tests for Elasticsearch logic relate to:
 
 There are some exceptions, such as checking for structural changes rather than individual records in an index.
 
-{{< alert type="note" >}}
-
+NOTE:
 Elasticsearch indexing uses [`Gitlab::Redis::SharedState`](../redis.md#gitlabrediscachesharedstatequeues).
 Therefore, the Elasticsearch traits dynamically use the `:clean_gitlab_redis_shared_state` trait.
 You do not need to add `:clean_gitlab_redis_shared_state` manually.
-
-{{< /alert >}}
 
 Specs using Elasticsearch require that you:
 
@@ -1404,13 +1378,10 @@ This section describes how to test with events that have yet to convert to
 
 ##### Backend
 
-{{< alert type="warning" >}}
-
+WARNING:
 Snowplow performs **runtime type checks** by using the [contracts gem](https://rubygems.org/gems/contracts).
 Because Snowplow is **by default disabled in tests and development**, it can be hard to
 **catch exceptions** when mocking `Gitlab::Tracking`.
-
-{{< /alert >}}
 
 To catch runtime errors due to type checks you can use `expect_snowplow_event`, which checks for
 calls to `Gitlab::Tracking#event`.
@@ -1463,7 +1434,7 @@ you can use the `have_tracking` matcher method to assert if expected data attrib
 
 For example, if we need to test the below Haml,
 
-```ruby
+```haml
 %div{ data: { testid: '_testid_', track_action: 'render', track_label: '_tracking_label_' } }
 ```
 
@@ -1562,13 +1533,10 @@ That indicates that you need to include the line `using RSpec::Parameterized::Ta
 
 <!-- vale gitlab_base.Spelling = NO -->
 
-{{< alert type="warning" >}}
-
+WARNING:
 Only use simple values as input in the `where` block. Using procs, stateful
 objects, FactoryBot-created objects, and similar items can lead to
 [unexpected results](https://github.com/tomykaira/rspec-parameterized/issues/8).
-
-{{< /alert >}}
 
 <!-- vale gitlab_base.Spelling = YES -->
 

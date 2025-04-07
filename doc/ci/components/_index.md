@@ -5,27 +5,20 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: CI/CD components
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
-- [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
-- [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.6.
-- [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
-
-{{< /history >}}
+> - Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
+> - [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
+> - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.6.
+> - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
 
 A CI/CD component is a reusable single pipeline configuration unit. Use components
 to create a small part of a larger pipeline, or even to compose a complete pipeline configuration.
 
-A component can be configured with [input parameters](../inputs/_index.md) for more
+A component can be configured with [input parameters](../yaml/inputs.md) for more
 dynamic behavior.
 
 CI/CD components are similar to the other kinds of [configuration added with the `include` keyword](../yaml/includes.md),
@@ -47,11 +40,7 @@ blog post.
 
 ## Component project
 
-{{< history >}}
-
-- The maximum number of components per project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/436565) from 10 to 30 in GitLab 16.9.
-
-{{< /history >}}
+> - The maximum number of components per project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/436565) from 10 to 30 in GitLab 16.9.
 
 A component project is a GitLab project with a repository that hosts one or more components.
 All components in the project are versioned together, with a maximum of 30 components per project.
@@ -63,7 +52,7 @@ to a dedicated component project.
 
 To create a component project, you must:
 
-1. [Create a new project](../../user/project/_index.md#create-a-blank-project) with a `README.md` file:
+1. [Create a new project](../../user/project/index.md#create-a-blank-project) with a `README.md` file:
    - Ensure the description gives a clear introduction to the component.
    - Optional. After the project is created, you can [add a project avatar](../../user/project/working_with_projects.md#add-a-project-avatar).
 
@@ -97,11 +86,8 @@ The repository must contain:
   - In sub-directories containing `template.yml` files as entry points, for components
     that bundle together multiple related files. For example, `templates/secret-detection/template.yml`.
 
-{{< alert type="note" >}}
-
+NOTE:
 Optionally, each component can also have its own `README.md` file that provides more detailed information, and can be linked from the top-level `README.md` file. This helps to provide a better overview of your component project and how to use it.
-
-{{< /alert >}}
 
 You should also:
 
@@ -179,14 +165,11 @@ the component's configuration.
 To use GitLab.com components on a GitLab Self-Managed instance, you must
 [mirror the component project](#use-a-gitlabcom-component-on-gitlab-self-managed).
 
-{{< alert type="warning" >}}
-
+WARNING:
 If a component requires the use of tokens, passwords, or other sensitive data to function,
 be sure to audit the component's source code to verify that the data is only used to
 perform actions that you expect and authorize. You should also use tokens and secrets
 with the minimum permissions, access, or scope required to complete the action.
-
-{{< /alert >}}
 
 ### Component versions
 
@@ -210,11 +193,7 @@ might not be published in the CI/CD catalog, but could be used for testing.
 
 #### Semantic version ranges
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450835) in GitLab 16.11
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450835) in GitLab 16.11
 
 When [referencing a CI/CD catalog component](#component-versions), you can use a
 special format to specify the latest [semantic version](#semantic-versioning) in a range.
@@ -360,11 +339,8 @@ create-release:
 After committing and pushing changes, the pipeline tests the component, then creates
 a release if the earlier jobs pass.
 
-{{< alert type="note" >}}
-
+NOTE:
 Authentication is necessary if the project is private.
-
-{{< /alert >}}
 
 #### Test a component against sample files
 
@@ -468,7 +444,7 @@ stage is hardcoded, all pipelines using the component **must** either define
 the exact same stage, or [override](../yaml/includes.md#override-included-configuration-values)
 the configuration.
 
-The preferred method is to use the [`input` keyword](../inputs/_index.md) for dynamic
+The preferred method is to use the [`input` keyword](../yaml/inputs.md) for dynamic
 component configuration. The component user can specify the exact value they need.
 
 For example, to create a component with `stage` configuration that can be defined by users:
@@ -574,20 +550,13 @@ In other cases, CI/CD variables might still be preferred. For example:
 
 ## CI/CD Catalog
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407249) as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 16.1.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/432045) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.7.
-- [Made Generally Available](https://gitlab.com/gitlab-org/gitlab/-/issues/454306) in GitLab 17.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407249) as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 16.1.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/432045) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.7.
+> - [Made Generally Available](https://gitlab.com/gitlab-org/gitlab/-/issues/454306) in GitLab 17.0.
 
 The [CI/CD Catalog](https://gitlab.com/explore/catalog) is a list of projects with published CI/CD components you can use
 to extend your CI/CD workflow.
@@ -681,7 +650,7 @@ To publish a new version of the component to the catalog:
        description: "Release $CI_COMMIT_TAG of components in $CI_PROJECT_PATH"
    ```
 
-1. Create a [new tag](../../user/project/repository/tags/_index.md#create-a-tag) for the release,
+1. Create a [new tag](../../user/project/repository/tags/index.md#create-a-tag) for the release,
    which should trigger a tag pipeline that contains the job responsible for creating the release.
    The tag must use [semantic versioning](#semantic-versioning).
 
@@ -690,11 +659,7 @@ is published to the CI/CD catalog.
 
 #### Semantic versioning
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427286) in GitLab 16.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427286) in GitLab 16.10.
 
 When tagging and [releasing new versions](#publish-a-new-release) of components to the Catalog,
 you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
@@ -707,28 +672,21 @@ For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions
 To remove a component project from the catalog, turn off the [**CI/CD Catalog resource**](#set-a-component-project-as-a-catalog-project)
 toggle in the project settings.
 
-{{< alert type="warning" >}}
-
+WARNING:
 This action destroys the metadata about the component project and its versions published
 in the catalog. The project and its repository still exist, but are not visible in the catalog.
-
-{{< /alert >}}
 
 To publish the component project in the catalog again, you need to [publish a new release](#publish-a-new-release).
 
 ### Verified component creators
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
 
 Some CI/CD components are badged with an icon to show that the component was created
 and is maintained by users verified by GitLab:
 
-- GitLab-maintained ({{< icon name="tanuki-verified" >}}): Components that are created and maintained by GitLab.
-- GitLab Partner ({{< icon name="partner-verified" >}}): Components that are independently created
+- GitLab-maintained (**{tanuki-verified}**): Components that are created and maintained by GitLab.
+- GitLab Partner (**{partner-verified}**): Components that are independently created
   and maintained by a GitLab-verified partner.
 
   GitLab partners can contact a member of the GitLab Partner Alliance to have their
@@ -737,15 +695,12 @@ and is maintained by users verified by GitLab:
   creates an internal request issue on behalf of the verified partner (GitLab team members only):
   `https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request`.
 
-  {{< alert type="warning" >}}
-
+  WARNING:
   GitLab Partner-created components are provided **as-is**, without warranty of any kind.
   An end user's use of a GitLab Partner-created component is at their own risk and
   GitLab shall have no indemnification obligations nor any liability of any type
   with respect to the end user's use of the component. The end user's use of such content
   and any liability related thereto shall be between the publisher of the content and the end user.
-
-  {{< /alert >}}
 
 ## Convert a CI/CD template to a component
 
@@ -767,12 +722,9 @@ You can learn more by following a practical example for [migrating the Go CI/CD 
 
 ## Use a GitLab.com component on GitLab Self-Managed
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 The CI/CD catalog of a fresh install of a GitLab instance starts with no published CI/CD components.
 To populate your instance's catalog, you can:
@@ -783,12 +735,12 @@ To populate your instance's catalog, you can:
 To mirror a GitLab.com component in your GitLab Self-Managed instance:
 
 1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
-1. [Create a group](../../user/group/_index.md#create-a-group) to host the component projects (recommended group: `components`).
+1. [Create a group](../../user/group/index.md#create-a-group) to host the component projects (recommended group: `components`).
 1. [Create a mirror of the component project](../../user/project/repository/mirror/pull.md) in the new group.
 1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description)
    for the component project mirror because mirroring repositories does not copy the description.
 1. [Set the self-hosted component project as a catalog resource](#set-a-component-project-as-a-catalog-project).
-1. Publish [a new release](../../user/project/releases/_index.md) in the self-hosted component project by
+1. Publish [a new release](../../user/project/releases/index.md) in the self-hosted component project by
    [running a pipeline](../pipelines/_index.md#run-a-pipeline-manually) for a tag (usually the latest tag).
 
 ## CI/CD component security best practices
@@ -840,7 +792,7 @@ you deliver to users, follow these best practices:
   - Require everyone submit merge requests for changes to protected branches. Set the
     **Allowed to push and merge** option to `No one` for protected branches.
   - Block force pushes to protected branches.
-- **Sign all commits**: [Sign all commits](../../user/project/repository/signed_commits/_index.md) to the component project.
+- **Sign all commits**: [Sign all commits](../../user/project/repository/signed_commits/index.md) to the component project.
 - **Discourage using `latest`**: Avoid including examples in your `README.md` that use `@latest`.
 - **Limit dependency on caches and artifacts from other jobs**: Only use cache and artifacts
   from other jobs in CI/CD components if absolutely necessary

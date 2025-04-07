@@ -5,22 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Disaster Recovery (Geo)
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Geo replicates your database, your Git repositories, and other assets.
 Some [known issues](../_index.md#known-issues) exist.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Multi-secondary configurations require the complete re-synchronization and re-configuration of all non-promoted secondaries and
 causes downtime.
-
-{{< /alert >}}
 
 ## Promoting a **secondary** Geo site in single-secondary configurations
 
@@ -39,13 +33,10 @@ order to avoid unnecessary data loss.
 
 ### Step 2. Permanently disable the **primary** site
 
-{{< alert type="warning" >}}
-
+WARNING:
 If the **primary** site goes offline, there may be data saved on the **primary** site
 that have not been replicated to the **secondary** site. This data should be treated
 as lost if you proceed.
-
-{{< /alert >}}
 
 If an outage on the **primary** site happens, you should do everything possible to
 avoid a split-brain situation where writes can occur in two different GitLab
@@ -81,11 +72,8 @@ must disable the **primary** site.
   If you plan to [update the primary domain DNS record](#step-4-optional-updating-the-primary-domain-dns-record),
   you may wish to maintain a low TTL to ensure fast propagation of DNS changes.
 
-  {{< alert type="note" >}}
-
-The primary site's `/etc/gitlab/gitlab.rb` file is not copied to the secondary sites automatically during this process. Make sure that you back up the primary's `/etc/gitlab/gitlab.rb` file, so that you can later restore any needed values on your secondary sites.
-
-  {{< /alert >}}
+  NOTE:
+  The primary site's `/etc/gitlab/gitlab.rb` file is not copied to the secondary sites automatically during this process. Make sure that you back up the primary's `/etc/gitlab/gitlab.rb` file, so that you can later restore any needed values on your secondary sites.
 
 ### Step 3. Promoting a **secondary** site
 
@@ -282,18 +270,15 @@ changing Git remotes and API URLs.
    external_url 'https://<new_external_url>'
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Changing `external_url` does not prevent access through the old secondary URL, as
    long as the secondary DNS records are still intact.
 
-   {{< /alert >}}
-
 1. Update the **secondary**'s SSL certificate:
 
-   - If you use the [Let's Encrypt integration](https://docs.gitlab.com/omnibus/settings/ssl/#enable-the-lets-encrypt-integration),
+   - If you use the [Let's Encrypt integration](https://docs.gitlab.com/omnibus/settings/ssl/index.html#enable-the-lets-encrypt-integration),
      the certificate updates automatically.
-   - If you had [manually set up](https://docs.gitlab.com/omnibus/settings/ssl/#configure-https-manually),
+   - If you had [manually set up](https://docs.gitlab.com/omnibus/settings/ssl/index.html#configure-https-manually),
      the **secondary**'s certificate, copy the certificate from the **primary** to the **secondary**.
      If you don't have access to the **primary**, issue a new certificate and make sure it contains
      both the **primary** and **secondary** URLs in the subject alternative names. You can check with:
@@ -424,13 +409,10 @@ The following sections assume you are using the `gitlab` namespace. If you used 
 
 ### Step 1. Permanently disable the **primary** cluster
 
-{{< alert type="warning" >}}
-
+WARNING:
 If the **primary** site goes offline, there may be data saved on the **primary** site
 that has not been replicated to the **secondary** site. This data should be treated
 as lost if you proceed.
-
-{{< /alert >}}
 
 If an outage on the **primary** site happens, you should do everything possible to
 avoid a split-brain situation where writes can occur in two different GitLab
@@ -458,13 +440,10 @@ must disable the **primary** site:
 
 ### Step 2. Promote all **secondary** site nodes external to the cluster
 
-{{< alert type="warning" >}}
-
+WARNING:
 If the secondary site [has been paused](../../geo/_index.md#pausing-and-resuming-replication), this performs
 a point-in-time recovery to the last known state.
 Data that was created on the primary while the secondary was paused is lost.
-
-{{< /alert >}}
 
 1. For each node (such as PostgreSQL or Gitaly) outside of the **secondary** Kubernetes cluster using the Linux
    package, SSH into the node and run one of the following commands:

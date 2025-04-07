@@ -5,20 +5,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Release links API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+> Support for [GitLab CI/CD job token](../../ci/jobs/ci_job_token.md) authentication [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/250819) in GitLab 15.1.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/250819) authentication with a [GitLab CI/CD job token](../../ci/jobs/ci_job_token.md) in GitLab 15.1.
-
-{{< /history >}}
-
-Use this API to manipulate GitLab [Release](../../user/project/releases/_index.md)
+Use this API to manipulate GitLab [Release](../../user/project/releases/index.md)
 links. For manipulating other Release assets, see [Release API](_index.md).
 
 GitLab supports links to `http`, `https`, and `ftp` assets.
@@ -150,11 +143,8 @@ PUT /projects/:id/releases/:tag_name/assets/links/:link_id
 | `direct_asset_path`  | string         | no       | Optional path for a [direct asset link](../../user/project/releases/release_fields.md#permanent-links-to-release-assets). |
 | `link_type`          | string         | no       | The type of the link: `other`, `runbook`, `image`, `package`. Defaults to `other`. |
 
-{{< alert type="note" >}}
-
+NOTE:
 You have to specify at least one of `name` or `url`
-
-{{< /alert >}}
 
 Example request:
 

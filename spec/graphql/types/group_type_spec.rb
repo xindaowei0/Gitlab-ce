@@ -5,10 +5,6 @@ require 'spec_helper'
 RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projects do
   include GraphqlHelpers
 
-  it 'implements the Types::Namespaces::GroupInterface' do
-    expect(described_class.interfaces).to include(::Types::Namespaces::GroupInterface)
-  end
-
   specify { expect(described_class).to expose_permissions_using(Types::PermissionTypes::Group) }
 
   specify { expect(described_class.graphql_name).to eq('Group') }
@@ -33,7 +29,7 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       contact_state_counts contacts work_item_types
       recent_issue_boards ci_variables releases environment_scopes work_items autocomplete_users
       lock_math_rendering_limits_enabled math_rendering_limits_enabled created_at updated_at
-      organization_edit_path is_linked_to_subscription cluster_agents
+      organization_edit_path is_linked_to_subscription allowed_custom_statuses
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -61,13 +57,6 @@ RSpec.describe GitlabSchema.types['Group'], feature_category: :groups_and_projec
       is_expected.to have_graphql_resolver(Resolvers::TimelogResolver)
       is_expected.to have_non_null_graphql_type(Types::TimelogType.connection_type)
     end
-  end
-
-  describe 'pipeline_analytics field' do
-    subject { described_class.fields['pipelineAnalytics'] }
-
-    it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::PipelineAnalyticsResolver) }
   end
 
   describe 'contact_state_counts field' do

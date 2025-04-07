@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Pages access control
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can enable Pages access control on your project
 if your administrator has [enabled the access control feature](../../../administration/pages/_index.md#access-control)
@@ -35,7 +32,7 @@ For a demonstration, see [Pages access controls](https://www.youtube.com/watch?v
      - **Everyone**: Everyone, both logged into and logged out of GitLab, is able to browse the website, no matter their project membership.
    - If your project is internal:
      - **Only project members**: Only project members are able to browse the website.
-     - **Everyone with access**: Everyone logged into GitLab is able to browse the website, no matter their project membership. [External users](../../../administration/external_users.md) can access the website only if they have a membership in the project.
+     - **Everyone with access**: Everyone logged into GitLab is able to browse the website, no matter their project membership.
      - **Everyone**: Everyone, both logged into and logged out of GitLab, is able to browse the website, no matter their project membership.
    - If your project is public:
      - **Only project members**: Only project members are able to browse the website.
@@ -49,13 +46,9 @@ The next time someone tries to access your website and the access control is
 enabled, they're presented with a page to sign in to GitLab and verify they
 can access the website.
 
-## Restrict Pages access to project members for the group and its subgroups
+## Restrict Pages access to project members
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/254962) in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/254962) in GitLab 17.9.
 
 You can configure a setting for the group to restrict Pages access to only project members.
 When enabled, all projects in the group and its subgroups become visible only to members.
@@ -75,32 +68,6 @@ To do this:
 1. Select **Save changes**.
 
 GitLab Pages uses a cache for efficiency. Changes to access settings typically take effect within one minute when the cache updates.
-
-## Authenticate with an access token
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/388) in GitLab 17.10.
-
-{{< /history >}}
-
-To authenticate against a restricted GitLab Pages site, you can provide the `Authorization` header with an access token.
-
-Prerequisites:
-
-- You must have one of the following access tokens with the `read_api` scope:
-  - [Personal access token](../../profile/personal_access_tokens.md#create-a-personal-access-token)
-  - [Project access token](../settings/project_access_tokens.md#create-a-project-access-token)
-  - [Group access token](../../group/settings/group_access_tokens.md#create-a-group-access-token)
-  - [OAuth 2.0 token](../../../api/oauth2.md)
-
-For example, to use an access token with OAuth-compliant headers:
-
-```shell
-curl --header "Authorization: Bearer <your_access_token>" <published_pages_url>
-```
-
-For invalid or unauthorized access tokens, returns [`404`](../../../api/rest/troubleshooting.md#status-codes).
 
 ## Terminating a Pages session
 

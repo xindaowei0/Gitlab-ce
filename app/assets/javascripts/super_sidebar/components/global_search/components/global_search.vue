@@ -131,7 +131,7 @@ export default {
       return !this.searchText;
     },
     searchTermOverMin() {
-      return this.searchText?.length >= SEARCH_SHORTCUTS_MIN_CHARACTERS;
+      return this.searchText?.length > SEARCH_SHORTCUTS_MIN_CHARACTERS;
     },
     showScopedSearchItems() {
       return this.searchTermOverMin && this.scopedSearchOptions.length > 0;
@@ -152,6 +152,9 @@ export default {
         : sprintf(this.$options.i18n.SEARCH_DESCRIBED_BY_UPDATED, {
             count: this.searchOptions.length,
           });
+    },
+    searchBarItem() {
+      return this.searchOptions?.[0];
     },
     commandPaletteQuery() {
       if (this.isCommandMode) {
@@ -465,7 +468,7 @@ export default {
           @input="getAutocompleteOptions"
           @keydown="onKeydown"
         />
-        <span :id="$options.SEARCH_INPUT_DESCRIPTION" class="gl-sr-only">
+        <span :id="$options.SEARCH_INPUT_DESCRIPTION" role="region" class="gl-sr-only">
           {{ $options.i18n.SEARCH_DESCRIBED_BY_WITH_RESULTS }}
         </span>
 
@@ -477,6 +480,7 @@ export default {
         />
       </div>
       <span
+        role="region"
         :data-testid="$options.SEARCH_RESULTS_DESCRIPTION"
         class="gl-sr-only"
         aria-live="polite"
@@ -491,14 +495,12 @@ export default {
       >
         <scroll-scrim class="gl-grow !gl-overflow-x-hidden" data-testid="nav-container">
           <div class="gl-pb-3">
-            <template v-if="isCommandMode">
-              <global-search-scoped-items v-if="commandChar === $options.USER_HANDLE" />
-              <command-palette-items
-                :search-query="commandPaletteQuery"
-                :handle="commandChar"
-                @updated="highlightFirstCommand"
-              />
-            </template>
+            <command-palette-items
+              v-if="isCommandMode"
+              :search-query="commandPaletteQuery"
+              :handle="commandChar"
+              @updated="highlightFirstCommand"
+            />
             <template v-else>
               <global-search-scoped-items v-if="showScopedSearchItems" />
               <global-search-default-items v-if="showDefaultItems" />

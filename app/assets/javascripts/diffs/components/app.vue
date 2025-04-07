@@ -4,10 +4,10 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { debounce, throttle } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
-import { mapState as mapPiniaState, mapActions as mapPiniaActions } from 'pinia';
 import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import api from '~/api';
 import {
   keysFor,
   MR_PREVIOUS_FILE_IN_DIFF,
@@ -18,7 +18,7 @@ import {
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { parseBoolean, handleLocationHash, getCookie } from '~/lib/utils/common_utils';
+import { parseBoolean, handleLocationHash } from '~/lib/utils/common_utils';
 import { BV_HIDE_TOOLTIP, DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { Mousetrap } from '~/lib/mousetrap';
 import { updateHistory, getLocationHash } from '~/lib/utils/url_utility';
@@ -27,10 +27,13 @@ import { __ } from '~/locale';
 import notesEventHub from '~/notes/event_hub';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
 import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
 import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+import { useNotes } from '~/notes/store/legacy_notes';
+import { useBatchComments } from '~/batch_comments/store';
+import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
 import { sortFindingsByFile } from '../utils/sort_findings_by_file';
 import {
+  MR_TREE_SHOW_KEY,
   ALERT_OVERFLOW_HIDDEN,
   ALERT_MERGE_CONFLICT,
   ALERT_COLLAPSED_FILES,
@@ -45,7 +48,6 @@ import {
   TRACKING_MULTIPLE_FILES_MODE,
   EVT_MR_PREPARED,
   EVT_DISCUSSIONS_ASSIGNED,
-  FILE_BROWSER_VISIBLE,
 } from '../constants';
 
 import { isCollapsed } from '../utils/diff_file';
@@ -219,12 +221,12 @@ export default {
     },
   },
   computed: {
-    ...mapPiniaState(useLegacyDiffs, {
+    ...mapState('diffs', {
       numTotalFiles: 'realSize',
       numVisibleFiles: 'size',
     }),
     ...mapState('findingsDrawer', ['activeDrawer']),
-    ...mapPiniaState(useLegacyDiffs, [
+    ...mapState('diffs', [
       'isLoading',
       'diffViewType',
       'commit',
@@ -245,8 +247,11 @@ export default {
       'showWhitespace',
       'targetBranchName',
       'branchName',
+      'showTreeList',
       'addedLines',
       'removedLines',
+    ]),
+    ...mapGetters('diffs', [
       'whichCollapsedTypes',
       'isParallelView',
       'currentDiffIndex',
@@ -258,7 +263,6 @@ export default {
     ]),
     ...mapGetters(['isNotesFetched', 'getNoteableData']),
     ...mapGetters('findingsDrawer', ['activeDrawer']),
-    ...mapPiniaState(useFileBrowser, ['fileBrowserVisible']),
     diffs() {
       if (!this.viewDiffsFileByFile) {
         return this.diffFiles;
@@ -316,7 +320,7 @@ export default {
       return convertToGraphQLId('MergeRequest', this.getNoteableData.id);
     },
     renderFileTree() {
-      return this.renderDiffFiles && this.fileBrowserVisible;
+      return this.renderDiffFiles && this.showTreeList;
     },
     hideTooltips() {
       const hide = () => {
@@ -412,6 +416,12 @@ export default {
     diffsApp.instrument();
   },
   created() {
+    // Pinia stores must be initialized manually during migration, otherwise they won't sync with Vuex
+    useNotes();
+    useLegacyDiffs();
+    useBatchComments();
+    useMrNotes();
+
     this.adjustView();
     this.subscribeToEvents();
 
@@ -441,7 +451,7 @@ export default {
   },
   methods: {
     ...mapActions(['startTaskList']),
-    ...mapPiniaActions(useLegacyDiffs, [
+    ...mapActions('diffs', [
       'moveToNeighboringCommit',
       'fetchDiffFilesMeta',
       'fetchDiffFilesBatch',
@@ -455,10 +465,12 @@ export default {
       'setCurrentFileHash',
       'setHighlightedRow',
       'goToFile',
+      'setShowTreeList',
       'navigateToDiffFileIndex',
       'setFileByFile',
       'disableVirtualScroller',
       'fetchLinkedFile',
+      'toggleTreeList',
       'expandAllFiles',
       'collapseAllFiles',
       'setDiffViewType',
@@ -466,7 +478,6 @@ export default {
       'goToFile',
     ]),
     ...mapActions('findingsDrawer', ['setDrawer']),
-    ...mapPiniaActions(useFileBrowser, ['setFileBrowserVisibility']),
     closeDrawer() {
       this.setDrawer({});
     },
@@ -638,12 +649,15 @@ export default {
 
       Mousetrap.bind(keysFor(MR_PREVIOUS_FILE_IN_DIFF), () => this.jumpToFile(-1));
       Mousetrap.bind(keysFor(MR_NEXT_FILE_IN_DIFF), () => this.jumpToFile(+1));
-      Mousetrap.bind(keysFor(MR_COMMITS_NEXT_COMMIT), () =>
-        this.moveToNeighboringCommit({ direction: 'next' }),
-      );
-      Mousetrap.bind(keysFor(MR_COMMITS_PREVIOUS_COMMIT), () =>
-        this.moveToNeighboringCommit({ direction: 'previous' }),
-      );
+
+      if (this.commit) {
+        Mousetrap.bind(keysFor(MR_COMMITS_NEXT_COMMIT), () =>
+          this.moveToNeighboringCommit({ direction: 'next' }),
+        );
+        Mousetrap.bind(keysFor(MR_COMMITS_PREVIOUS_COMMIT), () =>
+          this.moveToNeighboringCommit({ direction: 'previous' }),
+        );
+      }
 
       Mousetrap.bind(['mod+f', 'mod+g'], () => {
         this.keydownTime = new Date().getTime();
@@ -672,7 +686,8 @@ export default {
       if (delta >= 0 && delta < 1000) {
         this.disableVirtualScroller();
 
-        this.trackEvent('i_code_review_user_searches_diff');
+        api.trackRedisHllUserEvent('i_code_review_user_searches_diff');
+        api.trackRedisCounterEvent('diff_searches');
       }
     },
     jumpToFile(step) {
@@ -682,14 +697,16 @@ export default {
       }
     },
     setTreeDisplay() {
-      const hideBrowserPreference = getCookie(FILE_BROWSER_VISIBLE);
-      if (hideBrowserPreference) {
-        this.setFileBrowserVisibility(parseBoolean(hideBrowserPreference));
-      } else {
-        const shouldHide =
-          !bp.isDesktop() || (!this.isBatchLoading && this.flatBlobsList.length <= 1);
-        this.setFileBrowserVisibility(!shouldHide);
+      const storedTreeShow = localStorage.getItem(MR_TREE_SHOW_KEY);
+      let showTreeList = true;
+
+      if (storedTreeShow !== null) {
+        showTreeList = parseBoolean(storedTreeShow);
+      } else if (!bp.isDesktop() || (!this.isBatchLoading && this.flatBlobsList.length <= 1)) {
+        showTreeList = false;
       }
+
+      return this.setShowTreeList({ showTreeList, saving: false });
     },
     async scrollVirtualScrollerToFileHash(hash) {
       const index = this.diffFiles.findIndex((f) => f.file_hash === hash);
@@ -736,6 +753,10 @@ export default {
         this.trackEvent(types[event.name]);
       }
     },
+    fileTreeToggled() {
+      this.toggleTreeList();
+      this.adjustView();
+    },
     isDiffViewActive(item) {
       return this.virtualScrollCurrentIndex >= 0 && this.currentDiffFileId === item.file_hash;
     },
@@ -760,7 +781,7 @@ export default {
       <div class="gl-flex gl-flex-wrap">
         <compare-versions :toggle-file-tree-visible="hasChanges" />
         <diff-app-controls
-          class="gl-ml-auto gl-px-5 gl-pb-2 gl-pt-3"
+          class="gl-ml-auto"
           :has-changes="hasChanges"
           :diffs-count="numTotalFiles"
           :added-lines="addedLines"
@@ -785,8 +806,8 @@ export default {
         class="files gl-mt-2 gl-flex"
       >
         <diffs-file-tree
-          v-if="renderFileTree"
-          class="gl-px-5"
+          :visible="renderFileTree"
+          @toggled="fileTreeToggled"
           @clickFile="goToFile({ path: $event.path })"
         />
         <div class="col-12 col-md-auto diff-files-holder">

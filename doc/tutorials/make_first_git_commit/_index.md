@@ -5,8 +5,6 @@ info: For assistance with this tutorial, see https://handbook.gitlab.com/handboo
 title: 'Tutorial: Make your first Git commit'
 ---
 
-<!-- vale gitlab_base.FutureTense = NO -->
-
 This tutorial will teach you a little bit about how Git works. It walks
 you through the steps of creating your own project, editing a file, and
 committing changes to a Git repository from the command line.
@@ -90,7 +88,7 @@ Here's an overview of what we're going to do:
 
 To start, create a sample project in GitLab.
 
-1. In GitLab, on the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. In GitLab, on the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. For **Project name**, enter `My sample project`. The project slug is generated for you.
    This slug is the URL you can use to access the project after it's created.
 1. Ensure **Initialize repository with a README** is selected.
@@ -104,7 +102,7 @@ a copy on your computer, or wherever you want to store and work with the files.
 
 1. On your project's overview page, in the upper-right corner, select **Code**, then copy the URL for **Clone with SSH**.
 
-   ![Red arrows indicate the 'Clone' button and the 'Clone with SSH' option in the upper-right corner of the page](img/clone_project_v14_9.png)
+   ![Clone a project with SSH](img/clone_project_v14_9.png)
 
 1. Open a terminal on your computer and go to the directory
    where you want to clone the files.
@@ -217,7 +215,7 @@ those changes by making your first commit.
 
 Your branch is now available on GitLab and visible to other users in your project.
 
-![In the upper-left corner of page, red arrows indicate the branch switching area and highlight the branch you created](img/branches_dropdown_v14_10.png)
+![Branches dropdown list](img/branches_dropdown_v14_10.png)
 
 ### Merge your changes
 
@@ -242,13 +240,10 @@ to the default branch (`main`).
    git push
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For this tutorial, you merge your branch directly to the default branch for your
 repository. In GitLab, you typically use a [merge request](../../user/project/merge_requests/_index.md)
 to merge your branch.
-
-{{< /alert >}}
 
 ### View your changes in GitLab
 
@@ -262,7 +257,7 @@ Let's look in the UI and confirm your changes. Go to your project.
 - Above the `README.md` file, view the text in the **Last commit** column.
   Your commit message is displayed in this column:
 
-  ![Display the commit message in the 'Last commit' column and the update time in the 'Last update' column](img/commit_message_v14_10.png)
+  ![Commit message](img/commit_message_v14_10.png)
 
 Now you can return to the command line and change back to your personal branch
 (`git checkout example-tutorial-branch`). You can continue updating files or

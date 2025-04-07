@@ -20,11 +20,10 @@ import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
 import {
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  NAME_TO_ENUM_MAP,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_VALUE_MAP,
+  WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEMS_TYPE_MAP,
 } from '~/work_items/constants';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -195,7 +194,7 @@ describe('Create work item component', () => {
           namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
             ({ name }) => name === typeName,
           );
-        createComponent({ workItemTypeName: NAME_TO_ENUM_MAP[typeName] });
+        createComponent({ workItemTypeName: WORK_ITEM_TYPE_VALUE_MAP[typeName] });
         await waitForPromises();
 
         findCancelButton().vm.$emit('click');
@@ -286,9 +285,9 @@ describe('Create work item component', () => {
 
     it('restricts the type selector to types provided by allowedWorkItemTypes', async () => {
       const allowedWorkItemTypes = [
-        WORK_ITEM_TYPE_NAME_INCIDENT,
-        WORK_ITEM_TYPE_NAME_ISSUE,
-        WORK_ITEM_TYPE_NAME_TASK,
+        WORK_ITEM_TYPE_VALUE_INCIDENT,
+        WORK_ITEM_TYPE_VALUE_ISSUE,
+        WORK_ITEM_TYPE_VALUE_TASK,
       ];
       createComponent({ props: { workItemTypeName: null, allowedWorkItemTypes } });
       await waitForPromises();
@@ -327,11 +326,6 @@ describe('Create work item component', () => {
 
   describe('Create work item', () => {
     it('emits workItemCreated on successful mutation', async () => {
-      const workItem = { ...createWorkItemMutationResponse.data.workItemCreate.workItem };
-      // there is a mismatch between the response and the expected workItem object between CE and EE fixture
-      // so we need to remove the `promotedToEpicUrl` property from the expected workItem object
-      delete workItem.promotedToEpicUrl;
-
       createComponent();
       await waitForPromises();
 
@@ -342,7 +336,7 @@ describe('Create work item component', () => {
       expect(wrapper.emitted('workItemCreated')).toEqual([
         [
           {
-            workItem: expect.objectContaining(workItem),
+            workItem: createWorkItemMutationResponse.data.workItemCreate.workItem,
             numberOfDiscussionsResolved: '1',
           },
         ],
@@ -551,43 +545,6 @@ describe('Create work item component', () => {
     });
   });
 
-  describe('Create work item widgets for Incident work item type', () => {
-    describe('default', () => {
-      beforeEach(async () => {
-        createComponent({ workItemTypeName: WORK_ITEM_TYPE_ENUM_INCIDENT });
-        await waitForPromises();
-      });
-
-      it('renders the work item title widget', () => {
-        expect(findTitleInput().exists()).toBe(true);
-      });
-
-      it('renders the work item description widget', () => {
-        expect(findDescriptionWidget().exists()).toBe(true);
-      });
-
-      it('renders the work item assignees widget', () => {
-        expect(findAssigneesWidget().exists()).toBe(true);
-      });
-
-      it('renders the work item labels widget', () => {
-        expect(findLabelsWidget().exists()).toBe(true);
-      });
-
-      it('renders the work item CRM contacts widget', () => {
-        expect(findCrmContactsWidget().exists()).toBe(true);
-      });
-
-      it('renders the work item milestone widget', () => {
-        expect(findMilestoneWidget().exists()).toBe(true);
-      });
-
-      it('does not renders the work item parent widget', () => {
-        expect(findParentWidget().exists()).toBe(false);
-      });
-    });
-  });
-
   describe('With related item', () => {
     const id = 'gid://gitlab/WorkItem/1';
     const type = 'Epic';
@@ -595,9 +552,7 @@ describe('Create work item component', () => {
     const webUrl = 'web/url';
 
     beforeEach(async () => {
-      createComponent({
-        props: { relatedItem: { id, type, reference, webUrl }, showProjectSelector: true },
-      });
+      createComponent({ props: { relatedItem: { id, type, reference, webUrl } } });
       await waitForPromises();
     });
 
@@ -612,12 +567,6 @@ describe('Create work item component', () => {
 
       expect(link.text()).toBe('#1');
       expect(link.attributes('href')).toBe('web/url');
-    });
-
-    it('provides the related item fullPath to the project listbox', () => {
-      const listbox = findProjectsSelector();
-
-      expect(listbox.props('selectedProjectFullPath')).toBe('full-path');
     });
 
     it('includes the related item in the create work item request', async () => {

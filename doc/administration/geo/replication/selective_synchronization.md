@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Selective synchronization
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Geo supports selective synchronization, which allows administrators to choose
 which projects should be synchronized by **secondary** sites.
@@ -19,11 +16,8 @@ former is ideal for replicating data belonging to a subset of users, while the
 latter is more suited to progressively rolling out Geo to a large GitLab
 instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 Geo's synchronization logic is outlined in the [documentation](../_index.md). Both the solution and the documentation is subject to change from time to time. You must independently determine your legal obligations in regard to privacy and cybersecurity laws, and applicable trade control law on an ongoing basis.
-
-{{< /alert >}}
 
 Selective synchronization:
 
@@ -31,7 +25,7 @@ Selective synchronization:
 1. Does not prevent users from viewing, interacting with, cloning, and pushing to project repositories that are not included in the selective sync.
    - For more details, see [Geo proxying for secondary sites](../secondary_proxy/_index.md).
 1. Does not hide project metadata from **secondary** sites.
-   - Because Geo relies on PostgreSQL replication, all project metadata
+   - Since Geo relies on PostgreSQL replication, all project metadata
      gets replicated to **secondary** sites, but repositories that have not been
      selected will not exist on the secondary site.
 1. Does not reduce the number of events generated for the Geo event log.

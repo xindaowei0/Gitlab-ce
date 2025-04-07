@@ -402,7 +402,7 @@ export const mockStore = {
       },
     },
     flags: {},
-    ref: { branch: '1' },
+    ref: {},
   },
   mergePipeline: {
     id: 1,
@@ -422,7 +422,7 @@ export const mockStore = {
       },
     },
     flags: {},
-    ref: { branch: '1' },
+    ref: {},
   },
   pipelineEtag: '/etag',
   pipelineIid: '12',

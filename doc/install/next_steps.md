@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Steps after installing GitLab
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Here are a few resources you might want to check out after completing the
 installation.
@@ -35,7 +32,7 @@ installation.
 
 ## Pages
 
-- [GitLab Pages](../user/project/pages/_index.md): Publish static websites directly from a repository in GitLab
+- [GitLab Pages](../user/project/pages/index.md): Publish static websites directly from a repository in GitLab
 
 ## Security
 

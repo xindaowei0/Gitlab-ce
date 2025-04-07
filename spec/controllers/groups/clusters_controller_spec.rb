@@ -29,7 +29,7 @@ RSpec.describe Groups::ClustersController, feature_category: :deployment_managem
           create(:cluster, :disabled, :provided_by_gcp, :production_environment, cluster_type: :group_type, groups: [group])
         end
 
-        include_examples ':certificate_based_clusters feature flag index responses' do
+        include_examples ':certificate_based_clusters feature flag controller responses' do
           let(:subject) { go }
         end
 
@@ -214,29 +214,6 @@ RSpec.describe Groups::ClustersController, feature_category: :deployment_managem
     end
   end
 
-  describe 'PUT update_migration' do
-    let(:cluster) { create(:cluster, :group, groups: [group]) }
-    let(:redirect_path) { group_cluster_path(group, cluster, tab: 'migrate') }
-
-    def go
-      put :update_migration, params: params.merge(group_id: group, id: cluster)
-    end
-
-    include_examples 'cluster update migration', :group, :user
-
-    describe 'security' do
-      it('is allowed for admin when admin mode is enabled', :enable_admin_mode) { expect { go }.to be_allowed_for(:admin) }
-      it('is denied for admin when admin mode is disabled') { expect { go }.to be_denied_for(:admin) }
-      it { expect { go }.to be_allowed_for(:owner).of(group) }
-      it { expect { go }.to be_allowed_for(:maintainer).of(group) }
-      it { expect { go }.to be_denied_for(:developer).of(group) }
-      it { expect { go }.to be_denied_for(:reporter).of(group) }
-      it { expect { go }.to be_denied_for(:guest).of(group) }
-      it { expect { go }.to be_denied_for(:user) }
-      it { expect { go }.to be_denied_for(:external) }
-    end
-  end
-
   describe 'DELETE clear cluster cache' do
     let_it_be(:cluster) { create(:cluster, :group, groups: [group]) }
     let_it_be(:kubernetes_namespace) { create(:cluster_kubernetes_namespace, cluster: cluster, project: create(:project)) }
@@ -262,72 +239,6 @@ RSpec.describe Groups::ClustersController, feature_category: :deployment_managem
 
     describe 'security' do
       it('is allowed for admin when admin mode is enabled', :enable_admin_mode) { expect { go }.to be_allowed_for(:admin) }
-      it('is denied for admin when admin mode is disabled') { expect { go }.to be_denied_for(:admin) }
-      it { expect { go }.to be_allowed_for(:owner).of(group) }
-      it { expect { go }.to be_allowed_for(:maintainer).of(group) }
-      it { expect { go }.to be_denied_for(:developer).of(group) }
-      it { expect { go }.to be_denied_for(:reporter).of(group) }
-      it { expect { go }.to be_denied_for(:guest).of(group) }
-      it { expect { go }.to be_denied_for(:user) }
-      it { expect { go }.to be_denied_for(:external) }
-    end
-  end
-
-  describe 'POST migrate' do
-    let_it_be(:cluster) { create(:cluster, :group, groups: [group]) }
-    let_it_be(:configuration_project) { create(:project, maintainers: [user], namespace: group) }
-
-    def go
-      post :migrate,
-        params: {
-          cluster_migration: {
-            configuration_project_id: configuration_project.id,
-            agent_name: 'new-agent'
-          },
-          group_id: group,
-          id: cluster
-        }
-    end
-
-    include_examples ':certificate_based_clusters feature flag controller responses' do
-      let(:subject) { go }
-    end
-
-    it 'calls the cluster migration service to create a new agent and token' do
-      expect_next_instance_of(
-        Clusters::Migration::CreateService,
-        an_object_having_attributes(class: cluster.class, id: cluster.id),
-        current_user: user,
-        agent_name: 'new-agent',
-        configuration_project_id: configuration_project.id.to_s
-      ) do |service|
-        expect(service).to receive(:execute).and_call_original
-      end
-
-      expect { go }.to change { Clusters::Agent.count }.and change { Clusters::AgentToken.count }
-
-      expect(response).to redirect_to(group_cluster_path(group, cluster, tab: 'migrate'))
-      expect(flash[:notice]).to eq(s_('ClusterIntegration|Migrating cluster - initiated'))
-    end
-
-    context 'when the migration service does not succeed' do
-      before do
-        allow_next_instance_of(Clusters::Migration::CreateService) do |service|
-          allow(service).to receive(:execute).and_return(ServiceResponse.error(message: 'Error message'))
-        end
-      end
-
-      it 'redirects to the cluster page with an error message' do
-        go
-
-        expect(response).to redirect_to(group_cluster_path(group, cluster, tab: 'migrate'))
-        expect(flash[:alert]).to eq('Migrating cluster - failed: "Error message"')
-      end
-    end
-
-    describe 'security' do
-      it('is allowed for admin when admin mode is enabled', :enable_admin_mode) { expect { go }.to be_allowed_for(:admin) }
-
       it('is denied for admin when admin mode is disabled') { expect { go }.to be_denied_for(:admin) }
       it { expect { go }.to be_allowed_for(:owner).of(group) }
       it { expect { go }.to be_allowed_for(:maintainer).of(group) }

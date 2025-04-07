@@ -2,7 +2,7 @@
 stage: Monitor
 group: Platform Insights
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: Documentation for developers interested in contributing features or bugfixes for GitLab Observability.
+description: "Documentation for developers interested in contributing features or bugfixes for GitLab Observability."
 title: GitLab Observability development guidelines
 ---
 
@@ -17,7 +17,7 @@ There are several options for developing and debugging GitLab Observability:
 
 ### Run GDK and connect to the staging instance of GitLab Observability Backend
 
-This method takes advantage of our Cloud Connected Observability Backend. Your GitLab instance will require a valid Cloud License and will be treated as a GitLab Self-Managed instance, connected to a multi-tenant GitLab-hosted instance of the GitLab Observability Backend. See [this design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/observability_for_self_managed/) for more details on how this works.
+This method takes advantage of our Cloud Connected Observability Backend. Your GitLab instance will require a valid Cloud License and will be treated as a self-managed instance, connected to a multi-tenant GitLab-hosted instance of the GitLab Observability Backend. See [this design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/observability_for_self_managed/) for more details on how this works.
 
 How to enable:
 
@@ -111,11 +111,8 @@ You can reference the instructions for running the demo app [here](https://opent
             exporters: [otlphttp/gitlab]
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For GDK and Docker to communicate you may need to set up a [loopback interface](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/local_network.md#create-loopback-interface).
-
-{{< /alert >}}
 
 1. Save the configuration and start the demo app:
 

@@ -5,6 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Shell development guidelines
 ---
 
+[![pipeline status](https://gitlab.com/gitlab-org/gitlab-shell/badges/main/pipeline.svg)](https://gitlab.com/gitlab-org/gitlab-shell/-/pipelines?ref=main) [![coverage report](https://gitlab.com/gitlab-org/gitlab-shell/badges/main/coverage.svg)](https://gitlab.com/gitlab-org/gitlab-shell/-/pipelines?ref=main) [![Code Climate](https://codeclimate.com/github/gitlabhq/gitlab-shell.svg)](https://codeclimate.com/github/gitlabhq/gitlab-shell)
+
 GitLab Shell handles Git SSH sessions for GitLab and modifies the list of authorized keys.
 GitLab Shell is not a Unix shell nor a replacement for Bash or Zsh.
 
@@ -15,7 +17,7 @@ GitLab supports Git LFS authentication through SSH.
 GitLab Shell is written in Go, and needs a Go compiler to build. It still requires
 Ruby to build and test, but not to run.
 
-GitLab Shell runs on `port 22` on a Linux package installation. To use a regular SSH
+GitLab Shell runs on `port 22` on an Omnibus installation. To use a regular SSH
 service, configure it on an alternative port.
 
 Download and install the [current version of Go](https://go.dev/dl/).
@@ -83,7 +85,7 @@ To contribute to GitLab Shell:
 
 1. Check if GitLab API access, and Redis with the internal API, can be reached: `make check`
 1. Compile the `gitlab-shell` binaries, placing them into `bin/`: `make compile`
-1. Run `make install` to build the `gitlab-shell` binaries and install them onto the file system.
+1. Run `make install` to build the `gitlab-shell` binaries and install. them onto the file system.
    The default location is `/usr/local`. To change it, set the `PREFIX` and `DESTDIR` environment variables.
 1. To install GitLab from source on a single machine, run `make setup`.
    It compiles the GitLab Shell binaries, and ensures that various paths on the file system

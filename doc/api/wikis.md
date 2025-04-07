@@ -5,14 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Project wikis API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-The project [wikis](../user/project/wiki/_index.md) API is available only in APIv4.
+The project [wikis](../user/project/wiki/index.md) API is available only in APIv4.
 An API for [group wikis](group_wikis.md) is also available.
 
 ## List wiki pages

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting direct transfer migrations
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 In a [rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session),
 you can find the failure or error messages for the group import attempt using:
@@ -68,7 +65,7 @@ grep `BulkImports::RelationBatchExportWorker` sidekiq.log | grep "interrupted_co
 If Sidekiq restarts are causing the issue:
 
 - Configure a separate Sidekiq process for export jobs.
-  For more information, see [Sidekiq configuration](../../project/import/_index.md#sidekiq-configuration).
+  For more information, see [Sidekiq configuration](../../project/import/index.md#sidekiq-configuration).
   If the problem persists, reduce Sidekiq concurrency to limit the number of jobs processed simultaneously.
 - Increase Sidekiq memory limits:
   If your instance has available memory, [increase the maximum RSS limit](../../../administration/sidekiq/sidekiq_memory_killer.md#configuring-the-limits) for Sidekiq processes.
@@ -144,27 +141,3 @@ ensure it is valid. For example, `Destination-Project-Path` is normalized to `de
 You might receive the error `command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]` in logs
 when migrating projects by using direct transfer. If you receive this error, you can safely ignore it. GitLab retries
 the exited command.
-
-## Error: `Batch export [batch_number] from source instance failed`
-
-On the destination instance, you might encounter the following error:
-
-```plaintext
-Batch export [batch_number] from source instance failed: [source instance error]
-```
-
-This error occurs when the source instance fails to export some records.
-The most common reasons are:
-
-- Insufficient disk space
-- Multiple interruptions of Sidekiq jobs due to insufficient memory
-- Database statement timeout
-
-To resolve this issue:
-
-1. Identify and fix the problem on the source instance.
-1. Delete the partially imported project or group from the destination instance and initiate a new import.
-
-For more information about the relations and batches that failed to export,
-use the export status API endpoints for [projects](../../../api/project_relations_export.md#export-status)
-and [groups](../../../api/group_relations_export.md#export-status) on the source instance.

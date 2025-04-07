@@ -14,7 +14,7 @@ import CodeIntelligence from '~/code_navigation/components/app.vue';
 import LineHighlighter from '~/blob/line_highlighter';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
+import projectInfoQuery from '../queries/project_info.query.graphql';
 import getRefMixin from '../mixins/get_ref';
 import { getRefType } from '../utils/ref_type';
 import {
@@ -161,16 +161,13 @@ export default {
       return Boolean(this.viewer.renderError);
     },
     isTooLarge() {
-      const isSimpleViewer = this.activeViewerType === SIMPLE_BLOB_VIEWER;
-      const { tooLarge, renderError } = this.viewer || {};
-      const isTooLarge = tooLarge || renderError === 'collapsed' || renderError === 'too_large';
+      if (this.isUnsupportedLanguage(this.blobInfo.language)) {
+        // If the languages is not supported by HLJS then check if the backend indicated the file is too large
+        const { tooLarge, renderError } = this.viewer || {};
+        return tooLarge || renderError === 'collapsed';
+      }
 
-      if (isSimpleViewer)
-        return this.isUnsupportedLanguage(this.blobInfo.language)
-          ? isTooLarge // If the languages is not supported by HLJS then check if the backend indicated the file is too large
-          : this.blobInfo.size >= this.$options.HLJS_MAX_SIZE; // For languages supported by HLJS, check the file size against the threshold
-
-      return isTooLarge; // If the backend indicates the rich viewer is too large, return true
+      return this.blobInfo.size >= this.$options.HLJS_MAX_SIZE;
     },
     blobViewer() {
       const { fileType } = this.viewer;

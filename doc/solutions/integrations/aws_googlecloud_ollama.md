@@ -2,16 +2,12 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: 'GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
+title: 'Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Add-on: GitLab Duo Pro or Enterprise
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate with GitLab Duo Pro or Enterprise
+**Offering:** GitLab Self-Managed
 
 The document describes the installation and integration of GitLab and GitLab Duo with a self-hosted Large Language Model (LLM) running a Mistral model on Ollama. The guide describes the setup using 3 different
 virtual machines and can be easily followed along on AWS or GCP. Of course, the process is applicable to different deployment platforms, too.
@@ -19,7 +15,7 @@ virtual machines and can be easily followed along on AWS or GCP. Of course, the 
 This guide is a comprehensive, end-to-end set of instructions for getting the desired setup working. It calls out references to the many areas of GitLab documentation that were used to support the creation of the final configuration. The referenced docs are important when more background is needed to adjust the implementation to a specific scenario.
 <!-- TOC -->
 
-- GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with Ollama Integration
+- Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration
   - [Prerequisites](#prerequisites)
     - [Virtual Machines](#virtual-machines)
       - [Resources & Operating System](#resources--operating-system)
@@ -35,7 +31,7 @@ This guide is a comprehensive, end-to-end set of instructions for getting the de
       - [Model Deployment](#model-deployment)
   - [Integration](#integration)
     - [Enable GitLab Duo for Root User](#enable-gitlab-duo-for-root-user)
-    - [Configure Self-Hosted Model in GitLab](#configure-gitlab-duo-self-hosted-in-gitlab)
+    - [Configure Self-Hosted Model in GitLab](#configure-self-hosted-model-in-gitlab)
   - [Verification](#verification)
 
 <!-- /TOC -->
@@ -64,11 +60,8 @@ flowchart LR
 
 These components work together to realize the Self-Hosted AI functionality. This guide provides detailed instructions for building a complete self-hosted AI environment using Ollama as the LLM server.
 
-{{< alert type="note" >}}
-
+NOTE:
 While for a full production environment, the [official documentation](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md) recommends more powerful GPU instances such as 1x NVIDIA A100 (40 GB), the g4dn.xlarge instance type should be sufficient for evaluation purposes with a small team of users.
-
-{{< /alert >}}
 
 #### Networking
 
@@ -92,11 +85,11 @@ The rest of this guide assumes you already have a instance of GitLab up and runn
 
 #### Licensing
 
-Operating GitLab Duo Self-Hosted requires both a GitLab Ultimate license and a GitLab Duo Enterprise license. The GitLab Ultimate license works with either online or offline licensing options. This documentation assumes that both licenses have been previously obtained and are available for implementation.
+Operating the Self-Hosted Model requires both a GitLab Ultimate license and a GitLab Duo Enterprise license. The GitLab Ultimate license works with either online or offline licensing options. This documentation assumes that both licenses have been previously obtained and are available for implementation.
 
-![License screenshot](img/self_hosted_model/license_ultimate_onlinelicense_v17_10.png)
+![License screenshot](img/self_hosted_model/license_ultimate_onlinelicense.png)
 
-![License screenshot](img/self_hosted_model/license_duo_enterprise_v17_10.png)
+![License screenshot](img/self_hosted_model/license_duo_enterprise.png)
 
 #### SSL/TLS
 
@@ -126,7 +119,7 @@ For details, refer to the [documentation](https://docs.gitlab.com/omnibus/settin
 
 ## Introduction
 
-Before setting up GitLab Duo Self-Hosted, it's important to understand how AI works. AI model is the AI's brain trained with data. This brain needs a framework to operate, which is called an LLM Serving Platform or simply "Serving Platform." In AWS, this is "Amazon Bedrock," in Azure, it's "Azure OpenAI Service," and for ChatGPT, it's their platform. For Anthropic, it's "Claude.". For self-hosing models, Ollama is a common choice.
+Before setting up a Self-Hosted Model, it's important to understand how AI works. AI model is the AI's brain trained with data. This brain needs a framework to operate, which is called an LLM Serving Platform or simply "Serving Platform." In AWS, this is "Amazon Bedrock," in Azure, it's "Azure OpenAI Service," and for ChatGPT, it's their platform. For Anthropic, it's "Claude.". For self-hosing models, Ollama is a common choice.
 
 For example:
 
@@ -137,7 +130,7 @@ For example:
 
 When you host an AI model yourself, you'll also need to choose a serving platform. A popular option for self-hosted models is Ollama.
 
-In this analogy, the brain part for ChatGPT is the GPT-4 model, while in the Anthropic ecosystem, it's the Claude 3.7 Sonnet model. The serving platform acts as the vital framework that connects the brain to the world, enabling it to "think" and interact effectively.
+In this analogy, the brain part for ChatGPT is the GPT-4 model, while in the Anthropic ecosystem, it's the Claude 3.5 Sonnet model. The serving platform acts as the vital framework that connects the brain to the world, enabling it to "think" and interact effectively.
 
 For further information about supported serving platforms and models, please refer to the documentation for [LLM Serving Platforms](../../administration/gitlab_duo_self_hosted/supported_llm_serving_platforms.md) and [Models](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md).
 
@@ -163,7 +156,7 @@ Designed for simplicity and performance, Ollama empowers users to harness the po
 
 ### AI Gateway
 
-While the official installation guide is available [here](../../install/install_ai_gateway.md), here's a streamlined approach for setting up the AI Gateway. Note that, as of January 2025, the image `gitlab/model-gateway:self-hosted-v17.6.0-ee` has been verified to work with GitLab 17.7.
+While the official installation guide is available [here](../../install/install_ai_gateway.md), here's a streamlined approach for setting up the AI Gateway. Note that, as of January 2025, the image `gitlab/model-gateway:self-hosted-v17.6.0-ee` has been verified to work with GitLab 17.7. 
 
 1. Please ensure that ...
 
@@ -212,11 +205,8 @@ During the initial setup and testing phase, you can set AIGW_AUTH__BYPASS_EXTERN
    Environment="OLLAMA_HOST=172.31.11.27"
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Replace the IP address with your actual server's internal IP address.
-
-   {{< /alert >}}
 
 1. Reload and restart the service:
 
@@ -248,7 +238,7 @@ During the initial setup and testing phase, you can set AIGW_AUTH__BYPASS_EXTERN
    ```
 
    The command should show the installed model in the list.
-   ![Installed Model List in Ollama](img/self_hosted_model/ollama_installed_model_v17_10.png)
+   ![Installed Model List in Ollama](img/self_hosted_model/ollama_installed_model.png)
 
 ## Integration
 
@@ -272,22 +262,19 @@ During the initial setup and testing phase, you can set AIGW_AUTH__BYPASS_EXTERN
    - Toggle the switch in the "GitLab Duo Enterprise" column to enable Duo for the root user
    - The toggle button should turn blue when enabled
 
-![Enable Duo for root user](img/self_hosted_model/duo_enable_root_v17_10.png)
+![Enable Duo for root user](img/self_hosted_model/duo_enable_root.png)
 
-{{< alert type="note" >}}
-
+NOTE:
 Enabling Duo for just the root user is sufficient for initial setup and testing. Additional users can be granted Duo access later if needed, within your seat license limitations.
 
-{{< /alert >}}
+### Configure Self-Hosted Model in GitLab
 
-### Configure GitLab Duo Self-Hosted in GitLab
-
-1. Access GitLab Duo Self-Hosted Configuration
+1. Access Self-Hosted Models Configuration
 
    - Navigate to Admin Area > GitLab Duo > "Self-hosted models"
    - Click "Add self-hosted model" button
 
-   ![Configure Self-Hosted Model](img/self_hosted_model/self-hosted-model-initial_v17_10.png)
+   ![Configure Self-Hosted Model](img/self_hosted_model/self-hosted-model-initial.png)
 
 1. Configure Model Settings
 
@@ -304,7 +291,7 @@ Enabling Duo for just the root user is sufficient for initial setup and testing.
    - **Model identifier**: Enter `custom_openai/mistral:instruct`
    - **API Key**: Enter any placeholder text (for example, `test`) as this field cannot be left blank
 
-![Configure Mistral Model](img/self_hosted_model/self-hosted-model-initial_mistral_v17_10.png)
+![Configure Mistral Model](img/self_hosted_model/self-hosted-model-initial_mistral.png)
 
 1. Enable AI Features
 
@@ -315,7 +302,7 @@ Enabling Duo for just the root user is sufficient for initial setup and testing.
      - GitLab Duo Chat > General Chat
    - Select your deployed model from the dropdown list for each feature
 
-![Mapping model and duo feature](img/self_hosted_model/self-hosted-model-mapping_v17_10.png)
+![Mapping model and duo feature](img/self_hosted_model/self-hosted-model-mapping.png)
 
 These settings establish the connection between your GitLab instance and the self-hosted Ollama model through the AI Gateway, enabling AI-powered features within GitLab.
 
@@ -325,4 +312,4 @@ These settings establish the connection between your GitLab instance and the sel
 1. The GitLab Duo Chat icon should appear in the top right corner
 1. This indicates successful integration between GitLab and the AI Gateway
 
-![Talk in Duo Chat](img/self_hosted_model/self-hosted-model-talk-in-duochat_v17_10.png)
+![Talk in Duo Chat](img/self_hosted_model/self-hosted-model-talk-in-duochat.png)

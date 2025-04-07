@@ -10,6 +10,7 @@
 - :block
 - :broken_storage
 - :capybara_ignore_server_errors
+- :chat_qa_evaluation
 - :ci_config_validation
 - :clean_gitlab_redis_buffered_counter
 - :clean_gitlab_redis_cache
@@ -53,6 +54,7 @@
 - :experiment
 - :factory_default
 - :fails_if_sidekiq_not_configured
+- :fast_chat_qa_evaluation
 - :feature
 - :feature_category
 - :features
@@ -79,7 +81,6 @@
 - :lib
 - :line_number
 - :location
-- :lock_recorder
 - :mailer
 - :manage
 - :migration
@@ -101,9 +102,11 @@
 - :quarantine
 - :query_analyzers
 - :rd_fast
+- :real_ai_request
 - :redis
 - :reestablished_active_record_base
 - :request_store
+- :requires_custom_models_setup
 - :rerun_file_path
 - :retry
 - :retry_attempts
@@ -164,5 +167,6 @@
 - :with_sidekiq_context
 - :without_license
 - :yaml_processor_feature_flag_corectness
+- :zeroshot_executor
 - :zoekt
 - :zoekt_settings_enabled

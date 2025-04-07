@@ -5,17 +5,11 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: AI features based on 3rd-party integrations
 ---
 
-GitLab Duo features are powered by AI models and integrations. This document provides an overview of developing with AI features in GitLab.
-
-For detailed instructions on setting up GitLab Duo licensing in your development environment, see [GitLab Duo licensing for local development](ai_development_license.md).
-
 ## Instructions for setting up GitLab Duo features in the local development environment
-
-For complete setup instructions, see [GitLab Duo licensing for local development](ai_development_license.md).
 
 ### Required: Install AI gateway
 
-**Why:** Duo features (except for Duo Workflow) route LLM requests through the AI gateway.
+**Why:** All Duo features route LLM requests through the AI gateway.
 
 **How:**
 Follow [these instructions](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md#install)
@@ -29,9 +23,199 @@ You can also install AI gateway by:
 We only recommend this for users who have a specific reason for *not* running
 the AI gateway through GDK.
 
+### Required: Setup Licenses in GitLab-Rails
+
+**Why:** GitLab Duo is available to Premium and Ultimate customers only. You
+likely want an Ultimate license for your GDK. Ultimate gets you access to
+all GitLab Duo features.
+
+**How:**
+
+Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/engineering/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
+for your local instance and [upload the license](../../administration/license_file.md).
+
+To verify that the license is applied, go to **Admin area** > **Subscription**
+and check the subscription plan.
+
 ### Set up and run GDK
 
-For detailed instructions on setting up your GDK for GitLab Duo development, see [GitLab Duo licensing for local development](ai_development_license.md).
+#### Option A: in SaaS (GitLab.com) Mode
+
+**Why:** Most Duo features are available on GitLab.com first, so running in SaaS
+mode will ensure that you can access most features.
+
+**How:**
+
+Run the Rake task to set up Duo features for a group:
+
+```shell
+GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[test-group-name]'
+```
+
+```shell
+gdk restart
+```
+
+Replace `test-group-name` with the name of any top-level group. Duo will
+be configured for that group. If the group doesn't exist, it creates a new
+one.
+
+Make sure the script succeeds. It prints error messages with links on how
+to resolve any errors. You can re-run the script until it succeeds.
+
+In SaaS mode, membership to a group with Duo features enabled is what enables
+many AI features. Make sure that your test user is a member of the group with
+Duo features enabled (`test-group-name`).
+
+This Rake task creates Duo Enterprise add-on attached to that group.
+
+In case you need Duo Pro add-on attached, please use:
+
+```shell
+GITLAB_SIMULATE_SAAS=1 bundle exec 'rake gitlab:duo:setup[test-group-name,duo_pro]'
+```
+
+Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
+
+#### Option B: in Self-managed Mode
+
+**Why:** If you want to test something specific to self-managed, such as Custom
+Models.
+
+**How:**
+
+Run the Rake task to set up Duo features for the instance:
+
+```shell
+GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance'
+```
+
+```shell
+gdk restart
+```
+
+This Rake task creates Duo Enterprise add-on attached to your instance.
+
+In case you need Duo Pro add-on attached, please use:
+
+```shell
+GITLAB_SIMULATE_SAAS=0 bundle exec 'rake gitlab:duo:setup_instance[duo_pro]'
+```
+
+Duo Pro add-on serves smaller scope of features. Usage of add-on depends on what features you want to use.
+
+### Recommended: Set `CLOUD_CONNECTOR_SELF_SIGN_TOKENS` environment variable
+
+**Why:** Setting this environment variable will allow the local GitLab instance to
+issue tokens itself, without syncing with CustomersDot first.
+With this set, you can skip the
+[CustomersDot setup](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md#option-2-use-your-customersdot-instance-as-a-provider).
+
+**How:** The following should be set in the `env.runit` file in your GDK root:
+
+```shell
+# <GDK-root>/env.runit
+
+export CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
+```
+
+You need to restart GDK to apply the change.
+
+If you use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1`, the `root`/`admin` user must
+have a [seat assigned](../../subscriptions/subscription-add-ons.md#for-gitlabcom)
+to receive a "Code completion test was successful" notification from the health check
+on the `http://localhost:3000/admin/code_suggestions` page.
+
+Our customers (production environment) do not need to do that to run a Code
+Suggestions health check.
+
+### Recommended: Test clients in Rails console
+
+**Why:** you've completed all of the setup steps, now it's time to confirm that
+GitLab Duo is actually working.
+
+**How:**
+
+After the setup is complete, you can test clients in GitLab-Rails to see if it can
+correctly reach to AI gateway:
+
+1. Run `gdk start`.
+1. Login to Rails console with `gdk rails console`.
+1. Talk to a model:
+
+   ```ruby
+   # Talk to Anthropic model
+   Gitlab::Llm::Anthropic::Client.new(User.first, unit_primitive: 'duo_chat').complete(prompt: "\n\nHuman: Hi, How are you?\n\nAssistant:")
+
+   # Talk to Vertex AI model
+   Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'documentation_search').text_embeddings(content: "How can I create an issue?")
+
+   # Test `/v1/chat/agent` endpoint
+   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request({prompt: [{role: "user", content: "Hi, how are you?"}]})
+   ```
+
+NOTE:
+See [this doc](../cloud_connector/_index.md) for registering unit primitives in Cloud Connector.
+
+### Optional: Enable authentication and authorization in AI gateway
+
+**Why:** The AI gateway has [authentication and authorization](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/auth.md)
+flow to verify if clients have permission to access the features. Auth is
+enforced in any live environments hosted by GitLab infra team. You may want to
+test this flow in your local development environment.
+
+NOTE:
+In development environments (for example: GDK), this process is disabled by default.
+
+To enable authorization checks, set `AIGW_AUTH__BYPASS_EXTERNAL` to `false` in the
+[application setting file](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/application_settings.md)
+(`<GDK-root>/gitlab-ai-gateway/.env`) in AI gateway.
+
+#### Option 1: Use your GitLab instance as a provider
+
+**Why:** this is the simplest method of testing authentication and reflects our setup on GitLab.com.
+
+**How:**
+Assuming that you are running the [AI gateway with GDK](#required-install-ai-gateway),
+apply the following configuration to GDK:
+
+```shell
+# <GDK-root>/env.runit
+
+export GITLAB_SIMULATE_SAAS=1
+```
+
+Update the [application settings file](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/application_settings.md) in AI gateway:
+
+```shell
+# <GDK-root>/gitlab-ai-gateway/.env
+
+AIGW_AUTH__BYPASS_EXTERNAL=false
+AIGW_GITLAB_URL=<your-gdk-url>
+```
+
+and `gdk restart`.
+
+#### Option 2: Use your customersDot instance as a provider
+
+**Why**: CustomersDot setup is required when you want to test or update functionality
+related to [cloud licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/)
+or if you are running GDK in non-SaaS mode.
+
+NOTE:
+This setup is challenging. There is [an issue](https://gitlab.com/gitlab-org/gitlab/-/issues/463341)
+for discussing how to make it easier to test the customersDot integration locally.
+Until that is addressed, this setup process is time consuming and should be
+avoided if possible.
+
+If you need to get customersDot working for your local GitLab Rails instance for
+any reason, reach out to `#s_fulfillment_engineering` in Slack. For questions around the integration of CDot with other systems to deliver AI use cases, reach out to `#g_cloud_connector`.
+assistance.
+
+### Help
+
+- [Here's how to reach us!](https://handbook.gitlab.com/handbook/engineering/development/data-science/ai-powered/ai-framework/#-how-to-reach-us)
+- View [guidelines](duo_chat.md) for working with GitLab Duo Chat.
 
 ## Tips for local development
 
@@ -136,11 +320,8 @@ to send the response.
 
 The API requests to AI providers are handled in a background job. We therefore do not keep the request alive and the Frontend needs to match the request to the response from the subscription.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Determining the right response to a request can cause problems when only `userId` and `resourceId` are used. For example, when two AI features use the same `userId` and `resourceId` both subscriptions will receive the response from each other. To prevent this interference, we introduced the `clientSubscriptionId`.
-
-{{< /alert >}}
 
 To match a response on the `aiCompletionResponse` subscription, you can provide a `clientSubscriptionId` to the `aiAction` mutation.
 
@@ -186,34 +367,6 @@ The [subscription for Chat](duo_chat.md#graphql-subscription) behaves differentl
 
 To not have many concurrent subscriptions, you should also only subscribe to the subscription once the mutation is sent by using [`skip()`](https://apollo.vuejs.org/guide-option/subscriptions.html#skipping-the-subscription).
 
-##### Clarifying different ID parameters
-
-When working with the `aiAction` mutation, several ID parameters are used for routing requests and responses correctly. Here's what each parameter does:
-
-- **user_id** (required)
-  - Purpose: Identifies and authenticates the requesting user
-  - Used for: Permission checks, request attribution, and response routing
-  - Example: `gid://gitlab/User/123`
-  - Note: This ID is automatically included by the GraphQL API framework
-
-- **client_subscription_id** (recommended for streaming or multiple features)
-  - Client-generated UUID for tracking specific request/response pairs
-  - Required when using streaming responses or when multiple AI features share the same page
-  - Example: `"9f5dedb3-c58d-46e3-8197-73d653c71e69"`
-  - Can be omitted for simple, isolated requests with no streaming
-
-- **resource_id** (contextual - required for some features)
-  - Purpose: References a specific GitLab entity (project, issue, MR) that provides context for the AI operation
-  - Used for: Permission verification and contextual information gathering
-  - Real example: `"gid://gitlab/Issue/164723626"`
-  - Note: Some features may not require a specific resource
-
-- **project_id** (contextual - required for some features)
-  - Purpose: Identifies the project context for the AI operation
-  - Used for: Project-specific permission checks and context
-  - Real example: `"gid://gitlab/Project/278964"`
-  - Note: Some features may not require a specific project
-
 #### Current abstraction layer flow
 
 The following graph uses VertexAI as an example. You can use different providers.
@@ -256,8 +409,3 @@ An [example](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/
 ## Security
 
 Refer to the [secure coding guidelines for Artificial Intelligence (AI) features](../secure_coding_guidelines.md#artificial-intelligence-ai-features).
-
-## Help
-
-- [Here's how to reach us!](https://handbook.gitlab.com/handbook/engineering/development/data-science/ai-powered/ai-framework/#-how-to-reach-us)
-- View [guidelines](duo_chat.md) for working with GitLab Duo Chat.

@@ -1,8 +1,8 @@
 ---
 stage: AI-powered
 group: AI Model Validation
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: AI-powered features and functionality.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Duo data usage
 ---
 
@@ -73,11 +73,7 @@ GitLab is actively iterating on all our AI-assisted capabilities to improve the 
 
 ## Secret detection and redaction
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/632) in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/632) in GitLab 17.9.
 
 GitLab Duo includes secret detection and redaction, powered by Gitleaks. It automatically
 detects and removes sensitive information like API keys, credentials, and tokens from your
@@ -88,8 +84,3 @@ Your code goes through a pre-scan security workflow when using GitLab Duo:
 
 1. Your code is scanned for sensitive information using Gitleaks.
 1. Any detected secrets are automatically removed from the request.
-
-## GitLab Duo Self-Hosted
-
-When you are using [GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/_index.md)
-and the self-hosted AI gateway, you do not share any data with GitLab.

@@ -5,13 +5,16 @@ require 'active_support/core_ext/module/delegation'
 require 'connection_pool'
 require 'pg'
 require 'zeitwerk'
-require 'active_record'
 loader = Zeitwerk::Loader.for_gem
 loader.setup
 
 module ActiveContext
   def self.configure(...)
     ActiveContext::Config.configure(...)
+  end
+
+  def self.config
+    ActiveContext::Config.current
   end
 
   def self.adapter
@@ -28,9 +31,5 @@ module ActiveContext
 
   def self.track!(*objects, collection: nil, queue: nil)
     ActiveContext::Tracker.track!(*objects, collection: collection, queue: queue)
-  end
-
-  def self.execute_all_queues!
-    raw_queues.each { |q| BulkProcessQueue.process!(q.class, q.shard) }
   end
 end

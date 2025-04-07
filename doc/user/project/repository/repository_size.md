@@ -2,19 +2,22 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: To remove unwanted large files from a Git repository and reduce its storage size, use the filter-repo command.
+description: "To remove unwanted large files from a Git repository and reduce its storage size, use the filter-repo command."
 title: Repository size
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The size of a Git repository can significantly impact performance and storage costs.
 It can differ slightly from one instance to another due to compression, housekeeping, and other factors.
+
+This page explains:
+
+- [How repository size is calculated](#size-calculation).
+- [Size and storage limits](#size-and-storage-limits).
+- [Methods to reduce repository size](#methods-to-reduce-repository-size).
 
 ## Size calculation
 
@@ -28,7 +31,7 @@ This calculation is similar to executing `du --summarize --bytes` on your reposi
 ## Size and storage limits
 
 Administrators can set a [repository size limit](../../../administration/settings/account_and_limit_settings.md#repository-size-limit)
-for GitLab Self-Managed. For GitLab SaaS, size limits are [pre-defined](../../gitlab_com/_index.md#account-and-limit-settings).
+for self-managed instances. For GitLab.com, size limits are [pre-defined](../../gitlab_com/_index.md#account-and-limit-settings).
 
 When a project reaches its size limit, certain operations like pushing, creating merge requests,
 and uploading LFS objects are restricted.
@@ -66,12 +69,9 @@ This process:
 - Does not specify commit signatures.
 - Is irreversible.
 
-{{< alert type="note" >}}
-
+NOTE:
 Information about commits, including file content, is cached in the database, and remains visible
 even after they have been removed from the repository.
-
-{{< /alert >}}
 
 ### Clean up repository
 
@@ -86,12 +86,9 @@ This process:
 - Recalculates repository size on disk.
 - Is irreversible.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Removing internal Git references causes associated merge request commits, pipelines, and change
 details to become unavailable.
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -119,14 +116,10 @@ GitLab sends an email notification with the recalculated repository size after t
 
 ### Remove blobs
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
-- [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.3.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/472018) in GitLab 17.9. Feature flag `rewrite_history_ui` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
+> - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.3.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/472018) in GitLab 17.9. Feature flag `rewrite_history_ui` removed.
 
 A Git binary large object (blob) stores file contents without metadata.
 Each blob has a unique SHA hash that represents a specific version of a file in the repository.
@@ -143,11 +136,8 @@ This process:
 - Requires re-cloning of local repositories.
 - Is irreversible.
 
-{{< alert type="note" >}}
-
+NOTE:
 To replace strings with `***REMOVED***`, see [Redact information](../../../topics/git/undo.md#redact-information).
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -166,9 +156,7 @@ To remove blobs from your repository:
 1. Select **Yes, remove blobs**.
 1. On the left sidebar, select **Settings > General**.
 1. Expand the section labeled **Advanced**.
-1. Select **Run housekeeping**. Wait at least 30 minutes for the operation to complete.
-1. In the same **Settings > General > Advanced** section, select **Prune unreachable objects**.
-   This operation takes approximately 5-10 minutes to complete.
+1. Select **Run housekeeping**.
 
 #### Get a list of object IDs
 
@@ -254,9 +242,6 @@ If you've reached the repository size limit:
 - If you still can't push changes, contact your GitLab administrator to temporarily [increase the limit for your project](../../../administration/settings/account_and_limit_settings.md#repository-size-limit).
 - As a last resort, create a new project and migrate your data.
 
-{{< alert type="note" >}}
-
+NOTE:
 Deleting files in a new commit doesn't reduce repository size immediately, as earlier commits and blobs still exist.
 To effectively reduce size, you must rewrite history using a tool like [`git filter-repo`](https://github.com/newren/git-filter-repo).
-
-{{< /alert >}}

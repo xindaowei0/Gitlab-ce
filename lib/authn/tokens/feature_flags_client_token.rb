@@ -18,11 +18,10 @@ module Authn
         ::FeatureFlags::ClientConfigurationEntity
       end
 
-      def revoke!(current_user)
+      def revoke!(_current_user)
         raise ::Authn::AgnosticTokenIdentifier::NotFoundError, 'Not Found' if revocable.blank?
 
-        ::Environments::FeatureFlags::ResetClientTokenService.new(current_user: current_user,
-          feature_flags_client: revocable).execute!
+        raise ::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Unsupported token type'
       end
     end
   end

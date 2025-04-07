@@ -1,5 +1,4 @@
-<% # change all_customizable_standard_permissions to all_customizable_permissions when custom_admin_roles feature flag is removed%>
-<% active_custom_abilities = MemberRole.all_customizable_standard_permissions.filter { |p| !::Feature::Definition.get("custom_ability_#{p}") } %>
+<% active_custom_abilities = MemberRole.all_customizable_permissions.filter { |p| !::Feature::Definition.get("custom_ability_#{p}") } %>
 <% custom_abilities_by_feature_category = active_custom_abilities.group_by { |_k, definition| definition[:feature_category] } %>
 <% def humanize(feature_category) %>
 <%   case feature_category %>
@@ -31,7 +30,6 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Custom permissions
 ---
 
 <!--
@@ -44,15 +42,14 @@ title: Custom permissions
   edit `tooling/custom_roles/docs/templates/custom_abilities.md.erb`.
 -->
 
-You can create a [custom role](_index.md) by adding one or more custom permissions to a base role.
+# Custom permissions
 
-{{< alert type="note" >}}
+You can create a [custom role](../custom_roles.md) by adding one or more custom permissions to a base role.
 
+NOTE:
 Some permissions depend on other permissions.
 For example, the `admin_vulnerability` permission requires you to also include the `read_vulnerability` permission.
 Any dependencies are noted in the `Description` column for each permission.
-
-{{< /alert >}}
 <% custom_abilities_by_feature_category.sort.each do |category, abilities| %>
 
 ## <%= "#{humanize(category)}" %>

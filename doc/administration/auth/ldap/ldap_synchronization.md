@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: LDAP synchronization
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 If you have [configured LDAP to work with GitLab](_index.md), GitLab can automatically synchronize
 users and groups.
@@ -39,11 +36,7 @@ You must consider your LDAP server's rate limits when configuring LDAP synchroni
 
 ## User sync
 
-{{< history >}}
-
-- Preventing LDAP user's profile name synchronization [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11336) in GitLab 15.11.
-
-{{< /history >}}
+> - Preventing LDAP user's profile name synchronization [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11336) in GitLab 15.11.
 
 Once per day, GitLab runs a worker to check and update GitLab
 users against LDAP.
@@ -73,11 +66,8 @@ The process also updates the following user information:
 - SSH public keys if `sync_ssh_keys` is set.
 - Kerberos identity if Kerberos is enabled.
 
-{{< alert type="note" >}}
-
+NOTE:
 If your LDAP server has a rate limit, that limit might be reached during the user sync process. Check the [rate limit documentation](#ldap-servers-with-rate-limits) for more information.
-
-{{< /alert >}}
 
 ### Synchronize LDAP user's profile name
 
@@ -85,9 +75,9 @@ By default, GitLab synchronizes the LDAP user's profile name field.
 
 To prevent this synchronization, you can set `sync_name` to `false`.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -105,9 +95,7 @@ To prevent this synchronization, you can set `sync_name` to `false`.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -132,9 +120,7 @@ To prevent this synchronization, you can set `sync_name` to `false`.
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -157,9 +143,7 @@ To prevent this synchronization, you can set `sync_name` to `false`.
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -181,9 +165,7 @@ To prevent this synchronization, you can set `sync_name` to `false`.
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Blocked users
 
@@ -201,12 +183,9 @@ A blocked user is unblocked when they sign in with LDAP if all of the following 
 
 **All users** are blocked if the LDAP server is unavailable when an LDAP user synchronization is run.
 
-{{< alert type="note" >}}
-
+NOTE:
 If all users are blocked due to the LDAP server not being available when an LDAP user synchronization is run,
 a subsequent LDAP user synchronization does not automatically unblock those users.
-
-{{< /alert >}}
 
 ## Group sync
 
@@ -225,15 +204,12 @@ be available to GitLab. For example, `group_base` could be
 `ou=groups,dc=example,dc=com`. In the configuration file, it looks like the
 following.
 
-{{< alert type="note" >}}
-
+NOTE:
 If your LDAP server has a rate limit, that limit might be reached during the group sync process. Check the [rate limit documentation](#ldap-servers-with-rate-limits) for more information.
 
-{{< /alert >}}
+::Tabs
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -251,9 +227,7 @@ If your LDAP server has a rate limit, that limit might be reached during the gro
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -278,9 +252,7 @@ If your LDAP server has a rate limit, that limit might be reached during the gro
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -303,9 +275,7 @@ If your LDAP server has a rate limit, that limit might be reached during the gro
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -327,19 +297,14 @@ If your LDAP server has a rate limit, that limit might be reached during the gro
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To take advantage of group sync, group Owners or users with the [Maintainer role](../../../user/permissions.md) must
 [create one or more LDAP group links](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
 
-{{< alert type="note" >}}
-
+NOTE:
 If you frequently experience connection issues between your LDAP server and GitLab instance, try reducing the frequency with which GitLab performs an LDAP group sync by
 [setting the group sync worker interval](#adjust-ldap-group-sync-schedule) to be greater than the 1 hour default.
-
-{{< /alert >}}
 
 ### Add group links
 
@@ -353,19 +318,16 @@ administrators. Specify a group CN for `admin_group` and all members of the
 LDAP group are given administrator privileges. The configuration looks
 like the following.
 
-{{< alert type="note" >}}
-
+NOTE:
 Administrators are not synced unless `group_base` is also
 specified alongside `admin_group`. Also, only specify the CN of the `admin_group`,
 as opposed to the full DN.
 Additionally, if an LDAP user has an `admin` role, but is not a member of the `admin_group`
 group, GitLab revokes their `admin` role when syncing.
 
-{{< /alert >}}
+::Tabs
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -384,9 +346,7 @@ group, GitLab revokes their `admin` role when syncing.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -412,9 +372,7 @@ group, GitLab revokes their `admin` role when syncing.
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -438,9 +396,7 @@ group, GitLab revokes their `admin` role when syncing.
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -463,9 +419,7 @@ group, GitLab revokes their `admin` role when syncing.
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Global group memberships lock
 
@@ -512,9 +466,9 @@ to these groups as [external users](../../external_users.md).
 Group membership is checked periodically through the `LdapGroupSync` background
 task.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -532,9 +486,7 @@ task.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -559,9 +511,7 @@ task.
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -584,9 +534,7 @@ task.
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -608,9 +556,7 @@ task.
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### GitLab Duo add-on for groups
 
@@ -618,9 +564,9 @@ The `duo_add_on_groups` setting automatically [manages Duo add-on seats](../../d
 
 To enable add-on seat management for groups, you must configure the `duo_add_on_groups` setting in your GitLab instance:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -638,9 +584,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -665,9 +609,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -690,9 +632,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -714,9 +654,7 @@ To enable add-on seat management for groups, you must configure the `duo_add_on_
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Group sync technical details
 
@@ -793,21 +731,18 @@ network and LDAP server response time affects these metrics.
 By default, GitLab runs a worker once per day at 01:30 a.m. server time to
 check and update GitLab users against LDAP.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Do not run the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule. For more information, see the [LDAP Security documentation](_index.md#security).
-
-{{< /alert >}}
 
 You can manually configure LDAP user sync times by setting the
 following configuration values, in cron format. If needed, you can
-use a [crontab generator](https://it-tools.tech/crontab-generator).
+use a [crontab generator](http://www.crontabgenerator.com).
 The example below shows how to set LDAP user
 sync to run once every 12 hours at the top of the hour.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -821,9 +756,7 @@ sync to run once every 12 hours at the top of the hour.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -847,9 +780,7 @@ sync to run once every 12 hours at the top of the hour.
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -868,9 +799,7 @@ sync to run once every 12 hours at the top of the hour.
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -891,29 +820,24 @@ sync to run once every 12 hours at the top of the hour.
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Adjust LDAP group sync schedule
 
 By default, GitLab runs a group sync process every hour, on the hour.
 The values shown are in cron format. If needed, you can use a
-[crontab generator](https://it-tools.tech/crontab-generator).
+[Crontab Generator](http://www.crontabgenerator.com).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Do not start the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule.
-
-{{< /alert >}}
 
 You can manually configure LDAP group sync times by setting the
 following configuration values. The example below shows how to set group
 sync to run once every two hours at the top of the hour.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -927,9 +851,7 @@ sync to run once every two hours at the top of the hour.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -953,9 +875,7 @@ sync to run once every two hours at the top of the hour.
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -974,9 +894,7 @@ sync to run once every two hours at the top of the hour.
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -997,9 +915,7 @@ sync to run once every two hours at the top of the hour.
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Troubleshooting
 

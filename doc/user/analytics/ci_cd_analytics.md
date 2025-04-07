@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: CI/CD analytics
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use the CI/CD analytics page to view pipeline success rates and duration, and the history of [DevOps Research and Assessment (DORA) metrics](dora_metrics.md) over time.
 
@@ -28,17 +25,10 @@ pipelines and pipelines that failed with an invalid YAML. To filter pipelines ba
 
 ## DevOps Research and Assessment (DORA) metrics charts
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
 
-- Tier: Ultimate
-
-{{< /details >}}
-
-{{< history >}}
-
-- Time to restore service chart [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356959) in GitLab 15.1.
-
-{{< /history >}}
+> - Time to restore service chart [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356959) in GitLab 15.1.
 
 CI/CD analytics also display metrics and charts for DORA metrics.
 The charts display the evolution of each DORA metric over time, for the last week, month, 90 days, or 180 days.
@@ -54,11 +44,8 @@ Prerequisites:
 
 ### For a group
 
-{{< details >}}
-
-- Tier: Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
 
 To view CI/CD analytics for a group:
 

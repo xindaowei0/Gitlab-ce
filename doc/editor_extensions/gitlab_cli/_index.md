@@ -2,16 +2,13 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use the GitLab CLI (glab) to perform common GitLab actions in your terminal.
+description: "Use the GitLab CLI (glab) to perform common GitLab actions in your terminal."
 title: GitLab CLI - `glab`
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 `glab` is an open source GitLab CLI tool. It brings GitLab to your terminal:
 next to where you are already working with Git and your code, without
@@ -21,7 +18,7 @@ switching between windows and browser tabs.
 - Work with merge requests.
 - Watch running pipelines directly from your CLI.
 
-![command example](img/glabgettingstarted_v15_7.gif)
+![command example](img/glabgettingstarted.gif)
 
 The GitLab CLI uses commands structured like `glab <command> <subcommand> [flags]`
 to perform many of the actions you usually do from the GitLab user interface:
@@ -74,20 +71,12 @@ glab mr merge
 
 ## GitLab Duo for the CLI
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**LLM:** Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku)
 
-- Tier: Ultimate
-- Add-on: GitLab Duo Enterprise
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- LLM: Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku)
-
-{{< /details >}}
-
-{{< history >}}
-
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-
-{{< /history >}}
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 The GitLab CLI includes features powered by [GitLab Duo](../../user/ai_features.md). These include:
 

@@ -6,7 +6,7 @@ module ActiveContext
       class Client
         include ActiveContext::Databases::Concerns::Client
 
-        delegate :bulk, :delete_by_query, to: :client
+        delegate :bulk, to: :client
 
         OPEN_TIMEOUT = 5
         NO_RETRY = 0
@@ -18,7 +18,7 @@ module ActiveContext
         def search(collection:, query:)
           raise ArgumentError, "Expected Query object, you used #{query.class}" unless query.is_a?(ActiveContext::Query)
 
-          es_query = Processor.transform(collection, query)
+          es_query = Processor.transform(query)
           res = client.search(index: collection, body: es_query)
           QueryResult.new(res)
         end
@@ -31,7 +31,7 @@ module ActiveContext
 
         def elasticsearch_config
           {
-            adapter: :typhoeus,
+            adapter: :net_http,
             urls: options[:url],
             transport_options: {
               request: {

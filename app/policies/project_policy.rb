@@ -54,7 +54,9 @@ class ProjectPolicy < BasePolicy
   end
 
   desc "User owns the project's organization"
-  condition(:organization_owner) { owns_organization?(@subject.organization) }
+  condition(:organization_owner) do
+    owns_project_organization?
+  end
 
   rule { admin | organization_owner }.enable :read_all_organization_resources
 
@@ -309,6 +311,10 @@ class ProjectPolicy < BasePolicy
 
   condition(:namespace_catalog_available) { namespace_catalog_available? }
 
+  condition(:created_and_owned_by_banned_user, scope: :subject) do
+    Feature.enabled?(:hide_projects_of_banned_users) && @subject.created_and_owned_by_banned_user?
+  end
+
   desc "User has either planner or reporter access"
   condition(:planner_or_reporter_access) do
     can?(:reporter_access) || can?(:planner_access)
@@ -561,7 +567,6 @@ class ProjectPolicy < BasePolicy
     enable :create_container_image
     enable :update_container_image
     enable :destroy_container_image
-    enable :destroy_container_image_tag
     enable :create_environment
     enable :update_environment
     enable :destroy_environment
@@ -781,7 +786,6 @@ class ProjectPolicy < BasePolicy
 
   rule { container_registry_disabled }.policy do
     prevent(*create_read_update_admin_destroy(:container_image))
-    prevent :destroy_container_image_tag
   end
 
   rule { anonymous & ~public_project }.prevent_all
@@ -1059,7 +1063,6 @@ class ProjectPolicy < BasePolicy
 
   rule { can?(:read_project) }.policy do
     enable :read_incident_management_timeline_event_tag
-    enable :read_project_metadata
   end
 
   rule { can?(:download_code) }.policy do
@@ -1095,6 +1098,10 @@ class ProjectPolicy < BasePolicy
 
   rule { developer & model_experiments_enabled }.policy do
     enable :write_model_experiments
+  end
+
+  rule { ~admin & ~organization_owner & created_and_owned_by_banned_user }.policy do
+    prevent :read_project
   end
 
   rule { ~private_project & guest & external_user }.enable :read_container_image
@@ -1153,6 +1160,21 @@ class ProjectPolicy < BasePolicy
     project.group && project.group.requesters.exists?(user_id: @user.id)
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
+  def owns_project_organization?
+    return false unless @user
+    return false unless user_is_user?
+    return false unless @subject.organization
+    # Ensure admins can't bypass admin mode.
+    return false if @user.admin? && !can?(:admin)
+
+    # Load the owners with a single query.
+    @subject.organization
+            .owner_user_ids
+            .include?(@user.id)
+  end
+  # rubocop:enable Cop/UserAdmin
 
   def team_access_level
     return -1 if @user.nil?

@@ -1,27 +1,16 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Programmatic interaction with GitLab.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: REST API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-Automate your workflows and build integrations with the GitLab REST API:
-
-- Create custom tools to manage your GitLab resources at scale without manual intervention.
-- Improve collaboration by integrating GitLab data directly into your applications.
-- Manage CI/CD processes across multiple projects with precision.
-- Control user access programmatically to maintain consistent permissions across your organization.
-
-The REST API uses standard HTTP methods and JSON data formats
-for compatibility with your existing tools and systems.
+Use the GitLab REST API to retrieve data by using any compatible REST API client.
 
 ## Make a REST API request
 
@@ -38,10 +27,10 @@ A REST API request must start with the root endpoint and the path.
 - The path must start with `/api/v4` (`v4` represents the API version).
 
 In the following example, the API request retrieves the list of all projects on GitLab host
-`gitlab.example.com`:
+`example.com`:
 
 ```shell
-curl "https://gitlab.example.com/api/v4/projects"
+curl "https://example.com/api/v4/projects"
 ```
 
 Access to some endpoints require authentication. For more information, see
@@ -55,7 +44,7 @@ instance being overloaded.
 - For details, see [Rate limits](../../security/rate_limits.md).
 - For details of the rate limit settings used by
 GitLab.com, see
-  [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
+  [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#gitlabcom-specific-rate-limits).
 
 ## Response format
 
@@ -77,14 +66,14 @@ send the payload body:
 - Query string:
 
   ```shell
-  curl --request POST "https://gitlab.example.com/api/v4/projects?name=<example-name>&description=<example-description>"
+  curl --request POST "https://gitlab/api/v4/projects?name=<example-name>&description=<example-description>"
   ```
 
 - Request payload (JSON):
 
   ```shell
   curl --request POST --header "Content-Type: application/json" \
-       --data '{"name":"<example-name>", "description":"<example-description>"}' "https://gitlab.example.com/api/v4/projects"
+       --data '{"name":"<example-name>", "description":"<example-description>"}' "https://gitlab/api/v4/projects"
   ```
 
 URL encoded query strings have a length limitation. Requests that are too large
@@ -248,14 +237,10 @@ In boolean arguments, you should only set `true` or `false` values (not `null`).
 
 ### Redirects
 
-{{< history >}}
+> - Introduced in GitLab 16.4 [with a flag](../../user/feature_flags.md) named `api_redirect_moved_projects`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137578) in GitLab 16.7. Feature flag `api_redirect_moved_projects` removed.
 
-- Introduced in GitLab 16.4 [with a flag](../../user/feature_flags.md) named `api_redirect_moved_projects`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137578) in GitLab 16.7. Feature flag `api_redirect_moved_projects` removed.
-
-{{< /history >}}
-
-After [path changes](../../user/project/repository/_index.md#repository-path-changes) the
+After [path changes](../../user/project/repository/index.md#repository-path-changes) the
 REST API might respond with a message noting that the endpoint has moved. When this happens, used
 the endpoint specified in the `Location` header.
 
@@ -288,12 +273,8 @@ For large collections, you should use keyset pagination
 
 ### Offset-based pagination
 
-{{< history >}}
-
-- The `users` endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/426547) for offset-based pagination in GitLab 16.5 and is planned for removal in 17.0. This change is a breaking change. Use keyset-based pagination for this endpoint instead.
-- The `users` endpoint enforces keyset-based pagination when the number of requested records is greater than 50,000 in GitLab 17.0.
-
-{{< /history >}}
+> - The `users` endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/426547) for offset-based pagination in GitLab 16.5 and is planned for removal in 17.0. This change is a breaking change. Use keyset-based pagination for this endpoint instead.
+> - The `users` endpoint enforces keyset-based pagination when the number of requested records is greater than 50,000 in GitLab 17.0.
 
 Sometimes, the returned result spans many pages. When listing resources, you can
 pass the following parameters:
@@ -309,11 +290,8 @@ In the following example, we list 50 [namespaces](../namespaces.md) per page:
 curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/namespaces?per_page=50"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 There is a [max offset allowed limit](../../administration/instance_limits.md#max-offset-allowed-by-the-rest-api-for-offset-based-pagination) for offset pagination. You can change the limit in GitLab Self-Managed instances.
-
-{{< /alert >}}
 
 #### Pagination `Link` header
 
@@ -425,13 +403,10 @@ excludes already-retrieved records.
 The type of filter depends on the
 `order_by` option used, and we can have more than one additional filter.
 
-{{< alert type="warning" >}}
-
+WARNING:
 The `Links` header was removed to be aligned with the
 [W3C `Link` specification](https://www.w3.org/wiki/LinkHeader). The `Link`
 header should be used instead.
-
-{{< /alert >}}
 
 When the end of the collection is reached and there are no additional
 records to retrieve, the `Link` header is absent and the resulting array is
@@ -455,7 +430,7 @@ options:
 | [Project jobs](../jobs.md#list-project-jobs)                                   | `order_by=id`, `sort=desc` only                     | Authenticated users only. |
 | [Project audit events](../audit_events.md#retrieve-all-project-audit-events)   | `order_by=id`, `sort=desc` only                     | Authenticated users only. |
 | [Projects](../projects.md)                                                     | `order_by=id` only                                  | Authenticated and unauthenticated users. |
-| [Users](../users.md)                                                           | `order_by=id`, `order_by=name`, `order_by=username`, `order_by=created_at`, or `order_by=updated_at`. | Authenticated and unauthenticated users.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5. |
+| [Users](../users.md)                                                           | `order_by=id`, `order_by=name`, `order_by=username` | Authenticated and unauthenticated users.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5. |
 | [Registry Repository Tags](../container_registry.md)                           | `order_by=name`, `sort=asc`, or `sort=desc` only.   | Authenticated users only. |
 | [List repository tree](../repositories.md#list-repository-tree)                | N/A                                                 | Authenticated and unauthenticated users. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154897) in GitLab 17.1. |
 

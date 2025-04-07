@@ -1,11 +1,11 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters } from 'vuex';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import store from '~/mr_notes/stores';
 import { pinia } from '~/pinia/instance';
-import { useBatchComments } from '~/batch_comments/store';
 
 export const initReviewBar = () => {
   const el = document.getElementById('js-review-bar');
@@ -28,16 +28,16 @@ export const initReviewBar = () => {
       canSummarize: parseBoolean(el.dataset.canSummarize),
     },
     computed: {
-      ...mapState(useBatchComments, ['draftsCount']),
+      ...mapGetters('batchComments', ['draftsCount']),
     },
     mounted() {
       this.fetchDrafts();
     },
     methods: {
-      ...mapActions(useBatchComments, ['fetchDrafts']),
+      ...mapActions('batchComments', ['fetchDrafts']),
     },
     render(createElement) {
-      if (window.gon?.features?.improvedReviewExperience || this.draftsCount === 0) return null;
+      if (this.draftsCount === 0) return null;
 
       return createElement('review-bar');
     },

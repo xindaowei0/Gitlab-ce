@@ -160,7 +160,13 @@ $comparison-empty-state-height: 62px;
 .merge-request-tabs-holder {
   top: $calc-application-header-height;
   z-index: $tabs-holder-z-index;
-  @apply gl-border-b gl-bg-default;
+  border-bottom: 1px solid var(--gl-border-color-default);
+  background-color: $white;
+
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-dark & {
+    background-color: var(--gray-10);
+  }
 
   @include media-breakpoint-up(md) {
     position: sticky;
@@ -294,9 +300,4 @@ $comparison-empty-state-height: 62px;
 .mr-widget-check-checking .gl-spinner {
   width: 12px;
   height: 12px;
-}
-
-.merge-request-review-drawer {
-  max-width: 680px;
-  width: 100%;
 }

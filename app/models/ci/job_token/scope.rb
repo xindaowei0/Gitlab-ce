@@ -26,28 +26,18 @@ module Ci
 
       def accessible?(accessed_project)
         return true if self_referential?(accessed_project)
+        return false unless outbound_accessible?(accessed_project) && inbound_accessible?(accessed_project)
 
-        if outbound_accessible?(accessed_project) && inbound_accessible?(accessed_project)
-          # We capture only successful inbound authorizations
-          Ci::JobToken::Authorization.capture(origin_project: current_project, accessed_project: accessed_project)
-          true
-        else
-          # We observe failed authorization attempts using a Prometheus counter
-          ::Gitlab::Ci::Pipeline::Metrics.job_token_authorization_failures_counter
-          .increment(same_root_ancestor: same_root_ancestor?(accessed_project))
-          false
-        end
+        # We capture only successful inbound authorizations
+        Ci::JobToken::Authorization.capture(origin_project: current_project, accessed_project: accessed_project)
+
+        true
       end
 
       def policies_allowed?(accessed_project, policies)
         return true if self_referential?(accessed_project)
-
-        # We capture policies even if job token policies or allowlists are disabled, or the project is not allowlisted
-        Ci::JobToken::Authorization.capture_job_token_policies(policies) if policies.present?
-
-        return true unless accessed_project.job_token_policies_enabled?
-        return true unless accessed_project.ci_inbound_job_token_scope_enabled? # allowlists are disabled
-        return false unless inbound_accessible?(accessed_project) # the current project is not allowlisted
+        return true unless accessed_project.ci_inbound_job_token_scope_enabled?
+        return false unless inbound_accessible?(accessed_project)
 
         policies_allowed_for_accessed_project?(accessed_project, policies)
       end
@@ -114,7 +104,8 @@ module Ci
         return true if scope.default_permissions?
         return false if policies.empty?
 
-        (policies - scope.expanded_job_token_policies).empty?
+        allowed_policies = scope.job_token_policies.map(&:to_sym)
+        (policies - allowed_policies).empty?
       end
 
       def nearest_scope(accessed_project)
@@ -144,10 +135,6 @@ module Ci
       # User created list of projects that can be accessed from the current project
       def outbound_allowlist
         Ci::JobToken::Allowlist.new(current_project, direction: :outbound)
-      end
-
-      def same_root_ancestor?(accessed_project)
-        current_project.root_ancestor == accessed_project.root_ancestor
       end
     end
   end

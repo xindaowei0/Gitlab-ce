@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting Dependency Scanning
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When working with dependency scanning, you might encounter the following issues.
 
@@ -19,30 +16,9 @@ When working with dependency scanning, you might encounter the following issues.
 Debug-level logging can help when troubleshooting. For details, see
 [debug-level logging](../troubleshooting_application_security.md#debug-level-logging).
 
-## Run the analyzer in a local environment
-
-You can run a dependency scanning analyzer locally to debug issues or verify behavior without running a pipeline.
-
-For example, to run the Python analyzer:
-
-```shell
-cd project-git-repository
-
-docker run \
-   --interactive --tty --rm \
-   --volume "$PWD":/tmp/app \
-   --env CI_PROJECT_DIR=/tmp/app \
-   --env SECURE_LOG_LEVEL=debug \
-   -w /tmp/app \
-   registry.gitlab.com/security-products/gemnasium-python:5 /analyzer run
-```
-
-This command runs the analyzer with debug-level logging and mounts your local repository to analyze the dependencies.
-You can replace `registry.gitlab.com/security-products/gemnasium-python:5` with the appropriate scanner `image:tag` combination for your project's language and dependency manager.
-
 ### Working around missing support for certain languages or package managers
 
-As noted in the ["Supported languages" section](_index.md#supported-languages-and-package-managers)
+As noted in the ["Supported languages" section](index.md#supported-languages-and-package-managers)
 some dependency definition files are not yet supported.
 However, Dependency Scanning can be achieved if
 the language, a package manager, or a third-party tool
@@ -296,7 +272,7 @@ To resolve this issue, don't use the `-e/--editable` flag when you run dependenc
 
 ## Handling out of memory errors with SBT
 
-If you encounter out of memory errors with SBT while using dependency scanning on a Scala project, you can address this by setting the [`SBT_CLI_OPTS`](_index.md#analyzer-specific-settings) environment variable. An example configuration is:
+If you encounter out of memory errors with SBT while using dependency scanning on a Scala project, you can address this by setting the [`SBT_CLI_OPTS`](index.md#analyzer-specific-settings) environment variable. An example configuration is:
 
 ```yaml
 variables:
@@ -354,9 +330,9 @@ Make the file executable by running `chmod +ux gradlew` locally and pushing it t
 
 ## Dependency Scanning scanner is no longer `Gemnasium`
 
-Historically, the scanner used by Dependency Scanning is `Gemnasium` and this is what user can see on the [vulnerability page](../vulnerabilities/_index.md).
+Historically, the scanner used by Dependency Scanning is `Gemnasium` and this is what user can see on the [vulnerability page](../vulnerabilities/index.md).
 
-With the rollout of [Dependency Scanning by using SBOM](dependency_scanning_sbom/_index.md), we are replacing the `Gemnasium` scanner with the built-in `GitLab SBoM Vulnerability Scanner`. This new scanner is no longer executed in a CI/CD job but rather within the GitLab platform. While the two scanners are expected to provide the same results, because the SBOM scan happens after the existing Dependency Scanning CI/CD job, existing vulnerabilities have their scanner value updated with the new `GitLab SBoM Vulnerability Scanner`.
+With the rollout of [Dependency Scanning by using SBOM](dependency_scanning_sbom/index.md), we are replacing the `Gemnasium` scanner with the built-in `GitLab SBoM Vulnerability Scanner`. This new scanner is no longer executed in a CI/CD job but rather within the GitLab platform. While the two scanners are expected to provide the same results, because the SBOM scan happens after the existing Dependency Scanning CI/CD job, existing vulnerabilities have their scanner value updated with the new `GitLab SBoM Vulnerability Scanner`.
 
 As we move forward with the rollout and ultimately replace the existing Gemnasium analyzer, the `GitLab SBoM Vulnerability Scanner` will be the only expected value for GitLab built-in Dependency Scanning feature.
 

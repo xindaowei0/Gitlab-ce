@@ -14,8 +14,6 @@ module API
           check_api_write! unless request.get? || request.head?
         end
 
-        CANDIDATE_STATES = ::Ml::Candidate.statuses.keys.map(&:upcase).freeze
-
         resource :runs do
           desc 'Creates a Run.' do
             success Entities::Ml::Mlflow::Run
@@ -95,9 +93,9 @@ module API
           params do
             requires :run_id, type: String, desc: 'UUID of the candidate.'
             optional :status, type: String,
-              values: CANDIDATE_STATES,
+              values: ::Ml::Candidate.statuses.keys.map(&:upcase),
               desc: "Status of the run. Accepts: " \
-                    "#{CANDIDATE_STATES}."
+                    "#{::Ml::Candidate.statuses.keys.map(&:upcase)}."
             optional :end_time, type: Integer, desc: 'Ending time of the run'
           end
           post 'update', urgency: :low do

@@ -30,7 +30,6 @@ export default {
   data() {
     return {
       file: null,
-      showModal: false,
       fileName: null,
       uploadError: false,
     };
@@ -42,12 +41,6 @@ export default {
   },
   methods: {
     reassignContributions() {
-      if (this.file === null) {
-        this.uploadError = s__('UserMapping|Please upload a valid CSV file.');
-        return;
-      }
-
-      this.showModal = false;
       const formData = new FormData();
       formData.append('file', this.file);
 
@@ -71,9 +64,6 @@ export default {
               message: s__('UserMapping|Something went wrong while uploading the CSV file.'),
             });
           }
-        })
-        .finally(() => {
-          this.clearFile();
         });
     },
     isValidFileType(file) {
@@ -88,20 +78,15 @@ export default {
       this.file = file;
     },
     onError() {
-      this.clearFile();
       this.uploadError = this.$options.i18n.errorMessage;
     },
     close() {
-      this.showModal = false;
       this.clearError();
-    },
-    clearFile() {
-      this.fileName = null;
-      this.file = null;
+      this.$refs[this.modalId].hide();
     },
   },
   dropzoneAllowList: ['.csv'],
-  docsLink: helpPagePath('user/project/import/_index', {
+  docsLink: helpPagePath('user/project/import/index', {
     anchor: 'request-reassignment-by-using-a-csv-file',
   }),
   i18n: {
@@ -125,13 +110,12 @@ export default {
 </script>
 <template>
   <gl-modal
-    v-model="showModal"
+    :ref="modalId"
     :modal-id="modalId"
     :title="s__('UserMapping|Reassign with CSV file')"
     :action-primary="$options.primaryAction"
     :action-cancel="$options.cancelAction"
-    @primary.prevent="reassignContributions"
-    @cancel="close"
+    @primary="reassignContributions"
   >
     <gl-sprintf :message="$options.i18n.description">
       <template #link="{ content }">

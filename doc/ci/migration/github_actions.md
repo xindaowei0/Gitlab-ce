@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Migrating from GitHub Actions
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If you're migrating from GitHub Actions to GitLab CI/CD, you are able to create CI/CD
 pipelines that replicate and enhance your GitHub Action workflows.
@@ -333,7 +330,7 @@ update-job:
     - apk update
 ```
 
-GitLab provides every project a [container registry](../../user/packages/container_registry/_index.md)
+GitLab provides every project a [container registry](../../user/packages/container_registry/index.md)
 for hosting container images. Container images can be built and stored directly from
 GitLab CI/CD pipelines.
 
@@ -620,7 +617,7 @@ are not exact matches. These two examples are just to show how complex configura
 
 ### Security Scanning features
 
-GitLab provides a variety of [security scanners](../../user/application_security/_index.md)
+GitLab provides a variety of [security scanners](../../user/application_security/index.md)
 out-of-the-box to detect vulnerabilities in all parts of the SLDC. You can add these features
 to your GitLab CI/CD pipeline by using templates.
 
@@ -632,7 +629,7 @@ include:
 ```
 
 You can customize the behavior of security scanners by using CI/CD variables, for example
-with the [SAST scanners](../../user/application_security/sast/_index.md#available-cicd-variables).
+with the [SAST scanners](../../user/application_security/sast/index.md#available-cicd-variables).
 
 ### Secrets Management
 

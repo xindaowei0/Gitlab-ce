@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 To help with troubleshooting, run the following commands.
 
@@ -21,7 +18,7 @@ sudo gitlab-rake gitlab:check SANITIZE=true
 
 For more information on:
 
-- Using `gitlab-ctl` for maintenance, see [Maintenance commands](https://docs.gitlab.com/omnibus/maintenance/).
+- Using `gitlab-ctl` for maintenance, see [Maintenance commands](https://docs.gitlab.com/omnibus/maintenance/index.html).
 - Using `gitlab-rake` for configuration checking, see
   [Check GitLab configuration](../../administration/raketasks/maintenance.md#check-gitlab-configuration).
 

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Back up and restore overview
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Your GitLab instance contains critical data for your software development or organization.
 It is important to have a disaster recovery plan that includes regular backups for:
@@ -22,12 +19,9 @@ It is important to have a disaster recovery plan that includes regular backups f
 - **Migration**: Facilitate moving GitLab to new servers or environments.
 - **Testing and development**: Create copies for testing upgrades or new features without risk to production data.
 
-{{< alert type="note" >}}
-
+NOTE:
 This documentation applies to GitLab Community and Enterprise Edition.
 While data security is ensured for GitLab.com, you can't use these methods to export or back up your data from GitLab.com.
-
-{{< /alert >}}
 
 ## Back up GitLab
 
@@ -65,8 +59,8 @@ on how GitLab creates this archive, see [Backup archive process](backup_archive_
 
 - [Geo](../geo/_index.md)
 - [Disaster Recovery (Geo)](../geo/disaster_recovery/_index.md)
-- [Migrating GitLab groups](../../user/group/import/_index.md)
-- [Import and migrate projects](../../user/project/import/_index.md)
+- [Migrating GitLab groups](../../user/group/import/index.md)
+- [Import and migrate projects](../../user/project/import/index.md)
 - [GitLab Linux package (Omnibus) - Backup and Restore](https://docs.gitlab.com/omnibus/settings/backups.html)
 - [GitLab Helm chart - Backup and Restore](https://docs.gitlab.com/charts/backup-restore/)
 - [GitLab Operator - Backup and Restore](https://docs.gitlab.com/operator/backup_and_restore.html)

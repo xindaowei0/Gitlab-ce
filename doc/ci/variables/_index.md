@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab CI/CD variables
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 CI/CD variables are a type of environment variable. You can use them to:
 
@@ -21,7 +18,7 @@ CI/CD variables are a type of environment variable. You can use them to:
 You can [override variable values](#cicd-variable-precedence) for a specific pipeline when you [run a pipeline manually](../pipelines/_index.md#run-a-pipeline-manually), [run a manual job](../jobs/job_control.md#specify-variables-when-running-manual-jobs),
 or have them [prefilled in manual pipelines](../pipelines/_index.md#prefill-variables-in-manual-pipelines).
 
-Variable names are limited by the [shell the runner uses](https://docs.gitlab.com/runner/shells/)
+Variable names are limited by the [shell the runner uses](https://docs.gitlab.com/runner/shells/index.html)
 to execute scripts. Each shell has its own set of reserved variable names.
 
 To ensure consistent behavior, you should always put variable values in single or double quotes.
@@ -134,12 +131,8 @@ all variables become available to the pipeline.
 
 ### For a project
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7, projects can have a maximum of 200 CI/CD variables.
-- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/373289) in GitLab 15.9, projects can have a maximum of 8000 CI/CD variables.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7, projects can have a maximum of 200 CI/CD variables.
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/373289) in GitLab 15.9, projects can have a maximum of 8000 CI/CD variables.
 
 You can add CI/CD variables to a project's settings.
 
@@ -169,12 +162,8 @@ or in [job scripts](#use-cicd-variables-in-job-scripts).
 
 ### For a group
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7, groups can have a maximum of 200 CI/CD variables.
-- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/373289) in GitLab 15.9, groups can have a maximum of 30000 CI/CD variables.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7, groups can have a maximum of 200 CI/CD variables.
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/373289) in GitLab 15.9, groups can have a maximum of 30000 CI/CD variables.
 
 You can make a CI/CD variable available to all projects in a group.
 
@@ -198,34 +187,28 @@ To add a group variable:
      or [**Masked and hidden**](#hide-a-cicd-variable) (only available for new variables).
 
 The group variables that are available in a project are listed in the project's
-**Settings > CI/CD > Variables** section. Variables from [subgroups](../../user/group/subgroups/_index.md)
+**Settings > CI/CD > Variables** section. Variables from [subgroups](../../user/group/subgroups/index.md)
 are recursively inherited.
 
 #### Environment scope
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 To set a group CI/CD variable to only be available for certain environments:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > CI/CD**.
 1. Expand **Variables**.
-1. To the right of the variable, select **Edit** ({{< icon name="pencil" >}}).
+1. To the right of the variable, select **Edit** (**{pencil}**).
 1. For **Environment scope**, select **All (default)** (`*`), a specific [environment](../environments/_index.md#types-of-environments),
    or a wildcard [environment scope](../environments/_index.md#limit-the-environment-scope-of-a-cicd-variable).
 
 ### For an instance
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 You can make a CI/CD variable available to all projects and groups in a GitLab instance.
 
@@ -298,14 +281,11 @@ valid [secrets file](../../administration/backup_restore/troubleshooting_backup_
 
 ### Mask a CI/CD variable
 
-{{< alert type="warning" >}}
-
+WARNING:
 Masking a CI/CD variable is not a guaranteed way to prevent malicious users from
 accessing variable values. To ensure security of sensitive information,
 consider using [external secrets](../secrets/_index.md) and [file type variables](#use-file-type-cicd-variables)
 to prevent commands such as `env`/`printenv` from printing secret variables.
-
-{{< /alert >}}
 
 You can mask a project, group, or instance CI/CD variable so the value of the variable
 does not display in job logs. When a masked CI/CD variable would be displayed in a job log,
@@ -352,12 +332,8 @@ Different versions of [GitLab Runner](../runners/_index.md) have different maski
 
 ### Hide a CI/CD variable
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29674) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `ci_hidden_variables`. Enabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165843) in GitLab 17.6. Feature flag `ci_hidden_variables` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29674) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `ci_hidden_variables`. Enabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165843) in GitLab 17.6. Feature flag `ci_hidden_variables` removed.
 
 In addition to masking, you can also prevent the value of CI/CD variables from being revealed
 in the **CI/CD** settings page. Hiding a variable is only possible when creating a new variable,
@@ -432,13 +408,10 @@ as a `--certificate-authority` option, which accepts a path to a file:
 kubectl config set-cluster e2e --server="$KUBE_URL" --certificate-authority="$KUBE_CA_PEM"
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Be careful when assigning the value of a file variable to another variable in GitLab 15.6 or older.
 The other variable takes the content of the file as its value, **not** the path to the file.
 In GitLab 15.7 and later, this behavior [was fixed](https://gitlab.com/gitlab-org/gitlab/-/issues/29407) and the other variable now takes the path to the file as the value.
-
-{{< /alert >}}
 
 #### Use a `.gitlab-ci.yml` variable as a file type variable
 
@@ -753,11 +726,7 @@ job:
 
 ### Prevent CI/CD variable expansion
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217309) in GitLab 15.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/217309) in GitLab 15.7.
 
 Expanded variables treat values with the `$` character as a reference to another variable.
 CI/CD variables are expanded by default. To treat variables with a `$` character as raw strings,
@@ -777,11 +746,7 @@ To disable variable expansion for the variable:
 
 ## CI/CD variable precedence
 
-{{< history >}}
-
-- Scan Execution Policies variable precedence was [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/424028) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `security_policies_variables_precedence`. Enabled by default. [Feature flag removed in GitLab 16.8](https://gitlab.com/gitlab-org/gitlab/-/issues/435727).
-
-{{< /history >}}
+> - Scan Execution Policies variable precedence was [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/424028) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `security_policies_variables_precedence`. Enabled by default. [Feature flag removed in GitLab 16.8](https://gitlab.com/gitlab-org/gitlab/-/issues/435727).
 
 You can use CI/CD variables with the same name in different places, but the values
 can overwrite each other. The type of variable and where they are defined determines
@@ -842,56 +807,49 @@ You can specify a pipeline variable when you:
 - Use [push options](../../topics/git/commit.md#push-options-for-gitlab-cicd).
 - Pass variables to a downstream pipeline by using either the [`variables` keyword](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline),
   [`trigger:forward` keyword](../yaml/_index.md#triggerforward) or [`dotenv` variables](../pipelines/downstream_pipelines.md#pass-dotenv-variables-created-in-a-job).
+- Specify variables when creating a [pipeline schedule](../pipelines/schedules.md#add-a-pipeline-schedule).
 - Specify variables when [running a manual job](../pipelines/_index.md#run-a-pipeline-manually).
 
 These variables have [higher precedence](#cicd-variable-precedence) and can override
 other defined variables, including [predefined variables](predefined_variables.md).
 
-{{< alert type="warning" >}}
-
+WARNING:
 You should avoid overriding predefined variables in most cases, as it can cause the pipeline to behave unexpectedly.
-
-{{< /alert >}}
 
 ### Restrict pipeline variables
 
-{{< history >}}
+You can limit who can run pipelines with pipeline variables to specific user roles.
+To limit the use of pipeline variables to only the Maintainer role and higher:
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1.
-- For GitLab.com, setting defaults [updated for all new projects in new namespaces](https://gitlab.com/gitlab-org/gitlab/-/issues/502382)
-  to `no_one_allowed` for `ci_pipeline_variables_minimum_override_role` in GitLab 17.7.
+- Use [the projects API](../../api/projects.md#edit-a-project) to enable the `restrict_user_defined_variables` setting.
+  The setting is `disabled` by default.
 
-{{< /history >}}
+When users with the Developer role or lower try to [use pipeline variables](#use-pipeline-variables),
+they receive the `Insufficient permissions to set pipeline variables` error message.
 
-You can limit who can [run pipelines with pipeline variables](#use-pipeline-variables)
-to specific user roles. When users with a lower role try to use pipeline variables,
-they receive an `Insufficient permissions to set pipeline variables` error message.
+If you [store your CI/CD configurations in a different repository](../pipelines/settings.md#specify-a-custom-cicd-configuration-file),
+use this setting for control over the environment the pipeline runs in.
+
+#### Set a minimum role for pipeline variables
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1.
+> - For GitLab.com, setting defaults [updated for all new projects in new namespaces](https://gitlab.com/gitlab-org/gitlab/-/issues/502382) to `enabled` for `restrict_user_defined_variables` and `no_one_allowed` for `ci_pipeline_variables_minimum_override_role` in GitLab 17.7.
 
 Prerequisites:
 
 - You must have the Maintainer role in the project. If the minimum role was previously set to `owner`
   or `no_one_allowed`, then you must have the Owner role in the project.
 
-To limit the use of pipeline variables to only the Maintainer role and higher:
+To change the setting, use [the projects API](../../api/projects.md#edit-a-project)
+to set `ci_pipeline_variables_minimum_override_role` to one of:
 
-- Go to **Settings > CI/CD > Variables**.
-- Under **Minimum role to use pipeline variables**, select one of:
-  - `no_one_allowed`: No pipelines can run with pipeline variables.
-    Default for new projects in new namespaces on GitLab.com.
-  - `owner`: Only users with the Owner role can run pipelines with pipeline variables.
-    You must have the Owner role for the project to change the setting to this value.
-  - `maintainer`: Only users with at least the Maintainer role can run pipelines with pipeline variables.
-    Default when not specified on GitLab Self-Managed and GitLab Dedicated.
-  - `developer`: Only users with at least the Developer role can run pipelines with pipeline variables.
-
-You can also use [the projects API](../../api/projects.md#edit-a-project) to set
-the role for the `ci_pipeline_variables_minimum_override_role` setting.
-
-This restriction does not affect the use of CI/CD variables from the project or group settings.
-Most jobs can still use the `variables` keyword in the YAML configuration, but not
-jobs that use the `trigger` keyword to trigger downstream pipelines. Trigger jobs
-pass variables to a downstream pipelines as pipeline variables, which is also controlled
-by this setting.
+- `no_one_allowed`: No pipelines can run with pipeline variables.
+  Default for new projects in new namespaces on GitLab.com.
+- `owner`: Only users with the Owner role can run pipelines with pipeline variables.
+  You must have the Owner role for the project to change the setting to this value.
+- `maintainer`: Only users with at least the Maintainer role can run pipelines with pipeline variables.
+  Default when not specified on GitLab Self-Managed and GitLab Dedicated.
+- `developer`: Only users with at least the Developer role can run pipelines with pipeline variables.
 
 ## Exporting variables
 
@@ -1019,13 +977,10 @@ export CI_PROJECT_TITLE="GitLab"
 
 ### Enable debug logging
 
-{{< alert type="warning" >}}
-
+WARNING:
 Debug logging can be a serious security risk. The output contains the content of
 all variables available to the job. The output is uploaded to the
 GitLab server and visible in job logs.
-
-{{< /alert >}}
 
 You can use debug logging to help troubleshoot problems with pipeline configuration
 or job scripts. Debug logging exposes job execution details that are usually hidden
@@ -1128,13 +1083,10 @@ Access to debug logging is restricted to [users with at least the Developer role
 - The [`.gitlab-ci.yml` file](#define-a-cicd-variable-in-the-gitlab-ciyml-file).
 - The CI/CD variables set in the GitLab UI.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you add `CI_DEBUG_TRACE` as a local variable to runners, debug logs generate and are visible
 to all users with access to job logs. The permission levels are not checked by the runner,
 so you should only use the variable in GitLab itself.
-
-{{< /alert >}}
 
 ### "argument list too long"
 
@@ -1150,41 +1102,6 @@ As a workaround you can either:
 - Use [File-type](#use-file-type-cicd-variables) CI/CD variables for large environment variables where possible.
 - If a single large variable is larger than `ARG_MAX`, try using [Secure Files](../secure_files/_index.md), or
   bring the file to the job through some other mechanism.
-
-### `Insufficient permissions to set pipeline variables` error for a downstream pipeline
-
-When triggering a downstream pipeline, you might get this error unexpectedly:
-
-```plaintext
-Failed - (downstream pipeline can not be created, Insufficient permissions to set pipeline variables)
-```
-
-This error occurs when a downstream project has [restricted pipeline variables](#restrict-pipeline-variables) and the trigger job either:
-
-- Has variables defined. For example:
-
-  ```yaml
-  trigger-job:
-    variables:
-      VAR_FOR_DOWNSTREAM: "test"
-    trigger: my-group/my-project
-  ```
-
-- Receives variables from [default variables](../yaml/_index.md#default-variables) defined in a top-level `variables` section. For example:
-
-  ```yaml
-  variables:
-    DEFAULT_VAR: "test"
-  
-  trigger-job:
-    trigger: my-group/my-project
-  ```
-
-Variables passed to a downstream pipeline in a trigger job are [pipeline variables](#use-pipeline-variables),
-so the workaround is to either:
-
-- Remove the `variables` defined in the trigger job to avoid passing variables.
-- [Prevent default variables from being passed to the downstream pipeline](../pipelines/downstream_pipelines.md#prevent-default-variables-from-being-passed).
 
 ### Default variable doesn't expand in job variable of the same name
 

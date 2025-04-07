@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Cobertura coverage report
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 For the coverage analysis to work, you have to provide a properly formatted
 [Cobertura XML](https://cobertura.github.io/cobertura/) report to
@@ -40,8 +37,8 @@ of times the line was checked by tests.
 
 Uploading a test coverage report does not enable:
 
-- [Test coverage results](_index.md#view-coverage-results) in the merge request widget.
-- [Code coverage history](_index.md#view-coverage-history).
+- [Test coverage results](../code_coverage/_index.md#view-coverage-results) in the merge request widget.
+- [Code coverage history](../code_coverage/_index.md#view-coverage-history).
 
 You must configure these separately.
 
@@ -59,7 +56,7 @@ a [blocking manual job](../../jobs/job_control.md#types-of-manual-jobs), the
 pipeline waits for the manual job before continuing and is not considered complete.
 The visualization cannot be displayed if the blocking manual job did not run.
 
-If the job generates multiple reports, [use a wildcard in the artifact path](_index.md#configure-coverage-visualization).
+If the job generates multiple reports, [use a wildcard in the artifact path](../code_coverage/_index.md#configure-coverage-visualization).
 
 ### Automatic class path correction
 
@@ -131,13 +128,10 @@ Automatic class path correction also works for a Java project with:
   <class name="com.gitlab.security_products.tests.App" filename="com/gitlab/security_products/tests/App.java" line-rate="0.0" branch-rate="0.0" complexity="6.0">
   ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Automatic class path correction only works on `source` paths in the format `<CI_BUILDS_DIR>/<PROJECT_FULL_PATH>/...`.
 The `source` is ignored if the path does not follow this pattern. The parser assumes that the
 `filename` of a `class` element contains the full path relative to the project root.
-
-{{< /alert >}}
 
 ## Example test coverage configurations
 

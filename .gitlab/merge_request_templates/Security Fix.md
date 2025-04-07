@@ -23,6 +23,7 @@ See [the general developer security guidelines](https://gitlab.com/gitlab-org/re
   - [ ] Ensure it's approved according to our [Approval Guidelines].
   - [ ] Ensure it's approved by an AppSec engineer.
     - Please see the security [Code reviews and Approvals] documentation for details on which AppSec team member to ping for approval.
+    - Trigger the [`e2e:test-on-omnibus` job]. The docker image generated will be used by the AppSec engineer to validate the security vulnerability has been remediated.
 - [ ] For a backport MR targeting a versioned stable branch (`X-Y-stable-ee`).
   - [ ] Ensure it's approved by the same maintainer that reviewed and approved the merge request targeting the default branch.
 - [ ] Ensure this merge request and the related security issue have a `~severity::x` label
@@ -36,11 +37,11 @@ See [the general developer security guidelines](https://gitlab.com/gitlab-org/re
 
 /label ~security ~"AppSecWorkType::VulnFixVerification"
 
-[CHANGELOG entry]: https://docs.gitlab.com/development/changelog/#overview
-[Code Review process]: https://docs.gitlab.com/development/code_review/
+[CHANGELOG entry]: https://docs.gitlab.com/ee/development/changelog.html#overview
+[Code Review process]: https://docs.gitlab.com/ee/development/code_review.html
 [Code reviews and Approvals]: https://gitlab.com/gitlab-org/release/docs/-/blob/master/general/security/engineer.md#code-reviews-and-approvals
-[Approval Guidelines]: https://docs.gitlab.com/development/code_review/#approval-guidelines
+[Approval Guidelines]: https://docs.gitlab.com/ee/development/code_review.html#approval-guidelines
 [Canonical repository]: https://gitlab.com/gitlab-org/gitlab
-[`e2e:test-on-omnibus-ee` job]: https://docs.gitlab.com/ee/development/testing_guide/end_to_end/#using-the-test-on-omnibus-job
+[`e2e:test-on-omnibus` job]: https://docs.gitlab.com/ee/development/testing_guide/end_to_end/#using-the-test-on-omnibus-job
 [Release Manager]: https://about.gitlab.com/community/release-managers/
 [security implementation issue]: https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/engineer.md#security-implementation-issue

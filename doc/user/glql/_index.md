@@ -5,38 +5,33 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Query Language (GLQL)
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
+**Status:** Experiment
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
+> - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
+> - `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
-- Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/476990) from experiment to beta in GitLab 17.10.
-- Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated in GitLab 17.10.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
-{{< /alert >}}
-
-GitLab Query Language (GLQL) is an attempt to create a single query language for all of GitLab.
+GitLab Query Language (GLQL) is an [experimental](../../policy/development_stages_support.md) attempt
+to create a single query language for all of GitLab.
 Use it to filter and embed content from anywhere in the platform, using familiar syntax.
 
 Embed queries in Markdown code blocks.
 The rendered output of this query is called a view.
 
-Share your feedback in the [GLQL beta feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/509791).
+To test GLQL views:
+
+- On GitLab Self-Managed, ask your administrator to enable the `glql_integration` feature flag on your instance.
+- On GitLab.com, contact your account representative.
+
+Share your feedback in [epic 14939](https://gitlab.com/groups/gitlab-org/-/epics/14939).
 
 ## Query syntax
 
@@ -60,8 +55,8 @@ For a full list of supported fields, supported operators, and value types, see [
 | `=`           | Equals / Includes all in list           | `is` (equal to)        |
 | `!=`          | Doesn't equal / Isn't contained in list | `is not` (equal to)    |
 | `in`          | Contained in list                       | `or` / `is one of`     |
-| `>`           | Greater than                            | {{< icon name="dotted-circle" >}} No |
-| `<`           | Less than                               | {{< icon name="dotted-circle" >}} No |
+| `>`           | Greater than                            | **{dotted-circle}** No |
+| `<`           | Less than                               | **{dotted-circle}** No |
 
 **Logical operators**: Only `and` is supported.
 `or` is indirectly supported for some fields by using the `in` comparison operator.
@@ -83,12 +78,7 @@ Values can include:
 
 ## GLQL views
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/508956) in GitLab 17.7: Configuring the presentation layer using YAML front matter is deprecated.
-- Parameters `title` and `description` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/183709) in GitLab 17.10.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/508956) in GitLab 17.7: Configuring the presentation layer using YAML front matter is deprecated.
 
 A view created with GLQL is a display representation of a query that executes to
 fetch the desired results.
@@ -109,7 +99,7 @@ Views can be embedded in the following areas:
 The syntax of views is a superset of YAML that consists of:
 
 - The `query` parameter: Expressions joined together with a logical operator, such as `and`.
-- Parameters related to the presentation layer, like `display`, `limit`, or `fields`, `title`, and `description`.
+- Parameters related to the presentation layer, like `display`, `limit`, or `fields`.
 
 A GLQL view is defined in Markdown as a code block, similar to other code blocks like Mermaid.
 
@@ -121,32 +111,28 @@ For example:
 ````yaml
 ```glql
 display: table
-title: GLQL table 🎉
-description: This view lists my open issues
 fields: title, state, health, epic, milestone, weight, updated
 limit: 5
-query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
+query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
 ```
 ````
 
 This query should render a table like the one below:
 
-![A table listing issues assigned to the current user](img/glql_table_v17_10.png)
+![A table listing issues assigned to the current user](img/glql_table_v17_8.png)
 
 #### Presentation syntax
 
 Aside from the `query` parameter, you can configure presentation details for your GLQL query using some
-more optional parameters.
+more parameters.
 
 Supported parameters:
 
-| Parameter     | Default                     | Description |
-| ------------- | --------------------------- | ----------- |
-| `description` | None                        | An optional description to display below the title. |
-| `display`     | `table`                     | How to display the data. Supported options: `table`, `list`, or `orderedList`. |
-| `fields`      | `title`                     | A comma-separated list of [fields](fields.md). All fields allowed in columns of a GLQL view are supported. |
-| `limit`       | `100`                       | How many items to display. The maximum value is `100`. |
-| `title`       | `GLQL table` or `GLQL list` | A title displayed at the top of the GLQL view. |
+| Parameter | Default | Description |
+| --------- | ------- | ----------- |
+| `display` | `table` | How to display the data. Supported options: `table`, `list`, or `orderedList`. |
+| `limit`   | `100`   | How many items to display. The maximum value is `100`. |
+| `fields`  | `title` | A comma-separated list of [fields](fields.md). All fields allowed in columns of a GLQL view are supported. |
 
 For example, to display first five issues assigned to current user in the `gitlab-org/gitlab`
 project as a list, displaying fields `title`, `health`, and `due`:
@@ -156,7 +142,7 @@ project as a list, displaying fields `title`, `health`, and `due`:
 display: list
 fields: title, health, due
 limit: 5
-query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND state = opened
+query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
 ```
 ````
 

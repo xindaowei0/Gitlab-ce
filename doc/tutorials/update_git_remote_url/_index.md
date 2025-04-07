@@ -1,16 +1,13 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 title: 'Tutorial: Update Git remote URLs'
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Update your Git remote URLs if:
 
@@ -18,12 +15,9 @@ Update your Git remote URLs if:
 - Your organization has moved your projects to a new GitLab instance with a new domain name.
 - The project was renamed to a new path in the same GitLab instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you don't have an existing local working copy from the old remote, then you don't need this tutorial.
 You can instead clone the project from the new GitLab URL.
-
-{{< /alert >}}
 
 This tutorial explains how to update the remote URL for your local repository without:
 
@@ -47,7 +41,7 @@ You must have:
 - A GitLab project with a Git repository and a new GitLab URL.
 - A cloned local working copy of the project that you are migrating to the new GitLab URL.
 - Git [installed on your local machine](../../topics/git/how_to_install_git/_index.md).
-- Access to your local machine's command-line interface (CLI). In macOS,
+- The ability to get to your local machine's command-line interface (CLI). In macOS,
   you can use Terminal. In Windows, you can use PowerShell. Linux users are probably
   already familiar with their system's CLI.
 - Authentication credentials for GitLab:

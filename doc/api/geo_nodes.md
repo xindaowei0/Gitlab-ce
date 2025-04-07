@@ -5,20 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Geo Nodes API (deprecated)
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The Geo Nodes API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/369140) in GitLab 16.0
 and is planned for removal in v5 of the API. Use the [Geo Sites API](geo_sites.md) instead.
 This change is a breaking change.
-
-{{< /alert >}}
 
 To interact with Geo node endpoints, you must authenticate yourself as an
 administrator.
@@ -960,8 +954,5 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
-The `health_status` parameter can only be in a "Healthy" or "Unhealthy" state, while the `health` parameter can be empty, "Healthy", or contain the actual error message.
-
-{{< /alert >}}
+NOTE:
+The `health_status` parameter can only be in an "Healthy" or "Unhealthy" state, while the `health` parameter can be empty, "Healthy", or contain the actual error message.

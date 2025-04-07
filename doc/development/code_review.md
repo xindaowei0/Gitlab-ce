@@ -99,11 +99,8 @@ To find a domain expert:
 
 ### Reviewer roulette
 
-{{< alert type="note" >}}
-
+NOTE:
 Reviewer roulette is an internal tool for use on GitLab.com, and not available for use on customer installations.
-
-{{< /alert >}}
 
 The [Danger bot](dangerbot.md) randomly picks a reviewer and a maintainer for
 each area of the codebase that your merge request seems to touch. It makes
@@ -118,7 +115,7 @@ It picks reviewers and maintainers from the list at the
 [engineering projects](https://handbook.gitlab.com/handbook/engineering/projects/)
 page, with these behaviors:
 
-- It doesn't pick people whose Slack or [GitLab status](../user/profile/_index.md#set-your-status):
+- It doesn't pick people whose Slack or [GitLab status](../user/profile/index.md#set-your-status):
   - Contains the string `OOO`, `PTO`, `Parental Leave`, `Friends and Family`, or `Conference`.
   - Emoji is from one of these categories:
     - **On leave** - 🌴 `palm_tree`, 🏖️ `beach`, ⛱ `beach_umbrella`, 🏖 `beach_with_umbrella`, 🌞 `sun_with_face`, 🎡 `ferris_wheel`, 🏙 `cityscape`
@@ -127,7 +124,7 @@ page, with these behaviors:
 - It doesn't pick people who are already assigned a number of reviews that is equal to
   or greater than their chosen "review limit". The review limit is the maximum number of
   reviews people are ready to handle at a time. Set a review limit by using one of the following
-  as a Slack or [GitLab status](../user/profile/_index.md#set-your-status):
+  as a Slack or [GitLab status](../user/profile/index.md#set-your-status):
   - 2️⃣ - `two`
   - 3️⃣ - `three`
   - 4️⃣ - `four`
@@ -145,7 +142,7 @@ page, with these behaviors:
   branch name (unless their out-of-office (`OOO`) status changes, as in point 1). It
   removes leading `ce-` and `ee-`, and trailing `-ce` and `-ee`, so
   that it can be stable for backport branches.
-- People whose Slack or [GitLab status](../user/profile/_index.md#set-your-status) emoji
+- People whose Slack or [GitLab status](../user/profile/index.md#set-your-status) emoji
   is Ⓜ `:m:`are only suggested as reviewers on projects they are a maintainer of.
 
 The [Roulette dashboard](https://gitlab-org.gitlab.io/gitlab-roulette/) contains:
@@ -269,7 +266,7 @@ See the [test engineering process](https://handbook.gitlab.com/handbook/engineer
 1. You have included changelog trailers, or you have decided that they are not needed.
    - [Does this MR need a changelog?](changelog.md#what-warrants-a-changelog-entry)
 1. You have added/updated documentation or decided that documentation changes are unnecessary for this MR.
-   - [Is documentation required?](documentation/workflow.md#documentation-for-a-product-change)
+   - [Is documentation required?](https://handbook.gitlab.com/handbook/product/ux/technical-writing/workflow/#documentation-for-a-product-change)
 
 ##### Security
 
@@ -420,8 +417,6 @@ You should guide the author towards splitting the merge request into smaller mer
 The author may choose to request that the current maintainers and reviewers review the split MRs
 or request a new group of maintainers and reviewers.
 
-If the author has added local verification steps, indicate if you did these so the maintainer knows whether they were done, and what the result was.
-
 When you are confident
 that it meets all requirements, you should:
 
@@ -484,7 +479,7 @@ Here is a summary, which is also reflected in other sections.
 - Authors [request a review](../user/project/merge_requests/reviews/_index.md#request-a-review) by assigning users as Reviewers.
 - Authors [re-request a review](../user/project/merge_requests/reviews/_index.md#re-request-a-review) when they have made changes and wish a reviewer to re-review.
 - Reviewers use the [reviews feature](../user/project/merge_requests/reviews/_index.md#start-a-review) to submit feedback.
-  You can select **Start review** or **Start a review** rather than **Add comment now** in any comment context on the MR.
+  Tip: Select **Start review** or **Start a review** rather than **Add comment now** in any comment context on the MR.
 
 ## Best practices
 
@@ -586,7 +581,7 @@ For example, when a merge request has both `backend` and `frontend` concerns, yo
 
 You can also use `workflow::ready for review` label. That means that your merge request is ready to be reviewed and any reviewer can pick it. It is recommended to use that label only if there isn't time pressure and make sure the merge request is assigned to a reviewer.
 
-When re-requesting a review, click the [**Re-request a review** icon](../user/project/merge_requests/reviews/_index.md#re-request-a-review) ({{< icon name="redo" >}}) next to the reviewer's name, or use the `/request_review @user` quick action.
+When re-requesting a review, click the [**Re-request a review** icon](../user/project/merge_requests/reviews/_index.md#re-request-a-review) (**{redo}**) next to the reviewer's name, or use the `/request_review @user` quick action.
 This ensures the merge request appears in the reviewer's **Reviews requested** section of their merge request homepage.
 
 When your merge request receives an approval from the first reviewer it can be passed to a maintainer. You should default to choosing a maintainer with [domain expertise](#domain-experts), and otherwise follow the Reviewer Roulette recommendation or use the label `ready for merge`.
@@ -633,11 +628,8 @@ experience, refactors the existing code). Then:
   "Looks good to me", or "Just a couple things to address."
 - Let the author know if changes are required following your review.
 
-{{< alert type="warning" >}}
-
+WARNING:
 **If the merge request is from a fork, also check the [additional guidelines for community contributions](#community-contributions).**
-
-{{< /alert >}}
 
 ### Merging a merge request
 
@@ -685,11 +677,8 @@ when rebasing from the UI or with the [`/rebase` quick action](../user/project/q
 
 When ready to merge:
 
-{{< alert type="warning" >}}
-
+WARNING:
 **If the merge request is from a fork, also check the [additional guidelines for community contributions](#community-contributions).**
-
-{{< /alert >}}
 
 - Consider using the [Squash and merge](../user/project/merge_requests/squash_and_merge.md)
   feature when the merge request has a lot of commits.
@@ -722,12 +711,9 @@ Merge Results against the latest `main` at the time of the pipeline creation.
 
 ### Community contributions
 
-{{< alert type="warning" >}}
-
+WARNING:
 **Review all changes thoroughly for malicious code before starting a
 [merged results pipeline](../ci/pipelines/merge_request_pipelines.md#run-pipelines-in-the-parent-project).**
-
-{{< /alert >}}
 
 When reviewing merge requests added by wider community contributors:
 
@@ -851,16 +837,6 @@ Properties of customer critical merge requests:
 - Customer critical merge requests are required to not reduce security, introduce data-loss risk, reduce availability, nor break existing functionality per the process for [prioritizing technical decisions](https://handbook.gitlab.com/handbook/engineering/development/principles/#prioritizing-technical-decisions).
 - On customer critical requests, it is _recommended_ that those involved _consider_ coordinating synchronously (Zoom, Slack) in addition to asynchronously (merge requests comments) if they believe this may reduce the elapsed time to merge even though this _may_ sacrifice [efficiency](https://handbook.gitlab.com/handbook/company/culture/all-remote/asynchronous/#evaluating-efficiency).
 - After a customer critical merge request is merged, a retrospective must be completed with the intention of reducing the frequency of future customer critical merge requests.
-
-## Troubleshooting failing pipelines
-
-There are some cases where pipelines fail for reasons unrelated to the code changes that have been made. Some of these cases are listed here with a potential solution.
-
-Always remember that you don't need to have a passing pipeline in order to ask for a review, or help.
-If your pipeline is not passing and you have no idea why, feel free to reach out to the team, ask for help from MR coaches by leaving a comment on the MR with `@gitlab-bot help` as text, or reach out to the [Community Discord](https://discord.gg/gitlab) in the `contribute` channel.
-
-- **Tests failed for reasons that seem unrelated to the changes**: check if it also happens on the default branch. If that's the case you're facing a "broken master" and need to wait for the failure to be fixed on the default branch. After that, you can either rebase your branch, or simply run another pipeline if [merged results pipelines](../ci/pipelines/merged_results_pipelines.md) are enabled.
-- **The `danger-review` job failed**: check if your MR has more that 20 commits. If that's the case, rebase and squash them to have less commits, otherwise try to run the `danger-review` job again, it might just have been a temporary failure.
 
 ## Examples
 

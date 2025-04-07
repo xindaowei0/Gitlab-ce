@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Code coverage
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Configure code coverage to track and visualize how much of your source code is covered by tests. You can:
 
@@ -59,36 +56,30 @@ Test the regex patterns carefully. Tool output formats can change over time, and
 <!-- markdownlint-disable MD056 -->
 <!-- Verify regex patterns on docs.gitlab.com as escape characters render differently than in `.md` files rendered via GitLab code browser -->
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Python and Ruby" >}}
+:::TabTitle Python and Ruby
 
 | Tool       | Language | Command        | Regex pattern |
 |------------|----------|----------------|---------------|
-| pytest-cov | Python   | `pytest --cov` | `/TOTAL.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/` |
+| pytest-cov | Python   | `pytest --cov` | `/TOTAL.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/` |
 | Simplecov  | Ruby     | `rspec spec`   | `/\(\d+.\d+\%\) covered/` |
 
-{{< /tab >}}
-
-{{< tab title="C/C++ and Rust" >}}
+:::TabTitle C/C++ and Rust
 
 | Tool      | Language | Command           | Regex pattern |
 |-----------|----------|-------------------|---------------|
 | gcovr     | C/C++    | `gcovr`           | `/^TOTAL.*\s+(\d+\%)$/` |
 | tarpaulin | Rust     | `cargo tarpaulin` | `/^\d+.\d+% coverage/` |
 
-{{< /tab >}}
-
-{{< tab title="Java and JVM" >}}
+:::TabTitle Java and JVM
 
 | Tool      | Language    | Command                            | Regex pattern |
 |-----------|-------------|------------------------------------|---------------|
 | JaCoCo    | Java/Kotlin | `./gradlew test jacocoTestReport`  | `/Total.*?([0-9]{1,3})%/` |
 | Scoverage | Scala       | `sbt coverage test coverageReport` | `/(?i)total.*? (100(?:\.0+)?\%\|[1-9]?\d(?:\.\d+)?\%)$/` |
 
-{{< /tab >}}
-
-{{< tab title="Node.js" >}}
+:::TabTitle Node.js
 
 | Tool | Command                              | Regex pattern |
 |------|--------------------------------------|---------------|
@@ -96,46 +87,36 @@ Test the regex patterns carefully. Tool output formats can change over time, and
 | nyc  | `nyc npm test`                       | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
 | jest | `jest --ci --coverage`               | `/All files[^\|]*\|[^\|]*\s+([\d\.]+)/` |
 
-{{< /tab >}}
-
-{{< tab title="PHP" >}}
+:::TabTitle PHP
 
 | Tool    | Command                                  | Regex pattern |
 |---------|------------------------------------------|---------------|
 | pest    | `pest --coverage --colors=never`         | `/Statement coverage[A-Za-z\.*]\s*:\s*([^%]+)/` |
 | phpunit | `phpunit --coverage-text --colors=never` | `/^\s*Lines:\s*\d+.\d+\%/` |
 
-{{< /tab >}}
-
-{{< tab title="Go" >}}
+:::TabTitle Go
 
 | Tool              | Command          | Regex pattern |
 |-------------------|------------------|---------------|
 | go test (single)  | `go test -cover` | `/coverage: \d+.\d+% of statements/` |
 | go test (project) | `go test -coverprofile=cover.profile && go tool cover -func cover.profile` | `/total:\s+\(statements\)\s+\d+.\d+%/` |
 
-{{< /tab >}}
-
-{{< tab title=".NET and PowerShell" >}}
+:::TabTitle .NET and PowerShell
 
 | Tool      | Language   | Command | Regex pattern |
 |-----------|------------|---------|---------------|
 | OpenCover | .NET       | None    | `/(Visited Points).*\((.*)\)/` |
-| dotnet test ([MSBuild](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/MSBuildIntegration.md)) | .NET | `dotnet test` | `/Total\s*\\|*\s(\d+(?:\.\d+)?)/` |
+| dotnet test ([MSBuild](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/MSBuildIntegration.md)) | .NET | `dotnet test` | `/Total\s*\|*\s(\d+(?:\.\d+)?)/` |
 | Pester    | PowerShell | None    | `/Covered (\d+\.\d+%)/` |
 
-{{< /tab >}}
-
-{{< tab title="Elixir" >}}
+:::TabTitle Elixir
 
 | Tool        | Command            | Regex pattern |
 |-------------|--------------------|---------------|
 | excoveralls | None               | `/\[TOTAL\]\s+(\d+\.\d+)%/` |
 | mix         | `mix test --cover` | `/\d+.\d+\%\s+\|\s+Total/` |
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 <!-- vale gitlab_base.Spelling = YES -->
 <!-- markdownlint-enable MD056 -->
@@ -181,17 +162,13 @@ To configure coverage visualization:
 
 For language-specific configuration details see:
 
-- [Cobertura coverage report](cobertura.md)
-- [JaCoCo coverage report](jacoco.md)
+- [Cobertura coverage report](../code_coverage/cobertura.md)
+- [JaCoCo coverage report](../code_coverage/jacoco.md)
 
 ### Coverage reports from child pipelines
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363301) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_child_pipeline_coverage_reports`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363557) and feature flag `ci_child_pipeline_coverage_reports` removed in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363301) in GitLab 15.1 [with a flag](../../../administration/feature_flags.md) named `ci_child_pipeline_coverage_reports`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363557) and feature flag `ci_child_pipeline_coverage_reports` removed in GitLab 15.2.
 
 Coverage reports generated in child pipelines are included in the parent pipeline's coverage report. For example:
 
@@ -204,11 +181,8 @@ child_test_pipeline:
 
 ## Add a coverage check approval rule
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 You can require specific users or a group to approve merge requests that reduce the project's test coverage.
 
@@ -253,11 +227,8 @@ To view the code coverage history for a project:
 
 ### For a group
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 To view the code coverage history for all projects in a group:
 

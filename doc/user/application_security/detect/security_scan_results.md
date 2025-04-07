@@ -19,12 +19,9 @@ efficient triaging, analysis, and remediation.
 
 ## Merge request
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Output of all enabled application security tools is shown in a merge request widget. You can use
 this information to manage the risk of any issues identified in the source branch.
@@ -46,6 +43,8 @@ Security scans produce at least one of these [CI `artifacts:reports` types](../.
 - `artifacts:reports:dependency_scanning`
 - `artifacts:reports:sast`
 - `artifacts:reports:secret_detection`
+
+In the Free tier, the reports above aren't parsed by GitLab. As a result, the widget does not change based on the results of the security scans.
 
 ### Ultimate
 

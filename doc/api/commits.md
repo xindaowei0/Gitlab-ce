@@ -2,18 +2,15 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Documentation for the REST API for Git commits in GitLab.
+description: "Documentation for the REST API for Git commits in GitLab."
 title: Commits API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-This API operates on [repository commits](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository). Read more about [GitLab-specific information](../user/project/repository/_index.md#commit-changes-to-a-repository) for commits.
+This API operates on [repository commits](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository). Read more about [GitLab-specific information](../user/project/repository/index.md#commit-changes-to-a-repository) for commits.
 
 ## Responses
 
@@ -27,11 +24,7 @@ information:
 
 ## List repository commits
 
-{{< history >}}
-
-- Commits by author [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114417) in GitLab 15.10.
-
-{{< /history >}}
+> - Commits by author [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114417) in GitLab 15.10.
 
 Get a list of repository commits in a project.
 
@@ -320,11 +313,7 @@ Example response:
 
 ## Get the sequence of a commit
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438151) in GitLab 16.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438151) in GitLab 16.9.
 
 Get the sequence number of a commit in a project by following the parent links from the given commit.
 
@@ -706,11 +695,7 @@ The commit status API for use with GitLab.
 
 ### List the statuses of a commit
 
-{{< history >}}
-
-- `pipeline_id`, `order_by`, and `sort` fields [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176142) in GitLab 17.9.
-
-{{< /history >}}
+> - `pipeline_id`, `order_by`, and `sort` fields [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176142) in GitLab 17.9.
 
 List the statuses of a commit in a project.
 The pagination parameters `page` and `per_page` can be used to restrict the list of references.
@@ -915,7 +900,7 @@ Example response:
 
 ## Get signature of a commit
 
-Get the [signature from a commit](../user/project/repository/signed_commits/_index.md),
+Get the [signature from a commit](../user/project/repository/signed_commits/index.md),
 if it is signed. For unsigned commits, it results in a 404 response.
 
 ```plaintext

@@ -5,11 +5,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Connecting a Kubernetes cluster with GitLab
 ---
 
-{{< history >}}
-
-- Flux [recommended](https://gitlab.com/gitlab-org/gitlab/-/issues/357947#note_1253489000) as GitOps solution in GitLab 15.10.
-
-{{< /history >}}
+> - Flux [recommended](https://gitlab.com/gitlab-org/gitlab/-/issues/357947#note_1253489000) as GitOps solution in GitLab 15.10.
 
 You can connect your Kubernetes cluster with GitLab to deploy, manage,
 and monitor your cloud-native solutions.
@@ -35,18 +31,11 @@ and you can scale a single installation to multiple tenants.
 
 ## Receptive agents
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
 
 Receptive agents allow GitLab to integrate with Kubernetes clusters that cannot establish a network connection
 to the GitLab instance, but can be connected to by GitLab. For example, this can occur when:
@@ -62,7 +51,7 @@ You can use agents and receptive agents simultaneously.
 GitLab supports the following Kubernetes versions. If you want to run
 GitLab in a Kubernetes cluster, you might need a different version of Kubernetes:
 
-- For the [Helm Chart](https://docs.gitlab.com/charts/installation/cloud/).
+- For the [Helm Chart](https://docs.gitlab.com/charts/installation/cloud/index.html).
 - For [GitLab Operator](https://docs.gitlab.com/operator/installation.html).
 
 You can upgrade your

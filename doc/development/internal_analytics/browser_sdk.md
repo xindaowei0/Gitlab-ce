@@ -13,25 +13,21 @@ This SDK is for instrumenting web sites and applications to send data for the Gi
 
 Add the NPM package to your package JSON using your preferred package manager:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="yarn" >}}
+:::TabTitle yarn
 
 ```shell
 yarn add @gitlab/application-sdk-browser
 ```
 
-{{< /tab >}}
-
-{{< tab title="npm" >}}
+:::TabTitle npm
 
 ```shell
 npm i @gitlab/application-sdk-browser
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 Then, for browser usage import the client SDK:
 
@@ -194,11 +190,8 @@ glClient.refreshLinkClickTracking();
 
 ### `trackError`
 
-{{< alert type="note" >}}
-
+NOTE:
 `trackError` is supported on the Browser SDK, but the resulting events are not used or available.
-
-{{< /alert >}}
 
 Used to capture errors. This works only when the `errorTracking` plugin is enabled. The [plugin](#plugins) is enabled by default.
 

@@ -5,33 +5,24 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Ruby gems API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+This is the API documentation for [Ruby gems](../../user/packages/rubygems_registry/index.md).
 
-{{< /details >}}
-
-This is the API documentation for [Ruby gems](../../user/packages/rubygems_registry/_index.md).
-
-{{< alert type="warning" >}}
-
+WARNING:
 This API is used by the [Ruby gems and Bundler package manager clients](https://maven.apache.org/)
 and is generally not meant for manual consumption. This API is under development and is not ready
 for production use due to limited functionality.
 
-{{< /alert >}}
-
 For instructions on how to upload and install gems from the GitLab
-package registry, see the [Ruby gems registry documentation](../../user/packages/rubygems_registry/_index.md).
+package registry, see the [Ruby gems registry documentation](../../user/packages/rubygems_registry/index.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 These endpoints do not adhere to the standard API authentication methods.
-See the [Ruby gems registry documentation](../../user/packages/rubygems_registry/_index.md)
+See the [Ruby gems registry documentation](../../user/packages/rubygems_registry/index.md)
 for details on which headers and token types are supported. Undocumented authentication methods might be removed in the future.
-
-{{< /alert >}}
 
 ## Enable the Ruby gems API
 
@@ -99,10 +90,10 @@ GET projects/:id/packages/rubygems/api/v1/dependencies
 curl --header "Authorization:<personal_access_token>" "https://gitlab.example.com/api/v4/projects/1/packages/rubygems/api/v1/dependencies?gems=my_gem,foo"
 ```
 
-This endpoint returns a marshalled array of hashes for all versions of the requested gems. Because the
+This endpoint returns a marshalled array of hashes for all versions of the requested gems. Since the
 response is marshalled, you can store it in a file. If Ruby is installed, you can use the following
 Ruby command to read the response. For this to work, you must
-[set your credentials in `~/.gem/credentials`](../../user/packages/rubygems_registry/_index.md#authenticate-to-the-package-registry):
+[set your credentials in `~/.gem/credentials`](../../user/packages/rubygems_registry/index.md#authenticate-to-the-package-registry):
 
 ```shell
 $ ruby -ropen-uri -rpp -e \

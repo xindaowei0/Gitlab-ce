@@ -7,20 +7,15 @@ module WebIde
       # "web_ide_https://open-vsx.org/vscode/gallery_https://open-vsx.org/vscode/item_"
       # This hash is used out in the wild, so we don't want to change it...
       # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178491
-      HASH_CONVERSION = {
-        # 2e0d3e8c1107f9ccc5ea is the hash of "web_ide_https://open-vsx.org/vscode/gallery_https://open-vsx.org/vscode/item_"
-        # e36c431c0e2e1ee82c86 is the hash of "web_ide_https://open-vsx.org/vscode/gallery_https://open-vsx.org/vscode/item_https://open-vsx.org/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}"
-        # 55b10685e181429abe78 is the hash of "web_ide_https://open-vsx.org/vscode/gallery_https://open-vsx.org/vscode/item_https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{version}/{path}"
-        # 372ad9a36594931b612d is the hash of "web_ide_https://open-vsx.org/vscode/gallery_https://open-vsx.org/vscode/item_https://open-vsx.org/vscode/unpkg/{publisher}/{name}/{versionRaw}/{path}"
-        "e36c431c0e2e1ee82c86" => "2e0d3e8c1107f9ccc5ea",
-        "55b10685e181429abe78" => "2e0d3e8c1107f9ccc5ea",
-        "372ad9a36594931b612d" => "2e0d3e8c1107f9ccc5ea"
-      }.freeze
+      CURRENT_DEFAULT_SETTINGS_HASH = "2e0d3e8c1107f9ccc5ea"
 
-      def settings_context_hash(extension_marketplace_settings:)
-        return unless extension_marketplace_settings[:enabled]
+      # The actual hash we calculate for default settings, but needs to be mapped to the CURRENT one for compatability
+      DEFAULT_SETTINGS_HASH = "e36c431c0e2e1ee82c86"
 
-        settings = extension_marketplace_settings[:vscode_settings]
+      def settings_context_hash(extensions_gallery_settings:)
+        return unless extensions_gallery_settings[:enabled]
+
+        settings = extensions_gallery_settings[:vscode_settings]
 
         # This value determines the extensions settings context.
         # Modifying this value could clear the set of installed extensions for users.
@@ -34,7 +29,9 @@ module WebIde
       private
 
       def optionally_transform_hash(hash)
-        HASH_CONVERSION.fetch(hash, hash)
+        return CURRENT_DEFAULT_SETTINGS_HASH if hash == DEFAULT_SETTINGS_HASH
+
+        hash
       end
     end
   end

@@ -14,20 +14,25 @@ class SearchService
     @params = Gitlab::Search::Params.new(params, detect_abuse: true)
   end
 
+  # rubocop: disable CodeReuse/ActiveRecord
   def project
     return unless params[:project_id].present? && valid_request?
 
-    the_project = Project.find_by_id(params[:project_id])
+    the_project = Project.find_by(id: params[:project_id])
     can?(current_user, :read_project, the_project) ? the_project : nil
   end
   strong_memoize_attr :project
+  # rubocop: enable CodeReuse/ActiveRecord
+
+  # rubocop: disable CodeReuse/ActiveRecord
   def group
     return unless params[:group_id].present? && valid_request?
 
-    the_group = Group.find_by_id(params[:group_id])
+    the_group = Group.find_by(id: params[:group_id])
     can?(current_user, :read_group, the_group) ? the_group : nil
   end
   strong_memoize_attr :group
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def projects
     # overridden in EE
@@ -72,17 +77,13 @@ class SearchService
     search_results.aggregations(scope)
   end
 
-  def search_counts
-    search_results.counts(scope)
-  end
-
   def abuse_detected?
-    params.abusive? || pipe_abuse_detector.abusive?
+    params.abusive?
   end
   strong_memoize_attr :abuse_detected?
 
   def abuse_messages
-    return [] unless abuse_detected?
+    return [] unless params.abusive?
 
     params.abuse_detection.errors.full_messages
   end
@@ -121,10 +122,6 @@ class SearchService
   end
 
   private
-
-  def pipe_abuse_detector
-    Search::PipeAbuseDetector.new(search_type, params)
-  end
 
   def page
     [1, params[:page].to_i].max

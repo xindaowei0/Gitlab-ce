@@ -2,21 +2,21 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly.
+description: "Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly."
 title: Update a fork
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A fork is a personal copy of the repository and all its branches, which you create
 in a namespace of your choice. You can use forks to propose changes to another project
 that you don't have access to. For more information,
 see [Forking workflows](../../user/project/repository/forking_workflow.md).
+
+This page describes how to update a fork using Git commands from your command line and
+how to [collaborate across forks](#collaborate-across-forks).
 
 You can also update a fork with the [GitLab UI](../../user/project/repository/forking_workflow.md#from-the-ui).
 
@@ -57,11 +57,8 @@ To update your fork from the command line:
       git checkout main
       ```
 
-      {{< alert type="note" >}}
-
+      NOTE:
       If Git identifies unstaged changes, [commit or stash](commit.md) them before continuing.
-
-      {{< /alert >}}
 
    1. Fetch the changes from the upstream repository:
 
@@ -107,7 +104,7 @@ To change or add a commit to the contributor's merge request:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to **Code** > **Merge requests** and find the merge request.
 1. In the upper-right corner, select **Code**, then select **Check out branch**.
-1. On the dialog, select **Copy** ({{< icon name="copy-to-clipboard" >}}).
+1. On the dialog, select **Copy** (**{copy-to-clipboard}**).
 1. In your terminal, go to the cloned version of the repository, and paste the commands. For example:
 
    ```shell

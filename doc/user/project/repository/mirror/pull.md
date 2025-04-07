@@ -2,25 +2,18 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Create a pull mirror to pull changes from a remote repository into GitLab, and keep your copy of it up-to-date.
+description: "Create a pull mirror to pull changes from a remote repository into GitLab, and keep your copy of it up-to-date."
 title: Pull from a remote repository
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Moved to GitLab Premium in 13.9.
-
-{{< /history >}}
+> - Moved to GitLab Premium in 13.9.
 
 You can use the GitLab interface to browse the content and activity of a repository,
-even if it isn't hosted on GitLab. Create a pull [mirror](_index.md) to copy the
+even if it isn't hosted on GitLab. Create a pull [mirror](index.md) to copy the
 branches, tags, and commits from an upstream repository to yours.
 
 Unlike [push mirrors](push.md), pull mirrors retrieve changes from an upstream (remote)
@@ -29,25 +22,22 @@ repository, don't push commits directly to the downstream mirror. Push commits t
 the upstream repository instead. Changes in the remote repository are pulled into the GitLab repository:
 
 - Automatically, 30 minutes after a previous pull. This cannot be disabled.
-- When an administrator [force-updates the mirror](_index.md#force-an-update).
+- When an administrator [force-updates the mirror](index.md#force-an-update).
 - When an [API call triggers an update](#trigger-an-update-by-using-the-api).
 
 UI and API updates are subject to default
 [pull mirroring intervals](../../../../administration/instance_limits.md#pull-mirroring-interval)
-of 5 minutes. This interval can be configured on GitLab Self-Managed instances.
+of 5 minutes. This interval can be configured by self-managed instances.
 
 By default, if any branch or tag on the downstream pull mirror diverges from the
 local repository, GitLab stops updating the branch. This prevents data loss.
 Deleted branches and tags in the upstream repository are not reflected in the
 downstream repository.
 
-{{< alert type="note" >}}
-
+NOTE:
 Items deleted from the downstream pull mirror repository, but still in the upstream repository,
 are restored upon the next pull. For example: a branch deleted _only_ in the mirrored repository
 reappears after the next pull.
-
-{{< /alert >}}
 
 ## How pull mirroring works
 
@@ -83,16 +73,13 @@ Prerequisites:
 1. Expand **Mirroring repositories**.
 1. Enter the **Git repository URL**.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    To mirror the `gitlab` repository, use `gitlab.com:gitlab-org/gitlab.git`
    or `https://gitlab.com/gitlab-org/gitlab.git`.
 
-   {{< /alert >}}
-
 1. In **Mirror direction**, select **Pull**.
 1. In **Authentication method**, select your authentication method. For more information, see
-   [Authentication methods for mirrors](_index.md#authentication-methods-for-mirrors).
+   [Authentication methods for mirrors](index.md#authentication-methods-for-mirrors).
 1. Select any of the options you need:
    - [**Overwrite diverged branches**](#overwrite-diverged-branches)
    - [**Trigger pipelines for mirror updates**](#trigger-pipelines-for-mirror-updates)
@@ -101,29 +88,18 @@ Prerequisites:
 
 ### Overwrite diverged branches
 
-{{< history >}}
-
-- Moved to GitLab Premium in 13.9.
-
-{{< /history >}}
+> - Moved to GitLab Premium in 13.9.
 
 To always update your local branches with remote versions, even if they have
 diverged from the remote, select **Overwrite diverged branches** when you
 create a mirror.
 
-{{< alert type="warning" >}}
-
+WARNING:
 For mirrored branches, enabling this option results in the loss of local changes.
-
-{{< /alert >}}
 
 ### Trigger pipelines for mirror updates
 
-{{< history >}}
-
-- Moved to GitLab Premium in 13.9.
-
-{{< /history >}}
+> - Moved to GitLab Premium in 13.9.
 
 You can configure your mirror to automatically trigger pipelines when
 the remote repository updates branches or tags. Before you enable this feature:
@@ -135,27 +111,19 @@ the remote repository updates branches or tags. Before you enable this feature:
 
 ## Trigger an update by using the API
 
-{{< history >}}
-
-- moved to GitLab Premium in 13.9.
-
-{{< /history >}}
+> - moved to GitLab Premium in 13.9.
 
 Pull mirroring uses polling to detect new branches and commits added upstream,
 often minutes afterwards. You can notify GitLab using an
 [API call](../../../../api/project_pull_mirroring.md#start-the-pull-mirroring-process-for-a-project),
-but the [minimum interval for pull mirroring limits](_index.md#force-an-update) is still enforced.
+but the [minimum interval for pull mirroring limits](index.md#force-an-update) is still enforced.
 
 For more information, read
 [Start the pull mirroring process for a project](../../../../api/project_pull_mirroring.md#start-the-pull-mirroring-process-for-a-project).
 
 ## Fix hard failures when mirroring
 
-{{< history >}}
-
-- Moved to GitLab Premium in 13.9.
-
-{{< /history >}}
+> - Moved to GitLab Premium in 13.9.
 
 After 14 consecutive unsuccessful retries, the mirroring process is marked as a hard failure
 and mirroring attempts stop. This failure is visible in either the:
@@ -163,7 +131,7 @@ and mirroring attempts stop. This failure is visible in either the:
 - Project's main dashboard.
 - Pull mirror settings page.
 
-To resume project mirroring, [force an update](_index.md#force-an-update).
+To resume project mirroring, [force an update](index.md#force-an-update).
 
 If multiple projects are affected by this problem, such as after a long network or
 server outage, you can use the [Rails console](../../../../administration/operations/rails_console.md)

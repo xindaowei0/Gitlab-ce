@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab CI/CD instance configuration
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab administrators can manage the GitLab CI/CD configuration for their instance.
 
@@ -65,12 +62,9 @@ For Linux package installations:
 
 ## Set the `needs` job limit
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 The maximum number of jobs that can be defined in `needs` defaults to 50.
 
@@ -95,7 +89,7 @@ can't run more frequently than the worker.
 
 The default frequency of the pipeline schedule worker is `3-59/10 * * * *` (every ten minutes,
 starting with `0:03`, `0:13`, `0:23`, and so on). The default frequency for GitLab.com
-is listed in the [GitLab.com settings](../../user/gitlab_com/_index.md#cicd).
+is listed in the [GitLab.com settings](../../user/gitlab_com/_index.md#gitlab-cicd).
 
 To change the frequency of the pipeline schedule worker:
 

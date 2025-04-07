@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Trigger pipelines by using the API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To trigger a pipeline for a specific branch or tag, you can use an API call
 to the [pipeline triggers API endpoint](../../api/pipeline_triggers.md).
@@ -46,16 +43,13 @@ To create a trigger token:
    - You can view and copy the full token for all triggers you have created.
    - You can only see the first 4 characters for tokens created by other project members.
 
-{{< alert type="warning" >}}
-
+WARNING:
 It is a security risk to save tokens in plain text in public projects, or store them
 in a way that malicious users could access them. A leaked trigger token could be
 used to force an unscheduled deployment, attempt to access CI/CD variables,
 or other malicious uses. [Masked CI/CD variables](../variables/_index.md#mask-a-cicd-variable)
 help improve the security of trigger tokens. For more information about keeping tokens secure,
 see the [security considerations](../../security/tokens/_index.md#security-considerations).
-
-{{< /alert >}}
 
 ## Trigger a pipeline
 
@@ -171,7 +165,7 @@ To revoke a pipeline trigger token:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > CI/CD**.
 1. Expand **Pipeline triggers**.
-1. To the left of the trigger token you want to revoke, select **Revoke** ({{< icon name="remove" >}}).
+1. To the left of the trigger token you want to revoke, select **Revoke** (**{remove}**).
 
 A revoked trigger token cannot be added back.
 
@@ -194,7 +188,9 @@ in pipelines triggered with a pipeline trigger token.
 ## See which pipeline trigger token was used
 
 You can see which pipeline trigger token caused a job to run by visiting the single job page.
-A part of the trigger token displays on the right sidebar, under **Job details**.
+A part of the trigger token displays on the right of the page, under the job details:
+
+![Marked as triggered on a single job page](img/trigger_single_job_v8.png)
 
 In pipelines triggered with a trigger token, jobs are labeled as `triggered` in
 **Build > Jobs**.

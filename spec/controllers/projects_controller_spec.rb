@@ -939,8 +939,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
               project_setting_attributes: {
                 show_default_award_emojis: boolean_value,
                 enforce_auth_checks_on_uploads: boolean_value,
-                emails_enabled: boolean_value,
-                extended_prat_expiry_webhooks_execute: boolean_value
+                emails_enabled: boolean_value
               }
             }
           }
@@ -951,7 +950,6 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           expect(project.enforce_auth_checks_on_uploads?).to eq(result)
           expect(project.emails_enabled?).to eq(result)
           expect(project.emails_disabled?).to eq(!result)
-          expect(project.extended_prat_expiry_webhooks_execute?).to eq(result)
         end
       end
     end
@@ -1094,7 +1092,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
       expect { Project.find(orig_id) }.to raise_error(ActiveRecord::RecordNotFound)
       expect(response).to have_gitlab_http_status(:found)
-      expect(flash[:toast]).to eq(format(_("Project &#39;%{project_name}&#39; is being deleted."), project_name: project.full_name))
+      expect(flash[:toast]).to eq(format(_("Project '%{project_name}' is being deleted."), project_name: project.full_name))
       expect(response).to redirect_to(dashboard_projects_path)
     end
 
@@ -1373,20 +1371,20 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
 
       it 'renders JSON body with state filter for issues' do
         post :preview_markdown, params: {
-          namespace_id: public_project.namespace,
-          project_id: public_project,
-          text: issue.to_reference
-        }
+                                  namespace_id: public_project.namespace,
+                                  project_id: public_project,
+                                  text: issue.to_reference
+                                }
 
         expect(json_response['body']).to match(/\##{issue.iid} \(closed\)/)
       end
 
       it 'renders JSON body with state filter for MRs' do
         post :preview_markdown, params: {
-          namespace_id: public_project.namespace,
-          project_id: public_project,
-          text: merge_request.to_reference
-        }
+                                  namespace_id: public_project.namespace,
+                                  project_id: public_project,
+                                  text: merge_request.to_reference
+                                }
 
         expect(json_response['body']).to match(/!#{merge_request.iid} \(closed\)/)
       end
@@ -1680,7 +1678,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
           end
 
           it 'prevents requesting project export' do
-            get action, params: { namespace_id: project.namespace, id: project }
+            post action, params: { namespace_id: project.namespace, id: project }
 
             expect(response.body).to eq('This endpoint has been requested too many times. Try again later.')
             expect(response).to have_gitlab_http_status(:too_many_requests)
@@ -1688,12 +1686,39 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         end
 
         context 'applies correct scope when throttling', :clean_gitlab_redis_rate_limiting do
-          it 'applies throttle per project' do
+          before do
+            stub_application_setting(project_download_export_limit: 1)
+
+            travel_to Date.current.beginning_of_day
+          end
+
+          after do
+            travel_back
+          end
+
+          it 'applies throttle per namespace' do
             expect(Gitlab::ApplicationRateLimiter)
               .to receive(:throttled?)
-              .with(:project_download_export, scope: [user, project])
+              .with(:project_download_export, scope: [user, project.namespace])
+
+            post action, params: { namespace_id: project.namespace, id: project }
+          end
+
+          it 'throttles downloads within same namespaces' do
+            # simulate prior request to the same namespace, which increments the rate limit counter for that scope
+            Gitlab::ApplicationRateLimiter.throttled?(:project_download_export, scope: [user, project.namespace])
 
             get action, params: { namespace_id: project.namespace, id: project }
+            expect(response).to have_gitlab_http_status(:too_many_requests)
+          end
+
+          it 'allows downloads from different namespaces' do
+            # simulate prior request to a different namespace, which increments the rate limit counter for that scope
+            Gitlab::ApplicationRateLimiter.throttled?(:project_download_export,
+              scope: [user, create(:project, :with_export).namespace])
+
+            get action, params: { namespace_id: project.namespace, id: project }
+            expect(response).to have_gitlab_http_status(:ok)
           end
         end
       end

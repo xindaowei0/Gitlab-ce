@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Hosted runners on Linux
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 Hosted runners on Linux for GitLab.com run on Google Cloud Compute Engine. Each job gets a fully isolated, ephemeral virtual machine (VM). The default region is `us-east1`.
 
@@ -18,7 +15,7 @@ Each VM uses the Google Container-Optimized OS (COS) and the latest version of D
 [executor](https://docs.gitlab.com/runner/executors/#docker-machine-executor).
 The machine type and underlying processor type might change. Jobs optimized for a specific processor design might behave inconsistently.
 
-[Untagged](../../yaml/_index.md#tags) jobs run on the `small` Linux x86-64 runner.
+[Untagged](../../yaml/_index.md#tags) jobs will run on the `small` Linux x86-64 runner.
 
 ## Machine types available for Linux - x86-64
 
@@ -42,20 +39,17 @@ GitLab offers the following machine type for hosted runners on Linux Arm64.
 | `saas-linux-medium-arm64` (Premium and Ultimate only) | 4     | 16 GB  | 50 GB   |
 | `saas-linux-large-arm64` (Premium and Ultimate only)  | 8     | 32 GB  | 100 GB  |
 
-{{< alert type="note" >}}
-
+NOTE:
 Users can experience network connectivity issues when they use Docker-in-Docker with hosted runners on Linux
 Arm. This issue occurs when the maximum transmission unit (MTU) value in Google Cloud and Docker don't match.
 To resolve this issue, set `--mtu=1400` in the client side Docker configuration.
 For more details, see [issue 473739](https://gitlab.com/gitlab-org/gitlab/-/issues/473739#workaround).
 
-{{< /alert >}}
-
 ## Container images
 
 As runners on Linux are using the `docker+machine` [executor](https://docs.gitlab.com/runner/executors/#docker-machine-executor),
 you can choose any container image by defining the [`image`](../../yaml/_index.md#image) in your `.gitlab-ci.yml` file.
-Ensure your selected Docker image is compatible with your processor architecture.
+Please be mindful that the selected Docker image is compatible with the underlying processor architecture.
 
 If no image is set, the default is `ruby:3.1`.
 

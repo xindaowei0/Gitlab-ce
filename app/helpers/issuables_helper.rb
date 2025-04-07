@@ -206,6 +206,14 @@ module IssuablesHelper
     finder.class.scalar_params.any? { |p| params[p].present? }
   end
 
+  def issuable_squash_option?(issuable, project)
+    if issuable.persisted?
+      issuable.squash
+    else
+      project.squash_enabled_by_default?
+    end
+  end
+
   def issuable_type_selector_data(issuable)
     {
       selected_type: issuable.issue_type,
@@ -339,7 +347,7 @@ module IssuablesHelper
       zoomMeetingUrl: ZoomMeeting.canonical_meeting_url(issuable),
       **incident_only_initial_data(issuable),
       **issue_header_data(issuable),
-      **work_items_only_data
+      **work_items_data
     }
   end
 
@@ -376,7 +384,7 @@ module IssuablesHelper
     end
   end
 
-  def work_items_only_data
+  def work_items_data
     {
       registerPath: new_user_registration_path(redirect_to_referer: 'yes'),
       signInPath: new_session_path(:user, redirect_to_referer: 'yes')

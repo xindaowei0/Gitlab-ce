@@ -51,12 +51,10 @@ class GenerateFailedTestOnOmnibusMrMessage
     - `e2e:test-on-omnibus-ee` pipeline: #{failed_package_and_test_pipeline['web_url']}
 
     `e2e:test-on-omnibus-ee` pipeline is allowed to fail due its [flakiness](#{package_and_test_link}). Failures should be
-    investigated to guarantee this backport complies with GitLab's quality standards.
+    investigated to guarantee this backport complies with the Quality standards.
 
-    If you're unsure whether this failure is legitimate, please reach out to the `#s_developer_experience` Slack channel
-    to verify that the failures are not related to the merge request.
-
-    ([_improve this message_](https://gitlab.com/gitlab-org/gitlab/-/edit/master/scripts/generate-failed-test-on-omnibus-mr-message.rb))
+    Ping your team's associated Software Engineer in Test (SET) to confirm the failures are unrelated to the merge request.
+    If there's no SET assigned, ask for assistance on the `#test-platform` Slack channel.
     MARKDOWN
   end
 
@@ -65,7 +63,7 @@ class GenerateFailedTestOnOmnibusMrMessage
   end
 
   def package_and_test_link
-    "https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/developer-experience/dashboards/"
+    "https://handbook.gitlab.com/handbook/engineering/infrastructure/test-platform/dashboards"
   end
 end
 

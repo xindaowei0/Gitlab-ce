@@ -1,23 +1,17 @@
 ---
 stage: Fulfillment
 group: Subscription Management
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Seat usage, compute minutes, storage limits, renewal info.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab.com subscription
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 The GitLab SaaS subscription is being renamed to GitLab.com. During this transition, you might see references to GitLab SaaS and GitLab.com in the UI and documentation.
-
-{{< /alert >}}
 
 GitLab.com is the GitLab multi-tenant software-as-a-service (SaaS) offering.
 You don't need to install anything to use GitLab.com, you only need to
@@ -45,9 +39,9 @@ To subscribe to GitLab.com:
    and decide which tier you want.
 1. Create a user account for yourself by using the
    [sign up page](https://gitlab.com/users/sign_up).
-1. Create a [group](../../user/group/_index.md#create-a-group). Your subscription tier applies to the top-level group, its subgroups, and projects.
+1. Create a [group](../../user/group/index.md#create-a-group). Your subscription tier applies to the top-level group, its subgroups, and projects.
 1. Create additional users and
-   [add them to the group](../../user/group/_index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
+   [add them to the group](../../user/group/index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
    the features of your subscription tier, and they consume a seat in your subscription.
 1. On the left sidebar, select **Settings > Billing** and choose a tier. You are taken to the Customers Portal.
 1. Fill out the form to complete your purchase.
@@ -97,7 +91,7 @@ To manually renew your subscription for fewer seats, you can either:
 - [Manually renew](../self_managed/_index.md#renew-subscription-manually) within 15 days of the
   subscription renewal date. Ensure that you specify the seat quantity when you renew.
 - [Disable automatic renewal of your subscription](../self_managed/_index.md#enable-or-disable-automatic-subscription-renewal),
-  and contact the [sales team](https://customers.gitlab.com/contact_us) to renew it for the number of seats you want.
+  and contact the [sales team](https://about.gitlab.com/sales/) to renew it for the number of seats you want.
 
 ### Automatic subscription renewal
 
@@ -147,8 +141,8 @@ and [add a secondary contact for your subscription](../customers_portal.md#add-a
 ## How seat usage is determined
 
 A GitLab.com subscription uses a concurrent (_seat_) model.
-You pay for a subscription according to the maximum number of users assigned to the top-level group,
-its subgroups and projects during the billing period.
+You pay for a subscription according to the maximum number of users assigned to the top-level group
+or its children during the billing period.
 You can add and remove users during the subscription period without incurring additional charges,
 as long as the total users at any given time doesn't exceed the subscription count.
 If the total users exceeds your subscription count, you will incur an overage,
@@ -184,12 +178,9 @@ In this case, the user sees only the features available to that subscription.
 
 ### Free Guest users
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 In the **Ultimate** tier, users who are assigned the Guest role do not consume a seat.
 The user must not be assigned any other role, anywhere in the instance or in the namespace for GitLab.com.
@@ -221,12 +212,8 @@ This setting restricts groups from adding new billable users when there are no s
 
 ### Seat usage alerts
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348481) in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `seat_flag_alerts`.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/362041) in GitLab 15.4. Feature flag `seat_flag_alerts` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348481) in GitLab 15.2 [with a flag](../../administration/feature_flags.md) named `seat_flag_alerts`.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/362041) in GitLab 15.4. Feature flag `seat_flag_alerts` removed.
 
 If you have the Owner role for the top-level group, an alert notifies you
 of your total seat usage.
@@ -327,7 +314,7 @@ Your subscription cost is based on the maximum number of seats you use during th
 You cannot add seats to your subscription if either:
 
 - You purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces). Contact the reseller to add more seats.
-- You have a multi-year subscription. Contact the [sales team](https://customers.gitlab.com/contact_us) to add more seats.
+- You have a multi-year subscription. Contact the [sales team](https://about.gitlab.com/sales/) to add more seats.
 
 To add seats to a subscription:
 
@@ -354,7 +341,7 @@ To remove a billable user from your GitLab.com subscription:
 
 If you add a member to a group by using the [share a group with another group](../../user/project/members/sharing_projects_groups.md#invite-a-group-to-a-group) feature, you can't remove the member by using this method. Instead, you can either:
 
-- [Remove the member from the shared group](../../user/group/_index.md#remove-a-member-from-the-group).
+- [Remove the member from the shared group](../../user/group/index.md#remove-a-member-from-the-group).
 - [Remove the invited group](../../user/project/members/sharing_projects_groups.md#remove-an-invited-group).
 
 ## Link subscription to a group
@@ -365,7 +352,7 @@ To change the group linked to a GitLab.com subscription:
    [linked](../customers_portal.md#link-a-gitlabcom-account) GitLab.com account.
 1. Do one of the following:
    - If the subscription is not linked to a group, select **Link subscription to a group**.
-   - If the subscription is already linked to a group, select **Subscription actions** ({{< icon name="ellipsis_v" >}}) > **Change linked group**.
+   - If the subscription is already linked to a group, select **Subscription actions** (**{ellipsis_v}**) > **Change linked group**.
 1. Select the desired group from the **New Namespace** dropdown list. For a group to appear here, you must have the Owner role for that group.
 1. If the [total number of users](#view-seat-usage) in your group exceeds the number of seats in your subscription,
    you are prompted to pay for the additional users. Subscription charges are calculated based on
@@ -412,32 +399,19 @@ workflows, measure software delivery velocity and impact with Value Stream Analy
 executive dashboards to drive organizational visibility.
 
 To purchase additional Enterprise Agile Planning seats, contact your
-[GitLab sales representative](https://customers.gitlab.com/contact_us) for more information.
+[GitLab sales representative](https://about.gitlab.com/sales/) for more information.
 
 ## Purchase more storage
 
-{{< details >}}
-
-- Tier: Free
-
-{{< /details >}}
-
-{{< alert type="note" >}}
-
-To exceed the free tier 10 GiB limit on your Free GitLab.com namespace, you can purchase more storage for your personal or group namespace.
-
-{{< /alert >}}
+To exceed the free 10 GiB storage quota, you can purchase more storage for your personal or group namespace.
 
 Prerequisites:
 
 - You must have the Owner role.
 
-{{< alert type="note" >}}
-
+NOTE:
 Storage subscriptions **renew automatically each year**.
 You can [disable automatic subscription renewal](../self_managed/_index.md#enable-or-disable-automatic-subscription-renewal).
-
-{{< /alert >}}
 
 ### For your personal namespace
 

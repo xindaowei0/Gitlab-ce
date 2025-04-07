@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Group webhooks API
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Interact with group [webhooks](../user/project/integrations/webhooks.md) by using the REST API. Also called group hooks.
 These are different from [system hooks](system_hooks.md) that are system wide and [project webhooks](project_webhooks.md) that are limited to one project.
@@ -59,6 +56,8 @@ Example response:
     "url_variables": [],
     "push_events_branch_filter": null,
     "branch_filter_strategy": "all_branches",
+    "custom_webhook_template": "",
+    "custom_headers": [],
     "group_id": 99,
     "issues_events": false,
     "confidential_issues_events": false,
@@ -149,11 +148,7 @@ Example response:
 
 ## Get group hook events
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151048) in GitLab 17.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151048) in GitLab 17.3.
 
 Get a list of events for a specific group hook in the past seven days from start date.
 
@@ -197,7 +192,8 @@ Example response:
     },
     "request_data": {
       "object_kind": "push",
-      "event_name": "push",
+      "event_name": "push"
+    }
       "after": "f15b32277d2c55c6c595845a87109b09c913c556",
       "ref": "refs/heads/master",
       "ref_protected": true,
@@ -429,11 +425,7 @@ Example response:
 
 ### Resend group hook event
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151130) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151130) in GitLab 17.4.
 
 Resends a specific hook event.
 
@@ -486,9 +478,9 @@ Supported attributes:
 | `push_events`                | boolean        | no       | Trigger hook on push events. |
 | `push_events_branch_filter`  | string         | no       | Trigger hook on push events for matching branches only. |
 | `branch_filter_strategy`     | string         | no       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
-| `issues_events`              | boolean        | no       | Trigger hook on issue events. |
-| `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issue events. |
-| `merge_requests_events`      | boolean        | no       | Trigger hook on merge request events. |
+| `issues_events`              | boolean        | no       | Trigger hook on issues events. |
+| `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issues events. |
+| `merge_requests_events`      | boolean        | no       | Trigger hook on merge requests events. |
 | `tag_push_events`            | boolean        | no       | Trigger hook on tag push events. |
 | `note_events`                | boolean        | no       | Trigger hook on note events. |
 | `confidential_note_events`   | boolean        | no       | Trigger hook on confidential note events. |
@@ -573,9 +565,9 @@ Supported attributes:
 | `push_events`                | boolean        | no       | Trigger hook on push events. |
 | `push_events_branch_filter`  | string         | no       | Trigger hook on push events for matching branches only. |
 | `branch_filter_strategy`     | string         | no       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
-| `issues_events`              | boolean        | no       | Trigger hook on issue events. |
-| `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issue events. |
-| `merge_requests_events`      | boolean        | no       | Trigger hook on merge request events. |
+| `issues_events`              | boolean        | no       | Trigger hook on issues events. |
+| `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issues events. |
+| `merge_requests_events`      | boolean        | no       | Trigger hook on merge requests events. |
 | `tag_push_events`            | boolean        | no       | Trigger hook on tag push events. |
 | `note_events`                | boolean        | no       | Trigger hook on note events. |
 | `confidential_note_events`   | boolean        | no       | Trigger hook on confidential note events. |
@@ -672,12 +664,8 @@ On success, no message is returned.
 
 ## Trigger a test group hook
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455589) in GitLab 17.1.
-- Special rate limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150486) in GitLab 17.1 [with a flag](../administration/feature_flags.md) named `web_hook_test_api_endpoint_rate_limit`. Enabled by default.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455589) in GitLab 17.1.
+> - Special rate limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150486) in GitLab 17.1 [with a flag](../administration/feature_flags.md) named `web_hook_test_api_endpoint_rate_limit`. Enabled by default.
 
 Trigger a test hook for a specified group.
 
@@ -709,11 +697,7 @@ Example response:
 
 ## Set a custom header
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
 
 Sets a custom header.
 
@@ -740,11 +724,7 @@ On success, no message is returned.
 
 ## Delete a custom header
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
 
 Deletes a custom header.
 
@@ -770,11 +750,7 @@ On success, no message is returned.
 
 ## Set a URL variable
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
 
 ```plaintext
 PUT /groups/:id/hooks/:hook_id/url_variables/:key
@@ -799,11 +775,7 @@ On success, no message is returned.
 
 ## Delete a URL variable
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/90310) in GitLab 15.2.
 
 ```plaintext
 DELETE /groups/:id/hooks/:hook_id/url_variables/:key

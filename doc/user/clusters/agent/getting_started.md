@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started connecting a Kubernetes cluster to GitLab
 ---
+
+# Get started connecting a Kubernetes cluster to GitLab
 
 This page guides you through setting up a basic Kubernetes integration in a single project. If you're new to the GitLab agent for Kubernetes, pull-based deployment, or Flux, you should start here.
 
@@ -142,11 +143,8 @@ To view your dashboard:
 
 ## Secure the deployment
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 So far, we've deployed an agent using the `.gitlab/agents/testing/config.yaml` file.
 This configuration enables user access using the service account configured for the agent deployment. User access is used by the dashboard for Kubernetes, and for local access.
@@ -164,7 +162,7 @@ To enable user impersonation:
    apiVersion: rbac.authorization.k8s.io/v1
    kind: ClusterRoleBinding
    metadata:
-      name: gitlab-user-view
+      name: gitlab-developers-view
    roleRef:
       name: view
       kind: ClusterRole
@@ -194,4 +192,4 @@ Consider working through the follow-up tutorial, [Get started deploying to Kuber
 
 - [Best practices for using the GitLab integration with Kubernetes](enterprise_considerations.md)
 - Using the agent for [operational container scanning](vulnerabilities.md)
-- Providing [remote workspaces](../../workspace/_index.md) for your engineers
+- Providing [remote workspaces](../../workspace/index.md) for your engineers

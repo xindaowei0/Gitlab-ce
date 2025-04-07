@@ -1,19 +1,16 @@
 ---
 stage: Systems
 group: Distribution
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Prerequisites for installation.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab installation requirements
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-GitLab has specific installation requirements.
+This page contains information about the system requirements to install GitLab.
 
 ## Storage
 
@@ -143,7 +140,7 @@ To adjust Puma settings:
 
 - For the Linux package, see [Puma settings](../administration/operations/puma.md).
 - For the GitLab Helm chart, see the
-  [`webservice` chart](https://docs.gitlab.com/charts/charts/gitlab/webservice/).
+  [`webservice` chart](https://docs.gitlab.com/charts/charts/gitlab/webservice/index.html).
 
 ### Workers
 
@@ -183,7 +180,7 @@ More threads would lead to excessive swapping and lower performance.
 [Redis](https://redis.io/) stores all user sessions and background tasks
 and requires about 25 kB per user on average.
 
-In GitLab 16.0 and later, Redis 6.2.x or 7.x is required.
+In GitLab 16.0 and later, Redis 6.x or 7.x is required.
 For more information about end-of-life dates, see the
 [Redis documentation](https://redis.io/docs/latest/operate/rs/installing-upgrading/product-lifecycle/).
 

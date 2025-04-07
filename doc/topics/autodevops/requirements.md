@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Requirements for Auto DevOps
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Before enabling [Auto DevOps](_index.md), we recommend you to prepare it for
 deployment. If you don't, you can use it to build and test your apps, and
@@ -51,12 +48,9 @@ You can choose the deployment method when enabling Auto DevOps or later:
 1. Choose the deployment strategy.
 1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 Use the [blue-green deployment](../../ci/environments/incremental_rollouts.md#blue-green-deployment) technique
 to minimize downtime and risk.
-
-{{< /alert >}}
 
 ## Auto DevOps base domain
 
@@ -102,7 +96,7 @@ To make full use of Auto DevOps with Kubernetes, you need:
 
   To enable deployments, you need:
 
-  1. A [Kubernetes 1.12+ cluster](../../user/infrastructure/clusters/_index.md) for your
+  1. A [Kubernetes 1.12+ cluster](../../user/infrastructure/clusters/index.md) for your
      project.
      For Kubernetes 1.16+ clusters, you must perform additional configuration for
      [Auto Deploy for Kubernetes 1.16+](stages.md#kubernetes-116).
@@ -119,12 +113,9 @@ To make full use of Auto DevOps with Kubernetes, you need:
      the Ingress manifest to be scraped by Prometheus using
      `prometheus.io/scrape: "true"` and `prometheus.io/port: "10254"`.
 
-     {{< alert type="note" >}}
-
+     NOTE:
      If your cluster is installed on bare metal, see
      [Auto DevOps Requirements for bare metal](#auto-devops-requirements-for-bare-metal).
-
-     {{< /alert >}}
 
 - **Base domain** (for [Auto Review Apps](stages.md#auto-review-apps) and
   [Auto Deploy](stages.md#auto-deploy))
@@ -137,7 +128,7 @@ To make full use of Auto DevOps with Kubernetes, you need:
 
   Your runner must be configured to run Docker, usually with either the
   [Docker](https://docs.gitlab.com/runner/executors/docker.html)
-  or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/) executors, with
+  or [Kubernetes](https://docs.gitlab.com/runner/executors/kubernetes/index.html) executors, with
   [privileged mode enabled](https://docs.gitlab.com/runner/executors/docker.html#use-docker-in-docker-with-privileged-mode).
   The runners don't need to be installed in the Kubernetes cluster, but the
   Kubernetes executor is easy to use and automatically autoscales.

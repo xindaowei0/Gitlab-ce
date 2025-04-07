@@ -5,18 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Access token Rake tasks
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467416) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467416) in GitLab 17.2.
 
 ## Analyze token expiration dates
 
@@ -27,17 +20,15 @@ year after those tokens were created.
 To identify which tokens might have been affected by this migration, you can run a
 Rake task that analyses all access tokens and displays the top ten most common expiration dates:
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Linux package (Omnibus)" >}}
+   :::TabTitle Linux package (Omnibus)
 
    ```shell
    gitlab-rake gitlab:tokens:analyze
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Helm chart (Kubernetes)" >}}
+   :::TabTitle Helm chart (Kubernetes)
 
    ```shell
    # Find the toolbox pod
@@ -45,26 +36,20 @@ Rake task that analyses all access tokens and displays the top ten most common e
    kubectl exec -it <toolbox-pod-name> -- sh -c 'cd /srv/gitlab && bin/rake gitlab:tokens:analyze'
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Docker" >}}
+   :::TabTitle Docker
 
    ```shell
    sudo docker exec -it <container_name> /bin/bash
    gitlab-rake gitlab:tokens:analyze
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
+   :::TabTitle Self-compiled (source)
 
    ```shell
    sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:tokens:analyze
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
 This task analyzes all the access tokens and groups them by expiration date.
 The left column shows the expiration date, and the right column shows how many tokens
@@ -109,17 +94,15 @@ Run the following Rake task to extend or remove expiration dates from tokens in 
 
 1. Run the tool:
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Linux package (Omnibus)" >}}
+   :::TabTitle Linux package (Omnibus)
 
    ```shell
    gitlab-rake gitlab:tokens:edit
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Helm chart (Kubernetes)" >}}
+   :::TabTitle Helm chart (Kubernetes)
 
    ```shell
    # Find the toolbox pod
@@ -127,26 +110,20 @@ Run the following Rake task to extend or remove expiration dates from tokens in 
    kubectl exec -it <toolbox-pod-name> -- sh -c 'cd /srv/gitlab && bin/rake gitlab:tokens:edit'
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Docker" >}}
+   :::TabTitle Docker
 
    ```shell
    sudo docker exec -it <container_name> /bin/bash
    gitlab-rake gitlab:tokens:edit
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
+   :::TabTitle Self-compiled (source)
 
    ```shell
    sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:tokens:edit
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
    After the tool starts, it shows the output from the [analyze step](#analyze-token-expiration-dates)
    plus an additional prompt about modifying the expiration dates:

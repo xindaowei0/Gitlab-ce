@@ -306,26 +306,13 @@ RSpec.describe Banzai::Pipeline::FullPipeline, feature_category: :markdown do
     it 'renders PlanUML' do
       stub_application_setting(plantuml_enabled: true, plantuml_url: "http://localhost:8080")
 
-      is_expected.to include 'http://localhost:8080/png/U9npA2v9B2efpStXSifFKj2rKmXEB4fKi5BmICt9oUToICrB0Se10EdD34a0'
+      is_expected.to include 'http://localhost:8080/png/U9npA2v9B2efpStXSifFKj2rKmXEB4fKi5BmICt9oUToICrB0Sa10FOW35C0'
     end
 
     it 'renders code' do
       is_expected.to include 'language-yaml'
       is_expected.to include '<span class="na">test</span>'
       is_expected.to include '<span class="kc">true</span>'
-    end
-  end
-
-  describe 'math does not get rendered as link' do
-    [
-      "$[(a+b)c](d+e)$",
-      '$$[(a+b)c](d+e)$$',
-      '$`[(a+b)c](d+e)`$'
-    ].each do |input|
-      it "when using '#{input}' as input" do
-        result = described_class.call(input, project: nil)[:output]
-        expect(result.css('a').first).to be_nil
-      end
     end
   end
 end

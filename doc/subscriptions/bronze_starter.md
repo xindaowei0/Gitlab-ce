@@ -16,7 +16,7 @@ the tiers are no longer mentioned in GitLab documentation:
 
 - [Activate GitLab EE with a license](../administration/license.md)
 - [Add a help message to the sign-in page](../administration/settings/help_page.md#add-a-help-message-to-the-sign-in-page)
-- [Burndown and burnup charts](../user/project/milestones/burndown_and_burnup_charts.md) in the [Milestone View](../user/project/milestones/_index.md#burndown-charts),
+- [Burndown and burnup charts](../user/project/milestones/burndown_and_burnup_charts.md) in the [Milestone View](../user/project/milestones/index.md#burndown-charts),
 - [Code owners](../user/project/codeowners/_index.md)
 - Description templates:
   - [Setting a default template for merge requests and issues](../user/project/description_templates.md#set-a-default-template-for-merge-requests-and-issues)
@@ -27,7 +27,7 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Managing group memberships with LDAP](../user/group/access_and_permissions.md#manage-group-memberships-with-ldap)
   - [Member locking](../user/group/access_and_permissions.md#prevent-members-from-being-added-to-projects-in-a-group)
   - [Overriding user permissions](../user/group/access_and_permissions.md#override-user-permissions)
-  - [User contribution analytics](../user/group/contribution_analytics/_index.md)
+  - [User contribution analytics](../user/group/contribution_analytics/index.md)
   - [Kerberos integration](../integration/kerberos.md)
 - Issue boards:
   - [Configurable issue boards](../user/project/issue_board.md#configurable-issue-boards)
@@ -38,7 +38,7 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Issue weights](../user/project/issues/issue_weight.md)
   - Issue histories contain [changes to issue description](../user/discussions/_index.md#view-description-change-history)
   - [Adding an issue to an iteration](../user/project/issues/managing_issues.md#add-an-issue-to-an-iteration)
-- [Iterations](../user/group/iterations/_index.md)
+- [Iterations](../user/group/iterations/index.md)
 - [Kerberos integration](../integration/kerberos.md)
 - LDAP:
   - Querying LDAP [from the Rails console](../administration/auth/ldap/ldap-troubleshooting.md#query-ldap), or
@@ -71,7 +71,7 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Approval rules](../user/project/merge_requests/approvals/rules.md) features
   - [Restricting push and merge access to certain users](../user/project/repository/branches/protected.md)
 - Metrics and analytics:
-  - [Contribution Analytics](../user/group/contribution_analytics/_index.md)
+  - [Contribution Analytics](../user/group/contribution_analytics/index.md)
   - [Merge Request Analytics](../user/analytics/merge_request_analytics.md)
   - [Code Review Analytics](../user/analytics/code_review_analytics.md)
   - [Audit events](../administration/audit_event_reports.md)
@@ -87,7 +87,7 @@ the tiers are no longer mentioned in GitLab documentation:
     - [Trigger pipelines for mirror updates](../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates)
     - [Fix hard failures when mirroring](../user/project/repository/mirror/pull.md#fix-hard-failures-when-mirroring)
     - [Trigger pull mirroring from the API](../user/project/repository/mirror/pull.md#trigger-an-update-by-using-the-api)
-    - [Mirror only protected branches](../user/project/repository/mirror/_index.md#mirror-only-protected-branches)
+    - [Mirror only protected branches](../user/project/repository/mirror/index.md#mirror-only-protected-branches)
     - [Bidirectional mirroring](../user/project/repository/mirror/bidirectional.md)
     - [Mirror with Perforce Helix with Git Fusion](../user/project/repository/mirror/bidirectional.md#mirror-with-perforce-helix-with-git-fusion)
 - Runners:
@@ -103,7 +103,7 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Filtering merge requests](../user/project/merge_requests/_index.md#filter-the-list-of-merge-requests) by approvers
   - [Filtering merge requests](../user/project/merge_requests/_index.md#filter-the-list-of-merge-requests) by "approved by"
   - [Advanced search (Elasticsearch)](../user/search/advanced_search.md)
-- [Service Desk](../user/project/service_desk/_index.md)
+- [Service Desk](../user/project/service_desk/index.md)
 - [Storage usage statistics](../user/storage_usage_quotas.md)
 
 The following developer features continue to be available to Starter and

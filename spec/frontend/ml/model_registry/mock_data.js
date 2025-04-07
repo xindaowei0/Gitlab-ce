@@ -1,4 +1,4 @@
-export const newCandidate = (withModel = true) => ({
+export const newCandidate = () => ({
   params: [
     { name: 'Algorithm', value: 'Decision Tree' },
     { name: 'MaxDepth', value: '3' },
@@ -18,7 +18,7 @@ export const newCandidate = (withModel = true) => ({
     iid: 'candidate_iid',
     eid: 'abcdefg',
     gid: 'gid://gitlab/Ml::Candidate/1',
-    pathToArtifact: 'path_to_artifact/packages/12',
+    pathToArtifact: 'path_to_artifact',
     experimentName: 'The Experiment',
     pathToExperiment: 'path/to/experiment',
     status: 'SUCCESS',
@@ -48,9 +48,8 @@ export const newCandidate = (withModel = true) => ({
   canWriteModelRegistry: true,
   canWriteModelExperiments: true,
   markdownPreviewPath: '/markdown-preview',
-  modelGid: withModel ? 'gid://gitlab/Ml::Model/1' : undefined,
-  modelName: withModel ? 'CoolModel' : undefined,
-  latestVersion: withModel ? '1.0.2' : undefined,
+  modelGid: 'gid://gitlab/Ml::Model/1',
+  latestVersion: '1.0.2',
 });
 
 const LATEST_VERSION = {

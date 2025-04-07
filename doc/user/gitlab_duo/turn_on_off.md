@@ -5,25 +5,15 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Control GitLab Duo availability
 ---
 
-{{< history >}}
-
-- [Settings to turn off AI features introduced](https://gitlab.com/groups/gitlab-org/-/epics/12404) in GitLab 16.10.
-- [Settings to turn off AI features added to the UI](https://gitlab.com/gitlab-org/gitlab/-/issues/441489) in GitLab 16.11.
-
-{{< /history >}}
+> - [Settings to turn off AI features introduced](https://gitlab.com/groups/gitlab-org/-/epics/12404) in GitLab 16.10.
+> - [Settings to turn off AI features added to the UI](https://gitlab.com/gitlab-org/gitlab/-/issues/441489) in GitLab 16.11.
 
 GitLab Duo features that are generally available are automatically turned on for all users that have access.
 
 - You must have an [GitLab Duo Pro or Enterprise add-on subscription](../../subscriptions/subscription-add-ons.md).
-- For some generally available features, like [Code Suggestions](../project/repository/code_suggestions/_index.md),
+- For some generally available features, like [Code Suggestions](../project/repository/code_suggestions/index.md),
   [you must also assign seats](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats)
   to the users you want to have access.
-
-{{< alert type="note" >}}
-
-To turn on GitLab Duo Self-Hosted, see [Configure GitLab to access GitLab Duo Self-Hosted](../../administration/gitlab_duo_self_hosted/configure_duo_features.md).
-
-{{< /alert >}}
 
 ## Turn off GitLab Duo features
 
@@ -37,9 +27,9 @@ When GitLab Duo is turned off for a group, project, or instance:
 
 ### Turn off for a group
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="In 17.8 and later" >}}
+:::TabTitle In 17.8 and later
 
 In GitLab 17.8 and later, follow these instructions to turn off GitLab Duo
 for a group, including its subgroups and projects.
@@ -59,18 +49,13 @@ To turn off GitLab Duo for a group:
    - To turn off GitLab Duo for the group, and to prevent other groups or projects from turning it on, select **Always off**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.7" >}}
+:::TabTitle In 17.7
 
 In GitLab 17.7, follow these instructions to turn off GitLab Duo
 for a group, including its subgroups and projects.
 
-{{< alert type="note" >}}
-
+NOTE:
 In GitLab 17.7, you cannot turn off GitLab Duo for groups or subgroups on GitLab Self-Managed, or for subgroups on GitLab.com.
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -86,9 +71,7 @@ To turn off GitLab Duo for a group:
    - To turn off GitLab Duo for the group, and to prevent projects from turning it on, select **Always off**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.4 to 17.6" >}}
+:::TabTitle In 17.4 to 17.6
 
 In GitLab 17.4 to 17.6, follow these instructions to turn off GitLab Duo
 for a group and its subgroups and projects.
@@ -107,9 +90,7 @@ To turn off GitLab Duo for a group:
    - To turn off GitLab Duo for the group, and to prevent other groups or projects from turning it on, select **Never on**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.3 and earlier" >}}
+:::TabTitle In 17.3 and earlier
 
 In GitLab 17.3 and earlier, follow these instructions to turn off GitLab Duo for a group
 and its subgroups and projects.
@@ -127,15 +108,13 @@ Prerequisites:
 
    ![Cascading setting](img/disable_duo_features_v17_1.png)
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Turn off for a project
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="In 17.4 and later" >}}
+:::TabTitle In 17.4 and later
 
 In GitLab 17.4 and later, follow these instructions to turn off GitLab Duo for a project.
 
@@ -151,9 +130,7 @@ To turn off GitLab Duo for a project:
 1. Under **GitLab Duo**, turn the toggle off.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.3 and earlier" >}}
+:::TabTitle In 17.3 and earlier
 
 In GitLab 17.3 and earlier, follow these instructions to turn off GitLab Duo for a project.
 
@@ -164,21 +141,16 @@ In GitLab 17.3 and earlier, follow these instructions to turn off GitLab Duo for
    [`duo_features_enabled`](../../api/graphql/getting_started.md#update-project-settings)
    setting to `false`. (The default is `true`.)
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Turn off for an instance
 
-{{< details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
-- Offering: GitLab Self-Managed
+::Tabs
 
-{{< /details >}}
-
-{{< tabs >}}
-
-{{< tab title="In 17.7 and later" >}}
+:::TabTitle In 17.7 and later
 
 In GitLab 17.7 and later, follow these instructions to turn off GitLab Duo for the instance.
 
@@ -196,9 +168,7 @@ To turn off GitLab Duo for an instance:
    - To turn off GitLab Duo for the instance, and to prevent groups or projects from ever turning it on, select **Always off**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.4 to 17.6" >}}
+:::TabTitle In 17.4 to 17.6
 
 In GitLab 17.4 to 17.6, follow these instructions to turn off GitLab Duo for the instance.
 
@@ -216,9 +186,7 @@ To turn off GitLab Duo for an instance:
    - To turn off GitLab Duo for the instance, and to prevent groups or projects from ever turning it on, select **Never on**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.3 and earlier" >}}
+:::TabTitle In 17.3 and earlier
 
 In GitLab 17.3 and earlier, follow these instructions to turn off GitLab Duo for an instance.
 
@@ -235,16 +203,11 @@ To turn off GitLab Duo for an instance:
 1. Optional. Select the **Enforce for all subgroups** checkbox to cascade
    the setting to all groups in the instance.
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/441532) to allow administrators
 to override the setting for specific groups or projects.
-
-{{< /alert >}}
 
 ## Turn on beta and experimental features
 
@@ -253,16 +216,13 @@ These features are subject to the [Testing Agreement](https://handbook.gitlab.co
 
 ### On GitLab.com
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
+::Tabs
 
-{{< /details >}}
-
-{{< tabs >}}
-
-{{< tab title="In 17.4 and later" >}}
+:::TabTitle In 17.4 and later
 
 In GitLab 17.4 and later, follow these instructions to
 turn on GitLab Duo experimental and beta features for your group on GitLab.com.
@@ -279,9 +239,7 @@ To turn on GitLab Duo experiment and beta features for a top-level group:
 1. Under **GitLab Duo preview features**, select **Use experiment and beta GitLab Duo features**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.3 and earlier" >}}
+:::TabTitle In 17.3 and earlier
 
 In GitLab 17.3 and earlier, follow these instructions to
 turn on GitLab Duo experimental and beta features for your group on GitLab.com.
@@ -292,18 +250,16 @@ turn on GitLab Duo experimental and beta features for your group on GitLab.com.
 1. Under **GitLab Duo experiment and beta features**, select the **Use experiment and beta GitLab Duo features** checkbox.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 This setting [cascades to all projects](../project/merge_requests/approvals/settings.md#cascade-settings-from-the-instance-or-top-level-group)
 that belong to the group.
 
 ### On self-managed
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="In 17.4 and later" >}}
+:::TabTitle In 17.4 and later
 
 In GitLab 17.4 and later, follow these instructions to turn on GitLab Duo
 experiment and beta features for your GitLab Self-Managed instance.
@@ -320,14 +276,10 @@ To turn on GitLab Duo experiment and beta features for an instance:
 1. Under **GitLab Duo preview features**, select **Use experiment and beta GitLab Duo features**.
 1. Select **Save changes**.
 
-{{< /tab >}}
-
-{{< tab title="In 17.3 and earlier" >}}
+:::TabTitle In 17.3 and earlier
 
 To enable GitLab Duo beta and experimental features for GitLab versions
 where GitLab Duo Chat is not yet generally available, see the
-[GitLab Duo Chat documentation](../gitlab_duo_chat/turn_on_off.md#for-gitlab-self-managed).
+[GitLab Duo Chat documentation](../gitlab_duo_chat/turn_on_off.md#for-self-managed).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

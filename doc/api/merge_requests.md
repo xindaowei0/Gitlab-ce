@@ -2,33 +2,21 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Documentation for the REST API for merge requests in GitLab.
+description: "Documentation for the REST API for merge requests in GitLab."
 title: Merge requests API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- `reference` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7.
-- `merged_by` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7.
-- `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in favor of `detailed_merge_status` in GitLab 15.6.
-- `with_merge_status_recheck` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115948) in GitLab 15.11 [with a flag](../administration/feature_flags.md) named `restrict_merge_status_recheck` to be ignored for requests from users insufficient permissions. Disabled by default.
-- `approvals_before_merge` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119503) in GitLab 16.0.
-- `prepared_at` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122001) in GitLab 16.1.
-- `merge_after` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165092) in GitLab 17.5.
-
-{{< /history >}}
-
-Use the merge requests API to automate any part of the code review process, and connect your code
-changes to external tools. Use this API to send information about merge requests to non-GitLab systems,
-including tools you've built yourself, in your preferred format. Based on data returned from those systems,
-use this API to update, approve, merge, or block those merge requests.
+> - `reference` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20354) in GitLab 12.7.
+> - `merged_by` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7.
+> - `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in favor of `detailed_merge_status` in GitLab 15.6.
+> - `with_merge_status_recheck` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115948) in GitLab 15.11 [with a flag](../administration/feature_flags.md) named `restrict_merge_status_recheck` to be ignored for requests from users insufficient permissions. Disabled by default.
+> - `approvals_before_merge` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119503) in GitLab 16.0.
+> - `prepared_at` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/122001) in GitLab 16.1.
+> - `merge_after` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165092) in GitLab 17.5.
 
 All API calls to non-public information require authentication.
 
@@ -312,7 +300,7 @@ response attributes:
 | `[].labels`                        | array    | Labels of the merge request. |
 | `[].merge_commit_sha`              | string   | SHA of the merge request commit. Returns `null` until merged. |
 | `[].merge_status`                  | string   | Status of the merge request. Can be `unchecked`, `checking`, `can_be_merged`, `cannot_be_merged`, or `cannot_be_merged_recheck`. Affects the `has_conflicts` property. For important notes on response data, see [Single merge request response notes](#single-merge-request-response-notes). [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6. Use `detailed_merge_status` instead. |
-| `[].merge_user`                    | object   | User who merged this merge request, the user who set it to auto-merge, or `null`. |
+| `[].merge_user`                    | object   | User who merged this merge request, the user who set it to auto-merge, or `null`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/349031) in GitLab 14.7. |
 | `[].merge_when_pipeline_succeeds`  | boolean  | Indicates if the merge has been set to merge when its pipeline succeeds. |
 | `[].merged_at`                     | datetime | Timestamp of when the merge request was merged. |
 | `[].merged_by`                     | object   | User who merged this merge request or set it to auto-merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/350534) in GitLab 14.7, and scheduled for removal in [API version 5](https://gitlab.com/groups/gitlab-org/-/epics/8115). Use `merge_user` instead. |
@@ -328,7 +316,7 @@ response attributes:
 | `[].source_project_id`             | integer  | ID of the merge request source project. Equal to `target_project_id`, unless the merge request originates from a fork. |
 | `[].squash`                        | boolean  | If `true`, squash all commits into a single commit on merge. [Project settings](../user/project/merge_requests/squash_and_merge.md#configure-squash-options-for-a-project) might override this value. Use `squash_on_merge` instead to take project squash options into account. |
 | `[].squash_commit_sha`             | string   | SHA of the squash commit. Empty until merged. |
-| `[].squash_on_merge`               | boolean  | Indicates whether to squash the merge request when merging. |
+| `[].squash_on_merge`               | boolean  | Indicates if the merge request will be squashed when merged. |
 | `[].state`                         | string   | State of the merge request. Can be `opened`, `closed`, `merged`, `locked`. |
 | `[].target_branch`                 | string   | Target branch of the merge request. |
 | `[].target_project_id`             | integer  | ID of the merge request target project. |
@@ -902,12 +890,8 @@ to get the updated status. This affects the `has_conflicts` property, as it depe
 
 ### Merge status
 
-{{< history >}}
-
-- `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6.
-- `detailed_merge_status` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/101724) in GitLab 15.6.
-
-{{< /history >}}
+> - `merge_status` [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3169#note_1162532204) in GitLab 15.6.
+> - `detailed_merge_status` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/101724) in GitLab 15.6.
 
 Use `detailed_merge_status` instead of `merge_status` to account for all potential statuses.
 
@@ -1120,12 +1104,9 @@ Example response:
 
 Shows information about the merge request dependencies that must be resolved before merging.
 
-{{< alert type="note" >}}
-
+NOTE:
 If the user does not have access to the blocking merge request, no `blocking_merge_request`
 attribute is returned.
-
-{{< /alert >}}
 
 ```plaintext
 GET /projects/:id/merge_requests/:merge_request_iid/blocks
@@ -1442,59 +1423,30 @@ Returns:
 Example response:
 
 ```json
-{
-  "id": 1,
-  "blocking_merge_request": {
-    "id": 145,
-    "iid": 12,
-    "project_id": 7,
-    "title": "Interesting MR",
-    "description": "Does interesting things.",
-    "state": "opened",
-    "created_at": "2024-07-05T21:29:11.172Z",
-    "updated_at": "2024-07-05T21:29:11.172Z",
-    "merged_by": null,
-    "merge_user": null,
-    "merged_at": null,
-    "merge_after": "2018-09-07T11:16:00.000Z",
-    "closed_by": null,
-    "closed_at": null,
-    "target_branch": "master",
-    "source_branch": "v2.x",
-    "user_notes_count": 0,
-    "upvotes": 0,
-    "downvotes": 0,
-    "author": {
-      "id": 2,
-      "username": "aiguy123",
-      "name": "AI GUY",
-      "state": "active",
-      "locked": false,
-      "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-      "web_url": "https://localhost/aiguy123"
-    },
-    "assignees": [
-      {
-        "id": 2,
-        "username": "aiguy123",
-        "name": "AI GUY",
-        "state": "active",
-        "locked": false,
-        "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-        "web_url": "https://localhost/aiguy123"
-      }
-    ],
-    "assignee": {
-      "id": 2,
-      "username": "aiguy123",
-      "name": "AI GUY",
-      "state": "active",
-      "locked": false,
-      "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-      "web_url": "https://localhost/aiguy123"
-    },
-    "reviewers": [
-      {
+[
+  {
+    "id": 1,
+    "blocking_merge_request": {
+      "id": 145,
+      "iid": 12,
+      "project_id": 7,
+      "title": "Interesting MR",
+      "description": "Does interesting things.",
+      "state": "opened",
+      "created_at": "2024-07-05T21:29:11.172Z",
+      "updated_at": "2024-07-05T21:29:11.172Z",
+      "merged_by": null,
+      "merge_user": null,
+      "merged_at": null,
+      "merge_after": "2018-09-07T11:16:00.000Z",
+      "closed_by": null,
+      "closed_at": null,
+      "target_branch": "master",
+      "source_branch": "v2.x",
+      "user_notes_count": 0,
+      "upvotes": 0,
+      "downvotes": 0,
+      "author": {
         "id": 2,
         "username": "aiguy123",
         "name": "AI GUY",
@@ -1503,59 +1455,90 @@ Example response:
         "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
         "web_url": "https://localhost/aiguy123"
       },
-      {
-        "id": 1,
-        "username": "root",
-        "name": "Administrator",
+      "assignees": [
+        {
+          "id": 2,
+          "username": "aiguy123",
+          "name": "AI GUY",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/aiguy123"
+        }
+      ],
+      "assignee": {
+        "id": 2,
+        "username": "aiguy123",
+        "name": "AI GUY",
         "state": "active",
         "locked": false,
         "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
-        "web_url": "https://localhost/root"
-      }
-    ],
-    "source_project_id": 7,
-    "target_project_id": 7,
-    "labels": [],
-    "draft": false,
-    "imported": false,
-    "imported_from": "none",
-    "work_in_progress": false,
-    "milestone": null,
-    "merge_when_pipeline_succeeds": false,
-    "merge_status": "unchecked",
-    "detailed_merge_status": "unchecked",
-    "sha": "ce7e4f2d0ce13cb07479bb39dc10ee3b861c08a6",
-    "merge_commit_sha": null,
-    "squash_commit_sha": null,
-    "discussion_locked": null,
-    "should_remove_source_branch": null,
-    "force_remove_source_branch": true,
-    "prepared_at": null,
-    "reference": "!12",
-    "references": {
-      "short": "!12",
-      "relative": "!12",
-      "full": "my-group/my-project!12"
+        "web_url": "https://localhost/aiguy123"
+      },
+      "reviewers": [
+        {
+          "id": 2,
+          "username": "aiguy123",
+          "name": "AI GUY",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/aiguy123"
+        },
+        {
+          "id": 1,
+          "username": "root",
+          "name": "Administrator",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://www.gravatar.com/avatar/0?s=80&d=identicon",
+          "web_url": "https://localhost/root"
+        }
+      ],
+      "source_project_id": 7,
+      "target_project_id": 7,
+      "labels": [],
+      "draft": false,
+      "imported": false,
+      "imported_from": "none",
+      "work_in_progress": false,
+      "milestone": null,
+      "merge_when_pipeline_succeeds": false,
+      "merge_status": "unchecked",
+      "detailed_merge_status": "unchecked",
+      "sha": "ce7e4f2d0ce13cb07479bb39dc10ee3b861c08a6",
+      "merge_commit_sha": null,
+      "squash_commit_sha": null,
+      "discussion_locked": null,
+      "should_remove_source_branch": null,
+      "force_remove_source_branch": true,
+      "prepared_at": null,
+      "reference": "!12",
+      "references": {
+        "short": "!12",
+        "relative": "!12",
+        "full": "my-group/my-project!12"
+      },
+      "web_url": "https://localhost/my-group/my-project/-/merge_requests/12",
+      "time_stats": {
+        "time_estimate": 0,
+        "total_time_spent": 0,
+        "human_time_estimate": null,
+        "human_total_time_spent": null
+      },
+      "squash": false,
+      "squash_on_merge": false,
+      "task_completion_status": {
+        "count": 0,
+        "completed_count": 0
+      },
+      "has_conflicts": false,
+      "blocking_discussions_resolved": true,
+      "approvals_before_merge": null
     },
-    "web_url": "https://localhost/my-group/my-project/-/merge_requests/12",
-    "time_stats": {
-      "time_estimate": 0,
-      "total_time_spent": 0,
-      "human_time_estimate": null,
-      "human_total_time_spent": null
-    },
-    "squash": false,
-    "squash_on_merge": false,
-    "task_completion_status": {
-      "count": 0,
-      "completed_count": 0
-    },
-    "has_conflicts": false,
-    "blocking_discussions_resolved": true,
-    "approvals_before_merge": null
-  },
-  "project_id": 7
-}
+    "project_id": 7
+  }
+]
 ```
 
 ## Get merge request blocked MRs
@@ -1754,13 +1737,10 @@ Example response:
 
 ## Get single merge request changes
 
-{{< alert type="warning" >}}
-
+WARNING:
 This endpoint was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/322117) in GitLab 15.7
 and [is scheduled for removal](rest/deprecations.md) in API v5. Use the
 [List merge request diffs](#list-merge-request-diffs) endpoint instead.
-
-{{< /alert >}}
 
 Shows information about the merge request including its files and changes.
 
@@ -1896,13 +1876,9 @@ Example response:
 
 ## List merge request diffs
 
-{{< history >}}
-
-- `generated_file` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141576) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `collapse_generated_diff_files`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/432670) in GitLab 16.10.
-- `generated_file` [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148478) in GitLab 16.11. Feature flag `collapse_generated_diff_files` removed.
-
-{{< /history >}}
+> - `generated_file` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141576) in GitLab 16.9 [with a flag](../administration/feature_flags.md) named `collapse_generated_diff_files`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/432670) in GitLab 16.10.
+> - `generated_file` [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148478) in GitLab 16.11. Feature flag `collapse_generated_diff_files` removed.
 
 List diffs of the files changed in a merge request.
 
@@ -1971,12 +1947,9 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
 Merge requests that exceed the diff limits return limited results.
-
-{{< /alert >}}
 
 ## Show merge request raw diffs
 
@@ -2035,12 +2008,9 @@ index e02d9eea1852f19fe5311acda6aa17465eeb422e..f32b38585398a18fea75c11d7b8ebb73
      before { authenticate_non_get! }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint is subject to [Merge requests diff limits](../administration/instance_limits.md#diff-limits).
 Merge requests that exceed the diff limits return limited results.
-
-{{< /alert >}}
 
 ## List merge request pipelines
 
@@ -2502,9 +2472,8 @@ Supported attributes:
 |--------------------------------|----------------|----------|-------------|
 | `id`                           | integer or string | Yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `merge_request_iid`            | integer        | Yes      | The internal ID of the merge request. |
-| `auto_merge`                   | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `merge_commit_message`         | string         | No       | Custom merge commit message. |
-| `merge_when_pipeline_succeeds` | boolean        | No       | [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/521291) in GitLab 17.11. Use `auto_merge` instead. |
+| `merge_when_pipeline_succeeds` | boolean        | No       | If `true`, the merge request merges when the pipeline succeeds. |
 | `sha`                          | string         | No       | If present, then this SHA must match the HEAD of the source branch, otherwise the merge fails. |
 | `should_remove_source_branch`  | boolean        | No       | If `true`, removes the source branch. |
 | `squash_commit_message`        | string         | No       | Custom squash commit message. |

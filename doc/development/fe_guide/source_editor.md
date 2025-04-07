@@ -10,11 +10,11 @@ title: Source Editor
 helpers and abstractions, and extends Monaco [using extensions](#extensions). Multiple
 GitLab features use it, including:
 
-- [Web IDE](../../user/project/web_ide/_index.md)
+- [Web IDE](../../user/project/web_ide/index.md)
 - [CI Linter](../../ci/yaml/lint.md)
 - [Snippets](../../user/snippets.md)
 - [Web Editor](../../user/project/repository/web_editor.md)
-- [Security Policies](../../user/application_security/policies/_index.md)
+- [Security Policies](../../user/application_security/policies/index.md)
 
 ## When to use Source Editor
 
@@ -26,7 +26,7 @@ displaying read-only content in the Source Editor is still a valid option.
 
 ## How to use Source Editor
 
-Source Editor is framework-independent and can be used in any application, including both
+Source Editor is framework-agnostic and can be used in any application, including both
 Rails and Vue. To help with integration, we have the dedicated `<source-editor>`
 Vue component, but the integration of Source Editor is generally straightforward:
 
@@ -85,6 +85,8 @@ with additional functions on the instance level:
    rarely needed in HTML. To benefit the built-in loading state, set the `data-editor-loading`
    property on the HTML element that should contain the editor. When bootstrapping,
    Source Editor shows the loader automatically.
+
+   ![Source Editor: loading state](img/editor_lite_loading_v13_6.png)
 
 1. Update syntax highlighting if the filename changes.
 
@@ -236,6 +238,8 @@ After that, we can use it any time we need it. In this case, we call it when som
 theoretical button has been clicked.
 
 This script would result in an alert containing the editor's content when `someButton` is clicked.
+
+![Source Editor new extension's result](img/editor_lite_create_ext_v13_6.png)
 
 ### Tips
 

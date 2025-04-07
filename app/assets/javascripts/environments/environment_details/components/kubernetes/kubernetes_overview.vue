@@ -132,6 +132,7 @@ export default {
       podsLoading: false,
       activeTab: k8sResourceType.k8sPods,
       fluxApiError: '',
+      focusedElement: null,
       podToDelete: {},
       fluxHelmRelease: {},
       fluxKustomization: {},
@@ -162,19 +163,10 @@ export default {
 
       return { conditions, suspend: spec?.suspend };
     },
-    hasFluxResourceAnnotations() {
-      const metadata = this.fluxKustomization.metadata || this.fluxHelmRelease.metadata || {};
-      const { annotations } = metadata;
-
-      return !isEmpty(annotations);
-    },
     fluxNamespace() {
       return (
         this.fluxKustomization?.metadata?.namespace || this.fluxHelmRelease?.metadata?.namespace
       );
-    },
-    agentProjectPath() {
-      return this.clusterAgent.project?.fullPath || '';
     },
   },
   methods: {
@@ -259,14 +251,7 @@ export default {
         });
     },
     onFluxReconcile() {
-      const updateData = !this.hasFluxResourceAnnotations
-        ? {
-            path: '/metadata/annotations',
-            value: { 'reconcile.fluxcd.io/requestedAt': new Date() },
-          }
-        : undefined;
-
-      this.onFluxEvent({ updateData, trackingEvent: 'click_trigger_flux_reconciliation' });
+      this.onFluxEvent({ trackingEvent: 'click_trigger_flux_reconciliation' });
     },
     onFluxSuspend() {
       this.onFluxEvent({
@@ -332,7 +317,7 @@ export default {
 
       <connect-to-agent-modal
         :agent-id="clusterAgent.id"
-        :project-path="agentProjectPath"
+        :project-path="clusterAgent.project.fullPath"
         :is-configured="true"
       />
     </div>

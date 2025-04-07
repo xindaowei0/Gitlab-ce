@@ -21,7 +21,7 @@ For other information, see [Advanced tips and tricks](#advanced-tips-and-tricks)
 
 ## Set up groups and projects
 
-Follow the corresponding steps to [create your groups](../../user/group/_index.md#create-a-group) and [projects](../../user/project/_index.md)
+Follow the corresponding steps to [create your groups](../../user/group/index.md#create-a-group) and [projects](../../user/project/index.md)
 
 If your team is working across multiple repositories, create a project for each repository in your group.
 
@@ -67,7 +67,7 @@ A "work in progress limit" cut line will also be visible in the list to visually
 ## Visualize flow and distribution
 
 Kanban traditionally uses Cumulative Flow Diagrams to visualize load and help identify bottlenecks.
-In GitLab, this can be accomplished with [Value Stream Analytics (VSA)](../../user/group/value_stream_analytics/_index.md).
+In GitLab, this can be accomplished with [Value Stream Analytics (VSA)](../../user/group/value_stream_analytics/index.md).
 Next, we'll create a custom VSA report that matches your Kanban workflow.
 
 ### Visualize flow
@@ -79,8 +79,8 @@ To visualize flow:
 1. Select the **Value stream** drop down in the top-left of the page, then select **New Value Stream**.
 1. Enter the desired name for the VSA report, then select the **Create from a template** option.
 1. Enter **To do** for the stage name.
-1. For the start event, select **Issue label added**, then select the **status::to do** label.
-1. For the end event, select **Issue label removed**, then select the **status::to do** label.
+1. For the start event, select **Issue label was added**, then select the **status::to do** label.
+1. For the end event, select **Issue label was removed**, then select the **status::to do** label.
 1. Next, select **Add a stage**.
 1. Repeat this same process to create stages for **status::in progress** and **status::done**.
 1. When all three stages have been added, select **New value stream**.

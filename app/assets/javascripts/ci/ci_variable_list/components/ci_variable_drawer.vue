@@ -72,26 +72,22 @@ export const i18n = {
     'CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved.',
   ),
   maskedDescription: s__(
-    'CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet %{linkStart}regular expressions requirements%{linkEnd}.',
+    'CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements.',
   ),
   visibleDescription: s__('CiVariables|Can be seen in job logs.'),
+  maskedValueMinLengthValidationText: s__(
+    'CiVariables|The value must have at least %{charsAmount} characters.',
+  ),
   modalDeleteMessage: s__('CiVariables|Do you want to delete the variable %{key}?'),
   protectedField: s__('CiVariables|Protect variable'),
   protectedDescription: s__(
     'CiVariables|Export variable to pipelines running on protected branches and tags only.',
   ),
-  maskedValueValidationErrorsTitle: s__('CiVariables|Unable to create masked variable because:'),
-  maskedValueMinLengthValidationText: s__(
-    'CiVariables|The value must have %{charsAmount} characters.',
-  ),
   unsupportedCharsValidationText: s__(
-    'CiVariables|The value cannot contain the following characters: %{unsupportedChars}.',
-  ),
-  whitespaceCharsValidationText: s__(
-    'CiVariables|The value cannot contain the following characters: whitespace characters.',
+    'CiVariables|This value cannot be masked because it contains the following characters: %{unsupportedChars}.',
   ),
   unsupportedAndWhitespaceCharsValidationText: s__(
-    'CiVariables|The value cannot contain the following characters: %{unsupportedChars} and whitespace characters.',
+    'CiVariables|This value cannot be masked because it contains the following characters: %{unsupportedChars} and whitespace characters.',
   ),
   valueFeedback: {
     rawHelpText: s__('CiVariables|Variable value will be evaluated as raw string.'),
@@ -100,6 +96,9 @@ export const i18n = {
   variableReferenceTitle: s__('CiVariables|Value might contain a variable reference'),
   variableReferenceDescription: s__(
     'CiVariables|Unselect "Expand variable reference" if you want to use the variable value as a raw string.',
+  ),
+  whitespaceCharsValidationText: s__(
+    'CiVariables|This value cannot be masked because it contains the following characters: whitespace characters.',
   ),
   environmentsLabelHelpText: s__(
     'CiVariables|You can use a specific environment name like %{codeStart}production%{codeEnd}, or include a wildcard (%{codeStart}*%{codeEnd}) to match multiple environments, like %{codeStart}review*%{codeEnd}.',
@@ -260,7 +259,7 @@ export default {
       return [
         ...new Set(
           this.variable.value
-            .replace(new RegExp(WHITESPACE_REG_EX, 'g'), '')
+            .replace(WHITESPACE_REG_EX, '')
             .replace(this.maskedSupportedCharsRegEx, '')
             .split(''),
         ),
@@ -287,26 +286,26 @@ export default {
         false,
       );
     },
-    maskedValueValidationErrors() {
-      const errors = [];
-
+    maskedValidationIssuesText() {
       if (this.isMaskedReqsMet) {
-        return errors;
+        return '';
       }
 
+      let validationIssuesText = '';
+
       if (this.unsupportedCharsList.length && !this.isMaskedValueContainsWhitespaceChars) {
-        errors.push(this.unsupportedCharsValidationText);
+        validationIssuesText = this.unsupportedCharsValidationText;
       } else if (this.unsupportedCharsList.length && this.isMaskedValueContainsWhitespaceChars) {
-        errors.push(this.unsupportedAndWhitespaceCharsValidationText);
+        validationIssuesText = this.unsupportedAndWhitespaceCharsValidationText;
       } else if (!this.unsupportedCharsList.length && this.isMaskedValueContainsWhitespaceChars) {
-        errors.push(this.$options.i18n.whitespaceCharsValidationText);
+        validationIssuesText = this.$options.i18n.whitespaceCharsValidationText;
       }
 
       if (this.variable.value.length < MASKED_VALUE_MIN_LENGTH) {
-        errors.push(this.maskedValueMinLengthValidationText);
+        validationIssuesText += ` ${this.maskedValueMinLengthValidationText}`;
       }
 
-      return errors;
+      return validationIssuesText.trim();
     },
     modalTitle() {
       return this.isEditing ? this.$options.i18n.editVariable : this.$options.i18n.addVariable;
@@ -430,9 +429,6 @@ export default {
   visibilityLabelHelpLink: helpPagePath('ci/variables/_index', {
     anchor: 'hide-a-cicd-variable',
   }),
-  maskedValueDocsLink: helpPagePath('ci/variables/_index', {
-    anchor: 'mask-a-cicd-variable',
-  }),
   environmentsPopoverContainerId: 'environments-popover-container',
   environmentsPopoverTargetId: 'environments-popover-target',
   visibilityPopoverContainerId: 'visibility-popover-container',
@@ -482,18 +478,16 @@ export default {
       </gl-alert>
       <gl-form-group
         :label="$options.i18n.type"
-        label-class="!gl-pt-5 -gl-mb-5"
+        label-for="ci-variable-type"
         class="gl-border-none"
         :class="{
           '-gl-mb-5': !hideEnvironmentScope,
           '-gl-mb-1': hideEnvironmentScope,
         }"
       >
-        <span id="ci-variable-type" class="gl-sr-only">{{ $options.i18n.type }}</span>
         <gl-collapsible-listbox
           v-model="variable.variableType"
           :items="$options.variableOptions"
-          toggle-aria-labelled-by="ci-variable-type"
           block
           fluid-width
         />
@@ -501,12 +495,12 @@ export default {
       <gl-form-group
         v-if="!hideEnvironmentScope"
         class="-gl-mb-5 gl-border-none"
-        label-class="!gl-pt-5 -gl-mb-5"
+        label-for="ci-variable-env"
         data-testid="environment-scope"
       >
         <template #label>
           <div class="gl-flex gl-items-center">
-            <span id="ci-variable-environments" class="gl-mr-2">
+            <span class="gl-mr-2">
               {{ $options.i18n.environments }}
             </span>
             <span
@@ -535,7 +529,6 @@ export default {
         </template>
         <ci-environments-dropdown
           v-if="areScopedVariablesAvailable"
-          aria-labelled-by="ci-variable-environments"
           class="gl-mb-5"
           :are-environments-loading="areEnvironmentsLoading"
           :environments="environments"
@@ -587,17 +580,7 @@ export default {
           </gl-form-radio>
           <gl-form-radio :value="$options.VISIBILITY_MASKED" data-testid="ci-variable-masked-radio">
             {{ $options.i18n.maskedField }}
-            <template #help>
-              <gl-sprintf :message="$options.i18n.maskedDescription">
-                <template #link="{ content }">
-                  <gl-link
-                    :href="$options.maskedValueDocsLink"
-                    data-testid="ci-variable-masked-value-docs-link"
-                    >{{ content }}</gl-link
-                  >
-                </template>
-              </gl-sprintf>
-            </template>
+            <template #help>{{ $options.i18n.maskedDescription }}</template>
           </gl-form-radio>
           <gl-form-radio
             v-if="areHiddenVariablesAvailable"
@@ -639,8 +622,8 @@ export default {
         </gl-form-checkbox>
       </gl-form-group>
       <gl-form-group
-        :label="$options.i18n.description"
         label-for="ci-variable-description"
+        :label="$options.i18n.description"
         class="-gl-mb-5 gl-border-none"
         data-testid="ci-variable-description-label"
         :description="$options.i18n.descriptionHelpText"
@@ -662,7 +645,7 @@ export default {
       />
       <p
         v-if="variable.key.length > 0 && !isKeyValid"
-        class="gl-mb-0 gl-border-none !gl-pb-0 !gl-pt-3 gl-text-danger"
+        class="gl-mb-0 gl-border-none !gl-pb-0 !gl-pt-3 gl-text-red-500"
       >
         {{ $options.i18n.keyFeedback }}
       </p>
@@ -683,6 +666,7 @@ export default {
         label-for="ci-variable-value"
         class="-gl-mb-2 gl-border-none"
         data-testid="ci-variable-value-label"
+        :invalid-feedback="maskedValidationIssuesText"
         :state="isValueValid"
       >
         <p v-if="isEditingHiddenVariable" class="gl-mb-0 gl-mt-2" data-testid="hidden-variable-tip">
@@ -705,12 +689,6 @@ export default {
         >
           {{ $options.i18n.valueFeedback.rawHelpText }}
         </p>
-        <template #invalid-feedback>
-          <p class="gl-mb-0">{{ $options.i18n.maskedValueValidationErrorsTitle }}</p>
-          <ul class="gl-mb-0 gl-pl-6">
-            <li v-for="error in maskedValueValidationErrors" :key="error">{{ error }}</li>
-          </ul>
-        </template>
       </gl-form-group>
       <gl-alert
         v-if="hasVariableReference"

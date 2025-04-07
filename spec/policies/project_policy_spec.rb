@@ -1003,10 +1003,10 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
         :developer   | :developer      | true | true
         :maintainer  | :developer      | true | true
         :owner       | :developer      | true | true
-        :guest       | :developer      | true | true
-        :planner     | :developer      | true | true
-        :reporter    | :developer      | true | true
-        :anonymous   | :developer      | true | true
+        :guest       | :developer      | true | false
+        :planner     | :developer      | true | false
+        :reporter    | :developer      | true | false
+        :anonymous   | :developer      | true | false
         :developer   | :maintainer     | true | false
         :maintainer  | :maintainer     | true | true
         :owner       | :maintainer     | true | true
@@ -1055,8 +1055,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         before do
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = minimum_role
-          ci_cd_settings[:restrict_user_defined_variables] = restrict_variables
+          ci_cd_settings.restrict_user_defined_variables = restrict_variables
+          ci_cd_settings.pipeline_variables_minimum_override_role = minimum_role
           ci_cd_settings.save!
         end
 
@@ -2977,7 +2977,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:developer_operations_permissions) do
       guest_operations_permissions + [
-        :create_container_image, :update_container_image, :destroy_container_image, :destroy_container_image_tag
+        :create_container_image, :update_container_image, :destroy_container_image
       ]
     end
 
@@ -3978,6 +3978,32 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'when project is created and owned by a banned user' do
+    let_it_be(:project) { create(:project, :public) }
+
+    let(:current_user) { guest }
+
+    before do
+      allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+    end
+
+    it { expect_disallowed(:read_project) }
+
+    context 'when current user is an admin', :enable_admin_mode do
+      let(:current_user) { admin }
+
+      it { expect_allowed(:read_project) }
+    end
+
+    context 'when hide_projects_of_banned_users FF is disabled' do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: false)
+      end
+
+      it { expect_allowed(:read_project) }
+    end
+  end
+
   describe 'webhooks' do
     context 'when the current_user is a maintainer' do
       let(:current_user) { maintainer }
@@ -4028,7 +4054,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:job) { build_stubbed(:ci_build, project: scope_project, user: current_user) }
       let(:project) { public_send("#{project_visibility}_project") }
       let(:self_referential_job) { build_stubbed(:ci_build, project: project, user: current_user) }
-      let(:scope_project) { private_project }
+      let(:scope_project) { public_send(:private_project) }
 
       before do
         stub_feature_flags(allow_push_repository_for_job_token: false) if ff_disabled

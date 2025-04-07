@@ -5,35 +5,28 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Issue boards
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+> - Milestones and iterations shown on issue cards [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25758) in GitLab 16.11.
+> - Ability to delete the last board in a group or project [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499579) in GitLab 17.6.
+> - Minimum role to manage issue boards [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
-{{< /details >}}
+The issue board is a tool used to plan, organize, and visualize workflows for a product release, a team, or a project.
 
-{{< history >}}
-
-- Milestones and iterations shown on issue cards [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25758) in GitLab 16.11.
-- Ability to delete the last board in a group or project [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499579) in GitLab 17.6.
-- Minimum role to manage issue boards [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
-
-Issue boards provide a visual way to manage and track work in GitLab.
-Issue boards:
-
-- Display issues as cards in customizable lists based on labels, milestones, or assignees.
-- Track issues through different stages of your workflow.
-- Support agile methodologies like Kanban and Scrum.
-- Organize multiple boards for different teams and projects.
-- Visualize workload and progress across your entire process.
+Issue boards pair issue tracking and project management, keeping everything together,
+so you can organize your workflow on a single platform.
 
 Your issues appear as cards in vertical lists, organized by their assigned
 [labels](labels.md), [milestones](#milestone-lists), [iterations](#iteration-lists), or [assignees](#assignee-lists).
 
+Issue boards help you to visualize and manage your entire process in GitLab.
 Add metadata to your issues, then create the corresponding list for your existing issues.
 When you're ready, you can drag your issue cards from one list to another.
+
+An issue board can show you the issues your team is working on, who is assigned to each,
+and where the issues are in the workflow.
 
 Issue boards can power common frameworks like [Kanban](https://en.wikipedia.org/wiki/Kanban_(development)) and
 [Scrum](https://en.wikipedia.org/wiki/Scrum_(software_development)).
@@ -48,17 +41,17 @@ Different issue board features are available in different [GitLab tiers](https:/
 
 | Tier     | Number of project issue boards | Number of [group issue boards](#group-issue-boards) | [Configurable issue boards](#configurable-issue-boards) | [Assignee lists](#assignee-lists) |
 | -------- | ------------------------------ | --------------------------------------------------- | ------------------------------------------------------- | --------------------------------- |
-| Free     | Multiple                       | 1                                                   | {{< icon name="dotted-circle" >}} No                                  | {{< icon name="dotted-circle" >}} No            |
-| Premium  | Multiple                       | Multiple                                            | {{< icon name="check-circle" >}} Yes                                  | {{< icon name="check-circle" >}} Yes            |
-| Ultimate | Multiple                       | Multiple                                            | {{< icon name="check-circle" >}} Yes                                  | {{< icon name="check-circle" >}} Yes            |
+| Free     | Multiple                       | 1                                                   | **{dotted-circle}** No                                  | **{dotted-circle}** No            |
+| Premium  | Multiple                       | Multiple                                            | **{check-circle}** Yes                                  | **{check-circle}** Yes            |
+| Ultimate | Multiple                       | Multiple                                            | **{check-circle}** Yes                                  | **{check-circle}** Yes            |
 
 Read more about [GitLab Enterprise features for issue boards](#gitlab-enterprise-features-for-issue-boards).
 
 ![GitLab issue board - Premium](img/issue_boards_premium_v17_1.png)
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-Watch a [video presentation](https://youtu.be/vjccjHI7aGI) of the issue board feature.
-<!-- Video published on 2020-04-02 -->
+Watch a [video presentation](https://youtu.be/vjccjHI7aGI) (April 2020) of
+the issue board feature.
 
 ## Multiple issue boards
 
@@ -102,7 +95,7 @@ Prerequisites:
 
 To delete the open issue board:
 
-1. In the upper-right corner of the issue board page, select **Configure board** ({{< icon name="settings" >}}).
+1. In the upper-right corner of the issue board page, select **Configure board** (**{settings}**).
 1. Select **Delete board**.
 1. Select **Delete** to confirm.
 
@@ -214,7 +207,7 @@ and vice versa.
 ## Focus mode
 
 In focus mode, the navigation UI is hidden, allowing you to focus on issues in the board.
-To enable or disable focus mode, in the upper-right corner, select **Toggle focus mode** ({{< icon name="maximize" >}}).
+To enable or disable focus mode, in the upper-right corner, select **Toggle focus mode** (**{maximize}**).
 
 ## Group issue boards
 
@@ -230,36 +223,30 @@ advanced functionality is present in [higher tiers only](https://about.gitlab.co
 
 ### Configurable issue boards
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-An issue board can be associated with a [milestone](milestones/_index.md),
-[labels](labels.md), assignee, weight, and current [iteration](../group/iterations/_index.md),
+An issue board can be associated with a [milestone](milestones/index.md),
+[labels](labels.md), assignee, weight, and current [iteration](../group/iterations/index.md),
 which automatically filter the board issues accordingly.
 This allows you to create unique boards according to your team's need.
 
 ![Create scoped board](img/issue_board_creation_v17_1.png)
 
-You can define the scope of your board when creating it or by selecting the **Configure board** ({{< icon name="settings" >}}) button.
+You can define the scope of your board when creating it or by selecting the **Configure board** (**{settings}**) button.
 After a milestone, iteration, assignee, or weight is assigned to an issue board, you can no longer
 filter through these in the search bar. To do that, you need to remove the desired scope
 (for example, milestone, assignee, or weight) from the issue board.
 
 If you don't have editing permission in a board, you're still able to see the configuration by
-selecting **Board configuration** ({{< icon name="settings" >}}).
+selecting **Board configuration** (**{settings}**).
 
 ### Assignee lists
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 As in a regular list showing all issues with a chosen label, you can add
 an assignee list that shows all issues assigned to a user.
@@ -284,12 +271,9 @@ To remove an assignee list, just as with a label list, select the trash icon.
 
 ### Milestone lists
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can create milestone lists that filter issues by the assigned
 milestone, giving you more freedom and visibility on the issue board.
@@ -313,12 +297,9 @@ As in other list types, select the trash icon to remove a list.
 
 ### Iteration lists
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can create lists of issues in an iteration.
 
@@ -340,12 +321,9 @@ to and from a iteration list to manipulate the iteration of the dragged issues.
 
 ### Group issues in swimlanes
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 With swimlanes you can visualize issues grouped by epic.
 Your issue board keeps all the other features, but with a different visual organization of issues.
@@ -357,7 +335,7 @@ Prerequisites:
 
 To group issues by epic in an issue board:
 
-1. Select **View options** ({{< icon name="preferences" >}}).
+1. Select **View options** (**{preferences}**).
 1. Select **Epic swimlanes**.
 
 ![Epics Swimlanes](img/epics_swimlanes_v17_1.png)
@@ -374,12 +352,9 @@ them to change their position and epic assignment:
 
 ### Sum of issue weights
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The top of each list indicates the sum of issue weights for the issues that
 belong to that list. This is useful when using boards for capacity allocation,
@@ -389,52 +364,22 @@ especially in combination with [assignee lists](#assignee-lists).
 
 ### Work in progress limits
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Setting limits by weight [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/119208/) in GitLab 17.11.
-
-{{< /history >}}
-
-You can set a work in progress (WIP) limit for each issue list on an issue board.
-When a limit is set, the current state and configured limit are shown in the board list header.
-
-A line in the list separates items within the limit from those in excess of the limit.
+You can set a work in progress (WIP) limit for each issue list on an issue board. When a limit is
+set, the list's header shows the number of issues in the list and the soft limit of issues. A line in the list separates items within the limit from those in excess of the limit.
 You cannot set a WIP limit on the default lists (**Open** and **Closed**).
-
-#### Types of limits
-
-GitLab supports two types of WIP limits:
-
-- **Items**: Limits the number of issues in a list regardless of their weight.
-  The board header shows the number of issues in the list and the item limit.
-
-  For example, if there are 4 issues and an item limit of 3, the header shows **4/3**.
-
-  ![Work-in-progress item limit on an issue board](img/issue_board_wip_items_limit_v17_11.png)
-
-- **Weight**: Limits the total weight of issues in a list.
-  The board header shows the total weight of issues in the list and the weight limit.
-
-  For example, if there are issues with weights adding up to 8 and a weight limit of 5, the header shows **8/5**.
-
-  ![Work-in-progress weight limit on an issue board](img/issue_board_wip_weight_limit_v17_11.png)
 
 Examples:
 
-- When you have a list with four issues and an item limit of five, the header shows **4/5**.
+- When you have a list with four issues and a limit of five, the header shows **4/5**.
   If you exceed the limit, the current number of issues is shown in red.
-- You have a list with five issues with an item limit of five. When you move another issue to that list,
-  the list's header displays **6/5**, with the six shown in red. The work in progress limit line is shown before the sixth issue.
-- When using weight limits, if you have three issues with weights of 1, 2, and 5 (total weight of 8) and a weight limit of 5, the header shows **8/5** with the 8 in red. The work in progress limit line appears after the issues whose combined weight is within the limit, separating them from issues that exceed the limit.
+- You have a list with five issues with a limit of five. When you move another issue to that list,
+  the list's header displays **6/5**, with the six shown in red. The work in progress line is shown before the sixth issue.
 
-#### Set work in progress limit
+![Work-in-progress limit on an issue board](img/issue_board_wip_limit_v17_9.png)
 
 Prerequisites:
 
@@ -442,30 +387,22 @@ Prerequisites:
 
 To set a WIP limit for a list, in an issue board:
 
-1. On the top of the list you want to edit, select **Edit list settings** ({{< icon name="settings" >}}).
+1. On the top of the list you want to edit, select **Edit list settings** (**{settings}**).
    The list settings sidebar opens on the right.
 1. Next to **Work in progress limit**, select **Edit**.
-1. Choose the limit type from the dropdown list:
-   - **Items**: To limit by the number of issues.
-   - **Weight**: To limit by the total weight of issues.
-1. Enter the maximum number of items or maximum weight.
+1. Enter the maximum number of issues.
 1. Press <kbd>Enter</kbd> to save.
-
-To remove a WIP limit, select **Remove limit**.
 
 ### Blocked issues
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If an issue is [blocked by another issue](issues/related_issues.md#blocking-issues), an icon appears next to its title to indicate its blocked
 status.
 
-When you hover over the blocked icon ({{< icon name="entity-blocked" >}}), a detailed information popover is displayed.
+When you hover over the blocked icon (**{entity-blocked}**), a detailed information popover is displayed.
 
 ![Blocked issues](img/issue_boards_blocked_icon_v17_9.png)
 
@@ -495,9 +432,9 @@ You can edit the following issue attributes in the right sidebar:
 - Assignees
 - Confidentiality
 - Due date
-- [Epic](../group/epics/_index.md)
+- [Epic](../group/epics/index.md)
 - [Health status](issues/managing_issues.md#health-status)
-- [Iteration](../group/iterations/_index.md)
+- [Iteration](../group/iterations/index.md)
 - Labels
 - Milestone
 - Notifications setting
@@ -514,11 +451,7 @@ There, you can edit all the fields, including the description, comments, or rela
 
 ### Create a new list
 
-{{< history >}}
-
-- Creating a list between existing lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462515) in GitLab 17.5.
-
-{{< /history >}}
+> - Creating a list between existing lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462515) in GitLab 17.5.
 
 You can create a new list between two existing lists or at the right of an issue board.
 
@@ -553,7 +486,7 @@ Prerequisites:
 
 To remove a list from an issue board:
 
-1. On the top of the list you want to remove, select **Edit list settings** ({{< icon name="settings" >}}).
+1. On the top of the list you want to remove, select **Edit list settings** (**{settings}**).
    The list settings sidebar opens on the right.
 1. Select **Remove list**.
 1. On the confirmation dialog, select **Remove list** again.
@@ -591,7 +524,7 @@ The steps depend on the scope of the list:
 ### Filter issues
 
 You can use the filters on top of your issue board to show only
-the results you want. It's similar to the filtering used in the [issue tracker](issues/_index.md).
+the results you want. It's similar to the filtering used in the [issue tracker](issues/index.md).
 
 Prerequisites:
 
@@ -601,11 +534,11 @@ You can filter by the following:
 
 - Assignee
 - Author
-- [Epic](../group/epics/_index.md)
-- [Iteration](../group/iterations/_index.md)
+- [Epic](../group/epics/index.md)
+- [Iteration](../group/iterations/index.md)
 - Label
 - Milestone
-- My reaction
+- My Reaction
 - Release
 - Type (issue/incident)
 - [Weight](issues/issue_weight.md)
@@ -636,11 +569,7 @@ You can't move the **Open** and **Closed** lists, but you can hide them when edi
 
 #### Move an issue to the start of the list
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367473) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367473) in GitLab 15.4.
 
 You can move issues to the top of the list with a menu shortcut.
 
@@ -653,15 +582,11 @@ Prerequisites:
 To move an issue to the start of the list:
 
 1. In an issue board, hover over the card of the issue you want to move.
-1. Select **Card options** ({{< icon name="ellipsis_v" >}}), then **Move to start of list**.
+1. Select **Card options** (**{ellipsis_v}**), then **Move to start of list**.
 
 #### Move an issue to the end of the list
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367473) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367473) in GitLab 15.4.
 
 You can move issues to the bottom of the list with a menu shortcut.
 
@@ -674,7 +599,7 @@ Prerequisites:
 To move an issue to the end of the list:
 
 1. In an issue board, hover over the card of the issue you want to move.
-1. Select **Card options** ({{< icon name="ellipsis_v" >}}), then **Move to end of list**.
+1. Select **Card options** (**{ellipsis_v}**), then **Move to end of list**.
 
 #### Dragging issues between lists
 

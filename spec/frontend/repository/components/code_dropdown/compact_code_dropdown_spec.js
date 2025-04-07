@@ -11,14 +11,12 @@ import {
   expectedDirectoryDownloadItems,
 } from 'jest/repository/components/code_dropdown/mock_data';
 
-describe('Compact Code Dropdown component', () => {
+describe('Compact Code Dropdown coomponent', () => {
   let wrapper;
   const sshUrl = 'ssh://foo.bar';
   const httpUrl = 'http://foo.bar';
   const httpsUrl = 'https://foo.bar';
   const xcodeUrl = 'xcode://foo.bar';
-  const webIdeUrl = 'webIdeUrl://foo.bar';
-  const gitpodUrl = 'gitpodUrl://foo.bar';
   const currentPath = null;
   const directoryDownloadLinks = [
     { text: 'zip', path: `${httpUrl}/archive.zip` },
@@ -30,10 +28,6 @@ describe('Compact Code Dropdown component', () => {
     sshUrl,
     httpUrl,
     xcodeUrl,
-    webIdeUrl,
-    gitpodUrl,
-    showWebIdeButton: true,
-    showGitpodButton: true,
     currentPath,
     directoryDownloadLinks,
   };
@@ -122,19 +116,13 @@ describe('Compact Code Dropdown component', () => {
 
   describe('ideGroup', () => {
     it('should not render if ideGroup is empty', () => {
-      createComponent({
-        xcodeUrl: undefined,
-        sshUrl: undefined,
-        httpUrl: undefined,
-        showWebIdeButton: false,
-        showGitpodButton: false,
-      });
+      createComponent({ xcodeUrl: undefined, sshUrl: undefined, httpUrl: undefined });
       expect(findCodeDropdownIdeItems().exists()).toBe(false);
     });
 
     it('renders with correct props', () => {
       createComponent();
-      expect(findCodeDropdownIdeItems()).toHaveLength(5);
+      expect(findCodeDropdownIdeItems()).toHaveLength(3);
 
       mockIdeItems.forEach((item, index) => {
         const ideItem = findCodeDropdownIdeItemAtIndex(index);

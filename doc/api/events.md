@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Events API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ## Filter parameters
 
@@ -21,15 +18,11 @@ These options are in lowercase.
 
 ### Target types
 
-{{< history >}}
-
-- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. [The new look for epics](../user/group/epics/epic_work_items.md) must be enabled.
-
-{{< /history >}}
+> - Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. Your administrator must have [enabled the new look for epics](../user/group/epics/epic_work_items.md).
 
 Available target types for the `target_type` parameter are:
 
-- `epic`. [The new look for epics](../user/group/epics/epic_work_items.md) must be enabled.
+- `epic`. Your administrator must have [enabled the new look for epics](../user/group/epics/epic_work_items.md).
 - `issue`.
 - `milestone`.
 - `merge_request`.
@@ -287,11 +280,8 @@ Example response:
 
 ## List a Project's visible events
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint has been around longer than the others. Documentation was formerly located in the [Projects API pages](projects.md).
-
-{{< /alert >}}
 
 Get a list of visible events for a particular project.
 

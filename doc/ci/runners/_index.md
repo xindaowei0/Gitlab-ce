@@ -43,12 +43,9 @@ Runners can be group, project, or instance runners. GitLab-hosted runners are in
 
 ### GitLab-hosted runners
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Dedicated
 
 GitLab-hosted runners are:
 
@@ -68,12 +65,9 @@ Choose GitLab-hosted runners when:
 
 ### Self-managed runners
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Self-managed runners are:
 

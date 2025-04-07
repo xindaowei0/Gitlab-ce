@@ -10,7 +10,6 @@ class BulkImport < ApplicationRecord
   MIN_MINOR_VERSION_FOR_PROJECT = 4
 
   belongs_to :user, optional: false
-  belongs_to :organization, class_name: 'Organizations::Organization'
 
   has_one :configuration, class_name: 'BulkImports::Configuration'
   has_many :entities, class_name: 'BulkImports::Entity'
@@ -126,13 +125,5 @@ class BulkImport < ApplicationRecord
 
   def source_url
     configuration&.url
-  end
-
-  def source_equals_destination?
-    return false unless configuration
-
-    source_uri = URI.parse(configuration.url.to_s)
-
-    source_uri.host == Settings.gitlab.host
   end
 end

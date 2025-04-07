@@ -256,38 +256,11 @@ export function removeParams(params, url = window.location.href, skipEncoding = 
   return `${root}${writableQuery}${writableFragment}`;
 }
 
-export function updateHistory({ state = {}, title = '', url, replace = false, win = window } = {}) {
-  if (win.history) {
-    if (replace) {
-      win.history.replaceState(state, title, url);
-    } else {
-      win.history.pushState(state, title, url);
-    }
-  }
-}
-
 /**
  * Returns value after the '#' in the location hash
  * @returns Current value of the hash, undefined if not set
  */
 export const getLocationHash = () => window.location.hash?.split('#')[1];
-
-/**
- * Sets location hash to the given value.
- * When value is undefined, the hash is removed.
- * @param {string} hash - use undefined to remove location hash
- */
-export const setLocationHash = (hash) => {
-  if (hash === undefined) {
-    updateHistory({
-      title: document.title,
-      url: window.location.pathname + window.location.search,
-      replace: true,
-    });
-  } else {
-    window.location.hash = hash;
-  }
-};
 
 /**
  * Returns a boolean indicating whether the URL hash contains the given string value
@@ -325,6 +298,16 @@ export const setUrlFragment = (url, fragment) => {
   const encodedFragment = encodeURIComponent(fragment.replace(/^#/, ''));
   return `${rootUrl}#${encodedFragment}`;
 };
+
+export function updateHistory({ state = {}, title = '', url, replace = false, win = window } = {}) {
+  if (win.history) {
+    if (replace) {
+      win.history.replaceState(state, title, url);
+    } else {
+      win.history.pushState(state, title, url);
+    }
+  }
+}
 
 export const escapeFileUrl = (fileUrl) => encodeURIComponent(fileUrl).replace(/%2F/g, '/');
 
@@ -513,20 +496,14 @@ export const getUrlParamsArray = () => urlParamsToArray(window.location.search);
  * @param {String} query from "document.location.search"
  * @param {Object} options
  * @param {Boolean?} options.gatherArrays - gather array values into an Array
- * @param {Boolean?} options.specialOperators - handle special operators `or` & `not` with arrays
  * @param {Boolean?} options.legacySpacesDecode - (deprecated) plus symbols (+) are not replaced with spaces, false by default
  * @returns {Object}
  *
  * ex: "?one=1&two=2" into {one: 1, two: 2}
  */
-export function queryToObject(
-  query,
-  { gatherArrays = false, specialOperators = false, legacySpacesDecode = false } = {},
-) {
+export function queryToObject(query, { gatherArrays = false, legacySpacesDecode = false } = {}) {
   const removeQuestionMarkFromQuery = String(query).startsWith('?') ? query.slice(1) : query;
   return removeQuestionMarkFromQuery.split('&').reduce((accumulator, curr) => {
-    if (!curr) return accumulator;
-
     const [key, value] = curr.split('=');
     if (value === undefined) {
       return accumulator;
@@ -535,24 +512,7 @@ export function queryToObject(
     const decodedValue = legacySpacesDecode ? decodeURIComponent(value) : decodeUrlParameter(value);
     const decodedKey = legacySpacesDecode ? decodeURIComponent(key) : decodeUrlParameter(key);
 
-    // Handle `or` & `not` operators, eg; or[label_name][] or not[label_name][].
-    // Check if the key ends with square brackets (indicating an array)
-    const isArrayNotation = decodedKey.endsWith('[]');
-    if (specialOperators && decodedKey.includes('[')) {
-      // If it's an array notation and we have already started collecting values
-      if (isArrayNotation && accumulator[decodedKey]) {
-        // Add to existing array
-        accumulator[decodedKey].push(decodedValue);
-      }
-      // If it's array notation but first occurrence, initialize array with first value
-      else if (isArrayNotation) {
-        accumulator[decodedKey] = [decodedValue];
-      }
-      // For non-array bracket notation, just set the value
-      else {
-        accumulator[decodedKey] = decodedValue;
-      }
-    } else if (gatherArrays && decodedKey.endsWith('[]')) {
+    if (gatherArrays && decodedKey.endsWith('[]')) {
       const decodedArrayKey = decodedKey.slice(0, -2);
 
       if (!Array.isArray(accumulator[decodedArrayKey])) {

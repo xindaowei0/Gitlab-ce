@@ -5,13 +5,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Analyze dependency for behaviors
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Experiment
 
 Libbehave is an experimental feature that scans your dependencies during merge request pipelines to
 identify newly added libraries and their potentially risky behaviors. While traditional dependency
@@ -233,7 +230,7 @@ analysis.
 Example of what the Job Summary output looks like:
 
 ```plaintext
-# Job output #
+# ... job output ... #
 
 [=== libbehave: New packages detected ===]
 🔺 4 new packages have been detected in this MR.

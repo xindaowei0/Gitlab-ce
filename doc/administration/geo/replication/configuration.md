@@ -5,20 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configure a new **secondary** site
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 This is the final step in setting up a **secondary** Geo site. Stages of the
 setup process must be completed in the documented order.
 If not, [complete all prior stages](../setup/_index.md#using-linux-package-installations) before proceeding.
-
-{{< /alert >}}
 
 The basic steps of configuring a **secondary** site are to:
 
@@ -35,13 +29,10 @@ Prerequisites for **both primary and secondary sites**:
 - [Set up the database replication](../setup/database.md)
 - [Configure fast lookup of authorized SSH keys](../../operations/fast_ssh_key_lookup.md)
 
-{{< alert type="note" >}}
-
+NOTE:
 **Do not** set up any custom authentication for the **secondary** site. This is handled by the **primary** site.
 Any change that requires access to the **Admin area** needs to be done in the
 **primary** site because the **secondary** site is a read-only replica.
-
-{{< /alert >}}
 
 ## Step 1. Manually replicate secret GitLab values
 
@@ -179,11 +170,8 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
    for file in <ssh_host_key_path>/ssh_host_*_key.pub; do ssh-keygen -lf $file; done
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    The output for private keys and public keys command should generate the same fingerprint.
-
-   {{< /alert >}}
 
 1. Restart either `sshd` for OpenSSH or the `gitlab-sshd` service on **each Rails node on your secondary** site:
 
@@ -289,12 +277,12 @@ You can safely skip this step if:
 
 ### Custom or self-signed certificate for inbound connections
 
-If your GitLab Geo **primary** site uses a custom or [self-signed certificate to secure inbound HTTPS connections](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates), this can be either a single-domain or multi-domain certificate.
+If your GitLab Geo **primary** site uses a custom or [self-signed certificate to secure inbound HTTPS connections](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates), this can be either a single-domain or multi-domain certificate.
 
 Install the correct certificate based on your certificate type:
 
 - **Multi-domain certificate** that includes both primary and secondary site domains: Install the certificate at `/etc/gitlab/ssl` on all **Rails, Sidekiq, and Gitaly** nodes in the **secondary** site.
-- **Single-domain certificate** where the certificates are specific to each Geo site domain: Generate a valid certificate for your **secondary** site's domain and install it at `/etc/gitlab/ssl` following [these instructions](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates) on all **Rails, Sidekiq, and Gitaly** nodes in the **secondary** site.
+- **Single-domain certificate** where the certificates are specific to each Geo site domain: Generate a valid certificate for your **secondary** site's domain and install it at `/etc/gitlab/ssl` following [these instructions](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates) on all **Rails, Sidekiq, and Gitaly** nodes in the **secondary** site.
 
 ### Connecting to external services that use custom certificates
 

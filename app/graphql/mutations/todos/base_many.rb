@@ -12,11 +12,15 @@ module Mutations
         required: true,
         description: 'Global IDs of the to-do items to process (a maximum of 100 is supported at once).'
 
-      def resolve(ids:, **kwargs)
+      field :todos, [::Types::TodoType],
+        null: false,
+        description: 'Updated to-do items.'
+
+      def resolve(ids:)
         check_update_limit!(amount: ids.size)
 
         todos = authorized_find_all_pending_by_current_user(model_ids_of(ids))
-        updated_ids = process_todos(todos, **kwargs)
+        updated_ids = process_todos(todos)
 
         {
           updated_ids: updated_ids,

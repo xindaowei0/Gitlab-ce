@@ -128,7 +128,6 @@ describe('WorkItemChildrenWrapper', () => {
     createComponent();
     const event = {
       childItem: 'gid://gitlab/WorkItem/2',
-      stopPropagation: jest.fn(),
     };
 
     findFirstWorkItemLinkChildItem().vm.$emit('click', event);
@@ -138,14 +137,11 @@ describe('WorkItemChildrenWrapper', () => {
 
   it('emits `click` event when clicking on nested child', () => {
     createComponent({ isTopLevel: false });
-    const event = {
-      childItem: 'gid://gitlab/WorkItem/2',
-      stopPropagation: jest.fn(),
-    };
+    const event = expect.anything();
 
     findFirstWorkItemLinkChildItem().vm.$emit('click', event);
 
-    expect(wrapper.emitted('click')).toEqual([[event]]);
+    expect(wrapper.emitted('click')).toEqual([[{ event, childItem: 'gid://gitlab/WorkItem/2' }]]);
   });
 
   it.each`

@@ -7,18 +7,12 @@ Gemfile/MissingFeatureCategory:
 Search/NamespacedClass:
   Enabled: false
 
-RSpec/AnyInstanceOf:
-  Enabled: false
-
 RSpec/MultipleMemoizedHelpers:
   Max: 25
 
 RSpec/VerifiedDoubles:
-  Enabled: false
-
-Naming/ClassAndModuleCamelCase:
-  AllowedNames:
-    - V1_0
+  Exclude:
+  - 'spec/lib/active_context/tracker_spec.rb'
 
 RSpec/VerifiedDoubleReference:
   Exclude:

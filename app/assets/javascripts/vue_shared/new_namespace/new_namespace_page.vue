@@ -4,14 +4,12 @@ import NewTopLevelGroupAlert from '~/groups/components/new_top_level_group_alert
 import SuperSidebarToggle from '~/super_sidebar/components/super_sidebar_toggle.vue';
 import { sidebarState, JS_TOGGLE_EXPAND_CLASS } from '~/super_sidebar/constants';
 import { s__ } from '~/locale';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import LegacyContainer from './components/legacy_container.vue';
 import WelcomePage from './components/welcome.vue';
 
 export default {
   JS_TOGGLE_EXPAND_CLASS,
   components: {
-    PageHeading,
     NewTopLevelGroupAlert,
     GlBreadcrumb,
     GlIcon,
@@ -152,13 +150,19 @@ export default {
     </div>
 
     <template v-if="activePanel">
-      <page-heading :heading="activePanel.title" data-testid="active-panel-template">
-        <template #description>
-          <template v-if="hasTextDetails">{{ details }}</template>
+      <div data-testid="active-panel-template" class="gl-flex gl-items-center gl-py-5">
+        <div class="col-auto">
+          <img aria-hidden="true" :src="activePanel.imageSrc" :alt="activePanel.title" />
+        </div>
+        <div class="col">
+          <h1 class="gl-heading-2-fixed gl-my-3">{{ activePanel.title }}</h1>
+
+          <p v-if="hasTextDetails">{{ details }}</p>
           <component :is="details" v-else v-bind="detailProps" />
-          <slot name="extra-description"></slot>
-        </template>
-      </page-heading>
+        </div>
+
+        <slot name="extra-description"></slot>
+      </div>
 
       <gl-alert
         v-if="identityVerificationRequired"

@@ -5,31 +5,20 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: REST API resources
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+Available resources for the [GitLab REST API](_index.md) can be grouped in the following contexts:
 
-{{< /details >}}
+- [Projects](#project-resources)
+- [Groups](#group-resources)
+- [Standalone](#standalone-resources)
 
-The GitLab REST API gives you programmatic control over GitLab resources.
-Build integrations with your existing tools, automate repetitive tasks, and extract data for custom reports.
-Access and manipulate projects, groups, issues, and merge requests without using the web interface.
+See also:
 
-Use the REST API to:
-
-- Automate project creation and user management.
-- Trigger CI/CD pipelines from external systems.
-- Extract issue and merge request data for custom dashboards.
-- Integrate GitLab with third-party applications.
-- Implement custom workflows across multiple repositories.
-
-The REST API resources are organized into:
-
-- [Project resources](#project-resources)
-- [Group resources](#group-resources)
-- [Standalone resources](#standalone-resources)
-- [Template resources](#template-resources)
+- Adding [deploy keys for multiple projects](deploy_keys.md#add-deploy-keys-to-multiple-projects)
+- [API Resources for various templates](#templates-api-resources)
 
 ## Project resources
 
@@ -46,8 +35,7 @@ The following API resources are available in the project context:
 | [Container repository protection rules](container_repository_protection_rules.md)  | `/projects/:id/registry/protection/repository/rules` |
 | [Custom attributes](custom_attributes.md)                                      | `/projects/:id/custom_attributes` (also available for groups and users) |
 | [Composer distributions](packages/composer.md)                                 | `/projects/:id/packages/composer` (also available for groups) |
-| [Conan v1 distributions](packages/conan_v1.md)                                       | `/projects/:id/packages/conan` (also available standalone) |
-| [Conan v2 distributions](packages/conan_v2.md)                                       | `/projects/:id/packages/conan` (also available standalone) |
+| [Conan distributions](packages/conan.md)                                       | `/projects/:id/packages/conan` (also available standalone) |
 | [Debian distributions](packages/debian_project_distributions.md)               | `/projects/:id/debian_distributions` (also available for groups) |
 | [Debian packages](packages/debian.md)                                          | `/projects/:id/packages/debian` (also available for groups) |
 | [Dependencies](dependencies.md)                                                | `/projects/:id/dependencies` |
@@ -221,7 +209,7 @@ The following API resources are available outside of project and group contexts 
 | [Web commits](web_commits.md)                                                                | `/web_commits/public_key` |
 | [Version](version.md)                                                                        | `/version` |
 
-## Template resources
+## Templates API resources
 
 Endpoints are available for:
 

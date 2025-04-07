@@ -2,9 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillMissingNamespaceIdOnNotes,
-  :migration_with_transaction,
-  feature_category: :code_review_workflow do
+RSpec.describe Gitlab::BackgroundMigration::BackfillMissingNamespaceIdOnNotes, feature_category: :code_review_workflow do
   let(:namespaces_table) { table(:namespaces) }
   let(:notes_table) { table(:notes) }
   let(:projects_table) { table(:projects) }
@@ -47,13 +45,6 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillMissingNamespaceIdOnNotes,
   end
 
   let!(:user_1) { users_table.create!(name: 'bob', email: 'bob@example.com', projects_limit: 1) }
-
-  before do
-    # This test shares the db connection to establish it's fixtures, resulting in
-    # incorrect connection usage, so we're skipping it.
-    # Consult https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180764 for more info.
-    skip_if_multiple_databases_are_setup(:sec)
-  end
 
   context "when namespace_id is derived from note.project_id" do
     let(:alert_management_alert_note) do
@@ -165,7 +156,11 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillMissingNamespaceIdOnNotes,
     end
 
     let!(:work_items_type) do
-      work_item_types_table.find_by(name: 'Issue')
+      work_item_types_table.create!(
+        id: Random.random_number(4000),
+        name: 'User Story',
+        correct_id: Random.random_number(4000)
+      )
     end
 
     let!(:issue) do
@@ -173,6 +168,7 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillMissingNamespaceIdOnNotes,
         title: "Example Epic",
         author_id: user_1.id,
         namespace_id: group_namespace.id,
+        correct_work_item_type_id: work_items_type.correct_id,
         work_item_type_id: work_items_type.id
       )
     end

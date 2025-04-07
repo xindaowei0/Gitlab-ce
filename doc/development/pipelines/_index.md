@@ -205,8 +205,8 @@ This number can be overridden by setting a CI/CD variable named `RSPEC_FAIL_FAST
 
 ## Re-run previously failed tests in merge request pipelines
 
-In order to reduce the feedback time after resolving failed tests for a merge request, the `rspec rspec-pg16-rerun-previous-failed-tests`
-and `rspec rspec-ee-pg16-rerun-previous-failed-tests` jobs run the failed tests from the previous MR pipeline.
+In order to reduce the feedback time after resolving failed tests for a merge request, the `rspec rspec-pg14-rerun-previous-failed-tests`
+and `rspec rspec-ee-pg14-rerun-previous-failed-tests` jobs run the failed tests from the previous MR pipeline.
 
 This was introduced on August 25th 2021, with <https://gitlab.com/gitlab-org/gitlab/-/merge_requests/69053>.
 
@@ -214,7 +214,7 @@ This was introduced on August 25th 2021, with <https://gitlab.com/gitlab-org/git
 
 1. The `detect-previous-failed-tests` job (`prepare` stage) detects the test files associated with failed RSpec
    jobs from the previous MR pipeline.
-1. The `rspec rspec-pg16-rerun-previous-failed-tests` and `rspec rspec-ee-pg16-rerun-previous-failed-tests` jobs
+1. The `rspec rspec-pg14-rerun-previous-failed-tests` and `rspec rspec-ee-pg14-rerun-previous-failed-tests` jobs
    will run the test files gathered by the `detect-previous-failed-tests` job.
 
 ```mermaid
@@ -224,8 +224,8 @@ graph LR
     end
 
     subgraph "test stage";
-        B["rspec rspec-pg16-rerun-previous-failed-tests"];
-        C["rspec rspec-ee-pg16-rerun-previous-failed-tests"];
+        B["rspec rspec-pg14-rerun-previous-failed-tests"];
+        C["rspec rspec-ee-pg14-rerun-previous-failed-tests"];
     end
 
     A --"artifact: list of test files"--> B & C
@@ -281,7 +281,7 @@ To make your Revert MRs faster, use the [revert MR template](https://gitlab.com/
 
 When this label is assigned, the following steps of the CI/CD pipeline are skipped:
 
-- The `e2e:test-on-omnibus-ee` job.
+- The `e2e:test-on-omnibus` job.
 - The `rspec:undercoverage` job.
 - The entire [review apps process](../testing_guide/review_apps.md).
 
@@ -293,15 +293,24 @@ We have dedicated jobs for each [testing level](../testing_guide/testing_levels.
 changes made in your merge request.
 If you want to force all the RSpec jobs to run regardless of your changes, you can add the `pipeline:run-all-rspec` label to the merge request.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Forcing all jobs on docs only related MRs would not have the prerequisite jobs and would lead to errors
-
-{{< /alert >}}
 
 ### End-to-end jobs
 
-For more information, see [End-to-end test pipelines](../testing_guide/end_to_end/test_pipelines.md).
+The [`e2e:test-on-omnibus`](../testing_guide/end_to_end/_index.md#using-the-test-on-omnibus-job) child pipeline
+runs end-to-end jobs automatically depending on changes, and is manual in other cases.
+See `.qa:rules:test-on-omnibus` in
+[`rules.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/rules.gitlab-ci.yml) for
+the specific list of rules.
+
+If you want to force `e2e:test-on-omnibus` to run regardless of your changes, you can add the
+`pipeline:run-all-e2e` label to the merge request.
+
+The [`e2e:test-on-gdk`](../testing_guide/end_to_end/_index.md#using-the-test-on-gdk-job) child pipeline runs
+E2E specs automatically for all `code patterns changes`. See `.qa:rules:e2e:test-on-gdk` in  [`rules.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/rules.gitlab-ci.yml) for specific set of rules.
+
+Consult the [End-to-end Testing](../testing_guide/end_to_end/_index.md) dedicated page for more information.
 
 ### Observability end-to-end jobs
 
@@ -437,30 +446,22 @@ appending `-jh` to the branch name. If a corresponding JH branch is found,
 as-if-jh pipeline grabs files from the respective branch, rather than from the
 default branch `main-jh`.
 
-{{< alert type="note" >}}
-
+NOTE:
 For now, CI will try to fetch the branch on the [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab), so it might take some time for the new JH branch to propagate to the mirror.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 While [GitLab JH validation](https://gitlab.com/gitlab-org-sandbox/gitlab-jh-validation) is a mirror of
 [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab),
 it does not include any corresponding JH branch beside the default `main-jh`.
 This is why when we want to fetch corresponding JH branch we should fetch it
 from the main mirror, rather than the validation project.
-{{< /alert >}}
 
 #### How as-if-JH pipeline was configured
 
 The whole process looks like this:
 
-{{< alert type="note" >}}
-
+NOTE:
 We only run `sync-as-if-jh-branch` when there are dependencies changes.
-
-{{< /alert >}}
 
 ```mermaid
 flowchart TD
@@ -656,11 +657,7 @@ If these commands return `undercover: ✅ No coverage is missing in latest chang
 
 ### `pajamas_adoption` job
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141368) in GitLab 16.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141368) in GitLab 16.8.
 
 The `pajamas_adoption` job runs the [Pajamas Adoption Scanner](https://gitlab-org.gitlab.io/frontend/pajamas-adoption-scanner/) in merge requests to prevent regressions in the adoption of the [Pajamas Design System](https://design.gitlab.com/).
 
@@ -739,22 +736,20 @@ Ruby version only:
 
 ### PostgreSQL versions testing
 
-Our test suite runs against PostgreSQL 16 as GitLab.com runs on PostgreSQL 16 and
+Our test suite runs against PostgreSQL 14 as GitLab.com runs on PostgreSQL 14 and
 [Omnibus defaults to PG14 for new installs and upgrades](../../administration/package_information/postgresql_versions.md).
 
-We run our test suite against PostgreSQL 14, 15, 16, and 17 on nightly scheduled pipelines.
-
-NOTE: With the addition of PG17, we are close to the limit of nightly jobs, with 1946 out of 2000 jobs per pipeline. Adding new job families could cause the nightly pipeline to fail.
+We run our test suite against PostgreSQL 14, 15 and 16 on nightly scheduled pipelines.
 
 #### Current versions testing
 
-| Where?                                                                                          | PostgreSQL version                  | Ruby version          |
-|-------------------------------------------------------------------------------------------------|-------------------------------------|-----------------------|
-| Merge requests                                                                                  | 16 (default version)                | 3.2 (default version) |
-| `master` branch commits                                                                         | 16 (default version)                | 3.2 (default version) |
-| `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05)   | 16 (default version)                | 3.2 (default version) |
-| `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 16 (default version)                | 3.3                   |
-| `nightly` scheduled pipelines for the `master` branch                                           | 16 (default version), 14, 15 and 17 | 3.2 (default version) |
+| Where?                                                                                        | PostgreSQL version           | Ruby version          |
+|-----------------------------------------------------------------------------------------------|------------------------------|-----------------------|
+| Merge requests                                                                                | 14 (default version)         | 3.2 (default version) |
+| `master` branch commits                                                                       | 14 (default version)         | 3.2 (default version) |
+| `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05) | 14 (default version)         | 3.2 (default version) |
+| `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 14 (default version)         | 3.3                   |
+| `nightly` scheduled pipelines for the `master` branch                                         | 14 (default version), 15, 16 | 3.2 (default version) |
 
 For the next Ruby versions we're testing against with, we run
 maintenance scheduled pipelines every 2 hours on the `ruby-next` branch.
@@ -799,18 +794,6 @@ Single database tests run in two modes:
    using different database connections. This runs through all the jobs that end with `-single-db-ci-connection`.
 
 If you want to force tests to run with a single database, you can add the `pipeline:run-single-db` label to the merge request.
-
-### Elasticsearch and OpenSearch versions testing
-
-Our test suite runs against Elasticsearch 8 as GitLab.com runs on Elasticsearch 8 when certain conditions are met.
-
-We run our test suite against Elasticsearch 7, 8 and OpenSearch 1, 2 on nightly scheduled pipelines. All
-test suites use PostgreSQL 16 because there is no dependency between the database and search backend.
-
-| Where?                                                                                          | Elasticsearch version | OpenSearch Version   | PostgreSQL version   |
-|-------------------------------------------------------------------------------------------------|-----------------------|----------------------|----------------------|
-| Merge requests with label `~group::global search` or `~pipeline:run-search-tests`               | 8.X (production)      |                      | 16 (default version) |
-| `nightly` scheduled pipelines for the `master` branch                                           | 7.X, 8.X (production) | 1.X, 2.X             | 16 (default version) |
 
 ## Monitoring
 

@@ -7,7 +7,6 @@ class Projects::CompareController < Projects::ApplicationController
   include DiffHelper
   include RendersCommits
   include CompareHelper
-  include RapidDiffsResource
 
   # Authorize
   before_action :require_non_empty_project
@@ -86,11 +85,16 @@ class Projects::CompareController < Projects::ApplicationController
   private
 
   def build_from_to_vars
-    {
+    from_to_vars = {
       from: compare_params[:from].presence,
-      to: compare_params[:to].presence,
-      from_project_id: compare_params[:from_project_id].presence
+      to: compare_params[:to].presence
     }
+
+    if compare_params[:from_project_id] != compare_params[:to_project_id]
+      from_to_vars[:from_project_id] = compare_params[:from_project_id].presence
+    end
+
+    from_to_vars
   end
 
   def validate_refs!
@@ -195,9 +199,5 @@ class Projects::CompareController < Projects::ApplicationController
 
   def compare_params
     @compare_params ||= params.permit(:from, :to, :from_project_id, :straight, :to_project_id)
-  end
-
-  def diffs_resource
-    compare&.diffs(diff_options)
   end
 end

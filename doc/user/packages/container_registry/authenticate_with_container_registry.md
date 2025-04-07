@@ -5,57 +5,29 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Authenticate with the container registry
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+To authenticate with the container registry, you can use a:
 
-{{< /details >}}
+- [Personal access token](../../profile/personal_access_tokens.md).
+- [Deploy token](../../project/deploy_tokens/index.md).
+- [Project access token](../../project/settings/project_access_tokens.md).
+- [Group access token](../../group/settings/group_access_tokens.md).
 
-To authenticate with the container registry, you can use:
+All of these authentication methods require the minimum scope:
 
-- GitLab username and password (not available if 2FA is enabled)
-- [Personal access token](../../profile/personal_access_tokens.md)
-- [Deploy token](../../project/deploy_tokens/_index.md)
-- [Project access token](../../project/settings/project_access_tokens.md)
-- [Group access token](../../group/settings/group_access_tokens.md)
+- For read (pull) access, to be `read_registry`.
+- For write (push) access, to be `write_registry` and `read_registry`.
 
-For token-based authentication methods, the minimum required scope:
-
-- For read (pull) access, must be `read_registry`
-- For write (push) access, must be `write_registry` and `read_registry`
-
-{{< alert type="note" >}}
-
+NOTE:
 [Admin Mode](../../../administration/settings/sign_in_restrictions.md#admin-mode)
 does not apply during authentication with the container registry. If you are an administrator
 with Admin Mode enabled, and you create a personal access token without the `admin_mode` scope,
 that token works even though Admin Mode is enabled.
 
-{{< /alert >}}
-
-## Authenticate with username and password
-
-You can authenticate with the container registry using your GitLab username and password:
-
-```shell
-docker login registry.example.com -u <username> -p <password>
-```
-
-For security reasons, it's recommended to use the `--password-stdin` flag instead of `-p`:
-
-```shell
-echo "<password>" | docker login registry.example.com -u <username> --password-stdin
-```
-
-{{< alert type="warning" >}}
-Username and password authentication is not available if you have two-factor authentication (2FA) enabled.
-In this case, you must use a token-based authentication method.
-{{< /alert >}}
-
-## Authenticate with a token
-
-To authenticate with a token, run the `docker login` command:
+To authenticate, run the `docker login` command. For example:
 
 ```shell
 TOKEN=<token>
@@ -65,7 +37,7 @@ echo "$TOKEN" | docker login registry.example.com -u <username> --password-stdin
 After authentication, the client caches the credentials. Later operations make authorization
 requests that return JWT tokens, authorized to do only the specified operation.
 Tokens remain valid for [5 minutes by default](../../../administration/packages/container_registry.md#increase-token-duration),
-and [15 minutes on GitLab.com](../../gitlab_com/_index.md#container-registry).
+and [15 minutes on GitLab.com](../../gitlab_com/_index.md#gitlab-container-registry).
 
 ## Use GitLab CI/CD to authenticate
 
@@ -82,19 +54,11 @@ To use CI/CD to authenticate with the container registry, you can use:
 
 - A [CI job token](../../../ci/jobs/ci_job_token.md).
 
-  This token can only be used for read (pull) access. It has the `read_registry` scope but not the `write_registry` scope needed for push operations.
-
   ```shell
   echo "$CI_JOB_TOKEN" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
   ```
 
-  You can also use the `gitlab-ci-token` scheme:
-
-  ```shell
-  echo "$CI_JOB_TOKEN" | docker login $CI_REGISTRY -u gitlab-ci-token --password-stdin
-  ```
-
-- A [deploy token](../../project/deploy_tokens/_index.md#gitlab-deploy-token) with the minimum scope of:
+- A [deploy token](../../project/deploy_tokens/index.md#gitlab-deploy-token) with the minimum scope of:
   - For read (pull) access, `read_registry`.
   - For write (push) access, `read_registry` and `write_registry`.
 

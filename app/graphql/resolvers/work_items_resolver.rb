@@ -11,7 +11,7 @@ module Resolvers
       required: false,
       description: 'IID of the work item. For example, "1".'
     argument :sort,
-      Types::WorkItems::SortEnum,
+      Types::WorkItemSortEnum,
       description: 'Sort work items by criteria.',
       required: false,
       default_value: :created_desc

@@ -16,6 +16,7 @@ class PostReceiveService
   def execute
     response = Gitlab::InternalPostReceive::Response.new
 
+    push_options = Gitlab::PushOptions.new(params[:push_options])
     mr_options = push_options.get(:merge_request)
 
     response.reference_counter_decreased = Gitlab::ReferenceCounter.new(params[:gl_repository]).decrease
@@ -54,14 +55,6 @@ class PostReceiveService
     response
   end
 
-  def push_options
-    @push_options ||= begin
-      options = params[:push_options] || []
-      options += [Gitlab::PushOptions::CI_SKIP] if !!params.dig(:gitaly_context, 'skip-ci')
-      Gitlab::PushOptions.new(options)
-    end
-  end
-
   def process_mr_push_options(push_options, changes)
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/28494')
     return unless repository
@@ -94,7 +87,7 @@ class PostReceiveService
 
   def broadcast_message
     banner = nil
-    user_access_level = if project && user
+    user_access_level = if project && user && Feature.enabled?(:derisk_user_access_level_in_git_hook, project)
                           user.max_member_access_for_project(project.id)
                         end
 

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Job Artifacts API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use the job artifacts API to download or delete job artifacts.
 
@@ -19,11 +16,7 @@ available in the Premium and Ultimate tier.
 
 ## Get job artifacts
 
-{{< history >}}
-
-- The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
-
-{{< /history >}}
+> - The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
 
 Get a zipped archive of a job's artifacts from a project.
 
@@ -82,11 +75,7 @@ Possible response status codes:
 
 ## Download the artifacts archive
 
-{{< history >}}
-
-- The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
-
-{{< /history >}}
+> - The use of `CI_JOB_TOKEN` in the artifacts download API was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/2346) in [GitLab Premium](https://about.gitlab.com/pricing/) 9.5.
 
 Download a zipped archive of a job's artifacts in the latest **successful**
 pipeline using the reference name. This endpoint is the same as
@@ -212,7 +201,7 @@ artifacts are searched in hierarchical order from parent to child. If both paren
 have a job with the same name, the artifact from the parent pipeline is returned.
 
 The artifact file provides more detail than what is available in the
-[CSV export](../user/application_security/vulnerability_report/_index.md#export-vulnerability-details).
+[CSV export](../user/application_security/vulnerability_report/index.md#export-vulnerability-details).
 
 Prerequisites:
 
@@ -333,11 +322,8 @@ Example request:
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/jobs/1/artifacts"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 At least Maintainer role is required to delete artifacts.
-
-{{< /alert >}}
 
 If the artifacts were deleted successfully, a response with status `204 No Content` is returned.
 

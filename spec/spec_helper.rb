@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-if defined?(FastSpecHelper)
-  warn 'Detected that fast_spec_helper was already loaded before spec_helper.'
+if $LOADED_FEATURES.include?(File.expand_path('fast_spec_helper.rb', __dir__))
+  warn 'Detected fast_spec_helper is loaded first than spec_helper.'
   warn 'If running test files using both spec_helper and fast_spec_helper,'
   warn 'make sure spec_helper is loaded first, or run rspec with `-r spec_helper`.'
   abort 'Aborting...'
@@ -108,8 +108,7 @@ RSpec.configure do |config|
     # We fail early if we detect a PG::QueryCanceled error
     #
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/402915
-    exception = example.exception
-    if exception && exception.message.include?('PG::QueryCanceled')
+    if example.exception && example.exception.message.include?('PG::QueryCanceled')
       ENV['RSPEC_BYPASS_SYSTEM_EXIT_PROTECTION'] = 'true'
 
       warn
@@ -125,11 +124,6 @@ RSpec.configure do |config|
       warn "********************************************************************************************"
       warn "********************************************************************************************"
       warn "********************************************************************************************"
-      warn
-      warn exception.message
-      warn Gitlab::ExceptionLogFormatter.find_sql(exception)
-      warn
-      warn exception.backtrace.join("\n")
       warn
 
       exit 3
@@ -207,7 +201,6 @@ RSpec.configure do |config|
   config.include IdempotentWorkerHelper, type: :worker
   config.include RailsHelpers
   config.include SidekiqMiddleware
-  config.include SidekiqJSONMatcher
   config.include StubActionCableConnection, type: :channel
   config.include StubMemberAccessLevel
   config.include SnowplowHelpers
@@ -226,12 +219,10 @@ RSpec.configure do |config|
   config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
-  config.include_context 'with STI disabled', type: :model
 
   include StubFeatureFlags
   include StubSnowplow
   include StubMember
-  include VersionCheckHelpers
 
   if ENV['CI'] || ENV['RETRIES']
     # Gradually stop using rspec-retry
@@ -351,14 +342,6 @@ RSpec.configure do |config|
 
       # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
       stub_feature_flags(cleanup_data_source_work_item_data: false)
-
-      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
-      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/523493 for tracking revisiting this.
-      stub_feature_flags(your_work_groups_vue: false)
-
-      # New issue page can cause tests to fail if they link to issue or issue list page
-      # Default false while we make it compatible
-      stub_feature_flags(work_item_view_for_issues: false)
     else
       unstub_all_feature_flags
     end
@@ -393,7 +376,7 @@ RSpec.configure do |config|
     # See also spec/support/helpers/admin_mode_helpers.rb
     if example.metadata[:enable_admin_mode] && !example.metadata[:do_not_mock_admin_mode]
       allow_any_instance_of(Gitlab::Auth::CurrentUserMode).to receive(:admin_mode?) do |current_user_mode|
-        current_user_mode.send(:user)&.can_access_admin_area?
+        current_user_mode.send(:user)&.admin?
       end
     end
 
@@ -513,7 +496,7 @@ RSpec.configure do |config|
 
   # Ensures that any Javascript script that tries to make the external VersionCheck API call skips it and returns a response
   config.before(:each, :js) do
-    stub_version_check({ "severity" => "success" })
+    allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
   end
 
   [:migration, :delete].each do |spec_type|

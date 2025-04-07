@@ -10,11 +10,11 @@ module Projects
         when 'never'
           'Squashing is never performed and the checkbox is hidden.'
         when 'always'
-          'Squashing is always performed. Checkbox is visible and selected, and users cannot change it.'
+          'Checkbox is visible and unselected by default.'
         when 'default_on'
           'Checkbox is visible and selected by default.'
         when 'default_off'
-          'Checkbox is visible and unselected by default.'
+          'Squashing is always performed. Checkbox is visible and selected, and users cannot change it.'
         end
       end
     end

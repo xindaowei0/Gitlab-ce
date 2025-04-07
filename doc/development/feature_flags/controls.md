@@ -1,17 +1,14 @@
 ---
 stage: none
 group: unassigned
-info: 'See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines'
+info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
 title: Use ChatOps to enable and disable feature flags
 ---
 
-{{< alert type="note" >}}
-
+NOTE:
 This document explains how to contribute to the development of the GitLab product.
 If you want to use feature flags to show and hide functionality in your own applications,
 view [this feature flags information](../../operations/feature_flags.md) instead.
-
-{{< /alert >}}
 
 To turn on/off features behind feature flags in any of the
 GitLab-provided environments, like staging and production, you need to
@@ -68,7 +65,7 @@ Both of these instances are connected to Sentry so make sure you check the proje
 there for any exceptions while testing your feature after enabling the feature flag.
 
 For these pre-production environments, it's strongly encouraged to run the command in
-`#staging`, `#production`, or `#chat-ops-test`, for improved visibility.
+`#staging`, `#production`, or `#chatops-ops-test`, for improved visibility.
 
 #### Enabling the feature flag for a given percentage of actors
 
@@ -504,22 +501,3 @@ The record can be deleted once the MR is deployed to all the environments:
 ```shell
 /chatops run feature delete <feature-flag-name> --dev --pre --staging --staging-ref --production
 ```
-
-## Checking feature flag status
-
-You can use the following ChatOps command to see a feature flag's current state:
-
-```shell
-/chatops run feature get <feature-flag-name>
-```
-
-Since this is a read-only command, you can avoid cluttering the production channels by either:
-
-- Running it in the `#chat-ops-test` Slack channel
-- Sending it as a direct message to the ChatOps bot
-
-The result of this command will display:
-
-- Whether the feature flag exists
-- Its current state (enabled/disabled)
-- Any percentage rollouts or actor-based gates that are configured

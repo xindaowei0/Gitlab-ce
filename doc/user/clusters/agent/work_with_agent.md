@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Managing the agent for Kubernetes instances
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use the following tasks when you work with the agent for Kubernetes.
 
@@ -48,7 +45,7 @@ or shows how to create one.
 
 The agent configuration file manages the various agent features:
 
-- For a GitLab CI/CD workflow. You must [authorize the agent to access your projects](ci_cd_workflow.md#authorize-agent-access), and then
+- For a GitLab CI/CD workflow. You must [authorize the agent to access your projects](ci_cd_workflow.md#authorize-the-agent), and then
   [add `kubectl` commands to your `.gitlab-ci.yml` file](ci_cd_workflow.md#update-your-gitlab-ciyml-file-to-run-kubectl-commands).
 - For [user access](user_access.md) to the cluster from the GitLab UI or from the local terminal.
 - For configuring [operational container scanning](vulnerabilities.md).
@@ -56,11 +53,7 @@ The agent configuration file manages the various agent features:
 
 ## View shared agents
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395498) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395498) in GitLab 16.1.
 
 In addition to the agents owned by your project, you can also view agents shared with the
 [`ci_access`](ci_cd_workflow.md) and [`user_access`](user_access.md) keywords. Once an agent
@@ -96,11 +89,7 @@ View and provide feedback about the UI in [this epic](https://gitlab.com/groups/
 
 ## Debug the agent
 
-{{< history >}}
-
-- The `grpc_level` was [introduced](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/669) in GitLab 15.1.
-
-{{< /history >}}
+> - The `grpc_level` was [introduced](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent/-/merge_requests/669) in GitLab 15.1.
 
 To debug the cluster-side component (`agentk`) of the agent, set the log
 level according to the available options:
@@ -135,12 +124,8 @@ For more information about debugging, see [troubleshooting documentation](troubl
 
 ## Reset the agent token
 
-{{< history >}}
-
-- Two-token limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361030/) in GitLab 16.1 with a [flag](../../../administration/feature_flags.md) named `cluster_agents_limit_tokens_created`.
-- Two-token limit [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/412399) in GitLab 16.2. Feature flag `cluster_agents_limit_tokens_created` removed.
-
-{{< /history >}}
+> - Two-token limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361030/) in GitLab 16.1 with a [flag](../../../administration/feature_flags.md) named `cluster_agents_limit_tokens_created`.
+> - Two-token limit [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/412399) in GitLab 16.2. Feature flag `cluster_agents_limit_tokens_created` removed.
 
 An agent can have only two active tokens at one time.
 
@@ -154,7 +139,7 @@ To reset the agent token without downtime:
    1. Enter token's name and description (optional) and select **Create token**.
 1. Securely store the generated token.
 1. Use the token to [install the agent in your cluster](install/_index.md#install-the-agent-in-the-cluster) and to [update the agent](install/_index.md#update-the-agent-version) to another version.
-1. To delete the token you're no longer using, return to the token list and select **Revoke** ({{< icon name="remove" >}}).
+1. To delete the token you're no longer using, return to the token list and select **Revoke** (**{remove}**).
 
 ## Remove an agent
 
@@ -169,7 +154,7 @@ To remove an agent from the UI:
 
 1. On the left sidebar, select **Search or go to** and find the project that contains the agent configuration file.
 1. Select **Operate > Kubernetes clusters**.
-1. In the table, in the row for your agent, in the **Options** column, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
+1. In the table, in the row for your agent, in the **Options** column, select the vertical ellipsis (**{ellipsis_v}**).
 1. Select **Delete agent**.
 
 ### Remove an agent with the GitLab GraphQL API
@@ -230,4 +215,4 @@ To remove an agent from the UI:
 
 ## Related topics
 
-- [Manage an agent's workspaces](../../workspace/_index.md#manage-workspaces-at-the-agent-level)
+- [Manage an agent's workspaces](../../workspace/index.md#manage-workspaces-at-the-agent-level)

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Sign-up restrictions
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 You can enforce the following restrictions on sign ups:
 
@@ -55,23 +52,16 @@ To require administrator approval for new sign ups:
 If an administrator disables this setting, the users in pending approval state are
 automatically approved in a background job.
 
-{{< alert type="note" >}}
-
+NOTE:
 This setting doesn't apply to LDAP or OmniAuth users. To enforce approvals for new users
 signing up using OmniAuth or LDAP, set `block_auto_created_users` to `true` in the
 [OmniAuth configuration](../../integration/omniauth.md#configure-common-settings) or
 [LDAP configuration](../auth/ldap/_index.md#basic-configuration-settings).
 A [user cap](#user-cap) can also be used to enforce approvals for new users.
 
-{{< /alert >}}
-
 ## Confirm user email
 
-{{< history >}}
-
-- Soft email confirmation [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107302/diffs) from a feature flag to an application setting in GitLab 15.9.
-
-{{< /history >}}
+> - Soft email confirmation [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107302/diffs) from a feature flag to an application setting in GitLab 15.9.
 
 You can send confirmation emails during sign up and require that users confirm
 their email address before they are allowed to sign in.
@@ -91,19 +81,12 @@ The following settings are available:
 
 ## Turn on restricted access
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
+**Status:** Beta
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
 
 Use restricted access to prevent overage fees.
 Overage fees occur when you exceed the number of licensed users in your subscription,
@@ -130,19 +113,15 @@ When you turn on restricted access, the following known issues might occur and r
   - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
   - Multiple users with administrator access add members simultaneously.
   - New billable users delay accepting an invitation.
+  - You change from using the user cap to restricted access, and have users pending approval
+    from before you changed to restricted access. In this case, those users remain in a pending state. If
+    pending users are approved while using restricted access, you might exceed the number of seats in your subscription.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
   subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
   renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
 you will be charged overages for the five additional users.
 
 ## User cap
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
 
 The user cap is the maximum number of billable users who can sign up or be added to a subscription
 without administrator approval. After the user cap is reached, users who sign up or are
@@ -153,13 +132,10 @@ If an administrator increases or removes the user cap, users pending approval ar
 
 You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
 
-{{< alert type="note" >}}
-
+NOTE:
 For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
 is enabled or disabled, downtime might occur due to changes in the Rails configuration.
 You can set a user cap to enforce approvals for new users.
-
-{{< /alert >}}
 
 ### Set a user cap
 
@@ -207,18 +183,11 @@ the minimum number of characters a user must have in their password using the Gi
 
 ### Password complexity requirements
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354965) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354965) in GitLab 15.2.
 
 By default, the only requirement for user passwords is [minimum password length](#minimum-password-length-limit).
 You can add additional complexity requirements. Changes to password complexity requirements apply to new passwords:
@@ -278,26 +247,16 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/_index.md
 
 ## Turn on administrator approval for role promotions
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Status:** Beta
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
+> - Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
-- Feature flag `member_promotion_management` [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167757/) from `wip` to `beta` and enabled by default in GitLab 17.5.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
-
-{{< /alert >}}
 
 To prevent existing users from being promoted into a billable role in a project or group,
 turn on administrator approval for role promotions. You can then approve or reject promotion requests
@@ -327,7 +286,7 @@ To turn on approvals for role promotions:
 
 ### Known issues
 
-When a user [requests access to a group](../../user/group/_index.md), the initial role assigned is Developer.
+When a user [requests access to a group](../../user/group/index.md), the initial role assigned is Developer.
 If this access is approved by a user with the Owner role for the group and the user becomes a member of the group, the billable count
 increases if this user did not have a billable role previously.
 

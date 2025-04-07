@@ -11,7 +11,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   let_it_be(:organization) { create(:organization) }
   let!(:group) { create(:group) }
 
-  let(:developer_access) { Gitlab::Access::DEVELOPER_PROJECT_ACCESS }
+  let(:developer_access) { Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS }
   let(:maintainer_access) { Gitlab::Access::MAINTAINER_PROJECT_ACCESS }
   let(:owner_access) { Gitlab::Access::OWNER_PROJECT_ACCESS }
   let(:admin_access) { Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS }
@@ -38,7 +38,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it { is_expected.to have_many(:variables).class_name('Ci::GroupVariable') }
     it { is_expected.to have_many(:uploads) }
     it { is_expected.to have_one(:chat_team) }
-    it { is_expected.to have_one(:deletion_schedule) }
     it { is_expected.to have_many(:custom_attributes).class_name('GroupCustomAttribute') }
     it { is_expected.to have_many(:badges).class_name('GroupBadge') }
     it { is_expected.to have_many(:cluster_groups).class_name('Clusters::Group') }
@@ -615,22 +614,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  context 'on create' do
-    let!(:root) { create(:group) }
-    let!(:parent) { create(:group, parent: root) }
-    let(:group) { build(:group, parent: parent) }
-
-    subject { group.save! }
-
-    it 'locks self and ancestors', :lock_recorder do
-      expect { subject }.to lock_rows(
-        root => 'FOR SHARE',
-        parent => 'FOR SHARE',
-        group => 'FOR NO KEY UPDATE'
-      )
-    end
-  end
-
   context 'when creating a new project' do
     let_it_be(:group) { create(:group) }
 
@@ -733,16 +716,19 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { create(:group, parent: root) }
         let!(:new_parent) { create(:group, parent: root) }
 
-        it 'updates traversal_ids' do
-          subject
+        context 'with FOR NO KEY UPDATE lock' do
+          before do
+            subject
+          end
 
-          expect(group.traversal_ids).to eq [root.id, new_parent.id, group.id]
-        end
+          it 'updates traversal_ids' do
+            expect(group.traversal_ids).to eq [root.id, new_parent.id, group.id]
+          end
 
-        it_behaves_like 'hierarchy with traversal_ids'
-
-        it 'locks root ancestor', :lock_recorder do
-          expect { subject }.to lock_rows(root => 'FOR NO KEY UPDATE')
+          it_behaves_like 'hierarchy with traversal_ids'
+          it_behaves_like 'locked row' do
+            let(:row) { root }
+          end
         end
       end
 
@@ -751,17 +737,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:new_parent) { create(:group) }
         let!(:group) { create(:group, parent: old_parent) }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [new_parent.id, group.id]
         end
 
-        it 'locks both root ancestors', :lock_recorder do
-          expect { subject }.to lock_rows(
-            old_parent => 'FOR NO KEY UPDATE',
-            new_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [old_parent, new_parent] }
         end
 
         context 'old hierarchy' do
@@ -781,17 +766,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { nil }
         let!(:new_parent) { create(:group) }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [new_parent.id, group.id]
         end
 
-        it 'locks rows', :lock_recorder do
-          expect { subject }.to lock_rows(
-            group => 'FOR NO KEY UPDATE',
-            new_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [group, new_parent] }
         end
 
         it_behaves_like 'hierarchy with traversal_ids' do
@@ -803,25 +787,20 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { create(:group) }
         let!(:new_parent) { nil }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [group.id]
         end
 
-        it 'locks rows', :lock_recorder do
-          expect { subject }.to lock_rows(
-            group => 'FOR NO KEY UPDATE',
-            old_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [old_parent, group] }
         end
 
         it_behaves_like 'hierarchy with traversal_ids' do
           let(:root) { group }
-
-          before do
-            subject
-          end
         end
       end
     end
@@ -1297,60 +1276,9 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.aimed_for_deletion' do
-      let!(:date) { 10.days.ago }
-
-      subject(:relation) { described_class.aimed_for_deletion(date) }
-
-      it 'only includes groups that are marked for deletion on or before the specified date' do
-        group_not_marked_for_deletion = create(:group)
-
-        group_marked_for_deletion_after_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date + 2.days
-        )
-
-        group_marked_for_deletion_before_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date - 2.days
-        )
-
-        group_marked_for_deletion_on_specified_date = create(
-          :group_with_deletion_schedule,
-          marked_for_deletion_on: date
-        )
-
-        expect(relation).to include(
-          group_marked_for_deletion_before_specified_date,
-          group_marked_for_deletion_on_specified_date
-        )
-        expect(relation).not_to include(
-          group_marked_for_deletion_after_specified_date,
-          group_not_marked_for_deletion
-        )
-      end
-    end
-
-    describe '.by_marked_for_deletion_on' do
-      let_it_be(:group_marked_for_deletion) { create(:group_with_deletion_schedule, marked_for_deletion_on: Date.parse('2024-01-01')) }
-      let_it_be(:group_not_marked_for_deletion) { create(:group) }
-
-      context 'when marked_for_deletion_on is present' do
-        it 'returns groups marked for deletion on the specified date' do
-          expect(described_class.by_marked_for_deletion_on(Date.parse('2024-01-01'))).to contain_exactly(group_marked_for_deletion)
-        end
-      end
-
-      context 'when marked_for_deletion_on is not present' do
-        it 'does not return any groups marked for deletion' do
-          expect(described_class.by_marked_for_deletion_on(nil)).to be_empty
-        end
-      end
-    end
-
     describe '.with_project_creation_levels' do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
-      let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
+      let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
       let_it_be(:group_3) { create(:group, project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS) }
       let_it_be(:group_4) { create(:group, project_creation_level: Gitlab::Access::OWNER_PROJECT_ACCESS) }
       let_it_be(:group_5) { create(:group, project_creation_level: nil) }
@@ -1406,7 +1334,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
     describe '.project_creation_allowed' do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
-      let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_PROJECT_ACCESS) }
+      let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
       let_it_be(:group_3) { create(:group, project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS) }
       let_it_be(:group_4) { create(:group, project_creation_level: Gitlab::Access::OWNER_PROJECT_ACCESS) }
       let_it_be(:group_5) { create(:group, project_creation_level: Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS) }
@@ -1417,17 +1345,17 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         false | false | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4] }
         false | false | Gitlab::Access::OWNER_PROJECT_ACCESS                | lazy { [group_2, group_3, group_4, group_6] }
         false | false | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_6] }
-        false | false | Gitlab::Access::DEVELOPER_PROJECT_ACCESS            | lazy { [group_2, group_3, group_4, group_6] }
+        false | false | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_6] }
         false | false | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4] }
         true  | false | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4] }
         true  | false | Gitlab::Access::OWNER_PROJECT_ACCESS                | lazy { [group_2, group_3, group_4, group_6] }
         true  | false | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_6] }
-        true  | false | Gitlab::Access::DEVELOPER_PROJECT_ACCESS            | lazy { [group_2, group_3, group_4, group_6] }
+        true  | false | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_6] }
         true  | false | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4] }
         true  | true  | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4, group_5] }
         true  | true  | Gitlab::Access::OWNER_PROJECT_ACCESS                | lazy { [group_2, group_3, group_4, group_5, group_6] }
         true  | true  | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_5, group_6] }
-        true  | true  | Gitlab::Access::DEVELOPER_PROJECT_ACCESS            | lazy { [group_2, group_3, group_4, group_5, group_6] }
+        true  | true  | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_5, group_6] }
         true  | true  | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4, group_5, group_6] }
       end
 
@@ -1547,29 +1475,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
           it { is_expected.to match_array([group, internal_group, public_group, accessible_group, accessible_subgroup]) }
         end
-      end
-    end
-
-    describe '.sorted_by_similarity_desc' do
-      # Exact match to the search term
-      let_it_be(:first) { create(:group, path: 'similar-b', name: 'similar-b') }
-      # Not similar at all
-      let_it_be(:last) { create(:group, path: 'different-path-a', name: 'different-name-a') }
-
-      # The two middle terms have the same distance from the search term
-      let_it_be(:middle) { create(:group, path: 'similar-a', name: 'similar-a') }
-      let_it_be(:middle_two) { create(:group, path: 'similar-c', name: 'similar-c') }
-
-      let(:search_term) { 'similar-b' }
-
-      subject(:ids) do
-        described_class.where(id: [middle_two.id, middle.id, last.id, first.id])
-                       .sorted_by_similarity_desc(search_term)
-                       .pluck(:id)
-      end
-
-      it 'sorts groups based on path, name, and description similarity, ties broken by ID' do
-        expect(ids).to eq([first.id, middle.id, middle_two.id, last.id])
       end
     end
 
@@ -3637,7 +3542,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let(:import_export_upload) { create(:import_export_upload, group: group) }
 
       it 'returns nil' do
-        expect(group.import_export_upload_by_user(user)).to be_nil
+        expect(group.import_export_upload_by_user(user)).to be nil
       end
     end
   end
@@ -4128,19 +4033,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#work_item_status_feature_available?' do
-    subject { group.work_item_status_feature_available? }
-
-    it { is_expected.to be false }
-  end
-
-  describe '#continue_indented_text_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :continue_indented_text }
-      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
-    end
-  end
-
   describe '#glql_integration_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :glql_integration }
@@ -4148,10 +4040,10 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#glql_load_on_click_feature_flag_enabled?' do
+  describe '#wiki_comments_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :glql_load_on_click }
-      let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
+      let(:feature_flag) { :wiki_comments }
+      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
     end
   end
 
@@ -4283,7 +4175,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it 'returns nil if no readme project is present' do
       create(:project, :repository, namespace: group)
 
-      expect(group.group_readme).to be_nil
+      expect(group.group_readme).to be(nil)
     end
   end
 
@@ -4360,23 +4252,5 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         expect(group.has_issues_with_contacts?).to be_truthy
       end
     end
-  end
-
-  describe '#cluster_agents' do
-    let_it_be(:other_group) { create(:group) }
-    let_it_be(:other_project) { create(:project, namespace: other_group) }
-
-    let_it_be(:root_group) { create(:group) }
-    let_it_be(:subgroup) { create(:group, parent: root_group) }
-    let_it_be(:project_in_group) { create(:project, namespace: root_group) }
-    let_it_be(:project_in_subgroup) { create(:project, namespace: subgroup) }
-
-    let_it_be(:cluster_agent_for_other_project) { create(:cluster_agent, project: other_project) }
-    let_it_be(:cluster_agent_for_project) { create(:cluster_agent, project: project_in_group) }
-    let_it_be(:cluster_agent_for_project_in_subgroup) { create(:cluster_agent, project: project_in_subgroup) }
-
-    subject { root_group.cluster_agents }
-
-    it { is_expected.to contain_exactly(cluster_agent_for_project, cluster_agent_for_project_in_subgroup) }
   end
 end

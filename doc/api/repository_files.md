@@ -1,17 +1,14 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Documentation for the REST API for managing Git repository files in GitLab.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Documentation for the REST API for managing Git repository files in GitLab."
 title: Repository files API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can fetch, create, update, and delete files in your repository with this API.
 You can also [configure rate limits](../administration/settings/files_api_rate_limits.md)
@@ -46,15 +43,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
 |-------------|----------------|----------|-------------|
 | `id`        | integer or string | yes   | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `file_path` | string         | yes      | URL encoded full path to new file, such as `lib%2Fclass%2Erb`. |
-| `ref`       | string         | yes      | The name of branch, tag or commit. Use `HEAD` to automatically use the default branch. |
-
-If you don't know the branch name or want to use the default branch, you can use `HEAD` as the
-`ref` value. For example:
-
-```shell
-curl --header "PRIVATE-TOKEN: " \
-  --url "https://gitlab.example.com/api/v4/projects/13083/repository/files/app%2Fmodels%2Fkey%2Erb?ref=HEAD"
-```
+| `ref`       | string         | yes      | The name of branch, tag or commit. |
 
 ### Response
 
@@ -124,7 +113,7 @@ GET /projects/:id/repository/files/:file_path/blame
 | `id`            | integer or string | yes   | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths). |
 | `range[end]`    | integer           | yes   | The last line of the range to blame. |
 | `range[start]`  | integer           | yes   | The first line of the range to blame. |
-| `ref`           | string            | yes   | The name of branch, tag or commit. Use `HEAD` to automatically use the default branch. |
+| `ref`           | string            | yes   | The name of branch, tag or commit. |
 | `range`         | hash              | no    | Blame range. |
 
 ```shell
@@ -245,11 +234,8 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
   --url "https://gitlab.example.com/api/v4/projects/13083/repository/files/app%2Fmodels%2Fkey%2Erb/raw?ref=main"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Like [Get file from repository](repository_files.md#get-file-from-repository), you can use `HEAD` to get just file metadata.
-
-{{< /alert >}}
 
 ## Create new file in repository
 

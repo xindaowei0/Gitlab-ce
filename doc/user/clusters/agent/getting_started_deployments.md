@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started deploying to Kubernetes
 ---
+
+# Get started deploying to Kubernetes
 
 This page introduces you to deploying to Kubernetes using methods supported by GitLab.
 In the end, you will understand:
@@ -22,7 +23,7 @@ The agent for Kubernetes [integrates with GitLab CI/CD pipelines](ci_cd_workflow
 
 In this section, you'll use the GitLab pipeline integration to create a secret in the cluster and use it to access the GitLab container registry. The rest of this tutorial will use the deployed secret.
 
-1. [Create a deploy token](../../project/deploy_tokens/_index.md#create-a-deploy-token) with the `read_registry` scope.
+1. [Create a deploy token](../../project/deploy_tokens/index.md#create-a-deploy-token) with the `read_registry` scope.
 1. Save your deploy token and username as CI/CD variables called `CONTAINER_REGISTRY_ACCESS_TOKEN` and `CONTAINER_REGISTRY_ACCESS_USERNAME`.
    - For both variables, set the environment to `container-registry-secret*`.
    - For `CONTAINER_REGISTRY_ACCESS_TOKEN`:
@@ -80,27 +81,38 @@ To learn more about enterprise best practices, see [enterprise considerations](e
 
 In this section, you'll build a simple Kubernetes manifest as an OCI artifact, then deploy it to your cluster.
 
-1. Run the following `flux` CLI commands to tell Flux where to retrieve the specified OCI image and deploy its content.
-   Adjust the `--url` value for your GitLab instance. You can find the container registry URL under **Deploy > Container registry**.
-   You can inspect the created `clusters/testing/nginx.yaml` file to better understand how Flux finds the manifests to deploy.
+1. Add the following YAML to `clusters/testing/nginx.yaml`. This lets Flux know to retrieve the specified OCI image and deploy its content.
 
-   ```shell
-   flux create source oci nginx-example \
-    --url oci://registry.gitlab.example.org/my-group/optional-subgroup/my-repository/nginx-example \
-    --tag latest \
-    --secret-ref gitlab-registry-auth \
-    --interval 1m \
-    --namespace flux-system \
-    --export > clusters/testing/nginx.yaml
-    flux create kustomization nginx-example \
-    --source OCIRepository/nginx-example \
-    --path "." \
-    --prune true \
-    --target-namespace default \
-    --interval 1m \
-    --namespace flux-system \
-    --export >> clusters/testing/nginx.yaml
+   ```yaml
+   apiVersion: source.toolkit.fluxcd.io/v1beta2
+   kind: OCIRepository
+   metadata:
+      name: nginx-example
+      namespace: flux-system
+   spec:
+      interval: 1m
+      url: oci://registry.gitlab.example.org/my-group/optional-subgroup/my-repository/nginx-example
+      ref:
+         tag: latest
+      secretRef:
+         name: gitlab-registry-auth
+   ---
+   apiVersion: kustomize.toolkit.fluxcd.io/v1
+   kind: Kustomization
+   metadata:
+      name: nginx-example
+      namespace: flux-system
+   spec:
+      interval: 1m
+      targetNamespace: default
+      path: "."
+      sourceRef:
+         kind: OCIRepository
+         name: nginx-example
+      prune: true
    ```
+
+    You can find the container registry URL for your GitLab instance on the left sidebar, under **Deploy > Container registry**.
 
 1. We'll deploy NGINX as an example. Add the following YAML to `clusters/applications/nginx/nginx.yaml`:
 
@@ -184,18 +196,14 @@ In this section, you'll build a simple Kubernetes manifest as an OCI artifact, t
             - flux reconcile source oci -n ${NAMESPACE} ${FLUX_OCI_REPO_NAME}
    ```
 
-1. Commit and push the changes to your project, and wait for the build pipeline to finish.
 1. On the left sidebar, select **Operate > Environments** and check the available [dashboard for Kubernetes](../../../ci/environments/kubernetes_dashboard.md).
    The `applications/nginx` environment should be healthy.
 
-## Secure the GitLab pipeline access
+### Secure the GitLab pipeline access
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The previously deployed agent is configured using the `.gitlab/agents/testing/config.yaml` file.
 By default, the configuration enables access to the clusters configured in the project where the GitLab pipelines run.
@@ -248,31 +256,31 @@ In this section, we'll restrict CI/CD access by adding an identity to every CI/C
 1. Let's enable CI/CD jobs to trigger a FluxCD reconciliation too.
    Create the `clusters/testing/gitlab-ci-job-flux-reconciler.yaml` file with the following content:
 
-   ```yaml
-   apiVersion: rbac.authorization.k8s.io/v1
-   kind: ClusterRoleBinding
-   metadata:
-       name: ci-job-admin
-   roleRef:
-       name: flux-edit-flux-system
-       kind: ClusterRole
-       apiGroup: rbac.authorization.k8s.io
-   subjects:
-       - name: gitlab:ci_job
-         kind: Group
-   ---
-   apiVersion: rbac.authorization.k8s.io/v1
-   kind: ClusterRoleBinding
-   metadata:
-       name: ci-job-view
-   roleRef:
-       name: flux-view-flux-system
-       kind: ClusterRole
-       apiGroup: rbac.authorization.k8s.io
-   subjects:
-       - name: gitlab:ci_job
-         kind: Group
-   ```
+    ```yaml
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata:
+        name: ci-job-admin
+    roleRef:
+        name: flux-edit-flux-system
+        kind: ClusterRole
+        apiGroup: rbac.authorization.k8s.io
+    subjects:
+        - name: gitlab:ci_job
+          kind: Group
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRoleBinding
+    metadata:
+        name: ci-job-view
+    roleRef:
+        name: flux-view-flux-system
+        kind: ClusterRole
+        apiGroup: rbac.authorization.k8s.io
+    subjects:
+        - name: gitlab:ci_job
+          kind: Group
+    ```
 
 For more information about CI/CD access, see [Using GitLab CI/CD with a Kubernetes cluster](ci_cd_workflow.md).
 
@@ -295,4 +303,4 @@ Finally, see the following resources for more information about Flux and the Git
 
 - [Enterprise considerations](enterprise_considerations.md) for the Kubernetes integration
 - Use the agent for [operational container scanning](vulnerabilities.md)
-- Use the agent to provide [remote workspaces](../../workspace/_index.md) for your engineers
+- Use the agent to provide [remote workspaces](../../workspace/index.md) for your engineers

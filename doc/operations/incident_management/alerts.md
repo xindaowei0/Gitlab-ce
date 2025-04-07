@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Alerts
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Alerts are a critical entity in your incident management workflow. They represent a notable event that might indicate a service outage or disruption. GitLab provides a list view for triage and detail view for deeper investigation of what happened.
 
@@ -20,7 +17,7 @@ Users with at least the Developer role can access the Alert list at **Monitor > 
 
 The alert list displays the following information:
 
-![The alert list showing details about open alerts](img/alert_list_v13_1.png)
+![Alert List](img/alert_list_v13_1.png)
 
 - **Search**: The alert list supports a simple free text search on the title,
   description, monitoring tool, and service fields.
@@ -51,12 +48,12 @@ Alerts contain one of the following icons:
 
 | Severity | Icon                    | Color (hexadecimal) |
 |----------|-------------------------|---------------------|
-| Critical | {{< icon name="severity-critical" >}} | `#8b2615`           |
-| High     | {{< icon name="severity-high" >}}     | `#c0341d`           |
-| Medium   | {{< icon name="severity-medium" >}}   | `#fca429`           |
-| Low      | {{< icon name="severity-low" >}}      | `#fdbc60`           |
-| Info     | {{< icon name="severity-info" >}}     | `#418cd8`           |
-| Unknown  | {{< icon name="severity-unknown" >}}  | `#bababa`           |
+| Critical | **{severity-critical}** | `#8b2615`           |
+| High     | **{severity-high}**     | `#c0341d`           |
+| Medium   | **{severity-medium}**   | `#fca429`           |
+| Low      | **{severity-low}**      | `#fdbc60`           |
+| Info     | **{severity-info}**     | `#418cd8`           |
+| Unknown  | **{severity-unknown}**  | `#bababa`           |
 
 <!-- vale gitlab_base.SubstitutionWarning = YES -->
 
@@ -96,7 +93,7 @@ The following actions result in a system note:
 - [Assignment of an alert to a user](#assign-an-alert)
 - [Escalation of an alert to on-call responders](paging.md#escalating-an-alert)
 
-![GitLab alert activity feed showing three system notes](img/alert_detail_activity_feed_v13_5.png)
+![Alert Details Activity Feed](img/alert_detail_activity_feed_v13_5.png)
 
 ## Alert actions
 
@@ -140,12 +137,9 @@ When you [close an incident](manage_incidents.md#close-an-incident) that is link
 
 #### As an on-call responder
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 On-call responders can respond to [alert pages](paging.md#escalating-an-alert) by changing the alert status.
 
@@ -170,10 +164,10 @@ To assign an alert:
 
 1. Select your desired alert to display its details.
 
-   ![Alert details page with the right sidebar expanded, showing the Assignee dropdown list for assigning or unassigning users](img/alert_details_assignees_v13_1.png)
+   ![Alert Details View Assignees](img/alert_details_assignees_v13_1.png)
 
 1. If the right sidebar is not expanded, select
-   **Expand sidebar** ({{< icon name="chevron-double-lg-right" >}}) to expand it.
+   **Expand sidebar** (**{chevron-double-lg-right}**) to expand it.
 
 1. On the right sidebar, locate the **Assignee**, and then select **Edit**.
    From the list, select each user you want to assign to the alert.
@@ -189,12 +183,9 @@ To add a to-do item, on the right sidebar, select **Add a to-do item**.
 
 ### Trigger actions from alerts
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Turn on creating [incidents](incidents.md) automatically whenever an alert is triggered.
 

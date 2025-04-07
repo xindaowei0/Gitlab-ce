@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe BulkImport, type: :model, feature_category: :importers do
-  using RSpec::Parameterized::TableSyntax
-
   let_it_be(:created_bulk_import) { create(:bulk_import, :created, updated_at: 2.hours.ago) }
   let_it_be(:started_bulk_import) { create(:bulk_import, :started, updated_at: 3.hours.ago) }
   let_it_be(:finished_bulk_import) { create(:bulk_import, :finished, updated_at: 1.hour.ago) }
@@ -14,7 +12,6 @@ RSpec.describe BulkImport, type: :model, feature_category: :importers do
 
   describe 'associations' do
     it { is_expected.to belong_to(:user).required }
-    it { is_expected.to belong_to(:organization) }
     it { is_expected.to have_one(:configuration) }
     it { is_expected.to have_many(:entities) }
   end
@@ -195,22 +192,20 @@ RSpec.describe BulkImport, type: :model, feature_category: :importers do
   end
 
   describe '#destination_group_roots' do
-    let_it_be(:import) { create(:bulk_import, :started) }
+    subject(:import) do
+      create(:bulk_import, :started, entities: [
+        root_project_entity,
+        root_group_entity,
+        create(:bulk_import_entity, parent: root_group_entity)
+      ])
+    end
 
     let_it_be(:project_namespace) { create(:group) }
     let_it_be(:project) { create(:project, namespace: project_namespace) }
-    let_it_be(:root_project_entity) do
-      create(:bulk_import_entity, :project_entity, project: project, bulk_import: import)
-    end
+    let_it_be(:root_project_entity) { create(:bulk_import_entity, :project_entity, project: project) }
 
     let_it_be(:top_level_group) { create(:group) }
-    let_it_be(:root_group_entity) do
-      create(:bulk_import_entity, :group_entity, group: top_level_group, bulk_import: import)
-    end
-
-    let_it_be(:child_group_entity) do
-      create(:bulk_import_entity, parent: root_group_entity, bulk_import: import)
-    end
+    let_it_be(:root_group_entity) { create(:bulk_import_entity, :group_entity, group: top_level_group) }
 
     it 'returns the topmost group nodes of the import entity tree' do
       expect(import.destination_group_roots).to match_array([project_namespace, top_level_group])
@@ -230,34 +225,6 @@ RSpec.describe BulkImport, type: :model, feature_category: :importers do
 
         expect(import.source_url).to be_nil
       end
-    end
-  end
-
-  describe '#source_equals_destination?' do
-    subject(:bulk_import) do
-      build_stubbed(:bulk_import,
-        configuration: build_stubbed(:bulk_import_configuration, url: source_url)
-      )
-    end
-
-    before do
-      allow(Settings.gitlab).to receive(:host).and_return('gitlab.example')
-    end
-
-    where(:source_url, :value) do
-      'https://gitlab.example' | true
-      'https://gitlab.example:443' | true
-      'https://gitlab.example/' | true
-      'https://gitlab.example/dir' | true
-      'http://gitlab.example' | true
-      'https://gitlab.example2' | false
-      'https://subdomain.example' | false
-      'https://subdomain.gitlab.example' | false
-      'http://192.168.1.1' | false
-    end
-
-    with_them do
-      it { expect(bulk_import.source_equals_destination?).to eq(value) }
     end
   end
 

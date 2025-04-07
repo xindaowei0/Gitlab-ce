@@ -5,25 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Flavored Markdown (GLFM)
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+When you enter text in the GitLab UI, GitLab assumes the text is in the Markdown language.
+The text is rendered with a set of styles. These styles are called *GitLab Flavored Markdown*.
 
-{{< /details >}}
-
-GitLab Flavored Markdown (GLFM) is a powerful markup language that formats text in the GitLab user interface.
-GLFM:
-
-- Creates rich content with support for code, diagrams, math equations, and multimedia.
-- Links issues, merge requests, and other GitLab content with cross-references.
-- Organizes information with task lists, tables, and collapsible sections.
-- Supports syntax highlighting for over 100 programming languages.
-- Ensures accessibility with semantic heading structures and image descriptions.
-
-When you enter text in the GitLab UI, GitLab assumes the text is in GitLab Flavored Markdown.
-
-You can use GitLab Flavored Markdown in:
+You can use GitLab Flavored Markdown in the following areas:
 
 - Comments
 - Issues
@@ -33,17 +22,13 @@ You can use GitLab Flavored Markdown in:
 - Snippets (the snippet must be named with a `.md` extension)
 - Wiki pages
 - Markdown documents inside repositories
-- Releases
 
 You can also use other rich text files in GitLab. You might have to install a dependency
 to do so. For more information, see the [`gitlab-markup` gem project](https://gitlab.com/gitlab-org/gitlab-markup).
 
-{{< alert type="note" >}}
-
+NOTE:
 As this Markdown specification is **valid for GitLab only**, you should
 [view these styles as they appear on GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md).
-
-{{< /alert >}}
 
 We do our best to render the Markdown faithfully here, however the
 [GitLab documentation website](https://docs.gitlab.com) and the [GitLab handbook](https://handbook.gitlab.com)
@@ -68,7 +53,6 @@ functionality is extended with additional features, without affecting the standa
 
 The following features are not found in standard Markdown:
 
-- [Alerts](#alerts)
 - [Color chips written in `HEX`, `RGB` or `HSL`](#colors)
 - [Description lists](#description-lists)
 - [Diagrams and flowcharts](#diagrams-and-flowcharts)
@@ -143,11 +127,7 @@ Alt-H2
 
 ### Heading IDs and links
 
-{{< history >}}
-
-- Heading link generation [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/440733) in GitLab 17.0.
-
-{{< /history >}}
+> - Heading link generation [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/440733) in GitLab 17.0.
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#heading-ids-and-links).
 
@@ -401,7 +381,7 @@ Examples:
 <!--
 The "2." and "4." in the example above are changed to "1." below, to match the style
 standards on docs.gitlab.com.
-See https://docs.gitlab.com/ee/development/documentation/styleguide/#lists
+See https://docs.gitlab.com/ee/development/documentation/styleguide/index.html#lists
 -->
 
 1. First ordered list item
@@ -435,7 +415,7 @@ They can even:
 <!--
 The "*" and "+" in the example above are changed to "-" below, to match the style
 standards on docs.gitlab.com.
-See https://docs.gitlab.com/ee/development/documentation/styleguide/#lists
+See https://docs.gitlab.com/ee/development/documentation/styleguide/index.html#lists
 -->
 
 Unordered lists can:
@@ -533,11 +513,7 @@ CommonMark ignores the blank line and renders this as one list with paragraph sp
 
 ### Description lists
 
-{{< history >}}
-
-- Description lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/26314) in GitLab 17.7.
-
-{{< /history >}}
+> - Description lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/26314) in GitLab 17.7.
 
 A description list is a list of terms with corresponding descriptions.
 Each term can have multiple descriptions.
@@ -568,11 +544,7 @@ Fruits
 
 ### Task lists
 
-{{< history >}}
-
-- Inapplicable checkboxes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 15.3.
-
-{{< /history >}}
+> - Inapplicable checkboxes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 15.3.
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#task-lists).
 
@@ -620,7 +592,7 @@ Do not change it back to a markdown codeblock.
 
 <pre class="highlight"><code>- This line shows an [inline-style link](https://www.google.com)
 - This line shows a [link to a repository file in the same directory](permissions.md)
-- This line shows a [relative link to a file one directory higher](../_index.md)
+- This line shows a [relative link to a file one directory higher](../index.md)
 - This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
 
 Using heading ID anchors:
@@ -643,7 +615,7 @@ Some text to show that the reference links can follow later.
 
 - This line shows an [inline-style link](https://www.google.com)
 - This line shows a [link to a repository file in the same directory](permissions.md)
-- This line shows a [relative link to a file one directory higher](../_index.md)
+- This line shows a [relative link to a file one directory higher](../index.md)
 - This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
 
 Using heading ID anchors:
@@ -664,14 +636,11 @@ Do not change to reference style links.
 
 Some text to show that the reference links can follow later.
 
-{{< alert type="note" >}}
-
+NOTE:
 Relative links do not allow the referencing of project files in a wiki
 page, or a wiki page in a project file. The reason: a wiki is always
 in a separate Git repository in GitLab. For example, `[I'm a reference-style link](style)`
 points the link to `wikis/style` only when the link is inside of a wiki Markdown file.
-
-{{< /alert >}}
 
 ### URL auto-linking
 
@@ -697,12 +666,8 @@ Almost any URL you put into your text is auto-linked:
 
 ## GitLab-specific references
 
-{{< history >}}
-
-- Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
-- Ability to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
-
-{{< /history >}}
+> - Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
+> - Ability to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
 
 GitLab Flavored Markdown renders GitLab-specific references. For example, you can reference
 an issue, a commit, a team member, or even an entire project team. GitLab Flavored Markdown turns
@@ -726,12 +691,12 @@ update the Epic entry to use only the `#` symbol. -->
 | Issue                                                                                | ``#123``                                              | `namespace/project#123`                        | `project#123`                      |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
 | Snippet                                                                              | `$123`                                                | `namespace/project$123`                        | `project$123`                      |
-| [Epic](group/epics/_index.md)                                                        | `&123` or ``#123`` (when [the new look for epics](group/epics/epic_work_items.md) is enabled) | `group1/subgroup&123` or `group1/subgroup#123` | |
-| [Iteration](group/iterations/_index.md)                                              | `*iteration:"iteration title"`                        |                                                |                                    |
-| [Iteration cadence](group/iterations/_index.md) by ID<sup>1</sup>                    | `[cadence:123]`                                       |                                                |                                    |
-| [Iteration cadence](group/iterations/_index.md) by title (one word)<sup>1</sup>      | `[cadence:plan]`                                      |                                                |                                    |
-| [Iteration cadence](group/iterations/_index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                  |                                                |                                    |
-| [Vulnerability](application_security/vulnerabilities/_index.md)                       | `[vulnerability:123]`                                 | `[vulnerability:namespace/project/123]`        | `[vulnerability:project/123]`      |
+| [Epic](group/epics/index.md)                                                         | `&123` or ``#123`` (when [the new look for epics](group/epics/epic_work_items.md) is enabled) | `group1/subgroup&123` or `group1/subgroup#123` | |
+| [Iteration](group/iterations/index.md)                                               | `*iteration:"iteration title"`                        |                                                |                                    |
+| [Iteration cadence](group/iterations/index.md) by ID<sup>1</sup>                     | `[cadence:123]`                                       |                                                |                                    |
+| [Iteration cadence](group/iterations/index.md) by title (one word)<sup>1</sup>       | `[cadence:plan]`                                      |                                                |                                    |
+| [Iteration cadence](group/iterations/index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                  |                                                |                                    |
+| [Vulnerability](application_security/vulnerabilities/index.md)                       | `[vulnerability:123]`                                 | `[vulnerability:namespace/project/123]`        | `[vulnerability:project/123]`      |
 | Feature flag                                                                         | `[feature_flag:123]`                                  | `[feature_flag:namespace/project/123]`         | `[feature_flag:project/123]`       |
 | Label by ID <sup>2</sup>                                                             | `~123`                                                | `namespace/project~123`                        | `project~123`                      |
 | Label by name (one word) <sup>2</sup>                                                | `~bug`                                                | `namespace/project~bug`                        | `project~bug`                      |
@@ -746,8 +711,8 @@ update the Epic entry to use only the `#` symbol. -->
 | Repository file reference (specific line)                                            | `[README](doc/README.md#L13)`                         |                                                |                                    |
 | [Alert](../operations/incident_management/alerts.md)                                 | `^alert#123`                                          | `namespace/project^alert#123`                  | `project^alert#123`                |
 | [Contact](crm/_index.md#contacts)                                                    | `[contact:test@example.com]`                          |                                                |                                    |
-| [Wiki page](project/wiki/_index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
-| [Wiki page](project/wiki/_index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
+| [Wiki page](project/wiki/index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
+| [Wiki page](project/wiki/index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 
 **Footnotes:**
 
@@ -772,17 +737,9 @@ For example:
 
 ### Show item title
 
-{{< history >}}
+> - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
 
-- Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-
-{{< /history >}}
-
-<!-- When epics as work items are generally available and `work_item_epics` flag is removed,
-refactor the link below and add a history note -->
-
-To include the title in the rendered link of an epic ([using the new look](group/epics/epic_work_items.md)),
-issue, task, objective, key result, merge request, or epic:
+To include the title in the rendered link of an issue, task, objective, key result, merge request, or epic:
 
 - Add a plus (`+`) at the end of the reference.
 
@@ -792,22 +749,14 @@ URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+` are al
 
 ### Show item summary
 
-{{< history >}}
+> - Support for issues and merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386937) in GitLab 15.10.
+> - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
 
-- Support for issues and merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386937) in GitLab 15.10.
-- Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
-
-{{< /history >}}
-
-<!-- When epics as work items are generally available and `work_item_epics` flag is removed,
-refactor the link below and add a history note -->
-
-To include an extended summary in the rendered link of an epic ([using the new look](group/epics/epic_work_items.md)),
-issue, task, objective, key result, or merge request:
+To include an extended summary in the rendered link of an issue, task, objective, key result, or merge request:
 
 - Add a `+s` at the end of the reference.
 
-Summary includes information about **assignees**, **milestone** and **health status**, as applicable by work item type, of referenced item.
+Summary includes information about **assignees**, **milestone** and **health status** of referenced item.
 
 For example, a reference like `#123+s` is rendered as
 `The issue title (#123) • First Assignee, Second Assignee+ • v15.10 • Needs attention`.
@@ -823,12 +772,8 @@ references refresh.
 
 ### Comment preview on hover
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29663) in GitLab 17.3 [with a flag](../administration/feature_flags.md) named `comment_tooltips`. Disabled by default.
-- Feature flag removed in GitLab 17.6
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/29663) in GitLab 17.3 [with a flag](../administration/feature_flags.md) named `comment_tooltips`. Disabled by default.
+> - Feature flag removed in GitLab 17.6
 
 Hovering over a link to a comment shows the author and first line of the comment.
 
@@ -974,12 +919,8 @@ entry and paste the spreadsheet:
 
 ### JSON tables
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86353) in GitLab 15.3.
-- Ability to use Markdown [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86353) in GitLab 15.3.
+> - Ability to use Markdown [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
 
 To render tables with JSON code blocks, use the following syntax:
 
@@ -1169,7 +1110,7 @@ Do not change it back to a markdown codeblocks.
 -->
 
 <!--
-DO NOT change the name of markdown_logo_v17_11.png. This file is used for a test in
+DO NOT change the name of markdown_logo.png. This file is used for a test in
 spec/controllers/help_controller_spec.rb.
 -->
 
@@ -1182,18 +1123,18 @@ Inline-style:
 
 <!-- markdownlint-disable proper-names -->
 
-<pre class="highlight"><code>![alt text](img/markdown_logo_v17_11.png "Title Text")
+<pre class="highlight"><code>![alt text](img/markdown_logo.png "Title Text")
 </code></pre>
 
-![alt text](img/markdown_logo_v17_11.png "Title Text")
+![alt text](img/markdown_logo.png "Title Text")
 
 Reference-style:
 
 <pre class="highlight"><code>![alt text1][logo]
-&#91;logo]: img/markdown_logo_v17_11.png "Title Text"
+&#91;logo]: img/markdown_logo.png "Title Text"
 </code></pre>
 
-![alt text](img/markdown_logo_v17_11.png "Title Text")
+![alt text](img/markdown_logo.png "Title Text")
 
 <!-- markdownlint-enable proper-names -->
 
@@ -1214,12 +1155,8 @@ Here's an example video:
 
 ### Change image or video dimensions
 
-{{< history >}}
-
-- Support for images [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28118) in GitLab 15.7.
-- Support for videos [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17139) in GitLab 15.9.
-
-{{< /history >}}
+> - Support for images [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28118) in GitLab 15.7.
+> - Support for videos [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17139) in GitLab 15.9.
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#change-the-image-or-video-dimensions).
 
@@ -1230,12 +1167,12 @@ The value must an integer with a unit of either `px` (default) or `%`.
 For example
 
 ```markdown
-![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo.png "Title Text"){width=100 height=100px}
 
-![alt text](img/markdown_logo_v17_11.png "Title Text"){width=75%}
+![alt text](img/markdown_logo.png "Title Text"){width=75%}
 ```
 
-![alt text](img/markdown_logo_v17_11.png "Title Text"){width=100 height=100px}
+![alt text](img/markdown_logo.png "Title Text"){width=100 height=100px}
 
 You can also use the `img` HTML tag instead of Markdown and set its `height` and
 `width` parameters.
@@ -1439,11 +1376,7 @@ In wikis, you can also add and edit diagrams created with the [diagrams.net edit
 
 ### Mermaid
 
-{{< history >}}
-
-- Support for Entity Relationship diagrams and mind maps [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384386) in GitLab 16.0.
-
-{{< /history >}}
+> - Support for Entity Relationship diagrams and mind maps [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384386) in GitLab 16.0.
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#mermaid).
 
@@ -1536,12 +1469,8 @@ For more information, see the [Kroki integration](../administration/integration/
 
 ## Math equations
 
-{{< history >}}
-
-- LaTeX-compatible fencing [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21757) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `markdown_dollar_math`. Disabled by default. Enabled on GitLab.com.
-- LaTeX-compatible fencing [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371180) in GitLab 15.8. Feature flag `markdown_dollar_math` removed.
-
-{{< /history >}}
+> - LaTeX-compatible fencing [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/21757) in GitLab 15.4 [with a flag](../administration/feature_flags.md) named `markdown_dollar_math`. Disabled by default. Enabled on GitLab.com.
+> - LaTeX-compatible fencing [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371180) in GitLab 15.8. Feature flag `markdown_dollar_math` removed.
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#math).
 
@@ -1611,13 +1540,11 @@ or
 - Merge requests.
 - Epics.
 
-{{< alert type="note" >}}
-
+NOTE:
 A table of contents renders also when you use the TOC code in single square brackets, regardless of
-being on its own line or not. This behavior is unintended.
+being on its own line or not.
+This behavior is unintended.
 For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
-
-{{< /alert >}}
 
 ```markdown
 This sentence introduces my wiki page.
@@ -1634,82 +1561,6 @@ Second section content.
 ```
 
 ![Preview of an auto-generated table of contents in a Wiki](img/markdown_toc_preview_v12_9.png)
-
-## Alerts
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24482) in GitLab 17.10.
-
-{{< /history >}}
-
-Alerts can be used to highlight or call attention to something. The alert syntax
-uses the Markdown blockquote syntax followed by the type of alert.
-You can use alerts in any text box that supports Markdown.
-
-You can use the following types of alerts:
-
-- Note: information that users should take into account, even when skimming:
-
-  ```markdown
-  > [!note]
-  > The following information is useful.
-  ```
-
-- Tip: Optional information to help a user be more successful:
-
-  ```markdown
-  > [!tip]
-  > Tip of the day.
-  ```
-
-- Important: Crucial information necessary for users to succeed:
-
-  ```markdown
-  > [!important]
-  > This is something important you should know.
-  ```
-
-- Caution: Negative potential consequences of an action:
-
-  ```markdown
-  > [!caution]
-  > You need to be very careful about the following.
-  ```
-
-- Warning: Critical potential risks:
-
-  ```markdown
-  > [!warning]
-  > The following would be dangerous.
-  ```
-
-The title text shown for an alert defaults to the name of the alert. For example,
-`> [!warning]` alert has the title `Warning`.
-
-To override an alert block's title, enter any text on the same line.
-For example, to use the warning color but have `Data deletion` as the title:
-
-```markdown
-> [!warning] Data deletion
-> The following instructions will make your data unrecoverable.
-```
-
-[Multiline blockquotes](#multiline-blockquote) also support the alert syntax. This
-allows you to wrap large and more complex text in an alert.
-
-```markdown
->>> [!note] Things to consider
-You should consider the following ramifications:
-
-1. consideration 1
-1. consideration 2
->>>
-```
-
-The alerts render as:
-
-![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v17_10.png)
 
 ## Colors
 
@@ -1823,7 +1674,7 @@ the content. This data can be used by static site generators like [Jekyll](https
 When you view a Markdown file rendered by GitLab, front matter is displayed as-is,
 in a box at the top of the document. The HTML content displays after the front matter. To view an example,
 you can toggle between the source and rendered version of a
-[GitLab documentation file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/_index.md).
+[GitLab documentation file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/index.md).
 
 In GitLab, front matter is used only in Markdown files and wiki pages, not the other
 places where Markdown formatting is supported. It must be at the very top of the document
@@ -1878,11 +1729,7 @@ $example = array(
 
 ## Includes
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/195798) in GitLab 17.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/195798) in GitLab 17.7.
 
 Use includes, or include directives, to add the content of a document inside another document.
 
@@ -2304,11 +2151,7 @@ This example links to `<wiki_root>/documentation.md`:
 
 ### diagrams.net editor
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322174) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322174) in GitLab 15.10.
 
 In wikis, you can use the [diagrams.net](https://app.diagrams.net/) editor to create diagrams. You
 can also edit diagrams created with the diagrams.net editor. The diagram editor is available in both
@@ -2323,7 +2166,7 @@ To create a diagram in the plain text editor:
 1. On the wiki page you want to edit, select **Edit**.
 1. In the text box, make sure you're using the plain text editor
    (the button on the bottom left says **Switch to rich text editing**).
-1. In the editor's toolbar, select **Insert or edit diagram** ({{< icon name="diagram" >}}).
+1. In the editor's toolbar, select **Insert or edit diagram** (**{diagram}**).
 1. Create the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
 1. Select **Save & exit**.
 
@@ -2335,7 +2178,7 @@ To edit a diagram in the plain text editor:
 1. In the text box, make sure you're using the plain text editor
    (the button on the bottom left says **Switch to rich text editing**).
 1. Position your cursor in the Markdown image reference that contains the diagram.
-1. Select **Insert or edit diagram** ({{< icon name="diagram" >}}).
+1. Select **Insert or edit diagram** (**{diagram}**).
 1. Edit the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
 1. Select **Save & exit**.
 
@@ -2349,7 +2192,7 @@ To create a diagram in the rich text editor:
 1. On the wiki page you want to edit, select **Edit**.
 1. In the text box, make sure you're using the rich text editor
    (the button on the bottom left says **Switch to plain text editing**).
-1. In the editor's toolbar, select **More options** ({{< icon name="plus" >}}).
+1. In the editor's toolbar, select **More options** (**{plus}**).
 1. In the dropdown list, select **Create or edit diagram**.
 1. Create the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
 1. Select **Save & exit**.
@@ -2362,7 +2205,7 @@ To edit a diagram in the rich text editor:
 1. In the text box, make sure you're using the rich text editor
    (the button on the bottom left says **Switch to plain text editing**).
 1. Select the diagram that you want to edit.
-1. In the floating toolbar, select **Edit diagram** ({{< icon name="diagram" >}}).
+1. In the floating toolbar, select **Edit diagram** (**{diagram}**).
 1. Edit the diagram in the [app.diagrams.net](https://app.diagrams.net/) editor.
 1. Select **Save & exit**.
 

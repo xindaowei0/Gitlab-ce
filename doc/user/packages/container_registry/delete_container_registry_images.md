@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Delete container images from the container registry
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can delete container images from your container registry.
 
@@ -21,17 +18,14 @@ for deleting container images from specific projects.
 To delete specific container images from a project or group, you can use [the GitLab UI](#use-the-gitlab-ui)
 or [GitLab API](#use-the-gitlab-api).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Deleting container images is a destructive action and can't be undone. To restore
 a deleted container image, you must rebuild and re-upload it.
 
-{{< /alert >}}
-
 ## Garbage collection
 
-Deleting a container image on GitLab Self-Managed instances doesn't free up storage space, it only marks the image
-as eligible for deletion. To actually delete unreferenced container images and recover storage space, GitLab Self-Managed instance administrators
+Deleting a container image on self-managed instances doesn't free up storage space, it only marks the image
+as eligible for deletion. To actually delete unreferenced container images and recover storage space, self-managed instance administrators
 must run [garbage collection](../../../administration/packages/container_registry.md#container-registry-garbage-collection).
 
 The container registry on GitLab.com includes an automatic online garbage
@@ -56,9 +50,9 @@ To delete container images using the GitLab UI:
    by either:
 
    - Deleting the entire repository, and all the tags it contains, by selecting
-     the red {{< icon name="remove" >}} **Trash** icon.
+     the red **{remove}** **Trash** icon.
    - Navigating to the repository, and deleting tags individually or in bulk
-     by selecting the red {{< icon name="remove" >}} **Trash** icon next to the tag you want
+     by selecting the red **{remove}** **Trash** icon next to the tag you want
      to delete.
 
 1. On the dialog, select **Remove tag**.
@@ -77,13 +71,10 @@ information, see the following endpoints:
 
 ## Use GitLab CI/CD
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab CI/CD doesn't provide a built-in way to remove your container images. This example uses a
 third-party tool called [`regctl`](https://github.com/regclient/regclient) that talks to the GitLab Registry API.
-For assistance with this third-party tool, see [the issue tracker for regclient](https://github.com/regclient/regclient/issues).
-
-{{< /alert >}}
+For assistance with this third-party tool, see [the issue queue for regclient](https://github.com/regclient/regclient/issues).
 
 The following example defines two stages: `build`, and `clean`. The `build_image` job builds a container
 image for the branch, and the `delete_image` job deletes it. The `reg` executable is downloaded and used to
@@ -130,12 +121,9 @@ delete_image:
     - regctl tag rm $IMAGE
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You can download the latest `regctl` release from [the releases page](https://github.com/regclient/regclient/releasess), then update
 the code example by changing the `REGCTL_VERSION` variable defined in the `delete_image` job.
-
-{{< /alert >}}
 
 ## Use a cleanup policy
 

@@ -1,10 +1,7 @@
 ---
-redirect_to: https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/container_registry_metadata_database_self_managed_rollout/
-remove_date: "2025-07-08"
+redirect_to: 'https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/container_registry_metadata_database_self_managed_rollout/'
+remove_date: '2025-07-08'
 ---
-
-<!-- markdownlint-disable -->
-<!-- vale off -->
 
 This document was moved to [another location](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/container_registry_metadata_database_self_managed_rollout/).
 

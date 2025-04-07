@@ -17,10 +17,9 @@ Development and architectural documentation for the package registry:
 - [Structure / Schema](structure.md)
 - API documentation
   - [Composer](../../api/packages/composer.md)
-  - [Conan v1](../../api/packages/conan_v1.md)
-  - [Conan v2](../../api/packages/conan_v2.md)
+  - [Conan](../../api/packages/conan.md)
   - [Debian](../../api/packages/debian.md)
-  - [Generic](../../user/packages/generic_packages/_index.md)
+  - [Generic](../../user/packages/generic_packages/index.md)
   - [Go Proxy](../../api/packages/go_proxy.md)
   - [Helm](../../api/packages/helm.md)
   - [Maven](../../api/packages/maven.md)

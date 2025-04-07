@@ -40,7 +40,7 @@ because we do not currently have interfaces in place to self-service this.
 - For GitLab Dedicated and GitLab Self-Managed, the CustomersDot is the **JWT issuer**.
 - For GitLab.com deployment, GitLab.com is the **JWT issuer**, because it's able to [self-sign and create JWTs](architecture.md#gitlabcom) for every request to a Cloud Connector feature.
 
-#### Register new feature for GitLab Self-Managed, Dedicated and GitLab.com customers
+#### Register new feature for Self-Managed, Dedicated and GitLab.com customers
 
 You must register the new feature as a unit primitive in the [`gitlab-cloud-connector`](https://gitlab.com/gitlab-org/cloud-connector/gitlab-cloud-connector) repository.
 This repository serves as the Single Source of Truth (SSoT) for all Cloud Connector configurations.
@@ -84,6 +84,34 @@ For backward compatibility where instances are still using the old [legacy struc
 
 Follow our [release checklist](https://gitlab.com/gitlab-org/cloud-connector/gitlab-cloud-connector/-/blob/main/.gitlab/merge_request_templates/Release.md#checklist) for publishing the new version of the library and using it in GitLab project.
 
+#### Transition from old configuration
+
+We are transitioning away from separate [CustomersDot](configuration.md#customersdot-configuration) and [GitLab.com](configuration.md#gitlabcom-configuration) configurations, as outlined in our [ADR-003 Migration Path](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cloud_connector/decisions/003_unit_primitives/).
+
+##### Current state and ongoing changes
+
+- New features are added as **unit primitives** in the [`gitlab-cloud-connector` configuration](configuration.md#configuration-format-and-structure).
+- Migration to the `gitlab-cloud-connector` gem as the Single Source of Truth (SSoT) is in progress in [epic 15949](https://gitlab.com/groups/gitlab-org/-/epics/15949).
+
+  - `access_data.yml` was removed in [issue 507518](https://gitlab.com/gitlab-org/gitlab/-/issues/507518).
+  - `cloud_connector.yml` file is slated for deprecation and removal, as detailed in [issue 11268](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/11268).
+
+##### Transition period guidelines
+
+- Maintain both [new](configuration.md#configuration-format-and-structure) and [CustomersDot configuration](configuration.md#customersdot-configuration) configurations.
+
+##### Register new features
+
+###### Process
+
+After adding a [new unit primitive to `gitlab-cloud-connector`](#register-new-feature-for-self-managed-dedicated-and-gitlabcom-customers),
+open a separate merge request to update [CustomersDot configuration](configuration.md#customersdot-configuration) for GitLab Dedicated and self-managed instances.
+
+1. Make sure that merge request for adding [new unit primitive to `gitlab-cloud-connector`](#register-new-feature-for-self-managed-dedicated-and-gitlabcom-customers) has been merged.
+1. Download the latest generated [`cloud-connector.yml` file](https://gitlab.com/api/v4/projects/58733651/jobs/artifacts/main/raw/config/cloud_connector.yml?job=generate_cloud_connector_yml)
+1. Replace the [`cloud-connector.yml` file](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/config/cloud_connector.yml)
+1. Ensure that the generated file reflects the changes you have made. Additionally, carefully verify that no changes have been inadvertently removed in the file.
+
 #### Implement Permission checks in GitLab Rails
 
 ##### New feature is delivered as stand-alone service
@@ -100,9 +128,9 @@ As an example, the feature is delivered as a stand-alone service called `new_fea
      - For a namespace: scopes will be based on purchased add-ons for this namespace
        - If a service can be accessed for free, the token will include all available scopes for that service.
        - For Duo Chat, the **JWT** would include the `documentation_search` and `duo_chat` scopes.
-   - On GitLab Self-Managed, it will always return `::CloudConnector::ServiceAccessToken` **JWT** token.
-     - Provided parameters such as user, namespace or extra claims would be ignored for GitLab Self-Managed instances.
-       Refer to [this section](#the-new-feature-is-introduced-through-the-existing-backend-service) to see how custom claims are handled for GitLab Self-Managed instances.
+   - On self-managed, it will always return `::CloudConnector::ServiceAccessToken` **JWT** token.
+     - Provided parameters such as user, namespace or extra claims would be ignored for Self managed instances.
+       Refer to [this section](#the-new-feature-is-introduced-through-the-existing-backend-service) to see how custom claims are handled for self-managed instances.
 
    The **backend service** (AI gateway) must validate this token and any scopes it carries when receiving the request.
 
@@ -130,7 +158,7 @@ To decide if the service is available or visible to the end user, we need to:
   ```
 
 - On GitLab Self-Managed, check if the customer is using an [online cloud license](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/#what-is-cloud-licensing)
-  - Cloud connector currently only support online cloud license for GitLab Self-Managed customers.
+  - Cloud connector currently only support online cloud license for self-managed customers.
   - Trials or legacy licenses are not supported.
   - GitLab.com is using a legacy license.
 
@@ -155,7 +183,7 @@ To decide if the service is available or visible to the end user, we need to:
     # Returns true if at least one add-on that is bundled with the service is purchased.
     #
     # - For provided namespace, it will check if add-on is purchased for the provided group/project or its ancestors.
-    # - For SM, it would ignore namespace as AddOns are not purchased per namespace for GitLab Self-Managed customers.
+    # - For SM, it would ignore namespace as AddOns are not purchased per namespace for self managed customers.
     CloudConnector::AvailableServices.find_by_name(:new_feature).purchased?(namespace)
   ```
 
@@ -245,7 +273,7 @@ See [access token](#access-token-1)
 
 #### Implement authorization checks in backend service
 
-GitLab Rails calls a backend service to deliver functionality that would otherwise be unavailable to GitLab Self-Managed and
+GitLab Rails calls a backend service to deliver functionality that would otherwise be unavailable to Self-managed and
 Dedicated instances. For GitLab Rails to be able to call this, there has to be an endpoint exposed.
 The backend service must verify each JWT sent by GitLab Rails in the Authorization header.
 

@@ -1,17 +1,14 @@
 ---
 stage: GitLab Dedicated
 group: Environment Automation
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Data residency, isolation, availability, and scalability.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Data residency and high availability
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Dedicated
 
 GitLab Dedicated offers enterprise-grade infrastructure and performance in a secure and reliable deployment.
 
@@ -27,69 +24,25 @@ GitLab Dedicated is available in select AWS regions that meet specific requireme
 
 The following regions are verified for use:
 
-| Region | Code |
-|--------|------|
-| Asia Pacific (Mumbai) | `ap-south-1` |
-| Asia Pacific (Seoul) | `ap-northeast-2` |
-| Asia Pacific (Singapore) | `ap-southeast-1` |
-| Asia Pacific (Sydney) | `ap-southeast-2` |
-| Asia Pacific (Tokyo) | `ap-northeast-1` |
-| Canada (Central) | `ca-central-1` |
-| Europe (Frankfurt) | `eu-central-1` |
-| Europe (Ireland) | `eu-west-1` |
-| Europe (London) | `eu-west-2` |
-| Europe (Stockholm) | `eu-north-1` |
-| US East (Ohio) | `us-east-2` |
-| US East (N. Virginia) | `us-east-1` |
-| US West (N. California) | `us-west-1` |
-| US West (Oregon) | `us-west-2` |
-| Middle East (Bahrain) | `me-south-1` |
+- Asia Pacific (Mumbai)
+- Asia Pacific (Seoul)
+- Asia Pacific (Singapore)
+- Asia Pacific (Sydney)
+- Asia Pacific (Tokyo)
+- Canada (Central)
+- Europe (Frankfurt)
+- Europe (Ireland)
+- Europe (London)
+- Europe (Stockholm)
+- US East (Ohio)
+- US East (N. Virginia)
+- US West (N. California)
+- US West (Oregon)
+- Middle East (Bahrain)
 
 For more information about selecting low emission regions, see [Choose Region based on both business requirements and sustainability goals](https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sus_sus_region_a2.html).
 
 If you're interested in a region not listed here, contact your account representative or [GitLab Support](https://about.gitlab.com/support/) to inquire about availability.
-
-### Secondary regions with limited support
-
-When setting up GitLab Dedicated, you select a secondary region to host a failover instance for
-disaster recovery. Some AWS regions are available only as secondary regions because they do not fully support certain AWS
-features that GitLab Dedicated relies on. If GitLab initiates a failover to your secondary region during
-a disaster recovery event or test, these limitations may impact available features.
-
-The following regions are verified for use as a secondary region but with known limitations:
-
-| Region | Code | io2 volume support| AWS SES support |
-|--------|------|-------------------|------------|
-| Africa (Cape Town) | `af-south-1` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-| Asia Pacific (Hong Kong) | `ap-east-1` | {{< icon name="check-circle-filled" >}} Yes | {{< icon name="dash-circle" >}} No |
-| Asia Pacific (Osaka) | `ap-northeast-3` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-| Asia Pacific (Hyderabad) | `ap-south-2` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Asia Pacific (Jakarta) | `ap-southeast-3` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-| Asia Pacific (Melbourne) | `ap-southeast-4` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Asia Pacific (Malaysia) | `ap-southeast-5` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Asia Pacific (Thailand) | `ap-southeast-7` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Canada West (Calgary) | `ca-west-1` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Europe (Zurich) | `eu-central-2` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Europe (Milan) | `eu-south-1` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-| Europe (Spain) | `eu-south-2` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Europe (Paris) | `eu-west-3` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-| Israel (Tel Aviv) | `il-central-1` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-| Middle East (UAE) | `me-central-1` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| Mexico (Central) | `mx-central-1` | {{< icon name="dash-circle" >}} No | {{< icon name="dash-circle" >}} No |
-| South America (São Paulo) | `sa-east-1` | {{< icon name="dash-circle" >}} No | {{< icon name="check-circle-filled" >}} Yes |
-
-These limitations may affect your service in the following ways:
-
-- **No io2 volume support**: Regions without io2 volume support use gp3 volumes instead, which offer lower
-  data durability (99.8-99.9% compared to 99.999% for io2), potentially longer [RTO and RPO](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/slas/) recovery times, and
-  may affect failover capabilities if rebuilding is necessary.
-
-- **No SES support**: Regions without AWS Simple Email Service (SES) support cannot send email
-  notifications using the default configuration. To maintain email functionality in these regions,
-  you must set up your own [external SMTP mail service](../../administration/dedicated/configure_instance/users_notifications.md#smtp-email-service).
-
-During onboarding, regions with these limitations are clearly marked. You must acknowledge the
-associated risks before selecting one as your secondary region.
 
 ## Data isolation
 
@@ -108,11 +61,8 @@ GitLab Dedicated uses modified versions of the [Cloud Native Hybrid reference ar
 
 During [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance), GitLab matches you to the closest reference architecture size based on the number of users.
 
-{{< alert type="note" >}}
-
+NOTE:
 While the reference architectures serve as a foundation for GitLab Dedicated environments, they are not exhaustive. Additional cloud provider services beyond the standard reference architectures are used to enhance security and stability. As a result, GitLab Dedicated costs differ from standard reference architecture costs.
-
-{{< /alert >}}
 
 For more information, see the [Current Service Level Objective](https://handbook.gitlab.com/handbook/engineering/infrastructure/team/gitlab-dedicated/slas/#current-service-level-objective).
 
@@ -120,12 +70,6 @@ For more information, see the [Current Service Level Objective](https://handbook
 
 During [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance),
 you specify a secondary AWS region for data storage and recovery. Regular backups of all GitLab Dedicated datastores (including databases and Git repositories) are taken, tested, and stored in your chosen secondary region.
-
-{{< alert type="note" >}}
-
-Some secondary regions have [limited support](#secondary-regions-with-limited-support) for AWS features. These limitations may affect disaster recovery time frames and certain features in your failover instance.
-
-{{< /alert >}}
 
 You can also opt to store backup copies in a separate cloud region for increased redundancy.
 

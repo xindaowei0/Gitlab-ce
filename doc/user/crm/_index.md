@@ -5,30 +5,20 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Customer relations management (CRM)
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.6 [with a flag](../../administration/feature_flags.md) named `customer_relations`. Disabled by default.
+> - In GitLab 14.8 and later, you can [create contacts and organizations only in top-level groups](https://gitlab.com/gitlab-org/gitlab/-/issues/350634).
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.0.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.1.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.6 [with a flag](../../administration/feature_flags.md) named `customer_relations`. Disabled by default.
-- In GitLab 14.8 and later, you can [create contacts and organizations only in top-level groups](https://gitlab.com/gitlab-org/gitlab/-/issues/350634).
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.0.
-- [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.1.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 This feature is not under active development, but
 [community contributions](https://about.gitlab.com/community/contribute/) are welcome.
 To determine if the feature meets your needs, see the open issues in the [Managing and billing Clients Epic](https://gitlab.com/groups/gitlab-org/-/epics/5323).
-
-{{< /alert >}}
 
 With customer relations management (CRM) you can create a record of contacts
 (individuals) and organizations (companies) and relate them to issues.
@@ -50,11 +40,7 @@ For more information about what is planned for the future, see [issue 2256](http
 
 ## Enable customer relations management (CRM)
 
-{{< history >}}
-
-- [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108378) in GitLab 16.9.
-
-{{< /history >}}
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108378) in GitLab 16.9.
 
 Customer relations management features are enabled at the group level. If your
 group also contains subgroups, and you want to use CRM features in the subgroup,
@@ -70,11 +56,7 @@ To enable customer relations management in a group or subgroup:
 
 ## Configure the contact source
 
-{{< history >}}
-
-- [Available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167475) in GitLab 17.6.
-
-{{< /history >}}
+> - [Available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167475) in GitLab 17.6.
 
 By default, contacts are sourced from an issue's top-level group.
 
@@ -132,7 +114,7 @@ To edit an existing contact:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan > Customer relations**.
-1. Next to the contact you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
+1. Next to the contact you wish to edit, select **Edit** (**{pencil}**).
 1. Edit the required fields.
 1. Select **Save changes**.
 
@@ -150,7 +132,7 @@ To change the state of a contact:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan > Customer relations**.
-1. Next to the contact you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
+1. Next to the contact you wish to edit, select **Edit** (**{pencil}**).
 1. Select or clear the **Active** checkbox.
 1. Select **Save changes**.
 
@@ -199,7 +181,7 @@ To edit an existing organization:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
-1. Next to the organization you wish to edit, select **Edit** ({{< icon name="pencil" >}}).
+1. Next to the organization you wish to edit, select **Edit** (**{pencil}**).
 1. Edit the required fields.
 1. Select **Save changes**.
 
@@ -208,7 +190,7 @@ organizations using the GraphQL API.
 
 ## Issues
 
-If you use [Service Desk](../project/service_desk/_index.md) and create issues from emails,
+If you use [Service Desk](../project/service_desk/index.md) and create issues from emails,
 issues are linked to contacts matching the email addresses in the sender and CC of the email.
 
 ### View issues linked to a contact
@@ -221,7 +203,7 @@ To view a contact's issues, select a contact from the issue sidebar, or:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan > Customer relations**.
-1. Next to the contact whose issues you wish to view, select **View issues** ({{< icon name="issues" >}}).
+1. Next to the contact whose issues you wish to view, select **View issues** (**{issues}**).
 
 ### View issues linked to an organization
 
@@ -234,7 +216,7 @@ To view an organization's issues:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Plan > Customer relations**.
 1. In the upper right, select **Organizations**.
-1. Next to the organization whose issues you wish to view, select **View issues** ({{< icon name="issues" >}}).
+1. Next to the organization whose issues you wish to view, select **View issues** (**{issues}**).
 
 ### View contacts linked to an issue
 
@@ -280,13 +262,9 @@ API.
 
 ## Autocomplete contacts
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.8 [with a flag](../../administration/feature_flags.md) named `contacts_autocomplete`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.0.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.2. [Feature flag `contacts_autocomplete`](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.8 [with a flag](../../administration/feature_flags.md) named `contacts_autocomplete`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.0.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.2. [Feature flag `contacts_autocomplete`](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) removed.
 
 When you use the `/add_contacts` quick action, follow it with `[contact:` and an autocomplete list with the [active](#change-the-state-of-a-contact) contacts appears:
 

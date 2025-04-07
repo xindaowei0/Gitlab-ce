@@ -333,12 +333,9 @@ Authorization: GL-Geo <access_key>:<JWT payload>
 The **primary** site uses the `access_key` field to look up the corresponding
 **secondary** site and decrypts the JWT payload.
 
-{{< alert type="note" >}}
-
+NOTE:
 JWT requires synchronized clocks between the machines involved, otherwise the
 **primary** site may reject the request.
-
-{{< /alert >}}
 
 ### File transfers
 
@@ -349,8 +346,8 @@ file for the right database ID. For example, for an LFS object, the
 request must also include the SHA256 sum of the file. An example JWT
 payload looks like:
 
-```json
-{"data": {"sha256": "31806bb23580caab78040f8c45d329f5016b0115"}, "iat": "1234567890"}
+```yaml
+{"data": {sha256: "31806bb23580caab78040f8c45d329f5016b0115"}, iat: "1234567890"}
 ```
 
 If the requested file matches the requested SHA256 sum, then the Geo
@@ -366,8 +363,8 @@ the Git repository request. This ensures that the **secondary** site downloads
 the right Git repository for the right database ID. An example JWT
 payload looks like:
 
-```json
-{"data": {"scope": "mygroup/myproject"}, "iat": "1234567890"}
+```yaml
+{"data": {scope: "mygroup/myproject"}, iat: "1234567890"}
 ```
 
 ## Git Push to Geo secondary
@@ -661,7 +658,7 @@ After triggering a successful [e2e:test-on-omnibus-ee](testing_guide/end_to_end/
 
 1. In the [GitLab project](https://gitlab.com/gitlab-org/gitlab), select the **Pipelines** tab of a merge request.
 1. Select the `Stage: qa` stage on the latest pipeline to expand and list all the related jobs.
-1. Select trigger job `e2e:test-on-omnibus-ee` to navigate inside child pipeline.
+1. Select trigger job `e2e:test-on-omnibus` to navigate inside child pipeline.
 1. Select `trigger-omnibus` to view the [Omnibus GitLab Mirror](https://gitlab.com/gitlab-org/build/omnibus-gitlab-mirror) pipeline corresponding to the merge request.
 1. The `GET:Geo` job can be found and triggered under the `trigger-qa` stage.
 

@@ -6,7 +6,7 @@ import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import RunnerCreateForm from '~/ci/runner/components/runner_create_form.vue';
-import { PROJECT_TYPE } from '../constants';
+import { DEFAULT_PLATFORM, GOOGLE_CLOUD_PLATFORM, PROJECT_TYPE } from '../constants';
 import { saveAlertToLocalStorage } from '../local_storage_alert/save_alert_to_local_storage';
 
 export default {
@@ -21,6 +21,11 @@ export default {
       type: String,
       required: true,
     },
+  },
+  data() {
+    return {
+      platform: DEFAULT_PLATFORM,
+    };
   },
   methods: {
     onSaved(runner) {
@@ -37,6 +42,7 @@ export default {
     },
   },
   PROJECT_TYPE,
+  GOOGLE_CLOUD_PLATFORM,
 };
 </script>
 

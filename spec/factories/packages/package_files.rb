@@ -26,15 +26,12 @@ FactoryBot.define do
       transient do
         without_loaded_metadatum { false }
         conan_package_reference { package.conan_package_references.first }
-        conan_recipe_revision { package.conan_recipe_revisions.first }
-        conan_package_revision { package.conan_package_revisions.first }
       end
 
       trait(:conan_recipe_file) do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
-            create :conan_file_metadatum, :recipe_file,
-              { package_file: package_file, recipe_revision: evaluator.conan_recipe_revision }.compact
+            create :conan_file_metadatum, :recipe_file, package_file: package_file
           end
         end
 
@@ -48,8 +45,7 @@ FactoryBot.define do
       trait(:conan_recipe_manifest) do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
-            create :conan_file_metadatum, :recipe_file,
-              { package_file: package_file, recipe_revision: evaluator.conan_recipe_revision }.compact
+            create :conan_file_metadatum, :recipe_file, package_file: package_file
           end
         end
 
@@ -64,9 +60,7 @@ FactoryBot.define do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
             create :conan_file_metadatum, :package_file,
-              { package_file: package_file, package_reference: evaluator.conan_package_reference,
-                recipe_revision: evaluator.conan_recipe_revision,
-                package_revision: evaluator.conan_package_revision }.compact
+              { package_file: package_file, package_reference: evaluator.conan_package_reference }.compact
           end
         end
 
@@ -81,31 +75,22 @@ FactoryBot.define do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
             create :conan_file_metadatum, :package_file,
-              { package_file: package_file, package_reference: evaluator.conan_package_reference,
-                recipe_revision: evaluator.conan_recipe_revision,
-                package_revision: evaluator.conan_package_revision }.compact
+              { package_file: package_file, package_reference: evaluator.conan_package_reference }.compact
           end
         end
 
-        transient do
-          conaninfo_fixture { 'conaninfo.txt' }
-          fixture_path { "spec/fixtures/packages/conan/package_files/#{conaninfo_fixture}" }
-        end
-
-        file_fixture { fixture_path }
+        file_fixture { 'spec/fixtures/packages/conan/package_files/conaninfo.txt' }
         file_name { 'conaninfo.txt' }
         file_sha1 { 'be93151dc23ac34a82752444556fe79b32c7a1ad' }
         file_md5 { '12345abcde' }
-        size { File.size(fixture_path) }
+        size { 400.kilobytes }
       end
 
       trait(:conan_package) do
         after :create do |package_file, evaluator|
           unless evaluator.without_loaded_metadatum
             create :conan_file_metadatum, :package_file,
-              { package_file: package_file, package_reference: evaluator.conan_package_reference,
-                recipe_revision: evaluator.conan_recipe_revision,
-                package_revision: evaluator.conan_package_revision }.compact
+              { package_file: package_file, package_reference: evaluator.conan_package_reference }.compact
           end
         end
 

@@ -63,10 +63,8 @@ RSpec.describe SearchHelper, feature_category: :global_search do
       shared_examples 'for users' do
         let_it_be(:another_user) { create(:user, name: 'Jane Doe') }
         let(:term) { 'jane' }
-        let_it_be(:project) { create(:project, developers: user) }
 
         it 'returns users matching the term' do
-          project.add_developer(another_user)
           result = search_autocomplete_opts(term)
           expect(result.size).to eq(1)
           expect(result.first[:id]).to eq(another_user.id)
@@ -99,29 +97,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'includes users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).to include(banned_user.id)
             end
 
             it 'includes users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).to include(private_email_user.id)
             end
 
             it 'includes users matching on secondary email' do
               secondary_email
-              project.add_developer(user_with_other_email)
-
               expect(ids).to include(secondary_email.user_id)
             end
           end
@@ -133,29 +123,21 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
             it 'includes users with matching public emails' do
               public_email_user
-              project.add_developer(public_email_user)
-
               expect(ids).to include(public_email_user.id)
             end
 
             it 'does not include users in forbidden states' do
               banned_user
-              project.add_developer(banned_user)
-
               expect(ids).not_to include(banned_user.id)
             end
 
             it 'does not include users without matching public emails but with matching private emails' do
               private_email_user
-              project.add_developer(private_email_user)
-
               expect(ids).not_to include(private_email_user.id)
             end
 
             it 'does not include users matching on secondary email' do
               secondary_email
-              project.add_developer(secondary_email)
-
               expect(ids).not_to include(secondary_email.user_id)
             end
           end
@@ -163,12 +145,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
         context 'with limiting' do
           let_it_be(:users) { create_list(:user, 6, name: 'Jane Doe') }
-
-          before do
-            users.each do |user|
-              project.add_developer(user)
-            end
-          end
 
           it 'only returns the first 5 users' do
             result = search_autocomplete_opts(term)
@@ -939,31 +915,22 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
 
     context 'when description present' do
-      it 'calls simple_search_highlight_and_truncate' do
-        expect(self).to receive(:simple_search_highlight_and_truncate).with(description, 'test')
+      using RSpec::Parameterized::TableSyntax
 
-        highlight_and_truncate
+      where(:description, :expected) do
+        'test'                                                                 | '<mark>test</mark>'
+        '<span style="color: blue;">this test should not be blue</span>'       | 'this <mark>test</mark> should not be blue'
+        '<a href="#" onclick="alert(\'XSS\')">Click Me test</a>'               | '<a href="#">Click Me <mark>test</mark></a>'
+        '<script type="text/javascript">alert(\'Another XSS\');</script> test' | ' <mark>test</mark>'
+        'Lorem test ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec.' | 'Lorem <mark>test</mark> ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Don...'
+        '<img src="https://random.foo.com/test.png" width="128" height="128" />some image' | 'some image'
+        '<h2 data-sourcepos="11:1-11:26" dir="auto"><a id="user-content-additional-information" class="anchor" href="#additional-information" aria-hidden="true"></a>Additional information test:</h2><textarea data-update-url="/freepascal.org/fpc/source/-/issues/6163.json" dir="auto" data-testid="textarea" class="hidden js-task-list-field"></textarea>' | '<a class="anchor" href="#additional-information"></a>Additional information <mark>test</mark>:'
       end
-    end
-  end
 
-  describe '#simple_search_highlight_and_truncate' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:text, :expected) do
-      'test' | '<mark>test</mark>'
-      'charset ëòä test' | 'charset ëòä <mark>test</mark>'
-      '<span style="color: blue;">this test should not be blue</span>' | 'this <mark>test</mark> should not be blue'
-      '<a href="#" onclick="alert(\'XSS\')">Click Me test</a>' | '<a href="#">Click Me <mark>test</mark></a>'
-      '<script type="text/javascript">alert(\'Another XSS\');</script> test' | ' <mark>test</mark>'
-      'Lorem test ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec.' | 'Lorem <mark>test</mark> ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Don...'
-      '<img src="https://random.foo.com/test.png" width="128" height="128" />some image' | 'some image'
-      '<h2 data-sourcepos="11:1-11:26" dir="auto"><a id="user-content-additional-information" class="anchor" href="#additional-information" aria-hidden="true"></a>Additional information test:</h2><textarea data-update-url="/freepascal.org/fpc/source/-/issues/6163.json" dir="auto" data-testid="textarea" class="hidden js-task-list-field"></textarea>' | '<a class="anchor" href="#additional-information"></a>Additional information <mark>test</mark>:'
-    end
-
-    with_them do
-      it 'sanitizes, truncates, and highlights the search term' do
-        expect(simple_search_highlight_and_truncate(text, 'test')).to eq(expected)
+      with_them do
+        it 'sanitizes, truncates, and highlights the search term' do
+          expect(highlight_and_truncate).to eq(expected)
+        end
       end
     end
   end

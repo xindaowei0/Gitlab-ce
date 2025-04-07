@@ -7,26 +7,18 @@ title: 'Tutorial: Create a compliance pipeline (deprecated)'
 
 <!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159841) in GitLab 17.3
 and is planned for removal in 18.0. Use [pipeline execution policy type](../../user/application_security/policies/pipeline_execution_policies.md) instead.
-This change is a breaking change. For more information, see the [migration guide](../../user/compliance/compliance_pipelines.md#pipeline-execution-policies-migration).
+This change is a breaking change. For more information, see the [migration guide](../../user/group/compliance_pipelines.md#pipeline-execution-policies-migration).
 
-{{< /alert >}}
-
-<!-- vale gitlab_base.FutureTense = NO -->
-
-You can use [compliance pipelines](../../user/compliance/compliance_pipelines.md) to ensure specific
+You can use [compliance pipelines](../../user/group/compliance_pipelines.md) to ensure specific
 compliance-related jobs are run on pipelines for all projects in a group. Compliance pipelines are applied
-to projects through [compliance frameworks](../../user/compliance/compliance_frameworks.md).
+to projects through [compliance frameworks](../../user/group/compliance_frameworks.md).
 
 In this tutorial, you:
 
@@ -51,7 +43,7 @@ Compliance frameworks are configured in top-level groups. In this tutorial, you 
 
 To create the new group:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New group**.
 1. Select **Create group**.
 1. In the **Group name** field, enter `Tutorial group`.
 1. Select **Create group**.
@@ -59,7 +51,7 @@ To create the new group:
 ## Create a new compliance pipeline project
 
 Now you're ready to create a compliance pipeline project. This project contains the
-[compliance pipeline configuration](../../user/compliance/compliance_pipelines.md#example-configuration) to apply to all
+[compliance pipeline configuration](../../user/group/compliance_pipelines.md#example-configuration) to apply to all
 projects with the compliance framework applied.
 
 To create the compliance pipeline project:
@@ -120,7 +112,7 @@ compliance pipeline configuration in their pipelines.
 To create a new project for running the compliance pipeline configuration:
 
 1. On the left sidebar, select **Search or go to** and find the `Tutorial group` group.
-1. Select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. Select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create blank project**.
 1. In the **Project name** field, enter `Tutorial project`.
 1. Select **Create project**.
@@ -193,6 +185,6 @@ Notice the pipeline runs two jobs in a **test** stage:
 
 Congratulations, you've created and configured a compliance pipeline!
 
-See more [example compliance pipeline configurations](../../user/compliance/compliance_pipelines.md#example-configuration).
+See more [example compliance pipeline configurations](../../user/group/compliance_pipelines.md#example-configuration).
 
 <!--- end_remove -->

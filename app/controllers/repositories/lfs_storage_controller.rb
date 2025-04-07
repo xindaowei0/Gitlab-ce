@@ -45,8 +45,7 @@ module Repositories
         oid: oid,
         size: size,
         uploaded_file: uploaded_file,
-        project: project,
-        repository_type: repo_type.name
+        project: project
       )
 
       response = service.execute

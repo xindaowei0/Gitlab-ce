@@ -1,16 +1,17 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem, GlTooltipDirective } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 import { isMetaClick } from '~/lib/utils/common_utils';
 import { convertTypeEnumToName, newWorkItemPath } from '~/work_items/utils';
 import {
+  I18N_NEW_WORK_ITEM_BUTTON_LABEL,
+  I18N_WORK_ITEM_CREATED,
   sprintfWorkItem,
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
   WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
-  NAME_TO_ENUM_MAP,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
 import CreateWorkItemCancelConfirmationModal from './create_work_item_cancel_confirmation_modal.vue';
@@ -106,28 +107,12 @@ export default {
         this.$router.options.routes.some((route) => route.name === 'workItem')
       );
     },
-    newWorkItemPathQuery() {
-      let query = '';
-      let previousQueryParam = false;
-      // Only add query string if there's a work item type selected
-      if (this.selectedWorkItemTypeName && this.useVueRouter) {
-        query += previousQueryParam ? '&' : '?';
-        // eslint-disable-next-line @gitlab/require-i18n-strings
-        query += `type=${this.selectedWorkItemTypeName}`;
-        previousQueryParam = true;
-      }
-      if (this.relatedItem) {
-        query += previousQueryParam ? '&' : '?';
-        query += `${RELATED_ITEM_ID_URL_QUERY_PARAM}=${this.relatedItem.id}`;
-      }
-      return query;
-    },
     newWorkItemPath() {
       return newWorkItemPath({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
         workItemTypeName: this.workItemTypeName,
-        query: this.newWorkItemPathQuery,
+        query: this.relatedItem ? `?${RELATED_ITEM_ID_URL_QUERY_PARAM}=${this.relatedItem.id}` : '',
       });
     },
     selectedWorkItemTypeLowercase() {
@@ -137,20 +122,14 @@ export default {
     },
     newWorkItemButtonText() {
       return this.alwaysShowWorkItemTypeSelect && this.workItemTypeName
-        ? sprintfWorkItem(s__('WorkItem|New %{workItemType}'), '')
+        ? sprintfWorkItem(I18N_NEW_WORK_ITEM_BUTTON_LABEL, '')
         : this.newWorkItemText;
     },
     newWorkItemText() {
-      return sprintfWorkItem(
-        s__('WorkItem|New %{workItemType}'),
-        this.selectedWorkItemTypeLowercase,
-      );
+      return sprintfWorkItem(I18N_NEW_WORK_ITEM_BUTTON_LABEL, this.selectedWorkItemTypeLowercase);
     },
     workItemCreatedText() {
-      return sprintfWorkItem(
-        s__('WorkItem|%{workItemType} created'),
-        this.selectedWorkItemTypeLowercase,
-      );
+      return sprintfWorkItem(I18N_WORK_ITEM_CREATED, this.selectedWorkItemTypeLowercase);
     },
   },
   watch: {
@@ -225,8 +204,7 @@ export default {
             // Take incidents to the legacy detail view with a full page load
             if (
               this.useVueRouter &&
-              NAME_TO_ENUM_MAP[workItem?.workItemType?.name] !== WORK_ITEM_TYPE_ENUM_INCIDENT &&
-              this.$router.getRoutes().some((route) => route.name === 'workItem')
+              this.selectedWorkItemTypeName !== WORK_ITEM_TYPE_ENUM_INCIDENT
             ) {
               this.$router.push({ name: 'workItem', params: { iid: workItem.iid } });
             } else {
@@ -239,6 +217,11 @@ export default {
       this.hideCreateModal();
     },
     redirectToNewPage(event) {
+      if (isMetaClick(event)) {
+        // opening in a new tab
+        return;
+      }
+
       event.preventDefault();
 
       if (this.useVueRouter) {
@@ -320,7 +303,6 @@ export default {
         :work-item-type-name="workItemTypeName"
         :related-item="relatedItem"
         :should-discard-draft="shouldDiscardDraft"
-        :is-modal="true"
         @changeType="selectedWorkItemTypeName = $event"
         @confirmCancel="handleConfirmCancellation"
         @discardDraft="handleDiscardDraft('createModal')"

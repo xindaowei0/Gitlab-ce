@@ -1,16 +1,13 @@
 ---
 stage: Create
 group: Code Review
-info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/development/development_processes/#development-guidelines-review.
-description: Developer information explaining terminology and features used in merge requests.
+info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
+description: "Developer information explaining terminology and features used in merge requests."
 title: Merge request concepts
 ---
 
-{{< alert type="note" >}}
-
+NOTE:
 The documentation below is the single source of truth for the merge request terminology and functionality.
-
-{{< /alert >}}
 
 The merge request is made up of several different key components and ideas that encompass the overall merge request experience. These concepts sometimes have competing and confusing terminology or overlap with other concepts. This page covers the following concepts:
 
@@ -28,7 +25,7 @@ be ported to use it.
 
 The merge widget is the component of the merge request where the `merge` button exists:
 
-![merge widget](../img/merge_widget_v17_11.png)
+![merge widget](../img/merge_widget_v14_7.png)
 
 This area of the merge request is where all of the options and commit messages are defined prior to merging. It also contains information about what is in the merge request, what issues are closed, and other information important to the merging process.
 
@@ -38,7 +35,7 @@ Reports are widgets within the merge request that report information about chang
 
 [Design Documentation](https://design.gitlab.com/patterns/merge-request-reports/)
 
-![merge request reports](../img/merge_request_reports_v17_11.png)
+![merge request reports](../img/merge_request_reports_v14_7.png)
 
 ## Merge checks
 
@@ -64,6 +61,6 @@ Examples of approval rules and settings include:
 
 - [Merge request approval rules](../../user/project/merge_requests/approvals/rules.md)
 - [Code owner approvals](../../user/project/codeowners/_index.md)
-- [Security approvals](../../user/application_security/_index.md#security-approvals-in-merge-requests)
+- [Security approvals](../../user/application_security/index.md#security-approvals-in-merge-requests)
 - [Prevent editing approval rules](../../user/project/merge_requests/approvals/settings.md#prevent-editing-approval-rules-in-merge-requests)
 - [Remove all approvals when commits are added](../../user/project/merge_requests/approvals/settings.md#remove-all-approvals-when-commits-are-added-to-the-source-branch)

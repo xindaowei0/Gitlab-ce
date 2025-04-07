@@ -3,7 +3,7 @@
 module Integrations
   module Instance
     class MicrosoftTeams < Integration
-      include Integrations::Base::MicrosoftTeams
+      # To be updated as part of https://gitlab.com/gitlab-org/gitlab/-/issues/474809
     end
   end
 end

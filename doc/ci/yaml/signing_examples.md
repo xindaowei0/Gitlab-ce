@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Use Sigstore for keyless signing and verification
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 The [Sigstore](https://www.sigstore.dev/) project provides a CLI called
 [Cosign](https://docs.sigstore.dev/quickstart/quickstart-cosign/) which can be used for keyless signing of container images built
@@ -158,7 +155,7 @@ You can use Sigstore and npm, together with GitLab CI/CD, to digitally sign buil
 CLI provenance generation allows users to trust and verify that the package they are downloading and using is from you and the
 build system that built it.
 
-For more information on how to publish npm packages, see [GitLab npm package registry](../../user/packages/npm_registry/_index.md).
+For more information on how to publish npm packages, see [GitLab npm package registry](../../user/packages/npm_registry/index.md).
 
 ### Sigstore
 
@@ -271,7 +268,6 @@ predicate:
       CI_PROJECT_ID: '45821955'
       CI_PROJECT_NAME: npm-provenance-example
       CI_PROJECT_NAMESPACE: strongjz
-      CI_PROJECT_NAMESPACE_SLUG: strongjz
       CI_PROJECT_NAMESPACE_ID: '36018'
       CI_PROJECT_PATH: strongjz/npm-provenance-example
       CI_PROJECT_PATH_SLUG: strongjz-npm-provenance-example

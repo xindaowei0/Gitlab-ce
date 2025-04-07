@@ -50,7 +50,7 @@ For example:
         = f.label :lfs_enabled, class: 'custom-control-label' do
           %span
             = _('Allow projects within this group to use Git LFS')
-            = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/_index.md')
+            = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/index')
           %p.help-text= _('This setting can be overridden in each project.')
   ```
 
@@ -68,7 +68,7 @@ For example:
       = f.gitlab_ui_checkbox_component :lfs_enabled, checkbox_options: { checked: @group.lfs_enabled? } do |c|
         - c.with_label do
           = _('Allow projects within this group to use Git LFS')
-          = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/_index.md')
+          = link_to sprite_icon('question-o'), help_page_path('topics/git/lfs/index')
         - c.with_help_text do
           = _('This setting can be overridden in each project.')
   ```
@@ -77,11 +77,8 @@ For example:
 
 When using the GitLab UI form builder, the following components are available for use in HAML.
 
-{{< alert type="note" >}}
-
+NOTE:
 Currently only the listed components are available but more components are planned.
-
-{{< /alert >}}
 
 #### `gitlab_ui_checkbox_component`
 

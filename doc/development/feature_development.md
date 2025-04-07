@@ -98,7 +98,6 @@ Consult these topics for information on contributing to specific GitLab features
 - [Application settings](application_settings.md)
 - [Remote Development](remote_development/_index.md)
 - [Markdown (GLFM) development guide](gitlab_flavored_markdown/_index.md)
-- [Webhooks development guide](webhooks.md)
 
 ### Import and Export
 
@@ -137,11 +136,9 @@ The following integration guides are internal. Some integrations require access 
 - [JSON guidelines](json.md) for how to handle JSON in a performant manner.
 - [GraphQL API optimizations](api_graphql_styleguide.md#optimizations) for how to optimize GraphQL code.
 
-## Data stores guides
+## Database guides
 
-- [Database guidelines](database/_index.md).
-- [Data retention policies](data_retention_policies.md)
-- [Gitaly guidelines](gitaly.md)
+See [database guidelines](database/_index.md).
 
 ## Testing guides
 

@@ -1,10 +1,9 @@
 ---
-redirect_to: ../code_coverage/jacoco.md
-remove_date: "2025-04-30"
+redirect_to: '../code_coverage/jacoco.md'
+remove_date: '2025-04-30'
 ---
 
 <!-- markdownlint-disable -->
-<!-- vale off -->
 
 This document was moved to [JaCoCo coverage report](../code_coverage/jacoco.md).
 

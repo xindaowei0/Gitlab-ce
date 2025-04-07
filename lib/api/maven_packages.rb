@@ -102,8 +102,7 @@ module API
       use :path_and_file_name
     end
     route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true, basic_auth_personal_access_token: true
-    route_setting :authorization, job_token_policies: :read_packages,
-      allow_public_access_for_enabled_project_features: :package_registry
+    route_setting :authorization, job_token_policies: :read_packages
     get 'packages/maven/*path/:file_name', requirements: MAVEN_ENDPOINT_REQUIREMENTS do
       # return a similar failure to authorize_read_package!(project)
 
@@ -159,8 +158,7 @@ module API
         use :path_and_file_name
       end
       route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true, basic_auth_personal_access_token: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
+      route_setting :authorization, job_token_policies: :read_packages
       get ':id/-/packages/maven/*path/:file_name', requirements: MAVEN_ENDPOINT_REQUIREMENTS do
         # return a similar failure to group = find_group(params[:id])
         group = find_authorized_group!(action: :read_package_within_public_registries)
@@ -202,8 +200,7 @@ module API
         use :path_and_file_name
       end
       route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true, basic_auth_personal_access_token: true
-      route_setting :authorization, job_token_policies: :read_packages,
-        allow_public_access_for_enabled_project_features: :package_registry
+      route_setting :authorization, job_token_policies: :read_packages
       get ':id/packages/maven/*path/:file_name', requirements: MAVEN_ENDPOINT_REQUIREMENTS do
         project = authorized_user_project(action: :read_package)
 
@@ -241,9 +238,6 @@ module API
       route_setting :authorization, job_token_policies: :admin_packages
       put ':id/packages/maven/*path/:file_name/authorize', requirements: MAVEN_ENDPOINT_REQUIREMENTS do
         authorize_upload!
-
-        package_name = params[:path].rpartition('/').first
-        protect_package!(package_name, :maven)
 
         status 200
         content_type Gitlab::Workhorse::INTERNAL_API_CONTENT_TYPE
@@ -287,10 +281,7 @@ module API
           result = ::Packages::Maven::FindOrCreatePackageService
                      .new(user_project, current_user, params.merge(build: current_authenticated_job)).execute
 
-          if result.error?
-            forbidden!(result.errors.first) if result.cause.package_protected?
-            bad_request!(result.errors.first)
-          end
+          bad_request!(result.errors.first) if result.error?
 
           package = result.payload[:package]
 

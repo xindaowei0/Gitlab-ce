@@ -1,16 +1,13 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 title: Troubleshooting file export project migrations
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If you have problems with [migrating projects by using file exports](import_export.md), see the possible solutions below.
 
@@ -45,7 +42,7 @@ Review [issue 276930](https://gitlab.com/gitlab-org/gitlab/-/issues/276930), and
 
 If users aren't imported with imported projects, see the [preserving user contributions](import_export.md#preserving-user-contributions) requirements.
 
-A common reason for missing users is that the [public email setting](../../profile/_index.md#set-your-public-email) isn't configured for users.
+A common reason for missing users is that the [public email setting](../../profile/index.md#set-your-public-email) isn't configured for users.
 To resolve this issue, ask users to configure this setting using the GitLab UI.
 
 If there are too many users for manual configuration to be feasible,
@@ -123,11 +120,8 @@ reduce the repository size for another import attempt:
 
 ### Workaround option 2
 
-{{< alert type="note" >}}
-
+NOTE:
 This workaround does not account for LFS objects.
-
-{{< /alert >}}
 
 Rather than attempting to push all changes at once, this workaround:
 
@@ -158,7 +152,7 @@ Rather than attempting to push all changes at once, this workaround:
    git gc
    SIZE=$(git count-objects -v 2> /dev/null | grep size-pack | awk '{print $2}')
 
-   # Be conservative and try to push 2GB at a time
+   # Be conservative... and try to push 2GB at a time
    # (given this assumes each commit is the same size - which is wrong)
    BATCHES=$(($SIZE / 500000))
    TOTAL_COMMITS=$(git rev-list --count HEAD)
@@ -280,25 +274,11 @@ To have the batch sized reduced, you must have a feature flag enabled. For more 
 
 ## Error: `command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]`
 
-You might get the following error in logs when you migrate projects by using file exports:
+You might receive the error `command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]` in logs
+when migrating projects by using file exports. If you receive this error:
 
-```plaintext
-command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]
-```
-
-This error occurs during export or import when Sidekiq receives a `SIGTERM`, often while executing the `tar` command.
-
-In Kubernetes environments like GitLab.com and GitLab Dedicated, the operating system triggers `SIGTERM` signals
-due to memory or disk shortage, code deployments, or instance upgrades.
-To identify the root cause, an administrator should investigate why Kubernetes terminated the instance.
-
-In non-Kubernetes environments, this error might occur if the instance is terminated while executing the `tar` command.
-However, this error does not occur due to disk shortage, so memory shortage is the most likely cause.
-
-If you get this error:
-
-- When you export a file, GitLab retries the export until the maximum number of retries is reached and marks the export as failed.
-- When you import a file, you must retry the import yourself. GitLab does not retry the import automatically.
+- When exporting a file export, you can safely ignore the error. GitLab retries the exited command.
+- When importing a file import, you must retry the import. GitLab doesn't automatically retry the import.
 
 ## Troubleshooting performance issues
 

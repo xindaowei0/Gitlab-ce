@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: ServiceNow
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ServiceNow offers several integrations to help centralize and automate your
 management of GitLab workflows.
@@ -25,7 +22,7 @@ projects, groups, users, issues, merge requests, branches, and repositories.
 For a full list of features, see the
 [GitLab spoke documentation (Xanadu Release)](https://docs.servicenow.com/bundle/xanadu-integrate-applications/page/administer/integrationhub-store-spokes/concept/gitlab-spoke.html).
 
-You must [configure GitLab as an OAuth 2.0 authentication service provider](../../integration/oauth_provider.md),
+You must [configure GitLab as an OAuth2 authentication service provider](../../integration/oauth_provider.md),
 which involves creating an application and then providing the Application ID
 and Secret in ServiceNow.
 

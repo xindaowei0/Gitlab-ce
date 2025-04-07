@@ -32,7 +32,7 @@ applications.
 
 For more information, see:
 
-- [Packages and registries](../packages/_index.md)
+- [Packages and registries](../packages/index.md)
 
 ## Step 2: Deploy your application across environments
 
@@ -57,7 +57,7 @@ For more information, see:
 - [Deploy to Kubernetes](../clusters/agent/_index.md)
 - [Dashboard for Kubernetes](../../ci/environments/kubernetes_dashboard.md)
 - [Environments Dashboard](../../ci/environments/environments_dashboard.md)
-- [Operations Dashboard](../operations_dashboard/_index.md)
+- [Operations Dashboard](../operations_dashboard/index.md)
 - [Review apps](../../ci/review_apps/_index.md)
 
 ## Step 3: Stay compliant with continuous delivery features
@@ -97,7 +97,7 @@ permissions if you want to control who is allowed to create, update, and delete 
 
 For more information, see:
 
-- [Releases](../project/releases/_index.md)
+- [Releases](../project/releases/index.md)
 
 ## Step 5: Roll out changes safely
 
@@ -128,7 +128,7 @@ GitLab automatically builds and deploys your website whenever you push changes t
 
 For more information, see:
 
-- [GitLab Pages](../project/pages/_index.md)
+- [GitLab Pages](../project/pages/index.md)
 
 ## Step 7: Go opinionated with Auto Deploy
 

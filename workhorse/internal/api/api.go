@@ -155,12 +155,6 @@ type Response struct {
 	// 'git push' and 'git pull'
 	GL_REPOSITORY string // nolint:stylecheck,revive // used as env variable
 
-	// Id of the requested project
-	ProjectID int
-
-	// Id of the requested project's root namespace
-	RootNamespaceID int
-
 	// GitConfigOptions holds the custom options that we want to pass to the git command
 	GitConfigOptions []string
 	// StoreLFSPath is provided by the GitLab Rails application to mark where the tmp file should be placed.
@@ -464,13 +458,6 @@ func copyAuthHeader(httpResponse *http.Response, w http.ResponseWriter) {
 	}
 }
 
-// These are internal headers that may be returned by the rails backend. They should not be passed back to the client.
-var sensitiveHeaders = map[string]bool{
-	"gitlab-workhorse-send-data": true,
-	"gitlab-sv":                  true,
-	"gitlab-lb":                  true,
-}
-
 func passResponseBack(httpResponse *http.Response, w http.ResponseWriter, r *http.Request) {
 	// NGINX response buffering is disabled on this path (with
 	// X-Accel-Buffering: no) but we still want to free up the Puma thread
@@ -500,7 +487,7 @@ func passResponseBack(httpResponse *http.Response, w http.ResponseWriter, r *htt
 		// Accommodate broken clients that do case-sensitive header lookup
 		if k == "Www-Authenticate" {
 			w.Header()["WWW-Authenticate"] = v
-		} else if !sensitiveHeaders[k] {
+		} else {
 			w.Header()[k] = v
 		}
 	}

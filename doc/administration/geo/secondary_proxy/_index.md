@@ -5,28 +5,18 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Geo proxying for secondary sites
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
+> - HTTP proxying for secondary sites with separate URLs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 14.5 [with a flag](../../feature_flags.md) named `geo_secondary_proxy_separate_urls`. Disabled by default.
+> - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 15.1.
 
-{{< /details >}}
-
-{{< history >}}
-
-- HTTP proxying for secondary sites with separate URLs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 14.5 [with a flag](../../feature_flags.md) named `geo_secondary_proxy_separate_urls`. Disabled by default.
-- [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 15.1.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 The `geo_secondary_proxy_separate_urls` feature flag is planned to be deprecated and removed in a future release.
 Support for read-only Geo secondary sites is proposed in [issue 366810](https://gitlab.com/gitlab-org/gitlab/-/issues/366810).
-
-{{< /alert >}}
 
 Secondary sites behave as full read-write GitLab instances. They transparently proxy all operations to the primary site, with [some notable exceptions](#features-accelerated-by-secondary-geo-sites).
 
@@ -103,7 +93,7 @@ routing configurations. To create a traffic policy:
 1. Select **Create traffic policy**.
 1. Fill in **Policy record DNS name** with `gitlab`.
 
-   ![Web form for creating DNS policy records with fields for traffic policy, version, hosted zone, and DNS configuration settings](img/single_url_create_policy_records_with_traffic_policy_v14_5.png)
+   ![Create policy records with traffic policy](img/single_url_create_policy_records_with_traffic_policy_v14_5.png)
 
 1. Select **Create policy records**.
 
@@ -161,17 +151,14 @@ the following steps if your sites use different URLs:
 
    To allow the sites to talk to each other, [make sure the `Internal URL` field is unique for each site](../../geo_sites.md#set-up-the-internal-urls).
 
-In Kubernetes, you can [use the same domain under `global.hosts.domain` as for the primary site](https://docs.gitlab.com/charts/advanced/geo/).
+In Kubernetes, you can [use the same domain under `global.hosts.domain` as for the primary site](https://docs.gitlab.com/charts/advanced/geo/index.html).
 
 ## Set up a separate URL for a secondary Geo site
 
 You can use different external URLs per site. You can use this to offer a specific site to a specific set of users. Alternatively, you can give users control over which site they use, though they must understand the implications of their choice.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab does not support multiple external URLs, see [issue 21319](https://gitlab.com/gitlab-org/gitlab/-/issues/21319). An inherent problem is there are many cases where a site needs to produce an absolute URL outside of the context of an HTTP request, such as when sending emails that were not triggered by a request.
-
-{{< /alert >}}
 
 ### Configure a secondary Geo site to a different external URL than the primary site
 
@@ -202,12 +189,12 @@ If your secondary site uses the same external URL as the primary site:
 Considering that web traffic is proxied to the primary, the behavior of the secondary sites differs when the primary
 site is inaccessible:
 
-- UI and API traffic return the same errors as the primary (or fail if the primary is not accessible at all) because they are proxied.
+- UI and API traffic return the same errors as the primary (or fail if the primary is not accessible at all), since they are proxied.
 - For repositories that are fully up-to-date on the specific secondary site being accessed, Git read operations still work as expected,
   including authentication through HTTP(s) or SSH. However, Git reads performed by GitLab Runners will fail.
 - Git operations for repositories that are not replicated to the secondary site return the same errors
-  as the primary site because they are proxied.
-- All Git write operations return the same errors as the primary site because they are proxied.
+  as the primary site, since they are proxied.
+- All Git write operations return the same errors as the primary site, since they are proxied.
 
 ## Features accelerated by secondary Geo sites
 
@@ -222,20 +209,20 @@ In this context, accelerated reads refer to read requests served from the second
 
 | Feature / component                                 | Accelerated reads?     | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | :-------------------------------------------------- | :--------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project, wiki, design repository (using the web UI) | {{< icon name="dotted-circle" >}} No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Project, wiki repository (using Git)                | {{< icon name="check-circle" >}} Yes | Git reads are served from the local secondary while pushes get proxied to the primary. Selective sync or cases where repositories don't exist locally on the Geo secondary throw a "not found" error.                                                                                                                                                                                                                                                                      |
-| Project, Personal Snippet (using the web UI)        | {{< icon name="dotted-circle" >}} No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Project, Personal Snippet (using Git)               | {{< icon name="check-circle" >}} Yes | Git reads are served from the local secondary while pushes get proxied to the primary. Selective sync or cases where repositories don't exist locally on the Geo secondary throw a "not found" error.                                                                                                                                                                                                                                                                      |
-| Group wiki repository (using the web UI)            | {{< icon name="dotted-circle" >}} No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Group wiki repository (using Git)                   | {{< icon name="check-circle" >}} Yes | Git reads are served from the local secondary while pushes get proxied to the primary. Selective sync or cases where repositories don't exist locally on the Geo secondary throw a "not found" error.                                                                                                                                                                                                                                                                      |
-| User uploads                                        | {{< icon name="dotted-circle" >}} No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| LFS objects (using the web UI)                      | {{< icon name="dotted-circle" >}} No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| LFS objects (using Git)                             | {{< icon name="check-circle" >}} Yes |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Pages                                               | {{< icon name="dotted-circle" >}} No | Pages can use the same URL (without access control), but must be configured separately and are not proxied.                                                                                                                                                                                                                                                                                                                                                                |
-| Advanced search (using the web UI)                  | {{< icon name="dotted-circle" >}} No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Container registry                                  | {{< icon name="dotted-circle" >}} No | The container registry is only recommended for Disaster Recovery scenarios. If the secondary site's container registry is not up to date, the read request is served with old data as the request is not forwarded to the primary site. Accelerating the container registry is planned, please upvote or comment in the [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/365864) to indicate your interest or ask your GitLab representative to do so on your behalf. |
-| Dependency Proxy                                    | {{< icon name="dotted-circle" >}} No | Read requests to a Geo secondary site's Dependency Proxy are always proxied to the primary site.                                                                                                                                                                                                                                                                                                                                                                           |
-| All other data                                    | {{< icon name="dotted-circle" >}} No | Read requests for components not listed in this table are always automatically forwarded to the primary site.                                                                                                                                                                                                                                                                                                                                                                           |
+| Project, wiki, design repository (using the web UI) | **{dotted-circle}** No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Project, wiki repository (using Git)                | **{check-circle}** Yes | Git reads are served from the local secondary while pushes get proxied to the primary. Selective sync or cases where repositories don't exist locally on the Geo secondary throw a "not found" error.                                                                                                                                                                                                                                                                      |
+| Project, Personal Snippet (using the web UI)        | **{dotted-circle}** No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Project, Personal Snippet (using Git)               | **{check-circle}** Yes | Git reads are served from the local secondary while pushes get proxied to the primary. Selective sync or cases where repositories don't exist locally on the Geo secondary throw a "not found" error.                                                                                                                                                                                                                                                                      |
+| Group wiki repository (using the web UI)            | **{dotted-circle}** No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Group wiki repository (using Git)                   | **{check-circle}** Yes | Git reads are served from the local secondary while pushes get proxied to the primary. Selective sync or cases where repositories don't exist locally on the Geo secondary throw a "not found" error.                                                                                                                                                                                                                                                                      |
+| User uploads                                        | **{dotted-circle}** No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| LFS objects (using the web UI)                      | **{dotted-circle}** No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| LFS objects (using Git)                             | **{check-circle}** Yes |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Pages                                               | **{dotted-circle}** No | Pages can use the same URL (without access control), but must be configured separately and are not proxied.                                                                                                                                                                                                                                                                                                                                                                |
+| Advanced search (using the web UI)                  | **{dotted-circle}** No |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Container registry                                  | **{dotted-circle}** No | The container registry is only recommended for Disaster Recovery scenarios. If the secondary site's container registry is not up to date, the read request is served with old data as the request is not forwarded to the primary site. Accelerating the container registry is planned, please upvote or comment in the [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/365864) to indicate your interest or ask your GitLab representative to do so on your behalf. |
+| Dependency Proxy                                    | **{dotted-circle}** No | Read requests to a Geo secondary site's Dependency Proxy are always proxied to the primary site.                                                                                                                                                                                                                                                                                                                                                                           |
+| All other data                                    | **{dotted-circle}** No | Read requests for components not listed in this table are always automatically forwarded to the primary site.                                                                                                                                                                                                                                                                                                                                                                           |
 
 To request acceleration of a feature, check if an issue already exists in [epic 8239](https://gitlab.com/groups/gitlab-org/-/epics/8239) and upvote or comment on it to indicate your interest or ask your GitLab representative to do so on your behalf. If an applicable issue doesn't exist, open one and mention it in the epic.
 
@@ -243,39 +230,11 @@ To request acceleration of a feature, check if an issue already exists in [epic 
 
 Secondary site HTTP proxying is enabled by default on a secondary site when it uses a unified URL, meaning, it is configured with the same `external_url` as the primary site. Disabling proxying in this case tends not to be helpful due to completely different behavior being served at the same URL, depending on routing.
 
-### What happens if you disable secondary proxying
-
-Disabling the proxying feature flag has the following general effects:
-
-- The secondary site does not proxy HTTP requests to the primary site. Instead, it attempts to serve them itself, or fail.
-- Git requests generally succeed. Git pushes are redirected or proxied to the primary site.
-- Other than Git requests, any HTTP request which may write data fails. Read requests generally succeed.
-- The secondary site UI shows a banner: ![Secondary Site UI Banner for Read-Only](img/secondary_proxy_read_only_v17_8.png)
-
-| Feature / component                                 | Succeed                   | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| :-------------------------------------------------- | :------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project, wiki, design repository (using the web UI) | **{dotted-circle}** Maybe | Reads are served from the locally stored data. Writes cause an error.                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Project, wiki repository (using Git)                | **{check-circle}** Yes    | Git reads are served from the locally stored data, while pushes get proxied to the primary. If a repository doesn't exist locally on the Geo secondary, for example due to exclusion by selective sync, it causes a "not found" error.                                                                                                                                                                                                                                 |
-| Project, Personal Snippet (using the web UI)        | **{dotted-circle}** Maybe | Reads are served from the locally stored data. Writes cause an error.                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Project, Personal Snippet (using Git)               | **{check-circle}** Yes    | Git reads are served from the locally stored data, while pushes get proxied to the primary. If a repository doesn't exist locally on the Geo secondary, for example due to exclusion by selective sync, it causes a "not found" error.                                                                                                                                                                                                                                 |
-| Group wiki repository (using the web UI)            | **{dotted-circle}** Maybe | Reads are served from the locally stored data. Writes cause an error.                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Group wiki repository (using Git)                   | **{check-circle}** Yes    | Git reads are served from the locally stored data, while pushes get proxied to the primary. If a repository doesn't exist locally on the Geo secondary, for example due to exclusion by selective sync, it causes a "not found" error.                                                                                                                                                                                                                                 |
-| User uploads                                        | **{dotted-circle}** Maybe | Upload files are served from the locally stored data. Attempting to upload a file on a secondary causes an error.                                                                                                                                                                                                                                                                                                                                                          |
-| LFS objects (using the web UI)                      | **{dotted-circle}** Maybe | Reads are served from the locally stored data. Writes cause an error.                                                                                                                                                                                                                                                                                                                                                                                                      |
-| LFS objects (using Git)                             | **{check-circle}** Yes    | LFS objects are served from the locally stored data, while pushes get proxied to the primary. If an LFS object doesn't exist locally on the Geo secondary, for example due to exclusion by selective sync, it causes a "not found" error.                                                                                                                                                                                                                              |
-| Pages                                               | **{dotted-circle}** Maybe | Pages can use the same URL (without access control), but must be configured separately and are not proxied.                                                                                                                                                                                                                                                                                                                                                                |
-| Advanced search (using the web UI)                  | **{dotted-circle}** No    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Container registry                                  | **{dotted-circle}** No    | The container registry is only recommended for Disaster Recovery scenarios. If the secondary site's container registry is not up to date, the read request is served with old data as the request is not forwarded to the primary site. Accelerating the container registry is planned, please upvote or comment in the [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/365864) to indicate your interest or ask your GitLab representative to do so on your behalf. |
-| Dependency Proxy                                    | **{dotted-circle}** No    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| All other data                                      | **{dotted-circle}** Maybe | Reads are served from the locally stored data. Writes cause an error.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-
-You should use the feature flag over using the `GEO_SECONDARY_PROXY` environment variable.
-
 HTTP proxying is enabled by default in GitLab 15.1 on a secondary site even without a unified URL. If proxying needs to be disabled on all secondary sites, it is easiest to disable the feature flag:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. SSH into a node which is running Puma or Sidekiq on your primary Geo site and run:
 
@@ -289,9 +248,7 @@ HTTP proxying is enabled by default in GitLab 15.1 on a secondary site even with
    sudo gitlab-ctl restart puma
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. On your primary Geo site, run this command in the Toolbox pod:
 
@@ -305,15 +262,13 @@ HTTP proxying is enabled by default in GitLab 15.1 on a secondary site even with
    kubectl rollout restart deployment -l app=webservice
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To revert the changes so secondary site proxying is enabled again:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. SSH into a node which is running Puma or Sidekiq on your primary Geo site and run:
 
@@ -327,9 +282,7 @@ To revert the changes so secondary site proxying is enabled again:
    sudo gitlab-ctl restart puma
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. On your primary Geo site, run this command in the Toolbox pod:
 
@@ -343,17 +296,15 @@ To revert the changes so secondary site proxying is enabled again:
    kubectl rollout restart deployment -l app=webservice
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Disable secondary site HTTP proxying per site
 
 If there are multiple secondary sites, you can disable HTTP proxying on each secondary site separately, by following these steps:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. SSH into each application node (serving user traffic directly) on your secondary Geo site
    and add the following environment variable:
@@ -374,9 +325,7 @@ If there are multiple secondary sites, you can disable HTTP proxying on each sec
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 You can use `--set gitlab.webservice.extraEnv.GEO_SECONDARY_PROXY="0"`,
 or specify the following in your values file:
@@ -388,9 +337,7 @@ gitlab:
       GEO_SECONDARY_PROXY: "0"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Disable secondary site Git proxying
 

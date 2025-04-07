@@ -7,19 +7,13 @@ title: Configure CodeClimate-based Code Quality scanning (deprecated)
 
 <!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](../../update/deprecations.md#codeclimate-based-code-quality-scanning-will-be-removed) in GitLab 17.3 and is planned for removal in 18.0.
 [Integrate the results from a supported tool directly](code_quality.md#import-code-quality-results-from-a-cicd-job) instead. This change is a breaking change.
-
-{{< /alert >}}
 
 Code Quality includes a built-in CI/CD template, `Code-Quality.gitlab-ci.yaml`.
 This template runs a scan based on the open source CodeClimate scanning engine.
@@ -60,13 +54,10 @@ To enable Code Quality, either:
 
   Code Quality now runs in pipelines.
 
-{{< alert type="warning" >}}
-
+WARNING:
 On GitLab Self-Managed, if a malicious actor compromises the Code Quality job definition they
 could execute privileged Docker commands on the runner host. Having proper access control policies
 mitigates this attack vector by allowing access only to trusted actors.
-
-{{< /alert >}}
 
 ## Disable CodeClimate-based scanning
 
@@ -177,12 +168,9 @@ Both the JSON and HTML files are output as job artifacts. The HTML file is conta
 To download the Code Quality report in _only_ HTML format, set `REPORT_FORMAT` to `html`, overriding
 the default definition of the `code_quality` job.
 
-{{< alert type="note" >}}
-
+NOTE:
 This does not create a JSON format file, so Code Quality results are not shown in the merge request
 widget, pipeline report, or changes view.
-
-{{< /alert >}}
 
 ```yaml
 include:
@@ -232,7 +220,7 @@ You can use a Dependency Proxy to reduce the time taken to download dependencies
 
 Prerequisites:
 
-- [Dependency Proxy](../../user/packages/dependency_proxy/_index.md) enabled in the project's
+- [Dependency Proxy](../../user/packages/dependency_proxy/index.md) enabled in the project's
   group.
 
 To reference the Dependency Proxy, configure the following variables in the `.gitlab-ci.yml` file:
@@ -483,11 +471,11 @@ The same configuration is required if your goal is to [use rootless Podman to ru
 
 ### Configure Kubernetes or OpenShift runners
 
-You must set up Docker in a Docker container (Docker-in-Docker) to use Code Quality. The Kubernetes executor [supports Docker-in-Docker](https://docs.gitlab.com/runner/executors/kubernetes/#using-dockerdind).
+You must set up Docker in a Docker container (Docker-in-Docker) to use Code Quality. The Kubernetes executor [supports Docker-in-Docker](https://docs.gitlab.com/runner/executors/kubernetes/index.html#using-dockerdind).
 
 To ensure Code Quality jobs can run on a Kubernetes executor:
 
-- If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes/#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
+- If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes/index.html#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
 - It is possible that the DinD service doesn't start up fully before the Code Quality job starts. This is a limitation documented in
   [Troubleshooting the Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/troubleshooting.html#docker-cannot-connect-to-the-docker-daemon-at-tcpdocker2375-is-the-docker-daemon-running). To resolve the issue, use `before_script` to wait for the Docker daemon to fully boot up. For an example, see the configuration in the `.gitlab-ci.yml` file below.
 
@@ -526,20 +514,17 @@ entrypoint = ["dockerd"]
 name = "docker:20.10.12-dind"
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If you use the [GitLab Runner Helm Chart](https://docs.gitlab.com/runner/install/kubernetes.html), you can use
 the above Kubernetes configuration in the [`config` field](https://docs.gitlab.com/runner/install/kubernetes_helm_chart_configuration.html)
 in the `values.yaml` file.
-
-{{< /alert >}}
 
 To ensure that you use the `overlay2` [storage driver](https://docs.docker.com/storage/storagedriver/select-storage-driver/), which offers the best overall performance:
 
 - Specify the `DOCKER_HOST` that the Docker CLI communicates with.
 - Set the `DOCKER_DRIVER` variable to empty.
 
-Use the `before_script` section to wait for the Docker daemon to fully boot up. Since GitLab Runner v16.9, this can also be done [by just setting the `HEALTHCHECK_TCP_PORT` variable](https://docs.gitlab.com/runner/executors/kubernetes/#define-a-list-of-services).
+Use the `before_script` section to wait for the Docker daemon to fully boot up. Since GitLab Runner v16.9, this can also be done [by just setting the `HEALTHCHECK_TCP_PORT` variable](https://docs.gitlab.com/runner/executors/kubernetes/index.html#define-a-list-of-services).
 
 ```yaml
 include:
@@ -560,13 +545,10 @@ For OpenShift, you should use the [GitLab Runner Operator](https://docs.gitlab.c
 To give the Docker daemon in the service container permissions to initialize its storage,
 you must mount the `/var/lib` directory as a volume mount.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you cannot to mount the `/var/lib` directory as a volume mount, you can set `--storage-driver` to `vfs` instead.
 If you opt for the `vfs` value, it might have a negative
 impact on [performance](https://docs.docker.com/storage/storagedriver/select-storage-driver/).
-
-{{< /alert >}}
 
 To configure permissions for the Docker daemon,
 
@@ -613,7 +595,7 @@ name = "docker:20.10.12-dind"
    oc adm policy add-scc-to-user -z dind-sa privileged
    ```
 
-1. Set the permissions in the [`[runners.kubernetes]` section](https://docs.gitlab.com/runner/executors/kubernetes/#other-configtoml-settings).
+1. Set the permissions in the [`[runners.kubernetes]` section](https://docs.gitlab.com/runner/executors/kubernetes/index.html#other-configtoml-settings).
 1. Set the job definition stays the same as in Kubernetes case:
 
    ```yaml

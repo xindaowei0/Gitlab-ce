@@ -7,7 +7,7 @@ title: Add a new Redis instance
 
 GitLab can make use of multiple [Redis instances](../redis.md#redis-instances).
 These instances are functionally partitioned so that, for example, we
-can store [CI trace chunks](../../administration/cicd/job_logs.md#incremental-logging)
+can store [CI trace chunks](../../administration/cicd/job_logs.md#incremental-logging-architecture)
 from one Redis instance while storing sessions in another.
 
 From time to time we might want to add a new Redis instance. Typically this will
@@ -197,12 +197,8 @@ Write commands are defined in the [`Gitlab::Redis::MultiStore::WRITE_COMMANDS` c
 
 ##### `pipelined` commands
 
-{{< alert type="note" >}}
-
-The Ruby block passed to these commands will be executed twice, once per each store.
+**NOTE:** The Ruby block passed to these commands will be executed twice, once per each store.
 Thus, excluding the Redis operations performed, the block should be idempotent.
-
-{{< /alert >}}
 
 - `pipelined`
 - `multi`
@@ -211,17 +207,12 @@ When a command outside of the supported list is used, `method_missing` will pass
 This ensures that anything unexpected behaves like it would before. In development or test environment, an error would be raised for early
 detection.
 
-{{< alert type="note" >}}
-
+NOTE:
 By tracking `gitlab_redis_multi_store_method_missing_total` counter and `Gitlab::Redis::MultiStore::MethodMissingError`,
 a developer will need to add an implementation for missing Redis commands before proceeding with the migration.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 Variable assignments within `pipelined` and `multi` blocks are not advised as the block should be idempotent. Refer to the [corrective fix MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137734) removing non-idempotent blocks which previously led to incorrect application behavior during a migration.
-{{< /alert >}}
 
 ##### Errors
 
@@ -241,7 +232,7 @@ Variable assignments within `pipelined` and `multi` blocks are not advised as th
 
 <!-- markdownlint-disable MD044 -->
 We may choose to keep the migration paths or remove them, depending on whether
-or not we expect GitLab Self-Managed instances to perform this migration.
+or not we expect self-managed instances to perform this migration.
 [gitlab-com/gl-infra/scalability#1131](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/1131#note_603354746)
 contains a discussion on this topic for the trace chunks feature flag. It may
 be - as in that case - that we decide that the maintenance costs of supporting

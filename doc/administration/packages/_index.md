@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab package registry administration
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 To use GitLab as a private repository for a variety of common package managers, use the package registry.
 You can build and publish
@@ -20,19 +17,17 @@ packages, which can be consumed as dependencies in downstream projects.
 
 The package registry supports the following formats:
 
-| Package type                                                       | GitLab version |
-|--------------------------------------------------------------------|----------------|
-| [Composer](../../user/packages/composer_repository/_index.md)      | 13.2+          |
-| [Conan](../../user/packages/conan_repository/_index.md)            | 12.6+          |
-| [Go](../../user/packages/go_proxy/_index.md)                       | 13.1+          |
-| [Maven](../../user/packages/maven_repository/_index.md)            | 11.3+          |
-| [npm](../../user/packages/npm_registry/_index.md)                  | 11.7+          |
-| [NuGet](../../user/packages/nuget_repository/_index.md)            | 12.8+          |
-| [PyPI](../../user/packages/pypi_repository/_index.md)              | 12.10+         |
-| [Generic packages](../../user/packages/generic_packages/_index.md) | 13.5+          |
-| [Helm Charts](../../user/packages/helm_repository/_index.md)       | 14.1+          |
-
-The package registry is also used to store [model registry data](../../user/project/ml/model_registry/_index.md).
+| Package type                                                      | GitLab version |
+|-------------------------------------------------------------------|----------------|
+| [Composer](../../user/packages/composer_repository/index.md)      | 13.2+          |
+| [Conan](../../user/packages/conan_repository/index.md)            | 12.6+          |
+| [Go](../../user/packages/go_proxy/index.md)                       | 13.1+          |
+| [Maven](../../user/packages/maven_repository/index.md)            | 11.3+          |
+| [npm](../../user/packages/npm_registry/index.md)                  | 11.7+          |
+| [NuGet](../../user/packages/nuget_repository/index.md)            | 12.8+          |
+| [PyPI](../../user/packages/pypi_repository/index.md)              | 12.10+         |
+| [Generic packages](../../user/packages/generic_packages/index.md) | 13.5+          |
+| [Helm Charts](../../user/packages/helm_repository/index.md)       | 14.1+          |
 
 ## Accepting contributions
 
@@ -69,9 +64,9 @@ can define specific rate limits for the Packages API. For more details, see [pac
 
 The package registry is enabled by default. To disable it:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -86,9 +81,7 @@ The package registry is enabled by default. To disable it:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -111,9 +104,7 @@ The package registry is enabled by default. To disable it:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -132,9 +123,7 @@ The package registry is enabled by default. To disable it:
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -154,9 +143,7 @@ The package registry is enabled by default. To disable it:
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Change the storage path
 
@@ -173,9 +160,9 @@ installation:
 
 To change the local storage path:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -189,9 +176,7 @@ To change the local storage path:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -212,9 +197,7 @@ To change the local storage path:
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 If you already had packages stored in the old storage path, move everything
 from the old to the new location to ensure existing packages stay accessible:
@@ -246,56 +229,46 @@ The processing is done in a background worker and requires **no downtime**.
 
 1. Migrate the packages.
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Linux package (Omnibus)" >}}
+   :::TabTitle Linux package (Omnibus)
 
    ```shell
    sudo gitlab-rake "gitlab:packages:migrate"
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
+   :::TabTitle Self-compiled (source)
 
    ```shell
    RAILS_ENV=production sudo -u git -H bundle exec rake gitlab:packages:migrate
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
 1. Track the progress and verify that all packages migrated successfully using
    the PostgreSQL console.
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Linux package (Omnibus) 14.1 and earlier" >}}
+   :::TabTitle Linux package (Omnibus) 14.1 and earlier
 
    ```shell
    sudo gitlab-rails dbconsole
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Linux package (Omnibus) 14.2 and later" >}}
+   :::TabTitle Linux package (Omnibus) 14.2 and later
 
    ```shell
    sudo gitlab-rails dbconsole --database main
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
+   :::TabTitle Self-compiled (source)
 
    ```shell
    RAILS_ENV=production sudo -u git -H psql -d gitlabhq_production
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
 1. Verify that all packages migrated to object storage with the following SQL
    query. The number of `objectstg` should be the same as `total`:
@@ -310,22 +283,18 @@ The processing is done in a background worker and requires **no downtime**.
 
 1. Finally, verify that there are no files on disk in the `packages` directory:
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Linux package (Omnibus)" >}}
+   :::TabTitle Linux package (Omnibus)
 
    ```shell
    sudo find /var/opt/gitlab/gitlab-rails/shared/packages -type f | grep -v tmp | wc -l
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Self-compiled (source)" >}}
+   :::TabTitle Self-compiled (source)
 
    ```shell
    sudo -u git find /home/git/gitlab/shared/packages -type f | grep -v tmp | wc -l
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs

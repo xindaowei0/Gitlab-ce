@@ -32,7 +32,7 @@ describe('WorkItemDescriptionRendered', () => {
     isGroup = false,
     workItemType = 'ISSUE',
     withoutHeadingAnchors = false,
-    enableTruncation = true,
+    disableTruncation = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDescriptionRendered, {
       propsData: {
@@ -42,7 +42,7 @@ describe('WorkItemDescriptionRendered', () => {
         isGroup,
         workItemType,
         withoutHeadingAnchors,
-        enableTruncation,
+        disableTruncation,
       },
       provide: {
         fullPath: 'full/path',

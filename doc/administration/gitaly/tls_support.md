@@ -38,9 +38,9 @@ If you use a load balancer, it must be able to negotiate HTTP/2 using the ALPN T
 
 The process for configuring TLS support depends on your installation type.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Create certificates for Gitaly servers.
 1. On the Gitaly clients, copy the certificates (or their certificate authority) into
@@ -109,9 +109,7 @@ The process for configuring TLS support depends on your installation type.
    1. Saving the file.
    1. [Reconfiguring GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Create certificates for Gitaly servers.
 1. On the Gitaly clients, copy the certificates into the system trusted certificates:
@@ -138,13 +136,10 @@ The process for configuring TLS support depends on your installation type.
            path: /some/local/path
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    `/some/local/path` should be set to a local folder that exists, however no data is stored
    in this folder. This requirement is scheduled to be removed when
    [Gitaly issue #1282](https://gitlab.com/gitlab-org/gitaly/-/issues/1282) is resolved.
-
-   {{< /alert >}}
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations).
 1. On the Gitaly servers, create or edit `/etc/default/gitlab` and add:
@@ -193,17 +188,15 @@ The process for configuring TLS support depends on your installation type.
    1. Saving the file.
    1. [Restarting GitLab](../restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Update the certificates
 
 To update the Gitaly certificates after initial configuration:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 If the content of your SSL certificates under the `/etc/gitlab/ssl` directory have been updated, but no configuration changes have been made to
 `/etc/gitlab/gitlab.rb`, then reconfiguring GitLab doesn’t affect Gitaly. Instead, you must restart Gitaly manually for the certificates to be loaded
@@ -222,9 +215,7 @@ If you change or update the certificates in `/etc/gitlab/trusted-certs` without 
    sudo gitlab-ctl restart gitaly
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 If the content of your SSL certificates under the `/etc/gitlab/ssl` directory have been updated, you must
 [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the certificates to be loaded by the Gitaly process.
@@ -234,9 +225,7 @@ If you change or update the certificates in `/usr/local/share/ca-certificates`, 
 1. Run `sudo update-ca-certificates` to update the system's trusted store.
 1. [Restart GitLab](../restart_gitlab.md#self-compiled-installations) for the certificates to be loaded by the Gitaly process.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Observe type of Gitaly connections
 

@@ -5,23 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Manage cluster applications
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 GitLab provides a cluster management project template, which you use
 to create a project. The project includes cluster applications that integrate with GitLab
 and extend GitLab functionality. You can use the pattern shown in the project to extend
 your custom cluster applications.
 
-{{< alert type="note" >}}
-
-The project template works on GitLab.com without modifications. If you're on a GitLab Self-Managed instance, you must modify the `.gitlab-ci.yml` file.
-
-{{< /alert >}}
+NOTE:
+The project template works on GitLab.com without modifications. If you're on a self-managed instance, you must modify the `.gitlab-ci.yml` file.
 
 ## Use one project for the agent and your manifests
 
@@ -40,7 +34,7 @@ If you have already configured the agent and connected a cluster with GitLab:
 
 1. [Create a project from the cluster management project template](#create-a-project-based-on-the-cluster-management-project-template).
 1. In the project where you configured your agent,
-   [grant the agent access to the new project](agent/ci_cd_workflow.md#authorize-agent-access).
+   [grant the agent access to the new project](agent/ci_cd_workflow.md#authorize-the-agent).
 1. In the new project, create an
    [environment variable](../../ci/variables/_index.md#for-a-project) named `$KUBE_CONTEXT`
    and set the value to `path/to/agent-configuration-project:your-agent-name`.
@@ -50,7 +44,7 @@ If you have already configured the agent and connected a cluster with GitLab:
 
 To create a project from the cluster management project template:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Create from template**.
 1. From the list of templates, next to **GitLab Cluster Management**, select **Use template**.
 1. Enter the project details.
@@ -78,9 +72,9 @@ The base image used in the pipeline is built by the
 [cluster-applications](https://gitlab.com/gitlab-org/cluster-integration/cluster-applications) project.
 This image contains a set of Bash utility scripts to support [Helm v3 releases](https://helm.sh/docs/intro/using_helm/#three-big-concepts).
 
-If you are on a GitLab Self-Managed instance, you must modify the `.gitlab-ci.yml` file.
+If you are on a self-managed instance of GitLab, you must modify the `.gitlab-ci.yml` file.
 Specifically, the section that starts with the comment `Automatic package upgrades` does not
-work on a GitLab Self-Managed instance, because the `include` refers to a GitLab.com project.
+work on a self-managed instance, because the `include` refers to a GitLab.com project.
 If you remove everything below this comment, the pipeline succeeds.
 
 ### The main `helmfile.yml` file

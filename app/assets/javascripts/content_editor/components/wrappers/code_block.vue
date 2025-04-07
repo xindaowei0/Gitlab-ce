@@ -175,7 +175,7 @@ export default {
         v-if="node.attrs.showPreview"
         :contenteditable="false"
         data-testid="sandbox-preview"
-        class="!-gl-ml-4 !-gl-mr-4 !-gl-mt-3 gl-mb-3 gl-border-b-1 gl-border-b-default !gl-bg-default gl-p-4 gl-border-b-solid"
+        class="!-gl-ml-4 !-gl-mr-4 !-gl-mt-3 gl-mb-3 gl-border-b-1 gl-border-b-default !gl-bg-white gl-p-4 gl-border-b-solid"
       >
         <sandboxed-mermaid v-if="node.attrs.language === 'mermaid'" :source="diagramSource" />
         <img v-else ref="diagramContainer" :src="diagramUrl" />
@@ -203,7 +203,7 @@ export default {
           <div class="gl-flex gl-flex-wrap gl-items-center gl-gap-2 gl-whitespace-nowrap gl-pl-3">
             <gl-sprintf :message="__('From line %{line1} to %{line2}')">
               <template #line1>
-                <div class="gl-mx-1 gl-flex gl-rounded-base gl-bg-subtle">
+                <div class="gl-mx-1 gl-flex gl-rounded-base gl-bg-strong">
                   <gl-button
                     size="small"
                     icon="dash"
@@ -230,7 +230,7 @@ export default {
                 </div>
               </template>
               <template #line2>
-                <div class="gl-ml-1 gl-flex gl-rounded-base gl-bg-subtle">
+                <div class="gl-ml-1 gl-flex gl-rounded-base gl-bg-strong">
                   <gl-button
                     size="small"
                     icon="dash"
@@ -295,7 +295,7 @@ export default {
           'line_content new code': isCodeSuggestion,
           [themeClass]: isCodeSuggestion,
         }"
-        :spellcheck="false"
+        spellcheck="false"
         data-testid="suggestion-field"
       />
     </node-view-wrapper>

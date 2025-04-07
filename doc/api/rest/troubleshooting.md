@@ -1,17 +1,14 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Programmatic interaction with GitLab.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: REST API troubleshooting
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When working with the REST API, you might encounter an issue.
 
@@ -184,9 +181,9 @@ To resolve this problem, edit the configuration for your reverse proxy:
 
 For example:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Apache configuration" >}}
+:::TabTitle Apache configuration
 
 ```plaintext
 <VirtualHost *:443>
@@ -210,9 +207,7 @@ For example:
 </VirtualHost>
 ```
 
-{{< /tab >}}
-
-{{< tab title="NGINX configuration" >}}
+:::TabTitle NGINX configuration
 
 ```plaintext
 server {
@@ -230,8 +225,6 @@ server {
 }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 For more information, see [issue 18775](https://gitlab.com/gitlab-org/gitlab/-/issues/18775).

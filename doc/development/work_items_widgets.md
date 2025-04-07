@@ -156,12 +156,9 @@ Now you can update tests for existing files and write tests for the new files:
 1. `spec/frontend/work_items/graphql/resolvers_spec.js` or `ee/spec/frontend/work_items/graphql/resolvers_spec.js`.
 1. `spec/features/work_items/work_item_detail_spec.rb` or `ee/spec/features/work_items/work_item_detail_spec.rb`.
 
-{{< alert type="note" >}}
-
+NOTE:
 You may find some feature specs failing because of excessive SQL queries.
 To resolve this, update the mocked `Gitlab::QueryLimiting::Transaction.threshold` in `spec/support/shared_examples/features/work_items/rolledup_dates_shared_examples.rb`.
-
-{{< /alert >}}
 
 ## Steps to implement a new work item widget on frontend in the create view
 
@@ -380,6 +377,7 @@ Refer to [merge request #158688](https://gitlab.com/gitlab-org/gitlab/-/merge_re
        include Gitlab::Database::MigrationHelpers::WorkItems::Widgets
 
        restrict_gitlab_migration gitlab_schema: :gitlab_main
+       disable_ddl_transaction!
        milestone '17.9'
 
        WORK_ITEM_TYPE_ENUM_VALUES = 8 # ticket, use [8,9] for multiple types

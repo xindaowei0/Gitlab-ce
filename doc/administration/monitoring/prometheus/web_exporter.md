@@ -5,23 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Web exporter (dedicated metrics server)
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-Improve reliability and performance of your GitLab monitoring by collecting metrics
-separately from your main application server. A dedicated metrics server isolates
-monitoring traffic from user requests, preventing metrics collection from impacting
-application performance.
-
-For medium to large installations, this separation can provide more consistent data
-collection during peak usage times and can reduce the risk of missing critical metrics
-during high load periods.
-
-## How GitLab metrics collection works
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 When [monitoring GitLab with Prometheus](_index.md), GitLab runs various collectors that
 sample the application for data related to usage, load and performance. GitLab can then make
@@ -29,12 +15,9 @@ this data available to a Prometheus scraper by running one or more Prometheus ex
 A Prometheus exporter is an HTTP server that serializes metric data into a format the
 Prometheus scraper understands.
 
-{{< alert type="note" >}}
-
+NOTE:
 This page is about web application metrics.
 To export background job metrics, learn how to [configure the Sidekiq metrics server](../../sidekiq/_index.md#configure-the-sidekiq-metrics-server).
-
-{{< /alert >}}
 
 We provide two mechanisms by which web application metrics can be exported:
 
@@ -74,11 +57,7 @@ Metrics can now be served and scraped from `localhost:8083/metrics`.
 
 ## Enable HTTPS
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/364771) in GitLab 15.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/364771) in GitLab 15.2.
 
 To serve metrics via HTTPS instead of HTTP, enable TLS in the exporter settings:
 

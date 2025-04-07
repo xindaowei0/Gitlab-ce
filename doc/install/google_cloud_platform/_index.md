@@ -2,29 +2,23 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn how to install a GitLab instance on Google Cloud Platform.
+description: 'Learn how to install a GitLab instance on Google Cloud Platform.'
 title: Installing GitLab on Google Cloud Platform
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 You can install GitLab on a [Google Cloud Platform (GCP)](https://cloud.google.com/) using the official Linux package. You should customize it to accommodate your needs.
 
-{{< alert type="note" >}}
-
+NOTE:
 To deploy production-ready GitLab on
 Google Kubernetes Engine,
 you can follow Google Cloud Platform's
 [`Click to Deploy` steps](https://github.com/GoogleCloudPlatform/click-to-deploy/blob/master/k8s/gitlab/README.md)
 It's an alternative to using a GCP VM, and uses
 the [Cloud native GitLab Helm chart](https://docs.gitlab.com/charts/).
-
-{{< /alert >}}
 
 ## Prerequisites
 
@@ -127,7 +121,7 @@ here's how you configure GitLab to be aware of the change:
 ### Configuring HTTPS with the domain name
 
 Although not needed, it's strongly recommended to secure GitLab with a
-[TLS certificate](https://docs.gitlab.com/omnibus/settings/ssl/).
+[TLS certificate](https://docs.gitlab.com/omnibus/settings/ssl/index.html).
 
 ### Configuring the email SMTP settings
 
@@ -140,7 +134,7 @@ GitLab can be configured to authenticate with other OAuth providers, like LDAP,
 SAML, and Kerberos. Here are some documents you might be interested in reading:
 
 - [Linux package documentation](https://docs.gitlab.com/omnibus/)
-- [Integration documentation](../../integration/_index.md)
+- [Integration documentation](../../integration/index.md)
 - [GitLab Pages configuration](../../administration/pages/_index.md)
 - [GitLab container registry configuration](../../administration/packages/container_registry.md)
 

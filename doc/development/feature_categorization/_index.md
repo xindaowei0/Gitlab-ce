@@ -112,11 +112,8 @@ class MyBackgroundMigrationJob < BatchedMigrationJob
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 [`RuboCop::Cop::BackgroundMigration::FeatureCategory`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/cop/background_migration/feature_category.rb) cop ensures a valid `feature_category` is defined.
-
-{{< /alert >}}
 
 ## Rails controllers
 

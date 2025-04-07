@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configure the bundled Puma instance of the GitLab package
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Puma is a fast, multi-threaded, and highly concurrent HTTP 1.1 server for
 Ruby applications. It runs the core Rails application that provides the user-facing
@@ -83,11 +80,8 @@ RSS limit set through `per_worker_max_memory_mb`.
 
 The default Puma [timeout is 60 seconds](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/initializers/rack_timeout.rb).
 
-{{< alert type="note" >}}
-
+NOTE:
 The `puma['worker_timeout']` setting does not set the maximum request duration.
-
-{{< /alert >}}
 
 To change the worker timeout to 600 seconds:
 
@@ -107,14 +101,11 @@ To change the worker timeout to 600 seconds:
 
 ## Disable Puma clustered mode in memory-constrained environments
 
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is an [experiment](../../policy/development_stages_support.md#experiment) and subject to change without notice. This feature
 is not ready for production use. If you want to use this feature, you should test
 outside of production first. See the [known issues](#puma-single-mode-known-issues)
 for additional details.
-
-{{< /alert >}}
 
 In a memory-constrained environment with less than 4 GB of RAM available, consider disabling Puma
 [clustered mode](https://github.com/puma/puma#clustered-mode).
@@ -161,13 +152,10 @@ steps below:
 1. Generate an SSL certificate key-pair for the address where Puma will
    listen. For the example below, this is `127.0.0.1`.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If using a self-signed certificate from a custom Certificate Authority (CA),
-   follow [the documentation](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates)
+   follow [the documentation](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates)
    to make them trusted by other GitLab components.
-
-   {{< /alert >}}
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -187,8 +175,7 @@ steps below:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 In addition to the Unix socket, Puma also listens over HTTP on port 8080 for
 providing metrics to be scraped by Prometheus. It is not currently possible to
 make Prometheus scrape them over HTTPS, and support for it is being discussed
@@ -196,15 +183,9 @@ make Prometheus scrape them over HTTPS, and support for it is being discussed
 Hence, it is not technically possible to turn off this HTTP listener without
 losing Prometheus metrics.
 
-{{< /alert >}}
-
 ### Using an encrypted SSL key
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7799) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7799) in GitLab 16.1.
 
 Puma supports the use of an encrypted private SSL key, which can be
 decrypted at runtime. The following instructions illustrate how to
@@ -268,12 +249,9 @@ configure this:
 
 ## Switch from Unicorn to Puma
 
-{{< alert type="note" >}}
-
+NOTE:
 For Helm-based deployments, see the
-[`webservice` chart documentation](https://docs.gitlab.com/charts/charts/gitlab/webservice/).
-
-{{< /alert >}}
+[`webservice` chart documentation](https://docs.gitlab.com/charts/charts/gitlab/webservice/index.html).
 
 Puma is the default web server and Unicorn is no longer supported.
 
@@ -387,7 +365,7 @@ gitlab_rails['env'] = {
 ```
 
 For self-compiled installations, set the environment variable.
-Refer to [Puma Worker timeout](puma.md#change-the-worker-timeout).
+Refer to [Puma Worker timeout](../operations/puma.md#change-the-worker-timeout).
 
 [Reconfigure](../restart_gitlab.md#reconfigure-a-linux-package-installation) GitLab for the changes to take effect.
 
@@ -401,7 +379,7 @@ separate Rails process to debug the issue:
 1. Sign in to your GitLab account.
 1. Copy the URL that is causing problems (for example, `https://gitlab.com/ABC`).
 1. Create a personal access token for your user (User Settings -> Access tokens).
-1. Bring up the [GitLab Rails console.](rails_console.md#starting-a-rails-console-session)
+1. Bring up the [GitLab Rails console.](../operations/rails_console.md#starting-a-rails-console-session)
 1. At the Rails console, run:
 
    ```ruby

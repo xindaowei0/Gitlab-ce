@@ -57,7 +57,7 @@ describe('WikiForm', () => {
     persisted: false,
     uploadsPath: '/project/path/-/wikis/attachments',
     wikiPath: '/project/path/-/wikis',
-    helpPath: '/help/user/project/wiki/_index',
+    helpPath: '/help/user/project/wiki/index',
     markdownHelpPath: '/help/user/markdown',
     markdownPreviewPath: '/project/path/-/wikis/.md/preview-markdown',
     createPath: '/project/path/-/wikis/new',
@@ -92,6 +92,7 @@ describe('WikiForm', () => {
     mountFn = shallowMount,
     persisted = false,
     pageInfo,
+    glFeatures = { wikiSwitchBetweenContentEditorRawMarkdown: false },
     provide = {},
     templates = [],
   } = {}) {
@@ -101,6 +102,7 @@ describe('WikiForm', () => {
           isEditingPath: true,
           templates,
           formatOptions,
+          glFeatures,
           pageInfo: {
             ...(persisted ? pageInfoPersisted : pageInfoNew),
             ...pageInfo,

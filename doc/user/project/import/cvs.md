@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Migrating from CVS
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 [CVS](https://savannah.nongnu.org/projects/cvs) is an old centralized version
 control system similar to [SVN](https://subversion.apache.org/).
@@ -46,7 +43,7 @@ The following list illustrates the main differences between CVS and Git:
   You can also ask the other developer to do the merge and resolve any conflicts
   themselves.
 - **Signed commits.** Git supports
-  [signing your commits](../repository/signed_commits/_index.md) for additional
+  [signing your commits](../repository/signed_commits/index.md) for additional
   security and verification that the commit indeed came from its original author.
   GitLab shows whether a signed commit is correctly verified.
 

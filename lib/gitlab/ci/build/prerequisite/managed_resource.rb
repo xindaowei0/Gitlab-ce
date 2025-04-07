@@ -10,8 +10,9 @@ module Gitlab
           DEFAULT_TEMPLATE_NAME = "default"
 
           def unmet?
-            return false unless valid_for_managed_resources?(environment:, build:)
             return false unless resource_management_enabled?
+
+            return false unless valid_for_managed_resources?(environment:, build:)
 
             !managed_resource&.completed?
           end
@@ -26,34 +27,20 @@ module Gitlab
               managed_resource.update!(status: :failed)
               raise ManagedResourceError, format_error_message(response.errors)
             else
-              managed_resource.update!(status: :completed, tracked_objects: response.objects.map(&:to_h))
-              Gitlab::InternalEvents.track_event(
-                'ensure_environment_for_managed_resource',
-                user: build.user,
-                project: build.project,
-                additional_properties: {
-                  label: build.project.namespace.actual_plan_name,
-                  property: environment.tier,
-                  value: environment.id
-                }
-              )
+              managed_resource.update!(status: :completed)
             end
           end
 
           private
 
+          # TODO: Check "resource_management.enabled" flag in the follow-up MR.
           def resource_management_enabled?
-            return false unless environment.cluster_agent.resource_management_enabled?
-
-            authorization = ::Clusters::Agents::Authorizations::CiAccess::Finder
-                              .new(build.project, agent: environment.cluster_agent).execute.first
-
-            authorization.present? && authorization.config.dig('resource_management', 'enabled') == true
+            false
           end
 
           def ensure_environment
             template = begin
-              get_custom_environment_template
+              kas_client.get_environment_template(environment: environment, template_name: DEFAULT_TEMPLATE_NAME)
             rescue GRPC::NotFound
               kas_client.get_default_environment_template
             end
@@ -67,10 +54,6 @@ module Gitlab
               template: rendered_template,
               environment: environment,
               build: build)
-          end
-
-          def get_custom_environment_template
-            kas_client.get_environment_template(agent: environment.cluster_agent, template_name: DEFAULT_TEMPLATE_NAME)
           end
 
           def valid_for_managed_resources?(environment:, build:)

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Package information
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 The Linux package is bundled with all dependencies required for GitLab
 to function correctly. More details can be found
@@ -74,13 +71,10 @@ To view a diff between your configuration file and the latest version, run:
 sudo gitlab-ctl diff-config
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you are pasting the output of this command into your
 `/etc/gitlab/gitlab.rb` configuration file, omit any leading `+` and `-`
 characters on each line.
-
-{{< /alert >}}
 
 ## Init system detection
 
