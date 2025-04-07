@@ -50939,9 +50939,6 @@ msgstr ""
 msgid "Runners|Capacity of 1 enables warm HA through Auto Scaling group re-spawn. Capacity of 2 enables hot HA because the service is available even when a node is lost. Capacity of 3 or more enables hot HA and manual scaling of runner fleet."
 msgstr ""
 
-msgid "Runners|Checkbox"
-msgstr ""
-
 msgid "Runners|Choose an executor when prompted by the command line. Executors run builds in different environments. %{linkStart}Not sure which one to select?%{linkEnd}"
 msgstr ""
 
@@ -69356,7 +69353,7 @@ msgstr ""
 msgid "You will only receive notifications for items you have participated in and the events you choose"
 msgstr ""
 
-msgid "You will receive notifications for any activity"
+msgid "You will receive notifications for most activity"
 msgstr ""
 
 msgid "You will receive notifications only for comments in which you were @mentioned"
