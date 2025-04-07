@@ -198,7 +198,7 @@ Settings = GitlabSettings.load(file, Rails.env) do
   end
 
   def topology_service_settings
-    %w[address ca_file certificate_file private_key_file]
+    %w[address]
   end
 
   private
