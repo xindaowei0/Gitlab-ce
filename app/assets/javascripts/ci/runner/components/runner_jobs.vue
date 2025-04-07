@@ -1,6 +1,7 @@
 <script>
 import { GlSkeletonLoader } from '@gitlab/ui';
 import { createAlert } from '~/alert';
+import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import runnerJobsQuery from '../graphql/show/runner_jobs.query.graphql';
 import { I18N_FETCH_ERROR, I18N_NO_JOBS_FOUND, RUNNER_DETAILS_JOBS_PAGE_SIZE } from '../constants';
 import { captureException } from '../sentry_utils';
@@ -16,12 +17,18 @@ export default {
     RunnerJobsTable,
     RunnerPagination,
     RunnerJobsEmptyState,
+    HelpPopover,
   },
 
   props: {
     runner: {
       type: Object,
       required: true,
+    },
+    showAccessHelp: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   data() {
@@ -77,7 +84,13 @@ export default {
     <div v-if="loading" class="gl-py-5">
       <gl-skeleton-loader />
     </div>
-    <runner-jobs-table v-else-if="jobs.items.length" :jobs="jobs.items" />
+    <h2 v-else-if="jobs.items.length" class="gl-heading-2">
+      {{ s__('Runners|Jobs') }}
+      <help-popover v-if="showAccessHelp" class="gl-ml-2">
+        {{ s__('Runners|Jobs in projects you have access to.') }}
+      </help-popover>
+    </h2>
+    <runner-jobs-table v-if="jobs.items.length" :jobs="jobs.items" />
     <runner-jobs-empty-state v-else />
 
     <runner-pagination :disabled="loading" :page-info="jobs.pageInfo" @input="onPaginationInput" />

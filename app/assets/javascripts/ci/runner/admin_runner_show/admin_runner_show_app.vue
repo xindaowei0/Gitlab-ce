@@ -6,7 +6,8 @@ import { visitUrl } from '~/lib/utils/url_utility';
 
 import RunnerHeader from '../components/runner_header.vue';
 import RunnerHeaderActions from '../components/runner_header_actions.vue';
-import RunnerDetailsTabs from '../components/runner_details_tabs.vue';
+import RunnerDetails from '../components/runner_details.vue';
+import RunnerJobs from '../components/runner_jobs.vue';
 
 import { I18N_FETCH_ERROR } from '../constants';
 import runnerQuery from '../graphql/show/runner.query.graphql';
@@ -18,7 +19,8 @@ export default {
   components: {
     RunnerHeader,
     RunnerHeaderActions,
-    RunnerDetailsTabs,
+    RunnerDetails,
+    RunnerJobs,
   },
   props: {
     runnerId: {
@@ -72,6 +74,7 @@ export default {
         />
       </template>
     </runner-header>
-    <runner-details-tabs v-if="runner" :runner="runner" />
+    <runner-details v-if="runner" :runner="runner" />
+    <runner-jobs v-if="runner" :runner="runner" />
   </div>
 </template>
