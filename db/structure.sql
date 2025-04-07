@@ -12223,6 +12223,24 @@ CREATE SEQUENCE ci_variables_id_seq
 
 ALTER SEQUENCE ci_variables_id_seq OWNED BY ci_variables.id;
 
+CREATE TABLE ci_workloads_workloads (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    pipeline_id bigint NOT NULL,
+    partition_id bigint NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+CREATE SEQUENCE ci_workloads_workloads_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE ci_workloads_workloads_id_seq OWNED BY ci_workloads_workloads.id;
+
 CREATE TABLE cloud_connector_access (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -26803,6 +26821,8 @@ ALTER TABLE ONLY ci_unit_tests ALTER COLUMN id SET DEFAULT nextval('ci_unit_test
 
 ALTER TABLE ONLY ci_variables ALTER COLUMN id SET DEFAULT nextval('ci_variables_id_seq'::regclass);
 
+ALTER TABLE ONLY ci_workloads_workloads ALTER COLUMN id SET DEFAULT nextval('ci_workloads_workloads_id_seq'::regclass);
+
 ALTER TABLE ONLY cloud_connector_access ALTER COLUMN id SET DEFAULT nextval('cloud_connector_access_id_seq'::regclass);
 
 ALTER TABLE ONLY cloud_connector_keys ALTER COLUMN id SET DEFAULT nextval('cloud_connector_keys_id_seq'::regclass);
@@ -29094,6 +29114,9 @@ ALTER TABLE ONLY ci_unit_tests
 
 ALTER TABLE ONLY ci_variables
     ADD CONSTRAINT ci_variables_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY ci_workloads_workloads
+    ADD CONSTRAINT ci_workloads_workloads_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY cloud_connector_access
     ADD CONSTRAINT cloud_connector_access_pkey PRIMARY KEY (id);
@@ -34328,6 +34351,10 @@ CREATE UNIQUE INDEX index_ci_unit_tests_on_project_id_and_key_hash ON ci_unit_te
 CREATE INDEX index_ci_variables_on_key ON ci_variables USING btree (key);
 
 CREATE UNIQUE INDEX index_ci_variables_on_project_id_and_key_and_environment_scope ON ci_variables USING btree (project_id, key, environment_scope);
+
+CREATE INDEX index_ci_workloads_workloads_on_pipeline_id ON ci_workloads_workloads USING btree (pipeline_id);
+
+CREATE INDEX index_ci_workloads_workloads_on_project_id ON ci_workloads_workloads USING btree (project_id);
 
 CREATE INDEX index_cicd_settings_on_namespace_id_where_stale_pruning_enabled ON namespace_ci_cd_settings USING btree (namespace_id) WHERE (allow_stale_runner_pruning = true);
 

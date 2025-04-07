@@ -419,6 +419,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         draw :issues
         draw :merge_requests
         draw :pipelines
+        draw :workloads
 
         # The wiki and repository routing contains wildcard characters so
         # its preferable to keep it below all other project routes
