@@ -301,6 +301,12 @@ export default {
     workItemFullPath() {
       return this.modalWorkItemFullPath || this.fullPath;
     },
+    customEmojiPath() {
+      if (this.workItem?.project?.group.fullPath) {
+        return `/groups/${this.workItem.project.group.fullPath}/-/custom_emoji/new`;
+      }
+      return '';
+    },
     workItemProjectId() {
       return this.workItem?.project?.id;
     },
@@ -1088,6 +1094,7 @@ export default {
               <div class="gl-mt-3 gl-flex gl-flex-wrap gl-justify-between gl-gap-y-3">
                 <work-item-award-emoji
                   v-if="workItemAwardEmoji"
+                  :custom-emoji-path="customEmojiPath"
                   :work-item-id="workItem.id"
                   :work-item-fullpath="workItemFullPath"
                   :award-emoji="workItemAwardEmoji.awardEmoji"
@@ -1232,6 +1239,7 @@ export default {
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"
+              :custom-emoji-path="customEmojiPath"
               class="gl-pt-5"
               :use-h2="!isModalOrDrawer"
               :small-header-style="isModal"

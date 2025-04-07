@@ -37,6 +37,10 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
+    customEmojiPath: {
+      type: String,
+      required: true,
+    },
     fullPath: {
       type: String,
       required: true,
@@ -242,6 +246,7 @@ export default {
     />
     <emoji-picker
       v-if="showAwardEmoji"
+      :custom-emoji-path="customEmojiPath"
       toggle-class="add-reaction-button btn-default-tertiary"
       data-testid="note-emoji-button"
       @click="setAwardEmoji"

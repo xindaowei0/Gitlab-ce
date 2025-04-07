@@ -51,6 +51,10 @@ export default {
   },
   inject: ['isGroup'],
   props: {
+    customEmojiPath: {
+      type: String,
+      required: true,
+    },
     fullPath: {
       type: String,
       required: true,
@@ -499,6 +503,7 @@ export default {
               :autocomplete-data-sources="autocompleteDataSources"
               :markdown-preview-path="markdownPreviewPath"
               :new-comment-template-paths="newCommentTemplatePaths"
+              :custom-emoji-path="customEmojiPath"
               :assignees="assignees"
               :can-set-work-item-metadata="canSetWorkItemMetadata"
               :is-discussion-locked="isDiscussionLocked"

@@ -37,6 +37,10 @@ export default {
   },
   mixins: [Tracking.mixin()],
   props: {
+    customEmojiPath: {
+      type: String,
+      required: true,
+    },
     fullPath: {
       type: String,
       required: true,
@@ -383,6 +387,7 @@ export default {
           <div class="gl-inline-flex">
             <note-actions
               v-if="!isEditing"
+              :custom-emoji-path="customEmojiPath"
               :full-path="fullPath"
               :show-award-emoji="hasAwardEmojiPermission"
               :work-item-iid="workItemIid"

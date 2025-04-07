@@ -19,6 +19,10 @@ export default {
     WorkItemNoteReplying,
   },
   props: {
+    customEmojiPath: {
+      type: String,
+      required: true,
+    },
     fullPath: {
       type: String,
       required: true,
@@ -244,6 +248,7 @@ export default {
     :autocomplete-data-sources="autocompleteDataSources"
     :markdown-preview-path="markdownPreviewPath"
     :new-comment-template-paths="newCommentTemplatePaths"
+    :custom-emoji-path="customEmojiPath"
     :class="{ 'gl-mb-4': hasReplies }"
     :assignees="assignees"
     :can-set-work-item-metadata="canSetWorkItemMetadata"
@@ -281,6 +286,7 @@ export default {
                   :autocomplete-data-sources="autocompleteDataSources"
                   :markdown-preview-path="markdownPreviewPath"
                   :new-comment-template-paths="newCommentTemplatePaths"
+                  :custom-emoji-path="customEmojiPath"
                   :assignees="assignees"
                   :work-item-id="workItemId"
                   :work-item-iid="workItemIid"
@@ -317,6 +323,7 @@ export default {
                         :autocomplete-data-sources="autocompleteDataSources"
                         :markdown-preview-path="markdownPreviewPath"
                         :new-comment-template-paths="newCommentTemplatePaths"
+                        :custom-emoji-path="customEmojiPath"
                         :assignees="assignees"
                         :work-item-id="workItemId"
                         :work-item-iid="workItemIid"

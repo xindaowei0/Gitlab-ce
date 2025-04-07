@@ -21,6 +21,10 @@ export default {
     AwardsList,
   },
   props: {
+    customEmojiPath: {
+      type: String,
+      required: true,
+    },
     workItemId: {
       type: String,
       required: true,
@@ -244,6 +248,7 @@ export default {
       :can-award-emoji="$options.isLoggedIn"
       :current-user-id="currentUserId"
       :default-awards="$options.defaultAwards"
+      :custom-emoji-path="customEmojiPath"
       selected-class="selected"
       @award="handleAward"
     />

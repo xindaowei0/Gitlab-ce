@@ -18,6 +18,9 @@ fragment WorkItem on WorkItem {
   duplicatedToWorkItemUrl
   project {
     id
+    group {
+      fullPath
+    }
   }
   namespace {
     id
