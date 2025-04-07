@@ -129,8 +129,10 @@
     .settings-section
       - if @appearance.persisted?
         = s_('AppearanceSettings|Preview last save:')
-        = link_to _('Sign-in page'), preview_sign_in_admin_application_settings_appearances_path, class: 'btn', target: '_blank', rel: 'noopener noreferrer'
-        = link_to _('New project page'), new_project_path, class: 'btn', target: '_blank', rel: 'noopener noreferrer'
+        = render(Pajamas::ButtonComponent.new(category: :secondary, href: preview_sign_in_admin_application_settings_appearances_path, target: '_blank', button_options: {rel: 'noopener noreferrer'})) do
+          = _('Sign-in page')
+        = render(Pajamas::ButtonComponent.new(category: :secondary, href: new_project_path, target: '_blank', button_options: {rel: 'noopener noreferrer'})) do
+          = _('New project page')
 
       - if @appearance.updated_at
         %span.gl-float-right.gl-text-subtle
