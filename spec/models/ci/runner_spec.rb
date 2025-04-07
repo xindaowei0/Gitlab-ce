@@ -993,10 +993,21 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
       it { is_expected.to eq(:stale) }
 
-      context 'created recently, never contacted' do
+      context 'created recently, never contacted', :clean_gitlab_redis_cache do
         let(:traits) { %i[unregistered online] }
 
-        it { is_expected.to eq(:never_contacted) }
+        it { is_expected.to eq(:offline) }
+
+        context "when cache contains 'finished' creation_state" do
+          before do
+            Gitlab::Redis::Cache.with do |redis|
+              cache_key = runner.send(:cache_attribute_key)
+              redis.set(cache_key, Gitlab::Json.dump(creation_state: :finished))
+            end
+          end
+
+          it { is_expected.to eq(:online) }
+        end
       end
     end
 
@@ -1143,12 +1154,12 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         it 'still updates contacted at in redis cache and database' do
           expect(runner).to be_invalid
 
-          expect_redis_update(contacted_at: Time.current, creation_state: :finished)
+          expect_redis_update(contacted_at: Time.current)
           expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
         end
 
         it 'only updates contacted at in redis cache and database' do
-          expect_redis_update(contacted_at: Time.current, creation_state: :finished)
+          expect_redis_update(contacted_at: Time.current)
           expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
         end
       end
@@ -1165,22 +1176,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     def does_db_update
       expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
-    end
-  end
-
-  describe '#clear_heartbeat', :freeze_time do
-    let!(:runner) { create(:ci_runner) }
-
-    it 'clears contacted at' do
-      expect do
-        runner.heartbeat
-      end.to change { runner.reload.contacted_at }.from(nil).to(Time.current)
-        .and change { runner.reload.uncached_contacted_at }.from(nil).to(Time.current)
-
-      expect do
-        runner.clear_heartbeat
-      end.to change { runner.reload.contacted_at }.from(Time.current).to(nil)
-        .and change { runner.reload.uncached_contacted_at }.from(Time.current).to(nil)
     end
   end
 
@@ -2269,7 +2264,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     end
   end
 
-  describe '#registration_available?', :freeze_time do
+  describe '#registration_available?', :freeze_time, :clean_gitlab_redis_cache do
     subject { runner.registration_available? }
 
     let(:runner) { build(:ci_runner, *runner_traits, registration_type: registration_type) }
@@ -2284,6 +2279,17 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           let(:extra_runner_traits) { [:unregistered] }
 
           it { is_expected.to be_truthy }
+
+          context "when runner has cached creation_state value" do
+            before do
+              Gitlab::Redis::Cache.with do |redis|
+                cache_key = runner.send(:cache_attribute_key)
+                redis.set(cache_key, Gitlab::Json.dump(creation_state: :finished))
+              end
+            end
+
+            it { is_expected.to be_falsy }
+          end
         end
 
         context 'with runner creation finished' do
