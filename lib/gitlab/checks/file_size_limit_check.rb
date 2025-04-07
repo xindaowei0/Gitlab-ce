@@ -8,14 +8,15 @@ module Gitlab
       LOG_MESSAGE = 'Checking for blobs over the file size limit'
 
       def validate!
-        return unless file_size_limit.present?
+        source, limit = file_size_limit_with_source
+        return unless limit.present?
 
         Gitlab::AppJsonLogger.info(LOG_MESSAGE)
         logger.log_timed(LOG_MESSAGE) do
           oversized_blobs = Gitlab::Checks::FileSizeCheck::HookEnvironmentAwareAnyOversizedBlobs.new(
             project: project,
             changes: changes,
-            file_size_limit_megabytes: file_size_limit
+            file_size_limit_megabytes: limit
           ).find
 
           if oversized_blobs.present?
@@ -29,10 +30,16 @@ module Gitlab
             #{blob_id_size_msg}
             To resolve this error, you must either reduce the size of the above blobs, or utilize LFS.
             You may use "git ls-tree -r HEAD | grep $BLOB_ID" to see the file path.
-            Please refer to #{Rails.application.routes.url_helpers.help_page_url('user/free_push_limit.md')} and
-            #{Rails.application.routes.url_helpers.help_page_url('administration/settings/account_and_limit_settings.md')}
-            for further information.
             OVERSIZE_ERR_MSG
+
+            if source == :global
+              oversize_err_msg += <<~LINKS
+                Please refer to #{Rails.application.routes.url_helpers.help_page_url('user/free_push_limit.md')} and
+                #{Rails.application.routes.url_helpers.help_page_url(
+                  'administration/settings/account_and_limit_settings.md')}
+                for further information.
+              LINKS
+            end
 
             Gitlab::AppJsonLogger.info(
               message: 'Found blob over global limit',
