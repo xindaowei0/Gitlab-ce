@@ -5607,13 +5607,7 @@ msgstr ""
 msgid "AiPowered|Always off"
 msgstr ""
 
-msgid "AiPowered|Amazon Q Setup"
-msgstr ""
-
 msgid "AiPowered|Assign seats"
-msgstr ""
-
-msgid "AiPowered|Automatic Code Reviews"
 msgstr ""
 
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -5673,9 +5667,6 @@ msgstr ""
 msgid "AiPowered|GitLab Duo settings have moved"
 msgstr ""
 
-msgid "AiPowered|GitLab Duo with Amazon Q"
-msgstr ""
-
 msgid "AiPowered|Help make the next releases of GitLab better. As a member of the GitLab Early Access Program, you can take part in shaping GitLab by letting us know what you think of GitLab Duo experimental and beta features. How does this program work?"
 msgstr ""
 
@@ -5728,9 +5719,6 @@ msgid "AiPowered|Use beta models and features in GitLab Duo Self-Hosted"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
-msgstr ""
-
-msgid "AiPowered|View configuration"
 msgstr ""
 
 msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
@@ -14434,10 +14422,10 @@ msgstr ""
 msgid "CodeSuggestions|Enterprise"
 msgstr ""
 
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today by %{duo_ide_setup_page_link_start}setting up your IDE for success%{duo_ide_setup_page_link_end}."
+msgid "CodeSuggestions|Get started with GitLab Duo Pro today to boost your efficiency and effectiveness by reducing the time required to write and understand code."
 msgstr ""
 
-msgid "CodeSuggestions|Get started with GitLab Duo Pro today."
+msgid "CodeSuggestions|Get started with these Duo Pro features:"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo Enterprise"
@@ -14482,9 +14470,6 @@ msgstr ""
 msgid "CodeSuggestions|Seats used"
 msgstr ""
 
-msgid "CodeSuggestions|See Duo Pro in action in a Code Suggestions %{code_suggestions_demo_link_start}click-through demo%{code_suggestions_demo_link_end}."
-msgstr ""
-
 msgid "CodeSuggestions|Subscription"
 msgstr ""
 
@@ -14518,16 +14503,13 @@ msgstr ""
 msgid "CodeSuggestions|Welcome to GitLab Duo Pro!"
 msgstr ""
 
-msgid "CodeSuggestions|You have been assigned a GitLab Duo Pro seat"
-msgstr ""
-
 msgid "CodeSuggestions|You have successfully added a license that activates on %{date}."
 msgstr ""
 
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}, which boost your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features %{code_suggestions_link_start}Code Suggestions%{code_suggestions_link_end} and %{chat_link_start}Chat%{chat_link_end}."
 msgstr ""
 
-msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat, which boost your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "CodeSuggestions|You now have access to GitLab Duo Pro, which features Code Suggestions and Chat."
 msgstr ""
 
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
@@ -22646,25 +22628,28 @@ msgstr ""
 msgid "DuoEnterprise|AI-assisted root cause analysis"
 msgstr ""
 
-msgid "DuoEnterprise|Automate your repetitive tasks and catch bugs early"
+msgid "DuoEnterprise|AI-powered vulnerability remediation"
 msgstr ""
 
-msgid "DuoEnterprise|Automatically generate new lines of code, including full functions, from single and multi-line comments as well as comment blocks"
+msgid "DuoEnterprise|Collaboration and summarization tools"
 msgstr ""
 
-msgid "DuoEnterprise|Code Suggestions"
+msgid "DuoEnterprise|Easily get up to speed on issue discussions with concise overviews of proposed code changes"
 msgstr ""
 
-msgid "DuoEnterprise|Explore all of the Duo Enterprise features in this %{demo_link_start}click-through demo%{demo_link_end}"
+msgid "DuoEnterprise|Get started with these Duo Enterprise features:"
+msgstr ""
+
+msgid "DuoEnterprise|Need help enabling features? Check to make sure an administrator has %{link_start}configured GitLab Duo on your instance%{link_end}."
 msgstr ""
 
 msgid "DuoEnterprise|Quickly resolve CI/CD pipeline issues so developers can focus on critical tasks"
 msgstr ""
 
-msgid "DuoEnterprise|Test Generation"
+msgid "DuoEnterprise|To get started using GitLab Duo Enterprise features, %{link_start}set up your IDE for success.%{link_end}."
 msgstr ""
 
-msgid "DuoEnterprise|To get started using GitLab Duo Enterprise features, %{link_start}set up your IDE for success%{link_end}."
+msgid "DuoEnterprise|Understand and remediate vulnerabilities more efficiently to mitigate security risks"
 msgstr ""
 
 msgid "DuoEnterprise|Welcome to GitLab Duo Enterprise!"
@@ -22676,10 +22661,10 @@ msgstr ""
 msgid "DuoEnterprise|You have been assigned a GitLab Duo Enterprise seat!"
 msgstr ""
 
-msgid "DuoEnterprise|You now have access to %{link_start}GitLab Duo Enterprise%{link_end}, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "DuoEnterprise|You now have access to %{link_start}GitLab Duo Enterprise%{link_end}, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
-msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, which boosts your efficiency and effectiveness by reducing the time required to write and understand code."
+msgid "DuoEnterprise|You now have access to GitLab Duo Enterprise, the only AI solution that supports developers at every stage of the software development lifecycle."
 msgstr ""
 
 msgid "DuoProDiscover|A single platform integrates the best AI model for each use case across the entire development workflow."
@@ -25917,9 +25902,6 @@ msgstr ""
 msgid "File upload error."
 msgstr ""
 
-msgid "FileUpload|Drop your file here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
-
 msgid "Filename"
 msgstr ""
 
@@ -27361,9 +27343,6 @@ msgid "GitLab Support Bot"
 msgstr ""
 
 msgid "GitLab Team"
-msgstr ""
-
-msgid "GitLab University"
 msgstr ""
 
 msgid "GitLab User"
@@ -34368,9 +34347,6 @@ msgstr ""
 msgid "Key details"
 msgstr ""
 
-msgid "Key features"
-msgstr ""
-
 msgid "Key:"
 msgstr ""
 
@@ -35888,18 +35864,6 @@ msgid "Manifest import"
 msgstr ""
 
 msgid "ManifestImport|Import manifest files cannot exceed %{size} MB"
-msgstr ""
-
-msgid "ManifestImport|Manifest file import"
-msgstr ""
-
-msgid "ManifestImport|Please upload a manifest file."
-msgstr ""
-
-msgid "ManifestImport|Unable to upload the file. Please upload a valid XML file."
-msgstr ""
-
-msgid "ManifestImport|You don't have enough permissions to import projects in the selected group"
 msgstr ""
 
 msgid "Manual"
@@ -48911,9 +48875,6 @@ msgstr ""
 msgid "Quick help"
 msgstr ""
 
-msgid "Quick start guide"
-msgstr ""
-
 msgid "README"
 msgstr ""
 
@@ -50429,9 +50390,6 @@ msgid "Resolved by %{name}"
 msgstr ""
 
 msgid "Resource link added"
-msgstr ""
-
-msgid "Resources"
 msgstr ""
 
 msgid "Response"

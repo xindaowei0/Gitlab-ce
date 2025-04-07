@@ -191,6 +191,7 @@ these parameters:
 - `use_clickhouse_for_analytics`
 - `secret_push_protection_available`
 - `virtual_registries_endpoints_api_limit`
+- `duo_nano_features_enabled`
 
 ```json
 {
@@ -207,6 +208,7 @@ these parameters:
   "allow_all_integrations": true,
   "allowed_integrations": [],
   "virtual_registries_endpoints_api_limit": 1000,
+  "duo_nano_features_enabled": true,
   ...
 }
 ```
@@ -391,6 +393,7 @@ these parameters:
 - `lock_duo_features_enabled`
 - `use_clickhouse_for_analytics`
 - `virtual_registries_endpoints_api_limit`
+- `duo_nano_features_enabled`
 
 Example responses:
 
@@ -401,7 +404,8 @@ Example responses:
   "lock_duo_features_enabled": false,
   "allow_all_integrations": true,
   "allowed_integrations": [],
-  "virtual_registries_endpoints_api_limit": 1000
+  "virtual_registries_endpoints_api_limit": 1000,
+  "duo_nano_features_enabled": true
 ```
 
 ## Available settings
@@ -784,6 +788,7 @@ to configure other related settings. These requirements are
 | `helm_max_packages_count` | integer     | no                                   | Maximum number of Helm packages that can be listed per channel. Must be at least 1. Default is 1000. |
 | `require_admin_two_factor_authentication` | boolean         | no | Allow administrators to require 2FA for all administrators on the instance. |
 | `secret_push_protection_available` | boolean         | no | Allow projects to enable secret push protection. This does not enable secret push protection. Ultimate only. |
+| `duo_nano_features_enabled`              | boolean          | no                                   | Indicates whether Duo Nano features are enabled for this instance. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/187113) in GitLab 17.11. GitLab Self-Managed, Premium and Ultimate only. |
 
 ### Inactive project settings
 
