@@ -27,6 +27,9 @@ export default {
     },
   },
   computed: {
+    isEmpty() {
+      return this.timeSeries.length === 0;
+    },
     data() {
       const groupBy = [];
 
@@ -66,8 +69,11 @@ export default {
 
 <template>
   <div class="gl-border gl-border-default gl-p-5">
-    <h3 class="gl-heading-4">{{ s__('Pipeline|Status') }}</h3>
-    <gl-loading-icon v-if="loading" size="xl" class="gl-mb-5" />
+    <h3 class="gl-heading-4">
+      {{ s__('Pipeline|Status') }}
+      <gl-loading-icon v-if="loading && !isEmpty" class="gl-float-right" />
+    </h3>
+    <gl-loading-icon v-if="loading && isEmpty" size="xl" class="gl-mb-5" />
     <gl-stacked-column-chart
       v-else
       x-axis-type="category"
