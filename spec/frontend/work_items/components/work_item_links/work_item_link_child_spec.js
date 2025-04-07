@@ -13,10 +13,10 @@ import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/wor
 import WorkItemLinkChildContents from '~/work_items/components/shared/work_item_link_child_contents.vue';
 import {
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  WORK_ITEM_TYPE_VALUE_TASK,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
 } from '~/work_items/constants';
 
 import {
@@ -29,7 +29,6 @@ import {
   workItemHierarchyTreeFailureResponse,
   workItemHierarchyNoChildrenTreeResponse,
   workItemHierarchyTreeSingleClosedItemResponse,
-  workItemWithParentAsChild,
 } from '../../mock_data';
 
 jest.mock('~/alert');
@@ -60,7 +59,7 @@ describe('WorkItemLinkChild', () => {
     canUpdate = true,
     issuableGid = WORK_ITEM_ID,
     childItem = workItemObjectiveWithChild,
-    workItemType = WORK_ITEM_TYPE_NAME_OBJECTIVE,
+    workItemType = WORK_ITEM_TYPE_VALUE_OBJECTIVE,
     workItemTreeQueryHandler = getWorkItemTreeQueryHandler,
     isExpanded = false,
     showTaskWeight = false,
@@ -158,7 +157,7 @@ describe('WorkItemLinkChild', () => {
 
   describe('without children', () => {
     beforeEach(() => {
-      createComponent({ childItem: workItemTask, workItemType: WORK_ITEM_TYPE_NAME_TASK });
+      createComponent({ childItem: workItemTask, workItemType: WORK_ITEM_TYPE_VALUE_TASK });
     });
 
     it('does not display expand button', () => {
@@ -231,13 +230,13 @@ describe('WorkItemLinkChild', () => {
       });
 
       it.each`
-        workItemType                     | childItem                     | showTaskWeight | showWeight
-        ${WORK_ITEM_TYPE_NAME_TASK}      | ${workItemTask}               | ${false}       | ${false}
-        ${WORK_ITEM_TYPE_NAME_TASK}      | ${workItemTask}               | ${true}        | ${true}
-        ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${workItemObjectiveWithChild} | ${false}       | ${true}
-        ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${workItemObjectiveWithChild} | ${true}        | ${true}
-        ${WORK_ITEM_TYPE_NAME_OBJECTIVE} | ${workItemObjectiveWithChild} | ${false}       | ${true}
-        ${WORK_ITEM_TYPE_NAME_EPIC}      | ${workItemEpic}               | ${true}        | ${true}
+        workItemType                      | childItem                     | showTaskWeight | showWeight
+        ${WORK_ITEM_TYPE_VALUE_TASK}      | ${workItemTask}               | ${false}       | ${false}
+        ${WORK_ITEM_TYPE_VALUE_TASK}      | ${workItemTask}               | ${true}        | ${true}
+        ${WORK_ITEM_TYPE_VALUE_OBJECTIVE} | ${workItemObjectiveWithChild} | ${false}       | ${true}
+        ${WORK_ITEM_TYPE_VALUE_OBJECTIVE} | ${workItemObjectiveWithChild} | ${true}        | ${true}
+        ${WORK_ITEM_TYPE_VALUE_OBJECTIVE} | ${workItemObjectiveWithChild} | ${false}       | ${true}
+        ${WORK_ITEM_TYPE_VALUE_EPIC}      | ${workItemEpic}               | ${true}        | ${true}
       `(
         'passes `showWeight` as $showWeight when the type is $workItemType and `showTaskWeight` is $showWeight',
         ({ childItem, showWeight }) => {
@@ -256,7 +255,7 @@ describe('WorkItemLinkChild', () => {
         workItemTreeQueryHandler: jest
           .fn()
           .mockRejectedValue(workItemHierarchyTreeSingleClosedItemResponse),
-        workItemType: WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        workItemType: WORK_ITEM_TYPE_VALUE_OBJECTIVE,
         isExpanded: true,
       });
       await findExpandButton().vm.$emit('click', { stopPropagation: jest.fn() });
@@ -316,7 +315,6 @@ describe('WorkItemLinkChild', () => {
       });
     });
   });
-
   describe('drag & drop', () => {
     const allowedChildrenByType = { Issue: ['Task'], Epic: ['Epic', 'Issue'] };
     const getWorkItemTreeNoChildrenQueryHandler = jest
@@ -389,19 +387,6 @@ describe('WorkItemLinkChild', () => {
       });
 
       expect(findWorkItemLinkChildContents().classes()).not.toContain('gl-bg-blue-50');
-    });
-  });
-
-  describe('when parent is same as the grand child', () => {
-    it('hide the expand to avoid cyclic calls', () => {
-      createComponent({
-        childItem: workItemWithParentAsChild,
-        props: {
-          parentId: 'gid://gitlab/WorkItem/1',
-        },
-      });
-
-      expect(findExpandButton().exists()).toBe(false);
     });
   });
 });

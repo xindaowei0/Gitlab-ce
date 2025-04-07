@@ -2,8 +2,7 @@
 import { GlSprintf, GlAvatarLink, GlAvatar } from '@gitlab/ui';
 import { escape } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters, mapActions as mapVuexActions } from 'vuex';
-import { mapState } from 'pinia';
+import { mapGetters, mapActions } from 'vuex';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
@@ -16,7 +15,6 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 import { __, s__, sprintf } from '~/locale';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import eventHub from '../event_hub';
 import noteable from '../mixins/noteable';
 import resolvable from '../mixins/resolvable';
@@ -101,25 +99,20 @@ export default {
       required: false,
       default: false,
     },
+    shouldScrollToNote: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     discussion: {
       type: Object,
       required: false,
       default: null,
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isEditingLocal: false,
+      isEditing: false,
       isDeleting: false,
       isRequesting: false,
       isResolving: false,
@@ -128,21 +121,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(useLegacyDiffs, ['getDiffFileByHash']),
-    ...mapVuexGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
-    isEditing: {
-      get() {
-        return this.note.isEditing ?? this.isEditingLocal;
-      },
-      set(value) {
-        this.isEditingLocal = value;
-        if (value) {
-          this.$emit('handleEdit');
-        } else {
-          this.$emit('cancelForm');
-        }
-      },
-    },
+    ...mapGetters('diffs', ['getDiffFileByHash']),
+    ...mapGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
     author() {
       return this.note.author;
     },
@@ -270,8 +250,14 @@ export default {
     });
   },
 
+  mounted() {
+    if (this.isTarget && this.shouldScrollToNote) {
+      this.$el.scrollIntoView({ duration: 0 });
+    }
+  },
+
   methods: {
-    ...mapVuexActions([
+    ...mapActions([
       'deleteNote',
       'removeNote',
       'updateNote',
@@ -282,6 +268,7 @@ export default {
     editHandler() {
       this.isEditing = true;
       this.setSelectedCommentPositionHover();
+      this.$emit('handleEdit');
     },
     async deleteHandler() {
       let { commentType } = this;
@@ -318,7 +305,7 @@ export default {
       }
     },
     updateSuccess() {
-      this.isEditingLocal = false;
+      this.isEditing = false;
       this.isRequesting = false;
       this.oldContent = null;
       renderGFM(this.$refs.noteBody.$el);
@@ -404,6 +391,7 @@ export default {
       }
       this.recoverNoteContent();
       this.isEditing = false;
+      this.$emit('cancelForm');
     }),
     recoverNoteContent() {
       if (this.oldContent) {
@@ -496,6 +484,7 @@ export default {
             <slot name="note-header-info"></slot>
           </template>
           <span v-if="commit" v-safe-html="actionText"></span>
+          <span v-else-if="note.created_at" class="gl-hidden sm:gl-inline">&middot;</span>
         </note-header>
         <note-actions
           :author="author"
@@ -538,8 +527,6 @@ export default {
             :line="line"
             :file="diffFile"
             :is-editing="isEditing"
-            :autosave-key="autosaveKey"
-            :restore-from-autosave="restoreFromAutosave"
             :help-page-path="helpPagePath"
             @handleFormUpdate="formUpdateHandler"
             @cancelForm="formCancelHandler"

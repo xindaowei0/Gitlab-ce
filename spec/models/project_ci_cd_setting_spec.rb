@@ -41,8 +41,8 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
     it 'validates delete_pipelines_in_seconds' do
       is_expected.to validate_numericality_of(:delete_pipelines_in_seconds)
         .only_integer
-        .is_greater_than_or_equal_to(ChronicDuration.parse('1 day'))
-        .is_less_than_or_equal_to(ChronicDuration.parse('1 year'))
+        .is_greater_than_or_equal_to(1.day.seconds.to_i)
+        .is_less_than_or_equal_to(1.year.seconds.to_i)
         .with_message('must be between 1 day and 1 year')
     end
   end
@@ -57,32 +57,6 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
     shared_examples 'sets the default ci_pipeline_variables_minimum_override_role' do |expected_role|
       it "sets ci_pipeline_variables_minimum_override_role to #{expected_role}" do
         expect(project.ci_pipeline_variables_minimum_override_role).to eq(expected_role)
-      end
-    end
-
-    context 'when restrict_user_defined_variables is false' do
-      let(:project) { build(:project) }
-      let(:setting) { described_class.new(project: project) }
-
-      before do
-        setting.pipeline_variables_minimum_override_role = :maintainer
-        setting.restrict_user_defined_variables = false
-      end
-
-      it_behaves_like 'sets the default ci_pipeline_variables_minimum_override_role', 'developer'
-    end
-
-    context 'when restrict_user_defined_variables is true' do
-      let(:project) { build(:project) }
-      let(:setting) { described_class.new(project: project) }
-
-      before do
-        setting.pipeline_variables_minimum_override_role = :maintainer
-        setting.restrict_user_defined_variables = true
-      end
-
-      it 'returns the set role' do
-        expect(setting.pipeline_variables_minimum_override_role).to eq('maintainer')
       end
     end
 
@@ -121,36 +95,6 @@ RSpec.describe ProjectCiCdSetting, feature_category: :continuous_integration do
         it_behaves_like 'sets the default ci_pipeline_variables_minimum_override_role', 'developer'
 
         it_behaves_like 'enables restrict_user_defined_variables'
-      end
-    end
-  end
-
-  describe '#pipeline_variables_minimum_override_role=' do
-    let(:project) { build(:project) }
-    let(:setting) { described_class.new(project: project) }
-
-    context 'when setting a value' do
-      before do
-        setting.pipeline_variables_minimum_override_role = :developer
-      end
-
-      it 'sets the role' do
-        expect(setting.pipeline_variables_minimum_override_role_for_database).to eq(described_class::DEVELOPER_ROLE)
-      end
-
-      it 'enables restrict_user_defined_variables' do
-        expect(setting.restrict_user_defined_variables).to be true
-      end
-    end
-
-    context 'when setting nil value' do
-      before do
-        setting.restrict_user_defined_variables = false
-        setting.pipeline_variables_minimum_override_role = nil
-      end
-
-      it 'does not change the current settings' do
-        expect(setting.restrict_user_defined_variables).to be false
       end
     end
   end

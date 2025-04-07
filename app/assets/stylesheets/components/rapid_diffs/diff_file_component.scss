@@ -1,9 +1,3 @@
-@import 'framework/variables';
-
-.rd-diff-file-component {
-  scroll-margin-top: var(--rd-app-sticky-top-with-padding);
-}
-
 .rd-diff-file {
   padding-bottom: $gl-padding;
 
@@ -11,9 +5,6 @@
 }
 
 .rd-diff-file-header {
-  position: sticky;
-  // 1px offset to hide top border
-  top: calc(var(--rd-app-sticky-top, 1px) - 1px);
   display: flex;
   background-color: var(--gl-background-color-subtle);
   border: 1px solid var(--gl-border-color-default);
@@ -21,67 +12,18 @@
   min-height: px-to-rem($file-header-height);
   border-radius: var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius) 0 0;
   word-break: break-word;
-  z-index: 1;
-}
-
-.rd-diff-file[data-collapsed] .rd-diff-file-header {
-  border-radius: var(--rd-diff-file-border-radius);
-}
-
-.rd-diff-file-title {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  // extra spacing to avoid accidental file collapse clicks
-  padding: $gl-spacing-scale-3;
-  margin: -$gl-spacing-scale-3;
-  gap: $gl-padding-4;
-  z-index: 1;
-}
-
-.rd-diff-file-toggle {
-  margin-right: $gl-spacing-scale-2;
-}
-
-.rd-diff-file[data-collapsed] .rd-diff-file-toggle-button[data-opened],
-.rd-diff-file:not([data-collapsed]) .rd-diff-file-toggle-button[data-closed] {
-  display: none;
-}
-
-.rd-diff-file-toggle-button::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.rd-diff-file-info {
-  position: relative;
-  display: flex;
-  align-self: flex-start;
-  align-items: center;
-  // extra spacing to avoid accidental file collapse clicks
-  padding: $gl-spacing-scale-3;
-  margin: -$gl-spacing-scale-3;
-  margin-left: auto;
-  gap: $gl-padding;
-  z-index: 1;
 }
 
 .rd-diff-file-stats {
-  display: flex;
-  align-items: center;
   margin-left: auto;
-  white-space: nowrap;
 }
 
 .rd-lines-added {
-  @apply gl-text-success;
+  color: $green-600;
 }
 
 .rd-lines-removed {
-  @apply gl-text-danger;
-  margin-left: $gl-padding-8;
+  color: $red-500;
 }
 
 .rd-diff-file-body {
@@ -93,13 +35,3 @@
     border-radius: inherit;
   }
 }
-
-@supports (content-visibility: hidden) {
-  [data-file-body][hidden] {
-    display: block !important;
-    // https://web.dev/articles/content-visibility#hide_content_with_content-visibility_hidden
-    // content-visibility: hidden preserves element's rendering state which improves performance for larger diffs
-    content-visibility: hidden;
-  }
-}
-

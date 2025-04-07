@@ -8,7 +8,6 @@ import {
   setupRootElement,
   handleTracking,
   handleUpdateUrl,
-  isMultiDomainEnabled,
 } from './lib/gitlab_web_ide';
 import { GITLAB_WEB_IDE_FEEDBACK_ISSUE } from './constants';
 import { renderWebIdeError } from './render_web_ide_error';
@@ -19,11 +18,11 @@ const getMRTargetProject = () => {
   return url.searchParams.get('target_project') || '';
 };
 
-const getCrossOriginExtensionHostFlagValue = (extensionMarketplaceSettings) => {
+const getCrossOriginExtensionHostFlagValue = (extensionsGallerySettings) => {
   return (
-    extensionMarketplaceSettings?.enabled ||
-    extensionMarketplaceSettings?.reason === 'opt_in_unset' ||
-    extensionMarketplaceSettings?.reason === 'opt_in_disabled'
+    extensionsGallerySettings?.enabled ||
+    extensionsGallerySettings?.reason === 'opt_in_unset' ||
+    extensionsGallerySettings?.reason === 'opt_in_disabled'
   );
 };
 
@@ -38,8 +37,7 @@ export const initGitlabWebIDE = async (el) => {
     forkInfo: forkInfoJSON,
     editorFont: editorFontJSON,
     codeSuggestionsEnabled,
-    extensionMarketplaceSettings: extensionMarketplaceSettingsJSON,
-    settingsContextHash,
+    extensionsGallerySettings: extensionsGallerySettingsJSON,
     signOutPath,
   } = el.dataset;
 
@@ -48,8 +46,8 @@ export const initGitlabWebIDE = async (el) => {
     ? convertObjectPropsToCamelCase(JSON.parse(editorFontJSON), { deep: true })
     : null;
   const forkInfo = forkInfoJSON ? JSON.parse(forkInfoJSON) : null;
-  const extensionMarketplaceSettings = extensionMarketplaceSettingsJSON
-    ? convertObjectPropsToCamelCase(JSON.parse(extensionMarketplaceSettingsJSON), { deep: true })
+  const extensionsGallerySettings = extensionsGallerySettingsJSON
+    ? convertObjectPropsToCamelCase(JSON.parse(extensionsGallerySettingsJSON), { deep: true })
     : undefined;
 
   const oauthConfig = getOAuthConfig(el.dataset);
@@ -61,7 +59,7 @@ export const initGitlabWebIDE = async (el) => {
         'X-Requested-With': 'XMLHttpRequest',
       };
 
-  const isLanguageServerEnabled = gon?.features?.webIdeLanguageServer || false;
+  const isLanguageServerEnabled = gon.features.webIdeLanguageServer || false;
 
   try {
     // See ClientOnlyConfig https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/packages/web-ide-types/src/config.ts#L17
@@ -83,17 +81,11 @@ export const initGitlabWebIDE = async (el) => {
         signIn: el.dataset.signInPath,
       },
       featureFlags: {
-        crossOriginExtensionHost: getCrossOriginExtensionHostFlagValue(
-          extensionMarketplaceSettings,
-        ),
+        crossOriginExtensionHost: getCrossOriginExtensionHostFlagValue(extensionsGallerySettings),
         languageServerWebIDE: isLanguageServerEnabled,
-        dedicatedWebIDEOrigin: isMultiDomainEnabled(),
       },
       editorFont,
-      // TODO: Use extensionMarketplaceSettings when https://gitlab.com/gitlab-org/gitlab-web-ide/-/merge_requests/425
-      // is merged and deployed.
-      extensionsGallerySettings: extensionMarketplaceSettings,
-      settingsContextHash,
+      extensionsGallerySettings,
       codeSuggestionsEnabled,
       handleContextUpdate: handleUpdateUrl,
       handleTracking,

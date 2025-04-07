@@ -4,7 +4,7 @@ module WebHooks
   class LogExecutionWorker
     include ApplicationWorker
 
-    data_consistency :delayed, feature_flag: :load_balancing_for_web_hooks_log_execution_worker
+    data_consistency :always
     feature_category :webhooks
     urgency :low
     sidekiq_options retry: 3
@@ -16,7 +16,7 @@ module WebHooks
     # treat this worker as idempotent. Currently this is set to
     # the Job ID (jid) of the parent worker.
     def perform(hook_id, log_data, response_category, _unique_by)
-      hook = ::WebHook.find_by_id(hook_id)
+      hook = WebHook.find_by_id(hook_id)
 
       return unless hook # hook has been deleted before we could run.
 

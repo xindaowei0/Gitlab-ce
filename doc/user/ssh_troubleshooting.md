@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting SSH
 ---
+
+# Troubleshooting SSH
 
 When working with SSH keys, you might encounter the following issues.
 
@@ -25,7 +26,6 @@ This indicates that something is wrong with your SSH setup.
 
 - Ensure that you generated your SSH key pair correctly and added the public SSH
   key to your GitLab profile.
-- Ensure that your SSH key format is compatible with your server OS configuration. For example, ED25519 key pairs might not work on [some FIPS systems](https://gitlab.com/gitlab-org/gitlab/-/issues/367429).
 - Try to manually register your private SSH key by using `ssh-agent`.
 - Try to debug the connection by running `ssh -Tv git@example.com`.
   Replace `example.com` with your GitLab URL.
@@ -69,4 +69,4 @@ SSH host keys are not available on this system. Please use ssh-keyscan command o
 To resolve this error:
 
 - On Helm chart (Kubernetes) deployments, update the `values.yaml` to set [`sshHostKeys.mount`](https://docs.gitlab.com/charts/charts/gitlab/webservice/) to `true` under the `webservice` section.
-- On GitLab Self-Managed instances, check the `/etc/ssh` directory for the host keys.
+- On GitLab self-managed installations, check the `/etc/ssh` directory for the host keys.

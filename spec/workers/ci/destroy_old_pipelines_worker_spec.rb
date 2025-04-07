@@ -8,22 +8,17 @@ RSpec.describe Ci::DestroyOldPipelinesWorker, :clean_gitlab_redis_shared_state, 
   let_it_be(:old_pipeline) { create(:ci_pipeline, project: project, created_at: 1.month.ago) }
   let_it_be(:new_pipeline) { create(:ci_pipeline, project: project, created_at: 1.week.ago) }
 
-  before do
-    Gitlab::Redis::SharedState.with do |redis|
-      redis.rpush(Ci::ScheduleOldPipelinesRemovalCronWorker::QUEUE_KEY, [project.id])
-    end
-  end
-
   describe '#perform' do
-    let(:worker) { described_class.new }
+    before do
+      Gitlab::Redis::SharedState.with do |redis|
+        redis.rpush(Ci::ScheduleOldPipelinesRemovalCronWorker::QUEUE_KEY, [project.id])
+      end
+    end
 
-    subject(:perform) { worker.perform_work }
+    subject(:perform) { described_class.new.perform_work }
 
     it 'destroys the configured amount of pipelines' do
       stub_const("#{described_class.name}::LIMIT", 1)
-
-      expect(worker).to receive(:log_extra_metadata_on_done).with(:removed_count, 1)
-      expect(worker).to receive(:log_extra_metadata_on_done).with(:project, project.full_path)
 
       expect { perform }.to change { project.all_pipelines.count }.by(-1)
       expect(new_pipeline.reload).to be_present
@@ -43,11 +38,5 @@ RSpec.describe Ci::DestroyOldPipelinesWorker, :clean_gitlab_redis_shared_state, 
         expect { perform }.not_to raise_error
       end
     end
-  end
-
-  describe '#remaining_work_count' do
-    subject(:remaining_work_count) { described_class.new.remaining_work_count }
-
-    it { is_expected.to eq(1) }
   end
 end

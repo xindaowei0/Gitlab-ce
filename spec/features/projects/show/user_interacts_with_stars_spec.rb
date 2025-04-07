@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Projects > Show > User interacts with project stars', :js, feature_category: :groups_and_projects do
+RSpec.describe 'Projects > Show > User interacts with project stars', feature_category: :groups_and_projects do
   let(:project) { create(:project, :public, :repository) }
 
   context 'when user is signed in', :js do
@@ -37,10 +37,9 @@ RSpec.describe 'Projects > Show > User interacts with project stars', :js, featu
 
       star_project
 
-      visit(member_dashboard_projects_path)
-      wait_for_requests
+      visit(dashboard_projects_path)
 
-      expect(find_by_testid('stars-btn')).to have_content('1')
+      expect(page).to have_css('.stars', text: 1)
     end
 
     it 'validates un-starring a project' do
@@ -50,14 +49,13 @@ RSpec.describe 'Projects > Show > User interacts with project stars', :js, featu
 
       unstar_project
 
-      visit(member_dashboard_projects_path)
-      wait_for_requests
+      visit(dashboard_projects_path)
 
-      expect(find_by_testid('stars-btn')).to have_content('0')
+      expect(page).to have_css('.stars', text: 0)
     end
   end
 
-  context 'when user is not signed in' do
+  context 'when user is not signed in', :js do
     before do
       visit(project_path(project))
     end

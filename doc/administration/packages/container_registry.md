@@ -2,24 +2,19 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab container registry administration
 ---
 
-{{< details >}}
+# GitLab container registry administration
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 The [next-generation container registry](container_registry_metadata_database.md)
-is now available for upgrade on GitLab Self-Managed instances.
+is now available for upgrade on self-managed instances.
 This upgraded registry supports online garbage collection, and has significant performance
 and reliability improvements.
-
-{{< /alert >}}
 
 With the GitLab container registry, every project can have its
 own space to store Docker images.
@@ -31,7 +26,7 @@ For more details about the Distribution Registry:
 - [Deploy a registry server](https://distribution.github.io/distribution/about/deploying/)
 
 This document is the administrator's guide. To learn how to use the GitLab Container
-Registry, see the [user documentation](../../user/packages/container_registry/_index.md).
+Registry, see the [user documentation](../../user/packages/container_registry/index.md).
 
 ## Enable the container registry
 
@@ -43,7 +38,7 @@ If you installed GitLab by using the Linux package, the container registry
 may or may not be available by default.
 
 The container registry is automatically enabled and available on your GitLab domain, port 5050 if
-you're using the built-in [Let's Encrypt integration](https://docs.gitlab.com/omnibus/settings/ssl/#enable-the-lets-encrypt-integration).
+you're using the built-in [Let's Encrypt integration](https://docs.gitlab.com/omnibus/settings/ssl/index.html#enable-the-lets-encrypt-integration).
 
 Otherwise, the container registry is not enabled. To enable it:
 
@@ -55,7 +50,7 @@ but it's not recommended and is beyond the scope of this document.
 
 ### Helm Charts installations
 
-For Helm Charts installations, see [Using the container registry](https://docs.gitlab.com/charts/charts/registry/).
+For Helm Charts installations, see [Using the Container Registry](https://docs.gitlab.com/charts/charts/registry/).
 in the Helm Charts documentation.
 
 ### Self-compiled installations
@@ -76,12 +71,12 @@ The contents of `gitlab.yml` are:
 ```yaml
 registry:
   enabled: true
-  host: <registry.gitlab.example.com>
-  port: <5005>
-  api_url: <http://localhost:5000/>
-  key: <config/registry.key>
-  path: <shared/registry>
-  issuer: <gitlab-issuer>
+  host: registry.gitlab.example.com
+  port: 5005
+  api_url: http://localhost:5000/
+  key: config/registry.key
+  path: shared/registry
+  issuer: gitlab-issuer
 ```
 
 Where:
@@ -107,17 +102,14 @@ as the realm:
 ```yaml
 auth:
   token:
-    realm: <https://gitlab.example.com/jwt/auth>
+    realm: https://gitlab.example.com/jwt/auth
     service: container_registry
     issuer: gitlab-issuer
     rootcertbundle: /root/certs/certbundle
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 If `auth` is not set up, users can pull Docker images without authentication.
-
-{{< /alert >}}
 
 ## Container registry domain configuration
 
@@ -148,23 +140,20 @@ to configure the container registry:
 Ensure you choose a port different than the one that Registry listens to (`5000` by default),
 otherwise conflicts occur.
 
-{{< alert type="note" >}}
-
+NOTE:
 Host and container firewall rules must be configured to allow traffic in through the port listed
 under the `registry_external_url` line, rather than the port listed under
 `gitlab_rails['registry_port']` (default `5000`).
 
-{{< /alert >}}
+::Tabs
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Your `/etc/gitlab/gitlab.rb` should contain the Registry URL as well as the
    path to the existing TLS certificate and key used by GitLab:
 
    ```ruby
-   registry_external_url '<https://gitlab.example.com:5050>'
+   registry_external_url 'https://gitlab.example.com:5050'
    ```
 
    The `registry_external_url` is listening on HTTPS under the
@@ -175,8 +164,8 @@ under the `registry_external_url` line, rather than the port listed under
    below:
 
    ```ruby
-   registry_nginx['ssl_certificate'] = "</path/to/certificate.pem>"
-   registry_nginx['ssl_certificate_key'] = "</path/to/certificate.key>"
+   registry_nginx['ssl_certificate'] = "/path/to/certificate.pem"
+   registry_nginx['ssl_certificate_key'] = "/path/to/certificate.key"
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
@@ -198,14 +187,12 @@ balancer to the registry from ports `80` or `443` to the arbitrary port. This is
 rely on the `docker login` example in the container registry. Here's an example:
 
 ```ruby
-registry_external_url '<https://registry-gitlab.example.com>'
+registry_external_url 'https://registry-gitlab.example.com'
 registry_nginx['redirect_http_to_https'] = true
 registry_nginx['listen_port'] = 5678
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Open `/home/git/gitlab/config/gitlab.yml`, find the `registry` entry and
    configure it with the following settings:
@@ -213,22 +200,20 @@ registry_nginx['listen_port'] = 5678
    ```yaml
    registry:
      enabled: true
-     host: <gitlab.example.com>
+     host: gitlab.example.com
      port: 5050
    ```
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 1. Make the relevant changes in NGINX as well (domain, port, TLS certificates path).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 Users should now be able to sign in to the container registry with their GitLab
 credentials using:
 
 ```shell
-docker login <gitlab.example.com:5050>
+docker login gitlab.example.com:5050
 ```
 
 ### Configure container registry under its own domain
@@ -240,28 +225,28 @@ domain. For example, `*.gitlab.example.com`, is a wildcard that matches `registr
 and is distinct from `*.example.com`.
 
 As well as manually generated SSL certificates (explained here), certificates automatically
-generated by Let's Encrypt are also [supported in Linux package installations](https://docs.gitlab.com/omnibus/settings/ssl/).
+generated by Let's Encrypt are also [supported in Linux package installations](https://docs.gitlab.com/omnibus/settings/ssl/index.html).
 
 Let's assume that you want the container registry to be accessible at
 `https://registry.gitlab.example.com`.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Place your TLS certificate and key in
-   `/etc/gitlab/ssl/<registry.gitlab.example.com>.crt` and
-   `/etc/gitlab/ssl/<registry.gitlab.example.com>.key` and make sure they have
+   `/etc/gitlab/ssl/registry.gitlab.example.com.crt` and
+   `/etc/gitlab/ssl/registry.gitlab.example.com.key` and make sure they have
    correct permissions:
 
    ```shell
-   chmod 600 /etc/gitlab/ssl/<registry.gitlab.example.com>.*
+   chmod 600 /etc/gitlab/ssl/registry.gitlab.example.com.*
    ```
 
 1. After the TLS certificate is in place, edit `/etc/gitlab/gitlab.rb` with:
 
    ```ruby
-   registry_external_url '<https://registry.gitlab.example.com>'
+   registry_external_url 'https://registry.gitlab.example.com'
    ```
 
    The `registry_external_url` is listening on HTTPS.
@@ -277,9 +262,7 @@ registry_nginx['ssl_certificate'] = "/etc/gitlab/ssl/certificate.pem"
 registry_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/certificate.key"
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Open `/home/git/gitlab/config/gitlab.yml`, find the `registry` entry and
    configure it with the following settings:
@@ -287,21 +270,19 @@ registry_nginx['ssl_certificate_key'] = "/etc/gitlab/ssl/certificate.key"
    ```yaml
    registry:
      enabled: true
-     host: <registry.gitlab.example.com>
+     host: registry.gitlab.example.com
    ```
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 1. Make the relevant changes in NGINX as well (domain, port, TLS certificates path).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 Users should now be able to sign in to the container registry using their GitLab
 credentials:
 
 ```shell
-docker login <registry.gitlab.example.com>
+docker login registry.gitlab.example.com
 ```
 
 ## Disable container registry site-wide
@@ -310,9 +291,9 @@ When you disable the Registry by following these steps, you do not
 remove any existing Docker images. Docker image removal is handled by the
 Registry application itself.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Open `/etc/gitlab/gitlab.rb` and set `registry['enable']` to `false`:
 
@@ -322,9 +303,7 @@ Registry application itself.
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Open `/home/git/gitlab/config/gitlab.yml`, find the `registry` entry and
    set `enabled` to `false`:
@@ -336,9 +315,7 @@ Registry application itself.
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Disable container registry for new projects site-wide
 
@@ -346,9 +323,9 @@ If the container registry is enabled, then it should be available on all new
 projects. To disable this function and let the owners of a project to enable
 the container registry by themselves, follow the steps below.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -358,9 +335,7 @@ the container registry by themselves, follow the steps below.
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Open `/home/git/gitlab/config/gitlab.yml`, find the `default_projects_features`
    entry and configure it so that `container_registry` is set to `false`:
@@ -378,9 +353,7 @@ the container registry by themselves, follow the steps below.
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Increase token duration
 
@@ -395,8 +368,7 @@ To increase the token duration:
 
 ## Configure storage for the container registry
 
-{{< alert type="note" >}}
-
+NOTE:
 For storage backends that support it, you can use object versioning to preserve, retrieve, and
 restore the non-current versions of every object stored in your buckets. However, this may result in
 higher storage usage and costs. Due to how the registry operates, image uploads are first stored in
@@ -406,13 +378,8 @@ these deleted temporary upload artifacts are kept as non-current versions, there
 storage bucket size. To ensure that non-current versions are deleted after a given amount of time,
 you should configure an object lifecycle policy with your storage provider.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Do not directly modify the files or objects stored by the container registry. Anything other than the registry writing or deleting these entries can lead to instance-wide data consistency and instability issues from which recovery may not be possible.
-
-{{< /alert >}}
 
 You can configure the container registry to use various storage backends by
 configuring a storage driver. By default the GitLab container registry
@@ -445,9 +412,9 @@ This path is accessible to:
 All GitLab, Registry, and web server users must
 have access to this directory.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 The default location where images are stored in Linux package installations is
 `/var/opt/gitlab/gitlab-rails/shared/registry`. To change it:
@@ -455,14 +422,12 @@ The default location where images are stored in Linux package installations is
 1. Edit `/etc/gitlab/gitlab.rb`:
 
    ```ruby
-   gitlab_rails['registry_path'] = "</path/to/registry/storage>"
+   gitlab_rails['registry_path'] = "/path/to/registry/storage"
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 The default location where images are stored in self-compiled installations is
 `/home/git/gitlab/shared/registry`. To change it:
@@ -477,182 +442,112 @@ The default location where images are stored in self-compiled installations is
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Use object storage
 
-If you want to store your container registry images in object storage instead of the local file system,
-you can configure one of the supported storage drivers.
+If you want to store your images on object storage, you can change the storage
+driver for the container registry.
 
-For more information, see [Object storage](../object_storage.md).
+[Read more about using object storage with GitLab](../object_storage.md).
 
-{{< alert type="warning" >}}
-
+WARNING:
 GitLab does not back up Docker images that are not stored on the
 file system. Enable backups with your object storage provider if
 desired.
 
-{{< /alert >}}
+#### Configure `s3` and `gcs` storage drivers for Linux package installations
 
-#### Configure object storage for Linux package installations
+The following configuration steps are for the `s3` and `gcs` storage drivers. Other [storage drivers](#configure-storage-for-the-container-registry) are supported.
 
-To configure object storage for your container registry:
+To configure the `s3` storage driver for a Linux package installation:
 
-1. Choose the storage driver you want to use.
-1. Edit `/etc/gitlab/gitlab.rb` with the appropriate configuration.
+1. Edit `/etc/gitlab/gitlab.rb`:
+
+   ```ruby
+   registry['storage'] = {
+     's3' => {
+       'accesskey' => 's3-access-key',
+       'secretkey' => 's3-secret-key-for-access-key',
+       'bucket' => 'your-s3-bucket',
+       'region' => 'your-s3-region',
+       'regionendpoint' => 'your-s3-regionendpoint'
+     }
+   }
+   ```
+
+   To avoid using static credentials, use an
+   [IAM role](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html)
+   and omit `accesskey` and `secretkey`. Make sure that your IAM profile follows
+   [the permissions documented by Docker](https://distribution.github.io/distribution/storage-drivers/s3/#s3-permission-scopes).
+
+   ```ruby
+   registry['storage'] = {
+     's3' => {
+       'bucket' => 'your-s3-bucket',
+       'region' => 'your-s3-region'
+     }
+   }
+   ```
+
+   If using with an [AWS S3 VPC endpoint](https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html),
+   then set `regionendpoint` to your VPC endpoint address and set `pathstyle` to false:
+
+   ```ruby
+   registry['storage'] = {
+     's3' => {
+       'accesskey' => 's3-access-key',
+       'secretkey' => 's3-secret-key-for-access-key',
+       'bucket' => 'your-s3-bucket',
+       'region' => 'your-s3-region',
+       'regionendpoint' => 'your-s3-vpc-endpoint',
+       'pathstyle' => false
+     }
+   }
+   ```
+
+   - `regionendpoint` is only required when configuring an S3 compatible service such as MinIO, or
+     when using an AWS S3 VPC Endpoint.
+   - `your-s3-bucket` should be the name of a bucket that exists, and can't include subdirectories.
+   - `pathstyle` should be set to true to use `host/bucket_name/object` style paths instead of
+     `bucket_name.host/object`. [Set to false for AWS S3](https://aws.amazon.com/blogs/aws/amazon-s3-path-deprecation-plan-the-rest-of-the-story/).
+
+   You can set a rate limit on connections to S3 to avoid 503 errors from the S3 API. To do this,
+   set `maxrequestspersecond` to a number within the [S3 request rate threshold](https://repost.aws/knowledge-center/http-5xx-errors-s3):
+
+   ```ruby
+   registry['storage'] = {
+     's3' => {
+       'accesskey' => 's3-access-key',
+       'secretkey' => 's3-secret-key-for-access-key',
+       'bucket' => 'your-s3-bucket',
+       'region' => 'your-s3-region',
+       'regionendpoint' => 'your-s3-regionendpoint',
+       'maxrequestspersecond' => 100
+     }
+   }
+   ```
+
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< tabs >}}
+To configure the `gcs` storage driver for a Linux package installation:
 
-{{< tab title="S3" >}}
+1. Edit `/etc/gitlab/gitlab.rb`:
 
-The S3 storage driver integrates with Amazon S3 or any S3-compatible object storage service.
+   ```ruby
+   registry['storage'] = {
+     'gcs' => {
+       'bucket' => 'BUCKET_NAME',
+       'keyfile' => 'PATH/TO/KEYFILE',
+       # If you have the bucket shared with other apps beyond the registry, uncomment the following:
+       # 'rootdirectory' => '/gcs/object/name/prefix'
+     }
+   }
+   ```
 
-<!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
+   GitLab supports all available parameters.
 
-{{< alert type="warning" >}}
-
-The S3 storage driver that uses AWS SDK v1 was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/523095) in GitLab 17.10 and is planned for removal in GitLab 19.0.
-
-Use the `s3_v2` driver (in Beta) instead when it becomes available in May 2025. This driver offers improved performance, reliability, and compatibility with AWS authentication requirements. While this is a breaking change, the new driver has been thoroughly tested and is designed to be a drop-in replacement for most configurations.
-
-Make sure to test the new driver in non-production environments before deploying to production to ensure compatibility with your specific setup and usage patterns. This allows you to identify and address any edge cases unique to your environment.
-
-Report any issues or feedback using [issue 525855](https://gitlab.com/gitlab-org/gitlab/-/issues/525855).
-
-{{< /alert >}}
-
-<!--- end_remove -->
-
-```ruby
-# Deprecated: Will be removed in GitLab 19.0
-registry['storage'] = {
-  's3' => {
-    'accesskey' => '<s3-access-key>',
-    'secretkey' => '<s3-secret-key-for-access-key>',
-    'bucket' => '<your-s3-bucket>',
-    'region' => '<your-s3-region>',
-    'regionendpoint' => '<your-s3-regionendpoint>'
-  }
-}
-
-# Beta: s3_v2 driver
-registry['storage'] = {
-  's3_v2' => {
-    'accesskey' => '<s3-access-key>',
-    'secretkey' => '<s3-secret-key-for-access-key>',
-    'bucket' => '<your-s3-bucket>',
-    'region' => '<your-s3-region>',
-    'regionendpoint' => '<your-s3-regionendpoint>'
-  }
-}
-```
-
-The `s3_v2` driver (in Beta) uses AWS SDK v2 and only supports Signature Version 4 for authentication. This driver improves performance and reliability while ensuring compatibility with AWS authentication requirements, as they are phasing out support for older signature methods. For more information, see [epic 16272](https://gitlab.com/groups/gitlab-org/-/epics/16272).
-
-For improved security, you can use an IAM role instead of static credentials by omitting the `accesskey` and `secretkey` parameters.
-
-For S3 VPC endpoints:
-
-```ruby
-registry['storage'] = {
-  's3_v2' => {  # Beta driver
-    'accesskey' => '<s3-access-key>',
-    'secretkey' => '<s3-secret-key-for-access-key>',
-    'bucket' => '<your-s3-bucket>',
-    'region' => '<your-s3-region>',
-    'regionendpoint' => '<your-s3-vpc-endpoint>',
-    'pathstyle' => false
-  }
-}
-```
-
-- `regionendpoint` is only required when configuring an S3 compatible service such as MinIO, or when using an AWS S3 VPC Endpoint.
-- `<your-s3-bucket>` should be the name of a bucket that exists, and can't include subdirectories.
-- `pathstyle` should be set to `true` to use host/bucket_name/object style paths instead of bucket_name.host/object. Set to `false` for AWS S3.
-
-You can set a rate limit on connections to S3 to avoid 503 errors from the S3 API:
-
-```ruby
-registry['storage'] = {
-  's3' => {
-    'accesskey' => '<s3-access-key>',
-    'secretkey' => '<s3-secret-key-for-access-key>',
-    'bucket' => '<your-s3-bucket>',
-    'region' => '<your-s3-region>',
-    'regionendpoint' => '<your-s3-regionendpoint>',
-    'maxrequestspersecond' => 100
-  }
-}
-```
-
-{{< /tab >}}
-
-{{< tab title="Azure" >}}
-
-The Azure storage driver integrates with Microsoft Azure Blob Storage.
-
-{{< alert type="warning" >}}
-
-The legacy Azure storage driver was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/523096) in GitLab 17.10 and is planned for removal in GitLab 19.0.
-
-Use the `azure_v2` driver (in Beta) instead. This driver offers improved performance, reliability, and modern authentication methods. While this is a breaking change, the new driver has been extensively tested to ensure a smooth transition for most configurations.
-
-Make sure to test the new driver in non-production environments before deploying to production to identify and address any edge cases specific to your environment and usage patterns.
-
-Report any issues or feedback using [issue 525855](https://gitlab.com/gitlab-org/gitlab/-/issues/525855).
-
-{{< /alert >}}
-
-```ruby
-# Deprecated: Will be removed in GitLab 19.0
-registry['storage'] = {
-  'azure' => {
-    'accountname' => '<your_storage_account_name>',
-    'accountkey' => '<base64_encoded_account_key>',
-    'container' => '<container_name>'
-  }
-}
-
-# Beta: azure_v2 driver
-registry['storage'] = {
-  'azure_v2' => {
-    'credentials_type' => '<client_secret>',
-    'tenant_id' => '<your_tenant_id>',
-    'client_id' => '<your_client_id>',
-    'secret' => '<your_secret>',
-    'container' => '<your_container>',
-    'accountname' => '<your_account_name>'
-  }
-}
-```
-
-By default, the Azure storage driver uses the `core.windows.net realm`. You can set another value for realm in the Azure section (for example, `core.usgovcloudapi.net` for Azure Government Cloud).
-
-{{< /tab >}}
-
-{{< tab title="GCS" >}}
-
-The GCS storage driver integrates with Google Cloud Storage.
-
-```ruby
-registry['storage'] = {
-  'gcs' => {
-    'bucket' => '<your_bucket_name>',
-    'keyfile' => '<path/to/keyfile>',
-    # If you have the bucket shared with other apps beyond the registry, uncomment the following:
-    # 'rootdirectory' => '/gcs/object/name/prefix'
-  }
-}
-```
-
-GitLab supports all [available parameters](https://docs.docker.com/registry/storage-drivers/gcs/).
-
-{{< /tab >}}
-
-{{< /tabs >}}
+1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
 #### Self-compiled installations
 
@@ -664,29 +559,26 @@ when you deployed your Docker registry.
 ```yaml
 storage:
   s3:
-    accesskey: '<s3-access-key>'                # Not needed if IAM role used
-    secretkey: '<s3-secret-key-for-access-key>' # Not needed if IAM role used
-    bucket: '<your-s3-bucket>'
-    region: '<your-s3-region>'
-    regionendpoint: '<your-s3-regionendpoint>'
+    accesskey: 's3-access-key'                # Not needed if IAM role used
+    secretkey: 's3-secret-key-for-access-key' # Not needed if IAM role used
+    bucket: 'your-s3-bucket'
+    region: 'your-s3-region'
+    regionendpoint: 'your-s3-regionendpoint'
   cache:
     blobdescriptor: inmemory
   delete:
     enabled: true
 ```
 
-`<your-s3-bucket>` should be the name of a bucket that exists, and can't include subdirectories.
+`your-s3-bucket` should be the name of a bucket that exists, and can't include subdirectories.
 
 #### Migrate to object storage without downtime
 
-{{< alert type="warning" >}}
-
+WARNING:
 Using [AWS DataSync](https://aws.amazon.com/datasync/)
 to copy the registry data to or between S3 buckets creates invalid metadata objects in the bucket.
 For additional details, see [Tags with an empty name](container_registry_troubleshooting.md#tags-with-an-empty-name).
 To move data to and between S3 buckets, the AWS CLI `sync` operation is recommended.
-
-{{< /alert >}}
 
 To migrate storage without stopping the container registry, set the container registry
 to read-only mode. On large instances, this may require the container registry
@@ -702,7 +594,7 @@ you can pull from the container registry, but you cannot push.
    all buckets.
 
    ```shell
-   sudo aws --endpoint-url <https://your-object-storage-backend.com> s3 ls
+   sudo aws --endpoint-url https://your-object-storage-backend.com s3 ls
    ```
 
    If you are using AWS as your back end, you do not need the [`--endpoint-url`](https://docs.aws.amazon.com/cli/latest/reference/#options).
@@ -712,15 +604,12 @@ you can pull from the container registry, but you cannot push.
    command. Make sure to keep the `docker` folder as the top-level folder inside the bucket.
 
    ```shell
-   sudo aws --endpoint-url <https://your-object-storage-backend.com> s3 sync registry s3://mybucket
+   sudo aws --endpoint-url https://your-object-storage-backend.com s3 sync registry s3://mybucket
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you have a lot of data, you may be able to improve performance by
    [running parallel sync operations](https://repost.aws/knowledge-center/s3-improve-transfer-sync-command).
-
-   {{< /alert >}}
 
 1. To perform the final data sync,
    [put the container registry in `read-only` mode](#performing-garbage-collection-without-downtime) and
@@ -728,20 +617,17 @@ you can pull from the container registry, but you cannot push.
 1. Sync any changes dating from after the initial data load to your S3 bucket, and delete files that exist in the destination bucket but not in the source:
 
    ```shell
-   sudo aws --endpoint-url <https://your-object-storage-backend.com> s3 sync registry s3://mybucket --delete --dryrun
+   sudo aws --endpoint-url https://your-object-storage-backend.com s3 sync registry s3://mybucket --delete --dryrun
    ```
 
    After verifying the command performs as expected, remove the
    [`--dryrun`](https://docs.aws.amazon.com/cli/latest/reference/s3/sync.html)
    flag and run the command.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    The [`--delete`](https://docs.aws.amazon.com/cli/latest/reference/s3/sync.html)
    flag deletes files that exist in the destination but not in the source.
    If you swap the source and destination, all data in the Registry is deleted.
-
-   {{< /alert >}}
 
 1. Verify all container registry files have been uploaded to object storage
    by looking at the file count returned by these two commands:
@@ -751,7 +637,7 @@ you can pull from the container registry, but you cannot push.
    ```
 
    ```shell
-   sudo aws --endpoint-url <https://your-object-storage-backend.com> s3 ls s3://<mybucket> --recursive | wc -l
+   sudo aws --endpoint-url https://your-object-storage-backend.com s3 ls s3://mybucket --recursive | wc -l
    ```
 
    The output of these commands should match, except for the content in the
@@ -761,9 +647,9 @@ you can pull from the container registry, but you cannot push.
 
 #### Moving to Azure Object Storage
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 registry['storage'] = {
@@ -776,9 +662,7 @@ registry['storage'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 storage:
@@ -789,9 +673,7 @@ storage:
     trimlegacyrootprefix: true
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 By default, Azure Storage Driver uses the `core.windows.net` realm. You can set another value for `realm` in the `azure` section (for example, `core.usgovcloudapi.net` for Azure Government Cloud).
 
@@ -801,9 +683,9 @@ By default, users accessing a registry configured with a remote backend are redi
 
 However, this behavior is undesirable for registries used by internal hosts that usually can't access public servers. To disable redirects and [proxy download](../object_storage.md#proxy-download), set the `disable` flag to true as follows. This makes all traffic always go through the Registry service. This results in improved security (less surface attack as the storage backend is not publicly accessible), but worse performance (all traffic is redirected via the service).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -824,9 +706,7 @@ However, this behavior is undesirable for registries used by internal hosts that
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Add the `redirect` flag to your registry configuration YAML file:
 
@@ -848,9 +728,7 @@ However, this behavior is undesirable for registries used by internal hosts that
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Encrypted S3 buckets
 
@@ -862,9 +740,9 @@ encryption keys in every request.
 For SSE-S3, you must enable the `encrypt` option in the registry settings. How you do this depends
 on how you installed GitLab. Follow the instructions here that match your installation method.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -884,9 +762,7 @@ on how you installed GitLab. Follow the instructions here that match your instal
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit your registry configuration YAML file:
 
@@ -904,9 +780,7 @@ on how you installed GitLab. Follow the instructions here that match your instal
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Storage limitations
 
@@ -920,9 +794,9 @@ The Registry server listens on localhost at port `5000` by default,
 which is the address for which the Registry server should accept connections.
 In the examples below we set the Registry's port to `5010`.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Open `/etc/gitlab/gitlab.rb` and set `registry['registry_http_addr']`:
 
@@ -932,9 +806,7 @@ In the examples below we set the Registry's port to `5010`.
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Open the configuration file of your Registry server and edit the
    [`http:addr`](https://distribution.github.io/distribution/about/configuration/#http) value:
@@ -946,25 +818,20 @@ In the examples below we set the Registry's port to `5010`.
 
 1. Save the file and restart the Registry server.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Disable container registry per project
 
 If Registry is enabled in your GitLab instance, but you don't need it for your
-project, you can [disable it from your project's settings](../../user/project/settings/_index.md#configure-project-features-and-permissions).
+project, you can [disable it from your project's settings](../../user/project/settings/index.md#configure-project-features-and-permissions).
 
 ## Use an external container registry with GitLab as an auth endpoint
 
-{{< alert type="warning" >}}
-
+WARNING:
 Using third-party container registries in GitLab was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/376217)
 in GitLab 15.8 and support ended in GitLab 16.0.
 If you need to use third-party container registries instead of the GitLab container registry,
 tell us about your use cases in [feedback issue 958](https://gitlab.com/gitlab-org/container-registry/-/issues/958).
-
-{{< /alert >}}
 
 If you use an external container registry, some features associated with the
 container registry may be unavailable or have [inherent risks](../../user/packages/container_registry/reduce_container_registry_storage.md#use-with-external-container-registries).
@@ -977,7 +844,7 @@ use a JSON Web Token to authenticate with GitLab. The
 ```yaml
 auth:
   token:
-    realm: https://<gitlab.example.com>/jwt/auth
+    realm: https://gitlab.example.com/jwt/auth
     service: container_registry
     issuer: gitlab-issuer
     rootcertbundle: /root/certs/certbundle
@@ -985,7 +852,7 @@ auth:
 
 Without these entries, the registry logins cannot authenticate with GitLab.
 GitLab also remains unaware of
-[nested image names](../../user/packages/container_registry/_index.md#naming-convention-for-your-container-images)
+[nested image names](../../user/packages/container_registry/index.md#naming-convention-for-your-container-images)
 under the project hierarchy, like
 `registry.example.com/group/project/image-name:tag` or
 `registry.example.com/group/project/my/image-name:tag`, and only recognizes
@@ -1038,7 +905,7 @@ You can use GitLab as an auth endpoint with an external container registry.
    Registry pages, set the following configurations:
 
    ```ruby
-   gitlab_rails['registry_host'] = "<registry.gitlab.example.com>"
+   gitlab_rails['registry_host'] = "registry.gitlab.example.com"
    gitlab_rails['registry_port'] = "5005"
    ```
 
@@ -1054,11 +921,11 @@ You can use GitLab as an auth endpoint with an external container registry.
 
    registry:
      enabled: true
-     host: "<registry.gitlab.example.com>"
+     host: "registry.gitlab.example.com"
      port: "5005"
      api_url: "https://<external_registry_host>:5000"
      path: /var/lib/registry
-     key: </path/to/keyfile>
+     key: /path/to/keyfile
      issuer: gitlab-issuer
    ```
 
@@ -1074,18 +941,15 @@ response to events happening in the registry.
 Read more about the container registry notifications configuration options in the
 [Docker Registry notifications documentation](https://distribution.github.io/distribution/about/notifications/).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Support for the `threshold` parameter was [deprecated](https://gitlab.com/gitlab-org/container-registry/-/issues/1243)
 in GitLab 17.0, and is planned for removal in 18.0. Use `maxretries` instead.
 
-{{< /alert >}}
-
 You can configure multiple endpoints for the container registry.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 To configure a notification endpoint for a Linux package installation:
 
@@ -1094,33 +958,28 @@ To configure a notification endpoint for a Linux package installation:
    ```ruby
    registry['notifications'] = [
      {
-       'name' => '<test_endpoint>',
-       'url' => 'https://<gitlab.example.com>/api/v4/container_registry_event/events',
+       'name' => 'test_endpoint',
+       'url' => 'https://gitlab.example.com/api/v4/container_registry_event/events',
        'timeout' => '500ms',
        'threshold' => 5, # DEPRECATED: use `maxretries` instead.
        'maxretries' => 5,
        'backoff' => '1s',
        'headers' => {
-         "Authorization" => ["<AUTHORIZATION_EXAMPLE_TOKEN>"]
+         "Authorization" => ["AUTHORIZATION_EXAMPLE_TOKEN"]
        }
      }
    ]
 
-   gitlab_rails['registry_notification_secret'] = '<AUTHORIZATION_EXAMPLE_TOKEN>' # Must match the auth token in registry['notifications']
+   gitlab_rails['registry_notification_secret'] = 'AUTHORIZATION_EXAMPLE_TOKEN' # Must match the auth token in registry['notifications']
    ```
 
-  {{< alert type="note" >}}
-
-  Replace `<AUTHORIZATION_EXAMPLE_TOKEN>` with a case-sensitive alphanumeric string
-  that starts with a letter. You can generate one with `< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c 32 | sed "s/^[0-9]*//"; echo`
-
-  {{< /alert >}}
+   NOTE:
+   Replace `AUTHORIZATION_EXAMPLE_TOKEN` with a case sensitive alphanumeric string
+   that starts with a letter. You can generate one with `< /dev/urandom tr -dc _A-Z-a-z-0-9 | head -c 32 | sed "s/^[0-9]*//"; echo`
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Configuring the notification endpoint is done in your registry configuration YAML file created
 when you deployed your Docker registry.
@@ -1130,9 +989,9 @@ Example:
 ```yaml
 notifications:
   endpoints:
-    - name: <alistener>
+    - name: alistener
       disabled: false
-      url: https://<my.listener.com>/event
+      url: https://my.listener.com/event
       headers: <http.Header>
       timeout: 500
       threshold: 5 # DEPRECATED: use `maxretries` instead.
@@ -1140,23 +999,24 @@ notifications:
       backoff: 1000
 ```
 
-{{< /tab >}}
+::EndTabs
 
-{{< /tabs >}}
+## Run the Cleanup policy now
 
-## Run the cleanup policy
+WARNING:
+If you're using a distributed architecture and Sidekiq is running on a different node, the cleanup
+policies don't work. To fix this:
 
-Prerequisites:
+1. Configure the `gitlab.rb` file on the Sidekiq nodes to
+   point to the correct registry URL.
+1. Copy the `registry.key` file to each Sidekiq node.
 
-- If you use a distributed architecture where the container registry runs on a different node than Sidekiq, follow the steps in [Configure the container registry when using an external Sidekiq](../sidekiq/_index.md#configure-the-container-registry-when-using-an-external-sidekiq).
+For more information, see the [Sidekiq configuration](../sidekiq/index.md)
+page.
 
-After you [create a cleanup policy](../../user/packages/container_registry/reduce_container_registry_storage.md#create-a-cleanup-policy), you can run it immediately to reduce the container registry storage space. You don't have to wait for the scheduled cleanup.
-
-To reduce the amount of container registry disk space used by a given project, administrators can:
-
-1. [Check disk space usage by project](#registry-disk-space-usage-by-project) to identify projects that need cleanup.
-1. Run the cleanup policy using the GitLab Rails console to remove image tags.
-1. [Run garbage collection](#container-registry-garbage-collection) to remove unreferenced layers and untagged manifests.
+To reduce the amount of [Container Registry disk space used by a given project](#registry-disk-space-usage-by-project),
+administrators can set up cleanup policies
+and [run garbage collection](#container-registry-garbage-collection).
 
 ### Registry Disk Space Usage by Project
 
@@ -1168,32 +1028,19 @@ projects_and_size = [["project_id", "creator_id", "registry_size_bytes", "projec
 # You need to specify the projects that you want to look through. You can get these in any manner.
 projects = Project.last(100)
 
-registry_metadata_database = ContainerRegistry::GitlabApiClient.supports_gitlab_api?
+projects.each do |p|
+   project_total_size = 0
+   container_repositories = p.container_repositories
 
-if registry_metadata_database
-  projects.each do |project|
-    size = project.container_repositories_size
-    if size > 0
-      projects_and_size << [project.project_id, project.creator&.id, size, project.full_path]
-    end
-  end
-else
-  projects.each do |project|
-    project_layers = {}
+   container_repositories.each do |c|
+       c.tags.each do |t|
+          project_total_size = project_total_size + t.total_size unless t.total_size.nil?
+       end
+   end
 
-    project.container_repositories.each do |repository|
-      repository.tags.each do |tag|
-        tag.layers.each do |layer|
-          project_layers[layer.digest] ||= layer.size
-        end
-      end
-    end
-
-    total_size = project_layers.values.compact.sum
-    if total_size > 0
-      projects_and_size << [project.project_id, project.creator&.id, total_size, project.full_path]
-    end
-  end
+   if project_total_size > 0
+      projects_and_size << [p.project_id, p.creator&.id, project_total_size, p.full_path]
+   end
 end
 
 # print it as comma separated output
@@ -1201,12 +1048,6 @@ projects_and_size.each do |ps|
    puts "%s,%s,%s,%s" % ps
 end
 ```
-
-{{< alert type="note" >}}
-
-The script calculates size based on container image layers. Because layers can be shared across multiple projects, the results are approximate but give a good indication of relative disk usage between projects.
-
-{{< /alert >}}
 
 To remove image tags by running the cleanup policy, run the following commands in the
 [GitLab Rails console](../operations/rails_console.md):
@@ -1252,18 +1093,11 @@ end
 
 ## Container registry metadata database
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
-
-{{< /history >}}
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
 
 The metadata database enables many new registry features, including
 online garbage collection, and increases the efficiency of many registry operations.
@@ -1271,12 +1105,9 @@ See the [Container registry metadata database](container_registry_metadata_datab
 
 ## Container registry garbage collection
 
-{{< alert type="note" >}}
-
+NOTE:
 Retention policies in your object storage provider, such as Amazon S3 Lifecycle, may prevent
 objects from being properly deleted.
-
-{{< /alert >}}
 
 The container registry can use considerable amounts of storage space, and you might want to
 [reduce storage usage](../../user/packages/container_registry/reduce_container_registry_storage.md).
@@ -1288,13 +1119,10 @@ delete unreferenced layers and (optionally) untagged manifests.
 
 To start the garbage collector, use the `registry-garbage-collect` command provided by `gitlab-ctl`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 This command shuts down the container registry prior to the garbage collection and
 only starts it again after garbage collection completes. If you prefer to avoid downtime,
 you can manually set the container registry to [read-only mode and bypass `gitlab-ctl`](#performing-garbage-collection-without-downtime).
-
-{{< /alert >}}
 
 The time required to perform garbage collection is proportional to the container registry data size.
 
@@ -1308,23 +1136,23 @@ Prerequisites:
 Consider the following example, where you first build the image:
 
 ```shell
-# This builds a image with content of sha256:<111111...>
-docker build -t <my.registry.com>/<my.group>/<my.project>:latest .
-docker push <my.registry.com>/<my.group>/<my.project>:latest
+# This builds a image with content of sha256:111111
+docker build -t my.registry.com/my.group/my.project:latest .
+docker push my.registry.com/my.group/my.project:latest
 ```
 
-Now, you do overwrite `latest` with a new version:
+Now, you do overwrite `:latest` with a new version:
 
 ```shell
-# This builds a image with content of sha256:<222222...>
-docker build -t <my.registry.com>/<my.group>/<my.project>:latest .
-docker push <my.registry.com>/<my.group>/<my.project>:latest
+# This builds a image with content of sha256:222222
+docker build -t my.registry.com/my.group/my.project:latest .
+docker push my.registry.com/my.group/my.project:latest
 ```
 
-Now, the `latest` tag points to manifest of `sha256:<222222...>`.
+Now, the `:latest` tag points to manifest of `sha256:222222`.
 Due to the architecture of registry, this data is still accessible when pulling the
-image `<my.registry.com>/<my.group>/<my.project>@sha256:<111111...>`, though it is
-no longer directly accessible via the `latest` tag.
+image `my.registry.com/my.group/my.project@sha256:111111`, though it is
+no longer directly accessible via the `:latest` tag.
 
 ### Remove unreferenced layers
 
@@ -1472,7 +1300,7 @@ if you migrate to the [metadata database](container_registry_metadata_database.m
 
 This section outlines the potential performance bottlenecks as registry traffic increases by component.
 Each subsection is roughly ordered by recommendations that benefit from smaller to larger registry workloads.
-The registry is not included in the [reference architectures](../reference_architectures/_index.md),
+The registry is not included in the [reference architectures](../reference_architectures/index.md),
 and there are no scaling guides which target number of seats or requests per second.
 
 ### Database
@@ -1487,7 +1315,7 @@ and there are no scaling guides which target number of seats or requests per sec
 
 ### Registry server
 
-1. **Move to a separate node**: A [separate node](#configure-gitlab-and-registry-on-separate-nodes-linux-package-installations)
+1. **Move to a separate node**: A [separate node](#configure-gitlab-and-registry-to-run-on-separate-nodes-linux-package-installations)
    is one way to scale vertically to increase the resources available to the container registry server process.
 1. **Run multiple registry nodes behind a load balancer**: While the registry can handle
    a high amount of traffic with a single large node, the registry is generally intended to
@@ -1522,107 +1350,50 @@ cache improves performance, but also enables features such as renaming repositor
    with multi-node deployments, online garbage collection automatically scales without
    the need for configuration changes.
 
-## Configure GitLab and registry on separate nodes (Linux package installations)
+## Configure GitLab and Registry to run on separate nodes (Linux package installations)
 
-By default, the GitLab package assumes both services run on the same node.
-Running them on separate nodes requires separate configuration.
+By default, package assumes that both services are running on the same node.
+To get GitLab and Registry to run on a separate nodes, separate configuration
+is necessary for Registry and GitLab.
 
-### Configuration options
+### Configure Registry
 
-The following configuration options should be set in `/etc/gitlab/gitlab.rb` on the respective nodes.
+Below you can find configuration options you should set in `/etc/gitlab/gitlab.rb`,
+for Registry to run separately from GitLab:
 
-#### Registry node settings
-
-| Option                                     | Description |
-| ------------------------------------------ | ----------- |
-| `registry['registry_http_addr']`           | Network address and port that the registry listens on. Must be reachable by the web server or load balancer. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L50). |
-| `registry['token_realm']`                  | Authentication endpoint URL, typically the GitLab instance URL. Must be reachable by users. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L53). |
-| `registry['http_secret']`                  | Security token used to protect against client-side tampering. Generated as a [random string](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L32). |
-| `registry['internal_key']`                 | Token-signing key, created on the registry server but used by GitLab. Default: [automatically generated](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/recipes/gitlab-rails.rb#L113-119). |
-| `registry['internal_certificate']`         | Certificate for token signing. Default: [automatically generated](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/registry/recipes/enable.rb#L60-66). |
-| `registry['rootcertbundle']`               | File path where the `internal_certificate` is stored. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/registry/recipes/enable.rb#L60). |
-| `registry['health_storagedriver_enabled']` | Enables health monitoring of the storage driver. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-7-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L88). |
-| `gitlab_rails['registry_key_path']`        | File path where the `internal_key` is stored. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/recipes/gitlab-rails.rb#L35). |
-| `gitlab_rails['registry_issuer']`          | Token issuer name. Must match between registry and GitLab configurations. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/attributes/default.rb#L153). |
+- `registry['registry_http_addr']`, default [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L50). Needs to be reachable by web server (or LB).
+- `registry['token_realm']`, default [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L53). Specifies the endpoint to use to perform authentication, usually the GitLab URL.
+  This endpoint needs to be reachable by user.
+- `registry['http_secret']`, [random string](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L32). A random piece of data used to sign state that may be stored with the client to protect against tampering.
+- `registry['internal_key']`, default [automatically generated](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/recipes/gitlab-rails.rb#L113-119). Contents of the key that GitLab uses to sign the tokens. They key gets created on the Registry server, but it is not used there.
+- `gitlab_rails['registry_key_path']`, default [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/recipes/gitlab-rails.rb#L35). This is the path where `internal_key` contents are written to disk.
+- `registry['internal_certificate']`, default [automatically generated](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/registry/recipes/enable.rb#L60-66). Contents of the certificate that GitLab uses to sign the tokens.
+- `registry['rootcertbundle']`, default [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/registry/recipes/enable.rb#L60). Path to certificate. This is the path where `internal_certificate`
+  contents are written to disk.
+- `registry['health_storagedriver_enabled']`, default [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-7-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L88). Configure whether health checks on the configured storage driver are enabled.
+- `gitlab_rails['registry_issuer']`, [default value](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/attributes/default.rb#L153). This setting needs to be set the same between Registry and GitLab.
 
 <!--- start_remove The following content will be removed on remove_date: '2025/08/15' -->
 
-{{< alert type="warning" >}}
-
+WARNING:
 Support for authenticating requests using Amazon S3 Signature Version 2 in the container registry is deprecated in GitLab 17.8 and is planned for removal in 18.0. Use Signature Version 4 instead. This is a breaking change. For more information, see [issue 1449](https://gitlab.com/gitlab-org/container-registry/-/issues/1449).
-
-{{< /alert >}}
 
 <!--- end_remove -->
 
-#### GitLab node settings
+### Configure GitLab
 
-| Option                              | Description |
-| ----------------------------------- | ----------- |
-| `gitlab_rails['registry_enabled']`  | Enables the GitLab registry API integration. Must be set to `true`. |
-| `gitlab_rails['registry_api_url']`  | Internal registry URL used by GitLab (not visible to users). Uses `registry['registry_http_addr']` with scheme. Default: [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L52). |
-| `gitlab_rails['registry_host']`     | Public registry hostname without scheme (example: `registry.gitlab.example`). This address is shown to users. |
-| `gitlab_rails['registry_port']`     | Public registry port number shown to users. |
-| `gitlab_rails['registry_issuer']`   | Token issuer name that must match the registry's configuration. |
-| `gitlab_rails['registry_key_path']` | File path to the certificate key used by the registry. |
-| `gitlab_rails['internal_key']`      | Token-signing key content used by GitLab. |
+Below you can find configuration options you should set in `/etc/gitlab/gitlab.rb`,
+for GitLab to run separately from Registry:
 
-### Set up the nodes
-
-To configure GitLab and the container registry on separate nodes:
-
-1. On the registry node, edit `/etc/gitlab/gitlab.rb` with the following settings:
-
-   ```ruby
-   # Registry server details
-   # - IP address: 10.30.227.194
-   # - Domain: registry.example.com
-
-   # Disable unneeded services
-   gitlab_workhorse['enable'] = false
-   puma['enable'] = false
-   sidekiq['enable'] = false
-   postgresql['enable'] = false
-   redis['enable'] = false
-   gitlab_kas['enable'] = false
-   gitaly['enable'] = false
-   nginx['enable'] = false
-
-   # Configure registry settings
-   registry['enable'] = true
-   registry['registry_http_addr'] = '0.0.0.0:5000'
-   registry['token_realm'] = 'https://<gitlab.example.com>'
-   registry['http_secret'] = '<6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b>'
-
-   # Configure GitLab Rails settings
-   gitlab_rails['registry_issuer'] = 'omnibus-gitlab-issuer'
-   gitlab_rails['registry_key_path'] = '/etc/gitlab/gitlab-registry.key'
-   ```
-
-1. On the GitLab node, edit `/etc/gitlab/gitlab.rb` with the following settings:
-
-   ```ruby
-   # GitLab server details
-   # - IP address: 10.30.227.149
-   # - Domain: gitlab.example.com
-
-   # Configure GitLab URL
-   external_url 'https://<gitlab.example.com>'
-
-   # Configure registry settings
-   gitlab_rails['registry_enabled'] = true
-   gitlab_rails['registry_api_url'] = '<http://10.30.227.194:5000>'
-   gitlab_rails['registry_host'] = '<registry.example.com>'
-   gitlab_rails['registry_port'] = 5000
-   gitlab_rails['registry_issuer'] = 'omnibus-gitlab-issuer'
-   gitlab_rails['registry_key_path'] = '/etc/gitlab/gitlab-registry.key'
-   ```
-
-1. Synchronize the `/etc/gitlab/gitlab-secrets.json` file between both nodes:
-
-   1. Copy the file from the GitLab node to the registry node.
-   1. Ensure file permissions are correct.
-   1. Run `sudo gitlab-ctl reconfigure` on both nodes.
+- `gitlab_rails['registry_enabled']`, must be set to `true`. This setting
+  signals to GitLab that it should allow Registry API requests.
+- `gitlab_rails['registry_api_url']`, default [set programmatically](https://gitlab.com/gitlab-org/omnibus-gitlab/blob/10-3-stable/files/gitlab-cookbooks/gitlab/libraries/registry.rb#L52). This is the Registry URL used internally that users do not need to interact with, `registry['registry_http_addr']` with scheme.
+- `gitlab_rails['registry_host']`, for example, `registry.gitlab.example`. Registry endpoint without the scheme, the address that gets shown to the end user.
+- `gitlab_rails['registry_port']`. Registry endpoint port, visible to the end user.
+- `gitlab_rails['registry_issuer']` must match the issuer in the Registry configuration.
+- `gitlab_rails['registry_key_path']`, path to the key that matches the certificate on the
+  Registry side.
+- `gitlab_rails['internal_key']`, contents of the key that GitLab uses to sign the tokens.
 
 ## Architecture of GitLab container registry
 
@@ -1646,7 +1417,7 @@ flowchart LR
 The flow described by the diagram above:
 
 1. A user runs `docker login registry.gitlab.example` on their client. This reaches the web server (or LB) on port 443.
-1. Web server connects to the Registry backend pool (by default, using port 5000). Because the user
+1. Web server connects to the Registry backend pool (by default, using port 5000). Since the user
    didn't provide a valid token, the Registry returns a 401 HTTP code and the URL (`token_realm` from
    Registry configuration) where to get one. This points to the GitLab API.
 1. The Docker client then connects to the GitLab API and obtains a token.
@@ -1679,7 +1450,7 @@ in GitLab 15.8 and the end of support occurred in GitLab 16.0. See the [deprecat
 The integration is not disabled in GitLab 16.0, but support for debugging and fixing issues
 is no longer provided. Additionally, the integration is no longer being developed or
 enhanced with new features. Third-party registry functionality might be completely removed
-after the new GitLab container registry version is available for GitLab Self-Managed (see epic [5521](https://gitlab.com/groups/gitlab-org/-/epics/5521)). Only the GitLab container registry is planned to be supported.
+after the new GitLab container registry version is available for self-managed (see epic [5521](https://gitlab.com/groups/gitlab-org/-/epics/5521)). Only the GitLab container registry is planned to be supported.
 
 This section has guidance for administrators migrating from third-party registries
 to the GitLab container registry. If the third-party container registry you are using is not listed here,
@@ -1700,12 +1471,8 @@ The GitLab container registry should accept the same configuration that you are 
 
 ## Max retries for deleting container images
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480652) in GitLab 17.5 [with a flag](../feature_flags.md) named `set_delete_failed_container_repository`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/490354) in GitLab 17.6. Feature flag `set_delete_failed_container_repository` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480652) in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `set_delete_failed_container_repository`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/490354) in GitLab 17.6. Feature flag `set_delete_failed_container_repository` removed.
 
 Errors could happen when deleting container images, so deletions are retried to ensure
 the error is not a transient issue. Deletion is retried up to 10 times, with a back off delay

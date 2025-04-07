@@ -11,7 +11,6 @@ import {
   GlSkeletonLoader,
 } from '@gitlab/ui';
 import { isEmpty, isNil } from 'lodash';
-import axios from '~/lib/utils/axios_utils';
 import readyToMergeMixin from 'ee_else_ce/vue_merge_request_widget/mixins/ready_to_merge';
 import readyToMergeQuery from 'ee_else_ce/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
 import { createAlert } from '~/alert';
@@ -20,8 +19,7 @@ import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 import { secondsToMilliseconds } from '~/lib/utils/datetime_utility';
 import simplePoll from '~/lib/utils/simple_poll';
-import { joinPaths } from '~/lib/utils/url_utility';
-import { __, s__, n__, sprintf } from '~/locale';
+import { __, s__, n__ } from '~/locale';
 import SmartInterval from '~/smart_interval';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -46,7 +44,6 @@ import CommitEdit from './commit_edit.vue';
 import CommitMessageDropdown from './commit_message_dropdown.vue';
 import SquashBeforeMerge from './squash_before_merge.vue';
 import MergeFailedPipelineConfirmationDialog from './merge_failed_pipeline_confirmation_dialog.vue';
-import RebaseConfirmationDialog from './rebase_confirmation_dialog.vue';
 
 const PIPELINE_PENDING_STATE = 'pending';
 const PIPELINE_SUCCESS_STATE = 'success';
@@ -80,7 +77,7 @@ export default {
             false;
           this.commitMessage = data.project.mergeRequest.defaultMergeCommitMessage;
           this.squashBeforeMerge = data.project.mergeRequest.squashOnMerge;
-          this.isSquashReadOnly = data.project.mergeRequest.squashReadOnly;
+          this.isSquashReadOnly = data.project.squashReadOnly;
           this.squashCommitMessage = data.project.mergeRequest.defaultSquashCommitMessage;
         }
 
@@ -155,7 +152,6 @@ export default {
     GlFormCheckbox,
     GlSkeletonLoader,
     MergeFailedPipelineConfirmationDialog,
-    RebaseConfirmationDialog,
     MergeImmediatelyConfirmationDialog: () =>
       import(
         'ee_component/vue_merge_request_widget/components/merge_immediately_confirmation_dialog.vue'
@@ -202,8 +198,6 @@ export default {
       skipMergeTrain: false,
       mergeTrainsSkipAllowed: this.mr.mergeTrainsSkipAllowed,
       editCommitMessage: false,
-      isRebaseInProgress: false,
-      isRebaseModalVisible: false,
     };
   },
   computed: {
@@ -283,7 +277,7 @@ export default {
       }
 
       if (this.status === PIPELINE_FAILED_STATE || this.isPipelineFailed) {
-        return __('Merge…');
+        return __('Merge...');
       }
 
       return __('Merge');
@@ -360,9 +354,6 @@ export default {
     },
     displaySkipMergeTrainOptions() {
       return this.shouldDisplayMergeImmediatelyDropdownOptions && this.isSkipMergeTrainAvailable;
-    },
-    canRebase() {
-      return this.sourceHasDivergedFromTarget && this.mr.canPushToSourceBranch;
     },
   },
   watch: {
@@ -548,42 +539,6 @@ export default {
       this.removeSourceBranch = checked;
       this.mr.setRemoveSourceBranch(checked);
     },
-    handleRebaseClick() {
-      this.isRebaseModalVisible = true;
-    },
-    async rebaseConfirmed() {
-      if (this.isRebaseDisabled) return;
-
-      try {
-        this.isRebaseInProgress = true;
-
-        const rebasePath = joinPaths(
-          gon.relative_url_root || '/',
-          this.mr.targetProjectFullPath,
-          '-',
-          'merge_requests',
-          `${this.mr.iid}`,
-          'rebase',
-        );
-        await axios.post(rebasePath);
-
-        createAlert({
-          message: sprintf(this.$options.i18n.scheduledRebase, {
-            branch: this.mr.sourceBranch,
-          }),
-          variant: 'success',
-        });
-
-        this.updateGraphqlState();
-      } catch (error) {
-        createAlert({
-          message: error.response?.data?.message || __('Failed to rebase. Please try again.'),
-          variant: 'danger',
-        });
-      } finally {
-        this.isRebaseInProgress = false;
-      }
-    },
   },
   i18n: {
     mergeCommitTemplateHintText: s__(
@@ -597,7 +552,6 @@ export default {
     ),
     sourceDivergedFromTargetText: s__('mrWidget|The source branch is %{link} the target branch.'),
     divergedCommits: (count) => n__('%d commit behind', '%d commits behind', count),
-    scheduledRebase: s__('mrWidget|Scheduled a rebase of branch %{branch}.'),
   },
   MT_SKIP_TRAIN,
   MT_RESTART_TRAIN,
@@ -712,52 +666,35 @@ export default {
                   </li>
                 </ul>
               </div>
-              <ul class="mr-widget-merge-details gl-mb-3 gl-w-full gl-pl-6 gl-text-subtle">
+              <div class="mr-widget-merge-details gl-mb-3 gl-w-full gl-text-subtle">
                 <template v-if="sourceHasDivergedFromTarget">
-                  <li>
-                    <div class="gl-gap-2 md:gl-flex">
-                      <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
-                        <template #link>
-                          <gl-link :href="mr.targetBranchPath">{{
-                            $options.i18n.divergedCommits(mr.divergedCommitsCount)
-                          }}</gl-link>
-                        </template>
-                      </gl-sprintf>
-                      <gl-button
-                        v-if="canRebase"
-                        size="small"
-                        variant="link"
-                        data-testid="rebase-button"
-                        :loading="isRebaseInProgress"
-                        :aria-label="__('Rebase source branch')"
-                        @click="handleRebaseClick"
-                      >
-                        {{ __('Rebase source branch') }}
-                      </gl-button>
-                    </div>
-                  </li>
+                  <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
+                    <template #link>
+                      <gl-link :href="mr.targetBranchPath">{{
+                        $options.i18n.divergedCommits(mr.divergedCommitsCount)
+                      }}</gl-link>
+                    </template>
+                  </gl-sprintf>
+                  &middot;
                 </template>
-                <li>
-                  <added-commit-message
-                    :is-squash-enabled="squashBeforeMerge"
-                    :is-fast-forward-enabled="!shouldShowMergeEdit"
-                    :commits-count="commitsCount"
-                    :target-branch="state.targetBranch"
-                  />
-                </li>
+                <added-commit-message
+                  :is-squash-enabled="squashBeforeMerge"
+                  :is-fast-forward-enabled="!shouldShowMergeEdit"
+                  :commits-count="commitsCount"
+                  :target-branch="state.targetBranch"
+                />
                 <template v-if="mr.relatedLinks">
-                  <li>
-                    <related-links
-                      :state="mr.state"
-                      :related-links="mr.relatedLinks"
-                      :show-assign-to-me="false"
-                      :diverged-commits-count="mr.divergedCommitsCount"
-                      :target-branch-path="mr.targetBranchPath"
-                      class="mr-ready-merge-related-links gl-inline"
-                    />
-                  </li>
+                  &middot;
+                  <related-links
+                    :state="mr.state"
+                    :related-links="mr.relatedLinks"
+                    :show-assign-to-me="false"
+                    :diverged-commits-count="mr.divergedCommitsCount"
+                    :target-branch-path="mr.targetBranchPath"
+                    class="mr-ready-merge-related-links gl-inline"
+                  />
                 </template>
-              </ul>
+              </div>
               <gl-button-group class="gl-self-start">
                 <gl-button
                   size="medium"
@@ -796,7 +733,7 @@ export default {
                   >
                     <template #list-item>
                       <strong>{{ __(`Merge now and restart train`) }}</strong>
-                      <p class="gl-mb-0 gl-text-sm gl-text-subtle">
+                      <p class="gl-mb-0 gl-text-sm gl-text-gray-400">
                         {{ __('Restart merge train pipelines with the merged changes.') }}
                       </p>
                     </template>
@@ -808,7 +745,7 @@ export default {
                   >
                     <template #list-item>
                       <strong>{{ __(`Merge now and don't restart train`) }}</strong>
-                      <p class="gl-mb-0 gl-text-sm gl-text-subtle">
+                      <p class="gl-mb-0 gl-text-sm gl-text-gray-400">
                         {{ __('Merge train pipelines continue without the merged changes.') }}
                       </p>
                     </template>
@@ -820,7 +757,7 @@ export default {
                   {{ autoMergeHelperText }}
                 </div>
                 <help-popover
-                  class="gl-ml-2 gl-inline-flex"
+                  class="gl-ml-2"
                   :options="autoMergeHelpPopoverOptions"
                   data-testid="auto-merge-helper-text-icon"
                 >
@@ -847,27 +784,14 @@ export default {
                 {{ __('Merge details') }}
               </p>
               <ul class="gl-mb-0 gl-ml-3 gl-pl-4 gl-text-subtle">
-                <li v-if="sourceHasDivergedFromTarget">
-                  <div class="gl-gap-2 md:gl-flex">
-                    <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
-                      <template #link>
-                        <gl-link :href="mr.targetBranchPath">{{
-                          $options.i18n.divergedCommits(mr.divergedCommitsCount)
-                        }}</gl-link>
-                      </template>
-                    </gl-sprintf>
-                    <gl-button
-                      v-if="canRebase"
-                      size="small"
-                      variant="link"
-                      data-testid="rebase-button"
-                      :loading="isRebaseInProgress"
-                      :aria-label="__('Rebase source branch')"
-                      @click="handleRebaseClick"
-                    >
-                      {{ __('Rebase source branch') }}
-                    </gl-button>
-                  </div>
+                <li v-if="sourceHasDivergedFromTarget" class="gl-leading-normal">
+                  <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
+                    <template #link>
+                      <gl-link :href="mr.targetBranchPath">{{
+                        $options.i18n.divergedCommits(mr.divergedCommitsCount)
+                      }}</gl-link>
+                    </template>
+                  </gl-sprintf>
                 </li>
                 <li class="gl-leading-normal">
                   <added-commit-message
@@ -927,11 +851,6 @@ export default {
         :iid="mr.iid"
         @mergeWithFailedPipeline="onMergeWithFailedPipelineConfirmation"
         @cancel="isPipelineFailedModalVisibleNormalMerge = false"
-      />
-      <rebase-confirmation-dialog
-        :visible="isRebaseModalVisible"
-        @rebase-confirmed="rebaseConfirmed"
-        @cancel="isRebaseModalVisible = false"
       />
     </template>
   </div>

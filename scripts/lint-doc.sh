@@ -6,9 +6,6 @@ COLOR_GREEN="\e[32m"
 COLOR_YELLOW="\e[33m"
 COLOR_RESET="\e[39m"
 
-# Projects that are included on the Docs website besides gitlab
-EXTERNAL_DOCS_PROJECTS="omnibus charts runner operator"
-
 cd "$(dirname "$0")/.." || exit 1
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Linting documents at path $(pwd) as $(whoami)...${COLOR_RESET}\n"
@@ -23,6 +20,32 @@ then
   printf "${COLOR_RED}ERROR: Short options for curl should not be used in documentation!${COLOR_RESET}"
   printf " Use long options (for example, --header instead of -H):\n" >&2
   grep --extended-regexp --recursive --color=auto 'curl (.+ )?-[^- ].*' doc
+  ((ERRORCODE++))
+fi
+
+# Documentation pages need front matter for tracking purposes.
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: Checking documentation for front matter...${COLOR_RESET}\n"
+if ! scripts/lint-docs-metadata.sh
+then
+  # shellcheck disable=2059
+  printf "${COLOR_RED}ERROR: These documentation pages need front matter!${COLOR_RESET}"
+  ((ERRORCODE++))
+fi
+
+# Test for non-standard spaces (NBSP, NNBSP, ZWSP) in documentation.
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: Checking for non-standard spaces...${COLOR_RESET}\n"
+if grep --extended-regexp --binary-file=without-match --recursive '[  ​]' doc/ >/dev/null 2>&1;
+then
+  # shellcheck disable=2059
+  printf "${COLOR_RED}ERROR: Non-standard spaces (NBSP, NNBSP, ZWSP) should not be used in documentation!${COLOR_RESET}"
+  printf " https://docs.gitlab.com/ee/development/documentation/styleguide/index.html#spaces-between-words\n"
+  printf "Replace with standard spaces:\n" >&2
+  # Find the spaces, then add color codes with sed to highlight each NBSP or NNBSP in the output.
+  # shellcheck disable=SC1018
+  grep --extended-regexp --binary-file=without-match --recursive --color=auto '[  ]' doc \
+       | sed -e ''/ /s//"$(printf "\033[0;101m \033[0m")"/'' -e ''/ /s//"$(printf "\033[0;101m \033[0m")"/''
   ((ERRORCODE++))
 fi
 
@@ -66,8 +89,8 @@ then
 fi
 
 # Do not use dashes (-) in directory names, use underscores (_) instead.
-# Number of directories with dashes as of 2024-12-28
-DIR_NUMBER_DASHES=0
+# Number of directories with dashes as of 2021-09-17
+DIR_NUMBER_DASHES=2
 DIR_FIND_DASHES=$(find doc -type d -name "*-*" | wc -l)
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for directory names containing dashes...${COLOR_RESET}\n"
@@ -81,8 +104,8 @@ then
 fi
 
 # Do not use dashes (-) in filenames, use underscores (_) instead.
-# Number of filenames with dashes as of 2024-12-26
-FILE_NUMBER_DASHES=66
+# Number of filenames with dashes as of 2024-06-17
+FILE_NUMBER_DASHES=68
 FILE_FIND_DASHES=$(find doc -type f -name "*-*.md" | wc -l)
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for filenames containing dashes...${COLOR_RESET}\n"
@@ -106,23 +129,6 @@ then
   printf "${COLOR_RED}ERROR: Found one or more directories with an uppercase letter in their name!${COLOR_RESET} Use lowercase instead of uppercase for the directory names.\n" >&2
   printf "https://docs.gitlab.com/ee/development/documentation/site_architecture/folder_structure.html#work-with-directories-and-files\n" >&2
   echo "${FIND_UPPERCASE_DIRS}"
-  ((ERRORCODE++))
-fi
-
-# Images in documentation must contain a milestone number in
-# the name.
-VERSIONLESS_IMAGES=$(find doc -name "*.png" | grep -Ev '_v[0-9][0-9]?_.+\.png$')
-
-# shellcheck disable=2059
-printf "${COLOR_GREEN}INFO: Checking for images without a milestone in the name...${COLOR_RESET}\n"
-if [ -n "${VERSIONLESS_IMAGES}" ]
-then
-  # shellcheck disable=2059
-  printf "${COLOR_RED}ERROR: Image names must include a milestone!\n" >&2
-  printf "${COLOR_RESET}Append a milestone to the image filename\n\n" >&2
-  printf "  in the format '_vXX_Y'. For example, 'sample_image_v18_5.png'.\n" >&2
-  printf "${COLOR_RED}${VERSIONLESS_IMAGES}${COLOR_RESET}\n\n"
-  printf "For help, see https://docs.gitlab.com/development/documentation/styleguide/#image-requirements\n"
   ((ERRORCODE++))
 fi
 
@@ -195,7 +201,7 @@ function run_locally_or_in_container() {
   local cmd=$1
   local args=$2
   local files=$3
-  local registry_url="registry.gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/lint-markdown:alpine-3.21-vale-3.9.3-markdownlint2-0.17.1-lychee-0.18.0"
+  local registry_url="registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.20-vale-3.7.1-markdownlint2-0.14.0-lychee-0.15.1"
 
   if hash "${cmd}" 2>/dev/null
   then
@@ -246,19 +252,6 @@ fi
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Looking for Vale to lint prose, either installed locally or available in documentation linting image...${COLOR_RESET}\n"
 run_locally_or_in_container 'vale' "--minAlertLevel error --output=doc/.vale/vale.tmpl" "${MD_DOC_PATH_VALE}"
-
-# Check for restricted directory names that would conflict with other project's docs
-# shellcheck disable=2059
-printf "${COLOR_GREEN}INFO: Checking for restricted directory names...${COLOR_RESET}\n"
-for dir in $EXTERNAL_DOCS_PROJECTS; do
-  if [ -d "doc/$dir" ]; then
-    # shellcheck disable=2059
-    printf "${COLOR_RED}ERROR: Found restricted directory name '${dir}' in doc/ directory.${COLOR_RESET}\n"
-    printf "This directory name conflicts with existing documentation repositories.\n" >&2
-    ((ERRORCODE++))
-    break
-  fi
-done
 
 if [ "$ERRORCODE" -ne 0 ]
 then

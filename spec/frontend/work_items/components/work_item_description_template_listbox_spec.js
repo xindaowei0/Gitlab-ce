@@ -10,36 +10,10 @@ import descriptionTemplatesListQuery from '~/work_items/graphql/work_item_descri
 Vue.use(VueApollo);
 
 const mockTemplatesList = [
-  {
-    name: 'template 1',
-    __typename: 'WorkItemDescriptionTemplate',
-    category: 'GROUP A',
-    projectId: 1,
-  },
-  {
-    name: 'template 2',
-    __typename: 'WorkItemDescriptionTemplate',
-    category: 'GROUP A',
-    projectId: 2,
-  },
-  {
-    name: 'template 3',
-    __typename: 'WorkItemDescriptionTemplate',
-    category: 'GROUP B',
-    projectId: 3,
-  },
-  {
-    name: 'Bug',
-    __typename: 'WorkItemDescriptionTemplate',
-    category: 'GROUP C',
-    projectId: 4,
-  },
-  {
-    name: 'template 1',
-    __typename: 'WorkItemDescriptionTemplate',
-    category: 'GROUP C',
-    projectId: 1,
-  },
+  { name: 'template 1', __typename: 'WorkItemDescriptionTemplate' },
+  { name: 'template 2', __typename: 'WorkItemDescriptionTemplate' },
+  { name: 'template 3', __typename: 'WorkItemDescriptionTemplate' },
+  { name: 'template 4', __typename: 'WorkItemDescriptionTemplate' },
 ];
 
 const mockDescriptionTemplatesResult = {
@@ -72,18 +46,13 @@ describe('WorkItemDescriptionTemplateListbox', () => {
   let wrapper;
   let handler;
 
-  const createComponent = ({
-    template,
-    templatesResult = mockDescriptionTemplatesResult,
-    canReset = true,
-  } = {}) => {
+  const createComponent = ({ template, templatesResult = mockDescriptionTemplatesResult } = {}) => {
     handler = jest.fn().mockResolvedValue(templatesResult);
     wrapper = mountExtended(WorkItemDescriptionTemplateListbox, {
       apolloProvider: createMockApollo([[descriptionTemplatesListQuery, handler]]),
       propsData: {
         fullPath: 'gitlab-org/gitlab',
         template,
-        canReset,
       },
     });
   };
@@ -92,8 +61,6 @@ describe('WorkItemDescriptionTemplateListbox', () => {
   const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
   const findTemplateMessage = () => wrapper.findByTestId('template-message');
   const findTemplateMessageLink = () => wrapper.findComponent(GlLink);
-  const findClearButton = () => wrapper.findByTestId('clear-template');
-  const findResetButton = () => wrapper.findByTestId('reset-template');
 
   it('displays a skeleton loader', () => {
     createComponent();
@@ -106,7 +73,6 @@ describe('WorkItemDescriptionTemplateListbox', () => {
       await waitForPromises();
       expect(findSkeletonLoader().exists()).toBe(false);
     });
-
     describe('and there are templates to display', () => {
       describe('and there is no template already selected', () => {
         beforeEach(async () => {
@@ -130,7 +96,7 @@ describe('WorkItemDescriptionTemplateListbox', () => {
       describe('when there is already a template selected', () => {
         beforeEach(async () => {
           createComponent({
-            template: mockTemplatesList[0],
+            template: mockTemplatesList[0].name,
           });
           await waitForPromises();
         });
@@ -155,57 +121,24 @@ describe('WorkItemDescriptionTemplateListbox', () => {
           }
         });
 
-        it('displays group names for the templates', () => {
-          const text = findListbox().text();
-          expect(text).toContain('GROUP A');
-          expect(text).toContain('GROUP B');
-          expect(text).toContain('GROUP C');
-        });
-
-        it('allows case insensitive searching to narrow down results', async () => {
-          // only matches 'Bug'
-          findListbox().vm.$emit('search', 'bug');
+        it('allows searching to narrow down results', async () => {
+          // only matches 'template 4'
+          findListbox().vm.$emit('search', '4');
           await nextTick();
           expect(findListbox().props('items')).toHaveLength(1);
-        });
-
-        describe('clear selected template', () => {
-          it('displays a "no template" button', () => {
-            expect(findClearButton().text()).toBe('No template');
-          });
-
-          it('emits a "clear" event when the "no template" button is clicked', async () => {
-            await findClearButton().vm.$emit('click');
-
-            expect(wrapper.emitted('clear')).toHaveLength(1);
-          });
-        });
-
-        describe('resetting selected template', () => {
-          it('displays a "reset template" button', () => {
-            expect(findResetButton().text()).toBe('Reset template');
-          });
-
-          it('emits a "reset" event when the "reset template" button is clicked', async () => {
-            await findResetButton().vm.$emit('click');
-
-            expect(wrapper.emitted('reset')).toHaveLength(1);
-          });
         });
       });
 
       describe('when a template is selected from the list', () => {
-        const { name, category, projectId } = mockTemplatesList[0];
-
         beforeEach(async () => {
           createComponent();
           await waitForPromises();
           findListbox().vm.$emit('shown');
-          findListbox().vm.$emit('select', JSON.stringify({ name, category, projectId }));
+          findListbox().vm.$emit('select', mockTemplatesList[0]);
         });
 
         it('emits the selected template', () => {
-          expect(wrapper.emitted('selectTemplate')).toEqual([[{ name, category, projectId }]]);
+          expect(wrapper.emitted('selectTemplate')).toEqual([[mockTemplatesList[0]]]);
         });
       });
     });

@@ -31,26 +31,6 @@ module Types
         description: 'Ref.'
     end
 
-    field :ci_pipeline_creation_request, Types::Ci::PipelineCreation::RequestType,
-      authorize: :create_pipeline,
-      description: 'Get information about an asynchronous pipeline creation request.',
-      experiment: { milestone: '17.9' } do
-      argument :request_id, GraphQL::Types::String,
-        required: true,
-        description: 'ID of the pipeline creation request.'
-    end
-
-    field :ci_pipeline_creation_inputs, [Types::Ci::Inputs::SpecType],
-      authorize: :create_pipeline,
-      null: true,
-      calls_gitaly: true,
-      experiment: { milestone: '17.10' },
-      description: 'Inputs to create a pipeline.' do
-      argument :ref, GraphQL::Types::String,
-        required: true,
-        description: 'Ref where to create the pipeline.'
-    end
-
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -143,7 +123,7 @@ module Types
 
     field :max_access_level, Types::AccessLevelType,
       null: false,
-      description: 'Maximum access level of the current user in the project.'
+      description: 'The maximum access level of the current user in the project.'
 
     field :merge_requests_ff_only_enabled, GraphQL::Types::Boolean,
       null: true,
@@ -390,7 +370,7 @@ module Types
 
     field :pipelines,
       null: true,
-      description: 'Pipelines of the project.',
+      description: 'Build pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
 
@@ -409,14 +389,13 @@ module Types
 
     field :pipeline, Types::Ci::PipelineType,
       null: true,
-      description: 'Pipeline of the project. If no arguments are provided, returns the latest pipeline for the ' \
-        'head commit on the default branch',
+      description: 'Build pipeline of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
-      description: 'Pipeline counts of the project.',
+      description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
@@ -552,10 +531,10 @@ module Types
 
     field :container_protection_tag_rules,
       Types::ContainerRegistry::Protection::TagRuleType.connection_type,
-      method: :container_registry_protection_tag_rules,
       null: true,
       experiment: { milestone: '17.8' },
-      description: 'Container repository tag protection rules for the project.'
+      description: 'Container repository tag protection rules for the project. ' \
+        'Returns an empty array if the `container_registry_protected_tags` feature flag is disabled.'
 
     field :container_repositories, Types::ContainerRegistry::ContainerRepositoryType.connection_type,
       null: true,
@@ -568,7 +547,7 @@ module Types
 
     field :label, Types::LabelType,
       null: true,
-      description: 'Label available on the project.' do
+      description: 'Label available on this project.' do
       argument :title, GraphQL::Types::String,
         required: true,
         description: 'Title of the label.'
@@ -587,7 +566,7 @@ module Types
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
       description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
+      resolver: Resolvers::Ci::ProjectPipelineAnalyticsResolver
 
     field :ci_template, Types::Ci::TemplateType,
       null: true,
@@ -680,11 +659,6 @@ module Types
       resolver: Resolvers::Projects::ForkDetailsResolver,
       description: 'Details of the fork project compared to its upstream project.'
 
-    field :forked_from, Types::ProjectType,
-      null: true,
-      description: 'Project the project was forked from.',
-      method: :forked_from_project
-
     field :branch_rules, Types::Projects::BranchRuleType.connection_type,
       null: true,
       description: "Branch rules configured for the project.",
@@ -752,11 +726,6 @@ module Types
       description: 'Finds machine learning models',
       resolver: Resolvers::Ml::FindModelsResolver
 
-    field :ml_experiments, ::Types::Ml::ExperimentType.connection_type,
-      null: true,
-      description: 'Find machine learning experiments',
-      resolver: ::Resolvers::Ml::FindExperimentsResolver
-
     field :allows_multiple_merge_request_assignees,
       GraphQL::Types::Boolean,
       method: :allows_multiple_merge_request_assignees?,
@@ -777,7 +746,7 @@ module Types
 
     field :protectable_branches,
       [GraphQL::Types::String],
-      description: 'List of unprotected branches, ignoring any wildcard branch rules.',
+      description: 'List of unprotected branches, ignoring any wildcard branch rules',
       null: true,
       calls_gitaly: true,
       experiment: { milestone: '16.9' },
@@ -797,41 +766,13 @@ module Types
       authorize: :admin_project do
         argument :title_query, GraphQL::Types::String,
           required: false,
-          description: 'Term by which to search deploy key titles.'
+          description: 'Term by which to search deploy key titles'
       end
 
     field :pages_deployments, Types::PagesDeploymentType.connection_type, null: true,
       resolver: Resolvers::PagesDeploymentsResolver,
       connection: true,
       description: "List of the project's Pages Deployments."
-
-    field :pages_force_https, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site redirects unsecured connections to HTTPS."
-
-    field :pages_use_unique_domain, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site uses a unique subdomain."
-
-    def ci_pipeline_creation_request(request_id:)
-      ::Ci::PipelineCreation::Requests.get_request(object, request_id)
-    end
-
-    def pages_force_https
-      project.pages_https_only?
-    end
-
-    def pages_use_unique_domain
-      lazy_project_settings = BatchLoader::GraphQL.for(object.id).batch do |project_ids, loader|
-        ::ProjectSetting.for_projects(project_ids).each do |project_setting|
-          loader.call(project_setting.project_id, project_setting)
-        end
-      end
-
-      Gitlab::Graphql::Lazy.with_value(lazy_project_settings) do |settings|
-        (settings || object.project_setting).pages_unique_domain_enabled?
-      end
-    end
 
     def protectable_branches
       ProtectableDropdown.new(project, :branches).protectable_ref_names
@@ -855,7 +796,7 @@ module Types
       merge_requests: "Merge requests are",
       wiki: 'Wikis are',
       snippets: 'Snippets are',
-      container_registry: 'Container registry is'
+      container_registry: 'Container Registry is'
     }.each do |feature, name_string|
       field "#{feature}_enabled", GraphQL::Types::Boolean, null: true,
         description: "Indicates if #{name_string} enabled for the current user"
@@ -926,17 +867,6 @@ module Types
       project.container_repositories.size
     end
 
-    def ci_pipeline_creation_inputs(ref:)
-      response = ::Ci::PipelineCreation::FindPipelineInputsService.new(
-        current_user: context[:current_user],
-        project: object,
-        ref: ref).execute
-
-      raise Gitlab::Graphql::Errors::ArgumentError, response.message if response.error?
-
-      response.payload[:inputs].all_inputs
-    end
-
     def ci_config_variables(ref:)
       result = ::Ci::ListConfigVariablesService.new(object, context[:current_user]).execute(ref)
 
@@ -966,11 +896,7 @@ module Types
     def service_desk_address
       return unless Ability.allowed?(current_user, :admin_issue, project)
 
-      ::ServiceDesk::Emails.new(object).address
-    end
-
-    def service_desk_enabled
-      ::ServiceDesk.enabled?(project)
+      object.service_desk_address
     end
 
     def languages
@@ -1020,6 +946,12 @@ module Types
       )
     end
 
+    def container_protection_tag_rules
+      return [] unless Feature.enabled?(:container_registry_protected_tags, object)
+
+      object.container_registry_protection_tag_rules
+    end
+
     private
 
     def project
@@ -1029,7 +961,7 @@ module Types
     def add_file_docs_link
       ActionController::Base.helpers.link_to _('add at least one file to the repository'),
         Rails.application.routes.url_helpers.help_page_url(
-          'user/project/repository/_index.md',
+          'user/project/repository/index.md',
           anchor: 'add-files-to-a-repository'),
         target: '_blank',
         rel: 'noopener noreferrer'

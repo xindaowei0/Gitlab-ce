@@ -9,7 +9,7 @@ import InviteMembersTrigger from '~/invite_members/components/invite_members_tri
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import CreateMenu from '~/super_sidebar/components/create_menu.vue';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import { createNewMenuGroups, createNewMenuProjects } from '../mock_data';
+import { createNewMenuGroups } from '../mock_data';
 
 describe('CreateMenu component', () => {
   let wrapper;
@@ -18,23 +18,18 @@ describe('CreateMenu component', () => {
   const findGlDisclosureDropdownGroups = () => wrapper.findAllComponents(GlDisclosureDropdownGroup);
   const findGlDisclosureDropdownItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
   const findInviteMembersTrigger = () => wrapper.findComponent(InviteMembersTrigger);
-  const findCreateGroupWorkItemModalTrigger = () =>
-    wrapper.findByTestId('new-group-work-item-trigger');
-  const findCreateWorkItemModalTrigger = () => wrapper.findByTestId('new-work-item-trigger');
-  const findCreateGroupWorkItemModal = () => wrapper.findByTestId('new-group-work-item-modal');
-  const findCreateWorkItemModal = () => wrapper.findByTestId('new-work-item-modal');
+  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
 
-  const createWrapper = ({ provide = {} } = {}, groups = createNewMenuGroups) => {
+  const createWrapper = ({ provide = {} } = {}) => {
     wrapper = shallowMountExtended(CreateMenu, {
       provide: {
         isImpersonating: false,
         fullPath: 'full-path',
         isGroup: false,
-        workItemPlanningViewEnabled: true,
         ...provide,
       },
       propsData: {
-        groups,
+        groups: createNewMenuGroups,
       },
       stubs: {
         InviteMembersTrigger,
@@ -63,7 +58,7 @@ describe('CreateMenu component', () => {
     });
 
     it("sets the toggle's label", () => {
-      expect(findGlDisclosureDropdown().props('toggleText')).toBe('Create new…');
+      expect(findGlDisclosureDropdown().props('toggleText')).toBe('Create new...');
     });
     it('has correct amount of dropdown groups', () => {
       const items = findGlDisclosureDropdownGroups();
@@ -86,70 +81,13 @@ describe('CreateMenu component', () => {
       expect(findInviteMembersTrigger().exists()).toBe(true);
     });
 
-    describe('create new group work item modal', () => {
-      it('renders work item menu item correctly', () => {
-        expect(findCreateGroupWorkItemModalTrigger().exists()).toBe(true);
-      });
-
-      it('does not render the modal by default', () => {
-        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
-      });
-
-      it('shows modal when clicking work item dropdown item', async () => {
-        findCreateGroupWorkItemModalTrigger().vm.$emit('action');
-        await nextTick();
-
-        expect(findCreateGroupWorkItemModal().exists()).toBe(true);
-        expect(findCreateGroupWorkItemModal().props('isGroup')).toBe(true);
-        expect(findCreateGroupWorkItemModal().props('visible')).toBe(true);
-        expect(findCreateGroupWorkItemModal().props('hideButton')).toBe(true);
-      });
-
-      it('hides modal when hideModal event is emitted', async () => {
-        findCreateGroupWorkItemModalTrigger().vm.$emit('action');
-        await nextTick();
-
-        expect(findCreateGroupWorkItemModal().exists()).toBe(true);
-
-        findCreateGroupWorkItemModal().vm.$emit('hideModal');
-        await nextTick();
-
-        expect(findCreateGroupWorkItemModal().exists()).toBe(false);
-      });
-    });
-
     describe('create new work item modal', () => {
-      beforeEach(() => {
-        createWrapper({}, createNewMenuProjects);
-      });
-      it('renders work item menu item correctly', () => {
-        expect(findCreateWorkItemModalTrigger().exists()).toBe(true);
-      });
-
-      it('does not render the modal by default', () => {
-        expect(findCreateWorkItemModal().exists()).toBe(false);
-      });
-
-      it('shows modal when clicking work item dropdown item', async () => {
-        findCreateWorkItemModalTrigger().vm.$emit('action');
-        await nextTick();
-
+      it('renders the modal', () => {
         expect(findCreateWorkItemModal().exists()).toBe(true);
-        expect(findCreateWorkItemModal().props('isGroup')).toBe(false);
-        expect(findCreateWorkItemModal().props('visible')).toBe(true);
-        expect(findCreateWorkItemModal().props('hideButton')).toBe(true);
       });
 
-      it('hides modal when hideModal event is emitted', async () => {
-        findCreateWorkItemModalTrigger().vm.$emit('action');
-        await nextTick();
-
-        expect(findCreateWorkItemModal().exists()).toBe(true);
-
-        findCreateWorkItemModal().vm.$emit('hideModal');
-        await nextTick();
-
-        expect(findCreateWorkItemModal().exists()).toBe(false);
+      it('sets `isGroup` to `true`', () => {
+        expect(findCreateWorkItemModal().props('isGroup')).toBe(true);
       });
     });
 
@@ -167,7 +105,7 @@ describe('CreateMenu component', () => {
       await nextTick();
 
       const tooltip = getBinding(findGlDisclosureDropdown().element, 'gl-tooltip');
-      expect(tooltip.value).toBe('Create new…');
+      expect(tooltip.value).toBe('Create new...');
     });
   });
 

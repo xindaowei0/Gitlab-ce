@@ -176,7 +176,7 @@
 }
 
 .job-log-line-number {
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-subtle;
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
   min-width: $job-line-number-width;
@@ -187,14 +187,14 @@
   &:active,
   &:visited {
     text-decoration: underline;
-    @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+    @apply gl-text-subtle;
   }
 }
 
 .job-log-time {
   padding-right: $gl-padding-8;
   margin-right: $gl-padding-8;
-  @apply gl-text-neutral-400 dark:gl-text-neutral-300;
+  @apply gl-text-subtle;
   user-select: none;
   flex-shrink: 0;
 
@@ -221,62 +221,11 @@
   align-items: flex-start;
 
   &:hover {
-    background-color: var(--gl-color-alpha-light-8);
+    background-color: rgba($white, 0.2);
   }
 
   .arrow {
     left: 0;
-  }
-}
-
-.job-log-line-highlight {
-  $highlight-border-size: 2px;
-  $highlight-extra-x-padding: 2px;
-  $highlight-x-padding: $gl-padding-8 + $highlight-extra-x-padding;
-  $highlight-border: $highlight-border-size solid currentColor;
-  $highlight-x-margin: -#{$highlight-border-size + $highlight-extra-x-padding};
-
-  border-left: $highlight-border;
-  border-right: $highlight-border;
-
-  padding-left: $highlight-x-padding;
-  padding-right: $highlight-x-padding;
-
-  margin-left: $highlight-x-margin;
-  margin-right: $highlight-x-margin;
-
-  background-color: var(--gl-color-alpha-light-4);
-
-  .arrow {
-    left: $highlight-extra-x-padding;
-  }
-}
-
-.rca-bar-component {
-  --rca-bar-height: calc(2rem + 16px);
-  bottom: $calc-application-footer-height;
-  z-index: $zindex-dropdown-menu;
-  height: var(--rca-bar-height);
-  background: var(--gl-background-color-default);
-  border-top: 1px solid var(--gl-border-color-default);
-  @apply gl-transition-padding;
-
-  @media (max-width: map-get($grid-breakpoints, xl)) {
-    padding-left: 0;
-    padding-right: 0;
-  }
-}
-
-.rca-bar-content {
-  max-width: $limited-layout-width;
-  padding: 0 $container-margin;
-  margin-left: $super-sidebar-width + 0.5rem;
-  margin-right: auto;
-
-  @media (max-width: map-get($grid-breakpoints, xl)) {
-    margin: 0 auto;
-    margin-left: 0;
-    margin-right: auto;
   }
 }
 

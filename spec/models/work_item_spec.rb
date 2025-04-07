@@ -18,6 +18,13 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
         .with_foreign_key('work_item_id')
     end
 
+    it 'has one `dates_source`' do
+      is_expected.to have_one(:dates_source)
+        .class_name('WorkItems::DatesSource')
+        .with_foreign_key('issue_id')
+        .inverse_of(:work_item)
+    end
+
     it 'has many `work_item_children`' do
       is_expected.to have_many(:work_item_children)
         .class_name('WorkItem')
@@ -82,23 +89,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
 
         it { is_expected.to eq(expected_order) }
       end
-    end
-  end
-
-  describe ".with_enabled_widget_definition" do
-    let_it_be(:issue) { create(:work_item, :issue) }
-    let_it_be(:task) { create(:work_item, :task) }
-    let_it_be(:epic) { create(:work_item, :epic) }
-
-    before do
-      # Ensure that the widget definition does not exists.
-      WorkItems::WidgetDefinition.where(widget_type: "iteration", work_item_type: epic.work_item_type).delete_all
-    end
-
-    subject(:with_enabled_widget_definition) { described_class.with_enabled_widget_definition(:iteration) }
-
-    it "returns the items with widget iteration enabled" do
-      expect(with_enabled_widget_definition).not_to include(epic)
     end
   end
 
@@ -204,79 +194,16 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   end
 
   describe '#widgets' do
-    subject(:work_item) { build(:work_item) }
+    subject { build(:work_item).widgets }
 
     it 'returns instances of supported widgets' do
-      expect(work_item.widgets).to match_array([
-        instance_of(WorkItems::Widgets::Assignees),
-        instance_of(WorkItems::Widgets::AwardEmoji),
-        instance_of(WorkItems::Widgets::CrmContacts),
-        instance_of(WorkItems::Widgets::CurrentUserTodos),
+      is_expected.to include(
         instance_of(WorkItems::Widgets::Description),
-        instance_of(WorkItems::Widgets::Designs),
-        instance_of(WorkItems::Widgets::Development),
-        instance_of(WorkItems::Widgets::EmailParticipants),
-        instance_of(WorkItems::Widgets::ErrorTracking),
         instance_of(WorkItems::Widgets::Hierarchy),
         instance_of(WorkItems::Widgets::Labels),
-        instance_of(WorkItems::Widgets::LinkedItems),
-        instance_of(WorkItems::Widgets::Milestone),
-        instance_of(WorkItems::Widgets::Notes),
-        instance_of(WorkItems::Widgets::Notifications),
-        instance_of(WorkItems::Widgets::Participants),
-        instance_of(WorkItems::Widgets::StartAndDueDate),
-        instance_of(WorkItems::Widgets::TimeTracking)
-      ])
-    end
-
-    context 'when filters are given' do
-      context 'when both only_types and except_types are given' do
-        it 'raises an error' do
-          expect { work_item.widgets(only_types: [true], except_types: [true]) }
-            .to raise_error(ArgumentError, 'Only one filter is allowed')
-        end
-      end
-
-      context 'when filtering by only_types' do
-        it 'only returns widgets on the given list' do
-          expect(work_item.widgets(only_types: [:milestone, :description])).to match_array([
-            instance_of(WorkItems::Widgets::Milestone),
-            instance_of(WorkItems::Widgets::Description)
-          ])
-        end
-      end
-
-      context 'when passing explicitly nil to except_types' do
-        it 'only returns widgets on the given list' do
-          expect(work_item.widgets(only_types: [:milestone, :description], except_types: nil)).to match_array([
-            instance_of(WorkItems::Widgets::Milestone),
-            instance_of(WorkItems::Widgets::Description)
-          ])
-        end
-      end
-
-      context 'when filtering by except_types' do
-        it 'only returns widgets on the given list' do
-          expect(work_item.widgets(except_types: [:milestone, :description])).to match_array([
-            instance_of(WorkItems::Widgets::Assignees),
-            instance_of(WorkItems::Widgets::AwardEmoji),
-            instance_of(WorkItems::Widgets::CrmContacts),
-            instance_of(WorkItems::Widgets::CurrentUserTodos),
-            instance_of(WorkItems::Widgets::Designs),
-            instance_of(WorkItems::Widgets::Development),
-            instance_of(WorkItems::Widgets::EmailParticipants),
-            instance_of(WorkItems::Widgets::ErrorTracking),
-            instance_of(WorkItems::Widgets::Hierarchy),
-            instance_of(WorkItems::Widgets::Labels),
-            instance_of(WorkItems::Widgets::LinkedItems),
-            instance_of(WorkItems::Widgets::Notes),
-            instance_of(WorkItems::Widgets::Notifications),
-            instance_of(WorkItems::Widgets::Participants),
-            instance_of(WorkItems::Widgets::StartAndDueDate),
-            instance_of(WorkItems::Widgets::TimeTracking)
-          ])
-        end
-      end
+        instance_of(WorkItems::Widgets::Assignees),
+        instance_of(WorkItems::Widgets::StartAndDueDate)
+      )
     end
   end
 
@@ -323,8 +250,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
         :assignees,
         :labels,
         :start_and_due_date,
-        :current_user_todos,
-        :development
+        :current_user_todos
       ])
     end
 
@@ -337,8 +263,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
 
     it 'returns quick action commands supported for all work items' do
       is_expected.to include(:title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-        :subscribe, :unsubscribe, :confidential, :award, :move, :clone, :copy_metadata, :duplicate,
-        :promote_to_incident, :board_move)
+        :subscribe, :unsubscribe, :confidential, :award)
     end
 
     it 'omits quick action commands from assignees widget' do
@@ -374,10 +299,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
 
       it 'returns quick action commands from current user todos widget' do
         is_expected.to include(:todo, :done)
-      end
-
-      it 'returns quick action commands from development widget' do
-        is_expected.to include(:create_merge_request)
       end
     end
   end
@@ -1040,26 +961,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
           allow(work_item).to receive_message_chain(:hierarchy, :base_and_ancestors, :count).and_return(max_depth - 1)
           expect(work_item.max_depth_reached?(child_type)).to be false
         end
-      end
-    end
-  end
-
-  describe '#supports_parent?' do
-    context 'when the work item type is an issue' do
-      let_it_be(:issue_work_item) { create(:work_item, :issue) }
-
-      it 'returns false' do
-        expect(issue_work_item).not_to receive(:hierarchy_supports_parent?)
-        expect(issue_work_item.supports_parent?).to be false
-      end
-    end
-
-    context 'when the work item type is not an issue' do
-      let_it_be(:task_work_item) { create(:work_item, :task) }
-
-      it 'defers to hierarchy_supports_parent?' do
-        expect(task_work_item).to receive(:hierarchy_supports_parent?).and_call_original
-        expect(task_work_item.supports_parent?).to be true
       end
     end
   end

@@ -42,7 +42,7 @@ describe('WorkItemCreateBranchMergeRequestSplitButton', () => {
     });
 
     it('shows loading indicator till the permission call is made', () => {
-      expect(findMainButton().text()).toBe('Create merge request');
+      expect(findMainButton().text()).toBe('Checking branch availability...');
       expect(findMainButton().props('loading')).toBe(true);
     });
 
@@ -57,7 +57,7 @@ describe('WorkItemCreateBranchMergeRequestSplitButton', () => {
       wrapper = createComponent({ isConfidentialWorkItem: true });
       await findCreateModal().vm.$emit('fetchedPermissions', true);
 
-      expect(findMainButton().text()).toBe('Create merge request');
+      expect(findMainButton().text()).toBe('Create confidential merge request');
     });
 
     it('hides the button when the user does not have permission to create merge requests', async () => {

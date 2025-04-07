@@ -2,55 +2,28 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure rate limits for Git LFS on GitLab.
-title: Rate limits on Git LFS
+description: "Configure rate limits for Git LFS on your self-managed GitLab instance."
 ---
 
-{{< details >}}
+# Rate limits on Git LFS
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-[Git LFS (Large File Storage)](../../topics/git/lfs/_index.md) is a Git extension
+[Git LFS (Large File Storage)](../../topics/git/lfs/index.md) is a Git extension
 for handling large files. If you use Git LFS in your repository, common Git operations
 can generate many Git LFS requests. You can enforce
-[general user and IP rate limits](user_and_ip_rate_limits.md), but you can also
+[general user and IP rate limits](../settings/user_and_ip_rate_limits.md), but you can also
 override the general setting to enforce additional limits on Git LFS requests. This
-override can improve the security and durability of your web application.
+override can improve the security and durability of your web application. Aside from
+precedence, this configuration provides the same features as the general user and IP
+rate limits.
 
-## On GitLab.com
+## Configure Git LFS rate limits
 
-On GitLab.com, Git LFS requests are subject to
-[authenticated web request rate limits](../../user/gitlab_com/_index.md#rate-limits-on-gitlabcom).
-These limits are set to 1000 requests per minute per user.
-
-Each Git LFS object uploaded or downloaded generates an HTTP request that counts toward
-this limit.
-
-{{< alert type="note" >}}
-
-Projects with multiple large files may encounter an HTTP rate limit error.
-This error occurs during cloning or pulling, when performed from a single IP address in automated
-environments like CI/CD pipelines.
-
-{{< /alert >}}
-
-## On GitLab Self-Managed
-
-Git LFS rate limits are disabled by default on GitLab Self-Managed instances.
-Administrators can configure dedicated rate limits specifically
-for Git LFS traffic. When enabled, these dedicated LFS rate limits override the default
-[user and IP rate limits](user_and_ip_rate_limits.md).
-
-### Configure Git LFS rate limits
-
-Prerequisites:
-
-- You must be an administrator for the instance.
-
-To configure Git LFS rate limits:
+Git LFS rate limits are disabled by default. If enabled and configured, these limits
+supersede the [general user and IP rate limits](../settings/user_and_ip_rate_limits.md):
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Network**.
@@ -63,4 +36,4 @@ To configure Git LFS rate limits:
 ## Related topics
 
 - [Rate limiting](../../security/rate_limits.md)
-- [User and IP rate limits](user_and_ip_rate_limits.md)
+- [User and IP rate limits](../settings/user_and_ip_rate_limits.md)

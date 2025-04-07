@@ -2,15 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Snippets API
 ---
 
-{{< details >}}
+# Snippets API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Snippets API operates on [snippets](../user/snippets.md). Related APIs exist for
 [project snippets](project_snippets.md) and
@@ -213,11 +211,8 @@ Hello World snippet
 
 Create a new snippet.
 
-{{< alert type="note" >}}
-
+NOTE:
 The user must have permission to create new snippets.
-
-{{< /alert >}}
 
 ```plaintext
 POST /snippets
@@ -301,11 +296,8 @@ Example response:
 
 Update an existing snippet.
 
-{{< alert type="note" >}}
-
+NOTE:
 The user must have permission to change an existing snippet.
-
-{{< /alert >}}
 
 ```plaintext
 PUT /snippets/:id
@@ -486,11 +478,7 @@ Example response:
 
 ## List all snippets
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419640) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419640) in GitLab 16.3.
 
 List all snippets the current user has access to.
 Users with the Administrator or Auditor access levels can see all snippets
@@ -598,11 +586,8 @@ Example response:
 
 ## Get user agent details
 
-{{< alert type="note" >}}
-
+NOTE:
 Available only for administrators.
-
-{{< /alert >}}
 
 ```plaintext
 GET /snippets/:id/user_agent_detail

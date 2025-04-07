@@ -1,7 +1,7 @@
 import produce from 'immer';
 import { differenceBy } from 'lodash';
 import { createAlert } from '~/alert';
-import { findDesignsWidget } from '~/work_items/utils';
+import { findDesignWidget } from '~/work_items/utils';
 import { designWidgetOf, extractCurrentDiscussion } from './utils';
 import {
   designArchiveError,
@@ -28,7 +28,7 @@ const addNewDesignToStore = (store, designManagementUpload, query) => {
   store.writeQuery({
     ...query,
     data: produce(sourceData, (draftData) => {
-      const designWidget = findDesignsWidget(draftData.workItem);
+      const designWidget = findDesignWidget(draftData.workItem.widgets);
       const currentDesigns = designWidget.designCollection.designs.nodes;
       const difference = differenceBy(designManagementUpload.designs, currentDesigns, 'filename');
 
@@ -78,7 +78,7 @@ const addNewVersionToStore = (store, query, version) => {
   const sourceData = store.readQuery(query);
 
   const data = produce(sourceData, (draftData) => {
-    const designWidget = findDesignsWidget(draftData.workItem);
+    const designWidget = findDesignWidget(draftData.workItem.widgets);
     designWidget.designCollection.versions.nodes = [
       version,
       ...designWidgetOf(draftData).designCollection.versions.nodes,
@@ -103,7 +103,7 @@ const moveDesignInStore = (store, designManagementMove, query) => {
   const sourceData = store.readQuery(query);
 
   const data = produce(sourceData, (draftData) => {
-    const designWidget = findDesignsWidget(draftData.workItem);
+    const designWidget = findDesignWidget(draftData.workItem.widgets);
     designWidget.designCollection.designs.nodes =
       designManagementMove.designCollection.designs.nodes;
   });
@@ -160,7 +160,7 @@ const addImageDiffNoteToStore = (store, createImageDiffNote, query, variables) =
   };
 
   const data = produce(sourceData, (draftData) => {
-    const currentDesign = draftData.designManagement.designAtVersion.design;
+    const currentDesign = draftData.localDesign;
     currentDesign.notesCount += 1;
     currentDesign.discussions.nodes = [...currentDesign.discussions.nodes, newDiscussion];
 
@@ -204,7 +204,7 @@ export const updateWorkItemDesignCurrentTodosWidget = ({ store, todos, query }) 
   }
 
   const newData = produce(sourceData, (draftState) => {
-    draftState.designManagement.designAtVersion.design.currentUserTodos.nodes = todos;
+    draftState.localDesign.currentUserTodos.nodes = todos;
   });
 
   store.writeQuery({ ...query, data: newData });
@@ -218,7 +218,7 @@ const updateImageDiffNoteInStore = (store, repositionImageDiffNote, query, varia
   });
 
   const data = produce(sourceData, (draftData) => {
-    const currentDesign = draftData.designManagement.designAtVersion.design;
+    const currentDesign = draftData.localDesign;
     const discussion = extractCurrentDiscussion(
       currentDesign.discussions,
       repositionImageDiffNote.note.discussion.id,

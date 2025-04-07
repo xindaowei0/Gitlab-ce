@@ -449,7 +449,7 @@ class NotificationService
   def send_service_desk_notification(note)
     return unless note.noteable_type == 'Issue'
     return if note.confidential
-    return unless note.project && ::ServiceDesk.enabled?(note.project)
+    return unless note.project&.service_desk_enabled?
 
     issue = note.noteable
     recipients = issue.issue_email_participants
@@ -503,6 +503,29 @@ class NotificationService
     mailer.user_deactivated_email(name, email).deliver_later
   end
 
+  # Members
+  def new_access_request(member)
+    return true unless member.notifiable?(:subscription)
+
+    recipients = member.source.access_request_approvers_to_be_notified
+
+    return true if recipients.empty?
+
+    recipients.each { |recipient| deliver_access_request_email(recipient, member) }
+  end
+
+  def decline_invite(member)
+    # Must always send, regardless of project/namespace configuration since it's a
+    # response to the user's action.
+
+    mailer.member_invite_declined_email(
+      member.real_source_type,
+      member.source.id,
+      member.invite_email,
+      member.created_by_id
+    ).deliver_later
+  end
+
   def new_member(member)
     notifiable_options = case member.source
                          when Group
@@ -514,6 +537,12 @@ class NotificationService
     return true unless member.notifiable?(:mention, notifiable_options)
 
     mailer.member_access_granted_email(member.real_source_type, member.id).deliver_later
+  end
+
+  def accept_invite(member)
+    return true if member.source.is_a?(Project) && !member.notifiable?(:subscription)
+
+    mailer.member_invite_accepted_email(member.real_source_type, member.id).deliver_later
   end
 
   def updated_member_access_level(member)
@@ -929,8 +958,8 @@ class NotificationService
     resource = bot_user.resource_bot_resource
 
     if send_bot_rat_expiry_to_inherited?(resource)
-      inherited_rat_members_relation(resource, bot_user).find_each do |user|
-        yield user
+      inherited_rat_members_relation(resource, bot_user).find_each do |membership|
+        yield membership.user
       end
     else
       bot_user.resource_bot_owners_and_maintainers.find_each do |user|
@@ -940,40 +969,39 @@ class NotificationService
   end
 
   def inherited_rat_members_relation(resource, bot_user)
-    finder = case resource
-             when Group
-               GroupMembersFinder.new(
-                 resource,
-                 bot_user,
-                 params: {
-                   access_levels: [
-                     Gitlab::Access::OWNER,
-                     Gitlab::Access::ADMIN
-                   ],
-                   non_invite: true
-                 }
-               ).execute(include_relations: [:direct, :inherited])
-             when Project
-               MembersFinder
-                 .new(
-                   resource,
-                   bot_user,
-                   params: {
-                     owners_and_maintainers: true,
-                     active_without_invites_and_requests: true
-                   }
-                 ).execute(include_relations: [:direct, :inherited])
-             else
-               raise ArgumentError, "#{bot_user} is not connected to a Group or Project"
-             end
-
-    User.id_in(finder.distinct(false).reselect('DISTINCT user_id')) # rubocop:disable CodeReuse/ActiveRecord -- moving this to the finder or model adds a lot of complexity and risk
+    case resource
+    when Group
+      GroupMembersFinder.new(
+        resource,
+        bot_user,
+        params: {
+          access_levels: [
+            Gitlab::Access::OWNER,
+            Gitlab::Access::ADMIN
+          ],
+          non_invite: true
+        }
+      ).execute(include_relations: [:direct, :inherited]).non_minimal_access
+    when Project
+      MembersFinder
+        .new(
+          resource,
+          bot_user,
+          params: {
+            owners_and_maintainers: true
+          }
+        ).execute(include_relations: [:direct, :inherited])
+    else
+      raise ArgumentError, "#{bot_user} is not connected to a Group or Project"
+    end
   end
 
   def send_bot_rat_expiry_to_inherited?(group_or_project)
+    root_ancestor = group_or_project.root_ancestor
     namespace = group_or_project.is_a?(Namespace) ? group_or_project : group_or_project.namespace
 
-    namespace.resource_access_token_notify_inherited?
+    Feature.enabled?(:pat_expiry_inherited_members_notification, root_ancestor) &&
+      namespace.resource_access_token_notify_inherited?
   end
 
   def notifiable?(...)
@@ -982,6 +1010,10 @@ class NotificationService
 
   def notifiable_users(...)
     NotificationRecipients::BuildService.notifiable_users(...)
+  end
+
+  def deliver_access_request_email(recipient, member)
+    mailer.member_access_requested_email(member.real_source_type, member.id, recipient.user.id).deliver_later
   end
 
   def warn_skipping_notifications(user, object)

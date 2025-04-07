@@ -142,6 +142,7 @@ describe('Merge request merge checks component', () => {
     ${'conflict'}                 | ${'conflict'}
     ${'discussions_not_resolved'} | ${'discussions_not_resolved'}
     ${'need_rebase'}              | ${'need_rebase'}
+    ${'requested_changes'}        | ${'requested_changes'}
   `('renders $identifier merge check', async ({ identifier, componentName }) => {
     shallowMountComponent({ mergeabilityChecks: [{ status: 'failed', identifier }] });
 
@@ -263,7 +264,7 @@ describe('Merge request merge checks component', () => {
     });
 
     it('renders checking text', () => {
-      expect(wrapper.text()).toContain('Checking if merge request can be merged…');
+      expect(wrapper.text()).toContain('Checking if merge request can be merged...');
     });
 
     it('renders checks expanded by default', () => {

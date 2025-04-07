@@ -2,14 +2,12 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: ClickHouse integration guidelines
 ---
 
-{{< details >}}
+# ClickHouse integration guidelines
 
-- Status: Experiment
-
-{{< /details >}}
+DETAILS:
+**Status:** Experiment
 
 This feature is an [experiment](../policy/development_stages_support.md).
 
@@ -25,19 +23,16 @@ To set up ClickHouse as the GitLab data storage:
 
 ### Run and configure ClickHouse
 
-The most straightforward way to run ClickHouse is with [ClickHouse Cloud](https://console.clickhouse.cloud/).
+The most straightforward way to run ClickHouse is with [ClickHouse Cloud](https://clickhouse.cloud/).
 You can also [run ClickHouse on your own server](https://clickhouse.com/docs/en/install). Refer to the ClickHouse
-documentation regarding [recommendations for GitLab Self-Managed](https://clickhouse.com/docs/en/install#recommendations-for-self-managed-clickhouse).
+documentation regarding [recommendations for self-managed instances](https://clickhouse.com/docs/en/install#recommendations-for-self-managed-clickhouse).
 
 When you run ClickHouse on a hosted server, various data points might impact the resource consumption, like the number
 of builds that run on your instance each month, the selected hardware, the data center choice to host ClickHouse, and more.
 Regardless, the cost should not be significant.
 
-{{< alert type="note" >}}
-
+NOTE:
 ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for analytics purposes.
-
-{{< /alert >}}
 
 To create necessary user and database objects:
 
@@ -56,9 +51,9 @@ To create necessary user and database objects:
 
 ### Configure the GitLab connection to ClickHouse
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package" >}}
+:::TabTitle Linux package
 
 To provide GitLab with ClickHouse credentials:
 
@@ -77,9 +72,7 @@ To provide GitLab with ClickHouse credentials:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Save the ClickHouse password as a Kubernetes Secret:
 
@@ -114,9 +107,7 @@ To provide GitLab with ClickHouse credentials:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To verify that your connection is set up successfully:
 

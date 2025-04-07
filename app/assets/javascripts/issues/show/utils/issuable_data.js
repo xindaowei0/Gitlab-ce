@@ -1,7 +1,6 @@
 const WORK_ITEM_TYPE_INCIDENT = 'incident';
 const WORK_ITEM_TYPE_ISSUE = 'issue';
-
-export const SUPPORT_BOT_USERNAME = 'support-bot';
+const SUPPORT_BOT_USERNAME = 'support-bot';
 
 export const issuableInitialDataById = (id) => {
   try {

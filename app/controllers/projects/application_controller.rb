@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 class Projects::ApplicationController < ApplicationController
-  include ChecksCollaboration
   include CookiesHelper
   include RoutableActions
-  include SafeFormatHelper
+  include ChecksCollaboration
 
   skip_before_action :authenticate_user!
   before_action :project

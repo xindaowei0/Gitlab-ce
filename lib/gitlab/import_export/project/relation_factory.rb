@@ -42,8 +42,7 @@ module Gitlab
                       committer: 'MergeRequest::DiffCommitUser',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
-                      user_contributions: 'User',
-                      squash_option: 'Projects::BranchRules::SquashOption' }.freeze
+                      user_contributions: 'User' }.freeze
 
         BUILD_MODELS = %i[Ci::Build Ci::Bridge commit_status generic_commit_status].freeze
 
@@ -121,8 +120,6 @@ module Gitlab
           when :ApprovalProjectRulesProtectedBranch then setup_merge_approval_protected_branch
           when :releases then setup_release
           when :merge_requests, :MergeRequest, :merge_request then setup_merge_request
-          when :approvals then setup_approval
-          when :events then setup_event
           end
 
           update_project_references
@@ -228,14 +225,6 @@ module Gitlab
 
         def setup_merge_request
           @relation_hash['merge_when_pipeline_succeeds'] = false
-        end
-
-        def setup_approval
-          @relation_hash = {} if @relation_hash['user_id'].nil?
-        end
-
-        def setup_event
-          @relation_hash = {} if @relation_hash['author_id'].nil?
         end
 
         def setup_protected_ref_access_level

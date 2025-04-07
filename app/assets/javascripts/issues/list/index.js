@@ -4,6 +4,8 @@ import VueRouter from 'vue-router';
 import IssuesListApp from 'ee_else_ce/issues/list/components/issues_list_app.vue';
 import { resolvers, config } from '~/graphql_shared/issuable_client';
 import createDefaultClient, { createApolloClientWithCaching } from '~/lib/graphql';
+import { addShortcutsExtension } from '~/behaviors/shortcuts';
+import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import DesignDetail from '~/work_items/components/design_management/design_preview/design_details.vue';
 import { ROUTES } from '~/work_items/constants';
@@ -46,6 +48,8 @@ export async function mountJiraIssuesListApp() {
     render(createComponent) {
       return createComponent(JiraIssuesImportStatusApp, {
         props: {
+          canEdit,
+          isJiraConfigured,
           issuesPath,
           projectPath,
         },
@@ -60,6 +64,8 @@ export async function mountIssuesListApp() {
   if (!el) {
     return null;
   }
+
+  addShortcutsExtension(ShortcutsWorkItems);
 
   Vue.use(VueApollo);
   Vue.use(VueRouter);
@@ -83,7 +89,6 @@ export async function mountIssuesListApp() {
     hasAnyIssues,
     hasAnyProjects,
     hasBlockedIssuesFeature,
-    hasCustomFieldsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueDateFilterFeature,
     hasIssueWeightsFeature,
@@ -113,9 +118,7 @@ export async function mountIssuesListApp() {
     wiIssuesListPath,
     wiLabelsManagePath,
     wiReportAbusePath,
-    wiNewCommentTemplatePaths,
     hasLinkedItemsEpicsFeature,
-    timeTrackingLimitToHours,
   } = el.dataset;
 
   return new Vue({
@@ -159,7 +162,6 @@ export async function mountIssuesListApp() {
       hasAnyIssues: parseBoolean(hasAnyIssues),
       hasAnyProjects: parseBoolean(hasAnyProjects),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
-      hasCustomFieldsFeature: parseBoolean(hasCustomFieldsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueDateFilterFeature: parseBoolean(hasIssueDateFilterFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
@@ -202,8 +204,6 @@ export async function mountIssuesListApp() {
       reportAbusePath: wiReportAbusePath,
       hasSubepicsFeature: false,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
-      commentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
-      timeTrackingLimitToHours: parseBoolean(timeTrackingLimitToHours),
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

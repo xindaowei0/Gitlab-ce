@@ -3,13 +3,12 @@
 module DependencyProxyHelpers
   include StubRequests
 
-  def stub_registry_auth(image, token, status: 200, body: nil, request_headers: {})
+  def stub_registry_auth(image, token, status = 200, body = nil)
     auth_body = { 'token' => token }.to_json
     auth_link = registry.auth_url(image)
 
-    stub = stub_full_request(auth_link)
-    stub = stub.with(headers: request_headers) unless request_headers.empty?
-    stub.to_return(status: status, body: body || auth_body)
+    stub_full_request(auth_link)
+      .to_return(status: status, body: body || auth_body)
   end
 
   def stub_manifest_download(image, tag, status: 200, body: nil, headers: {})
@@ -23,7 +22,7 @@ module DependencyProxyHelpers
     manifest_url = registry.manifest_url(image, tag)
 
     stub_full_request(manifest_url, method: :head)
-      .to_return(status: status, body: body, headers: headers)
+      .to_return(status: status, body: body, headers: headers )
   end
 
   def stub_blob_download(image, blob_sha, status = 200, body = '123456')

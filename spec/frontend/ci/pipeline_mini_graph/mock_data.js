@@ -224,10 +224,10 @@ export const mockPipelineStageJobs = {
                 title: 'Retry',
               },
               detailsPath: '/flightjs/Flight/-/pipelines/1176',
-              group: 'failed',
+              group: 'success',
               hasDetails: true,
-              icon: 'status_failed',
-              tooltip: 'failed',
+              icon: 'status_success',
+              tooltip: 'passed',
             },
             name: 'test_job_2',
             scheduled: false,
@@ -241,7 +241,11 @@ export const mockPipelineStageJobs = {
 
 export const singlePipeline = {
   id: 'gid://gitlab/Ci::Pipeline/610',
-  iid: 234,
+  project: {
+    id: 'gid://gitlab/Project/21',
+    name: 'trigger-downstream',
+    __typename: 'Project',
+  },
   detailedStatus: {
     id: 'success-610-610',
     detailsPath: '/root/trigger-downstream/-/pipelines/610',
@@ -249,16 +253,57 @@ export const singlePipeline = {
     label: 'passed',
     __typename: 'DetailedStatus',
   },
-  path: '/path/to/pipeline',
-  project: {
-    id: 'gid://gitlab/Project/21',
-    name: 'trigger-downstream',
-    fullPath: 'full/path',
-    __typename: 'Project',
-  },
   __typename: 'Pipeline',
 };
 
+export const mockPipelineMiniGraphQueryResponse = {
+  data: {
+    project: {
+      id: 'gid://gitlab/Project/20',
+      pipeline: {
+        id: 'gid://gitlab/Ci::Pipeline/315',
+        path: '/a/path',
+        downstream: mockDownstreamPipelinesGraphql,
+        upstream: singlePipeline,
+        stages: {
+          nodes: [pipelineStage],
+        },
+      },
+    },
+  },
+};
+
+export const mockPMGQueryNoDownstreamResponse = {
+  ...mockPipelineMiniGraphQueryResponse.data.project.pipeline,
+  downstream: { nodes: [] },
+};
+
+export const mockPMGQueryNoUpstreamResponse = {
+  ...mockPipelineMiniGraphQueryResponse.data.project.pipeline,
+  upstream: null,
+};
+
+export const mockPipelineStatusResponse = {
+  data: {
+    project: {
+      id: 'gid://gitlab/Project/20',
+      pipeline: {
+        id: 'gid://gitlab/Ci::Pipeline/320',
+        detailedStatus: {
+          id: 'pending-320-320',
+          detailsPath: '/root/ci-project/-/pipelines/320',
+          icon: 'status_pending',
+          group: 'pending',
+          __typename: 'DetailedStatus',
+        },
+        __typename: 'Pipeline',
+      },
+      __typename: 'Project',
+    },
+  },
+};
+
+export const pipelineMiniGraphFetchError = 'There was a problem fetching the pipeline mini graph.';
 export const pipelineStageJobsFetchError = 'There was a problem fetching the pipeline stage jobs.';
 
 export const downstreamPipelines = [

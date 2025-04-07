@@ -98,14 +98,12 @@ export const packagesProtectionRulesData = [
     id: `gid://gitlab/Packages::Protection::Rule/${i}`,
     packageNamePattern: `@flight/flight-maintainer-${i}-*`,
     packageType: 'NPM',
-    minimumAccessLevelForDelete: 'OWNER',
     minimumAccessLevelForPush: 'MAINTAINER',
   })),
   {
     id: 'gid://gitlab/Packages::Protection::Rule/16',
     packageNamePattern: '@flight/flight-owner-16-*',
     packageType: 'NPM',
-    minimumAccessLevelForDelete: 'OWNER',
     minimumAccessLevelForPush: 'OWNER',
   },
 ];
@@ -147,7 +145,6 @@ export const createPackagesProtectionRuleMutationPayload = ({ override, errors =
 export const createPackagesProtectionRuleMutationInput = {
   packageNamePattern: `@flight/flight-developer-14-*`,
   packageType: 'NPM',
-  minimumAccessLevelForDelete: 'MAINTAINER',
   minimumAccessLevelForPush: 'MAINTAINER',
 };
 
@@ -182,7 +179,7 @@ export const updatePackagesProtectionRuleMutationPayload = ({
   },
 });
 
-export const containerProtectionRepositoryRulesData = [
+export const containerProtectionRulesData = [
   ...Array.from(Array(15)).map((_e, i) => ({
     id: `gid://gitlab/ContainerRegistry::Protection::Rule/${i}`,
     repositoryPathPattern: `@flight/flight/maintainer-${i}-*`,
@@ -195,9 +192,9 @@ export const containerProtectionRepositoryRulesData = [
   },
 ];
 
-export const containerProtectionRepositoryRuleQueryPayload = ({
+export const containerProtectionRuleQueryPayload = ({
   errors = [],
-  nodes = containerProtectionRepositoryRulesData.slice(0, 10),
+  nodes = containerProtectionRulesData.slice(0, 10),
   pageInfo = {
     hasNextPage: true,
     hasPreviousPage: false,
@@ -217,14 +214,11 @@ export const containerProtectionRepositoryRuleQueryPayload = ({
   },
 });
 
-export const createContainerProtectionRepositoryRuleMutationPayload = ({
-  override,
-  errors = [],
-} = {}) => ({
+export const createContainerProtectionRuleMutationPayload = ({ override, errors = [] } = {}) => ({
   data: {
     createContainerProtectionRepositoryRule: {
       containerProtectionRepositoryRule: {
-        ...containerProtectionRepositoryRulesData[0],
+        ...containerProtectionRulesData[0],
         ...override,
       },
       errors,
@@ -232,18 +226,18 @@ export const createContainerProtectionRepositoryRuleMutationPayload = ({
   },
 });
 
-export const createContainerProtectionRepositoryRuleMutationInput = {
+export const createContainerProtectionRuleMutationInput = {
   repositoryPathPattern: `@flight/flight-maintainer-14-*`,
   minimumAccessLevelForPush: 'MAINTAINER',
 };
 
-export const createContainerProtectionRepositoryRuleMutationPayloadErrors = [
+export const createContainerProtectionRuleMutationPayloadErrors = [
   'Repository path pattern should be a valid container repository path with optional wildcard characters.',
   "Repository path pattern should start with the project's full path",
 ];
 
-export const deleteContainerProtectionRepositoryRuleMutationPayload = ({
-  containerProtectionRepositoryRule = { ...containerProtectionRepositoryRulesData[0] },
+export const deleteContainerProtectionRuleMutationPayload = ({
+  containerProtectionRepositoryRule = { ...containerProtectionRulesData[0] },
   errors = [],
 } = {}) => ({
   data: {
@@ -254,9 +248,9 @@ export const deleteContainerProtectionRepositoryRuleMutationPayload = ({
   },
 });
 
-export const updateContainerProtectionRepositoryRuleMutationPayload = ({
+export const updateContainerProtectionRuleMutationPayload = ({
   containerProtectionRepositoryRule = {
-    ...containerProtectionRepositoryRulesData[0],
+    ...containerProtectionRulesData[0],
     minimumAccessLevelForPush: 'OWNER',
   },
   errors = [],
@@ -268,9 +262,3 @@ export const updateContainerProtectionRepositoryRuleMutationPayload = ({
     },
   },
 });
-
-export const containerProtectionTagRuleMutationInput = {
-  tagNamePattern: 'v.+',
-  minimumAccessLevelForPush: 'MAINTAINER',
-  minimumAccessLevelForDelete: 'MAINTAINER',
-};

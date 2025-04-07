@@ -2,22 +2,16 @@
 stage: Foundations
 group: Import and Integrate
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Add new relations to the direct transfer importer
 ---
+
+# Add new relations to the direct transfer importer
 
 At a high level, to add a new relation to the direct transfer importer, you must:
 
 1. Add a new relation to the list of exported data.
 1. Add a new ETL (Extract/Transform/Load) Pipeline on the import side with data processing instructions.
 1. Add newly-created pipeline to the list of importing stages.
-1. Add a label for the newly created relation to display in the UI.
 1. Ensure sufficient test coverage.
-
-{{< alert type="note" >}}
-
-To mitigate the risk of introducing bugs and performance issues, newly added relations should be put behind a feature flag.
-
-{{< /alert >}}
 
 ## Export from source
 
@@ -46,12 +40,9 @@ For example, let's say we have a new `Project` association called `documents`. T
 
 #### Add it to `import_export.yml` file
 
-{{< alert type="note" >}}
-
+NOTE:
 Associations listed in this file are imported from top to bottom. If you have an association that is order-dependent, put the dependencies before the
 associations that require them. For example, documents must be imported before merge requests, otherwise they are not valid.
-
-{{< /alert >}}
 
 1. Add your association to `tree.project` within the `import_export.yml`.
 
@@ -69,12 +60,9 @@ associations that require them. For example, documents must be imported before m
         - :user
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If your association is relates to an Enterprise Edition-only feature, add it to the `ee.tree.project` tree at the end of the file so that it is only exported
    and imported in Enterprise Edition instances of GitLab.
-
-   {{< /alert >}}
 
    If your association doesn't need to include any sub-relations, then this is enough. But if it needs more sub-relations to be included (for example, notes),
    you must list them out. Let's say documents can have notes (with award emojis on notes) and award emojis (on documents), which we want to migrate. In this
@@ -172,7 +160,7 @@ If adding support for a binary relation:
 As mentioned above, there are three kinds of relations in direct transfer imports:
 
 1. NDJSON-exported relations, downloaded from the `export_relations` API. For example, `documents.ndjson.gz`.
-1. GraphQL API relations. For example, `members` information is fetched using GraphQL to import group and project user memberships.
+1. GraphQL API relations. For example, `members` information is fetched using GraphQL to import groupand project user memberships.
 1. Binary relations, downloaded from the `export_relations` API. For example, `lfs_objects.tar.gz`.
 
 Because the direct transfer importer is based on the Extract/Transform/Load data processing technique, to start importing a relation we must define:
@@ -290,11 +278,8 @@ We specified:
 - `minimum_source_version: '16.11.0'`. Because we introduced `documents` relation for exports in this milestone, it's not available in previous GitLab versions. Therefore
   so this pipeline only runs if source version is 16.11 or later.
 
-{{< alert type="note" >}}
-
+NOTE:
 If a relation is deprecated and need only to run the pipeline up to a certain version, we can specify `maximum_source_version` attribute.
-
-{{< /alert >}}
 
 #### Covering a pipeline with tests
 
@@ -383,26 +368,3 @@ There are a number of helper service classes to assist with data download:
 - `BulkImports::FileDownloadService`: Downloads a file from a given location.
 - `BulkImports::FileDecompressionService`: Gzip decompression service with required validations.
 - `BulkImports::ArchiveExtractionService`: Tar extraction service.
-
-## Adapt the UI
-
-### Add a label for the new relation
-
-Once a new relation is added to Direct Transfer, you need to make sure that the relation is displayed in human readable form in the UI.
-
-1. Add a new key value pair to the [`BULK_IMPORT_STATIC_ITEMS`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/assets/javascripts/import/constants.js#L9)
-
-```diff
-diff --git a/app/assets/javascripts/import/constants.js b/app/assets/javascripts/import/constants.js
-index 439f453cd9d3..d6b4119a0af9 100644
---- a/app/assets/javascripts/import/constants.js
-+++ b/app/assets/javascripts/import/constants.js
-@@ -31,6 +31,7 @@ export const BULK_IMPORT_STATIC_ITEMS = {
-   service_desk_setting: __('Service Desk'),
-   vulnerabilities: __('Vulnerabilities'),
-   commit_notes: __('Commit notes'),
-+  documents: __('Documents')
- };
- 
- const STATISTIC_ITEMS = {
-```

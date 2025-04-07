@@ -24,9 +24,8 @@ import DiscussionCounter from '~/notes/components/discussion_counter.vue';
 import TodoWidget from '~/sidebar/components/todo_toggle/sidebar_todo_widget.vue';
 import SubscriptionsWidget from '~/sidebar/components/subscriptions/sidebar_subscriptions_widget.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import SubmitReviewButton from '~/batch_comments/components/submit_review_button.vue';
-import { badgeState } from '~/merge_requests/badge_state';
 import titleSubscription from '../queries/title.subscription.graphql';
+import { badgeState } from './merge_request_header.vue';
 
 export default {
   TYPE_MERGE_REQUEST,
@@ -54,7 +53,6 @@ export default {
     },
   },
   components: {
-    SubmitReviewButton,
     GlIntersectionObserver,
     GlLink,
     GlSprintf,
@@ -73,7 +71,6 @@ export default {
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
-    defaultBranchName: { default: '' },
     projectPath: { default: null },
     sourceProjectPath: { default: null },
     title: { default: '' },
@@ -135,9 +132,6 @@ export default {
         ? description
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>b</kbd>`);
     },
-    shouldShowTargetCopyButton() {
-      return this.getNoteableData.target_branch !== this.defaultBranchName;
-    },
   },
   watch: {
     discussionTabCounter(val) {
@@ -183,7 +177,7 @@ export default {
             class="gl-my-0 gl-ml-1 gl-mr-2 gl-hidden gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-font-bold gl-text-default lg:gl-block"
           ></a>
           <div class="gl-flex gl-items-center">
-            <gl-sprintf :message="__('%{source} %{copyButton} into %{target} %{targetCopyButton}')">
+            <gl-sprintf :message="__('%{source} %{copyButton} into %{target}')">
               <template #copyButton>
                 <clipboard-button
                   tooltip-placement="bottom"
@@ -198,7 +192,7 @@ export default {
                 <gl-link
                   :title="getNoteableData.source_branch"
                   :href="getNoteableData.source_branch_path"
-                  class="ref-container gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-text-sm gl-font-monospace"
+                  class="gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-bg-blue-50 gl-px-2 gl-text-sm gl-font-monospace"
                   data-testid="source-branch"
                 >
                   <span
@@ -212,22 +206,11 @@ export default {
                   {{ sourceBranch }}
                 </gl-link>
               </template>
-              <template #targetCopyButton>
-                <clipboard-button
-                  v-if="shouldShowTargetCopyButton"
-                  tooltip-placement="bottom"
-                  :title="__('Copy branch name')"
-                  :text="getNoteableData.target_branch"
-                  size="small"
-                  category="tertiary"
-                  class="gl-mx-1"
-                />
-              </template>
               <template #target>
                 <gl-link
                   :title="getNoteableData.target_branch"
                   :href="getNoteableData.target_branch_path"
-                  class="ref-container gl-ml-2 gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-px-2 gl-text-sm gl-font-monospace"
+                  class="gl-ml-2 gl-mt-2 gl-max-w-26 gl-truncate gl-rounded-base gl-bg-blue-50 gl-px-2 gl-text-sm !gl-text-link gl-font-monospace"
                 >
                   {{ getNoteableData.target_branch }}
                 </gl-link>
@@ -259,7 +242,6 @@ export default {
           </ul>
           <div class="gl-ml-auto gl-hidden gl-items-center lg:gl-flex">
             <discussion-counter :blocks-merge="blocksMerge" hide-options />
-            <submit-review-button v-if="glFeatures.improvedReviewExperience" class="gl-mr-3" />
             <div v-if="isSignedIn" :class="{ 'gl-flex gl-gap-3': isNotificationsTodosButtons }">
               <todo-widget
                 :issuable-id="issuableId"

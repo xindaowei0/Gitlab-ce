@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
-import { createMockSubscription } from 'mock-apollo-client';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -9,8 +8,6 @@ import App from '~/merge_request_dashboard/components/app.vue';
 import MergeRequestsQuery from '~/merge_request_dashboard/components/merge_requests_query.vue';
 import CollapsibleSection from '~/merge_request_dashboard/components/collapsible_section.vue';
 import MergeRequest from '~/merge_request_dashboard/components/merge_request.vue';
-import eventHub from '~/merge_request_dashboard/event_hub';
-import mergeRequestSubscription from '~/merge_request_dashboard/queries/user_merge_request_updated.subscription.graphql';
 import assigneeQuery from '~/merge_request_dashboard/queries/assignee.query.graphql';
 import assigneeCountQuery from '~/merge_request_dashboard/queries/assignee_count.query.graphql';
 import { createMockMergeRequest } from '../mock_data';
@@ -21,14 +18,12 @@ Vue.use(VueRouter);
 describe('Merge requests app component', () => {
   let wrapper;
   let assigneeQueryMock;
-  let subscriptionHandler;
 
   const findMergeRequests = () => wrapper.findAllComponents(MergeRequest);
   const findLoadMoreButton = () => wrapper.findByTestId('load-more');
   const findCountExplanation = () => wrapper.findByTestId('merge-request-count-explanation');
 
-  function createComponent(lists = null) {
-    subscriptionHandler = createMockSubscription();
+  function createComponent(lists = null, provide = { newListsEnabled: false }) {
     assigneeQueryMock = jest.fn().mockResolvedValue({
       data: {
         currentUser: {
@@ -66,14 +61,6 @@ describe('Merge requests app component', () => {
       {},
       { typePolicies: { Query: { fields: { currentUser: { merge: false } } } } },
     );
-    apolloProvider.defaultClient.setRequestHandler(
-      mergeRequestSubscription,
-      () => subscriptionHandler,
-    );
-
-    window.gon.current_user_id = '1';
-
-    jest.spyOn(eventHub, '$emit');
 
     wrapper = shallowMountExtended(App, {
       apolloProvider,
@@ -85,7 +72,6 @@ describe('Merge requests app component', () => {
             lists: lists || [
               [
                 {
-                  id: 'assigned',
                   title: 'Assigned merge requests',
                   query: 'assignedMergeRequests',
                   variables: { state: 'opened' },
@@ -96,6 +82,7 @@ describe('Merge requests app component', () => {
         ],
       },
       provide: {
+        ...provide,
         mergeRequestsSearchDashboardPath: '/search',
       },
       stubs: {
@@ -127,100 +114,52 @@ describe('Merge requests app component', () => {
     );
   });
 
-  it('with 1 list does not render active count explanation', async () => {
-    createComponent([
-      [
-        {
-          id: 'assigned',
-          title: 'Assigned merge requests',
-          query: 'assignedMergeRequests',
-          variables: { state: 'opened' },
-        },
-      ],
-    ]);
-
-    await waitForPromises();
-
-    expect(findMergeRequests()).toHaveLength(1);
-    expect(findCountExplanation().exists()).toBe(false);
-  });
-
-  it('renders active count explanation when more than 1 list', async () => {
-    createComponent([
-      [
-        {
-          id: 'assigned',
-          title: 'Assigned merge requests',
-          query: 'assignedMergeRequests',
-          variables: { state: 'opened' },
-        },
-      ],
-      [
-        {
-          id: 'reviewer',
-          title: 'Assigned merge requests',
-          query: 'assignedMergeRequests',
-          variables: { state: 'opened' },
-        },
-      ],
-    ]);
-
-    await waitForPromises();
-
-    expect(findMergeRequests()).toHaveLength(2);
-    expect(findCountExplanation().exists()).toBe(true);
-  });
-
-  describe('subscription updates', () => {
-    it('emits refetch.mergeRequests with assignedMergeRequests when current user is an assignee', async () => {
-      createComponent();
+  describe('when newListsEnabled is true', () => {
+    it('with 1 list does not render active count explanation', async () => {
+      createComponent(
+        [
+          [
+            {
+              title: 'Assigned merge requests',
+              query: 'assignedMergeRequests',
+              variables: { state: 'opened' },
+            },
+          ],
+        ],
+        { newListsEnabled: true },
+      );
 
       await waitForPromises();
 
-      subscriptionHandler.next({
-        data: {
-          userMergeRequestUpdated: {
-            id: 1,
-            assignees: {
-              nodes: [
-                {
-                  id: 'gid://gitlab/User/1',
-                },
-              ],
-            },
-            reviewers: { nodes: [] },
-          },
-        },
-      });
-
-      expect(eventHub.$emit).toHaveBeenCalledWith('refetch.mergeRequests', 'assignedMergeRequests');
+      expect(findMergeRequests()).toHaveLength(1);
+      expect(findCountExplanation().exists()).toBe(false);
     });
 
-    it('emits refetch.mergeRequests with assignedMergeRequests when current user is a reviewer', async () => {
-      createComponent();
+    it('renders active count explanation when more than 1 list', async () => {
+      createComponent(
+        [
+          [
+            {
+              title: 'Assigned merge requests',
+              query: 'assignedMergeRequests',
+              variables: { state: 'opened' },
+            },
+          ],
+          [
+            {
+              title: 'Assigned merge requests',
+              query: 'assignedMergeRequests',
+              variables: { state: 'opened' },
+            },
+          ],
+        ],
+        { newListsEnabled: true },
+      );
 
       await waitForPromises();
 
-      subscriptionHandler.next({
-        data: {
-          userMergeRequestUpdated: {
-            id: 1,
-            reviewers: {
-              nodes: [
-                {
-                  id: 'gid://gitlab/User/1',
-                },
-              ],
-            },
-            assignees: { nodes: [] },
-          },
-        },
-      });
-
-      expect(eventHub.$emit).toHaveBeenCalledWith(
-        'refetch.mergeRequests',
-        'reviewRequestedMergeRequests',
-      );
+      expect(findMergeRequests()).toHaveLength(2);
+      expect(findCountExplanation().exists()).toBe(true);
     });
   });
 });

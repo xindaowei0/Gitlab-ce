@@ -27,9 +27,8 @@ module Gitlab
       end
 
       def access_control_is_forced?
-        return false unless ::Gitlab.config.pages.access_control
-
-        ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
+        ::Gitlab.config.pages.access_control &&
+          ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
       end
 
       def enabled?
@@ -45,16 +44,17 @@ module Gitlab
         project.project_setting.pages_unique_domain = generate_unique_domain(project)
       end
 
-      def update_primary_domain(project, primary_domain)
+      def update_default_domain_redirect(project, default_domain_redirect)
         return unless enabled?
 
-        project.project_setting.pages_primary_domain = primary_domain.presence
+        project.project_setting.pages_default_domain_redirect = default_domain_redirect.presence
       end
 
       def multiple_versions_enabled_for?(project)
         return false if project.blank?
 
-        project.licensed_feature_available?(:pages_multiple_versions)
+        ::Feature.enabled?(:pages_multiple_versions_setting, project) &&
+          project.licensed_feature_available?(:pages_multiple_versions)
       end
 
       def generate_unique_domain(project)

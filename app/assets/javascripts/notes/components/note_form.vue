@@ -1,19 +1,16 @@
 <script>
 import { GlButton, GlSprintf, GlLink, GlFormCheckbox } from '@gitlab/ui';
-import { mapState } from 'pinia';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters, mapActions as mapVuexActions } from 'vuex';
+import { mapGetters, mapActions, mapState } from 'vuex';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
-import { useBatchComments } from '~/batch_comments/store';
 import eventHub from '../event_hub';
 import issuableStateMixin from '../mixins/issuable_state';
 import resolvable from '../mixins/resolvable';
 import { COMMENT_FORM } from '../i18n';
-import { isSlashCommand } from '../utils';
 import CommentFieldLayout from './comment_field_layout.vue';
 
 export default {
@@ -108,11 +105,6 @@ export default {
       required: false,
       default: true,
     },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -136,19 +128,22 @@ export default {
     };
   },
   computed: {
-    ...mapVuexGetters([
+    ...mapGetters([
       'getDiscussionLastNote',
       'getNoteableData',
       'getNoteableDataByProp',
       'getNotesDataByProp',
       'getUserDataByProp',
     ]),
-    ...mapState(useBatchComments, ['hasDrafts', 'withBatchComments', 'isMergeRequest']),
+    ...mapState({
+      withBatchComments: (state) => state.batchComments?.withBatchComments,
+    }),
+    ...mapGetters('batchComments', ['hasDrafts']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
     },
     showBatchCommentsActions() {
-      return this.isMergeRequest && this.noteId === '' && !this.discussion.for_commit;
+      return this.withBatchComments && this.noteId === '' && !this.discussion.for_commit;
     },
     showResolveDiscussionToggle() {
       if (!this.discussion?.notes) return false;
@@ -250,9 +245,6 @@ export default {
     shouldDisableField() {
       return this.isSubmitting && !this.isMeasuringCommentTemperature;
     },
-    shouldMeasureNoteTemperature() {
-      return !isSlashCommand(this.updatedNoteBody) && this.glAbilities.measureCommentTemperature;
-    },
   },
   watch: {
     noteBody() {
@@ -267,7 +259,7 @@ export default {
     this.updatePlaceholder();
   },
   methods: {
-    ...mapVuexActions(['toggleResolveNote']),
+    ...mapActions(['toggleResolveNote']),
     shouldToggleResolved(beforeSubmitDiscussionState) {
       return (
         this.showResolveDiscussionToggle && beforeSubmitDiscussionState !== this.newResolvedState()
@@ -318,9 +310,7 @@ export default {
         this.isSubmittingWithKeydown = true;
         this.handleUpdate();
       }
-      if (!this.isMeasuringCommentTemperature) {
-        this.updatedNoteBody = '';
-      }
+      this.updatedNoteBody = '';
     },
     runCommentTemperatureMeasurement(onSaveHandler) {
       this.isMeasuringCommentTemperature = true;
@@ -330,7 +320,7 @@ export default {
     handleUpdate({ shouldMeasureTemperature = true } = {}) {
       const beforeSubmitDiscussionState = this.discussionResolved;
       this.isSubmitting = true;
-      if (shouldMeasureTemperature && this.shouldMeasureNoteTemperature) {
+      if (shouldMeasureTemperature && this.glAbilities.measureCommentTemperature) {
         this.runCommentTemperatureMeasurement('handleUpdate');
         return;
       }
@@ -363,7 +353,7 @@ export default {
         (this.discussionResolved && !this.isUnresolving) ||
         (!this.discussionResolved && this.isResolving);
       this.isSubmitting = true;
-      if (shouldMeasureTemperature && this.shouldMeasureNoteTemperature) {
+      if (shouldMeasureTemperature && this.glAbilities.measureCommentTemperature) {
         this.runCommentTemperatureMeasurement('handleAddToReview');
         return;
       }
@@ -410,6 +400,7 @@ export default {
           :render-markdown-path="markdownPreviewPath"
           :markdown-docs-path="markdownDocsPath"
           :code-suggestions-config="codeSuggestionsConfig"
+          :add-spacing-classes="false"
           :help-page-path="helpPagePath"
           :note="discussionNote"
           :noteable-type="noteableType"
@@ -419,7 +410,6 @@ export default {
           :disabled="shouldDisableField"
           supports-quick-actions
           :autofocus="autofocus"
-          :restore-from-autosave="restoreFromAutosave"
           @keydown.shift.meta.enter="handleKeySubmit((forceUpdate = true))"
           @keydown.shift.ctrl.enter="handleKeySubmit((forceUpdate = true))"
           @keydown.meta.enter.exact="handleKeySubmit()"

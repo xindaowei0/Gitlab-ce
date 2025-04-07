@@ -3,7 +3,6 @@
 module ProtectedRef
   extend ActiveSupport::Concern
 
-  include Gitlab::Utils::StrongMemoize
   include Importable
 
   included do
@@ -61,9 +60,7 @@ module ProtectedRef
   private
 
   def ref_matcher
-    strong_memoize_with(:ref_matcher, name) do
-      RefMatcher.new(name)
-    end
+    @ref_matcher ||= RefMatcher.new(name)
   end
 end
 

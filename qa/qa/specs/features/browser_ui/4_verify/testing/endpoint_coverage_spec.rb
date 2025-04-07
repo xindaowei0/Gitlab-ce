@@ -54,8 +54,13 @@ module QA
           push.commit_message = 'Commit .gitlab-ci.yml'
         end
 
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        project.visit_job('test')
+        # observe pipeline creation
+        project.visit!
+        Flow::Pipeline.visit_latest_pipeline
+
+        Page::Project::Pipeline::Show.perform do |show|
+          show.click_job('test')
+        end
 
         Page::Project::Job::Show.perform do |show|
           # user views job succeeding

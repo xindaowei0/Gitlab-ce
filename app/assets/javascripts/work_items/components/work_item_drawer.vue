@@ -4,14 +4,9 @@ import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
-import {
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-  DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-} from '~/work_items/constants';
+import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { makeDrawerItemFullPath, makeDrawerUrlParam, canRouterNav } from '../utils';
 
 export default {
@@ -27,14 +22,7 @@ export default {
     WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    preventRouterNav: {
-      from: INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-      default: false,
-    },
-    isGroup: {},
-    fullPath: {},
-  },
+  inject: ['fullPath', 'isGroup'],
   inheritAttrs: false,
   props: {
     open: {
@@ -56,11 +44,6 @@ export default {
       required: false,
       default: null,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -81,8 +64,8 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues ||
-          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view
       );
     },
   },
@@ -90,14 +73,12 @@ export default {
     activeItem: {
       deep: true,
       immediate: true,
-      handler(newValue, oldValue) {
+      handler(newValue) {
         if (newValue?.iid) {
           this.setDrawerParams();
           // focus on header link when drawer is updated
           this.$nextTick(() => {
-            if (!oldValue || oldValue?.iid !== newValue?.iid) {
-              this.focusOnHeaderLink();
-            }
+            this.focusOnHeaderLink();
           });
         }
       },
@@ -170,19 +151,8 @@ export default {
         url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: params }),
       });
     },
-    handleClose(isClickedOutside) {
-      updateHistory({
-        url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME, DETAIL_VIEW_DESIGN_VERSION_PARAM_NAME]),
-      });
-
-      if (!isClickedOutside) {
-        document
-          .getElementById(
-            `listItem-${this.activeItemFullPath}/${getIdFromGraphQLId(this.activeItem.id)}`,
-          )
-          ?.focus();
-      }
-
+    handleClose() {
+      updateHistory({ url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]) });
       this.$emit('close');
     },
     handleClickOutside(event) {
@@ -190,7 +160,6 @@ export default {
         const excludedElements = document.querySelectorAll(selector);
         for (const parent of excludedElements) {
           if (parent.contains(event.target)) {
-            this.$emit('clicked-outside');
             return;
           }
         }
@@ -199,12 +168,11 @@ export default {
         const excludedElements = document.querySelectorAll(this.clickOutsideExcludeSelector);
         for (const parent of excludedElements) {
           if (parent.contains(event.target)) {
-            this.$emit('clicked-outside');
             return;
           }
         }
       }
-      this.handleClose(true);
+      this.handleClose();
     },
     focusOnHeaderLink() {
       this.$refs?.workItemUrl?.$el?.focus();
@@ -220,7 +188,6 @@ export default {
     '#create-timelog-modal',
     '#set-time-estimate-modal',
     '[id^="insert-comment-template-modal"]',
-    'input[type="file"]',
     '.pika-single',
     '.atwho-container',
     '.item-title',
@@ -232,7 +199,6 @@ export default {
     '.work-item-link-child',
     '.modal-content',
     '#create-merge-request-modal',
-    '#b-toaster-bottom-left',
   ],
 };
 </script>
@@ -247,7 +213,6 @@ export default {
     header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
     class="gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
     @close="handleClose"
-    @opened="$emit('opened')"
   >
     <template #title>
       <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2 xl:gl-px-4">
@@ -265,6 +230,7 @@ export default {
           data-testid="work-item-drawer-copy-button"
           :title="copyTooltipText"
           category="tertiary"
+          class="gl-text-subtle"
           icon="link"
           size="small"
           :aria-label="$options.i18n.copyTooltipText"
@@ -277,6 +243,7 @@ export default {
           :href="activeItem.webUrl"
           :title="$options.i18n.openTooltipText"
           category="tertiary"
+          class="gl-text-subtle"
           icon="maximize"
           size="small"
           :aria-label="$options.i18n.openTooltipText"
@@ -290,11 +257,9 @@ export default {
         :work-item-iid="activeItem.iid"
         :modal-work-item-full-path="activeItemFullPath"
         :modal-is-group="modalIsGroup"
-        :new-comment-template-paths="newCommentTemplatePaths"
         is-drawer
         class="work-item-drawer !gl-pt-0 xl:!gl-px-6"
         @deleteWorkItem="deleteWorkItem"
-        @workItemTypeChanged="$emit('workItemTypeChanged', $event)"
         v-on="$listeners"
       />
     </template>

@@ -2,13 +2,14 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hardening - Operating System Recommendations
 ---
+
+# Hardening - Operating System Recommendations
 
 General hardening guidelines are outlined in the [main hardening documentation](hardening.md).
 
 You can configure the underlying operating system to increase overall security. In a
-controlled environment such as GitLab Self-Managed it requires additional
+controlled environment such as a self-managed GitLab instance it requires additional
 steps, and in fact is often required for certain deployments. FedRAMP is an example of
 such a deployment.
 
@@ -85,7 +86,7 @@ clients are also on `192.168.1.0/24`, restrict access to ports `80` and `443` to
 `192.168.1.0/24` only (as a safety restriction), even if access is restricted
 elsewhere with another firewall.
 
-Ideally, if you're installing a GitLab Self-Managed instance, you should implement the firewall rules before the installation begins with access restricted to the admins and installers, and only add additional ranges of IP addresses for
+Ideally, if you're installing a self-managed instance, you should implement the firewall rules before the installation begins with access restricted to the admins and installers, and only add additional ranges of IP addresses for
 users after the instance is installed and properly hardened.
 
 Usage of `iptables` or `ufw` is acceptable to implement and enforce port `80` and `443`

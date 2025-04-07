@@ -86,7 +86,6 @@ export default {
       canCreateSnippet: false,
       isDeleteModalVisible: false,
       isDropdownShown: false,
-      embedDropdown: false,
     };
   },
   computed: {
@@ -124,7 +123,9 @@ export default {
       return {
         text: __('Delete'),
         action: () => this.showDeleteModal(),
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
       };
     },
     newSnippetItem() {

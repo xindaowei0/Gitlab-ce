@@ -284,6 +284,54 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
+  describe 'default values' do
+    context 'organzation_id' do
+      context 'when FF require_organization is enabled' do
+        context 'and organization is set' do
+          let(:created_namespace) { build(:group) }
+
+          it 'is valid' do
+            expect(created_namespace).to be_valid
+          end
+        end
+
+        context 'and organization is not set' do
+          let(:created_namespace) { build(:group) }
+
+          before do
+            created_namespace.organization_id = nil
+          end
+
+          it 'is invalid' do
+            expect(created_namespace).to be_invalid
+          end
+        end
+      end
+
+      context 'when FF require_organization is disabled' do
+        before do
+          stub_feature_flags(require_organization: false)
+        end
+
+        context 'and database has a default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
+            described_class.reset_column_information
+          end
+
+          after do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
+            described_class.reset_column_information
+          end
+
+          it 'uses value from model' do
+            expect(described_class.new.organization_id).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID)
+          end
+        end
+      end
+    end
+  end
+
   describe "ReferencePatternValidation" do
     subject { described_class.reference_pattern }
 
@@ -600,34 +648,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
       end
     end
-
-    describe '.with_project_statistics' do
-      let_it_be(:namespace) { create(:namespace) }
-      let_it_be(:project) do
-        create(:project,
-          namespace: namespace,
-          statistics: build(
-            :project_statistics,
-            namespace: namespace,
-            repository_size: 101,
-            wiki_size: 505,
-            lfs_objects_size: 202,
-            build_artifacts_size: 303,
-            pipeline_artifacts_size: 707,
-            packages_size: 404,
-            snippets_size: 605,
-            uploads_size: 808
-          )
-        )
-      end
-
-      it 'includes the project statistics' do
-        namespaces = described_class.with_project_statistics
-        expect(
-          namespaces.where(id: namespace.id).first.projects.first.association(:statistics).loaded?
-        ).to be_truthy
-      end
-    end
   end
 
   describe 'delegate' do
@@ -783,6 +803,26 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
+  context 'when feature flag require_organization is disabled', :request_store do
+    before do
+      stub_feature_flags(require_organization: false)
+    end
+
+    it 'does not require organization' do
+      namespace.organization = nil
+
+      expect(namespace.valid?).to eq(true)
+    end
+  end
+
+  context 'when feature flag require_organization is enabled', :request_store do
+    it 'does require organization' do
+      namespace.organization = nil
+
+      expect(namespace.valid?).to eq(false)
+    end
+  end
+
   describe '#traversal_ids' do
     let(:namespace) { build(:group) }
 
@@ -855,15 +895,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(group.traversal_ids).to be_empty
         end
       end
-    end
-  end
-
-  describe '#traversal_ids_as_sql' do
-    let!(:parent_namespace) { create(:group) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    it 'returns concatenated list of traversal IDs' do
-      expect(namespace.traversal_ids_as_sql).to eq("#{parent_namespace.id},#{namespace.id}")
     end
   end
 
@@ -1175,7 +1206,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let_it_be(:project_namespace) { user.namespace }
 
       context 'with no project' do
-        it { expect(project_namespace.all_container_repositories).to be_empty }
+        it { expect(project_namespace.all_container_repositories).to match_array([]) }
       end
 
       context 'with projects' do
@@ -1194,7 +1225,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       let_it_be(:subgroup2) { create(:group, parent: subgroup1) }
 
       context 'with no project' do
-        it { expect(project_namespace.all_container_repositories).to be_empty }
+        it { expect(project_namespace.all_container_repositories).to match_array([]) }
       end
 
       context 'with projects' do
@@ -2626,71 +2657,10 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe '#uploads_sharding_key' do
     it 'returns organization_id' do
-      namespace = build_stubbed(:namespace)
+      organization = build_stubbed(:organization)
+      namespace = build_stubbed(:namespace, organization: organization)
 
-      expect(namespace.uploads_sharding_key).to eq(namespace_id: namespace.id)
-    end
-  end
-
-  describe '#pages_access_control_trie' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:child_namespace) { create(:group, parent: namespace) }
-    let!(:unrelated_namespace) { create(:group) }
-
-    it 'returns a TrieNode containing the descendants' do
-      expect(namespace.pages_access_control_trie.covered?(child_namespace.traversal_ids)).to be(true)
-      expect(namespace.pages_access_control_trie.covered?(unrelated_namespace.traversal_ids)).to be(false)
-    end
-  end
-
-  describe '#pages_access_control_forced_by_self_or_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_self_or_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(true) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
-    end
-  end
-
-  describe '#pages_access_control_forced_by_ancestor?' do
-    let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: true) }
-    let!(:parent_namespace) { create(:group, namespace_settings: namespace_setting) }
-    let!(:namespace) { create(:group, parent: parent_namespace) }
-
-    subject { namespace.pages_access_control_forced_by_ancestor? }
-
-    context 'when the parent forces access control' do
-      it { is_expected.to be(true) }
-    end
-
-    context 'when itself forces access control' do
-      let!(:parent_namespace) { create(:group) }
-      let!(:namespace) { create(:group, parent: parent_namespace, namespace_settings: namespace_setting) }
-
-      it { is_expected.to be(false) }
-    end
-
-    context 'when access control is not enforced' do
-      let(:namespace_setting) { create(:namespace_settings, force_pages_access_control: false) }
-
-      it { is_expected.to be(false) }
+      expect(namespace.uploads_sharding_key).to eq(organization_id: organization.id)
     end
   end
 end

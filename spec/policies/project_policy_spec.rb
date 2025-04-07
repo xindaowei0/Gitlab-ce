@@ -1055,8 +1055,8 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
         before do
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings.pipeline_variables_minimum_override_role = minimum_role
           ci_cd_settings.restrict_user_defined_variables = restrict_variables
+          ci_cd_settings.pipeline_variables_minimum_override_role = minimum_role
           ci_cd_settings.save!
         end
 
@@ -1125,7 +1125,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     context 'with service desk enabled' do
       before do
-        allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
+        allow(project).to receive(:service_desk_enabled?).and_return(true)
       end
 
       it { expect_allowed(:reporter_access, :create_note, :read_issue, :read_work_item) }
@@ -1698,8 +1698,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   describe 'read_package' do
-    using RSpec::Parameterized::TableSyntax
-
     context 'with admin' do
       let(:current_user) { admin }
 
@@ -1708,39 +1706,11 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       it_behaves_like 'package access with repository disabled'
     end
 
-    where(:project, :role, :allowed) do
-      ref(:public_project)  | :anonymous  | true
-      ref(:public_project)  | :non_member | true
-      ref(:public_project)  | :guest      | true
+    %w[anonymous non_member guest planner reporter developer maintainer owner].each do |role|
+      context "with #{role}" do
+        let(:current_user) { send(role) }
 
-      ref(:private_project) | :anonymous  | false
-      ref(:private_project) | :non_member | false
-      ref(:private_project) | :guest      | true
-    end
-
-    with_them do
-      let(:current_user) { send(role) }
-
-      it do
-        expect(subject.can?(:read_package)).to be(allowed)
-      end
-    end
-
-    context 'with private project' do
-      let(:project) { private_project }
-
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-        before do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-        end
-
-        %w[guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
-
-            it { is_expected.to be_disallowed(:read_package) }
-          end
-        end
+        it { is_expected.to be_allowed(:read_package) }
       end
     end
   end
@@ -2977,7 +2947,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     let(:developer_operations_permissions) do
       guest_operations_permissions + [
-        :create_container_image, :update_container_image, :destroy_container_image, :destroy_container_image_tag
+        :create_container_image, :update_container_image, :destroy_container_image
       ]
     end
 
@@ -3978,6 +3948,32 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
     end
   end
 
+  describe 'when project is created and owned by a banned user' do
+    let_it_be(:project) { create(:project, :public) }
+
+    let(:current_user) { guest }
+
+    before do
+      allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+    end
+
+    it { expect_disallowed(:read_project) }
+
+    context 'when current user is an admin', :enable_admin_mode do
+      let(:current_user) { admin }
+
+      it { expect_allowed(:read_project) }
+    end
+
+    context 'when hide_projects_of_banned_users FF is disabled' do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: false)
+      end
+
+      it { expect_allowed(:read_project) }
+    end
+  end
+
   describe 'webhooks' do
     context 'when the current_user is a maintainer' do
       let(:current_user) { maintainer }
@@ -4028,7 +4024,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       let(:job) { build_stubbed(:ci_build, project: scope_project, user: current_user) }
       let(:project) { public_send("#{project_visibility}_project") }
       let(:self_referential_job) { build_stubbed(:ci_build, project: project, user: current_user) }
-      let(:scope_project) { private_project }
+      let(:scope_project) { public_send(:private_project) }
 
       before do
         stub_feature_flags(allow_push_repository_for_job_token: false) if ff_disabled

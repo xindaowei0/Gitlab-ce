@@ -31,7 +31,6 @@ module API
             documentation: { example: '6d056f63e50fe6f8c5f8f4aa10edb7' }
           optional :variables, type: Hash, desc: 'The list of variables to be injected into build',
             documentation: { example: { VAR1: "value1", VAR2: "value2" } }
-          optional :inputs, type: Hash, desc: 'The list of inputs to be used to create the pipeline.'
         end
         post ":id/(ref/:ref/)trigger/pipeline", requirements: { ref: /.+/ } do
           Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/20758')
@@ -74,7 +73,7 @@ module API
           authenticate!
           authorize! :admin_build, user_project
 
-          triggers = user_project.triggers.includes(:trigger_requests, :pipelines)
+          triggers = user_project.triggers.includes(:trigger_requests)
 
           present paginate(triggers), with: Entities::Trigger, current_user: current_user
         end
@@ -113,8 +112,6 @@ module API
         params do
           requires :description, type: String, desc: 'The trigger token description',
             documentation: { example: 'my trigger token description' }
-          optional :expires_at, type: DateTime, desc: 'Timestamp of when the pipeline trigger token expires.',
-            documentation: { example: '2024-07-01' }
         end
         post ':id/triggers' do
           authenticate!
@@ -124,8 +121,7 @@ module API
             ::Ci::PipelineTriggers::CreateService.new(
               project: user_project,
               user: current_user,
-              description: declared_params(include_missing: false)[:description],
-              expires_at: declared_params(include_missing: true)[:expires_at]
+              description: declared_params(include_missing: false)[:description]
             ).execute
 
           if response.success?

@@ -17,14 +17,10 @@ RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
         visit project_compare_index_path(project, from: 'master', to: 'master')
 
         select_using_dropdown 'from', 'feature'
-        within('.js-compare-from-dropdown') do
-          expect(find_by_testid('base-dropdown-toggle')).to have_content("feature")
-        end
+        expect(find('.js-compare-from-dropdown .gl-dropdown-button-text')).to have_content('feature')
 
         select_using_dropdown 'to', 'binary-encoding'
-        within('.js-compare-to-dropdown') do
-          expect(find_by_testid('base-dropdown-toggle')).to have_content("binary-encoding")
-        end
+        expect(find('.js-compare-to-dropdown .gl-dropdown-button-text')).to have_content('binary-encoding')
 
         click_button 'Compare'
 
@@ -36,12 +32,8 @@ RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
     it "pre-populates fields" do
       visit project_compare_index_path(project, from: "master", to: "master")
 
-      within('.js-compare-from-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("master")
-      end
-      within('.js-compare-to-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("master")
-      end
+      expect(find(".js-compare-from-dropdown .gl-dropdown-button-text")).to have_content("master")
+      expect(find(".js-compare-to-dropdown .gl-dropdown-button-text")).to have_content("master")
     end
 
     it_behaves_like 'compares branches'
@@ -107,7 +99,7 @@ RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
 
       find(".js-compare-from-dropdown .compare-dropdown-toggle").click
 
-      expect(find(".js-compare-from-dropdown .gl-new-dropdown-contents")).to have_selector('li.gl-new-dropdown-item', count: 1)
+      expect(find(".js-compare-from-dropdown .gl-dropdown-contents")).to have_selector('li.gl-dropdown-item', count: 1)
     end
 
     context 'when commit has overflow', :js do
@@ -122,9 +114,7 @@ RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
         click_button('Compare')
 
         within_testid('too-many-changes-alert') do
-          expect(page).to have_text("Some changes are not shown. For a faster browsing experience, only 3 of 3+ files are shown.")
-          expect(page).not_to have_link("Plain diff")
-          expect(page).not_to have_link("Patches")
+          expect(page).to have_text("Some changes are not shown. For a faster browsing experience, only 3 of 3+ files are shown. Download one of the files below to see all changes.")
         end
       end
     end
@@ -163,14 +153,10 @@ RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
       visit project_compare_index_path(project, from: "master", to: "master")
 
       select_using_dropdown "from", "v1.0.0"
-      within('.js-compare-from-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("v1.0.0")
-      end
+      expect(find(".js-compare-from-dropdown .gl-dropdown-button-text")).to have_content("v1.0.0")
 
       select_using_dropdown "to", "v1.1.0"
-      within('.js-compare-to-dropdown') do
-        expect(find_by_testid('base-dropdown-toggle')).to have_content("v1.1.0")
-      end
+      expect(find(".js-compare-to-dropdown .gl-dropdown-button-text")).to have_content("v1.1.0")
 
       click_button "Compare"
       expect(page).to have_content "Commits on Source"
@@ -183,23 +169,17 @@ RSpec.describe "Compare", :js, feature_category: :groups_and_projects do
     dropdown = find(".js-compare-#{dropdown_type}-dropdown")
     dropdown.find(".compare-dropdown-toggle").click
     # find input before using to wait for the inputs visibility
-    dropdown.find('.gl-new-dropdown-panel')
+    dropdown.find('.dropdown-menu')
     dropdown.fill_in("Filter by Git revision", with: selection)
 
     wait_for_requests
 
     if commit
-      # wait for searching for commits to finish
-      has_testid?('listbox-no-results-text')
-
-      within(find_by_testid('listbox-search-input')) do
-        find('input').send_keys(:return)
-      end
+      dropdown.find('.gl-search-box-by-type-input').send_keys(:return)
     else
       # find before all to wait for the items visibility
-      within(".js-compare-#{dropdown_type}-dropdown") do
-        all_by_testid("listbox-item-#{selection}").first.click
-      end
+      dropdown.find(".js-compare-#{dropdown_type}-dropdown .dropdown-item", text: selection, match: :first)
+      dropdown.all(".js-compare-#{dropdown_type}-dropdown .dropdown-item", text: selection).first.click
     end
   end
 

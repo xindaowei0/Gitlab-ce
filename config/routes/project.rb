@@ -158,10 +158,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
               put :revoke
               put :rotate
             end
-
-            collection do
-              get :inactive, format: :json
-            end
           end
 
           resource :packages_and_registries, only: [:show] do
@@ -362,7 +358,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         get 'alert_management/:id', to: 'alert_management#details', as: 'alert_management_alert'
 
-        resources :work_items, only: [:show, :index], param: :iid do
+        resources :work_items, only: [:show], param: :iid do
           collection do
             post :import_csv
             post 'import_csv/authorize', to: 'work_items#authorize'
@@ -483,11 +479,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         namespace :ml do
           resources :experiments, only: [:index, :show, :destroy], controller: 'experiments', param: :iid
-          resources :candidates, only: [:show, :destroy], controller: 'candidates', param: :iid do
-            member do
-              get :promote
-            end
-          end
+          resources :candidates, only: [:show, :destroy], controller: 'candidates', param: :iid
           resources :models, only: [:index, :show, :edit, :destroy, :new], controller: 'models', param: :model_id do
             resources :versions, only: [:new], controller: 'model_versions'
             resources :versions, only: [:show, :edit], controller: 'model_versions', param: :model_version_id
@@ -592,6 +584,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
       resources :notes, only: [:create, :destroy, :update], concerns: :awardable, constraints: { id: /\d+/ } do # rubocop: disable Cop/PutProjectRoutesUnderScope
         member do
+          delete :delete_attachment # rubocop:todo Cop/PutProjectRoutesUnderScope
           post :resolve # rubocop:todo Cop/PutProjectRoutesUnderScope
           delete :resolve, action: :unresolve # rubocop:todo Cop/PutProjectRoutesUnderScope
           get :outdated_line_change # rubocop:todo Cop/PutProjectRoutesUnderScope
@@ -619,6 +612,10 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             end
           end
         end
+      end
+
+      scope :service_ping, controller: :service_ping do
+        post :web_ide_pipelines_count # rubocop:todo Cop/PutProjectRoutesUnderScope
       end
 
       resources :web_ide_terminals, path: :ide_terminals, only: [:create, :show], constraints: { id: /\d+/, format: :json } do # rubocop: disable Cop/PutProjectRoutesUnderScope

@@ -3,7 +3,7 @@
 module Gitlab
   module Middleware
     class PathTraversalCheck
-      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected. Feedback issue: https://gitlab.com/gitlab-org/gitlab/-/issues/520714.'
+      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected.'
       # Query param names known to have string parts detected as path traversal even though
       # they are valid genuine requests
       EXCLUDED_QUERY_PARAM_NAMES = %w[
@@ -34,7 +34,7 @@ module Gitlab
       def call(env)
         return @app.call(env) unless Feature.enabled?(:check_path_traversal_middleware, Feature.current_request)
 
-        request = ::ActionDispatch::Request.new(env.dup)
+        request = ::Rack::Request.new(env.dup)
         log_params = {}
 
         return @app.call(env) unless path_traversal_attempt?(request, log_params)
@@ -56,7 +56,7 @@ module Gitlab
 
       def path_traversal_attempt?(request, log_params)
         with_duration_metric do |metric_labels|
-          original_fullpath = request.filtered_path
+          original_fullpath = request.fullpath
           exclude_query_parameters(request)
 
           decoded_fullpath = CGI.unescape(request.fullpath)

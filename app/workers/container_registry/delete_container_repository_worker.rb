@@ -3,7 +3,6 @@
 module ContainerRegistry
   class DeleteContainerRepositoryWorker
     include ApplicationWorker
-    include CronjobChildWorker
     include LimitedCapacity::Worker
     include Gitlab::Utils::StrongMemoize
     extend ::Gitlab::Utils::Override
@@ -19,8 +18,7 @@ module ContainerRegistry
     CLEANUP_TAGS_SERVICE_PARAMS = {
       'name_regex_delete' => '.*',
       'keep_latest' => false,
-      'container_expiration_policy' => true, # to avoid permissions checks
-      'skip_protected_tags' => true
+      'container_expiration_policy' => true # to avoid permissions checks
     }.freeze
 
     def perform_work

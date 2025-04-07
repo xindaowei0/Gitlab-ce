@@ -14,7 +14,7 @@ module Issues
       handle_move_between_ids(issue)
 
       change_issue_duplicate(issue)
-      move_issue_to_new_container(issue) || clone_issue(issue) || update_task_event(issue) || update(issue)
+      move_issue_to_new_project(issue) || clone_issue(issue) || update_task_event(issue) || update(issue)
     end
 
     def update(issue)
@@ -83,36 +83,28 @@ module Issues
       todo_service.update_issue(issuable, current_user)
     end
 
+    # rubocop: disable CodeReuse/ActiveRecord
     def change_issue_duplicate(issue)
       canonical_issue_id = params.delete(:canonical_issue_id)
       return unless canonical_issue_id
 
-      canonical_issue = Issue.find_by_id(canonical_issue_id)
+      canonical_issue = IssuesFinder.new(current_user).find_by(id: canonical_issue_id)
 
       if canonical_issue
         Issues::DuplicateService.new(container: project, current_user: current_user).execute(issue, canonical_issue)
       end
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
-    def move_issue_to_new_container(issue)
-      target_container = params.delete(:target_container)
+    def move_issue_to_new_project(issue)
+      target_project = params.delete(:target_project)
 
-      return unless target_container &&
-        issue.can_move?(current_user, target_container) &&
-        !move_to_same_container?(issue, target_container)
+      return unless target_project &&
+        issue.can_move?(current_user, target_project) &&
+        target_project != issue.project
 
       update(issue)
-
-      if container.work_item_move_and_clone_flag_enabled?
-        move_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
-        ::WorkItems::DataSync::MoveService.new(
-          work_item: issue, current_user: current_user, target_namespace: move_service_container
-        ).execute[:work_item]
-      elsif target_container.is_a?(Project) || target_container.is_a?(Namespaces::ProjectNamespace)
-        ::Issues::MoveService.new(
-          container: project, current_user: current_user
-        ).execute(issue, target_container)
-      end
+      Issues::MoveService.new(container: project, current_user: current_user).execute(issue, target_project)
     end
 
     private
@@ -120,25 +112,10 @@ module Issues
     attr_reader :perform_spam_check
 
     override :after_update
-    def after_update(issue, old_associations)
+    def after_update(issue, _old_associations)
       super
 
       GraphqlTriggers.work_item_updated(issue)
-      publish_event(issue, old_associations)
-    end
-
-    def publish_event(work_item, old_associations)
-      event = WorkItems::WorkItemUpdatedEvent.new(data: {
-        id: work_item.id,
-        namespace_id: work_item.namespace_id,
-        previous_work_item_parent_id: old_associations[:work_item_parent_id],
-        updated_attributes: work_item.previous_changes&.keys&.map(&:to_s),
-        updated_widgets: @widget_params&.compact_blank&.keys&.map(&:to_s)
-      }.tap(&:compact_blank!))
-
-      work_item.run_after_commit_or_now do
-        Gitlab::EventStore.publish(event)
-      end
     end
 
     def handle_date_changes(issue)
@@ -148,26 +125,15 @@ module Issues
     end
 
     def clone_issue(issue)
-      target_container = params.delete(:target_clone_container)
+      target_project = params.delete(:target_clone_project)
       with_notes = params.delete(:clone_with_notes)
 
-      return unless target_container &&
-        issue.can_clone?(current_user, target_container)
+      return unless target_project &&
+        issue.can_clone?(current_user, target_project)
 
       # we've pre-empted this from running in #execute, so let's go ahead and update the Issue now.
       update(issue)
-
-      if container.work_item_move_and_clone_flag_enabled?
-        clone_service_container = target_container.is_a?(Project) ? target_container.project_namespace : target_container
-        ::WorkItems::DataSync::CloneService.new(
-          work_item: issue, current_user: current_user, target_namespace: clone_service_container,
-          params: { clone_with_notes: with_notes }
-        ).execute[:work_item]
-      elsif target_container.is_a?(Project) || target_container.is_a?(Namespaces::ProjectNamespace)
-        Issues::CloneService.new(container: project, current_user: current_user).execute(
-          issue, target_container, with_notes: with_notes
-        )
-      end
+      Issues::CloneService.new(container: project, current_user: current_user).execute(issue, target_project, with_notes: with_notes)
     end
 
     def create_merge_request_from_quick_action
@@ -219,18 +185,10 @@ module Issues
     end
 
     def do_handle_issue_type_change(issue)
-      old_work_item_type = ::WorkItems::Type.find_by_id(issue.work_item_type_id_before_last_save).base_type
+      old_work_item_type = ::WorkItems::Type.find(issue.work_item_type_id_before_last_save).base_type
       SystemNoteService.change_issue_type(issue, current_user, old_work_item_type)
 
       ::IncidentManagement::IssuableEscalationStatuses::CreateService.new(issue).execute if issue.supports_escalation?
-    end
-
-    def move_to_same_container?(issue, target_container)
-      target_container_identifier = target_container.id
-
-      target_container_identifier = target_container.project_namespace_id if target_container.is_a?(Project)
-
-      issue.namespace_id == target_container_identifier
     end
 
     override :allowed_update_params

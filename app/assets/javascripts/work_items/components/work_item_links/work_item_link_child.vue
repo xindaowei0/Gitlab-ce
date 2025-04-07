@@ -2,8 +2,8 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { STATE_OPEN, WORK_ITEM_TYPE_NAME_TASK } from '../../constants';
-import { findHierarchyWidget, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
+import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '../../constants';
+import { findHierarchyWidgets, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import isExpandedHierarchyTreeChildQuery from '../../graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
@@ -84,11 +84,6 @@ export default {
       required: false,
       default: null,
     },
-    parentId: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -116,7 +111,7 @@ export default {
       update({ workItem }) {
         if (workItem) {
           this.isLoadingChildren = false;
-          const { hasChildren, children } = findHierarchyWidget(workItem);
+          const { hasChildren, children } = findHierarchyWidgets(workItem.widgets);
           this.children = children.nodes;
           return {
             pageInfo: children.pageInfo,
@@ -154,16 +149,14 @@ export default {
   },
   computed: {
     hasChildren() {
-      return findHierarchyWidget(this.childItem).hasChildren || this.hierarchyWidget?.hasChildren;
+      return (
+        findHierarchyWidgets(this.childItem.widgets).hasChildren ||
+        this.hierarchyWidget?.hasChildren
+      );
     },
     shouldExpandChildren() {
-      // In case the parent is the same as the child,
-      // it is creating a cycle and recursively expanding the tree
-      // Issue details: https://gitlab.com/gitlab-org/gitlab/-/issues/498106
-      if (this.parentId === this.childItem.id) {
-        return false;
-      }
-      const rolledUpCountsByType = findHierarchyWidget(this.childItem)?.rolledUpCountsByType || [];
+      const rolledUpCountsByType =
+        findHierarchyWidgets(this.childItem.widgets)?.rolledUpCountsByType || [];
       const nrOpenChildren = rolledUpCountsByType
         .map((i) => i.countsByState.all - i.countsByState.closed)
         .reduce((sum, n) => sum + n, 0);
@@ -186,7 +179,7 @@ export default {
       return this.childItem.workItemType.name;
     },
     iconClass() {
-      if (this.childItemType === WORK_ITEM_TYPE_NAME_TASK) {
+      if (this.childItemType === WORK_ITEM_TYPE_VALUE_TASK) {
         return this.isItemOpen ? 'gl-fill-icon-success' : 'gl-fill-icon-info';
       }
       return '';
@@ -210,7 +203,7 @@ export default {
       };
     },
     shouldShowWeight() {
-      return this.childItemType === WORK_ITEM_TYPE_NAME_TASK ? this.showTaskWeight : true;
+      return this.childItemType === WORK_ITEM_TYPE_VALUE_TASK ? this.showTaskWeight : true;
     },
     allowedChildTypes() {
       return this.allowedChildrenByType?.[this.childItemType] || [];
@@ -271,7 +264,7 @@ export default {
 <template>
   <li class="tree-item !gl-px-0 !gl-py-2">
     <div class="gl-flex gl-items-start">
-      <div v-if="hasIndirectChildren" class="gl-mr-4 gl-h-7 gl-w-5">
+      <div v-if="hasIndirectChildren" class="gl-mr-2 gl-h-7 gl-w-5">
         <gl-button
           v-if="shouldExpandChildren"
           v-gl-tooltip.hover
@@ -281,7 +274,7 @@ export default {
           category="tertiary"
           size="small"
           :loading="isLoadingChildren && !fetchNextPageInProgress"
-          class="!gl-py-3"
+          class="!gl-px-0 !gl-py-3"
           data-testid="expand-child"
           @click.stop="toggleItem"
         />
@@ -328,7 +321,6 @@ export default {
         :dragged-item-type="draggedItemType"
         :allowed-children-by-type="allowedChildrenByType"
         :active-child-item-id="activeChildItemId"
-        :parent-id="parentId"
         @drag="$emit('drag', $event)"
         @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"

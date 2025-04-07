@@ -2,24 +2,19 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Change your time zone
 ---
 
-{{< details >}}
+# Change your time zone
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< alert type="note" >}}
-
-Users can set their [time zone in their profile](../user/profile/_index.md#set-your-time-zone).
+NOTE:
+Users can set their [time zone in their profile](../user/profile/index.md#set-your-time-zone).
 New users do not have a default time zone and must
 explicitly set it before it displays on their profile.
 On GitLab.com, the default time zone is UTC.
-
-{{< /alert >}}
 
 The default time zone in GitLab is UTC, but you can change it to your liking.
 
@@ -35,9 +30,9 @@ To update the time zone of your GitLab instance:
 
 1. Change the time zone, for example to `America/New_York`.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -52,9 +47,7 @@ To update the time zone of your GitLab instance:
    sudo gitlab-ctl restart
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Export the Helm values:
 
@@ -75,9 +68,7 @@ To update the time zone of your GitLab instance:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -96,9 +87,7 @@ To update the time zone of your GitLab instance:
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -118,6 +107,4 @@ To update the time zone of your GitLab instance:
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

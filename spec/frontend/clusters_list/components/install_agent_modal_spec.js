@@ -32,14 +32,14 @@ import waitForPromises from 'helpers/wait_for_promises';
 import {
   createAgentResponse,
   createAgentErrorResponse,
-  clusterAgentsResponse,
+  getAgentResponse,
 } from 'ee_else_ce_jest/clusters_list/components/mock_data';
 import { createAgentTokenResponse, createAgentTokenErrorResponse } from '../mocks/apollo';
 import ModalStub from '../stubs';
 
 Vue.use(VueApollo);
 
-const fullPath = 'path/to/project';
+const projectPath = 'path/to/project';
 const kasAddress = 'kas.example.com';
 const emptyStateImage = 'path/to/image';
 const defaultBranchName = 'default';
@@ -53,7 +53,7 @@ describe('InstallAgentModal', () => {
   const glabCommand = 'glab cluster agent bootstrap <agent-name>';
 
   const provide = {
-    fullPath,
+    projectPath,
     kasAddress,
     emptyStateImage,
   };
@@ -103,9 +103,9 @@ describe('InstallAgentModal', () => {
     apolloProvider.clients.defaultClient.cache.writeQuery({
       query: getAgentsQuery,
       variables: {
-        fullPath,
+        projectPath,
       },
-      data: clusterAgentsResponse.data,
+      data: getAgentResponse.data,
     });
   };
 
@@ -253,7 +253,7 @@ describe('InstallAgentModal', () => {
 
       it('creates an agent and token', () => {
         expect(createAgentHandler).toHaveBeenCalledWith({
-          input: { name: 'agent-name', projectPath: fullPath },
+          input: { name: 'agent-name', projectPath },
         });
 
         expect(createAgentTokenHandler).toHaveBeenCalledWith({
@@ -316,29 +316,6 @@ describe('InstallAgentModal', () => {
             createAgentTokenErrorResponse.data.clusterAgentTokenCreate.errors[0],
           );
         });
-      });
-    });
-
-    describe('calling showModalForAgent from outside of the component', () => {
-      let showModalSpy;
-
-      beforeEach(() => {
-        createWrapper();
-
-        showModalSpy = jest.spyOn(wrapper.vm.$refs.modal, 'show');
-        wrapper.vm.showModalForAgent('new-agent-name');
-      });
-
-      it('should open the modal', () => {
-        expect(showModalSpy).toHaveBeenCalled();
-      });
-
-      it('should update the input with the provided agent name', () => {
-        expect(findAgentInput().attributes('value')).toBe('new-agent-name');
-      });
-
-      it('should update the bootstrap command with the new agent name', () => {
-        expect(findCodeBlock().props('code')).toBe('glab cluster agent bootstrap new-agent-name');
       });
     });
   });

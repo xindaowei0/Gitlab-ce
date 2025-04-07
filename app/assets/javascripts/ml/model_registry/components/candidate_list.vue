@@ -2,8 +2,8 @@
 import { GlEmptyState, GlButton } from '@gitlab/ui';
 import emptySvgUrl from '@gitlab/svgs/dist/illustrations/status/status-new-md.svg';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__, __, sprintf } from '~/locale';
-import CandidatesTable from '~/ml/model_registry/components/candidates_table.vue';
+import { s__, __ } from '~/locale';
+import { makeLoadCandidatesErrorMessage, NO_CANDIDATES_LABEL } from '../translations';
 import getModelCandidatesQuery from '../graphql/queries/get_model_candidates.query.graphql';
 import { GRAPHQL_PAGE_SIZE, CANDIDATES_DOCS_PATH } from '../constants';
 import SearchableTable from './searchable_table.vue';
@@ -47,9 +47,6 @@ export default {
     },
   },
   computed: {
-    candidatesTableComponent() {
-      return CandidatesTable;
-    },
     isLoading() {
       return this.$apollo.queries.candidates.loading;
     },
@@ -70,20 +67,16 @@ export default {
       };
     },
     handleError(error) {
-      this.errorMessage = sprintf(
-        s__('MlModelRegistry|Failed to load model runs with error: %{message}'),
-        {
-          message: error.message,
-        },
-      );
+      this.errorMessage = makeLoadCandidatesErrorMessage(error.message);
       Sentry.captureException(error);
     },
   },
   i18n: {
+    NO_CANDIDATES_LABEL,
     learnMore: __('Learn more'),
-    emptyStateLabel: s__('MlModelRegistry|No runs associated with this model'),
+    emptyStateLabel: s__('MlModelRegistry|No candidates associated with this model'),
     emptyStateDescription: s__(
-      'MlModelRegistry|Use runs to track performance, parameters, and metadata',
+      'MlModelRegistry|Use candidates to track performance, parameters, and metadata',
     ),
   },
   emptySvgPath: emptySvgUrl,
@@ -92,8 +85,7 @@ export default {
 </script>
 <template>
   <searchable-table
-    :table="candidatesTableComponent"
-    :items="items"
+    :candidates="items"
     :page-info="pageInfo"
     :error-message="errorMessage"
     :is-loading="isLoading"

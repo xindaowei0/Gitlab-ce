@@ -2,30 +2,20 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Restore GitLab
 ---
 
-{{< details >}}
+# Restore GitLab
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+GitLab provides a command-line interface to restore your entire installation,
+and is flexible enough to fit your needs.
 
-GitLab restore operations recover data from backups to maintain system
-continuity and recover from data loss. Restore operations:
-
-- Recover database records and configuration
-- Restore Git repositories, container registry images, and uploaded content
-- Reinstate package registry data and CI/CD artifacts
-- Restore account and group settings
-- Recover project and group wikis
-- Restore project-level secure files
-- Recover external merge request diffs
-
-The restore process requires an existing GitLab installation of the same
-version as the backup. Follow the [prerequisites](#restore-prerequisites) and
-test the complete restore process before using it in production.
+The [restore prerequisites section](#restore-prerequisites) includes crucial
+information. Be sure to read and test the complete restore process at least
+once before attempting to perform it in a production environment.
 
 ## Restore prerequisites
 
@@ -44,16 +34,15 @@ You can only restore a backup to **exactly the same version and type (CE or EE)*
 of GitLab on which it was created. For example, CE 15.1.4.
 
 If your backup is a different version than the current installation, you must
-[downgrade](../../update/package/downgrade.md) or [upgrade](../../update/package/_index.md#upgrade-to-a-specific-version) your GitLab installation
+[downgrade](../../update/package/downgrade.md) or [upgrade](../../update/package/index.md#upgrade-to-a-specific-version) your GitLab installation
 before restoring the backup.
 
 ### GitLab secrets must be restored
 
 To restore a backup, **you must also restore the GitLab secrets**.
-If you are migrating to a new GitLab instance, you must copy the GitLab secrets file from the old server.
-These include the database encryption key, [CI/CD variables](../../ci/variables/_index.md), and
+These include the database encryption key, [CI/CD variables](../../ci/variables/index.md), and
 variables used for [two-factor authentication](../../user/profile/account/two_factor_authentication.md).
-Without the keys, [multiple issues occur](troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost), including loss of access by users with [two-factor authentication enabled](../../user/profile/account/two_factor_authentication.md),
+Without the keys, [multiple issues occur](../../administration/backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost), including loss of access by users with [two-factor authentication enabled](../../user/profile/account/two_factor_authentication.md),
 and GitLab Runners cannot sign in.
 
 Restore:
@@ -117,11 +106,8 @@ after copying over the GitLab secrets file from the original installation.
 Next, restore the backup, specifying the ID of the backup you wish to
 restore:
 
-{{< alert type="warning" >}}
-
+WARNING:
 The following command overwrites the contents of your GitLab database!
-
-{{< /alert >}}
 
 ```shell
 # NOTE: "_gitlab_backup.tar" is omitted from the name
@@ -142,12 +128,9 @@ GitLab version mismatch:
 Install the [correct GitLab version](https://packages.gitlab.com/gitlab/),
 and then try again.
 
-{{< alert type="warning" >}}
-
+WARNING:
 The restore command requires [additional parameters](backup_gitlab.md#back-up-and-restore-for-installations-using-pgbouncer) when
 your installation is using PgBouncer, for either performance reasons or when using it with a Patroni cluster.
-
-{{< /alert >}}
 
 Next, restart and [check](../raketasks/maintenance.md#check-gitlab-configuration) GitLab:
 
@@ -190,7 +173,7 @@ Kubernetes cluster, the restore task expects the restore directories to be
 empty. However, with Docker and Kubernetes volume mounts, some system level
 directories may be created at the volume roots, such as the `lost+found`
 directory found in Linux operating systems. These directories are usually owned
-by `root`, which can cause access permission errors because the restore Rake task
+by `root`, which can cause access permission errors since the restore Rake task
 runs as the `git` user. To restore a GitLab installation, users have to confirm
 the restore target directories are empty.
 
@@ -311,9 +294,9 @@ restoring a single project or group, you can use a workaround by restoring
 your backup to a separate, temporary GitLab instance, and then export your
 project or group from there:
 
-1. [Install a new GitLab](../../install/_index.md) instance at the same version as
+1. [Install a new GitLab](../../install/index.md) instance at the same version as
    the backed-up instance from which you want to restore.
-1. Restore the backup into this new instance, then
+1. [Restore the backup](#restore-gitlab) into this new instance, then
    export your [project](../../user/project/settings/import_export.md)
    or [group](../../user/project/settings/import_export.md#migrate-groups-by-uploading-an-export-file-deprecated). For
    more information about what is and isn't exported, see the export feature's documentation.
@@ -393,19 +376,12 @@ To exclude specific tasks:
 
 ### Restore specific repository storages
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86896) in GitLab 15.0.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86896) in GitLab 15.0.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 GitLab 17.1 and earlier are [affected by a race condition](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158412) that can cause data loss. The problem affects
 repositories that have been forked and use GitLab [object pools](../repository_storage_paths.md#hashed-object-pools). To avoid data loss, **only restore backups by using GitLab
 17.2 or later**.
-
-{{< /alert >}}
 
 When using [multiple repository storages](../repository_storage_paths.md),
 repositories from specific repository storages can be restored separately
@@ -428,19 +404,12 @@ For example:
 
 ### Restore specific repositories
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88094) in GitLab 15.1.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88094) in GitLab 15.1.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 GitLab 17.1 and earlier are [affected by a race condition](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158412) that can cause data loss. The problem affects
 repositories that have been forked and use GitLab [object pools](../repository_storage_paths.md#hashed-object-pools). To avoid data loss, **only restore backups by using GitLab
 17.2 or later**.
-
-{{< /alert >}}
 
 You can restore specific repositories using the `REPOSITORIES_PATHS` and the `SKIP_REPOSITORIES_PATHS` options.
 Both options accept a comma-separated list of project and group paths. If you
@@ -448,13 +417,10 @@ specify a group path, all repositories in all projects in the group and
 descendent groups are included or skipped, depending on which option you used.
 Both the groups and projects must exist in the specified backup or on the target instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 The `REPOSITORIES_PATHS` and `SKIP_REPOSITORIES_PATHS` options apply only to Git repositories.
 They do not apply to project or group database entries. If you created a repositories backup
 with `SKIP=db`, by itself it cannot be used to restore specific repositories to a new instance.
-
-{{< /alert >}}
 
 For example, to restore all repositories for all projects in **Group A** (`group-a`), the repository for **Project C** in **Group B** (`group-b/project-c`),
 and skip the **Project D** in **Group A** (`group-a/project-d`):
@@ -489,55 +455,6 @@ For example:
   ```shell
   sudo -u git -H bundle exec rake gitlab:backup:restore
   ```
-
-### Restoring using server-side repository backups
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4941) in `gitlab-backup` in GitLab 16.3.
-- Server-side support in `gitlab-backup` for restoring a specified backup instead of the latest backup [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132188) in GitLab 16.6.
-- Server-side support in `gitlab-backup` for creating incremental backups [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6475) in GitLab 16.6.
-- Server-side support in `backup-utility` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/438393) in GitLab 17.0.
-
-{{< /history >}}
-
-When a server-side backup is collected, the restore process defaults to use the server-side restore mechanism shown in
-[Create server-side repository backups](backup_gitlab.md#create-server-side-repository-backups). You can configure backup restoration so that the Gitaly
-node that hosts each repository is responsible for pulling the necessary backup data directly from object storage.
-
-1. [Configure a server-side backup destination in Gitaly](../gitaly/configure_gitaly.md#configure-server-side-backups).
-1. Start a server-side backup restore process and specifying the ID of the backup you wish to restore:
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-```shell
-sudo gitlab-backup restore BACKUP=11493107454_2018_04_25_10.6.4-ce
-```
-
-{{< /tab >}}
-
-{{< tab title="Self-compiled" >}}
-
-```shell
-sudo -u git -H bundle exec rake gitlab:backup:restore BACKUP=11493107454_2018_04_25_10.6.4-ce
-```
-
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
-
-```shell
-kubectl exec <Toolbox pod name> -it -- backup-utility --restore BACKUP=11493107454_2018_04_25_10.6.4-ce --repositories-server-side
-```
-
-When using [cron-based backups](https://docs.gitlab.com/charts/backup-restore/backup.html#cron-based-backup),
-add the `--repositories-server-side` flag to the extra arguments.
-
-{{< /tab >}}
-
-{{< /tabs >}}
 
 ## Troubleshooting
 

@@ -907,6 +907,14 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
             it { is_expected.to be_falsey }
           end
+
+          context 'when lfs_misconfiguration_banner feature flag is disabled' do
+            before do
+              stub_feature_flags(lfs_misconfiguration_banner: false)
+            end
+
+            it { is_expected.to be_falsey }
+          end
         end
       end
 
@@ -939,28 +947,23 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
-  describe '#push_project_breadcrumbs' do
-    subject { helper.push_project_breadcrumbs(project) }
+  describe '#project_title' do
+    subject { helper.project_title(project) }
 
-    it 'enqueues the elements in the breadcrumb schema list in the correct order' do
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner)).ordered
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil).ordered
+    it 'enqueues the elements in the breadcrumb schema list' do
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner))
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil)
 
       subject
     end
 
     context 'with malicious owner name' do
-      let(:malicious_owner_name) { 'a<a class="fixed-top" href=/api/v4' }
-
       before do
-        allow_any_instance_of(User).to receive(:name).and_return(malicious_owner_name)
+        allow_any_instance_of(User).to receive(:name).and_return('a<a class="fixed-top" href=/api/v4')
       end
 
       it 'escapes the malicious owner name' do
-        expect(helper).not_to receive(:push_to_schema_breadcrumb).with(malicious_owner_name, user_path(project.owner))
-        expect(helper).to receive(:push_to_schema_breadcrumb).with('a', user_path(project.owner))
-
-        subject
+        expect(subject).not_to include('<a class="fixed-top" href="/api/v4"></a>')
       end
     end
   end
@@ -992,7 +995,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         containerRegistryEnabled: !!project.container_registry_enabled,
         lfsEnabled: !!project.lfs_enabled,
         emailsEnabled: project.emails_enabled?,
-        extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
         showDefaultAwardEmojis: project.show_default_award_emojis?,
         securityAndComplianceAccessLevel: project.security_and_compliance_access_level,
         containerRegistryAccessLevel: project.project_feature.container_registry_access_level,
@@ -1291,6 +1293,28 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       subject { helper.home_panel_data_attributes }
 
       it { is_expected.to include(expected) }
+    end
+  end
+
+  describe '#visibility_level_name' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:banned_user, :feature_flag_enabled, :expected) do
+      true  | true  | 'banned'
+      false | false | 'private'
+      true  | false | 'private'
+      false | true  | 'private'
+    end
+
+    with_them do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: feature_flag_enabled)
+        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(banned_user)
+      end
+
+      subject { visibility_level_name(project) }
+
+      it { is_expected.to eq(expected) }
     end
   end
 
@@ -1797,15 +1821,15 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       end
 
       it 'returns visibility level content_tag' do
-        expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
+        expected_result = "<span class=\"has-tooltip\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\">#{icon}</span>"
         expect(helper.visibility_level_content(project)).to eq(expected_result)
       end
 
       it 'returns visibility level content_tag with extra CSS classes' do
-        expected_result = "<button class=\"has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\" type=\"button\" aria-label=\"#{description}\">#{icon}</button>"
+        expected_result = "<span class=\"has-tooltip extra-class\" data-container=\"body\" data-placement=\"top\" title=\"#{description}\">#{icon}</span>"
 
         expect(helper).to receive(:visibility_level_icon)
-          .with(anything, options: { class: 'extra-icon-class', variant: nil })
+          .with(anything, options: { class: 'extra-icon-class' })
           .and_return(icon)
         result = helper.visibility_level_content(project, css_class: 'extra-class', icon_css_class: 'extra-icon-class')
         expect(result).to eq(expected_result)
@@ -1813,6 +1837,35 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
 
     it_behaves_like 'returns visibility level content_tag'
+
+    context 'when project creator is banned' do
+      let(:hidden_resource_icon) { '<svg>fake hidden resource icon</svg>' }
+
+      before do
+        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+        allow(helper).to receive(:hidden_resource_icon).and_return(hidden_resource_icon)
+      end
+
+      it 'returns hidden resource icon' do
+        expect(helper.visibility_level_content(project)).to eq hidden_resource_icon
+      end
+    end
+
+    context 'with hide_projects_of_banned_users feature flag disabled' do
+      before do
+        stub_feature_flags(hide_projects_of_banned_users: false)
+      end
+
+      it_behaves_like 'returns visibility level content_tag'
+
+      context 'when project creator is banned' do
+        before do
+          allow(project).to receive(:created_and_owned_by_banned_user?).and_return(true)
+        end
+
+        it_behaves_like 'returns visibility level content_tag'
+      end
+    end
   end
 
   describe '#hidden_issue_icon' do
@@ -1929,7 +1982,9 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
       expect(Gitlab::Json.parse(helper.dashboard_projects_app_data)).to eq(
         {
           'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular
+          'programming_languages' => ProgrammingLanguage.most_popular,
+          'empty_state_projects_svg_path' => helper.image_path('illustrations/empty-state/empty-projects-md.svg'),
+          'empty_state_search_svg_path' => helper.image_path('illustrations/empty-state/empty-search-md.svg')
         }
       )
     end
@@ -1953,11 +2008,10 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     with_them do
       let(:request) { instance_double(ActionDispatch::Request, path: helper.send(request_path)) }
-      let(:collection) { Project.where(id: authorized_projects) }
 
       before do
         allow(helper).to receive(:request).and_return(request)
-        allow(user).to receive(:authorized_projects).and_return(collection)
+        allow(user).to receive(:authorized_projects).and_return(authorized_projects)
       end
 
       it 'returns the correct boolean response' do
@@ -1970,71 +2024,23 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     subject { helper.delete_immediately_message(project) }
 
     it 'returns correct message' do
-      expect(subject).to eq "This action will permanently delete this project, including all its resources."
+      expect(subject).to eq "This action deletes <code>#{project.path_with_namespace}</code> and everything this project contains. <strong>There is no going back.</strong>"
     end
   end
 
   describe '#project_delete_immediately_button_data' do
-    let(:base_button_data) do
-      {
+    subject { helper.project_delete_immediately_button_data(project) }
+
+    it 'returns expected hash' do
+      expect(subject).to match({
         form_path: project_path(project, permanently_delete: true),
         confirm_phrase: project.path_with_namespace,
-        name_with_namespace: project.name_with_namespace,
         is_fork: 'false',
         issues_count: '0',
         merge_requests_count: '0',
         forks_count: '0',
         stars_count: '0'
-      }
-    end
-
-    describe 'with default button text' do
-      subject { helper.project_delete_immediately_button_data(project) }
-
-      it 'returns expected hash' do
-        expect(subject).to match(base_button_data.merge(button_text: 'Delete project'))
-      end
-    end
-
-    describe 'with custom button text' do
-      subject { helper.project_delete_immediately_button_data(project, 'Delete project immediately') }
-
-      it 'returns expected hash' do
-        expect(subject).to match(base_button_data.merge(button_text: 'Delete project immediately'))
-      end
-    end
-  end
-
-  describe '#project_pages_domain_choices' do
-    subject { helper.project_pages_domain_choices }
-
-    let(:pages_url) { "http://pages.example.com" }
-    let(:blank_option) { [['Don’t enforce a primary domain', '']] }
-    let(:gitlab_default_option) { [[pages_url, pages_url]] }
-
-    before do
-      allow(helper).to receive(:build_pages_url).with(project).and_return(pages_url)
-    end
-
-    context 'when the project has no pages domains' do
-      it 'returns only the default options' do
-        expect(subject).to eq(options_for_select(blank_option + gitlab_default_option))
-      end
-    end
-
-    context 'when the project has pages domains' do
-      let!(:pages_domains) do
-        [
-          create(:pages_domain, project: project, domain: 'custom1.com'),
-          create(:pages_domain, project: project, domain: 'custom2.com')
-        ]
-      end
-
-      it 'returns default options and additional domain options' do
-        domain_options = pages_domains.map { |domain| [domain.url, domain.url] }
-
-        expect(subject).to eq(options_for_select(blank_option + domain_options + gitlab_default_option))
-      end
+      })
     end
   end
 end

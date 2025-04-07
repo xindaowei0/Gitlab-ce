@@ -2,9 +2,10 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code.
-title: Install and set up the GitLab Workflow extension for VS Code
+description: "Use the GitLab Workflow extension for VS Code to handle common GitLab tasks directly in VS Code."
 ---
+
+# Install and set up the GitLab Workflow extension for VS Code
 
 To install the GitLab Workflow extension for VS Code:
 
@@ -19,7 +20,7 @@ After you download and install the extension, connect it to your GitLab account.
 
 ### Create a personal access token
 
-If you are on GitLab Self-Managed, create a personal access token.
+If you are on a self-managed GitLab instance, create a personal access token.
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -45,7 +46,7 @@ Then authenticate with GitLab.
 
 The extension matches your Git repository remote URL with the GitLab instance URL you specified
 for your token. If you have multiple accounts or projects, you can choose the one you want to use.
-For more details, see [Switch GitLab accounts in VS Code](_index.md#switch-gitlab-accounts-in-vs-code).
+For more details, see [Switch GitLab accounts in VS Code](index.md#switch-gitlab-accounts-in-vs-code).
 
 The extension shows information in the VS Code status bar if both:
 
@@ -56,14 +57,5 @@ The extension shows information in the VS Code status bar if both:
 
 To configure settings, go to **Settings > Extensions > GitLab Workflow**.
 
-By default, Code Suggestions and GitLab Duo Chat are enabled, so if you have
+By default, Code Suggestions and GitLab Duo Chat are turned on, so if you have
 the GitLab Duo add-on and a seat assigned, you should have access.
-
-### Code security
-
-To configure the code security settings, go to **Settings > Extensions > GitLab Workflow > Code
-Security**.
-
-- To enable SAST scanning of the active file, select the **Enable Real-time SAST scan** checkbox.
-- Optional. To enable SAST scanning of the active file when you save it, select the
-  **Enable scanning on file save** checkbox.

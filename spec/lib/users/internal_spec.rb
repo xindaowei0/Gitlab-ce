@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Users::Internal, feature_category: :user_profile do
-  let_it_be(:organization) { create(:organization) }
+  let_it_be(:default_organization) { create(:organization, :default) }
 
   shared_examples 'bot users' do |bot_type, username, email|
     it 'creates the user if it does not exist' do
@@ -16,13 +16,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       bot_user = described_class.public_send(bot_type)
 
       expect(bot_user.namespace.route).to be_present
-      expect(bot_user.namespace.organization).to eq(organization)
-    end
-
-    it 'assigns the first found organization to the created user' do
-      bot_user = described_class.public_send(bot_type)
-
-      expect(bot_user.organizations.first).to eq(organization)
+      expect(bot_user.namespace.organization).to eq(default_organization)
     end
 
     it 'does not create a new user if it already exists' do
@@ -114,18 +108,5 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
 
     it { is_expected.to be_admin }
     it { is_expected.to be_confirmed }
-  end
-
-  describe '.support_bot_id' do
-    before do
-      # Ensure support bot user is created and memoization uses the same id
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-      described_class.clear_memoization(:support_bot_id)
-      described_class.support_bot_id
-    end
-
-    subject { described_class.support_bot_id }
-
-    it { is_expected.to eq(described_class.support_bot.id) }
   end
 end

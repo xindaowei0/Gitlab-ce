@@ -1,12 +1,11 @@
 <script>
-import { mapActions } from 'pinia';
 // eslint-disable-next-line no-restricted-imports
-import { mapGetters as mapVuexGetters } from 'vuex';
+import { mapActions, mapGetters } from 'vuex';
 import { GlButton, GlTooltipDirective as GlTooltip, GlModal } from '@gitlab/ui';
 import { __ } from '~/locale';
 import toast from '~/vue_shared/plugins/global_toast';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SET_REVIEW_BAR_RENDERED } from '~/batch_comments/stores/modules/batch_comments/mutation_types';
-import { useBatchComments } from '~/batch_comments/store';
 import { REVIEW_BAR_VISIBLE_CLASS_NAME } from '../constants';
 import PreviewDropdown from './preview_dropdown.vue';
 import SubmitDropdown from './submit_dropdown.vue';
@@ -21,6 +20,7 @@ export default {
   directives: {
     GlTooltip,
   },
+  mixins: [glFeatureFlagMixin()],
   data() {
     return {
       discarding: false,
@@ -28,7 +28,7 @@ export default {
     };
   },
   computed: {
-    ...mapVuexGetters(['isNotesFetched']),
+    ...mapGetters(['isNotesFetched']),
   },
   watch: {
     isNotesFetched() {
@@ -39,13 +39,13 @@ export default {
   },
   mounted() {
     document.body.classList.add(REVIEW_BAR_VISIBLE_CLASS_NAME);
-    useBatchComments()[SET_REVIEW_BAR_RENDERED]();
+    this.$store.commit(`batchComments/${SET_REVIEW_BAR_RENDERED}`);
   },
   beforeDestroy() {
     document.body.classList.remove(REVIEW_BAR_VISIBLE_CLASS_NAME);
   },
   methods: {
-    ...mapActions(useBatchComments, ['expandAllDiscussions', 'discardDrafts']),
+    ...mapActions('batchComments', ['expandAllDiscussions', 'discardDrafts']),
     async discardReviews() {
       this.discarding = true;
 
@@ -64,7 +64,6 @@ export default {
   },
 };
 </script>
-
 <template>
   <nav class="review-bar-component js-review-bar" data-testid="review_bar_component">
     <div class="review-bar-content gl-flex gl-justify-end" data-testid="review-bar-content">

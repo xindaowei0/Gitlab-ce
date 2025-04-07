@@ -78,7 +78,7 @@ body.modal-open {
 }
 
 .modal {
-  @apply gl-bg-overlay;
+  background-color: $t-gray-a-24;
 
   .modal-content {
     border-radius: $modal-border-radius;

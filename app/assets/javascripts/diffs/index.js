@@ -5,15 +5,14 @@ import { mapActions, mapState, mapGetters } from 'vuex';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { getCookie, parseBoolean, removeCookie } from '~/lib/utils/common_utils';
-import store from '~/mr_notes/stores';
-import { pinia } from '~/pinia/instance';
+import notesStore from '~/mr_notes/stores';
 
 import eventHub from '../notes/event_hub';
 import DiffsApp from './components/app.vue';
 
 import { TREE_LIST_STORAGE_KEY, DIFF_WHITESPACE_COOKIE_NAME } from './constants';
 
-export default function initDiffsApp() {
+export default function initDiffsApp(store = notesStore) {
   const el = document.getElementById('js-diffs-app');
   const { dataset } = el;
 
@@ -26,7 +25,6 @@ export default function initDiffsApp() {
     components: {
       DiffsApp,
     },
-    pinia,
     store,
     apolloProvider,
     provide: {

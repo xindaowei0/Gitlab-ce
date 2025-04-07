@@ -2,15 +2,13 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Automatic background verification
 ---
 
-{{< details >}}
+# Automatic background verification
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 Automatic background verification ensures that the transferred data matches a
 calculated checksum. If the checksum of the data on the **primary** site matches checksum of the
@@ -81,7 +79,23 @@ On the **primary** site:
 ## Reset verification for projects where verification has failed
 
 Geo actively tries to correct verification failures marking the repository to
-be resynced with a back-off period. You can also manually [resync and reverify individual components through the UI or the Rails console](../replication/troubleshooting/synchronization_verification.md#resync-and-reverify-individual-components).
+be resynced with a back-off period. If you want to reset them manually, this
+Rake task marks projects where verification has failed or the checksum mismatch
+to be resynced without the back-off period:
+
+Run the appropriate commands on a **Rails node on the secondary** site.
+
+For repositories:
+
+```shell
+sudo gitlab-rake geo:verification:repository:reset
+```
+
+For wikis:
+
+```shell
+sudo gitlab-rake geo:verification:wiki:reset
+```
 
 ## Reconcile differences with checksum mismatches
 
@@ -99,8 +113,8 @@ If the **primary** and **secondary** sites have a checksum verification mismatch
    [check that it is in a healthy state](../../gitaly/troubleshooting_gitaly_cluster.md#check-cluster-health) before
    running these commands.
 
-   The default path is `/var/opt/gitlab/git-data/repositories`. If repository storages
-   are customized, check the directory layout on your server to be sure:
+   The default path is `/var/opt/gitlab/git-data/repositories`. If `git_data_dirs`
+   is customized, check the directory layout on your server to be sure:
 
    ```shell
    cd /var/opt/gitlab/git-data/repositories

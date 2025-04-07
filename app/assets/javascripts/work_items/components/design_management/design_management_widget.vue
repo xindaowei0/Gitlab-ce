@@ -4,11 +4,10 @@ import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { findDesignsWidget, canRouterNav } from '~/work_items/utils';
+import { findDesignWidget } from '~/work_items/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import {
@@ -43,7 +42,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath'],
   props: {
     workItemId: {
@@ -71,23 +69,6 @@ export default {
       required: false,
       default: ALERT_VARIANTS.danger,
     },
-    canReorderDesign: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    workItemFullPath: {
-      type: String,
-      required: true,
-    },
-    workItemWebUrl: {
-      type: String,
-      required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
   },
   apollo: {
     designCollection: {
@@ -99,7 +80,7 @@ export default {
         };
       },
       update(data) {
-        const designWidget = findDesignsWidget(data.workItem);
+        const designWidget = findDesignWidget(data.workItem.widgets);
         if (designWidget.designCollection === null) {
           return null;
         }
@@ -174,7 +155,6 @@ export default {
       return (
         !this.$options.isLoggedIn ||
         !this.isLatestVersion ||
-        !this.canReorderDesign ||
         this.isReorderingInProgress ||
         this.isMobile
       );
@@ -203,21 +183,6 @@ export default {
       return this.hasSelectedDesigns
         ? s__('DesignManagement|Deselect all')
         : s__('DesignManagement|Select all');
-    },
-    issueAsWorkItem() {
-      return Boolean(
-        !this.isGroup &&
-          (this.glFeatures.workItemViewForIssues ||
-            (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view)),
-      );
-    },
-    canUseRouter() {
-      return canRouterNav({
-        fullPath: this.fullPath,
-        webUrl: this.workItemWebUrl,
-        isGroup: this.isGroup,
-        issueAsWorkItem: this.issueAsWorkItem,
-      });
     },
   },
   methods: {
@@ -260,7 +225,7 @@ export default {
           mutation: archiveDesignMutation,
           variables: {
             filenames: this.selectedDesigns,
-            projectPath: this.workItemFullPath,
+            projectPath: this.fullPath,
             iid: this.workItemIid,
           },
           update: this.afterArchiveDesign,
@@ -367,10 +332,6 @@ export default {
   dragOptions: {
     animation: 200,
     ghostClass: 'gl-invisible',
-    forceFallback: true,
-    tag: 'ol',
-    filter: '.no-drag',
-    draggable: '.js-design-tile',
   },
   i18n: {
     designLoadingError: s__(
@@ -385,142 +346,136 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-design-widget-container">
-    <slot v-if="!hasDesignsAndVersions" name="empty-state"></slot>
-    <crud-component
-      v-if="hasDesignsAndVersions"
-      anchor-name="designs"
-      anchor-id="designs"
-      :title="s__('DesignManagement|Designs')"
-      data-testid="designs-root"
-      class="gl-relative gl-mt-5"
-      :body-class="crudBodyClass"
-      is-collapsible
-      persist-collapsed-state
-    >
-      <template #count>
-        <design-version-dropdown :all-versions="allVersions" />
-      </template>
+  <crud-component
+    v-if="hasDesignsAndVersions"
+    anchor-name="designs"
+    anchor-id="designs"
+    :title="s__('DesignManagement|Designs')"
+    data-testid="designs-root"
+    class="gl-relative gl-mt-5"
+    :body-class="crudBodyClass"
+    is-collapsible
+    persist-collapsed-state
+  >
+    <template #count>
+      <design-version-dropdown :all-versions="allVersions" />
+    </template>
 
-      <template #actions>
-        <gl-button
-          v-if="isLatestVersion"
-          category="tertiary"
-          size="small"
-          variant="link"
-          :disabled="!hasDesigns"
-          data-testid="select-all-designs-button"
-          :aria-label="selectAllButtonText"
-          @click="toggleDesignsSelection"
-        >
-          {{ selectAllButtonText }}
-        </gl-button>
-        <archive-design-button
-          v-if="isLatestVersion"
-          data-testid="archive-button"
-          button-class="work-item-design-hidden-xs work-item-design-show-sm"
-          :has-selected-designs="hasSelectedDesigns"
-          :loading="isArchiving"
-          @archive-selected-designs="onArchiveDesign"
-        >
-          {{ $options.i18n.archiveDesignText }}
-        </archive-design-button>
-        <archive-design-button
-          v-if="isLatestVersion"
-          v-gl-tooltip.bottom
-          data-testid="archive-button"
-          button-class="work-item-design-hidden-sm"
-          button-icon="archive"
-          :title="$options.i18n.archiveDesignText"
-          :aria-label="$options.i18n.archiveDesignText"
-          :has-selected-designs="hasSelectedDesigns"
-          :loading="isArchiving"
-          @archive-selected-designs="onArchiveDesign"
-        />
-        <gl-button
-          size="small"
-          data-testid="add-design"
-          :disabled="isSaving"
-          :loading="isSaving"
-          @click="openDesignUpload"
-          >{{ __('Add') }}</gl-button
-        >
-        <input
-          ref="fileUpload"
-          type="file"
-          name="design_file"
-          :accept="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
-          class="gl-hidden"
-          multiple
-          @change="onDesignUploadChange"
-        />
-      </template>
+    <template #actions>
+      <gl-button
+        v-if="isLatestVersion"
+        category="tertiary"
+        size="small"
+        variant="link"
+        :disabled="!hasDesigns"
+        data-testid="select-all-designs-button"
+        :aria-label="selectAllButtonText"
+        @click="toggleDesignsSelection"
+      >
+        {{ selectAllButtonText }}
+      </gl-button>
+      <archive-design-button
+        v-if="isLatestVersion"
+        data-testid="archive-button"
+        button-class="gl-hidden sm:gl-block"
+        :has-selected-designs="hasSelectedDesigns"
+        :loading="isArchiving"
+        @archive-selected-designs="onArchiveDesign"
+      >
+        {{ $options.i18n.archiveDesignText }}
+      </archive-design-button>
+      <archive-design-button
+        v-if="isLatestVersion"
+        v-gl-tooltip.bottom
+        data-testid="archive-button"
+        button-class="sm:gl-hidden gl-block"
+        button-icon="archive"
+        :title="$options.i18n.archiveDesignText"
+        :aria-label="$options.i18n.archiveDesignText"
+        :has-selected-designs="hasSelectedDesigns"
+        :loading="isArchiving"
+        @archive-selected-designs="onArchiveDesign"
+      />
+      <gl-button
+        size="small"
+        data-testid="add-design"
+        :disabled="isSaving"
+        :loading="isSaving"
+        @click="openDesignUpload"
+        >{{ __('Add') }}</gl-button
+      >
+      <input
+        ref="fileUpload"
+        type="file"
+        name="design_file"
+        :accept="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
+        class="gl-hidden"
+        multiple
+        @change="onDesignUploadChange"
+      />
+    </template>
 
-      <template #default>
-        <gl-alert
-          v-if="error || uploadError"
-          :variant="uploadErrorVariant"
-          @dismiss="dismissError()"
+    <template #default>
+      <gl-alert v-if="error || uploadError" :variant="uploadErrorVariant" @dismiss="dismissError()">
+        {{ error || uploadError }}
+      </gl-alert>
+      <design-dropzone
+        show-upload-design-overlay
+        validate-design-upload-on-dragover
+        :accept-design-formats="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
+        :upload-design-overlay-text="$options.i18n.uploadDesignOverlayText"
+        @change="$emit('upload', $event)"
+        @error="$emit('error')"
+        @dragenter="dismissError"
+      >
+        <p v-if="!hasDesigns" class="gl-mb-0 gl-px-5 gl-py-4 gl-text-subtle">
+          {{ $options.i18n.allDesignsArchived }}
+        </p>
+        <vue-draggable
+          :value="designs"
+          :disabled="isDraggingDisabled"
+          v-bind="$options.dragOptions"
+          :force-fallback="true"
+          tag="ol"
+          draggable=".js-design-tile"
+          filter=".no-drag"
+          class="list-unstyled row -gl-my-1 gl-flex gl-gap-y-5"
+          :class="{ 'gl-px-3 gl-py-2': hasDesigns, 'gl-hidden': !hasDesigns }"
+          @end="onDragEnd"
+          @change="onDesignsReorder"
+          @input="onDesignMove"
+          @pointerup.native="onPointerUp"
         >
-          {{ error || uploadError }}
-        </gl-alert>
-        <design-dropzone
-          show-upload-design-overlay
-          validate-design-upload-on-dragover
-          :accept-design-formats="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
-          :upload-design-overlay-text="$options.i18n.uploadDesignOverlayText"
-          @change="$emit('upload', $event)"
-          @error="$emit('error')"
-          @dragenter="dismissError"
-        >
-          <p v-if="!hasDesigns" class="gl-mb-0 gl-px-5 gl-py-4 gl-text-subtle">
-            {{ $options.i18n.allDesignsArchived }}
-          </p>
-          <vue-draggable
-            :value="designs"
-            :disabled="isDraggingDisabled"
-            v-bind="$options.dragOptions"
-            class="list-unstyled row work-item-design-grid -gl-my-1 gl-gap-y-5"
-            :class="{ 'gl-px-3 gl-py-2': hasDesigns, 'gl-hidden': !hasDesigns }"
-            @end="onDragEnd"
-            @change="onDesignsReorder"
-            @input="onDesignMove"
-            @pointerup.native="onPointerUp"
+          <li
+            v-for="design in designs"
+            :key="design.id"
+            class="col-md-6 col-lg-3 js-design-tile gl-bg-transparent gl-px-3 gl-shadow-none"
+            @mousedown="onMouseDown"
+            @pointerup="onPointerUp"
           >
-            <li
-              v-for="design in designs"
-              :key="design.id"
-              class="js-design-tile gl-relative gl-bg-transparent gl-px-3 gl-shadow-none"
-              @mousedown="onMouseDown"
+            <design
+              v-bind="design"
+              class="gl-bg-default"
+              :is-uploading="false"
+              :is-dragging="isDraggingDesign"
+              :work-item-iid="workItemIid"
+              data-testid="design-item"
               @pointerup="onPointerUp"
-            >
-              <design
-                v-bind="design"
-                :is-uploading="false"
-                :is-dragging="isDraggingDesign"
-                :work-item-iid="workItemIid"
-                :work-item-web-url="workItemWebUrl"
-                :use-router="canUseRouter"
-                data-testid="design-item"
-                @pointerup="onPointerUp"
-              />
+            />
 
-              <gl-form-checkbox
-                v-if="isLatestVersion"
-                :id="`design-checkbox-${design.id}`"
-                :name="design.filename"
-                :checked="isDesignSelected(design.filename)"
-                class="no-drag gl-absolute gl-left-5 gl-top-4 gl-ml-2"
-                data-testid="design-checkbox"
-                :data-qa-design="design.filename"
-                :aria-label="checkboxAriaLabel(design.filename)"
-                @change="changeSelectedDesigns(design.filename)"
-              />
-            </li>
-          </vue-draggable>
-        </design-dropzone>
-        <router-view :key="$route.fullPath" :all-designs="designs" :all-versions="allVersions" />
-      </template>
-    </crud-component>
-  </div>
+            <gl-form-checkbox
+              v-if="isLatestVersion"
+              :id="`design-checkbox-${design.id}`"
+              :checked="isDesignSelected(design.filename)"
+              class="no-drag gl-absolute gl-left-5 gl-top-4 gl-ml-2"
+              data-testid="design-checkbox"
+              :aria-label="checkboxAriaLabel(design.filename)"
+              @change="changeSelectedDesigns(design.filename)"
+            />
+          </li>
+        </vue-draggable>
+      </design-dropzone>
+      <router-view :key="$route.fullPath" :all-designs="designs" />
+    </template>
+  </crud-component>
 </template>

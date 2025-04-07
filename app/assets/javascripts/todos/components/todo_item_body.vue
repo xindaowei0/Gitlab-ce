@@ -19,8 +19,6 @@ import {
   TODO_ACTION_TYPE_UNMERGEABLE,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRED,
   TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON,
-  TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED,
-  TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED,
 } from '../constants';
 
 export default {
@@ -60,15 +58,7 @@ export default {
         this.todo.action !== TODO_ACTION_TYPE_MERGE_TRAIN_REMOVED &&
         this.todo.action !== TODO_ACTION_TYPE_UNMERGEABLE &&
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRED &&
-        this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON &&
-        this.todo.action !== TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED &&
-        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
-      );
-    },
-    showAvatarOnNote() {
-      return (
-        this.todo.action !== TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED &&
-        this.todo.action !== TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED
+        this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON
       );
     },
     author() {
@@ -162,18 +152,6 @@ export default {
         name = s__('Todos|Your SSH key is expiring soon');
       }
 
-      if (this.todo.action === TODO_ACTION_TYPE_DUO_PRO_ACCESS_GRANTED) {
-        name = s__(
-          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
-        );
-      }
-
-      if (this.todo.action === TODO_ACTION_TYPE_DUO_ENTERPRISE_ACCESS_GRANTED) {
-        name = s__(
-          'Todos|You now have access to AI-powered features. Learn how to set up Code Suggestions and Chat in your IDE',
-        );
-      }
-
       if (!name) {
         Sentry.captureException(
           new Error(`Encountered unknown TODO_ACTION_TYPE ${this.todo.action}`),
@@ -191,25 +169,21 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
-    <div v-if="showAvatarOnNote" class="gl-mr-3 gl-hidden sm:gl-inline-block">
-      <gl-avatar-link :href="author.webUrl" aria-hidden="true" tabindex="-1">
+  <div class="gl-flex gl-items-start gl-px-2">
+    <div class="gl-mr-3 gl-hidden sm:gl-inline-block">
+      <gl-avatar-link :href="author.webUrl">
         <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
       </gl-avatar-link>
     </div>
     <div>
       <div v-if="showAuthorOnNote" class="gl-inline-flex gl-font-bold">
-        <gl-link
-          v-if="author"
-          :href="author.webUrl"
-          class="!gl-text-default"
-          data-testid="todo-author-name-content"
-          >{{ authorOnNote }}</gl-link
-        >
+        <gl-link v-if="author" :href="author.webUrl" class="!gl-text-default">{{
+          authorOnNote
+        }}</gl-link>
         <span v-else>{{ $options.i18n.removed }}</span>
         <span v-if="todo.note">:</span>
       </div>
-      <span v-if="actionName" data-testid="todo-action-name-content">
+      <span v-if="actionName">
         {{ actionName }}
       </span>
       <span v-if="noteText" v-safe-html="noteText"></span>

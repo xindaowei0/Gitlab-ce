@@ -70,8 +70,9 @@ describe('Source branch filter', () => {
       expect(findGlFormCheckbox().attributes('checked')).toBe('true');
     });
 
-    it('displays the correct placeholder text', () => {
+    it('displays the correct placeholder text and icon', () => {
       expect(findBranchDropdown().props('searchText')).toBe('feature');
+      expect(findBranchDropdown().props('icon')).toBe('branch');
     });
   });
 

@@ -133,6 +133,17 @@ RSpec.shared_examples 'inactive resource access tokens' do |no_active_tokens_tex
     find("[data-testid='inactive-access-tokens']")
   end
 
+  context 'when feature flag is disabled' do
+    before do
+      stub_feature_flags(retain_resource_access_token_user_after_revoke: false)
+    end
+
+    it 'does not show inactive tokens' do
+      visit resource_settings_access_tokens_path
+      expect(page).to have_no_selector("[data-testid='inactive-access-tokens']")
+    end
+  end
+
   it 'allows revocation of an active token' do
     visit resource_settings_access_tokens_path
     accept_gl_confirm(button_text: 'Revoke') { click_on 'Revoke' }
@@ -141,6 +152,7 @@ RSpec.shared_examples 'inactive resource access tokens' do |no_active_tokens_tex
   end
 
   it 'removes expired tokens from active section' do
+    pending('backend pagination implementation of inactive access tokens (https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173867)')
     resource_access_token.update!(expires_at: 5.days.ago)
     visit resource_settings_access_tokens_path
 
@@ -149,6 +161,7 @@ RSpec.shared_examples 'inactive resource access tokens' do |no_active_tokens_tex
   end
 
   it 'removes revoked tokens from active section' do
+    pending('backend pagination implementation of inactive access tokens (https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173867)')
     resource_access_token.revoke!
     visit resource_settings_access_tokens_path
 

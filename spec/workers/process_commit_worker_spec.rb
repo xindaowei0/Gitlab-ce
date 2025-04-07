@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
   let_it_be(:user) { create(:user) }
-  let_it_be(:author) { create(:user) }
 
   let(:auto_close_issues) { true }
   let(:project) { create(:project, :public, :repository, autoclose_referenced_issues: auto_close_issues) }
@@ -20,6 +19,16 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
 
   it 'has a concurrency limit' do
     expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(1000)
+  end
+
+  context 'when concurrency_limit_process_commit_worker is disabled' do
+    before do
+      stub_feature_flags(concurrency_limit_process_commit_worker: false)
+    end
+
+    it 'does not have a concurrency limit' do
+      expect(::Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.limit_for(worker: described_class)).to eq(0)
+    end
   end
 
   describe '#perform' do
@@ -75,30 +84,15 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
       context 'when commit is not a merge request merge commit' do
         context 'when commit has issue reference' do
           before do
-            allow(commit).to receive_messages(
-              safe_message: "Closes #{issue.to_reference}",
-              author: author
-            )
+            allow(commit).to receive(:safe_message).and_return("Closes #{issue.to_reference}")
           end
 
           it 'closes issues that should be closed per the commit message' do
             expect { perform }.to change { Issues::CloseWorker.jobs.size }.by(1)
           end
 
-          it 'passes both author and user_id to CloseWorker' do
-            expect { perform }.to change { Issues::CloseWorker.jobs.size }.by(1)
-
-            last_job = Issues::CloseWorker.jobs.last
-            expect(last_job['args']).to include(
-              project.id,
-              issue.id,
-              issue.class.to_s,
-              hash_including('closed_by' => commit.author.id, 'user_id' => user.id)
-            )
-          end
-
           it 'creates cross references' do
-            expect(commit).to receive(:create_cross_references!).with(author, [issue])
+            expect(commit).to receive(:create_cross_references!).with(user, [issue])
 
             perform
           end
@@ -156,12 +150,8 @@ RSpec.describe ProcessCommitWorker, feature_category: :source_code_management do
                 )
               end
 
-              it 'closes issues that should be closed per the commit message', :sidekiq_inline do
-                expect_next_instance_of(Issues::CloseService) do |close_service|
-                  expect(close_service).to receive(:execute).with(issue, commit: commit)
-                end
-
-                perform
+              it 'closes issues that should be closed per the commit message' do
+                expect { perform }.to change { Issues::CloseWorker.jobs.size }.by(1)
               end
             end
           end

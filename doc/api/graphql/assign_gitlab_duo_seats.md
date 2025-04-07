@@ -2,21 +2,13 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Assign GitLab Duo seats by using GraphQL
 ---
 
-{{< details >}}
+# Assign GitLab Duo seats by using GraphQL
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146620) in GitLab 16.11.
-
-{{< /history >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 Use the GraphQL API to assign GitLab Duo seats to users.
 
@@ -27,25 +19,11 @@ Use the GraphQL API to assign GitLab Duo seats to users.
 
 ## Get the add-on purchase ID
 
-To start, retrieve the purchase ID for the GitLab Duo add-on. For GitLab.com:
+To start, retrieve the purchase ID for the GitLab Duo add-on:
 
 ```graphql
 query {
  addOnPurchases (namespaceId: "gid://gitlab/Group/YOUR_NAMESPACE_ID")
- {
-  name
-  purchasedQuantity
-  assignedQuantity
-  id
- }
-}
-```
-
-For GitLab Self-Managed and GitLab Dedicated:
-
-```graphql
-query {
- addOnPurchases
  {
   name
   purchasedQuantity
@@ -86,17 +64,30 @@ mutation {
 }
 ```
 
-## Use GraphQL
+## Use GraphiQL
 
-You can use [GraphQL](https://gitlab.com/-/graphql-explorer) to assign seats to users.
+You can use [GraphiQL](https://gitlab.com/-/graphql-explorer) to assign seats to users.
 
 1. Copy the add-on purchase ID code excerpt.
-1. Open GraphQL.
-1. In the left window, enter the query for [getting an add-on purchase ID](#get-the-add-on-purchase-id).
+1. Open GraphiQL.
+1. In the left window, enter the query:
+
+   ```graphql
+   query {
+    addOnPurchases (namespaceId: "gid://gitlab/Group/YOUR_NAMESPACE_ID")
+    {
+     name
+     purchasedQuantity
+     assignedQuantity
+     id
+    }
+   }
+   ```
+
 1. Select **Play**.
 1. Repeat to assign a GitLab Duo seat to specific users.
 
 ## Related topics
 
-- [GraphQL API Resources](reference/_index.md)
+- [GraphQL API Resources](reference/index.md)
 - [GraphQL specific entities, like fragments and interfaces](https://graphql.org/learn/)

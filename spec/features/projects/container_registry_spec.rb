@@ -47,7 +47,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     it 'has a page title set' do
       visit_container_registry
 
-      expect(page).to have_title _('Container registry')
+      expect(page).to have_title _('Container Registry')
     end
 
     it 'has link to next generation container registry docs' do
@@ -61,7 +61,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     it 'does not have link to settings' do
       visit_container_registry
 
-      expect(page).not_to have_link(_('Configure in settings'), href: project_settings_packages_and_registries_path(project, anchor: 'container-registry-settings'))
+      expect(page).not_to have_link(_('Configure in settings'), href: project_settings_packages_and_registries_path(project))
     end
 
     it 'has link to settings when user is maintainer' do
@@ -69,7 +69,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
 
       visit_container_registry
 
-      expect(page).to have_link(_('Configure in settings'), href: project_settings_packages_and_registries_path(project, anchor: 'container-registry-settings'))
+      expect(page).to have_link(_('Configure in settings'), href: project_settings_packages_and_registries_path(project))
     end
 
     context 'when there are no image repositories' do

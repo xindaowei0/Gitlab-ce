@@ -81,8 +81,13 @@ describe('import actions cell', () => {
       }
 
       if (isFinished) {
-        it('renders re-import info icon', () => {
-          expect(findReimportInfoIcon().exists()).toBe(true);
+        it('renders re-import info icon with a hint', () => {
+          const icon = findReimportInfoIcon();
+          expect(icon.exists()).toBe(true);
+          expect(icon.attributes()).toMatchObject({
+            name: 'information-o',
+            title: 'Re-import creates a new group. It does not sync with the existing group.',
+          });
         });
       } else {
         it('does not render re-import info icon', () => {
@@ -92,7 +97,9 @@ describe('import actions cell', () => {
 
       if (expectedWarningIcon) {
         it('renders project creation warning icon', () => {
-          expect(findProjectCreationWarningIcon().exists()).toBe(true);
+          const icon = findProjectCreationWarningIcon();
+          expect(icon.exists()).toBe(true);
+          expect(icon.attributes('name')).toBe('warning');
         });
       } else {
         it('does not render project creation warning icon', () => {

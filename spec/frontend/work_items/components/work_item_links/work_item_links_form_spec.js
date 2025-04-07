@@ -15,11 +15,14 @@ import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_TASK,
   WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_VALUE_EPIC,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
+  I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
   SEARCH_DEBOUNCE,
   WORK_ITEM_TYPE_ENUM_EPIC,
   MAX_WORK_ITEMS,
+  I18N_MAX_WORK_ITEMS_ERROR_MESSAGE,
 } from '~/work_items/constants';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
@@ -30,6 +33,7 @@ import {
   availableWorkItemsResponse,
   createWorkItemMutationResponse,
   updateWorkItemMutationResponse,
+  mockIterationWidgetResponse,
   namespaceProjectsList,
   generateWorkItemsListWithId,
 } from '../../mock_data';
@@ -66,13 +70,14 @@ describe('WorkItemLinksForm', () => {
     .fn()
     .mockResolvedValue(namespaceProjectsList);
 
+  const mockParentIteration = mockIterationWidgetResponse;
+
   const createComponent = async ({
     parentConfidential = false,
     hasIterationsFeature = false,
     parentIteration = null,
-    parentMilestone = null,
     formType = FORM_TYPES.create,
-    parentWorkItemType = WORK_ITEM_TYPE_NAME_ISSUE,
+    parentWorkItemType = WORK_ITEM_TYPE_VALUE_ISSUE,
     childrenType = WORK_ITEM_TYPE_ENUM_TASK,
     updateMutation = updateMutationResolver,
     createMutation = createMutationResolver,
@@ -93,7 +98,6 @@ describe('WorkItemLinksForm', () => {
         issuableGid: 'gid://gitlab/WorkItem/1',
         parentConfidential,
         parentIteration,
-        parentMilestone,
         parentWorkItemType,
         childrenType,
         formType,
@@ -196,7 +200,7 @@ describe('WorkItemLinksForm', () => {
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
       });
 
-      it('creates child task in non confidential parent', async () => {
+      it('creates child task in non confidential parent and closes the form', async () => {
         submitForm({ title: 'Create task test' });
 
         expect(wrapper.emitted('update-in-progress')).toEqual([[true]]);
@@ -215,6 +219,7 @@ describe('WorkItemLinksForm', () => {
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
+        expect(wrapper.emitted('cancel')).toEqual([[]]);
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
       });
 
@@ -247,7 +252,7 @@ describe('WorkItemLinksForm', () => {
       beforeEach(async () => {
         await createComponent({
           isGroup: true,
-          parentWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
+          parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
           childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
         });
       });
@@ -260,7 +265,7 @@ describe('WorkItemLinksForm', () => {
         expect(findWorkItemTokenInput().exists()).toBe(false);
       });
 
-      it('creates child issue in non confidential parent', async () => {
+      it('creates child issue in non confidential parent and closes the form', async () => {
         submitForm({ title: 'Create issue test', fullPath: projectData[0].fullPath });
 
         expect(wrapper.emitted('update-in-progress')).toEqual([[true]]);
@@ -280,13 +285,14 @@ describe('WorkItemLinksForm', () => {
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
+        expect(wrapper.emitted('cancel')).toEqual([[]]);
       });
 
       it('creates child issue in confidential parent', async () => {
         await createComponent({
           parentConfidential: true,
           isGroup: true,
-          parentWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
+          parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
           childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
         });
 
@@ -315,7 +321,7 @@ describe('WorkItemLinksForm', () => {
       beforeEach(async () => {
         await createComponent({
           isGroup: true,
-          parentWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
+          parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
           childrenType: WORK_ITEM_TYPE_ENUM_EPIC,
         });
       });
@@ -339,9 +345,12 @@ describe('WorkItemLinksForm', () => {
       it('renders confidentiality checkbox', () => {
         const confidentialCheckbox = findConfidentialCheckbox();
 
+        expect(confidentialCheckbox.exists()).toBe(true);
         expect(findTooltip().exists()).toBe(false);
         expect(confidentialCheckbox.text()).toBe(
-          'This task is confidential and should only be visible to team members with at least the Planner role',
+          sprintf(I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL, {
+            workItemType: WORK_ITEM_TYPE_ENUM_TASK.toLocaleLowerCase(),
+          }),
         );
       });
 
@@ -352,8 +361,12 @@ describe('WorkItemLinksForm', () => {
 
         expect(confidentialCheckbox.attributes('disabled')).toBeDefined();
         expect(confidentialCheckbox.attributes('checked')).toBe('true');
+        expect(findTooltip().exists()).toBe(true);
         expect(findTooltip().text()).toBe(
-          'A non-confidential task cannot be assigned to a confidential parent issue.',
+          sprintf(I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP, {
+            workItemType: WORK_ITEM_TYPE_ENUM_TASK.toLocaleLowerCase(),
+            parentWorkItemType: WORK_ITEM_TYPE_VALUE_ISSUE.toLocaleLowerCase(),
+          }),
         );
       });
     });
@@ -362,7 +375,7 @@ describe('WorkItemLinksForm', () => {
       await createComponent({
         parentConfidential: false,
         isGroup: true,
-        parentWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
+        parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
         childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
       });
 
@@ -399,7 +412,7 @@ describe('WorkItemLinksForm', () => {
       await createComponent({
         parentConfidential: false,
         isGroup: true,
-        parentWorkItemType: WORK_ITEM_TYPE_NAME_EPIC,
+        parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
         childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
         createGroupLevelWorkItems: false,
       });
@@ -446,7 +459,7 @@ describe('WorkItemLinksForm', () => {
       });
     });
 
-    it('selects and adds children', async () => {
+    it('selects, adds children and closes the form', async () => {
       await selectAvailableWorkItemTokens();
 
       expect(findAddChildButton().text()).toBe('Add tasks');
@@ -460,6 +473,7 @@ describe('WorkItemLinksForm', () => {
       await waitForPromises();
 
       expect(updateMutationResolver).toHaveBeenCalled();
+      expect(wrapper.emitted('cancel')).toEqual([[]]);
     });
 
     it('shows validation error when non-confidential child items are being added to confidential parent', async () => {
@@ -492,7 +506,7 @@ describe('WorkItemLinksForm', () => {
       expect(findAddChildButton().attributes().disabled).toBe('true');
       expect(findWorkItemLimitValidationMessage().exists()).toBe(true);
       expect(findWorkItemLimitValidationMessage().text()).toContain(
-        'Only 10 items can be added at a time.',
+        I18N_MAX_WORK_ITEMS_ERROR_MESSAGE,
       );
     });
 
@@ -516,6 +530,61 @@ describe('WorkItemLinksForm', () => {
 
       // Assert if error was cleared
       expect(findErrorMessageElement().exists()).toBe(false);
+    });
+  });
+
+  describe('associate iteration with task', () => {
+    it('updates when parent has an iteration associated', async () => {
+      await createComponent({
+        hasIterationsFeature: true,
+        parentIteration: mockParentIteration,
+      });
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).toHaveBeenCalledWith({
+        input: {
+          title: 'Create task test',
+          namespacePath: 'group-a',
+          workItemTypeId: workItemTypeIdForTask,
+          hierarchyWidget: {
+            parentId: 'gid://gitlab/WorkItem/1',
+          },
+          confidential: false,
+          iterationWidget: {
+            iterationId: mockParentIteration.id,
+          },
+        },
+      });
+    });
+
+    it('does not send the iteration widget to mutation when parent has no iteration associated', async () => {
+      await createComponent({
+        hasIterationsFeature: true,
+      });
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).not.toHaveBeenCalledWith({
+        input: {
+          title: 'Create task test',
+          namespacePath: 'group-a',
+          workItemTypeId: 'gid://gitlab/WorkItems::Type/3',
+          hierarchyWidget: {
+            parentId: 'gid://gitlab/WorkItem/1',
+          },
+          confidential: false,
+          iterationWidget: {
+            iterationId: mockParentIteration.id,
+          },
+        },
+      });
     });
   });
 });

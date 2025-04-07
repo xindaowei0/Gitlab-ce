@@ -1,18 +1,12 @@
 import $ from 'jquery';
 import { nextTick } from 'vue';
 import { GlToggle, GlButton } from '@gitlab/ui';
-import { createWrapper as createVueTestWrapper } from '@vue/test-utils';
 import HeaderComponent from '~/vue_shared/components/markdown/header.vue';
 import HeaderDividerComponent from '~/vue_shared/components/markdown/header_divider.vue';
 import CommentTemplatesModal from '~/vue_shared/components/markdown/comment_templates_modal.vue';
 import ToolbarButton from '~/vue_shared/components/markdown/toolbar_button.vue';
-import ToolbarTableButton from '~/content_editor/components/toolbar_table_button.vue';
 import DrawioToolbarButton from '~/vue_shared/components/markdown/drawio_toolbar_button.vue';
-import {
-  mountExtended,
-  shallowMountExtended,
-  extendedWrapper,
-} from 'helpers/vue_test_utils_helper';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { updateText } from '~/lib/utils/text_markdown';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 
@@ -52,7 +46,6 @@ describe('Markdown field header component', () => {
       .at(0);
   const findDrawioToolbarButton = () => wrapper.findComponent(DrawioToolbarButton);
   const findCommentTemplatesModal = () => wrapper.findComponent(CommentTemplatesModal);
-  const findToolbarTableButton = () => wrapper.findComponent(ToolbarTableButton);
 
   beforeEach(() => {
     window.gl = {
@@ -79,9 +72,10 @@ describe('Markdown field header component', () => {
     ${10} | ${'Indent line (⌘])'}             | ${'Indent line (Ctrl+])'}                  | ${'indent'}
     ${11} | ${'Outdent line (⌘[)'}            | ${'Outdent line (Ctrl+[)'}                 | ${'outdent'}
     ${12} | ${'Add a collapsible section'}    | ${'Add a collapsible section'}             | ${'details'}
-    ${13} | ${'Attach a file or image'}       | ${'Attach a file or image'}                | ${'upload'}
-    ${14} | ${'Go full screen'}               | ${'Go full screen'}                        | ${'fullScreen'}
-    ${15} | ${'Find and replace'}             | ${'Find and replace'}                      | ${null}
+    ${13} | ${'Add a table'}                  | ${'Add a table'}                           | ${'table'}
+    ${14} | ${'Attach a file or image'}       | ${'Attach a file or image'}                | ${'upload'}
+    ${15} | ${'Go full screen'}               | ${'Go full screen'}                        | ${'fullScreen'}
+    ${16} | ${'Find and replace'}             | ${'Find and replace'}                      | ${null}
   `('markdown header buttons', ({ i, buttonTitle, nonMacTitle, buttonType }) => {
     it('renders the buttons with the correct title', () => {
       expect(findToolbarButtons().wrappers[i].props('buttonTitle')).toBe(buttonTitle);
@@ -97,20 +91,6 @@ describe('Markdown field header component', () => {
 
     it('passes button type to `trackingProperty` prop', () => {
       expect(findToolbarButtons().wrappers[i].props('trackingProperty')).toBe(buttonType);
-    });
-  });
-
-  describe('markdown header insert table button renders', () => {
-    it('on MacOS', () => {
-      expect(findToolbarTableButton()).toBeDefined();
-    });
-
-    it('on non MacOS system', () => {
-      window.gl = { client: { isMac: false } };
-
-      createWrapper();
-
-      expect(findToolbarTableButton()).toBeDefined();
     });
   });
 
@@ -173,42 +153,12 @@ describe('Markdown field header component', () => {
     expect(wrapper.emitted('hidePreview')).toBeUndefined();
   });
 
-  describe('markdown table button', () => {
-    beforeEach(() => {
-      setHTMLFixture('<div class="md-area"><textarea></textarea><div id="root"></div></div>');
+  it('renders markdown table template', () => {
+    const tableButton = findToolbarButtonByProp('icon', 'table');
 
-      wrapper = mountExtended(HeaderComponent, {
-        attachTo: '#root',
-        propsData: {
-          previewMarkdown: false,
-        },
-        stubs: { GlToggle },
-        provide: {
-          glFeatures: {
-            findAndReplace: true,
-          },
-        },
-      });
-    });
-
-    afterEach(() => {
-      resetHTMLFixture();
-    });
-
-    it('renders markdown table template', async () => {
-      const tableButton = findToolbarTableButton();
-
-      const button = tableButton.findComponent({ ref: 'table-1-1' });
-      await button.trigger('mouseover');
-      await button.trigger('click');
-
-      expect(updateText).toHaveBeenCalledWith({
-        textArea: document.querySelector('textarea'),
-        tag: '| header |\n| ------ |\n|        |',
-        cursorOffset: 0,
-        wrap: false,
-      });
-    });
+    expect(tableButton.props('tag')).toEqual(
+      '| header | header |\n| ------ | ------ |\n|        |        |\n|        |        |',
+    );
   });
 
   it('renders suggestion template', () => {
@@ -357,38 +307,24 @@ describe('Markdown field header component', () => {
 
   describe('find and replace', () => {
     let form;
-    let formWrapper;
 
     const createParentForm = () => {
       form = document.createElement('form');
       const field = document.createElement('div');
       const root = document.createElement('div');
-      const textarea = document.createElement('textarea');
-      textarea.value = 'lorem ipsum dolor sit amet <img src="prompt">';
       field.classList = 'js-vue-markdown-field';
-      form.classList = 'md-area';
-      form.appendChild(textarea);
       form.appendChild(field);
       field.appendChild(root);
       document.body.appendChild(form);
-      formWrapper = extendedWrapper(createVueTestWrapper(form));
       return root;
     };
-
-    const findFindInput = () => wrapper.findByTestId('find-btn');
-    const findCloneDiv = () => formWrapper.findByTestId('find-and-replace-clone');
 
     const showFindAndReplace = async () => {
       $(document).triggerHandler('markdown-editor:find-and-replace:show', [$('form')]);
       await nextTick();
     };
 
-    const closeFindAndReplace = async () => {
-      const preventDefault = jest.fn();
-      findFindInput().vm.$emit('keydown', { preventDefault, key: 'Escape' });
-      await nextTick();
-      expect(preventDefault).not.toHaveBeenCalled();
-    };
+    const findFindInput = () => wrapper.findByTestId('find-btn');
 
     beforeEach(() => {
       createWrapper({ attachTo: createParentForm() });
@@ -422,49 +358,11 @@ describe('Markdown field header component', () => {
 
     it('closes the find-and-replace bar when Escape key is pressed', async () => {
       await showFindAndReplace();
-      expect(wrapper.findByTestId('find-and-replace').exists()).toBe(true);
-      await closeFindAndReplace();
+      const preventDefault = jest.fn();
+      findFindInput().vm.$emit('keydown', { preventDefault, key: 'Escape' });
+      await nextTick();
+      expect(preventDefault).not.toHaveBeenCalled();
       expect(wrapper.findByTestId('find-and-replace').exists()).toBe(false);
-    });
-
-    it('embeds a clone to div to color highlighted text', async () => {
-      await showFindAndReplace();
-
-      findFindInput().vm.$emit('keyup', { target: { value: 'my-text' } });
-
-      await nextTick();
-      expect(findCloneDiv().exists()).toBe(true);
-
-      // Wait till the highlighting is complete
-      await nextTick();
-
-      // Check that closing the find and replace removes the clone div
-      await closeFindAndReplace();
-      expect(findCloneDiv().exists()).toBe(false);
-    });
-
-    it('highlights text when text matches', async () => {
-      await showFindAndReplace();
-
-      // Text that does not match
-      await findFindInput().vm.$emit('keyup', { target: { value: 'my-text' } });
-
-      expect(formWrapper.element.querySelector('.js-highlight')).toBe(null);
-
-      // Text that matches
-      await findFindInput().vm.$emit('keyup', { target: { value: 'lorem' } });
-
-      expect(formWrapper.element.querySelector('.js-highlight').innerHTML).toBe('lorem');
-    });
-
-    it('is not vulnerable to XSS', async () => {
-      await showFindAndReplace();
-      await findFindInput().vm.$emit('keyup', { target: { value: 'prompt' } });
-      await nextTick();
-
-      expect(findCloneDiv().element.innerHTML).toBe(
-        'lorem ipsum dolor sit amet &lt;img src="<span class="js-highlight" style="background-color: orange; display: inline-block;">prompt</span>"&gt;',
-      );
     });
   });
 });

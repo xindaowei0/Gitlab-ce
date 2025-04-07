@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Create an audit report by using GraphQL
 ---
 
-{{< details >}}
+# Create an audit report by using GraphQL
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can create an audit report for a specific subset of users by using:
 
@@ -23,7 +21,7 @@ You can use GraphiQL to query information about a subset of users.
 
 1. Open GraphiQL:
    - For GitLab.com, use: `https://gitlab.com/-/graphql-explorer`
-   - For GitLab Self-Managed, use: `https://gitlab.example.com/-/graphql-explorer`
+   - For self-managed GitLab, use: `https://gitlab.example.com/-/graphql-explorer`
 1. Copy the following text and paste it in the left window.
    This query searches for a subset of users by username. Alternately, you can use their
    [Global ID](../../development/api_graphql_styleguide.md#global-ids).
@@ -80,12 +78,9 @@ You can use GraphiQL to query information about a subset of users.
 
 1. Select **Play**.
 
-{{< alert type="note" >}}
-
+NOTE:
 [The GraphQL API returns a GlobalID, rather than a standard ID](getting_started.md#queries-and-mutations).
 It also expects a GlobalID as an input rather than a single integer.
-
-{{< /alert >}}
 
 This query returns the groups and projects that the user has been explicitly made a member of.
 
@@ -118,5 +113,5 @@ the output includes:
 
 ## Related topics
 
-- [GraphQL API reference](reference/_index.md)
+- [GraphQL API reference](reference/index.md)
 - [GraphQL-specific entities, like fragments and interfaces](https://graphql.org/learn/)

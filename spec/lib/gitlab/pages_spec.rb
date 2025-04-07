@@ -32,8 +32,6 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
   describe '.access_control_is_forced?' do
     subject { described_class.access_control_is_forced? }
 
-    let(:group) { build_stubbed(:group) }
-
     where(:access_control_is_enabled, :access_control_is_forced, :result) do
       false | false | false
       false | true  | false
@@ -61,9 +59,11 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
     context 'when a project is given' do
       let_it_be(:project) { create(:project) }
 
-      where(:license, :result) do
-        false | false
-        true  | true
+      where(:feature_flag, :license, :result) do
+        false | false | false
+        false | true | false
+        true | false | false
+        true | true | true
       end
 
       with_them do
@@ -73,6 +73,7 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
 
         before do
           stub_licensed_features(pages_multiple_versions: license)
+          stub_feature_flags(pages_multiple_versions_setting: feature_flag)
         end
 
         # this feature is only available in EE
@@ -248,7 +249,7 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
     end
   end
 
-  describe '#update_primary_domain' do
+  describe '#update_default_domain_redirect' do
     let(:project) { build(:project) }
 
     context 'when pages is not enabled' do
@@ -256,10 +257,10 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
         stub_pages_setting(enabled: false)
       end
 
-      it 'does not set pages primary domain' do
+      it 'does not set pages default domain redirect' do
         expect do
-          described_class.update_primary_domain(project, 'http://example.com')
-        end.not_to change { project.project_setting.pages_primary_domain }
+          described_class.update_default_domain_redirect(project, 'http://example.com')
+        end.not_to change { project.project_setting.pages_default_domain_redirect }
       end
     end
 
@@ -268,23 +269,23 @@ RSpec.describe Gitlab::Pages, feature_category: :pages do
         stub_pages_setting(enabled: true)
       end
 
-      it 'sets pages primary domain' do
+      it 'sets pages default domain redirect' do
         expect do
-          described_class.update_primary_domain(project, 'http://example.com')
-        end.to change { project.project_setting.pages_primary_domain }.from(nil).to('http://example.com')
+          described_class.update_default_domain_redirect(project, 'http://example.com')
+        end.to change { project.project_setting.pages_default_domain_redirect }.from(nil).to('http://example.com')
       end
 
-      context 'when pages primary domain is updated with blank' do
+      context 'when pages default domain redirect is updated with blank' do
         before do
           stub_pages_setting(enabled: true)
         end
 
-        it 'sets pages primary domain as nil' do
-          project.project_setting.update!(pages_primary_domain: 'http://example.com')
+        it 'sets pages default domain redirect as nil' do
+          project.project_setting.update!(pages_default_domain_redirect: 'http://example.com')
 
           expect do
-            described_class.update_primary_domain(project, '')
-          end.to change { project.project_setting.pages_primary_domain }.from('http://example.com').to(nil)
+            described_class.update_default_domain_redirect(project, '')
+          end.to change { project.project_setting.pages_default_domain_redirect }.from('http://example.com').to(nil)
         end
       end
     end

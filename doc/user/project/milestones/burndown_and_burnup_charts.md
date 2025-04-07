@@ -2,15 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Burndown and burnup charts
 ---
 
-{{< details >}}
+# Burndown and burnup charts
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [Burndown](#burndown-charts) and [burnup](#burnup-charts) charts show the progress of completing a milestone.
 
@@ -47,7 +45,7 @@ To view a group's burndown chart:
 
 Burndown charts are generally used for tracking and analyzing the completion of
 a milestone. Therefore, their use cases are tied to the
-[use you are assigning your milestone to](_index.md).
+[use you are assigning your milestone to](index.md).
 
 For example, suppose you lead a team of developers in a large company,
 and you follow this workflow:
@@ -68,11 +66,8 @@ and you follow this workflow:
 A burndown chart is available for every project or group milestone that has been attributed a **start
 date** and a **due date**.
 
-{{< alert type="note" >}}
-
-You're able to [promote project](_index.md#promote-a-project-milestone-to-a-group-milestone) to group milestones and still see the **burndown chart** for them, respecting license limitations.
-
-{{< /alert >}}
+NOTE:
+You're able to [promote project](index.md#promote-a-project-milestone-to-a-group-milestone) to group milestones and still see the **burndown chart** for them, respecting license limitations.
 
 The chart indicates the project's progress throughout that milestone (for issues assigned to it).
 
@@ -143,24 +138,14 @@ have weight assigned, because issues with no weight don't show on the chart.
 
 ## Roll up weights
 
-{{< details >}}
+DETAILS:
+**Offering:** Self-managed
 
-- Offering: GitLab Self-Managed
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381879) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rollup_timebox_chart`. Disabled by default.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381879) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rollup_timebox_chart`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-On GitLab Self-Managed, by default this feature is not available. For more information, see the history.
+FLAG:
+On self-managed GitLab, by default this feature is not available. For more information, see the history.
 This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
 
 With [tasks](../../tasks.md), a more granular planning is possible.
 If this feature is enabled, the weight of issues that have tasks is derived from the tasks in the

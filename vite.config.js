@@ -73,6 +73,10 @@ export default defineConfig({
       ...(IS_JH ? [] : JH_ALIAS_FALLBACK),
       ...(!IS_EE && !IS_JH ? JH_ELSE_EE_ALIAS_FALLBACK : []),
       {
+        find: '~/',
+        replacement: javascriptsPath,
+      },
+      {
         find: '~katex',
         replacement: 'katex',
       },
@@ -132,7 +136,6 @@ export default defineConfig({
     'process.env.PDF_JS_CMAPS_UBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
   },
   server: {
-    cors: true,
     warmup: {
       clientFiles: ['javascripts/entrypoints/main.js', 'javascripts/entrypoints/super_sidebar.js'],
     },

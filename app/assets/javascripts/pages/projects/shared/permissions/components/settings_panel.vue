@@ -1,17 +1,9 @@
 <script>
-import {
-  GlButton,
-  GlCard,
-  GlSprintf,
-  GlLink,
-  GlFormCheckbox,
-  GlFormSelect,
-  GlToggle,
-} from '@gitlab/ui';
+import { GlButton, GlSprintf, GlLink, GlFormCheckbox, GlFormSelect, GlToggle } from '@gitlab/ui';
 import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/components/secret_manager_settings.vue';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
-import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
 import { __, s__ } from '~/locale';
 import {
   VISIBILITY_LEVEL_PRIVATE_INTEGER,
@@ -29,9 +21,7 @@ import {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   duoHelpPath,
-  amazonQHelpPath,
   pipelineExecutionPoliciesHelpPath,
-  extendedPratExpiryWebhooksExecuteHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -73,7 +63,7 @@ export default {
     ),
     packageRegistryLabel: s__('ProjectSettings|Package registry'),
     packageRegistryForEveryoneLabel: s__(
-      'ProjectSettings|Allow anyone to pull from package registry',
+      'ProjectSettings|Allow anyone to pull from Package Registry',
     ),
     modelExperimentsLabel: s__('ProjectSettings|Model experiments'),
     modelExperimentsHelpText: s__(
@@ -88,6 +78,8 @@ export default {
     releasesHelpText: s__(
       'ProjectSettings|Combine git tags with release notes, release evidence, and assets to create a release.',
     ),
+    duoLabel: s__('ProjectSettings|GitLab Duo'),
+    duoHelpText: s__('ProjectSettings|Use AI-powered features in this project.'),
     securityAndComplianceLabel: s__('ProjectSettings|Security and compliance'),
     snippetsLabel: s__('ProjectSettings|Snippets'),
     wikiLabel: s__('ProjectSettings|Wiki'),
@@ -97,12 +89,6 @@ export default {
     ),
     confirmButtonText: __('Save changes'),
     emailsLabel: s__('ProjectSettings|Email notifications'),
-    extendedPratExpiryWebhooksExecuteLabel: s__(
-      'ProjectSettings|Add additional webhook triggers for project access token expiry.',
-    ),
-    extendedPratExpiryWebhooksExecuteHelpText: s__(
-      'ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}',
-    ),
     showDiffPreviewLabel: s__('ProjectSettings|Include diff previews'),
     showDiffPreviewHelpText: s__(
       'ProjectSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews.',
@@ -120,15 +106,14 @@ export default {
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
+  duoHelpPath,
   pipelineExecutionPoliciesHelpPath,
-  extendedPratExpiryWebhooksExecuteHelpPath,
   components: {
     CiCatalogSettings,
     ProjectFeatureSetting,
     ProjectSettingRow,
     CascadingLockIcon,
     GlButton,
-    GlCard,
     GlSprintf,
     GlLink,
     GlFormCheckbox,
@@ -208,16 +193,6 @@ export default {
       default: false,
     },
     licensedAiFeaturesAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    amazonQAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    amazonQAutoReviewEnabled: {
       type: Boolean,
       required: false,
       default: false,
@@ -360,10 +335,8 @@ export default {
       enforceAuthChecksOnUploads: true,
       emailsEnabled: true,
       showDiffPreviewInEmail: true,
-      extendedPratExpiryWebhooksExecute: false,
       cveIdRequestEnabled: true,
       duoFeaturesEnabled: false,
-      autoReviewEnabled: this.amazonQAutoReviewEnabled,
       sppRepositoryPipelineAccess: false,
       featureAccessLevelEveryone,
       featureAccessLevelMembers,
@@ -478,33 +451,27 @@ export default {
     wasProjectInitiallyPrivate() {
       return this.currentSettings.visibilityLevel === VISIBILITY_LEVEL_PRIVATE_INTEGER;
     },
-    duoEnabledSetting() {
-      if (this.amazonQAvailable) {
-        return {
-          label: s__('ProjectSettings|Amazon Q'),
-          helpText: s__('ProjectSettings|This project can use Amazon Q.'),
-          helpPath: amazonQHelpPath,
-        };
-      }
-      if (this.licensedAiFeaturesAvailable) {
-        return {
-          label: s__('ProjectSettings|GitLab Duo'),
-          helpText: s__('ProjectSettings|Use AI-powered features in this project.'),
-          helpPath: duoHelpPath,
-        };
-      }
-
-      return null;
-    },
   },
   watch: {
-    duoFeaturesEnabled(isEnabled) {
-      if (this.amazonQAvailable) {
-        this.autoReviewEnabled = isEnabled;
-      }
-    },
     visibilityLevel(value, oldValue) {
       if (value === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+        // when private, features are restricted to "only team members"
+        this.issuesAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.issuesAccessLevel,
+        );
+        this.repositoryAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.repositoryAccessLevel,
+        );
+        this.mergeRequestsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.mergeRequestsAccessLevel,
+        );
+        this.buildsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.buildsAccessLevel,
+        );
         if (
           this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE ||
           (this.packageRegistryAccessLevel > featureAccessLevel.EVERYONE &&
@@ -512,18 +479,93 @@ export default {
         ) {
           this.packageRegistryAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
         }
+        this.modelExperimentsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.modelExperimentsAccessLevel,
+        );
+        this.modelRegistryAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.modelRegistryAccessLevel,
+        );
+        this.wikiAccessLevel = Math.min(featureAccessLevel.PROJECT_MEMBERS, this.wikiAccessLevel);
+        this.snippetsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.snippetsAccessLevel,
+        );
+        this.analyticsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.analyticsAccessLevel,
+        );
+        this.requirementsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.requirementsAccessLevel,
+        );
+        this.securityAndComplianceAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.securityAndComplianceAccessLevel,
+        );
+        this.environmentsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.environmentsAccessLevel,
+        );
+        this.featureFlagsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.featureFlagsAccessLevel,
+        );
+        this.infrastructureAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.infrastructureAccessLevel,
+        );
+        this.releasesAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.releasesAccessLevel,
+        );
+        this.monitorAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.monitorAccessLevel,
+        );
+        this.containerRegistryAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.containerRegistryAccessLevel,
+        );
         if (this.pagesAccessLevel === featureAccessLevel.EVERYONE) {
           // When from Internal->Private narrow access for only members
           this.pagesAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
         }
       } else if (oldValue === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+        // if changing away from private, make enabled features more permissive
+        if (this.issuesAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.issuesAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.repositoryAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.repositoryAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.mergeRequestsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.mergeRequestsAccessLevel = featureAccessLevel.EVERYONE;
         if (this.packageRegistryAccessLevel === featureAccessLevel.PROJECT_MEMBERS) {
           this.packageRegistryAccessLevel =
             PACKAGE_REGISTRY_ACCESS_LEVEL_DEFAULT_BY_PROJECT_VISIBILITY[value];
         }
-        if (this.pagesAccessLevel === featureAccessLevel.PROJECT_MEMBERS) {
+        if (this.buildsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.buildsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.wikiAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.wikiAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.modelExperimentsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.modelExperimentsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.modelRegistryAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.modelRegistryAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.snippetsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.snippetsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.pagesAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
           this.pagesAccessLevel = featureAccessLevel.EVERYONE;
-        }
+        if (this.analyticsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.analyticsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.requirementsAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.requirementsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.environmentsAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.environmentsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.monitorAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.monitorAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.containerRegistryAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.containerRegistryAccessLevel = featureAccessLevel.EVERYONE;
       } else if (
         value === VISIBILITY_LEVEL_PUBLIC_INTEGER &&
         this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE
@@ -577,20 +619,20 @@ export default {
 </script>
 
 <template>
-  <gl-card class="project-visibility-setting" body-class="gl-flex gl-flex-col gl-gap-6">
-    <template #header>
+  <div>
+    <div
+      class="project-visibility-setting gl-border-1 gl-border-solid gl-border-default gl-px-5 gl-py-3"
+    >
       <project-setting-row
         ref="project-visibility-settings"
         :help-path="visibilityHelpPath"
         :label="s__('ProjectSettings|Project visibility')"
-        label-for="project_visibility_level"
         :help-text="
           s__('ProjectSettings|Manage who can see the project in the public access directory.')
         "
       >
         <div class="project-feature-controls gl-mx-0 gl-my-3 gl-flex gl-items-center">
           <gl-form-select
-            id="project_visibility_level"
             v-model="visibilityLevel"
             :disabled="!canChangeVisibilityLevel"
             name="project[visibility_level]"
@@ -659,14 +701,14 @@ export default {
           </label>
         </div>
       </project-setting-row>
-    </template>
-
-    <template #default>
+    </div>
+    <div
+      class="gl-mb-5 gl-flex gl-flex-col gl-gap-6 gl-border-1 gl-border-t-0 gl-border-solid gl-border-default gl-bg-gray-10 gl-px-5 gl-py-3"
+    >
       <project-setting-row
         ref="issues-settings"
         :help-path="issuesHelpPath"
         :label="$options.i18n.issuesLabel"
-        label-for="issues_access_level"
         :help-text="
           s__(
             'ProjectSettings|Flexible tool to collaboratively develop ideas and plan work in this project.',
@@ -674,7 +716,6 @@ export default {
         "
       >
         <project-feature-setting
-          id="issues_access_level"
           v-model="issuesAccessLevel"
           :label="$options.i18n.issuesLabel"
           :options="featureAccessLevelOptions"
@@ -701,11 +742,9 @@ export default {
       <project-setting-row
         ref="repository-settings"
         :label="$options.i18n.repositoryLabel"
-        label-for="repository_access_level"
         :help-text="repositoryHelpText"
       >
         <project-feature-setting
-          id="repository_access_level"
           v-model="repositoryAccessLevel"
           :label="$options.i18n.repositoryLabel"
           :options="featureAccessLevelOptions"
@@ -717,11 +756,9 @@ export default {
         <project-setting-row
           ref="merge-request-settings"
           :label="$options.i18n.mergeRequestsLabel"
-          label-for="merge_requests_access_level"
           :help-text="s__('ProjectSettings|Submit changes to be merged upstream.')"
         >
           <project-feature-setting
-            id="merge_requests_access_level"
             v-model="mergeRequestsAccessLevel"
             :label="$options.i18n.mergeRequestsLabel"
             :options="repoFeatureAccessLevelOptions"
@@ -733,11 +770,9 @@ export default {
         <project-setting-row
           ref="fork-settings"
           :label="$options.i18n.forksLabel"
-          label-for="forking_access_level"
           :help-text="s__('ProjectSettings|Users can copy the repository to a new project.')"
         >
           <project-feature-setting
-            id="forking_access_level"
             v-model="forkingAccessLevel"
             :label="$options.i18n.forksLabel"
             :options="featureAccessLevelOptions"
@@ -784,7 +819,6 @@ export default {
         <project-setting-row
           ref="pipeline-settings"
           :label="$options.i18n.ciCdLabel"
-          label-for="builds_access_level"
           :help-text="
             s__(
               'ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations.',
@@ -792,7 +826,6 @@ export default {
           "
         >
           <project-feature-setting
-            id="builds_access_level"
             v-model="buildsAccessLevel"
             :label="$options.i18n.ciCdLabel"
             :options="repoFeatureAccessLevelOptions"
@@ -807,7 +840,6 @@ export default {
         ref="container-registry-settings"
         :help-path="registryHelpPath"
         :label="$options.i18n.containerRegistryLabel"
-        label-for="container_registry_access_level"
         :help-text="
           s__('ProjectSettings|Every project can have its own space to store its Docker images')
         "
@@ -826,7 +858,6 @@ export default {
           </gl-sprintf>
         </div>
         <project-feature-setting
-          id="container_registry_access_level"
           v-model="containerRegistryAccessLevel"
           :options="featureAccessLevelOptions"
           :disabled-select-input="isProjectPrivate"
@@ -837,11 +868,9 @@ export default {
       <project-setting-row
         ref="analytics-settings"
         :label="$options.i18n.analyticsLabel"
-        label-for="analytics_access_level"
         :help-text="s__('ProjectSettings|View project analytics.')"
       >
         <project-feature-setting
-          id="analytics_access_level"
           v-model="analyticsAccessLevel"
           :label="$options.i18n.analyticsLabel"
           :options="featureAccessLevelOptions"
@@ -853,11 +882,9 @@ export default {
         v-if="requirementsAvailable"
         ref="requirements-settings"
         :label="$options.i18n.requirementsLabel"
-        label-for="requirements_access_level"
         :help-text="s__('ProjectSettings|Requirements management system.')"
       >
         <project-feature-setting
-          id="requirements_access_level"
           v-model="requirementsAccessLevel"
           :label="$options.i18n.requirementsLabel"
           :options="featureAccessLevelOptions"
@@ -867,11 +894,9 @@ export default {
       </project-setting-row>
       <project-setting-row
         :label="$options.i18n.securityAndComplianceLabel"
-        label-for="security_and_compliance_access_level"
         :help-text="s__('ProjectSettings|Security and compliance for this project.')"
       >
         <project-feature-setting
-          id="security_and_compliance_access_level"
           v-model="securityAndComplianceAccessLevel"
           :label="$options.i18n.securityAndComplianceLabel"
           :options="featureAccessLevelOptions"
@@ -882,11 +907,9 @@ export default {
       <project-setting-row
         ref="wiki-settings"
         :label="$options.i18n.wikiLabel"
-        label-for="wiki_access_level"
         :help-text="s__('ProjectSettings|Pages for project documentation.')"
       >
         <project-feature-setting
-          id="wiki_access_level"
           v-model="wikiAccessLevel"
           :label="$options.i18n.wikiLabel"
           :options="featureAccessLevelOptions"
@@ -897,11 +920,9 @@ export default {
       <project-setting-row
         ref="snippet-settings"
         :label="$options.i18n.snippetsLabel"
-        label-for="snippets_access_level"
         :help-text="s__('ProjectSettings|Share code with others outside the project.')"
       >
         <project-feature-setting
-          id="snippets_access_level"
           v-model="snippetsAccessLevel"
           :label="$options.i18n.snippetsLabel"
           :options="featureAccessLevelOptions"
@@ -952,12 +973,10 @@ export default {
       <project-setting-row
         ref="model-experiments-settings"
         :label="$options.i18n.modelExperimentsLabel"
-        label-for="model_experiments_access_level"
         :help-text="$options.i18n.modelExperimentsHelpText"
         :help-path="$options.modelExperimentsHelpPath"
       >
         <project-feature-setting
-          id="model_experiments_access_level"
           v-model="modelExperimentsAccessLevel"
           :label="$options.i18n.modelExperimentsLabel"
           :options="featureAccessLevelOptions"
@@ -968,12 +987,10 @@ export default {
       <project-setting-row
         ref="model-registry-settings"
         :label="$options.i18n.modelRegistryLabel"
-        label-for="model_registry_access_level"
         :help-text="$options.i18n.modelRegistryHelpText"
         :help-path="$options.modelRegistryHelpPath"
       >
         <project-feature-setting
-          id="model_registry_access_level"
           v-model="modelRegistryAccessLevel"
           :label="$options.i18n.modelRegistryLabel"
           :options="featureAccessLevelOptions"
@@ -986,7 +1003,6 @@ export default {
         ref="pages-settings"
         :help-path="pagesHelpPath"
         :label="$options.i18n.pagesLabel"
-        label-for="pages_access_level"
         :help-text="
           s__(
             'ProjectSettings|With GitLab Pages you can host your static websites on GitLab. GitLab Pages uses a caching mechanism for efficiency. Your changes may not take effect until that cache is invalidated, which usually takes less than a minute.',
@@ -994,10 +1010,8 @@ export default {
         "
       >
         <project-feature-setting
-          id="pages_access_level"
           v-model="pagesAccessLevel"
           :label="$options.i18n.pagesLabel"
-          :access-control-forced="pagesAccessControlForced"
           :options="pagesFeatureAccessLevelOptions"
           name="project[project_feature_attributes][pages_access_level]"
         />
@@ -1005,13 +1019,11 @@ export default {
       <project-setting-row
         ref="monitor-settings"
         :label="$options.i18n.monitorLabel"
-        label-for="monitor_access_level"
         :help-text="
           s__('ProjectSettings|Monitor the health of your project and respond to incidents.')
         "
       >
         <project-feature-setting
-          id="monitor_access_level"
           v-model="monitorAccessLevel"
           :label="$options.i18n.monitorLabel"
           :options="featureAccessLevelOptions"
@@ -1022,12 +1034,10 @@ export default {
       <project-setting-row
         ref="environments-settings"
         :label="$options.i18n.environmentsLabel"
-        label-for="environments_access_level"
         :help-text="$options.i18n.environmentsHelpText"
         :help-path="environmentsHelpPath"
       >
         <project-feature-setting
-          id="environments_access_level"
           v-model="environmentsAccessLevel"
           :label="$options.i18n.environmentsLabel"
           :options="featureAccessLevelOptions"
@@ -1038,12 +1048,10 @@ export default {
       <project-setting-row
         ref="feature-flags-settings"
         :label="$options.i18n.featureFlagsLabel"
-        label-for="feature_flags_access_level"
         :help-text="$options.i18n.featureFlagsHelpText"
         :help-path="featureFlagsHelpPath"
       >
         <project-feature-setting
-          id="feature_flags_access_level"
           v-model="featureFlagsAccessLevel"
           :label="$options.i18n.featureFlagsLabel"
           :options="featureAccessLevelOptions"
@@ -1054,12 +1062,10 @@ export default {
       <project-setting-row
         ref="infrastructure-settings"
         :label="$options.i18n.infrastructureLabel"
-        label-for="infrastructure_access_level"
         :help-text="$options.i18n.infrastructureHelpText"
         :help-path="infrastructureHelpPath"
       >
         <project-feature-setting
-          id="infrastructure_access_level"
           v-model="infrastructureAccessLevel"
           :label="$options.i18n.infrastructureLabel"
           :options="featureAccessLevelOptions"
@@ -1070,12 +1076,10 @@ export default {
       <project-setting-row
         ref="releases-settings"
         :label="$options.i18n.releasesLabel"
-        label-for="releases_access_level"
         :help-text="$options.i18n.releasesHelpText"
         :help-path="releasesHelpPath"
       >
         <project-feature-setting
-          id="releases_access_level"
           v-model="releasesAccessLevel"
           :label="$options.i18n.releasesLabel"
           :options="featureAccessLevelOptions"
@@ -1084,11 +1088,11 @@ export default {
         />
       </project-setting-row>
       <project-setting-row
-        v-if="duoEnabledSetting"
+        v-if="licensedAiFeaturesAvailable"
         data-testid="duo-settings"
-        :label="duoEnabledSetting.label"
-        :help-text="duoEnabledSetting.helpText"
-        :help-path="duoEnabledSetting.helpPath"
+        :label="$options.i18n.duoLabel"
+        :help-text="$options.i18n.duoHelpText"
+        :help-path="$options.duoHelpPath"
         :locked="duoFeaturesLocked"
       >
         <template #label-icon>
@@ -1103,170 +1107,129 @@ export default {
         </template>
         <gl-toggle
           v-model="duoFeaturesEnabled"
-          class="gl-mt-2"
+          class="gl-mb-4 gl-mt-2"
           :disabled="duoFeaturesLocked"
-          :label="duoEnabledSetting.label"
+          :label="$options.i18n.duoLabel"
           label-position="hidden"
           name="project[project_setting_attributes][duo_features_enabled]"
           data-testid="duo_features_enabled_toggle"
         />
-        <div
-          v-if="amazonQAvailable"
-          class="project-feature-setting-group gl-flex gl-flex-col gl-gap-5 gl-pl-5 md:gl-pl-7"
-        >
-          <project-setting-row
-            :label="s__('AI|Enable Auto Review')"
-            class="gl-mt-5"
-            :help-text="
-              s__('AI|When a merge request is created, automatically starts an Amazon Q review')
-            "
-          >
-            <gl-toggle
-              v-model="autoReviewEnabled"
-              class="gl-mt-2"
-              :disabled="duoFeaturesLocked || !duoFeaturesEnabled"
-              :label="s__('AI|Auto Review')"
-              label-position="hidden"
-              name="project[amazon_q_auto_review_enabled]"
-              data-testid="amazon_q_auto_review_enabled"
-            />
-          </project-setting-row>
-        </div>
       </project-setting-row>
+    </div>
 
-      <project-setting-row v-if="canDisableEmails" ref="email-settings">
-        <label class="js-emails-enabled">
-          <h5>{{ $options.i18n.emailsLabel }}</h5>
-          <input
-            :value="emailsEnabled"
-            type="hidden"
-            name="project[project_setting_attributes][emails_enabled]"
-          />
-          <gl-form-checkbox v-model="emailsEnabled">
-            {{ s__('ProjectSettings|Enable email notifications') }}
-            <template #help>{{
-              s__('ProjectSettings|Enable sending email notifications for this project')
-            }}</template>
-          </gl-form-checkbox>
-        </label>
-        <project-setting-row
-          v-if="canSetDiffPreviewInEmail"
-          ref="enable-diff-preview-settings"
-          class="gl-px-7"
-        >
-          <input
-            :value="findDiffPreviewValue"
-            type="hidden"
-            name="project[project_setting_attributes][show_diff_preview_in_email]"
-          />
-          <gl-form-checkbox v-model="findDiffPreviewValue" :disabled="!emailsEnabled">
-            {{ $options.i18n.showDiffPreviewLabel }}
-            <template #help>{{ $options.i18n.showDiffPreviewHelpText }}</template>
-          </gl-form-checkbox>
-        </project-setting-row>
-      </project-setting-row>
-      <project-setting-row>
+    <project-setting-row v-if="canDisableEmails" ref="email-settings" class="mb-3">
+      <label class="js-emails-enabled">
+        <h5>{{ $options.i18n.emailsLabel }}</h5>
         <input
-          :value="showDefaultAwardEmojis"
+          :value="emailsEnabled"
           type="hidden"
-          name="project[project_setting_attributes][show_default_award_emojis]"
+          name="project[project_setting_attributes][emails_enabled]"
         />
-        <gl-form-checkbox
-          v-model="showDefaultAwardEmojis"
-          name="project[project_setting_attributes][show_default_award_emojis]"
-        >
-          {{ s__('ProjectSettings|Show default emoji reactions') }}
+        <gl-form-checkbox v-model="emailsEnabled">
+          {{ s__('ProjectSettings|Enable email notifications') }}
           <template #help>{{
-            s__(
-              'ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets.',
-            )
+            s__('ProjectSettings|Enable sending email notifications for this project')
           }}</template>
         </gl-form-checkbox>
-      </project-setting-row>
-      <project-setting-row>
+      </label>
+      <project-setting-row
+        v-if="canSetDiffPreviewInEmail"
+        ref="enable-diff-preview-settings"
+        class="gl-px-7"
+      >
         <input
-          :value="warnAboutPotentiallyUnwantedCharacters"
+          :value="findDiffPreviewValue"
           type="hidden"
-          name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
+          name="project[project_setting_attributes][show_diff_preview_in_email]"
         />
-        <gl-form-checkbox
-          v-model="warnAboutPotentiallyUnwantedCharacters"
-          name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
-        >
-          {{ $options.i18n.pucWarningLabel }}
-          <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
+        <gl-form-checkbox v-model="findDiffPreviewValue" :disabled="!emailsEnabled">
+          {{ $options.i18n.showDiffPreviewLabel }}
+          <template #help>{{ $options.i18n.showDiffPreviewHelpText }}</template>
         </gl-form-checkbox>
       </project-setting-row>
-      <project-setting-row v-if="glFeatures.extendedExpiryWebhookExecutionSetting">
+    </project-setting-row>
+    <project-setting-row class="mb-3">
+      <input
+        :value="showDefaultAwardEmojis"
+        type="hidden"
+        name="project[project_setting_attributes][show_default_award_emojis]"
+      />
+      <gl-form-checkbox
+        v-model="showDefaultAwardEmojis"
+        name="project[project_setting_attributes][show_default_award_emojis]"
+      >
+        {{ s__('ProjectSettings|Show default emoji reactions') }}
+        <template #help>{{
+          s__(
+            'ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets.',
+          )
+        }}</template>
+      </gl-form-checkbox>
+    </project-setting-row>
+    <project-setting-row class="gl-mb-5">
+      <input
+        :value="warnAboutPotentiallyUnwantedCharacters"
+        type="hidden"
+        name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
+      />
+      <gl-form-checkbox
+        v-model="warnAboutPotentiallyUnwantedCharacters"
+        name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
+      >
+        {{ $options.i18n.pucWarningLabel }}
+        <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
+      </gl-form-checkbox>
+    </project-setting-row>
+    <ci-catalog-settings
+      v-if="canAddCatalogResource"
+      class="gl-mb-5"
+      :full-path="confirmationPhrase"
+    />
+    <secret-manager-settings
+      v-if="canManageSecretManager"
+      class="gl-mb-5"
+      :full-path="confirmationPhrase"
+    />
+    <other-project-settings />
+    <project-setting-row
+      v-if="policySettingsAvailable"
+      data-testid="pipeline-execution-policy-settings"
+    >
+      <label>
+        <h5>{{ $options.i18n.pipelineExecutionPoliciesLabel }}</h5>
         <input
-          :value="extendedPratExpiryWebhooksExecute"
+          :value="sppRepositoryPipelineAccess"
           type="hidden"
-          name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
+          name="project[project_setting_attributes][spp_repository_pipeline_access]"
         />
         <gl-form-checkbox
-          v-model="extendedPratExpiryWebhooksExecute"
-          name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
+          v-model="sppRepositoryPipelineAccess"
+          :disabled="sppRepositoryPipelineAccessLocked"
         >
-          {{ $options.i18n.extendedPratExpiryWebhooksExecuteLabel }}
+          {{ $options.i18n.sppRepositoryPipelineAccessLabel }}
           <template #help>
-            <gl-sprintf :message="$options.i18n.extendedPratExpiryWebhooksExecuteHelpText">
+            <gl-sprintf :message="$options.i18n.sppRepositoryPipelineAccessHelpText">
               <template #link="{ content }">
-                <gl-link
-                  :href="$options.extendedPratExpiryWebhooksExecuteHelpPath"
-                  target="_blank"
-                  >{{ content }}</gl-link
-                >
+                <gl-link :href="$options.pipelineExecutionPoliciesHelpPath" target="_blank">{{
+                  content
+                }}</gl-link>
               </template>
             </gl-sprintf>
           </template>
         </gl-form-checkbox>
-      </project-setting-row>
-      <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
-      <secret-manager-settings v-if="canManageSecretManager" :full-path="confirmationPhrase" />
-      <other-project-settings />
-      <project-setting-row
-        v-if="policySettingsAvailable"
-        data-testid="pipeline-execution-policy-settings"
-      >
-        <label>
-          <h5>{{ $options.i18n.pipelineExecutionPoliciesLabel }}</h5>
-          <input
-            :value="sppRepositoryPipelineAccess"
-            type="hidden"
-            name="project[project_setting_attributes][spp_repository_pipeline_access]"
-          />
-          <gl-form-checkbox
-            v-model="sppRepositoryPipelineAccess"
-            :disabled="sppRepositoryPipelineAccessLocked"
-          >
-            {{ $options.i18n.sppRepositoryPipelineAccessLabel }}
-            <template #help>
-              <gl-sprintf :message="$options.i18n.sppRepositoryPipelineAccessHelpText">
-                <template #link="{ content }">
-                  <gl-link :href="$options.pipelineExecutionPoliciesHelpPath" target="_blank">{{
-                    content
-                  }}</gl-link>
-                </template>
-              </gl-sprintf>
-            </template>
-          </gl-form-checkbox>
-        </label>
-      </project-setting-row>
-    </template>
-
-    <template #footer>
-      <confirm-danger
-        v-if="isVisibilityReduced"
-        button-variant="confirm"
-        :disabled="false"
-        :phrase="confirmationPhrase"
-        :button-text="$options.i18n.confirmButtonText"
-        data-testid="project-features-save-button"
-        @confirm="$emit('confirm')"
-      />
-      <gl-button v-else type="submit" variant="confirm" data-testid="project-features-save-button">
-        {{ $options.i18n.confirmButtonText }}
-      </gl-button>
-    </template>
-  </gl-card>
+      </label>
+    </project-setting-row>
+    <confirm-danger
+      v-if="isVisibilityReduced"
+      button-variant="confirm"
+      :disabled="false"
+      :phrase="confirmationPhrase"
+      :button-text="$options.i18n.confirmButtonText"
+      data-testid="project-features-save-button"
+      @confirm="$emit('confirm')"
+    />
+    <gl-button v-else type="submit" variant="confirm" data-testid="project-features-save-button">
+      {{ $options.i18n.confirmButtonText }}
+    </gl-button>
+  </div>
 </template>

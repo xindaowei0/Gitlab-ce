@@ -2,8 +2,6 @@
 
 module Import
   class ReassignPlaceholderUserRecordsService
-    include Gitlab::InternalEventsTracking
-
     MEMBER_SELECT_BATCH_SIZE = 100
     MEMBER_DELETE_BATCH_SIZE = 1_000
     GROUP_FINDER_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
@@ -12,7 +10,8 @@ module Import
     DATABASE_TABLE_HEALTH_INDICATORS = [Gitlab::Database::HealthStatus::Indicators::AutovacuumActiveOnTable].freeze
     GLOBAL_DATABASE_HEALTH_INDICATORS = [
       Gitlab::Database::HealthStatus::Indicators::WriteAheadLog,
-      Gitlab::Database::HealthStatus::Indicators::PatroniApdex
+      Gitlab::Database::HealthStatus::Indicators::PatroniApdex,
+      Gitlab::Database::HealthStatus::Indicators::WalReceiverSaturation
     ].freeze
 
     DatabaseHealthStatusChecker = Struct.new(:id, :job_class_name)
@@ -21,7 +20,6 @@ module Import
     def initialize(import_source_user)
       @import_source_user = import_source_user
       @reassigned_by_user = import_source_user.reassigned_by_user
-      @unavailable_tables = []
       @project_membership_created = false
     end
 
@@ -36,10 +34,11 @@ module Import
         reassign_placeholder_references
 
         if placeholder_memberships.any?
+          db_table_health_check!(Member) if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
+
           create_memberships
           delete_placeholder_memberships
         end
-
       rescue DatabaseHealthError => error
         log_warn("#{error.message}. Rescheduling reassignment")
 
@@ -50,8 +49,6 @@ module Import
 
       import_source_user.complete!
 
-      track_reassignment_complete
-
       ServiceResponse.success(
         message: s_('Import|Placeholder user record reassignment complete'),
         payload: import_source_user
@@ -60,7 +57,7 @@ module Import
 
     private
 
-    attr_accessor :import_source_user, :reassigned_by_user, :unavailable_tables
+    attr_accessor :import_source_user, :reassigned_by_user
 
     def warn_about_any_risky_reassignments
       warn_about_reassign_to_admin if import_source_user.reassign_to_user.admin? # rubocop:disable Cop/UserAdmin -- Not authentication related
@@ -102,14 +99,7 @@ module Import
           alias_version: reference_group.alias_version
         ) do |model_relation, placeholder_references|
           if Feature.enabled?(:reassignment_throttling, reassigned_by_user)
-            # If table health check fails, skip processing this relation
-            # and move on to the next one. We later raise a `DatabaseHealthError` to
-            # reschedule the reassignment where the skipped relations can be tried again.
-            if db_table_unavailable?(model_relation)
-              unavailable_tables << model_relation.table_name
-              next
-            end
-
+            db_table_health_check!(model_relation)
             db_health_check!
           end
 
@@ -118,7 +108,6 @@ module Import
           # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/issues/504995
           Kernel.sleep RELATION_BATCH_SLEEP unless Feature.enabled?(:reassignment_throttling, reassigned_by_user)
         end
-
       rescue Import::PlaceholderReferences::AliasResolver::MissingAlias => e
         ::Import::Framework::Logger.error(
           message: "#{reference_group.model} is not a model, " \
@@ -127,8 +116,6 @@ module Import
           source_user_id: import_source_user.id
         )
       end
-
-      raise DatabaseHealthError if unavailable_tables.any?
     end
 
     def reassign_placeholder_records_batch(model_relation, placeholder_references)
@@ -245,14 +232,17 @@ module Import
       @project_membership_created == true
     end
 
-    def db_table_unavailable?(model)
+    def db_table_health_check!(model)
       health_context = Gitlab::Database::HealthStatus::Context.new(
         DatabaseHealthStatusChecker.new(import_source_user.id, self.class.name),
         nil,
         [model.table_name]
       )
 
-      Gitlab::Database::HealthStatus.evaluate(health_context, DATABASE_TABLE_HEALTH_INDICATORS).any?(&:stop?)
+      stop_signal = Gitlab::Database::HealthStatus
+        .evaluate(health_context, DATABASE_TABLE_HEALTH_INDICATORS).any?(&:stop?)
+
+      raise DatabaseHealthError, "#{model.table_name} table unhealthy" if stop_signal
     end
 
     def db_health_check!
@@ -288,18 +278,6 @@ module Import
         existing_membership: existing_membership.attributes.slice(
           'id', 'access_level', 'source_id', 'source_type', 'user_id'
         )
-      )
-    end
-
-    def track_reassignment_complete
-      track_internal_event(
-        'complete_placeholder_user_reassignment',
-        namespace: import_source_user.namespace,
-        additional_properties: {
-          label: Gitlab::GlobalAnonymousId.user_id(import_source_user.placeholder_user),
-          property: Gitlab::GlobalAnonymousId.user_id(import_source_user.reassign_to_user),
-          import_type: import_source_user.import_type
-        }
       )
     end
 

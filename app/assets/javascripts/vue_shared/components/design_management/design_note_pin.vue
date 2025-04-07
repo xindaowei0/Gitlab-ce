@@ -72,7 +72,7 @@ export default {
     :style="position"
     :aria-label="pinLabel"
     :class="{
-      'comment-indicator gl-border-0 gl-bg-transparent': isNewNote,
+      'btn-transparent comment-indicator': isNewNote,
       'js-image-badge design-note-pin': !isNewNote,
       resolved: isResolved,
       inactive: isInactive,
@@ -91,7 +91,7 @@ export default {
       v-if="isNewNote"
       name="image-comment-dark"
       :size="24"
-      class="gl-rounded-full gl-border-2 gl-border-solid gl-border-neutral-0 gl-bg-neutral-0 gl-text-neutral-950"
+      class="gl-rounded-full gl-border-2 gl-border-solid gl-border-white gl-bg-white"
     />
     <template v-else>
       {{ label }}

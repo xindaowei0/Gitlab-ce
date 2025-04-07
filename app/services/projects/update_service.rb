@@ -34,7 +34,7 @@ module Projects
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
 
-      if project.update(params.except(*non_assignable_project_params))
+      if project.update(params.except(:default_branch))
         after_update
 
         success
@@ -75,7 +75,7 @@ module Projects
       validate_default_branch_change
       validate_renaming_project_with_tags
       validate_restrict_user_defined_variables_change
-      validate_pages_primary_domain
+      validate_pages_default_domain_redirect
     end
 
     def validate_restrict_user_defined_variables_change
@@ -85,13 +85,6 @@ module Projects
           params[:ci_pipeline_variables_minimum_override_role] == 'owner' &&
           !can?(current_user, :owner_access, project)
         raise_api_error(s_("UpdateProject|Changing the ci_pipeline_variables_minimum_override_role to the owner role is not allowed"))
-      end
-
-      # If this is disabled via API we want to ensure we convert to the backwards compatible minimum
-      # override role 'developer'. We want to keep this attribute always "true" until removal.
-      if params[:restrict_user_defined_variables] == false
-        params[:restrict_user_defined_variables] = true
-        params[:ci_pipeline_variables_minimum_override_role] = 'developer'
       end
 
       return if can?(current_user, :change_restrict_user_defined_variables, project)
@@ -144,17 +137,17 @@ module Projects
       )
     end
 
-    def validate_pages_primary_domain
-      primary_domain = params.dig(:project_setting_attributes, :pages_primary_domain)
+    def validate_pages_default_domain_redirect
+      default_domain_redirect = params.dig(:project_setting_attributes, :pages_default_domain_redirect)
 
-      return unless primary_domain.presence
-      return if project.pages_domain_present?(primary_domain)
+      return unless default_domain_redirect.presence
+      return if project.pages_domain_present?(default_domain_redirect)
 
-      raise_validation_error(s_("UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."))
+      raise_validation_error(s_("UpdateProject|The `pages_default_domain_redirect` attribute is missing from the domain list in the Pages project configuration. Assign `pages_default_domain_redirect` to the Pages project or reset it."))
     end
 
     def ambiguous_head_documentation_link
-      url = Rails.application.routes.url_helpers.help_page_path('user/project/repository/branches/_index.md', anchor: 'error-ambiguous-head-branch-exists')
+      url = Rails.application.routes.url_helpers.help_page_path('user/project/repository/branches/index.md', anchor: 'error-ambiguous-head-branch-exists')
 
       format('<a href="%{url}" target="_blank" rel="noopener noreferrer">', url: url)
     end
@@ -176,8 +169,6 @@ module Projects
       params.delete(:emails_enabled) unless can?(current_user, :set_emails_disabled, project)
 
       params.delete(:runner_registration_enabled) if Gitlab::CurrentSettings.valid_runner_registrars.exclude?('project')
-
-      params.delete(:max_artifacts_size) unless can?(current_user, :update_max_artifacts_size, project)
     end
 
     def after_update
@@ -369,10 +360,6 @@ module Projects
       })
 
       Gitlab::EventStore.publish(event)
-    end
-
-    def non_assignable_project_params
-      [:default_branch]
     end
   end
 end

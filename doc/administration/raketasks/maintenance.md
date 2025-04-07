@@ -2,15 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Maintenance Rake tasks
 ---
 
-{{< details >}}
+# Maintenance Rake tasks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 GitLab provides Rake tasks for general maintenance.
 
@@ -81,14 +79,11 @@ Gitaly
 
 ## Show GitLab license information
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-This command shows information about your [GitLab license](../license.md) and
+This command shows information about your [GitLab license](../../administration/license.md) and
 how many seats are used. It is only available on GitLab Enterprise
 installations: a license cannot be installed into GitLab Community Edition.
 
@@ -136,8 +131,8 @@ component servers like [Gitaly](../gitaly/configure_gitaly.md#run-gitaly-on-its-
 
 You may also have a look at our troubleshooting guides for:
 
-- [GitLab](../troubleshooting/_index.md).
-- [Linux package installations](https://docs.gitlab.com/omnibus/#troubleshooting).
+- [GitLab](../troubleshooting/index.md).
+- [Linux package installations](https://docs.gitlab.com/omnibus/index.html#troubleshooting).
 
 Additionally you should also [verify database values can be decrypted using the current secrets](check.md#verify-database-values-can-be-decrypted-using-the-current-secrets).
 
@@ -208,7 +203,7 @@ Checking GitLab ... Finished
 
 In some cases it is necessary to rebuild the `authorized_keys` file,
 for example, if after an upgrade you receive `Permission denied (publickey)` when pushing [via SSH](../../user/ssh.md)
-and find `404 Key Not Found` errors in [the `gitlab-shell.log` file](../logs/_index.md#gitlab-shelllog).
+and find `404 Key Not Found` errors in [the `gitlab-shell.log` file](../logs/index.md#gitlab-shelllog).
 To rebuild `authorized_keys`, run:
 
 - Linux package installations:
@@ -306,11 +301,8 @@ clear it.
 
 To clear all exclusive leases:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Don't run it while GitLab or Sidekiq is running
-
-{{< /alert >}}
 
 ```shell
 sudo gitlab-rake gitlab:exclusive_lease:clear
@@ -387,18 +379,12 @@ Starting with GitLab 17.1, migrations are executed in an
 
 ## Rebuild database indexes
 
-{{< details >}}
+DETAILS:
+**Status:** Experiment
 
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is experimental, and isn't enabled by default. Use caution when
 running in a production environment, and run during off-peak times.
-
-{{< /alert >}}
 
 Database indexes can be rebuilt regularly to reclaim space and maintain healthy
 levels of index bloat over time. Reindexing can also be run as a
@@ -463,11 +449,7 @@ To determine if there are any differences:
 
 ## Check the database for schema inconsistencies
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390719) in GitLab 15.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390719) in GitLab 15.11.
 
 This Rake task checks the database schema for any inconsistencies and prints them in the terminal.
 This task is a diagnostic tool to be used under the guidance of GitLab Support.
@@ -476,142 +458,6 @@ You should not use the task for routine checks as database inconsistencies might
 ```shell
 gitlab-rake gitlab:db:schema_checker:run
 ```
-
-## Collect information and statistics about the database
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-com/-/epics/2456) in GitLab 17.11.
-
-{{< /history >}}
-
-The `gitlab:db:sos` command gathers configuration, performance, and diagnostic data about your GitLab
-database to help you troubleshoot issues. Where you run this command depends on your configuration:
-
-- **Scaled GitLab**: on your Puma or Sidekiq server.
-- **Cloud native install**: on the toolbox pod.
-- **All other configurations**: on your GitLab server.
-
-Modify the command as needed:
-
-- **Default path** - To run the command with the default folder path (`tmp/sos.zip`), run `gitlab-rake gitlab:db:sos`.
-- **Custom path** - To change the folder path, run `gitlab-rake gitlab:db:sos["custom/path/to/folder"]`.
-- **Zsh users** - If you have not modified your Zsh configuration, you must add quotation marks
-  around the entire command, like this: `gitlab-rake "gitlab:db:sos[custom/path/to/folder]"`
-
-The Rake task runs for five minutes. It creates a compressed folder in the path you specify.
-The compressed folder contains a large number of files.
-
-### Enable optional query statistics data
-
-The `gitlab:db:sos` Rake task can also gather data for troubleshooting slow queries using the
-[`pg_stat_statements` extension](https://www.postgresql.org/docs/current/pgstatstatements.html).
-
-Enabling this extension is optional, and requires restarting PostgreSQL and GitLab. This data is 
-likely required for troubleshooting GitLab performance issues caused by slow database queries.
-
-Prerequisites:
-
-- You must be a PostgreSQL user with superuser privileges to enable or disable an extension.
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
-
-1. Modify `/etc/gitlab/gitlab.rb` to add the following line:
-
-   ```ruby
-   postgresql['shared_preload_libraries'] = 'pg_stat_statements'
-   ```
-
-1. Run reconfigure:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-1. PostgreSQL needs to restart to load this extension, requiring a GitLab restart as well:
-
-   ```shell
-   sudo gitlab-ctl restart postgresql
-   sudo gitlab-ctl restart sidekiq
-   sudo gitlab-ctl restart puma
-   ```
-
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
-
-1. Modify `/etc/gitlab/gitlab.rb` to add the following line:
-
-   ```ruby
-   postgresql['shared_preload_libraries'] = 'pg_stat_statements'
-   ```
-
-1. Run reconfigure:
-
-   ```shell
-   docker exec -it <container-id> gitlab-ctl reconfigure
-   ```
-
-1. PostgreSQL needs to restart to load this extension, requiring a GitLab restart as well:
-
-   ```shell
-   docker exec -it <container-id> gitlab-ctl restart postgresql
-   docker exec -it <container-id> gitlab-ctl restart sidekiq
-   docker exec -it <container-id> gitlab-ctl restart puma
-   ```
-
-{{< /tab >}}
-
-{{< tab title="External PostgreSQL service" >}}
-
-1. Add or uncomment the following parameters in your `postgresql.conf` file
-
-   ```shell
-   shared_preload_libraries = 'pg_stat_statements'
-   pg_stat_statements.track = all
-   ```
-
-1. Restart PostgreSQL for the changes to take effect.
-
-1. Restart GitLab: the web (Puma) and Sidekiq services should be restarted.
-
-{{< /tab >}}
-
-{{< /tabs >}}
-
-1. On the [database console](../troubleshooting/postgresql.md) run:
-
-   ```SQL
-   CREATE EXTENSION pg_stat_statements;
-   ```
-
-1. Check the extension is working:
-
-   ```SQL
-   SELECT extname FROM pg_extension WHERE extname = 'pg_stat_statements';
-   SELECT * FROM pg_stat_statements LIMIT 10;
-   ```
-
-## Check the database for deduplicate CI/CD tags
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/518698) in GitLab 17.10.
-
-{{< /history >}}
-
-This Rake task checks the `ci` database for duplicate tags in the `tags` table.
-This issue might affect instances that have undergone multiple major upgrades over an extended period.
-Run the following command to search duplicate tags, then rewrite any tag assignments that
-reference duplicate tags to use the original tag instead.
-
-```shell
-sudo gitlab-rake gitlab:db:deduplicate_tags
-```
-
-To run this command in dry-run mode, set the environment variable `DRY_RUN=true`.
 
 ## Troubleshooting
 

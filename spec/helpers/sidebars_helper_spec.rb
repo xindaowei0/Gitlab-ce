@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
-
-  before do
-    Current.organization = current_organization
-  end
-
   describe '#sidebar_tracking_attributes_by_object' do
     subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
 
@@ -70,7 +64,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
   describe '#super_sidebar_context' do
     include_context 'custom session'
 
-    let(:user) { build(:user) }
+    let_it_be(:user) { build(:user) }
     let_it_be(:group) { build(:group) }
     let_it_be(:group_with_id) { build_stubbed(:group) }
     let_it_be(:panel) { {} }
@@ -207,16 +201,24 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       })
     end
 
+    context 'when todos_vue_application is disabled' do
+      it 'returns the legacy todo dashboard path' do
+        stub_feature_flags(todos_vue_application: false)
+
+        expect(subject).to include({
+          todos_dashboard_path: dashboard_todos_path
+        })
+      end
+    end
+
     it 'returns sidebar values for work item context with group id', :use_clean_rails_memory_store_caching do
       expect(context_with_group_id).to include({
         work_items: {
           full_path: group_with_id.full_path,
           has_issuable_health_status_feature: "false",
-          has_issue_weights_feature: "false",
           issues_list_path: issues_group_path(group_with_id),
           labels_manage_path: group_labels_path(group_with_id),
-          can_admin_label: "true",
-          work_item_planning_view_enabled: "true"
+          can_admin_label: "true"
         }
       })
     end
@@ -688,9 +690,9 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       describe 'admin user' do
-        let(:user) { build(:admin) }
+        it 'returns Admin Panel for admin nav', :aggregate_failures do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
 
-        it 'returns Admin Panel for admin nav', :enable_admin_mode do
           expect(helper.super_sidebar_nav_panel(nav: 'admin', user: user)).to be_a(Sidebars::Admin::Panel)
         end
       end

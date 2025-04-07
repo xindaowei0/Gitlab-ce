@@ -8,6 +8,9 @@ identifiers:
 product_group: acquisition
 milestone: '14.0'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164498
+distributions:
+- ce
+- ee
 tiers:
 - free
 - premium

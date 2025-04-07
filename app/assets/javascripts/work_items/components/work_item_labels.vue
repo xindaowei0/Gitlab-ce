@@ -3,19 +3,18 @@ import { GlButton, GlDisclosureDropdown, GlLabel } from '@gitlab/ui';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { difference, unionBy } from 'lodash';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
-import { __, n__, s__ } from '~/locale';
+import { __, n__ } from '~/locale';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import DropdownContentsCreateView from '~/sidebar/components/labels/labels_select_widget/dropdown_contents_create_view.vue';
 import groupLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/group_labels.query.graphql';
 import projectLabelsQuery from '~/sidebar/components/labels/labels_select_widget/graphql/project_labels.query.graphql';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import Tracking from '~/tracking';
-import { ISSUABLE_CHANGE_LABEL } from '~/behaviors/shortcuts/keybindings';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
-import { findLabelsWidget, newWorkItemId, newWorkItemFullPath } from '../utils';
+import { i18n, I18N_WORK_ITEM_ERROR_FETCHING_LABELS, TRACKING_CATEGORY_SHOW } from '../constants';
+import { isLabelsWidget, newWorkItemId, newWorkItemFullPath } from '../utils';
 
 function formatLabelForListbox(label) {
   return {
@@ -73,7 +72,6 @@ export default {
       addLabelIds: [],
       labelsCache: [],
       labelsToShowAtTopOfTheListbox: [],
-      shortcut: ISSUABLE_CHANGE_LABEL,
     };
   },
   computed: {
@@ -134,7 +132,7 @@ export default {
       ];
     },
     labelsWidget() {
-      return findLabelsWidget(this.workItem);
+      return this.workItem?.widgets?.find(isLabelsWidget);
     },
     localLabels() {
       return this.labelsWidget?.labels?.nodes || [];
@@ -185,7 +183,8 @@ export default {
         return data.workspace?.workItem || {};
       },
       result({ data }) {
-        const labels = findLabelsWidget(data?.workspace?.workItem)?.labels?.nodes || [];
+        const labels =
+          data?.workspace?.workItem?.widgets?.find(isLabelsWidget)?.labels?.nodes || [];
         this.labelsCache = unionBy(this.labelsCache, labels, 'id');
       },
       skip() {
@@ -217,10 +216,7 @@ export default {
         this.labelsCache = unionBy(this.labelsCache, labels, 'id');
       },
       error() {
-        this.$emit(
-          'error',
-          s__('WorkItem|Something went wrong when fetching labels. Please try again.'),
-        );
+        this.$emit('error', I18N_WORK_ITEM_ERROR_FETCHING_LABELS);
       },
     },
   },
@@ -335,7 +331,6 @@ export default {
     :toggle-dropdown-text="dropdownText"
     :header-text="__('Select labels')"
     :reset-button-label="__('Clear')"
-    :shortcut="shortcut"
     show-footer
     multi-select
     clear-search-on-item-select
@@ -346,16 +341,15 @@ export default {
     @updateSelected="updateLabel"
   >
     <template #list-item="{ item }">
-      <div class="gl-flex gl-items-center gl-gap-3 gl-break-anywhere">
-        <span
-          :style="{ background: item.color }"
-          class="gl-border gl-h-3 gl-w-5 gl-shrink-0 gl-rounded-base gl-border-white"
-        ></span>
-        {{ item.text }}
-      </div>
+      <span
+        :style="{ background: item.color }"
+        :class="{ 'gl-border gl-border-white': isSelected(item.value) }"
+        class="gl-rounded -gl-mt-1 gl-mr-1 gl-inline-block gl-h-3 gl-w-5 gl-align-middle"
+      ></span>
+      {{ item.text }}
     </template>
     <template #readonly>
-      <div class="gl-mt-1 gl-flex gl-flex-wrap gl-gap-2" data-testid="selected-label-content">
+      <div class="gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
         <gl-label
           v-for="label in localLabels"
           :key="label.id"
@@ -365,7 +359,6 @@ export default {
           :scoped="scopedLabel(label)"
           :show-close-button="canUpdate"
           :target="labelFilterUrl(label)"
-          :data-testid="label.title"
           @close="removeLabel(label)"
         />
       </div>

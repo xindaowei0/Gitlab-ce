@@ -12,9 +12,9 @@ RSpec.shared_context 'ProjectPolicy context' do
   let_it_be_with_reload(:inherited_reporter) { create(:user) }
   let_it_be_with_reload(:inherited_developer) { create(:user) }
   let_it_be_with_reload(:inherited_maintainer) { create(:user) }
-  let_it_be_with_reload(:organization) { create(:organization) }
+  let_it_be_with_reload(:organization) { create(:organization, :default) }
   let_it_be_with_reload(:owner) { create(:user, namespace: create(:user_namespace, organization: organization)) }
-  let_it_be_with_reload(:organization_owner) { create(:user, :organization_owner, organizations: [organization]) }
+  let_it_be_with_reload(:organization_owner) { create(:user, :organization_owner) }
   let_it_be_with_reload(:admin) { create(:admin) }
   let_it_be_with_reload(:non_member) { create(:user) }
   let_it_be_with_refind(:group) { create(:group, :public) }
@@ -66,7 +66,7 @@ RSpec.shared_context 'ProjectPolicy context' do
       create_commit_status create_container_image create_deployment
       create_environment create_merge_request_from
       create_pipeline create_release
-      create_wiki destroy_container_image destroy_container_image_tag push_code read_pod_logs
+      create_wiki destroy_container_image push_code read_pod_logs
       read_terraform_state resolve_note update_build cancel_build update_commit_status
       update_container_image update_deployment update_environment
       update_merge_request update_pipeline update_release destroy_release
@@ -81,9 +81,8 @@ RSpec.shared_context 'ProjectPolicy context' do
       admin_project admin_project_member admin_push_rules admin_runner admin_snippet admin_terraform_state
       admin_wiki create_deploy_token destroy_deploy_token manage_deploy_tokens
       push_to_delete_protected_branch read_deploy_token update_snippet
-      admin_upload destroy_upload admin_member_access_request read_member_access_request rename_project
-      manage_merge_request_settings admin_integrations create_protected_branch admin_protected_branch
-      manage_protected_tags
+      admin_upload destroy_upload admin_member_access_request rename_project manage_merge_request_settings
+      admin_integrations create_protected_branch admin_protected_branch
     ]
   end
 

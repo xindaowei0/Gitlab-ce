@@ -15,8 +15,7 @@ RSpec.describe API::Pages, feature_category: :pages do
         stub_pages_setting(enabled: true)
       end
 
-      let(:success_status_code) { :no_content }
-      let(:failed_status_code) { :not_found }
+      let(:succes_status_code) { :no_content }
     end
 
     context 'when Pages is disabled' do

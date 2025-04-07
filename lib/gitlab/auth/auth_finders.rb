@@ -187,7 +187,7 @@ module Gitlab
         ::Ci::Runner.find_by_token(token.to_s) || raise(UnauthorizedError)
       end
 
-      def validate_and_save_access_token!(scopes: [], save_auth_context: true, reset_token: false)
+      def validate_and_save_access_token!(scopes: [], save_auth_context: true)
         # return early if we've already authenticated via a job token
         return if @current_authenticated_job.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
@@ -195,12 +195,6 @@ module Gitlab
         return if @current_authenticated_deploy_token.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
         return unless access_token
-
-        # Originally, we tried to use `reset` here to follow the rubocop rule introduced by
-        # gitlab-org/gitlab-foss#60218, but this caused a NoMethodError for OAuth tokens,
-        # leading to incident 18980 (see gitlab-com/gl-infra/production#18988).
-        # We're using reload instead and disabling the rubocop rule to prevent similar incidents.
-        access_token.reload if reset_token # rubocop:disable Cop/ActiveRecordAssociationReload
 
         case AccessTokenValidationService.new(access_token, request: request).validate(scopes: scopes)
         when AccessTokenValidationService::INSUFFICIENT_SCOPE
@@ -230,22 +224,12 @@ module Gitlab
 
       private
 
-      def extract_personal_access_token
-        current_request.params[PRIVATE_TOKEN_PARAM].presence ||
-          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
-          parsed_oauth_token
-      end
-
       def save_current_token_in_env
-        token_info = {
+        ::Current.token_info = {
           token_id: access_token.id,
           token_type: access_token.class.to_s,
           token_scopes: access_token.scopes.map(&:to_sym)
         }
-
-        token_info[:token_application_id] = access_token.application_id if access_token.respond_to?(:application_id)
-
-        ::Current.token_info = token_info
       end
 
       def save_auth_failure_in_application_context(access_token, cause, requested_scopes)
@@ -286,7 +270,7 @@ module Gitlab
 
           if try(:namespace_inheritable, :authentication)
             access_token_from_namespace_inheritable
-          else
+          elsif Feature.enabled?(:auth_finder_no_token_length_detection, :current_request)
             # The token can be a PAT or an OAuth (doorkeeper) token
             begin
               find_oauth_access_token
@@ -295,18 +279,22 @@ module Gitlab
               # (e.g. NPM client registry auth). In that case, we rescue UnauthorizedError
               # and try to find a personal access token.
             end || find_personal_access_token
+          else
+            # The token can be a PAT or an OAuth (doorkeeper) token
+            # It is also possible that a PAT is encapsulated in a `Bearer` OAuth token
+            # (e.g. NPM client registry auth), this case will be properly handled
+            # by find_personal_access_token
+            find_oauth_access_token || find_personal_access_token
           end
         end
       end
 
       def find_personal_access_token
-        token = extract_personal_access_token
+        token =
+          current_request.params[PRIVATE_TOKEN_PARAM].presence ||
+          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
+          parsed_oauth_token
         return unless token
-
-        # The runner sends the job token for PUT /api/jobs/:id in the PRIVATE-TOKEN header
-        # and the token JSON parameter. Ignore this personal access token so
-        # that the job token can be authenticated.
-        return if api_request? && token.start_with?(::Ci::Build::TOKEN_PREFIX)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         PersonalAccessToken.find_by_token(token.to_s) || raise(UnauthorizedError)
@@ -315,6 +303,10 @@ module Gitlab
       def find_oauth_access_token
         token = parsed_oauth_token
         return unless token
+
+        # PATs with OAuth headers are not handled by OauthAccessToken
+        return if Feature.disabled?(:auth_finder_no_token_length_detection, :current_request) &&
+          matches_personal_access_token_length?(token)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         oauth_token = OauthAccessToken.by_token(token)
@@ -399,6 +391,10 @@ module Gitlab
 
       def parsed_oauth_token
         Doorkeeper::OAuth::Token.from_request(current_request, *Doorkeeper.configuration.access_token_methods)
+      end
+
+      def matches_personal_access_token_length?(token)
+        PersonalAccessToken::TOKEN_LENGTH_RANGE.include?(token.length)
       end
 
       # Check if the request is GET/HEAD, or if CSRF token is valid.
@@ -498,7 +494,8 @@ module Gitlab
       end
 
       def access_token_rotation_request?
-        current_request.path.match(%r{access_tokens/(\d+|self)/rotate$})
+        current_request.path.match(%r{access_tokens/\d+/rotate$}) ||
+          current_request.path.match(%r{/personal_access_tokens/self/rotate$})
       end
 
       # To prevent Rack Attack from incorrectly rate limiting

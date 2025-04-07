@@ -109,6 +109,19 @@
       "type": "string",
       "pattern": "^(([A-Z][a-z]+)+::)*(([A-Z]+[a-z]+)+)$"
     },
+    "distribution": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "enum": [
+          "ee",
+          "ce"
+        ]
+      }
+    },
     "performance_indicator_type": {
       "type": "array",
       "items": {
@@ -119,15 +132,12 @@
           "paid_gmau",
           "umau",
           "customer_health_score",
-          "devops_report",
-          "lighthouse",
-          "leading_indicator"
+          "devops_report"
         ]
       }
     },
     "tiers": {
       "type": "array",
-      "uniqueItems": true,
       "items": {
         "type": "string",
         "enum": [
@@ -191,9 +201,6 @@
     },
     {
       "$ref": "status.json"
-    },
-    {
-      "$ref": "internal_events/valid_timeframe_for_unique_property.json"
     }
   ]
 }

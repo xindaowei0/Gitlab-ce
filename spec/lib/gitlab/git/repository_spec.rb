@@ -142,10 +142,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       expect(metadata['ArchivePath']).to eq(expected_path)
     end
 
-    it 'sets StoragePath to the config' do
-      expect(metadata['StoragePath']).to eq(storage_path)
-    end
-
     context 'path is set' do
       let(:path) { 'foo/bar' }
 
@@ -653,7 +649,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
 
     it 'has valid commit ids as keys' do
-      expect(subject.keys).to all(match(Commit::COMMIT_SHA_PATTERN))
+      expect(subject.keys).to all( match(Commit::COMMIT_SHA_PATTERN) )
     end
 
     it 'does not error when dereferenced_target is nil' do
@@ -675,14 +671,17 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         no_tags: true,
         timeout: described_class::GITLAB_PROJECTS_TIMEOUT,
         prune: false,
+        check_repo_changed: false,
+        check_tags_changed: false,
         refmap: nil,
         http_authorization_header: "",
+        lfs_sync_before_branch_updates: false,
         resolved_address: '172.16.123.1'
       }
 
       expect(repository.gitaly_repository_client).to receive(:fetch_remote).with(url, expected_opts)
 
-      repository.fetch_remote(url, ssh_auth: ssh_auth, forced: true, no_tags: true, prune: false, resolved_address: '172.16.123.1')
+      repository.fetch_remote(url, ssh_auth: ssh_auth, forced: true, no_tags: true, prune: false, check_repo_changed: false, check_tags_changed: false, lfs_sync_before_branch_updates: false, resolved_address: '172.16.123.1')
     end
 
     it_behaves_like 'wrapping gRPC errors', Gitlab::GitalyClient::RepositoryService, :fetch_remote do
@@ -1531,7 +1530,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it "returns the number of commits in the whole repository" do
           options = { all: true }
 
-          expect(repository.count_commits(options)).to eq(330)
+          expect(repository.count_commits(options)).to eq(328)
         end
       end
 
@@ -2154,24 +2153,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
     end
   end
 
-  describe '#add_branch' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:repository) { project.repository.raw }
-    let(:branch_name) { "branch-to-create" }
-
-    before do
-      project.add_developer(user)
-    end
-
-    it "adds the branch and passes skip_ci to gitaly_operation_client" do
-      expect(repository.gitaly_operation_client).to receive(:user_create_branch)
-        .with(branch_name, user, 'HEAD', skip_ci: true)
-        .and_call_original
-
-      repository.add_branch(branch_name, user: user, target: 'HEAD', skip_ci: true)
-    end
-  end
-
   describe '#rm_branch' do
     let(:project) { create(:project, :repository) }
     let(:repository) { project.repository.raw }
@@ -2699,7 +2680,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
   describe '#replicate' do
     let(:new_repository) do
-      described_class.new('test_second_storage', repository.relative_path, '', 'group/project')
+      Gitlab::Git::Repository.new('test_second_storage', repository.relative_path, '', 'group/project')
     end
 
     subject { new_repository.replicate(repository) }
@@ -3046,6 +3027,156 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'returns an empty set' do
         expect(generated_files).to eq Set.new
+      end
+    end
+  end
+
+  describe '#diffs_by_changed_path' do
+    let(:changed_paths) do
+      [
+        Gitlab::Git::ChangedPath.new(
+          status: :ADDED, path: "added_file.rb", old_path: '', old_mode: "0", new_mode: "100644",
+          old_blob_id: '0000000000000000000000000000000000000000', new_blob_id: '470ad2fcf1e33798f1afc5781d08e60c40f51e7a'
+        ),
+        Gitlab::Git::ChangedPath.new(
+          status: :RENAMED, path: "renamed_file.rb", old_path: 'original_file.rb', old_mode: "100644", new_mode: "100644",
+          old_blob_id: '93e123ac8a3e6a0b600953d7598af629dec7b735', new_blob_id: '50b27c6518be44c42c4d87966ae2481ce895624c'
+        ),
+        Gitlab::Git::ChangedPath.new(
+          status: :MODIFIED, path: "modified_file.rb", old_path: '', old_mode: "100644", new_mode: "100644",
+          old_blob_id: 'fdaada1754989978413d618ee1fb1c0469d6a664', new_blob_id: '0792c58905eff3432b721f8c4a64363d8e28d9ae'
+        ),
+        Gitlab::Git::ChangedPath.new(
+          status: :DELETED, path: "deleted_file.rb", old_path: '', old_mode: "100644", new_mode: "0",
+          old_blob_id: '79bceae69cb5750d6567b223597999bfa91cb3b9', new_blob_id: '0000000000000000000000000000000000000000'
+        )
+      ]
+    end
+
+    let(:diff_refs) do
+      Gitlab::Diff::DiffRefs.new(
+        base_sha: "913c66a37b4a45b9769037c55c2d238bd0942d2e",
+        head_sha: "874797c3a73b60d2187ed6e2fcabd289ff75171e"
+      )
+    end
+
+    let(:blob_pairs) do
+      changed_paths.map do |changed_path|
+        Gitaly::DiffBlobsRequest::BlobPair.new(
+          left_blob: changed_path.old_blob_id,
+          right_blob: changed_path.new_blob_id
+        )
+      end
+    end
+
+    let(:diff_blobs) do
+      changed_paths.map do |changed_path|
+        Gitlab::GitalyClient::DiffBlob.new(
+          left_blob_id: changed_path.old_blob_id,
+          right_blob_id: changed_path.new_blob_id,
+          patch: 'some content'
+        )
+      end
+    end
+
+    before do
+      allow(repository).to receive(:find_changed_paths)
+        .once
+        .with([kind_of(Gitlab::Git::DiffTree)], find_renames: true)
+        .and_return(changed_paths)
+    end
+
+    context 'diff file count is smaller than the default batch size' do
+      before do
+        allow(repository).to receive(:diff_blobs)
+          .once
+          .with(blob_pairs, anything)
+          .and_return(diff_blobs)
+      end
+
+      it 'returns diff filess in batches' do
+        diff_files = []
+
+        repository.diffs_by_changed_paths(diff_refs, 0) do |batch|
+          diff_files << batch
+        end
+
+        expect(diff_files.count).to eq 1
+
+        first_batch = diff_files[0]
+
+        expect(first_batch.count).to eq 4
+        expect(first_batch[0].new_path).to eq 'added_file.rb'
+        expect(first_batch[0].new_file?).to eq true
+        expect(first_batch[1].new_path).to eq 'renamed_file.rb'
+        expect(first_batch[1].renamed_file?).to eq true
+        expect(first_batch[2].new_path).to eq 'modified_file.rb'
+        expect(first_batch[2].new_file?).to eq false
+        expect(first_batch[3].new_path).to eq 'deleted_file.rb'
+        expect(first_batch[3].deleted_file?).to eq true
+      end
+    end
+
+    context 'offset is given' do
+      before do
+        allow(repository).to receive(:diff_blobs)
+          .once
+          .with(blob_pairs[3..], anything)
+          .and_return(diff_blobs[3..])
+      end
+
+      it 'returns diff filess in batches' do
+        diff_files = []
+
+        repository.diffs_by_changed_paths(diff_refs, 3) do |batch|
+          diff_files << batch
+        end
+
+        expect(diff_files.count).to eq 1
+
+        first_batch = diff_files[0]
+
+        expect(first_batch.count).to eq 1
+        expect(first_batch[0].new_path).to eq 'deleted_file.rb'
+        expect(first_batch[0].deleted_file?).to eq true
+      end
+    end
+
+    context 'batch_size is given' do
+      before do
+        allow(repository).to receive(:diff_blobs)
+          .once
+          .with(blob_pairs[..1], anything)
+          .and_return(diff_blobs[..1])
+
+        allow(repository).to receive(:diff_blobs)
+          .once
+          .with(blob_pairs[2..], anything)
+          .and_return(diff_blobs[2..])
+      end
+
+      it 'returns diff filess in batches' do
+        diff_files = []
+
+        repository.diffs_by_changed_paths(diff_refs, 0, 2) do |batch|
+          diff_files << batch
+        end
+
+        expect(diff_files.count).to eq 2
+
+        first_batch = diff_files[0]
+        second_batch = diff_files[1]
+
+        expect(first_batch.count).to eq 2
+        expect(first_batch[0].new_path).to eq 'added_file.rb'
+        expect(first_batch[0].new_file?).to eq true
+        expect(first_batch[1].new_path).to eq 'renamed_file.rb'
+        expect(first_batch[1].renamed_file?).to eq true
+        expect(second_batch.count).to eq 2
+        expect(second_batch[0].new_path).to eq 'modified_file.rb'
+        expect(second_batch[0].new_file?).to eq false
+        expect(second_batch[1].new_path).to eq 'deleted_file.rb'
+        expect(second_batch[1].deleted_file?).to eq true
       end
     end
   end

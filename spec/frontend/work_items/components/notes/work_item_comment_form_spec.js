@@ -36,7 +36,6 @@ jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal', () => ({
 }));
 
 const workItemId = 'gid://gitlab/WorkItem/1';
-const fullPath = 'test-path';
 
 describe('Work item comment form component', () => {
   let wrapper;
@@ -73,15 +72,10 @@ describe('Work item comment form component', () => {
     isDiscussionResolvable = false,
     hasEmailParticipantsWidget = false,
     canMarkNoteAsInternal = true,
-    canUpdate = true,
     emailParticipantsResponseHandler = emailParticipantsSuccessHandler,
-    parentId = null,
-    hideFullscreenMarkdownButton,
-    isGroupWorkItem = false,
   } = {}) => {
     workItemResponse = workItemByIidResponseFactory({
       canMarkNoteAsInternal,
-      canUpdate,
     });
 
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
@@ -92,7 +86,7 @@ describe('Work item comment form component', () => {
         [workItemByIidQuery, workItemResponseHandler],
       ]),
       propsData: {
-        fullPath,
+        fullPath: 'test-project-path',
         workItemIid: '1',
         workItemState,
         workItemId,
@@ -108,9 +102,6 @@ describe('Work item comment form component', () => {
         isDiscussionResolved,
         hasReplies,
         hasEmailParticipantsWidget,
-        parentId,
-        hideFullscreenMarkdownButton,
-        isGroupWorkItem,
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
@@ -135,12 +126,6 @@ describe('Work item comment form component', () => {
       name: 'work-item-add-or-edit-comment',
       placeholder: 'Write a comment or drag your files here…',
     });
-  });
-
-  it('hides full screen button in markdown toolbar when hideFullscreenMarkdownButton is true', () => {
-    createComponent({ hideFullscreenMarkdownButton: true });
-
-    expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
   });
 
   it('passes correct props to CommentFieldLayout component', () => {
@@ -181,24 +166,6 @@ describe('Work item comment form component', () => {
     createComponent();
 
     expect(findMarkdownEditor().props('value')).toBe('');
-  });
-
-  describe('state toggle button', () => {
-    it('renders state toggle button', async () => {
-      createComponent({ isNewDiscussion: true });
-
-      await waitForPromises();
-
-      expect(findWorkItemToggleStateButton().exists()).toBe(true);
-    });
-
-    it('does not render state toggle button when canUpdate is false', async () => {
-      createComponent({ isNewDiscussion: true, canUpdate: false });
-
-      await waitForPromises();
-
-      expect(findWorkItemToggleStateButton().exists()).toBe(false);
-    });
   });
 
   describe('email participants', () => {
@@ -346,8 +313,6 @@ describe('Work item comment form component', () => {
       createComponent({
         isNewDiscussion: true,
       });
-      await waitForPromises();
-
       findWorkItemToggleStateButton().vm.$emit(
         'error',
         'Something went wrong while updating the task. Please try again.',
@@ -364,7 +329,6 @@ describe('Work item comment form component', () => {
       createComponent({
         isNewDiscussion: true,
       });
-      await waitForPromises();
 
       findWorkItemToggleStateButton().vm.$emit('submit-comment');
 
@@ -473,25 +437,4 @@ describe('Work item comment form component', () => {
       expect(wrapper.emitted('toggleResolveDiscussion')).toEqual([[]]);
     });
   });
-
-  it('passes the `parentId` prop down to the `WorkItemStateToggle` component', async () => {
-    createComponent({ isNewDiscussion: true, parentId: 'example-id' });
-    await waitForPromises();
-
-    expect(findWorkItemToggleStateButton().props('parentId')).toBe('example-id');
-  });
-
-  it.each`
-    isGroupWorkItem | uploadsPath
-    ${true}         | ${`/groups/${fullPath}/-/uploads`}
-    ${false}        | ${`/${fullPath}/uploads`}
-  `(
-    'passes correct uploads path for markdown editor when isGroupWorkItem is $isGroupWorkItem',
-    async ({ isGroupWorkItem, uploadsPath }) => {
-      createComponent({ isGroupWorkItem });
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props('uploadsPath')).toBe(uploadsPath);
-    },
-  );
 });

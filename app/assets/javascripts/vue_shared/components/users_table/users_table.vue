@@ -78,44 +78,36 @@ export default {
           key: FIELD_NAME,
           label: __('Name'),
           thClass: this.columnWidths[FIELD_NAME],
-          tdClass: '!gl-align-middle',
-          isRowHeader: true,
         },
         {
           key: FIELD_ORGANIZATION_ROLE,
           label: s__('Organization|Organization role'),
           thClass: this.columnWidths[FIELD_ORGANIZATION_ROLE],
-          tdClass: '!gl-align-middle',
         },
         {
           key: FIELD_PROJECTS_COUNT,
           label: __('Projects'),
           thClass: this.columnWidths[FIELD_PROJECTS_COUNT],
-          tdClass: '!gl-align-middle',
         },
         {
           key: FIELD_GROUP_COUNT,
           label: __('Groups'),
           thClass: this.columnWidths[FIELD_GROUP_COUNT],
-          tdClass: '!gl-align-middle',
         },
         {
           key: FIELD_CREATED_AT,
           label: __('Created on'),
           thClass: this.columnWidths[FIELD_CREATED_AT],
-          tdClass: '!gl-align-middle',
         },
         {
           key: FIELD_LAST_ACTIVITY_ON,
           label: __('Last activity'),
           thClass: this.columnWidths[FIELD_LAST_ACTIVITY_ON],
-          tdClass: '!gl-align-middle',
         },
         {
           key: FIELD_SETTINGS,
           label: '',
           thClass: this.columnWidths[FIELD_SETTINGS],
-          tdClass: '!gl-align-middle',
         },
       ];
     },
@@ -136,7 +128,7 @@ export default {
     :tbody-tr-attr="{ 'data-testid': 'user-row-content' }"
   >
     <template #cell(name)="{ item: user }">
-      <user-avatar :user="user" :admin-user-path="adminUserPath" class="gl-font-normal" />
+      <user-avatar :user="user" :admin-user-path="adminUserPath" />
     </template>
 
     <template v-if="$scopedSlots['organization-role']" #cell(organizationRole)="{ item: user }">

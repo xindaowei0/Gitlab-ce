@@ -1,9 +1,10 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Git LFS
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
+
+# Troubleshooting Git LFS
 
 When working with Git LFS, you might encounter the following issues.
 
@@ -42,7 +43,7 @@ These problems can cause `501` errors:
 
 - Git LFS support is not enabled on the GitLab server. Check with your GitLab
   administrator why Git LFS is not enabled on the server. See
-  [LFS administration documentation](../../../administration/lfs/_index.md) for instructions
+  [LFS administration documentation](../../../administration/lfs/index.md) for instructions
   on how to enable Git LFS support.
 
 - The Git LFS client version is not supported by GitLab server. You should:
@@ -86,7 +87,7 @@ server for Git LFS, and you encounter this problem:
 1. Consider a manual push with `git lfs push --all`.
 
 If you store Git LFS files outside of GitLab, you can
-[disable Git LFS](_index.md#enable-or-disable-git-lfs-for-a-project) on your project.
+[disable Git LFS](index.md#enable-or-disable-git-lfs-for-a-project) on your project.
 
 ## Hosting LFS objects externally
 
@@ -101,7 +102,7 @@ If you use an external LFS store, GitLab can't verify the LFS objects. Pushes th
 fail if you have GitLab LFS support enabled.
 
 To stop push failures, you can disable Git LFS support in your
-[Project settings](_index.md#enable-or-disable-git-lfs-for-a-project). However, this approach
+[Project settings](index.md#enable-or-disable-git-lfs-for-a-project). However, this approach
 might not be desirable, because it also disables GitLab LFS features like:
 
 - Verifying LFS objects.
@@ -151,42 +152,3 @@ To fix the problem, migrate the affected files, and push them up to the reposito
    git reflog expire --expire-unreachable=now --all
    git gc --prune=now
    ```
-
-## LFS objects not checked out automatically
-
-You might encounter an issue where Git LFS objects are not automatically checked out. When
-this happens, the files exist but contain pointer references instead of the actual content.
-If you open these files, instead of seeing the expected file content, you might see an LFS pointer
-that looks like this:
-
-```plaintext
-version https://git-lfs.github.com/spec/v1
-oid sha256:d276d250bc645e27a1b0ab82f7baeb01f7148df7e4816c4b333de12d580caa29
-size 2323563
-```
-
-This issue occurs when filenames do not match a rule in the `.gitattributes` file. LFS files are only
-checked out automatically when they match a rule in `.gitattributes`.
-
-In `git-lfs` v3.6.0, this behavior changed and [how LFS files are matched was optimized](https://github.com/git-lfs/git-lfs/pull/5699).
-
-GitLab Runner v17.7.0 upgraded the default helper image to use `git-lfs` v3.6.0.
-
-For consistent behavior across different operating systems with varying
-case sensitivity, adjust your `.gitattributes` file to match different capitalization patterns.
-
-For example, if you have LFS files named `image.jpg` and `wombat.JPG`, use case-insensitive regular
-expressions in your `.gitattributes` file:
-
-```plaintext
-*.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -text
-*.[jJ][pP][eE][gG] filter=lfs diff=lfs merge=lfs -text
-```
-
-If you work exclusively on case-sensitive filesystems, such as most
-Linux distributions, you can use simpler patterns. For example:
-
-```plaintext
-*.jpg filter=lfs diff=lfs merge=lfs -text
-*.jpeg filter=lfs diff=lfs merge=lfs -text
-```

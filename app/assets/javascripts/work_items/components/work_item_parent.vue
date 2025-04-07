@@ -7,7 +7,6 @@ import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_i
 import updateParentMutation from '~/work_items/graphql/update_parent.mutation.graphql';
 import { isValidURL } from '~/lib/utils/url_utility';
 
-import updateNewWorkItemMutation from '~/work_items/graphql/update_new_work_item.mutation.graphql';
 import { updateParent } from '../graphql/cache_utils';
 import groupWorkItemsQuery from '../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../graphql/project_work_items.query.graphql';
@@ -16,11 +15,10 @@ import workItemAllowedParentTypesQuery from '../graphql/work_item_allowed_parent
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
   sprintfWorkItem,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_NAME_ISSUE,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
   WORK_ITEM_TYPE_VALUE_MAP,
 } from '../constants';
-import { isReference, findHierarchyWidgetDefinition, newWorkItemId } from '../utils';
+import { isReference, findHierarchyWidgetDefinition } from '../utils';
 
 export default {
   name: 'WorkItemParent',
@@ -34,7 +32,6 @@ export default {
     workItemsFetchError: s__(
       'WorkItem|Something went wrong while fetching items. Please try again.',
     ),
-    searchPlaceholder: s__('WorkItem|Search or paste URL'),
   },
   components: {
     GlLink,
@@ -93,7 +90,7 @@ export default {
   },
   computed: {
     isIssue() {
-      return this.workItemType === WORK_ITEM_TYPE_NAME_ISSUE;
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE;
     },
     isLoading() {
       return (
@@ -123,9 +120,6 @@ export default {
     isSearchingByReference() {
       return isReference(this.searchTerm) || isValidURL(this.searchTerm);
     },
-    allowedParentTypesForNewWorkItem() {
-      return this.workItemId === newWorkItemId(this.workItemType) ? [WORK_ITEM_TYPE_ENUM_EPIC] : [];
-    },
   },
   watch: {
     parent: {
@@ -145,7 +139,7 @@ export default {
         return {
           fullPath: this.isIssue ? this.groupPath : this.fullPath,
           searchTerm: this.searchTerm,
-          types: [...this.allowedParentTypes, ...this.allowedParentTypesForNewWorkItem],
+          types: this.allowedParentTypes,
           in: this.searchTerm ? 'TITLE' : undefined,
           iid: null,
           isNumber: false,
@@ -188,7 +182,7 @@ export default {
         };
       },
       skip() {
-        return this.workItemId === newWorkItemId(this.workItemType);
+        return !this.searchStarted && !this.workItemId;
       },
       update(data) {
         return (
@@ -205,45 +199,10 @@ export default {
       this.searchStarted = true;
     },
     async updateParent() {
+      if (this.parent?.id === this.localSelectedItem) return;
+
+      this.updateInProgress = true;
       try {
-        if (this.parent?.id === this.localSelectedItem) return;
-
-        this.updateInProgress = true;
-
-        if (this.workItemId === newWorkItemId(this.workItemType)) {
-          const visibleWorkItems = this.workItemsByReference.concat(this.workspaceWorkItems);
-
-          this.$apollo
-            .mutate({
-              mutation: updateNewWorkItemMutation,
-              variables: {
-                input: {
-                  fullPath: this.fullPath,
-                  parent:
-                    this.localSelectedItem && visibleWorkItems.length
-                      ? {
-                          ...visibleWorkItems?.find(({ id }) => id === this.localSelectedItem),
-                          webUrl: this.parentWebUrl ?? null,
-                        }
-                      : null,
-                  workItemType: this.workItemType,
-                },
-              },
-            })
-            .catch((error) => {
-              this.$emit(
-                'error',
-                sprintfWorkItem(I18N_WORK_ITEM_ERROR_UPDATING, this.workItemType),
-              );
-              Sentry.captureException(error);
-            })
-            .finally(() => {
-              this.searchStarted = false;
-              this.updateInProgress = false;
-            });
-          return;
-        }
-
         const {
           data: {
             workItemUpdate: { errors },
@@ -315,7 +274,6 @@ export default {
     :update-in-progress="updateInProgress"
     :reset-button-label="$options.i18n.unAssign"
     :toggle-dropdown-text="listboxText"
-    :search-placeholder="$options.i18n.searchPlaceholder"
     data-testid="work-item-parent"
     @dropdownShown="onListboxShown"
     @dropdownHidden="onListboxHide"

@@ -1,15 +1,10 @@
 #import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
 
-query getPipelineSummary($fullPath: ID!, $iid: ID!, $includeCommitInfo: Boolean!) {
+query getPipelineSummary($fullPath: ID!, $iid: ID!) {
   project(fullPath: $fullPath) {
     id
     pipeline(iid: $iid) {
       id
-      commit @include(if: $includeCommitInfo) {
-        id
-        shortId
-        webPath
-      }
       detailedStatus {
         label
         ...CiIcon
@@ -17,20 +12,20 @@ query getPipelineSummary($fullPath: ID!, $iid: ID!, $includeCommitInfo: Boolean!
       downstream {
         nodes {
           id
-          iid
-          name
           detailedStatus {
             id
             detailsPath
             icon
             label
-            tooltip
           }
           path
           project {
             id
             name
-            fullPath
+          }
+          sourceJob {
+            id
+            retried
           }
         }
       }

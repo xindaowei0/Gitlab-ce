@@ -219,12 +219,8 @@
   background-color: var(--blue-500, $blue-500) !important;
 }
 
-.ci-card:has(.ci-job-item-failed) {
-  border-color: var(--gl-control-border-color-error);
-}
-
 .ci-job-item-failed {
-  @apply gl-bg-feedback-danger;
+  @apply gl-bg-red-50;
 
   // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
@@ -298,11 +294,19 @@
   }
 }
 
-.stage-column {
+.stage-column .ci-job-group-dropdown {
   // stylelint-disable-next-line gitlab/no-gl-class
   &,
   .gl-new-dropdown-custom-toggle {
     width: 100%;
+  }
+
+  // Reset padding, as inner element will
+  // define padding
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-new-dropdown-item-content,
+  .gl-new-dropdown-item-text-wrapper {
+    padding: 0;
   }
 
   // Set artificial focus on the menu-item to keep

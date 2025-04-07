@@ -1,10 +1,5 @@
 import { formValidators } from '@gitlab/ui/dist/utils';
 import { s__, __ } from '~/locale';
-import {
-  SORT_LABEL_NAME,
-  SORT_LABEL_CREATED,
-  SORT_LABEL_UPDATED,
-} from '~/groups_projects/constants';
 
 export const RESOURCE_TYPE_GROUPS = 'groups';
 export const RESOURCE_TYPE_PROJECTS = 'projects';
@@ -56,15 +51,15 @@ export const SORT_UPDATED_AT = 'updated_at';
 
 export const SORT_ITEM_NAME = {
   value: SORT_NAME,
-  text: SORT_LABEL_NAME,
+  text: __('Name'),
 };
 
 export const SORT_ITEM_CREATED_AT = {
   value: SORT_CREATED_AT,
-  text: SORT_LABEL_CREATED,
+  text: __('Created'),
 };
 
 export const SORT_ITEM_UPDATED_AT = {
   value: SORT_UPDATED_AT,
-  text: SORT_LABEL_UPDATED,
+  text: __('Updated'),
 };

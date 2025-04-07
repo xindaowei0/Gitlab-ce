@@ -46,11 +46,6 @@ module Types
           null: false,
           description: 'When the entry was created.'
 
-        field :autopopulated,
-          GraphQL::Types::Boolean,
-          null: true,
-          description: 'Indicates whether the entry is created by the autopopulation process.'
-
         def source_project
           Gitlab::Graphql::Loaders::BatchModelLoader.new(Project, object.source_project_id).find
         end
@@ -74,13 +69,13 @@ module Types
         end
 
         def default_permissions
-          object.source_project.job_token_policies_enabled? ? object.default_permissions : true
+          Feature.enabled?(:add_policies_to_ci_job_token, object.source_project) ? object.default_permissions : true
         end
 
         def job_token_policies
-          return unless object.source_project.job_token_policies_enabled?
+          return unless Feature.enabled?(:add_policies_to_ci_job_token, object.source_project)
 
-          object.job_token_policies - ::Ci::JobToken::Policies::DEPRECATED_POLICIES.map(&:to_s)
+          object.job_token_policies
         end
       end
       # rubocop: enable Graphql/AuthorizeTypes

@@ -120,7 +120,7 @@ class Namespace < ApplicationRecord
   has_many :bot_users, through: :bot_user_details, source: :user
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
-  validates :organization, presence: true
+  validates :organization, presence: true, if: :require_organization?
   validates :name,
     presence: true,
     length: { maximum: 255 }
@@ -161,7 +161,13 @@ class Namespace < ApplicationRecord
   validate :nesting_level_allowed, unless: -> { project_namespace? }
   validate :changing_shared_runners_enabled_is_allowed, unless: -> { project_namespace? }
   validate :changing_allow_descendants_override_disabled_shared_runners_is_allowed, unless: -> { project_namespace? }
-  validate :parent_organization_match
+  validate :parent_organization_match, if: :require_organization?
+
+  attribute :organization_id, :integer, default: -> do
+    return if Feature.enabled?(:require_organization, Feature.current_request)
+
+    Organizations::Organization::DEFAULT_ORGANIZATION_ID
+  end
 
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :avatar_url, to: :owner, allow_nil: true
@@ -187,7 +193,7 @@ class Namespace < ApplicationRecord
   delegate :math_rendering_limits_enabled?,
     :lock_math_rendering_limits_enabled?,
     to: :namespace_settings
-  delegate :add_creator, :deleted_at, :deleted_at=,
+  delegate :add_creator, :pending_delete, :pending_delete=, :deleted_at, :deleted_at=,
     to: :namespace_details
   delegate :resource_access_token_notify_inherited,
     :resource_access_token_notify_inherited=,
@@ -197,9 +203,6 @@ class Namespace < ApplicationRecord
     :resource_access_token_notify_inherited_locked?,
     :resource_access_token_notify_inherited_locked_by_ancestor?,
     :resource_access_token_notify_inherited_locked_by_application_setting?,
-    to: :namespace_settings
-  delegate :jwt_ci_cd_job_token_enabled?,
-    :job_token_policies_enabled?,
     to: :namespace_settings
 
   before_create :sync_share_with_group_lock_with_parent
@@ -233,7 +236,6 @@ class Namespace < ApplicationRecord
   scope :by_name, ->(name) { where('name LIKE ?', "#{sanitize_sql_like(name)}%") }
   scope :ordered_by_name, -> { order(:name) }
   scope :top_level, -> { by_parent(nil) }
-  scope :with_project_statistics, -> { includes(projects: :statistics) }
 
   scope :with_statistics, -> do
     namespace_statistic_columns = STATISTICS_COLUMNS.map { |column| sum_project_statistics_column(column) }
@@ -573,7 +575,7 @@ class Namespace < ApplicationRecord
       path_before_last_save
     else
       previous_parent = Group.find_by(id: parent_id_before_last_save)
-      "#{previous_parent.full_path}/#{path_before_last_save}"
+      previous_parent.full_path + '/' + path_before_last_save
     end
   end
 
@@ -735,34 +737,21 @@ class Namespace < ApplicationRecord
     !!namespace_settings&.allow_runner_registration_token?
   end
 
-  def pages_access_control_trie(namespaces = self_and_descendants)
-    strong_memoize_with(:pages_access_control_trie, namespaces) do
-      traversal_ids = namespaces.joins(:namespace_settings).where(namespace_settings: { force_pages_access_control: true }).map(&:traversal_ids)
-
-      Namespaces::Traversal::TrieNode.build(traversal_ids)
-    end
-  end
-
-  def pages_access_control_forced_by_self_or_ancestor?
-    pages_access_control_trie(self_and_ancestors)&.covered?(traversal_ids)
-  end
-
-  def pages_access_control_forced_by_ancestor?
-    pages_access_control_trie(ancestors)&.covered?(traversal_ids)
-  end
-
   def all_projects_with_pages
     all_projects.with_pages_deployed.includes(
       :route,
       :project_setting,
       :project_feature,
-      :active_pages_deployments,
-      :namespace
-    )
+      :active_pages_deployments)
   end
 
   def web_url(only_path: nil)
     Gitlab::UrlBuilder.build(self, only_path: only_path)
+  end
+
+  # there is no service desk feature for group level items
+  def service_desk_alias_address
+    nil
   end
 
   def deleted?
@@ -770,7 +759,7 @@ class Namespace < ApplicationRecord
   end
 
   def uploads_sharding_key
-    { namespace_id: id }
+    { organization_id: organization_id }
   end
 
   def pipeline_variables_default_role
@@ -781,11 +770,13 @@ class Namespace < ApplicationRecord
     NamespaceSetting.column_defaults['pipeline_variables_default_role']
   end
 
-  def traversal_ids_as_sql
-    traversal_ids.join(',')
-  end
-
   private
+
+  def require_organization?
+    return false unless Feature.enabled?(:require_organization, Feature.current_request)
+
+    Gitlab::SafeRequestStore.fetch(:require_organization) { true } # rubocop:disable Style/RedundantFetchBlock -- This fetch has a different interface
+  end
 
   def parent_organization_match
     return unless parent

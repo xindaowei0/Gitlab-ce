@@ -34,9 +34,9 @@ export default {
     markAsReady: __('Mark as ready'),
     markAsDraft: __('Mark as draft'),
     close: __('Close %{issuableType}'),
-    closing: __('Closing %{issuableType}…'),
+    closing: __('Closing %{issuableType}...'),
     reopen: __('Reopen %{issuableType}'),
-    reopening: __('Reopening %{issuableType}…'),
+    reopening: __('Reopening %{issuableType}...'),
     lock: __('Lock %{issuableType}'),
     mergeRequestActions: __('Merge request actions'),
   },
@@ -330,11 +330,7 @@ export default {
           </template>
         </gl-disclosure-dropdown-item>
 
-        <gl-disclosure-dropdown-item
-          v-if="canUpdateMergeRequest"
-          data-testid="lock-merge-request"
-          class="js-sidebar-lock-root"
-        >
+        <gl-disclosure-dropdown-item class="js-sidebar-lock-root">
           <template #list-item>
             {{ sprintf($options.i18n.lock, { issuableType: $options.i18n.issuableName }) }}
           </template>

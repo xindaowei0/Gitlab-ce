@@ -80,7 +80,6 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   workItemResponseFactory,
@@ -142,8 +141,6 @@ describe('CE IssuesListApp component', () => {
     showNewIssueLink: true,
     signInPath: 'sign/in/path',
     groupId: '',
-    commentTemplatePaths: [],
-    timeTrackingLimitToHours: false,
   };
 
   let defaultQueryResponse = getIssuesQueryResponse;
@@ -461,18 +458,6 @@ describe('CE IssuesListApp component', () => {
     });
 
     describe('sort', () => {
-      describe('when sort is specified in the url params', () => {
-        getParameterByName.mockImplementation((args) =>
-          jest.requireActual('~/lib/utils/url_utility').getParameterByName(args),
-        );
-        it.each(Object.keys(urlSortParams))('sort is set to value %s', (sort) => {
-          setWindowLocation(`?sort=${sort}`);
-          wrapper = mountComponent();
-
-          expect(findIssuableList().props('initialSortBy')).toBe(sort);
-        });
-      });
-
       describe('when initial sort value uses old enum values', () => {
         const oldEnumSortValues = Object.values(urlSortParams);
 
@@ -623,6 +608,7 @@ describe('CE IssuesListApp component', () => {
             currentTabCount: 0,
             exportCsvPathWithQuery: defaultProvide.exportCsvPath,
             showCsvButtons: true,
+            showIssuableByEmail: false,
             showNewIssueDropdown: false,
           });
         });
@@ -670,7 +656,7 @@ describe('CE IssuesListApp component', () => {
         wrapper = mountComponent({ provide: { isSignedIn: false } });
       });
 
-      it('does not render My reaction or Confidential tokens', () => {
+      it('does not render My-Reaction or Confidential tokens', () => {
         expect(findIssuableList().props('searchTokens')).not.toMatchObject([
           { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [mockCurrentUser] },
           { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers: [mockCurrentUser] },
@@ -731,7 +717,6 @@ describe('CE IssuesListApp component', () => {
           { type: TOKEN_TYPE_ORGANIZATION },
           { type: TOKEN_TYPE_RELEASE },
           { type: TOKEN_TYPE_SEARCH_WITHIN },
-          { type: TOKEN_TYPE_SUBSCRIBED },
           { type: TOKEN_TYPE_TYPE },
         ]);
       });
@@ -1125,7 +1110,7 @@ describe('CE IssuesListApp component', () => {
   });
 
   describe('when issue drawer is enabled', () => {
-    beforeEach(async () => {
+    beforeEach(() => {
       wrapper = mountComponent({
         provide: {
           glFeatures: {
@@ -1133,7 +1118,6 @@ describe('CE IssuesListApp component', () => {
           },
         },
       });
-      await waitForPromises();
     });
 
     it('renders issuable drawer component', () => {
@@ -1243,7 +1227,6 @@ describe('CE IssuesListApp component', () => {
         });
 
         it('updates the milestone field of active issuable', async () => {
-          const { projectMilestone, ...updatedMockMilestone } = mockMilestone;
           const {
             data: { workItem },
           } = workItemResponseFactory({ id: 'gid://gitlab/WorkItem/123456', iid: '789' });
@@ -1252,7 +1235,7 @@ describe('CE IssuesListApp component', () => {
           await waitForPromises();
 
           expect(findIssuableList().props('issuables')[0].milestone).toEqual({
-            ...updatedMockMilestone,
+            ...mockMilestone,
             __persist: true,
             expired: undefined,
             state: undefined,
@@ -1408,20 +1391,6 @@ describe('CE IssuesListApp component', () => {
         );
         expect(findWorkItemDrawer().props('open')).toBe(true);
         await router.push({ query: { otherThing: true } });
-        expect(findWorkItemDrawer().props('open')).toBe(false);
-      });
-    });
-    describe('on window `popstate` event', () => {
-      it('sets the `activeIssuable` to null, closing the drawer if show parameter is not present', async () => {
-        findIssuableList().vm.$emit(
-          'select-issuable',
-          getIssuesQueryResponse.data.project.issues.nodes[0],
-        );
-        expect(findWorkItemDrawer().props('open')).toBe(true);
-
-        setWindowLocation('?otherThing=true');
-        window.dispatchEvent(new Event('popstate'));
-        await nextTick();
         expect(findWorkItemDrawer().props('open')).toBe(false);
       });
     });

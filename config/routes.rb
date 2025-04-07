@@ -39,7 +39,8 @@ InitializerConnections.raise_if_new_database_connection do
     end
 
     use_doorkeeper_device_authorization_grant do
-      controller device_authorizations: 'oauth/device_authorizations'
+      controller device_authorizations: 'oauth/device_authorizations',
+        device_codes: 'oauth/device_codes'
     end
 
     # Add OPTIONS method for CORS preflight requests
@@ -181,9 +182,8 @@ InitializerConnections.raise_if_new_database_connection do
         draw :gitlab_subscriptions
         draw :phone_verification
         draw :arkose
-        draw :amazon_q
 
-        scope '/from_secondary/:geo_node_id' do
+        scope '/push_from_secondary/:geo_node_id' do
           draw :git_http
         end
       end
@@ -243,8 +243,6 @@ InitializerConnections.raise_if_new_database_connection do
       post '/track_namespace_visits' => 'users/namespace_visits#create'
 
       get '/external_redirect' => 'external_redirect/external_redirect#index'
-
-      post '/collect_events', to: 'event_forward/event_forward#forward', as: :event_forwarding
     end
     # End of the /-/ scope.
 
@@ -271,8 +269,6 @@ InitializerConnections.raise_if_new_database_connection do
           get :metrics_dashboard
           get :cluster_status, format: :json
           delete :clear_cache
-          post :migrate
-          put :update_migration
         end
       end
     end
@@ -342,8 +338,6 @@ InitializerConnections.raise_if_new_database_connection do
     end
 
     root to: "root#index"
-
-    get '/-/u/:id' => 'users/redirect#redirect_from_id'
 
     get '*unmatched_route', to: 'application#route_not_found', format: false
 

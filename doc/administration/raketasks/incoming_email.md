@@ -2,21 +2,15 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Incoming email Rake tasks
 ---
 
-{{< details >}}
+# Incoming email Rake tasks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108279) in GitLab 15.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108279) in GitLab 15.9.
 
 The following are Incoming email-related Rake tasks.
 
@@ -28,40 +22,32 @@ GitLab can use [Incoming email](../incoming_email.md) secrets read from an encry
 
 Show the contents of the current Incoming email secrets.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 sudo gitlab-rake gitlab:incoming_email:secret:show
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 Use a Kubernetes secret to store the incoming email password. For more information,
 read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secrets.html#imap-password-for-incoming-emails).
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 sudo docker exec -t <container name> gitlab:incoming_email:secret:show
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 bundle exec rake gitlab:incoming_email:secret:show RAILS_ENV=production
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Example output
 
@@ -74,80 +60,64 @@ user: 'incoming-email@mail.example.com'
 
 Opens the secret contents in your editor, and writes the resulting content to the encrypted secret file when you exit.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 sudo gitlab-rake gitlab:incoming_email:secret:edit EDITOR=vim
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 Use a Kubernetes secret to store the incoming email password. For more information,
 read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secrets.html#imap-password-for-incoming-emails).
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 sudo docker exec -t <container name> gitlab:incoming_email:secret:edit EDITOR=editor
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 bundle exec rake gitlab:incoming_email:secret:edit RAILS_ENV=production EDITOR=vim
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Write raw secret
 
 Write new secret content by providing it on `STDIN`.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 echo -e "password: 'examplepassword'" | sudo gitlab-rake gitlab:incoming_email:secret:write
 ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 Use a Kubernetes secret to store the incoming email password. For more information,
 read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secrets.html#imap-password-for-incoming-emails).
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 ```shell
 sudo docker exec -t <container name> /bin/bash
 echo -e "password: 'examplepassword'" | gitlab-rake gitlab:incoming_email:secret:write
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 echo -e "password: 'examplepassword'" | bundle exec rake gitlab:incoming_email:secret:write RAILS_ENV=production
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Secrets examples
 

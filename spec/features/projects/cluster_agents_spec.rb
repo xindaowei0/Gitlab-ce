@@ -26,8 +26,7 @@ RSpec.describe 'ClusterAgents', :js, feature_category: :environment_management d
       visit project_clusters_path(empty_project)
     end
 
-    it 'displays empty state', :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514075' do
+    it 'displays empty state', :aggregate_failures do
       expect(page).to have_selector('[data-testid="cluster-agent-empty-state"]')
     end
   end
@@ -38,8 +37,7 @@ RSpec.describe 'ClusterAgents', :js, feature_category: :environment_management d
         visit project_clusters_path(project)
       end
 
-      it 'displays a table with agent', :aggregate_failures,
-        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/514076' do
+      it 'displays a table with agent', :aggregate_failures do
         expect(page).to have_content(agent.name)
         expect(page).to have_selector('[data-testid="cluster-agent-list-table"] tbody tr', count: 1)
       end

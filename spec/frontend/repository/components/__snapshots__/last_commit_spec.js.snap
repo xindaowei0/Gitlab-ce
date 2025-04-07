@@ -7,13 +7,14 @@ exports[`Repository last commit component renders commit widget 1`] = `
     commit="[object Object]"
   >
     <div
-      class="commit-actions gl-flex gl-gap-3 gl-items-start gl-my-2"
+      class="commit-actions gl-flex gl-gap-3 gl-items-start"
     >
       <div
         class="gl-flex gl-h-7 gl-items-center gl-ml-5"
       >
         <ci-icon-stub
-          class="gl-mr-2"
+          aria-label="Pipeline: failed"
+          class="gl-mr-2 js-commit-pipeline"
           showtooltip="true"
           status="[object Object]"
           uselink="true"

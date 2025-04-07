@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :packages_tag, class: 'Packages::Tag' do
-    package { association(:generic_package) }
+    package
     sequence(:name) { |n| "tag-#{n}" }
   end
 end

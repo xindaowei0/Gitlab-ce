@@ -15,7 +15,7 @@ cache gems:
   script:
     - echo -e "\e[0Ksection_start:`date +%s`:bundle-package[collapsed=true]\r\e[0KPackaging gems"
     - bundle config set cache_all true
-    - bundle package --all-platforms
+    - run_timed_command "bundle package --all-platforms"
     - echo -e "\e[0Ksection_end:`date +%s`:bundle-package\r\e[0K"
   artifacts:
     paths:
@@ -110,7 +110,7 @@ verify-approvals:
 generate-frontend-fixtures-mapping:
   extends:
     - .setup:rules:generate-frontend-fixtures-mapping
-    - .use-pg16
+    - .use-pg14
     - .ruby-cache
   needs: ["setup-test-env"]
   stage: prepare
@@ -119,7 +119,7 @@ generate-frontend-fixtures-mapping:
     - source ./scripts/rspec_helpers.sh
     - section_start "gitaly-test-spawn" "Spawning Gitaly"; scripts/gitaly-test-spawn; section_end "gitaly-test-spawn";  # Do not use 'bundle exec' here
   script:
-    - run_with_custom_exit_code generate_frontend_fixtures_mapping
+    - generate_frontend_fixtures_mapping
   artifacts:
     expire_in: 7d
     paths:
@@ -196,19 +196,20 @@ detect-previous-failed-tests:
 e2e-test-pipeline-generate:
   extends:
     - .qa-job-base
-    - .needs-e2e-gem-cache
     - .predictive-job
     - .qa:rules:determine-e2e-tests
   stage: prepare
   variables:
+    ENV_FILE: $CI_PROJECT_DIR/qa_tests_vars.env
     COLORIZED_LOGS: "true"
-    GENERATED_PIPELINE_PATH: "${CI_PROJECT_DIR}/qa/tmp"
   script:
-    - bundle exec rake "ci:generate_e2e_pipelines[$GENERATED_PIPELINE_PATH]"
+    - bundle exec rake "ci:detect_changes[$ENV_FILE]"
+    - cd $CI_PROJECT_DIR && scripts/generate-e2e-pipeline
   artifacts:
     expire_in: 1 day
     paths:
-      - "${GENERATED_PIPELINE_PATH}/*-pipeline.yml"
+      - '*-pipeline.yml'
+      - "${CI_PROJECT_DIR}/qa_tests_vars.env"
 
 # This is the start of the chain of E2E jobs for CE
 # After playing this, it'll follow up with:

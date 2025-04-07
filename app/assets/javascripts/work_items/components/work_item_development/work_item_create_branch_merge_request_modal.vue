@@ -44,7 +44,7 @@ export default {
     checkingBranchValidity: __('Checking branch validity'),
   },
   createMRModalId: 'create-merge-request-modal',
-  mergeRequestHelpPagePath: helpPagePath('user/project/merge_requests/_index.md'),
+  mergeRequestHelpPagePath: helpPagePath('user/project/merge_requests/index.md'),
   inject: ['groupPath'],
   props: {
     showModal: {
@@ -216,22 +216,20 @@ export default {
     },
     async createBranch() {
       try {
-        const endpoint = createBranchMRApiPathHelper.createBranch(
-          this.isConfidentialWorkItem
+        const endpoint = createBranchMRApiPathHelper.createBranch({
+          fullPath: this.isConfidentialWorkItem
             ? confidentialMergeRequestState.selectedProject.pathWithNamespace
             : this.workItemFullPath,
-        );
+          workItemIid: this.workItemIid,
+          sourceBranch: this.defaultBranch,
+          targetBranch: this.branchName,
+        });
 
         this.creatingBranch = true;
-
         const { data } = await axios.post(endpoint, {
-          branch_name: this.branchName,
           confidential_issue_project_id: this.canCreateConfidentialMergeRequest
             ? this.projectId
             : null,
-          format: 'json',
-          issue_iid: this.workItemIid,
-          ref: this.sourceName,
         });
 
         this.$toast.show(__('Branch created.'), {
@@ -262,7 +260,7 @@ export default {
           : this.workItemFullPath,
         workItemIid: this.workItemIid,
         sourceBranch: this.branchName,
-        targetBranch: this.sourceName,
+        targetBranch: this.defaultBranch,
       });
 
       /** open the merge request once we have it created */
@@ -285,10 +283,10 @@ export default {
 
       if (target === WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_SOURCE) {
         this.checkingSourceValidity = true;
-        this.sourceDescription = __('Checking source validity…');
+        this.sourceDescription = __('Checking source validity...');
       } else {
         this.checkingBranchValidity = true;
-        this.branchDescription = __('Checking branch validity…');
+        this.branchDescription = __('Checking branch validity...');
       }
 
       this.refCancelToken = axios.CancelToken.source();
@@ -304,8 +302,8 @@ export default {
           cancelToken: this.refCancelToken.token,
         })
         .then(({ data }) => {
-          const branches = data?.Branches || [];
-          const tags = data?.Tags || [];
+          const branches = data.Branches;
+          const tags = data.Tags;
 
           if (target === WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_SOURCE) {
             this.invalidSource = !(
@@ -385,7 +383,6 @@ export default {
           <gl-form-input
             id="source-name-id"
             v-model.trim="sourceName"
-            data-testid="source-name"
             :state="!invalidSource"
             required
             name="source-name"
@@ -408,7 +405,6 @@ export default {
           <gl-form-input
             id="branch-name-id"
             v-model.trim="branchName"
-            data-testid="target-name"
             :state="!invalidBranch"
             :disabled="isLoading || creatingBranch"
             required

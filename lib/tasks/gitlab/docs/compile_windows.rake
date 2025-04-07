@@ -38,8 +38,9 @@ def write_metadata(file)
     group: none
     info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
     noindex: true
-    title: Breaking change deployments on GitLab.com
     ---
+
+    # Breaking change deployments on GitLab.com
 
     Changes are deployed continuously to GitLab.com. However, breaking changes
     can require more time to prepare for.
@@ -63,13 +64,13 @@ def write_windows_content(file)
 
       This window takes place on #{data[:date]} from #{data[:time]}.
 
-      | Deprecation | Impact | Stage | Scope | Check potential impact |
-      |-------------|--------|-------|-------|------------------------|
+      | Deprecation | Impact | Stage | Scope |
+      |-------------|--------|-------|-------|
     WINDOW
 
     data[:changes].each do |deprecation|
       file.puts "| [#{deprecation[:title]}](#{deprecation[:issue_url]}) | #{deprecation[:impact]&.capitalize} | " \
-        "#{deprecation[:stage]&.capitalize} | #{deprecation[:scope]&.capitalize} | #{deprecation[:check_impact]} |"
+        "#{deprecation[:stage]&.capitalize} | #{deprecation[:scope]&.capitalize} |"
     end
 
     file.puts unless index == WINDOWS.size - 1

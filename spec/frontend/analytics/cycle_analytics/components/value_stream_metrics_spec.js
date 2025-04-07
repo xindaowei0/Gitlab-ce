@@ -88,19 +88,16 @@ describe('ValueStreamMetrics', () => {
   const { path: requestPath } = group;
 
   const createComponent = async ({ props = {}, apolloProvider = null } = {}) => {
-    const { requestParams, ...propsRest } = props;
-
     wrapper = shallowMountExtended(ValueStreamMetrics, {
       apolloProvider,
       propsData: {
         requestPath,
         requestParams: {
-          startDate: mockStartDate,
-          endDate: mockEndDate,
-          ...requestParams,
+          created_after: mockStartDate,
+          created_before: mockEndDate,
         },
         isLicensed: true,
-        ...propsRest,
+        ...props,
       },
     });
 
@@ -132,20 +129,12 @@ describe('ValueStreamMetrics', () => {
     startDate = '2018-12-15',
     endDate = '2019-01-14',
     labelNames,
-    projectIds,
-    assigneeUsernames,
-    authorUsername,
-    milestoneTitle,
   } = {}) =>
     expect(flowMetricsRequestHandler).toHaveBeenCalledWith({
       fullPath,
       startDate,
       endDate,
       labelNames,
-      projectIds,
-      assigneeUsernames,
-      authorUsername,
-      milestoneTitle,
     });
 
   afterEach(() => {
@@ -239,10 +228,6 @@ describe('ValueStreamMetrics', () => {
     });
 
     describe('with additional params', () => {
-      const assigneeUsernames = ['Rei Ayanami', 'Asuka Shikinami', 'Mari Makinami'];
-      const authorUsername = 'Yui Ikari';
-      const milestoneTitle = 'N3i';
-
       beforeEach(async () => {
         setGraphqlQueryHandlerResponses();
 
@@ -250,13 +235,10 @@ describe('ValueStreamMetrics', () => {
           apolloProvider: createMockApolloProvider(),
           props: {
             requestParams: {
-              startDate: new Date('2020-01-01'),
-              endDate: new Date('2020-02-01'),
-              projectIds: [1],
-              labelNames: ['some', 'fake', 'label'],
-              assigneeUsernames,
-              authorUsername,
-              milestoneTitle,
+              'project_ids[]': [1],
+              created_after: '2020-01-01',
+              created_before: '2020-02-01',
+              'labelNames[]': ['some', 'fake', 'label'],
             },
           },
         });
@@ -264,19 +246,15 @@ describe('ValueStreamMetrics', () => {
 
       it('fetches the flowMetrics data', () => {
         expectFlowMetricsRequests({
-          labelNames: ['some', 'fake', 'label'],
-          projectIds: [1],
+          'project_ids[]': [1],
           startDate: '2020-01-01',
           endDate: '2020-02-01',
-          assigneeUsernames,
-          authorUsername,
-          milestoneTitle,
         });
       });
 
       it('fetches the doraMetrics data', () => {
         expectDoraMetricsRequests({
-          projectIds: [1],
+          'project_ids[]': [1],
           startDate: '2020-01-01',
           endDate: '2020-02-01',
         });

@@ -7,7 +7,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import SearchableTable from '~/ml/model_registry/components/searchable_table.vue';
-import CandidatesTable from '~/ml/model_registry/components/candidates_table.vue';
 import getModelCandidatesQuery from '~/ml/model_registry/graphql/queries/get_model_candidates.query.graphql';
 import { GRAPHQL_PAGE_SIZE } from '~/ml/model_registry/constants';
 import {
@@ -58,11 +57,11 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
 
     it('shows empty state', () => {
       expect(findEmptyState().props('description')).toBe(
-        'Use runs to track performance, parameters, and metadata',
+        'Use candidates to track performance, parameters, and metadata',
       );
-      expect(findEmptyState().props('title')).toBe('No runs associated with this model');
+      expect(findEmptyState().props('title')).toBe('No candidates associated with this model');
       expect(findEmptyState().findComponent(GlButton).attributes('href')).toBe(
-        '/help/user/project/ml/experiment_tracking/mlflow_client.md#logging-runs-to-a-model',
+        '/help/user/project/ml/experiment_tracking/mlflow_client.md#logging-candidates-to-a-model',
       );
     });
   });
@@ -77,7 +76,7 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
 
     it('is displayed', () => {
       expect(findSearchableTable().props('errorMessage')).toBe(
-        'Failed to load model runs with error: Failure!',
+        'Failed to load model candidates with error: Failure!',
       );
     });
 
@@ -96,16 +95,16 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
       expect(findEmptyState().exists()).toBe(false);
     });
 
-    it('passes CandidatesTable to table prop', () => {
-      expect(findSearchableTable().props('table')).toBe(CandidatesTable);
-    });
-
     it('Passes items to list', () => {
-      expect(findSearchableTable().props('items')).toEqual(graphqlCandidates);
+      expect(findSearchableTable().props('candidates')).toEqual(graphqlCandidates);
     });
 
     it('displays package version rows', () => {
-      expect(findSearchableTable().props('items')).toHaveLength(graphqlCandidates.length);
+      expect(findSearchableTable().props('candidates')).toHaveLength(graphqlCandidates.length);
+    });
+
+    it('binds the correct props', () => {
+      expect(findSearchableTable().props('candidates')).toEqual(graphqlCandidates);
     });
   });
 

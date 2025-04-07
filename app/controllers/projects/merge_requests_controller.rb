@@ -13,7 +13,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   include Gitlab::Cache::Helpers
   include MergeRequestsHelper
   include ParseCommitDate
-  include RapidDiffsResource
+  include DiffsStreamResource
 
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   skip_before_action :merge_request, only: [:index, :bulk_update, :export_csv]
@@ -39,11 +39,16 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   before_action only: [:show, :diffs, :rapid_diffs, :reports] do
+    push_frontend_feature_flag(:core_security_mr_widget_counts, project)
     push_frontend_feature_flag(:mr_experience_survey, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
+    push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
+    push_frontend_feature_flag(:reviewer_assign_drawer, current_user)
+    push_frontend_feature_flag(:vulnerability_code_flow, project)
+    push_frontend_feature_flag(:pipeline_vulnerability_code_flow, project)
+    push_frontend_feature_flag(:mr_vulnerability_code_flow, project)
     push_frontend_feature_flag(:mr_show_reports_immediately, project)
-    push_frontend_feature_flag(:improved_review_experience, current_user)
   end
 
   around_action :allow_gitaly_ref_name_caching, only: [:index, :show, :diffs, :rapid_diffs, :discussions]
@@ -112,7 +117,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     @reload_stream_url = diffs_stream_url(@merge_request)
     @stream_url = diffs_stream_url(@merge_request, streaming_offset, diff_view)
     @diffs_slice = @merge_request.first_diffs_slice(streaming_offset)
-    @diff_files_endpoint = diff_files_metadata_namespace_project_merge_request_path
 
     show_merge_request
   end
@@ -391,27 +395,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
 
   private
 
-  def set_issuables_index
-    return if request.format.html?
-
-    super
-  end
-
   def show_merge_request
     close_merge_request_if_no_source_project
     @merge_request.check_mergeability(async: true)
-
-    # We need to handle the exception that the auto merge was missed
-    # For example, the approval group was changed and now the approvals are passing
-    if @merge_request.auto_merge_enabled? && @merge_request.mergeability_checks_pass?
-      Gitlab::EventStore.publish(
-        MergeRequests::MergeableEvent.new(
-          data: { merge_request_id: @merge_request.id }
-        )
-      )
-    end
-
-    display_max_limit_warning
 
     respond_to do |format|
       format.html do
@@ -686,18 +672,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       offset: offset,
       view: diff_view
     )
-  end
-
-  def display_max_limit_warning
-    return unless @merge_request.reached_versions_limit?
-
-    flash[:alert] = format(
-      _("This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. " \
-        "Close this merge request and create a new one instead."), limit: MergeRequest::DIFF_VERSION_LIMIT)
-  end
-
-  def diffs_resource
-    @merge_request.latest_diffs
   end
 end
 

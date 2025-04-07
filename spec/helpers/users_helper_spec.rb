@@ -111,7 +111,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
       end
 
       it 'is empty' do
-        expect(profile_actions).to be_empty
+        expect(profile_actions).to match_array []
       end
     end
 
@@ -374,16 +374,6 @@ RSpec.describe UsersHelper, feature_category: :user_management do
         badges = helper.user_badges_in_admin_section(locked_user)
 
         expect(filter_ee_badges(badges)).to match_array([text: s_("AdminUsers|Locked"), variant: "warning"])
-      end
-    end
-
-    context 'with a placeholder user' do
-      it 'returns the "Placeholder" badge' do
-        placeholder_user = create(:user, :placeholder)
-
-        badges = helper.user_badges_in_admin_section(placeholder_user)
-
-        expect(filter_ee_badges(badges)).to match_array([text: s_("UserMapping|Placeholder"), variant: "muted"])
       end
     end
 

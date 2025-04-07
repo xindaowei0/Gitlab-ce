@@ -2,20 +2,18 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GPU-enabled hosted runners
 ---
 
-{{< details >}}
+# GPU-enabled hosted runners
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 GitLab provides GPU-enabled hosted runners to accelerate heavy compute workloads for ModelOps
 or HPC such as the training or deployment of Large Language Models (LLMs) as part of ModelOps workloads.
 
-GitLab provides GPU-enabled runners only on Linux. For more information about how these runners work, see [Hosted runners on Linux](linux.md)
+GitLab provides GPU-enabled runners only on Linux. For more information about how these runners work, see [Hosted runners on Linux](../hosted_runners/linux.md)
 
 ## Machine types available for GPU-enabled runners
 

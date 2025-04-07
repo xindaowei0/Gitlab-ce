@@ -2,53 +2,27 @@
 
 module ActiveContext
   class Config
-    Cfg = Struct.new(
-      :enabled,
-      :logger,
-      :indexing_enabled,
-      :re_enqueue_indexing_workers,
-      :migrations_path,
-      :connection_model,
-      :collection_model
-    )
+    CONFIG = Struct.new(:enabled, :databases, :logger)
 
     class << self
       def configure(&block)
         @instance = new(block)
       end
 
-      def current
-        @instance&.config || Cfg.new
+      def config
+        @instance&.config || {}
       end
 
       def enabled?
-        current.enabled || false
+        config.enabled || false
       end
 
-      def migrations_path
-        current.migrations_path || Rails.root.join('ee/db/active_context/migrate')
-      end
-
-      def connection_model
-        current.connection_model || ::Ai::ActiveContext::Connection
-      end
-
-      def collection_model
-        current.collection_model || ::Ai::ActiveContext::Collection
+      def databases
+        config.databases || {}
       end
 
       def logger
-        current.logger || ::Logger.new($stdout)
-      end
-
-      def indexing_enabled?
-        return false unless enabled?
-
-        current.indexing_enabled || false
-      end
-
-      def re_enqueue_indexing_workers?
-        current.re_enqueue_indexing_workers || false
+        config.logger || Logger.new($stdout)
       end
     end
 
@@ -57,7 +31,7 @@ module ActiveContext
     end
 
     def config
-      struct = Cfg.new
+      struct = CONFIG.new
       @config_block.call(struct)
       struct
     end

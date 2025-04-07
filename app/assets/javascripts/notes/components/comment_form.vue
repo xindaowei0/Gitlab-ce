@@ -13,6 +13,7 @@ import {
 } from '~/lib/utils/text_utility';
 import { sprintf } from '~/locale';
 import { InternalEvents } from '~/tracking';
+import { badgeState } from '~/merge_requests/components/merge_request_header.vue';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
@@ -20,11 +21,10 @@ import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { fetchUserCounts } from '~/super_sidebar/user_counts_fetch';
 
-import { badgeState } from '~/merge_requests/badge_state';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
 import { COMMENT_FORM } from '../i18n';
-import { createNoteErrorMessages, isSlashCommand } from '../utils';
+import { createNoteErrorMessages } from '../utils';
 
 import issuableStateMixin from '../mixins/issuable_state';
 import CommentFieldLayout from './comment_field_layout.vue';
@@ -201,9 +201,6 @@ export default {
     shouldDisableField() {
       return this.isSubmitting && !this.isMeasuringCommentTemperature;
     },
-    shouldMeasureNoteTemperature() {
-      return !isSlashCommand(this.note) && this.glAbilities.measureCommentTemperature;
-    },
   },
   watch: {
     noteIsInternal(val) {
@@ -266,8 +263,7 @@ export default {
 
         this.isSubmitting = true;
 
-        if (this.shouldMeasureNoteTemperature && shouldMeasureTemperature) {
-          this.saveNoteParams = { isDraft, withIssueAction };
+        if (this.glAbilities.measureCommentTemperature && shouldMeasureTemperature) {
           this.isMeasuringCommentTemperature = true;
           this.$refs.commentTemperature.measureCommentTemperature();
           return;
@@ -405,6 +401,7 @@ export default {
                 :value="note"
                 :render-markdown-path="markdownPreviewPath"
                 :markdown-docs-path="markdownDocsPath"
+                :add-spacing-classes="false"
                 :form-field-props="formFieldProps"
                 :autosave-key="autosaveKey"
                 :disabled="shouldDisableField"
@@ -426,13 +423,13 @@ export default {
               :item-id="getNoteableData.id"
               :item-type="noteableType"
               :user-id="getUserData.id"
-              @save="handleSave({ ...saveNoteParams, shouldMeasureTemperature: false })"
+              @save="handleSave({ shouldMeasureTemperature: false })"
             />
-            <div class="note-form-actions gl-flex gl-flex-wrap gl-gap-3">
+            <div class="note-form-actions gl-font-size-0">
               <gl-form-checkbox
                 v-if="canSetInternalNote"
                 v-model="noteIsInternal"
-                class="gl-basis-full"
+                class="gl-mb-2 gl-basis-full"
                 data-testid="internal-note-checkbox"
               >
                 {{ $options.i18n.internal }}
@@ -447,6 +444,7 @@ export default {
                   data-testid="add-to-review-button"
                   category="primary"
                   variant="confirm"
+                  class="gl-mr-3"
                   @click="handleSaveDraft()"
                 >
                   {{ $options.i18n.addToReview }}
@@ -455,6 +453,7 @@ export default {
                   :disabled="disableSubmitButton"
                   data-testid="add-comment-now-button"
                   category="secondary"
+                  class="gl-mr-3"
                   @click.prevent="handleSave()"
                   >{{ $options.i18n.addCommentNow }}</gl-button
                 >
@@ -462,13 +461,13 @@ export default {
               <template v-else>
                 <comment-type-dropdown
                   v-model="noteType"
+                  class="gl-mr-3"
                   data-testid="comment-button"
                   :disabled="disableSubmitButton"
                   :tracking-label="trackingLabel"
                   :is-internal-note="noteIsInternal"
                   :noteable-display-name="noteableDisplayName"
                   :discussions-require-resolution="discussionsRequireResolution"
-                  class="!gl-mb-0"
                   @click="handleSave"
                 />
                 <template v-if="isMergeRequest">
@@ -477,6 +476,7 @@ export default {
                     data-testid="start-review-button"
                     category="secondary"
                     variant="confirm"
+                    class="gl-mr-3"
                     @click="handleSaveDraft()"
                   >
                     {{ $options.i18n.startReview }}

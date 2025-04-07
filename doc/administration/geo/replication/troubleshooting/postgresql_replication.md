@@ -2,15 +2,13 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Geo PostgreSQL replication
 ---
 
-{{< details >}}
+# Troubleshooting Geo PostgreSQL replication
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
 The following sections outline troubleshooting steps for fixing replication error messages (indicated by `Database replication working? ... no` in the
 [`geo:check` output](common.md#health-check-rake-task).
@@ -28,11 +26,8 @@ If the secondary site is not able to reconnect, use the following steps to remov
    sudo gitlab-psql -d gitlabhq_production
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Using `gitlab-rails dbconsole` does not work, because managing replication slots requires superuser permissions.
-
-   {{< /alert >}}
 
 1. View the replication slots and remove them if they are inactive:
 
@@ -42,21 +37,18 @@ If the secondary site is not able to reconnect, use the following steps to remov
 
    Slots where `active` is `f` are inactive.
 
-- If this slot should be active, because you have a **secondary** site configured using that slot:
-  - Look for the [PostgreSQL logs](../../../logs/_index.md#postgresql-logs) for the **secondary** site,
+   - When this slot should be active, because you have a **secondary** site configured using that slot,
+     look for the [PostgreSQL logs](../../../logs/index.md#postgresql-logs) for the **secondary** site,
      to view why the replication is not running.
-  - If the secondary site is no longer able to reconnect:
+   - If you are no longer using the slot (for example, you no longer have Geo enabled), or the secondary site is no longer able to reconnect,
+     you should remove it using the PostgreSQL console session:
 
-    1. Remove the slot using the PostgreSQL console session:
+     ```sql
+     SELECT pg_drop_replication_slot('<name_of_inactive_slot>');
+     ```
 
-       ```sql
-       SELECT pg_drop_replication_slot('<name_of_inactive_slot>');
-       ```
-
-    1. [Re-initiate the replication process](../../setup/database.md#step-3-initiate-the-replication-process),
-       which recreates the replication slot correctly.
-
-- If you are no longer using the slot (for example, you no longer have Geo enabled), follow the steps [to remove that Geo site](../remove_geo_site.md).
+1. Follow either the steps [to remove that Geo site](../remove_geo_site.md) if it's no longer required,
+   or [re-initiate the replication process](../../setup/database.md#step-3-initiate-the-replication-process), which recreates the replication slot correctly.
 
 ## Message: `WARNING: oldest xmin is far in the past` and `pg_wal` size growing
 
@@ -64,7 +56,7 @@ If a replication slot is inactive,
 the `pg_wal` logs corresponding to the slot are reserved forever
 (or until the slot is active again). This causes continuous disk usage growth
 and the following messages appear repeatedly in the
-[PostgreSQL logs](../../../logs/_index.md#postgresql-logs):
+[PostgreSQL logs](../../../logs/index.md#postgresql-logs):
 
 ```plaintext
 WARNING: oldest xmin is far in the past
@@ -243,14 +235,3 @@ If one or more of these values is significantly high, this could indicate a prob
 - The difference in time between `write_lag` and `flush_lag` indicates that WAL bytes have been sent to the underlying storage system, but it has not reported that they were flushed.
   This data is most likely not fully written to a persistent storage, and likely held in some kind of volatile write cache.
 - The difference between `flush_lag` and `replay_lag` indicates WAL bytes that have been successfully persisted to storage, but could not be replayed by the database system.
-
-## Stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`
-
-If the initial replication is stuck at `Message: pg_basebackup: initiating base backup, waiting for checkpoint to complete`, this means that the Primary node
-is not actively used. This mostly happens on a non-production GitLab server or on a brand new GitLab installation.
-
-The workaround is to run the SQL query `CHECKPOINT;` on the database of the primary node:
-
-```shell
-sudo gitlab-psql -xc 'CHECKPOINT;
-```

@@ -82,7 +82,7 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
         expect(@merge_request).to be_valid
         expect(@merge_request.title).to eq('New title')
         expect(@merge_request.assignees).to match_array([user])
-        expect(@merge_request.reviewers).to be_empty
+        expect(@merge_request.reviewers).to match_array([])
         expect(@merge_request).to be_closed
         expect(@merge_request.labels.count).to eq(1)
         expect(@merge_request.labels.first.title).to eq(label.name)
@@ -495,14 +495,9 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
 
     shared_examples_for "creates a new pipeline" do
       it "creates a new pipeline" do
-        service = instance_double(MergeRequests::CreatePipelineService)
-
-        expect(MergeRequests::CreatePipelineService)
-          .to receive(:new)
-          .with(project: project, current_user: user, params: { allow_duplicate: true })
-          .and_return(service)
-
-        expect(service).to receive(:execute_async).with(merge_request)
+        expect(MergeRequests::CreatePipelineWorker)
+          .to receive(:perform_async)
+          .with(project.id, user.id, merge_request.id, { "allow_duplicate" => true })
 
         update_merge_request(target_branch: new_target_branch)
       end
@@ -729,13 +724,6 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
 
         it_behaves_like 'triggers GraphQL subscription mergeRequestReviewersUpdated' do
           let(:action) { update_merge_request({ reviewer_ids: [user2.id] }) }
-        end
-
-        it 'triggers GraphQL subscription userMergeRequestUpdated' do
-          expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(user3, merge_request)
-          expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(user2, merge_request)
-
-          update_merge_request(reviewer_ids: [user2.id])
         end
 
         describe 'recording the first reviewer assigned at timestamp' do

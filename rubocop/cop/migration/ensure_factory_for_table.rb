@@ -47,8 +47,7 @@ module RuboCop
           return if !ee? && disabled_comment_absent?
 
           table_definition(node) do |table_name_node, table_name|
-            # Partioned tables are prefix with `p_`.
-            unless factory?(table_name.to_s.delete_prefix('p_'))
+            unless factory?(table_name.to_s)
               msg = format(MSG, name: table_name)
               add_offense(table_name_node, message: msg)
             end
@@ -58,13 +57,13 @@ module RuboCop
         private
 
         def factory?(table_name)
-          self.class.factories.any? { |name| name.end_with?(table_name) }
+          end_with = "/#{table_name}.rb"
+
+          self.class.factories.any? { |path| path.end_with?(end_with) }
         end
 
         def self.factories
-          @factories ||= Dir.glob("{,ee/,jh/}spec/factories/**/*.rb").map do |factory|
-            factory.gsub(%r{^(ee/|jh/|)spec/factories/}, '').delete_suffix('.rb').tr('/', '_')
-          end
+          @factories ||= Dir.glob("{,ee/,jh/}spec/factories/**/*.rb")
         end
 
         def disabled_comment_absent?

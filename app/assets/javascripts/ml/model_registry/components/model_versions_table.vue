@@ -22,10 +22,13 @@ export default {
   directives: {
     GlTooltip,
   },
-  inject: ['canWriteModelRegistry'],
   props: {
     items: {
       type: Array,
+      required: true,
+    },
+    canWriteModelRegistry: {
+      type: Boolean,
       required: true,
     },
   },
@@ -53,7 +56,7 @@ export default {
       });
       createAlert({
         message: s__(
-          'MlModelRegistry|Something went wrong while trying to delete the model version. Please try again later.',
+          'MLOps|Something went wrong while trying to delete the model version. Please try again later.',
         ),
         variant: VARIANT_DANGER,
       });
