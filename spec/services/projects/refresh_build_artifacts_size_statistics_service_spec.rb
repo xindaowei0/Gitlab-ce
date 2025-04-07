@@ -79,7 +79,7 @@ RSpec.describe Projects::RefreshBuildArtifactsSizeStatisticsService, :clean_gitl
       end
 
       before do
-        allow(Gitlab::Redis::BufferedCounter).to receive(:with).and_raise(StandardError, 'error')
+        allow(Gitlab::Redis::SharedState).to receive(:with).and_raise(StandardError, 'error')
 
         expect { service.execute }.to raise_error(StandardError)
       end
