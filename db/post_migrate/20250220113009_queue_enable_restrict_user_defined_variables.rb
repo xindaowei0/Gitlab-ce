@@ -11,6 +11,8 @@ class QueueEnableRestrictUserDefinedVariables < Gitlab::Database::Migration[2.2]
   SUB_BATCH_SIZE = 100
 
   def up
+    return if skip_migration?
+
     queue_batched_background_migration(
       MIGRATION,
       :project_ci_cd_settings,
@@ -22,6 +24,14 @@ class QueueEnableRestrictUserDefinedVariables < Gitlab::Database::Migration[2.2]
   end
 
   def down
+    return if skip_migration?
+
     delete_batched_background_migration(MIGRATION, :project_ci_cd_settings, :id, [])
+  end
+
+  private
+
+  def skip_migration?
+    !(Gitlab.com? || Gitlab.dev_or_test_env?)
   end
 end
