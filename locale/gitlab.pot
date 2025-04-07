@@ -22083,6 +22083,9 @@ msgstr ""
 msgid "Dismiss merge request promotion"
 msgstr ""
 
+msgid "Dismiss product usage data collection notice"
+msgstr ""
+
 msgid "Dismiss trial promotion"
 msgstr ""
 
@@ -50476,6 +50479,9 @@ msgstr ""
 msgid "Review changes"
 msgstr ""
 
+msgid "Review data collection changes coming in GitLab 18.0"
+msgstr ""
+
 msgid "Review discarded"
 msgstr ""
 
@@ -57743,6 +57749,9 @@ msgid "Started asynchronous removal of all repository check states."
 msgstr ""
 
 msgid "Started escalation for this incident."
+msgstr ""
+
+msgid "Starting with 18.0, GitLab will collect event-level product usage data from Self-Managed and Dedicated instances -- while ensuring privacy, transparency, and customer control. GitLab administrators can disable data collection for their instance ahead of 18.0. For more information about this change and how you can opt out, see the"
 msgstr ""
 
 msgid "Starting with GitLab 17.7, OpenSSL 3 will be used. All TLS connections require TLS 1.2 or higher. Weaker ciphers are no longer supported. Encryption must have at least of 112 bits of security. %{link_start}Learn more%{link_end}."
