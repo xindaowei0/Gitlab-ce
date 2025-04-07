@@ -1658,7 +1658,7 @@ class Project < ApplicationRecord
   end
 
   def gitlab_project_import?
-    import_type == 'gitlab_project'
+    import_type == 'gitlab_project' || 'gitlab_template_project'
   end
 
   def gitlab_project_migration?

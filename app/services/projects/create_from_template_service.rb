@@ -26,6 +26,8 @@ module Projects
         params[:sample_data] = true
       end
 
+      params[:import_type] = 'gitlab_project_template'
+
       GitlabProjectsImportService.new(current_user, params, override_params).execute
     ensure
       file&.close

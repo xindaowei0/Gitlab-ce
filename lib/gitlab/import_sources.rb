@@ -9,14 +9,15 @@ module Gitlab
     ImportSource = Struct.new(:name, :title, :importer)
 
     IMPORT_TABLE = [
-      ImportSource.new('github',           'GitHub',            Gitlab::GithubImport::ParallelImporter),
-      ImportSource.new('bitbucket',        'Bitbucket Cloud',   Gitlab::BitbucketImport::ParallelImporter),
-      ImportSource.new('bitbucket_server', 'Bitbucket Server',  Gitlab::BitbucketServerImport::ParallelImporter),
-      ImportSource.new('fogbugz',          'FogBugz',           Gitlab::FogbugzImport::Importer),
-      ImportSource.new('git',              'Repository by URL', nil),
-      ImportSource.new('gitlab_project',   'GitLab export',     Gitlab::ImportExport::Importer),
-      ImportSource.new('gitea',            'Gitea',             Gitlab::LegacyGithubImport::Importer),
-      ImportSource.new('manifest',         'Manifest file',     nil)
+      ImportSource.new('github',                  'GitHub',                  Gitlab::GithubImport::ParallelImporter),
+      ImportSource.new('bitbucket',               'Bitbucket Cloud',         Gitlab::BitbucketImport::ParallelImporter),
+      ImportSource.new('bitbucket_server',        'Bitbucket Server',        Gitlab::BitbucketServerImport::ParallelImporter), # rubocop:disable Layout/LineLength, Lint/RedundantCopDisableDirective - minor infringement
+      ImportSource.new('fogbugz',                 'FogBugz',                 Gitlab::FogbugzImport::Importer),
+      ImportSource.new('git',                     'Repository by URL',       nil),
+      ImportSource.new('gitlab_project',          'GitLab export',           Gitlab::ImportExport::Importer),
+      ImportSource.new('gitea',                   'Gitea',                   Gitlab::LegacyGithubImport::Importer),
+      ImportSource.new('manifest',                'Manifest file',           nil),
+      ImportSource.new('gitlab_project_template', 'Gitlab Project Template', Gitlab::ImportExport::Importer)
     ].freeze
 
     class << self

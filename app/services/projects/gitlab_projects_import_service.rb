@@ -69,7 +69,7 @@ module Projects
 
       if template_file
         data[:sample_data] = params.delete(:sample_data) if params.key?(:sample_data)
-        params[:import_type] = 'gitlab_project'
+        params[:import_type] = params[:import_type] || 'gitlab_project'
       end
 
       params[:organization_id] = current_namespace.organization_id

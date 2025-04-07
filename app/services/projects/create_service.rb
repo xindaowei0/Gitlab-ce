@@ -5,7 +5,7 @@ module Projects
     include ValidatesClassificationLabel
 
     ImportSourceDisabledError = Class.new(StandardError)
-    INTERNAL_IMPORT_SOURCES = %w[gitlab_custom_project_template gitlab_project_migration].freeze
+    INTERNAL_IMPORT_SOURCES = %w[gitlab_custom_project_template gitlab_project_template gitlab_project_migration].freeze
     README_FILE = 'README.md'
 
     def initialize(user, params)
@@ -111,6 +111,7 @@ module Projects
     end
 
     def validate_import_permissions
+      return if @project.import_type == 'gitlab_template_import'
       return unless @project.import?
       return if @project.gitlab_project_import?
       return if current_user.can?(:import_projects, parent_namespace)
@@ -323,7 +324,7 @@ module Projects
       return if INTERNAL_IMPORT_SOURCES.include?(import_type)
 
       # Skip validation when creating project from a built in template
-      return if @import_export_upload.present? && import_type == 'gitlab_project'
+      return if @import_export_upload.present? && import_type == 'gitlab_template_project'
 
       unless ::Gitlab::CurrentSettings.import_sources&.include?(import_type)
         raise ImportSourceDisabledError, "#{import_type} import source is disabled"

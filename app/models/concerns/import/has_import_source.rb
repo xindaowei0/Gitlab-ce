@@ -25,7 +25,8 @@ module Import
       SOURCE_GITEA => 8,
       git: 9, # aka repository by url
       manifest: 10, # aka manifest file
-      custom_template: 11 # aka gitlab custom project template export
+      custom_template: 11, # aka gitlab custom project template export
+      gitlab_template_project: 12 # project created from an internal template
     }.freeze
 
     included do
