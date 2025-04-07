@@ -33,11 +33,9 @@
   - 1
 - - analytics_code_review_metrics
   - 1
-- - analytics_code_suggestions_events_backfill
+- - analytics_code_suggestions_usage_backfill
   - 1
 - - analytics_devops_adoption_create_snapshot
-  - 1
-- - analytics_duo_chat_events_backfill
   - 1
 - - analytics_usage_trends_counter_job
   - 1
@@ -523,6 +521,8 @@
   - 1
 - - invalid_gpg_signature_update
   - 2
+- - issuable_create_reminder
+  - 1
 - - issuable_export_csv
   - 1
 - - issuable_label_links_destroy

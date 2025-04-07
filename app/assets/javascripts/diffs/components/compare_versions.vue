@@ -1,6 +1,7 @@
 <script>
 import { GlTooltipDirective, GlIcon, GlLink, GlButtonGroup, GlButton, GlSprintf } from '@gitlab/ui';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapGetters, mapState } from 'vuex';
 import { __ } from '~/locale';
 import { setUrlParams } from '~/lib/utils/url_utility';
 import {
@@ -11,7 +12,6 @@ import {
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
 import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import CompareDropdownLayout from './compare_dropdown_layout.vue';
 
 export default {
@@ -35,13 +35,11 @@ export default {
     },
   },
   computed: {
-    ...mapState(useLegacyDiffs, [
-      'commit',
-      'startVersion',
-      'latestVersionPath',
+    ...mapGetters('diffs', [
       'diffCompareDropdownTargetVersions',
       'diffCompareDropdownSourceVersions',
     ]),
+    ...mapState('diffs', ['commit', 'startVersion', 'latestVersionPath']),
     hasSourceVersions() {
       return this.diffCompareDropdownSourceVersions.length > 0;
     },
@@ -94,7 +92,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions(useLegacyDiffs, ['moveToNeighboringCommit']),
+    ...mapActions('diffs', ['moveToNeighboringCommit']),
   },
 };
 </script>
