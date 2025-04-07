@@ -3,11 +3,9 @@ import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { reportToSentry } from '~/ci/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import InputsTableSkeletonLoader from './pipeline_inputs_table/inputs_table_skeleton_loader.vue';
-import PipelineInputsTable from './pipeline_inputs_table/pipeline_inputs_table.vue';
+import InputsTableSkeletonLoader from './inputs_table_skeleton_loader.vue';
+import PipelineInputsTable from './pipeline_inputs_table.vue';
 import getPipelineInputsQuery from './graphql/queries/pipeline_creation_inputs.query.graphql';
-
-const ARRAY_TYPE = 'ARRAY';
 
 export default {
   name: 'PipelineInputsForm',
@@ -80,21 +78,10 @@ export default {
         input.name === updatedInput.name ? updatedInput : input,
       );
 
-      const nameValuePairs = this.inputs.map((input) => {
-        let value = input.default;
-
-        // Convert string to array for ARRAY type inputs
-        if (input.type === ARRAY_TYPE && typeof value === 'string' && value) {
-          try {
-            value = JSON.parse(value);
-            if (!Array.isArray(value)) value = [value];
-          } catch (e) {
-            value = value.split(',').map((item) => item.trim());
-          }
-        }
-
-        return { name: input.name, value };
-      });
+      const nameValuePairs = this.inputs.map((input) => ({
+        name: input.name,
+        value: input.default,
+      }));
 
       this.$emit('update-inputs', nameValuePairs);
     },

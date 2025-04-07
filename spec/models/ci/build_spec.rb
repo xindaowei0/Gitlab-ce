@@ -70,6 +70,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   it { is_expected.to respond_to(:has_trace?) }
   it { is_expected.to respond_to(:trace) }
+  it { is_expected.to respond_to(:set_cancel_gracefully) }
   it { is_expected.to respond_to(:cancel_gracefully?) }
 
   it { is_expected.to delegate_method(:merge_request?).to(:pipeline) }
@@ -5808,6 +5809,29 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe '#runtime_runner_features' do
+    before do
+      stub_feature_flags(ci_read_runner_manager_features: false)
+    end
+
+    subject do
+      build.save!
+      build.reload.cancel_gracefully?
+    end
+
+    let(:build) { create(:ci_build, pipeline: pipeline) }
+
+    it 'cannot cancel gracefully' do
+      expect(subject).to be false
+    end
+
+    it 'can cancel gracefully' do
+      build.set_cancel_gracefully
+
+      expect(subject).to be true
+    end
+  end
+
   it_behaves_like 'it has loose foreign keys' do
     let(:factory_name) { :ci_build }
   end
@@ -6195,6 +6219,23 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     with_them do
       it { is_expected.to eq(expected_token) }
+    end
+  end
+
+  describe '#valid_token?' do
+    subject { build.valid_token?(token) }
+
+    let_it_be(:build) { create(:ci_build, :running) }
+    let(:token) { build.token }
+
+    it { is_expected.to be(true) }
+
+    context 'when the token is a database token' do
+      before do
+        stub_feature_flags(ci_job_token_jwt: false)
+      end
+
+      it { is_expected.to be(true) }
     end
   end
 end

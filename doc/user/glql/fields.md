@@ -30,12 +30,14 @@ This feature is available for testing, but not ready for production use.
 
 {{< /alert >}}
 
-With GitLab Query Language (GLQL), fields are used to:
+In a GitLab Query Language (GLQL) [query](_index.md#query-syntax), a field is the leftmost part
+of the expression.
+In queries, fields follow the syntax of `<field> <operator> <value> and ...`,
 
-- Filter the results returned from a [GLQL query](_index.md#query-syntax).
-- Control the details displayed in a [GLQL view](_index.md#presentation-syntax).
+In a [GLQL view](_index.md#glql-views), fields are included as a comma-separated list of tokens in
+the `fields:` option.
 
-The following fields are available:
+This page lists fields available to use as filters when querying issues or work items.
 
 ## Type
 
@@ -54,7 +56,7 @@ The following fields are available:
 **Allowed value types**:
 
 - `Enum` (one of `Issue`, `Incident`, `TestCase`, `Requirement`, `Task`, `Ticket`, `Objective`,
-  `KeyResult`, or `MergeRequest`)
+  `KeyResult`, `Epic`, or `MergeRequest`)
 - `List` (containing one or more `enum` values above)
 
 **Allowed in columns of a GLQL view**: Only for issue and work item types.
@@ -593,8 +595,8 @@ The following fields are available:
 - If omitted when using inside a GLQL view in a group object (like an epic), `group` is assumed to
   be the current group.
 - Using the `group` field queries all objects in that group, all its subgroups, and child projects.
-- By default, issues or merge requests are searched in all descendant projects across all subgroups.
-  To query only the direct child projects of the group, set the [`includeSubgroups` field](#include-subgroups) to `false`.
+- By default, issues or merge requests are searched only in direct descendant projects in a group.
+  To query in the entire hierarchy of a project use the [`includeSubgroups` field](#include-subgroups).
 
 **Examples**:
 
@@ -1079,7 +1081,7 @@ The following fields are available:
 - List all merge requests reviewed by current user and `@johndoe`
 
   ```plaintext
-  type = MergeRequest and reviewer = (currentUser(), @johndoe)
+  type = MergeRequest and reviwer = (currentUser(), @johndoe)
   ```
 
 ## State

@@ -420,6 +420,8 @@ module Ci
     end
 
     def cancel_gracefully?
+      return super if Feature.disabled?(:ci_read_runner_manager_features, project)
+
       !!runner_manager&.supports_after_script_on_cancel?
     end
 
@@ -755,6 +757,15 @@ module Ci
 
     def needs_touch?
       Time.current - updated_at > 15.minutes.to_i
+    end
+
+    def valid_token?(token)
+      jwt = ::Ci::JobToken::Jwt.decode(token)
+      if jwt
+        jwt.job == self
+      else
+        self.token && token.present? && ActiveSupport::SecurityUtils.secure_compare(token, self.token)
+      end
     end
 
     def remove_token!

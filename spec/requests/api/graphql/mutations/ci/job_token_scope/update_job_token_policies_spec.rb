@@ -43,17 +43,11 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
 
   let(:mutation_response) { graphql_mutation_response(:ci_job_token_scope_update_policies) }
 
-  before do
-    allow_next_found_instance_of(Project) do |project|
-      allow(project).to receive(:job_token_policies_enabled?).and_return(true)
-    end
-  end
-
   context 'when policies are updated for a target project' do
     let_it_be(:target_project) { create(:project, :private) }
     let_it_be(:target_path) { target_project.full_path }
 
-    let(:policies) { %w[READ_DEPLOYMENTS READ_PACKAGES] }
+    let(:policies) { %w[READ_CONTAINERS READ_PACKAGES] }
 
     context 'when user does not have permissions to admin project' do
       let_it_be(:current_user) { create(:user, guest_of: target_project) }
@@ -83,7 +77,7 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             source_project: project,
             target_project: target_project,
             default_permissions: false,
-            job_token_policies: %w[read_deployments],
+            job_token_policies: %w[read_containers],
             direction: :inbound
           )
         end
@@ -135,7 +129,7 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
     let_it_be(:target_group) { create(:group, :private) }
     let_it_be(:target_path) { target_group.full_path }
 
-    let(:policies) { %w[READ_DEPLOYMENTS READ_PACKAGES] }
+    let(:policies) { %w[READ_CONTAINERS READ_PACKAGES] }
 
     context 'when user does not have permissions to admin project' do
       let_it_be(:current_user) { create(:user, guest_of: target_group) }
@@ -165,7 +159,7 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             source_project: project,
             target_group: target_group,
             default_permissions: false,
-            job_token_policies: %w[read_deployments]
+            job_token_policies: %w[read_containers]
           )
         end
 

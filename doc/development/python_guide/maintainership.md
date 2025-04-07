@@ -44,25 +44,11 @@ Please refer to [the documentation](../code_review.md#reviewer-roulette)
 
 ### Ask for help
 
-If contributors have questions or need additional help with Python-specific reviews, direct them to the GitLab `#python` or `#python_maintainers` Slack channels for assistance.
+If contributors have questions or need additional help with Python-specific reviews, direct them to the GitLab #python or #python_maintainers Slack channels for assistance.
 
-## How to become Python maintainer
+## How to find a project to review
 
-Established projects have their own pools of reviewers and maintainers. Smaller or new projects can benefit from the help of established Python experts at GitLab.
-
-### GitLab Python experts
-
-GitLab Python experts are professionals with Python expertise who contribute to improving code quality across different projects.
-To become one:
-
-1. Create a merge request to add `python: maintainer` competency under `projects` to your [team](https://gitlab.com/gitlab-com/www-gitlab-com/-/tree/master/data/team_members/person?ref_type=heads) file.
-1. Use [this](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/.gitlab/merge_request_templates/Python%20expert.md) template and follow the described process.
-
-Once your merge request is merged, you'll be added to the Python maintainers group.
-
-### Reviewers and maintainers of a specific project
-
-Each project can establish their own review process. Review the maintainership guidelines and/or contact current maintainers for more information.
+[Work item](https://gitlab.com/gitlab-org/gitlab/-/issues/511513).
 
 ## Maintainer responsibilities
 
@@ -85,53 +71,26 @@ In addition to code reviews, maintainers are responsible for guiding architectur
 
 **Additional responsibilities:**
 
-- Maintain accurate and complete documentation.
+- Maintain relevant documentation accuracy and completeness.
 - Monitor and update package dependencies as necessary.
 - Mentor other engineers on Python best practices.
 - Evaluate and propose new tools and libraries.
 - Monitor performance and propose optimizations.
 - Ensure security standards are maintained.
 - Ensure the project is consistent and aligned with GitLab standards by regularly monitoring and adopting relevant engineering practices introduced in GitLab.com.
-- Establish and enforce clear code review processes.
+
+## How to become a maintainer
+
+Each project has its own process and maintainership program. We recommend reviewing the following guideline:
+
+[Work item](https://gitlab.com/gitlab-org/gitlab/-/issues/514316).
 
 ## Code review best practices
 
 When writing and reviewing code, follow our Style Guides. Code authors and reviewers are encouraged to pay attention
 to these areas:
 
-## Review focus areas
-
-When reviewing Python code at GitLab, consider the following areas:
-
-### 1. Code style
-
-- Code follows our agreed [Python formatting standards](styleguide.md) (enforced in pipeline).
-- Naming conventions are clear and descriptive.
-- Docstrings are used for all public functions and classes.
-
-### 2. Code quality
-
-- Functions are focused, not overly complex and testable.
-- Code is readable without excessive comments.
-- No unused code or commented-out code.
-
-### 3. Testing
-
-- Test coverage is adequate for new code.
-- Tests follow the naming convention `test_{file_being_tested}.py`.
-- Mocks are used appropriately for external dependencies.
-
-### 4. Documentation
-
-- Functions and classes have clear docstrings.
-- Complex logic has explanatory comments.
-- Documentation is updated when adding features.
-
-### 5. Security
-
-- Code follows GitLab security guidelines.
-- Inputs are properly validated.
-- Error handling is appropriate.
+[Work item](https://gitlab.com/gitlab-org/gitlab/-/issues/507548).
 
 ### Backward Compatibility Requirements
 

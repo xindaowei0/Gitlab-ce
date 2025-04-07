@@ -15,20 +15,14 @@ module EventForward
     private
 
     def process_events
-      tracker = Gitlab::Tracking.tracker
-      event_eligibility_checker = Gitlab::Tracking::EventEligibilityChecker.new
-
       payload = Gitlab::Json.parse(request.raw_post)
+      tracker = Gitlab::Tracking.tracker
 
-      events_to_forward = payload['data'].select do |event|
-        event_eligibility_checker.eligible?(event['se_ac'])
-      end
-
-      events_to_forward.each do |event|
+      payload['data'].each do |event|
         tracker.emit_event_payload(event)
       end
 
-      logger.info("Enqueued events for forwarding. Count: #{events_to_forward.size}")
+      logger.info("Enqueued events for forwarding. Count: #{payload['data'].size}")
     end
 
     def logger
