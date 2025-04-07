@@ -403,14 +403,11 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
         expect(kwargs[:metadata]['gitaly-client-context-bin']).to eq(gitaly_context.to_json)
       end
 
-      context 'when empty context' do
-        let(:gitaly_context) { {} }
+      it 'injects correlation_id into context' do
+        kwargs = described_class.request_kwargs('default', timeout: 1, gitaly_context: gitaly_context)
+        kwargs_gitaly_context = Gitlab::Json.parse(kwargs[:metadata]['gitaly-client-context-bin'])
 
-        it 'does not provide "gitaly-client-context-bin"' do
-          kwargs = described_class.request_kwargs('default', timeout: 1, gitaly_context: gitaly_context)
-
-          expect(kwargs[:metadata]).not_to have_key('gitaly-client-context-bin')
-        end
+        expect(kwargs_gitaly_context['correlation_id']).to eq(kwargs[:metadata]['x-gitlab-correlation-id'])
       end
     end
 
