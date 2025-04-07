@@ -165,7 +165,7 @@ Doorkeeper.configure do
         expires_in: configuration.device_code_expires_in,
         scopes: scopes.to_s,
         user_code: generate_user_code,
-        organization_id: Organizations::Organization::DEFAULT_ORGANIZATION_ID
+        organization_id: Organizations::Organization.first.id
       }
     end
   end
