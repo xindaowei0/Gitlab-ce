@@ -336,3 +336,8 @@ ping-appsec-for-dependency-review:
   script:
     - docker run --interactive --rm "$DEPENDENCY_REVIEW_BOT_CI_REG:latest" -t "$DEPENDENCY_REVIEW_PAT" -p "$CI_PROJECT_ID" -m "$CI_MERGE_REQUEST_IID" -s "$DISABLE_SCORING" -a "$DISABLE_MENTIONS" -c "$DISABLE_COMMENTING"
   allow_failure: true
+
+include:
+  - component: $CI_SERVER_FQDN/security-products/experiments/libbehave/libbehave@v0.1.0
+    inputs:
+      stage: lint
