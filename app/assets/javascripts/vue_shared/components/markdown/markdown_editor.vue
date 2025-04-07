@@ -415,7 +415,7 @@ export default {
             ref="textarea"
             :value="markdown"
             class="note-textarea js-gfm-input markdown-area"
-            :class="[{ 'gl-relative gl-z-3 !gl-pl-7': canUseComposer }, formFieldProps.class || '']"
+            :class="[{ 'gl-relative gl-z-3': canUseComposer }, formFieldProps.class || '']"
             dir="auto"
             :data-can-suggest="codeSuggestionsConfig.canSuggest"
             :data-noteable-type="noteableType"
