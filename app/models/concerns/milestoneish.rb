@@ -73,16 +73,14 @@ module Milestoneish
     .execute.preload_associated_models
     .where(milestone_id: milestoneish_id)
     .limit(DISPLAY_ISSUES_LIMIT)
-    .sort_by_attribute('label_priority')
 
     WorkItem.where(id: WorkItem.select(:id).from(work_item_ids))
     .preload_associated_models
-    .sort_by_attribute('label_priority')
     .preload(namespace: :route)
   end
 
   def sorted_merge_requests(user)
-    merge_requests_visible_to_user(user).sort_by_attribute('label_priority')
+    merge_requests_visible_to_user(user)
   end
 
   def merge_requests_visible_to_user(user)

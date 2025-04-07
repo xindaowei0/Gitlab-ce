@@ -355,10 +355,6 @@ module Issuable
         case method.to_s
         when 'downvotes_desc'
           then order_downvotes_desc
-        when 'label_priority', 'label_priority_asc'
-          then order_labels_priority(excluded_labels: excluded_labels)
-        when 'label_priority_desc'
-          then order_labels_priority('DESC', excluded_labels: excluded_labels)
         when 'milestone', 'milestone_due_asc'
           then order_milestone_due_asc
         when 'milestone_due_desc'
@@ -404,32 +400,6 @@ module Issuable
       order_milestone_due_asc
         .order_labels_priority(excluded_labels: excluded_labels, extra_select_columns: [milestones_due_date])
         .reorder(milestones_due_date_with_direction.nulls_last, highest_priority_arel_with_direction.nulls_last)
-    end
-
-    def order_labels_priority(direction = 'ASC', excluded_labels: [], extra_select_columns: [], with_cte: false)
-      highest_priority = highest_label_priority(
-        target_type: name == "WorkItem" ? "Issue" : name,
-        target_column: "#{table_name}.id",
-        project_column: "#{table_name}.#{project_foreign_key}",
-        excluded_labels: excluded_labels
-      ).to_sql
-
-      # When using CTE make sure to select the same columns that are on the group_by clause.
-      # This prevents errors when ignored columns are present in the database.
-      issuable_columns = with_cte ? issue_grouping_columns(use_cte: with_cte) : "#{table_name}.*"
-      group_columns = issue_grouping_columns(use_cte: with_cte) + ["highest_priorities.label_priority"]
-
-      extra_select_columns.unshift("highest_priorities.label_priority as highest_priority")
-
-      highest_priority_arel = Arel.sql('highest_priority')
-      highest_priority_arel_with_direction = direction == 'ASC' ? highest_priority_arel.asc : highest_priority_arel.desc
-
-      select(issuable_columns)
-        .select(extra_select_columns)
-        .from(table_name.to_s)
-        .joins("JOIN LATERAL(#{highest_priority}) as highest_priorities ON TRUE")
-        .group(group_columns)
-        .reorder(highest_priority_arel_with_direction.nulls_last)
     end
 
     def with_label(title, sort = nil)
