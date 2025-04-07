@@ -24,6 +24,10 @@ module Gitlab
           schema.connections.add(
             Array,
             Gitlab::Graphql::Pagination::ArrayConnection)
+
+          schema.connections.add(
+            ::Security::VulnerabilityElasticRelation,
+            ::Gitlab::Graphql::Pagination::ElasticConnection)
         end
       end
     end

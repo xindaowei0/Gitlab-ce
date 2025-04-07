@@ -8,10 +8,9 @@ module Groups # rubocop:disable Gitlab/BoundedContexts -- existing top-level mod
       return error(_('Cannot mark group for deletion: feature not supported')) unless licensed || feature_downtiered?
 
       result = create_deletion_schedule
-      if result[:status] == :success
-        log_event
-        send_group_deletion_notification
-      end
+      log_event if result[:status] == :success
+
+      send_group_deletion_notification
 
       result
     end
