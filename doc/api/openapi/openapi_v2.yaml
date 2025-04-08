@@ -31747,6 +31747,27 @@ paths:
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdCustomAttributesKey
+  "/api/v4/projects/{id}/restore":
+    post:
+      description: Restore a project
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '201':
+          description: Restore a project
+          schema:
+            "$ref": "#/definitions/API_Entities_Project"
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdRestore
   "/api/v4/projects":
     get:
       description: Get a list of visible projects for authenticated user
@@ -33137,27 +33158,6 @@ paths:
       tags:
       - projects
       operationId: getApiV4ProjectsIdStorage
-  "/api/v4/projects/{id}/restore":
-    post:
-      description: Restore a project
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        type: integer
-        format: int32
-        required: true
-      responses:
-        '201':
-          description: Restore a project
-          schema:
-            "$ref": "#/definitions/API_Entities_Project"
-      tags:
-      - projects
-      operationId: postApiV4ProjectsIdRestore
   "/api/v4/projects/{id}/audit_events":
     get:
       description: Get a list of audit events in this project.
@@ -46745,13 +46745,6 @@ definitions:
         type: boolean
       ci_pipeline_variables_minimum_override_role:
         type: string
-      runners_token:
-        type: string
-        example: b8547b1dc37721d05889db52fa2f02
-      runner_token_expiration_interval:
-        type: integer
-        format: int32
-        example: 3600
       group_runners_enabled:
         type: boolean
       auto_cancel_pending_pipelines:
@@ -46768,6 +46761,13 @@ definitions:
         example: continuous
       ci_push_repository_for_job_token_allowed:
         type: boolean
+      runners_token:
+        type: string
+        example: b8547b1dc37721d05889db52fa2f02
+      runner_token_expiration_interval:
+        type: integer
+        format: int32
+        example: 3600
       ci_config_path:
         type: string
         example: ''
@@ -62318,13 +62318,6 @@ definitions:
         type: boolean
       ci_pipeline_variables_minimum_override_role:
         type: string
-      runners_token:
-        type: string
-        example: b8547b1dc37721d05889db52fa2f02
-      runner_token_expiration_interval:
-        type: integer
-        format: int32
-        example: 3600
       group_runners_enabled:
         type: boolean
       auto_cancel_pending_pipelines:
@@ -62341,6 +62334,13 @@ definitions:
         example: continuous
       ci_push_repository_for_job_token_allowed:
         type: boolean
+      runners_token:
+        type: string
+        example: b8547b1dc37721d05889db52fa2f02
+      runner_token_expiration_interval:
+        type: integer
+        format: int32
+        example: 3600
       ci_config_path:
         type: string
         example: ''
