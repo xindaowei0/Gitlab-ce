@@ -20,7 +20,7 @@ export default {
       type: String,
       required: true,
     },
-    sortFilter: {
+    sortFilterProp: {
       type: String,
       required: true,
     },
@@ -36,7 +36,11 @@ export default {
       type: String,
       required: true,
     },
-    defaultSortFilter: {
+    filterEvent: {
+      type: String,
+      required: true,
+    },
+    defaultSortFilterProp: {
       type: String,
       required: true,
     },
@@ -46,7 +50,6 @@ export default {
     },
   },
   computed: {
-    // eslint-disable-next-line vue/no-unused-properties
     tracking() {
       return {
         category: TRACKING_CATEGORY_SHOW,
@@ -54,20 +57,28 @@ export default {
         property: `type_${this.workItemType}`,
       };
     },
-    dropdownText() {
-      return this.selectedItem.text;
+    getDropdownSelectedText() {
+      return this.selectedSortOption.text;
     },
-    selectedItem() {
-      return this.items.find(({ key }) => this.sortFilter === key) || this.defaultSortFilter;
+    selectedSortOption() {
+      return (
+        this.items.find(({ key }) => this.sortFilterProp === key) || this.defaultSortFilterProp
+      );
     },
   },
   methods: {
-    handleSelect(sortFilter) {
-      if (sortFilter === this.sortFilter) {
+    setDiscussionFilterOption(filterValue) {
+      this.$emit(this.filterEvent, filterValue);
+    },
+    fetchFilteredDiscussions(filterValue) {
+      if (this.isSortDropdownItemActive(filterValue)) {
         return;
       }
       this.track(this.trackingAction);
-      this.$emit('select', sortFilter);
+      this.$emit(this.filterEvent, filterValue);
+    },
+    isSortDropdownItemActive(value) {
+      return value === this.sortFilterProp;
     },
   },
 };
@@ -76,19 +87,18 @@ export default {
 <template>
   <div class="gl-inline-block gl-align-bottom">
     <local-storage-sync
-      :value="sortFilter"
+      :value="sortFilterProp"
       :storage-key="storageKey"
       as-string
-      @input="$emit('select', $event)"
+      @input="setDiscussionFilterOption"
     />
     <gl-collapsible-listbox
-      :disabled="loading"
-      :toggle-text="dropdownText"
+      :toggle-text="getDropdownSelectedText"
       :items="items"
-      :selected="sortFilter"
+      :selected="sortFilterProp"
       placement="bottom-end"
       size="small"
-      @select="handleSelect"
+      @select="fetchFilteredDiscussions"
     />
   </div>
 </template>

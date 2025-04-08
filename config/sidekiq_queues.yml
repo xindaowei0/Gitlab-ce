@@ -33,11 +33,9 @@
   - 1
 - - analytics_code_review_metrics
   - 1
-- - analytics_code_suggestions_events_backfill
+- - analytics_code_suggestions_usage_backfill
   - 1
 - - analytics_devops_adoption_create_snapshot
-  - 1
-- - analytics_duo_chat_events_backfill
   - 1
 - - analytics_usage_trends_counter_job
   - 1
@@ -476,8 +474,6 @@
 - - groups_update_statistics
   - 1
 - - groups_update_two_factor_requirement_for_members
-  - 1
-- - import_bulk_imports_configuration_purge
   - 1
 - - import_bulk_imports_source_users_attributes
   - 1
@@ -926,8 +922,6 @@
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
-  - 1
-- - security_secret_detection_update_token_status
   - 1
 - - security_sync_linked_pipeline_execution_policy_configs
   - 1

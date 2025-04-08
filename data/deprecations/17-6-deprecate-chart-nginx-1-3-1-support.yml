@@ -1,4 +1,4 @@
-- title: "GitLab chart use of NGINX controller image v1.3.1"
+- title: "Fallback support for GitLab chart NGINX controller image v1.3.1"
   # The milestones for the deprecation announcement, and the removal.
   removal_milestone: "18.0"
   announcement_milestone: "17.6"
@@ -15,20 +15,45 @@
   resolution_role: [Admin]
   manual_task: true
   body: |  # (required) Don't change this line.
-   In GitLab 17.6, the GitLab chart updated the default NGINX controller image to v1.11.2. This new version requires new RBAC rules that were added to our Ingress
-   NGINX-bundled subchart.
+   In GitLab 17.6 (Helm chart 8.6), the GitLab chart updated the default NGINX controller image
+   from version 1.3.1 to 1.11.2. This new version requires new RBAC rules that
+   were added to our Ingress [NGINX-bundled subchart](https://docs.gitlab.com/charts/charts/nginx/fork/),
+   so you'll need to ultimately create those rules.
 
-   This change is being backported to 17.5.1, 17.4.3, and 17.3.6.
+   {{< alert type="note" >}}
+
+   Although the Helm chart 8.6 contains the NGINX controller version 1.11.2,
+   later chart versions include version 1.11.5, since it contains various
+   security fixes. GitLab 18.0 will default to version 1.11.5.
+
+   {{< /alert >}}
+
+   How to check if you are affected:
+
+   - If you installed GitLab using the bundled NGINX subchart, and you haven't
+     modifed `nginx-ingress.rbac.create`, then, after you update to Helm chart
+     9.0 (GitLab 18.0), the required RBAC rules will be present. There's
+     nothing to be done RBAC-wise.
+   - If you use our `-fips` or `-ubi` tags, you need to make sure you're
+     using the [FIPS chart](https://docs.gitlab.com/charts/advanced/fips/) guidance.
+     If you already do this, nothing changes also.
+   - If you use an external bring-your-own NGINX, and you want to adopt the
+     NGINX controller image 1.11, then you need to make sure the RBAC rules are also created.
+   - If you use the bundled NGINX subchart, but also have set `nginx-ingress.rbac.create:false`,
+     then you also need to create the additional RBAC rules.
 
    Some users prefer to manage RBAC rules themselves by setting the Helm key `nginx-ingress.rbac.create` to `false`. To give time for users who manage their own RBAC rules to
-   add the new required rules before they adopt the new v1.11.2 version, we've implemented a fallback mechanism to detect `nginx-ingress.rbac.create: false` and force the chart
+   add the new required rules before they adopt the new 1.11 version, we've implemented a fallback mechanism to detect `nginx-ingress.rbac.create: false` and force the chart
    to keep using NGINX image v1.3.1, which does not need the new RBAC rules.
 
-   If you manage your own NGINX RBAC rules, but you also want to take advantage of the new NGINX controller image v1.11.2 immediately:
+   If you manage your own NGINX RBAC rules, but you also want to take advantage of the new NGINX controller image 1.11 immediately:
 
    1. Add the new RBAC rules to your cluster [like we did](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/3901/diffs?commit_id=93a3cbdb5ad83db95e12fa6c2145df0800493d8b).
    1. Set `nginx-ingress.controller.image.disableFallback` to true.
 
-   We plan to remove this fallback support and support for NGINX controller image v1.3.1 in GitLab 18.0.
+   This change is backported to GitLab 17.5.1, 17.4.3, and 17.3.6.
+
+   This fallback support, and thus the support for NGINX controller image v1.3.1
+   will be removed in GitLab 18.0.
 
    You can read more about it in the [charts release page](https://docs.gitlab.com/charts/releases/8_0/#upgrade-to-86x-851-843-836).

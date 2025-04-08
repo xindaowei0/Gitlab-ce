@@ -118,7 +118,7 @@ export function initMergeRequestDashboard(el) {
     apolloProvider,
     provide: {
       mergeRequestsSearchDashboardPath: el.dataset.mergeRequestsSearchDashboardPath,
-      listTypeToggleEnabled: parseBoolean(el.dataset.listTypeToggleEnabled),
+      realtimeEnabled: parseBoolean(el.dataset.realtimeEnabled),
     },
     render(createElement) {
       return createElement(App, {

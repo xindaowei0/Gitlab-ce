@@ -8,20 +8,12 @@ module Gitlab
       ].freeze
 
       def eligible?(event)
-        if ::Feature.enabled?('collect_product_usage_events', :instance)
-          snowplow_enabled? || send_usage_data? || duo_event?(event)
-        else
-          snowplow_enabled?
-        end
+        product_usage_data_enabled? || duo_event?(event)
       end
 
       private
 
-      def snowplow_enabled?
-        Gitlab::CurrentSettings.snowplow_enabled?
-      end
-
-      def send_usage_data?
+      def product_usage_data_enabled?
         Gitlab::CurrentSettings.product_usage_data_enabled?
       end
 

@@ -13,10 +13,6 @@ FactoryBot.define do
     fetched_objects_count { 1 }
     imported_objects_count { 1 }
 
-    trait :created do
-      status { 0 }
-    end
-
     trait :started do
       status { 1 }
     end

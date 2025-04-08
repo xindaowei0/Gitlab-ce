@@ -633,23 +633,6 @@ The `Project.services` GraphQL field is deprecated. A `Project.integrations` fie
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### ZenTao integration
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.7</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/377825).
-
-</div>
-
-The [ZenTao product integration](https://docs.gitlab.com/user/project/integrations/zentao/) has been deprecated
-and will be moved to the JiHu GitLab codebase.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### `scanResultPolicies` GraphQL field is deprecated
 
 <div class="deprecation-notes">
@@ -729,54 +712,6 @@ We hope this will simplify infrastructure setup and add several improvements to 
 The [`workflow:rules`](https://docs.gitlab.com/ci/yaml/workflow/#workflowrules-templates) templates are deprecated and no longer recommended for use. Using these templates greatly limits the flexibility of your pipelines and makes it hard to use new `workflow` features.
 
 This is one small step towards moving away from CI/CD templates in preference of [CI/CD components](https://docs.gitlab.com/ci/components/). You can search the [CI/CD Catalog](https://docs.gitlab.com/ci/components/#cicd-catalog) for a replacement, or [add `workflow:rules`](https://docs.gitlab.com/ci/yaml/workflow/) to your pipeline explicitly.
-
-</div>
-</div>
-
-<div class="milestone-wrapper" data-milestone="18.6">
-
-## GitLab 18.6
-
-<div class="deprecation breaking-change" data-milestone="18.6">
-
-### Fix typo in user profile visibility updated audit event type
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.8</span>
-- Removal in GitLab <span class="milestone">18.6</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/474386).
-
-</div>
-
-In GitLab 17.11, we created a duplicate audit event type with the name `user_profile_visibility_updated` to replace the audit event type
-`user_profile_visiblity_updated` that is misspelled. You should begin to migrate to this new audit event type as soon as possible.
-
-In GitLab 18.6, we'll remove the `user_profile_visiblity_updated` event type.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.6">
-
-### Replace compliance standards adherence dashboard with compliance status dashboard
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.11</span>
-- Removal in GitLab <span class="milestone">18.6</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470834).
-
-</div>
-
-In GitLab 17.11, we released:
-
-- [Custom compliance frameworks](https://docs.gitlab.com/user/compliance/compliance_frameworks/).
-- The [Compliance status report](https://docs.gitlab.com/user/compliance/compliance_center/compliance_status_report/).
-
-These features give all of the same functionality as the compliance standards adherence dashboard, but you can
-configure the adherence that you require.
-
-In GitLab 18.6, we'll replace the compliance standards adherence dashboard with the compliance status dashboard for more accurate reporting on requirements and controls.
 
 </div>
 </div>
@@ -973,7 +908,7 @@ This migration tool will be removed in GitLab 18.3.
 
 - Announced in GitLab <span class="milestone">15.9</span>
 - Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/383084).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/395708).
 
 </div>
 
@@ -983,7 +918,7 @@ This setting was called **Limit CI_JOB_TOKEN access**. In GitLab 16.3, we rename
 In GitLab 15.9, we introduced an alternative setting called
 [**Authorized groups and projects**](https://docs.gitlab.com/ci/jobs/ci_job_token/#add-a-group-or-project-to-the-job-token-allowlist).
 This setting controls job token access _to_ your project by using an allowlist.
-This new setting is a large improvement over the original. The first iteration was deprecated
+This new setting is a large improvement over the original. The first iteration is deprecated
 in GitLab 16.0 and scheduled for removal in GitLab 18.0.
 
 The **Limit access _from_ this project** setting is disabled by default for all new projects.
@@ -1074,6 +1009,37 @@ Removing these two variables will simplify DAST configuration, and provide a bet
 
 The `DAST_DEVTOOLS_API_TIMEOUT` environment variable determines how long a DAST scan waits for a response from the browser. Before GitLab 18.0, the variable has a static value of 45 seconds. After GitLab 18.0, `DAST_DEVTOOLS_API_TIMEOUT` environment variable has a dynamic value, which is calculated based on other timeout configurations.
 In most cases, the 45-second value was higher than the timeout value of many scanner functions. The dynamically calculated value makes the `DAST_DEVTOOLS_API_TIMEOUT` variable more useful by increasing the number of cases it applies to.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Default GitLab Runner's `FF_GIT_URLS_WITHOUT_TOKENS` feature flag to `true`
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/518709).
+
+</div>
+
+In GitLab Runner 18.0, to limit the potential for token leakage, the
+default value for the `FF_GIT_URLS_WITHOUT_TOKENS` feature flag changes
+to `true`.
+
+This change affects users who:
+
+- Use executors that share Git credential state across jobs (for example, shell executor).
+- Have a caching Git credential helper installed (for example,
+  [gitforwindows](https://gitforwindows.org/) installs
+  [Git credential manager (GCM)](https://github.com/git-ecosystem/git-credential-manager)
+  system-wide by default).
+- Run builds in parallel.
+
+To prevent issues, ensure that you don't use any caching Git credential
+helper with GitLab Runner, use an executor which runs jobs in isolated
+environments, or run job serially only.
 
 </div>
 
@@ -1269,6 +1235,80 @@ upgrading to 18.0 to avoid disruptions to your CI/CD pipelines.
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### Fallback support for GitLab chart NGINX controller image v1.3.1
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.6</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/5794).
+
+</div>
+
+In GitLab 17.6 (Helm chart 8.6), the GitLab chart updated the default NGINX controller image
+from version 1.3.1 to 1.11.2. This new version requires new RBAC rules that
+were added to our Ingress [NGINX-bundled subchart](https://docs.gitlab.com/charts/charts/nginx/fork/),
+so you'll need to ultimately create those rules.
+
+{{< alert type="note" >}}
+
+Although the Helm chart 8.6 contains the NGINX controller version 1.11.2,
+later chart versions include version 1.11.5, since it contains various
+security fixes. GitLab 18.0 will default to version 1.11.5.
+
+{{< /alert >}}
+
+How to check if you are affected:
+
+- If you installed GitLab using the bundled NGINX subchart, and you haven't
+  modifed `nginx-ingress.rbac.create`, then, after you update to Helm chart
+  9.0 (GitLab 18.0), the required RBAC rules will be present. There's
+  nothing to be done RBAC-wise.
+- If you use our `-fips` or `-ubi` tags, you need to make sure you're
+  using the [FIPS chart](https://docs.gitlab.com/charts/advanced/fips/) guidance.
+  If you already do this, nothing changes also.
+- If you use an external bring-your-own NGINX, and you want to adopt the
+  NGINX controller image 1.11, then you need to make sure the RBAC rules are also created.
+- If you use the bundled NGINX subchart, but also have set `nginx-ingress.rbac.create:false`,
+  then you also need to create the additional RBAC rules.
+
+Some users prefer to manage RBAC rules themselves by setting the Helm key `nginx-ingress.rbac.create` to `false`. To give time for users who manage their own RBAC rules to
+add the new required rules before they adopt the new 1.11 version, we've implemented a fallback mechanism to detect `nginx-ingress.rbac.create: false` and force the chart
+to keep using NGINX image v1.3.1, which does not need the new RBAC rules.
+
+If you manage your own NGINX RBAC rules, but you also want to take advantage of the new NGINX controller image 1.11 immediately:
+
+1. Add the new RBAC rules to your cluster [like we did](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/3901/diffs?commit_id=93a3cbdb5ad83db95e12fa6c2145df0800493d8b).
+1. Set `nginx-ingress.controller.image.disableFallback` to true.
+
+This change is backported to GitLab 17.5.1, 17.4.3, and 17.3.6.
+
+This fallback support, and thus the support for NGINX controller image v1.3.1
+will be removed in GitLab 18.0.
+
+You can read more about it in the [charts release page](https://docs.gitlab.com/charts/releases/8_0/#upgrade-to-86x-851-843-836).
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Fix typo in user profile visibility updated audit event type
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.8</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/474386).
+
+</div>
+
+To fix a typo in an audit event type, in GitLab 18.0 we'll rename the `user_profile_visiblity_updated` event type to
+`user_profile_visibility_updated`.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### GitLab Advanced SAST will be enabled by default
 
 <div class="deprecation-notes">
@@ -1311,38 +1351,6 @@ will be supported to its EOL date, at which point we will move to the most recen
 When you upgrade an Alpine container, make sure your container image uses
 [a supported named version](https://docs.gitlab.com/runner/install/support-policy/),
 `latest` (for GitLab Runner images), or `alpine-latest` (for GitLab Runner helper images).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### GitLab chart use of NGINX controller image v1.3.1
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.6</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/5794).
-
-</div>
-
-In GitLab 17.6, the GitLab chart updated the default NGINX controller image to v1.11.2. This new version requires new RBAC rules that were added to our Ingress
-NGINX-bundled subchart.
-
-This change is being backported to 17.5.1, 17.4.3, and 17.3.6.
-
-Some users prefer to manage RBAC rules themselves by setting the Helm key `nginx-ingress.rbac.create` to `false`. To give time for users who manage their own RBAC rules to
-add the new required rules before they adopt the new v1.11.2 version, we've implemented a fallback mechanism to detect `nginx-ingress.rbac.create: false` and force the chart
-to keep using NGINX image v1.3.1, which does not need the new RBAC rules.
-
-If you manage your own NGINX RBAC rules, but you also want to take advantage of the new NGINX controller image v1.11.2 immediately:
-
-1. Add the new RBAC rules to your cluster [like we did](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/3901/diffs?commit_id=93a3cbdb5ad83db95e12fa6c2145df0800493d8b).
-1. Set `nginx-ingress.controller.image.disableFallback` to true.
-
-We plan to remove this fallback support and support for NGINX controller image v1.3.1 in GitLab 18.0.
-
-You can read more about it in the [charts release page](https://docs.gitlab.com/charts/releases/8_0/#upgrade-to-86x-851-843-836).
 
 </div>
 
@@ -2259,7 +2267,7 @@ In GitLab 19.0, all CI/CD job tokens must use the JWT standard. Before this rele
 
 Known issues:
 
-1. GitLab Runner's AWS Fargate Drive 0.5.0 and earlier is incompatible with the JWT standard. Jobs will fail with a `file name too long` error. Users of the [AWS Fargate custom executor driver](https://docs.gitlab.com/runner/configuration/runner_autoscale_aws_fargate/) must upgrade to 0.5.1 or later. For migration instructions, see [the documentation](https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs).
+1. GitLab Runner's AWS Fargate Drive 0.5.0 and earlier is incompatible with the JWT standard. Users of the [AWS Fargate custom executor driver](https://docs.gitlab.com/runner/configuration/runner_autoscale_aws_fargate/) must upgrade to 0.5.1 or later. For migration instructions, see [the documentation](https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs).
 1. The much longer JWT standard breaks the `echo $CI_JOB_TOKEN | base64` command used in some CI/CD configuration files. You can use the `echo $CI_JOB_TOKEN | base64 -w0` command instead.
 
 </div>
@@ -2286,6 +2294,23 @@ To prepare for this change:
 - Review and update your GraphQL queries that interact with the `Workspace` type.
 - Remove any references to the `editor` field.
 - Adjust your application logic accordingly.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### ZenTao integration
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.7</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/377825).
+
+</div>
+
+The [ZenTao product integration](https://docs.gitlab.com/user/project/integrations/zentao/) has been deprecated
+and will be moved to the JiHu GitLab codebase.
 
 </div>
 
