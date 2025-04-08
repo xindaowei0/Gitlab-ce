@@ -457,7 +457,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     end
   end
 
-  describe '#status', :freeze_time, :clean_gitlab_redis_cache do
+  describe '#status', :freeze_time do
     subject { runner_manager.status }
 
     context 'if never connected' do
@@ -469,17 +469,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
         let(:runner_manager) { build(:ci_runner_machine, :unregistered, :created_within_stale_deadline) }
 
         it { is_expected.to eq(:never_contacted) }
-
-        context "when cache contains 'finished' creation_state" do
-          before do
-            Gitlab::Redis::Cache.with do |redis|
-              cache_key = runner_manager.send(:cache_attribute_key)
-              redis.set(cache_key, Gitlab::Json.dump(creation_state: :finished))
-            end
-          end
-
-          it { is_expected.to eq(:offline) }
-        end
       end
     end
 
@@ -526,7 +515,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       runner_manager.heartbeat(values)
     end
 
-    context 'when database was updated recently', :clean_gitlab_redis_cache do
+    context 'when database was updated recently' do
       before do
         runner_manager.contacted_at = Time.current
       end
@@ -698,20 +687,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
       end
 
       it { is_expected.to contain_exactly existing_build }
-    end
-  end
-
-  describe '#supports_after_script_on_cancel?' do
-    let(:runner_manager) { build_stubbed(:ci_runner_machine) }
-
-    subject { runner_manager.supports_after_script_on_cancel? }
-
-    it { is_expected.to be false }
-
-    context 'when the feature is available' do
-      let(:runner_manager) { build_stubbed(:ci_runner_machine, :cancel_gracefully_feature) }
-
-      it { is_expected.to be true }
     end
   end
 end

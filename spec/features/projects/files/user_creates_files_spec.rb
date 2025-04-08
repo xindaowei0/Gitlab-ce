@@ -98,11 +98,6 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         expect(page).to have_content 'The file has been successfully created'
       end
 
-      it 'allows special characters in file name' do
-        submit_new_file(file_name: '-un:usually;named#file?.md')
-        expect(page).to have_content 'The file has been successfully created'
-      end
-
       it 'does not allow directory traversal in file name' do
         submit_new_file(file_name: '../README.md')
         expect(page).to have_content 'Path cannot include directory traversal'
@@ -125,7 +120,6 @@ RSpec.describe 'Projects > Files > User creates files', :js, feature_category: :
         wait_for_requests
 
         expect(page).to have_content(file_content)
-        expect(page).to have_content('New commit message')
       end
 
       it 'creates and commits a new file with new lines at the end of file' do
