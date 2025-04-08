@@ -633,23 +633,6 @@ The `Project.services` GraphQL field is deprecated. A `Project.integrations` fie
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### ZenTao integration
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">15.7</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/377825).
-
-</div>
-
-The [ZenTao product integration](https://docs.gitlab.com/user/project/integrations/zentao/) has been deprecated
-and will be moved to the JiHu GitLab codebase.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### `scanResultPolicies` GraphQL field is deprecated
 
 <div class="deprecation-notes">
@@ -739,26 +722,7 @@ This is one small step towards moving away from CI/CD templates in preference of
 
 <div class="deprecation breaking-change" data-milestone="18.6">
 
-### Fix typo in user profile visibility updated audit event type
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.8</span>
-- Removal in GitLab <span class="milestone">18.6</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/474386).
-
-</div>
-
-In GitLab 17.11, we created a duplicate audit event type with the name `user_profile_visibility_updated` to replace the audit event type
-`user_profile_visiblity_updated` that is misspelled. You should begin to migrate to this new audit event type as soon as possible.
-
-In GitLab 18.6, we'll remove the `user_profile_visiblity_updated` event type.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.6">
-
-### Replace compliance standards adherence dashboard with compliance status dashboard
+### Remove compliance standards adherence dashboard
 
 <div class="deprecation-notes">
 
@@ -776,7 +740,7 @@ In GitLab 17.11, we released:
 These features give all of the same functionality as the compliance standards adherence dashboard, but you can
 configure the adherence that you require.
 
-In GitLab 18.6, we'll replace the compliance standards adherence dashboard with the compliance status dashboard for more accurate reporting on requirements and controls.
+In GitLab 18.6, we'll remove the compliance standards adherence dashboard.
 
 </div>
 </div>
@@ -973,7 +937,7 @@ This migration tool will be removed in GitLab 18.3.
 
 - Announced in GitLab <span class="milestone">15.9</span>
 - Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/383084).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/395708).
 
 </div>
 
@@ -983,7 +947,7 @@ This setting was called **Limit CI_JOB_TOKEN access**. In GitLab 16.3, we rename
 In GitLab 15.9, we introduced an alternative setting called
 [**Authorized groups and projects**](https://docs.gitlab.com/ci/jobs/ci_job_token/#add-a-group-or-project-to-the-job-token-allowlist).
 This setting controls job token access _to_ your project by using an allowlist.
-This new setting is a large improvement over the original. The first iteration was deprecated
+This new setting is a large improvement over the original. The first iteration is deprecated
 in GitLab 16.0 and scheduled for removal in GitLab 18.0.
 
 The **Limit access _from_ this project** setting is disabled by default for all new projects.
@@ -1264,6 +1228,23 @@ At the time when each analyzer reached End of Support, we updated its job `rules
 However, you might have customized the template to continue to use these jobs or depend on them existing in your pipelines.
 If you have any customization that depends on the jobs above, perform the [actions required](https://gitlab.com/gitlab-org/gitlab/-/issues/519133#actions-required) before
 upgrading to 18.0 to avoid disruptions to your CI/CD pipelines.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Fix typo in user profile visibility updated audit event type
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.8</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/474386).
+
+</div>
+
+To fix a typo in an audit event type, in GitLab 18.0 we'll rename the `user_profile_visiblity_updated` event type to
+`user_profile_visibility_updated`.
 
 </div>
 
@@ -2286,6 +2267,23 @@ To prepare for this change:
 - Review and update your GraphQL queries that interact with the `Workspace` type.
 - Remove any references to the `editor` field.
 - Adjust your application logic accordingly.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### ZenTao integration
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">15.7</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/377825).
+
+</div>
+
+The [ZenTao product integration](https://docs.gitlab.com/user/project/integrations/zentao/) has been deprecated
+and will be moved to the JiHu GitLab codebase.
 
 </div>
 

@@ -12651,7 +12651,7 @@ CREATE TABLE compliance_requirements (
     description text NOT NULL,
     control_expression text,
     requirement_type smallint DEFAULT 0 NOT NULL,
-    CONSTRAINT check_71d7c59197 CHECK ((char_length(description) <= 500)),
+    CONSTRAINT check_71d7c59197 CHECK ((char_length(description) <= 255)),
     CONSTRAINT check_be5c3cfc16 CHECK ((char_length(control_expression) <= 2048)),
     CONSTRAINT check_f1fb6fdd81 CHECK ((char_length(name) <= 255))
 );
@@ -23215,7 +23215,7 @@ CREATE TABLE subscription_seat_assignments (
     last_activity_on timestamp with time zone,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    organization_id bigint NOT NULL,
+    organization_id bigint DEFAULT 1 NOT NULL,
     seat_type smallint
 );
 
@@ -24677,8 +24677,7 @@ CREATE TABLE vulnerability_external_issue_links (
     external_issue_key text NOT NULL,
     project_id bigint,
     CONSTRAINT check_3200604f5e CHECK ((char_length(external_issue_key) <= 255)),
-    CONSTRAINT check_68cffd19b0 CHECK ((char_length(external_project_key) <= 255)),
-    CONSTRAINT check_9bbcf5afdd CHECK ((project_id IS NOT NULL))
+    CONSTRAINT check_68cffd19b0 CHECK ((char_length(external_project_key) <= 255))
 );
 
 CREATE SEQUENCE vulnerability_external_issue_links_id_seq
@@ -28871,9 +28870,6 @@ ALTER TABLE description_versions
 
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
-
-ALTER TABLE packages_npm_metadata
-    ADD CONSTRAINT check_8d2e047947 CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;
