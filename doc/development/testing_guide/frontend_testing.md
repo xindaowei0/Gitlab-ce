@@ -22,7 +22,7 @@ information on general testing practices at GitLab.
 
 If you are looking for a guide on Vue component testing, you can jump right away to this [section](../fe_guide/vue.md#testing-vue-components).
 
-Information on testing Vue 3 is contained in [this page](testing_vue3.md).
+Information on testing Vue 3 is contained in [this page](../testing_guide/testing_vue3.md).
 
 ## Jest
 
@@ -909,13 +909,9 @@ The more challenging part are mocks, which can be used for functions or even dep
 Manual mocks are used to mock modules across the entire Jest environment. This is a very powerful testing tool that helps simplify
 unit testing by mocking out modules that cannot be easily consumed in our test environment.
 
-{{< alert type="warning" >}}
-
-Do not use manual mocks if a mock should not be consistently applied in every spec (that is, it's only needed by a few specs).
-Instead, consider using [`jest.mock(..)`](https://jestjs.io/docs/jest-object#jestmockmodulename-factory-options)
-(or a similar mocking function) in the relevant spec file.
-
-{{< /alert >}}
+> **WARNING:** Do not use manual mocks if a mock should not be consistently applied in every spec (that is, it's only needed by a few specs).
+> Instead, consider using [`jest.mock(..)`](https://jestjs.io/docs/jest-object#jestmockmodulename-factory-options)
+> (or a similar mocking function) in the relevant spec file.
 
 #### Where should you put manual mocks?
 
@@ -1558,7 +1554,7 @@ it('makes the name look pretty', () => {
 
 When this test runs the first time a fresh `.snap` file will be created. It will look something like this:
 
-```plaintext
+```txt
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`makes the name look pretty`] = `

@@ -52,7 +52,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
         it 'allows transfer' do
           transfer_service.execute(new_group)
 
-          expect(transfer_service.error).to be_nil
+          expect(transfer_service.error).to be nil
           expect(group.parent).to eq(new_group)
         end
       end
@@ -114,7 +114,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
         it 'allows transfer' do
           transfer_service.execute(nil)
 
-          expect(transfer_service.error).to be_nil
+          expect(transfer_service.error).to be nil
           expect(group.parent).to be_nil
         end
       end
@@ -926,7 +926,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
         it 'does not transfer' do
           expect(subject).to be false
-          expect(transfer_service.error).to match(/Docker images in their container registry/)
+          expect(transfer_service.error).to match(/Docker images in their Container Registry/)
         end
       end
 
@@ -936,7 +936,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
         it 'does not transfer' do
           expect(subject).to be false
-          expect(transfer_service.error).to match(/Docker images in their container registry/)
+          expect(transfer_service.error).to match(/Docker images in their Container Registry/)
         end
       end
     end

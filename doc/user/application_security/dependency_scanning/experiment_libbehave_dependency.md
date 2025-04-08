@@ -233,7 +233,7 @@ analysis.
 Example of what the Job Summary output looks like:
 
 ```plaintext
-# Job output #
+# ... job output ... #
 
 [=== libbehave: New packages detected ===]
 🔺 4 new packages have been detected in this MR.

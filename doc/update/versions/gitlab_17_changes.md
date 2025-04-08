@@ -22,14 +22,12 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
 
 ## Issues to be aware of when upgrading from 16.11
 
-- Background migration `AlterWebhookDeletedAuditEvent: audit_events` can take several hours to finish. You can read more in [merge request 161320](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161320).
-
 - You must remove references to the [now deprecated bundled Grafana](../deprecations.md#bundled-grafana-deprecated-and-disabled) key from `gitlab.rb` before upgrading to GitLab 17.0 or later. After upgrading, any references to the key in `gitlab.rb` will cause `gitlab-ctl reconfigure` to fail.
 
 - You should [migrate to the new runner registration workflow](../../ci/runners/new_creation_workflow.md) before upgrading to GitLab 17.0.
 
   In GitLab 16.0, we introduced a new runner creation workflow that uses runner authentication tokens to register runners.
-  The legacy workflow that uses registration tokens is now disabled by default in GitLab 17.0 and is planned for removal in GitLab 20.0.
+  The legacy workflow that uses registration tokens is now disabled by default in GitLab 17.0 and will be removed in GitLab 18.0.
   If registration tokens are still being used, upgrading to GitLab 17.0 will cause runner registration to fail.
 
 - Gitaly storages can no longer share the same path as in this example:
@@ -194,20 +192,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
    agent_configs_to_remove.delete_all
    ```
 
-## Issues to be aware of when upgrading from 17.4
-
-- Background job migration failure when upgrading from 17.4 to 17.5
-
-  When upgrading from 17.4 to 17.5, you can see an error in Sidekiq jobs related to a removed background data migration. The error message looks like this; `uninitialized constant Gitlab::BackgroundMigration::SetProjectVulnerabilityCount`.
-
-  This error will disappear on its own eventually but you can also execute the following script on Rails console to stop seeing the error;
-
-  ```ruby
-  Gitlab::Database::BackgroundMigration::BatchedMigration.for_configuration(
-    :gitlab_main, 'SetProjectVulnerabilityCount', :project_settings, :project_id, []
-  ).delete_all
-  ```
-
 ## Issues to be aware of when upgrading from 17.5
 
 - Migration failures when upgrading from GitLab 17.5.
@@ -232,52 +216,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
    gitlab-rake db:migrate:up:ci VERSION=20241028085044
    ```
 
-## Issues to be aware of when upgrading to 17.8
-
-- Migration failures when upgrading to GitLab 17.8.
-
-  When upgrading to 17.8, there is a slight chance of encountering an error. During the migration process, you might see an error message like the one below:
-
-  ```shell
-  ERROR:  duplicate key value violates unique constraint "work_item_types_pkey"
-  DETAIL:  Key (id)=(1) already exists.
-  ```
-
-  The migration producing the error would be `db/post_migrate/20241218223002_fix_work_item_types_id_column_values.rb`.
-
-  This error occurs because in some cases, records in the `work_item_types` table were not created in the database
-  in the same order as they were added to the application.
-
-  To safely resolve this issue, follow these steps:
-
-  1. **Only do this if you got this error when trying to upgrade to 17.8.**
-     Run the following SQL query in your `gitlab_main` database:
-
-      ```sql
-      UPDATE work_item_types set id = (id * 10);
-      ```
-
-  1. Retry running the failed migration. It should now succeed.
-
-## Issues to be aware of when upgrading to 17.9
-
-- Runner tags missing when upgrading to GitLab 17.9
-
-  When upgrading from 17.5 through a version older than the 17.8.6 or 17.9.3 patch releases, there is a chance of the
-  runner tags table becoming empty. Upgrading first to GitLab 17.6 sidesteps the issue.
-
-  The upcoming 17.9.4 patch release addresses the migration problem.
-
-  Run the following PostgreSQL query on the `ci` database to check the runner tags table to determine if you are
-  affected:
-
-  ```sql
-  SELECT 'OK, ci_runner_taggings is populated.' FROM ci_runner_taggings LIMIT 1;
-  ```
-
-  If the query returns an empty result instead of `OK, ci_runner_taggings is populated.`,
-  see the [workaround](https://gitlab.com/gitlab-org/gitlab/-/issues/524402#workaround) in the related issue.
-
 ## 17.8.0
 
 - In GitLab 17.8.0, GitLab agent server for Kubernetes (KAS) does not start with the default settings on the GitLab Linux package (Omnibus) and Docker installations.
@@ -298,7 +236,7 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 
 ## 17.7.0
 
-- Git 2.47.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
+- Git 2.47.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
   same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
   [the FIPS documentation](../../development/fips_gitlab.md#system-libgcrypt).
@@ -379,7 +317,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
     database migrations as your existing environments. This isn't necessary if you're restoring from backup into the
     new environment as the database restore removes the existing database schema definition and uses the definition
     that's stored as part of the backup.
-- Git 2.46.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
+- Git 2.46.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - S3 object storage uploads in Workhorse are now handled by default using the [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164597). If you experience issues
   with S3 object storage uploads, you can downgrade to v1 of by disabling the `workhorse_use_aws_sdk_v2` [feature flag](../../administration/feature_flags.md#enable-or-disable-the-feature).
 - When you upgrade to GitLab 17.4, an OAuth application is generated for the Web IDE.
@@ -403,7 +341,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
 ## 17.3.0
 
-- Git 2.45.0 and later is required by Gitaly. For self-compiled installations, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
+- Git 2.45.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 
 ### Geo installations 17.3.0
 

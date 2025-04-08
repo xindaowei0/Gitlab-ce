@@ -12,10 +12,8 @@ title: Searching in GitLab
 
 {{< /details >}}
 
-Find what you need in a growing codebase or expanding organization.
-Save time by looking up specific code, issues, merge requests, and other content across your projects.
-Choose from three types of search to match your needs: **basic search**,
-[**advanced search**](advanced_search.md), and [**exact code search**](exact_code_search.md).
+GitLab has three types of search: **basic search**, [**advanced search**](advanced_search.md),
+and [**exact code search**](exact_code_search.md).
 
 For code search, GitLab uses these types in this order:
 
@@ -126,24 +124,10 @@ However, the query matches all possible variations of the string (for example, `
 
 ## Autocomplete suggestions
 
-{{< history >}}
-
-- Showing only users from authorized projects and groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442091) in GitLab 17.10 [with flags](../../administration/feature_flags.md) named `users_search_scoped_to_authorized_namespaces_advanced_search`, `users_search_scoped_to_authorized_namespaces_basic_search`, and `users_search_scoped_to_authorized_namespaces_basic_search_by_ids`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/185577) in GitLab 17.11. Feature flags `users_search_scoped_to_authorized_namespaces_advanced_search`, `users_search_scoped_to_authorized_namespaces_basic_search`, and `users_search_scoped_to_authorized_namespaces_basic_search_by_ids` removed.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by feature flags.
-For more information, see the history.
-
-{{< /alert >}}
-
 As you type in the search box, autocomplete suggestions are displayed for:
 
 - [Projects](#search-for-a-project-by-full-path) and groups
-- Users from authorized projects and groups
+- Users
 - Help pages
 - Project features (for example, milestones)
 - Settings (for example, user settings)

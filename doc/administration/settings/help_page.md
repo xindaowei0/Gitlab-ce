@@ -86,15 +86,13 @@ sourced from the [`doc` directory](https://gitlab.com/gitlab-org/gitlab/-/tree/m
 
 When redirecting `/help`, GitLab:
 
-- Uses the specified URL as the base URL for the redirect.
-- Constructs the full URL by:
-  - Adding the version number (`${VERSION}`).
-  - Adding the documentation path.
-  - Removing any `.md` file extensions.
+- Redirects requests to the specified URL.
+- Appends `ee` and the documentation path, which includes the version number, to the URL.
+- Appends `.html` to the URL, and removes `.md` if necessary.
 
 For example, if the URL is set to `https://docs.gitlab.com`, requests for
 `/help/administration/settings/help_page.md` redirect to:
-`https://docs.gitlab.com/${VERSION}/administration/settings/help_page`.
+`https://docs.gitlab.com/${VERSION}/ee/administration/settings/help_page.html`.
 
 <!-- ## Troubleshooting
 

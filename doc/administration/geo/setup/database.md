@@ -27,7 +27,7 @@ the roles cannot perform all necessary configuration steps. In this case, use th
 {{< alert type="note" >}}
 
 The stages of the setup process must be completed in the documented order.
-If not, [complete all prior stages](_index.md#using-linux-package-installations) before proceeding.
+If not, [complete all prior stages](../setup/_index.md#using-linux-package-installations) before proceeding.
 {{< /alert >}}
 
 Ensure the **secondary** site is running the same version of GitLab Enterprise Edition as the **primary** site. Confirm you have added a license for a [Premium or Ultimate subscription](https://about.gitlab.com/pricing/) to your **primary** site.
@@ -179,7 +179,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
    {{< alert type="note" >}}
 
-   For external PostgreSQL instances, see [additional instructions](external_database.md).
+For external PostgreSQL instances, see [additional instructions](external_database.md).
 
    {{< /alert >}}
 
@@ -219,7 +219,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
    {{< alert type="note" >}}
 
-   If you need to use `0.0.0.0` or `*` as the `listen_address`, you also must add
+If you need to use `0.0.0.0` or `*` as the `listen_address`, you also must add
    `127.0.0.1/32` to the `postgresql['md5_auth_cidr_addresses']` setting, to allow Rails to connect through
    `127.0.0.1`. For more information, see [issue 5258](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5258).
 
@@ -357,7 +357,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
    {{< alert type="note" >}}
 
-   This step is important so you don't try to execute anything before the site is fully configured.
+This step is important so you don't try to execute anything before the site is fully configured.
 
    {{< /alert >}}
 
@@ -369,7 +369,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
    {{< alert type="note" >}}
 
-   If this step fails, you may be using the wrong IP address, or a firewall may
+If this step fails, you may be using the wrong IP address, or a firewall may
    be preventing access to the site. Check the IP address, paying close
    attention to the difference between public and private addresses. Ensure
    that, if a firewall is present, the **secondary** site is permitted to connect to the
@@ -415,7 +415,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
    {{< alert type="note" >}}
 
-   If you are using manually generated certificates and want to use
+If you are using manually generated certificates and want to use
    `sslmode=verify-full` to benefit from the full hostname verification,
    replace `verify-ca` with `verify-full` when
    running the command.

@@ -36,25 +36,17 @@ These [individual Rake tasks](#individual-rake-tasks) are described in the next 
 
 To migrate all uploads from local storage to object storage, run:
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  gitlab-rake "gitlab:uploads:migrate:all"
+  ```
 
-```shell
-gitlab-rake "gitlab:uploads:migrate:all"
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:uploads:migrate:all
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:uploads:migrate:all
+  ```
 
 You can optionally track progress and verify that all uploads migrated successfully using the
 [PostgreSQL console](https://docs.gitlab.com/omnibus/settings/database.html#connecting-to-the-bundled-postgresql-database):
@@ -121,6 +113,7 @@ gitlab-rake "gitlab:uploads:migrate[AvatarUploader, Group, :avatar]"
 gitlab-rake "gitlab:uploads:migrate[AvatarUploader, User, :avatar]"
 
 # Attachments
+gitlab-rake "gitlab:uploads:migrate[AttachmentUploader, Note, :attachment]"
 gitlab-rake "gitlab:uploads:migrate[AttachmentUploader, Appearance, :logo]"
 gitlab-rake "gitlab:uploads:migrate[AttachmentUploader, Appearance, :header_logo]"
 
@@ -152,6 +145,7 @@ sudo -u git -H bundle exec rake "gitlab:uploads:migrate[AvatarUploader, Group, :
 sudo -u git -H bundle exec rake "gitlab:uploads:migrate[AvatarUploader, User, :avatar]"
 
 # Attachments
+sudo -u git -H bundle exec rake "gitlab:uploads:migrate[AttachmentUploader, Note, :attachment]"
 sudo -u git -H bundle exec rake "gitlab:uploads:migrate[AttachmentUploader, Appearance, :logo]"
 sudo -u git -H bundle exec rake "gitlab:uploads:migrate[AttachmentUploader, Appearance, :header_logo]"
 
@@ -195,27 +189,19 @@ tasks to migrate files falling under each of these categories one by one.
 For details on these Rake tasks, refer to [Individual Rake tasks](#individual-rake-tasks).
 Keep in mind the task name in this case is `gitlab:uploads:migrate_to_local`.
 
-To migrate uploads from object storage to local storage:
+To migrate uploads from object storage to local storage, run the following Rake task:
 
-{{< tabs >}}
+- Linux package installations:
 
-{{< tab title="Linux package (Omnibus)" >}}
+  ```shell
+  gitlab-rake "gitlab:uploads:migrate_to_local:all"
+  ```
 
-```shell
-gitlab-rake "gitlab:uploads:migrate_to_local:all"
-```
+- Self-compiled installations:
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
-
-```shell
-sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:uploads:migrate_to_local:all
-```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+  ```shell
+  sudo RAILS_ENV=production -u git -H bundle exec rake gitlab:uploads:migrate_to_local:all
+  ```
 
 After running the Rake task, you can disable object storage by undoing the changes described
 in the instructions to [configure object storage](../../uploads.md#using-object-storage).

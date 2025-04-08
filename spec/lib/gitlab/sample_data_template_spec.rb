@@ -26,7 +26,7 @@ RSpec.describe Gitlab::SampleDataTemplate do
     context 'when there is no match' do
       let(:query) { 'no-match' }
 
-      it { is_expected.to be_nil }
+      it { is_expected.to be(nil) }
     end
   end
 

@@ -106,38 +106,23 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
     end
 
     context 'with inbound and outbound scopes enabled' do
-      let_it_be(:different_root_group) { create(:group) }
-      let_it_be(:project_with_different_root_ancestor) { build_stubbed(:project, namespace: different_root_group) }
-
       context 'when inbound and outbound access setup' do
         include_context 'with accessible and inaccessible projects'
 
-        where(:accessed_project, :result, :same_root_ancestor) do
-          ref(:current_project)                      | true  | true
-          ref(:inbound_allowlist_project)            | false | true
-          ref(:unscoped_project1)                    | false | true
-          ref(:unscoped_project2)                    | false | true
-          ref(:outbound_allowlist_project)           | false | true
-          ref(:inbound_accessible_project)           | false | true
-          ref(:fully_accessible_project)             | true  | true
-          ref(:unscoped_public_project)              | false | true
-          ref(:project_with_different_root_ancestor) | false | false
+        where(:accessed_project, :result) do
+          ref(:current_project)            | true
+          ref(:inbound_allowlist_project)  | false
+          ref(:unscoped_project1)          | false
+          ref(:unscoped_project2)          | false
+          ref(:outbound_allowlist_project) | false
+          ref(:inbound_accessible_project) | false
+          ref(:fully_accessible_project)   | true
+          ref(:unscoped_public_project)    | false
         end
 
         with_them do
           it 'allows self and projects allowed from both directions' do
             is_expected.to eq(result)
-          end
-
-          it 'increments the job_token_authorization_failures_counter metric ONLY for failed authorizations' do
-            if result
-              expect(Gitlab::Ci::Pipeline::Metrics.job_token_authorization_failures_counter).not_to receive(:increment)
-            else
-              expect(Gitlab::Ci::Pipeline::Metrics.job_token_authorization_failures_counter).to receive(:increment)
-              .with(same_root_ancestor: same_root_ancestor)
-            end
-
-            subject
           end
         end
       end
@@ -245,39 +230,17 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
   end
 
   describe '#policies_allowed?' do
-    subject(:policies_allowed?) { scope.policies_allowed?(accessed_project, policies) }
+    subject { scope.policies_allowed?(accessed_project, policies) }
 
     let(:scope) { described_class.new(target_project) }
     let_it_be(:target_project) { create(:project) }
     let_it_be(:allowed_policy) { ::Ci::JobToken::Policies::POLICIES.first }
     let(:accessed_project) { create_inbound_accessible_project_for_policies(target_project, [allowed_policy]) }
 
-    before do
-      allow(accessed_project).to receive(:job_token_policies_enabled?).and_return(true)
-    end
-
-    shared_examples 'capturing job token policies' do
-      it 'captures job token policies' do
-        expect(::Ci::JobToken::Authorization).to receive(:capture_job_token_policies).with(policies)
-
-        policies_allowed?
-      end
-    end
-
-    shared_examples 'not capturing job token policies' do
-      it 'does not capture job token policies' do
-        expect(::Ci::JobToken::Authorization).not_to receive(:capture_job_token_policies)
-
-        policies_allowed?
-      end
-    end
-
     context 'when no policies are given' do
       let_it_be(:policies) { [] }
 
       it { is_expected.to be(false) }
-
-      it_behaves_like 'not capturing job token policies'
     end
 
     context 'when the policies are defined in the scope' do
@@ -285,39 +248,22 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
 
       it { is_expected.to be(true) }
 
-      it_behaves_like 'capturing job token policies'
-
-      context 'when an admin policy is defined in the scope' do
-        let_it_be(:allowed_policy) { 'admin_jobs' }
-        let_it_be(:policies) { [:admin_jobs, :read_jobs] }
-
-        it 'allows both the admin policy and the read policy' do
-          is_expected.to be(true)
-        end
-      end
-
       context 'when the accessed project is not inbound accessible' do
         let(:accessed_project) { create(:project) }
 
         it { is_expected.to be(false) }
-
-        it_behaves_like 'capturing job token policies'
       end
     end
 
-    context 'when the policies are not defined in the scope' do
+    context 'when the policy are not defined in the scope' do
       let_it_be(:policies) { [:not_allowed_policy] }
 
       it { is_expected.to be(false) }
-
-      it_behaves_like 'capturing job token policies'
 
       context 'when the accessed project is the target project' do
         let(:accessed_project) { target_project }
 
         it { is_expected.to be(true) }
-
-        it_behaves_like 'not capturing job token policies'
       end
 
       context 'when the accessed project does not have ci_inbound_job_token_scope_enabled set to true' do
@@ -326,26 +272,12 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
         end
 
         it { is_expected.to be(true) }
-
-        it_behaves_like 'capturing job token policies'
-      end
-
-      context 'when job token policies are disabled' do
-        before do
-          allow(accessed_project).to receive(:job_token_policies_enabled?).and_return(false)
-        end
-
-        it { is_expected.to be(true) }
-
-        it_behaves_like 'capturing job token policies'
       end
 
       context 'when the accessed project has not enabled fine grained permissions' do
         let(:accessed_project) { create_inbound_accessible_project(target_project) }
 
         it { is_expected.to be(true) }
-
-        it_behaves_like 'capturing job token policies'
       end
     end
   end

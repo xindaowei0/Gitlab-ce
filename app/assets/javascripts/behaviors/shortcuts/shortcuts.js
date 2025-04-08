@@ -127,12 +127,6 @@ export default class Shortcuts {
     if (shouldDisableShortcuts()) {
       disableShortcuts();
     }
-
-    this.filterSelectors = [
-      'input[type=search]',
-      '.gl-filtered-search-term-input',
-      '.filtered-search',
-    ];
   }
 
   /**
@@ -275,10 +269,10 @@ export default class Shortcuts {
   }
 
   focusFilter(e) {
-    const elements = document.querySelectorAll(this.filterSelectors.join(','));
-    const visibleElement = Array.from(elements).find((el) => el.offsetParent);
-
-    visibleElement?.focus();
+    if (!this.filterInput) {
+      this.filterInput = $('input[type=search]', '.nav-controls');
+    }
+    this.filterInput.focus();
     e.preventDefault();
   }
 

@@ -12,21 +12,11 @@ title: Back up and restore large reference architectures
 
 {{< /details >}}
 
-GitLab backups preserve data consistency and enable disaster recovery for
-large-scale GitLab deployments. This process:
+This document describes how to:
 
-- Coordinates data backups across distributed storage components
-- Preserves PostgreSQL databases up to multiple terabytes in size
-- Protects object storage data in external services
-- Maintains backup integrity for large Git repository collections
-- Creates recoverable copies of configuration and secret files
-- Enables restoration of system data with minimal downtime
-
-Follow these procedures for GitLab environments running reference architectures
-that support 3,000+ users, with special considerations for cloud-based
-databases and object storage.
-
-{{< alert type="note" >}}
+- [Configure daily backups](#configure-daily-backups)
+- Take a backup now (planned)
+- [Restore a backup](#restore-a-backup)
 
 This document is intended for environments using:
 
@@ -34,8 +24,6 @@ This document is intended for environments using:
 - [Amazon RDS](https://aws.amazon.com/rds/) for PostgreSQL data
 - [Amazon S3](https://aws.amazon.com/s3/) for object storage
 - [Object storage](../object_storage.md) to store everything possible, including [blobs](backup_gitlab.md#blobs) and [container registry](backup_gitlab.md#container-registry)
-
-{{< /alert >}}
 
 ## Configure daily backups
 
@@ -77,7 +65,7 @@ Configure AWS Backup to back up S3 data. This can be done at the same time when 
 {{< tab title="Google" >}}
 
 1. [Create a backup bucket in GCS](https://cloud.google.com/storage/docs/creating-buckets).
-1. [Create Storage Transfer Service jobs](https://cloud.google.com/storage-transfer/docs/create-transfers) which copy each GitLab object storage bucket to a backup bucket. You can create these jobs once, and [schedule them to run daily](https://cloud.google.com/storage-transfer/docs/schedule-transfer-jobs). However this mixes new and old object storage data, so files that were deleted in GitLab will still exist in the backup. This wastes storage after restore, but it is otherwise not a problem. These files would be inaccessible to GitLab users because they do not exist in the GitLab database. You can delete [some of these orphaned files](../raketasks/cleanup.md#clean-up-project-upload-files-from-object-storage) after restore, but this clean up Rake task only operates on a subset of files.
+1. [Create Storage Transfer Service jobs](https://cloud.google.com/storage-transfer/docs/create-transfers) which copy each GitLab object storage bucket to a backup bucket. You can create these jobs once, and [schedule them to run daily](https://cloud.google.com/storage-transfer/docs/schedule-transfer-jobs). However this mixes new and old object storage data, so files that were deleted in GitLab will still exist in the backup. This wastes storage after restore, but it is otherwise not a problem. These files would be inaccessible to GitLab users since they do not exist in the GitLab database. You can delete [some of these orphaned files](../../raketasks/cleanup.md#clean-up-project-upload-files-from-object-storage) after restore, but this clean up Rake task only operates on a subset of files.
    1. For `When to overwrite`, choose `Never`. GitLab object stored files are intended to be immutable. This selection could be helpful if a malicious actor succeeded at mutating GitLab files.
    1. For `When to delete`, choose `Never`. If you sync the backup bucket to source, then you cannot recover if files are accidentally or maliciously deleted from source.
 1. Alternatively, it is possible to backup object storage into buckets or subdirectories segregated by day. This avoids the problem of orphaned files after restore, and supports backup of file versions if needed. But it greatly increases backup storage costs. This can be done with [a Cloud Function triggered by Cloud Scheduler](https://cloud.google.com/scheduler/docs/tut-gcf-pub-sub), or with a script run by a cronjob. A partial example:
@@ -131,14 +119,9 @@ Set up cronjobs to perform Gitaly server-side backups:
 
 {{< tab title="Linux package (Omnibus)" >}}
 
-1. Configure Gitaly server-side backup destination on all Gitaly nodes by following [Configure server-side backups](../gitaly/configure_gitaly.md#configure-server-side-backups).
-   This bucket is used exclusively by Gitaly to store repository data.
-1. While Gitaly backs up all Git repository data in its designated object storage bucket configured above,
-   the backup utility tool (`gitlab-backup`) uploads additional backup data to a separate bucket. This data includes a `tar` file containing essential metadata for restores.
-   Ensure this backup data is properly uploaded to remote (cloud) storage by following
-   [Upload backups to a remote (cloud) storage](backup_gitlab.md#upload-backups-to-a-remote-cloud-storage) to set up the upload bucket.
-1. (Optional) To solidify the durability of this backup data, back up both buckets configured above with their respective object store provider by adding them to
-   [backups of object storage data](#configure-backup-of-object-storage-data).
+1. [Configure a server-side backup destination in all Gitaly nodes](../gitaly/configure_gitaly.md#configure-server-side-backups).
+1. Configure [Upload backups to a remote (cloud) storage](backup_gitlab.md#upload-backups-to-a-remote-cloud-storage). Even though Gitaly backs up all Git data to its own object storage bucket, the `gitlab-backup` command also creates a `tar` file containing backup metadata. This `tar` file is required by the restore command.
+1. Make sure to add both buckets to [backups of object storage data](#configure-backup-of-object-storage-data).
 1. SSH into a GitLab Rails node, which is a node that runs Puma or Sidekiq.
 1. Take a full backup of your Git data. Use the `REPOSITORIES_SERVER_SIDE` variable, and skip PostgreSQL data:
 
@@ -178,18 +161,10 @@ Set up cronjobs to perform Gitaly server-side backups:
 
 {{< tab title="Helm chart (Kubernetes)" >}}
 
-1. Configure Gitaly server-side backup destination on all Gitaly nodes by following
-   [Configure server-side backups](../gitaly/configure_gitaly.md#configure-server-side-backups). This bucket is used exclusively by Gitaly to store repository data.
-1. While Gitaly backs up all Git repository data in its designated object storage bucket configured above,
-   the backup utility tool (`gitlab-backup`) uploads additional backup data to a separate bucket. This data includes a `tar` file containing essential metadata for restores.
-   Ensure this backup data is properly uploaded to remote (cloud) storage by following
-   [Upload backups to a remote (cloud) storage](backup_gitlab.md#upload-backups-to-a-remote-cloud-storage) to set up the upload bucket.
-1. (Optional) To solidify the durability of this backup data, both buckets configured above can be backed up by their respective object store provider by adding them
-   to [backups of object storage data](#configure-backup-of-object-storage-data).
-1. Ensure backup of both buckets by following [Configure backup of object storage data](#configure-backup-of-object-storage-data). Both storage buckets configured above
-   should also be backed up by their respective object storage provider.
-1. SSH into a GitLab Rails node, which is a node that runs Puma or Sidekiq.
-1. Take a full backup of your Git data. Use the `REPOSITORIES_SERVER_SIDE` variable and skip all other data:
+1. [Configure a server-side backup destination in all Gitaly nodes](../gitaly/configure_gitaly.md#configure-server-side-backups).
+1. [Configure Object storage buckets for backup-utility](https://docs.gitlab.com/charts/backup-restore/#object-storage). Even though Gitaly backs up all Git data to its own object storage bucket, the `backup-utility` command also creates a `tar` file containing backup metadata. This `tar` file is required by the restore command.
+1. Make sure to add both buckets to [backups of object storage data](#configure-backup-of-object-storage-data).
+1. Take a full backup of your Git data. Use the `--repositories-server-side` option, and skip all other data:
 
    ```shell
    kubectl exec <Toolbox pod name> -it -- backup-utility --repositories-server-side --skip db,builds,pages,registry,uploads,artifacts,lfs,packages,external_diffs,terraform_state,pages,ci_secure_files
@@ -481,7 +456,7 @@ First, as part of [Restore object storage data](#restore-object-storage-data), y
 1. For added assurance, you can perform
    [an integrity check on the uploaded files](../raketasks/check.md#uploaded-files-integrity):
 
-   These commands can take a long time because they iterate over all rows. So, run the following commands in the GitLab Rails node,
+   Since these commands can take a long time because they iterate over all rows, run the following commands the GitLab Rails node,
    rather than a Toolbox pod:
 
    ```shell

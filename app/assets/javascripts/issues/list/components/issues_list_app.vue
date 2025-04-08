@@ -208,11 +208,6 @@ export default {
       required: false,
       default: () => [],
     },
-    searchedByEpic: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -308,7 +303,6 @@ export default {
         ...this.apiFilterParams,
         search: isIidSearch ? undefined : this.searchQuery,
         types: this.apiFilterParams.types || this.defaultWorkItemTypes,
-        searchedByEpic: this.searchedByEpic,
       };
     },
     namespace() {
@@ -620,11 +614,7 @@ export default {
       return !isEmpty(this.activeIssuable);
     },
     issuesDrawerEnabled() {
-      return (
-        this.glFeatures?.issuesListDrawer ||
-        this.glFeatures?.workItemViewForIssues ||
-        gon.current_user_use_work_items_view
-      );
+      return this.glFeatures?.issuesListDrawer || gon.current_user_use_work_items_view;
     },
   },
   watch: {
@@ -640,16 +630,14 @@ export default {
     },
   },
   created() {
-    this.updateData(getParameterByName(PARAM_SORT) || this.initialSort);
+    this.updateData(this.initialSort);
     this.cache = {};
-    window.addEventListener('popstate', this.checkDrawerParams);
   },
   mounted() {
     eventHub.$on('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
   },
   beforeDestroy() {
     eventHub.$off('issuables:toggleBulkEdit', this.toggleBulkEditSidebar);
-    window.removeEventListener('popstate', this.checkDrawerParams);
   },
   methods: {
     // eslint-disable-next-line max-params
@@ -736,9 +724,6 @@ export default {
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
       this.pageParams = getInitialPageParams(this.pageSize);
 
       this.$router.push({ query: this.urlParams });
@@ -862,10 +847,6 @@ export default {
       const tokens = getFilterTokens(window.location.search);
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
 
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
-
       this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
       this.pageParams = getInitialPageParams(
         this.pageSize,
@@ -887,24 +868,9 @@ export default {
       this.viewType = ISSUES_LIST_VIEW_KEY;
     },
     handleSelectIssuable(issuable) {
-      if (
-        this.issuesDrawerEnabled &&
-        this.activeIssuable &&
-        this.activeIssuable.iid === issuable.iid
-      ) {
-        this.activeIssuable = null;
-
-        const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        if (queryParam) {
-          updateHistory({
-            url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]),
-          });
-        }
-      } else {
-        this.activeIssuable = {
-          ...issuable,
-        };
-      }
+      this.activeIssuable = {
+        ...issuable,
+      };
     },
     updateIssuablesCache(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -973,8 +939,7 @@ export default {
     checkDrawerParams() {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
-      if (!queryParam) {
-        this.activeIssuable = null;
+      if (this.activeIssuable || !queryParam) {
         return;
       }
 

@@ -12,70 +12,78 @@ title: Credentials inventory for GitLab Self-Managed
 
 {{< /details >}}
 
-{{< history >}}
+As a GitLab administrator, you are responsible for the overall security of your instance.
+To assist, GitLab provides an inventory of all the credentials that can be used to access
+your GitLab Self-Managed instance.
 
-- Group access tokens [added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102959) in GitLab 15.6.
+This page describes how to manage the credentials inventory for GitLab Self-Managed. To manage credentials on GitLab.com, see [Credentials inventory for GitLab.com](../user/group/credentials_inventory.md).
 
-{{< /history >}}
+In the credentials inventory, you can view all:
 
-{{< alert type="note" >}}
+- Personal access tokens (PATs).
+- Project access tokens
+- Group access tokens ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102959) in GitLab 15.6).
+- SSH keys.
+- GPG keys.
 
-For GitLab.com, see [Credentials inventory for GitLab.com](../user/group/credentials_inventory.md).
+You can also [revoke](#revoke-a-users-personal-access-token), [delete](#delete-a-users-ssh-key), and view:
 
-{{< /alert >}}
+- Who they belong to.
+- Their access scope.
+- Their usage pattern.
+- When they:
+  - Expire.
+  - Were revoked.
 
-Use the credentials inventory to monitor and control access to your GitLab Self-Managed instance.
+## Revoke a user's personal access token
 
-As an administrator, you can:
-
-- Revoke personal, project, or group access tokens.
-- Delete SSH keys.
-- Review credential details including:
-  - Ownership.
-  - Access scopes.
-  - Usage patterns.
-  - Expiration dates.
-  - Revocation dates.
-
-## Revoke personal access tokens
-
-To revoke a personal access token in your instance:
+You can revoke a user's personal access token.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
-1. Next to the personal access token, select **Revoke**.
-   If the token was previously expired or revoked, you'll see the date this happened instead.
+1. By the personal access token, select **Revoke**.
 
-The access token is revoked and the user is notified by email.
+If a **Revoke** button is not available, the token may be expired or revoked, or an expiration date set.
 
-## Revoke project or group access tokens
+| Token state | Revoke button displayed? | Comments                                                                   |
+|-------------|--------------------------|----------------------------------------------------------------------------|
+| Active      | Yes                      | Allows administrators to revoke the PAT, such as for a compromised account |
+| Expired     | No                       | Not applicable; token is already expired                                   |
+| Revoked     | No                       | Not applicable; token is already revoked                                   |
 
-To revoke a project access token in your instance:
+When a PAT is revoked from the credentials inventory, the instance notifies the user by email.
+
+![The credentials inventory page listing personal access tokens.](img/credentials_inventory_personal_access_tokens_v14_9.png)
+
+## Revoke a user's project access token
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
-1. Select the **Project and group access tokens** tab.
-1. Next to the project access token, select **Revoke**.
+1. Select the **Project access tokens** tab.
+1. By the project access token, select **Revoke**.
 
-The access token is revoked and a background process begins to delete the associated project bot user.
+The project access token is revoked and a background worker is queued to delete the project bot user.
 
-## Delete SSH keys
+![The credentials inventory page listing project access tokens.](img/credentials_inventory_project_access_tokens_v14_9.png)
 
-To delete an SSH key in your instance:
+## Delete a user's SSH key
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Credentials**.
 1. Select the **SSH Keys** tab.
-1. Next to the SSH key, select **Delete**.
+1. By the SSH key, select **Delete**.
 
-The SSH key is deleted and the user is notified.
+The instance notifies the user.
 
-## View GPG keys
+![The credentials inventory page listing SSH keys.](img/credentials_inventory_ssh_keys_v14_9.png)
 
-You can see details for each GPG key including the owner, ID, and [verification status](../user/project/repository/signed_commits/gpg.md).
+## Review existing GPG keys
 
-To view information about GPG keys in your instance:
+You can view all existing GPG in your GitLab instance by going to the
+credentials inventory GPG Keys tab, as well as the following properties:
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Credentials**.
-1. Select the **GPG Keys** tab.
+- Who the GPG key belongs to.
+- The ID of the GPG key.
+- Whether the GPG key is [verified or unverified](../user/project/repository/signed_commits/gpg.md).
+
+![The credentials inventory page listing GPG keys.](img/credentials_inventory_gpg_keys_v14_9.png)
