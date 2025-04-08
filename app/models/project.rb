@@ -277,7 +277,9 @@ class Project < ApplicationRecord
   has_one :forked_from_project, through: :fork_network_member
 
   # Projects with a very large number of notes may time out destroying them
-  # through the foreign key.
+  # through the foreign key. Additionally, the deprecated attachment uploader
+  # for notes requires us to use dependent: :destroy to avoid orphaning uploaded
+  # files.
   #
   # https://gitlab.com/gitlab-org/gitlab/-/issues/207222
   # Order of this association is important for project deletion.
@@ -2105,10 +2107,6 @@ class Project < ApplicationRecord
     forked_from_project || fork_network&.root_project
   end
 
-  def valid_lfs_oids(oids_to_check)
-    lfs_objects.where(oid: oids_to_check).pluck(:oid)
-  end
-
   def lfs_objects_for_repository_types(*types)
     LfsObject
       .joins(:lfs_objects_projects)
@@ -3347,10 +3345,6 @@ class Project < ApplicationRecord
 
   def pending_delete_or_hidden?
     pending_delete? || hidden?
-  end
-
-  def work_item_move_and_clone_flag_enabled?
-    Feature.enabled?(:work_item_move_and_clone, self, type: :wip) || group&.work_item_move_and_clone_flag_enabled?
   end
 
   def work_items_feature_flag_enabled?

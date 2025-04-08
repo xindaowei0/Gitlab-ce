@@ -20,7 +20,7 @@ import {
   NEW_WORK_ITEM_IID,
 } from '~/work_items/constants';
 import { ASC, DESC } from '~/notes/constants';
-import { autocompleteDataSources, findNotesWidget, markdownPreviewPath } from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
   updateCacheAfterCreatingNote,
   updateCacheAfterDeletingNote,
@@ -92,6 +92,10 @@ export default {
       required: false,
       default: false,
     },
+    reportAbusePath: {
+      type: String,
+      required: true,
+    },
     isDiscussionLocked: {
       type: Boolean,
       required: false,
@@ -148,6 +152,9 @@ export default {
     },
     someNotesLoaded() {
       return !this.initialLoading || this.previewNote;
+    },
+    avatarUrl() {
+      return window.gon.current_user_avatar_url;
     },
     pageInfo() {
       return this.workItemNotes?.pageInfo;
@@ -303,7 +310,8 @@ export default {
         };
       },
       update(data) {
-        return findNotesWidget(data.workspace?.workItem)?.discussions || [];
+        const widgets = data.workspace?.workItem?.widgets;
+        return widgets?.find((widget) => widget.type === 'NOTES')?.discussions || [];
       },
       skip() {
         return !this.workItemIid;
@@ -372,10 +380,10 @@ export default {
     isSystemNote(note) {
       return note.notes.nodes[0].system;
     },
-    setSort(direction) {
+    changeNotesSortOrder(direction) {
       this.sortOrder = direction;
     },
-    setFilter(filterValue) {
+    filterDiscussions(filterValue) {
       this.discussionFilter = filterValue;
     },
     reportAbuse(isOpen, reply = {}) {
@@ -462,8 +470,8 @@ export default {
       :discussion-filter="discussionFilter"
       :use-h2="useH2"
       :small-header-style="smallHeaderStyle"
-      @changeSort="setSort"
-      @changeFilter="setFilter"
+      @changeSort="changeNotesSortOrder"
+      @changeFilter="filterDiscussions"
     />
     <work-item-notes-loading v-if="initialLoading" class="gl-mt-5" />
     <div v-if="someNotesLoaded" class="issuable-discussion gl-mb-5 !gl-clearfix">
@@ -515,7 +523,10 @@ export default {
           </template>
         </template>
 
-        <work-item-history-only-filter-note v-if="commentsDisabled" @changeFilter="setFilter" />
+        <work-item-history-only-filter-note
+          v-if="commentsDisabled"
+          @changeFilter="filterDiscussions"
+        />
       </ul>
       <work-item-notes-loading v-if="!formAtTop && isLoadingMore" />
       <div v-if="!formAtTop && !commentsDisabled" class="js-comment-form">

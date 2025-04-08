@@ -25,9 +25,14 @@ module Ci
       expires_at: :compute_token_expiration,
       format_with_prefix: :prefix_for_new_and_legacy_runner,
       routable_token: {
-        if: ->(token_owner_record) { token_owner_record.owner },
+        if: ->(token_owner_record) {
+          (token_owner_record.group_type? || token_owner_record.project_type?) &&
+            token_owner_record.owner &&
+            Feature.enabled?(:routable_runner_token, token_owner_record.owner)
+        },
         payload: {
-          o: ->(token_owner_record) { token_owner_record.owner.try(:organization_id) },
+          # Will only be set when `runner_type == :group_type` or `runner_type == :project_type`
+          o: ->(token_owner_record) { token_owner_record.owner.organization_id },
           g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.sharding_key_id : nil },
           p: ->(token_owner_record) { token_owner_record.project_type? ? token_owner_record.sharding_key_id : nil },
           u: ->(token_owner_record) { token_owner_record.creator_id },
@@ -415,11 +420,11 @@ module Ci
       when 'instance_type'
         ::User.find_by_id(creator_id)
       when 'group_type'
-        runner_namespaces.first&.namespace
+        ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        # If runner projects are not yet saved (e.g. when calculating `routable_token`), use in-memory collection
-        candidates = persisted? ? runner_projects.order(:id) : runner_projects
-        candidates.first&.project
+        owner_project = ::Project.find_by_id(sharding_key_id)
+
+        owner_project || fallback_owner_project
       end
     end
     strong_memoize_attr :owner

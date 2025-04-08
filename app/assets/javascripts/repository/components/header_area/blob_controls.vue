@@ -22,7 +22,7 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
-import { FIND_FILE_BUTTON_CLICK, BLAME_BUTTON_CLICK } from '~/tracking/constants';
+import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import {
   showSingleFileEditorForkSuggestion,
@@ -59,7 +59,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [getRefMixin, glFeatureFlagMixin(), InternalEvents.mixin()],
+  mixins: [getRefMixin, glFeatureFlagMixin()],
   apollo: {
     project: {
       query: blobControlsQuery,
@@ -247,11 +247,8 @@ export default {
       );
     },
     handleFindFile() {
-      this.trackEvent(FIND_FILE_BUTTON_CLICK);
+      InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
       Shortcuts.focusSearchFile();
-    },
-    handleBlameClick() {
-      this.trackEvent(BLAME_BUTTON_CLICK);
     },
     onCopy() {
       navigator.clipboard.writeText(this.blobInfo.rawTextBlob);
@@ -282,7 +279,6 @@ export default {
       v-if="glFeatures.filterBlobPath"
       :project-path="projectPath"
       :blob-path="filePath"
-      class="!gl-ml-auto"
     />
     <gl-button
       v-gl-tooltip.html="findFileTooltip"
@@ -305,7 +301,6 @@ export default {
         { 'gl-hidden sm:gl-inline-flex': glFeatures.blobOverflowMenu },
       ]"
       class="js-blob-blame-link"
-      @click="handleBlameClick"
     >
       {{ $options.i18n.blame }}
     </gl-button>
@@ -325,7 +320,7 @@ export default {
     <web-ide-link
       v-if="glFeatures.blobOverflowMenu && showWebIdeLink"
       :show-edit-button="!isBinaryFileType"
-      class="!gl-m-0"
+      class="!gl-ml-auto gl-mr-0"
       :edit-url="blobInfo.editBlobPath"
       :web-ide-url="blobInfo.ideEditPath"
       :needs-to-fork="shouldShowSingleFileEditorForkSuggestion"
