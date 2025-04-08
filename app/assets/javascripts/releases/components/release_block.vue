@@ -131,7 +131,7 @@ export default {
     v-bind="$attrs"
     class="gl-mt-5"
     :is-highlighted="isHighlighted"
-    :class="{ '!gl-bg-feedback-info': isHighlighted }"
+    :class="{ 'bg-line-target-blue': isHighlighted }"
     data-testid="release-block"
   >
     <template #title>

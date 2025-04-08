@@ -1423,7 +1423,7 @@ describe('legacyDiffs actions', () => {
 
   describe('scrollToFile', () => {
     beforeEach(() => {
-      store.virtualScrollerDisabled = true;
+      getters = { isVirtualScrollingEnabled: false };
     });
 
     it('updates location hash', () => {
