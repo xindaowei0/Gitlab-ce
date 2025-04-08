@@ -103,6 +103,9 @@ export default {
         class: this.displayAsCard ? 'gl-mb-3' : 'gl-mr-3',
       };
     },
+    validMimeTypeString() {
+      return this.validFileMimetypes.join();
+    },
     showDropzoneOverlay() {
       if (this.validateDesignUploadOnDragover && this.acceptDesignFormats) {
         return this.dragging && this.isDragDataValid && !this.enableDragBehavior;
@@ -178,11 +181,6 @@ export default {
       this.$refs.fileUpload.click();
     },
     onFileInputChange(e) {
-      if (!this.isValidUpload(Array.from(e.target.files))) {
-        this.$emit('error');
-        return;
-      }
-
       this.$emit('change', this.singleFileSelection ? e.target.files[0] : e.target.files);
     },
     onMouseEnter() {

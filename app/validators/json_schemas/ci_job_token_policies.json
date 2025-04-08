@@ -5,6 +5,8 @@
   "items": {
     "type": "string",
     "enum": [
+      "read_containers",
+      "admin_containers",
       "read_deployments",
       "admin_deployments",
       "read_environments",
