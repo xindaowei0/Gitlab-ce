@@ -9,14 +9,13 @@
 - issuable_type = is_merge_request ? :merge_requests : (is_epic ? :epics : :issues)
 - issuable_type_args = base_url_args + [issuable_type]
 
-
-%li.issuable-row
+%li
   %span
     - if show_project_name && project
       %strong #{project.name} &middot;
     - if issuable.is_a?(Issue)
       = confidential_icon(issuable)
-    = link_to issuable.title, ::Gitlab::UrlBuilder.build(issuable), title: issuable.title
+    = link_to issuable.title, ::Gitlab::UrlBuilder.build(issuable), title: issuable.title, class: "gl-text-default gl-break-words"
   .issuable-detail
     = link_to ::Gitlab::UrlBuilder.build(issuable), class: 'issue-link' do
       %span.issuable-number= issuable.to_reference
