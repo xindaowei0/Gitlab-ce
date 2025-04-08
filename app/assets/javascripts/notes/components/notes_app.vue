@@ -161,6 +161,9 @@ export default {
       return this.sortDirection === constants.DESC;
     },
     noteableType() {
+      if (this.noteableData.type === 'INCIDENT') {
+        return this.noteableData.type;
+      }
       return this.noteableData.noteableType;
     },
     previewNoteId() {
