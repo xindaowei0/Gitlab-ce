@@ -35,7 +35,10 @@ export default {
 </script>
 
 <template>
-  <runner-create-wizard v-if="glFeatures.runnerCreateWizardAdmin" />
+  <runner-create-wizard
+    v-if="glFeatures.runnerCreateWizardAdmin"
+    :title="s__('Runners|New instance runner')"
+  />
   <div v-else>
     <page-heading :heading="s__('Runners|New instance runner')">
       <template #description>
