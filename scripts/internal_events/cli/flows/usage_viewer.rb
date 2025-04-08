@@ -132,7 +132,7 @@ module InternalEventsCli
 
       def rspec_examples
         identifier_args = identifiers.map do |identifier|
-          "  let(:#{identifier}) { create(:#{identifier}) }\n"
+          "    #{identifier}: #{identifier}\n"
         end.join('')
 
         property_args = format_additional_properties do |property, value|
@@ -141,24 +141,25 @@ module InternalEventsCli
 
         if property_args.any?
           property_arg = format_prefix '  ', <<~TEXT
-            let(:additional_properties) do
-              {
-            #{property_args.join(",\n")}
-              }
-            end
+            additional_properties: {
+              #{property_args.join(",\n")}
+            }
           TEXT
         end
 
-        args = [*identifier_args, *property_arg].join('')
+        args = [*identifier_args, property_arg].join(",\n")
+
+        # TODO: add and_increase_metric?
 
         cli.say format_warning <<~TEXT
           #{divider}
           #{format_help('# RSPEC')}
 
-          it_behaves_like 'internal event tracking' do
-            let(:event) { '#{action}' }
-            let(:category) { described_class.name }
-          #{args}end
+          it "triggers an internal event" do
+            expect { subject }.to trigger_internal_events('#{action}').with(
+              #{args}
+            )
+          end
 
           #{divider}
         TEXT
