@@ -19,26 +19,20 @@ class RapidDiffsFacade {
 
   init() {
     this.#registerCustomElements();
-    const { reloadStreamUrl, metadataEndpoint, diffFilesEndpoint } =
+    const { reloadStreamUrl, metadataEndpoint } =
       document.querySelector('[data-rapid-diffs]').dataset;
     useDiffsView(pinia).metadataEndpoint = metadataEndpoint;
     useDiffsView(pinia)
       .loadMetadata()
       .then(() => {
         initHiddenFilesWarning();
+        initFileBrowser();
       })
-      .catch((error) => {
+      .catch(() => {
         createAlert({
           message: __('Failed to load additional diffs information. Try reloading the page.'),
-          error,
         });
       });
-    initFileBrowser(diffFilesEndpoint).catch((error) => {
-      createAlert({
-        message: __('Failed to load file browser. Try reloading the page.'),
-        error,
-      });
-    });
     initViewSettings({ pinia, streamUrl: reloadStreamUrl });
   }
 
@@ -48,13 +42,6 @@ class RapidDiffsFacade {
     if (!streamContainer) return Promise.resolve();
 
     return useDiffsList(pinia).streamRemainingDiffs(streamContainer.dataset.diffsStreamUrl);
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  reloadDiffs() {
-    const { reloadStreamUrl } = document.querySelector('[data-rapid-diffs]').dataset;
-
-    return useDiffsList(pinia).reloadDiffs(reloadStreamUrl);
   }
 
   #registerCustomElements() {

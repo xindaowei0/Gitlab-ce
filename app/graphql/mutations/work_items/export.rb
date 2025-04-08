@@ -47,7 +47,7 @@ module Mutations
 
         error = '`import_export_work_items_csv` feature flag is disabled.'
 
-        raise_resource_not_available_error! error
+        raise Gitlab::Graphql::Errors::ResourceNotAvailable, error
       end
     end
   end

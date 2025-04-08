@@ -12,8 +12,6 @@ title: Events API
 
 {{< /details >}}
 
-Use this API to view user and project events.
-
 ## Filter parameters
 
 ### Actions
@@ -25,13 +23,13 @@ These options are in lowercase.
 
 {{< history >}}
 
-- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. [The new look for epics](../user/group/epics/epic_work_items.md) must be enabled.
+- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. Your administrator must have [enabled the new look for epics](../user/group/epics/epic_work_items.md).
 
 {{< /history >}}
 
 Available target types for the `target_type` parameter are:
 
-- `epic`. [The new look for epics](../user/group/epics/epic_work_items.md) must be enabled.
+- `epic`. Your administrator must have [enabled the new look for epics](../user/group/epics/epic_work_items.md).
 - `issue`.
 - `milestone`.
 - `merge_request`.
@@ -139,7 +137,7 @@ Example response:
 ]
 ```
 
-## Get user contribution events
+### Get user contribution events
 
 Get the contribution events for the specified user, sorted from newest to oldest. Scope `read_user` or `api` is required.
 Events associated with epics are not available using API.

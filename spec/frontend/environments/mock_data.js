@@ -56,12 +56,12 @@ const deployBoardMockData = {
     { status: 'waiting', tooltip: 'tanuki-2355 Waiting', pod_name: 'production-tanuki-1' },
     { status: 'waiting', tooltip: 'tanuki-2356 Waiting', pod_name: 'production-tanuki-1' },
   ],
-  abortUrl: 'url',
-  rollbackUrl: 'url',
+  abort_url: 'url',
+  rollback_url: 'url',
   completion: 100,
   status: 'found',
-  canaryIngress: {
-    canaryWeight: 50,
+  canary_ingress: {
+    canary_weight: 50,
   },
 };
 
