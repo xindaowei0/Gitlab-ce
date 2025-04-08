@@ -112,9 +112,8 @@ RSpec.describe "Admin manages runner in admin section", :js, feature_category: :
 
     describe 'search' do
       before do
-        search_form = find('#runner-projects-search')
-        search_form.fill_in 'search', with: project1.name
-        search_form.click_button 'Search'
+        fill_in 'search', with: project1.name
+        click_button 'Search'
       end
 
       it 'contains name of correct project' do
