@@ -1,5 +1,5 @@
 <script>
-import { GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
+import { GlIcon, GlBadge, GlTooltipDirective, GlTooltip } from '@gitlab/ui';
 
 import {
   renderDeleteSuccessToast,
@@ -44,6 +44,7 @@ export default {
   components: {
     GlIcon,
     GlBadge,
+    GlTooltip,
     ListItem,
     ListItemStat,
     DeleteModal,
@@ -124,6 +125,9 @@ export default {
     },
     visibilityTooltip() {
       return PROJECT_VISIBILITY_TYPE[this.visibility];
+    },
+    visibilityTooltipTarget() {
+      return this.$refs?.visibilityIcon?.$el;
     },
     accessLevel() {
       return this.project.accessLevel?.integerValue;
@@ -261,6 +265,9 @@ export default {
         this.isDeleteLoading = false;
       }
     },
+    onVisibilityTooltipShown() {
+      this.$emit('hover-visibility', this.visibility);
+    },
   },
 };
 </script>
@@ -274,14 +281,15 @@ export default {
     :timestamp-type="timestampType"
     :data-testid="dataTestid"
     content-testid="project-content"
+    @click-avatar="$emit('click-avatar')"
   >
     <template #avatar-meta>
-      <gl-icon
-        v-if="visibility"
-        v-gl-tooltip="visibilityTooltip"
-        :name="visibilityIcon"
-        variant="subtle"
-      />
+      <template v-if="visibility">
+        <gl-icon ref="visibilityIcon" :name="visibilityIcon" variant="subtle" />
+        <gl-tooltip :target="() => visibilityTooltipTarget" @shown="onVisibilityTooltipShown">{{
+          visibilityTooltip
+        }}</gl-tooltip>
+      </template>
       <gl-badge
         v-if="project.isCatalogResource"
         icon="catalog-checkmark"
@@ -315,6 +323,8 @@ export default {
         icon-name="star-o"
         :stat="starCount"
         data-testid="stars-btn"
+        @hover="$emit('hover-stat', $event)"
+        @click="$emit('click-stat', $event)"
       />
       <list-item-stat
         v-if="isForkingEnabled"
@@ -324,6 +334,8 @@ export default {
         icon-name="fork"
         :stat="forksCount"
         data-testid="forks-btn"
+        @hover="$emit('hover-stat', $event)"
+        @click="$emit('click-stat', $event)"
       />
       <list-item-stat
         v-if="isMergeRequestsEnabled"
@@ -333,6 +345,8 @@ export default {
         icon-name="merge-request"
         :stat="openMergeRequestsCount"
         data-testid="mrs-btn"
+        @hover="$emit('hover-stat', $event)"
+        @click="$emit('click-stat', $event)"
       />
       <list-item-stat
         v-if="isIssuesEnabled"
@@ -342,6 +356,8 @@ export default {
         icon-name="issues"
         :stat="openIssuesCount"
         data-testid="issues-btn"
+        @hover="$emit('hover-stat', $event)"
+        @click="$emit('click-stat', $event)"
       />
     </template>
 

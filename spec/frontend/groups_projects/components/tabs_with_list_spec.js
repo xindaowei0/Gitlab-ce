@@ -87,6 +87,7 @@ const defaultPropsData = {
     pagination: 'click_pagination_on_your_work_projects',
     tabs: 'click_tab_on_your_work_projects',
     sort: 'click_sort_on_your_work_projects',
+    initialLoad: 'initial_load_on_your_work_projects',
   },
 };
 
@@ -429,7 +430,7 @@ describe('TabsWithList', () => {
       expect(findTabView().props('tab')).toMatchObject(expectedTab);
     });
 
-    it('passes sorting, filtering, and pagination props', () => {
+    it('passes sorting, filtering, pagination, and event tracking props', () => {
       expect(findTabView().props()).toMatchObject({
         sort: query.sort,
         filters: {
@@ -440,6 +441,7 @@ describe('TabsWithList', () => {
         filteredSearchTermKey: defaultPropsData.filteredSearchTermKey,
         endCursor: mockEndCursor,
         startCursor: mockStartCursor,
+        eventTracking: defaultPropsData.eventTracking,
       });
     });
   });
@@ -666,6 +668,37 @@ describe('TabsWithList', () => {
 
     it('correctly passes timestampType prop to TabView component', () => {
       expect(findTabView().props('timestampType')).toBe(expectedTimestampType);
+    });
+  });
+
+  describe('when TabView emits query-complete event', () => {
+    let trackEventSpy;
+
+    beforeEach(async () => {
+      await createComponent();
+      trackEventSpy = bindInternalEventDocument(wrapper.element).trackEventSpy;
+      findTabView().vm.$emit('query-complete');
+    });
+
+    describe('on initial load', () => {
+      it('tracks event', () => {
+        expect(trackEventSpy).toHaveBeenCalledWith(
+          defaultPropsData.eventTracking.initialLoad,
+          { label: 'Contributed' },
+          undefined,
+        );
+      });
+    });
+
+    describe('on second load', () => {
+      beforeEach(() => {
+        trackEventSpy.mockClear();
+        findTabView().vm.$emit('query-complete');
+      });
+
+      it('does not track event', () => {
+        expect(trackEventSpy).not.toHaveBeenCalled();
+      });
     });
   });
 });

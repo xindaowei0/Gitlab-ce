@@ -108,6 +108,7 @@ export default {
           [tab.value]: undefined,
         };
       }, {}),
+      initialLoad: true,
     };
   },
   apollo: {
@@ -375,6 +376,19 @@ export default {
         Sentry.captureException(error);
       }
     },
+    onQueryComplete() {
+      if (!this.initialLoad) {
+        return;
+      }
+
+      this.initialLoad = false;
+
+      if (!this.eventTracking?.initialLoad) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.initialLoad, { label: this.activeTab.text });
+    },
   },
 };
 </script>
@@ -405,6 +419,8 @@ export default {
         :timestamp-type="timestampType"
         :programming-languages="programmingLanguages"
         :filtered-search-term-key="filteredSearchTermKey"
+        :event-tracking="eventTracking"
+        @query-complete="onQueryComplete"
         @page-change="onPageChange"
       />
       <template v-else>{{ tab.text }}</template>

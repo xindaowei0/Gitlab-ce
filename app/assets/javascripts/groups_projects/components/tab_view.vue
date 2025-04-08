@@ -6,10 +6,13 @@ import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import { TIMESTAMP_TYPES } from '~/vue_shared/components/resource_lists/constants';
 import { ACCESS_LEVELS_INTEGER_TO_STRING } from '~/access_level/constants';
+import { InternalEvents } from '~/tracking';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
 } from '../constants';
+
+const trackingMixin = InternalEvents.mixin();
 
 // Will be made more generic to work with groups and projects in future commits
 export default {
@@ -23,6 +26,7 @@ export default {
     GlLoadingIcon,
     GlKeysetPagination,
   },
+  mixins: [trackingMixin],
   props: {
     tab: {
       required: true,
@@ -62,6 +66,13 @@ export default {
       type: Array,
       required: true,
     },
+    eventTracking: {
+      type: Object,
+      required: false,
+      default() {
+        return {};
+      },
+    },
   },
   data() {
     return {
@@ -96,6 +107,9 @@ export default {
             nodes: this.tab.formatter(nodes),
             pageInfo,
           };
+        },
+        result() {
+          this.$emit('query-complete');
         },
         error(error) {
           createAlert({ message: this.$options.i18n.errorMessage, error, captureError: true });
@@ -180,6 +194,51 @@ export default {
         startCursor,
       });
     },
+    onHoverVisibility(visibility) {
+      if (!this.eventTracking?.hoverVisibility) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.hoverVisibility, { label: visibility });
+    },
+    onHoverStat(stat) {
+      if (!this.eventTracking?.hoverStat) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.hoverStat, { label: stat });
+    },
+    onClickStat(stat) {
+      if (!this.eventTracking?.clickStat) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.clickStat, { label: stat });
+    },
+    onClickAvatar() {
+      const activeFilters = Object.entries(this.filters).reduce((accumulator, [key, value]) => {
+        // Also exclude filters that have no value.
+        if (!value) {
+          return accumulator;
+        }
+
+        // Don't keep track of user provided values, only that they used the search filter
+        if (key === this.filteredSearchTermKey) {
+          // eslint-disable-next-line @gitlab/require-i18n-strings
+          return { ...accumulator, search: 'user provided value' };
+        }
+
+        return { ...accumulator, [key]: value };
+      }, {});
+
+      if (!this.eventTracking?.clickItemAfterFilter || !Object.keys(activeFilters).length) {
+        return;
+      }
+
+      this.trackEvent(this.eventTracking.clickItemAfterFilter, {
+        label: JSON.stringify(activeFilters),
+      });
+    },
   },
 };
 </script>
@@ -187,7 +246,15 @@ export default {
 <template>
   <gl-loading-icon v-if="isLoading" class="gl-mt-5" size="md" />
   <div v-else-if="nodes.length">
-    <component :is="tab.listComponent" v-bind="listComponentProps" @refetch="onRefetch" />
+    <component
+      :is="tab.listComponent"
+      v-bind="listComponentProps"
+      @refetch="onRefetch"
+      @hover-visibility="onHoverVisibility"
+      @hover-stat="onHoverStat"
+      @click-stat="onClickStat"
+      @click-avatar="onClickAvatar"
+    />
     <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-mt-5 gl-text-center">
       <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
     </div>
