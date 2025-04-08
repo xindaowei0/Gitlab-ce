@@ -15140,9 +15140,6 @@ msgstr ""
 msgid "Compliance requirement control successfully deleted"
 msgstr ""
 
-msgid "Compliance requirement status successfully refreshed."
-msgstr ""
-
 msgid "Compliance requirement successfully deleted"
 msgstr ""
 
@@ -17315,9 +17312,6 @@ msgid "Contributor"
 msgstr ""
 
 msgid "Contributor analytics"
-msgstr ""
-
-msgid "Control '%{name}': %{error}"
 msgstr ""
 
 msgid "Control + M"
@@ -25469,9 +25463,6 @@ msgstr ""
 msgid "Failed to rebase. Please try again."
 msgstr ""
 
-msgid "Failed to refresh compliance requirement status. Error: %{error_message}"
-msgstr ""
-
 msgid "Failed to regenerate unique domain"
 msgstr ""
 
@@ -27841,9 +27832,6 @@ msgid "Given access %{time_ago}"
 msgstr ""
 
 msgid "Given epic is already related to this epic."
-msgstr ""
-
-msgid "Given inputs must be a hash"
 msgstr ""
 
 msgid "Given inputs not defined in the `spec` section of the included configuration file"
@@ -39983,9 +39971,6 @@ msgstr ""
 msgid "Not permitted to destroy requirement control"
 msgstr ""
 
-msgid "Not permitted to refresh compliance requirement status"
-msgstr ""
-
 msgid "Not permitted to reset user feed token"
 msgstr ""
 
@@ -43522,9 +43507,6 @@ msgstr ""
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr ""
 
-msgid "PipelineCharts|ClickHouse can provide a more comprehensive pipelines analytics for your project. %{linkStart}See how to enable Clickhouse for analytics%{linkEnd}."
-msgstr ""
-
 msgid "PipelineCharts|Failure rate"
 msgstr ""
 
@@ -43556,9 +43538,6 @@ msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr ""
 
 msgid "PipelineCharts|Total pipeline runs"
-msgstr ""
-
-msgid "PipelineCharts|Try ClickHouse for advanced analytics"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
@@ -50320,9 +50299,6 @@ msgstr ""
 msgid "Requirement %{reference} has been updated"
 msgstr ""
 
-msgid "Requirement status is nil."
-msgstr ""
-
 msgid "Requirements"
 msgstr ""
 
@@ -50958,6 +50934,9 @@ msgid "Runners|Can run untagged jobs"
 msgstr ""
 
 msgid "Runners|Capacity of 1 enables warm HA through Auto Scaling group re-spawn. Capacity of 2 enables hot HA because the service is available even when a node is lost. Capacity of 3 or more enables hot HA and manual scaling of runner fleet."
+msgstr ""
+
+msgid "Runners|Checkbox"
 msgstr ""
 
 msgid "Runners|Choose an executor when prompted by the command line. Executors run builds in different environments. %{linkStart}Not sure which one to select?%{linkEnd}"
@@ -51898,9 +51877,6 @@ msgid "Runner|1 day selected"
 msgid_plural "Runner|%d days selected"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Runner|Assigned Projects"
-msgstr ""
 
 msgid "Runner|Export runner usage"
 msgstr ""
@@ -54884,7 +54860,7 @@ msgstr ""
 msgid "SecurityReports|Cluster"
 msgstr ""
 
-msgid "SecurityReports|Coming soon: time-based data retention limits"
+msgid "SecurityReports|Coming soon: retention policies"
 msgstr ""
 
 msgid "SecurityReports|Comment (required)"
@@ -55177,7 +55153,7 @@ msgstr ""
 msgid "SecurityReports|Sorry, your filter produced no results"
 msgstr ""
 
-msgid "SecurityReports|Starting 2025-05-15, we will gradually migrate vulnerabilities that have not been updated in the last 12 months to the vulnerability archive. Archived vulnerabilities are stored for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
+msgid "SecurityReports|Starting 2025-05-15, vulnerabilities that have not been updated in the last 12 months will automatically move the vulnerability archive for 3 years before deletion. To access the archive, on the left sidebar, select Secure &gt; Security Configuration &gt; Vulnerability Management."
 msgstr ""
 
 msgid "SecurityReports|Status"
@@ -67911,9 +67887,6 @@ msgstr ""
 msgid "WorkItem|No child items are currently open."
 msgstr ""
 
-msgid "WorkItem|No custom fields have been archived. Archive custom fields to remove them from active work items while preserving their data."
-msgstr ""
-
 msgid "WorkItem|No items"
 msgstr ""
 
@@ -68200,9 +68173,6 @@ msgid "WorkItem|This %{workItemType} will be closed when any of the following is
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
-msgstr ""
-
-msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
 msgstr ""
 
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
