@@ -19,7 +19,7 @@ module Gitlab
     end
 
     class << self
-      def default_arguments_for(provider_name)
+      def default_arguments_for(provider_name, args = {})
         case provider_name
         when 'shibboleth'
           { fail_with_empty_uid: true }
@@ -28,6 +28,10 @@ module Gitlab
         when 'gitlab'
           {
             authorize_params: { gl_auth_type: 'login' }
+          }
+        when 'saml'
+          {
+            assertion_consumer_service_url: saml_acs_url(args)
           }
         when ->(provider_name) { AuthHelper.saml_providers.include?(provider_name.to_sym) }
           { attribute_statements: ::Gitlab::Auth::Saml::Config.default_attribute_statements }
@@ -38,6 +42,10 @@ module Gitlab
 
       def full_host
         proc { |_env| Settings.gitlab['base_url'] }
+      end
+
+      def saml_acs_url(args)
+        args[:assertion_consumer_service_url] || "#{full_host}/users/auth/saml/callback"
       end
     end
 
@@ -122,7 +130,7 @@ module Gitlab
     end
 
     def provider_defaults(provider)
-      self.class.default_arguments_for(provider['name'])
+      self.class.default_arguments_for(provider['name'], provider.fetch('args', {}))
     end
 
     def omniauth_customized_providers
