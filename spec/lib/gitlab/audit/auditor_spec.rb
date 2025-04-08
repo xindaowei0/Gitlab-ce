@@ -31,21 +31,6 @@ RSpec.describe Gitlab::Audit::Auditor, feature_category: :audit_events do
       stub_feature_flags(stream_audit_events_from_new_tables: false)
     end
 
-    context 'when yaml definition is not defined' do
-      before do
-        allow(Gitlab::Audit::Type::Definition).to receive(:defined?).and_call_original
-        allow(Gitlab::Audit::Type::Definition).to receive(:defined?).with(name).and_return(false)
-      end
-
-      it 'raises an error' do
-        expected_error = "Audit event type YML file is not defined for audit_operation. " \
-                         "Please read https://docs.gitlab.com/ee/development/audit_event_guide/" \
-                         "#how-to-instrument-new-audit-events for adding a new audit event"
-
-        expect { audit! }.to raise_error(StandardError, expected_error)
-      end
-    end
-
     context 'when yaml definition is defined' do
       before do
         allow(Gitlab::Audit::Type::Definition).to receive(:defined?).and_return(true)

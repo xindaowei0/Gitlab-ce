@@ -5,6 +5,7 @@ module Gitlab
     class Auditor
       attr_reader :scope, :name
 
+      include ::Gitlab::Utils::StrongMemoize
       include ::Gitlab::Audit::Logging
 
       PERMITTED_TARGET_CLASSES = [
@@ -67,7 +68,6 @@ module Gitlab
         @context = context
 
         @name = @context.fetch(:name, 'audit_operation')
-        @is_audit_event_yaml_defined = Gitlab::Audit::Type::Definition.defined?(@name)
         @stream_only = stream_only?
         @author = @context.fetch(:author)
         @scope = @context.fetch(:scope)
@@ -80,12 +80,6 @@ module Gitlab
         @target_details = @context[:target_details]
         @authentication_event = @context.fetch(:authentication_event, false)
         @authentication_provider = @context[:authentication_provider]
-
-        return if @is_audit_event_yaml_defined
-
-        raise StandardError, "Audit event type YML file is not defined for #{@name}. Please read " \
-          "https://docs.gitlab.com/ee/development/audit_event_guide/" \
-          "#how-to-instrument-new-audit-events for adding a new audit event"
       end
 
       def single_audit
@@ -121,8 +115,14 @@ module Gitlab
       end
 
       def audit_enabled?
-        authentication_event? || permitted_target?
+        audit_event_yaml_defined? && (authentication_event? || permitted_target?)
       end
+
+      # Overridden in EE
+      def audit_event_yaml_defined?
+        Gitlab::Audit::Type::Definition.defined?(name)
+      end
+      strong_memoize_attr :audit_event_yaml_defined?
 
       def permitted_target?
         @target.class.in? PERMITTED_TARGET_CLASSES
@@ -133,7 +133,7 @@ module Gitlab
       end
 
       def stream_only?
-        if @is_audit_event_yaml_defined
+        if audit_event_yaml_defined?
           Gitlab::Audit::Type::Definition.stream_only?(@name)
         else
           @context.fetch(:stream_only, false)
