@@ -5,6 +5,8 @@ module Members
     def execute(access_requester, skip_authorization: false, skip_log_audit_event: false)
       validate_access!(access_requester) unless skip_authorization
 
+      return error(_('No seat available')) unless seat_available_for?(access_requester)
+
       access_requester.access_level = params[:access_level] if params[:access_level]
       limit_to_guest_if_billable_promotion_restricted(access_requester)
 
@@ -30,6 +32,10 @@ module Members
           cannot_assign_owner_responsibilities_to_member_in_project?(access_requester)
         raise Gitlab::Access::AccessDeniedError
       end
+    end
+
+    def seat_available_for?(_access_requester)
+      true
     end
 
     def limit_to_guest_if_billable_promotion_restricted(access_requester)
