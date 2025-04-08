@@ -6,6 +6,7 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
+import { fetchGroupEnterpriseUsers } from 'ee_component/api/groups_api';
 import PlaceholderActions from '~/members/placeholders/components/placeholder_actions.vue';
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
 import importSourceUsersQuery from '~/members/placeholders/graphql/queries/import_source_users.query.graphql';
@@ -25,18 +26,35 @@ import {
   mockUser2,
   mockUsersQueryResponse,
   mockUsersWithPaginationQueryResponse,
+  mockEnterpriseUser1,
+  mockEnterpriseUser2,
+  mockEnterpriseUsersQueryResponse,
+  mockEnterpriseUsersWithPaginationQueryResponse,
 } from '../mock_data';
 
 Vue.use(VueApollo);
 jest.mock('~/alert');
+jest.mock('ee_component/api/groups_api');
 
 describe('PlaceholderActions', () => {
   let wrapper;
   let mockApollo;
 
+  const group = {
+    path: 'imported-group',
+    name: 'Imported group',
+  };
+
+  const canFilterByEnterprise = false;
+
   const defaultProps = {
     sourceUser: mockSourceUsers[0],
   };
+  const defaultProvide = {
+    group,
+    canFilterByEnterprise,
+  };
+
   const usersQueryHandler = jest.fn().mockResolvedValue(mockUsersQueryResponse);
   const sourceUsersQueryHandler = jest.fn().mockResolvedValue(mockSourceUsersQueryResponse());
   const reassignMutationHandler = jest.fn().mockResolvedValue(mockReassignMutationResponse);
@@ -53,7 +71,11 @@ describe('PlaceholderActions', () => {
     show: jest.fn(),
   };
 
-  const createComponent = ({ seachUsersQueryHandler = usersQueryHandler, props = {} } = {}) => {
+  const createComponent = ({
+    seachUsersQueryHandler = usersQueryHandler,
+    props = {},
+    provide = {},
+  } = {}) => {
     mockApollo = createMockApollo([
       [searchUsersQuery, seachUsersQueryHandler],
       [importSourceUsersQuery, sourceUsersQueryHandler],
@@ -78,6 +100,10 @@ describe('PlaceholderActions', () => {
       propsData: {
         ...defaultProps,
         ...props,
+      },
+      provide: {
+        ...defaultProvide,
+        ...provide,
       },
       mocks: { $toast },
     });
@@ -225,6 +251,77 @@ describe('PlaceholderActions', () => {
 
         it('does not refetch sourceUsersQuery', () => {
           expect(sourceUsersQueryHandler).toHaveBeenCalledTimes(1);
+        });
+      });
+    });
+  });
+
+  describe('when canFilterByEnterprise is true', () => {
+    describe('when users query is loading', () => {
+      beforeEach(() => {
+        fetchGroupEnterpriseUsers.mockResolvedValueOnce({ data: [] });
+      });
+
+      it('renders listbox as loading', () => {
+        createComponent({ provide: { canFilterByEnterprise: true } });
+
+        expect(findListbox().props('loading')).toBe(true);
+      });
+    });
+
+    describe('when users query succeeds and has pagination', () => {
+      beforeEach(async () => {
+        fetchGroupEnterpriseUsers.mockResolvedValueOnce(
+          mockEnterpriseUsersWithPaginationQueryResponse,
+        );
+        fetchGroupEnterpriseUsers.mockResolvedValueOnce(mockEnterpriseUsersQueryResponse);
+
+        createComponent({ provide: { canFilterByEnterprise: true } });
+        await waitForPromises();
+      });
+
+      describe('when "bottom-reached" event is emitted', () => {
+        beforeEach(() => {
+          findListbox().vm.$emit('bottom-reached');
+        });
+
+        it('calls getGroupEnterpriseUsers again to get next page', () => {
+          expect(findListbox().props('infiniteScrollLoading')).toBe(true);
+
+          expect(fetchGroupEnterpriseUsers).toHaveBeenCalledTimes(2);
+        });
+
+        it('appends query results to "items"', async () => {
+          const allUsers = [mockEnterpriseUser2, mockEnterpriseUser1];
+
+          await waitForPromises();
+
+          expect(findListbox().props('infiniteScrollLoading')).toBe(false);
+
+          const dropdownItems = findListbox().props('items');
+          expect(dropdownItems).toHaveLength(allUsers.length);
+          dropdownItems.forEach((user, index) => {
+            expect(user).toMatchObject({
+              id: `gid://gitlab/User/${allUsers[index].id}`,
+              username: allUsers[index].username,
+              value: `gid://gitlab/User/${allUsers[index].id}`,
+            });
+          });
+        });
+      });
+    });
+
+    describe('when users query fails', () => {
+      beforeEach(async () => {
+        fetchGroupEnterpriseUsers.mockRejectedValue(new Error('Axios error'));
+
+        createComponent({ provide: { canFilterByEnterprise: true } });
+        await waitForPromises();
+      });
+
+      it('creates an alert', () => {
+        expect(createAlert).toHaveBeenCalledWith({
+          message: 'There was a problem fetching users.',
         });
       });
     });

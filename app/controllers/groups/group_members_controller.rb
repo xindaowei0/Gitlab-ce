@@ -45,6 +45,7 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
     @members = present_group_members(non_invited_members)
     @placeholder_users_count = placeholder_users_count
+    @can_filter_by_enterprise = @group.domain_verification_available?
 
     @requesters = present_members(
       AccessRequestsFinder.new(@group).execute(current_user)

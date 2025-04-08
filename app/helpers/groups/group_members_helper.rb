@@ -15,7 +15,8 @@ module Groups::GroupMembersHelper
     include_relations:,
     search:,
     pending_members_count:,
-    placeholder_users:
+    placeholder_users:,
+    can_filter_by_enterprise:
   )
     {
       user: group_members_list_data(group, members, { param_name: :page, params: { invited_members_page: nil, search_invited: nil } }),
@@ -30,7 +31,8 @@ module Groups::GroupMembersHelper
       can_approve_access_requests: true, # true for CE, overridden in EE
       placeholder: placeholder_users,
       available_roles: available_group_roles(group),
-      reassignment_csv_path: group_bulk_reassignment_file_path(group)
+      reassignment_csv_path: group_bulk_reassignment_file_path(group),
+      can_filter_by_enterprise: can_filter_by_enterprise
     }
   end
   # rubocop:enable Metrics/ParameterLists

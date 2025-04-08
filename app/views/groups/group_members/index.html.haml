@@ -31,6 +31,7 @@
                                                                           include_relations: @include_relations,
                                                                           search: params[:search_groups],
                                                                           pending_members_count: @pending_promotion_members_count,
-                                                                          placeholder_users: @placeholder_users_count
+                                                                          placeholder_users: @placeholder_users_count,
+                                                                          can_filter_by_enterprise: @can_filter_by_enterprise
                                                                         ).to_json } }
   = gl_loading_icon(css_class: 'gl-my-5', size: 'md')

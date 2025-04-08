@@ -4,14 +4,18 @@ import { debounce, isEmpty, isNull } from 'lodash';
 import { GlAvatarLabeled, GlButton, GlCollapsibleListbox } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
-import { getFirstPropertyValue } from '~/lib/utils/common_utils';
-
+import {
+  getFirstPropertyValue,
+  normalizeHeaders,
+  parseIntPagination,
+} from '~/lib/utils/common_utils';
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import {
   PLACEHOLDER_STATUS_AWAITING_APPROVAL,
   PLACEHOLDER_STATUS_REASSIGNING,
 } from '~/import_entities/import_groups/constants';
+import { fetchGroupEnterpriseUsers } from 'ee_component/api/groups_api';
 import importSourceUsersQuery from '../graphql/queries/import_source_users.query.graphql';
 import importSourceUserReassignMutation from '../graphql/mutations/reassign.mutation.graphql';
 import importSourceUserKeepAsPlaceholderMutation from '../graphql/mutations/keep_as_placeholder.mutation.graphql';
@@ -33,6 +37,7 @@ export default {
     GlButton,
     GlCollapsibleListbox,
   },
+  inject: ['group', 'canFilterByEnterprise'],
   props: {
     sourceUser: {
       type: Object,
@@ -50,6 +55,8 @@ export default {
       isLoadingMore: false,
       isValidated: false,
       search: '',
+      enterpriseUsers: [],
+      enterpriseUsersPagination: { nextPage: 1 },
       selectedUserToReassign: null,
     };
   },
@@ -83,6 +90,10 @@ export default {
     },
 
     hasNextPage() {
+      if (this.canFilterByEnterprise) {
+        return Boolean(this.enterpriseUsersPagination.nextPage);
+      }
+
       return this.users?.pageInfo?.hasNextPage;
     },
 
@@ -95,6 +106,10 @@ export default {
     },
 
     userItems() {
+      if (this.canFilterByEnterprise) {
+        return this.enterpriseUsers?.map((user) => this.createUserObjectFromEnterprise(user));
+      }
+
       return this.users?.nodes?.map((user) => createUserObject(user));
     },
 
@@ -138,6 +153,12 @@ export default {
     this.debouncedSetSearch = debounce(this.setSearch, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
 
+  mounted() {
+    if (this.canFilterByEnterprise) {
+      this.getGroupEnterpriseUsers();
+    }
+  },
+
   methods: {
     async loadMoreUsers() {
       if (!this.hasNextPage) return;
@@ -145,21 +166,39 @@ export default {
       this.isLoadingMore = true;
 
       try {
-        await this.$apollo.queries.users.fetchMore({
-          variables: {
-            ...this.queryVariables,
-            after: this.users.pageInfo?.endCursor,
-          },
-          updateQuery: (previousResult, { fetchMoreResult }) => {
-            return produce(fetchMoreResult, (draftData) => {
-              draftData.users.nodes = [...previousResult.users.nodes, ...draftData.users.nodes];
-            });
-          },
-        });
+        if (this.canFilterByEnterprise) {
+          await this.getGroupEnterpriseUsers();
+        } else {
+          await this.$apollo.queries.users.fetchMore({
+            variables: {
+              ...this.queryVariables,
+              after: this.users.pageInfo?.endCursor,
+            },
+            updateQuery: (previousResult, { fetchMoreResult }) => {
+              return produce(fetchMoreResult, (draftData) => {
+                draftData.users.nodes = [...previousResult.users.nodes, ...draftData.users.nodes];
+              });
+            },
+          });
+        }
       } catch (error) {
         this.onError();
       } finally {
         this.isLoadingMore = false;
+      }
+    },
+
+    async getGroupEnterpriseUsers() {
+      try {
+        const { data, headers } = await fetchGroupEnterpriseUsers(this.group.id, {
+          page: this.enterpriseUsersPagination.nextPage,
+          per_page: USERS_PER_PAGE,
+        });
+
+        this.enterpriseUsersPagination = parseIntPagination(normalizeHeaders(headers));
+        this.enterpriseUsers.push(...data);
+      } catch (error) {
+        this.onError();
       }
     },
 
@@ -171,6 +210,20 @@ export default {
 
     setSearch(searchTerm) {
       this.search = searchTerm;
+    },
+
+    createUserObjectFromEnterprise(user) {
+      const gid = `gid://gitlab/User/${user.id}`;
+
+      return {
+        username: user.username,
+        webUrl: user.web_url,
+        webPath: user.web_path,
+        avatarUrl: user.avatar_url,
+        id: gid,
+        text: user.name,
+        value: gid,
+      };
     },
 
     onSelect(value) {
