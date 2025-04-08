@@ -11,8 +11,6 @@ import { initFileBrowser } from '~/rapid_diffs/app/init_file_browser';
 import { StreamingError } from '~/rapid_diffs/streaming_error';
 import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 
-jest.mock('~/lib/graphql');
-jest.mock('~/awards_handler');
 jest.mock('~/mr_notes/stores');
 jest.mock('~/rapid_diffs/app/view_settings');
 jest.mock('~/rapid_diffs/app/init_hidden_files_warning');
@@ -27,10 +25,9 @@ describe('Rapid Diffs App', () => {
 
   beforeEach(() => {
     createTestingPinia();
-    initFileBrowser.mockResolvedValue();
     setHTMLFixture(
       `
-        <div data-rapid-diffs data-reload-stream-url="/reload" data-metadata-endpoint="/metadata" data-diff-files-endpoint="/diff-files-metadata">
+        <div data-rapid-diffs data-reload-stream-url="/reload" data-metadata-endpoint="/metadata">
           <div id="js-stream-container" data-diffs-stream-url="/stream"></div>
         </div>
       `,
@@ -55,18 +52,12 @@ describe('Rapid Diffs App', () => {
     expect(window.customElements.get('streaming-error')).toBe(StreamingError);
     await res();
     expect(initHiddenFilesWarning).toHaveBeenCalled();
-    expect(initFileBrowser).toHaveBeenCalledWith('/diff-files-metadata');
+    expect(initFileBrowser).toHaveBeenCalled();
   });
 
   it('streams remaining diffs', () => {
     createApp();
     app.streamRemainingDiffs();
     expect(useDiffsList().streamRemainingDiffs).toHaveBeenCalledWith('/stream');
-  });
-
-  it('reloads diff files', () => {
-    createApp();
-    app.reloadDiffs();
-    expect(useDiffsList().reloadDiffs).toHaveBeenCalledWith('/reload');
   });
 });

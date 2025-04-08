@@ -77,7 +77,7 @@ module Gitlab
       end
 
       def valid?
-        @identifiers && @title && @description && @changed_files.present?
+        @identifiers && @title && @description && @changed_files
       end
     end
   end
