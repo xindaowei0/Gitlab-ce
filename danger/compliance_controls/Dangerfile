@@ -1,0 +1,3 @@
+# frozen_string_literal: true
+
+compliance_controls.check_compliance_controls
