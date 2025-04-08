@@ -90,11 +90,6 @@ module Types
       field :previous_stage_jobs, Types::Ci::JobType.connection_type,
         null: true,
         description: 'Jobs from the previous stage.'
-      field :previous_stage_jobs_or_needs, Types::Ci::JobNeedUnion.connection_type,
-        null: true,
-        description: 'Jobs that must complete before the job runs. Returns `BuildNeed`, ' \
-          'which is the needed jobs if the job uses the `needs` keyword, or the previous stage jobs otherwise.',
-        deprecated: { reason: 'Replaced by previousStageJobs and needs fields', milestone: '16.4' }
       field :ref_name, GraphQL::Types::String, null: true,
         description: 'Ref name of the job.'
       field :ref_path, GraphQL::Types::String, null: true,
@@ -175,16 +170,6 @@ module Types
 
       def trace
         object.trace if object.has_trace?
-      end
-
-      def previous_stage_jobs_or_needs
-        if object.scheduling_type == 'stage'
-          Gitlab::Graphql::Lazy.with_value(previous_stage_jobs) do |jobs|
-            jobs
-          end
-        else
-          object.needs
-        end
       end
 
       def previous_stage_jobs
