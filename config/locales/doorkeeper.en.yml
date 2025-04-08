@@ -137,6 +137,8 @@ en:
       write_repository: Grants read and write access (pull and push) to the repository.
       read_registry: Grants read access (pull) to the Container Registry images if a project is private and authorization is required.
       write_registry: Grants write access (push) to the Container Registry. You need both read and write access to push images.
+      read_virtual_registry: Grants read-only access (pull) to container images through the dependency proxy if any project in a group is private and authorization is required.
+      write_virtual_registry: Grants read (pull), write (push), and delete access to container images through the dependency proxy if any project in a group is private and authorization is required.
       read_observability: Grants read-only access to GitLab Observability.
       write_observability: Grants write access to GitLab Observability.
       create_runner: Grants create access to the runners.
