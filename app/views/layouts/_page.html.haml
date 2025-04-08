@@ -15,7 +15,6 @@
     .broadcast-wrapper
       = dispensable_render_if_exists "shared/token_expiration_banner"
       = dispensable_render "layouts/broadcast" unless content_for(:hide_broadcast_messages).present?
-      = yield :group_invite_members_banner
 
     -# Alerts
     .alert-wrapper.alert-wrapper-top-space.gl-flex.gl-flex-col.gl-gap-3.container-fluid{ class: alert_class }
@@ -40,6 +39,7 @@
       = dispensable_render_if_exists "shared/new_user_signups_cap_reached_alert"
       = dispensable_render_if_exists "shared/silent_mode_banner"
       = dispensable_render_if_exists "shared/pipl_compliance_alert"
+      = yield :group_invite_members_banner
       = yield :page_level_alert
 
     -# Top bar
