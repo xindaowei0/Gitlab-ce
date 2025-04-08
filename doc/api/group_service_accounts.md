@@ -75,7 +75,6 @@ Example response:
 - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407775) in GitLab 16.1.
 - Specify a service account user username or name was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144841) in GitLab 16.10.
 - Specify a service account user email address was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181456) in GitLab 17.9 [with a flag](../administration/feature_flags.md) named `group_service_account_custom_email`.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186476) in GitLab 17.11. Feature flag `group_service_account_custom_email` removed.
 
 {{< /history >}}
 
@@ -207,16 +206,10 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 Lists all personal access tokens for a service account user in a top-level group.
 
-```plaintext
-GET /groups/:id/service_accounts/:user_id/personal_access_tokens
-```
-
 Supported attributes:
 
 | Attribute          | Type                | Required | Description |
 | ------------------ | ------------------- | -------- | ----------- |
-| `id`      | integer/string | yes  | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a top-level group. |
-| `user_id` | integer | yes      | ID of service account user. |
 | `created_after`    | datetime (ISO 8601) | No       | If defined, returns tokens created after the specified time. |
 | `created_before`   | datetime (ISO 8601) | No       | If defined, returns tokens created before the specified time. |
 | `expires_after`    | date (ISO 8601)     | No       | If defined, returns tokens that expire after the specified time. |
@@ -225,15 +218,16 @@ Supported attributes:
 | `last_used_before` | datetime (ISO 8601) | No       | If defined, returns tokens last used before the specified time. |
 | `revoked`          | boolean             | No       | If `true`, only returns revoked tokens. |
 | `search`           | string              | No       | If defined, returns tokens that include the specified value in the name. |
-| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `expires_asc`, `expires_desc`, `last_used_asc`, `last_used_desc`, `name_asc`, `name_desc`. |
+| `sort`             | string              | No       | If defined, sorts the results by the specified value. Possible values: `created_asc`, `created_desc`, `expires_before_asc`, `expires_after_desc`, `last_used_before_asc`, `last_used_after_desc`, `name_asc`, `name_desc`. |
 | `state`            | string              | No       | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
+| `user_id`          | integer or string   | No       | If defined, returns tokens owned by the specified user. |
 
 Example request:
 
 ```shell
 curl --request GET \
   --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/187/service_accounts/195/personal_access_tokens?sort=id_desc&search=token2b&created_before=2025-03-27"
+  --url "https://gitlab.example.com/api/v4/personal_access_tokens?sort=id_desc&search=token2b&created_before=2025-03-27"
 ```
 
 Example response:
@@ -260,7 +254,7 @@ Example response:
 Example of unsuccessful responses:
 
 - `401: Unauthorized`
-- `404 Group Not Found`
+- `404 Personal access token(s) Not Found`
 
 ## Create a personal access token for a service account user
 

@@ -2,7 +2,7 @@ import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { mountIssuesListApp, mountJiraIssuesListApp } from '~/issues/list';
 import { initWorkItemsRoot } from '~/work_items';
-import { ISSUE_WIT_FEEDBACK_BADGE } from '~/work_items/constants';
+import { __ } from '~/locale';
 
 mountIssuesListApp();
 mountJiraIssuesListApp();
@@ -10,12 +10,16 @@ addShortcutsExtension(ShortcutsNavigation);
 
 initWorkItemsRoot();
 
-let feedback = {};
+const feedback = {};
 
 if (gon.features.workItemViewForIssues) {
-  feedback = {
-    ...ISSUE_WIT_FEEDBACK_BADGE,
-  };
+  feedback.feedbackIssue = 'https://gitlab.com/gitlab-org/gitlab/-/issues/523713';
+  feedback.feedbackIssueText = __('Provide feedback on the experience');
+  feedback.content = __(
+    'We’ve introduced some improvements to the issue page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?',
+  );
+  feedback.title = __('New issue look');
+  feedback.featureName = 'work_item_epic_feedback';
 }
 
 if (gon.features.workItemsViewPreference || gon.features.workItemViewForIssues) {

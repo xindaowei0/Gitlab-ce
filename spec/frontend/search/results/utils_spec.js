@@ -42,19 +42,17 @@ describe('Global Search Results Utils', () => {
   });
 
   describe('initLineHighlight', () => {
-    beforeEach(() => {});
     it('returns original line for unsupported language', async () => {
-      const blobData = {
+      highlight.mockClear();
+
+      const result = await initLineHighlight({
         line: { text: 'const test = true;', highlights: [[6, 9]] },
         language: 'txt',
         fileUrl: 'test.txt',
-      };
-
-      highlight.mockResolvedValue([{ highlightedContent: cleanLineAndMark(blobData.line) }]);
-      const result = await initLineHighlight(blobData);
+      });
 
       expect(result).toBe('const <b class="hll">test</b> = true;');
-      expect(highlight).toHaveBeenCalled();
+      expect(highlight).not.toHaveBeenCalled();
     });
 
     it('handles gleam files correctly', async () => {

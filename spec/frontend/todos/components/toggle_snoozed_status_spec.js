@@ -32,7 +32,7 @@ describe('ToggleSnoozedStatus', () => {
       todoSnooze: {
         todo: {
           ...mockTodo,
-          snoozedUntil: '2024-12-18T13:24:00Z',
+          snoozedUntil: mockCurrentTime,
         },
         errors: [],
       },
@@ -41,7 +41,7 @@ describe('ToggleSnoozedStatus', () => {
   const unSnoozeTodoMutationSuccessHandler = jest.fn().mockResolvedValue({
     data: {
       todoUnSnooze: {
-        todo: { ...mockTodo, snoozedUntil: null },
+        todo: { ...mockTodo, snoozedUntil: mockCurrentTime },
         errors: [],
       },
     },
@@ -108,7 +108,7 @@ describe('ToggleSnoozedStatus', () => {
     findSnoozeTimePicker().vm.$emit('snooze-until', mockCurrentTime);
 
     expect(snoozeTodoMutationSuccessHandler).toHaveBeenCalledWith({
-      snoozeUntil: '2024-12-18T13:24:00Z',
+      snoozeUntil: mockCurrentTime,
       todoId: mockTodo.id,
     });
     expect(updateGlobalTodoCount).toHaveBeenCalledWith(-1);

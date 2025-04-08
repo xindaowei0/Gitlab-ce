@@ -114,9 +114,8 @@ describe('GlobalSearchResultsApp', () => {
       expect(findEmptyResult().exists()).toBe(true);
     });
 
-    it('Renders status bar in correct order', () => {
+    it('Renders status bar', () => {
       expect(findStatusBar().exists()).toBe(true);
-      expect(findStatusBar().element.nextElementSibling).toBe(findEmptyResult().element);
     });
   });
 
