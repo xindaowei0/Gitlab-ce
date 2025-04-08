@@ -1,4 +1,4 @@
-<!-- Title suggestion: [Feature flag] Enable <feature-flag-name> -->
+<!-- Title suggestion: <feature-flag-name> -- <short description> -->
 
 ## Summary
 
