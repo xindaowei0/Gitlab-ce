@@ -9117,9 +9117,6 @@ msgstr ""
 msgid "Available ID"
 msgstr ""
 
-msgid "Available group runners: %{runners}"
-msgstr ""
-
 msgid "Available on demand"
 msgstr ""
 
@@ -50942,6 +50939,9 @@ msgstr ""
 msgid "Runners|Available"
 msgstr ""
 
+msgid "Runners|Available group runners"
+msgstr ""
+
 msgid "Runners|Available instance runners"
 msgstr ""
 
@@ -51146,9 +51146,6 @@ msgid "Runners|Group"
 msgstr ""
 
 msgid "Runners|Group area › Runners"
-msgstr ""
-
-msgid "Runners|Group runners"
 msgstr ""
 
 msgid "Runners|How is this calculated?"
