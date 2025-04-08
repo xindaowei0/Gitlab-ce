@@ -22717,7 +22717,10 @@ CREATE TABLE sent_notifications (
     reply_key character varying NOT NULL,
     in_reply_to_discussion_id character varying,
     id bigint NOT NULL,
-    issue_email_participant_id bigint
+    issue_email_participant_id bigint,
+    created_at timestamp with time zone NOT NULL,
+    namespace_id bigint,
+    organization_id bigint
 );
 
 CREATE SEQUENCE sent_notifications_id_seq
@@ -28870,6 +28873,9 @@ ALTER TABLE description_versions
 
 ALTER TABLE ONLY group_type_ci_runners
     ADD CONSTRAINT check_81b90172a6 UNIQUE (id);
+
+ALTER TABLE sent_notifications
+    ADD CONSTRAINT check_c5fb9ad0e7 CHECK ((num_nonnulls(namespace_id, organization_id) = 1)) NOT VALID;
 
 ALTER TABLE sprints
     ADD CONSTRAINT check_ccd8a1eae0 CHECK ((start_date IS NOT NULL)) NOT VALID;

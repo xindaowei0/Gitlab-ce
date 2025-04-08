@@ -7,13 +7,18 @@ class SentNotification < ApplicationRecord
   belongs_to :noteable, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
   belongs_to :recipient, class_name: "User"
   belongs_to :issue_email_participant
+  belongs_to :namespace
 
   validates :recipient, presence: true
   validates :reply_key, presence: true, uniqueness: true
   validates :noteable_id, presence: true, unless: :for_commit?
   validates :commit_id, presence: true, if: :for_commit?
+
   validates :in_reply_to_discussion_id, format: { with: /\A\h{40}\z/, allow_nil: true }
   validate :note_valid
+
+  before_validation :ensure_sharding_key
+  before_create :ensure_created_at
 
   class << self
     def reply_key
@@ -100,6 +105,34 @@ class SentNotification < ApplicationRecord
   end
 
   private
+
+  # TODO: Remove in 18.0 as this is only necessary while the default is loaded via the migration.
+  # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/186703#note_2432949624
+  def ensure_created_at
+    self.created_at = Time.current
+  end
+
+  def ensure_sharding_key
+    self.namespace_id = case noteable
+                        when DesignManagement::Design
+                          noteable.namespce_id
+                        when Issue
+                          noteable.issuing_parent_id
+                        when Epic
+                          noteable.group_id
+                        when MergeRequest, ProjectSnippet
+                          noteable.project.project_namespace_id
+                        when Note
+                          noteable.namespace_id unless noteable.for_personal_snippet?
+                        end
+
+    self.organization_id = case noteable
+                           when PersonalSnippet
+                             noteable.organization_id
+                           when Note
+                             noteable.noteable.organization_id if noteable.for_personal_snippet?
+                           end
+  end
 
   def reply_params
     {
