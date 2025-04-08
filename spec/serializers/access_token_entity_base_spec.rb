@@ -6,7 +6,7 @@ RSpec.describe AccessTokenEntityBase do
   let_it_be(:user) { create(:user) }
   let_it_be(:token) { create(:personal_access_token, user: user) }
 
-  subject(:json) {  described_class.new(token).as_json }
+  subject(:json) { described_class.new(token).as_json }
 
   it 'has the correct attributes' do
     expect(json).to(
@@ -17,6 +17,7 @@ RSpec.describe AccessTokenEntityBase do
         created_at: token.created_at,
         scopes: token.scopes,
         expires_at: token.expires_at.iso8601,
+        last_used_ips: token.last_used_ips,
         expired: false,
         expires_soon: false
       ))
