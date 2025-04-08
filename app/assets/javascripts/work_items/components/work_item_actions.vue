@@ -693,7 +693,7 @@ export default {
         @action="handleToggleReportAbuseModal"
       >
         <template #list-item>
-          <gl-icon name="review-warning" class="gl-mr-2" variant="subtle" />
+          <gl-icon name="abuse" class="gl-mr-2" variant="subtle" />
           {{ $options.i18n.reportAbuse }}
         </template>
       </gl-disclosure-dropdown-item>
@@ -793,6 +793,7 @@ export default {
       :related-item="relatedItemData"
       :work-item-type-name="workItemTypeNameEnum"
       :show-project-selector="!isEpic"
+      :namespace-full-name="namespaceFullName"
       :is-group="isGroup"
       hide-button
       @workItemCreated="$emit('workItemCreated')"
