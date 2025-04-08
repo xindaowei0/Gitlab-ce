@@ -1,4 +1,5 @@
 <script>
+import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
 import HiddenBadge from '~/issuable/components/hidden_badge.vue';
@@ -8,7 +9,11 @@ import { TYPE_ISSUE, TYPE_MERGE_REQUEST, WORKSPACE_PROJECT } from '~/issues/cons
 import { fetchPolicies } from '~/lib/graphql';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
-import { badgeState } from '~/merge_requests/badge_state';
+
+export const badgeState = Vue.observable({
+  state: '',
+  updateStatus: null,
+});
 
 export default {
   TYPE_ISSUE,

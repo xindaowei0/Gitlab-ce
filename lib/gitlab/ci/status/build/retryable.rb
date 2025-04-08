@@ -14,11 +14,11 @@ module Gitlab
           end
 
           def action_title
-            s_('Job|Run again')
+            'Run again'
           end
 
           def action_button_title
-            s_('Job|Run this job again')
+            _('Run this job again')
           end
 
           def action_path

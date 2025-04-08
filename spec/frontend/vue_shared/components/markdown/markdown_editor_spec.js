@@ -3,7 +3,7 @@ import Autosize from 'autosize';
 import MockAdapter from 'axios-mock-adapter';
 import { nextTick } from 'vue';
 import { GlAlert } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import {
   EDITING_MODE_MARKDOWN_FIELD,
   EDITING_MODE_CONTENT_EDITOR,
@@ -14,6 +14,7 @@ import {
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import ContentEditor from '~/content_editor/components/content_editor.vue';
+import BubbleMenu from '~/content_editor/components/bubble_menus/bubble_menu.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
 import { stubComponent } from 'helpers/stub_component';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
@@ -55,16 +56,24 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
     },
   };
   const buildWrapper = ({ propsData = {}, attachTo, stubs = {} } = {}) => {
-    wrapper = shallowMountExtended(MarkdownEditor, {
+    wrapper = mountExtended(MarkdownEditor, {
       attachTo,
       propsData: {
         ...defaultProps,
         ...propsData,
       },
       stubs: {
-        MarkdownField,
-        ContentEditor,
+        BubbleMenu: stubComponent(BubbleMenu),
         ...stubs,
+      },
+      mocks: {
+        $apollo: {
+          queries: {
+            currentUser: {
+              loading: false,
+            },
+          },
+        },
       },
     });
   };
@@ -148,7 +157,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
   it('enables content editor switcher when contentEditorEnabled prop is true', () => {
     buildWrapper({ propsData: { enableContentEditor: true } });
 
-    expect(findMarkdownField().props('showContentEditorSwitcher')).toBe(true);
+    expect(findMarkdownField().text()).toContain('Switch to rich text editing');
   });
 
   it('hides content editor switcher when contentEditorEnabled prop is false', () => {
@@ -399,9 +408,7 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       buildWrapper();
       const newValue = 'new value';
 
-      const textArea = findTextarea();
-      textArea.element.value = newValue;
-      await findTextarea().trigger('input');
+      await findTextarea().setValue(newValue);
 
       expect(wrapper.emitted('input')).toEqual([[value], [newValue]]);
     });

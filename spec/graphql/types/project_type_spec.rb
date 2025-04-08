@@ -15,8 +15,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
 
   specify { expect(described_class.interfaces).to include(Types::TodoableInterface) }
 
-  specify { expect(described_class.interfaces).to include(::Types::Projects::ProjectInterface) }
-
   it 'has the expected fields' do
     expected_fields = %w[
       user_permissions id full_path path name_with_namespace
@@ -74,10 +72,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     end
 
     subject { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    before do
-      ::Current.organization = user.namespace.organization
-    end
 
     it 'returns valid projects count' do
       create(:project, namespace: user.namespace)
