@@ -5,8 +5,6 @@ module Namespaces
     extend ActiveSupport::Concern
 
     def adjourned_deletion?
-      return false unless Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
-
       adjourned_deletion_configured?
     end
 
@@ -14,7 +12,7 @@ module Namespaces
       return false unless Feature.enabled?(:downtier_delayed_deletion, :instance, type: :wip)
       return false if try(:personal?)
 
-      deletion_adjourned_period > 0
+      ::Gitlab::CurrentSettings.deletion_adjourned_period > 0
     end
 
     def marked_for_deletion?
@@ -31,11 +29,7 @@ module Namespaces
     end
 
     def permanent_deletion_date(date)
-      date + deletion_adjourned_period.days
-    end
-
-    def deletion_adjourned_period
-      ::Gitlab::CurrentSettings.deletion_adjourned_period
+      date + ::Gitlab::CurrentSettings.deletion_adjourned_period.days
     end
   end
 end

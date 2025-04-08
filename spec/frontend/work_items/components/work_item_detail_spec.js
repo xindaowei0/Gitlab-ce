@@ -194,6 +194,7 @@ describe('WorkItemDetail component', () => {
         hasSubepicsFeature,
         fullPath: 'group/project',
         groupPath: 'group',
+        reportAbusePath: '/report/abuse/path',
         hasLinkedItemsEpicsFeature,
       },
       stubs: {
@@ -201,7 +202,6 @@ describe('WorkItemDetail component', () => {
         WorkItemWeight: true,
         WorkItemIteration: true,
         WorkItemHealthStatus: true,
-        WorkItemErrorTracking,
       },
       mocks: {
         $router: router,
@@ -298,7 +298,7 @@ describe('WorkItemDetail component', () => {
     it('renders error tracking widget', () => {
       expect(findErrorTrackingWidget().props()).toEqual({
         fullPath: 'group/project',
-        iid: '1',
+        identifier: '1',
       });
     });
   });

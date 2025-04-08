@@ -281,10 +281,13 @@ To link the SAML groups:
 1. Select **Save**.
 1. Repeat to add additional group links if required.
 
+![SAML Group Links](img/saml_group_links_v17_8.png)
+
 ## Manage GitLab Duo seat assignment
 
 {{< details >}}
 
+- Tier: Premium, Ultimate
 - Offering: GitLab.com
 
 {{< /details >}}
@@ -341,7 +344,9 @@ To avoid this issue, you can use the Azure AD integration, which:
 - Supports only Group Links configured with group unique identifiers (like `12345678-9abc-def0-1234-56789abcde`)
   when it processes Group Sync.
 
-Alternatively, you can change the [group claims](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims) to use the **Groups assigned to the application** option.
+Alternatively, you can change the [group claims](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims#configure-the-microsoft-entra-application-registration-for-group-attributes) to use the **Groups assigned to the application** option.
+
+![Manage Group Claims](img/Azure-manage-group-claims_v15_9.png)
 
 ### Configure Azure AD
 
@@ -421,6 +426,7 @@ To configure for GitLab Self-Managed:
 
 {{< details >}}
 
+- Tier: Premium, Ultimate
 - Offering: GitLab Self-Managed, GitLab Dedicated
 
 {{< /details >}}
@@ -431,27 +437,30 @@ To configure for GitLab Self-Managed:
 
 {{< /history >}}
 
-You can enforce a global lock on SAML group memberships. This lock limits who can invite new members to subgroups where membership is synchronized with SAML Group Links.
+GitLab administrators can use the global SAML group memberships lock to prevent group members from inviting new members to subgroups that have their membership synchronized with SAML Group Links.
 
-When you lock group memberships:
+Global group memberships lock only applies to subgroups of a top-level group where SAML Group Links synchronization is configured. No user can modify the
+membership of a top-level group configured for SAML Group Links synchronization.
 
-- You cannot set a group or subgroup as a [Code Owner](../../project/codeowners/_index.md).
-  For more information, see [Incompatibility with Global SAML group memberships lock](../../project/codeowners/troubleshooting.md#incompatibility-with-global-saml-group-memberships-lock).
-- Only administrators can manage group members and change their access levels.
-- Group members cannot:
+When global group memberships lock is enabled:
+
+- Only an administrator can manage memberships of any group including access levels.
+- Users cannot:
   - Share a project with other groups.
+
+    {{< alert type="note" >}}
+
+    You cannot set groups or subgroups as [Code Owners](../../project/codeowners/_index.md).
+    The Code Owners feature requires direct group memberships, which are not possible when this lock is enabled.
+
+    {{< /alert >}}
+
   - Invite members to a project created in a group.
-  - Modify the membership of a top-level group configured for SAML Group Links synchronization.
 
-### Lock group memberships
+To enable global group memberships lock:
 
-Prerequisites:
-
-- [SAML SSO for GitLab Self-Managed](../../../integration/saml.md) must be configured.
-
-To lock memberships to SAML Group Links synchronization:
-
+1. [Configure SAML](../../../integration/saml.md) for GitLab Self-Managed.
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand the **Visibility and access controls** section.
-1. Select the **Lock memberships to SAML Group Links synchronization** checkbox.
+1. Ensure that **Lock memberships to SAML Group Links synchronization** is selected.

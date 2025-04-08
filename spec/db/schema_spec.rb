@@ -258,9 +258,7 @@ RSpec.describe 'Database schema',
       subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
       virtual_registries_packages_maven_cache_entries: %w[group_id], # We can't use a foreign key due to object storage references
       # system_defined_status_id reference to fixed items model which is stored in code
-      # custom_status_id to be implemented association, column exists for better column ordering
-      # TODO: Remove custom_status_id https://gitlab.com/gitlab-org/gitlab/-/work_items/520312
-      work_item_current_statuses: %w[system_defined_status_id custom_status_id]
+      work_item_current_statuses: %w[system_defined_status_id]
     }.with_indifferent_access.freeze
   end
 
@@ -268,7 +266,7 @@ RSpec.describe 'Database schema',
     {
       approval_merge_request_rules: 17,
       ci_builds: 27,
-      ci_pipelines: 24,
+      ci_pipelines: 25, # TODO: will change it back to 24 when duplicated index is removed
       ci_runners: 16,
       ci_runners_archived: 17,
       deployments: 18,
@@ -281,13 +279,13 @@ RSpec.describe 'Database schema',
       merge_requests: 33,
       namespaces: 26,
       p_ci_builds: 27,
-      p_ci_pipelines: 24,
+      p_ci_pipelines: 25, # TODO: will change it back to 24 when duplicated index is removed
       packages_package_files: 16,
       packages_packages: 27,
       project_type_ci_runners: 17,
       projects: 55,
       sbom_occurrences: 25,
-      users: 33, # To decrement back to 32 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
+      users: 32,
       vulnerability_reads: 23
     }.with_indifferent_access.freeze
   end
@@ -469,7 +467,7 @@ RSpec.describe 'Database schema',
         "ApplicationSetting" => %w[repository_storages_weighted oauth_provider rate_limits_unauthenticated_git_http],
         "AlertManagement::Alert" => %w[payload],
         "AlertManagement::HttpIntegration" => %w[payload_example],
-        "Ci::BuildMetadata" => %w[config_options config_variables],
+        "Ci::BuildMetadata" => %w[config_options config_variables runtime_runner_features],
         "Ci::Runner" => %w[config],
         "ExperimentSubject" => %w[context],
         "ExperimentUser" => %w[context],
