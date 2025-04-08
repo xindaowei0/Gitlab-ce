@@ -12,6 +12,8 @@ import { parseBoolean } from '~/lib/utils/common_utils';
 import { initMrMoreDropdown } from '~/mr_more_dropdown';
 import { pinia } from '~/pinia/instance';
 import ReviewDrawer from '~/batch_comments/components/review_drawer.vue';
+// ashdo: [ASK] This file is ee dir. Is it correct to import ee files in non ee file?
+import { initMrOpenInWorkspace } from 'ee/workspaces/dropdown_group/components/workspaces_dropdown_group';
 import initShow from './init_merge_request_show';
 import getStateQuery from './queries/get_state.query.graphql';
 
@@ -100,6 +102,7 @@ export function initMrPage() {
   initMrNotes();
   initShow(store, pinia);
   initMrMoreDropdown();
+  initMrOpenInWorkspace();
   startCodeReviewMessaging({ signalBus: diffsEventHub });
 
   const changesCountBadge = document.querySelector('.js-changes-tab-count');

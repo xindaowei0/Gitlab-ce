@@ -1,4 +1,5 @@
-.sm:gl-ml-3.dropdown.gl-dropdown
+// ashdo: remove `.show` when happy with changes
+.sm:gl-ml-3.dropdown.gl-dropdown.show
   #js-check-out-modal{ data: how_merge_modal_data(@merge_request) }
   = render Pajamas::ButtonComponent.new(category: :primary, variant: :confirm, button_text_classes: 'gl-inline-flex gl-justify-between gl-w-full', button_options: { class: 'gl-flex gl-self-start gl-w-full sm:gl-w-auto !gl-pr-3', data: { toggle: 'dropdown', testid: 'mr-code-dropdown' } }) do
     = _('Code')
@@ -24,6 +25,16 @@
               = link_to "#{Gitlab::CurrentSettings.gitpod_url}##{merge_request_url(@merge_request)}", target: '_blank', class: 'dropdown-item' do
                 .gl-dropdown-item-text-wrapper
                   = _('Open in Gitpod')
+          - if ::License.feature_available?(:remote_development)
+            %li.gl-dropdown-item
+              .js-mr-open-in-workspace.dropdown-item{ data: {
+                  new_workspace_path: '/-/remote_development/workspaces/new',
+                  project_id: @merge_request.source_project_id,
+                  project_full_path: @merge_request.source_project.full_path,
+                  supports_workspaces: 'true',
+                  git_ref: @merge_request.source_branch,
+                  border_position: 'top'
+              } }
           %li.gl-dropdown-divider
             %hr.dropdown-divider
           %li.gl-dropdown-section-header
