@@ -4,6 +4,7 @@ import DiffsFileTree from '~/diffs/components/diffs_file_tree.vue';
 import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
 import { useFileBrowser } from '~/diffs/stores/file_browser';
+import { useDiffsView } from '~/rapid_diffs/stores/diffs_view';
 
 export default {
   name: 'FileBrowser',
@@ -11,6 +12,7 @@ export default {
     DiffsFileTree,
   },
   computed: {
+    ...mapState(useDiffsView, ['totalFilesCount']),
     ...mapState(useDiffsList, ['loadedFiles']),
     ...mapState(useFileBrowser, ['fileBrowserVisible']),
   },
@@ -33,6 +35,7 @@ export default {
     v-if="fileBrowserVisible"
     floating-resize
     :loaded-files="loadedFiles"
+    :total-files-count="totalFilesCount"
     @clickFile="clickFile"
   />
 </template>
