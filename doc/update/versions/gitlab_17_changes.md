@@ -259,25 +259,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
   1. Retry running the failed migration. It should now succeed.
 
-## Issues to be aware of when upgrading to 17.9
-
-- Runner tags missing when upgrading to GitLab 17.9
-
-  When upgrading from 17.5 through a version older than the 17.8.6 or 17.9.3 patch releases, there is a chance of the
-  runner tags table becoming empty. Upgrading first to GitLab 17.6 sidesteps the issue.
-
-  The upcoming 17.9.4 patch release addresses the migration problem.
-
-  Run the following PostgreSQL query on the `ci` database to check the runner tags table to determine if you are
-  affected:
-
-  ```sql
-  SELECT 'OK, ci_runner_taggings is populated.' FROM ci_runner_taggings LIMIT 1;
-  ```
-
-  If the query returns an empty result instead of `OK, ci_runner_taggings is populated.`,
-  see the [workaround](https://gitlab.com/gitlab-org/gitlab/-/issues/524402#workaround) in the related issue.
-
 ## 17.8.0
 
 - In GitLab 17.8.0, GitLab agent server for Kubernetes (KAS) does not start with the default settings on the GitLab Linux package (Omnibus) and Docker installations.
@@ -295,19 +276,6 @@ The `workhorse_use_aws_sdk_v2` feature flag has been removed. The AWS SDK v2
 However, some proxy services, such as Cloudflare, [alter this header, causing a signature mismatch error](https://gitlab.com/gitlab-org/gitlab/-/issues/492973#note_2312726631).
 If you see [SignatureDoesNotMatch errors](https://repost.aws/knowledge-center/s3-presigned-url-signature-mismatch)
 ensure that your proxy server does not alter or remove signed HTTP headers.
-
-### 17.5 to 17.8 upgrade
-
-- When upgrading from GitLab 17.5 to 17.8, background migration fails with insert or update on the `group_type_ci_runner_machines` table.
-
-  In the UI, the migration path `BackfillCiRunnerMachinesPartitionedTable: ci_runner_machines` shows progress `0.00%` and status `failed`.
-  The corresponding error in the logs include a foreign key constraint error. 
-
-  ```shell
-  ERROR:  insert or update on table "group_type_ci_runner_machines_" violates foreign key constraint "fk_rails_"
-  ```
-
-  To resolve this error, initialize the migration from the UI. 
 
 ## 17.7.0
 

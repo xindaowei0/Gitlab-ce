@@ -8,7 +8,7 @@ import { getParameterByName } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   FORM_TYPES,
-  NAME_TO_ENUM_MAP,
+  WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
@@ -207,20 +207,20 @@ export default {
       let childTypes = this.allowedChildTypes;
       // To remove EPICS actions when subepics are not available
       if (
-        NAME_TO_ENUM_MAP[this.workItemType] === WORK_ITEM_TYPE_ENUM_EPIC &&
+        this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC &&
         !this.hasSubepicsFeature
       ) {
         childTypes = childTypes.filter((type) => {
-          return NAME_TO_ENUM_MAP[type.name] !== WORK_ITEM_TYPE_ENUM_EPIC;
+          return type.name.toUpperCase() !== WORK_ITEM_TYPE_ENUM_EPIC;
         });
       }
 
       const reorderedChildTypes = childTypes.slice().sort((a, b) => a.id.localeCompare(b.id));
       return reorderedChildTypes.map((type) => {
-        const enumType = NAME_TO_ENUM_MAP[type.name];
+        const enumType = WORK_ITEM_TYPE_VALUE_MAP[type.name];
         const depthLimitByType =
           this.depthLimitReachedByType?.find(
-            (item) => NAME_TO_ENUM_MAP[item.workItemType?.name] === enumType,
+            (item) => item.workItemType?.name.toUpperCase() === enumType,
           ) || {};
 
         return {
@@ -311,19 +311,13 @@ export default {
       },
     },
   },
-  created() {
-    window.addEventListener('popstate', this.checkDrawerParams);
-  },
-  beforeDestroy() {
-    window.removeEventListener('popstate', this.checkDrawerParams);
-  },
   mounted() {
     this.showLabels = getToggleFromLocalStorage(this.showLabelsLocalStorageKey);
     this.showClosed = getToggleFromLocalStorage(this.showClosedLocalStorageKey);
   },
   methods: {
     genericActionItems(workItem) {
-      const enumType = NAME_TO_ENUM_MAP[workItem];
+      const enumType = WORK_ITEM_TYPE_VALUE_MAP[workItem];
       const workItemName = WORK_ITEMS_TYPE_MAP[enumType].name.toLowerCase();
       return [
         {
@@ -382,7 +376,6 @@ export default {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
       if (!queryParam) {
-        this.$emit('show-modal', { modalWorkItem: null });
         return;
       }
 

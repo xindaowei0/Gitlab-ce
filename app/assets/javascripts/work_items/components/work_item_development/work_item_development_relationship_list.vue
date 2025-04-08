@@ -127,11 +127,15 @@ export default {
   <div>
     <ul
       ref="list-body"
-      class="content-list"
+      class="gl-m-0 gl-list-none gl-p-0"
       data-testid="work-item-dev-items-list"
       :data-list-length="list.length"
     >
-      <li v-for="item in list" :key="itemId(item)">
+      <li
+        v-for="item in list"
+        :key="itemId(item)"
+        class="gl-border-b gl-py-4 first:!gl-pt-0 last:gl-border-none last:!gl-pb-0"
+      >
         <component
           :is="itemComponent(item)"
           :item-content="item"
