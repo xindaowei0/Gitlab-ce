@@ -1,6 +1,7 @@
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { ACCESS_LEVELS_STRING_TO_INTEGER } from '~/access_level/constants';
+import { formatGroup as eeElseCeFormatGroups } from 'ee_else_ce/groups/your_work/graphql/utils';
 
 export const formatGroup = (group) => ({
   __typename: TYPENAME_GROUP,
@@ -28,7 +29,7 @@ export const formatGroup = (group) => ({
   },
   descendantGroupsCount: group.subgroup_count,
   projectsCount: group.project_count,
-  children: group.children ? group.children.map(formatGroup) : [],
+  children: group.children?.length ? group.children.map(eeElseCeFormatGroups) : [],
   // Properties below are hard coded for now until API has been
   // updated to support these fields.
   organizationEditPath: '',
