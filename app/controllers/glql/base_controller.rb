@@ -3,6 +3,7 @@
 module Glql
   class BaseController < GraphqlController
     before_action :check_rate_limit, only: [:execute]
+    before_action :set_namespace_context, only: [:execute]
 
     GlqlQueryLockedError = Class.new(StandardError)
 
@@ -28,13 +29,39 @@ module Glql
       )
     end
 
+    private
+
+    def set_namespace_context
+      context = {}
+      context[:project] = project if project.present?
+      context[:namespace] = group if group.present?
+
+      Gitlab::ApplicationContext.push(context)
+    end
+
+    def permitted_standalone_query_params
+      params.permit(:query, :operationName, :remove_deprecated, :group, :project, variables: {})
+    end
+
+    def project
+      return unless permitted_params[:project].present?
+      return if permitted_params[:project] == 'undefined'
+
+      @project ||= Project.find_by_full_path(permitted_params[:project])
+    end
+
+    def group
+      return unless permitted_params[:group].present?
+      return if permitted_params[:group] == 'undefined'
+
+      @group ||= Group.find_by_full_path(permitted_params[:group])
+    end
+
     rescue_from GlqlQueryLockedError do |exception|
       log_exception(exception)
 
       render_error(exception.message, status: :forbidden)
     end
-
-    private
 
     def logs
       super.map do |log|
