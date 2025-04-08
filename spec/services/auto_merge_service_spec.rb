@@ -29,10 +29,12 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
         is_expected.to contain_exactly(
           AutoMergeService::STRATEGY_MERGE_TRAIN,
           AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS,
-          AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+          AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS,
+          AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
         )
       else
-        is_expected.to eq([AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS])
+        is_expected.to eq([AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS,
+          AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS])
       end
     end
   end
@@ -110,10 +112,10 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
   describe '.get_service_class' do
     subject { described_class.get_service_class(strategy) }
 
-    let(:strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS }
+    let(:strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS }
 
     it 'returns service instance' do
-      is_expected.to eq(AutoMerge::MergeWhenChecksPassService)
+      is_expected.to eq(AutoMerge::MergeWhenPipelineSucceedsService)
     end
 
     context 'when strategy is not present' do
@@ -154,6 +156,18 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
         end
 
         subject
+      end
+    end
+
+    context 'when the strategy is MWPS' do
+      let(:strategy) { AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS }
+
+      it 'does not call execute and returns failed' do
+        expect_next_instance_of(AutoMerge::MergeWhenPipelineSucceedsService) do |service|
+          expect(service).not_to receive(:execute).with(merge_request)
+        end
+
+        expect(subject).to eq(:failed)
       end
     end
 
@@ -204,6 +218,18 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
           subject
         end
       end
+
+      context 'when the merge request is MWPS' do
+        let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
+
+        it 'delegates to a relevant service instance' do
+          expect_next_instance_of(AutoMerge::MergeWhenPipelineSucceedsService) do |service|
+            expect(service).to receive(:update).with(merge_request)
+          end
+
+          subject
+        end
+      end
     end
 
     context 'when auto merge is not enabled' do
@@ -225,6 +251,18 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
 
       it 'delegates to a relevant service instance' do
         expect_next_instance_of(AutoMerge::MergeWhenChecksPassService) do |service|
+          expect(service).to receive(:process).with(merge_request)
+        end
+
+        subject
+      end
+    end
+
+    context 'when the merge request is MWPS' do
+      let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
+
+      it 'delegates to a relevant service instance' do
+        expect_next_instance_of(AutoMerge::MergeWhenPipelineSucceedsService) do |service|
           expect(service).to receive(:process).with(merge_request)
         end
 
@@ -258,6 +296,18 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
       end
     end
 
+    context 'when the merge request is MWPS' do
+      let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
+
+      it 'delegates to a relevant service instance' do
+        expect_next_instance_of(AutoMerge::MergeWhenPipelineSucceedsService) do |service|
+          expect(service).to receive(:cancel).with(merge_request)
+        end
+
+        subject
+      end
+    end
+
     context 'when auto merge is not enabled' do
       let(:merge_request) { create(:merge_request) }
 
@@ -281,6 +331,18 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
 
       it 'delegates to a relevant service instance' do
         expect_next_instance_of(AutoMerge::MergeWhenChecksPassService) do |service|
+          expect(service).to receive(:abort).with(merge_request, error)
+        end
+
+        subject
+      end
+    end
+
+    context 'when the merge request is MWPS' do
+      let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
+
+      it 'delegates to a relevant service instance' do
+        expect_next_instance_of(AutoMerge::MergeWhenPipelineSucceedsService) do |service|
           expect(service).to receive(:abort).with(merge_request, error)
         end
 

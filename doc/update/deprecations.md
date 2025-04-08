@@ -716,35 +716,6 @@ This is one small step towards moving away from CI/CD templates in preference of
 </div>
 </div>
 
-<div class="milestone-wrapper" data-milestone="18.6">
-
-## GitLab 18.6
-
-<div class="deprecation breaking-change" data-milestone="18.6">
-
-### Remove compliance standards adherence dashboard
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.11</span>
-- Removal in GitLab <span class="milestone">18.6</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/470834).
-
-</div>
-
-In GitLab 17.11, we released:
-
-- [Custom compliance frameworks](https://docs.gitlab.com/user/compliance/compliance_frameworks/).
-- The [Compliance status report](https://docs.gitlab.com/user/compliance/compliance_center/compliance_status_report/).
-
-These features give all of the same functionality as the compliance standards adherence dashboard, but you can
-configure the adherence that you require.
-
-In GitLab 18.6, we'll remove the compliance standards adherence dashboard.
-
-</div>
-</div>
-
 <div class="milestone-wrapper" data-milestone="18.3">
 
 ## GitLab 18.3
@@ -1038,6 +1009,37 @@ Removing these two variables will simplify DAST configuration, and provide a bet
 
 The `DAST_DEVTOOLS_API_TIMEOUT` environment variable determines how long a DAST scan waits for a response from the browser. Before GitLab 18.0, the variable has a static value of 45 seconds. After GitLab 18.0, `DAST_DEVTOOLS_API_TIMEOUT` environment variable has a dynamic value, which is calculated based on other timeout configurations.
 In most cases, the 45-second value was higher than the timeout value of many scanner functions. The dynamically calculated value makes the `DAST_DEVTOOLS_API_TIMEOUT` variable more useful by increasing the number of cases it applies to.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Default GitLab Runner's `FF_GIT_URLS_WITHOUT_TOKENS` feature flag to `true`
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/518709).
+
+</div>
+
+In GitLab Runner 18.0, to limit the potential for token leakage, the
+default value for the `FF_GIT_URLS_WITHOUT_TOKENS` feature flag changes
+to `true`.
+
+This change affects users who:
+
+- Use executors that share Git credential state across jobs (for example, shell executor).
+- Have a caching Git credential helper installed (for example,
+  [gitforwindows](https://gitforwindows.org/) installs
+  [Git credential manager (GCM)](https://github.com/git-ecosystem/git-credential-manager)
+  system-wide by default).
+- Run builds in parallel.
+
+To prevent issues, ensure that you don't use any caching Git credential
+helper with GitLab Runner, use an executor which runs jobs in isolated
+environments, or run job serially only.
 
 </div>
 
@@ -2240,7 +2242,7 @@ In GitLab 19.0, all CI/CD job tokens must use the JWT standard. Before this rele
 
 Known issues:
 
-1. GitLab Runner's AWS Fargate Drive 0.5.0 and earlier is incompatible with the JWT standard. Jobs will fail with a `file name too long` error. Users of the [AWS Fargate custom executor driver](https://docs.gitlab.com/runner/configuration/runner_autoscale_aws_fargate/) must upgrade to 0.5.1 or later. For migration instructions, see [the documentation](https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs).
+1. GitLab Runner's AWS Fargate Drive 0.5.0 and earlier is incompatible with the JWT standard. Users of the [AWS Fargate custom executor driver](https://docs.gitlab.com/runner/configuration/runner_autoscale_aws_fargate/) must upgrade to 0.5.1 or later. For migration instructions, see [the documentation](https://gitlab.com/gitlab-org/ci-cd/custom-executor-drivers/fargate/-/tree/master/docs).
 1. The much longer JWT standard breaks the `echo $CI_JOB_TOKEN | base64` command used in some CI/CD configuration files. You can use the `echo $CI_JOB_TOKEN | base64 -w0` command instead.
 
 </div>

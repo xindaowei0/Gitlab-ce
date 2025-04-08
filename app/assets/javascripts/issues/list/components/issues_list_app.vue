@@ -640,7 +640,7 @@ export default {
     },
   },
   created() {
-    this.updateData(getParameterByName(PARAM_SORT) || this.initialSort);
+    this.updateData(this.initialSort);
     this.cache = {};
     window.addEventListener('popstate', this.checkDrawerParams);
   },

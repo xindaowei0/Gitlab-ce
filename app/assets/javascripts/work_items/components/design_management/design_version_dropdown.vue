@@ -129,7 +129,7 @@ export default {
             <span class="gl-block">{{ getAuthorName(item.author) }}</span>
             <time-ago
               v-if="item.createdAt"
-              class="gl-text-sm"
+              class="text-1"
               :time="item.createdAt"
               tooltip-placement="bottom"
             />
