@@ -36493,6 +36493,11 @@ paths:
         - embedding
         - geo
         required: false
+      - in: query
+        name: job_class_name
+        description: Filter migrations by job class name.
+        type: string
+        required: false
       responses:
         '200':
           description: Get the list of batched background migrations
@@ -51143,6 +51148,8 @@ definitions:
           - self_rotate
           - read_repository
           - write_repository
+          - read_registry
+          - write_registry
           - read_observability
           - write_observability
           - ai_features
@@ -63943,6 +63950,8 @@ definitions:
           - self_rotate
           - read_repository
           - write_repository
+          - read_registry
+          - write_registry
           - read_observability
           - write_observability
           - ai_features
@@ -65969,6 +65978,8 @@ definitions:
           - self_rotate
           - read_repository
           - write_repository
+          - read_registry
+          - write_registry
           - read_observability
           - write_observability
           - ai_features
