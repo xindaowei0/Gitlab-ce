@@ -1322,6 +1322,7 @@ class MergeRequest < ApplicationRecord
     if (saved_change_to_source_branch? || saved_change_to_target_branch?) &&
         (source_branch_head && target_branch_head)
       reload_diff
+      mark_as_unchecked
     end
   end
 

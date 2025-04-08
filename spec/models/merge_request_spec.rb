@@ -717,6 +717,40 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
 
+    describe '#reload_diff_if_branch_changed' do
+      let(:merge_request) { create(:merge_request, target_branch: 'fix', merge_status: :cannot_be_merged) }
+
+      context 'when the source branch changes' do
+        it 'calls reload diff service' do
+          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
+
+          merge_request.update!(source_branch: 'feature')
+        end
+
+        it 'marks the MR as unchecked' do
+          expect { merge_request.update!(source_branch: 'feature') }
+            .to change { merge_request.reload.merge_status }
+            .from('cannot_be_merged')
+            .to('cannot_be_merged_recheck')
+        end
+      end
+
+      context 'when the target branch changes' do
+        it 'calls reload diff service' do
+          expect(MergeRequests::ReloadDiffsService).to receive(:new).and_call_original
+
+          merge_request.update!(target_branch: 'feature')
+        end
+
+        it 'marks the MR as unchecked' do
+          expect { merge_request.update!(target_branch: 'feature') }
+            .to change { merge_request.reload.merge_status }
+            .from('cannot_be_merged')
+            .to('cannot_be_merged_recheck')
+        end
+      end
+    end
+
     describe '#ensure_merge_request_metrics' do
       let(:merge_request) { create(:merge_request) }
 
