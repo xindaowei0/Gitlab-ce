@@ -1,17 +1,15 @@
+import { GlAnimatedSidebarIcon } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
-import Vue, { nextTick } from 'vue';
-import { createTestingPinia } from '@pinia/testing';
-import { PiniaVuePlugin } from 'pinia';
+import { nextTick } from 'vue';
 import getDiffWithCommit from 'test_fixtures/merge_request_diffs/with_commit.json';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import { trimText } from 'helpers/text_helper';
 import CompareVersionsComponent from '~/diffs/components/compare_versions.vue';
-import FileBrowserToggle from '~/diffs/components/file_browser_toggle.vue';
-import { useFileBrowser } from '~/diffs/stores/file_browser';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
+import store from '~/mr_notes/stores';
 import diffsMockData from '../mock_data/merge_request_diffs';
+
+jest.mock('~/mr_notes/stores', () => jest.requireActual('helpers/mocks/mr_notes/stores'));
 
 const NEXT_COMMIT_URL = `${TEST_HOST}/?commit_id=next`;
 const PREV_COMMIT_URL = `${TEST_HOST}/?commit_id=prev`;
@@ -20,26 +18,24 @@ beforeEach(() => {
   setWindowLocation(TEST_HOST);
 });
 
-Vue.use(PiniaVuePlugin);
-
 describe('CompareVersions', () => {
   let wrapper;
-  let pinia;
   const targetBranchName = 'tmp-wine-dev';
   const { commit } = getDiffWithCommit;
 
   const createWrapper = ({ props = {}, commitArgs = {}, createCommit = true } = {}) => {
     if (createCommit) {
-      useLegacyDiffs().commit = { ...useLegacyDiffs().commit, ...commitArgs };
+      store.state.diffs.commit = { ...store.state.diffs.commit, ...commitArgs };
     }
-    // force Vue 2 mode by eager store creation
-    useFileBrowser();
+
     wrapper = mount(CompareVersionsComponent, {
       propsData: {
         toggleFileTreeVisible: true,
         ...props,
       },
-      pinia,
+      mocks: {
+        $store: store,
+      },
     });
   };
   const findCompareSourceDropdown = () => wrapper.find('.mr-version-dropdown');
@@ -51,16 +47,32 @@ describe('CompareVersions', () => {
     getCommitNavButtonsElement().find('.btn-group > *:first-child');
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
+    store.reset();
 
     const mergeRequestDiff = diffsMockData[0];
+    const version = {
+      ...mergeRequestDiff,
+      href: `${TEST_HOST}/latest/version`,
+      versionName: 'latest version',
+    };
+    store.getters['diffs/diffCompareDropdownSourceVersions'] = [version];
+    store.getters['diffs/diffCompareDropdownTargetVersions'] = [
+      {
+        ...version,
+        selected: true,
+        versionName: targetBranchName,
+      },
+    ];
+    store.getters['diffs/whichCollapsedTypes'] = { any: false };
+    store.getters['diffs/isInlineView'] = false;
+    store.getters['diffs/isParallelView'] = false;
 
-    useLegacyDiffs().addedLines = 10;
-    useLegacyDiffs().removedLines = 20;
-    useLegacyDiffs().diffFiles.push('test');
-    useLegacyDiffs().targetBranchName = targetBranchName;
-    useLegacyDiffs().mergeRequestDiff = mergeRequestDiff;
-    useLegacyDiffs().mergeRequestDiffs = diffsMockData;
+    store.state.diffs.addedLines = 10;
+    store.state.diffs.removedLines = 20;
+    store.state.diffs.diffFiles.push('test');
+    store.state.diffs.targetBranchName = targetBranchName;
+    store.state.diffs.mergeRequestDiff = mergeRequestDiff;
+    store.state.diffs.mergeRequestDiffs = diffsMockData;
   });
 
   describe('template', () => {
@@ -68,8 +80,12 @@ describe('CompareVersions', () => {
       createWrapper({ createCommit: false });
     });
 
-    it('should render file browser toggle', () => {
-      expect(wrapper.findComponent(FileBrowserToggle).exists()).toBe(true);
+    it('should render Tree List toggle button with correct attribute values', () => {
+      const treeListBtn = wrapper.find('.js-toggle-tree-list');
+
+      expect(treeListBtn.exists()).toBe(true);
+      expect(treeListBtn.attributes('aria-label')).toBe('Hide file browser');
+      expect(treeListBtn.findComponent(GlAnimatedSidebarIcon).exists()).toBe(true);
     });
 
     it('should render comparison dropdowns with correct values', () => {
@@ -83,9 +99,16 @@ describe('CompareVersions', () => {
     });
   });
 
+  it('should not render Tree List toggle button when a prop is false', () => {
+    createWrapper({ props: { toggleFileTreeVisible: false } });
+    const treeListBtn = wrapper.find('.js-toggle-tree-list');
+
+    expect(treeListBtn.exists()).toBe(false);
+  });
+
   describe('commit', () => {
     beforeEach(() => {
-      useLegacyDiffs().commit = commit;
+      store.state.diffs.commit = commit;
       createWrapper();
     });
 
@@ -106,7 +129,7 @@ describe('CompareVersions', () => {
 
   describe('with no versions', () => {
     beforeEach(() => {
-      useLegacyDiffs().mergeRequestDiffs = [];
+      store.state.diffs.mergeRequestDiffs = [];
       createWrapper();
     });
 
@@ -165,7 +188,7 @@ describe('CompareVersions', () => {
 
         link.trigger('click');
         await nextTick();
-        expect(useLegacyDiffs().moveToNeighboringCommit).toHaveBeenCalledWith({
+        expect(store.dispatch).toHaveBeenCalledWith('diffs/moveToNeighboringCommit', {
           direction: 'previous',
         });
       });
@@ -195,7 +218,7 @@ describe('CompareVersions', () => {
 
         link.trigger('click');
         await nextTick();
-        expect(useLegacyDiffs().moveToNeighboringCommit).toHaveBeenCalledWith({
+        expect(store.dispatch).toHaveBeenCalledWith('diffs/moveToNeighboringCommit', {
           direction: 'next',
         });
       });

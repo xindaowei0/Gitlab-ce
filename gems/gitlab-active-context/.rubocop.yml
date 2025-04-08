@@ -14,7 +14,8 @@ RSpec/MultipleMemoizedHelpers:
   Max: 25
 
 RSpec/VerifiedDoubles:
-  Enabled: false
+  Exclude:
+  - 'spec/lib/active_context/tracker_spec.rb'
 
 Naming/ClassAndModuleCamelCase:
   AllowedNames:

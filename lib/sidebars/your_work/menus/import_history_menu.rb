@@ -17,7 +17,7 @@ module Sidebars
 
         override :sprite_icon
         def sprite_icon
-          'import'
+          'cloud-gear'
         end
 
         override :render?

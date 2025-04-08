@@ -2,7 +2,6 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Learn about the prerequisites, strategies, and steps for installing GitLab in a Docker container.
 title: Install GitLab in a Docker container
 ---
 
@@ -172,7 +171,7 @@ install, and upgrade your Docker-based GitLab installation:
 
    {{< alert type="note" >}}
 
-   Read the [Pre-configure Docker container](configuration.md#pre-configure-docker-container) section
+Read the [Pre-configure Docker container](configuration.md#pre-configure-docker-container) section
    to see how the `GITLAB_OMNIBUS_CONFIG` variable works.
 
    {{< /alert >}}

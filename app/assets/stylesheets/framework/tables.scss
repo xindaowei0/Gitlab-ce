@@ -41,12 +41,12 @@ table {
       }
 
     }
-
+    
     thead tr {
       th {
-        @apply gl-bg-strong;
+        @apply gl-bg-subtle;
         border-bottom: 0;
-
+  
         &.wide {
           width: 55%;
         }

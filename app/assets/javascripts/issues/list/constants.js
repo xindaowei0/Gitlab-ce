@@ -19,7 +19,6 @@ import {
   TOKEN_TYPE_CONFIDENTIAL,
   TOKEN_TYPE_CONTACT,
   TOKEN_TYPE_DRAFT,
-  TOKEN_TYPE_DUE_DATE,
   TOKEN_TYPE_EPIC,
   TOKEN_TYPE_GROUP,
   TOKEN_TYPE_HEALTH,
@@ -33,7 +32,6 @@ import {
   TOKEN_TYPE_SOURCE_BRANCH,
   TOKEN_TYPE_TARGET_BRANCH,
   TOKEN_TYPE_TYPE,
-  TOKEN_TYPE_UPDATED,
   TOKEN_TYPE_WEIGHT,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TYPE_CREATED,
@@ -75,8 +73,6 @@ export const POPULARITY_DESC = 'POPULARITY_DESC';
 export const PRIORITY_ASC = 'PRIORITY_ASC';
 export const PRIORITY_DESC = 'PRIORITY_DESC';
 export const RELATIVE_POSITION_ASC = 'RELATIVE_POSITION_ASC';
-export const START_DATE_ASC = 'START_DATE_ASC';
-export const START_DATE_DESC = 'START_DATE_DESC';
 export const TITLE_ASC = 'TITLE_ASC';
 export const TITLE_DESC = 'TITLE_DESC';
 export const UPDATED_ASC = 'UPDATED_ASC';
@@ -517,34 +513,6 @@ export const filtersMap = {
       },
       [OPERATOR_BEFORE]: {
         [NORMAL_FILTER]: 'closed_before',
-      },
-    },
-  },
-  [TOKEN_TYPE_DUE_DATE]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'dueBefore',
-      [ALTERNATIVE_FILTER]: 'dueAfter',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_AFTER]: {
-        [ALTERNATIVE_FILTER]: 'due_after',
-      },
-      [OPERATOR_BEFORE]: {
-        [NORMAL_FILTER]: 'due_before',
-      },
-    },
-  },
-  [TOKEN_TYPE_UPDATED]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'updatedBefore',
-      [ALTERNATIVE_FILTER]: 'updatedAfter',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_AFTER]: {
-        [ALTERNATIVE_FILTER]: 'updated_after',
-      },
-      [OPERATOR_BEFORE]: {
-        [NORMAL_FILTER]: 'updated_before',
       },
     },
   },

@@ -207,28 +207,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         pipeline.succeed!
       end
     end
-
-    describe 'to completed' do
-      # need pre-created object to avoid another InternalEvent being triggers in the models create hook
-      let!(:pipeline) { create(:ci_empty_pipeline, user: user, project: project) }
-
-      {
-        succeed!: 'success',
-        drop!: 'failed',
-        skip!: 'skipped',
-        cancel!: 'canceled'
-      }.each do |pipeline_event, status|
-        context "when transitioning to #{status}" do
-          it_behaves_like 'internal event tracking' do
-            let(:event) { 'completed_pipeline_execution' }
-            let(:additional_properties) { { label: status } }
-            let(:category) { described_class.name }
-
-            subject(:completed_pipeline) { pipeline.public_send(pipeline_event) }
-          end
-        end
-      end
-    end
   end
 
   describe 'callbacks' do
@@ -252,20 +230,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it_behaves_like 'internal event not tracked' do
           subject { pipeline.save! }
-        end
-      end
-    end
-  end
-
-  describe '.trigger_pipeline_status_change_subscription' do
-    let(:pipeline) { build(:ci_pipeline, user: user) }
-
-    %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
-      context "when pipeline receives #{action} event" do
-        it 'triggers GraphQL subscription ciPipelineStatusUpdated' do
-          expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-
-          pipeline.public_send(action)
         end
       end
     end
@@ -1440,7 +1404,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe '#retryable?' do
     subject { pipeline.retryable? }
 
-    let_it_be(:pipeline) { create(:ci_empty_pipeline, :created, project: project, created_at: 1.day.ago) }
+    let_it_be(:pipeline) { create(:ci_empty_pipeline, :created, project: project) }
 
     context 'no failed builds' do
       before do
@@ -1458,14 +1422,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'is retryable' do
           is_expected.to be_truthy
-        end
-
-        context 'with archived pipelines' do
-          before do
-            stub_application_setting(archive_builds_in_seconds: 3600)
-          end
-
-          it { is_expected.to be_falsey }
         end
       end
     end
@@ -3486,10 +3442,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let(:pipeline_action) { action }
 
         it 'schedules a new PipelineHooksWorker job' do
-          # Need this so this test will not fail if there are other logging calls
-          # in this method and the methods it uses.
-          allow(Gitlab::AppLogger).to receive(:info).and_call_original
-
           expect(Gitlab::AppLogger).to receive(:info).with(
             message: include("Enqueuing hooks for Pipeline #{pipeline.id}"),
             class: described_class.name,
@@ -5773,9 +5725,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
   context 'loose foreign key on ci_pipelines.user_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :user_id }
-      let_it_be(:model) { create(:ci_pipeline, user: create(:user)) }
-      let_it_be(:parent) { model.user }
+      let!(:model) { create(:ci_pipeline, user: create(:user)) }
+      let!(:parent) { model.user }
     end
   end
 
@@ -6139,26 +6090,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           end
         end
       end
-    end
-  end
-
-  describe '#archived?' do
-    subject { build_stubbed(:ci_pipeline, created_at: 1.day.ago, project: project) }
-
-    context 'when archive_builds_in is set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: 3600)
-      end
-
-      it { is_expected.to be_archived }
-    end
-
-    context 'when archive_builds_in is not set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: nil)
-      end
-
-      it { is_expected.not_to be_archived }
     end
   end
 end

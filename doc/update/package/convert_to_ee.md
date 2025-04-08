@@ -53,7 +53,7 @@ To convert a Linux package CE instance to EE:
 
    Note down the returned version.
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -77,7 +77,7 @@ To convert a Linux package CE instance to EE:
    curl --silent "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ee/script.rpm.sh" | sudo bash
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -113,7 +113,7 @@ To convert a Linux package CE instance to EE:
    sudo gitlab-ctl reconfigure
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -136,7 +136,7 @@ To convert a Linux package CE instance to EE:
    sudo rm /etc/yum.repos.d/gitlab_gitlab-ce.repo
    ```
 
-   {{< /tab >}}
+      {{< /tab >}}
 
    {{< /tabs >}}
 
@@ -145,8 +145,3 @@ To convert a Linux package CE instance to EE:
 
 That's it! You can now use GitLab Enterprise Edition! To upgrade to a newer
 version, follow [Upgrading Linux package instances](_index.md).
-
-## Revert back to CE
-
-For information on reverting an EE instance to CE, see
-[how to revert from EE to CE](../../downgrade_ee_to_ce/_index.md).

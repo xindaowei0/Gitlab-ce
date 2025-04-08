@@ -1,5 +1,5 @@
 import initConfirmModal from '~/confirm_modal';
-import { initCredentialsFilterSortApp } from '~/credentials';
+import { initCredentialsFilterApp } from '~/credentials';
 
 initConfirmModal();
-initCredentialsFilterSortApp();
+initCredentialsFilterApp();

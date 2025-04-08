@@ -37,8 +37,7 @@ Then you can run `conan` commands and publish your package to the
 package registry.
 
 For documentation of the specific API endpoints that the Conan package manager
-For information of the specific API endpoints used by the Conan package manager
-client, see [Conan v1 API](../../../api/packages/conan_v1.md) or [Conan v2 API](../../../api/packages/conan_v2.md).
+client uses, see the [Conan API documentation](../../../api/packages/conan.md).
 
 Learn how to [build a Conan package](../workflows/build_packages.md#conan).
 
@@ -308,14 +307,14 @@ There are two ways to remove a Conan package from the GitLab package registry.
 
   {{< alert type="note" >}}
 
-  This command removes all recipe and binary package files from the
+This command removes all recipe and binary package files from the
   package registry.
 
   {{< /alert >}}
 
 - From the GitLab user interface:
 
-  Go to your project's **Deploy > Package registry**. Remove the
+  Go to your project's **Deploy > Package Registry**. Remove the
   package by selecting **Remove repository** ({{< icon name="remove" >}}).
 
 ## Search for Conan packages in the package registry

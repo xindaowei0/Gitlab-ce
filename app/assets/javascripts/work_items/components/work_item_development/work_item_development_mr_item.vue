@@ -13,7 +13,7 @@ import {
 import ItemMilestone from '~/issuable/components/issue_milestone.vue';
 import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-import { __, s__, sprintf } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import toast from '~/vue_shared/plugins/global_toast';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 
@@ -99,9 +99,6 @@ export default {
     isMergedOrClosed() {
       return this.isMRClosed || this.isMRMerged;
     },
-    iconTooltip() {
-      return __('Merge request');
-    },
   },
   methods: {
     copyToClipboard(text, message) {
@@ -118,14 +115,12 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-flex gl-w-full gl-items-start gl-justify-between gl-gap-3">
+  <div class="gl-flex gl-w-full gl-items-start gl-justify-between">
     <div
-      class="gl-flex gl-min-w-0 gl-grow gl-flex-wrap gl-items-center gl-justify-between gl-gap-3 xl:gl-flex-nowrap"
+      class="flex-xl-nowrap gl-flex gl-min-w-0 gl-grow gl-flex-wrap gl-items-center gl-justify-between gl-gap-2 gl-pr-2"
     >
       <div class="item-title gl-flex gl-min-w-0 gl-items-center gl-gap-3">
         <gl-icon
-          v-gl-tooltip
-          :title="iconTooltip"
           name="merge-request"
           :size="16"
           variant="default"
@@ -135,13 +130,13 @@ export default {
         <gl-link
           v-tooltip-on-truncate
           :href="itemContent.webUrl"
-          class="gl-truncate gl-font-semibold gl-text-default hover:gl-text-default hover:gl-underline"
+          class="gl-truncate gl-font-semibold gl-text-gray-900 hover:gl-text-gray-900 hover:gl-underline"
           :class="{ 'gl-text-subtle': isMRClosed }"
         >
           {{ itemContent.title }}
         </gl-link>
       </div>
-      <div class="item-info-area gl-mt-1 gl-flex gl-shrink-0 gl-grow gl-gap-3">
+      <div class="item-info-area gl-flex gl-shrink-0 gl-grow gl-gap-3">
         <div class="item-meta gl-flex gl-grow gl-flex-wrap-reverse gl-gap-3 sm:gl-justify-between">
           <div class="item-path-area item-path-id gl-flex gl-flex-wrap gl-items-center gl-gap-3">
             <span class="gl-font-sm gl-text-subtle"> !{{ itemContent.iid }} </span>

@@ -36,10 +36,6 @@ For more information about model registry features and capabilities, see [epic 9
 
 ## Access the model registry
 
-The model registry is controlled by the package registry setting. 
-Before using the model registry, make 
-sure the [package registry is enabled](../../../../administration/packages/_index.md#enable-or-disable-the-package-registry).
-
 To access the model registry, on the left sidebar, select **Deploy > Model registry**.
 
 If **Model registry** is not available, ensure that it has been enabled.
@@ -132,8 +128,6 @@ To add artifacts to a model version:
 1. Select **Upload**.
 
 Alternatively, you can drag and drop files in the drop area. The artifacts are automatically uploaded.
-
-Because each file has a size limit of 5 GB, you must partition larger models.
 
 ### Delete artifacts from a model version
 

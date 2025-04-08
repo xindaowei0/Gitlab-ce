@@ -87,26 +87,6 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
           end
         end
 
-        %w[start_date due_date].each do |field|
-          context "when sorting by #{field}" do
-            let_it_be(:work_item_dates_source1) do
-              create(:work_items_dates_source, work_item: item1, start_date: 2.days.ago, due_date: 1.day.from_now)
-            end
-
-            let_it_be(:work_item_dates_source2) do
-              create(:work_items_dates_source, work_item: item2, start_date: 1.day.ago, due_date: 2.days.from_now)
-            end
-
-            it 'sorts items ascending' do
-              expect(resolve_items(sort: "#{field}_asc").to_a).to eq [item1, item2]
-            end
-
-            it 'sorts items descending' do
-              expect(resolve_items(sort: "#{field}_desc").to_a).to eq [item2, item1]
-            end
-          end
-        end
-
         context 'when sorting by title' do
           let_it_be(:project) { create(:project, :public) }
           let_it_be(:item1) { create(:work_item, project: project, title: 'foo') }
@@ -182,45 +162,7 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
     end
   end
 
-  context 'when searching for work items in ES for GLQL request' do
-    let(:request_params) { { 'operationName' => 'GLQL' } }
-    let(:glql_ctx) do
-      { request: instance_double(ActionDispatch::Request, params: request_params, referer: 'http://localhost') }
-    end
-
-    before do
-      allow(Gitlab::CurrentSettings).to receive(:elasticsearch_search?).and_return(true)
-      allow(project).to receive(:use_elasticsearch?).and_return(true)
-    end
-
-    context 'when feature flag is enabled' do
-      before do
-        stub_feature_flags(glql_es_integration: true)
-      end
-
-      it 'uses GLQL WorkItemsFinder' do
-        expect(::WorkItems::Glql::WorkItemsFinder).to receive(:new).and_call_original
-
-        batch_sync { resolve_items({ label_name: item1.labels }, glql_ctx).to_a }
-      end
-    end
-
-    context 'when feature flag is not enabled' do
-      before do
-        stub_feature_flags(glql_es_integration: false)
-      end
-
-      it 'falls back to old WorkItemsFinder' do
-        expect(::WorkItems::Glql::WorkItemsFinder).not_to receive(:new)
-
-        batch_sync { resolve_items({ label_name: item1.labels }, glql_ctx).to_a }
-      end
-    end
-  end
-
-  def resolve_items(args = {}, context = {})
-    context[:current_user] = current_user
-
+  def resolve_items(args = {}, context = { current_user: current_user })
     resolve(described_class, obj: project, args: args, ctx: context, arg_style: :internal)
   end
 end

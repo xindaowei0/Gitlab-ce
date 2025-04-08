@@ -17,7 +17,7 @@ import ContainerProtectionTagRuleForm from '~/packages_and_registries/settings/p
 import getContainerProtectionTagRulesQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql';
 import deleteContainerProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_tag_rule.mutation.graphql';
 import { __, s__ } from '~/locale';
-import { getAccessLevelLabel } from '~/packages_and_registries/settings/project/utils';
+import { MinimumAccessLevelText } from '~/packages_and_registries/settings/project/constants';
 import { InternalEvents } from '~/tracking';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
@@ -161,6 +161,9 @@ export default {
         this.resetProtectionRuleMutation();
       }
     },
+    formatAccessLevel(level) {
+      return MinimumAccessLevelText[level];
+    },
     handleSubmit() {
       this.$toast.show(this.toastMessage);
       this.closeDrawer();
@@ -220,7 +223,6 @@ export default {
       ),
     },
   },
-  getAccessLevelLabel,
   MAX_LIMIT,
   modal: { id: 'delete-protection-tag-rule-confirmation-modal' },
   modalActionPrimary: {
@@ -306,36 +308,34 @@ export default {
 
         <template #cell(minimumAccessLevelForPush)="{ item }">
           <span data-testid="minimum-access-level-push-value">
-            {{ $options.getAccessLevelLabel(item.minimumAccessLevelForPush) }}
+            {{ formatAccessLevel(item.minimumAccessLevelForPush) }}
           </span>
         </template>
 
         <template #cell(minimumAccessLevelForDelete)="{ item }">
           <span data-testid="minimum-access-level-delete-value">
-            {{ $options.getAccessLevelLabel(item.minimumAccessLevelForDelete) }}
+            {{ formatAccessLevel(item.minimumAccessLevelForDelete) }}
           </span>
         </template>
 
         <template #cell(rowActions)="{ item }">
-          <div class="gl-flex gl-justify-end">
-            <gl-button
-              v-gl-tooltip
-              category="tertiary"
-              icon="pencil"
-              :title="$options.i18n.editIconButton"
-              :aria-label="$options.i18n.editIconButton"
-              @click="openEditFormDrawer(item)"
-            />
-            <gl-button
-              v-gl-tooltip
-              v-gl-modal="$options.modal.id"
-              category="tertiary"
-              icon="remove"
-              :title="$options.i18n.deleteIconButton"
-              :aria-label="$options.i18n.deleteIconButton"
-              @click="showProtectionRuleDeletionConfirmModal(item)"
-            />
-          </div>
+          <gl-button
+            v-gl-tooltip
+            category="tertiary"
+            icon="pencil"
+            :title="$options.i18n.editIconButton"
+            :aria-label="$options.i18n.editIconButton"
+            @click="openEditFormDrawer(item)"
+          />
+          <gl-button
+            v-gl-tooltip
+            v-gl-modal="$options.modal.id"
+            category="tertiary"
+            icon="remove"
+            :title="$options.i18n.deleteIconButton"
+            :aria-label="$options.i18n.deleteIconButton"
+            @click="showProtectionRuleDeletionConfirmModal(item)"
+          />
         </template>
       </gl-table>
       <p v-else data-testid="empty-text" class="gl-text-subtle">

@@ -38,7 +38,7 @@ RSpec.describe UploaderFinder, feature_category: :shared do
         end
 
         it 'returns nil' do
-          expect(subject).to be_nil
+          expect(subject).to be(nil)
         end
       end
 

@@ -41,7 +41,9 @@ describe('ListActions', () => {
       },
       {
         text: 'Delete',
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
         action: expect.any(Function),
         order: 3,
       },
@@ -76,7 +78,9 @@ describe('ListActions', () => {
       },
       {
         text: 'Delete',
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
         action: expect.any(Function),
         order: 3,
       },
@@ -109,7 +113,9 @@ describe('ListActions', () => {
     expect(getDropdownItemsProp()).toEqual([
       {
         text: 'Delete',
-        variant: 'danger',
+        extraAttrs: {
+          class: '!gl-text-red-500',
+        },
         action: expect.any(Function),
         order: 3,
       },
