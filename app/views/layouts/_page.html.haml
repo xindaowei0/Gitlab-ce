@@ -14,8 +14,7 @@
     -# Broadcast messages
     .broadcast-wrapper
       = dispensable_render_if_exists "shared/token_expiration_banner"
-      = dispensable_render "layouts/broadcast" unless content_for(:hide_broadcast_messages).present?
-      = yield :group_invite_members_banner
+      = dispensable_render "layouts/broadcast"
 
     -# Alerts
     .alert-wrapper.alert-wrapper-top-space.gl-flex.gl-flex-col.gl-gap-3.container-fluid{ class: alert_class }
@@ -24,7 +23,7 @@
       = dispensable_render_if_exists "layouts/header/licensed_user_count_threshold_block_seat_overages"
       -# This is needed by [GitLab JH](https://gitlab.com/gitlab-jh/jh-team/gitlab/-/issues/13)
       = dispensable_render_if_exists "layouts/header/account_notification"
-      = dispensable_render "shared/groups_projects/self_or_ancestor_marked_for_deletion_notice", context: context
+      = dispensable_render_if_exists "shared/groups_projects/self_or_ancestor_marked_for_deletion_notice", context: context
       = dispensable_render "shared/projects/inactive_project_deletion_alert"
       = dispensable_render "shared/projects/archived_alert"
       = dispensable_render "layouts/header/read_only_banner"
@@ -40,6 +39,7 @@
       = dispensable_render_if_exists "shared/new_user_signups_cap_reached_alert"
       = dispensable_render_if_exists "shared/silent_mode_banner"
       = dispensable_render_if_exists "shared/pipl_compliance_alert"
+      = yield :group_invite_members_banner
       = yield :page_level_alert
 
     -# Top bar
