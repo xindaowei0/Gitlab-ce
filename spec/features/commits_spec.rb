@@ -111,27 +111,18 @@ RSpec.describe 'Commits', feature_category: :source_code_management do
           end
         end
 
-        describe 'Cancel jobs' do
-          let!(:pipeline) do
-            create(
-              :ci_pipeline,
-              project: project,
-              user: creator,
-              ref: project.default_branch,
-              sha: project.commit.sha,
-              status: :running,
-              created_at: 5.months.ago
-            )
-          end
-
-          before do
+        describe 'Cancel all builds' do
+          it 'cancels commit', :js, :sidekiq_might_not_need_inline do
             visit pipeline_path(pipeline)
-            wait_for_requests
             click_on 'Cancel pipeline'
-            wait_for_requests
+            expect(page).to have_content 'Canceled'
           end
+        end
 
-          it 'cancels pipeline and jobs', :js, :sidekiq_might_not_need_inline do
+        describe 'Cancel build' do
+          it 'cancels build', :js, :sidekiq_might_not_need_inline do
+            visit pipeline_path(pipeline)
+            find_by_testid('cancel-pipeline').click
             expect(page).to have_content 'Canceled'
           end
         end

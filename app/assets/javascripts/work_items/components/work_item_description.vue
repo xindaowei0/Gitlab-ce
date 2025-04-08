@@ -12,7 +12,6 @@ import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
-  findDescriptionWidget,
   newWorkItemId,
   newWorkItemFullPath,
   autocompleteDataSources,
@@ -20,7 +19,13 @@ import {
 } from '~/work_items/utils';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '../graphql/work_item_description_template.query.graphql';
-import { i18n, NEW_WORK_ITEM_IID, TRACKING_CATEGORY_SHOW, ROUTES } from '../constants';
+import {
+  i18n,
+  NEW_WORK_ITEM_IID,
+  TRACKING_CATEGORY_SHOW,
+  WIDGET_TYPE_DESCRIPTION,
+  ROUTES,
+} from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
 
@@ -161,7 +166,9 @@ export default {
       };
     },
     workItemDescription() {
-      const descriptionWidget = findDescriptionWidget(this.workItem);
+      const descriptionWidget = this.workItem?.widgets?.find(
+        (widget) => widget.type === WIDGET_TYPE_DESCRIPTION,
+      );
       return {
         ...descriptionWidget,
         description: descriptionWidget?.description || '',

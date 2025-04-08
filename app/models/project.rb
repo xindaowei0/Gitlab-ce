@@ -49,7 +49,6 @@ class Project < ApplicationRecord
   include Importable
   include SafelyChangeColumnDefault
   include Todoable
-  include Namespaces::AdjournedDeletable
 
   columns_changing_default :organization_id
 
@@ -277,7 +276,9 @@ class Project < ApplicationRecord
   has_one :forked_from_project, through: :fork_network_member
 
   # Projects with a very large number of notes may time out destroying them
-  # through the foreign key.
+  # through the foreign key. Additionally, the deprecated attachment uploader
+  # for notes requires us to use dependent: :destroy to avoid orphaning uploaded
+  # files.
   #
   # https://gitlab.com/gitlab-org/gitlab/-/issues/207222
   # Order of this association is important for project deletion.
@@ -1069,6 +1070,26 @@ class Project < ApplicationRecord
   scope :for_group_and_its_subgroups, ->(group) { where(namespace_id: group.self_and_descendants.select(:id)) }
   scope :for_group_and_its_ancestor_groups, ->(group) { where(namespace_id: group.self_and_ancestors.select(:id)) }
   scope :is_importing, -> { with_import_state.where(import_state: { status: %w[started scheduled] }) }
+
+  scope :without_created_and_owned_by_banned_user, -> do
+    where_not_exists(
+      Users::BannedUser.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
+      ).where('projects.creator_id = banned_users.user_id')
+        .where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
+
+  scope :with_created_and_owned_by_banned_user, -> do
+    where_exists(
+      Users::BannedUser.joins(
+        'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
+      ).where('projects.creator_id = banned_users.user_id')
+        .where('project_authorizations.project_id = projects.id')
+        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
+    )
+  end
 
   class << self
     # Searches for a list of projects based on the query given in `query`.
@@ -2103,10 +2124,6 @@ class Project < ApplicationRecord
     return unless forked?
 
     forked_from_project || fork_network&.root_project
-  end
-
-  def valid_lfs_oids(oids_to_check)
-    lfs_objects.where(oid: oids_to_check).pluck(:oid)
   end
 
   def lfs_objects_for_repository_types(*types)
@@ -3349,8 +3366,10 @@ class Project < ApplicationRecord
     pending_delete? || hidden?
   end
 
-  def work_item_move_and_clone_flag_enabled?
-    Feature.enabled?(:work_item_move_and_clone, self, type: :wip) || group&.work_item_move_and_clone_flag_enabled?
+  def created_and_owned_by_banned_user?
+    return false unless creator
+
+    creator.banned? && team.max_member_access(creator.id) == Gitlab::Access::OWNER
   end
 
   def work_items_feature_flag_enabled?

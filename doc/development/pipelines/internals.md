@@ -89,16 +89,6 @@ In addition to the [predefined CI/CD variables](../../ci/variables/predefined_va
 each pipeline includes default variables defined in
 [`.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab-ci.yml).
 
-### Variable naming
-
-Starting in March 2025, we have begun prefixing new environment variables
-that are exclusively used for the monolith CI pipelines with `GLCI_`.
-
-This allows us to track if an environment variable is intended for CI
-(`GLCI_`), the product (`GITLAB_`), or tools and systems not owned by us.
-That helps us better evaluate the impact of environment variable changes
-in our pipeline configuration.
-
 ## Stages
 
 The current stages are:
@@ -134,25 +124,18 @@ Some of the jobs are using images from Docker Hub, where we also use
 images from our [Dependency Proxy](../../user/packages/dependency_proxy/_index.md).
 By default, this variable is set from the value of `${GITLAB_DEPENDENCY_PROXY}`.
 
-- `CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX` is [a GitLab predefined CI/CD variable](../../ci/variables/predefined_variables.md) that gives the top-level group image prefix to pull images through the Dependency Proxy.
-- `GITLAB_DEPENDENCY_PROXY` is a CI/CD variable in the [`gitlab-org`](https://gitlab.com/gitlab-org) and the [`gitlab-com`](https://gitlab.com/gitlab-com) groups. It is defined as `${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/`.
-- `GITLAB_DEPENDENCY_PROXY_ADDRESS` is defined in the `gitlab-org/gitlab` project. It defaults to `"${GITLAB_DEPENDENCY_PROXY}"`, but is overridden in some cases (see the workaround section below).
-
-In `gitlab-org/gitlab`, we'll use `GITLAB_DEPENDENCY_PROXY_ADDRESS` [due to a workaround](#work-around-for-when-a-pipeline-is-started-by-a-project-access-token-user). Everywhere else in the `gitlab-org` and `gitlab-com` groups, we should use `GITLAB_DEPENDENCY_PROXY` to use the Dependency Proxy. For any other project, you can rely on the `CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX` predefined CI/CD variable to enable the dependency proxy:
+`${GITLAB_DEPENDENCY_PROXY}` is a group CI/CD variable defined in
+[`gitlab-org`](https://gitlab.com/gitlab-org) as
+`${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/`. This means when we use an image
+defined as:
 
 ```yaml
-# In the gitlab-org/gitlab project
 image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine:edge
-
-# In any other project in gitlab-org and gitlab-com groups
-image: ${GITLAB_DEPENDENCY_PROXY}alpine:edge
-
-# In projects outside of gitlab-org and gitlab-com groups
-image: ${CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX}/alpine:edge
 ```
 
-Forks that reside on any other personal namespaces or groups fall back to
-Docker Hub unless `GITLAB_DEPENDENCY_PROXY` is also defined there.
+Projects in the `gitlab-org` group pull from the Dependency Proxy, while
+forks that reside on any other personal namespaces or groups fall back to
+Docker Hub unless `${GITLAB_DEPENDENCY_PROXY}` is also defined there.
 
 ### Work around for when a pipeline is started by a Project access token user
 

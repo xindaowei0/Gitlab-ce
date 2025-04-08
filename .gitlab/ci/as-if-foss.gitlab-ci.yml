@@ -65,17 +65,10 @@ start-as-if-foss:
     - prepare-as-if-foss-branch
     - prepare-as-if-foss-env
   inherit:
-    # runner variable defaults are defined under global `variables:` key
-    # make sure default values are inherited, otherwise these will be interpreted literally in the downstream pipeline
-    variables:
-      - GITLAB_LARGE_RUNNER_OPTIONAL
-      - GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
+    variables: false  # Otherwise variables will be messed up
   variables:
     START_AS_IF_FOSS: $START_AS_IF_FOSS
     RUBY_VERSION: $RUBY_VERSION
-    # Use same runner tags as in the parent project
-    GITLAB_LARGE_RUNNER_OPTIONAL: $GITLAB_LARGE_RUNNER_OPTIONAL
-    GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL: $GLCI_PRODUCTION_ASSETS_RUNNER_OPTIONAL
     # Variables for `detect-tests` to work in FOSS
     FIND_CHANGES_MERGE_REQUEST_PROJECT_PATH: $FIND_CHANGES_MERGE_REQUEST_PROJECT_PATH
     FIND_CHANGES_MERGE_REQUEST_IID: $FIND_CHANGES_MERGE_REQUEST_IID

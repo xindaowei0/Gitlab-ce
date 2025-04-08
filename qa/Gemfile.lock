@@ -51,7 +51,7 @@ GEM
     binding_of_caller (1.0.0)
       debug_inspector (>= 0.0.1)
     builder (3.3.0)
-    byebug (12.0.0)
+    byebug (11.1.3)
     capybara (3.40.0)
       addressable
       matrix
@@ -84,7 +84,7 @@ GEM
       faraday-net_http (>= 2.0, < 3.2)
     faraday-net_http (3.1.0)
       net-http
-    faraday-retry (2.3.0)
+    faraday-retry (2.2.1)
       faraday (~> 2.0)
     ffi (1.17.0)
     ffi-compiler (1.0.1)
@@ -241,9 +241,9 @@ GEM
     pry (0.14.1)
       coderay (~> 1.1)
       method_source (~> 1.0)
-    pry-byebug (3.11.0)
-      byebug (~> 12.0)
-      pry (>= 0.13, < 0.16)
+    pry-byebug (3.10.1)
+      byebug (~> 11.0)
+      pry (>= 0.13, < 0.15)
     public_suffix (6.0.0)
     racc (1.8.1)
     rack (2.2.10)
@@ -363,7 +363,7 @@ DEPENDENCIES
   deprecation_toolkit (~> 2.2.2)
   factory_bot (~> 6.5.1)
   faker (~> 3.5, >= 3.5.1)
-  faraday-retry (~> 2.3)
+  faraday-retry (~> 2.2, >= 2.2.1)
   fog-core (= 2.1.0)
   fog-google (~> 1.24, >= 1.24.1)
   gitlab-orchestrator!
@@ -379,7 +379,7 @@ DEPENDENCIES
   octokit (~> 9.2.0)
   parallel (~> 1.26, >= 1.26.3)
   parallel_tests (~> 5.1)
-  pry-byebug (~> 3.11.0)
+  pry-byebug (~> 3.10.1)
   rainbow (~> 3.1.1)
   rake (~> 13, >= 13.2.1)
   rest-client (~> 2.1.0)
