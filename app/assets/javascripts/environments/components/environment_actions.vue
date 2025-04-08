@@ -3,6 +3,7 @@ import { GlIcon, GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { formatTime } from '~/lib/utils/datetime_utility';
 import { __, s__, sprintf } from '~/locale';
+import eventHub from '../event_hub';
 import actionMutation from '../graphql/mutations/action.mutation.graphql';
 
 export default {
@@ -17,6 +18,11 @@ export default {
       required: false,
       default: () => [],
     },
+    graphql: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -25,7 +31,7 @@ export default {
   },
   computed: {
     title() {
-      return __('Deploy to…');
+      return __('Deploy to...');
     },
     actionItems() {
       return this.actions.map((actionItem) => ({
@@ -55,8 +61,13 @@ export default {
       }
 
       this.isLoading = true;
-      await this.$apollo.mutate({ mutation: actionMutation, variables: { action } });
-      this.isLoading = false;
+
+      if (this.graphql) {
+        await this.$apollo.mutate({ mutation: actionMutation, variables: { action } });
+        this.isLoading = false;
+      } else {
+        eventHub.$emit('postAction', { endpoint: action.playPath });
+      }
     },
 
     isActionDisabled(action) {

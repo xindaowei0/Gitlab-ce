@@ -74,8 +74,7 @@ export const useDiffsView = defineStore('diffsView', {
   },
   getters: {
     requestParams() {
-      // w: '1' means ignore whitespace, app/helpers/diff_helper.rb#hide_whitespace?
-      return { view: this.viewType, w: this.showWhitespace ? '0' : '1' };
+      return { view: this.viewType, w: this.showWhitespace ? '1' : '0' };
     },
   },
 });

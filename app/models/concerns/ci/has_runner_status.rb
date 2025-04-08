@@ -32,9 +32,7 @@ module Ci
 
     def status
       return :stale if stale?
-
-      # NOTE: We can't use finished_creation_state? here as we need to check cached value
-      return :never_contacted unless creation_state == 'finished'
+      return :never_contacted unless finished_creation_state?
 
       online? ? :online : :offline
     end

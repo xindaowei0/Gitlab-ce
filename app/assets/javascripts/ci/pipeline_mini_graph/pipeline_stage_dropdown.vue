@@ -2,7 +2,7 @@
 import {
   GlButton,
   GlDisclosureDropdown,
-  GlDisclosureDropdownGroup,
+  GlDropdownDivider,
   GlLoadingIcon,
   GlTooltipDirective,
 } from '@gitlab/ui';
@@ -23,7 +23,7 @@ export default {
     CiIcon,
     GlButton,
     GlDisclosureDropdown,
-    GlDisclosureDropdownGroup,
+    GlDropdownDivider,
     GlLoadingIcon,
     JobDropdownItem,
   },
@@ -153,7 +153,7 @@ export default {
 
     <div v-if="isLoading" class="gl-flex gl-gap-3 gl-px-4 gl-py-3">
       <gl-loading-icon size="sm" />
-      <span class="gl-leading-normal">{{ __('Loading…') }}</span>
+      <span class="gl-leading-normal">{{ __('Loading...') }}</span>
     </div>
     <ul
       v-else
@@ -161,27 +161,22 @@ export default {
       data-testid="pipeline-mini-graph-dropdown-menu-list"
       @click.stop
     >
-      <gl-disclosure-dropdown-group v-if="hasFailedJobs">
-        <template #group-label>{{ s__('Pipelines|Failed jobs') }}</template>
-        <job-dropdown-item
-          v-for="job in failedJobs"
-          :key="job.id"
-          :job="job"
-          @jobActionExecuted="$emit('jobActionExecuted')"
-        />
-      </gl-disclosure-dropdown-group>
-      <gl-disclosure-dropdown-group
-        v-if="hasPassedJobs"
-        :bordered="hasFailedJobs"
-        data-testid="passed-jobs"
-      >
-        <job-dropdown-item
-          v-for="job in passedJobs"
-          :key="job.id"
-          :job="job"
-          @jobActionExecuted="$emit('jobActionExecuted')"
-        />
-      </gl-disclosure-dropdown-group>
+      <span v-if="hasFailedJobs" class="gl-flex gl-px-4 gl-py-3 gl-text-sm gl-font-bold">
+        {{ s__('Pipelines|Failed jobs') }}
+      </span>
+      <job-dropdown-item
+        v-for="job in failedJobs"
+        :key="job.id"
+        :job="job"
+        @jobActionExecuted="$emit('jobActionExecuted')"
+      />
+      <gl-dropdown-divider v-if="hasPassedJobs && hasFailedJobs" />
+      <job-dropdown-item
+        v-for="job in passedJobs"
+        :key="job.id"
+        :job="job"
+        @jobActionExecuted="$emit('jobActionExecuted')"
+      />
     </ul>
 
     <template #footer>

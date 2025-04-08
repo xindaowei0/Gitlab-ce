@@ -1,6 +1,6 @@
-import { toggleCheckbox } from '~/behaviors/markdown/utils';
+import { toggleMarkCheckboxes } from '~/behaviors/markdown/utils';
 
-describe('toggleCheckbox', () => {
+describe('toggleMarkCheckboxes', () => {
   const rawMarkdown = `- [x] todo 1\n- [ ] todo 2`;
 
   it.each`
@@ -10,7 +10,9 @@ describe('toggleCheckbox', () => {
   `(
     '$assertionName the checkbox at correct position',
     ({ sourcepos, checkboxChecked, expectedMarkdown }) => {
-      expect(toggleCheckbox({ rawMarkdown, sourcepos, checkboxChecked })).toEqual(expectedMarkdown);
+      expect(toggleMarkCheckboxes({ rawMarkdown, sourcepos, checkboxChecked })).toEqual(
+        expectedMarkdown,
+      );
     },
   );
 });

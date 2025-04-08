@@ -45,13 +45,7 @@ export default {
         }
       }
 
-      const badgeMethods = BADGE_METHODS[this.listId];
-
-      return badgeMethods.reduce((acc, method) => {
-        if (acc) return acc;
-
-        return method(this) || acc;
-      }, null);
+      return BADGE_METHODS[this.listId]?.(this);
     },
   },
 };

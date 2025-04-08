@@ -1,13 +1,13 @@
 <script>
+import { GlAlert } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapState } from 'vuex';
+import { mapState, mapGetters } from 'vuex';
 import { __, s__ } from '~/locale';
 import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql';
+import { SCOPE_BLOB, SEARCH_TYPE_ZOEKT } from '~/search/sidebar/constants/index';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { DEFAULT_FETCH_CHUNKS } from '../constants';
 import { RECEIVE_NAVIGATION_COUNT } from '../../store/mutation_types';
-import EmptyResult from './result_empty.vue';
-import ErrorResult from './result_error.vue';
 import StatusBar from './status_bar.vue';
 
 import ZoektBlobResults from './zoekt_blob_results.vue';
@@ -23,8 +23,7 @@ export default {
   components: {
     ZoektBlobResults,
     StatusBar,
-    EmptyResult,
-    ErrorResult,
+    GlAlert,
   },
   data() {
     return {
@@ -68,12 +67,24 @@ export default {
     },
   },
   computed: {
-    ...mapState(['query']),
+    ...mapState(['searchType', 'query']),
+    ...mapGetters(['currentScope']),
     currentPage() {
       return this.query?.page ? parseInt(this.query?.page, 10) : 1;
     },
+    isBlobScope() {
+      return this.currentScope === SCOPE_BLOB;
+    },
+    isZoektSearch() {
+      return this.searchType === SEARCH_TYPE_ZOEKT;
+    },
     isLoading() {
       return this.$apollo.queries.blobSearch.loading;
+    },
+  },
+  methods: {
+    clearErrors() {
+      this.hasError = false;
     },
   },
 };
@@ -81,12 +92,12 @@ export default {
 
 <template>
   <div>
-    <error-result v-if="hasError" />
-    <section v-else>
-      <status-bar v-if="!isLoading" :blob-search="blobSearch" />
-      <empty-result v-if="!hasResults && !isLoading" />
+    <gl-alert v-if="hasError" variant="danger" @dismiss="clearErrors">
+      {{ $options.i18n.blobDataFetchError }}
+    </gl-alert>
+    <section v-else-if="isBlobScope && isZoektSearch">
+      <status-bar :blob-search="blobSearch" :has-results="hasResults" :is-loading="isLoading" />
       <zoekt-blob-results
-        v-if="hasResults"
         :blob-search="blobSearch"
         :has-results="hasResults"
         :is-loading="isLoading"

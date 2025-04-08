@@ -12,7 +12,7 @@ For guidelines on specific words, see [the word list](word_list.md).
 ## The GitLab voice
 
 The GitLab brand guidelines define the
-[voice used by the larger organization](https://design.gitlab.com/brand-messaging/brand-voice).
+[voice used by the larger organization](https://design.gitlab.com/brand-overview/introduction/#brand-personality).
 
 Building on that guidance, the voice in the GitLab documentation strives to be concise,
 direct, and precise. The goal is to provide information that's easy to search and scan.
@@ -792,8 +792,8 @@ page), use these phrases:
 
 | Option | Markdown                 | Displayed result       |
 |--------|--------------------------|------------------------|
-| No     | `{{</* icon name="dash-circle" */>}} No` | {{< icon name="dash-circle" >}} No |
-| Yes    | `{{</* icon name="check-circle-filled" */>}} Yes` | {{< icon name="check-circle-filled" >}} Yes |
+| No     | `{{< icon name="dash-circle" >}} No` | {{< icon name="dash-circle" >}} No |
+| Yes    | `{{< icon name="check-circle-filled" >}} Yes` | {{< icon name="check-circle-filled" >}} Yes |
 
 Do not use these SVG icons in API documentation.
 Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
@@ -944,7 +944,7 @@ Follow these guidelines for link text.
 
 #### Standard text
 
-Use text that follows one of these patterns:
+As much as possible, use text that follows one of these patterns:
 
 - `For more information, see [link text](link.md)`.
 - `To [DO THIS THING], see [link text](link.md)`
@@ -967,21 +967,15 @@ Do not use the following constructions:
 #### Descriptive text rather than `here`
 
 Use descriptive text for links, rather than words like `here` or `this page.`
-For the name of a topic or page, use lowercase.
-The text does not need to match the topic or page name exactly.
-Edit the text to be descriptive and fit the guidelines.
 
-Do:
-
-- `For more information, see [merge requests](link.md)`.
-- `For more information, see [roles and permissions](link.md)`.
-- `For more information, see [how to configure common settings](link.md)`.
-
-Don't:
+For example, instead of:
 
 - `For more information, see [this page](link.md).`
 - `For more information, go [here](link.md).`
-- `For more information, see [this documentation](link.md).`
+
+Use:
+
+- `For more information, see [merge requests](link.md)`.
 
 #### Links to issues
 
