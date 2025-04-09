@@ -3912,13 +3912,19 @@ msgstr ""
 msgid "AdherenceReport|Learn more about the changes in our %{linkStart}documentation%{linkEnd}."
 msgstr ""
 
-msgid "AdherenceReport|No statuses found."
+msgid "AdherenceReport|No compliance statuses found"
 msgstr ""
 
 msgid "AdherenceReport|Show old report"
 msgstr ""
 
+msgid "AdherenceReport|There are currently no compliance statuses for this group. You may need to create a compliance framework."
+msgstr ""
+
 msgid "AdherenceReport|There was an error loading adherence report."
+msgstr ""
+
+msgid "AdherenceReport|Update frameworks"
 msgstr ""
 
 msgid "AdherenceReport|We are replacing the standards adherence report with the compliance status report, which includes new features to enhance your compliance workflow."
@@ -15341,7 +15347,13 @@ msgstr ""
 msgid "ComplianceFrameworks|Description"
 msgstr ""
 
+msgid "ComplianceFrameworks|Description (max %{maxLength} characters)"
+msgstr ""
+
 msgid "ComplianceFrameworks|Description is required"
+msgstr ""
+
+msgid "ComplianceFrameworks|Description is required and must be less than %{maxLength} characters"
 msgstr ""
 
 msgid "ComplianceFrameworks|Edit compliance framework"
@@ -15392,7 +15404,13 @@ msgstr ""
 msgid "ComplianceFrameworks|Name"
 msgstr ""
 
+msgid "ComplianceFrameworks|Name (max %{maxLength} characters)"
+msgstr ""
+
 msgid "ComplianceFrameworks|Name is required"
+msgstr ""
+
+msgid "ComplianceFrameworks|Name is required and must be less than %{maxLength} characters"
 msgstr ""
 
 msgid "ComplianceFrameworks|Name is required, and must be less than 255 characters"
@@ -32956,7 +32974,7 @@ msgstr ""
 msgid "InviteMembersModal|Invite members"
 msgstr ""
 
-msgid "InviteMembersModal|Invited members are limited to this role or their current group role, whichever is higher. Learn more about %{linkStart}roles%{linkEnd}."
+msgid "InviteMembersModal|Invited members are assigned the selected role or the role they have in the group, whichever is lower. Learn more about %{linkStart}roles%{linkEnd}."
 msgstr ""
 
 msgid "InviteMembersModal|Inviting a group %{linkStart}adds its members to your group%{linkEnd}, including members who join after the invite. This might put your group over the free %{count} user limit."
