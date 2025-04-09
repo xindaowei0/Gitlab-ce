@@ -256,7 +256,6 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
       expect(Gitlab::ImportExport::Group::RelationFactory)
         .to receive(:create)
         .with(
-          relation_index: 1,
           relation_sym: :test,
           relation_hash: hash,
           importable: group,
@@ -283,7 +282,6 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
         expect(Gitlab::ImportExport::Group::RelationFactory)
         .to receive(:create)
         .with(
-          relation_index: 1,
           relation_sym: :test,
           relation_hash: hash,
           importable: group,

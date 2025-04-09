@@ -12,7 +12,6 @@ RSpec.describe Gitlab::ImportExport::Group::RelationFactory, feature_category: :
     described_class.create( # rubocop:disable Rails/SaveBang
       relation_sym: relation_sym,
       relation_hash: relation_hash,
-      relation_index: 1,
       members_mapper: members_mapper,
       object_builder: Gitlab::ImportExport::Group::ObjectBuilder,
       user: importer_user,

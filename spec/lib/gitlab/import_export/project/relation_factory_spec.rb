@@ -14,7 +14,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     described_class.create( # rubocop:disable Rails/SaveBang
       relation_sym: relation_sym,
       relation_hash: relation_hash.merge(additional_relation_attributes),
-      relation_index: 1,
       object_builder: Gitlab::ImportExport::Project::ObjectBuilder,
       members_mapper: members_mapper,
       user: importer_user,
@@ -230,24 +229,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
 
     it 'has preloaded project' do
       expect(created_object.project).to equal(project)
-    end
-
-    context 'computing relative position' do
-      context 'when max relative position in the hierarchy is not cached' do
-        it 'has computed new relative_position' do
-          expect(created_object.relative_position).to equal(1026) # 513*2 - ideal distance
-        end
-      end
-
-      context 'when max relative position in the hierarchy is cached' do
-        before do
-          Rails.cache.write("import:#{project.model_name.plural}:#{project.id}:hierarchy_max_issues_relative_position", 10000)
-        end
-
-        it 'has computed new relative_position' do
-          expect(created_object.relative_position).to equal(10000 + 1026) # 513*2 - ideal distance
-        end
-      end
     end
 
     context 'when issue_type is provided in the hash' do

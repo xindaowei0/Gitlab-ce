@@ -24,7 +24,7 @@ module BulkImports
       def transform(context, data)
         return unless data
 
-        relation_hash, relation_index = data
+        relation_hash, _relation_index = data
 
         return unless relation_hash
 
@@ -32,7 +32,6 @@ module BulkImports
 
         relation_object = deep_transform_relation!(relation_hash, relation, relation_definition) do |key, hash|
           persist_relation(
-            relation_index: relation_index,
             relation_sym: key.to_sym,
             relation_hash: hash,
             importable: context.portable,

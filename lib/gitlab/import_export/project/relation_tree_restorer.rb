@@ -13,7 +13,7 @@ module Gitlab
           end
         end
 
-        def relation_factory_params(relation_key, relation_index, data_hash)
+        def relation_factory_params(relation_key, data_hash)
           super.merge({ import_source: ::Import::SOURCE_PROJECT_EXPORT_IMPORT })
         end
 

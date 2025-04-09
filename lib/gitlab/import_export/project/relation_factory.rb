@@ -206,8 +206,6 @@ module Gitlab
         end
 
         def setup_work_item
-          @relation_hash['relative_position'] = compute_relative_position
-
           issue_type = @relation_hash.delete('issue_type')
           @relation_hash['work_item_type'] ||= ::WorkItems::Type.default_by_type(issue_type) if issue_type
         end
@@ -259,18 +257,6 @@ module Gitlab
           target_branch = @importable.protected_branches.find_by(name: source_branch_name)
 
           @relation_hash['protected_branch'] = target_branch
-        end
-
-        def compute_relative_position
-          return unless max_relative_position
-
-          max_relative_position + ((@relation_index + 1) * Gitlab::RelativePositioning::IDEAL_DISTANCE)
-        end
-
-        def max_relative_position
-          Rails.cache.fetch("import:#{@importable.model_name.plural}:#{@importable.id}:hierarchy_max_issues_relative_position", expires_in: 24.hours) do
-            ::RelativePositioning.mover.context(Issue.in_projects(@importable.root_ancestor.all_projects).first)&.max_relative_position || ::Gitlab::RelativePositioning::START_POSITION
-          end
         end
 
         def legacy_trigger?
