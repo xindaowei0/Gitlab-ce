@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['Repository'], feature_category: :source_code_management do
+RSpec.describe GitlabSchema.types['Repository'] do
   specify { expect(described_class.graphql_name).to eq('Repository') }
 
   specify { expect(described_class).to require_graphql_authorizations(:read_code) }
@@ -10,8 +10,6 @@ RSpec.describe GitlabSchema.types['Repository'], feature_category: :source_code_
   specify { expect(described_class).to have_graphql_field(:root_ref) }
 
   specify { expect(described_class).to have_graphql_field(:tree) }
-
-  specify { expect(described_class).to have_graphql_field(:last_commit) }
 
   specify { expect(described_class).to have_graphql_field(:paginated_tree, calls_gitaly?: true, max_page_size: 100) }
 
@@ -22,6 +20,4 @@ RSpec.describe GitlabSchema.types['Repository'], feature_category: :source_code_
   specify { expect(described_class).to have_graphql_field(:branch_names, calls_gitaly?: true, complexity: 170) }
 
   specify { expect(described_class).to have_graphql_field(:disk_path) }
-
-  specify { expect(described_class).to have_graphql_field(:commit, calls_gitaly?: true) }
 end

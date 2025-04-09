@@ -129,9 +129,10 @@ To add a GPG key to your user settings:
 1. Select **GPG Keys** ({{< icon name="key" >}}).
 1. Select **Add new key**.
 1. In **Key**, paste your _public_ key.
-1. To add the key to your account, select **Add key**.
+1. To add the key to your account, select **Add key**. GitLab shows the key's
+   fingerprint, email address, and creation date:
 
-GitLab shows the key's fingerprint, email address, and creation date.
+   ![GPG key single page](img/profile_settings_gpg_keys_single_key_v9_5.png)
 
 After you add a key, you cannot edit it. Instead, remove the offending key and re-add it.
 
@@ -178,7 +179,7 @@ you can sign individual commits manually, or configure Git to default to signed 
      ```
 
   1. Enter the passphrase of your GPG key when asked.
-  1. Push to GitLab and check that your commits [are verified](_index.md#verify-commits).
+  1. Push to GitLab and check that your commits [are verified](../signed_commits/_index.md#verify-commits).
 - Sign all Git commits by default by running this command:
 
   ```shell
@@ -266,7 +267,7 @@ If you must unverify both future and past commits,
   - [Managing OpenPGP Keys](https://riseup.net/en/security/message-security/openpgp/gpg-keys)
   - [OpenPGP Best Practices](https://riseup.net/en/security/message-security/openpgp/best-practices)
   - [Creating a new GPG key with subkeys](https://www.void.gr/kargig/blog/2013/12/02/creating-a-new-gpg-key-with-subkeys/) (advanced)
-  - [View GPG keys in your instance](../../../../administration/credentials_inventory.md#view-gpg-keys)
+  - [Review existing GPG keys in your instance](../../../../administration/credentials_inventory.md#review-existing-gpg-keys)
 
 ## Troubleshooting
 

@@ -113,13 +113,13 @@ Messages in the API (`lib/api/` or `app/graphql`) do not need to be externalized
 
 Given the following content in HAML:
 
-```ruby
+```haml
 %h1 Hello world!
 ```
 
 You can mark that content for translation with:
 
-```ruby
+```haml
 %h1= _("Hello world!")
 ```
 

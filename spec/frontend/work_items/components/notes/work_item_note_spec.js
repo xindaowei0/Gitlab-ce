@@ -19,12 +19,12 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import {
   mockAssignees,
   mockWorkItemCommentNote,
-  mockWorkItemCommentNoteByContributor,
-  mockWorkItemCommentByMaintainer,
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+  mockWorkItemCommentNoteByContributor,
+  mockWorkItemCommentByMaintainer,
+} from 'jest/work_items/mock_data';
 import { i18n, TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
 import { mockTracking } from 'helpers/tracking_helper';
 
@@ -215,28 +215,6 @@ describe('Work Item Note', () => {
 
       it('emits an error', () => {
         expect(wrapper.emitted('error')).toHaveLength(1);
-      });
-    });
-  });
-
-  describe('when toggling a checkbox in a note', () => {
-    it('calls mutation to update the description', () => {
-      const commentText = `beginning
-
-- [x] one
-- [ ] two
-- [ ] three
-
-end`;
-      createComponent();
-
-      findNoteBody().vm.$emit('updateNote', { commentText });
-
-      expect(successHandler).toHaveBeenCalledWith({
-        input: {
-          id: mockWorkItemCommentNote.id,
-          body: commentText,
-        },
       });
     });
   });

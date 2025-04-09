@@ -148,8 +148,7 @@ class Admin::UsersController < Admin::ApplicationController
     if result[:status] == :success
       redirect_back_or_admin_user(notice: _("Successfully banned"))
     else
-      alert = format(_("Error occurred. %{message}"), message: result[:message])
-      redirect_back_or_admin_user(alert: alert)
+      redirect_back_or_admin_user(alert: _("Error occurred. User was not banned"))
     end
   end
 

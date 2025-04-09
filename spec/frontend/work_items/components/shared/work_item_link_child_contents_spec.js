@@ -10,7 +10,7 @@ import { createAlert } from '~/alert';
 import RichTimestampTooltip from '~/work_items/components/rich_timestamp_tooltip.vue';
 import WorkItemStateBadge from '~/work_items/components/work_item_state_badge.vue';
 import WorkItemLinkChildContents from '~/work_items/components/shared/work_item_link_child_contents.vue';
-import { WORK_ITEM_TYPE_NAME_OBJECTIVE } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '~/work_items/constants';
 import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_relationship_icons.vue';
 
 import {
@@ -35,7 +35,6 @@ describe('WorkItemLinkChildContents', () => {
   const mockLabels = LABELS.labels.nodes;
 
   const mockRouterPush = jest.fn();
-  const defaultGetRoutesMock = jest.fn().mockReturnValue([{ name: 'workItem' }]);
 
   const findLinkChild = () => wrapper.findByTestId('links-child');
   const findStatusBadgeComponent = () =>
@@ -56,7 +55,6 @@ describe('WorkItemLinkChildContents', () => {
     showLabels = true,
     workItemFullPath = 'test-project-path',
     isGroup = false,
-    getRoutesMock = defaultGetRoutesMock,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
@@ -71,7 +69,6 @@ describe('WorkItemLinkChildContents', () => {
       mocks: {
         $router: {
           push: mockRouterPush,
-          getRoutes: getRoutesMock,
         },
       },
     });
@@ -174,34 +171,13 @@ describe('WorkItemLinkChildContents', () => {
         expect(wrapper.emitted('click')).not.toBeDefined();
       });
     });
-
-    describe('when the router is missing the workItem route', () => {
-      beforeEach(() => {
-        createComponent({
-          childItem: workItemEpic,
-          isGroup: true,
-          workItemFullPath: 'gitlab-org/gitlab-test',
-          getRoutesMock: jest.fn().mockReturnValue([]),
-        });
-
-        findLinkChild().trigger('click');
-      });
-
-      it('does not push router state', () => {
-        expect(mockRouterPush).not.toHaveBeenCalled();
-      });
-
-      it('emits a click event', () => {
-        expect(wrapper.emitted('click')).toBeDefined();
-      });
-    });
   });
 
   describe('item metadata', () => {
     it('renders item metadata component when item has metadata present', () => {
       createComponent({
         childItem: workItemObjectiveWithoutChild,
-        workItemType: WORK_ITEM_TYPE_NAME_OBJECTIVE,
+        workItemType: WORK_ITEM_TYPE_VALUE_OBJECTIVE,
       });
 
       expect(findMetadataComponent().props()).toMatchObject({

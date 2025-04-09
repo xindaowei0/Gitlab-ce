@@ -73,34 +73,24 @@ Packages can be pulled from your project, group, or instance.
 
 {{< /details >}}
 
-When a package is not found in your project's package registry, GitLab can forward the request to the corresponding public registry. For example, Maven Central, npmjs, or PyPI.
+Requests for packages not found in your GitLab project are forwarded to the public registry. For example, Maven Central, npmjs, or PyPI.
 
-The default forwarding behavior varies by package type and can introduce a [dependency confusion vulnerability](https://medium.com/@alex.birsan/dependency-confusion-4a5d60fec610).
-
-To reduce the associated security risks:
-
-- Verify the package is not being actively used.
-- Disable request forwarding:
-  - Instance administrators can disable forwarding in the [**Continuous Integration** section](../../../administration/settings/continuous_integration.md#package-registry-configuration) of the **Admin** area.
-  - Group owners can disable forwarding in the **Packages and Registries** section of the group settings.
-- Implement a version control tool, like Git, to track changes to packages.
-
-| Package type                                           | Supports request forwarding | Security considerations |
-|--------------------------------------------------------|-----------------------------|------------------------|
-| [Maven (with `mvn`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) | Requires explicit opt-in for security. |
-| [Maven (with `gradle`)](../maven_repository/_index.md) | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) | Requires explicit opt-in for security. |
-| [Maven (with `sbt`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) | Requires explicit opt-in for security. |
-| [npm](../npm_registry/_index.md)                       | [Yes](../../../administration/settings/continuous_integration.md#npm-forwarding) | Consider disabling for private packages. |
-| [NuGet](../nuget_repository/_index.md)                 | N                           | N |
-| [PyPI](../pypi_repository/_index.md)                   | [Yes](../../../administration/settings/continuous_integration.md#pypi-forwarding) | Consider disabling for private packages. |
-| [Generic packages](../generic_packages/_index.md)      | N                           | N |
-| [Terraform](../terraform_module_registry/_index.md)    | N                           | N |
-| [Composer](../composer_repository/_index.md)           | N                           | N |
-| [Conan](../conan_repository/_index.md)                 | N                           | N |
-| [Helm](../helm_repository/_index.md)                   | N                           | N |
-| [Debian](../debian_repository/_index.md)               | N                           | N |
-| [Go](../go_proxy/_index.md)                            | N                           | N |
-| [Ruby gems](../rubygems_registry/_index.md)            | N                           | N |
+| Package type                                           | Supports request forwarding |
+|--------------------------------------------------------|-----------------------------|
+| [Maven (with `mvn`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) |
+| [Maven (with `gradle`)](../maven_repository/_index.md) | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) |
+| [Maven (with `sbt`)](../maven_repository/_index.md)    | [Yes (disabled by default)](../../../administration/settings/continuous_integration.md#maven-forwarding) |
+| [npm](../npm_registry/_index.md)                       | [Yes](../../../administration/settings/continuous_integration.md#npm-forwarding) |
+| [NuGet](../nuget_repository/_index.md)                 | N                           |
+| [PyPI](../pypi_repository/_index.md)                   | [Yes](../../../administration/settings/continuous_integration.md#pypi-forwarding) |
+| [Generic packages](../generic_packages/_index.md)      | N                           |
+| [Terraform](../terraform_module_registry/_index.md)    | N                           |
+| [Composer](../composer_repository/_index.md)           | N                           |
+| [Conan](../conan_repository/_index.md)                 | N                           |
+| [Helm](../helm_repository/_index.md)                   | N                           |
+| [Debian](../debian_repository/_index.md)               | N                           |
+| [Go](../go_proxy/_index.md)                            | N                           |
+| [Ruby gems](../rubygems_registry/_index.md)            | N                           |
 
 ## Deleting packages
 
@@ -207,19 +197,13 @@ The following tokens are supported:
 
 {{< /details >}}
 
-{{< history >}}
-
-- Basic authentication for Maven packages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/212854) in GitLab 16.0.
-
-{{< /history >}}
-
 The following authentication protocols are supported:
 
 | Package type                                           | Supported auth protocols                                    |
 |--------------------------------------------------------|-------------------------------------------------------------|
 | [Maven (with `mvn`)](../maven_repository/_index.md)    | Headers, Basic auth                                         |
 | [Maven (with `gradle`)](../maven_repository/_index.md) | Headers, Basic auth                                         |
-| [Maven (with `sbt`)](../maven_repository/_index.md)    | Basic auth ([pulling](#pulling-packages) only)          |
+| [Maven (with `sbt`)](../maven_repository/_index.md)    | Basic auth ([pulling](#pulling-packages) only) (1)          |
 | [npm](../npm_registry/_index.md)                       | OAuth                                                       |
 | [NuGet](../nuget_repository/_index.md)                 | Basic auth                                                  |
 | [PyPI](../pypi_repository/_index.md)                   | Basic auth                                                  |
@@ -231,6 +215,8 @@ The following authentication protocols are supported:
 | [Debian](../debian_repository/_index.md)               | Basic auth                                                  |
 | [Go](../go_proxy/_index.md)                            | Basic auth                                                  |
 | [Ruby gems](../rubygems_registry/_index.md)            | Token                                                       |
+
+1. Basic authentication for Maven packages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/212854) in GitLab 16.0.
 
 ## Supported hash types
 

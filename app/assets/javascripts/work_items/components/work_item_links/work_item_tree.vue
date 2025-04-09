@@ -8,7 +8,8 @@ import { getParameterByName } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   FORM_TYPES,
-  NAME_TO_ENUM_MAP,
+  WORK_ITEMS_TREE_TEXT,
+  WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
@@ -16,13 +17,13 @@ import {
   CHILD_ITEMS_ANCHOR,
   WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_TREE_SHOWCLOSED_LOCALSTORAGEKEY,
-  WORK_ITEM_TYPE_NAME_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_HIERARCHY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
   DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../../constants';
 import {
-  findHierarchyWidget,
+  findHierarchyWidgets,
   getDefaultHierarchyChildrenCount,
   saveToggleToLocalStorage,
   getToggleFromLocalStorage,
@@ -41,6 +42,7 @@ import WorkItemRolledUpCount from './work_item_rolled_up_count.vue';
 
 export default {
   FORM_TYPES,
+  WORK_ITEMS_TREE_TEXT,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
@@ -162,7 +164,7 @@ export default {
         return !this.workItemId;
       },
       update({ workItem = {} }) {
-        const { children } = findHierarchyWidget(workItem);
+        const { children } = findHierarchyWidgets(workItem.widgets);
         this.workItem = workItem;
         return children || {};
       },
@@ -173,6 +175,7 @@ export default {
         if (this.hasNextPage && this.children.length === 0) {
           this.fetchNextPage();
         }
+        this.checkDrawerParams();
       },
     },
     workItemTypes: {
@@ -207,20 +210,20 @@ export default {
       let childTypes = this.allowedChildTypes;
       // To remove EPICS actions when subepics are not available
       if (
-        NAME_TO_ENUM_MAP[this.workItemType] === WORK_ITEM_TYPE_ENUM_EPIC &&
+        this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC &&
         !this.hasSubepicsFeature
       ) {
         childTypes = childTypes.filter((type) => {
-          return NAME_TO_ENUM_MAP[type.name] !== WORK_ITEM_TYPE_ENUM_EPIC;
+          return type.name.toUpperCase() !== WORK_ITEM_TYPE_ENUM_EPIC;
         });
       }
 
       const reorderedChildTypes = childTypes.slice().sort((a, b) => a.id.localeCompare(b.id));
       return reorderedChildTypes.map((type) => {
-        const enumType = NAME_TO_ENUM_MAP[type.name];
+        const enumType = WORK_ITEM_TYPE_VALUE_MAP[type.name];
         const depthLimitByType =
           this.depthLimitReachedByType?.find(
-            (item) => NAME_TO_ENUM_MAP[item.workItemType?.name] === enumType,
+            (item) => item.workItemType?.name.toUpperCase() === enumType,
           ) || {};
 
         return {
@@ -241,7 +244,7 @@ export default {
     },
     hasIndirectChildren() {
       return this.children
-        .map((child) => findHierarchyWidget(child) || {})
+        .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
     },
     isLoadingChildren() {
@@ -266,7 +269,7 @@ export default {
       return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
     showTaskWeight() {
-      return this.workItemType !== WORK_ITEM_TYPE_NAME_EPIC;
+      return this.workItemType !== WORK_ITEM_TYPE_VALUE_EPIC;
     },
     allowedChildrenByType() {
       return this.workItemTypes.reduce((acc, type) => {
@@ -301,29 +304,13 @@ export default {
       };
     },
   },
-  watch: {
-    'workItem.id': {
-      // we only want to open the drawer on initial widget load and not from drawer widget
-      handler(newValue, oldValue) {
-        if (!oldValue && newValue && !this.isDrawer) {
-          this.checkDrawerParams();
-        }
-      },
-    },
-  },
-  created() {
-    window.addEventListener('popstate', this.checkDrawerParams);
-  },
-  beforeDestroy() {
-    window.removeEventListener('popstate', this.checkDrawerParams);
-  },
   mounted() {
     this.showLabels = getToggleFromLocalStorage(this.showLabelsLocalStorageKey);
     this.showClosed = getToggleFromLocalStorage(this.showClosedLocalStorageKey);
   },
   methods: {
     genericActionItems(workItem) {
-      const enumType = NAME_TO_ENUM_MAP[workItem];
+      const enumType = WORK_ITEM_TYPE_VALUE_MAP[workItem];
       const workItemName = WORK_ITEMS_TYPE_MAP[enumType].name.toLowerCase();
       return [
         {
@@ -382,7 +369,6 @@ export default {
       const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
 
       if (!queryParam) {
-        this.$emit('show-modal', { modalWorkItem: null });
         return;
       }
 
@@ -404,7 +390,7 @@ export default {
 <template>
   <crud-component
     ref="workItemTree"
-    :title="s__('WorkItem|Child items')"
+    :title="$options.WORK_ITEMS_TREE_TEXT.title"
     :anchor-id="widgetName"
     :is-loading="isLoadingChildren && !fetchNextPageInProgress"
     is-collapsible
@@ -477,11 +463,7 @@ export default {
     </template>
 
     <template v-if="showEmptyMessage" #empty>
-      {{
-        s__(
-          'WorkItem|No child items are currently assigned. Use child items to break down work into smaller parts.',
-        )
-      }}
+      {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
     </template>
 
     <template #default>

@@ -162,6 +162,10 @@ Settings = GitlabSettings.load(file, Rails.env) do
     end
   end
 
+  def attr_encrypted_db_key_base_12
+    Gitlab::Utils.ensure_utf8_size(db_key_base_keys.first, bytes: 12.bytes)
+  end
+
   # FIXME: Deprecated in favor of Gitlab::Encryption::KeyProvider
   def attr_encrypted_db_key_base
     db_key_base_keys.first
@@ -197,8 +201,13 @@ Settings = GitlabSettings.load(file, Rails.env) do
     [[Gitlab::SidekiqConfig::WorkerMatcher::WILDCARD_MATCH, 'default']]
   end
 
-  def required_topology_service_settings
-    %w[address]
+  # This method dictates whether the GitLab instance is part of a cells cluster
+  def topology_service_enabled?
+    cell.topology_service.enabled
+  end
+
+  def skip_sequence_alteration?
+    cell.database.respond_to?(:skip_sequence_alteration) && cell.database.skip_sequence_alteration
   end
 
   private

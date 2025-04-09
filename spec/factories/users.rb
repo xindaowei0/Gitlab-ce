@@ -6,6 +6,7 @@ FactoryBot.define do
     name { generate(:name) }
     username { generate(:username) }
     password { User.random_password }
+    role { 'software_developer' }
     confirmed_at { Time.now }
     confirmation_token { nil }
     can_create_group { true }
@@ -133,6 +134,10 @@ FactoryBot.define do
 
     trait :llm_bot do
       user_type { :llm_bot }
+    end
+
+    trait :ci_pipeline_bot do
+      user_type { :ci_pipeline_bot }
     end
 
     trait :duo_code_review_bot do

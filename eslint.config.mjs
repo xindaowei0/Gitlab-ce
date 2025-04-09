@@ -5,7 +5,6 @@ import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
-import * as todoLists from './.eslint_todo/index.mjs'
 
 const { dirname } = import.meta;
 const compat = new FlatCompat({
@@ -127,9 +126,6 @@ export default [
     rules: {
       'import/no-commonjs': 'error',
       'import/no-default-export': 'off',
-      // Use dependency-cruiser to get an accurate analysis on circular dependencies
-      // and for better performance
-      'import/no-cycle': 'off',
 
       'no-underscore-dangle': [
         'error',
@@ -400,17 +396,6 @@ export default [
     },
   },
   {
-    files: ['**/*.vue'],
-    rules: {
-      'vue/no-unused-properties': [
-        'error',
-        {
-          groups: ['props', 'data', 'computed', 'methods'],
-        },
-      ],
-    },
-  },
-  {
     files: ['{,ee/,jh/}spec/frontend*/**/*'],
 
     rules: {
@@ -665,11 +650,29 @@ export default [
     },
   },
 
+  // Circular dependencies overrides
+  {
+    files: [
+      // https://gitlab.com/gitlab-org/gitlab/issues/37987
+      'ee/app/assets/javascripts/vue_shared/**/*.{js,vue}',
+      // https://gitlab.com/gitlab-org/gitlab/issues/28716
+      '{,ee/}app/assets/javascripts/filtered_search/**/*.js',
+      // https://gitlab.com/gitlab-org/gitlab/issues/28719
+      'app/assets/javascripts/image_diff/**/*.js',
+    ],
+
+    rules: {
+      'import/no-cycle': 'off',
+    },
+  },
+
   // Web IDE config
   {
     files: ['app/assets/javascripts/ide/**/*.{js,vue}'],
 
     rules: {
+      // https://gitlab.com/gitlab-org/gitlab/issues/28717
+      'import/no-cycle': 'off',
       // https://gitlab.com/gitlab-org/gitlab/issues/33024
       'promise/no-nesting': 'off',
     },
@@ -716,5 +719,4 @@ export default [
     },
   },
   ...jhConfigs,
-  ...Object.values(todoLists),
 ];

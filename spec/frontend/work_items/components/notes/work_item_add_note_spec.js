@@ -18,7 +18,7 @@ import {
   createWorkItemNoteResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../../mock_data';
 
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
 jest.mock('~/lib/utils/autosave');
@@ -63,7 +63,6 @@ describe('Work item add note', () => {
     isResolving = false,
     isWorkItemConfidential = false,
     parentId = null,
-    hideFullscreenMarkdownButton = false,
   } = {}) => {
     const workItemResponse = workItemByIidResponseFactory({
       canCreateNote,
@@ -95,7 +94,6 @@ describe('Work item add note', () => {
         isResolving,
         isWorkItemConfidential,
         parentId,
-        hideFullscreenMarkdownButton,
       },
     });
 
@@ -430,11 +428,5 @@ describe('Work item add note', () => {
     await createComponent({ parentId: 'example-id' });
 
     expect(findCommentForm().props('parentId')).toBe('example-id');
-  });
-
-  it('passes hideFullscreenMarkdownButton to comment form', async () => {
-    await createComponent({ hideFullscreenMarkdownButton: true });
-
-    expect(findCommentForm().props('hideFullscreenMarkdownButton')).toBe(true);
   });
 });

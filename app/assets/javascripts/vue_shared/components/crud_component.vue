@@ -1,12 +1,11 @@
 <script>
-import { GlButton, GlIcon, GlBadge, GlLoadingIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
+import { GlButton, GlIcon, GlLoadingIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
   components: {
     GlButton,
     GlIcon,
-    GlBadge,
     GlLoadingIcon,
     GlLink,
   },
@@ -84,11 +83,6 @@ export default {
       required: false,
       default: null,
     },
-    footerClass: {
-      type: [String, Object],
-      required: false,
-      default: null,
-    },
     persistCollapsedState: {
       type: Boolean,
       required: false,
@@ -137,15 +131,6 @@ export default {
       },
     },
   },
-  mounted() {
-    if (this.persistCollapsedState) {
-      if (localStorage.getItem(this.getLocalStorageKeyName()) === 'true') {
-        this.$emit('collapsed');
-      } else {
-        this.$emit('expanded');
-      }
-    }
-  },
   methods: {
     toggleCollapse() {
       this.isCollapsed = !this.isCollapsed;
@@ -168,6 +153,13 @@ export default {
     hideForm() {
       this.isFormVisible = false;
       this.$emit('hideForm');
+    },
+    toggleForm() {
+      if (this.isFormVisible) {
+        this.hideForm();
+      } else {
+        this.showForm();
+      }
     },
     getLocalStorageKeyName() {
       return `crud-collapse-${this.anchorId}`;
@@ -195,15 +187,6 @@ export default {
       ]"
     >
       <div class="gl-flex gl-grow gl-flex-col gl-self-center">
-        <button
-          v-if="isCollapsible"
-          tabindex="-1"
-          aria-hidden="true"
-          class="gl-z-0 gl-m-0 gl-h-0 gl-border-none gl-p-0"
-          @click="toggleCollapse"
-        >
-          <span class="gl-absolute gl-inset-0"></span>
-        </button>
         <h2
           class="gl-m-0 gl-inline-flex gl-items-center gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
           :class="titleClass"
@@ -211,7 +194,7 @@ export default {
         >
           <gl-link
             v-if="anchorId"
-            class="anchor gl-absolute gl-z-1 gl-no-underline"
+            class="anchor gl-absolute gl-no-underline"
             :href="`#${anchorId}`"
             :aria-labelledby="anchorId"
           />
@@ -225,22 +208,21 @@ export default {
           >
             <template v-if="displayedCount">
               <gl-icon v-if="icon" :name="icon" variant="subtle" data-testid="crud-icon" />
-              <template v-if="icon">{{ displayedCount }}</template>
-              <gl-badge v-else class="gl-self-baseline">{{ displayedCount }}</gl-badge>
+              {{ displayedCount }}
             </template>
             <slot v-if="$scopedSlots.count" name="count"></slot>
           </span>
         </h2>
         <p
           v-if="description || $scopedSlots.description"
-          class="!gl-mb-0 !gl-mt-2 !gl-text-sm !gl-leading-normal !gl-text-subtle"
+          class="gl-mb-0 gl-mt-2 gl-text-sm gl-leading-normal gl-text-subtle"
           data-testid="crud-description"
         >
           <slot v-if="$scopedSlots.description" name="description"></slot>
           <template v-else>{{ description }}</template>
         </p>
       </div>
-      <div class="gl-z-1 gl-flex gl-items-center gl-gap-3" data-testid="crud-actions">
+      <div class="gl-flex gl-items-center gl-gap-3" data-testid="crud-actions">
         <slot name="actions" :show-form="showForm"></slot>
         <gl-button
           v-if="toggleText && !isFormUsedAndVisible"
@@ -252,7 +234,7 @@ export default {
         >
         <div
           v-if="isCollapsible"
-          class="gl-border-l gl-pointer-events-none gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
+          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
         >
           <gl-button
             v-gl-tooltip
@@ -263,7 +245,7 @@ export default {
             :aria-label="toggleLabel"
             :aria-expanded="ariaExpandedAttr"
             :aria-controls="anchorId"
-            class="gl-pointer-events-auto -gl-mr-2 gl-self-start"
+            class="-gl-mr-2 gl-self-start"
             data-testid="crud-collapse-toggle"
             @click="toggleCollapse"
           />
@@ -301,9 +283,8 @@ export default {
     </div>
 
     <footer
-      v-if="isContentVisible && $scopedSlots.footer"
+      v-if="$scopedSlots.footer"
       class="gl-border-t gl-rounded-b-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
-      :class="footerClass"
       data-testid="crud-footer"
     >
       <slot name="footer"></slot>

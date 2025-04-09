@@ -20,11 +20,8 @@ namespace :gitlab do
     end
 
     desc 'Gitlab | DB | Troubleshoot issues with the database'
-    task :sos, [:output_path] => :environment do |_, args|
-      output_path = args[:output_path] || "tmp/sos.zip"
-      Gitlab::AppLogger.info("Starting DB SOS and saving to: #{output_path}")
-      Gitlab::Database::Sos.run(output_path)
-      Gitlab::AppLogger.info("Finished running DB SOS")
+    task sos: :environment do
+      Gitlab::Database::Sos.run("tmp/sos")
     end
 
     namespace :mark_migration_complete do
@@ -152,9 +149,9 @@ namespace :gitlab do
     end
 
     def alter_cell_sequences_range
-      return unless Gitlab.config.cell.enabled
+      return unless Gitlab.config.topology_service_enabled?
 
-      return puts "Skipping altering cell sequences range" if Gitlab.config.cell.database.skip_sequence_alteration
+      return puts "Skipping altering cell sequences range" if Gitlab.config.skip_sequence_alteration?
 
       sequence_range = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_range
 

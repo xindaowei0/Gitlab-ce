@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# This model is being migrated to the NoStiSystemHook model temporarily.
+# Please ensure all changes here are reflected in the new model.
+# More info here: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175729
 class SystemHook < WebHook
   extend ::Gitlab::Utils::Override
   include TriggerableHooks
@@ -31,7 +34,7 @@ class SystemHook < WebHook
   end
 
   def help_path
-    Gitlab::Routing.url_helpers.help_page_path('administration/system_hooks.md')
+    'administration/system_hooks'
   end
 
   override :validate_public_url?

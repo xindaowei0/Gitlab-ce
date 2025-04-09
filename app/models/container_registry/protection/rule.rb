@@ -42,17 +42,6 @@ module ContainerRegistry
           .exists?
       end
 
-      def self.for_action_exists?(action:, access_level:, repository_path:)
-        return false if [access_level, repository_path].any?(&:blank?)
-        raise ArgumentError, 'action must be :push or :delete' unless %i[push delete].include?(action)
-
-        minimum_access_level_column = "minimum_access_level_for_#{action}"
-
-        for_repository_path(repository_path)
-          .where(":access_level < #{minimum_access_level_column}", access_level: access_level)
-          .exists?
-      end
-
       ##
       # Accepts a list of projects and repository paths and returns a result set
       # indicating whether the repository path is protected.
@@ -121,7 +110,7 @@ module ContainerRegistry
       def at_least_one_minimum_access_level_must_be_present
         return unless minimum_access_level_for_delete.blank? && minimum_access_level_for_push.blank?
 
-        errors.add(:base, _('A rule requires at least the Maintainer role for either push or delete.'))
+        errors.add(:base, _('A rule must have at least a minimum access role for push or delete.'))
       end
     end
   end
