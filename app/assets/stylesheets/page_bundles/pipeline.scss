@@ -223,8 +223,7 @@
   border-color: var(--gl-control-border-color-error);
 }
 
-.ci-job-component > .ci-job-item-failed,
-.ci-job-component.ci-job-item-failed:not(:hover):not(:focus) > a {
+.ci-job-item-failed {
   @apply gl-bg-feedback-danger;
 
   // stylelint-disable-next-line gitlab/no-gl-class
