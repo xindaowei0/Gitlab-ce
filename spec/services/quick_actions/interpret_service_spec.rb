@@ -3000,6 +3000,9 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
             author_id: Users::Internal.support_bot_id,
             service_desk_reply_to: 'user@example.com'
           )
+
+          reopen_note = issuable.notes.last
+          expect(reopen_note).to be_confidential
         end
       end
 

@@ -24,6 +24,7 @@ RSpec.describe Issues::ConvertToTicketService, feature_category: :service_desk d
 
       note = issue.notes.last
       expect(note.author).to eq(support_bot)
+      expect(note).to be_confidential
       expect(note.note).to include(email)
       expect(note.note).to include(original_author.to_reference)
     end
