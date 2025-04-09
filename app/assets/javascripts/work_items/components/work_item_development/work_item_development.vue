@@ -64,6 +64,9 @@ export default {
     };
   },
   computed: {
+    itemCount() {
+      return this.relatedBranches.length + this.relatedMergeRequests.length;
+    },
     canUpdate() {
       return this.workItem?.userPermissions?.updateWorkItem;
     },
@@ -246,6 +249,7 @@ export default {
       v-if="shouldShowDevWidget"
       ref="workItemDevelopment"
       :title="s__('WorkItem|Development')"
+      :count="itemCount"
       :anchor-id="$options.DEVELOPMENT_ITEMS_ANCHOR"
       :is-loading="isLoading"
       is-collapsible
