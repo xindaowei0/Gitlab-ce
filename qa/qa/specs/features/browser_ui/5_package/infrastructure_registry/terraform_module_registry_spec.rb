@@ -2,12 +2,7 @@
 
 module QA
   RSpec.describe 'Package', :requires_admin, product_group: :package_registry do
-    describe 'Terraform Module Registry',
-      quarantine: {
-        only: { job: 'airgapped' },
-        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/417407',
-        type: :investigating
-      } do
+    describe 'Terraform Module Registry' do
       include Runtime::Fixtures
 
       let(:group) { create(:group) }
@@ -21,12 +16,11 @@ module QA
       end
 
       let(:runner) do
-        Resource::Ci::ProjectRunner.fabricate! do |runner|
-          runner.name = "qa-runner-#{SecureRandom.hex(6)}"
-          runner.tags = ["runner-for-#{imported_project.name}"]
-          runner.executor = :docker
-          runner.project = imported_project
-        end
+        create(:project_runner,
+          name: "qa-runner-#{SecureRandom.hex(6)}",
+          tags: ["runner-for-#{imported_project.name}"],
+          executor: :docker,
+          project: imported_project)
       end
 
       before do

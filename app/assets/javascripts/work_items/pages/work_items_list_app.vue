@@ -917,7 +917,7 @@ export default {
         <template #new-issue-button>
           <create-work-item-modal
             :is-group="isGroup"
-            :preselected-work-item-type="workItemTypeName"
+            :work-item-type-name="workItemTypeName"
             @workItemCreated="handleWorkItemCreated"
           />
         </template>

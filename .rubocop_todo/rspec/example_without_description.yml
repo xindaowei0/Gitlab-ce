@@ -3,6 +3,7 @@ RSpec/ExampleWithoutDescription:
   Exclude:
     - 'ee/spec/bin/custom_ability_spec.rb'
     - 'ee/spec/components/gitlab_subscriptions/discover_duo_pro_component_spec.rb'
+    - 'ee/spec/controllers/ee/dashboard/projects_controller_spec.rb'
     - 'ee/spec/controllers/ee/search_controller_spec.rb'
     - 'ee/spec/controllers/groups/analytics/ci_cd_analytics_controller_spec.rb'
     - 'ee/spec/controllers/projects_controller_spec.rb'
@@ -381,6 +382,7 @@ RSpec/ExampleWithoutDescription:
     - 'spec/models/alert_management/alert_spec.rb'
     - 'spec/models/alert_management/alert_user_mention_spec.rb'
     - 'spec/models/alert_management/http_integration_spec.rb'
+    - 'spec/models/application_setting_spec.rb'
     - 'spec/models/board_spec.rb'
     - 'spec/models/bulk_imports/entity_spec.rb'
     - 'spec/models/bulk_imports/tracker_spec.rb'
