@@ -38,6 +38,10 @@ module Gitlab
     # eg: `config.server_middleware(&Gitlab::SidekiqMiddleware.server_configurator)`
     def self.server_configurator(metrics: true, arguments_logger: true, skip_jobs: true)
       ->(chain) do
+        # SkipJobs should be placed as early as possible to reduce overheads from other middlewares
+        # since we are deferring/dropping the job anyway.
+        chain.add ::Gitlab::SidekiqMiddleware::SkipJobs if skip_jobs
+
         # Size limiter should be placed at the top
         chain.add ::Gitlab::SidekiqMiddleware::SizeLimiter::Server
         chain.add ::Gitlab::SidekiqMiddleware::ShardAwarenessValidator
@@ -85,7 +89,6 @@ module Gitlab
         chain.add ::Gitlab::SidekiqMiddleware::ConcurrencyLimit::Server
         chain.add ::Gitlab::Database::LoadBalancing::SidekiqServerMiddleware
         chain.add ::Gitlab::SidekiqMiddleware::ResourceUsageLimit::Server
-        chain.add ::Gitlab::SidekiqMiddleware::SkipJobs if skip_jobs
         chain.add ::Gitlab::SidekiqMiddleware::Identity::Restore
       end
     end
