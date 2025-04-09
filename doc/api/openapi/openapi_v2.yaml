@@ -51143,6 +51143,8 @@ definitions:
           - self_rotate
           - read_repository
           - write_repository
+          - read_registry
+          - write_registry
           - read_observability
           - write_observability
           - ai_features
@@ -63951,6 +63953,8 @@ definitions:
           - self_rotate
           - read_repository
           - write_repository
+          - read_registry
+          - write_registry
           - read_observability
           - write_observability
           - ai_features
@@ -65981,6 +65985,8 @@ definitions:
           - self_rotate
           - read_repository
           - write_repository
+          - read_registry
+          - write_registry
           - read_observability
           - write_observability
           - ai_features
