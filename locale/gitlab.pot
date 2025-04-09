@@ -29467,6 +29467,9 @@ msgstr ""
 msgid "GroupImport|Group could not be imported: %{errors}"
 msgstr ""
 
+msgid "GroupImport|Import history"
+msgstr ""
+
 msgid "GroupImport|Please wait while we import the group for you. Refresh at will."
 msgstr ""
 
