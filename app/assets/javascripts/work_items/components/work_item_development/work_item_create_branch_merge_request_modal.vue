@@ -1,5 +1,13 @@
 <script>
-import { GlForm, GlFormInput, GlFormGroup, GlModal } from '@gitlab/ui';
+import {
+  GlButton,
+  GlForm,
+  GlFormInput,
+  GlFormInputGroup,
+  GlFormGroup,
+  GlModal,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import { debounce } from 'lodash';
 import axios from '~/lib/utils/axios_utils';
 import { createAlert } from '~/alert';
@@ -9,6 +17,7 @@ import {
   WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH,
 } from '~/work_items/constants';
 import { visitUrl } from '~/lib/utils/url_utility';
+import toast from '~/vue_shared/plugins/global_toast';
 import { createBranchMRApiPathHelper } from '~/work_items/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
@@ -22,11 +31,16 @@ import ProjectFormGroup from '~/confidential_merge_request/components/project_fo
 
 export default {
   components: {
+    GlButton,
     GlForm,
     GlFormInput,
+    GlFormInputGroup,
     GlFormGroup,
     GlModal,
     ProjectFormGroup,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   i18n: {
     sourceLabel: __('Source (branch or tag)'),
@@ -344,6 +358,10 @@ export default {
         this.invalidForm = false;
       });
     },
+    copyToClipboard() {
+      navigator.clipboard.writeText(this.branchName);
+      toast(__('Copied branch name.'));
+    },
   },
   WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_SOURCE,
   WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH,
@@ -405,7 +423,7 @@ export default {
           "
           :state="branchName ? !invalidBranch : false"
         >
-          <gl-form-input
+          <gl-form-input-group
             id="branch-name-id"
             v-model.trim="branchName"
             data-testid="target-name"
@@ -415,7 +433,20 @@ export default {
             name="branch-name"
             type="text"
             @input="checkValidity($event, $options.WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH)"
-          />
+          >
+            <template #append>
+              <gl-button
+                v-gl-tooltip.hover
+                :title="__('Copy to clipboard')"
+                :aria-label="__('Copy to clipboard')"
+                :data-clipboard-text="branchName"
+                data-testid="copy-to-clipboard"
+                icon="copy-to-clipboard"
+                class="gl-inline-flex"
+                @click="copyToClipboard"
+              />
+            </template>
+          </gl-form-input-group>
         </gl-form-group>
       </gl-form>
     </gl-modal>
