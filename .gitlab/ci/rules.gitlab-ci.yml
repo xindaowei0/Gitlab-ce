@@ -321,6 +321,10 @@
   - "scripts/frontend/lint_docs_links.mjs"
   - "tooling/eslint-config/eslint-local-rules/**/*"
 
+.docs-i18n-patterns: &docs-i18n-patterns
+  - "doc-locale/**/*"
+  - "scripts/lint-i18n-doc-paths.sh"
+
 .docs-deprecations-and-removals-patterns: &docs-deprecations-and-removals-patterns
   - "doc/update/breaking_windows.md"
   - "doc/update/deprecations.md"
@@ -1280,6 +1284,11 @@
   rules:
     - <<: *if-default-refs
       changes: *docs-patterns
+
+.docs:rules:docs-i18n-lint:
+  rules:
+    - <<: *if-default-refs
+      changes: *docs-i18n-patterns
 
 .docs:rules:deprecations-and-removals:
   rules:
