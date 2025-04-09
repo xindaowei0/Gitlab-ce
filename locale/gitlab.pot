@@ -55303,6 +55303,9 @@ msgstr ""
 msgid "SecurityReports|Vulnerability report"
 msgstr ""
 
+msgid "SecurityReports|Vulnerability will be archived on %{date}"
+msgstr ""
+
 msgid "SecurityReports|Warning parsing security reports"
 msgstr ""
 
@@ -65893,9 +65896,6 @@ msgid "Vulnerabilities|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Vulnerabilities|Vulnerability report export"
-msgstr ""
-
-msgid "Vulnerabilities|changed vulnerability status to Needs Triage because it was redetected in pipeline %{pipeline_link}"
 msgstr ""
 
 msgid "Vulnerability"
