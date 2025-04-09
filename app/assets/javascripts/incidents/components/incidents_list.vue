@@ -18,7 +18,6 @@ import { s__, n__ } from '~/locale';
 import { INCIDENT_SEVERITY } from '~/sidebar/constants';
 import SeverityToken from '~/sidebar/components/severity/severity.vue';
 import Tracking from '~/tracking';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   tdClass,
   bodyTrClass,
@@ -137,7 +136,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagMixin()],
   inject: [
     'projectPath',
     'newIssuePath',
@@ -232,16 +230,13 @@ export default {
       };
     },
     newIncidentPath() {
-      const urlParams = {
-        issuable_template: this.incidentTemplateName,
-      };
-      if (this.glFeatures.workItemViewForIssues) {
-        // Work Items router needs type in all-caps
-        urlParams.type = this.incidentType.toUpperCase();
-      } else {
-        urlParams['issue[issue_type]'] = this.incidentType;
-      }
-      return mergeUrlParams(urlParams, this.newIssuePath);
+      return mergeUrlParams(
+        {
+          issuable_template: this.incidentTemplateName,
+          'issue[issue_type]': this.incidentType,
+        },
+        this.newIssuePath,
+      );
     },
     availableFields() {
       const isHidden = {
@@ -475,12 +470,7 @@ export default {
                       :href="avatar.webUrl"
                       :title="avatar.name"
                     >
-                      <gl-avatar
-                        :alt="avatar.name"
-                        :src="avatar.avatarUrl"
-                        :label="avatar.name"
-                        :size="24"
-                      />
+                      <gl-avatar :src="avatar.avatarUrl" :label="avatar.name" :size="24" />
                     </gl-avatar-link>
                   </template>
                 </gl-avatars-inline>
