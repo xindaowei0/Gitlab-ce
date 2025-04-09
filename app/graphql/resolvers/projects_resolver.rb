@@ -7,6 +7,10 @@ module Resolvers
 
     type Types::ProjectType.connection_type, null: true
 
+    def self.active_argument_description
+      "Filters by projects that are not archived"
+    end
+
     argument :ids, [GraphQL::Types::ID],
       required: false,
       description: 'Filter projects by IDs.'
@@ -42,6 +46,10 @@ module Resolvers
     argument :not_aimed_for_deletion, GraphQL::Types::Boolean,
       required: false,
       description: "Exclude projects that are marked for deletion."
+
+    argument :active, GraphQL::Types::Boolean,
+      required: false,
+      description: active_argument_description
 
     before_connection_authorization do |projects, current_user|
       ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
@@ -80,6 +88,7 @@ module Resolvers
         language_name: args[:programming_language_name],
         trending: args[:trending],
         not_aimed_for_deletion: args[:not_aimed_for_deletion],
+        active: args[:active],
         current_organization: ::Current.organization
       }
     end
