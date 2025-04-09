@@ -5,6 +5,7 @@ inherit_gem:
 require:
   - ./rubocop/rubocop
   - rubocop-rspec
+  - rubocop-haml
   # Always load these cop even if disabled by default so RuboCop knows about rules in TODOs.
   - rubocop/cop/internal_affairs
 
