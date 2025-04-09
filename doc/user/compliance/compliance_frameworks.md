@@ -180,31 +180,69 @@ Each control includes logic that GitLab uses during scheduled or triggered scans
 
 The following controls are available to use in framework requirements:
 
-- **SAST running**
-- **At least two approvals**
-- **Author approved merge request**
-- **Committers approved merge request**
-- **Internal visibility is forbidden**
-- **Default branch protected**
-- **Auth SSO enabled**
-- **Secret detection running**
-- **Dependency scanning running**
-- **Container scanning running**
-- **License compliance running**
-- **DAST running**
-- **API security running**
-- **Fuzz testing running**
-- **Code quality running**
-- **IaC scanning running**
-- **Code changes requires code owners**
-- **Reset approvals on push**
-- **Status checks required**
-- **Require branch up to date**
-- **Resolve discussions required**
-- **Require linear history**
-- **Restrict push/merge access**
-- **Force push disabled**
-- **Terraform enabled**
+# GitLab Compliance Controls
+
+This table documents all available controls that can be used in GitLab compliance frameworks. Controls are checks against the configuration or behavior of projects that are assigned to a compliance framework.
+
+| Name | ID | Description | Documentation Link |
+|------|----|-----------|--------------------|
+| SAST Running | scanner_sast_running | Ensures Static Application Security Testing (SAST) is configured and running in the project pipelines. | [SAST Configuration](https://docs.gitlab.com/ee/user/application_security/sast/) |
+| At least two approvals | minimum_approvals_required_2 | Enforces that merge requests require at least two approvals before merging. | [Merge Request Approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/) |
+| Author approved merge request | merge_request_prevent_author_approval | Prevents the author of a merge request from approving their own changes. | [Merge Request Approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/#prevent-approval-by-author) |
+| Committers approved merge request | merge_request_prevent_committers_approval | Prevents users who have committed to a merge request from approving it. | [Merge Request Approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/#prevent-approvals-by-users-who-add-commits) |
+| Internal visibility is forbidden | project_visibility_not_internal | Ensures projects are not set to internal visibility. | [Project Visibility](https://docs.gitlab.com/ee/user/public_access/) |
+| Default branch protected | default_branch_protected | Ensures the default branch has protection rules enabled. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Auth SSO Enabled | auth_sso_enabled | Ensures Single Sign-On (SSO) authentication is enabled for the project. | [SSO for GitLab.com Groups](https://docs.gitlab.com/ee/user/group/saml_sso/) |
+| Secret Detection Running | scanner_secret_detection_running | Ensures secret detection scanning is configured and running in the project pipelines. | [Secret Detection](https://docs.gitlab.com/ee/user/application_security/secret_detection/) |
+| Dependency Scanning Running | scanner_dep_scanning_running | Ensures dependency scanning is configured and running in the project pipelines. | [Dependency Scanning](https://docs.gitlab.com/ee/user/application_security/dependency_scanning/) |
+| Container Scanning Running | scanner_container_scanning_running | Ensures container scanning is configured and running in the project pipelines. | [Container Scanning](https://docs.gitlab.com/ee/user/application_security/container_scanning/) |
+| License Compliance Running | scanner_license_compliance_running | Ensures license compliance scanning is configured and running in the project pipelines. | [License Compliance](https://docs.gitlab.com/ee/user/compliance/license_compliance/) |
+| DAST Running | scanner_dast_running | Ensures Dynamic Application Security Testing (DAST) is configured and running in the project pipelines. | [DAST Configuration](https://docs.gitlab.com/ee/user/application_security/dast/) |
+| API Security Running | scanner_api_security_running | Ensures API security scanning is configured and running in the project pipelines. | [API Security](https://docs.gitlab.com/ee/user/application_security/api_security/) |
+| Fuzz Testing Running | scanner_fuzz_testing_running | Ensures fuzz testing is configured and running in the project pipelines. | [Fuzz Testing](https://docs.gitlab.com/ee/user/application_security/coverage_fuzzing/) |
+| Code Quality Running | scanner_code_quality_running | Ensures code quality scanning is configured and running in the project pipelines. | [Code Quality](https://docs.gitlab.com/ee/user/project/merge_requests/code_quality/) |
+| IaC Scanning Running | scanner_iac_running | Ensures Infrastructure as Code (IaC) scanning is configured and running in the project pipelines. | [IaC Security](https://docs.gitlab.com/ee/user/application_security/iac_scanning/) |
+| Code Changes Requires Code Owners | code_changes_requires_code_owners | Ensures code changes require approval from code owners. | [Code Owners](https://docs.gitlab.com/ee/user/project/code_owners/) |
+| Reset Approvals on Push | reset_approvals_on_push | Ensures approvals are reset when new commits are pushed to the merge request. | [Reset Approvals on Push](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/settings.html#reset-approvals-on-push) |
+| Status Checks Required | status_checks_required | Ensures status checks must pass before merging is allowed. | [Status Checks](https://docs.gitlab.com/ee/user/project/merge_requests/status_checks/) |
+| Require Branch Up to Date | require_branch_up_to_date | Ensures the source branch is up to date with the target branch before merging. | [Merge Requests](https://docs.gitlab.com/ee/user/project/merge_requests/methods/) |
+| Resolve Discussions Required | resolve_discussions_required | Ensures all discussions must be resolved before merging is allowed. | [Resolve Discussions](https://docs.gitlab.com/ee/user/discussions/) |
+| Require Linear History | require_linear_history | Ensures a linear commit history by forbidding merge commits. | [Merge Request Fast-forward Merges](https://docs.gitlab.com/ee/user/project/merge_requests/methods/#fast-forward-merge) |
+| Restrict Push/Merge Access | restrict_push_merge_access | Restricts who can push to or merge into protected branches. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Force Push Disabled | force_push_disabled | Prevents force pushing to repositories. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Terraform Enabled | terraform_enabled | Ensures Terraform integration is enabled for the project. | [Terraform in GitLab](https://docs.gitlab.com/ee/user/infrastructure/terraform_state/) |
+| Version Control Enabled | version_control_enabled | Ensures version control functionality is enabled for the project. | [Git in GitLab](https://docs.gitlab.com/ee/topics/git/) |
+| Issue Tracking Enabled | issue_tracking_enabled | Ensures issue tracking functionality is enabled for the project. | [GitLab Issues](https://docs.gitlab.com/ee/user/project/issues/) |
+| Stale Branch Cleanup Enabled | stale_branch_cleanup_enabled | Ensures automatic cleanup of stale branches is enabled. | [Deleting Branches](https://docs.gitlab.com/ee/user/project/repository/branches/) |
+| Branch Deletion Disabled | branch_deletion_disabled | Prevents deletion of branches. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Review and Archive Stale Repositories | review_and_archive_stale_repos | Ensures stale repositories are reviewed and archived. | [Archiving Projects](https://docs.gitlab.com/ee/user/project/settings/#archiving-a-project) |
+| Review and Remove Inactive Users | review_and_remove_inactive_users | Ensures inactive users are reviewed and removed. | [Managing Users](https://docs.gitlab.com/ee/administration/admin_area/index.html#users) |
+| Minimum Number of Admins | minimum_number_of_admins | Ensures a minimum number of administrators are assigned to the project. | [Project Members](https://docs.gitlab.com/ee/user/project/members/) |
+| Require MFA for Contributors | require_mfa_for_contributors | Ensures contributors have Multi-Factor Authentication enabled. | [MFA for Contributors](https://docs.gitlab.com/ee/user/profile/account/two_factor_authentication.html) |
+| Require MFA at Org Level | require_mfa_at_org_level | Ensures Multi-Factor Authentication is required at the organization level. | [Group-level MFA Enforcement](https://docs.gitlab.com/ee/user/group/settings/#require-two-factor-authentication) |
+| Ensure 2 Admins per Repository | ensure_2_admins_per_repo | Ensures at least two administrators are assigned to each repository. | [Project Members](https://docs.gitlab.com/ee/user/project/members/) |
+| Strict Permission for Repository | strict_permissions_for_repo | Ensures strict permissions are set for repository access. | [Project Members Permissions](https://docs.gitlab.com/ee/user/permissions.html) |
+| Secure Webhooks | secure_webhooks | Ensures webhooks are securely configured. | [Webhooks](https://docs.gitlab.com/ee/user/project/integrations/webhooks.html) |
+| Restricted Build Access | restricted_build_access | Restricts access to build artifacts and pipeline outputs. | [Pipeline Security](https://docs.gitlab.com/ee/ci/pipelines/settings.html) |
+| Gitlab License Level Ultimate | gitlab_license_level_ultimate | Ensures the GitLab instance is using an Ultimate license level. | [GitLab Licensing](https://about.gitlab.com/pricing/feature-comparison/) |
+| Status Page Configured | status_page_configured | Ensures a status page is configured for the project. | [Status Page](https://docs.gitlab.com/ee/operations/incident_management/status_page.html) |
+| Has Valid Ci Config | has_valid_ci_config | Ensures the project has a valid CI/CD configuration. | [CI/CD Pipeline Configuration](https://docs.gitlab.com/ee/ci/yaml/) |
+| Error Tracking Enabled | error_tracking_enabled | Ensures error tracking is enabled for the project. | [Error Tracking](https://docs.gitlab.com/ee/operations/error_tracking.html) |
+| Default Branch Users Can Push | default_branch_users_can_push | Controls whether users can push directly to the default branch. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Default Branch Protected From Direct Push | default_branch_protected_from_direct_push | Prevents direct pushes to the default branch. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Push Protection Enabled | push_protection_enabled | Ensures push protection is enabled for sensitive files. | [Push Rules](https://docs.gitlab.com/ee/user/project/repository/push_rules.html) |
+| Project Marked For Deletion | project_marked_for_deletion | Checks if project is marked for deletion (false is compliant). | [Project Settings](https://docs.gitlab.com/ee/user/project/settings/#deleting-a-project) |
+| Project Archived | project_archived | Checks if project is archived (typically false is compliant). | [Archiving Projects](https://docs.gitlab.com/ee/user/project/settings/#archiving-a-project) |
+| Default Branch Users Can Merge | default_branch_users_can_merge | Controls whether users can merge changes to the default branch. | [Protected Branches](https://docs.gitlab.com/ee/user/project/protected_branches/) |
+| Merge Request Commit Reset Approvals | merge_request_commit_reset_approvals | Ensures new commits to merge requests reset approvals. | [Reset Approvals on Push](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/settings.html#reset-approvals-on-push) |
+| Project Visibility Not Public | project_visibility_not_public | Ensures projects are not set to public visibility. | [Project Visibility](https://docs.gitlab.com/ee/user/public_access/) |
+| Package Hunter No Findings Untriaged | package_hunter_no_findings_untriaged | Ensures all package hunter findings are triaged. | [Package Hunter](https://docs.gitlab.com/ee/user/application_security/package_hunter/) |
+| Project Pipelines Not Public | project_pipelines_not_public | Ensures project pipelines are not publicly visible. | [Pipeline Settings](https://docs.gitlab.com/ee/ci/pipelines/settings.html) |
+| Vulnerabilities SLO Days Over Threshold | vulnerabilities_slo_days_over_threshold | Ensures vulnerabilities are addressed within SLO thresholds. | [Vulnerability Management](https://docs.gitlab.com/ee/user/application_security/vulnerabilities/) |
+| Merge Requests Approval Rules Prevent Editing | merge_requests_approval_rules_prevent_editing | Prevents editing of merge request approval rules. | [Merge Request Approvals Settings](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/settings.html) |
+| Project User Defined Variables Restricted To Maintainers | project_user_defined_variables_restricted_to_maintainers | Restricts creation of project variables to maintainers only. | [Project CI/CD Variables](https://docs.gitlab.com/ee/ci/variables/#prevent-adding-of-cicd-variables-from-non-maintainers) |
+| Merge Requests Require Code Owner Approval | merge_requests_require_code_owner_approval | Ensures merge requests require approval from code owners. | [Code Owners](https://docs.gitlab.com/ee/user/project/code_owners/) |
+| CICD Job Token Scope Enabled | cicd_job_token_scope_enabled | Ensures CI/CD job token scope restrictions are enabled. | [CI/CD Job Token](https://docs.gitlab.com/ee/ci/jobs/ci_job_token.html) |
 
 #### External controls
 
