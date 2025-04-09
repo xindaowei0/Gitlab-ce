@@ -1,0 +1,9 @@
+---
+name: jobs_api_build_names
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/22027
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/535313
+milestone: '17.11'
+group: group::pipeline execution
+type: gitlab_com_derisk
+default_enabled: false

@@ -49,21 +49,36 @@ module API
         params do
           use :optional_scope
           use :pagination
+          optional :name, type: String, desc: '(Experimental) The name of the jobs', documentation: { example: "build-job" }
         end
-        # rubocop: disable CodeReuse/ActiveRecord
         get ':id/jobs', urgency: :low, feature_category: :continuous_integration do
           check_rate_limit!(:jobs_index, scope: current_user)
 
           authorize_read_builds!
 
-          builds = user_project.builds.order(id: :desc)
-          builds = filter_builds(builds, params[:scope])
-          builds = builds.eager_load_for_api
+          cache_action([user_project, :jobs, params], expires_in: 2.seconds) do
+            if Feature.enabled?(:jobs_api_build_names, user_project) && Feature.enabled?(:populate_and_use_build_names_table, user_project)
+              builds = ::Ci::JobsFinder.new(
+                current_user: current_user, project: user_project, params: {
+                  scope: params[:scope]
+                }
+              ).execute
 
-          present paginate_with_strategies(builds, user_project, paginator_params: { without_count: true }), with: Entities::Ci::Job
+              builds = ::Ci::BuildNameFinder.new(
+                relation: builds,
+                name: params[:name],
+                project: user_project
+              ).execute
+            else
+              builds = user_project.builds.order(id: :desc) # rubocop:disable CodeReuse/ActiveRecord -- Existing logic
+              builds = filter_builds(builds, params[:scope])
+            end
+
+            builds = builds.eager_load_for_api
+
+            present paginate_with_strategies(builds, user_project, paginator_params: { without_count: true }), with: Entities::Ci::Job
+          end
         end
-        # rubocop: enable CodeReuse/ActiveRecord
-
         desc 'Get a specific job of a project' do
           success code: 200, model: Entities::Ci::Job
           failure [

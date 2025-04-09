@@ -28,7 +28,9 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
   let_it_be(:running_job) do
     create(
       :ci_build,
+      :with_build_name,
       :running,
+      name: "running job",
       project: project,
       user: user,
       pipeline: pipeline,
@@ -39,7 +41,9 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
   let_it_be(:canceling_job) do
     create(
       :ci_build,
+      :with_build_name,
       :canceling,
+      name: "canceling job",
       project: project,
       user: user,
       pipeline: pipeline,
@@ -48,7 +52,7 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
   end
 
   let_it_be_with_reload(:job) do
-    create(:ci_build, :success, :tags, pipeline: pipeline, artifacts_expire_at: 1.day.since)
+    create(:ci_build, :with_build_name, :success, :tags, name: "normal build", pipeline: pipeline, artifacts_expire_at: 1.day.since)
   end
 
   before do
@@ -517,6 +521,35 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
         let(:first_record) { job }
         let(:second_record) { canceling_job }
         let(:api_call) { api("/projects/#{project.id}/jobs", user) }
+      end
+
+      context 'filter project by build names' do
+        let(:query) { { name: 'job' } }
+
+        it do
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response.pluck("id")).to match_array([running_job.id, canceling_job.id])
+        end
+
+        context 'additionally with scope' do
+          let(:query) { { name: 'job', scope: 'canceling' } }
+
+          it do
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response.pluck("id")).to eq([canceling_job.id])
+          end
+        end
+
+        context 'with ff jobs_api_build_names disabled' do
+          before_all do
+            stub_feature_flags(jobs_api_build_names: false)
+          end
+
+          it 'returns all builds' do
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response.pluck("id")).to match_array([canceling_job.id, job.id, running_job.id])
+          end
+        end
       end
     end
 
