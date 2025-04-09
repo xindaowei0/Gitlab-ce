@@ -1,6 +1,6 @@
 <script>
 import { GlLink, GlIntersperse } from '@gitlab/ui';
-import initIssuablePopovers from '~/issuable/popover';
+import initIssuablePopovers from 'ee_else_ce/issuable/popover';
 import { extractGroupOrProject } from '../../utils/common';
 
 const types = {
@@ -49,7 +49,7 @@ export default {
     ref="reference"
     class="gl-text-strong"
     :class="`gfm gfm-${type}`"
-    :data-original="`${project || group}${data.reference}+`"
+    :data-original="`${data.reference}+`"
     :data-reference-type="type"
     :title="data.title"
     :href="data.webUrl"

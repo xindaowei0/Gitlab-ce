@@ -138,12 +138,6 @@ all contributions display as associated with placeholders.
 For the behavior associated with subsequent imports to the same top-level group,
 see [placeholder user limits](#placeholder-user-limits).
 
-{{< alert type="note" >}}
-
-Ghost user contributions are handled differently. Contributions previously made by the ghost user (deleted user) on the source instance will automatically be mapped to the ghost user on the destination instance without creating placeholder users.
-
-{{< /alert >}}
-
 After the import has completed, you can:
 
 - Reassign memberships and contributions to existing users on the destination instance
@@ -470,12 +464,6 @@ actual users later. Ensure all required reassignments are completed before keepi
 placeholders.
 
 You can keep contributions assigned to placeholder users either one at a time or in bulk.
-
-When applied in bulk, it affects the entire namespace and only users with the following
-**Reassignment status** values in the **Awaiting reassignment** tab:
-
-- `Not started`
-- `Rejected`
 
 To keep placeholder users one at a time:
 

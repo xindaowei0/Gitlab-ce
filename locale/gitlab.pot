@@ -4914,9 +4914,6 @@ msgstr ""
 msgid "AdminUsers|Access the API"
 msgstr ""
 
-msgid "AdminUsers|Access to their groups and projects."
-msgstr ""
-
 msgid "AdminUsers|Activate"
 msgstr ""
 
@@ -5034,9 +5031,6 @@ msgstr ""
 msgid "AdminUsers|Deactivating a user has the following effects:"
 msgstr ""
 
-msgid "AdminUsers|Define user access to groups, projects, resources, and the Admin area."
-msgstr ""
-
 msgid "AdminUsers|Delete User %{username} and contributions?"
 msgstr ""
 
@@ -5074,12 +5068,6 @@ msgid "AdminUsers|Filter list"
 msgstr ""
 
 msgid "AdminUsers|For more information, please refer to the %{link_start}user account deletion documentation.%{link_end}"
-msgstr ""
-
-msgid "AdminUsers|Full access to all groups, projects, users, features, and the Admin area."
-msgstr ""
-
-msgid "AdminUsers|Full access to all groups, projects, users, features, and the Admin area. You cannot remove your own administrator access."
 msgstr ""
 
 msgid "AdminUsers|Group Managed Account"
@@ -5155,9 +5143,6 @@ msgid "AdminUsers|Re-enable spam monitoring for %{username}?"
 msgstr ""
 
 msgid "AdminUsers|Reactivating a user will:"
-msgstr ""
-
-msgid "AdminUsers|Read-only access to all groups and projects. No access to the Admin area by default."
 msgstr ""
 
 msgid "AdminUsers|Regular"
@@ -5272,9 +5257,6 @@ msgid "AdminUsers|Untrust user"
 msgstr ""
 
 msgid "AdminUsers|User administration"
-msgstr ""
-
-msgid "AdminUsers|User type"
 msgstr ""
 
 msgid "AdminUsers|User will not be able to access git repositories"
@@ -6551,9 +6533,6 @@ msgid "AmazonQ|Remove"
 msgstr ""
 
 msgid "AmazonQ|Remove IAM role's ARN"
-msgstr ""
-
-msgid "AmazonQ|Request ID: %{request_id}"
 msgstr ""
 
 msgid "AmazonQ|Review merge request for code quality and security issues"
@@ -17473,9 +17452,6 @@ msgstr ""
 msgid "Copy commit SHA"
 msgstr ""
 
-msgid "Copy contents"
-msgstr ""
-
 msgid "Copy customize name"
 msgstr ""
 
@@ -17534,9 +17510,6 @@ msgid "Copy reference"
 msgstr ""
 
 msgid "Copy secret"
-msgstr ""
-
-msgid "Copy source"
 msgstr ""
 
 msgid "Copy source branch name"
@@ -26552,9 +26525,6 @@ msgstr ""
 msgid "GLQL table"
 msgstr ""
 
-msgid "GLQL view options"
-msgstr ""
-
 msgid "GLQL view timed out. Add more filters to reduce the number of results."
 msgstr ""
 
@@ -27969,6 +27939,9 @@ msgstr ""
 msgid "GlobalSearch|Command palette"
 msgstr ""
 
+msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
+msgstr ""
+
 msgid "GlobalSearch|Comments"
 msgstr ""
 
@@ -27996,9 +27969,6 @@ msgstr ""
 msgid "GlobalSearch|Filters"
 msgstr ""
 
-msgid "GlobalSearch|Filters %{superKey} + %{link2Start}k%{link2End}"
-msgstr ""
-
 msgid "GlobalSearch|Forks"
 msgstr ""
 
@@ -28021,6 +27991,9 @@ msgid "GlobalSearch|Groups"
 msgstr ""
 
 msgid "GlobalSearch|Help"
+msgstr ""
+
+msgid "GlobalSearch|I'm looking for"
 msgstr ""
 
 msgid "GlobalSearch|In this project"
@@ -28236,6 +28209,18 @@ msgid "GlobalSearch|Toggle if results have source branch included or excluded"
 msgstr ""
 
 msgid "GlobalSearch|Type %{kbdOpen}/%{kbdClose} to search"
+msgstr ""
+
+msgid "GlobalSearch|Type %{linkStart}&gt;%{linkEnd} to search for pages or actions"
+msgstr ""
+
+msgid "GlobalSearch|Type %{linkStart}:%{linkEnd} to search for projects"
+msgstr ""
+
+msgid "GlobalSearch|Type %{linkStart}@%{linkEnd} to search for users"
+msgstr ""
+
+msgid "GlobalSearch|Type %{linkStart}t%{linkEnd} to search for files"
 msgstr ""
 
 msgid "GlobalSearch|Type for new suggestions to appear below."
@@ -39879,9 +39864,6 @@ msgstr ""
 msgid "No runner executable"
 msgstr ""
 
-msgid "No seat available"
-msgstr ""
-
 msgid "No seats left in subscription"
 msgstr ""
 
@@ -45804,15 +45786,6 @@ msgid "ProductAnalytics|Your instance will be created on the provider configured
 msgstr ""
 
 msgid "ProductAnalytics|Your instance will be created on this provider:"
-msgstr ""
-
-msgid "ProductUsageData|Dismiss product usage data collection notice"
-msgstr ""
-
-msgid "ProductUsageData|Review data collection changes coming in GitLab 18.0"
-msgstr ""
-
-msgid "ProductUsageData|Starting with 18.0, GitLab will collect event-level product usage data from Self-Managed and Dedicated instances — while ensuring privacy, transparency, and customer control. GitLab administrators can turn off the data collection toggle before any data is collected in version 18.0. For more information about this change and how you can opt out, see the %{link_start}documentation%{link_end}"
 msgstr ""
 
 msgid "Productivity"
@@ -53733,9 +53706,6 @@ msgstr ""
 msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr ""
 
-msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
-msgstr ""
-
 msgid "SecurityOrchestration|Actions"
 msgstr ""
 
@@ -54132,9 +54102,6 @@ msgstr ""
 msgid "SecurityOrchestration|Maximum action limit for scan execution policies will be enabled in 18.0"
 msgstr ""
 
-msgid "SecurityOrchestration|Maximum security policy project schedule rule count exceeded"
-msgstr ""
-
 msgid "SecurityOrchestration|Merge request approval"
 msgstr ""
 
@@ -54350,9 +54317,6 @@ msgstr ""
 msgid "SecurityOrchestration|Scan execution policies can only be created by project owners."
 msgstr ""
 
-msgid "SecurityOrchestration|Scan execution policies that exceed the maximum of %{maxCount} actions per policy have been detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
-msgstr ""
-
 msgid "SecurityOrchestration|Scan execution policies using `custom` scan action have been detected. Policies using this action will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to remove the deprecated action. Learn more about the %{linkStart}pipeline execution policy%{linkEnd}."
 msgstr ""
 
@@ -54390,6 +54354,9 @@ msgid "SecurityOrchestration|Security policy project will be unlinked soon"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
@@ -55313,9 +55280,6 @@ msgid "SecurityReports|Vulnerability Resolution unavailable"
 msgstr ""
 
 msgid "SecurityReports|Vulnerability report"
-msgstr ""
-
-msgid "SecurityReports|Vulnerability will be archived on %{date}"
 msgstr ""
 
 msgid "SecurityReports|Warning parsing security reports"
@@ -61227,9 +61191,6 @@ msgstr ""
 msgid "This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. Close this merge request and create a new one instead."
 msgstr ""
 
-msgid "This merge request has too many diff commits, and can't be updated. Close this merge request and create a new one."
-msgstr ""
-
 msgid "This merge request is closed. To apply this suggestion, edit this file directly."
 msgstr ""
 
@@ -65749,9 +65710,6 @@ msgid "View report"
 msgstr ""
 
 msgid "View seat usage"
-msgstr ""
-
-msgid "View source"
 msgstr ""
 
 msgid "View the %{code_open}last_activity_at%{code_close} attribute for %{project_link} using the %{projects_api_link}."
