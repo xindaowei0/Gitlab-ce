@@ -218,12 +218,6 @@ RSpec.configure do |config|
   config.include RequestUrgencyMatcher, type: :request
   config.include Capybara::RSpecMatchers, type: :request
   config.include PendingDirectUploadHelpers, :direct_uploads
-  config.include LabelsHelper, type: :feature
-  config.include UnlockPipelinesHelpers, :unlock_pipelines
-  config.include UserWithNamespaceShim
-  config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
-  config.include ClickHouseHelpers, :click_house
-  config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
   config.include_context 'with STI disabled', type: :model

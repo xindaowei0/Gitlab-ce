@@ -11,6 +11,12 @@ module PackagesHelper
     expose_url("api/#{::API::API.version}/packages/#{registry_type}")
   end
 
+  def package_registry_group_url(group_id, registry_type = :maven)
+    group_api_path = expose_path(api_v4_groups_path(id: group_id))
+    package_registry_group_path = "#{group_api_path}/-/packages/#{registry_type}"
+    expose_url(package_registry_group_path)
+  end
+
   def package_registry_project_url(project_id, registry_type = :maven)
     project_api_path = api_v4_projects_path(id: project_id)
     package_registry_project_path = "#{project_api_path}/packages/#{registry_type}"
