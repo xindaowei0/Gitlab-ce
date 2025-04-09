@@ -114,7 +114,6 @@ request to run tests with the production versions of Elasticsearch and PostgreSQ
 #### Testing a migration that changes a mapping of an index
 
 1. Make sure the index doesn't already have the changes applied. Remember the migration cron worker runs in the background so it's possible the migration was already applied.
-   - You can consider disabling the migration worker to have more control: `Feature.disable(:elastic_migration_worker)`.
    - See if the migration is pending: `::Elastic::DataMigrationService.pending_migrations`.
    - Check that the migration is not completed: `Elastic::DataMigrationService.pending_migrations.first.completed?`.
    - Make sure the mappings aren't already applied by checking in Kibana: `GET gitlab-development-some-index/_mapping`.
