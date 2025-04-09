@@ -109,6 +109,7 @@ include:
     # in unit tests again.
     - rspec_section rspec_parallelized_job "--fail-fast=${RSPEC_FAIL_FAST_THRESHOLD} --tag ~quarantine --tag ~level:background_migration --tag ~click_house"
   after_script:
+    - tooling/lib/tooling/glci/failure_analyzer.rb $CI_JOB_ID || true
     - source scripts/utils.sh
     - log_disk_usage  # https://gitlab.com/gitlab-org/gitlab/-/issues/478880
     - bundle exec gem list gitlab_quality-test_tooling
