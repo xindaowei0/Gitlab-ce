@@ -56,12 +56,10 @@ Prerequisites:
 
 By default, requests to `/search` and global search are available for unauthenticated users.
 
-To restrict `/search` to authenticated users only, do one of the following:
+To restrict `/search` to authenticated users only:
 
 - [Restrict public visibility](../../administration/settings/visibility_and_access_controls.md#restrict-visibility-levels)
   ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171368) in GitLab 17.6).
-- Disable the `ops` feature flag `allow_anonymous_searches`
-  ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138975) in GitLab 16.7).
 
 To restrict global search to authenticated users only,
 enable the `ops` feature flag `block_anonymous_global_searches`.
@@ -103,6 +101,7 @@ To disable one or more global search scopes:
 
 - Support for partial matches in issue search [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/71913) in GitLab 14.9 [with a flag](../../administration/feature_flags.md) named `issues_full_text_search`. Disabled by default.
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124703) in GitLab 16.2. Feature flag `issues_full_text_search` removed.
+- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/434218) in GitLab 18.0. Feature flag `allow_anonymous_searches` removed.
 
 {{< /history >}}
 
