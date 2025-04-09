@@ -12,21 +12,58 @@ title: Events API
 
 {{< /details >}}
 
-Use this API to review event activity. Events can include a wide range of actions including things
-like joining projects, commenting on issues, pushing changes to MRs, or closing epics.
+Use this API to view user and project events.
+
+## Filter parameters
+
+### Actions
+
+See [User contribution events](../user/profile/contributions_calendar.md#user-contribution-events) for available types for the `action` parameter.
+These options are in lowercase.
+
+### Target types
+
+{{< history >}}
+
+- Support for epics [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13056) in GitLab 17.3. [The new look for epics](../user/group/epics/epic_work_items.md) must be enabled.
+
+{{< /history >}}
+
+Available target types for the `target_type` parameter are:
+
+- `epic`. [The new look for epics](../user/group/epics/epic_work_items.md) must be enabled.
+- `issue`.
+- `milestone`.
+- `merge_request`.
+- `note` - Some notes on merge requests may be of the type `DiscussionNote`, instead of `Note`.
+  `DiscussionNote` items are [not available using the API](discussions.md#understand-note-types-in-the-api).
+- `project`.
+- `snippet`.
+- `user`.
+
+These options are in lowercase.
+Some epic features like child items, linked items, start dates, due dates, and health statuses are not available using the API.
+Some discussions on merge requests may be of type `DiscussionNote`. These are not available using the API.
+
+### Date formatting
+
+Dates for the `before` and `after` parameters should be supplied in the following format:
+
+```plaintext
+YYYY-MM-DD
+```
+
+### Event Time Period Limit
 
 For information about activity retention limits, see:
 
 - [User activity time period limit](../user/profile/contributions_calendar.md#event-time-period-limit)
 - [Project activity time period limit](../user/project/working_with_projects.md#event-time-period-limit)
 
-## List all events
+## List currently authenticated user's events
 
-Lists all events for the currently authenticated user. Does not return events associated with epics.
-
-Prerequisites:
-
-- Your access token must have either the `read_user` or `api` scope.
+Get a list of events for the authenticated user. Scope `read_user` or `api` is required.
+Events associated with epics are not available using the API.
 
 ```plaintext
 GET /events
@@ -34,21 +71,19 @@ GET /events
 
 Parameters:
 
-| Parameter     | Type            | Required | Description |
-| ------------- | --------------- | -------- | ----------- |
-| `action`      | string          | no       | If defined, returns events with the specified [action type](../user/profile/contributions_calendar.md#user-contribution-events). |
-| `target_type` | string          | no       | If defined, returns events with the specified [target type](#target-type). |
-| `before`      | date (ISO 8601) | no       | If defined, returns tokens created before the specified date. |
-| `after`       | date (ISO 8601) | no       | If defined, returns tokens created after the specified date. |
-| `scope`       | string          | no       | Include all events across a user's projects. |
-| `sort`        | string          | no       | Direction to sort the results by creation date. Possible values: `asc`, `desc`. Default: `desc`. |
+| Attribute     | Type   | Required | Description                                                                                         |
+|---------------|--------|----------|-----------------------------------------------------------------------------------------------------|
+| `action`      | string | no       | Include only events of a particular [action type](#actions)                                         |
+| `target_type` | string | no       | Include only events of a particular [target type](#target-types)                                    |
+| `before`      | date   | no       | Include only events created before a particular date. [View how to format dates](#date-formatting). |
+| `after`       | date   | no       | Include only events created after a particular date. [View how to format dates](#date-formatting).  |
+| `scope`       | string | no       | Include all events across a user's projects.                                                        |
+| `sort`        | string | no       | Sort events in `asc` or `desc` order by `created_at`. Default is `desc`.                            |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/events?target_type=issue&action=created&after=2017-01-31&before=2017-03-01&scope=all"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/events?target_type=issue&action=created&after=2017-01-31&before=2017-03-01&scope=all"
 ```
 
 Example response:
@@ -104,13 +139,10 @@ Example response:
 ]
 ```
 
-## Get contribution events for a user
+## Get user contribution events
 
-Gets the contribution events for a specified user. Does not return events associated with epics.
-
-Prerequisites:
-
-- Your access token must have either the `read_user` or `api` scope.
+Get the contribution events for the specified user, sorted from newest to oldest. Scope `read_user` or `api` is required.
+Events associated with epics are not available using API.
 
 ```plaintext
 GET /users/:id/events
@@ -118,21 +150,19 @@ GET /users/:id/events
 
 Parameters:
 
-| Parameter     | Type            | Required | Description |
-| ------------- | --------------- | -------- | ----------- |
-| `id`          | integer         | yes      | ID or Username of a user. |
-| `action`      | string          | no       | If defined, returns events with the specified [action type](../user/profile/contributions_calendar.md#user-contribution-events). |
-| `target_type` | string          | no       | If defined, returns events with the specified [target type](#target-type). |
-| `before`      | date (ISO 8601) | no       | If defined, returns tokens created before the specified date. |
-| `after`       | date (ISO 8601) | no       | If defined, returns tokens created after the specified date. |
-| `sort`        | string          | no       | Direction to sort the results by creation date. Possible values: `asc`, `desc`. Default: `desc`. |
-| `page`        | integer         | no       | Returns the specified results page. Default: `1`. |
-| `per_page`    | integer         | no       | Number of results per page. Default: `20`. |
+| Attribute     | Type    | Required | Description                                                                                         |
+|---------------|---------|----------|-----------------------------------------------------------------------------------------------------|
+| `id`          | integer | yes      | The ID or Username of the user                                                                      |
+| `action`      | string  | no       | Include only events of a particular [action type](#actions)                                         |
+| `target_type` | string  | no       | Include only events of a particular [target type](#target-types)                                    |
+| `before`      | date    | no       | Include only events created before a particular date. [View how to format dates](#date-formatting). |
+| `after`       | date    | no       | Include only events created after a particular date. [View how to format dates](#date-formatting).  |
+| `sort`        | string  | no       | Sort events in `asc` or `desc` order by `created_at`. Default is `desc`.                            |
+| `page`        | integer | no       | The page of results to return. Defaults to 1.                                                       |
+| `per_page`    | integer | no       | The number of results per page. Defaults to 20.                                                     |
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/users/:id/events"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/:id/events"
 ```
 
 Example response:
@@ -257,9 +287,15 @@ Example response:
 ]
 ```
 
-## List a project's visible events
+## List a Project's visible events
 
-Lists all visible events for a specified project.
+{{< alert type="note" >}}
+
+This endpoint has been around longer than the others. Documentation was formerly located in the [Projects API pages](projects.md).
+
+{{< /alert >}}
+
+Get a list of visible events for a particular project.
 
 ```plaintext
 GET /projects/:project_id/events
@@ -267,21 +303,19 @@ GET /projects/:project_id/events
 
 Parameters:
 
-| Parameter     | Type            | Required | Description |
-| ------------- | --------------- | -------- | ----------- |
-| `project_id`  | integer/string  | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
-| `action`      | string          | no       | If defined, returns events with the specified [action type](../user/profile/contributions_calendar.md#user-contribution-events). |
-| `target_type` | string          | no       | If defined, returns events with the specified [target type](#target-type). |
-| `before`      | date (ISO 8601) | no       | If defined, returns tokens created before the specified date. |
-| `after`       | date (ISO 8601) | no       | If defined, returns tokens created after the specified date. |
-| `sort`        | string          | no       | Direction to sort the results by creation date. Possible values: `asc`, `desc`. Default: `desc`. |
+| Attribute     | Type           | Required | Description                                                                                         |
+|---------------|----------------|----------|-----------------------------------------------------------------------------------------------------|
+| `project_id`  | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths)                 |
+| `action`      | string         | no       | Include only events of a particular [action type](#actions)                                         |
+| `target_type` | string         | no       | Include only events of a particular [target type](#target-types)                                    |
+| `before`      | date           | no       | Include only events created before a particular date. [View how to format dates](#date-formatting). |
+| `after`       | date           | no       | Include only events created after a particular date. [View how to format dates](#date-formatting).  |
+| `sort`        | string         | no       | Sort events in `asc` or `desc` order by `created_at`. Default is `desc`.                            |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/:project_id/events?target_type=issue&action=created&after=2017-01-31&before=2017-03-01"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:project_id/events?target_type=issue&action=created&after=2017-01-31&before=2017-03-01"
 ```
 
 Example response:
@@ -378,27 +412,3 @@ Example response:
   }
 ]
 ```
-
-## Target type
-
-{{< history >}}
-
-- [Added](https://gitlab.com/groups/gitlab-org/-/epics/13056) `epics` in GitLab 17.3.
-
-{{< /history >}}
-
-You can filter the results to return events from a specific target type. Possible values are:
-
-- `epic`<sup>1</sup>
-- `issue`
-- `merge_request`
-- `milestone`
-- `note`<sup>2</sup>
-- `project`
-- `snippet`
-- `user`
-
-**Footnotes:**
-
-1. You must enable the [new look for epics](../user/group/epics/epic_work_items.md). Some epic features like child items, linked items, start dates, due dates, and health statuses are not returned by the API.
-1. Some merge request notes may instead use the `DiscussionNote` type. This target type is [not supported by the API](discussions.md#understand-note-types-in-the-api).
