@@ -1,10 +1,10 @@
+import { GlSkeletonLoader } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import RunnerJobs from '~/ci/runner/components/runner_jobs.vue';
 import RunnerJobsTable from '~/ci/runner/components/runner_jobs_table.vue';
 import RunnerPagination from '~/ci/runner/components/runner_pagination.vue';
@@ -29,7 +29,7 @@ describe('RunnerJobs', () => {
   let wrapper;
   let mockRunnerJobsQuery;
 
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
+  const findGlSkeletonLoading = () => wrapper.findComponent(GlSkeletonLoader);
   const findRunnerJobsTable = () => wrapper.findComponent(RunnerJobsTable);
   const findRunnerPagination = () => wrapper.findComponent(RunnerPagination);
   const findEmptyState = () => wrapper.findComponent(RunnerJobsEmptyState);
@@ -38,9 +38,6 @@ describe('RunnerJobs', () => {
       apolloProvider: createMockApollo([[runnerJobsQuery, mockRunnerJobsQuery]]),
       propsData: {
         runner: mockRunner,
-      },
-      stubs: {
-        CrudComponent,
       },
     });
   };
@@ -101,7 +98,7 @@ describe('RunnerJobs', () => {
     it('shows loading indicator and no other content', () => {
       createComponent();
 
-      expect(findCrudComponent().props('isLoading')).toBe(true);
+      expect(findGlSkeletonLoading().exists()).toBe(true);
       expect(findRunnerJobsTable().exists()).toBe(false);
       expect(findRunnerPagination().attributes('disabled')).toBeDefined();
     });

@@ -11,7 +11,7 @@ query requestingReview(
   $perPage: Int!
   $afterCursor: String
   $sort: MergeRequestSort = UPDATED_DESC
-  $or: UnionedMergeRequestFilterInput
+  $includeMergeabilityChecks: Boolean = false
 ) {
   currentUser {
     id
@@ -22,7 +22,6 @@ query requestingReview(
       reviewerWildcardId: $reviewerWildcardId
       mergedAfter: $mergedAfter
       not: $not
-      or: $or
       first: $perPage
       after: $afterCursor
       sort: $sort

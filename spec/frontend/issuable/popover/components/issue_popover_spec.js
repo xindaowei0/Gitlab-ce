@@ -12,12 +12,10 @@ import StatusBadge from '~/issuable/components/status_badge.vue';
 import IssuePopover from '~/issuable/popover/components/issue_popover.vue';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 
-describe('IssuePopover component', () => {
+describe('Issue Popover', () => {
   let wrapper;
 
   Vue.use(VueApollo);
-
-  const { workItem } = issueQueryResponse.data.namespace;
 
   const findWorkItemIcon = () => wrapper.findComponent(WorkItemTypeIcon);
 
@@ -54,7 +52,10 @@ describe('IssuePopover component', () => {
     });
 
     it('shows status badge', () => {
-      expect(wrapper.findComponent(StatusBadge).props('state')).toBe(workItem.state);
+      expect(wrapper.findComponent(StatusBadge).props()).toEqual({
+        issuableType: 'issue',
+        state: issueQueryResponse.data.project.issue.state,
+      });
     });
 
     it('shows opened time', () => {
@@ -62,31 +63,39 @@ describe('IssuePopover component', () => {
     });
 
     it('shows title', () => {
-      expect(wrapper.find('.gl-heading-5').text()).toBe(workItem.title);
+      expect(wrapper.find('h5').text()).toBe(issueQueryResponse.data.project.issue.title);
     });
 
     it('shows the work type icon', () => {
-      expect(findWorkItemIcon().props('workItemType')).toBe(workItem.workItemType.name);
+      expect(findWorkItemIcon().props('workItemType')).toBe(
+        issueQueryResponse.data.project.issue.type,
+      );
     });
 
     it('shows reference', () => {
-      expect(wrapper.text()).toContain(workItem.fullReference);
+      expect(wrapper.text()).toContain('foo/bar#1');
     });
 
     it('shows confidential icon', () => {
-      expect(wrapper.findComponent(GlIcon).props('name')).toBe('eye-slash');
+      const icon = wrapper.findComponent(GlIcon);
+
+      expect(icon.exists()).toBe(true);
+      expect(icon.props('name')).toBe('eye-slash');
     });
 
     it('shows due date', () => {
-      expect(wrapper.findComponent(IssueDueDate).props()).toMatchObject({
-        startDate: '2020-07-03',
-        date: '2020-07-05',
-        closed: false,
-      });
+      const component = wrapper.findComponent(IssueDueDate);
+
+      expect(component.exists()).toBe(true);
+      expect(component.props('date')).toBe('2020-07-05');
+      expect(component.props('closed')).toBe(false);
     });
 
     it('shows milestone', () => {
-      expect(wrapper.findComponent(IssueMilestone).props('milestone')).toMatchObject({
+      const component = wrapper.findComponent(IssueMilestone);
+
+      expect(component.exists()).toBe(true);
+      expect(component.props('milestone')).toMatchObject({
         title: '15.2',
         startDate: '2020-07-01',
         dueDate: '2020-07-30',

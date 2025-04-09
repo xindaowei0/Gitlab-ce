@@ -21,10 +21,10 @@ import {
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  NAME_TO_ENUM_MAP,
-  WORK_ITEM_TYPE_NAME_TASK,
+  WORK_ITEM_TYPE_VALUE_INCIDENT,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_VALUE_MAP,
+  WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEMS_TYPE_MAP,
 } from '~/work_items/constants';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
@@ -34,10 +34,10 @@ import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.grap
 import { resolvers } from '~/graphql_shared/issuable_client';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import {
-  createWorkItemMutationResponse,
   createWorkItemMutationErrorResponse,
+  createWorkItemMutationResponse,
   createWorkItemQueryResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 jest.mock('~/alert');
 jest.mock('~/work_items/graphql/cache_utils', () => ({
@@ -195,7 +195,7 @@ describe('Create work item component', () => {
           namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
             ({ name }) => name === typeName,
           );
-        createComponent({ workItemTypeName: NAME_TO_ENUM_MAP[typeName] });
+        createComponent({ workItemTypeName: WORK_ITEM_TYPE_VALUE_MAP[typeName] });
         await waitForPromises();
 
         findCancelButton().vm.$emit('click');
@@ -286,9 +286,9 @@ describe('Create work item component', () => {
 
     it('restricts the type selector to types provided by allowedWorkItemTypes', async () => {
       const allowedWorkItemTypes = [
-        WORK_ITEM_TYPE_NAME_INCIDENT,
-        WORK_ITEM_TYPE_NAME_ISSUE,
-        WORK_ITEM_TYPE_NAME_TASK,
+        WORK_ITEM_TYPE_VALUE_INCIDENT,
+        WORK_ITEM_TYPE_VALUE_ISSUE,
+        WORK_ITEM_TYPE_VALUE_TASK,
       ];
       createComponent({ props: { workItemTypeName: null, allowedWorkItemTypes } });
       await waitForPromises();

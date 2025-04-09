@@ -146,9 +146,10 @@ export default {
           text: user?.name,
         }));
 
-        const selectedUsers = allUsers.filter(({ id }) =>
-          this.assigneeIdsToShowAtTopOfTheListbox.includes(id),
-        );
+        const selectedUsers =
+          allUsers
+            .filter(({ id }) => this.assigneeIdsToShowAtTopOfTheListbox.includes(id))
+            .sort(sortNameAlphabetically) || [];
 
         const unselectedUsers = allUsers.filter(
           ({ id }) => !this.assigneeIdsToShowAtTopOfTheListbox.includes(id),
@@ -214,23 +215,11 @@ export default {
       return unionBy(this.assignees, this.searchUsers, this.participants, this.localUsers, 'id');
     },
     localAssignees() {
-      const assignees =
+      return (
         this.filteredAssignees
           .filter(({ id }) => this.localAssigneeIds.includes(id))
-          .sort(sortNameAlphabetically) || [];
-
-      const localAssigneeCurrentUser = assignees.find(
-        // uses gon to avoid race condition where filteredAssignees is computed before currentUser is fetched
-        ({ username }) => username === gon?.current_username,
+          .sort(sortNameAlphabetically) || []
       );
-
-      if (localAssigneeCurrentUser) {
-        return [
-          localAssigneeCurrentUser,
-          ...assignees.filter(({ id }) => id !== localAssigneeCurrentUser?.id),
-        ];
-      }
-      return assignees;
     },
   },
   watch: {

@@ -92,7 +92,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         global_search_users_enabled
         global_search_issues_enabled
         global_search_merge_requests_enabled
-        global_search_block_anonymous_searches_enabled
       ]
       expect(helper.visible_attributes).to include(*expected_fields)
     end
@@ -447,20 +446,6 @@ RSpec.describe ApplicationSettingsHelper, feature_category: :shared do
         )
       end
     end
-  end
-
-  describe '.deletion_protection_data' do
-    let_it_be(:application_setting) { build(:application_setting) }
-
-    before do
-      application_setting.deletion_adjourned_period = 1
-
-      helper.instance_variable_set(:@application_setting, application_setting)
-    end
-
-    subject { helper.deletion_protection_data }
-
-    it { is_expected.to eq({ deletion_adjourned_period: 1 }) }
   end
 
   describe '#vscode_extension_marketplace_settings_view' do
