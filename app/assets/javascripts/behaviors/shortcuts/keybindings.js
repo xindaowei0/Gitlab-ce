@@ -557,7 +557,8 @@ export const SIDEBAR_CLOSE_WIDGET = {
 export const WORK_ITEM_TOGGLE_SIDEBAR = {
   id: 'workitems.toggleSidebar',
   description: __('Show or hide sidebar'),
-  defaultKeys: ['mod+/'], // eslint-disable-line @gitlab/require-i18n-strings
+  defaultKeys: ['mod+/', 'shift+mod+/'], // eslint-disable-line @gitlab/require-i18n-strings
+  // Shift extends support to non-English keyboards without a dedicated / key
   customizable: false,
 };
 
