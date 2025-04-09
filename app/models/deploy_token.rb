@@ -66,7 +66,7 @@ class DeployToken < ApplicationRecord
   def valid_for_dependency_proxy?
     group_type? &&
       active? &&
-      (Gitlab::Auth::REGISTRY_SCOPES & scopes).size == Gitlab::Auth::REGISTRY_SCOPES.size
+      (has_registry_scopes? || has_virtual_registry_scopes?)
   end
 
   def revoke!
@@ -176,5 +176,13 @@ class DeployToken < ApplicationRecord
 
   def no_projects
     errors.add(:deploy_token, 'cannot have projects assigned') if project_deploy_tokens.any?
+  end
+
+  def has_registry_scopes?
+    (Gitlab::Auth::REGISTRY_SCOPES & scopes).size == Gitlab::Auth::REGISTRY_SCOPES.size
+  end
+
+  def has_virtual_registry_scopes?
+    (Gitlab::Auth::VIRTUAL_REGISTRY_SCOPES & scopes).size == Gitlab::Auth::VIRTUAL_REGISTRY_SCOPES.size
   end
 end
