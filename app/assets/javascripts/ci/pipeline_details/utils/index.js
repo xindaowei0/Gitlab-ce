@@ -2,6 +2,7 @@ import { pickBy } from 'lodash';
 import { parseUrlPathname } from '~/lib/utils/url_utility';
 import {
   NEEDS_PROPERTY,
+  PREVIOUS_STAGE_JOBS_PROPERTY,
   SUPPORTED_FILTER_PARAMETERS,
   validPipelineTabNames,
   pipelineTabName,
@@ -39,11 +40,23 @@ import {
     10 -> value (constant)
   */
 
-export const createNodeDict = (nodes, { needsKey = NEEDS_PROPERTY } = {}) => {
+export const createNodeDict = (nodes) => {
   return nodes.reduce((acc, node) => {
+    // First check if there are explicit needs
+    const explicitNeeds = node.jobs.map((job) => job[NEEDS_PROPERTY] || []).flat();
+
+    // If there are explicit needs, use only those, otherwise use previousStageJobs
+    const allNeeds =
+      explicitNeeds.length > 0
+        ? explicitNeeds
+        : node.jobs.map((job) => job[PREVIOUS_STAGE_JOBS_PROPERTY] || []).flat();
+
+    // Remove duplicates
+    const uniqueNeeds = [...new Set(allNeeds)];
+
     const newNode = {
       ...node,
-      needs: node.jobs.map((job) => job[needsKey] || []).flat(),
+      needs: uniqueNeeds,
     };
 
     node.jobs.forEach((job) => {

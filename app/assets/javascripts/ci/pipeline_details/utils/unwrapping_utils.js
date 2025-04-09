@@ -1,5 +1,5 @@
 import { reportToSentry } from '~/ci/utils';
-import { EXPLICIT_NEEDS_PROPERTY, NEEDS_PROPERTY } from '../constants';
+import { NEEDS_PROPERTY, PREVIOUS_STAGE_JOBS_PROPERTY } from '../constants';
 
 const unwrapGroups = (stages) => {
   return stages.map((stage, idx) => {
@@ -36,8 +36,14 @@ const unwrapNodesWithName = (jobArray, prop, field = 'name') => {
 };
 
 const unwrapJobWithNeeds = (denodedJobArray) => {
-  const explicitNeedsUnwrapped = unwrapNodesWithName(denodedJobArray, EXPLICIT_NEEDS_PROPERTY);
-  return unwrapNodesWithName(explicitNeedsUnwrapped, NEEDS_PROPERTY);
+  // Unwrap previousStageJobs field
+  const previousStageJobsUnwrapped = unwrapNodesWithName(
+    denodedJobArray,
+    PREVIOUS_STAGE_JOBS_PROPERTY,
+  );
+
+  // Unwrap standard needs field
+  return unwrapNodesWithName(previousStageJobsUnwrapped, NEEDS_PROPERTY);
 };
 
 const unwrapStagesWithNeedsAndLookup = (denodedStages) => {

@@ -132,6 +132,9 @@ export default {
         { 'gl-opacity-3': this.hasHighlightedJob && !this.isLinkHighlighted(link.ref) },
       ];
     },
+    getLinkDashArray(link) {
+      return link.dependencyType === 'implicit' ? '3, 3' : 'none';
+    },
   },
 };
 </script>
@@ -152,6 +155,7 @@ export default {
         class="gl-fill-transparent gl-duration-slow gl-ease-ease"
         :class="getLinkClasses(link)"
         :stroke-width="$options.STROKE_WIDTH"
+        :stroke-dasharray="getLinkDashArray(link)"
       />
     </svg>
     <slot></slot>

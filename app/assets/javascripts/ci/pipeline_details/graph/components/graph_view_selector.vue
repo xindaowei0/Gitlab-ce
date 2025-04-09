@@ -36,7 +36,6 @@ export default {
     };
   },
   i18n: {
-    hoverTipText: __('Tip: Hover over a job to see the jobs it depends on to run.'),
     linksLabelText: s__('GraphViewType|Show dependencies'),
     viewLabelText: __('Group jobs by'),
   },
@@ -168,7 +167,12 @@ export default {
       </div>
     </div>
     <gl-alert v-if="showTip" class="gl-my-5" variant="tip" @dismiss="dismissTip">
-      {{ $options.i18n.hoverTipText }}
+      <p>{{ __('Pipeline dependencies:') }}</p>
+      <ul>
+        <li>{{ __("Solid lines: Explicit 'needs:' dependencies") }}</li>
+        <li>{{ __('Dashed lines: Implicit stage-based dependencies') }}</li>
+      </ul>
+      <p>{{ __('Hover over a job to highlight its dependencies.') }}</p>
     </gl-alert>
   </div>
 </template>

@@ -1,5 +1,5 @@
 import { memoize } from 'lodash';
-import { EXPLICIT_NEEDS_PROPERTY, NEEDS_PROPERTY } from '../constants';
+import { NEEDS_PROPERTY, PREVIOUS_STAGE_JOBS_PROPERTY } from '../constants';
 import { createSankey } from './drawing_utils';
 import { createNodeDict } from './index';
 
@@ -16,30 +16,34 @@ const deduplicate = (item, itemIndex, arr) => {
   return foundIdx === itemIndex;
 };
 
-export const makeLinksFromNodes = (nodes, nodeDict, { needsKey = NEEDS_PROPERTY } = {}) => {
+export const makeLinksFromNodes = (nodes, nodeDict) => {
   const constantLinkValue = 10; // all links are the same weight
   return nodes
-    .map(({ jobs, name: groupName }) =>
-      jobs.map((job) => {
-        const needs = job[needsKey] || [];
+    .map(({ jobs, name: groupName }) => {
+      // Get explicit needs and check if they exist
+      const explicitNeeds = jobs.flatMap((job) => job[NEEDS_PROPERTY] || []);
 
-        return needs.reduce((acc, needed) => {
-          // It's possible that we have an optional job, which
-          // is being needed by another job. In that scenario,
-          // the needed job doesn't exist, so we don't want to
-          // create link for it.
-          if (nodeDict[needed]?.name) {
-            acc.push({
-              source: nodeDict[needed].name,
-              target: groupName,
-              value: constantLinkValue,
-            });
-          }
+      // Use explicit needs if available, otherwise use previousStageJobs
+      const needs =
+        explicitNeeds.length > 0
+          ? explicitNeeds
+          : jobs.flatMap((job) => job[PREVIOUS_STAGE_JOBS_PROPERTY] || []);
 
-          return acc;
-        }, []);
-      }),
-    )
+      // Determine the dependency type
+      const dependencyType = explicitNeeds.length > 0 ? 'explicit' : 'implicit';
+
+      return needs.reduce((acc, needed) => {
+        if (nodeDict[needed]?.name) {
+          acc.push({
+            source: nodeDict[needed].name,
+            target: groupName,
+            value: constantLinkValue,
+            dependencyType,
+          });
+        }
+        return acc;
+      }, []);
+    })
     .flat(2);
 };
 
@@ -62,7 +66,6 @@ export const getAllAncestors = (nodes, nodeDict) => {
 export const filterByAncestors = (links, nodeDict) =>
   links.filter(({ target, source }) => {
     /*
-
     for every link, check out it's target
     for every target, get the target node's needs
     then drop the current link source from that list
@@ -70,8 +73,7 @@ export const filterByAncestors = (links, nodeDict) =>
     call a function to get all ancestors, recursively
     is the current link's source in the list of all parents?
     then we drop this link
-
-  */
+    */
     const targetNode = target;
     const targetNodeNeeds = nodeDict[targetNode].needs;
     const targetNodeNeedsMinusSource = targetNodeNeeds.filter((need) => need !== source);
@@ -79,9 +81,9 @@ export const filterByAncestors = (links, nodeDict) =>
     return !allAncestors.includes(source);
   });
 
-export const parseData = (nodes, { needsKey = NEEDS_PROPERTY } = {}) => {
-  const nodeDict = createNodeDict(nodes, { needsKey });
-  const allLinks = makeLinksFromNodes(nodes, nodeDict, { needsKey });
+export const parseData = (nodes) => {
+  const nodeDict = createNodeDict(nodes);
+  const allLinks = makeLinksFromNodes(nodes, nodeDict);
   const filteredLinks = allLinks.filter(deduplicate);
   const links = filterByAncestors(filteredLinks, nodeDict);
 
@@ -91,7 +93,6 @@ export const parseData = (nodes, { needsKey = NEEDS_PROPERTY } = {}) => {
 /*
   The number of nodes in the most populous generation drives the height of the graph.
 */
-
 export const getMaxNodes = (nodes) => {
   const counts = nodes.reduce((acc, { layer }) => {
     if (!acc[layer]) {
@@ -112,16 +113,18 @@ export const getMaxNodes = (nodes) => {
   for the layer view. It can be combined with the stageLookup on the pipeline
   to generate columns by layer.
 */
-
 export const listByLayers = ({ stages }) => {
   const arrayOfJobs = stages.flatMap(({ groups }) => groups);
+
+  // Get parsed data using both types of dependencies
   const parsedData = parseData(arrayOfJobs);
-  const explicitParsedData = parseData(arrayOfJobs, { needsKey: EXPLICIT_NEEDS_PROPERTY });
-  const dataWithLayers = createSankey()(explicitParsedData);
+
+  // For the Sankey diagram, we use the combined data
+  // This ensures the visualization matches the original behavior
+  const dataWithLayers = createSankey()(parsedData);
 
   const pipelineLayers = dataWithLayers.nodes.reduce((acc, { layer, name }) => {
     /* sort groups by layer */
-
     if (!acc[layer]) {
       acc[layer] = [];
     }
@@ -144,7 +147,6 @@ export const generateColumnsFromLayersListBare = ({ stages, stagesLookup }, pipe
       Look up the groups in each layer,
       then add each set of layer groups to a stage-like object.
     */
-
     const groups = layers.map((id) => {
       const { stageIdx, groupIdx } = stagesLookup[id];
       return stages[stageIdx]?.groups?.[groupIdx];
