@@ -80,6 +80,10 @@ class PagesDomain < ApplicationRecord
 
   scope :instance_serverless, -> { where(wildcard: true, scope: :instance, usage: :serverless) }
 
+  def self.declarative_policy_class
+    'Pages::DomainPolicy'
+  end
+
   def self.find_by_domain_case_insensitive(domain)
     find_by("LOWER(domain) = LOWER(?)", domain)
   end
