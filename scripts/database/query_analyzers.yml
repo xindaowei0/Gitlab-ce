@@ -4,6 +4,7 @@ MultiplePartitionScanDetector:
     - p_ci_builds_metadata
     - p_ci_job_annotations
     - p_ci_runner_machine_builds
+    - ci_job_artifacts
   todos:
     # List query fingerprints which should be ignored until they are fixed.
     # These fingerprints can be found in the auto_explain pipeline artifacts.
