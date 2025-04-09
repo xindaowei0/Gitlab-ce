@@ -590,11 +590,7 @@ module MergeRequestsHelper
                 helpContent: _('Reviewers left feedback, or requested changes from you, on these merge requests.'),
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  reviewStates: %w[REVIEWED REQUESTED_CHANGES],
-                  not: {
-                    onlyReviewer: true,
-                    reviewerUsername: 'GitlabDuo'
-                  }
+                  reviewStates: %w[REVIEWED REQUESTED_CHANGES]
                 }
               },
               {
@@ -619,10 +615,7 @@ module MergeRequestsHelper
 
                 query: is_author_or_assignee ? 'authorOrAssigneeMergeRequests' : 'assignedMergeRequests',
                 variables: {
-                  or: {
-                    reviewerWildcard: 'NONE',
-                    onlyReviewerUsername: 'GitlabDuo'
-                  }
+                  reviewerWildcardId: 'NONE'
                 }
               }
             ],

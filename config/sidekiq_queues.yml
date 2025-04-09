@@ -249,8 +249,6 @@
   - 1
 - - compliance_management_chain_of_custody_report
   - 1
-- - compliance_management_compliance_framework_project_compliance_statuses_removal
-  - 1
 - - compliance_management_compliance_framework_project_requirement_statuses_export_mailer
   - 1
 - - compliance_management_framework_export_mailer
@@ -478,8 +476,6 @@
 - - groups_update_statistics
   - 1
 - - groups_update_two_factor_requirement_for_members
-  - 1
-- - import_bulk_imports_configuration_purge
   - 1
 - - import_bulk_imports_source_users_attributes
   - 1
@@ -833,8 +829,6 @@
   - 1
 - - search_zoekt_delete_project_event
   - 1
-- - search_zoekt_force_update_overprovisioned_index_event
-  - 1
 - - search_zoekt_index_mark_as_pending_eviction_event
   - 1
 - - search_zoekt_index_marked_as_ready_event
@@ -930,8 +924,6 @@
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
-  - 1
-- - security_secret_detection_update_token_status
   - 1
 - - security_sync_linked_pipeline_execution_policy_configs
   - 1

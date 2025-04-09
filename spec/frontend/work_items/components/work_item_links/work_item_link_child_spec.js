@@ -30,7 +30,7 @@ import {
   workItemHierarchyNoChildrenTreeResponse,
   workItemHierarchyTreeSingleClosedItemResponse,
   workItemWithParentAsChild,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../../mock_data';
 
 jest.mock('~/alert');
 

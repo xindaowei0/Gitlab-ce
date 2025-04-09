@@ -25,11 +25,7 @@ module Gitlab
       end
 
       def gitlab_id
-        return find_by_email unless user_mapping_enabled?
-
-        return GithubImport.ghost_user_id if ghost_user?
-
-        gitlab_user&.id
+        user_mapping_enabled? ? gitlab_user&.id : find_by_email
       end
       strong_memoize_attr :gitlab_id
 

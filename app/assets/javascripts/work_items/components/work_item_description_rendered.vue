@@ -382,7 +382,7 @@ export default {
       :show-project-selector="isGroup"
       :title="childTitle"
       :visible="visible"
-      :preselected-work-item-type="childItemType"
+      :work-item-type-name="childItemType"
       @hideModal="visible = false"
       @workItemCreated="handleWorkItemCreated"
     />

@@ -687,7 +687,7 @@ msgstr[1] ""
 msgid "%{chartTitle} no data series"
 msgstr ""
 
-msgid "%{child_reference} has already been added to parent %{parent_reference}."
+msgid "%{child_type} %{child_reference} has already been added to parent %{parent_reference}."
 msgstr ""
 
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
@@ -2235,9 +2235,6 @@ msgid "A release with a date in the future is labeled as an %{linkStart}Upcoming
 msgstr ""
 
 msgid "A rule must have at least a minimum access role for push or delete."
-msgstr ""
-
-msgid "A rule requires at least the Maintainer role for either push or delete."
 msgstr ""
 
 msgid "A sign-in to your account has been made from the following IP address: %{ip}"
@@ -3918,7 +3915,7 @@ msgstr ""
 msgid "AdherenceReport|There was an error loading adherence report."
 msgstr ""
 
-msgid "AdherenceReport|We are replacing the standards adherence report with the compliance status report, which includes new features to enhance your compliance workflow."
+msgid "AdherenceReport|We've updated the adherence report with new features to enhance your compliance workflow."
 msgstr ""
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
@@ -6367,9 +6364,6 @@ msgstr ""
 msgid "Amazon Q"
 msgstr ""
 
-msgid "Amazon Q connectivity check failed: %{message}"
-msgstr ""
-
 msgid "AmazonQ|Active cloud connector token not found."
 msgstr ""
 
@@ -6533,9 +6527,6 @@ msgid "AmazonQ|Remove"
 msgstr ""
 
 msgid "AmazonQ|Remove IAM role's ARN"
-msgstr ""
-
-msgid "AmazonQ|Request ID: %{request_id}"
 msgstr ""
 
 msgid "AmazonQ|Review merge request for code quality and security issues"
@@ -8135,9 +8126,6 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-msgid "Approved by"
-msgstr ""
-
 msgid "Approved by others"
 msgstr ""
 
@@ -8155,6 +8143,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Approved the current merge request."
+msgstr ""
+
+msgid "Approved-By"
 msgstr ""
 
 msgid "Approver"
@@ -11918,13 +11909,13 @@ msgstr ""
 msgid "Cancelling Preview"
 msgstr ""
 
+msgid "Cannot assign a child %{child_type} to a %{parent_type}"
+msgstr ""
+
 msgid "Cannot assign a confidential epic to a non-confidential issue. Make the issue confidential and try again"
 msgstr ""
 
-msgid "Cannot assign a confidential parent item to a non-confidential child item. Make the child item confidential and try again."
-msgstr ""
-
-msgid "Cannot assign this child type to parent type."
+msgid "Cannot assign a confidential parent to a non-confidential %{child_type}. Make the %{child_type} confidential and try again"
 msgstr ""
 
 msgid "Cannot be merged automatically"
@@ -12357,9 +12348,6 @@ msgid "Checking branch validity…"
 msgstr ""
 
 msgid "Checking group path availability…"
-msgstr ""
-
-msgid "Checking if %{message} failed: %{error}"
 msgstr ""
 
 msgid "Checking if merge request can be merged…"
@@ -15128,13 +15116,13 @@ msgstr ""
 msgid "Compliance Center Export|You will be emailed after the export is processed."
 msgstr ""
 
-msgid "Compliance Center|Compliance status"
-msgstr ""
-
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage compliance status, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
+msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
 msgid "Compliance Center|Violations"
@@ -15152,9 +15140,6 @@ msgstr ""
 msgid "Compliance requirement control successfully deleted"
 msgstr ""
 
-msgid "Compliance requirement status successfully refreshed."
-msgstr ""
-
 msgid "Compliance requirement successfully deleted"
 msgstr ""
 
@@ -15165,9 +15150,6 @@ msgid "ComplianceFrameworksReport|Associated Projects"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Compliance framework ID"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Control ID copied to clipboard."
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Controls"
@@ -15398,12 +15380,6 @@ msgstr ""
 msgid "ComplianceFrameworks|No frameworks found. Create a framework in top-level group %{linkStart}namespace%{linkEnd} to assign it to a project."
 msgstr ""
 
-msgid "ComplianceFrameworks|No projects found"
-msgstr ""
-
-msgid "ComplianceFrameworks|No projects found that match filters"
-msgstr ""
-
 msgid "ComplianceFrameworks|Note: This report was truncated to adhere to filesize limits of %{size}."
 msgstr ""
 
@@ -15459,9 +15435,6 @@ msgid "ComplianceFrameworks|Secret token is required"
 msgstr ""
 
 msgid "ComplianceFrameworks|Select policies to enforce on all projects scoped to this framework."
-msgstr ""
-
-msgid "ComplianceFrameworks|Selected projects"
 msgstr ""
 
 msgid "ComplianceFrameworks|Send via:"
@@ -16604,9 +16577,6 @@ msgstr ""
 msgid "ContainerRegistry|Deleting the image repository will delete all images and tags inside. This action cannot be undone. Please type the following to confirm: %{code}"
 msgstr ""
 
-msgid "ContainerRegistry|Developer (default)"
-msgstr ""
-
 msgid "ContainerRegistry|Digest: %{imageId}"
 msgstr ""
 
@@ -16692,9 +16662,6 @@ msgid "ContainerRegistry|Manifest media type: %{mediaType}"
 msgstr ""
 
 msgid "ContainerRegistry|Maximum number of rules reached."
-msgstr ""
-
-msgid "ContainerRegistry|Minimum access level for delete"
 msgstr ""
 
 msgid "ContainerRegistry|Minimum access level for push"
@@ -16948,7 +16915,7 @@ msgstr ""
 msgid "ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add up to 5 protection rules per project."
 msgstr ""
 
-msgid "ContainerRegistry|When a container repository is protected, only users with specific roles can push and delete container images. This helps prevent unauthorized modifications."
+msgid "ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image."
 msgstr ""
 
 msgid "ContainerRegistry|While the rename is in progress, new uploads to the container registry are blocked. Ongoing uploads may fail and need to be retried."
@@ -17345,9 +17312,6 @@ msgid "Contributor"
 msgstr ""
 
 msgid "Contributor analytics"
-msgstr ""
-
-msgid "Control '%{name}': %{error}"
 msgstr ""
 
 msgid "Control + M"
@@ -21055,13 +21019,13 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
-msgid "Deployed after"
-msgstr ""
-
-msgid "Deployed before"
-msgstr ""
-
 msgid "Deployed to"
+msgstr ""
+
+msgid "Deployed-after"
+msgstr ""
+
+msgid "Deployed-before"
 msgstr ""
 
 msgid "Deploying to"
@@ -25499,9 +25463,6 @@ msgstr ""
 msgid "Failed to rebase. Please try again."
 msgstr ""
 
-msgid "Failed to refresh compliance requirement status. Error: %{error_message}"
-msgstr ""
-
 msgid "Failed to regenerate unique domain"
 msgstr ""
 
@@ -27420,9 +27381,6 @@ msgstr ""
 msgid "GitLab container registry API not supported"
 msgstr ""
 
-msgid "GitLab credentials used by Amazon Q are valid"
-msgstr ""
-
 msgid "GitLab detected an attempt to sign in to your %{host} account using an incorrect verification code"
 msgstr ""
 
@@ -27445,9 +27403,6 @@ msgid "GitLab group: %{source_link}"
 msgstr ""
 
 msgid "GitLab informs you if a new version is available. %{link_start}What information does GitLab Inc. collect?%{link_end}"
-msgstr ""
-
-msgid "GitLab instance is reachable by Amazon Q"
 msgstr ""
 
 msgid "GitLab is a complete DevOps platform, delivered as a single application, fundamentally changing the way Development, Security, and Ops teams collaborate"
@@ -27877,9 +27832,6 @@ msgid "Given access %{time_ago}"
 msgstr ""
 
 msgid "Given epic is already related to this epic."
-msgstr ""
-
-msgid "Given inputs must be a hash"
 msgstr ""
 
 msgid "Given inputs not defined in the `spec` section of the included configuration file"
@@ -35905,9 +35857,6 @@ msgstr ""
 msgid "Manage secret detection behavior for all projects in your GitLab instance"
 msgstr ""
 
-msgid "Manage security policy settings in your GitLab instance"
-msgstr ""
-
 msgid "Manage templates..."
 msgstr ""
 
@@ -36328,9 +36277,6 @@ msgstr ""
 msgid "Maximum number of Helm packages that can be listed per channel. Must be at least 1."
 msgstr ""
 
-msgid "Maximum number of actions per scan execution policy"
-msgstr ""
-
 msgid "Maximum number of changes (branches or tags) in a single push above which a bulk push event is created (default is 3). Setting to 0 does not disable throttling."
 msgstr ""
 
@@ -36341,9 +36287,6 @@ msgid "Maximum number of comments exceeded"
 msgstr ""
 
 msgid "Maximum number of mirrors that can be synchronizing at the same time."
-msgstr ""
-
-msgid "Maximum number of pipeline execution policies allowed per security policy configuration"
 msgstr ""
 
 msgid "Maximum number of possible retries for Elasticsearch search requests."
@@ -37514,6 +37457,9 @@ msgid "Merged recently"
 msgstr ""
 
 msgid "Merged this merge request."
+msgstr ""
+
+msgid "Merged-By"
 msgstr ""
 
 msgid "Merged: %{merged}"
@@ -39867,9 +39813,6 @@ msgstr ""
 msgid "No runner executable"
 msgstr ""
 
-msgid "No seat available"
-msgstr ""
-
 msgid "No seats left in subscription"
 msgstr ""
 
@@ -40026,9 +39969,6 @@ msgid "Not permitted to destroy requirement"
 msgstr ""
 
 msgid "Not permitted to destroy requirement control"
-msgstr ""
-
-msgid "Not permitted to refresh compliance requirement status"
 msgstr ""
 
 msgid "Not permitted to reset user feed token"
@@ -40195,7 +40135,7 @@ msgstr ""
 msgid "NotificationEvent|Issue is created"
 msgstr ""
 
-msgid "NotificationEvent|Issue is due tomorrow"
+msgid "NotificationEvent|Issue is due soon"
 msgstr ""
 
 msgid "NotificationEvent|Issue is reassigned"
@@ -43567,9 +43507,6 @@ msgstr ""
 msgid "PipelineCharts|An unknown error occurred while processing CI/CD analytics."
 msgstr ""
 
-msgid "PipelineCharts|ClickHouse can provide a more comprehensive pipelines analytics for your project. %{linkStart}See how to enable Clickhouse for analytics%{linkEnd}."
-msgstr ""
-
 msgid "PipelineCharts|Failure rate"
 msgstr ""
 
@@ -43601,9 +43538,6 @@ msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr ""
 
 msgid "PipelineCharts|Total pipeline runs"
-msgstr ""
-
-msgid "PipelineCharts|Try ClickHouse for advanced analytics"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
@@ -45792,15 +45726,6 @@ msgid "ProductAnalytics|Your instance will be created on the provider configured
 msgstr ""
 
 msgid "ProductAnalytics|Your instance will be created on this provider:"
-msgstr ""
-
-msgid "ProductUsageData|Dismiss product usage data collection notice"
-msgstr ""
-
-msgid "ProductUsageData|Review data collection changes coming in GitLab 18.0"
-msgstr ""
-
-msgid "ProductUsageData|Starting with 18.0, GitLab will collect event-level product usage data from Self-Managed and Dedicated instances — while ensuring privacy, transparency, and customer control. GitLab administrators can turn off the data collection toggle before any data is collected in version 18.0. For more information about this change and how you can opt out, see the %{link_start}documentation%{link_end}"
 msgstr ""
 
 msgid "Productivity"
@@ -50374,9 +50299,6 @@ msgstr ""
 msgid "Requirement %{reference} has been updated"
 msgstr ""
 
-msgid "Requirement status is nil."
-msgstr ""
-
 msgid "Requirements"
 msgstr ""
 
@@ -51008,7 +50930,13 @@ msgstr ""
 msgid "Runners|Before you begin"
 msgstr ""
 
+msgid "Runners|Can run untagged jobs"
+msgstr ""
+
 msgid "Runners|Capacity of 1 enables warm HA through Auto Scaling group re-spawn. Capacity of 2 enables hot HA because the service is available even when a node is lost. Capacity of 3 or more enables hot HA and manual scaling of runner fleet."
+msgstr ""
+
+msgid "Runners|Checkbox"
 msgstr ""
 
 msgid "Runners|Choose an executor when prompted by the command line. Executors run builds in different environments. %{linkStart}Not sure which one to select?%{linkEnd}"
@@ -51274,6 +51202,9 @@ msgstr ""
 msgid "Runners|Learn more in the %{linkStart}Google Cloud documentation%{linkEnd}."
 msgstr ""
 
+msgid "Runners|Locked to this project"
+msgstr ""
+
 msgid "Runners|Machine type"
 msgstr ""
 
@@ -51473,6 +51404,9 @@ msgstr ""
 msgid "Runners|Project › CI/CD Settings › Runners"
 msgstr ""
 
+msgid "Runners|Property Name"
+msgstr ""
+
 msgid "Runners|Protected"
 msgstr ""
 
@@ -51533,10 +51467,16 @@ msgstr ""
 msgid "Runners|Resume accepting jobs"
 msgstr ""
 
+msgid "Runners|Revision"
+msgstr ""
+
 msgid "Runners|Run the following command to enable the required services and create a service account with the required permissions. Only do this once for each Google Cloud project. You might be prompted to sign in to Google."
 msgstr ""
 
 msgid "Runners|Runner"
+msgstr ""
+
+msgid "Runners|Runner #%{runner_id}"
 msgstr ""
 
 msgid "Runners|Runner %{name} was deleted"
@@ -51858,6 +51798,9 @@ msgstr ""
 msgid "Runners|Use the runner on pipelines for protected branches only."
 msgstr ""
 
+msgid "Runners|Value"
+msgstr ""
+
 msgid "Runners|Version"
 msgstr ""
 
@@ -51921,13 +51864,19 @@ msgstr ""
 msgid "Runners|Zone must have the right format."
 msgstr ""
 
+msgid "Runners|group"
+msgstr ""
+
+msgid "Runners|project"
+msgstr ""
+
+msgid "Runners|shared"
+msgstr ""
+
 msgid "Runner|1 day selected"
 msgid_plural "Runner|%d days selected"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Runner|Assigned Projects"
-msgstr ""
 
 msgid "Runner|Export runner usage"
 msgstr ""
@@ -53269,9 +53218,6 @@ msgstr ""
 msgid "Security inventory"
 msgstr ""
 
-msgid "Security policies"
-msgstr ""
-
 msgid "Security policy"
 msgstr ""
 
@@ -53721,9 +53667,6 @@ msgstr ""
 msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr ""
 
-msgid "SecurityOrchestration|A scan execution policy exceeds the limit of %{maxScanExecutionPolicySchedules} scheduled rules per policy. Remove or consolidate rules across policies to reduce the total number of rules."
-msgstr ""
-
 msgid "SecurityOrchestration|Actions"
 msgstr ""
 
@@ -54120,9 +54063,6 @@ msgstr ""
 msgid "SecurityOrchestration|Maximum action limit for scan execution policies will be enabled in 18.0"
 msgstr ""
 
-msgid "SecurityOrchestration|Maximum security policy project schedule rule count exceeded"
-msgstr ""
-
 msgid "SecurityOrchestration|Merge request approval"
 msgstr ""
 
@@ -54338,9 +54278,6 @@ msgstr ""
 msgid "SecurityOrchestration|Scan execution policies can only be created by project owners."
 msgstr ""
 
-msgid "SecurityOrchestration|Scan execution policies that exceed the maximum of %{maxCount} actions per policy have been detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
-msgstr ""
-
 msgid "SecurityOrchestration|Scan execution policies using `custom` scan action have been detected. Policies using this action will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to remove the deprecated action. Learn more about the %{linkStart}pipeline execution policy%{linkEnd}."
 msgstr ""
 
@@ -54378,6 +54315,9 @@ msgid "SecurityOrchestration|Security policy project will be unlinked soon"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
+msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
 msgstr ""
 
 msgid "SecurityOrchestration|Select a project to store your security policies in. %{linkStart}More information.%{linkEnd}"
@@ -58123,9 +58063,6 @@ msgstr ""
 msgid "Step 4."
 msgstr ""
 
-msgid "Step-up auth not successful"
-msgstr ""
-
 msgid "Still loading..."
 msgstr ""
 
@@ -58508,9 +58445,6 @@ msgid "Successfully deactivated"
 msgstr ""
 
 msgid "Successfully deleted WebAuthn device."
-msgstr ""
-
-msgid "Successfully deleted requirement statuses."
 msgstr ""
 
 msgid "Successfully linked ID(s): %{item_ids}."
@@ -60055,9 +59989,6 @@ msgstr ""
 msgid "The maximum file size is %{size}."
 msgstr ""
 
-msgid "The maximum number of pipeline execution policies allowed per security policy configuration can exceed the limit for the instance. Set to 0 to use instance limit."
-msgstr ""
-
 msgid "The maximum number of tags that a single worker accepts for cleanup. If the number of tags goes above this limit, the list of tags to delete is truncated to this number. To remove this limit, set it to 0."
 msgstr ""
 
@@ -61212,9 +61143,6 @@ msgstr ""
 msgid "This merge request has reached the maximum limit of %{limit} versions and cannot be updated further. Close this merge request and create a new one instead."
 msgstr ""
 
-msgid "This merge request has too many diff commits, and can't be updated. Close this merge request and create a new one."
-msgstr ""
-
 msgid "This merge request is closed. To apply this suggestion, edit this file directly."
 msgstr ""
 
@@ -61242,7 +61170,7 @@ msgstr ""
 msgid "This page is unavailable because you are not allowed to read information across multiple projects."
 msgstr ""
 
-msgid "This parent item does not exist or you don't have sufficient permission."
+msgid "This parent does not exist or you don't have sufficient permission."
 msgstr ""
 
 msgid "This pipeline makes use of a predefined CI/CD configuration enabled by %{strongStart}Auto DevOps.%{strongEnd}"
@@ -63570,9 +63498,6 @@ msgid "Unknown"
 msgstr ""
 
 msgid "Unknown Error"
-msgstr ""
-
-msgid "Unknown error"
 msgstr ""
 
 msgid "Unknown format"
@@ -67962,9 +67887,6 @@ msgstr ""
 msgid "WorkItem|No child items are currently open."
 msgstr ""
 
-msgid "WorkItem|No custom fields have been archived. Archive custom fields to remove them from active work items while preserving their data."
-msgstr ""
-
 msgid "WorkItem|No items"
 msgstr ""
 
@@ -68251,9 +68173,6 @@ msgid "WorkItem|This %{workItemType} will be closed when any of the following is
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} will be closed when the following is merged."
-msgstr ""
-
-msgid "WorkItem|This group has no active custom fields. Create a custom field to track data that matters to your team."
 msgstr ""
 
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
@@ -69434,7 +69353,7 @@ msgstr ""
 msgid "You will only receive notifications for items you have participated in and the events you choose"
 msgstr ""
 
-msgid "You will receive notifications for most activity"
+msgid "You will receive notifications for any activity"
 msgstr ""
 
 msgid "You will receive notifications only for comments in which you were @mentioned"

@@ -287,7 +287,7 @@ RSpec.describe 'Database schema',
       project_type_ci_runners: 17,
       projects: 55,
       sbom_occurrences: 25,
-      users: 33, # To decrement back to 32 after the removal of a temporary index https://gitlab.com/gitlab-org/gitlab/-/merge_requests/184848
+      users: 32,
       vulnerability_reads: 23
     }.with_indifferent_access.freeze
   end
@@ -484,7 +484,7 @@ RSpec.describe 'Database schema',
         "Sbom::Occurrence" => %w[ancestors],
         "Security::ApprovalPolicyRule" => %w[content],
         "Security::Policy" => %w[metadata],
-        "ServicePing::NonSqlServicePing" => %w[payload metadata], # Usage data payloads change often, we cannot use one schema
+        "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "ServicePing::QueriesServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "Security::ScanExecutionPolicyRule" => %w[content],
         "Security::VulnerabilityManagementPolicyRule" => %w[content],
