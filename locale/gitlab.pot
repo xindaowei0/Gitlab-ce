@@ -40180,7 +40180,7 @@ msgstr ""
 msgid "NotificationEvent|Issue is created"
 msgstr ""
 
-msgid "NotificationEvent|Issue is due soon"
+msgid "NotificationEvent|Issue is due tomorrow"
 msgstr ""
 
 msgid "NotificationEvent|Issue is reassigned"
@@ -58091,6 +58091,9 @@ msgid "Step 3."
 msgstr ""
 
 msgid "Step 4."
+msgstr ""
+
+msgid "Step-up auth not successful"
 msgstr ""
 
 msgid "Still loading..."
