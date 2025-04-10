@@ -109,6 +109,10 @@ $solarized-light-il: #2aa198;
 }
 
 .code.solarized-light {
+  --diff-expansion-background-color: #{$gl-color-neutral-100};
+
+  --code-background: #{$solarized-light-pre-bg};
+
   // Highlight.js theme overrides (https://gitlab.com/gitlab-org/gitlab/-/issues/365167)
   // We should be able to remove the overrides once the upstream issue is fixed (https://github.com/sourcegraph/sourcegraph/issues/23251)
   @include hljs-override('keyword', $solarized-light-k);
@@ -163,10 +167,6 @@ $solarized-light-il: #2aa198;
     &.old-nonewline .line_content,
     &.new-nonewline .line_content {
       @include match-line;
-    }
-
-    &.diff-grid-row {
-      --diff-expansion-background-color: #{$gl-color-neutral-100};
     }
 
     &.diff-grid-row.expansion .diff-td {

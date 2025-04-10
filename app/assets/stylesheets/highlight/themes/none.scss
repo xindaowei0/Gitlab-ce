@@ -19,6 +19,10 @@ $none-code-mark: #d3e3f4;
 }
 
 .code.none {
+  --diff-expansion-background-color: #{$gl-color-neutral-100};
+
+  --code-background: #{$gl-color-neutral-0};
+
   // Highlight.js theme overrides (https://gitlab.com/gitlab-org/gitlab/-/issues/365167)
   // We should be able to remove the overrides once the upstream issue is fixed (https://github.com/sourcegraph/sourcegraph/issues/23251)
   &.blob-viewer {
@@ -74,10 +78,6 @@ $none-code-mark: #d3e3f4;
     .new-nonewline.line_content,
     .old-nonewline.line_content {
       @include match-line;
-    }
-
-    &.diff-grid-row {
-      --diff-expansion-background-color: #{$gl-color-neutral-100};
     }
 
     .line-coverage {
