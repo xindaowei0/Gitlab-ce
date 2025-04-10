@@ -30,7 +30,7 @@ function setupMrNotesState(notesDataset, diffsDataset = {}) {
   store.dispatch('setUserData', currentUserData);
   store.dispatch('setTargetNoteHash', getLocationHash());
   useMrNotes(pinia).setEndpoints(endpoints);
-  useLegacyDiffs(pinia).setBaseConfig({
+  store.dispatch('diffs/setBaseConfig', {
     endpoint: diffsDataset.endpoint,
     endpointMetadata: diffsDataset.endpointMetadata,
     endpointBatch: diffsDataset.endpointBatch,

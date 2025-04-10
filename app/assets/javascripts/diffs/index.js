@@ -1,13 +1,18 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { mapActions, mapState } from 'pinia';
+// eslint-disable-next-line no-restricted-imports
+import {
+  mapActions as mapVuexActions,
+  mapState as mapVuexState,
+  mapGetters as mapVuexGetters,
+} from 'vuex';
+import { mapState } from 'pinia';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { getCookie, parseBoolean, removeCookie } from '~/lib/utils/common_utils';
 import store from '~/mr_notes/stores';
 import { pinia } from '~/pinia/instance';
 import { useMrNotes } from '~/mr_notes/store/legacy_mr_notes';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
 import eventHub from '../notes/event_hub';
 import DiffsApp from './components/app.vue';
 import { TREE_LIST_STORAGE_KEY, DIFF_WHITESPACE_COOKIE_NAME } from './constants';
@@ -67,7 +72,7 @@ export default function initDiffsApp() {
         });
         removeCookie(DIFF_WHITESPACE_COOKIE_NAME);
       } else {
-        // This is only to set the user preference in Vuex for use later
+        // This is only to set the the user preference in Vuex for use later
         this.setShowWhitespace({
           showWhitespace: this.showWhitespaceDefault,
           updateDatabase: false,
@@ -76,7 +81,7 @@ export default function initDiffsApp() {
       }
     },
     methods: {
-      ...mapActions(useLegacyDiffs, ['setRenderTreeList', 'setShowWhitespace']),
+      ...mapVuexActions('diffs', ['setRenderTreeList', 'setShowWhitespace']),
     },
     render(createElement) {
       return createElement('diffs-app', {
@@ -108,7 +113,8 @@ export default function initDiffsApp() {
         FindFile: () => import('~/vue_shared/components/file_finder/index.vue'),
       },
       computed: {
-        ...mapState(useLegacyDiffs, ['fileFinderVisible', 'isLoading', 'flatBlobsList']),
+        ...mapVuexState('diffs', ['fileFinderVisible', 'isLoading']),
+        ...mapVuexGetters('diffs', ['flatBlobsList']),
       },
       watch: {
         fileFinderVisible(newVal, oldVal) {
@@ -118,7 +124,7 @@ export default function initDiffsApp() {
         },
       },
       methods: {
-        ...mapActions(useLegacyDiffs, ['toggleFileFinder', 'scrollToFile']),
+        ...mapVuexActions('diffs', ['toggleFileFinder', 'scrollToFile']),
         openFile(file) {
           window.mrTabs.tabShown('diffs');
           this.scrollToFile({ path: file.path });
