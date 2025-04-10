@@ -261,6 +261,11 @@ export const workItemQueryResponse = {
             iid: '5',
             title: 'Parent title',
             confidential: false,
+            namespace: {
+              id: 'gid://gitlab/Group/1',
+              fullPath: 'test-project-path',
+              __typename: 'Namespace',
+            },
             webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
             workItemType: {
               id: 'gid://gitlab/WorkItems::Type/1',
@@ -565,6 +570,11 @@ export const mockParent = {
     iid: '5',
     title: 'Parent title',
     confidential: false,
+    namespace: {
+      id: 'gid://gitlab/Group/1',
+      fullPath: 'test-project-path',
+      __typename: 'Namespace',
+    },
     webUrl: 'http://gdk.test/gitlab-org/gitlab/-/issues/1',
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/1',
@@ -3638,6 +3648,11 @@ export const mockAncestorWidgetResponse = {
               iid: '149',
               title: 'Objective 333',
               confidential: false,
+              namespace: {
+                id: 'gid://gitlab/Group/1',
+                fullPath: 'test-project-path',
+                __typename: 'Namespace',
+              },
               webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test/-/work_items/149',
               workItemType: {
                 id: 'gid://gitlab/WorkItems::Type/6',

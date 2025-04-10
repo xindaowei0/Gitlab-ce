@@ -40,6 +40,7 @@ export default {
     GlLink,
     GlIcon,
     GlPopover,
+    IssuePopover: () => import('~/issuable/popover/components/issue_popover.vue'),
     WorkItemSidebarDropdownWidget,
   },
   inject: ['fullPath'],
@@ -84,6 +85,7 @@ export default {
       searchTerm: '',
       updateInProgress: false,
       searchStarted: false,
+      showLinkPopover: false,
       localSelectedItem: this.parent?.id,
       oldParent: this.parent,
       workspaceWorkItems: [],
@@ -113,6 +115,9 @@ export default {
     },
     workItems() {
       return this.availableWorkItems?.map(({ id, title }) => ({ text: title, value: id })) || [];
+    },
+    parentFullPath() {
+      return this.parent?.namespace.fullPath;
     },
     parentWebUrl() {
       return this.parent?.webUrl;
@@ -299,6 +304,12 @@ export default {
       this.searchStarted = false;
       this.searchTerm = '';
     },
+    hidePopover() {
+      this.showLinkPopover = false;
+    },
+    showPopover() {
+      this.showLinkPopover = true;
+    },
   },
 };
 </script>
@@ -326,11 +337,24 @@ export default {
     <template #readonly>
       <gl-link
         v-if="localSelectedItem"
+        ref="link"
         data-testid="work-item-parent-link"
         class="gl-inline-block gl-max-w-full gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap gl-align-top gl-text-default"
         :href="parentWebUrl"
+        @focusin="showPopover"
+        @focusout="hidePopover"
+        @mouseover="showPopover"
+        @mouseout="hidePopover"
+        @keydown.esc.stop="hidePopover"
         >{{ listboxText }}</gl-link
       >
+      <issue-popover
+        v-if="showLinkPopover"
+        :cached-title="parent.title"
+        :iid="parent.iid"
+        :namespace-path="parentFullPath"
+        :target="$refs.link.$el"
+      />
     </template>
     <template v-if="showCustomNoneValue" #none>
       <span id="parent-not-available" class="gl-cursor-help">
