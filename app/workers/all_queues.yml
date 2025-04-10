@@ -13,16 +13,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :activity_pub
-- :name: authorized_project_update:authorized_project_update_enqueue_group_members_refresh_authorized_projects
-  :worker_name: AuthorizedProjectUpdate::EnqueueGroupMembersRefreshAuthorizedProjectsWorker
-  :feature_category: :permissions
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :authorized_project_update
 - :name: authorized_project_update:authorized_project_update_project_recalculate
   :worker_name: AuthorizedProjectUpdate::ProjectRecalculateWorker
   :feature_category: :permissions
@@ -226,26 +216,6 @@
   :tags:
   - :cronjob_child
   :queue_namespace: :container_repository_delete
-- :name: cronjob:adjourned_group_deletion
-  :worker_name: AdjournedGroupDeletionWorker
-  :feature_category: :groups_and_projects
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:adjourned_projects_deletion_cron
-  :worker_name: AdjournedProjectsDeletionCronWorker
-  :feature_category: :compliance_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:admin_email
   :worker_name: AdminEmailWorker
   :feature_category: :source_code_management
@@ -259,6 +229,16 @@
 - :name: cronjob:analytics_usage_trends_count_job_trigger
   :worker_name: Analytics::UsageTrends::CountJobTriggerWorker
   :feature_category: :devops_reports
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob
+- :name: cronjob:anti_abuse_banned_user_project_deletion_cron
+  :worker_name: AntiAbuse::BannedUserProjectDeletionCronWorker
+  :feature_category: :instance_resiliency
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -654,16 +634,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-  :queue_namespace: :cronjob
-- :name: cronjob:import_import_file_cleanup
-  :worker_name: Gitlab::Import::ImportFileCleanupWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
 - :name: cronjob:import_stuck_project_import_jobs
@@ -1196,16 +1166,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
-- :name: cronjob:version_version_check_cron
-  :worker_name: Gitlab::Version::VersionCheckCronWorker
-  :feature_category: :service_ping
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :cronjob
 - :name: cronjob:x509_issuer_crl_check
   :worker_name: X509IssuerCrlCheckWorker
   :feature_category: :source_code_management
@@ -1239,6 +1199,17 @@
   :queue_namespace: :dependency_proxy_blob
 - :name: dependency_proxy_blob:virtual_registries_packages_cache_destroy_orphan_entries
   :worker_name: VirtualRegistries::Packages::Cache::DestroyOrphanEntriesWorker
+  :feature_category: :virtual_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags:
+  - :cronjob_child
+  :queue_namespace: :dependency_proxy_blob
+- :name: dependency_proxy_blob:virtual_registries_packages_destroy_orphan_cached_responses
+  :worker_name: VirtualRegistries::Packages::DestroyOrphanCachedResponsesWorker
   :feature_category: :virtual_registry
   :has_external_dependencies: false
   :urgency: :low
@@ -1447,16 +1418,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-  :queue_namespace: :gcp_cluster
-- :name: gcp_cluster:clusters_migration_install_agent
-  :worker_name: Clusters::Migration::InstallAgentWorker
-  :feature_category: :deployment_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
   :queue_namespace: :gcp_cluster
 - :name: gcp_cluster:wait_for_cluster_creation
@@ -2153,16 +2114,6 @@
   :tags:
   - :cronjob_child
   :queue_namespace: :package_cleanup
-- :name: package_repositories:packages_conan_process_package_file
-  :worker_name: Packages::Conan::ProcessPackageFileWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :package_repositories
 - :name: package_repositories:packages_debian_generate_distribution
   :worker_name: Packages::Debian::GenerateDistributionWorker
   :feature_category: :package_registry
@@ -2235,16 +2186,6 @@
   :queue_namespace: :package_repositories
 - :name: package_repositories:packages_npm_process_package_file
   :worker_name: Packages::Npm::ProcessPackageFileWorker
-  :feature_category: :package_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace: :package_repositories
-- :name: package_repositories:packages_nuget_create_symbols
-  :worker_name: Packages::Nuget::CreateSymbolsWorker
   :feature_category: :package_registry
   :has_external_dependencies: false
   :urgency: :low
@@ -2784,16 +2725,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :update_namespace_statistics
-- :name: adjourned_project_deletion
-  :worker_name: AdjournedProjectDeletionWorker
-  :feature_category: :groups_and_projects
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace:
 - :name: analytics_usage_trends_counter_job
   :worker_name: Analytics::UsageTrends::CounterJobWorker
   :feature_category: :devops_reports
@@ -2814,6 +2745,17 @@
   :weight: 1
   :idempotent: true
   :tags: []
+  :queue_namespace:
+- :name: anti_abuse_banned_user_project_deletion
+  :worker_name: AntiAbuse::BannedUserProjectDeletionWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags:
+  - :cronjob_child
   :queue_namespace:
 - :name: anti_abuse_spam_abuse_events
   :worker_name: AntiAbuse::SpamAbuseEventsWorker
@@ -3808,16 +3750,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: import_bulk_imports_configuration_purge
-  :worker_name: Import::BulkImports::ConfigurationPurgeWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: import_bulk_imports_source_users_attributes
   :worker_name: Import::BulkImports::SourceUsersAttributesWorker
   :feature_category: :importers
@@ -3870,16 +3802,6 @@
   :queue_namespace:
 - :name: import_refresh_import_jid
   :worker_name: Gitlab::Import::RefreshImportJidWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: import_remove_import_file
-  :worker_name: Gitlab::Import::RemoveImportFileWorker
   :feature_category: :importers
   :has_external_dependencies: false
   :urgency: :low
@@ -3976,6 +3898,16 @@
   :resource_boundary: :unknown
   :weight: 2
   :idempotent: false
+  :tags: []
+  :queue_namespace:
+- :name: issuable_create_reminder
+  :worker_name: Issuable::CreateReminderWorker
+  :feature_category: :code_review_workflow
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
   :tags: []
   :queue_namespace:
 - :name: issuable_export_csv
@@ -4939,16 +4871,6 @@
 - :name: work_items_import_work_items_csv
   :worker_name: WorkItems::ImportWorkItemsCsvWorker
   :feature_category: :team_planning
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: work_items_user_preferences_destroy
-  :worker_name: WorkItems::UserPreferences::DestroyWorker
-  :feature_category: :seat_cost_management
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

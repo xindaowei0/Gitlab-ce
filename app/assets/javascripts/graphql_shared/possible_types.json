@@ -68,17 +68,6 @@
     "Submodule",
     "TreeEntry"
   ],
-  "EventTargetType": [
-    "Design",
-    "Issue",
-    "MergeRequest",
-    "Milestone",
-    "Note",
-    "Project",
-    "Snippet",
-    "UserCore",
-    "WikiPage"
-  ],
   "Eventable": [
     "BoardEpic",
     "Epic"
@@ -106,10 +95,6 @@
   "GoogleCloudLoggingConfigurationInterface": [
     "GoogleCloudLoggingConfigurationType",
     "InstanceGoogleCloudLoggingConfigurationType"
-  ],
-  "GroupInterface": [
-    "Group",
-    "GroupMinimalAccess"
   ],
   "Issuable": [
     "Epic",
@@ -170,14 +155,6 @@
   "PendingMemberInterface": [
     "PendingGroupMember",
     "PendingProjectMember"
-  ],
-  "PipelineInterface": [
-    "Pipeline",
-    "PipelineMinimalAccess"
-  ],
-  "ProjectInterface": [
-    "Project",
-    "ProjectMinimalAccess"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -299,6 +276,7 @@
     "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
     "WorkItemWidgetCustomFields",
+    "WorkItemWidgetCustomStatus",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",
     "WorkItemWidgetDevelopment",
@@ -320,17 +298,14 @@
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",
     "WorkItemWidgetTimeTracking",
-    "WorkItemWidgetVerificationStatus",
-    "WorkItemWidgetVulnerabilities",
     "WorkItemWidgetWeight"
   ],
   "WorkItemWidgetDefinition": [
     "WorkItemWidgetDefinitionAssignees",
-    "WorkItemWidgetDefinitionCustomFields",
+    "WorkItemWidgetDefinitionCustomStatus",
     "WorkItemWidgetDefinitionGeneric",
     "WorkItemWidgetDefinitionHierarchy",
     "WorkItemWidgetDefinitionLabels",
-    "WorkItemWidgetDefinitionStatus",
     "WorkItemWidgetDefinitionWeight"
   ]
 }

@@ -322,10 +322,10 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
       it 'creates system note about title change' do
         update_merge_request(opts)
 
-        note = find_note('<div>changed title')
+        note = find_note('changed title')
 
         expect(note).not_to be_nil
-        expect(note.note).to eq '<div>changed title from <code class="idiff"><span class="idiff left right deletion">Old</span> title</code> to <code class="idiff"><span class="idiff left right addition">New</span> title</code></div>'
+        expect(note.note).to eq 'changed title from **{-Old-} title** to **{+New+} title**'
       end
 
       it 'creates system note about description change' do
@@ -495,14 +495,9 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
 
     shared_examples_for "creates a new pipeline" do
       it "creates a new pipeline" do
-        service = instance_double(MergeRequests::CreatePipelineService)
-
-        expect(MergeRequests::CreatePipelineService)
-          .to receive(:new)
-          .with(project: project, current_user: user, params: { allow_duplicate: true })
-          .and_return(service)
-
-        expect(service).to receive(:execute_async).with(merge_request)
+        expect(MergeRequests::CreatePipelineWorker)
+          .to receive(:perform_async)
+          .with(project.id, user.id, merge_request.id, { "allow_duplicate" => true })
 
         update_merge_request(target_branch: new_target_branch)
       end

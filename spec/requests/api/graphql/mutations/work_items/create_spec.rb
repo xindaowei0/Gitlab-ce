@@ -33,7 +33,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
   RSpec.shared_examples 'creates work item' do
     it 'creates the work item' do
-      expect(work_item_type_gid.model_id.to_i).to eq(work_item_create_type.id)
+      expect(work_item_type_gid.model_id.to_i).to eq(work_item_create_type.correct_id)
 
       expect { post_graphql_mutation(mutation, current_user: current_user) }
         .to change { WorkItem.count }.by(1)
@@ -56,7 +56,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       end
 
       it 'converts the work item' do
-        expect(work_item_create_type.old_id).not_to eq(work_item_create_type.id)
+        expect(work_item_create_type.old_id).not_to eq(work_item_create_type.correct_id)
 
         expect do
           post_graphql_mutation(mutation, current_user: current_user)
@@ -630,10 +630,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         expect(mutation_response['workItem']['widgets']).to include(
           'timeEstimate' => 12.hours.to_i,
           'totalTimeSpent' => 2.hours.to_i,
-          'humanReadableAttributes' => {
-            'timeEstimate' => Gitlab::TimeTrackingFormatter.output(12.hours.to_i),
-            'totalTimeSpent' => Gitlab::TimeTrackingFormatter.output(2.hours.to_i)
-          },
           'timelogs' => {
             'nodes' => [
               {
@@ -660,10 +656,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
               type
               timeEstimate
               totalTimeSpent
-              humanReadableAttributes {
-                timeEstimate
-                totalTimeSpent
-              }
               timelogs {
                 nodes {
                   timeSpent

@@ -5,14 +5,8 @@ require 'spec_helper'
 RSpec.describe Import::SourceUsersFinder, feature_category: :importers do
   let_it_be(:user) { build_stubbed(:user) }
   let_it_be(:group) { create(:group) }
-  let_it_be(:source_user_1) do
-    create(:import_source_user, :pending_reassignment, namespace: group, source_name: 'b')
-  end
-
-  let_it_be(:source_user_2) do
-    create(:import_source_user, :awaiting_approval, namespace: group, source_name: 'c')
-  end
-
+  let_it_be(:source_user_1) { create(:import_source_user, :pending_reassignment, namespace: group, source_name: 'b') }
+  let_it_be(:source_user_2) { create(:import_source_user, :awaiting_approval, namespace: group, source_name: 'c') }
   let_it_be(:source_user_3) do
     create(:import_source_user, :reassignment_in_progress, namespace: group, source_name: 'a')
   end

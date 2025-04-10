@@ -260,63 +260,29 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         pipeline.succeed!
       end
     end
-
-    describe 'to completed' do
-      # need pre-created object to avoid another InternalEvent being triggers in the models create hook
-      let!(:pipeline) { create(:ci_empty_pipeline, user: user, project: project) }
-
-      {
-        succeed!: 'success',
-        drop!: 'failed',
-        skip!: 'skipped',
-        cancel!: 'canceled'
-      }.each do |pipeline_event, status|
-        context "when transitioning to #{status}" do
-          it "triggers an internal event" do
-            expect { pipeline.public_send(pipeline_event) }.to trigger_internal_events('completed_pipeline_execution')
-              .with(
-                project: project,
-                user: user,
-                additional_properties: { label: status }
-              )
-          end
-        end
-      end
-    end
   end
 
   describe 'callbacks' do
     describe '.track_ci_pipeline_created_event' do
       let(:pipeline) { build(:ci_pipeline, user: user) }
 
-      it "triggers an internal event" do
-        expect { pipeline.save! }.to trigger_internal_events('create_ci_internal_pipeline').with(
-          category: 'InternalEventTracking',
-          project: project,
-          user: user,
-          additional_properties: { label: 'push', property: 'unknown_source' }
-        )
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'create_ci_internal_pipeline' }
+        let(:additional_properties) do
+          {
+            label: 'push',
+            property: 'unknown_source'
+          }
+        end
+
+        subject { pipeline.save! }
       end
 
       context 'when pipeline is external' do
         let(:pipeline) { build(:ci_pipeline, source: :external) }
 
-        it "doesn't trigger an internal event" do
-          expect { pipeline.save! }.to not_trigger_internal_events('create_ci_internal_pipeline')
-        end
-      end
-    end
-  end
-
-  describe '.trigger_pipeline_status_change_subscription' do
-    let(:pipeline) { build(:ci_pipeline, user: user) }
-
-    %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
-      context "when pipeline receives #{action} event" do
-        it 'triggers GraphQL subscription ciPipelineStatusUpdated' do
-          expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-
-          pipeline.public_send(action)
+        it_behaves_like 'internal event not tracked' do
+          subject { pipeline.save! }
         end
       end
     end
@@ -1491,7 +1457,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe '#retryable?' do
     subject { pipeline.retryable? }
 
-    let_it_be(:pipeline) { create(:ci_empty_pipeline, :created, project: project, created_at: 1.day.ago) }
+    let_it_be(:pipeline) { create(:ci_empty_pipeline, :created, project: project) }
 
     context 'no failed builds' do
       before do
@@ -1509,14 +1475,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
         it 'is retryable' do
           is_expected.to be_truthy
-        end
-
-        context 'with archived pipelines' do
-          before do
-            stub_application_setting(archive_builds_in_seconds: 3600)
-          end
-
-          it { is_expected.to be_falsey }
         end
       end
     end
@@ -2327,33 +2285,28 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#ensure_persistent_ref', :use_clean_rails_memory_store_caching do
+  describe '#ensure_persistent_ref' do
+    subject { pipeline.ensure_persistent_ref }
+
     let(:pipeline) { create(:ci_pipeline, project: project) }
 
-    it 'creates persistent ref' do
-      expect { pipeline.ensure_persistent_ref }
-        .to change { pipeline.persistent_ref.exist? }.from(false).to(true)
-        .and not_change { pipeline.status }
+    context 'when the persistent ref does not exist' do
+      it 'creates a ref' do
+        expect(pipeline.persistent_ref).to receive(:create).once
+
+        subject
+      end
     end
 
-    context 'when persistent ref is already created' do
+    context 'when the persistent ref exists' do
       before do
-        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang -- not ActiveRecord
+        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang
       end
 
-      it 'does not create persistent ref' do
-        expect { pipeline.ensure_persistent_ref }
-          .to not_change { pipeline.persistent_ref.exist? }.from(true)
-          .and not_change { pipeline.status }
-      end
-    end
+      it 'does not create a ref' do
+        expect(pipeline.persistent_ref).not_to receive(:create)
 
-    context 'when persistent ref creation raises error' do
-      it 'drops the pipeline' do
-        expect(pipeline.persistent_ref).to receive(:create_ref).and_raise('Error')
-        expect { pipeline.ensure_persistent_ref }
-          .to not_change { pipeline.persistent_ref.exist? }.from(false)
-          .and change { pipeline.status }.to('failed')
+        subject
       end
     end
   end
@@ -3542,10 +3495,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         let(:pipeline_action) { action }
 
         it 'schedules a new PipelineHooksWorker job' do
-          # Need this so this test will not fail if there are other logging calls
-          # in this method and the methods it uses.
-          allow(Gitlab::AppLogger).to receive(:info).and_call_original
-
           expect(Gitlab::AppLogger).to receive(:info).with(
             message: include("Enqueuing hooks for Pipeline #{pipeline.id}"),
             class: described_class.name,
@@ -5829,9 +5778,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
   context 'loose foreign key on ci_pipelines.user_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :user_id }
-      let_it_be(:model) { create(:ci_pipeline, user: create(:user)) }
-      let_it_be(:parent) { model.user }
+      let!(:model) { create(:ci_pipeline, user: create(:user)) }
+      let!(:parent) { model.user }
     end
   end
 
@@ -6195,26 +6143,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
           end
         end
       end
-    end
-  end
-
-  describe '#archived?' do
-    subject { build_stubbed(:ci_pipeline, created_at: 1.day.ago, project: project) }
-
-    context 'when archive_builds_in is set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: 3600)
-      end
-
-      it { is_expected.to be_archived }
-    end
-
-    context 'when archive_builds_in is not set' do
-      before do
-        stub_application_setting(archive_builds_in_seconds: nil)
-      end
-
-      it { is_expected.not_to be_archived }
     end
   end
 end

@@ -26,7 +26,7 @@ module Types
         description: 'Name of the job.'
       field :needs, BuildNeedType.connection_type, null: true,
         description: 'References to builds that must complete before the jobs run.'
-      field :pipeline, Types::Ci::PipelineInterface, null: true,
+      field :pipeline, Types::Ci::PipelineType, null: true,
         description: 'Pipeline the job belongs to.'
 
       field :runner, Types::Ci::RunnerType, null: true, description: 'Runner assigned to execute the job.'
@@ -268,11 +268,7 @@ module Types
       end
 
       def triggered
-        if Feature.enabled?(:ci_read_trigger_from_ci_pipeline, object.project)
-          object.pipeline.trigger_id.present?
-        else
-          object.try(:trigger_request).present?
-        end
+        object.try(:trigger_request)
       end
 
       def manual_variables

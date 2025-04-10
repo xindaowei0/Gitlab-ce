@@ -28,9 +28,9 @@ export default {
 <template>
   <runner-delete-action :runner="runner" @done="onDone">
     <template #default="{ onClick }">
-      <gl-disclosure-dropdown-item variant="danger" @action="onClick">
+      <gl-disclosure-dropdown-item @action="onClick">
         <template #list-item>
-          {{ $options.I18N_DELETE }}
+          <span class="gl-text-red-500">{{ $options.I18N_DELETE }}</span>
         </template>
       </gl-disclosure-dropdown-item>
     </template>

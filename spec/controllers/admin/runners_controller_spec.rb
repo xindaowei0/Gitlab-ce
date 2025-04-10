@@ -35,10 +35,6 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
   end
 
   describe '#new' do
-    before do
-      stub_feature_flags(runner_create_wizard_admin: false)
-    end
-
     it 'renders a :new template' do
       get :new
 
@@ -47,15 +43,11 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
     end
   end
 
-  describe '#register', :freeze_time do
+  describe '#register' do
     subject(:register) { get :register, params: { id: new_runner.id } }
 
-    let(:new_runner) do
-      create(:ci_runner, :unregistered, *runner_traits, registration_type: :authenticated_user)
-    end
-
     context 'when runner can be registered after creation' do
-      let(:runner_traits) { [:created_before_registration_deadline] }
+      let_it_be(:new_runner) { create(:ci_runner, registration_type: :authenticated_user) }
 
       it 'renders a :register template' do
         register
@@ -66,7 +58,7 @@ RSpec.describe Admin::RunnersController, feature_category: :fleet_visibility do
     end
 
     context 'when runner cannot be registered after creation' do
-      let(:runner_traits) { [:created_after_registration_deadline] }
+      let_it_be(:new_runner) { runner }
 
       it 'returns :not_found' do
         register

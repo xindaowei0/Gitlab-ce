@@ -48,7 +48,7 @@ export default {
     static: true,
   },
   data() {
-    return { error: '' };
+    return { error: '', dismissed: true };
   },
   computed: {
     stableWeight() {

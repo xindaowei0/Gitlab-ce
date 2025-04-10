@@ -20,7 +20,10 @@ resource :dashboard, controller: 'dashboard', only: [] do
 
     resources :projects, only: [:index] do
       collection do
-        get :contributed, :starred, :personal, :member, :inactive, to: 'projects#index'
+        ## TODO: Migrate `starred` route to 'projects#index' when removing `:your_work_projects_vue` FF
+        ## https://gitlab.com/gitlab-org/gitlab/-/issues/465889
+        get :starred
+        get :contributed, :personal, :member, :inactive, to: 'projects#index'
       end
     end
   end

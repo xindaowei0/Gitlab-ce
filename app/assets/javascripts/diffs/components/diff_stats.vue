@@ -21,7 +21,7 @@ export default {
       required: true,
     },
     diffsCount: {
-      type: [String, Number],
+      type: String,
       required: false,
       default: null,
     },

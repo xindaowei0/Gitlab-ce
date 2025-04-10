@@ -64,22 +64,8 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
           token: Gitlab::GitalyClient.token(project.repository_storage)
         },
         'ArchivePath' => metadata['ArchivePath'],
-        'GetArchiveRequest' => expected_archive_request(repository, metadata, path, include_lfs_blobs, exclude_paths),
-        'StoragePath' => storage_path,
-        'UseArchiveCleaner' => true
+        'GetArchiveRequest' => expected_archive_request(repository, metadata, path, include_lfs_blobs, exclude_paths)
       }.deep_stringify_keys)
-    end
-
-    context 'when Workhorse archive cleaner is disabled' do
-      before do
-        stub_env('WORKHORSE_ARCHIVE_CACHE_CLEANER_DISABLED', '1')
-      end
-
-      it 'sets UseArchiveCleaner to false' do
-        _, _, params = decode_workhorse_header(subject)
-
-        expect(params).to include('UseArchiveCleaner' => false)
-      end
     end
 
     context 'when include_lfs_blobs is disabled' do
@@ -284,9 +270,9 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
 
     let(:call_metadata) do
       features.merge({
-        'user_id' => params[:GL_ID],
-        'username' => params[:GL_USERNAME]
-      })
+                       'user_id' => params[:GL_ID],
+                       'username' => params[:GL_USERNAME]
+                     })
     end
 
     subject { described_class.git_http_ok(repository, Gitlab::GlRepository::PROJECT, user, action) }

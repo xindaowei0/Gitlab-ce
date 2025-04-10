@@ -25,26 +25,20 @@ export default () => {
   const $projectPath = document.querySelector('.js-path-name');
   const { name, path } = prepareParameters();
 
-  if ($projectName || $projectPath) {
-    // get the project name from the URL and set it as input value
-    if (name) {
-      $projectName.value = name;
-    }
+  // get the project name from the URL and set it as input value
+  $projectName.value = name;
 
-    // get the path url and append it in the input
-    if (path) {
-      $projectPath.value = path;
-    }
+  // get the path url and append it in the input
+  $projectPath.value = path;
 
-    // generate slug when project name changes
-    $projectName.addEventListener('keyup', () => {
-      projectNew.onProjectNameChange($projectName, $projectPath);
-      hasUserDefinedProjectName = $projectName.value.trim().length > 0;
-    });
+  // generate slug when project name changes
+  $projectName.addEventListener('keyup', () => {
+    projectNew.onProjectNameChange($projectName, $projectPath);
+    hasUserDefinedProjectName = $projectName.value.trim().length > 0;
+  });
 
-    // generate project name from the slug if one isn't set
-    $projectPath.addEventListener('keyup', () =>
-      projectNew.onProjectPathChange($projectName, $projectPath, hasUserDefinedProjectName),
-    );
-  }
+  // generate project name from the slug if one isn't set
+  $projectPath.addEventListener('keyup', () =>
+    projectNew.onProjectPathChange($projectName, $projectPath, hasUserDefinedProjectName),
+  );
 };

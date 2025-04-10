@@ -220,7 +220,7 @@ class ContainerRepository < ApplicationRecord
   def delete_tags!
     return unless has_tags?
 
-    digests = tags.map(&:digest).compact.to_set
+    digests = tags.map { |tag| tag.digest }.compact.to_set
 
     digests.map { |digest| delete_tag(digest) }.all?
   end
@@ -307,21 +307,6 @@ class ContainerRepository < ApplicationRecord
 
   def self.find_by_path(path)
     self.find_by(project: path.repository_project, name: path.repository_name)
-  end
-
-  def has_protected_tag_rules_for_delete?(user)
-    return true if user.nil?
-    return false if user.can_admin_all_resources?
-
-    return false unless project.has_container_registry_protected_tag_rules?(
-      action: 'delete',
-      access_level: project.team.max_member_access(user.id)
-    )
-
-    # This is an API call so we put it last
-    return false unless has_tags?
-
-    true
   end
 
   private

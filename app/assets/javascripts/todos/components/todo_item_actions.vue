@@ -2,8 +2,7 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { reportToSentry } from '~/ci/utils';
 import { s__ } from '~/locale';
-import { InternalEvents } from '~/tracking';
-import { updateGlobalTodoCount } from '~/sidebar/utils';
+import Tracking from '~/tracking';
 import { INSTRUMENT_TODO_ITEM_CLICK, TODO_STATE_DONE, TODO_STATE_PENDING } from '../constants';
 import markAsDoneMutation from './mutations/mark_as_done.mutation.graphql';
 import markAsPendingMutation from './mutations/mark_as_pending.mutation.graphql';
@@ -17,7 +16,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [Tracking.mixin()],
   props: {
     todo: {
       type: Object,
@@ -29,6 +28,9 @@ export default {
     },
   },
   computed: {
+    showToggleSnoozed() {
+      return (!this.isSnoozed && this.isPending) || this.isSnoozed;
+    },
     isDone() {
       return this.todo.state === TODO_STATE_DONE;
     },
@@ -61,9 +63,8 @@ export default {
       });
     },
     async toggleStatus() {
-      this.trackEvent(INSTRUMENT_TODO_ITEM_CLICK, {
+      this.track(INSTRUMENT_TODO_ITEM_CLICK, {
         label: this.isDone ? 'mark_pending' : 'mark_done',
-        property: this.todo.action,
       });
       const mutation = this.isDone ? markAsPendingMutation : markAsDoneMutation;
       const showError = this.isDone ? this.showMarkAsPendingError : this.showMarkAsDoneError;
@@ -74,21 +75,15 @@ export default {
           variables: {
             todoId: this.todo.id,
           },
-          optimisticResponse: () => {
-            if (!this.isSnoozed) {
-              updateGlobalTodoCount(this.isDone ? +1 : -1);
-            }
-
-            return {
-              toggleStatus: {
-                todo: {
-                  id: this.todo.id,
-                  state: this.isDone ? TODO_STATE_PENDING : TODO_STATE_DONE,
-                  __typename: 'Todo',
-                },
-                errors: [],
+          optimisticResponse: {
+            toggleStatus: {
+              todo: {
+                id: this.todo.id,
+                state: this.isDone ? TODO_STATE_PENDING : TODO_STATE_DONE,
+                __typename: 'Todo',
               },
-            };
+              errors: [],
+            },
           },
         });
 
