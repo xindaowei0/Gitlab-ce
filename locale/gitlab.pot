@@ -9150,9 +9150,6 @@ msgstr ""
 msgid "Available ID"
 msgstr ""
 
-msgid "Available group runners: %{runners}"
-msgstr ""
-
 msgid "Available on demand"
 msgstr ""
 
@@ -34501,6 +34498,9 @@ msgstr ""
 msgid "JobToken|Packages"
 msgstr ""
 
+msgid "JobToken|Pipelines"
+msgstr ""
+
 msgid "JobToken|Read"
 msgstr ""
 
@@ -51494,9 +51494,6 @@ msgstr ""
 msgid "Runners|Available"
 msgstr ""
 
-msgid "Runners|Available instance runners"
-msgstr ""
-
 msgid "Runners|Available to all projects"
 msgstr ""
 
@@ -51737,6 +51734,9 @@ msgid "Runners|Install the %{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} an
 msgstr ""
 
 msgid "Runners|Instance"
+msgstr ""
+
+msgid "Runners|Instance runners"
 msgstr ""
 
 msgid "Runners|Instance runners are disabled in the group settings."
@@ -59023,6 +59023,9 @@ msgstr ""
 msgid "Successfully deleted WebAuthn device."
 msgstr ""
 
+msgid "Successfully deleted requirement statuses"
+msgstr ""
+
 msgid "Successfully deleted requirement statuses."
 msgstr ""
 
@@ -59693,6 +59696,15 @@ msgid "TargetedMessages|The following namespace ids were invalid and have been i
 msgstr ""
 
 msgid "TargetedMessages|Upload a csv file for targeted namespaces"
+msgstr ""
+
+msgid "TargettedMessages|Get access to both GitLab Premium and Duo Pro for $48 $19 a month for a year!"
+msgstr ""
+
+msgid "TargettedMessages|Get in Touch"
+msgstr ""
+
+msgid "TargettedMessages|With GitLab Premium and Duo Pro, you’ll be able to stay ahead of the competition by shortening cycle times and increasing developer productivity. To take advantage of the offer, get in touch with our team today!"
 msgstr ""
 
 msgid "Task"
