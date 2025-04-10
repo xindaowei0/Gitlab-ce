@@ -245,7 +245,7 @@ RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category:
       where(:by_expires_before, :expected_tokens) do
         2.days.ago       | []
         29.days.from_now | [:expired, :expired_impersonation]
-        31.days.from_now | ref(:tokens_keys)
+        30.days.from_now | ref(:tokens_keys)
       end
 
       with_them do
@@ -339,6 +339,18 @@ RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category:
         let(:params) { { organization: nil } }
 
         it 'returns empty when organization is not specified' do
+          is_expected.to match_array(all_tokens.values)
+        end
+      end
+
+      context 'when the feature flag pat_organization_filter is disabled' do
+        before do
+          stub_feature_flags(pat_organization_filter: false)
+        end
+
+        let(:params) { { organization: first_organization } }
+
+        it 'returns tokens by organization' do
           is_expected.to match_array(all_tokens.values)
         end
       end

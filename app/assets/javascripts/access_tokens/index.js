@@ -31,11 +31,7 @@ export const initAccessTokenTableApp = () => {
   // Default values
   const noActiveTokensMessage =
     noTokensMessage ||
-    sprintf(
-      __('This user has no active %{accessTokenTypePlural}.'),
-      { accessTokenTypePlural },
-      false,
-    );
+    sprintf(__('This user has no active %{accessTokenTypePlural}.'), { accessTokenTypePlural });
   const showRole = 'showRole' in el.dataset;
 
   const initialActiveAccessTokens = JSON.parse(initialActiveAccessTokensJson);

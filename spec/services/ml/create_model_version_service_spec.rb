@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe ::Ml::CreateModelVersionService, feature_category: :mlops do
   let_it_be(:model) { create(:ml_models) }
-  let_it_be(:experiment) { create(:ml_experiments, project: model.project) }
   let_it_be(:project) { model.project }
   let_it_be(:user) { project.owner }
 
@@ -104,41 +103,6 @@ RSpec.describe ::Ml::CreateModelVersionService, feature_category: :mlops do
 
         expect(model.latest_version.package.version).to eq('1.0.2')
         expect(model.latest_version.package.name).to eq(model.name)
-
-        expect(Gitlab::InternalEvents).to have_received(:track_event).with(
-          'model_registry_ml_model_version_created',
-          { project: model.project, user: user }
-        )
-        expect(Gitlab::Audit::Auditor).to have_received(:audit).with(audit_context)
-      end
-    end
-
-    context 'when a candidate_id in a standalone experiment with a package is given for promotion' do
-      let_it_be(:candidate) do
-        create(:ml_candidates, experiment: experiment, project: model.project, package: package)
-      end
-
-      let_it_be(:package) do
-        create(:ml_model_package, name: candidate.package_name, version: candidate.package_version,
-          project: model.project)
-      end
-
-      let(:params) { { user: user, candidate_id: candidate.to_global_id } }
-
-      before do
-        candidate.update!(package: package)
-      end
-
-      it 'creates a model version' do
-        expect { service }.to change { Ml::ModelVersion.count }.by(1)
-                                                               .and not_change { Ml::Candidate.count }
-                                                               .and not_change { Packages::MlModel::Package.count }
-
-        expect(service).to be_success
-        expect(model.reload.latest_version.version).to eq('1.0.3')
-        expect(model.latest_version.package.version).to eq('1.0.3')
-        expect(model.latest_version.package.name).to eq(model.name)
-        expect(model.latest_version.candidate).to eq(candidate)
 
         expect(Gitlab::InternalEvents).to have_received(:track_event).with(
           'model_registry_ml_model_version_created',
@@ -265,78 +229,6 @@ RSpec.describe ::Ml::CreateModelVersionService, feature_category: :mlops do
         expect(service).to be_error
         expect(model_version).to be_nil
         expect(service.message).to include('Version must be semantic version')
-      end
-    end
-
-    context 'when a candidate_id is given but is missing' do
-      let(:params) { { user: user, candidate_id: GlobalID.new('gid://gitlab/Ml::Candidate/None') } }
-
-      it 'raises an error' do
-        expect(service).to be_error.and have_attributes(message: ["Run with id not found"])
-      end
-    end
-
-    context 'when a candidate_eid is given but is missing' do
-      let(:params) { { user: user, candidate_eid: 'zzzz-none' } }
-
-      it 'raises an error' do
-        expect(service).to be_error.and have_attributes(message: ["Run with eid not found"])
-      end
-    end
-
-    context 'when a RecordNotUnique error occurs' do
-      let_it_be(:pg_error) { 'PG::UniqueViolation: ERROR: duplicate key value violates unique constraint' }
-
-      before do
-        allow_next_instance_of(::Ml::ModelVersion) do |model_version|
-          allow(model_version).to receive(:save).and_raise(
-            ActiveRecord::RecordNotUnique.new(pg_error)
-          )
-        end
-      end
-
-      it 'returns an error response with the exception message' do
-        expect(service).to be_error
-        expect(service.message).to include(pg_error)
-        expect(service.payload[:model_version]).to be_nil
-      end
-
-      it 'does not create model version or package' do
-        expect { service }.to not_change { Ml::ModelVersion.count }
-                                .and not_change { Packages::MlModel::Package.count }
-      end
-
-      it 'does not track events or audit' do
-        service
-
-        expect(Gitlab::InternalEvents).not_to have_received(:track_event)
-        expect(Gitlab::Audit::Auditor).not_to have_received(:audit)
-      end
-    end
-
-    context 'when a RecordInvalid error occurs' do
-      before do
-        allow_next_instance_of(::Ml::ModelVersion) do |model_version|
-          allow(model_version).to receive(:add_metadata).and_raise(ActiveRecord::RecordInvalid.new(model_version))
-        end
-      end
-
-      it 'returns an error response with the exception message' do
-        expect(service).to be_error
-        expect(service.message).to include('Validation failed: ')
-        expect(service.payload[:model_version]).to be_nil
-      end
-
-      it 'does not create model version or package' do
-        expect { service }.to not_change { Ml::ModelVersion.count }
-                                .and not_change { Packages::MlModel::Package.count }
-      end
-
-      it 'does not track events or audit' do
-        service
-
-        expect(Gitlab::InternalEvents).not_to have_received(:track_event)
-        expect(Gitlab::Audit::Auditor).not_to have_received(:audit)
       end
     end
   end

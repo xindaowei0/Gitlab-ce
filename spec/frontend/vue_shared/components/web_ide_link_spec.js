@@ -96,10 +96,7 @@ describe('vue_shared/components/web_ide_link', () => {
   let wrapper;
   let trackingSpy;
 
-  function createComponent(
-    props,
-    { mountFn = shallowMountExtended, slots = {}, featureFlagValue = false } = {},
-  ) {
+  function createComponent(props, { mountFn = shallowMountExtended, slots = {} } = {}) {
     const fakeApollo = createMockApollo([
       [getWritableForksQuery, jest.fn().mockResolvedValue(getWritableForksResponse)],
     ]);
@@ -125,11 +122,6 @@ describe('vue_shared/components/web_ide_link', () => {
         GlDisclosureDropdownItem,
       },
       apolloProvider: fakeApollo,
-      provide: {
-        glFeatures: {
-          directoryCodeDropdownUpdates: featureFlagValue,
-        },
-      },
     });
 
     trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
@@ -180,31 +172,31 @@ describe('vue_shared/components/web_ide_link', () => {
     {
       props: {
         showWebIdeButton: false,
-        isGitpodEnabledForInstance: true,
-        isGitpodEnabledForUser: true,
+        showGitpodButton: true,
+        gitpodEnabled: true,
       },
       expectedActions: [ACTION_EDIT, ACTION_GITPOD],
     },
     {
       props: {
         showWebIdeButton: false,
-        isGitpodEnabledForInstance: true,
-        isGitpodEnabledForUser: false,
+        showGitpodButton: true,
+        gitpodEnabled: false,
       },
       expectedActions: [ACTION_EDIT],
     },
     {
       props: {
-        isGitpodEnabledForInstance: true,
-        isGitpodEnabledForUser: false,
+        showGitpodButton: true,
+        gitpodEnabled: false,
       },
       expectedActions: [ACTION_WEB_IDE, ACTION_EDIT],
     },
     {
       props: {
         showEditButton: false,
-        isGitpodEnabledForInstance: true,
-        isGitpodEnabledForUser: true,
+        showGitpodButton: true,
+        gitpodEnabled: true,
         gitpodText: 'Test Gitpod',
       },
       expectedActions: [ACTION_WEB_IDE, { ...ACTION_GITPOD, text: 'Test Gitpod' }],
@@ -213,33 +205,9 @@ describe('vue_shared/components/web_ide_link', () => {
       props: { showEditButton: false },
       expectedActions: [ACTION_WEB_IDE],
     },
-    {
-      props: {
-        showWebIdeButton: true,
-        isGitpodEnabledForInstance: true,
-        isGitpodEnabledForUser: true,
-        isBlob: true,
-      },
-      expectedActions: [
-        { ...ACTION_WEB_IDE, text: 'Open in Web IDE' },
-        ACTION_EDIT,
-        { ...ACTION_GITPOD, text: 'Open in Gitpod' },
-      ],
-      featureFlagValue: true,
-    },
-    {
-      props: {
-        showWebIdeButton: true,
-        isGitpodEnabledForInstance: true,
-        isGitpodEnabledForUser: true,
-        isBlob: false,
-      },
-      expectedActions: [ACTION_EDIT],
-      featureFlagValue: true,
-    },
-  ])('for a set of props', ({ props, expectedActions, featureFlagValue }) => {
+  ])('for a set of props', ({ props, expectedActions }) => {
     beforeEach(() => {
-      createComponent(props, { featureFlagValue });
+      createComponent(props);
     });
 
     it('renders the appropiate actions', () => {
@@ -286,9 +254,9 @@ describe('vue_shared/components/web_ide_link', () => {
       createComponent({
         showEditButton: false,
         showWebIdeButton: true,
-        isGitpodEnabledForInstance: true,
+        showGitpodButton: true,
         showPipelineEditorButton: true,
-        isGitpodEnabledForUser: true,
+        gitpodEnabled: true,
       });
     });
 
@@ -312,9 +280,9 @@ describe('vue_shared/components/web_ide_link', () => {
       createComponent({
         showEditButton: false,
         showWebIdeButton: false,
-        isGitpodEnabledForInstance: true,
+        showGitpodButton: true,
         showPipelineEditorButton: false,
-        isGitpodEnabledForUser: true,
+        gitpodEnabled: true,
         gitpodUrl: GITPOD_URL,
       });
     });

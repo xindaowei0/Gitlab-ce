@@ -14,12 +14,17 @@ export default {
       required: true,
     },
   },
+  computed: {
+    info() {
+      return Object.freeze(this.candidate.info);
+    },
+  },
 };
 </script>
 
 <template>
   <div>
-    <candidate-header :candidate="candidate" />
+    <candidate-header :info="info" />
     <candidate-detail :candidate="candidate" />
   </div>
 </template>

@@ -2,15 +2,13 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Items migrated when using direct transfer
 ---
 
-{{< details >}}
+# Items migrated when using direct transfer
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Many items are migrated when using the direct transfer method, and some are excluded.
 
@@ -76,23 +74,15 @@ Some group items are excluded from migration because they:
 - Are not supported:
   - Push rules
   - Iteration cadence settings
-  - Pending member invitations
 
 ## Migrated project items
 
-{{< details >}}
+DETAILS:
+**Status:** Beta
 
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.6.
-- `bulk_import_projects` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.10.
-- Project-only migrations using API [added](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
-
-{{< /history >}}
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.6.
+> - `bulk_import_projects` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.10.
+> - Project-only migrations using API [added](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
 
 If you choose to migrate projects when you [select groups to migrate](direct_transfer_migrations.md#select-the-groups-and-projects-to-import),
 project items are migrated with the projects.
@@ -148,7 +138,7 @@ Project items that are migrated to the destination GitLab instance include:
 | Snippets                                | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/343438)        |
 | Settings                                | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/339416)        |
 | Uploads                                 | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339401)        |
-| Vulnerability reports <sup>3</sup>      | [GitLab 17.7](https://gitlab.com/gitlab-org/gitlab/-/issues/501466)        |
+| Vulnerability report                    | [GitLab 17.7](https://gitlab.com/gitlab-org/gitlab/-/issues/501466)        |
 | Wikis                                   | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/345923)        |
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
@@ -158,10 +148,6 @@ Project items that are migrated to the destination GitLab instance include:
 1. Imported branches respect the [default branch protection settings](../../project/repository/branches/protected.md) of the destination group.
    These settings might cause an unprotected branch to be imported as protected.
 1. See [user contribution and membership mapping](direct_transfer_migrations.md#user-contribution-and-membership-mapping).
-1. Vulnerability reports are migrated without their status.
-   For more information, see [issue 512859](https://gitlab.com/gitlab-org/gitlab/-/issues/512859).
-   For the `ActiveRecord::RecordNotUnique` error when migrating vulnerability reports,
-   see [issue 509904](https://gitlab.com/gitlab-org/gitlab/-/issues/509904).
 
 ### Issue-related items
 
@@ -177,7 +163,6 @@ Issue-related project items that are migrated to the destination GitLab instance
 | Issue resource iteration events | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/issues/291983)        |
 | Merge request URL references    | [GitLab 15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/267947)        |
 | Time tracking                   | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/267946)        |
-| Comments                        | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/267946)        |
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
@@ -196,7 +181,6 @@ Merge request-related project items that are migrated to the destination GitLab 
 | Merge request resource milestone events | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) |
 | Issue URL references                    | [GitLab 15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/267947) |
 | Time tracking                           | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339403) |
-| Comments                                | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339403) |
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
@@ -232,14 +216,7 @@ Some project items are excluded from migration because they:
   - Webhooks
 - Are not supported:
   - Agents
-  - Merge request approval rules
-
-    {{< alert type="note" >}}
-
-    Approval rules related to project settings are imported.
-
-    {{< /alert >}}
-
+  - Approval rules
   - Container registry
   - Environments
   - Feature flags
@@ -247,4 +224,3 @@ Some project items are excluded from migration because they:
   - Package registry
   - Pages domains
   - Remote mirrors
-  - Pending member invitations

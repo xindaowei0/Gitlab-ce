@@ -10,17 +10,13 @@ exports[`Design item component when item appears in view after image is loaded r
 
 exports[`Design item component with notes renders item with multiple comments 1`] = `
 <a
-  class="focus:gl-focus gl-block gl-text-default hover:gl-text-default"
-  href="/gitlab-org/gitlab-test/-/work_items/1/designs/test"
+  class="card design-list-item gl-cursor-pointer gl-mb-0 gl-text-default hover:gl-text-default js-design-list-item"
 >
-  <gl-card-stub
-    bodyclass="gl-py-3 gl-px-4 gl-flex gl-bg-section gl-rounded-b-base"
-    class="design-list-item gl-border-section gl-mb-0 hover:gl-border-strong js-design-list-item"
-    footerclass=""
-    headerclass=" gl-p-0 gl-flex gl-grow gl-items-center gl-justify-center gl-overflow-hidden gl-relative gl-aspect-video"
+  <div
+    class="card-body gl-flex gl-items-center gl-justify-center gl-overflow-hidden gl-p-0 gl-relative gl-rounded-t-base"
   >
     <gl-intersection-observer-stub
-      class="gl-flex gl-grow gl-items-center gl-justify-center"
+      class="gl-grow"
       data-qa-filename="test"
       data-testid="design-image"
     >
@@ -31,19 +27,22 @@ exports[`Design item component with notes renders item with multiple comments 1`
         src="null"
       />
     </gl-intersection-observer-stub>
+  </div>
+  <div
+    class="card-footer gl-bg-white gl-flex gl-px-4 gl-py-3 gl-w-full"
+  >
     <div
-      class="gl-flex gl-flex-col gl-truncate"
-      data-testid="design-file-name"
+      class="gl-flex gl-flex-col str-truncated-100"
     >
       <span
-        class="gl-text-sm gl-truncate"
+        class="gl-text-sm str-truncated-100"
         data-testid="design-img-filename-1"
         title="test"
       >
         test
       </span>
       <span
-        class="gl-truncate"
+        class="str-truncated-100"
       >
         Updated
         <timeago-stub
@@ -70,23 +69,19 @@ exports[`Design item component with notes renders item with multiple comments 1`
         2
       </span>
     </div>
-  </gl-card-stub>
+  </div>
 </a>
 `;
 
 exports[`Design item component with notes renders item with single comment 1`] = `
 <a
-  class="focus:gl-focus gl-block gl-text-default hover:gl-text-default"
-  href="/gitlab-org/gitlab-test/-/work_items/1/designs/test"
+  class="card design-list-item gl-cursor-pointer gl-mb-0 gl-text-default hover:gl-text-default js-design-list-item"
 >
-  <gl-card-stub
-    bodyclass="gl-py-3 gl-px-4 gl-flex gl-bg-section gl-rounded-b-base"
-    class="design-list-item gl-border-section gl-mb-0 hover:gl-border-strong js-design-list-item"
-    footerclass=""
-    headerclass=" gl-p-0 gl-flex gl-grow gl-items-center gl-justify-center gl-overflow-hidden gl-relative gl-aspect-video"
+  <div
+    class="card-body gl-flex gl-items-center gl-justify-center gl-overflow-hidden gl-p-0 gl-relative gl-rounded-t-base"
   >
     <gl-intersection-observer-stub
-      class="gl-flex gl-grow gl-items-center gl-justify-center"
+      class="gl-grow"
       data-qa-filename="test"
       data-testid="design-image"
     >
@@ -97,19 +92,22 @@ exports[`Design item component with notes renders item with single comment 1`] =
         src="null"
       />
     </gl-intersection-observer-stub>
+  </div>
+  <div
+    class="card-footer gl-bg-white gl-flex gl-px-4 gl-py-3 gl-w-full"
+  >
     <div
-      class="gl-flex gl-flex-col gl-truncate"
-      data-testid="design-file-name"
+      class="gl-flex gl-flex-col str-truncated-100"
     >
       <span
-        class="gl-text-sm gl-truncate"
+        class="gl-text-sm str-truncated-100"
         data-testid="design-img-filename-1"
         title="test"
       >
         test
       </span>
       <span
-        class="gl-truncate"
+        class="str-truncated-100"
       >
         Updated
         <timeago-stub
@@ -136,6 +134,6 @@ exports[`Design item component with notes renders item with single comment 1`] =
         1
       </span>
     </div>
-  </gl-card-stub>
+  </div>
 </a>
 `;

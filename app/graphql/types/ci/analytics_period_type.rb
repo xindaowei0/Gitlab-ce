@@ -6,9 +6,9 @@ module Types
     class AnalyticsPeriodType < BaseObject
       graphql_name 'PipelineAnalyticsPeriod'
 
-      field :label, ::Types::DateType, null: true,
+      field :label, GraphQL::Types::String, null: true,
         experiment: { milestone: '17.5' },
-        description: 'Data point label (UTC time).'
+        description: 'Label for the data point.'
 
       field :count, GraphQL::Types::BigInt, null: true,
         experiment: { milestone: '17.5' },

@@ -397,7 +397,7 @@ describe('BoardForm', () => {
       createComponent({
         props: { canAdminBoard: true, currentPage: formType.delete },
       });
-      findModal().vm.$emit('primary', { preventDefault: jest.fn() });
+      findModal().vm.$emit('primary');
 
       await waitForPromises();
 
@@ -418,7 +418,7 @@ describe('BoardForm', () => {
         },
       });
 
-      findModal().vm.$emit('primary', { preventDefault: jest.fn() });
+      findModal().vm.$emit('primary');
 
       await waitForPromises();
 

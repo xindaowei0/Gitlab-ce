@@ -89,7 +89,7 @@ export default {
     shouldShowTable() {
       return this.errors.length === 0;
     },
-    shouldShowErrors() {
+    shouldShowError() {
       return this.errors.length > 0;
     },
     shouldShowWarning() {
@@ -123,15 +123,11 @@ export default {
       </gl-sprintf>
     </gl-alert>
 
-    <template v-if="shouldShowErrors">
-      <pre
-        v-for="error in errors"
-        :key="error"
-        class="gl-mb-5 gl-whitespace-pre-wrap gl-break-anywhere"
-        data-testid="ci-lint-errors"
-        >{{ error }}</pre
-      >
-    </template>
+    <pre
+      v-if="shouldShowError"
+      class="gl-mb-5"
+      data-testid="ci-lint-errors"
+    ><div v-for="error in errors" :key="error">{{ error }}</div></pre>
 
     <ci-lint-warnings
       v-if="shouldShowWarning"

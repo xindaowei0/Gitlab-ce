@@ -3,11 +3,9 @@ import { GlLink } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
 import { newWorkItemId } from '~/work_items/utils';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { s__, __ } from '~/locale';
 import { MILESTONE_STATE } from '~/sidebar/constants';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
-import { ISSUE_MR_CHANGE_MILESTONE } from '~/behaviors/shortcuts/keybindings';
 import projectMilestonesQuery from '~/sidebar/queries/project_milestones.query.graphql';
 import groupMilestonesQuery from '~/sidebar/queries/group_milestones.query.graphql';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
@@ -69,7 +67,6 @@ export default {
       updateInProgress: false,
       milestones: [],
       localMilestone: this.workItemMilestone,
-      shortcut: ISSUE_MR_CHANGE_MILESTONE,
     };
   },
   computed: {
@@ -103,9 +100,6 @@ export default {
     },
     localMilestoneId() {
       return this.localMilestone?.id;
-    },
-    localMilestoneNumericId() {
-      return this.localMilestoneId ? getIdFromGraphQLId(this.localMilestoneId) : '';
     },
   },
   watch: {
@@ -174,7 +168,6 @@ export default {
                       ...this.localMilestone,
                       webPath: this.localMilestone.webUrl,
                       startDate: '',
-                      projectMilestone: false,
                     }
                   : null,
                 workItemType: this.workItemType,
@@ -238,7 +231,6 @@ export default {
     :toggle-dropdown-text="dropdownText"
     :header-text="__('Select milestone')"
     :reset-button-label="__('Clear')"
-    :shortcut="shortcut"
     data-testid="work-item-milestone"
     @dropdownShown="onDropdownShown"
     @searchStarted="search"
@@ -249,14 +241,7 @@ export default {
       <div v-if="item.title">{{ item.title }}</div>
     </template>
     <template #readonly>
-      <gl-link
-        class="has-popover !gl-text-default"
-        :data-milestone="localMilestoneNumericId"
-        data-reference-type="milestone"
-        data-placement="left"
-        :href="localMilestone.webPath"
-        data-testid="work-item-milestone-link"
-      >
+      <gl-link class="!gl-text-default" :href="localMilestone.webPath">
         {{ localMilestone.title }}{{ expired }}
       </gl-link>
     </template>

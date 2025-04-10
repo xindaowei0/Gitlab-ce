@@ -175,9 +175,7 @@ module Users
         )
 
         # https://gitlab.com/gitlab-org/gitlab/-/issues/442780
-        organization = ::Organizations::Organization.first
-        user.assign_personal_namespace(organization)
-        user.organizations << organization
+        user.assign_personal_namespace(::Organizations::Organization.first)
 
         Users::UpdateService.new(user, user: user).execute(validate: false)
         user

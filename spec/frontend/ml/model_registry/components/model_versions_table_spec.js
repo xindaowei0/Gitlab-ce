@@ -18,11 +18,9 @@ import {
 
 jest.mock('~/alert');
 
+let wrapper;
+let apolloProvider;
 describe('ModelVersionsTable', () => {
-  let wrapper;
-  let apolloProvider;
-  const successfulDeleteResolver = jest.fn().mockResolvedValue(deleteModelVersionResponses.success);
-
   Vue.use(VueApollo);
 
   beforeEach(() => {
@@ -36,7 +34,7 @@ describe('ModelVersionsTable', () => {
   const items = [modelVersionWithCandidateAndAuthor];
 
   const createWrapper = ({
-    deleteResolver = successfulDeleteResolver,
+    deleteResolver = jest.fn().mockResolvedValue(deleteModelVersionResponses.success),
     canWriteModelRegistry = true,
     mountFn = mountExtended,
     tableItems = items,
@@ -130,14 +128,20 @@ describe('ModelVersionsTable', () => {
 
   it('emits model-versions-update upon successful delete mutation', async () => {
     createWrapper();
+    jest.spyOn(apolloProvider.defaultClient, 'mutate');
 
     wrapper.findComponent(ModelVersionActionsDropdown).vm.$emit('delete-model-version', 2);
 
     await waitForPromises();
 
-    expect(successfulDeleteResolver).toHaveBeenCalledWith({
-      id: 'gid://gitlab/Ml::ModelVersion/2',
-    });
+    expect(apolloProvider.defaultClient.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mutation: deleteModelVersionMutation,
+        variables: {
+          id: 'gid://gitlab/Ml::ModelVersion/2',
+        },
+      }),
+    );
     expect(wrapper.emitted('model-versions-update')).toHaveLength(1);
   });
 

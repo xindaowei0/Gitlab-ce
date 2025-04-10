@@ -15,7 +15,9 @@ export const BASE_ACTIONS = {
   },
   [ACTION_DELETE]: {
     text: __('Delete'),
-    variant: 'danger',
+    extraAttrs: {
+      class: '!gl-text-red-500',
+    },
     order: 3,
   },
 };

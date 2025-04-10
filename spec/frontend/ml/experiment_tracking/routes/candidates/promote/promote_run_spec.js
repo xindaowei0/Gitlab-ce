@@ -5,7 +5,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl } from '~/lib/utils/url_utility';
 import PromoteRun from '~/ml/experiment_tracking/routes/candidates/promote/promote_run.vue';
-import ModelSelectionDropdown from '~/ml/experiment_tracking/routes/candidates/promote/model_selection_dropdown.vue';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import createModelVersionMutation from '~/ml/experiment_tracking/graphql/mutations/promote_model_version.mutation.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -13,7 +12,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { createModelVersionResponses } from 'jest/ml/model_registry/graphql_mock_data';
 import { newCandidate } from 'jest/ml/model_registry/mock_data';
-import { model42 } from './mock_data';
 
 Vue.use(VueApollo);
 
@@ -25,7 +23,6 @@ jest.mock('~/lib/utils/url_utility', () => ({
 describe('PromoteRun', () => {
   let wrapper;
   let apolloProvider;
-  const successfulResolver = jest.fn().mockResolvedValue(createModelVersionResponses.success);
 
   beforeEach(() => {
     jest.spyOn(Sentry, 'captureException').mockImplementation();
@@ -35,13 +32,15 @@ describe('PromoteRun', () => {
     apolloProvider = null;
   });
 
-  const createWrapper = (createResolver = successfulResolver, withModel = true) => {
+  const createWrapper = (
+    createResolver = jest.fn().mockResolvedValue(createModelVersionResponses.success),
+  ) => {
     const requestHandlers = [[createModelVersionMutation, createResolver]];
     apolloProvider = createMockApollo(requestHandlers);
 
     wrapper = shallowMountExtended(PromoteRun, {
       propsData: {
-        candidate: newCandidate(withModel),
+        candidate: newCandidate(),
       },
       apolloProvider,
       stubs: {
@@ -61,9 +60,6 @@ describe('PromoteRun', () => {
     await waitForPromises();
   };
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
-  const findModelSelection = () => wrapper.findByTestId('modelSelectionDescriptionId');
-  const findModelSelectionDropdown = () => wrapper.findComponent(ModelSelectionDropdown);
-  const findVersionDescription = () => wrapper.findByTestId('versionDescriptionId');
 
   describe('Initial state', () => {
     beforeEach(() => {
@@ -86,11 +82,13 @@ describe('PromoteRun', () => {
       });
 
       it('renders the version input label for initial state', () => {
-        expect(findVersionDescription().attributes().description).toBe(
+        expect(wrapper.findByTestId('versionDescriptionId').attributes().description).toBe(
           'Must be a semantic version. Latest version is 1.0.2',
         );
-        expect(findVersionDescription().attributes('invalid-feedback')).toBe('');
-        expect(findVersionDescription().attributes('valid-feedback')).toBe('');
+        expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe(
+          '',
+        );
+        expect(wrapper.findByTestId('versionDescriptionId').attributes('valid-feedback')).toBe('');
       });
 
       it('renders the description input', () => {
@@ -121,14 +119,6 @@ describe('PromoteRun', () => {
       it('does not render the alert by default', () => {
         expect(findGlAlert().exists()).toBe(false);
       });
-
-      it('renders the candidate model name', () => {
-        expect(findModelSelection().text()).toBe('CoolModel');
-      });
-
-      it('does not display model selection dropdown', () => {
-        expect(findModelSelectionDropdown().exists()).toBe(false);
-      });
     });
   });
 
@@ -157,7 +147,7 @@ describe('PromoteRun', () => {
       createWrapper();
     });
     it('renders the version input label for initial state', () => {
-      expect(findVersionDescription().attributes('invalid-feedback')).toBe('');
+      expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe('');
       expect(findPrimaryButton().props()).toMatchObject({
         variant: 'confirm',
         disabled: true,
@@ -168,7 +158,7 @@ describe('PromoteRun', () => {
       async (version) => {
         findVersionInput().vm.$emit('input', version);
         await nextTick();
-        expect(findVersionDescription().attributes('invalid-feedback')).toBe(
+        expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe(
           'Version is not a valid semantic version.',
         );
         expect(findPrimaryButton().props()).toMatchObject({
@@ -182,7 +172,7 @@ describe('PromoteRun', () => {
       async (version) => {
         findVersionInput().vm.$emit('input', version);
         await nextTick();
-        expect(findVersionDescription().attributes('valid-feedback')).toBe(
+        expect(wrapper.findByTestId('versionDescriptionId').attributes('valid-feedback')).toBe(
           'Version is valid semantic version.',
         );
         expect(findPrimaryButton().props()).toMatchObject({
@@ -198,21 +188,27 @@ describe('PromoteRun', () => {
       createWrapper();
       findVersionInput().vm.$emit('input', '1.0.0');
       findDescriptionInput().vm.$emit('input', 'My model version description');
+      jest.spyOn(apolloProvider.defaultClient, 'mutate');
 
       await submitForm();
     });
 
-    it('makes a create mutation upon confirm', () => {
-      expect(successfulResolver).toHaveBeenCalledWith({
-        modelId: 'gid://gitlab/Ml::Model/1',
-        projectPath: 'some/project',
-        version: '1.0.0',
-        description: 'My model version description',
-        candidateId: 'gid://gitlab/Ml::Candidate/1',
-      });
+    it('Makes a create mutation upon confirm', () => {
+      expect(apolloProvider.defaultClient.mutate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mutation: createModelVersionMutation,
+          variables: {
+            modelId: 'gid://gitlab/Ml::Model/1',
+            projectPath: 'some/project',
+            version: '1.0.0',
+            description: 'My model version description',
+            candidateId: 'gid://gitlab/Ml::Candidate/1',
+          },
+        }),
+      );
     });
 
-    it('visits the model versions page upon successful create mutation', async () => {
+    it('Visits the model versions page upon successful create mutation', async () => {
       createWrapper();
 
       await submitForm();
@@ -230,7 +226,7 @@ describe('PromoteRun', () => {
   });
 
   describe('Failed flow', () => {
-    it('displays an alert upon failed create mutation', async () => {
+    it('Displays an alert upon failed create mutation', async () => {
       const failedCreateResolver = jest.fn().mockResolvedValue(createModelVersionResponses.failure);
       createWrapper(failedCreateResolver);
 
@@ -239,64 +235,6 @@ describe('PromoteRun', () => {
       await submitForm();
 
       expect(findGlAlert().text()).toBe('Version is invalid');
-    });
-  });
-
-  describe('Graphql query error', () => {
-    const error = new Error('Failed to fetch');
-
-    beforeEach(async () => {
-      const errorResolver = jest.fn().mockRejectedValue(error);
-      createWrapper(errorResolver);
-
-      findVersionInput().vm.$emit('input', '1.0.0');
-
-      await submitForm();
-    });
-
-    it('logs a Sentry error', () => {
-      expect(Sentry.captureException).toHaveBeenCalledWith(error);
-    });
-  });
-
-  describe('Standalone experiment', () => {
-    beforeEach(() => {
-      createWrapper(undefined, false);
-    });
-
-    it('renders the model name', () => {
-      expect(findModelSelection().attributes()).toMatchObject({
-        description:
-          'Select the model that will contain the new version. The run will move to the default experiment of that model.',
-        label: 'Model',
-      });
-    });
-
-    it('renders the model selection dropdown', () => {
-      expect(findModelSelectionDropdown().props()).toMatchObject({
-        projectPath: 'some/project',
-        value: null,
-      });
-    });
-
-    it('renders the version input label for initial state', () => {
-      expect(findVersionDescription().attributes().description).toBe('Must be a semantic version.');
-    });
-
-    it('makes a create mutation with selected model', async () => {
-      findVersionInput().vm.$emit('input', '1.0.0');
-      findDescriptionInput().vm.$emit('input', 'My model version description');
-      findModelSelectionDropdown().vm.$emit('input', model42);
-
-      await submitForm();
-
-      expect(successfulResolver).toHaveBeenCalledWith({
-        modelId: 'gid://gitlab/Ml::Model/42',
-        projectPath: 'some/project',
-        version: '1.0.0',
-        description: 'My model version description',
-        candidateId: 'gid://gitlab/Ml::Candidate/1',
-      });
     });
   });
 });

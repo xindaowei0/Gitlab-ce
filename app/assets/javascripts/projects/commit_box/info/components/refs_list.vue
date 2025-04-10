@@ -66,10 +66,10 @@ export default {
       return this.refType === BRANCHES_REF_TYPE ? 'branch' : 'tag';
     },
     showEmptyMessage() {
-      return this.tippingRefs.length === 0 && !this.hasContainingRefs && !this.isLoading;
+      return this.tippingRefs.length === 0 && this.containingRefs.length === 0 && !this.isLoading;
     },
     showNameSpace() {
-      return (this.tippingRefs.length !== 0 || this.hasContainingRefs) && !this.isLoading;
+      return (this.tippingRefs.length !== 0 || this.containingRefs.length !== 0) && !this.isLoading;
     },
     emptyMessage() {
       return this.refType === BRANCHES_REF_TYPE ? EMPTY_BRANCHES_MESSAGE : EMPTY_TAGS_MESSAGE;
@@ -95,7 +95,7 @@ export default {
 
 <template>
   <div>
-    <gl-icon :name="refIcon" variant="default" :size="16" class="gl-ml-2 gl-mr-3" />
+    <gl-icon :name="refIcon" :size="16" class="gl-ml-2 gl-mr-3" />
     <gl-loading-icon v-if="isLoading" size="sm" inline />
     <span v-if="showEmptyMessage">{{ emptyMessage }}</span>
     <span v-else-if="showNameSpace" data-testid="title" class="gl-mr-2">{{ namespace }}</span>

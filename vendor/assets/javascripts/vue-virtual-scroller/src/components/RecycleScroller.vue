@@ -134,7 +134,6 @@ export default {
       totalSize: 0,
       ready: false,
       hoverKey: null,
-      rootSizings: {},
     }
   },
 
@@ -203,22 +202,17 @@ export default {
   },
 
   mounted () {
-    this.applyPageMode();
+    this.applyPageMode()
     this.$nextTick(() => {
       // In SSR mode, render the real number of visible items
       this.$_prerender = false
-      this.updateVisibleItems(true);
+      this.updateVisibleItems(true)
       this.ready = true
-      this.$nextTick(() => {
-        this.cacheSizings();
-      });
-    });
-    this.$el.addEventListener('scroll', this.cacheSizings, false);
+    })
   },
 
   beforeDestroy () {
-    this.removeListeners();
-    this.$el.removeEventListener('scroll', this.cacheSizings, false);
+    this.removeListeners()
   },
 
   methods: {
@@ -231,7 +225,7 @@ export default {
         // FIXME: replace with markRaw in Vue3
         // See https://gitlab.com/gitlab-org/gitlab/-/issues/395772
         __v_skip: true,
-
+        
         id: uid++,
         index,
         used: true,
@@ -263,20 +257,8 @@ export default {
     },
 
     handleResize () {
-      this.cacheSizings();
       this.$emit('resize')
       if (this.ready) this.updateVisibleItems(false)
-    },
-
-    cacheSizings() {
-      if (this.pageMode) return;
-      const target = this.$el;
-      this.rootSizings = {
-        scrollTop:    target.scrollTop,
-        scrollLeft:   target.scrollLeft,
-        clientWidth:  target.clientWidth,
-        clientHeight: target.clientHeight,
-      };
     },
 
     handleScroll (event) {
@@ -554,13 +536,13 @@ export default {
         }
       } else if (isVertical) {
         scrollState = {
-          start: this.rootSizings.scrollTop ?? el.scrollTop,
-          end: (this.rootSizings.scrollTop ?? el.scrollTop) + (this.rootSizings.clientHeight ?? el.clientHeight),
+          start: el.scrollTop,
+          end: el.scrollTop + el.clientHeight,
         }
       } else {
         scrollState = {
-          start: this.rootSizings.scrollLeft ?? el.scrollLeft,
-          end: (this.rootSizings.scrollLeft ?? el.scrollLeft) + (this.rootSizings.clientWidth ?? el.clientWidth),
+          start: el.scrollLeft,
+          end: el.scrollLeft + el.clientWidth,
         }
       }
 
@@ -619,11 +601,7 @@ export default {
         : { scroll: 'scrollLeft', start: 'left' }
 
       if (this.pageMode) {
-        let viewportEl = ScrollParent(this.$el)
-        if (viewportEl.tagName === 'BODY') {
-          // <html> is always a scroll container even when <body> has overflow: scroll
-          viewportEl = document.documentElement
-        }
+        const viewportEl = ScrollParent(this.$el)
         // HTML doesn't overflow like other elements
         const scrollTop = viewportEl.tagName === 'HTML' ? 0 : viewportEl[direction.scroll]
         const viewport = viewportEl.getBoundingClientRect()

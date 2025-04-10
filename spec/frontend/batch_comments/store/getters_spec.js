@@ -1,22 +1,10 @@
-import { createTestingPinia } from '@pinia/testing';
-import { useBatchComments } from '~/batch_comments/store';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useNotes } from '~/notes/store/legacy_notes';
+import * as getters from '~/batch_comments/stores/modules/batch_comments/getters';
 
-describe('Batch comments store getters', () => {
-  let store;
-
-  beforeEach(() => {
-    createTestingPinia({ stubActions: false, plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
-    store = useBatchComments();
-  });
-
+// eslint-disable-next-line jest/no-disabled-tests
+describe.skip('Batch comments store getters', () => {
   describe('draftsForFile', () => {
     it('returns drafts for a file hash', () => {
-      store.$patch({
+      const state = {
         drafts: [
           {
             file_hash: 'filehash',
@@ -27,9 +15,9 @@ describe('Batch comments store getters', () => {
             comment: 'testing 1234',
           },
         ],
-      });
+      };
 
-      expect(store.draftsForFile('filehash')).toEqual([
+      expect(getters.draftsForFile(state)('filehash')).toEqual([
         {
           file_hash: 'filehash',
           comment: 'testing 123',

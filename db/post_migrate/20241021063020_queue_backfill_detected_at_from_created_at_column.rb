@@ -11,12 +11,17 @@ class QueueBackfillDetectedAtFromCreatedAtColumn < Gitlab::Database::Migration[2
   SUB_BATCH_SIZE = 100
 
   def up
-    # No-op because application logic bypassed default database-level value
-    # Fixed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180582
+    queue_batched_background_migration(
+      MIGRATION,
+      :vulnerabilities,
+      :id,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
   end
 
   def down
-    # No-op because application logic bypassed default database-level value
-    # Fixed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180582
+    delete_batched_background_migration(MIGRATION, :vulnerabilities, :id, [])
   end
 end

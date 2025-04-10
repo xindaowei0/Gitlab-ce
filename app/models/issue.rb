@@ -70,7 +70,6 @@ class Issue < ApplicationRecord
   ignore_column :project_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :promoted_to_epic_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
   ignore_column :updated_by_id_convert_to_bigint, remove_with: '17.8', remove_after: '2024-12-13'
-  ignore_column :correct_work_item_type_id, remove_with: '18.0', remove_after: '2025-04-17'
 
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
@@ -78,6 +77,13 @@ class Issue < ApplicationRecord
   belongs_to :duplicated_to, class_name: 'Issue'
   belongs_to :closed_by, class_name: 'User'
   belongs_to :work_item_type, class_name: 'WorkItems::Type'
+
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  belongs_to :correct_work_item_type, # rubocop:disable Rails/InverseOf -- Temp association to the same record
+    class_name: 'WorkItems::Type',
+    foreign_key: :correct_work_item_type_id,
+    primary_key: :correct_id
+
   belongs_to :moved_to, class_name: 'Issue', inverse_of: :moved_from
   has_one :moved_from, class_name: 'Issue', foreign_key: :moved_to_id, inverse_of: :moved_to
 
@@ -114,17 +120,11 @@ class Issue < ApplicationRecord
   has_one :sentry_issue
   has_one :alert_management_alert, class_name: 'AlertManagement::Alert'
   has_one :incident_management_issuable_escalation_status, class_name: 'IncidentManagement::IssuableEscalationStatus'
-  has_one :metrics, inverse_of: :issue, autosave: true
   has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :issue, validate: false
   has_many :issue_customer_relations_contacts, class_name: 'CustomerRelations::IssueContact', inverse_of: :issue
   has_many :customer_relations_contacts, through: :issue_customer_relations_contacts, source: :contact, class_name: 'CustomerRelations::Contact', inverse_of: :issues
   has_many :incident_management_timeline_events, class_name: 'IncidentManagement::TimelineEvent', foreign_key: :issue_id, inverse_of: :incident
   has_many :assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', inverse_of: :issue
-
-  has_one :dates_source,
-    class_name: 'WorkItems::DatesSource',
-    inverse_of: :work_item,
-    autosave: true
 
   alias_attribute :escalation_status, :incident_management_issuable_escalation_status
 
@@ -137,7 +137,7 @@ class Issue < ApplicationRecord
   validates :work_item_type, presence: true
   validates :confidential, inclusion: { in: [true, false], message: 'must be a boolean' }
 
-  validate :allowed_work_item_type_change, on: :update, if: :work_item_type_id_changed?
+  validate :allowed_work_item_type_change, on: :update, if: :correct_work_item_type_id_changed?
   validate :due_date_after_start_date, if: :validate_due_date?
   validate :parent_link_confidentiality
 
@@ -189,8 +189,6 @@ class Issue < ApplicationRecord
   scope :order_escalation_status_desc, -> { includes(:incident_management_issuable_escalation_status).order(IncidentManagement::IssuableEscalationStatus.arel_table[:status].desc.nulls_last).references(:incident_management_issuable_escalation_status) }
   scope :order_closed_at_asc, -> { reorder(arel_table[:closed_at].asc.nulls_last) }
   scope :order_closed_at_desc, -> { reorder(arel_table[:closed_at].desc.nulls_last) }
-  scope :order_start_date_asc, -> { left_joins(:dates_source).order(WorkItems::DatesSource.arel_table[:start_date].asc.nulls_last) }
-  scope :order_start_date_desc, -> { left_joins(:dates_source).order(WorkItems::DatesSource.arel_table[:start_date].desc.nulls_last) }
 
   scope :preload_associated_models, -> { preload(:assignees, :labels, project: :namespace) }
   scope :with_web_entity_associations, -> do
@@ -203,7 +201,7 @@ class Issue < ApplicationRecord
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
-    preload(:work_item_type,
+    preload(::Gitlab::Issues::TypeAssociationGetter.call,
       :timelogs, :closed_by, :assignees, :author, :issuable_severity,
       :labels, namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
       project: [:project_namespace, :project_feature, :route, { group: :route }, { namespace: :route }],
@@ -211,18 +209,19 @@ class Issue < ApplicationRecord
     )
   }
   scope :with_issue_type, ->(types) {
-    type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
-    end
+    types = Array(types)
 
-    where(work_item_type_id: type_ids)
+    # Using != 1 since we also want the guard clause to handle empty arrays
+    return joins(:correct_work_item_type).where(work_item_types: { base_type: types }) if types.size != 1
+
+    # This optimization helps the planer use the correct indexes when filtering by a single type
+    where(
+      '"issues"."correct_work_item_type_id" = (?)',
+      WorkItems::Type.by_type(types.first).select(:correct_id).limit(1)
+    )
   }
   scope :without_issue_type, ->(types) {
-    type_ids = Array(types).filter_map do |type|
-      WorkItems::Type::BASE_TYPES.dig(type.to_sym, :id)
-    end
-
-    where.not(work_item_type_id: type_ids)
+    joins(::Gitlab::Issues::TypeAssociationGetter.call).where.not(work_item_types: { base_type: types })
   }
 
   scope :public_only, -> { where(confidential: false) }
@@ -237,10 +236,10 @@ class Issue < ApplicationRecord
 
   scope :service_desk, -> {
     where(
-      "(author_id = ? AND work_item_type_id = ?) OR work_item_type_id = ?",
+      "(author_id = ? AND correct_work_item_type_id = ?) OR correct_work_item_type_id = ?",
       Users::Internal.support_bot.id,
-      WorkItems::Type.default_issue_type.id,
-      WorkItems::Type.default_by_type(:ticket).id
+      WorkItems::Type.default_issue_type.correct_id,
+      WorkItems::Type.default_by_type(:ticket).correct_id
     )
   }
   scope :inc_relations_for_view, -> do
@@ -272,7 +271,7 @@ class Issue < ApplicationRecord
   scope :with_projects_matching_search_data, -> { where('issue_search_data.project_id = issues.project_id') }
 
   scope :with_work_item_type, -> {
-    joins(:work_item_type)
+    joins(::Gitlab::Issues::TypeAssociationGetter.call)
   }
 
   before_validation :ensure_namespace_id, :ensure_work_item_type
@@ -354,10 +353,28 @@ class Issue < ApplicationRecord
     [:assignees] + super
   end
 
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  def work_item_type
+    correct_work_item_type
+  end
+
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  def work_item_type_id
+    correct_work_item_type&.id
+  end
+
   def work_item_type_id=(input_work_item_type_id)
-    work_item_type = WorkItems::Type.find_by_id_with_fallback(input_work_item_type_id)
+    work_item_type = WorkItems::Type.find_by_correct_id_with_fallback(input_work_item_type_id)
+
+    self.correct_work_item_type_id = work_item_type&.correct_id
 
     super(work_item_type&.id)
+  end
+
+  def work_item_type=(work_item_type)
+    self.correct_work_item_type = work_item_type
+
+    super
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)
@@ -456,8 +473,6 @@ class Issue < ApplicationRecord
     when 'escalation_status_desc'                         then order_escalation_status_desc
     when 'closed_at', 'closed_at_asc'                     then order_closed_at_asc
     when 'closed_at_desc'                                 then order_closed_at_desc
-    when 'start_date', 'start_date_asc'                   then order_start_date_asc
-    when 'start_date_desc'                                then order_start_date_desc
     else
       super
     end
@@ -628,9 +643,6 @@ class Issue < ApplicationRecord
   def supports_recaptcha?
     true
   end
-
-  # Overriden in EE
-  def supports_parent?; end
 
   def as_json(options = {})
     super(options).tap do |json|
@@ -816,14 +828,6 @@ class Issue < ApplicationRecord
     project.autoclose_referenced_issues
   end
 
-  def epic_work_item?
-    work_item_type&.epic?
-  end
-
-  def group_epic_work_item?
-    epic_work_item? && group_level?
-  end
-
   private
 
   def project_level_readable_by?(user)
@@ -918,16 +922,18 @@ class Issue < ApplicationRecord
   end
 
   def ensure_work_item_type
-    return if work_item_type.present? || work_item_type_id.present? || work_item_type_id_change&.last.present?
+    return if work_item_type.present? ||
+      correct_work_item_type_id.present? ||
+      correct_work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
   end
 
   def allowed_work_item_type_change
-    return unless changes[:work_item_type_id]
+    return unless changes[:correct_work_item_type_id]
 
     involved_types = WorkItems::Type.where(
-      id: changes[:work_item_type_id].compact
+      correct_id: changes[:correct_work_item_type_id].compact
     ).pluck(:base_type).uniq
     disallowed_types = involved_types - WorkItems::Type::CHANGEABLE_BASE_TYPES
 

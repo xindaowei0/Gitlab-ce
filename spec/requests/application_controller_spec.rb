@@ -23,19 +23,17 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
 
   describe 'session expiration' do
     context 'when user is authenticated' do
-      it 'sets the expire_after option from session_expire_delay setting' do
+      it 'does not set the expire_after option' do
         sign_in(user)
 
         get root_path
 
-        expect(request.env['rack.session.options'][:expire_after]).to eq(
-          Settings.gitlab['session_expire_delay'] * 60
-        )
+        expect(request.env['rack.session.options'][:expire_after]).to be_nil
       end
     end
 
     context 'when user is unauthenticated' do
-      it 'sets the expire_after option from unauthenticated_session_expire_delay' do
+      it 'sets the expire_after option' do
         get root_path
 
         expect(request.env['rack.session.options'][:expire_after]).to eq(
@@ -127,36 +125,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
           it 'increments the counter' do
             expect { perform_request }.to change {
               http_router_rule_counter.get(rule_action: 'classify', rule_type: 'FIRST_CELL')
-            }.by(1)
-          end
-        end
-
-        context 'for classify action by SESSION_PREFIX' do
-          let(:headers) do
-            {
-              'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-              'X-Gitlab-Http-Router-Rule-Type' => 'SESSION_PREFIX'
-            }
-          end
-
-          it 'increments the counter with labels' do
-            expect { perform_request }.to change {
-              http_router_rule_counter.get(rule_action: 'classify', rule_type: 'SESSION_PREFIX')
-            }.by(1)
-          end
-        end
-
-        context 'for classify action by CELL_ID' do
-          let(:headers) do
-            {
-              'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-              'X-Gitlab-Http-Router-Rule-Type' => 'CELL_ID'
-            }
-          end
-
-          it 'increments the counter with labels' do
-            expect { perform_request }.to change {
-              http_router_rule_counter.get(rule_action: 'classify', rule_type: 'CELL_ID')
             }.by(1)
           end
         end

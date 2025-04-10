@@ -17,6 +17,9 @@ events:
     filter:
       label: terraform
       property: failed
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

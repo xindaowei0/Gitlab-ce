@@ -19,11 +19,11 @@ module Mutations
         description: 'Arguments necessary to convert a task into a work item.',
         prepare: ->(attributes, _ctx) { attributes.to_h }
 
-      field :work_item, ::Types::WorkItemType,
+      field :work_item, Types::WorkItemType,
         null: true,
         description: 'Updated work item.'
 
-      field :new_work_item, ::Types::WorkItemType,
+      field :new_work_item, Types::WorkItemType,
         null: true,
         description: 'New work item created from task.'
 
@@ -48,7 +48,7 @@ module Mutations
 
       def work_item_data_with_fallback_type(work_item_data)
         work_item_type_id = work_item_data.delete(:work_item_type_id)
-        work_item_type = ::WorkItems::Type.find_by_id_with_fallback(work_item_type_id)
+        work_item_type = ::WorkItems::Type.find_by_correct_id_with_fallback(work_item_type_id)
 
         work_item_data[:work_item_type] = work_item_type
 

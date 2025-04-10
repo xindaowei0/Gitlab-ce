@@ -6,8 +6,6 @@ module ActiveContext
       class Client
         include ActiveContext::Databases::Concerns::Client
 
-        delegate :bulk, :delete_by_query, to: :client
-
         OPEN_TIMEOUT = 5
         NO_RETRY = 0
 
@@ -15,11 +13,9 @@ module ActiveContext
           @options = options
         end
 
-        def search(user:, collection:, query:)
-          es_query = Processor.transform(collection, query)
-          result = client.search(index: collection.collection_name, body: es_query)
-
-          QueryResult.new(result: result, collection: collection, user: user).authorized_results
+        def search(_query)
+          res = client.search
+          QueryResult.new(res)
         end
 
         def client
@@ -30,7 +26,7 @@ module ActiveContext
 
         def elasticsearch_config
           {
-            adapter: :typhoeus,
+            adapter: :net_http,
             urls: options[:url],
             transport_options: {
               request: {

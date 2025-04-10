@@ -139,11 +139,6 @@ production: &base
     ##   10 - Light Red
     ##   11 - Dark Mode (alpha)
     # default_theme: 1 # default: 1
-    ## Default color mode ID
-    ##   1 - Light
-    ##   2 - Dark
-    ##   3 - Automatic
-    # default_color_mode: 1 # default: 1
 
     ## Custom html header tags
     # In some cases some custom header tags are needed
@@ -205,12 +200,6 @@ production: &base
     # WARNING: setting this to true means that the root password will be printed in
     # plaintext. This can be a security risk.
     # display_initial_root_password: false
-
-    ## Product Usage Data
-    # This setting enables or disables product usage data in the GitLab instance.
-    # It will be read on initial installation only. Once GitLab is up and running,
-    # this setting should be toggled from the admin pages in the UI.
-    # initial_gitlab_product_usage_data: true
 
   # Allows delivery of emails using Microsoft Graph API with OAuth 2.0 client credentials flow.
   microsoft_graph_mailer:
@@ -1290,17 +1279,17 @@ production: &base
     # Default is '.gitlab_workhorse_secret' relative to Rails.root (i.e. root of the GitLab app).
     # secret_file: /home/git/gitlab/.gitlab_workhorse_secret
 
-  cell:
+  topology_service:
     # enabled: false
+    # address: topology-service.gitlab.example.com:443
+    # ca_file: /home/git/gitlab/config/topology-service-ca.pem
+    # certificate_file: /home/git/gitlab/config/topology-service-cert.pem
+    # private_key_file: /home/git/gitlab/config/topology-service-key.pem
+
+  cell:
     # id: null
     # name: null
-    # database:
-    #   skip_sequence_alteration: false
-    # topology_service_client:
-    #   address: topology-service.gitlab.example.com:443
-    #   ca_file: /home/git/gitlab/config/topology-service-ca.pem
-    #   certificate_file: /home/git/gitlab/config/topology-service-cert.pem
-    #   private_key_file: /home/git/gitlab/config/topology-service-key.pem
+    # skip_sequence_alteration: false
 
   gitlab_kas:
     # enabled: true
@@ -1316,9 +1305,6 @@ production: &base
 
     # The URL to the Kubernetes API proxy (used by GitLab users)
     # external_k8s_proxy_url: https://localhost:8154 # default: nil
-
-    # The client timeout in seconds for the KAS API (used by the GitLab backend)
-    # client_timeout_seconds: 5
 
   suggested_reviewers:
     # File that contains the secret key for verifying access to GitLab internal API for Suggested Reviewers.
@@ -1670,8 +1656,7 @@ test:
           app_id: 'YOUR_CLIENT_ID',
           app_secret: 'YOUR_CLIENT_SECRET',
           args: { scope: 'offline_access read:jira-user read:jira-work', prompt: 'consent' }
-        }
-      - { name: 'openid_connect' }
+      }
   ldap:
     enabled: false
     servers:

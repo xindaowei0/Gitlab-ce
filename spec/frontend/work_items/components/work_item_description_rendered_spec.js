@@ -32,7 +32,7 @@ describe('WorkItemDescriptionRendered', () => {
     isGroup = false,
     workItemType = 'ISSUE',
     withoutHeadingAnchors = false,
-    enableTruncation = true,
+    disableTruncation = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDescriptionRendered, {
       propsData: {
@@ -42,7 +42,7 @@ describe('WorkItemDescriptionRendered', () => {
         isGroup,
         workItemType,
         withoutHeadingAnchors,
-        enableTruncation,
+        disableTruncation,
       },
       provide: {
         fullPath: 'full/path',
@@ -240,8 +240,6 @@ describe('WorkItemDescriptionRendered', () => {
         await nextTick();
 
         expect(findCreateWorkItemModal().props()).toEqual({
-          allowedWorkItemTypes: [],
-          alwaysShowWorkItemTypeSelect: false,
           asDropdownItem: false,
           description: `lly really long title
 
@@ -251,14 +249,13 @@ and more text
 and even more`,
           hideButton: true,
           isGroup: false,
-          namespaceFullName: '',
           parentId: 'gid://gitlab/WorkItem/818',
           relatedItem: null,
           showProjectSelector: false,
           title:
             'item 2 with a really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really really rea',
           visible: true,
-          preselectedWorkItemType: 'TASK',
+          workItemTypeName: 'TASK',
         });
 
         findCreateWorkItemModal().vm.$emit('workItemCreated');
@@ -296,7 +293,7 @@ and even more`,
             showProjectSelector: true,
             title: 'item 1',
             visible: true,
-            preselectedWorkItemType: 'ISSUE',
+            workItemTypeName: 'ISSUE',
           });
         });
       });
@@ -322,7 +319,7 @@ and even more`,
             showProjectSelector: false,
             title: 'item 1',
             visible: true,
-            preselectedWorkItemType: 'TASK',
+            workItemTypeName: 'TASK',
           });
         });
       });

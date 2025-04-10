@@ -2,41 +2,32 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Product analytics
 ---
 
-{{< details >}}
+# Product analytics
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Beta
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
+**Status:** Beta
 
-{{< /details >}}
+> - Introduced in GitLab 15.4 as an [experiment](../../policy/development_stages_support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
+> - `cube_api_proxy` changed to reference only the [product analytics API](../../api/product_analytics.md) in GitLab 15.6.
+> - `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
+> - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
+> - Snowplow integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398253) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `product_analytics_snowplow_support`. Disabled by default.
+> - Snowplow integration feature flag `product_analytics_snowplow_support` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130228) in GitLab 16.4.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/414865) from GitLab self-managed to GitLab.com in 16.7.
+> - Enabled in GitLab 16.7 as a [beta](../../policy/development_stages_support.md#beta) feature.
+> - `product_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/398653) by default in GitLab 16.11.
+> - Feature flag `product_analytics_dashboards` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454059) in GitLab 17.1.
+> - Funnels support removed in GitLab 17.4.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167192) to beta and feature flags `product_analytics_admin_settings` and [`product_analytics_features`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167296) added in GitLab 17.5. Disabled by default.
 
-{{< history >}}
-
-- Introduced in GitLab 15.4 as an [experiment](../../policy/development_stages_support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
-- `cube_api_proxy` changed to reference only the [product analytics API](../../api/product_analytics.md) in GitLab 15.6.
-- `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
-- `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
-- Snowplow integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398253) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `product_analytics_snowplow_support`. Disabled by default.
-- Snowplow integration feature flag `product_analytics_snowplow_support` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130228) in GitLab 16.4.
-- [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/414865) from GitLab Self-Managed to GitLab.com in 16.7.
-- Enabled in GitLab 16.7 as a [beta](../../policy/development_stages_support.md#beta) feature.
-- `product_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/398653) by default in GitLab 16.11.
-- Feature flag `product_analytics_dashboards` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454059) in GitLab 17.1.
-- Funnels support removed in GitLab 17.4.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167192) to beta and feature flags `product_analytics_admin_settings` and [`product_analytics_features`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167296) added in GitLab 17.5. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is not ready for production use.
-
-{{< /alert >}}
 
 The product analytics feature empowers you to track user behavior and gain insights into how your
 applications are used and how users interact with your product.
@@ -90,75 +81,59 @@ accDescr: How data is collected, processed, and visualized in dashboards.
 
 ## Enable product analytics
 
-{{< history >}}
-
-- Introduced in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
-- Moved behind a [flag](../../administration/feature_flags.md) named `product_analytics_admin_settings` in GitLab 15.7. Disabled by default.
-- Feature flag `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
-- Feature flag `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
-- Feature flag `product_analytics_admin_settings` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/385602) by default in GitLab 16.11.
-- Feature flag `product_analytics_admin_settings` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454342) in GitLab 17.1.
-
-{{< /history >}}
+> - Introduced in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
+> - Moved behind a [flag](../../administration/feature_flags.md) named `product_analytics_admin_settings` in GitLab 15.7. Disabled by default.
+> - Feature flag `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
+> - Feature flag `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
+> - Feature flag `product_analytics_admin_settings` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/385602) by default in GitLab 16.11.
+> - Feature flag `product_analytics_admin_settings` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454342) in GitLab 17.1.
 
 To track events in your project's applications,
 you must enable and configure product analytics.
 
 ### Product analytics provider
 
-{{< history >}}
-
-- Self-managed provider [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117804) in GitLab 16.0.
-
-{{< /history >}}
-
 Your GitLab instance connects to a product analytics provider.
 A product analytics provider is the collection of services required to receive,
 process, store and query your analytics data.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="GitLab-managed provider" >}}
+:::TabTitle GitLab-managed provider
+
+DETAILS:
+**Offering:** GitLab.com
 
 On GitLab.com you can use a GitLab-managed provider offered only in the Google Cloud Platform zone `us-central-1`.
 
 If GitLab manages your product analytics provider, then your analytics data is retained for one year.
 You can request to delete your data at any time by [contacting support](https://about.gitlab.com/support/#contact-support).
 
-{{< /tab >}}
+:::TabTitle Self-managed provider
 
-{{< tab title="Self-managed provider" >}}
+>[Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117804) in GitLab 16.0.
 
 A self-managed product analytics provider is a deployed instance of the
 [product analytics Helm charts](https://gitlab.com/gitlab-org/analytics-section/product-analytics/helm-charts).
 
 On GitLab.com, the self-managed provider details are defined in [project-level settings](#project-level-settings).
 
-On GitLab Self-Managed, you must define the self-managed analytics provider in [instance-level settings](#instance-level-settings).
+On GitLab self-managed, you must define the self-managed analytics provider in [instance-level settings](#instance-level-settings).
 If you need different providers for different projects, you can define additional analytics providers in [project-level settings](#project-level-settings).
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Instance-level settings
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
 - You must have administrator access for the instance.
 
-{{< alert type="note" >}}
-
-These instance-level settings are required to enable product analytics on GitLab Self-Managed,
+NOTE:
+These instance-level settings are required to enable product analytics on GitLab self-managed,
 and cascade to all projects by default.
-
-{{< /alert >}}
 
 To enable product analytics on your instance:
 
@@ -184,11 +159,7 @@ Prerequisites:
 
 ## Onboard a GitLab project
 
-{{< history >}}
-
-- Minimum required role [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154089/) in GitLab 17.1.
-
-{{< /history >}}
+> - Minimum required role [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154089/) in GitLab 17.1.
 
 Prerequisites:
 
@@ -204,9 +175,9 @@ To onboard a project:
 
 Then continue with the setup depending on the provider type.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="GitLab-managed provider" >}}
+:::TabTitle GitLab-managed provider
 
 Prerequisites:
 
@@ -224,9 +195,7 @@ Prerequisites:
 
 Your instance is being created, and the project onboarded.
 
-{{< /tab >}}
-
-{{< tab title="Self-managed provider" >}}
+:::TabTitle Self-managed provider
 
 1. Select **Connect your own provider**.
 1. Configure project-level settings for your self-managed provider:
@@ -239,21 +208,15 @@ Your instance is being created, and the project onboarded.
 
 Your instance is being created, and the project onboarded.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Instrument your application
 
-You can instrument code to collect data by using [tracking SDKs](../_index.md).
+You can instrument code to collect data by using [tracking SDKs](index.md).
 
 ## Product analytics dashboards
 
-{{< history >}}
-
-- Introduced in GitLab 15.5 [with a flag](../../administration/feature_flags.md) named `product_analytics_internal_preview`. Disabled by default.
-
-{{< /history >}}
+> - Introduced in GitLab 15.5 [with a flag](../../administration/feature_flags.md) named `product_analytics_internal_preview`. Disabled by default.
 
 Product analytics dashboards are a subset of dashboards under [Analytics dashboards](../../user/analytics/analytics_dashboards.md).
 
@@ -274,11 +237,7 @@ When product analytics is enabled and onboarded, two built-in dashboards are ava
 
 ### Filling missing data
 
-{{< history >}}
-
-- Introduced in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `product_analytics_dashboards`. Disabled by default.
-
-{{< /history >}}
+> - Introduced in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `product_analytics_dashboards`. Disabled by default.
 
 When [exporting data](#raw-data-export) or [viewing dashboards](../../user/analytics/analytics_dashboards.md#view-project-dashboards),
 if there is no data for a given day, the missing data is autofilled with `0`.
@@ -344,12 +303,8 @@ If the request is successful, the returned JSON includes an array of rows of res
 
 ## View product analytics usage quota
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/424153) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `product_analytics_usage_quota`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/427838) in GitLab 16.7. Feature flag `product_analytics_usage_quota` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/424153) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `product_analytics_usage_quota`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/427838) in GitLab 16.7. Feature flag `product_analytics_usage_quota` removed.
 
 Product analytics usage quota is calculated from the number of events received from instrumented applications.
 

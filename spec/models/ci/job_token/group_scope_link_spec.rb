@@ -15,19 +15,6 @@ RSpec.describe Ci::JobToken::GroupScopeLink, feature_category: :continuous_integ
     let!(:model) { create(:ci_job_token_group_scope_link, added_by: parent) }
   end
 
-  it_behaves_like 'a BulkInsertSafe model', described_class do
-    let(:current_time) { Time.zone.now }
-
-    let(:valid_items_for_bulk_insertion) do
-      build_list(:ci_job_token_group_scope_link, 10, source_project_id: project.id,
-        created_at: current_time) do |project_scope_link|
-        project_scope_link.target_group = create(:group)
-      end
-    end
-
-    let(:invalid_items_for_bulk_insertion) { [] } # class does not have any validations defined
-  end
-
   describe 'unique index' do
     let!(:link) { create(:ci_job_token_group_scope_link) }
 
@@ -87,12 +74,12 @@ RSpec.describe Ci::JobToken::GroupScopeLink, feature_category: :continuous_integ
       using RSpec::Parameterized::TableSyntax
 
       where(:value, :valid) do
-        nil                                | true
-        []                                 | true
-        %w[read_deployments]               | true
-        %w[read_deployments read_packages] | true
-        %w[read_issue]                     | false
-        { project: %w[read_build] }        | false
+        nil                               | true
+        []                                | true
+        %w[read_containers]               | true
+        %w[read_containers read_packages] | true
+        %w[read_issue]                    | false
+        { project: %w[read_build] }       | false
       end
 
       with_them do
@@ -147,7 +134,6 @@ RSpec.describe Ci::JobToken::GroupScopeLink, feature_category: :continuous_integ
 
   context 'when group gets deleted, it loses the foreign key on ci_job_token_group_scope_links.target_group_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :target_group_id }
       let_it_be(:parent) { create(:group) }
       let_it_be(:model) { create(:ci_job_token_group_scope_link, target_group: parent) }
     end
@@ -155,7 +141,6 @@ RSpec.describe Ci::JobToken::GroupScopeLink, feature_category: :continuous_integ
 
   context 'when project gets deleted, it looses the foreign key on ci_job_token_group_scope_links.source_project_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :source_project_id }
       let_it_be(:parent) { create(:project, namespace: group) }
       let_it_be(:model) { create(:ci_job_token_project_scope_link, source_project: parent) }
     end

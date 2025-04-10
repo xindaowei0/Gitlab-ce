@@ -2,18 +2,16 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Incident management rate limits
 ---
 
-{{< details >}}
+# Incident management rate limits
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
 You can limit the number of inbound alerts for [incidents](../../operations/incident_management/incidents.md)
-that can be created in a period of time. The inbound [incident management](../../operations/incident_management/_index.md)
+that can be created in a period of time. The inbound [incident management](../../operations/incident_management/index.md)
 alert limit can help prevent overloading your incident responders by reducing the
 number of alerts or duplicate issues.
 

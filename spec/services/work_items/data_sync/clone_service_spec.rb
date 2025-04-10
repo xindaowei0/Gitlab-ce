@@ -21,35 +21,27 @@ RSpec.describe WorkItems::DataSync::CloneService, feature_category: :team_planni
     )
   end
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   context 'when user does not have permissions' do
     context 'when user cannot read original work item' do
-      let_it_be(:current_user) { target_project_member }
+      let(:current_user) { target_project_member }
 
-      it_behaves_like 'fails to transfer work item', 'Unable to clone. You have insufficient permissions.'
+      it_behaves_like 'fails to transfer work item', 'Cannot clone work item due to insufficient permissions'
     end
 
     context 'when user cannot create work items in target namespace' do
-      let_it_be(:current_user) { source_project_member }
+      let(:current_user) { source_project_member }
 
-      it_behaves_like 'fails to transfer work item', 'Unable to clone. You have insufficient permissions.'
+      it_behaves_like 'fails to transfer work item', 'Cannot clone work item due to insufficient permissions'
     end
   end
 
   context 'when user has permission to clone work item' do
-    let_it_be(:current_user) { projects_member }
+    let(:current_user) { projects_member }
 
     context 'when cloning project level work item to a group' do
       let_it_be_with_reload(:target_namespace) { group }
 
-      it_behaves_like 'fails to transfer work item',
-        'Unable to clone. Cloning across projects and groups is not supported.'
+      it_behaves_like 'fails to transfer work item', 'Cannot clone work item between Projects and Groups'
     end
 
     context 'when cloning to a pending delete project' do
@@ -62,13 +54,13 @@ RSpec.describe WorkItems::DataSync::CloneService, feature_category: :team_planni
       end
 
       it_behaves_like 'fails to transfer work item',
-        'Unable to clone. Target namespace is pending deletion.'
+        'Cannot clone work item to target namespace as it is pending deletion'
     end
 
     context 'when cloning unsupported work item type' do
       let_it_be(:original_work_item) { create(:work_item, :task, project: project) }
 
-      it_behaves_like 'fails to transfer work item', 'Unable to clone. Cloning \'Task\' is not supported.'
+      it_behaves_like 'fails to transfer work item', 'Cannot clone work items of \'Task\' type'
     end
 
     context 'when cloning work item raises an error' do
@@ -85,14 +77,9 @@ RSpec.describe WorkItems::DataSync::CloneService, feature_category: :team_planni
 
     context 'when cloning work item with success', :freeze_time do
       let(:expected_original_work_item_state) { Issue.available_states[:opened] }
-
-      let(:service_desk_alias_address) do
-        target_namespace.respond_to?(:project) &&
-          ::ServiceDesk::Emails.new(target_namespace.project).alias_address
-      end
-
       let!(:original_work_item_attrs) do
         {
+          iid: original_work_item.iid,
           project: target_namespace.try(:project),
           namespace: target_namespace,
           work_item_type: original_work_item.work_item_type,
@@ -117,7 +104,7 @@ RSpec.describe WorkItems::DataSync::CloneService, feature_category: :team_planni
           external_key: nil,
           upvotes_count: 0,
           blocking_issues_count: 0,
-          service_desk_reply_to: service_desk_alias_address
+          service_desk_reply_to: target_namespace.service_desk_alias_address
         }
       end
 

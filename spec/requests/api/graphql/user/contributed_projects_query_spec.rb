@@ -36,32 +36,6 @@ RSpec.describe 'Getting contributedProjects of the user', feature_category: :gro
     end
   end
 
-  context 'when all fields are requested' do
-    let(:user_fields) do
-      "contributedProjects { nodes {#{all_graphql_fields_for('Project', max_depth: 1,
-        excluded: ['productAnalyticsState'])} } }"
-    end
-
-    it 'avoids N+1 queries', :use_sql_query_cache, :clean_gitlab_redis_cache do
-      post_graphql(query, current_user: current_user)
-
-      control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-        post_graphql(query, current_user: current_user)
-      end
-
-      new_project = create(:project, :public, name: 'New project', path: 'new-project')
-      new_project.add_developer(user)
-      travel_to(4.hours.from_now) { create(:push_event, project: new_project, author: user) }
-
-      # There is an N+1 query related to custom roles - https://gitlab.com/gitlab-org/gitlab/-/issues/515675
-      # There is an N+1 query for duo_features_enabled cascading setting - https://gitlab.com/gitlab-org/gitlab/-/issues/442164
-      # There is an N+1 query related to pipelines - https://gitlab.com/gitlab-org/gitlab/-/issues/515677
-      expect do
-        post_graphql(query, current_user: current_user)
-      end.not_to exceed_all_query_limit(control).with_threshold(5)
-    end
-  end
-
   describe 'sorting' do
     let(:user_fields_with_sort) { "contributedProjects(sort: #{sort_parameter}) { nodes { id } }" }
     let(:query_with_sort) { graphql_query_for(:user, user_params, user_fields_with_sort) }
@@ -538,47 +512,6 @@ RSpec.describe 'Getting contributedProjects of the user', feature_category: :gro
           ]
         end
       end
-    end
-  end
-
-  context 'when requesting user permissions' do
-    let(:user_fields) do
-      <<~QUERY
-        contributedProjects {
-          nodes {
-            id
-            userPermissions {
-              readProject
-              removeProject
-            }
-          }
-        }
-      QUERY
-    end
-
-    it_behaves_like 'a working graphql query that returns data' do
-      before do
-        post_graphql(query, current_user: current_user)
-      end
-
-      it 'returns data', :aggregate_failures do
-        expect(graphql_errors).to be_nil
-
-        expect(graphql_data_at(:user, :contributed_projects, :nodes, 0, :user_permissions)).to eq({
-          'readProject' => true,
-          'removeProject' => false
-        })
-      end
-    end
-
-    it 'batches data', :request_store do
-      queries = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-        post_graphql(query, current_user: current_user)
-      end
-
-      access_check_queries = queries.occurrences_starting_with(/.*FROM "project_authorizations".*/)
-
-      expect(access_check_queries.values.sum).to eq(1)
     end
   end
 end

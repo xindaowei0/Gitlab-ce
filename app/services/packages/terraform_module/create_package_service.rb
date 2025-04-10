@@ -5,20 +5,24 @@ module Packages
     class CreatePackageService < ::Packages::CreatePackageService
       include Gitlab::Utils::StrongMemoize
 
-      EMPTY_VERSION_ERROR = ServiceResponse.error(message: 'Version is empty.', reason: :bad_request).freeze
-      NAMESPACE_DUPLICATION_ERROR = ServiceResponse.error(
-        message: 'A module with the same name already exists in the namespace.',
-        reason: :forbidden
-      ).freeze
-      PROJECT_DUPLICATION_ERROR = ServiceResponse.error(
-        message: 'A module with the same name & version already exists in the project.',
-        reason: :forbidden
-      ).freeze
-
       def execute
-        return EMPTY_VERSION_ERROR if params[:module_version].blank?
-        return NAMESPACE_DUPLICATION_ERROR if duplicates_not_allowed? && current_package_exists_elsewhere?
-        return PROJECT_DUPLICATION_ERROR if current_package_version_exists?
+        if params[:module_version].blank?
+          return ServiceResponse.error(message: 'Version is empty.', reason: :bad_request)
+        end
+
+        if duplicates_not_allowed? && current_package_exists_elsewhere?
+          return ServiceResponse.error(
+            message: 'A module with the same name already exists in the namespace.',
+            reason: :forbidden
+          )
+        end
+
+        if current_package_version_exists?
+          return ServiceResponse.error(
+            message: 'A module with the same name & version already exists in the project.',
+            reason: :forbidden
+          )
+        end
 
         package, package_file = ApplicationRecord.transaction { create_terraform_module_package! }
 
@@ -32,26 +36,24 @@ module Packages
       private
 
       def create_terraform_module_package!
-        package = create_package!(
-          :terraform_module,
-          name: name,
-          version: params[:module_version],
-          terraform_module_metadatum_attributes: {
-            project: project,
-            semver: params[:module_version]
-          }
-        )
+        package = create_package!(:terraform_module, name: name, version: params[:module_version])
         package_file = ::Packages::CreatePackageFileService.new(package, file_params).execute
         [package, package_file]
       end
 
       def duplicates_not_allowed?
+        ff_enabled = Feature.enabled?(:packages_allow_duplicate_exceptions, project.group)
+
         package_settings_with_duplicates_allowed.none? do |setting|
           exception_regex_matches = ::Gitlab::UntrustedRegexp
             .new("\\A#{setting.terraform_module_duplicate_exception_regex}\\z")
             .match?(name)
 
-          setting.terraform_module_duplicates_allowed ? !exception_regex_matches : exception_regex_matches
+          if ff_enabled
+            setting.terraform_module_duplicates_allowed ? !exception_regex_matches : exception_regex_matches
+          else
+            setting.terraform_module_duplicates_allowed || exception_regex_matches
+          end
         end
       end
 

@@ -2,35 +2,26 @@
 
 module Ci
   class BuildCancelService
-    def initialize(build, user, force = false)
+    def initialize(build, user)
       @build = build
       @user = user
-      @force = force
     end
 
     def execute
       return forbidden unless allowed?
-      return unprocessable_entity unless build.cancelable? || (force && allowed_to_force?)
+      return unprocessable_entity unless build.cancelable?
 
-      if force
-        build.force_cancel
-      else
-        build.cancel
-      end
+      build.cancel
 
       ServiceResponse.success(payload: build)
     end
 
     private
 
-    attr_reader :build, :user, :force
+    attr_reader :build, :user
 
     def allowed?
       user.can?(:cancel_build, build)
-    end
-
-    def allowed_to_force?
-      build.force_cancelable? && user.can?(:maintainer_access, build)
     end
 
     def forbidden

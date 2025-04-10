@@ -14,7 +14,7 @@
     -# Broadcast messages
     .broadcast-wrapper
       = dispensable_render_if_exists "shared/token_expiration_banner"
-      = dispensable_render "layouts/broadcast" unless content_for(:hide_broadcast_messages).present?
+      = dispensable_render "layouts/broadcast"
       = yield :group_invite_members_banner
 
     -# Alerts
@@ -24,7 +24,7 @@
       = dispensable_render_if_exists "layouts/header/licensed_user_count_threshold_block_seat_overages"
       -# This is needed by [GitLab JH](https://gitlab.com/gitlab-jh/jh-team/gitlab/-/issues/13)
       = dispensable_render_if_exists "layouts/header/account_notification"
-      = dispensable_render "shared/groups_projects/self_or_ancestor_marked_for_deletion_notice", context: context
+      = dispensable_render_if_exists "shared/groups_projects/self_or_ancestor_marked_for_deletion_notice", context: context
       = dispensable_render "shared/projects/inactive_project_deletion_alert"
       = dispensable_render "shared/projects/archived_alert"
       = dispensable_render "layouts/header/read_only_banner"
@@ -35,7 +35,8 @@
       = dispensable_render "shared/gitlab_version/security_patch_upgrade_alert"
       = dispensable_render "shared/service_ping_consent"
       = dispensable_render_if_exists "layouts/header/ee_subscribable_banner"
-      = dispensable_render_if_exists "layouts/header/seat_count_alert", context: context
+      = dispensable_render_if_exists "layouts/header/seat_count_alert"
+      = dispensable_render_if_exists "layouts/header/all_seats_used_alert", context: context
       = dispensable_render_if_exists "shared/namespace_user_cap_reached_alert"
       = dispensable_render_if_exists "shared/new_user_signups_cap_reached_alert"
       = dispensable_render_if_exists "shared/silent_mode_banner"
@@ -48,7 +49,7 @@
 
     %div{ class: "#{container_class unless @no_container} #{@content_class}" }
       %main.content{ id: "content-body", **page_itemtype }
-        = render "layouts/flash" unless @hide_flash
+        = render "layouts/flash"
         = yield :after_flash_content
         = yield :before_content
         = yield

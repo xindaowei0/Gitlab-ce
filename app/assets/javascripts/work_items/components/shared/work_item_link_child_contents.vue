@@ -21,7 +21,6 @@ import WorkItemStateBadge from '../work_item_state_badge.vue';
 import { canRouterNav, findLinkedItemsWidget, getDisplayReference } from '../../utils';
 import {
   STATE_OPEN,
-  STATE_CLOSED,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   LINKED_CATEGORIES_MAP,
@@ -146,16 +145,14 @@ export default {
     filteredLinkedChildItems() {
       const linkedChildWorkItems = findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
       return linkedChildWorkItems.filter((item) => {
-        return (
-          item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO && item.workItemState !== STATE_CLOSED
-        );
+        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
       });
     },
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        (this.glFeatures.workItemViewForIssues ||
-          (this.glFeatures.workItemsViewPreference && gon.current_user_use_work_items_view))
+        this.glFeatures.workItemsViewPreference &&
+        gon.current_user_use_work_items_view
       );
     },
     childItemUniqueId() {
@@ -166,7 +163,7 @@ export default {
     showScopedLabel(label) {
       return isScopedLabel(label) && this.allowsScopedLabels;
     },
-    handleItemClick(e) {
+    handleTitleClick(e) {
       const workItem = this.childItem;
       if (e.metaKey || e.ctrlKey) {
         return;
@@ -179,8 +176,8 @@ export default {
           isGroup: this.isGroup,
           issueAsWorkItem: this.issueAsWorkItem,
         });
-      const hasListRoute = this.$router.getRoutes().some((route) => route.name === 'workItem');
-      if (shouldDefaultNavigate || !hasListRoute) {
+
+      if (shouldDefaultNavigate) {
         this.$emit('click', e);
       } else {
         e.preventDefault();
@@ -200,7 +197,6 @@ export default {
   <div
     class="item-body work-item-link-child gl-relative gl-flex gl-min-w-0 gl-grow gl-gap-3 gl-hyphens-auto gl-break-words gl-rounded-base gl-p-3"
     data-testid="links-child"
-    @click="handleItemClick"
   >
     <div ref="stateIcon" class="gl-cursor-help">
       <work-item-type-icon
@@ -218,10 +214,10 @@ export default {
             <gl-icon
               v-gl-tooltip.top
               name="eye-slash"
+              class="gl-text-orange-500"
               data-testid="confidential-icon"
               :aria-label="$options.i18n.confidential"
               :title="$options.i18n.confidential"
-              variant="warning"
             />
           </span>
           <gl-link
@@ -229,6 +225,7 @@ export default {
             :href="childItemWebUrl"
             :class="{ '!gl-text-subtle': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
+            @click.exact.stop="handleTitleClick"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
           >

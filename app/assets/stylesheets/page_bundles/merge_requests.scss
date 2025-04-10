@@ -238,17 +238,16 @@
   }
 }
 
-// This 11px value should match the additional value found in
-//      /assets/stylesheets/framework/diffs.scss
-// for the $mr-file-header-top SCSS variable within the
-//      .file-title,
-//      .file-title-flex-parent {
-// rule.
-// If they don't match, the file tree and the diff files stick
-// to the top at different heights, which is a bad-looking defect
-$diff-file-header-top: 11px;
-
 .diff-tree-list {
+  // This 11px value should match the additional value found in
+  //      /assets/stylesheets/framework/diffs.scss
+  // for the $mr-file-header-top SCSS variable within the
+  //      .file-title,
+  //      .file-title-flex-parent {
+  // rule.
+  // If they don't match, the file tree and the diff files stick
+  // to the top at different heights, which is a bad-looking defect
+  $diff-file-header-top: 11px;
 
   position: sticky;
   top: calc(#{$calc-application-header-height} + #{$mr-sticky-header-height} + #{$diff-file-header-top});
@@ -259,35 +258,6 @@ $diff-file-header-top: 11px;
   .drag-handle {
     bottom: 16px;
   }
-}
-
-.diff-tree-list-floating {
-  z-index: 9;
-}
-
-.diff-tree-list-floating-wrapper {
-  position: relative;
-  height: 100%;
-}
-
-.diff-tree-list-floating .diff-tree-list-floating-wrapper {
-  position: fixed;
-  background-color: var(--gl-background-color-default);
-  box-shadow: $gl-spacing-scale-4 ($diff-file-header-top * -1) var(--gl-background-color-default);
-}
-
-.diff-tree-list-resizer {
-  $drag-handle-width: 4px;
-  right: calc(($gl-spacing-scale-4 + $drag-handle-width / 2) * -1) !important;
-}
-
-.diff-tree-list-resizer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -4px;
-  right: -4px;
 }
 
 .tree-list-holder {
@@ -385,20 +355,12 @@ $diff-file-header-top: 11px;
   }
 
   &:not(:last-child) {
-    @apply gl-border-b gl-border-b-section;
+    border-bottom: 1px solid var(--gl-border-color-default);
   }
 }
 
-.diff-file-row {
-  transition: color 0.2s ease-in-out;
-}
-
 .diff-file-row.is-active {
-  @apply gl-bg-strong;
-}
-
-.diff-file-row.is-loading {
-  @apply gl-text-disabled;
+  background-color: var(--gray-50, $gray-50);
 }
 
 .mr-info-list {
@@ -452,8 +414,7 @@ $diff-file-header-top: 11px;
     @apply gl-mt-5;
   }
 
-  &:empty,
-  &:has(.reports-widgets-container:empty) {
+  &:empty {
     display: none;
   }
 
@@ -614,7 +575,7 @@ $diff-file-header-top: 11px;
     }
 
     .danger {
-      @apply gl-text-danger;
+      color: var(--red-500, $red-500);
     }
 
     .dropdown-menu {
@@ -651,7 +612,7 @@ $diff-file-header-top: 11px;
       border: 1px solid var(--gl-border-color-default);
 
       .circle-icon-container {
-        color: var(--gl-border-color-default);
+        color: var(--gray-100, $gray-100);
       }
     }
   }
@@ -791,8 +752,7 @@ $diff-file-header-top: 11px;
   }
 }
 
-.container-fluid:not(.container-limited),
-.container-fluid.rd-page-container {
+.container-fluid:not(.container-limited) {
   .detail-page-header,
   .detail-page-description,
   .merge-request-tabs-container {
@@ -887,7 +847,8 @@ $diff-file-header-top: 11px;
 }
 
 .memory-graph-container {
-  @apply gl-bg-default gl-border;
+  background: var(--white, $white);
+  border: 1px solid var(--gray-100, $gray-100);
 }
 
 .review-bar-component {
@@ -999,7 +960,7 @@ $diff-file-header-top: 11px;
   }
 
   .note-discussion {
-    @apply gl-border-b #{!important};
+    border-bottom: 1px solid var(--gray-100, $gray-100) !important;
   }
 
   .discussion-collapsible {

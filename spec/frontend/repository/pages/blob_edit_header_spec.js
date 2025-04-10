@@ -3,10 +3,11 @@ import MockAdapter from 'axios-mock-adapter';
 import { GlButton } from '@gitlab/ui';
 import axios from '~/lib/utils/axios_utils';
 import * as urlUtility from '~/lib/utils/url_utility';
-import { HTTP_STATUS_OK, HTTP_STATUS_UNPROCESSABLE_ENTITY } from '~/lib/utils/http_status';
+import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import BlobEditHeader from '~/repository/pages/blob_edit_header.vue';
+import { createAlert } from '~/alert';
 import { stubComponent } from 'helpers/stub_component';
 
 jest.mock('~/alert');
@@ -23,10 +24,7 @@ describe('BlobEditHeader', () => {
 
   const mockEditor = {
     getFileContent: jest.fn().mockReturnValue(content),
-    filepathFormMediator: {
-      $filenameInput: { val: jest.fn().mockReturnValue('.gitignore') },
-      toggleValidationError: jest.fn(),
-    },
+    filepathFormMediator: { $filenameInput: { val: jest.fn().mockReturnValue('.gitignore') } },
   };
 
   const createWrapper = ({ action = 'update' } = {}) => {
@@ -103,7 +101,6 @@ describe('BlobEditHeader', () => {
         loading: false,
         branchAllowsCollaboration: false,
         valid: true,
-        error: null,
       });
     });
 
@@ -125,33 +122,23 @@ describe('BlobEditHeader', () => {
       expect(visitUrlSpy).toHaveBeenCalledWith('/update/path');
     });
 
-    describe('error handling', () => {
-      const errorMessage = 'Custom error message';
+    it('creates alert when there is no filePath in response', async () => {
+      mock.onPut('/update').reply(HTTP_STATUS_OK);
+      await submitForm();
 
-      it('shows error message in modal when response contains error', async () => {
-        mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { error: errorMessage });
-        await submitForm();
-
-        expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-        expect(visitUrlSpy).not.toHaveBeenCalled();
+      expect(createAlert).toHaveBeenCalledWith({
+        captureError: true,
+        message: 'An error occurred editing the blob',
       });
+    });
 
-      it('shows error message in modal when request fails', async () => {
-        mock.onPut('/update').replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY, { error: errorMessage });
-        await submitForm();
+    it('on error, creates an alert error', async () => {
+      mock.onPut('/update').timeout();
+      await submitForm();
 
-        expect(findCommitChangesModal().props('error')).toBe(errorMessage);
-      });
-
-      it('clears error on successful submission', async () => {
-        mock.onPut('/update').replyOnce(HTTP_STATUS_UNPROCESSABLE_ENTITY);
-        await submitForm();
-
-        mock.onPut('/update').replyOnce(HTTP_STATUS_OK, { filePath: '/update/path' });
-        jest.spyOn(console, 'error').mockImplementation(() => {});
-        await submitForm();
-
-        expect(findCommitChangesModal().props('error')).toBeNull();
+      expect(createAlert).toHaveBeenCalledWith({
+        captureError: true,
+        message: 'An error occurred editing the blob',
       });
     });
   });
@@ -185,7 +172,6 @@ describe('BlobEditHeader', () => {
         branchAllowsCollaboration: false,
         loading: false,
         valid: true,
-        error: null,
       });
     });
 
@@ -206,16 +192,15 @@ describe('BlobEditHeader', () => {
       expect(putData.content).toBe(content);
       expect(visitUrlSpy).toHaveBeenCalledWith('/new/file');
     });
-  });
 
-  describe('validation', () => {
-    it('toggles validation error when filename is empty', () => {
-      mockEditor.filepathFormMediator.$filenameInput.val.mockReturnValue(null);
-      wrapper = createWrapper();
+    it('on error, creates an alert error', async () => {
+      mock.onPost('/update').timeout();
+      await submitForm();
 
-      findCommitChangesButton().vm.$emit('click');
-
-      expect(mockEditor.filepathFormMediator.toggleValidationError).toHaveBeenCalledWith(true);
+      expect(createAlert).toHaveBeenCalledWith({
+        captureError: true,
+        message: 'An error occurred creating the blob',
+      });
     });
   });
 });

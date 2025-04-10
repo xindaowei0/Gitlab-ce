@@ -6,8 +6,7 @@
 # For a list of all options, see https://vale.sh/docs/topics/styles/
 extends: conditional
 message: "Instead of uppercase for '%s', use lowercase or backticks (`) if possible. Otherwise, ask a Technical Writer to add this word or acronym to the rule's exception list."
-link: https://docs.gitlab.com/development/documentation/testing/vale/#uppercase-acronym-test
-vocab: false
+link: https://docs.gitlab.com/ee/development/documentation/testing/vale.html#vale-uppercase-acronym-test
 level: suggestion
 ignorecase: false
 # Ensures that the existence of 'first' implies the existence of 'second'.
@@ -137,7 +136,6 @@ exceptions:
   - LDAPS
   - LESS
   - LFS
-  - LLM
   - LRU
   - LSIF
   - LTM
@@ -173,9 +171,7 @@ exceptions:
   - PHP
   - PID
   - PKCS
-  - PMD
   - PNG
-  - POC
   - POSIX
   - POST
   - PROXY

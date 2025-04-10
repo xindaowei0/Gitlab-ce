@@ -2,8 +2,8 @@
 
 module Resolvers
   class ProjectsResolver < BaseResolver
-    prepend ::Projects::LookAheadPreloads
     include ProjectSearchArguments
+    include LooksAhead
 
     type Types::ProjectType.connection_type, null: true
 
@@ -35,14 +35,6 @@ module Resolvers
       required: false,
       description: 'Filter projects by programming language name (case insensitive). For example: "css" or "ruby".'
 
-    argument :trending, GraphQL::Types::Boolean,
-      required: false,
-      description: "Return only projects that are trending."
-
-    argument :not_aimed_for_deletion, GraphQL::Types::Boolean,
-      required: false,
-      description: "Exclude projects that are marked for deletion."
-
     before_connection_authorization do |projects, current_user|
       ::Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects, current_user).execute
     end
@@ -69,6 +61,20 @@ module Resolvers
       [:creator, :group, :invited_groups, :project_setting]
     end
 
+    def preloads
+      {
+        full_path: [:route],
+        topics: [:topics],
+        import_status: [:import_state],
+        service_desk_address: [:project_feature, :service_desk_setting],
+        jira_import_status: [:jira_imports],
+        container_repositories: [:container_repositories],
+        container_repositories_count: [:container_repositories],
+        web_url: { namespace: [:route] },
+        is_catalog_resource: [:catalog_resource]
+      }
+    end
+
     def finder_params(args)
       {
         **project_finder_params(args),
@@ -77,10 +83,7 @@ module Resolvers
         full_paths: args[:full_paths],
         archived: args[:archived],
         min_access_level: args[:min_access_level],
-        language_name: args[:programming_language_name],
-        trending: args[:trending],
-        not_aimed_for_deletion: args[:not_aimed_for_deletion],
-        current_organization: ::Current.organization
+        language_name: args[:programming_language_name]
       }
     end
 

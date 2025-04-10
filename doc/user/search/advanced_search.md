@@ -1,52 +1,49 @@
 ---
 stage: Foundations
 group: Global Search
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Advanced search
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
 
-{{< details >}}
+# Advanced search
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
+> - Moved to GitLab Premium in 13.9.
 
-{{< history >}}
+You can use advanced search for faster, more efficient search across the entire GitLab
+instance. Advanced search is based on Elasticsearch, a purpose-built full-text search
+engine you can horizontally scale to get results in up to a second in most cases.
 
-- Moved to GitLab Premium in 13.9.
+You can find code you want to update in all projects at once to save
+maintenance time and promote innersourcing.
 
-{{< /history >}}
+You can use advanced search in:
 
-Use advanced search to find exactly what you need across your entire GitLab instance.
-
-With advanced search:
-
-- Identify code patterns across all projects to refactor shared components more efficiently.
-- Locate security vulnerabilities in dependencies across your entire organization at once.
-- Track usage of deprecated functions or libraries throughout all repositories.
-- Find discussions buried in issues, merge requests, or comments.
-- Discover existing solutions instead of reinventing functionality that already exists.
-
-Advanced search works in projects, issues, merge requests, milestones,
-users, epics, code, comments, commits, and wikis.
+- Projects
+- Issues
+- Merge requests
+- Milestones
+- Users
+- Epics
+- Code
+- Comments
+- Commits
+- Project and group wikis
 
 ## Enable advanced search
 
-- For [GitLab.com](../../subscriptions/gitlab_com/_index.md) and [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md),
+- For [GitLab.com](../../subscriptions/gitlab_com/index.md) and [GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md),
   advanced search is enabled in paid subscriptions.
-- For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
+- For [GitLab self-managed](../../subscriptions/self_managed/index.md), an administrator must
   [enable advanced search](../../integration/advanced_search/elasticsearch.md#enable-advanced-search).
 
 ## Syntax
 
 <!-- Remember to also update the tables in `doc/drawers/advanced_search_syntax.md` -->
 
-{{< history >}}
-
-- Refining user search [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388409) in GitLab 15.10.
-
-{{< /history >}}
+> - Refining user search [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388409) in GitLab 15.10.
 
 Advanced search uses [`simple_query_string`](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-simple-query-string-query.html),
 which supports both exact and fuzzy queries.
@@ -62,7 +59,7 @@ You can refine user search with `simple_query_string`.
 | `+`                 | And              | [`display +banner`](https://gitlab.com/search?group_id=9970&project_id=278964&repository_ref=&scope=blobs&search=display+%2Bbanner&snippets=) |
 | `-`                 | Exclude          | [`display -banner`](https://gitlab.com/search?group_id=9970&project_id=278964&scope=blobs&search=display+-banner) |
 | `*`                 | Partial          | [`bug error 50*`](https://gitlab.com/search?group_id=9970&project_id=278964&repository_ref=&scope=blobs&search=bug+error+50%2A&snippets=) |
-| <code>&#92;</code>  | Escape           | [`\*md`](https://gitlab.com/search?snippets=&scope=blobs&repository_ref=&search=%5C*md&group_id=9970&project_id=278964) |
+| `\`                 | Escape           | [`\*md`](https://gitlab.com/search?snippets=&scope=blobs&repository_ref=&search=%5C*md&group_id=9970&project_id=278964) |
 | `#`                 | Issue ID         | [`#23456`](https://gitlab.com/search?snippets=&scope=issues&repository_ref=&search=%2323456&group_id=9970&project_id=278964) |
 | `!`                 | Merge request ID | [`!23456`](https://gitlab.com/search?snippets=&scope=merge_requests&repository_ref=&search=%2123456&group_id=9970&project_id=278964) |
 

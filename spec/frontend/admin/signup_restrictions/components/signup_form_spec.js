@@ -6,7 +6,7 @@ import SignupForm from '~/pages/admin/application_settings/general/components/si
 
 jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
 
-describe('SignUpRestrictionsApp', () => {
+describe('Signup Form', () => {
   /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
   let wrapper;
 
@@ -26,8 +26,10 @@ describe('SignUpRestrictionsApp', () => {
 
   const findForm = () => wrapper.findByTestId('form');
   const findInputCsrf = () => findForm().find('[name="authenticity_token"]');
+
   const findDenyListRawRadio = () => queryByLabelText('Enter denylist manually');
   const findDenyListFileRadio = () => queryByLabelText('Upload denylist file');
+
   const findDenyListRawInputGroup = () => wrapper.findByTestId('domain-denylist-raw-input-group');
   const findDenyListFileInputGroup = () => wrapper.findByTestId('domain-denylist-file-input-group');
 
@@ -82,7 +84,7 @@ describe('SignUpRestrictionsApp', () => {
     });
   });
 
-  describe('domain denylist', () => {
+  describe('domain deny list', () => {
     describe('when it is set to raw from props', () => {
       beforeEach(() => {
         mountComponent({ mountFn: mount });

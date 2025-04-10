@@ -3,6 +3,14 @@
 require 'spec_helper'
 
 RSpec.describe WorkItems::Type, feature_category: :team_planning do
+  shared_examples 'a model that uses correct_id/id as global id' do
+    it 'uses the correct_id column for global ids' do
+      expect(
+        GlobalID.new(type.public_send(gid_method).to_s).model_id.to_i
+      ).to eq(type.attributes['correct_id'])
+    end
+  end
+
   describe 'modules' do
     it { is_expected.to include_module(CacheMarkdownField) }
   end
@@ -95,20 +103,20 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
   end
 
   describe 'scopes' do
-    describe 'with_id_and_fallback' do
+    describe 'with_correct_id_and_fallback' do
       let_it_be(:type1) do
-        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
+        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10, id: -type.id) }
       end
 
       let_it_be(:type2) do
-        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
+        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10, id: -type.id) }
       end
 
       let_it_be(:type3) do
-        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.id) }
+        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.correct_id, id: -type.id) }
       end
 
-      subject { described_class.with_id_and_fallback(ids_for_scope) }
+      subject { described_class.with_correct_id_and_fallback(ids_for_scope) }
 
       context 'when ids are null' do
         let(:ids_for_scope) { nil }
@@ -128,17 +136,23 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
         it { is_expected.to contain_exactly(type1, type2) }
       end
 
-      context 'when using ids' do
-        let(:ids_for_scope) { [type1, type2].map(&:id) }
+      context 'when using correct ids' do
+        let(:ids_for_scope) { [type1, type2].map(&:correct_id) }
 
-        # type3 only gets matched because it's old_id matches type2.id
+        # type3 only gets matched because it's old_id matches type2.correct_id
         it { is_expected.to contain_exactly(type1, type2, type3) }
       end
 
-      context 'when using ids but another type has the same old_id value' do
-        let(:ids_for_scope) { [type2].map(&:id) }
+      context 'when using correct ids but another type has the same old_id value' do
+        let(:ids_for_scope) { [type2].map(&:correct_id) }
 
         it { is_expected.to contain_exactly(type2, type3) }
+      end
+
+      context 'when using ids' do
+        let(:ids_for_scope) { [type1, type2].map(&:id) }
+
+        it { is_expected.to be_empty }
       end
     end
 
@@ -181,35 +195,31 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
   describe 'validation' do
     describe 'name uniqueness' do
-      it 'validates uniqueness with a custom validator' do
-        create(:work_item_type, :non_default, name: 'Test Type')
+      subject { create(:work_item_type) }
 
-        new_type = build(:work_item_type, :non_default, name: ' TesT Type ')
-        expect(new_type).to be_invalid
-        expect(new_type.errors.full_messages).to include('Name has already been taken')
-      end
+      it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
     end
 
     it { is_expected.not_to allow_value('s' * 256).for(:icon_name) }
   end
 
-  describe '.find_by_id_with_fallback' do
+  describe '.find_by_correct_id_with_fallback' do
     let_it_be(:type1) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
+      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10, id: -type.id) }
     end
 
     let_it_be(:type2) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
+      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10, id: -type.id) }
     end
 
     let_it_be(:type3) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.id) }
+      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.correct_id, id: -type.id) }
     end
 
-    subject { described_class.find_by_id_with_fallback(id_input) }
+    subject { described_class.find_by_correct_id_with_fallback(id_input) }
 
-    context 'when fetching by id' do
-      let(:id_input) { type1.id }
+    context 'when fetching by correct_id' do
+      let(:id_input) { type1.correct_id }
 
       it { is_expected.to eq(type1) }
     end
@@ -220,7 +230,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       it { is_expected.to eq(type1) }
     end
 
-    context 'when fetching by id but an old_id matches the value' do
+    context 'when fetching by correct_id but an old_id matches the value' do
       let(:id_input) { type3.old_id }
 
       it { is_expected.to eq(type2) }
@@ -275,6 +285,20 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
           end.not_to raise_error
         end
       end
+    end
+  end
+
+  describe '#to_global_id' do
+    it_behaves_like 'a model that uses correct_id/id as global id' do
+      let(:type) { described_class.first }
+      let(:gid_method) { :to_global_id }
+    end
+  end
+
+  describe '#to_gid' do
+    it_behaves_like 'a model that uses correct_id/id as global id' do
+      let(:type) { described_class.first }
+      let(:gid_method) { :to_gid }
     end
   end
 
@@ -460,18 +484,13 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
   end
 
   describe '#supported_conversion_types' do
-    let_it_be(:developer_user) { create(:user) }
     let_it_be(:resource_parent) { create(:project) }
     let_it_be(:issue_type) { create(:work_item_type, :issue) }
     let_it_be(:incident_type) { create(:work_item_type, :incident) }
     let_it_be(:task_type) { create(:work_item_type, :task) }
     let_it_be(:ticket_type) { create(:work_item_type, :ticket) }
 
-    before_all do
-      resource_parent.add_developer(developer_user)
-    end
-
-    subject { work_item_type.supported_conversion_types(resource_parent, developer_user) }
+    subject { work_item_type.supported_conversion_types(resource_parent) }
 
     context 'when work item type is issue' do
       let(:work_item_type) { issue_type }
@@ -512,7 +531,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
       it 'passes resource_parent to supported_conversion_base_types' do
         expect(work_item_type).to receive(:supported_conversion_base_types)
-          .with(resource_parent, developer_user)
+          .with(resource_parent)
           .and_call_original
 
         subject

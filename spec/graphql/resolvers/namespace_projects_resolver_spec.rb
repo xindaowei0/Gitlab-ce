@@ -107,28 +107,6 @@ RSpec.describe Resolvers::NamespaceProjectsResolver, feature_category: :groups_a
         end
       end
 
-      context 'path sorting' do
-        let(:project_paths) { subject.map { |project| project['path'] } }
-
-        let(:args) { default_args.merge(sort: :path_asc) }
-
-        it 'returns projects sorted by path' do
-          expect(project_paths.first).to eq('project')
-          expect(project_paths.second).to eq('test')
-          expect(project_paths.third).to eq('test-project')
-        end
-
-        context 'when sorting by path in descending order' do
-          let(:args) { default_args.merge(sort: :path_desc) }
-
-          it 'returns projects sorted by path in descending order' do
-            expect(project_paths.first).to eq('test-project')
-            expect(project_paths.second).to eq('test')
-            expect(project_paths.third).to eq('project')
-          end
-        end
-      end
-
       context 'ids filtering' do
         let(:args) { default_args.merge(include_subgroups: false) }
 
@@ -160,29 +138,6 @@ RSpec.describe Resolvers::NamespaceProjectsResolver, feature_category: :groups_a
         let(:expected_projects) { group_namespaced_projects[0...-1] }
 
         it { is_expected.to contain_exactly(*expected_projects) }
-      end
-
-      context 'archived_only argument' do
-        context 'when archived_only is true' do
-          let(:args) { default_args.merge(archived_only: true) }
-          let(:expected_projects) { group_namespaced_projects.second }
-
-          it { is_expected.to contain_exactly(*expected_projects) }
-        end
-
-        context 'when archived_only is false' do
-          let(:args) { default_args.merge(archived_only: false) }
-          let(:expected_projects) { group_namespaced_projects }
-
-          it { is_expected.to contain_exactly(*expected_projects) }
-        end
-
-        context 'when archived_only is not specified' do
-          let(:args) { default_args.merge(archived_only: nil) }
-          let(:expected_projects) { group_namespaced_projects }
-
-          it { is_expected.to contain_exactly(*expected_projects) }
-        end
       end
     end
 

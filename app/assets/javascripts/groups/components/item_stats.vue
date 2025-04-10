@@ -70,11 +70,10 @@ export default {
       data-testid="project-count"
     />
     <item-stats-value
-      v-if="displayValue(item.memberCount)"
+      v-if="isGroup"
       :title="__('Direct members')"
       :value="item.memberCount"
       css-class="number-users gl-ml-5"
-      data-testid="member-count"
       icon-name="users"
     />
     <item-stats-value

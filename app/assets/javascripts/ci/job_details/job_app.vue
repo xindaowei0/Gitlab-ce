@@ -135,14 +135,6 @@ export default {
     jobConfirmationMessage() {
       return this.job.status?.action?.confirmation_message;
     },
-    jobFailed() {
-      const failedGroups = ['failed', 'failed-with-warnings'];
-
-      return failedGroups.includes(this.job.status.group);
-    },
-    displayStickyFooter() {
-      return this.jobFailed && this.glAbilities.troubleshootJobWithAi;
-    },
   },
   watch: {
     // Once the job log is loaded,
@@ -325,19 +317,11 @@ export default {
 
           <log :search-results="searchResults" />
 
-          <nav
-            v-if="displayStickyFooter"
-            class="rca-bar-component gl-fixed gl-px-5 gl-py-2 xl:gl-px-6"
-            data-testid="rca-bar-component"
-          >
-            <div class="gl-flex gl-w-full">
-              <root-cause-analysis-button
-                :job-id="job.id"
-                :job-status-group="job.status.group"
-                :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
-              />
-            </div>
-          </nav>
+          <root-cause-analysis-button
+            :job-id="job.id"
+            :job-status-group="job.status.group"
+            :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
+          />
         </div>
         <!-- EO job log -->
 
@@ -365,7 +349,6 @@ export default {
           :class="{
             'right-sidebar-expanded': isSidebarOpen,
             'right-sidebar-collapsed': !isSidebarOpen,
-            '!gl-bottom-8': displayStickyFooter,
           }"
           :artifact-help-url="artifactHelpUrl"
           data-testid="job-sidebar"

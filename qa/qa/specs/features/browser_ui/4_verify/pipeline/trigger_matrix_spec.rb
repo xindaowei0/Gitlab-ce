@@ -10,7 +10,8 @@ module QA
       before do
         Flow::Login.sign_in
         add_ci_files
-        project.visit_latest_pipeline
+        project.visit!
+        Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
       end
 
       after do
@@ -46,8 +47,6 @@ module QA
 
       def add_ci_files
         create(:commit, project: project, commit_message: 'todo', actions: [child_ci_file, parent_ci_file])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
       end
 
       def parent_ci_file

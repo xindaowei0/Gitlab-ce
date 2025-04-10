@@ -29,7 +29,7 @@ module Gitlab
     # Default project creation level
     NO_ONE_PROJECT_ACCESS = 0
     MAINTAINER_PROJECT_ACCESS = 1
-    DEVELOPER_PROJECT_ACCESS = 2
+    DEVELOPER_MAINTAINER_PROJECT_ACCESS = 2
     ADMINISTRATOR_PROJECT_ACCESS = 3
     OWNER_PROJECT_ACCESS = 4
 
@@ -74,7 +74,7 @@ module Gitlab
           REPORTER => s_('MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code.'),
           DEVELOPER => s_('MemberRole|The Developer role gives users access to contribute code while restricting sensitive administrative actions.'),
           MAINTAINER => s_('MemberRole|The Maintainer role is primarily used for managing code reviews, approvals, and administrative settings for projects. This role can also manage project memberships.'),
-          OWNER => s_('MemberRole|The Owner role is typically assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners.')
+          OWNER => s_('MemberRole|The Owner role is normally assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners.')
         }
       end
 
@@ -160,10 +160,10 @@ module Gitlab
       def project_creation_options
         {
           s_('ProjectCreationLevel|No one') => NO_ONE_PROJECT_ACCESS,
-          s_('ProjectCreationLevel|Administrators') => ADMINISTRATOR_PROJECT_ACCESS,
           s_('ProjectCreationLevel|Owners') => OWNER_PROJECT_ACCESS,
           s_('ProjectCreationLevel|Maintainers') => MAINTAINER_PROJECT_ACCESS,
-          s_('ProjectCreationLevel|Developers') => DEVELOPER_PROJECT_ACCESS
+          s_('ProjectCreationLevel|Developers + Maintainers') => DEVELOPER_MAINTAINER_PROJECT_ACCESS,
+          s_('ProjectCreationLevel|Administrators') => ADMINISTRATOR_PROJECT_ACCESS
         }
       end
 
@@ -172,7 +172,7 @@ module Gitlab
           'noone' => NO_ONE_PROJECT_ACCESS,
           'owner' => OWNER_PROJECT_ACCESS,
           'maintainer' => MAINTAINER_PROJECT_ACCESS,
-          'developer' => DEVELOPER_PROJECT_ACCESS,
+          'developer' => DEVELOPER_MAINTAINER_PROJECT_ACCESS,
           'administrator' => ADMINISTRATOR_PROJECT_ACCESS
         }
       end

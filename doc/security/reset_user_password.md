@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Reset user passwords
 ---
 
-{{< details >}}
+# Reset user passwords
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 You can reset user passwords by using the UI, a Rake task, a Rails console, or the
 [Users API](../api/users.md#modify-a-user).
@@ -36,50 +34,42 @@ A confirmation is displayed.
 
 To reset a user password with a Rake task:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 sudo gitlab-rake "gitlab:password:reset"
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 bundle exec rake "gitlab:password:reset"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 GitLab requests a username, a password, and confirmation of the password. When complete, the user password is updated.
 
 The Rake task can accept a username as an argument. For example, to reset the password for the user with username
 `sidneyjones`:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
   ```shell
   sudo gitlab-rake "gitlab:password:reset[sidneyjones]"
   ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
   ```shell
   bundle exec rake "gitlab:password:reset[sidneyjones]"
   ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Use a Rails console
 

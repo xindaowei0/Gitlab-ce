@@ -29,17 +29,13 @@ class JsonSchemaValidator < ActiveModel::EachValidator
     value = Gitlab::Json.parse(value.to_s) if options[:parse_json] == true && !value.nil?
 
     if options[:detail_errors]
-      schema.validate(value).each do |error|
+      validator.validate(value).each do |error|
         message = format_error_message(error)
         record.errors.add(attribute, message)
       end
     else
       record.errors.add(attribute, error_message) unless valid_schema?(value)
     end
-  end
-
-  def schema
-    @schema ||= JSONSchemer.schema(Pathname.new(schema_path))
   end
 
   private
@@ -73,7 +69,11 @@ class JsonSchemaValidator < ActiveModel::EachValidator
   end
 
   def valid_schema?(value)
-    schema.valid?(value)
+    validator.valid?(value)
+  end
+
+  def validator
+    @validator ||= JSONSchemer.schema(Pathname.new(schema_path))
   end
 
   def schema_path
@@ -82,6 +82,10 @@ class JsonSchemaValidator < ActiveModel::EachValidator
 
   def filename_with_extension
     "#{options[:filename]}.json"
+  end
+
+  def draft_version
+    options[:draft] || JSON_VALIDATOR_MAX_DRAFT_VERSION
   end
 
   def error_message

@@ -2,16 +2,14 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Troubleshooting help for merge requests.
-title: Merge request troubleshooting
+description: "Troubleshooting help for merge requests."
 ---
 
-{{< details >}}
+# Merge request troubleshooting
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When working with merge requests, you might encounter the following issues.
 
@@ -38,24 +36,18 @@ merge request again.
 
 ## Rebase a merge request from the Rails console
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
 
 In addition to the `/rebase` [quick action](../quick_actions.md#issues-merge-requests-and-epics),
 users with access to the [Rails console](../../../administration/operations/rails_console.md)
 can rebase a merge request from the Rails console. Replace `<username>`,
 `<namespace/project>`, and `<iid>` with appropriate values:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Any command that changes data directly could be damaging if not run correctly,
 or under the right conditions. We highly recommend running them in a test environment
 with a backup of the instance ready to be restored, just in case.
-
-{{< /alert >}}
 
 ```ruby
 u = User.find_by_username('<username>')
@@ -66,25 +58,19 @@ MergeRequests::RebaseService.new(project: m.target_project, current_user: u).exe
 
 ## Fix incorrect merge request status
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 If a merge request remains **Open** after its changes are merged,
 users with access to the [Rails console](../../../administration/operations/rails_console.md)
 can correct the merge request's status. Replace `<username>`, `<namespace/project>`,
 and `<iid>` with appropriate values:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Any command that changes data directly could be damaging if not run correctly,
 or under the right conditions. We highly recommend running them in a test environment
 with a backup of the instance ready to be restored, just in case.
-
-{{< /alert >}}
 
 ```ruby
 u = User.find_by_username('<username>')
@@ -98,21 +84,14 @@ merge request to display an incorrect message: `merged into <branch-name>`.
 
 ## Close a merge request from the Rails console
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+If closing a merge request doesn't work through the UI or API, you might want to attempt to close it in a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
-{{< /details >}}
-
-If closing a merge request doesn't work through the UI or API, try closing it in a
-[Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
-
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 u = User.find_by_username('<username>')
@@ -123,23 +102,16 @@ MergeRequests::CloseService.new(project: p, current_user: u).execute(m)
 
 ## Delete a merge request from the Rails console
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+If deleting a merge request doesn't work through the UI or API, you might want to attempt to delete it in a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
-{{< /details >}}
-
-If deleting a merge request doesn't work through the UI or API, try deleting it in a
-[Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
-
-{{< alert type="warning" >}}
-
+WARNING:
 Any command that changes data directly could be damaging if not run correctly,
 or under the right conditions. We highly recommend running them in a test environment
 with a backup of the instance ready to be restored, just in case.
-
-{{< /alert >}}
 
 ```ruby
 u = User.find_by_username('<username>')
@@ -173,7 +145,7 @@ This error can happen if your merge request:
 - Is many commits behind the target branch.
 - References a Git LFS file that is locked.
 
-Users on GitLab Self-Managed can request an administrator review server logs
+Users in self-managed installations can request an administrator review server logs
 to determine the cause of the error. GitLab SaaS users should
 [contact Support](https://about.gitlab.com/support/#contact-support) for help.
 
@@ -184,12 +156,8 @@ greater than 1000. The cached value is rounded to thousands (or millions) and up
 
 ## Check out merge requests locally through the `head` ref
 
-{{< history >}}
-
-- Deleting `head` refs 14 days after a merge request closes or merges [enabled on GitLab Self-Managed and GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130098) in GitLab 16.4.
-- Deleting `head` refs 14 days after a merge request closes or merges [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/336070) in GitLab 16.6. Feature flag `merge_request_refs_cleanup` removed.
-
-{{< /history >}}
+> - Deleting `head` refs 14 days after a merge request closes or merges [enabled on self-managed and GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130098) in GitLab 16.4.
+> - Deleting `head` refs 14 days after a merge request closes or merges [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/336070) in GitLab 16.6. Feature flag `merge_request_refs_cleanup` removed.
 
 A merge request contains all the history from a repository, plus the additional
 commits added to the branch associated with the merge request. Here's a few
@@ -214,7 +182,7 @@ exists, you can still check out the branch, as it isn't affected.
 glab mr checkout <merge_request_iid>
 ```
 
-More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/_index.md).
+More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/index.md).
 
 ### Check out locally by adding a Git alias
 
@@ -293,7 +261,7 @@ All the above can be done with the [`git-mr`](https://gitlab.com/glensc/git-mr) 
 This error can happen if the GitLab cache does not reflect the actual state of the
 Git repository. This can happen if the Git data folder is mounted with `noexec` flag.
 
-Prerequisites:
+Prerequisite:
 
 - You must be an administrator.
 

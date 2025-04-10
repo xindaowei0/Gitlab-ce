@@ -1,29 +1,20 @@
 <script>
-import { GlLink, GlSprintf, GlIcon, GlTooltipDirective, GlLabel } from '@gitlab/ui';
+import { GlLink, GlSprintf, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import ApprovalCount from 'ee_else_ce/merge_requests/components/approval_count.vue';
 import { __, n__, sprintf } from '~/locale';
-import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import UserAvatarImage from '~/vue_shared/components/user_avatar/user_avatar_image.vue';
 import DiscussionsBadge from '~/merge_requests/list/components/discussions_badge.vue';
-import { isScopedLabel } from '~/lib/utils/common_utils';
 import AssignedUsers from './assigned_users.vue';
 import StatusBadge from './status_badge.vue';
 
 export default {
-  apollo: {
-    isShowingLabels: {
-      query: isShowingLabelsQuery,
-      update: (data) => data.isShowingLabels,
-    },
-  },
   components: {
     GlLink,
     GlSprintf,
     GlIcon,
-    GlLabel,
     UserAvatarImage,
     CiIcon,
     TimeAgoTooltip,
@@ -36,6 +27,7 @@ export default {
     SafeHtml,
     GlTooltip: GlTooltipDirective,
   },
+  inject: ['newListsEnabled'],
   props: {
     mergeRequest: {
       type: Object,
@@ -49,19 +41,10 @@ export default {
       type: Boolean,
       required: false,
     },
-    newMergeRequestIds: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-  },
-  data() {
-    return {
-      isShowingLabels: null,
-    };
   },
   computed: {
     statsAriaLabel() {
+      const comments = n__('%d comment', '%d comments', this.mergeRequest.userNotesCount);
       const fileAdditions = n__(
         '%d file addition',
         '%d file additions',
@@ -73,8 +56,16 @@ export default {
         this.mergeRequest.diffStatsSummary.deletions,
       );
 
-      return sprintf(__('%{filesChanged}, %{fileAdditions}, %{fileDeletions}'), {
-        filesChanged: n__('%d file', '%d files', this.mergeRequest.diffStatsSummary.fileCount),
+      if (this.newListsEnabled) {
+        return sprintf(__('%{filesChanged}, %{fileAdditions}, %{fileDeletions}'), {
+          filesChanged: n__('%d file', '%d files', this.mergeRequest.diffStatsSummary.fileCount),
+          fileAdditions,
+          fileDeletions,
+        });
+      }
+
+      return sprintf(__('%{comments}, %{fileAdditions}, %{fileDeletions}'), {
+        comments,
         fileAdditions,
         fileDeletions,
       });
@@ -88,20 +79,24 @@ export default {
           this.mergeRequest.conflicts)
       );
     },
-    isNewlyAdded() {
-      return this.newMergeRequestIds.includes(this.mergeRequest.id);
-    },
-  },
-  methods: {
-    isScopedLabel,
   },
 };
 </script>
 
 <template>
-  <tr :class="{ 'gl-border-b': !isLast, 'gl-bg-green-50': isNewlyAdded }">
-    <td class="gl-py-4 gl-pl-5 gl-pr-3 gl-align-top">
-      <status-badge :merge-request="mergeRequest" :list-id="listId" />
+  <tr :class="{ 'gl-border-b': !isLast }">
+    <td v-if="!newListsEnabled" class="gl-py-4 gl-pl-5 gl-pr-3 gl-align-top">
+      <ci-icon
+        v-if="mergeRequest.headPipeline && mergeRequest.headPipeline.detailedStatus"
+        :status="mergeRequest.headPipeline.detailedStatus"
+        use-link
+        show-tooltip
+      />
+      <gl-icon v-else name="dash" />
+    </td>
+    <td class="gl-px-3 gl-py-4 gl-align-top">
+      <status-badge v-if="newListsEnabled" :merge-request="mergeRequest" :list-id="listId" />
+      <approval-count v-else :merge-request="mergeRequest" />
     </td>
     <td class="gl-px-3 gl-py-4 gl-align-top">
       <gl-link
@@ -111,24 +106,35 @@ export default {
         {{ mergeRequest.title }}
       </gl-link>
       <div class="gl-mb-2 gl-mt-2 gl-text-sm gl-text-subtle">
-        <gl-sprintf :message="__('%{reference} %{author} %{stats} %{milestone}')">
+        <gl-sprintf
+          :message="
+            newListsEnabled
+              ? __('%{reference} %{author} %{stats} %{milestone}')
+              : __('%{reference} %{divider} created %{createdAt} by %{author} %{milestone}')
+          "
+        >
           <template #reference>{{ mergeRequest.reference }}</template>
+          <template #divider>&middot;</template>
+          <template #createdAt><time-ago-tooltip :time="mergeRequest.createdAt" /></template>
           <template #author>
             <gl-link
               :href="mergeRequest.author.webUrl"
-              class="gl-mx-2 gl-inline-flex gl-align-bottom gl-text-subtle"
+              class="gl-text-subtle"
+              :class="{ 'gl-mx-2 gl-inline-flex gl-align-bottom': newListsEnabled }"
             >
               <user-avatar-image
+                v-if="newListsEnabled"
                 :img-src="mergeRequest.author.avatarUrl"
                 img-alt=""
                 :size="16"
                 lazy
               />
-              <span class="gl-sr-only">{{ mergeRequest.author.name }}</span>
+              <span :class="{ 'gl-sr-only': newListsEnabled }">{{ mergeRequest.author.name }}</span>
             </gl-link>
           </template>
           <template #milestone>
             <template v-if="mergeRequest.milestone">
+              <template v-if="!newListsEnabled">&middot;</template>
               <gl-icon :size="16" name="milestone" />
               {{ mergeRequest.milestone.title }}
             </template>
@@ -156,22 +162,6 @@ export default {
           </template>
         </gl-sprintf>
       </div>
-      <div
-        v-if="isShowingLabels && mergeRequest.labels.nodes.length"
-        class="gl-mt-3"
-        data-testid="labels-container"
-      >
-        <gl-label
-          v-for="label in mergeRequest.labels.nodes"
-          :key="label.id"
-          :background-color="label.color"
-          :title="label.title"
-          :description="label.description"
-          size="sm"
-          :scoped="isScopedLabel(label)"
-          class="gl-mr-2"
-        />
-      </div>
     </td>
     <td class="gl-px-3 gl-py-4 gl-align-top">
       <assigned-users :users="mergeRequest.assignees.nodes" type="ASSIGNEES" />
@@ -180,7 +170,7 @@ export default {
       <assigned-users :users="mergeRequest.reviewers.nodes" type="REVIEWERS" />
     </td>
     <td class="gl-py-4 gl-pl-3 gl-pr-5 gl-align-top">
-      <div class="gl-flex gl-justify-end gl-gap-3">
+      <div v-if="newListsEnabled" class="gl-flex gl-justify-end gl-gap-3">
         <gl-icon
           v-if="isMergeRequestBroken"
           v-gl-tooltip
@@ -201,6 +191,29 @@ export default {
           use-link
           show-tooltip
         />
+      </div>
+      <div
+        v-else
+        class="gl-flex gl-justify-end gl-gap-3"
+        :aria-label="statsAriaLabel"
+        :title="statsAriaLabel"
+      >
+        <div class="gl-whitespace-nowrap">
+          <gl-icon name="comments" class="!gl-align-middle" />
+          {{ mergeRequest.userNotesCount }}
+        </div>
+        <div class="gl-whitespace-nowrap">
+          <gl-icon name="doc-code" />
+          <span>{{ mergeRequest.diffStatsSummary.fileCount }}</span>
+        </div>
+        <div class="gl-flex gl-items-center gl-font-bold gl-text-success">
+          <span>+</span>
+          <span>{{ mergeRequest.diffStatsSummary.additions }}</span>
+        </div>
+        <div class="gl-flex gl-items-center gl-font-bold gl-text-danger">
+          <span>−</span>
+          <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
+        </div>
       </div>
       <div class="gl-mt-1 gl-text-right gl-text-sm gl-text-subtle">
         <gl-sprintf :message="__('Updated %{updatedAt}')">

@@ -7,23 +7,23 @@ import {
   GlFormRadioGroup,
   GlSprintf,
   GlLink,
+  GlModal,
 } from '@gitlab/ui';
+import { toSafeInteger } from 'lodash';
+import { SEAT_CONTROL } from 'ee_else_ce/pages/admin/application_settings/general/constants';
 import csrf from '~/lib/utils/csrf';
-import { s__, sprintf } from '~/locale';
+import { __, n__, s__, sprintf } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import BeforeSubmitApproveUsersModal from './before_submit_approve_users_modal.vue';
 import SignupCheckbox from './signup_checkbox.vue';
 
 const DENYLIST_TYPE_RAW = 'raw';
 const DENYLIST_TYPE_FILE = 'file';
 
 export default {
-  name: 'SignUpRestrictionsApp',
   csrf,
   DENYLIST_TYPE_RAW,
   DENYLIST_TYPE_FILE,
   components: {
-    BeforeSubmitApproveUsersModal,
     GlButton,
     GlFormGroup,
     GlFormInput,
@@ -32,9 +32,10 @@ export default {
     GlSprintf,
     GlLink,
     SignupCheckbox,
-    SeatControlSection: () =>
+    GlModal,
+    SeatControlsSection: () =>
       import(
-        'ee_component/pages/admin/application_settings/general/components/seat_control_section.vue'
+        'ee_component/pages/admin/application_settings/general/components/seat_controls_section.vue'
       ),
     PasswordComplexityCheckboxGroup: () =>
       import(
@@ -42,14 +43,6 @@ export default {
       ),
   },
   mixins: [glFeatureFlagMixin()],
-  provide() {
-    return {
-      beforeSubmitHook: this.addBeforeSubmitHook,
-      beforeSubmitHookContexts: {
-        [this.approveUsersModalId]: { shouldPreventSubmit: () => this.shouldShowUserApprovalModal },
-      },
-    };
-  },
   inject: [
     'host',
     'settingsPath',
@@ -61,6 +54,7 @@ export default {
     'minimumPasswordLengthMax',
     'minimumPasswordLengthHelpLink',
     'domainAllowlistRaw',
+    'newUserSignupsCap',
     'domainDenylistEnabled',
     'denylistTypeRawSelected',
     'domainDenylistRaw',
@@ -69,11 +63,11 @@ export default {
     'emailRestrictions',
     'afterSignUpText',
     'pendingUserCount',
+    'seatControl',
   ],
   data() {
     return {
-      beforeSubmitHooks: [],
-      canUsersBeAccidentallyApproved: false,
+      showModal: false,
       form: {
         signupEnabled: this.signupEnabled,
         requireAdminApproval: this.requireAdminApprovalAfterUserSignup,
@@ -83,6 +77,7 @@ export default {
         minimumPasswordLengthMax: this.minimumPasswordLengthMax,
         minimumPasswordLengthHelpLink: this.minimumPasswordLengthHelpLink,
         domainAllowlistRaw: this.domainAllowlistRaw,
+        userCap: this.newUserSignupsCap,
         domainDenylistEnabled: this.domainDenylistEnabled,
         denylistType: this.denylistTypeRawSelected
           ? this.$options.DENYLIST_TYPE_RAW
@@ -92,24 +87,53 @@ export default {
         supportedSyntaxLinkUrl: this.supportedSyntaxLinkUrl,
         emailRestrictions: this.emailRestrictions,
         afterSignUpText: this.afterSignUpText,
+        seatControl: this.seatControl,
         shouldProceedWithAutoApproval: false,
       },
     };
   },
   computed: {
-    approveUsersModalId() {
-      return 'before-submit-approve-users-modal';
+    isOldUserCapUnlimited() {
+      // The previous/initial value of User Cap is unlimited if it was empty
+      return this.newUserSignupsCap === '';
     },
-    shouldShowUserApprovalModal() {
+    isNewUserCapUnlimited() {
+      // The current value of User Cap is unlimited if no value is provided in the field
+      return this.form.userCap === '';
+    },
+    hasUserCapChangedFromUnlimitedToLimited() {
+      return this.isOldUserCapUnlimited && !this.isNewUserCapUnlimited;
+    },
+    hasUserCapChangedFromLimitedToUnlimited() {
+      return !this.isOldUserCapUnlimited && this.isNewUserCapUnlimited;
+    },
+    hasUserCapBeenIncreased() {
+      if (this.hasUserCapChangedFromUnlimitedToLimited) return false;
+
+      const oldValueAsInteger = toSafeInteger(this.newUserSignupsCap);
+      const newValueAsInteger = toSafeInteger(this.form.userCap);
+
+      return this.hasUserCapChangedFromLimitedToUnlimited || newValueAsInteger > oldValueAsInteger;
+    },
+    canUsersBeAccidentallyApproved() {
       if (!this.hasPendingUsers) return false;
+      // This should move to EE context. See https://gitlab.com/gitlab-org/gitlab/-/issues/512284
+      if (this.isBlockOveragesEnabled) return false;
       if (this.hasSignupApprovalBeenToggledOff) return true;
-      return this.canUsersBeAccidentallyApproved;
+
+      return this.hasUserCapBeenIncreased;
     },
     hasPendingUsers() {
       return this.pendingUserCount > 0;
     },
+    isBlockOveragesEnabled() {
+      return this.seatControl === SEAT_CONTROL.BLOCK_OVERAGES;
+    },
     hasSignupApprovalBeenToggledOff() {
       return this.requireAdminApprovalAfterUserSignup && !this.form.requireAdminApproval;
+    },
+    shouldShowSeatControlSection() {
+      return this.seatControl !== '';
     },
     signupEnabledHelpText() {
       return sprintf(
@@ -129,14 +153,56 @@ export default {
         },
       );
     },
+    approveUsersModal() {
+      const { pendingUserCount } = this;
+
+      return {
+        id: 'signup-settings-modal',
+        text: n__(
+          'ApplicationSettings|By changing this setting, you can also automatically approve %d user who is pending approval.',
+          'ApplicationSettings|By changing this setting, you can also automatically approve %d users who are pending approval.',
+          pendingUserCount,
+        ),
+        actionPrimary: {
+          text: n__(
+            'ApplicationSettings|Proceed and approve %d user',
+            'ApplicationSettings|Proceed and approve %d users',
+            pendingUserCount,
+          ),
+          attributes: {
+            variant: 'confirm',
+          },
+        },
+        actionSecondary: {
+          text: s__('ApplicationSettings|Proceed without auto-approval'),
+          attributes: {
+            category: 'secondary',
+            variant: 'confirm',
+          },
+        },
+        actionCancel: {
+          text: __('Cancel'),
+        },
+      };
+    },
+  },
+  watch: {
+    showModal(value) {
+      if (value === true) {
+        this.$refs[this.approveUsersModal.id].show();
+      } else {
+        this.$refs[this.approveUsersModal.id].hide();
+      }
+    },
   },
   methods: {
-    addBeforeSubmitHook(hook) {
-      this.beforeSubmitHooks.push(hook);
-    },
-    handleFormSubmit() {
-      const shouldPreventSubmit = this.beforeSubmitHooks.some((hook) => hook());
-      if (shouldPreventSubmit) return;
+    submitButtonHandler() {
+      if (this.canUsersBeAccidentallyApproved) {
+        this.showModal = true;
+
+        return;
+      }
+
       this.submitForm();
     },
     setFormValue({ name, value }) {
@@ -144,9 +210,6 @@ export default {
         ...this.form,
         [name]: value,
       };
-    },
-    handleCheckUsersAutoApproval(value) {
-      this.canUsersBeAccidentallyApproved = value;
     },
     async submitForm() {
       // the nextTick is to ensure the form is updated before we submit it
@@ -160,6 +223,9 @@ export default {
     submitFormWithoutAutoApproval() {
       this.form.shouldProceedWithAutoApproval = false;
       this.submitForm();
+    },
+    modalHideHandler() {
+      this.showModal = false;
     },
   },
   i18n: {
@@ -186,6 +252,7 @@ export default {
     domainAllowListDescription: s__(
       'ApplicationSettings|Only users with e-mail addresses that match these domain(s) can sign up. Wildcards allowed. Enter multiple entries on separate lines. Example: domain.com, *.domain.com',
     ),
+    userCapLabel: s__('ApplicationSettings|User cap'),
     domainDenyListGroupLabel: s__('ApplicationSettings|Domain denylist'),
     domainDenyListLabel: s__('ApplicationSettings|Enable domain denylist for sign-ups'),
     domainDenyListTypeFileLabel: s__('ApplicationSettings|Upload denylist file'),
@@ -251,6 +318,7 @@ export default {
         >
           <gl-form-radio value="off">
             {{ $options.i18n.emailConfirmationSettingsOffLabel }}
+
             <template #help> {{ $options.i18n.emailConfirmationSettingsOffHelpText }} </template>
           </gl-form-radio>
 
@@ -262,6 +330,7 @@ export default {
 
           <gl-form-radio value="hard">
             {{ $options.i18n.emailConfirmationSettingsHardLabel }}
+
             <template #help> {{ $options.i18n.emailConfirmationSettingsHardHelpText }} </template>
           </gl-form-radio>
         </gl-form-radio-group>
@@ -272,15 +341,10 @@ export default {
         name="application_setting[auto_approve_pending_users]"
         :value="form.shouldProceedWithAutoApproval"
       />
+      <seat-controls-section v-if="shouldShowSeatControlSection" v-model="form" />
 
-      <seat-control-section @checkUsersAutoApproval="handleCheckUsersAutoApproval" />
-
-      <gl-form-group
-        :label="$options.i18n.minimumPasswordLengthLabel"
-        label-for="minimum_password_length"
-      >
+      <gl-form-group :label="$options.i18n.minimumPasswordLengthLabel">
         <gl-form-input
-          id="minimum_password_length"
           v-model="form.minimumPasswordLength"
           :min="form.minimumPasswordLengthMin"
           :max="form.minimumPasswordLengthMax"
@@ -320,12 +384,8 @@ export default {
         ></textarea>
       </gl-form-group>
 
-      <gl-form-group
-        :label="$options.i18n.domainDenyListGroupLabel"
-        label-for="domain_denylist_enabled"
-      >
+      <gl-form-group :label="$options.i18n.domainDenyListGroupLabel">
         <signup-checkbox
-          id="domain_denylist_enabled"
           v-model="form.domainDenylistEnabled"
           name="application_setting[domain_denylist_enabled]"
           :label="$options.i18n.domainDenyListLabel"
@@ -372,24 +432,16 @@ export default {
         ></textarea>
       </gl-form-group>
 
-      <gl-form-group
-        :label="$options.i18n.emailRestrictionsEnabledGroupLabel"
-        label-for="email_restrictions_enabled"
-      >
+      <gl-form-group :label="$options.i18n.emailRestrictionsEnabledGroupLabel">
         <signup-checkbox
-          id="email_restrictions_enabled"
           v-model="form.emailRestrictionsEnabled"
           name="application_setting[email_restrictions_enabled]"
           :label="$options.i18n.emailRestrictionsEnabledLabel"
         />
       </gl-form-group>
 
-      <gl-form-group
-        :label="$options.i18n.emailRestrictionsGroupLabel"
-        label-for="email_restrictions"
-      >
+      <gl-form-group :label="$options.i18n.emailRestrictionsGroupLabel">
         <textarea
-          id="email_restrictions"
           v-model="form.emailRestrictions"
           rows="4"
           class="form-control gl-form-input"
@@ -413,11 +465,9 @@ export default {
 
       <gl-form-group
         :label="$options.i18n.afterSignUpTextGroupLabel"
-        label-for="after_sign_up_text"
         :description="$options.i18n.afterSignUpTextGroupDescription"
       >
         <textarea
-          id="after_sign_up_text"
           v-model="form.afterSignUpText"
           rows="4"
           class="form-control gl-form-input"
@@ -429,14 +479,23 @@ export default {
     <gl-button
       data-testid="save-changes-button"
       variant="confirm"
-      @click.prevent="handleFormSubmit"
-      >{{ $options.i18n.buttonText }}</gl-button
+      @click.prevent="submitButtonHandler"
     >
+      {{ $options.i18n.buttonText }}
+    </gl-button>
 
-    <before-submit-approve-users-modal
-      :id="approveUsersModalId"
+    <gl-modal
+      :ref="approveUsersModal.id"
+      :modal-id="approveUsersModal.id"
+      :action-cancel="approveUsersModal.actionCancel"
+      :action-primary="approveUsersModal.actionPrimary"
+      :action-secondary="approveUsersModal.actionSecondary"
+      :title="s__('ApplicationSettings|Change setting and approve pending users?')"
       @primary="submitFormWithAutoApproval"
       @secondary="submitFormWithoutAutoApproval"
-    />
+      @hide="modalHideHandler"
+    >
+      {{ approveUsersModal.text }}
+    </gl-modal>
   </form>
 </template>

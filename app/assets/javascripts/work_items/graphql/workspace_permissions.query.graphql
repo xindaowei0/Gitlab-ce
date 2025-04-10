@@ -3,7 +3,6 @@ query workspacePermissions($fullPath: ID!) {
     id
     userPermissions {
       createDesign
-      moveDesign
     }
   }
 }

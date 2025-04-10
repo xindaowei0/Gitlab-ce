@@ -1,10 +1,10 @@
-import { mapState } from 'pinia';
-import { useBatchComments } from '~/batch_comments/store';
+// eslint-disable-next-line no-restricted-imports
+import { mapGetters } from 'vuex';
 import { IMAGE_DIFF_POSITION_TYPE } from '../constants';
 
 export default {
   computed: {
-    ...mapState(useBatchComments, [
+    ...mapGetters('batchComments', [
       'shouldRenderDraftRow',
       'shouldRenderParallelDraftRow',
       'draftsForLine',

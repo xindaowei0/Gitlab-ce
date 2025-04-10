@@ -18,16 +18,6 @@ import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import initWorkItemLinks from '~/work_items/components/work_item_links';
 import ZenMode from '~/zen_mode';
 import initAwardsApp from '~/emoji/awards_app';
-import { ISSUE_WIT_FEEDBACK_BADGE } from '~/work_items/constants';
-import { issuableInitialDataById, isLegacyIssueType } from './show/utils/issuable_data';
-
-let feedback = {};
-
-if (gon.features?.workItemViewForIssues) {
-  feedback = {
-    ...ISSUE_WIT_FEEDBACK_BADGE,
-  };
-}
 
 export function initForm() {
   new IssuableForm($('.issue-form')); // eslint-disable-line no-new
@@ -40,10 +30,10 @@ export function initForm() {
   initTypeSelect();
   mountMilestoneDropdown();
 
-  if (gon.features.workItemsViewPreference || gon.features.workItemViewForIssues) {
+  if (gon.features.workItemsViewPreference) {
     import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
       .then(({ initWorkItemsFeedback }) => {
-        initWorkItemsFeedback(feedback);
+        initWorkItemsFeedback();
       })
       .catch({});
   }
@@ -53,9 +43,6 @@ export function initShow() {
   new Issue(); // eslint-disable-line no-new
   addShortcutsExtension(ShortcutsIssuable);
   new ZenMode(); // eslint-disable-line no-new
-
-  // data is only available before we initialize the app
-  const issuableData = issuableInitialDataById('js-issuable-app');
 
   initAwardsApp(document.getElementById('js-vue-awards-block'));
   initIssuableApp(store);
@@ -71,13 +58,10 @@ export function initShow() {
     .then((module) => module.default())
     .catch(() => {});
 
-  if (
-    !isLegacyIssueType(issuableData) &&
-    (gon.features.workItemsViewPreference || gon.features.workItemViewForIssues)
-  ) {
+  if (gon.features.workItemsViewPreference) {
     import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
       .then(({ initWorkItemsFeedback }) => {
-        initWorkItemsFeedback(feedback);
+        initWorkItemsFeedback();
       })
       .catch({});
   }

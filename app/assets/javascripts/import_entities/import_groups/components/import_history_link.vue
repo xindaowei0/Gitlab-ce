@@ -1,9 +1,9 @@
 <script>
-import { GlButton } from '@gitlab/ui';
+import { GlLink } from '@gitlab/ui';
 
 export default {
   components: {
-    GlButton,
+    GlLink,
   },
 
   props: {
@@ -26,5 +26,5 @@ export default {
 };
 </script>
 <template>
-  <gl-button :href="historyPathWithId">{{ s__('BulkImport|Migration details') }}</gl-button>
+  <gl-link :href="historyPathWithId">{{ s__('BulkImport|Migration details') }} &gt;</gl-link>
 </template>

@@ -2,15 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Redis replication and failover with the Linux package
 ---
 
-{{< details >}}
+# Redis replication and failover with the Linux package
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This documentation is for the Linux package. To use your own
 non-bundled Redis, see [Redis replication and failover providing your own instance](replication_and_failover_external.md).
@@ -165,11 +163,8 @@ is not achieved (see the odd number of nodes requirement above). In that case,
 a new attempt is made after the amount of time defined in
 `sentinel['failover_timeout']` (in milliseconds).
 
-{{< alert type="note" >}}
-
+NOTE:
 We can see where `sentinel['failover_timeout']` is defined later.
-
-{{< /alert >}}
 
 The `failover_timeout` variable has a lot of different use cases. According to
 the official documentation:
@@ -200,13 +195,10 @@ It is assumed that you have installed GitLab and all its components from scratch
 If you already have Redis installed and running, read how to
 [switch from a single-machine installation](#switching-from-an-existing-single-machine-installation).
 
-{{< alert type="note" >}}
-
+NOTE:
 Redis nodes (both primary and replica) need the same password defined in
 `redis['password']`. At any time during a failover the Sentinels can
 reconfigure a node and change its status from primary to replica and vice versa.
-
-{{< /alert >}}
 
 ### Requirements
 
@@ -286,13 +278,10 @@ If you fail to replicate first, you may loose data (unprocessed background jobs)
 
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< alert type="note" >}}
-
+NOTE:
 You can specify multiple roles like sentinel and Redis as:
 `roles ['redis_sentinel_role', 'redis_master_role']`.
 Read more about [roles](https://docs.gitlab.com/omnibus/roles/).
-
-{{< /alert >}}
 
 ### Step 2. Configuring the replica Redis instances
 
@@ -347,13 +336,10 @@ Read more about [roles](https://docs.gitlab.com/omnibus/roles/).
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 1. Go through the steps again for all the other replica nodes.
 
-{{< alert type="note" >}}
-
+NOTE:
 You can specify multiple roles like sentinel and Redis as:
 `roles ['redis_sentinel_role', 'redis_master_role']`.
 Read more about [roles](https://docs.gitlab.com/omnibus/roles/).
-
-{{< /alert >}}
 
 These values don't have to be changed again in `/etc/gitlab/gitlab.rb` after
 a failover, as the nodes are managed by the Sentinels, and even after a
@@ -362,11 +348,8 @@ the same Sentinels.
 
 ### Step 3. Configuring the Redis Sentinel instances
 
-{{< alert type="note" >}}
-
+NOTE:
 [Support for Sentinel password authentication](https://gitlab.com/gitlab-org/gitlab/-/issues/235938) was introduced in GitLab 16.1.
-
-{{< /alert >}}
 
 Now that the Redis servers are all set up, let's configure the Sentinel
 servers.
@@ -488,12 +471,9 @@ the correct credentials for the Sentinel nodes.
 While it doesn't require a list of all Sentinel nodes, in case of a failure,
 it needs to access at least one of the listed.
 
-{{< alert type="note" >}}
-
+NOTE:
 The following steps should be performed in the GitLab application server
 which ideally should not have Redis or Sentinels on it for a HA setup.
-
-{{< /alert >}}
 
 1. SSH into the server where the GitLab application is installed.
 1. Edit `/etc/gitlab/gitlab.rb` and add/change the following lines:
@@ -674,7 +654,7 @@ persistence classes.
 | `queues`           | Store Sidekiq background jobs. |
 | `shared_state`     | Store session-related and other persistent data. |
 | `actioncable`      | Pub/Sub queue backend for ActionCable. |
-| `trace_chunks`     | Store [CI trace chunks](../cicd/job_logs.md#incremental-logging) data. |
+| `trace_chunks`     | Store [CI trace chunks](../cicd/job_logs.md#enable-or-disable-incremental-logging) data. |
 | `rate_limiting`    | Store [rate limiting](../settings/user_and_ip_rate_limits.md) state. |
 | `sessions`         | Store [sessions](../../development/session.md#gitlabsession). |
 | `repository_cache` | Store cache data specific to repositories. |
@@ -749,13 +729,10 @@ To make this work with Sentinel:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For each persistence class, GitLab defaults to using the
 configuration specified in `gitlab_rails['redis_sentinels']` unless
 overridden by the previously described settings.
-
-{{< /alert >}}
 
 ### Control running services
 
@@ -806,11 +783,7 @@ You can find the relevant attributes defined in [`gitlab_rails.rb`](https://gitl
 
 ### Control startup behavior
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6646) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6646) in GitLab 15.10.
 
 To prevent the bundled Redis service from starting at boot or restarting after changing its configuration:
 
@@ -833,11 +806,7 @@ to ensure the node starts and restarts as expected during operation.
 
 ### Control replica configuration
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6646) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6646) in GitLab 15.10.
 
 To prevent the `replicaof` line from rendering in the Redis configuration file:
 
@@ -863,7 +832,7 @@ See the [Redis troubleshooting guide](troubleshooting.md).
 
 Read more:
 
-1. [Reference architectures](../reference_architectures/_index.md)
+1. [Reference architectures](../reference_architectures/index.md)
 1. [Configure the database](../postgresql/replication_and_failover.md)
 1. [Configure NFS](../nfs.md)
 1. [Configure the load balancers](../load_balancer.md)

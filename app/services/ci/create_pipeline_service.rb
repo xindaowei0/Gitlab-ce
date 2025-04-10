@@ -18,7 +18,6 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Skip,
       Gitlab::Ci::Pipeline::Chain::Config::Content,
       Gitlab::Ci::Pipeline::Chain::Config::Process,
-      Gitlab::Ci::Pipeline::Chain::StopLinting,
       Gitlab::Ci::Pipeline::Chain::Validate::AfterConfig,
       Gitlab::Ci::Pipeline::Chain::RemoveUnwantedChatJobs,
       Gitlab::Ci::Pipeline::Chain::SeedBlock,
@@ -28,7 +27,6 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs,
       Gitlab::Ci::Pipeline::Chain::Limit::Deployments,
       Gitlab::Ci::Pipeline::Chain::Validate::External,
-      Gitlab::Ci::Pipeline::Chain::SetBuildSources,
       Gitlab::Ci::Pipeline::Chain::Populate,
       Gitlab::Ci::Pipeline::Chain::PopulateMetadata,
       Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::ApplyPolicies,
@@ -63,12 +61,7 @@ module Ci
     #
     # @return [Ci::Pipeline]                                  The created Ci::Pipeline object.
     # rubocop: disable Metrics/ParameterLists, Metrics/AbcSize
-    def execute(
-      source,
-      ignore_skip_ci: false, save_on_errors: true, trigger_request: nil, schedule: nil, merge_request: nil,
-      external_pull_request: nil, bridge: nil, inputs: {},
-      **options, &block
-    )
+    def execute(source, ignore_skip_ci: false, save_on_errors: true, trigger_request: nil, schedule: nil, merge_request: nil, external_pull_request: nil, bridge: nil, **options, &block)
       @logger = build_logger
       @command_logger = Gitlab::Ci::Pipeline::CommandLogger.new
       @pipeline = Ci::Pipeline.new
@@ -93,15 +86,15 @@ module Ci
         variables_attributes: params[:variables_attributes],
         project: project,
         current_user: current_user,
-        push_options: ::Ci::PipelineCreation::PushOptions.fabricate(params[:push_options]),
+        push_options: params[:push_options] || {},
         chat_data: params[:chat_data],
         bridge: bridge,
         logger: @logger,
         partition_id: params[:partition_id],
-        inputs: ::Feature.enabled?(:ci_inputs_for_pipelines, project) ? inputs : {},
         **extra_options(**options))
 
-      @pipeline.readonly! if command.readonly?
+      # Ensure we never persist the pipeline when dry_run: true
+      @pipeline.readonly! if command.dry_run?
 
       Gitlab::Ci::Pipeline::Chain::Sequence
         .new(pipeline, command, SEQUENCE)
@@ -160,8 +153,8 @@ module Ci
     # :nocov:
     # rubocop:enable Gitlab/NoCodeCoverageComment
 
-    def extra_options(content: nil, dry_run: false, linting: false)
-      { content: content, dry_run: dry_run, linting: linting }
+    def extra_options(content: nil, dry_run: false)
+      { content: content, dry_run: dry_run }
     end
 
     def build_logger

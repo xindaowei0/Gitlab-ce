@@ -8,7 +8,7 @@ class DeployToken < ApplicationRecord
 
   AVAILABLE_SCOPES = %i[read_repository read_registry write_registry
     read_package_registry write_package_registry
-    read_virtual_registry write_virtual_registry].freeze
+    read_virtual_registry].freeze
   GITLAB_DEPLOY_TOKEN_NAME = 'gitlab-deploy-token'
   DEPLOY_TOKEN_PREFIX = 'gldt-'
 
@@ -53,14 +53,6 @@ class DeployToken < ApplicationRecord
 
   def self.gitlab_deploy_token
     active.find_by(name: GITLAB_DEPLOY_TOKEN_NAME)
-  end
-
-  def self.prefix_for_deploy_token
-    return DEPLOY_TOKEN_PREFIX unless Feature.enabled?(:custom_prefix_for_all_token_types, :instance)
-
-    # Manually remove gl - we'll add this from the configuration.
-    # Once the feature flag has been removed, we can change DEPLOY_TOKEN_PREFIX to `ft-`
-    ::Authn::TokenField::PrefixHelper.prepend_instance_prefix(DEPLOY_TOKEN_PREFIX.delete_prefix('gl'))
   end
 
   def valid_for_dependency_proxy?
@@ -151,7 +143,7 @@ class DeployToken < ApplicationRecord
   end
 
   def prefix_for_deploy_token
-    self.class.prefix_for_deploy_token
+    DEPLOY_TOKEN_PREFIX
   end
 
   private

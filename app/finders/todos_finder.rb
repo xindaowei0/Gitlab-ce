@@ -20,16 +20,13 @@ class TodosFinder
   prepend FinderWithCrossProjectAccess
   include FinderMethods
   include Gitlab::Utils::StrongMemoize
-  include SafeFormatHelper
-  include Gitlab::InternalEventsTracking
 
   requires_cross_project_access unless: -> { project? }
 
   NONE = '0'
 
   TODO_TYPES = Set.new(
-    %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key
-      WikiPage::Meta]
+    %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]
   ).freeze
 
   attr_accessor :current_user, :params
@@ -49,15 +46,13 @@ class TodosFinder
     return Todo.none if current_user.nil?
     raise ArgumentError, invalid_type_message unless valid_types?
 
-    track_bot_user if current_user.bot?
-
     items = current_user.todos
     items = without_hidden(items)
     items = by_action_id(items)
     items = by_action(items)
     items = by_author(items)
     items = by_state(items)
-    items = by_snoozed_status(items)
+    items = by_snoozed_status(items) if Feature.enabled?(:todos_snoozing, current_user)
     items = by_target_id(items)
     items = by_types(items)
     items = by_group(items)
@@ -147,31 +142,27 @@ class TodosFinder
   end
 
   def invalid_type_message
-    safe_format(_("Unsupported todo type passed. Supported todo types are: %{todo_types}"),
-      todo_types: self.class.todo_types.to_a.join(', '))
+    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % {
+      todo_types: self.class.todo_types.to_a.join(', ')
+    }
   end
 
   def sort(items)
-    sort_by = case params[:sort]
-              # If no sort order is provided, we default to sorting by ID to bypass the custom sort
-              # by snoozed_until and created_at which could break some SQL queries.
-              when nil
-                :id_desc
-              when :created_desc
-                use_snooze_custom_sort? ? :snoozed_and_creation_dates_desc : :id_desc
-              when :created_asc
-                use_snooze_custom_sort? ? :snoozed_and_creation_dates_asc : :id_asc
-              else
-                params[:sort]
-              end
-
-    items.sort_by_attribute(sort_by)
-  end
-
-  # We only need to surface snoozed to-dos when querying pending items. The special sort order is
-  # unnecessary in the `Done` and `All` tabs where we can simply sort by ID (= creation date).
-  def use_snooze_custom_sort?
-    filter_pending_only?
+    if params[:sort]
+      # For users with a lot of todos, sorting by created_at can be unusably slow.
+      # Given that todos have sequential ids, we can simply sort by them instead
+      sort_by = case params[:sort]
+                when :created_desc
+                  :id_desc
+                when :created_asc
+                  :id_asc
+                else
+                  params[:sort]
+                end
+      items.sort_by_attribute(sort_by)
+    else
+      items.order_id_desc
+    end
   end
 
   def by_action(items)
@@ -263,17 +254,6 @@ class TodosFinder
 
   def filter_done_only?
     Array.wrap(params[:state]).map(&:to_sym) == [:done]
-  end
-
-  def track_bot_user
-    track_internal_event(
-      "request_todos_by_bot_user",
-      user: current_user,
-      additional_properties: {
-        label: 'user_type',
-        property: current_user.user_type
-      }
-    )
   end
 end
 

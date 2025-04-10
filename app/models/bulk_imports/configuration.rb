@@ -5,7 +5,11 @@
 class BulkImports::Configuration < ApplicationRecord
   self.table_name = 'bulk_import_configurations'
 
-  belongs_to :bulk_import, inverse_of: :configuration, optional: true
+  include IgnorableColumns
+
+  ignore_column :migrate_memberships, remove_with: '17.8', remove_after: '2025-01-20'
+
+  belongs_to :bulk_import, inverse_of: :configuration, optional: false
 
   validates :url, :access_token, length: { maximum: 255 }, presence: true
   validates :url, public_url: { schemes: %w[http https], enforce_sanitization: true, ascii_only: true },

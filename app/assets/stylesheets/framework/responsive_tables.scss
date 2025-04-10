@@ -19,7 +19,8 @@
 
 .gl-responsive-table-row {
   margin-top: 10px;
-  @apply gl-border gl-text-subtle;
+  border: 1px solid $border-color;
+  @apply gl-text-subtle;
 
   &.gl-responsive-table-row-clickable {
     &:hover {
@@ -91,7 +92,7 @@
     align-self: stretch;
     min-height: 0;
     background-color: $gray-50;
-    @apply gl-border-t;
+    border-top: 1px solid $border-color;
 
     .table-action-buttons {
       display: flex;

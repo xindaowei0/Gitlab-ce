@@ -3,7 +3,6 @@ import { GlAvatar, GlCollapsibleListbox } from '@gitlab/ui';
 import defaultAvatarUrl from 'images/no_avatar.png';
 import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { queryToObject } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
 import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
 import { findVersionId } from './utils';
@@ -44,7 +43,7 @@ export default {
     },
     dropdownText() {
       if (this.isLatestVersion) {
-        return __('Latest version');
+        return __('Showing latest version');
       }
       // allVersions is sorted in reverse chronological order (the latest first)
       const currentVersionNumber = this.allVersions.length - this.currentVersionIdx;
@@ -85,11 +84,7 @@ export default {
     routeToVersion(versionId) {
       this.$router.push({
         path: this.$route.path,
-        query: {
-          // Retain any existing page params and only append/override `version`.
-          ...queryToObject(window.location.search, { specialOperators: true }),
-          version: this.findVersionId(versionId),
-        },
+        query: { version: this.findVersionId(versionId) },
       });
     },
     versionText(item) {
@@ -128,7 +123,7 @@ export default {
             <span class="gl-block">{{ getAuthorName(item.author) }}</span>
             <time-ago
               v-if="item.createdAt"
-              class="gl-text-sm"
+              class="text-1"
               :time="item.createdAt"
               tooltip-placement="bottom"
             />

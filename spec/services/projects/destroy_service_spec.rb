@@ -102,7 +102,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         context 'with different pipeline sources' do
           before do
             # We're creating many pipelines
-            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(479)
+            allow(Gitlab::QueryLimiting).to receive(:threshold).and_return(458)
 
             external_pull_request = create(:external_pull_request, project: project)
             create(:ci_pipeline, project: project, source: :external_pull_request_event, external_pull_request: external_pull_request)
@@ -331,7 +331,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
     before do
       allow(project.repository).to receive(:before_delete).and_raise(::Gitlab::Git::CommandError)
       allow(Gitlab::GitLogger).to receive(:warn).with(
-        class: ::Repositories::DestroyService.name,
+        class: Repositories::DestroyService.name,
         container_id: project.id,
         disk_path: project.disk_path,
         message: 'Gitlab::Git::CommandError').and_call_original
@@ -513,61 +513,6 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
         destroy_project(project, user)
       end
     end
-
-    describe 'tag protection rules handling' do
-      let_it_be_with_refind(:project) { create(:project, :repository, namespace: user.namespace) }
-
-      subject { destroy_project(project, user) }
-
-      context 'when there are tag protection rules' do
-        before_all do
-          create(:container_registry_protection_tag_rule,
-            project: project,
-            tag_name_pattern: 'xyz',
-            minimum_access_level_for_delete: Gitlab::Access::ADMIN
-          )
-
-          project.add_owner(user)
-          project.container_repositories << create(:container_repository)
-        end
-
-        context 'when there are registry tags' do
-          before do
-            stub_container_registry_tags(repository: project.full_path, tags: ['tag'])
-            allow_any_instance_of(described_class)
-              .to receive(:remove_legacy_registry_tags).and_return(true)
-          end
-
-          context 'when the current user is an admin', :enable_admin_mode do
-            let(:user) { build_stubbed(:admin) }
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user role meets the minimum access level for delete' do
-            before_all do
-              project.container_registry_protection_tag_rules.first.update!(
-                minimum_access_level_for_delete: Gitlab::Access::OWNER
-              )
-            end
-
-            it { is_expected.to be true }
-          end
-
-          context 'when the current user role does not meet the minimum access level for delete' do
-            it { is_expected.to be false }
-          end
-        end
-
-        context 'when there are no registry tags' do
-          it { is_expected.to be true }
-        end
-      end
-
-      context 'when there are no tag protection rules' do
-        it { is_expected.to be true }
-      end
-    end
   end
 
   context 'for a forked project with LFS objects' do
@@ -641,7 +586,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       # 3. Design repository
 
       it 'Repositories::DestroyService is called for existing repos' do
-        expect_next_instances_of(::Repositories::DestroyService, 3) do |instance|
+        expect_next_instances_of(Repositories::DestroyService, 3) do |instance|
           expect(instance).to receive(:execute).and_return(status: :success)
         end
 
@@ -651,7 +596,7 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
       context 'when the removal has errors' do
         using RSpec::Parameterized::TableSyntax
 
-        let(:mock_error) { instance_double(::Repositories::DestroyService, execute: { message: 'foo', status: :error }) }
+        let(:mock_error) { instance_double(Repositories::DestroyService, execute: { message: 'foo', status: :error }) }
         let(:project_repository) { project.repository }
         let(:wiki_repository) { project.wiki.repository }
         let(:design_repository) { project.design_repository }
@@ -664,8 +609,8 @@ RSpec.describe Projects::DestroyService, :aggregate_failures, :event_store_publi
 
         with_them do
           before do
-            allow(::Repositories::DestroyService).to receive(:new).with(anything).and_call_original
-            allow(::Repositories::DestroyService).to receive(:new).with(repo).and_return(mock_error)
+            allow(Repositories::DestroyService).to receive(:new).with(anything).and_call_original
+            allow(Repositories::DestroyService).to receive(:new).with(repo).and_return(mock_error)
           end
 
           it 'raises correct error' do

@@ -22,17 +22,6 @@ RSpec.describe TodosFinder, feature_category: :notifications do
         expect(described_class.new(nil, {}).execute).to be_empty
       end
 
-      context 'when user is a bot' do
-        it_behaves_like 'internal event tracking' do
-          let(:event) { 'request_todos_by_bot_user' }
-          let(:category) { described_class.name }
-          let(:user) { create(:user, :bot) }
-          let(:additional_properties) { { label: 'user_type', property: user.user_type } }
-          let(:event_attribute_overrides) { { project: nil, namespace: nil } }
-          subject(:finder_service) { finder.new(user).execute }
-        end
-      end
-
       context 'filtering' do
         let!(:todo1) { create(:todo, user: user, project: project, target: issue) }
         let!(:todo2) { create(:todo, user: user, group: group, target: merge_request) }
@@ -241,6 +230,18 @@ RSpec.describe TodosFinder, feature_category: :notifications do
 
             expect(todos).to match_array([todo2])
           end
+
+          context 'when todos_snoozing feature flag is disabled' do
+            before do
+              stub_feature_flags(todos_snoozing: false)
+            end
+
+            it 'returns all pending todos' do
+              todos = finder.new(user, { is_snoozed: true }).execute
+
+              expect(todos).to match_array([todo1, todo2, todo3])
+            end
+          end
         end
 
         context 'by project' do
@@ -300,33 +301,27 @@ RSpec.describe TodosFinder, feature_category: :notifications do
     describe '#sort' do
       context 'by date' do
         let!(:todo1) { create(:todo, user: user, project: project) }
-        let!(:todo2) { create(:todo, user: user, project: project, created_at: 3.hours.ago) }
-        let!(:todo3) { create(:todo, user: user, project: project, snoozed_until: 1.hour.ago) }
+        let!(:todo2) { create(:todo, user: user, project: project) }
+        # Todos are created sequentially, so id is a reasonable proxy for created_at
+        # We use this fact to optimize the performance of the finder
+        # In this test we are purposefully setting the created_at to be before the todo1
+        # in order to show that we are actually sorting by id
+        let!(:todo3) { create(:todo, user: user, project: project, created_at: 3.hours.ago) }
 
-        context 'when sorting by ascending date' do
-          subject { finder.new(user, { sort: :created_asc }).execute }
+        it 'sorts with oldest created first' do
+          todos = finder.new(user, { sort: :created_asc }).execute
 
-          it { is_expected.to eq([todo2, todo3, todo1]) }
+          expect(todos.first).to eq(todo1)
+          expect(todos.second).to eq(todo2)
+          expect(todos.third).to eq(todo3)
         end
 
-        context 'when sorting by descending date' do
-          subject { finder.new(user, { sort: :created_desc }).execute }
+        it 'sorts with newest created first' do
+          todos = finder.new(user, { sort: :created_desc }).execute
 
-          it { is_expected.to eq([todo1, todo3, todo2]) }
-        end
-
-        context 'when not querying pending to-dos only' do
-          context 'when sorting by ascending date' do
-            subject { finder.new(user, { sort: :created_asc, state: [:done, :pending] }).execute }
-
-            it { is_expected.to eq([todo1, todo2, todo3]) }
-          end
-
-          context 'when sorting by descending date' do
-            subject { finder.new(user, { sort: :created_desc, state: [:done, :pending] }).execute }
-
-            it { is_expected.to eq([todo3, todo2, todo1]) }
-          end
+          expect(todos.first).to eq(todo3)
+          expect(todos.second).to eq(todo2)
+          expect(todos.third).to eq(todo1)
         end
       end
 
@@ -375,9 +370,7 @@ RSpec.describe TodosFinder, feature_category: :notifications do
 
   describe '.todo_types' do
     it 'returns the expected types' do
-      shared_types = %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace
-        Project Key WikiPage::Meta]
-
+      shared_types = %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]
       expected_result =
         if Gitlab.ee?
           %w[Epic Vulnerability] + shared_types

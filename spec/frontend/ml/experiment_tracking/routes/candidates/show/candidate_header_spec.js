@@ -10,7 +10,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
   let wrapper;
 
   const defaultProps = {
-    candidate: newCandidate(),
+    info: newCandidate().info,
   };
 
   const createWrapper = (props = {}) => {
@@ -84,12 +84,9 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
     testCases.forEach(({ status, variant }) => {
       it(`renders correct badge variant for ${status} status`, () => {
         wrapper = createWrapper({
-          candidate: {
-            ...defaultProps.candidate,
-            info: {
-              ...defaultProps.candidate.info,
-              status,
-            },
+          info: {
+            ...defaultProps.info,
+            status,
           },
         });
 
@@ -101,13 +98,10 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
   describe('When author is not provided', () => {
     beforeEach(() => {
       wrapper = createWrapper({
-        candidate: {
-          ...defaultProps.candidate,
-          info: {
-            ...defaultProps.candidate.info,
-            authorName: null,
-            authorWebUrl: null,
-          },
+        info: {
+          ...defaultProps.info,
+          authorName: null,
+          authorWebUrl: null,
         },
       });
     });
@@ -131,21 +125,6 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
         actionPrimaryText: 'Delete run',
         modalTitle: 'Delete run?',
       });
-    });
-  });
-  describe('When can not write to model experiments', () => {
-    beforeEach(() => {
-      wrapper = createWrapper({
-        candidate: {
-          ...defaultProps.candidate,
-          canWriteModelExperiments: false,
-        },
-      });
-    });
-
-    it('hides the delete button', () => {
-      const deleteButton = findDeleteButton();
-      expect(deleteButton.exists()).toBe(false);
     });
   });
 

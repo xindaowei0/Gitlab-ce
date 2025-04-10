@@ -2,26 +2,21 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Microsoft Azure as an OAuth 2.0 authentication provider
 ---
 
-{{< details >}}
+# Use Microsoft Azure as an OAuth 2.0 authentication provider
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 You can enable the Microsoft Azure OAuth 2.0 OmniAuth provider and sign in to
 GitLab with your Microsoft Azure credentials.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you're integrating GitLab with Azure/Entra ID for the first time,
 configure the [OpenID Connect protocol](../administration/auth/oidc.md#configure-microsoft-azure),
 which uses the Microsoft identity platform (v2.0) endpoint.
-
-{{< /alert >}}
 
 ## Migrate to Generic OpenID Connect configuration
 
@@ -61,13 +56,10 @@ Alternatively, add the `User.Read.All` application permission.
 
 ## Enable Microsoft OAuth in GitLab
 
-{{< alert type="note" >}}
-
+NOTE:
 For new projects, you should use the
 [OpenID Connect protocol](../administration/auth/oidc.md#configure-microsoft-azure),
 which uses the Microsoft identity platform (v2.0) endpoint.
-
-{{< /alert >}}
 
 1. On your GitLab server, open the configuration file.
 

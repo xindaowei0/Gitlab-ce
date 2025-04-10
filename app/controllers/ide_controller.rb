@@ -14,6 +14,7 @@ class IdeController < ApplicationController
     push_frontend_feature_flag(:build_service_proxy)
     push_frontend_feature_flag(:reject_unsigned_commits_by_gitlab)
     push_frontend_feature_flag(:web_ide_language_server, current_user)
+    push_frontend_feature_flag(:web_ide_settings_context_hash, current_user)
   end
 
   feature_category :web_ide
@@ -24,7 +25,6 @@ class IdeController < ApplicationController
 
   def index
     @fork_info = fork_info(project, params[:branch])
-    push_frontend_feature_flag(:web_ide_multi_domain, @project.group)
 
     render layout: helpers.use_new_web_ide? ? 'fullscreen' : 'application'
   end

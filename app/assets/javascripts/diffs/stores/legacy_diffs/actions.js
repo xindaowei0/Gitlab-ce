@@ -30,6 +30,7 @@ import { useNotes } from '~/notes/store/legacy_notes';
 import {
   INLINE_DIFF_VIEW_TYPE,
   DIFF_VIEW_COOKIE_NAME,
+  MR_TREE_SHOW_KEY,
   TREE_LIST_STORAGE_KEY,
   OLD_LINE_KEY,
   NEW_LINE_KEY,
@@ -449,8 +450,6 @@ export function assignDiscussionsToDiff(discussions) {
   Vue.nextTick(() => {
     eventHub.$emit(EVT_DISCUSSIONS_ASSIGNED);
   });
-
-  return Promise.resolve();
 }
 
 export function removeDiscussionsFromDiff(removeDiscussion) {
@@ -717,6 +716,18 @@ export function scrollToFile({ path }) {
       handleLocationHash();
     });
   }
+}
+
+export function setShowTreeList({ showTreeList, saving = true }) {
+  this[types.SET_SHOW_TREE_LIST](showTreeList);
+
+  if (saving) {
+    localStorage.setItem(MR_TREE_SHOW_KEY, showTreeList);
+  }
+}
+
+export function toggleTreeList() {
+  this[types.SET_SHOW_TREE_LIST](!this.showTreeList);
 }
 
 export function openDiffFileCommentForm(formData) {
@@ -994,15 +1005,13 @@ export function rereadNoteHash() {
 export function setCurrentDiffFileIdFromNote(noteId) {
   const note = useNotes().notesById[noteId];
 
-  if (!note) return Promise.resolve();
+  if (!note) return;
 
   const fileHash = useNotes().getDiscussion(note.discussion_id).diff_file?.file_hash;
 
   if (fileHash && this.flatBlobsList.some((f) => f.fileHash === fileHash)) {
     this[types.SET_CURRENT_DIFF_FILE](fileHash);
   }
-
-  return Promise.resolve();
 }
 
 export function navigateToDiffFileIndex(index) {
@@ -1050,7 +1059,7 @@ export function reviewFile({ file, reviewed = true }) {
 
   setReviewsForMergeRequest(mrPath, reviews);
 
-  this[types.SET_DIFF_FILE_VIEWED]({ id: file.id, seen: reviewed });
+  this[types.SET_DIFF_FILE_VIEWED]({ id: file.file_hash, seen: reviewed });
   this[types.SET_MR_FILE_REVIEWS](reviews);
 }
 

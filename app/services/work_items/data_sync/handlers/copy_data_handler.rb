@@ -19,9 +19,11 @@ module WorkItems
             iid: nil,
             created_at: work_item.created_at,
             updated_at: work_item.updated_at,
-            updated_by_id: work_item.updated_by_id,
+            updated_by: work_item.updated_by,
+            last_edited_at: work_item.last_edited_at,
+            last_edited_by: work_item.last_edited_by,
             closed_at: work_item.closed_at,
-            closed_by_id: work_item.closed_by_id,
+            closed_by: work_item.closed_by,
             duplicated_to_id: work_item.duplicated_to_id,
             moved_to_id: work_item.moved_to_id,
             promoted_to_epic_id: work_item.promoted_to_epic_id,
@@ -32,7 +34,7 @@ module WorkItems
             project_id: project&.id,
             namespace_id: target_namespace.id,
             title: work_item.title,
-            author_id: work_item.author_id,
+            author: work_item.author,
             relative_position: relative_position,
             confidential: work_item.confidential,
             cached_markdown_version: work_item.cached_markdown_version,
@@ -67,9 +69,7 @@ module WorkItems
         end
 
         def service_desk_reply_to
-          return unless target_namespace.respond_to?(:project) # only for ProjectNamespace
-
-          ::ServiceDesk::Emails.new(target_namespace.project).alias_address
+          target_namespace.service_desk_alias_address
         end
       end
     end

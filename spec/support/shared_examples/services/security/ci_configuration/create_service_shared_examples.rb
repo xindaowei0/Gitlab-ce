@@ -149,6 +149,16 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
         end
       end
 
+      context 'when parsing existing ci config gives any other error' do
+        let(:params) { {} }
+        let_it_be(:repository) { project.repository }
+
+        it 'is successful' do
+          expect(repository).to receive(:commit).twice.and_return(nil)
+          expect(result.status).to eq(:success)
+        end
+      end
+
       unless skip_w_params
         context 'with parameters' do
           let(:params) { non_empty_params }
@@ -168,7 +178,7 @@ RSpec.shared_examples_for 'services security ci configuration create service' do
           expect(result).to be_kind_of(ServiceResponse)
           expect(result.status).to eq(:error)
           expect(result.message).to eq('You must <a target="_blank" rel="noopener noreferrer" ' \
-                                       'href="http://localhost/help/user/project/repository/_index.md' \
+                                       'href="http://localhost/help/user/project/repository/index.md' \
                                        '#add-files-to-a-repository">add at least one file to the repository' \
                                        '</a> before using Security features.')
         end

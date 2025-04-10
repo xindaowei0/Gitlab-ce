@@ -1,22 +1,19 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Sourcegraph
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
 
-{{< details >}}
+# Sourcegraph
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+FLAG:
+On GitLab Self-Managed, by default this feature is available. To hide the feature,
+an administrator can [disable the feature flag](../administration/feature_flags.md) named `sourcegraph`.
 On GitLab.com, this feature is available for public projects only.
-
-{{< /alert >}}
 
 [Sourcegraph](https://sourcegraph.com) provides code intelligence features in the GitLab UI.
 When enabled, participating projects display a code intelligence popover in
@@ -40,19 +37,16 @@ For more information, see [epic 2201](https://gitlab.com/groups/gitlab-org/-/epi
 
 ## Set up for GitLab Self-Managed
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Prerequisites:
 
-- You must have a Sourcegraph instance [configured and running](https://sourcegraph.com/docs/admin)
+- You must have a Sourcegraph instance [configured and running](https://docs.sourcegraph.com/admin)
   with your GitLab instance as an external service.
 - If your Sourcegraph instance uses a HTTPS connection to GitLab, you must
-  [configure HTTPS](https://sourcegraph.com/docs/admin/http_https_configuration)
+  [configure HTTPS](https://docs.sourcegraph.com/admin/http_https_configuration)
   for your Sourcegraph instance.
 
 In Sourcegraph:
@@ -61,7 +55,7 @@ In Sourcegraph:
 1. Optional. [Configure your GitLab external service](https://sourcegraph.com/docs/admin/code_hosts/gitlab).
    If your GitLab repositories are already searchable in Sourcegraph, you can skip this step.
 1. Confirm that you can search your repositories from GitLab in your Sourcegraph instance by running a test query.
-1. Add your GitLab instance URL to the [`corsOrigin` setting](https://sourcegraph.com/docs/admin/config/site_config#corsOrigin)
+1. Add your GitLab instance URL to the [`corsOrigin` setting](https://docs.sourcegraph.com/admin/config/site_config#corsOrigin)
    in your Sourcegraph configuration.
 
 Next, configure your GitLab instance to connect to your Sourcegraph instance.
@@ -82,7 +76,7 @@ Prerequisites:
 
 ## Enable Sourcegraph in user preferences
 
-Users on GitLab Self-Managed must also configure their user settings to use the
+Users on self-managed instances must also configure their user settings to use the
 Sourcegraph integration.
 
 On GitLab.com, the integration is available for all public projects.
@@ -90,7 +84,7 @@ Private projects are not supported.
 
 Prerequisites:
 
-- For GitLab Self-Managed, Sourcegraph must be enabled.
+- If on a self-managed instance, Sourcegraph must be enabled.
 
 To enable this feature in your GitLab user preferences:
 

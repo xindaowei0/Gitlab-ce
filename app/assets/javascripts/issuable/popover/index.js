@@ -7,7 +7,6 @@ import MilestonePopover from './components/milestone_popover.vue';
 import CommentPopover from './components/comment_popover.vue';
 
 export const componentsByReferenceTypeMap = {
-  epic: IssuePopover,
   issue: IssuePopover,
   work_item: IssuePopover,
   merge_request: MRPopover,
@@ -60,7 +59,6 @@ export const handleIssuablePopoverMount = ({
   innerText,
   referenceType,
   target,
-  placement,
 }) => {
   // Add listener to actually remove it again
   target.addEventListener('mouseleave', handleIssuablePopoverMouseOut);
@@ -76,7 +74,6 @@ export const handleIssuablePopoverMount = ({
           target,
           namespacePath,
           iid,
-          placement,
           milestoneId: milestone,
           cachedTitle: title || innerText,
         },
@@ -98,7 +95,7 @@ export default (elements, issuablePopoverMount = handleIssuablePopoverMount) => 
     const listenerAddedAttr = 'data-popover-listener-added';
 
     elements.forEach((el) => {
-      const { projectPath, groupPath, iid, referenceType, milestone, placement } = el.dataset;
+      const { projectPath, groupPath, iid, referenceType, milestone } = el.dataset;
       let { namespacePath } = el.dataset;
       const title = el.dataset.mrTitle || el.title;
       const { innerText } = el;
@@ -118,7 +115,6 @@ export default (elements, issuablePopoverMount = handleIssuablePopoverMount) => 
               innerText,
               referenceType,
               target,
-              placement,
             });
           }
         });

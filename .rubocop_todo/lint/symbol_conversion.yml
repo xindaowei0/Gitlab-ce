@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Lint/SymbolConversion:
   Exclude:
+    - 'app/controllers/admin/application_settings_controller.rb'
     - 'app/controllers/groups_controller.rb'
     - 'app/controllers/projects/issues_controller.rb'
     - 'app/controllers/projects_controller.rb'
@@ -10,6 +11,7 @@ Lint/SymbolConversion:
     - 'app/graphql/mutations/snippets/base.rb'
     - 'app/graphql/resolvers/award_emoji/base_votes_count_resolver.rb'
     - 'app/graphql/resolvers/environments/last_deployment_resolver.rb'
+    - 'app/graphql/resolvers/user_discussions_count_resolver.rb'
     - 'app/graphql/resolvers/user_notes_count_resolver.rb'
     - 'app/helpers/notifications_helper.rb'
     - 'app/helpers/projects_helper.rb'
@@ -43,6 +45,7 @@ Lint/SymbolConversion:
     - 'ee/lib/ee/api/helpers.rb'
     - 'ee/lib/gitlab/geo/replicator.rb'
     - 'ee/lib/gitlab/graphql/aggregations/epics/epic_node.rb'
+    - 'ee/lib/search/zoekt/search_results.rb'
     - 'ee/spec/factories/ci/builds.rb'
     - 'ee/spec/factories/ci/pipelines.rb'
     - 'ee/spec/features/groups/analytics/cycle_analytics/charts_spec.rb'
@@ -51,6 +54,7 @@ Lint/SymbolConversion:
     - 'ee/spec/helpers/push_rules_helper_spec.rb'
     - 'ee/spec/models/concerns/elastic/repository_spec.rb'
     - 'ee/spec/models/plan_spec.rb'
+    - 'ee/spec/models/project_feature_spec.rb'
     - 'ee/spec/requests/api/dependency_proxy/packages/npm_spec.rb'
     - 'ee/spec/services/phone_verification/users/send_verification_code_service_spec.rb'
     - 'ee/spec/support/matchers/ee/epic_aggregate_matchers.rb'
@@ -97,6 +101,7 @@ Lint/SymbolConversion:
     - 'spec/features/file_uploads/graphql_add_design_spec.rb'
     - 'spec/features/projects/new_project_spec.rb'
     - 'spec/graphql/mutations/ci/job_token_scope/remove_project_spec.rb'
+    - 'spec/helpers/application_settings_helper_spec.rb'
     - 'spec/helpers/form_helper_spec.rb'
     - 'spec/initializers/sawyer_patch_spec.rb'
     - 'spec/lib/api/entities/nuget/dependency_group_spec.rb'

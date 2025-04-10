@@ -1,29 +1,12 @@
 import {
   NEW_WORK_ITEM_IID,
-  STATE_CLOSED,
-  STATE_OPEN,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
-  WORK_ITEM_TYPE_ENUM_TASK,
-  WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_TICKET,
-  WORK_ITEM_TYPE_NAME_EPIC,
-  WORK_ITEM_TYPE_NAME_INCIDENT,
-  WORK_ITEM_TYPE_NAME_ISSUE,
-  WORK_ITEM_TYPE_NAME_KEY_RESULT,
-  WORK_ITEM_TYPE_NAME_OBJECTIVE,
-  WORK_ITEM_TYPE_NAME_REQUIREMENTS,
-  WORK_ITEM_TYPE_NAME_TASK,
-  WORK_ITEM_TYPE_NAME_TEST_CASE,
-  WORK_ITEM_TYPE_NAME_TICKET,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  STATE_OPEN,
+  STATE_CLOSED,
 } from '~/work_items/constants';
 import {
   autocompleteDataSources,
-  convertTypeEnumToName,
   markdownPreviewPath,
   newWorkItemPath,
   isReference,
@@ -35,10 +18,6 @@ import {
   makeDrawerItemFullPath,
   getItems,
   canRouterNav,
-  formatSelectOptionForCustomField,
-  preserveDetailsState,
-  getParentGroupName,
-  createBranchMRApiPathHelper,
 } from '~/work_items/utils';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { TYPE_EPIC } from '~/issues/constants';
@@ -71,13 +50,6 @@ describe('autocompleteDataSources', () => {
         '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
       iterations:
         '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
-      contacts:
-        '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&work_item_type_id=2',
-      snippets:
-        '/foobar/project/group/-/autocomplete_sources/snippets?type=WorkItem&work_item_type_id=2',
-      vulnerabilities:
-        '/foobar/project/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=2',
-      wikis: '/foobar/project/group/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=2',
     });
   });
 
@@ -92,11 +64,6 @@ describe('autocompleteDataSources', () => {
       epics: '/foobar/project/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
       milestones: '/foobar/project/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
       iterations: '/foobar/project/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
-      contacts: '/foobar/project/group/-/autocomplete_sources/contacts?type=WorkItem&type_id=2',
-      snippets: '/foobar/project/group/-/autocomplete_sources/snippets?type=WorkItem&type_id=2',
-      vulnerabilities:
-        '/foobar/project/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&type_id=2',
-      wikis: '/foobar/project/group/-/autocomplete_sources/wikis?type=WorkItem&type_id=2',
     });
   });
 
@@ -124,9 +91,6 @@ describe('autocompleteDataSources', () => {
         '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&work_item_type_id=2',
       iterations:
         '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&work_item_type_id=2',
-      vulnerabilities:
-        '/foobar/groups/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&work_item_type_id=2',
-      wikis: '/foobar/groups/group/-/autocomplete_sources/wikis?type=WorkItem&work_item_type_id=2',
     });
   });
 
@@ -147,9 +111,6 @@ describe('autocompleteDataSources', () => {
       epics: '/foobar/groups/group/-/autocomplete_sources/epics?type=WorkItem&type_id=2',
       milestones: '/foobar/groups/group/-/autocomplete_sources/milestones?type=WorkItem&type_id=2',
       iterations: '/foobar/groups/group/-/autocomplete_sources/iterations?type=WorkItem&type_id=2',
-      vulnerabilities:
-        '/foobar/groups/group/-/autocomplete_sources/vulnerabilities?type=WorkItem&type_id=2',
-      wikis: '/foobar/groups/group/-/autocomplete_sources/wikis?type=WorkItem&type_id=2',
     });
   });
 });
@@ -203,23 +164,6 @@ describe('newWorkItemPath', () => {
     expect(newWorkItemPath({ fullPath: 'project', query: '?foo=bar' })).toBe(
       '/foobar/project/-/work_items/new?foo=bar',
     );
-  });
-});
-
-describe('convertTypeEnumToName', () => {
-  it.each`
-    name                                | enumValue
-    ${WORK_ITEM_TYPE_NAME_EPIC}         | ${WORK_ITEM_TYPE_ENUM_EPIC}
-    ${WORK_ITEM_TYPE_NAME_INCIDENT}     | ${WORK_ITEM_TYPE_ENUM_INCIDENT}
-    ${WORK_ITEM_TYPE_NAME_ISSUE}        | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-    ${WORK_ITEM_TYPE_NAME_KEY_RESULT}   | ${WORK_ITEM_TYPE_ENUM_KEY_RESULT}
-    ${WORK_ITEM_TYPE_NAME_OBJECTIVE}    | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
-    ${WORK_ITEM_TYPE_NAME_REQUIREMENTS} | ${WORK_ITEM_TYPE_ENUM_REQUIREMENTS}
-    ${WORK_ITEM_TYPE_NAME_TASK}         | ${WORK_ITEM_TYPE_ENUM_TASK}
-    ${WORK_ITEM_TYPE_NAME_TEST_CASE}    | ${WORK_ITEM_TYPE_ENUM_TEST_CASE}
-    ${WORK_ITEM_TYPE_NAME_TICKET}       | ${WORK_ITEM_TYPE_ENUM_TICKET}
-  `('returns %name when given the enum %enumValue', ({ name, enumValue }) => {
-    expect(convertTypeEnumToName(enumValue)).toBe(name);
   });
 });
 
@@ -407,137 +351,4 @@ describe('canRouterNav', () => {
       ).toBe(shouldRouterNav);
     },
   );
-});
-
-describe('formatSelectOptionForCustomField', () => {
-  it('returns object with text and value properties', () => {
-    const data = {
-      id: 1,
-      value: 'test',
-    };
-    const result = {
-      text: 'test',
-      value: 1,
-    };
-
-    expect(formatSelectOptionForCustomField(data)).toEqual(result);
-  });
-});
-
-describe('getParentGroupName', () => {
-  it('returns parent group name from namespace', () => {
-    const namespaceFullName = 'Flightjs / Flight';
-    expect(getParentGroupName(namespaceFullName)).toEqual('Flightjs');
-  });
-});
-
-describe('preserveDetailsState', () => {
-  const descriptionHtml = '<details><summary>Test</summary><p>Content</p></details>';
-  let element;
-
-  beforeEach(() => {
-    element = document.createElement('div');
-  });
-
-  it('returns null when there are no open details elements', () => {
-    element.innerHTML = '<details><summary>Test</summary><p>Content</p></details>';
-
-    expect(preserveDetailsState(element, descriptionHtml)).toBe(null);
-  });
-
-  it('returns null when number of details elements does not match', () => {
-    element.innerHTML = '<details open><summary>Test</summary><p>Content</p></details>';
-    const newDescriptionHtml =
-      '<details><summary>Test</summary><p>Content</p></details><details><summary>Test 2</summary><p>Content 2</p></details>';
-
-    expect(preserveDetailsState(element, newDescriptionHtml)).toBe(null);
-  });
-
-  it('preserves open state of details elements', () => {
-    element.innerHTML = '<details open><summary>Test</summary><p>Content</p></details>';
-
-    expect(preserveDetailsState(element, descriptionHtml)).toBe(
-      '<details open="true"><summary>Test</summary><p>Content</p></details>',
-    );
-  });
-
-  it('handles multiple details elements', () => {
-    element.innerHTML = `
-      <details open><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `;
-    const newDescriptionHtml = `
-      <details><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `;
-
-    expect(preserveDetailsState(element, newDescriptionHtml)).toBe(`
-      <details open="true"><summary>Test 1</summary><p>Content 1</p></details>
-      <details><summary>Test 2</summary><p>Content 2</p></details>
-    `);
-  });
-});
-
-describe('createBranch', () => {
-  it('returns a "create branch" path when given fullPath', () => {
-    expect(createBranchMRApiPathHelper.createBranch('myGroup/myProject')).toBe(
-      '/myGroup/myProject/-/branches',
-    );
-  });
-});
-
-describe('createMR', () => {
-  const fullPath = 'gitlab-org/gitlab';
-  const workItemIID = '12';
-  const sourceBranch = '12-fix';
-  const targetBranch = 'main';
-
-  it('returns MR url with target branch', () => {
-    const path = createBranchMRApiPathHelper.createMR({
-      fullPath,
-      workItemIid: workItemIID,
-      sourceBranch,
-      targetBranch,
-    });
-    expect(path).toBe(
-      '/gitlab-org/gitlab/-/merge_requests/new?merge_request%5Bissue_iid%5D=12&merge_request%5Bsource_branch%5D=12-fix&merge_request%5Btarget_branch%5D=main',
-    );
-  });
-
-  it('returns MR url without target branch', () => {
-    const path = createBranchMRApiPathHelper.createMR({
-      fullPath,
-      workItemIid: workItemIID,
-      sourceBranch,
-    });
-    expect(path).toBe(
-      '/gitlab-org/gitlab/-/merge_requests/new?merge_request%5Bissue_iid%5D=12&merge_request%5Bsource_branch%5D=12-fix',
-    );
-  });
-
-  it('returns MR url with relative url', () => {
-    gon.relative_url_root = '/foobar';
-
-    const path = createBranchMRApiPathHelper.createMR({
-      fullPath,
-      workItemIid: workItemIID,
-      sourceBranch,
-    });
-    expect(path).toBe(
-      '/foobar/gitlab-org/gitlab/-/merge_requests/new?merge_request%5Bissue_iid%5D=12&merge_request%5Bsource_branch%5D=12-fix',
-    );
-  });
-
-  it('returns url with encoded branch names', () => {
-    const path = createBranchMRApiPathHelper.createMR({
-      fullPath,
-      workItemIid: workItemIID,
-      sourceBranch: 'source-branch#1',
-      targetBranch: 'target-branch#1',
-    });
-
-    expect(path).toBe(
-      '/gitlab-org/gitlab/-/merge_requests/new?merge_request%5Bissue_iid%5D=12&merge_request%5Bsource_branch%5D=source-branch%231&merge_request%5Btarget_branch%5D=target-branch%231',
-    );
-  });
 });

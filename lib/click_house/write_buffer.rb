@@ -2,7 +2,7 @@
 
 module ClickHouse
   module WriteBuffer
-    extend Gitlab::Redis::BackwardsCompatibility
+    include Gitlab::Redis::BackwardsCompatibility
 
     BUFFER_KEY_PREFIX = 'clickhouse_write_buffer_'
 

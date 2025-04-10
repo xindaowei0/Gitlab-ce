@@ -11,6 +11,7 @@
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
     BROWSERSLIST_IGNORE_OLD_DATA: "true"
     GRAPHQL_SCHEMA_APOLLO_FILE: "tmp/tests/graphql/gitlab_schema_apollo.graphql"
+    RUBYOPT: "--yjit"
 
 update-static-analysis-cache:
   extends:
@@ -22,7 +23,7 @@ update-static-analysis-cache:
     # Silence cop offenses for rules with "grace period".
     # This will notify Slack if offenses were silenced.
     # For the moment we only cache `tmp/rubocop_cache` so we don't need to run all the tasks.
-    - fail_on_warnings bundle exec rake rubocop:check:graceful
+    - run_timed_command "fail_on_warnings bundle exec rake rubocop:check:graceful"
 
 static-analysis:
   extends:
@@ -31,21 +32,15 @@ static-analysis:
     - .static-analysis:rules:static-analysis
   parallel: 2
   script:
-    - |
-      function static_analysis() {
-        yarn_install_script
-        fail_on_warnings scripts/static-analysis
-      }
-
-      run_with_custom_exit_code static_analysis
-
+    - yarn_install_script
+    - fail_on_warnings scripts/static-analysis
 
 static-verification-with-database:
   extends:
     - .static-analysis-base
     - .rubocop-job-cache
     - .static-analysis:rules:static-verification-with-database
-    - .use-pg16
+    - .use-pg14
   script:
     - bundle exec rake lint:static_verification_with_database
   variables:
@@ -79,14 +74,8 @@ eslint:
     USE_BUNDLE_INSTALL: "false"
     ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
   script:
-    - |
-      function eslint_script() {
-        yarn_install_script
-        ./tooling/ci/changed_files.rb eslint
-      }
-
-      run_with_custom_exit_code eslint_script
-
+    - yarn_install_script
+    - run_timed_command "yarn run lint:eslint:all --format gitlab"
   artifacts:
     reports:
       codequality: gl-code-quality-report.json
@@ -99,13 +88,8 @@ eslint-docs:
   variables:
     USE_BUNDLE_INSTALL: "false"
   script:
-    - |
-      function eslint_docs_script() {
-        yarn_install_script
-        scripts/frontend/lint_docs_links.mjs
-      }
-
-      run_with_custom_exit_code eslint_docs_script
+    - yarn_install_script
+    - run_timed_command "scripts/frontend/lint_docs_links.mjs"
 
 haml-lint:
   extends:
@@ -113,7 +97,7 @@ haml-lint:
     - .ruby-cache
     - .static-analysis:rules:haml-lint
   script:
-    - bundle exec haml-lint --parallel app/views
+    - run_timed_command "bundle exec haml-lint --parallel app/views"
   artifacts:
     expire_in: 31d
     when: always
@@ -125,7 +109,7 @@ haml-lint ee:
     - "haml-lint"
     - .static-analysis:rules:haml-lint-ee
   script:
-    - bundle exec haml-lint --parallel ee/app/views
+    - run_timed_command "bundle exec haml-lint --parallel ee/app/views"
 
 rubocop:
   extends:
@@ -145,12 +129,12 @@ rubocop:
         # We won't notify Slack if offenses were silenced to avoid frequent messages.
         # Job `update-static-analysis-cache` takes care of Slack notifications every 2 hours.
         unset CI_SLACK_WEBHOOK_URL
-        fail_on_warnings bundle exec rake rubocop:check:graceful
+        run_timed_command "fail_on_warnings bundle exec rake rubocop:check:graceful"
       else
         select_existing_files < "${RSPEC_CHANGED_FILES_PATH}" > "${RUBOCOP_TARGET_FILES}"
         # Skip running RuboCop if there's no target files
         if [ -s "${RUBOCOP_TARGET_FILES}" ]; then
-          fail_on_warnings bundle exec rubocop --parallel --force-exclusion $(cat ${RUBOCOP_TARGET_FILES})
+          run_timed_command "fail_on_warnings bundle exec rubocop --parallel --force-exclusion $(cat ${RUBOCOP_TARGET_FILES})"
         else
           echoinfo "Nothing interesting changed for RuboCop. Skipping."
         fi
@@ -163,25 +147,6 @@ rubocop-docs:
     - .docs:rules:docs-lint
   script:
     - bundle exec rubocop --only Gitlab/DocumentationLinks/Link
-
-rubocop:docs-site:
-  extends:
-    - .static-analysis-base
-    - .rubocop-job-cache
-    - .docs:rules:rubocop-docs-site
-  allow_failure: true
-  script:
-    - apt-get update && apt-get -y install hugo
-    - bundle exec rake rubocop:docs
-    - cd rubocop/docs-hugo
-    - hugo --minify
-    - cd ../../
-  artifacts:
-    name: rubocop-docs-site
-    expire_in: 31d
-    when: always
-    paths:
-      - rubocop/docs-hugo/public
 
 rails-next-dependency-check:
   stage: lint
@@ -211,7 +176,7 @@ feature-flags-usage:
   script:
     # We need to disable the cache for this cop since it creates files under tmp/feature_flags/*.used,
     # the cache would prevent these files from being created.
-    - fail_on_warnings bundle exec rubocop --only Gitlab/MarkUsedFeatureFlags --cache false
+    - run_timed_command "fail_on_warnings bundle exec rubocop --only Gitlab/MarkUsedFeatureFlags --cache false"
   artifacts:
     expire_in: 31d
     when: always
@@ -219,20 +184,20 @@ feature-flags-usage:
       - tmp/feature_flags/
 
 ensure-application-settings-have-definition-file:
-  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}ruby:${RUBY_VERSION}-alpine
+  image: ruby:${RUBY_VERSION}-alpine
   extends:
     - .static-analysis-base
     - .static-analysis:rules:ensure-application-settings-have-definition-file
   variables:
     USE_BUNDLE_INSTALL: "false"
   script:
-    - scripts/cells/ci-ensure-application-settings-have-definition-file.rb
+    - run_timed_command "scripts/cells/ci-ensure-application-settings-have-definition-file.rb"
 
 semgrep-appsec-custom-rules:
   stage: lint
   extends:
     - .semgrep-appsec-custom-rules:rules
-  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}returntocorp/semgrep:1.99.0
+  image: returntocorp/semgrep
   needs: []
   script:
     - git fetch origin master
@@ -278,26 +243,13 @@ custom-roles-verify:
   script:
     - bundle exec rake gitlab:custom_roles:check_docs
 
-ci-job-token-policies-verify:
-  variables:
-    SETUP_DB: "false"
-  extends:
-    - .default-retry
-    - .ruby-cache
-    - .default-before_script
-    - .ci-job-token-policies:rules:ci-job-token-policies-verify
-  stage: lint
-  needs: []
-  script:
-    - bundle exec rake ci:job_tokens:check_policies
-
 templates-shellcheck:
   extends:
     - .ci-templates:rules:shellcheck
     - .default-before_script
     - .default-retry
     - .ruby-cache
-    - .use-pg17
+    - .use-pg16
   stage: lint
   needs:
     - setup-test-env
@@ -306,7 +258,7 @@ templates-shellcheck:
 
 ping-appsec-for-sast-findings:
   stage: lint
-  image: ${GITLAB_DEPENDENCY_PROXY_ADDRESS}alpine:latest
+  image: alpine:latest
   extends:
     - .ping-appsec-for-sast-findings:rules
   variables:

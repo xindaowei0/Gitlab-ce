@@ -1,57 +1,4 @@
-import { userTypes } from '~/sidebar/components/assignees/constants';
-
-export const createMockUser = (userDetails) => {
-  return {
-    __typename: 'UserCore',
-    status: null,
-    canMerge: false,
-    ...userDetails,
-  };
-};
-
-export const mockUser1 = createMockUser({
-  id: 'gid://gitlab/User/1',
-  avatarUrl:
-    'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80\u0026d=identicon',
-  name: 'Administrator',
-  username: 'root',
-  webUrl: '/root',
-  webPath: '/root',
-});
-
-export const mockUserWithType1 = {
-  ...mockUser1,
-  type: userTypes.human,
-};
-
-export const mockUser2 = createMockUser({
-  id: 'gid://gitlab/User/5',
-  avatarUrl: '/avatar2',
-  name: 'rookie',
-  username: 'rookie',
-  webUrl: 'rookie',
-  webPath: '/rookie',
-});
-
-export const mockUserWithType2 = {
-  ...mockUser2,
-  type: userTypes.human,
-};
-
-export const placeholderAuthor = {
-  id: 'some-placeholder-user',
-  type: userTypes.placeholder,
-  avatarUrl: '/avatar',
-  status: null,
-  name: 'PlaceholderRoot',
-  username: 'placeholder_root_1',
-  webUrl: '/placeholder_user_1',
-  webPath: '/placeholder_user_1',
-};
-
-export const initialAssignees = [mockUserWithType2];
-
-export const initialAssigneesPlaceholder = [placeholderAuthor];
+import { userTypes } from './constants';
 
 const RESPONSE_MAP = {
   GET: {
@@ -83,7 +30,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/52e4ce24a915fb7e51e1ad3b57f4b00a?s=80\u0026d=identicon',
           web_url: 'http: //localhost:3001/user0',
-          type: userTypes.human,
         },
         {
           name: 'Marguerite Bartell',
@@ -93,7 +39,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/4852a41fb41616bf8f140d3701673f53?s=80\u0026d=identicon',
           web_url: 'http: //localhost:3001/tajuana',
-          type: userTypes.human,
         },
         {
           name: 'Laureen Ritchie',
@@ -103,7 +48,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/e301827eb03be955c9c172cb9a8e4e8a?s=80\u0026d=identicon',
           web_url: 'http: //localhost:3001/michaele.will',
-          type: userTypes.service_user,
         },
       ],
       due_date: null,
@@ -134,7 +78,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/52e4ce24a915fb7e51e1ad3b57f4b00a?s=80\u0026d=identicon',
           web_url: 'http://localhost:3001/user0',
-          type: userTypes.human,
         },
         {
           name: 'Marguerite Bartell',
@@ -144,7 +87,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/4852a41fb41616bf8f140d3701673f53?s=80\u0026d=identicon',
           web_url: 'http://localhost:3001/tajuana',
-          type: userTypes.human,
         },
         {
           name: 'Laureen Ritchie',
@@ -154,7 +96,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/e301827eb03be955c9c172cb9a8e4e8a?s=80\u0026d=identicon',
           web_url: 'http://localhost:3001/michaele.will',
-          type: userTypes.service_user,
         },
       ],
       human_time_estimate: null,
@@ -168,7 +109,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/52e4ce24a915fb7e51e1ad3b57f4b00a?s=80\u0026d=identicon',
           web_url: 'http://localhost:3001/user0',
-          type: userTypes.human,
         },
         {
           name: 'Marguerite Bartell',
@@ -178,7 +118,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/4852a41fb41616bf8f140d3701673f53?s=80\u0026d=identicon',
           web_url: 'http://localhost:3001/tajuana',
-          type: userTypes.human,
         },
         {
           name: 'Laureen Ritchie',
@@ -188,7 +127,6 @@ const RESPONSE_MAP = {
           avatar_url:
             'https://www.gravatar.com/avatar/e301827eb03be955c9c172cb9a8e4e8a?s=80\u0026d=identicon',
           web_url: 'http://localhost:3001/michaele.will',
-          type: userTypes.service_user,
         },
       ],
       subscribed: true,
@@ -265,7 +203,6 @@ const mockData = {
       username: 'root',
       avatar_url:
         'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon',
-      type: userTypes.human,
     },
     rootPath: '/',
     fullPath: '/gitlab-org/gitlab-shell',
@@ -282,7 +219,6 @@ const mockData = {
     id: 1,
     name: 'Administrator',
     username: 'root',
-    type: userTypes.human,
   },
 };
 
@@ -452,34 +388,6 @@ export const issuableQueryResponse = {
   },
 };
 
-export const issuableQueryWithPlaceholderResponse = {
-  data: {
-    workspace: {
-      __typename: 'Project',
-      id: '1',
-      issuable: {
-        __typename: 'Issue',
-        id: 'gid://gitlab/Issue/1',
-        iid: '1',
-        author: {
-          ...placeholderAuthor,
-          id: '1',
-          status: null,
-        },
-        assignees: {
-          nodes: [
-            {
-              __typename: 'UserCore',
-              id: 'gid://gitlab/User/1',
-              ...placeholderAuthor,
-            },
-          ],
-        },
-      },
-    },
-  },
-};
-
 export const searchQueryResponse = {
   data: {
     workspace: {
@@ -600,6 +508,44 @@ export const subscriptionResponse = {
       },
     },
   },
+};
+
+export const createMockUser = (userDetails) => {
+  return {
+    __typename: 'UserCore',
+    status: null,
+    canMerge: false,
+    ...userDetails,
+  };
+};
+
+export const mockUser1 = createMockUser({
+  id: 'gid://gitlab/User/1',
+  avatarUrl:
+    'https://www.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80\u0026d=identicon',
+  name: 'Administrator',
+  username: 'root',
+  webUrl: '/root',
+  webPath: '/root',
+});
+
+export const mockUserWithType1 = {
+  ...mockUser1,
+  type: userTypes.human,
+};
+
+export const mockUser2 = createMockUser({
+  id: 'gid://gitlab/User/5',
+  avatarUrl: '/avatar2',
+  name: 'rookie',
+  username: 'rookie',
+  webUrl: 'rookie',
+  webPath: '/rookie',
+});
+
+export const mockUserWithType2 = {
+  ...mockUser2,
+  type: userTypes.human,
 };
 
 export const searchResponse = {

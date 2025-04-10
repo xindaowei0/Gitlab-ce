@@ -6,7 +6,6 @@ fragment ClusterAgentFragment on ClusterAgent {
   project {
     id
     fullPath
-    webUrl
   }
   userAccessAuthorizations {
     config
@@ -15,11 +14,6 @@ fragment ClusterAgentFragment on ClusterAgent {
     nodes {
       metadata {
         version
-      }
-      warnings {
-        version {
-          message
-        }
       }
     }
   }
