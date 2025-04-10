@@ -32,11 +32,21 @@ class Milestone < ApplicationRecord
 
   scope :by_iid, ->(iid) { where(iid: iid) }
   scope :active, -> { with_state(:active) }
-  scope :started, -> { active.where('milestones.start_date <= CURRENT_DATE') }
-  scope :not_started, -> { active.where('milestones.start_date > CURRENT_DATE') }
+  scope :started, -> do
+    active
+      .where('(start_date <= CURRENT_DATE OR start_date IS NULL) AND
+              (end_date IS NULL OR end_date > CURRENT_DATE) AND
+              NOT (start_date IS NULL AND end_date IS NULL)')
+  end
+  scope :not_started, -> do
+    active
+      .where('(start_date > CURRENT_DATE AND start_date IS NOT NULL) OR
+            (end_date IS NOT NULL AND end_date <= CURRENT_DATE) OR
+            (start_date IS NULL AND end_date IS NULL)')
+  end
   scope :not_upcoming, -> do
     active
-        .where('milestones.due_date <= CURRENT_DATE')
+        .where('milestones.start_date <= CURRENT_DATE')
         .order(:project_id, :group_id, :due_date)
   end
 
@@ -128,7 +138,7 @@ class Milestone < ApplicationRecord
   def self.upcoming_ids(projects, groups)
     unscoped
       .for_projects_and_groups(projects, groups)
-      .active.where('milestones.due_date > CURRENT_DATE')
+      .active.where('milestones.start_date > CURRENT_DATE')
       .order(:project_id, :group_id, :due_date).select('DISTINCT ON (project_id, group_id) id')
   end
 
