@@ -1,14 +1,16 @@
 export function sortFindingsByFile(newErrors = []) {
   const files = {};
   newErrors.forEach(({ line, description, severity, filePath, webUrl, engineName }) => {
-    if (!files[filePath]) {
-      files[filePath] = [];
+    const normalizedPath = filePath.startsWith('./') ? filePath.slice(2) : filePath;
+
+    if (!files[normalizedPath]) {
+      files[normalizedPath] = [];
     }
-    files[filePath].push({
+    files[normalizedPath].push({
       line,
       description,
       severity: severity.toLowerCase(),
-      filePath,
+      filePath: normalizedPath,
       webUrl,
       engineName,
     });
