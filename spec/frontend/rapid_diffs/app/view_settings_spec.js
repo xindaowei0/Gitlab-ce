@@ -71,7 +71,7 @@ describe('View settings', () => {
 
   it('sets diff app controls props', () => {
     useDiffsList().loadedFiles = { foo: true };
-    useDiffsView().diffsStats = {
+    useDiffsView().diffStats = {
       addedLines: 1,
       removedLines: 2,
       diffsCount: 3,

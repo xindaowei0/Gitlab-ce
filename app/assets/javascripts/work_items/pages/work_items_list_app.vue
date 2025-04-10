@@ -736,9 +736,7 @@ export default {
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      this.filterTokens = getFilterTokens(window.location.search, {
-        includeStateToken: !this.withTabs,
-      });
+      this.filterTokens = getFilterTokens(window.location.search, !this.withTabs);
       if (!this.hasStateToken && this.state === STATUS_ALL) {
         this.filterTokens = this.filterTokens.filter(
           (filterToken) => filterToken.type !== TOKEN_TYPE_STATE,
@@ -919,7 +917,7 @@ export default {
         <template #new-issue-button>
           <create-work-item-modal
             :is-group="isGroup"
-            :preselected-work-item-type="workItemTypeName"
+            :work-item-type-name="workItemTypeName"
             @workItemCreated="handleWorkItemCreated"
           />
         </template>

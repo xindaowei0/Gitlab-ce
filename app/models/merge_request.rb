@@ -53,7 +53,6 @@ class MergeRequest < ApplicationRecord
   CI_MERGE_REQUEST_DESCRIPTION_MAX_LENGTH = 2700
   MERGE_LEASE_TIMEOUT = 15.minutes.to_i
   DIFF_VERSION_LIMIT = 1_000
-  DIFF_COMMITS_LIMIT = 1_000_000
 
   belongs_to :target_project, class_name: "Project"
   belongs_to :source_project, class_name: "Project"
@@ -331,7 +330,7 @@ class MergeRequest < ApplicationRecord
   end
   scope :by_milestone, ->(milestone) { where(milestone_id: milestone) }
   scope :of_projects, ->(ids) { where(target_project_id: ids) }
-  scope :from_project, ->(project) { where(source_project_id: project) }
+  scope :from_project, ->(project) { where(source_project_id: project.id) }
   scope :from_fork, -> { where('source_project_id <> target_project_id') }
   scope :from_and_to_forks, ->(project) do
     from_fork.where('source_project_id = ? OR target_project_id = ?', project.id, project.id)
@@ -653,10 +652,6 @@ class MergeRequest < ApplicationRecord
       .reorder(arel_table[:updated_at].maximum.desc)
       .limit(limit)
       .pluck(:source_branch)
-  end
-
-  def self.distinct_source_branches
-    distinct.pluck(:source_branch)
   end
 
   def self.sort_by_attribute(method, excluded_labels: [])
@@ -2531,17 +2526,6 @@ class MergeRequest < ApplicationRecord
     return false if Feature.disabled?(:merge_requests_diffs_limit, target_project)
 
     merge_request_diffs.count >= DIFF_VERSION_LIMIT
-  end
-
-  def reached_diff_commits_limit?
-    return false if Feature.disabled?(:merge_requests_diff_commits_limit, target_project)
-
-    total_commits_count = MergeRequestDiff
-      .from(merge_request_diffs.limit(1000), :limited_diffs)
-      .pick('SUM(commits_count)')
-      .to_i
-
-    total_commits_count >= DIFF_COMMITS_LIMIT
   end
 
   private

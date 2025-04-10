@@ -194,11 +194,9 @@ describe('DiffsFileTree', () => {
     });
   });
 
-  it('passes down props to tree list', () => {
+  it('passes down loadedFiles table to tree list', () => {
     const loadedFiles = { foo: true };
-    const totalFilesCount = '20';
-    createComponent({ loadedFiles, totalFilesCount });
+    createComponent({ loadedFiles });
     expect(wrapper.findComponent(TreeList).props('loadedFiles')).toBe(loadedFiles);
-    expect(wrapper.findComponent(TreeList).props('totalFilesCount')).toBe(totalFilesCount);
   });
 });

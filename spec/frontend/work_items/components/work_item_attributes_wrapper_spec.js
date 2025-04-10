@@ -19,7 +19,7 @@ import {
   mockParticipantWidget,
   allowedParentTypesResponse,
   allowedParentTypesEmptyResponse,
-} from 'ee_else_ce_jest/work_items/mock_data';
+} from '../mock_data';
 
 describe('WorkItemAttributesWrapper component', () => {
   let wrapper;
@@ -91,7 +91,6 @@ describe('WorkItemAttributesWrapper component', () => {
         WorkItemIteration: true,
         WorkItemHealthStatus: true,
         WorkItemParent: true,
-        WorkItemStatus: true,
       },
     });
   };

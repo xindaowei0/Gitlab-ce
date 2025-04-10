@@ -23,6 +23,9 @@ export default {
     },
   },
   computed: {
+    isEmpty() {
+      return this.timeSeries.length === 0;
+    },
     data() {
       const durationSeries = [
         { name: s__('Pipeline|Median (50th percentile)'), data: [] },
@@ -61,8 +64,11 @@ export default {
 </script>
 <template>
   <div class="gl-border gl-mb-5 gl-border-default gl-p-5">
-    <h3 class="gl-heading-4">{{ s__('Pipeline|Duration') }}</h3>
-    <gl-loading-icon v-if="loading" size="xl" class="gl-mb-5" />
+    <h3 class="gl-heading-4">
+      {{ s__('Pipeline|Duration') }}
+      <gl-loading-icon v-if="loading && !isEmpty" class="gl-float-right" />
+    </h3>
+    <gl-loading-icon v-if="loading && isEmpty" size="xl" class="gl-mb-5" />
     <gl-line-chart
       v-else
       :data="data"

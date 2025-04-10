@@ -4,7 +4,6 @@ module Ci
   class PipelinesFinder
     include UpdatedAtFilter
     include CreatedAtFilter
-    include PipelineRefFilterIncludingReservedRefNames
 
     attr_reader :project, :pipelines, :params, :current_user
 
@@ -150,8 +149,7 @@ module Ci
     def by_ref(items)
       return items unless params[:ref].present?
 
-      refs = ref_and_associated_reserved_refs(project, params[:ref], params[:source])
-      items.for_ref(refs)
+      items.for_ref(params[:ref])
     end
 
     def by_sha(items)
