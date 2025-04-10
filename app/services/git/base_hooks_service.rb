@@ -188,11 +188,9 @@ module Git
     def generate_ci_inputs_from_push_options
       return {} unless ci_inputs_from_push_options
 
-      params = ci_inputs_from_push_options.map do |input, _|
+      ci_inputs_from_push_options.to_h do |input, _|
         input.to_s.split("=", 2)
       end
-
-      ::Ci::PipelineCreation::Inputs.parse_params(params.to_h)
     end
 
     def log_pipeline_errors(error_message)
