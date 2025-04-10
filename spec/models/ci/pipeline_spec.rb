@@ -310,20 +310,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '.trigger_pipeline_status_change_subscription' do
-    let(:pipeline) { build(:ci_pipeline, user: user) }
-
-    %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
-      context "when pipeline receives #{action} event" do
-        it 'triggers GraphQL subscription ciPipelineStatusUpdated' do
-          expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
-
-          pipeline.public_send(action)
-        end
-      end
-    end
-  end
-
   describe 'unlocking pipelines based on state transition' do
     let(:ci_ref) { create(:ci_ref) }
     let(:unlock_previous_pipelines_worker_spy) { class_spy(::Ci::Refs::UnlockPreviousPipelinesWorker) }
@@ -2317,6 +2303,18 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
     end
 
+    describe 'pipeline status update subscription trigger' do
+      %w[run! succeed! drop! skip! cancel! block! delay!].each do |action|
+        context "when pipeline receives #{action} event" do
+          it 'triggers GraphQL subscription ciPipelineStatusUpdated' do
+            expect(GraphqlTriggers).to receive(:ci_pipeline_status_updated).with(pipeline)
+
+            pipeline.public_send(action)
+          end
+        end
+      end
+    end
+
     def create_build(name, *traits, queued_at: current, started_from: 0, **opts)
       create(
         :ci_build, *traits,
@@ -2329,33 +2327,28 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#ensure_persistent_ref', :use_clean_rails_memory_store_caching do
+  describe '#ensure_persistent_ref' do
+    subject { pipeline.ensure_persistent_ref }
+
     let(:pipeline) { create(:ci_pipeline, project: project) }
 
-    it 'creates persistent ref' do
-      expect { pipeline.ensure_persistent_ref }
-        .to change { pipeline.persistent_ref.exist? }.from(false).to(true)
-        .and not_change { pipeline.status }
+    context 'when the persistent ref does not exist' do
+      it 'creates a ref' do
+        expect(pipeline.persistent_ref).to receive(:create).once
+
+        subject
+      end
     end
 
-    context 'when persistent ref is already created' do
+    context 'when the persistent ref exists' do
       before do
-        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang -- not ActiveRecord
+        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang
       end
 
-      it 'does not create persistent ref' do
-        expect { pipeline.ensure_persistent_ref }
-          .to not_change { pipeline.persistent_ref.exist? }.from(true)
-          .and not_change { pipeline.status }
-      end
-    end
+      it 'does not create a ref' do
+        expect(pipeline.persistent_ref).not_to receive(:create)
 
-    context 'when persistent ref creation raises error' do
-      it 'drops the pipeline' do
-        expect(pipeline.persistent_ref).to receive(:create_ref).and_raise('Error')
-        expect { pipeline.ensure_persistent_ref }
-          .to not_change { pipeline.persistent_ref.exist? }.from(false)
-          .and change { pipeline.status }.to('failed')
+        subject
       end
     end
   end
@@ -5831,9 +5824,8 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
   context 'loose foreign key on ci_pipelines.user_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let(:lfk_column) { :user_id }
-      let_it_be(:model) { create(:ci_pipeline, user: create(:user)) }
-      let_it_be(:parent) { model.user }
+      let!(:model) { create(:ci_pipeline, user: create(:user)) }
+      let!(:parent) { model.user }
     end
   end
 

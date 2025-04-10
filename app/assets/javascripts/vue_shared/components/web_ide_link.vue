@@ -50,7 +50,7 @@ export default {
       required: false,
       default: false,
     },
-    isGitpodEnabledForUser: {
+    gitpodEnabled: {
       type: Boolean,
       required: false,
       default: false,
@@ -70,7 +70,7 @@ export default {
       required: false,
       default: true,
     },
-    isGitpodEnabledForInstance: {
+    showGitpodButton: {
       type: Boolean,
       required: false,
       default: false,
@@ -247,7 +247,7 @@ export default {
       return this.gitpodText || __('Gitpod');
     },
     computedShowGitpodButton() {
-      return this.isGitpodEnabledForInstance && this.isGitpodEnabledForUser && this.gitpodUrl;
+      return this.showGitpodButton && this.gitpodEnabled && this.gitpodUrl;
     },
     pipelineEditorAction() {
       if (!this.showPipelineEditorButton) {

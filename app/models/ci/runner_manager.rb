@@ -66,8 +66,7 @@ module Ci
 
     validate :no_sharding_key_id, if: :instance_type?
 
-    cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at,
-      :executor_type, :creation_state
+    cached_attr_reader :version, :revision, :platform, :architecture, :ip_address, :contacted_at, :executor_type
 
     # The `STALE_TIMEOUT` constant defines the how far past the last contact or creation date a runner manager
     # will be considered stale
@@ -164,10 +163,6 @@ module Ci
         # We save data without validation, it will always change due to `contacted_at`
         update_columns(values) if persist_cached_data?
       end
-    end
-
-    def supports_after_script_on_cancel?
-      !!runtime_features['cancel_gracefully']
     end
 
     private
