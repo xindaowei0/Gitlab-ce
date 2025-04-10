@@ -31,6 +31,8 @@ module Projects
       def edit; end
 
       def update
+        render_404 unless integration
+
         attributes = integration_params[:integration]
 
         if use_inherited_settings?(attributes)
